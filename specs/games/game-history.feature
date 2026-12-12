@@ -17,8 +17,7 @@ Feature: History and review of every game
       And the finished game session is unchanged
 
     Scenario: A watcher reviews the starting position of a finished game
-      Given Alice has a finished game session
-      And Carol is in Alice's space
+      Given Carol watched Alice's victory over Bob
       When Carol reviews the starting position
       Then Carol sees the game's starting position
 

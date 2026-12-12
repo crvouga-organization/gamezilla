@@ -55,13 +55,14 @@ export function resolveBattleshipShot(
   if (!cells.length) return null;
   const fleet = parseFleet(setups[otherSide(battle.turn)]);
   if (!fleet) return null;
-  const body = roundOutcomes(fleet, cells, prior);
+  const body = roundOutcomes(fleet, cells, prior, mode === 'classic');
   return mode === 'classic' ? body : `${mode}/${round}/${body}`;
 }
 function roundOutcomes(
   fleet: Fleet,
   cells: readonly string[],
-  prior: readonly Shot[]
+  prior: readonly Shot[],
+  revealSunkCells: boolean
 ): string {
   const hits = new Set(
     prior.filter((s) => s.outcome !== 'miss').map((s) => s.cell)
@@ -73,7 +74,12 @@ function roundOutcomes(
     const shot: Shot = !ship
       ? { cell: at, outcome: 'miss' }
       : ship.cells.every((c) => hits.has(c))
-        ? { cell: at, outcome: 'sunk', ship: ship.ship }
+        ? {
+            cell: at,
+            outcome: 'sunk',
+            ship: ship.ship,
+            ...(revealSunkCells ? { cells: ship.cells } : {}),
+          }
         : { cell: at, outcome: 'hit' };
     results.push(shotAction(shot));
     if (hits.size === FLEET_CELL_COUNT) break;

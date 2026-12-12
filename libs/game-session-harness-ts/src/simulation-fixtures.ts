@@ -1,5 +1,6 @@
 // @io-wall-ok storage
 import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
+import { LocalSimulationRecovery } from '@libs/game-session-shared-ts/simulation-local-recovery';
 import { RecoverSimulation } from '@libs/game-session-shared-ts/simulation-recovery';
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import {
@@ -11,6 +12,7 @@ import type { ProductHarness } from '@libs/harness-ts/harness';
 import { productExtra } from '@libs/harness-ts/harness';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
+import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
 import { showGameSessions } from './game-navigation';
@@ -131,6 +133,19 @@ function rearranged(
   });
 }
 
+function rearrangedOnDevice(
+  payload: unknown,
+  arrange: (position: string) => string | null
+): Message | null {
+  if (!isRecoveryEnvelope(payload) || !LocalSimulationRecovery.is(payload))
+    return rearranged(payload, arrange, true);
+  const owned = payload.payload;
+  const recovery = rearranged(owned.recovery, arrange, true);
+  return recovery === null
+    ? null
+    : LocalSimulationRecovery({ token: owned.token, recovery });
+}
+
 function parsed(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   try {
@@ -149,7 +164,7 @@ function rewriteDeviceRecord(
   for (const [field, value] of Object.entries(record)) {
     const checkpoint = jsonObject(parsed(value));
     if (checkpoint === null || !('payload' in checkpoint)) continue;
-    const payload = rearranged(checkpoint.payload, arrange, true);
+    const payload = rearrangedOnDevice(checkpoint.payload, arrange);
     if (payload === null) continue;
     const next = { ...checkpoint, payload };
     return JSON.stringify({

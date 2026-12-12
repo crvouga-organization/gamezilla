@@ -154,7 +154,10 @@ export class IdpRepository {
   }
 
   async deleteSessionByToken(token: string): Promise<void> {
-    const tokenHash = hashAuthSecret(this.secret, token);
+    await this.deleteSessionByHash(hashAuthSecret(this.secret, token));
+  }
+
+  private async deleteSessionByHash(tokenHash: string): Promise<void> {
     await this.db.run(sql`
       DELETE FROM idp_sessions WHERE token_hash = ${tokenHash}
     `);
@@ -251,8 +254,10 @@ export class IdpRepository {
       id: string;
       user_id: string | null;
       expires_at: string;
+      intent: OauthIntent;
+      pending_link_id: string | null;
     }>`
-      SELECT id, user_id, expires_at
+      SELECT id, user_id, expires_at, intent, pending_link_id
       FROM idp_oauth_states
       WHERE exchange_code_hash = ${codeHash} AND deleted_at IS NULL
       LIMIT 1
@@ -260,6 +265,9 @@ export class IdpRepository {
     const row = rows[0];
     if (row === undefined || row.user_id === null) return null;
     if (!isLive(row.expires_at, this.clock.now())) return null;
+    if (row.intent === 'link' && row.pending_link_id !== null) {
+      await this.deleteSessionByHash(row.pending_link_id);
+    }
     await this.deleteOauthState(row.id);
     return row.user_id;
   }
@@ -289,15 +297,20 @@ export class IdpRepository {
     return { ticket, expiresAtMs };
   }
 
-  async consumeLinkTicket(ticket: string): Promise<string | null> {
+  async consumeLinkTicket(ticket: string): Promise<{
+    readonly userId: string;
+    readonly sessionTokenHash: string;
+  } | null> {
     const tokenHash = hashAuthSecret(this.secret, ticket);
     const rows = await this.db.query(sql<{
       id: string;
       user_id: string;
       expires_at: string;
+      session_token_hash: string;
       session_expires_at: string | null;
     }>`
-      SELECT t.id, t.user_id, t.expires_at, s.expires_at AS session_expires_at
+      SELECT t.id, t.user_id, t.expires_at, t.session_token_hash,
+             s.expires_at AS session_expires_at
       FROM idp_link_tickets t
       LEFT JOIN idp_sessions s
         ON s.token_hash = t.session_token_hash
@@ -312,6 +325,8 @@ export class IdpRepository {
     const nowMs = this.clock.now();
     const sessionLive =
       row.session_expires_at !== null && isLive(row.session_expires_at, nowMs);
-    return isLive(row.expires_at, nowMs) && sessionLive ? row.user_id : null;
+    return isLive(row.expires_at, nowMs) && sessionLive
+      ? { userId: row.user_id, sessionTokenHash: row.session_token_hash }
+      : null;
   }
 }

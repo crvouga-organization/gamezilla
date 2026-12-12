@@ -1,4 +1,8 @@
 import { expect } from 'bun:test';
+import {
+  gameHistoryStatistics,
+  openGameHistory,
+} from '@libs/game-session-harness-ts/game-history-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import {
   givenFinishedSyntheticGame,
@@ -8,6 +12,7 @@ import {
   syntheticGameShown,
   syntheticUsername,
 } from '@libs/synthetic-population-harness-ts/continuity-actions';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { recallContinuity, rememberContinuity } from './continuity-memo';
 
 Given(
@@ -54,10 +59,13 @@ Then(
   async (w, _name: string) => {
     const before = recallContinuity(w);
     const after = await w.s.read(syntheticGameShown, before.board.position);
-    expect(after.board.gameId).toBe(before.board.gameId);
-    expect(['white', 'black', 'draw']).toContain(before.board.outcome ?? '');
-    expect(after.board.outcome).toBe(before.board.outcome);
-    expect(after.board.reason).toBe(before.board.reason);
-    expect(after.board.position).toBe(before.board.position);
+    expect(after.board.gameId).toBeNull();
+    expect(before.board.announcement).toContain('Victory');
+    await w.s.apply(openGameHistory, 'cedar');
+    const history = await w.s.read(gameHistoryStatistics, 'cedar');
+    expect(history).toMatchObject({ wins: 1, losses: 0, draws: 0 });
+    expect(history.record.toLowerCase()).toContain(
+      present(before.board.reason, 'before.board.reason')
+    );
   }
 );

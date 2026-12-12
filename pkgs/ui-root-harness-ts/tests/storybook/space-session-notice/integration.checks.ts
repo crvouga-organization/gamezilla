@@ -3,7 +3,6 @@ import { expect, test } from '../../../storybook/browser-test';
 
 const STORIES = [
   'screens-space-device-control--guest-host-offline',
-  'screens-space-device-control--host-returns',
   'screens-space-device-control--guest-mirror-host-offline',
 ];
 
@@ -38,6 +37,27 @@ for (const story of STORIES)
       headingBox?.y ?? 0
     );
   });
+
+test('storybook integration: a returning host leaves the page in place on a phone', async ({
+  page,
+}) => {
+  await openSpace(page, 'screens-space-device-control--host-returns', 390);
+  const main = page.locator('main[data-space-row="stage"]');
+  const notice = page.locator('[data-component="SpaceSessionNotice"]');
+  await expect(notice).toContainText('Reconnected to the space.');
+  const room = await page
+    .locator('[data-component="ToastStackReserve"]')
+    .boundingBox();
+  const headingBox = await main.getByRole('heading').first().boundingBox();
+  const noticeBox = await notice.boundingBox();
+  expect(room?.height ?? 0).toBeGreaterThan(0);
+  expect((room?.y ?? 0) + (room?.height ?? 0)).toBeLessThanOrEqual(
+    headingBox?.y ?? 0
+  );
+  expect((headingBox?.y ?? 0) + (headingBox?.height ?? 0)).toBeLessThanOrEqual(
+    noticeBox?.y ?? 0
+  );
+});
 
 test('storybook integration: a wide space keeps its session notice off the page flow', async ({
   page,

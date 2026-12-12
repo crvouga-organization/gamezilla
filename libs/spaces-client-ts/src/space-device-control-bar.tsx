@@ -12,6 +12,7 @@ import {
   EyeIcon,
   WifiOffIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Text } from '@pkgs/ui-root-client-ts/text';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
@@ -82,6 +83,14 @@ function waiting(props: DeviceControlProps) {
   return props.hostOffline || props.checking || !props.online;
 }
 
+function syncing(props: DeviceControlProps) {
+  return !!props.checking && !props.hostOffline;
+}
+
+function disconnected(props: DeviceControlProps) {
+  return props.hostOffline || (!props.checking && !props.online);
+}
+
 function useControlCopy(props: DeviceControlProps) {
   const { t } = useLingui();
   const role = () => (props.runsRoom === true ? t`Host` : t`Guest`);
@@ -89,12 +98,11 @@ function useControlCopy(props: DeviceControlProps) {
   const title = () => {
     if (props.following) return t`Spectating`;
     if (props.hostOffline) return t`Paused`;
-    if (!props.online) return t`Offline`;
+    if (disconnected(props)) return t`Offline`;
     return '';
   };
   const detail = () => {
     if (props.hostOffline) return t`${host()} is offline`;
-    if (props.checking) return t`Waiting for the space to sync…`;
     if (!props.online) {
       if (props.following) return t`Reconnect to use this device.`;
       return props.runsRoom === true
@@ -118,8 +126,8 @@ function DeviceNotice(props: DeviceControlProps): JSX.Element {
   const explained = (): boolean =>
     !!(copy.detail() || change() || props.offlineGuests);
   return (
-    <Show when={statusHere() || explained()}>
-      <StackVertical gap="sm" paddingX="md">
+    <Show when={!syncing(props) && (statusHere() || explained())}>
+      <StackVertical gap="sm" paddingX="md" paddingY="sm" justify="center">
         <Show when={statusHere()}>
           <DeviceControlStatus {...props} />
         </Show>
@@ -204,7 +212,10 @@ function TakeControlButton(props: DeviceControlProps): JSX.Element {
 }
 
 function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
+  const { t } = useLingui();
   const copy = useControlCopy(props);
+  const mode = useLayoutMode();
+  const spinnerOnly = () => mode() !== 'wide' && syncing(props);
   return (
     <StackHorizontal
       role="status"
@@ -221,19 +232,19 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
               : 'controlling',
       }}
     >
-      <Show when={copy.title()}>
+      <Show when={!spinnerOnly() && copy.title()}>
         <StackVertical>
           <Badge
             label={copy.title()}
-            intent={waiting(props) ? 'warning' : 'info'}
-            icon={waiting(props) ? WifiOffIcon : EyeIcon}
+            intent={disconnected(props) ? 'warning' : 'info'}
+            icon={disconnected(props) ? WifiOffIcon : EyeIcon}
           />
         </StackVertical>
         <VisuallyHidden>
           {copy.role()}{' '}
           <Show when={props.following}>
             <Show
-              when={props.online}
+              when={props.online || props.checking}
               fallback={<Trans>Reconnect to use this device.</Trans>}
             >
               <Trans>Another device is in control.</Trans>
@@ -241,8 +252,15 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
           </Show>
         </VisuallyHidden>
       </Show>
-      <Show when={props.following}>
+      <Show when={!spinnerOnly() && props.following}>
         <TakeControlButton {...props} />
+      </Show>
+      <Show when={syncing(props)}>
+        <Spinner
+          size="sm"
+          label={t`Waiting for the space to sync…`}
+          dataSet={{ testid: 'space-sync-indicator' }}
+        />
       </Show>
     </StackHorizontal>
   );
@@ -251,13 +269,14 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
 /**
  * Shows which device controls play and lets a spectator take control when
  * the space permits it. On a phone the bar has no room for it, so once there
- * is something to show it moves into the space's session notice.
+ * is something to show it moves into the space's session notice. A sync in
+ * progress stays in the bar as a spinner.
  */
 export function SpaceDeviceControlBar(props: DeviceControlProps): JSX.Element {
   const copy = useControlCopy(props);
   const mode = useLayoutMode();
   return (
-    <Show when={mode() === 'wide' || !copy.title()}>
+    <Show when={mode() === 'wide' || !copy.title() || syncing(props)}>
       <DeviceControlStatus {...props} />
     </Show>
   );
@@ -267,12 +286,17 @@ export function SpaceControlSession(
   props: DeviceControlProps & { readonly children: JSX.Element }
 ): JSX.Element {
   const readOnly = createMemo(() => spaceReadOnly(props));
+  const transient = createMemo(
+    () =>
+      !props.following && !props.hostOffline && (props.checking || props.online)
+  );
   return (
     <SpaceSessionStatusProvider
       following={props.following}
       paused={readOnly() && !!waiting(props)}
       readOnly={readOnly()}
       liveReadOnly={liveReadOnly(props)}
+      transientNotice={transient()}
       toolbar={<SpaceDeviceControlBar {...props} />}
       content={<DeviceNotice {...props} />}
     >

@@ -17,11 +17,11 @@ import {
   userFriendsList,
 } from '@libs/profile-shared-ts/social-result-queries';
 import type { ReactionEmoji } from '@libs/profile-shared-ts/social-types';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
 import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { rowsOrEmpty } from './missing-relation';
+import { isMissingRelation, rowsOrEmpty } from './missing-relation';
 import {
   coreSocialActivitySql,
   emptyItem,
@@ -126,14 +126,53 @@ async function fetchActivitySources(
     readonly canPresence: boolean;
   }
 ) {
-  return Promise.all([
-    db.query(coreSocialActivitySql(userId, flags)),
-    flags.canMatches
-      ? rowsOrEmpty(db, userMatchesSql(userId))
-      : Promise.resolve([]),
-    rowsOrEmpty(db, userLessonsSql(userId)),
-    rowsOrEmpty(db, userPuzzlesSql(userId)),
-  ]);
+  const core = coreSocialActivitySql(userId, flags);
+  const lessons = userLessonsSql(userId);
+  const puzzles = userPuzzlesSql(userId);
+  const matches = flags.canMatches ? userMatchesSql(userId) : null;
+  const matchCte =
+    matches === null ? empty : sql`, match_activity AS (${matches})`;
+  const matchBranch =
+    matches === null
+      ? empty
+      : sql`UNION ALL
+        SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
+          outcome, white_id, black_id, red_id, blue_id
+        FROM match_activity`;
+  try {
+    const rows = await db.query(sql`
+      WITH core_activity AS (${core}),
+        lesson_activity AS (${lessons}),
+        puzzle_activity AS (${puzzles})${matchCte}
+      SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
+        NULL AS game_id, NULL AS lesson_id, NULL AS title,
+        NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+      FROM core_activity
+      UNION ALL
+      SELECT 'lesson', 'lesson', id, created_at, NULL, NULL, game_id, lesson_id, NULL,
+        NULL, NULL, NULL, NULL, NULL
+      FROM lesson_activity
+      UNION ALL
+      SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
+        NULL, NULL, NULL, NULL, NULL
+      FROM puzzle_activity
+      ${matchBranch}
+    `);
+    return [
+      rows.filter((row) => row['activity_source'] === 'core'),
+      rows.filter((row) => row['activity_source'] === 'lesson'),
+      rows.filter((row) => row['activity_source'] === 'puzzle'),
+      rows.filter((row) => row['activity_source'] === 'match'),
+    ] as const;
+  } catch (err) {
+    if (!isMissingRelation(err)) throw err;
+    return Promise.all([
+      db.query(core),
+      rowsOrEmpty(db, lessons),
+      rowsOrEmpty(db, puzzles),
+      matches === null ? [] : rowsOrEmpty(db, matches),
+    ]);
+  }
 }
 
 function compareDescIso(a: ActivityFeedItem, b: ActivityFeedItem): number {
@@ -169,7 +208,7 @@ export const userActivityFeedRunner = implementQuery(userActivityFeed, {
     if (!access.can(PERMISSION.profileViewActivity)) {
       return { restricted: true, items: [] };
     }
-    const [coreRows, matches, lessons, puzzles] = await fetchActivitySources(
+    const [coreRows, lessons, puzzles, matches] = await fetchActivitySources(
       db,
       userId,
       {
@@ -193,25 +232,21 @@ export const userActivityFeedRunner = implementQuery(userActivityFeed, {
   },
 });
 
-function friendRelationOf(
-  fid: string,
-  viewerId: string,
-  sets: {
-    readonly friends: ReadonlySet<string>;
-    readonly outgoing: ReadonlySet<string>;
-    readonly incoming: ReadonlySet<string>;
+function friendRelation(raw: unknown): UserFriendEntry['relation'] {
+  if (
+    raw === 'self' ||
+    raw === 'friend' ||
+    raw === 'outgoing' ||
+    raw === 'incoming' ||
+    raw === 'none'
+  ) {
+    return raw;
   }
-): UserFriendEntry['relation'] {
-  if (fid === viewerId) return 'self';
-  if (sets.friends.has(fid)) return 'friend';
-  if (sets.outgoing.has(fid)) return 'outgoing';
-  if (sets.incoming.has(fid)) return 'incoming';
   return 'none';
 }
 
-function queryUserFriendRows(db: QueryDb, viewerId: string, userId: string) {
-  return Promise.all([
-    db.query(sql`
+function friendListRows(db: QueryDb, userId: string, viewerId: string) {
+  return db.query(sql`
       WITH target_friends AS (
         SELECT user_high AS fid
         FROM friends_friendships
@@ -229,30 +264,44 @@ function queryUserFriendRows(db: QueryDb, viewerId: string, userId: string) {
         SELECT blocker_id AS user_id
         FROM friends_blocks
         WHERE blocked_id = ${viewerId} AND deleted_at IS NULL
+      ),
+      viewer_friends AS (
+        SELECT user_high AS fid
+        FROM friends_friendships
+        WHERE user_low = ${viewerId} AND deleted_at IS NULL
+        UNION
+        SELECT user_low AS fid
+        FROM friends_friendships
+        WHERE user_high = ${viewerId} AND deleted_at IS NULL
+      ),
+      outgoing_requests AS (
+        SELECT DISTINCT to_user_id AS fid
+        FROM friends_requests
+        WHERE from_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
+      ),
+      incoming_requests AS (
+        SELECT DISTINCT from_user_id AS fid
+        FROM friends_requests
+        WHERE to_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
       )
-      SELECT tf.fid, p.username, p.avatar_config
+      SELECT tf.fid, p.username, p.avatar_config,
+        CASE
+          WHEN tf.fid = ${viewerId} THEN 'self'
+          WHEN vf.fid IS NOT NULL THEN 'friend'
+          WHEN outgoing.fid IS NOT NULL THEN 'outgoing'
+          WHEN incoming.fid IS NOT NULL THEN 'incoming'
+          ELSE 'none'
+        END AS relation
       FROM target_friends AS tf
       INNER JOIN profile AS p ON p.id = tf.fid AND p.deleted_at IS NULL
+      LEFT JOIN viewer_friends AS vf ON vf.fid = tf.fid
+      LEFT JOIN outgoing_requests AS outgoing ON outgoing.fid = tf.fid
+      LEFT JOIN incoming_requests AS incoming ON incoming.fid = tf.fid
       WHERE NOT EXISTS (
         SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = p.id
       )
       ORDER BY p.username_norm ASC LIMIT ${USER_FRIENDS_LIST_LIMIT}
-    `),
-    db.query(sql`
-      SELECT user_high AS fid
-      FROM friends_friendships WHERE user_low = ${viewerId} AND deleted_at IS NULL
-      UNION ALL
-      SELECT user_low AS fid
-      FROM friends_friendships WHERE user_high = ${viewerId} AND deleted_at IS NULL
-    `),
-    db.query(sql`
-      SELECT from_user_id, to_user_id FROM friends_requests
-      WHERE from_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
-      UNION
-      SELECT from_user_id, to_user_id FROM friends_requests
-      WHERE to_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
-    `),
-  ]);
+    `);
 }
 
 export const userFriendsListRunner = implementQuery(userFriendsList, {
@@ -262,32 +311,15 @@ export const userFriendsListRunner = implementQuery(userFriendsList, {
     if (!access.can(PERMISSION.profileViewFriends)) {
       return { restricted: true, total: 0, friends: [] };
     }
-    const [friendRows, viewerFriends, pendingReqs] = await queryUserFriendRows(
-      db,
-      viewerId,
-      userId
-    );
-    const sets = {
-      friends: new Set(viewerFriends.map((r) => String(r['fid'] ?? ''))),
-      outgoing: new Set(
-        pendingReqs
-          .filter((r) => String(r['from_user_id'] ?? '') === viewerId)
-          .map((r) => String(r['to_user_id'] ?? ''))
-      ),
-      incoming: new Set(
-        pendingReqs
-          .filter((r) => String(r['to_user_id'] ?? '') === viewerId)
-          .map((r) => String(r['from_user_id'] ?? ''))
-      ),
-    };
+    const friendRows = await friendListRows(db, userId, viewerId);
     const friends: UserFriendEntry[] = friendRows.map((row) => {
-      const fid = String(row['fid'] ?? '');
+      const relation = friendRelation(row['relation']);
       return {
-        userId: fid,
+        userId: String(row['fid'] ?? ''),
         username: writtenText('username', row['username']),
         avatarConfig: row['avatar_config'] ?? null,
-        isMutual: fid !== viewerId && sets.friends.has(fid),
-        relation: friendRelationOf(fid, viewerId, sets),
+        isMutual: relation === 'friend',
+        relation,
         liveSpaceId: null,
         liveSpaceTitle: null,
       };

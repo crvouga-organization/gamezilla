@@ -1,0 +1,51 @@
+import { expect, test } from 'bun:test';
+import { evaluateOpeningStages } from '@libs/app-root-client-ts/evaluate-opening-stages';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+
+async function drain(): Promise<void> {
+  for (let step = 0; step < 4; step++) await Promise.resolve();
+}
+
+function documentNaming(content: string): Document {
+  const page = document.implementation.createHTMLDocument('');
+  const meta = page.createElement('meta');
+  meta.name = 'opening-stages';
+  meta.content = content;
+  page.head.append(meta);
+  return page;
+}
+
+test('every chunk is fetched at once and each is evaluated in its own task, in order', async () => {
+  const page = documentNaming('/vendor.js /opening.js');
+  const time = createHarnessClock();
+  const evaluated: string[] = [];
+  const done = evaluateOpeningStages(page, time.timers, async (url) => {
+    evaluated.push(url);
+  });
+  expect(
+    [...page.querySelectorAll('link[rel="modulepreload"]')].map((link) =>
+      link.getAttribute('href')
+    )
+  ).toEqual(['/vendor.js', '/opening.js']);
+  await drain();
+  expect(evaluated).toEqual(['/vendor.js']);
+  time.clock.advance(0);
+  await drain();
+  expect(evaluated).toEqual(['/vendor.js', '/opening.js']);
+  time.clock.advance(0);
+  await done;
+});
+
+test('a document that names no chunks has nothing to evaluate', async () => {
+  const page = document.implementation.createHTMLDocument('');
+  const evaluated: string[] = [];
+  await evaluateOpeningStages(
+    page,
+    createHarnessClock().timers,
+    async (url) => {
+      evaluated.push(url);
+    }
+  );
+  expect(evaluated).toEqual([]);
+  expect(page.querySelector('link')).toBeNull();
+});

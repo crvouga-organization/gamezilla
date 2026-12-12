@@ -5,6 +5,7 @@ import { createMemo, Show } from 'solid-js';
 import styles from './disc-drop-board.module.css';
 import type { DiscDropBoardProps } from './index';
 
+/** One square of the disc rack: the disc resting there, its fall when it arrives, and the preview, winning and last-move marks. */
 export function DiscCell(props: {
   board: DiscDropBoardProps;
   column: number;

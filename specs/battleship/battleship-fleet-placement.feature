@@ -44,7 +44,8 @@ Feature: Place a Battleship fleet
       Given Alice has placed her carrier horizontally from A1
 
     Scenario: A ship placed onto another ship is refused
-      When Alice places her destroyer vertically from C1
+      Given Alice has placed her battleship horizontally from A3
+      When Alice places her destroyer vertically from C2
       Then Alice is told ships cannot share a cell
       And Alice's destroyer is not placed
 

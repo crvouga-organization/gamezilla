@@ -1,7 +1,7 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { children, Show } from 'solid-js';
 
 export type TopBarCenterAlign = 'start' | 'center' | 'end';
 export type TopBarCenterPosition = 'absolute' | 'flex';
@@ -39,12 +39,11 @@ type SlotsProps = Pick<
 >;
 
 function FlexLayout(props: SlotsProps): JSX.Element {
+  const leading = children(() => props.leading);
   return (
     <>
-      <Show when={props.leading !== undefined}>
-        <div class="box shrink-0 flex-row items-center gap-2">
-          {props.leading}
-        </div>
+      <Show when={leading() !== undefined}>
+        <div class="box shrink-0 flex-row items-center gap-2">{leading()}</div>
       </Show>
       <div
         class={[

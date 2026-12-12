@@ -71,7 +71,7 @@ export const puzzleContentPackItems = defineQuery({
       SELECT i.* FROM puzzle_content_pack_items i
       INNER JOIN puzzle_content_revisions r ON r.id = i.pack_revision_id
       INNER JOIN puzzle_content_publications d ON d.id = r.document_id
-      WHERE r.id = ${revisionId} AND d.published_revision_id IS NOT NULL ORDER BY i.position, i.id
+      WHERE r.id = ${revisionId} AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
     `),
     };
   },

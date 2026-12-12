@@ -26,7 +26,7 @@ import { AppProvidersOuter, AppProvidersSession } from './app-providers';
 import { useAppSubs } from './app-subs-context';
 import { AppThemeProvider } from './app-theme-provider';
 import { BootLoadingShell } from './boot-loading-shell';
-import { OpeningContent, useOpening } from './browser-opening';
+import { OpeningContent, OpeningStage, useOpening } from './browser-opening';
 import { ConnectionNotice } from './connection-notice';
 import {
   type AppHostCapabilities,
@@ -212,17 +212,19 @@ export function ProductApp(props: ProductAppProps): JSX.Element {
             <Show when={host().trackScreenExperience}>
               <ScreenExperience />
             </Show>
-            <ProductAppBody
-              host={host()}
-              openingActive={openingActive}
-              onOpened={() => setOpeningActive(false)}
-            >
-              <ScreenQueryOpening
-                value={() => (openingActive() ? env.timers : null)}
+            <OpeningStage>
+              <ProductAppBody
+                host={host()}
+                openingActive={openingActive}
+                onOpened={() => setOpeningActive(false)}
               >
-                {props.children}
-              </ScreenQueryOpening>
-            </ProductAppBody>
+                <ScreenQueryOpening
+                  value={() => (openingActive() ? env.timers : null)}
+                >
+                  {props.children}
+                </ScreenQueryOpening>
+              </ProductAppBody>
+            </OpeningStage>
           </AppRouterProvider>
         </RootErrorBoundary>
       </AppThemeProvider>

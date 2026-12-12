@@ -132,7 +132,10 @@ function everyGuardHasMutant(): void {
 function registerModelChecks(): void {
   for (const check of checks) {
     test(`${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`, () => {
-      const result = runTlc(check.config);
+      const result = runTlc(
+        check.config,
+        check.expectation === 'pass' ? 'auto' : '1'
+      );
       if ('error' in result) throw new Error(result.error);
       const tail = result.output.slice(-2000);
       if (check.expectation === 'pass') {

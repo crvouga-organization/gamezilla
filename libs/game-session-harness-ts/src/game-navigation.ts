@@ -43,16 +43,21 @@ export const openGameChoice = scenarioAction({
   },
 });
 
+async function closeGameResult(
+  ui: Awaited<ReturnType<typeof actorUi>>
+): Promise<void> {
+  const resultClose = ui.get('game-result-close');
+  if (!(await resultClose.isVisible())) return;
+  await resultClose.tap();
+  await resultClose.expect.hidden();
+}
+
 export const goBackInGame = scenarioAction({
   name: 'goBackInGame',
   act: async (s, actor: string) => {
     const ui = await actorUi(s, actor);
     await bringToFront(s, actor);
-    const resultClose = ui.get('game-result-close');
-    if (await resultClose.isVisible()) {
-      await resultClose.tap();
-      await resultClose.expect.hidden();
-    }
+    await closeGameResult(ui);
     await ui.get(Handles.navBack).tap();
   },
 });
@@ -180,6 +185,7 @@ export const switchSpaceGame = scenarioAction({
       async () => {
         await bringToFront(s, host);
         if (await ui.get(gameTile(s, gameId)).isVisible()) return true;
+        await closeGameResult(ui);
         await ui.get(Handles.navBack).tap();
         return null;
       },

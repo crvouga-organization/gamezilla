@@ -7,12 +7,17 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   SpaceSessionStatusProvider,
   SpaceShell,
+  useSpaceSessionStatus,
 } from '@pkgs/space-ui-client-ts/space-shell';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
+
+const syncSpinner = () =>
+  screen.queryByRole('status', { name: /Waiting for the space to sync/ });
 
 test('only a missing last connection counts, and a missing host invalidates the roster', () => {
   const host = { id: 'host', clientId: 'phone' };
@@ -65,6 +70,85 @@ function renderGuestSession() {
   const disabled = () => screen.getByText('Move').closest('fieldset')?.disabled;
   return { disabled, setOnline, setHostOffline, setChecking, setFollowing };
 }
+
+test('sync checks leave the stage in place and an offline host gets reserved room', () => {
+  const { setChecking, setHostOffline } = renderGuestSession();
+  const reserved = () =>
+    document.querySelector('[data-component="ToastStackReserve"]');
+  setChecking(true);
+  flush();
+  expect(syncSpinner()).toBeTruthy();
+  expect(reserved()).toBeNull();
+  setChecking(false);
+  setHostOffline(true);
+  flush();
+  expect(screen.getByText(/Alice is offline/)).toBeTruthy();
+  expect(reserved()).not.toBeNull();
+});
+
+// regression: space-session-flag-read-halts-screen
+test('a board can read the session flags from an effect as control moves', () => {
+  const time = createHarnessClock();
+  const [following, setFollowing] = createSignal(false);
+  const read: boolean[] = [];
+  function Court(): JSX.Element {
+    const session = useSpaceSessionStatus();
+    createEffect(following, () => {
+      read.push(
+        session?.liveReadOnly === true &&
+          session.following === true &&
+          session.paused !== true
+      );
+    });
+    return <p>Court</p>;
+  }
+  renderWithI18n(() => (
+    <ClockProvider {...time}>
+      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <SpaceControlSession
+          online
+          following={following()}
+          onTakeControl={() => {}}
+        >
+          <Court />
+        </SpaceControlSession>
+      </ThemeProvider>
+    </ClockProvider>
+  ));
+  flush();
+  setFollowing(true);
+  flush();
+  expect(read).toEqual([false, true]);
+});
+
+// regression: space-notice-moves-page-mid-screen
+test('a handoff floats and a reconnect leaves the held room alone', () => {
+  const { setFollowing, setOnline } = renderGuestSession();
+  const room = () =>
+    document.querySelector('[data-component="ToastStackReserve"]');
+  const placement = () =>
+    document
+      .querySelector('[data-component="SpaceSessionNotice"]')
+      ?.getAttribute('data-placement');
+  flush();
+  setFollowing(true);
+  flush();
+  expect(
+    screen.getByRole('button', { name: 'Take over on this device' })
+  ).toBeTruthy();
+  expect(room()).toBeNull();
+  expect(placement()).toBe('above-commands');
+  setFollowing(false);
+  flush();
+  setOnline(false);
+  flush();
+  const held = room();
+  expect(held).not.toBeNull();
+  setOnline(true);
+  flush();
+  expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
+  expect(room()).toBe(held);
+});
 
 test('a guest cannot play while disconnected, checking the host or spectating', () => {
   const { disabled, setOnline, setHostOffline, setChecking, setFollowing } =
@@ -267,3 +351,42 @@ test('the disconnected-guests notice can be closed, and a paused session keeps i
   fireEvent.click(screen.getByTestId('toast-dismiss'));
   expect(screen.queryByText(/Disconnected: AgriculturalYak231/)).toBeNull();
 });
+
+// regression: space-sync-wait-shown-as-toast
+test.each([
+  [390, false],
+  [390, true],
+  [1440, false],
+  [1440, true],
+])(
+  'waiting for the space to sync is a spinner in the bar, never a toast, at %ipx (following %p)',
+  (width, following) => {
+    const time = createHarnessClock();
+    const [checking, setChecking] = createSignal(true);
+    renderWithI18n(() => (
+      <ClockProvider {...time}>
+        <ThemeProvider fixedLayout={{ width, height: 844 }}>
+          <SpaceControlSession
+            online={!checking()}
+            following={following}
+            checking={checking()}
+            onTakeControl={() => {}}
+          >
+            <SpaceShell spaceName="Game" onBack={() => {}}>
+              <button type="button">Move</button>
+            </SpaceShell>
+          </SpaceControlSession>
+        </ThemeProvider>
+      </ClockProvider>
+    ));
+    flush();
+    const toast = () =>
+      document.querySelector('[data-component="SpaceSessionNotice"]');
+    expect(syncSpinner()?.closest('header')).toBeTruthy();
+    expect(toast()).toBeNull();
+    expect(screen.queryByText('Offline')).toBeNull();
+    setChecking(false);
+    flush();
+    expect(syncSpinner()).toBeNull();
+  }
+);

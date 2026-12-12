@@ -25,6 +25,7 @@ import {
 } from './game-frame-status-view';
 import { FrameFacts } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
+import { SessionCoach } from './session-coach';
 import { createRailCommands } from './use-rail-commands';
 
 type Props = FramePlayProps;
@@ -147,6 +148,7 @@ export function FrameResultPlace(
   props: Props & { readonly confirming: boolean }
 ): JSX.Element {
   const rail = createRailCommands();
+  const session = useSpaceSessionStatus();
   return (
     <GameScreen
       screenId="game-session-result"
@@ -173,6 +175,11 @@ export function FrameResultPlace(
           </Show>
         }
         status={<FrameStatusView status={props.status} spokenOnly />}
+        coach={
+          <Show when={!session?.paused}>
+            <SessionCoach {...props} />
+          </Show>
+        }
         primaryAction={<ResultPrimaryAction {...props} />}
         actions={<NextActions {...props} />}
         history={<FrameMovesCard {...props} />}

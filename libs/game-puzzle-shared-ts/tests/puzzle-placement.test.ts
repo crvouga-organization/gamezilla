@@ -28,6 +28,12 @@ describe('placing a linked puzzle', () => {
     );
   });
 
+  test('a new attempt at the linked puzzle never picks another one', () => {
+    expect(
+      decidePuzzlePlacement(args({ linked: 'p1', seed: 2, room: null }))
+    ).toEqual({ kind: 'place', puzzleId: 'p1', armStart: true });
+  });
+
   test('a watcher never places a linked puzzle', () => {
     expect(
       decidePuzzlePlacement(args({ linked: 'linked1', canPick: false }))

@@ -6,6 +6,7 @@ import {
 import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { gameRoomFixture } from '@libs/spaces-shared-ts/game-room.example';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -13,6 +14,7 @@ import type { RelayProps } from './sokoban-relay-board';
 import { RelayView } from './sokoban-relay-screen';
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
+  const mode = useLayoutMode();
   const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
   const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
   let serial = 0;
@@ -56,11 +58,19 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
       </StackVertical>
     );
   }
-  return (
-    <StackHorizontal grow>
+  const clients = () => (
+    <>
       {viewer(0, 'alex')}
       <Show when={props.pair}>{viewer(1, 'bea')}</Show>
-    </StackHorizontal>
+    </>
+  );
+  return (
+    <Show
+      when={mode() === 'wide'}
+      fallback={<StackVertical grow>{clients()}</StackVertical>}
+    >
+      <StackHorizontal grow>{clients()}</StackHorizontal>
+    </Show>
   );
 }
 

@@ -31,6 +31,7 @@ type PresentationOptions = {
   readonly framed?: (intervalMs: number) => void;
   readonly generation: () => string | undefined;
   readonly origin?: () => SimulationOrigin;
+  readonly onDevice?: boolean;
   readonly isReady: () => boolean;
   readonly send: (message: Signal) => string | null;
   readonly subscribeSignal: (receive: (message: Signal) => void) => () => void;
@@ -90,6 +91,7 @@ export function connectSimulationPresentation(options: PresentationOptions) {
     send: options.send,
     measure: options.measure,
     ...(options.origin === undefined ? {} : { origin: options.origin }),
+    ...(options.onDevice === undefined ? {} : { onDevice: options.onDevice }),
   });
   const unsubscribe = options.subscribeSignal((message) => {
     const generation = options.generation();

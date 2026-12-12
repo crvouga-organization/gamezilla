@@ -38,7 +38,7 @@ Feature: One game session across a person's devices
       And Alice's other device is offline with the game session open
       And Bob has resigned the game session
       When Alice makes a move on her offline other device
-      Then Alice's other device says another device controls
+      Then Alice's other device is told taking control needs a connection
       And the finished game session is unchanged
 
   Rule: A handoff changes only the controlling device

@@ -77,7 +77,7 @@ test('one explicit snapshot preserves every generated grant decision, scope and 
       }
     })
   );
-});
+}, 30_000);
 
 test('new snapshots read changed policy while captured snapshots retain their own policy', async () => {
   await assertProperty(

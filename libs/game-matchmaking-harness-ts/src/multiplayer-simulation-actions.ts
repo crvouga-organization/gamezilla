@@ -1,5 +1,21 @@
+import {
+  matchRoomGame,
+  matchRoomTopic,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
+import type { ProductHarness } from '@libs/harness-ts/harness';
+import { multiplayerBoardShown } from './multiplayer-board';
 import { shownBoardPosition } from './multiplayer-review';
+
+async function roomRecordsPlayBegun(
+  s: ProductHarness,
+  actor: string
+): Promise<boolean> {
+  const { gameId } = await multiplayerBoardShown(s, actor);
+  if (gameId === null) return false;
+  const room = await s.harness.roomNode.services.read(matchRoomTopic(gameId));
+  return matchRoomGame(room)?.execution?.started === true;
+}
 
 export const waitForMatchedPlay = scenarioAction({
   name: 'waitForMatchedPlay',
@@ -14,7 +30,8 @@ export const waitForMatchedPlay = scenarioAction({
         if (position === null) return null;
         const state = simulation.codec.decode(position);
         return state !== null &&
-          (simulation.phase?.(state) ?? 'running') === 'running'
+          (simulation.phase?.(state) ?? 'running') === 'running' &&
+          (await roomRecordsPlayBegun(s, actor))
           ? true
           : null;
       },

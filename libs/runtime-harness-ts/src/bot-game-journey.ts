@@ -13,7 +13,6 @@ type BotGame = {
   readonly id: string;
   readonly family?: string;
   readonly seats: 2 | 3 | 4;
-  readonly seatsShown?: false;
   readonly readyControl: string;
 };
 
@@ -21,7 +20,6 @@ const CHOICES: Readonly<Record<string, BotGame>> = {
   Battleship: {
     id: 'battleship',
     seats: 2,
-    seatsShown: false,
     readyControl: 'game-session-board-view-panels',
   },
   'Classic Quoridor': {
@@ -114,13 +112,12 @@ async function observeStartedGame(ui: Driver, game: BotGame): Promise<void> {
     'The chosen game is not under way'
   );
   const seats = ['white', 'black', 'red', 'blue'];
-  const shown = game.seatsShown === false ? 0 : game.seats;
-  for (const side of seats.slice(1, shown))
+  for (const side of seats.slice(1, game.seats))
     await ui.get(`game-session-${side}`).expect.text('Bot', {
       exact: false,
       timeoutMs: JOURNEY_WAIT_MS,
     });
-  for (const side of seats.slice(shown))
+  for (const side of seats.slice(game.seats))
     await ui.get(`game-session-${side}`).expect.hidden();
 }
 

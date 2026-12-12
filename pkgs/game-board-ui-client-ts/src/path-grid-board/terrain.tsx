@@ -43,6 +43,7 @@ function translate(board: Board, cell: number): string {
   return `translate(${p.x} ${p.y})`;
 }
 
+/** The board's walls and bridges, drawn in the path canvas's own coordinates. */
 export function TerrainMarks(props: { board: Board }): JSX.Element {
   return (
     <>
@@ -84,6 +85,7 @@ export function TerrainMarks(props: { board: Board }): JSX.Element {
   );
 }
 
+/** The number of the portal pair on a square, tinted with the path that runs through it; nothing on any other square. */
 export function PortalMark(props: { board: Board; cell: number }): JSX.Element {
   const ink = () => {
     const path = props.board.lines.find(
