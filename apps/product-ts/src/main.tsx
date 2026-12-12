@@ -23,13 +23,10 @@ import {
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import '@pkgs/ui-root-client-ts/application.css';
-import '@pkgs/ui-root-client-ts/fonts';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
+import { renderApplication } from '@pkgs/ui-root-client-ts/workspace-entry';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
 import './polyfill-entry';
-import './styles.css';
 
 const appSubs = deferredModule(() =>
   import('@libs/runtime-shared-ts/app-subs-boot').then((loaded) => {

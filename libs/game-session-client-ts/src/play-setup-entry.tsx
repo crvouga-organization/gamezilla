@@ -7,8 +7,9 @@ import {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { createFrameChoices } from './game-frame-choice';
@@ -21,7 +22,11 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
   return (
     <GameLobbyDock
       status={
-        <P variant="bodyBold" role="status" testId="play-friend-entry-line">
+        <Narrative
+          purpose="instruction"
+          update="event"
+          testId="play-friend-entry-line"
+        >
           <Show
             when={(props.opponents?.length ?? 0) > 0}
             fallback={
@@ -32,7 +37,7 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
           >
             <Trans>Invite someone, or open a table anyone here can join.</Trans>
           </Show>
-        </P>
+        </Narrative>
       }
     >
       <GameActionButton
@@ -114,9 +119,9 @@ export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
           <>
             <Trans>Play with friends</Trans>
             {'\u00a0· '}
-            <Text variant="inherit" testId="play-friend-unrated">
+            <Phrase purpose="citation" testId="play-friend-unrated">
               <Trans>Unrated</Trans>
-            </Text>
+            </Phrase>
           </>
         }
         title={props.title}
@@ -127,9 +132,9 @@ export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
         {(people) => <Opponents {...props} listed={people()} />}
       </Show>
       <Show when={!props.canCreate}>
-        <Notice>
+        <Alert severity="neutral">
           <Trans>Waiting for the host to start a game.</Trans>
-        </Notice>
+        </Alert>
       </Show>
       {props.otherGame}
     </FrameLobbyPage>

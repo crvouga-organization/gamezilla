@@ -9,9 +9,11 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { CopyIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { ContentLoadMore } from './content-load-more';
@@ -36,11 +38,11 @@ function CopyCaption(props: {
       .join(' · ');
   return (
     <StackVertical gap="xs">
-      <Text variant="inherit" tone="default">
+      <Phrase purpose="citation">
         <Show when={props.current}>
-          <Text variant="inherit" tone="tint">
+          <Phrase purpose="citation" meaning="active">
             {t`Editing now`}
-          </Text>
+          </Phrase>
           {' · '}
         </Show>
         {props.copy.conflicted
@@ -54,11 +56,9 @@ function CopyCaption(props: {
             unchecked: t`not checked yet`,
           }[props.copy.validation]
         }
-      </Text>
+      </Phrase>
       <Show when={details() !== ''}>
-        <Text variant="inherit" tone="secondary" lines={2}>
-          {details()}
-        </Text>
+        <Phrase purpose="description">{details()}</Phrase>
       </Show>
     </StackVertical>
   );
@@ -189,7 +189,8 @@ export function ContentCopyConfirm(props: {
   onChoose: () => Promise<void>;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.visible}
       onClose={() => props.onClose()}
       title={

@@ -2,7 +2,8 @@ import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -44,8 +45,8 @@ function InspectorScreen(
     >
       <StackVertical gap="xl">
         <Show when={props.failed}>
-          <ErrorState
-            variant="compact"
+          <Failure
+            scope="section"
             title={<Trans>Synthetic User could not be loaded.</Trans>}
             body={<Trans>Check your connection and try again.</Trans>}
             retry={{ onClick: () => props.onRefresh() }}

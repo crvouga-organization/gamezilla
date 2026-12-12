@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
@@ -14,6 +13,7 @@ import {
   UndoIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import type { JSX } from '@solidjs/web';
@@ -60,12 +60,12 @@ function Tool(props: { action: WordTilesRowAction }): JSX.Element {
 
 function Primary(props: { action: WordTilesRowAction }): JSX.Element {
   return (
-    <Button
-      title={props.action.label}
-      fullWidth
+    <Action
+      scope="step"
+      label={props.action.label}
       disabled={props.action.disabled}
       dataSet={{ testid: props.action.testId, action: props.action.id }}
-      onClick={() => props.action.onPress()}
+      run={() => props.action.onPress()}
     />
   );
 }
@@ -75,14 +75,13 @@ function Secondary(props: {
   onDone: () => void;
 }): JSX.Element {
   return (
-    <Button
-      title={props.action.label}
+    <Action
+      purpose="alternative"
+      label={props.action.label}
       icon={iconOf(props.action.id)}
-      intent="neutral"
-      variant="outline"
       disabled={props.action.disabled}
       dataSet={{ testid: props.action.testId, action: props.action.id }}
-      onClick={() => {
+      run={() => {
         props.action.onPress();
         props.onDone();
       }}

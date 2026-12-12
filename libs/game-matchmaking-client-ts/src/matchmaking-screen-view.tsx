@@ -1,7 +1,8 @@
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import {
@@ -103,7 +104,8 @@ type Props = MatchmakingScreenViewProps;
 /** The resign and abort confirmation, which outlives the screen under it. */
 export function MatchmakingConfirmView(props: Props): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.confirming !== null}
       onClose={() => props.onCloseConfirm()}
       title={
@@ -144,7 +146,6 @@ export function MatchmakingConfirmView(props: Props): JSX.Element {
           <Trans>Game aborted</Trans>
         </Show>
       }
-      variant="destructive"
       submitDataSet={{
         testid: props.leaving ? 'game-back-confirm' : 'multiplayer-confirm',
       }}
@@ -304,14 +305,13 @@ function PlayPlace(
         actionFeedback={
           <Show when={props.error}>
             {(reason) => (
-              <P
-                variant="caption"
-                tone="secondary"
-                role="status"
+              <Narrative
+                purpose="metadata"
+                update="event"
                 testId="multiplayer-error"
               >
                 <Trans>That didn't go through.</Trans> {reason()}
-              </P>
+              </Narrative>
             )}
           </Show>
         }

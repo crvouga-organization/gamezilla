@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -23,7 +24,8 @@ export function StopSpaceConfirmModal(
     props.onSuccess?.();
   };
   return (
-    <MutationModal
+    <Change
+      consequence="delete"
       visible={props.visible}
       onClose={props.onClose}
       title={
@@ -38,15 +40,13 @@ export function StopSpaceConfirmModal(
         </Trans>
       }
       submitLabel={<Trans>Stop space</Trans>}
-      variant="destructive"
-      successCue="delete"
       operation={() => props.operation()}
       onSuccess={onSuccess}
       loadingLabel={<Trans>Stopping space…</Trans>}
       successTitle={<Trans>Space stopped</Trans>}
       successBody={<Trans>Everyone in it is back in Spaces.</Trans>}
       errorTitle={<Trans>Couldn't stop space</Trans>}
-      stackId="stop-space-confirm"
+      taskId="stop-space-confirm"
       submitDataSet={{ testid: Handles.spaceStopConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
     />

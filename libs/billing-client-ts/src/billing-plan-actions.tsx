@@ -1,16 +1,17 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   CreditCardIcon,
   KeyRoundIcon,
   RefreshCwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-root-client-ts/semantic-action';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BillingDeparture } from './billing-departure';
@@ -30,9 +31,9 @@ function useSubscribeButton(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  const button: UseMutationButtonResult = useMutationButton({
+  const button: Operation = useOperation({
     operation: (allowDeparture) => props.actions.subscribe(allowDeparture),
     get disabled() {
       return props.view.notice === 'offline';
@@ -62,9 +63,9 @@ function useSubscribeButton(props: {
 function useManageButton(props: {
   readonly view: BillingView;
   readonly actions: BillingActions;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  const button: UseMutationButtonResult = useMutationButton({
+  const button: Operation = useOperation({
     operation: (allowDeparture) => props.actions.manage(allowDeparture),
     labels: {
       get idle() {
@@ -89,9 +90,9 @@ function useManageButton(props: {
 function useRestoreButton(props: {
   readonly view: BillingView;
   readonly restore: () => Promise<void>;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  return useMutationButton({
+  return useOperation({
     operation: () => props.restore(),
     get disabled() {
       return props.view.notice === 'offline';
@@ -119,12 +120,11 @@ function RestoreButton(props: {
 }): JSX.Element {
   const button = useRestoreButton(props);
   return (
-    <Button
-      {...button.buttonProps}
+    <Action
+      scope="step"
+      purpose="alternative"
+      operation={button}
       icon={RefreshCwIcon}
-      intent="neutral"
-      variant="outline"
-      fullWidth
     />
   );
 }
@@ -152,12 +152,11 @@ function ManageButton(props: {
   const delinquent = (): boolean => props.view.state === 'delinquent';
   return (
     <>
-      <Button
-        {...manage.buttonProps}
+      <Action
+        scope="step"
+        purpose={delinquent() ? 'primary' : 'alternative'}
+        operation={manage}
         icon={CreditCardIcon}
-        intent={delinquent() ? 'primary' : 'neutral'}
-        variant={delinquent() ? 'solid' : 'outline'}
-        fullWidth
         dataSet={{ testid: Handles.billingManage }}
       />
       <BillingDeparture button={manage} />
@@ -185,11 +184,11 @@ export function CheckAgainButton(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Check again`}
+    <Action
+      scope="step"
+      label={t`Check again`}
       icon={RefreshCwIcon}
-      fullWidth
-      onClick={() => props.actions.checkAgain()}
+      run={() => props.actions.checkAgain()}
       dataSet={{ testid: Handles.billingCheckAgain }}
     />
   );
@@ -210,20 +209,20 @@ export function BillingPlanActions(props: {
           <CheckAgainButton actions={props.actions} />
         </Show>
         <Show when={props.view.primary === 'subscribe'}>
-          <Button
-            {...subscribe.buttonProps}
-            fullWidth
+          <Action
+            scope="step"
+            operation={subscribe}
             dataSet={{ testid: Handles.billingSubscribe }}
           />
         </Show>
         <Restoring view={props.view} actions={props.actions} />
         <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
           {(label) => (
-            <Button
-              title={label()}
+            <Action
+              scope="step"
+              label={label()}
               icon={KeyRoundIcon}
-              fullWidth
-              onClick={() => props.actions.unlock()}
+              run={() => props.actions.unlock()}
               dataSet={{ testid: Handles.billingUnlock }}
             />
           )}

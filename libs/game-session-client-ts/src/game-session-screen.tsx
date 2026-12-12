@@ -51,11 +51,11 @@ const views = {
 };
 
 const PEOPLE: FramePeople = {
-  name: (person, bold) => (
+  name: (person, player) => (
     <UserUsername
       profileId={person}
       withAt={false}
-      variant={bold === true ? 'bodyBold' : undefined}
+      purpose={player ? 'player' : 'mention'}
     />
   ),
   avatar: (person, size) => (

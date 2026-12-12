@@ -3,16 +3,16 @@ import type { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import {
   ModalBody,
   ModalButton,
   ModalFooter,
 } from '@pkgs/ui-root-client-ts/modal-parts';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { SocialSignInButton } from '@pkgs/ui-root-client-ts/social-sign-in-button';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { providerName } from './auth-flow-messages';
@@ -31,12 +31,12 @@ export function SignInLinkRequiredContent(props: {
     <>
       <ModalBody>
         <StackVertical gap="md" testId={Handles.authLinkRequired}>
-          <H2 size="label">
+          <Heading purpose="stage">
             <Trans>Connect your accounts?</Trans>
-          </H2>
-          <P tone="secondary">
+          </Heading>
+          <Narrative purpose="explanation">
             {t`An account already uses ${props.link.email}. Sign in to it to add ${newProvider()} as another way to sign in, or keep a separate account.`}
-          </P>
+          </Narrative>
           <Show when={props.link.providers.includes('email')}>
             <ContinueWithEmailButton onClick={props.onContinueWithEmail} />
           </Show>
@@ -50,11 +50,10 @@ export function SignInLinkRequiredContent(props: {
               />
             )}
           </For>
-          <Button
-            title={t`Keep a separate account`}
-            variant="ghost"
-            intent="neutral"
-            onClick={() => props.onSeparate()}
+          <Action
+            purpose="support"
+            label={t`Keep a separate account`}
+            run={() => props.onSeparate()}
             dataSet={{ testid: Handles.authLinkSeparate }}
           />
         </StackVertical>

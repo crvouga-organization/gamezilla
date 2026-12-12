@@ -2,10 +2,10 @@ import type { DraftEditDirection } from '@libs/puzzle-draft-client-ts/draft-edit
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import type { DraftEditHistoryTools } from '@libs/puzzle-draft-client-ts/use-draft-edit-history';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { RedoIcon, UndoIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 
 type HistoryProps = {
@@ -16,7 +16,7 @@ type HistoryProps = {
 
 function useDraftEditStep(props: HistoryProps, direction: DraftEditDirection) {
   const { t } = useLingui();
-  return useMutationButton({
+  return useOperation({
     operation: async () => {
       await props.writer.save();
       if (props.writer.dirty())
@@ -70,20 +70,18 @@ export function ContentDraftHistory(props: HistoryProps): JSX.Element {
   const redo = useDraftEditStep(props, 'redo');
   return (
     <StackHorizontal gap="sm" wrap>
-      <Button
-        {...undo.buttonProps}
-        intent="neutral"
-        variant="ghost"
-        size="sm"
-        startIcon={<UndoIcon size="sm" />}
+      <Action
+        scope="item"
+        purpose="support"
+        operation={undo}
+        icon={UndoIcon}
         dataSet={{ testid: 'content-undo-draft-edit' }}
       />
-      <Button
-        {...redo.buttonProps}
-        intent="neutral"
-        variant="ghost"
-        size="sm"
-        startIcon={<RedoIcon size="sm" />}
+      <Action
+        scope="item"
+        purpose="support"
+        operation={redo}
+        icon={RedoIcon}
         dataSet={{ testid: 'content-redo-draft-edit' }}
       />
     </StackHorizontal>

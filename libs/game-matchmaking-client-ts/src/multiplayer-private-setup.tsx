@@ -7,10 +7,12 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { dynamic, type JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { MultiplayerPrivateSetup } from './use-multiplayer-private-setup';
@@ -36,13 +38,12 @@ function SetupChooser(props: {
         />
       </Show>
       <GameActions>
-        <Button
-          title={<Trans>Random setup</Trans>}
-          variant="outline"
-          intent="neutral"
+        <Action
+          purpose="alternative"
+          label={<Trans>Random setup</Trans>}
           dataSet={{ testid: 'multiplayer-setup-random' }}
           disabled={props.offline}
-          onClick={() => props.setup.random()}
+          run={() => props.setup.random()}
         />
         <GameActionButton
           title={<Trans>Choose this setup</Trans>}
@@ -77,9 +78,9 @@ function SetupStatusLine(props: {
   const allReady = () =>
     multiplayerSides(props.game).every((which) => props.setup.ready(which));
   return (
-    <P
-      variant="bodyBold"
-      role="status"
+    <Narrative
+      purpose="instruction"
+      update="event"
       dataSet={{ testid: 'multiplayer-setup-status' }}
     >
       <Show
@@ -105,7 +106,7 @@ function SetupStatusLine(props: {
           </Show>
         </Show>
       </Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -168,16 +169,19 @@ function MultiplayerSetupReadiness(props: {
             role="listitem"
             dataSet={{ testid: `multiplayer-setup-readiness-${which}` }}
           >
-            <P variant="caption" tone="secondary">
+            <Narrative purpose="metadata">
               {presentation(props.game.fen).sideLabel(which)}
-            </P>
+            </Narrative>
             <Show
               when={props.setup.ready(which)}
               fallback={
-                <Badge intent="neutral" label={<Trans>Getting ready</Trans>} />
+                <Status
+                  meaning="neutral"
+                  label={<Trans>Getting ready</Trans>}
+                />
               }
             >
-              <Badge intent="success" label={<Trans>Ready</Trans>} />
+              <Status meaning="success" label={<Trans>Ready</Trans>} />
             </Show>
           </StackHorizontal>
         )}

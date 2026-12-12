@@ -13,8 +13,9 @@ import {
 } from '@pkgs/ui-root-client-ts/highlighted-text';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -74,11 +75,7 @@ function FriendUserRowName(props: {
   return (
     <Show
       when={ranges().length > 0}
-      fallback={
-        <P variant="body" lines={1}>
-          {props.label}
-        </P>
-      }
+      fallback={<Narrative purpose="participant">{props.label}</Narrative>}
     >
       <HighlightedText
         text={props.label}

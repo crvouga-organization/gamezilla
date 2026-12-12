@@ -1,6 +1,5 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
 import {
   CopyIcon,
@@ -14,8 +13,10 @@ import {
   OverflowMenuButton,
 } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
@@ -41,13 +42,12 @@ function SpaceStartedFact(props: {
   const { t } = useLingui();
   const ago = useRelativeTimeLabel(() => props.at);
   return (
-    <P
-      variant="caption"
-      lines={1}
+    <Narrative
+      purpose="byline"
       testId={SpaceCardTestIds.startedAt(props.spaceId)}
     >
       {t`Started ${ago()}`}
-    </P>
+    </Narrative>
   );
 }
 
@@ -66,14 +66,12 @@ export function SpaceCardFacts(props: {
       <StackHorizontal wrap align="center" gap="sm">
         <Show when={game()} keyed>
           {(title) => (
-            <P
-              variant="caption"
-              tone="default"
-              lines={1}
+            <Narrative
+              purpose="byline"
               testId={SpaceCardTestIds.game(props.space.spaceId)}
             >
               {title}
-            </P>
+            </Narrative>
           )}
         </Show>
         <Show when={startedAt()} keyed>
@@ -110,13 +108,12 @@ function CopySpaceLinkButton(props: {
     );
   };
   return (
-    <Button
-      title={copied() ? t`Copied` : t`Copy link`}
-      size="sm"
-      intent="neutral"
-      variant="ghost"
+    <Action
+      scope="item"
+      purpose="support"
+      label={copied() ? t`Copied` : t`Copy link`}
       icon={CopyIcon}
-      onClick={handleCopy}
+      run={handleCopy}
       dataSet={{ testid: SpaceCardTestIds.copyLink(props.spaceId) }}
     />
   );
@@ -158,26 +155,24 @@ function SpaceCardExitButton(props: {
   return (
     <>
       <Show when={props.flags.showStop}>
-        <Button
-          title={t`Stop`}
-          aria-label={t`Stop space`}
-          size="sm"
-          intent="danger"
-          variant="outline"
+        <Action
+          scope="item"
+          purpose="request-removal"
+          label={t`Stop`}
+          name={t`Stop space`}
           icon={PowerIcon}
-          onClick={() => props.actions?.onStop?.(props.spaceId)}
+          run={() => props.actions?.onStop?.(props.spaceId)}
           dataSet={{ testid: SpaceCardTestIds.stop(props.spaceId) }}
         />
       </Show>
       <Show when={props.flags.showLeave}>
-        <Button
-          title={t`Leave`}
-          aria-label={t`Leave space`}
-          size="sm"
-          intent="danger"
-          variant="outline"
+        <Action
+          scope="item"
+          purpose="request-removal"
+          label={t`Leave`}
+          name={t`Leave space`}
           icon={LogOutIcon}
-          onClick={() => props.actions?.onLeave?.(props.spaceId)}
+          run={() => props.actions?.onLeave?.(props.spaceId)}
           dataSet={{ testid: SpaceCardTestIds.leave(props.spaceId) }}
         />
       </Show>
@@ -216,13 +211,12 @@ export function SpaceCardActionsBar(props: {
             )}
           </Show>
           <Show when={flags().showRename}>
-            <Button
-              title={t`Rename`}
-              size="sm"
-              intent="neutral"
-              variant="ghost"
+            <Action
+              scope="item"
+              purpose="support"
+              label={t`Rename`}
               icon={SquarePenIcon}
-              onClick={() => props.actions?.onRename?.(props.space.spaceId)}
+              run={() => props.actions?.onRename?.(props.space.spaceId)}
               dataSet={{
                 testid: SpaceCardTestIds.rename(props.space.spaceId),
               }}

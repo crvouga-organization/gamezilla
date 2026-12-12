@@ -2,21 +2,15 @@ import type { PerfSnapshot } from '@libs/app-root-shared-ts/types';
 import { EdgeBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 
-type MetricTone = 'good' | 'fair' | 'poor';
+type MetricHealth = 'good' | 'fair' | 'poor';
 
-const TONE: Readonly<Record<MetricTone, ColorTone>> = {
-  good: 'success',
-  fair: 'warning',
-  poor: 'destructive',
-};
-
-function fpsTone(fps: number): MetricTone {
+function fpsHealth(fps: number): MetricHealth {
   if (fps >= 58) return 'good';
   if (fps >= 45) return 'fair';
   return 'poor';
@@ -25,18 +19,25 @@ function fpsTone(fps: number): MetricTone {
 function MetricChip(props: {
   readonly label: string;
   readonly value: string;
-  readonly tone?: MetricTone | undefined;
+  readonly health?: MetricHealth | undefined;
 }): JSX.Element {
   return (
     <StackHorizontal gap="xs" align="baseline">
-      <P variant="footnote">{props.label}</P>
-      <P
-        variant="footnote"
-        numeral
-        tone={props.tone === undefined ? 'default' : TONE[props.tone]}
+      <Narrative purpose="detail">{props.label}</Narrative>
+      <Narrative
+        purpose="measurement"
+        meaning={
+          props.health === 'good'
+            ? 'success'
+            : props.health === 'fair'
+              ? 'warning'
+              : props.health === 'poor'
+                ? 'failure'
+                : undefined
+        }
       >
         {props.value}
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -57,18 +58,10 @@ function ExpandedMetrics(props: {
           <MetricChip label="heap" value={heapLabel()} />
         </StackHorizontal>
         <Show when={props.snap.longestScript}>
-          {(script) => (
-            <P variant="footnote" tone="default" lines={2}>
-              {script()}
-            </P>
-          )}
+          {(script) => <Narrative purpose="detail">{script()}</Narrative>}
         </Show>
         <Show when={props.snap.inpTarget}>
-          {(target) => (
-            <P variant="footnote" lines={2}>
-              {target()}
-            </P>
-          )}
+          {(target) => <Narrative purpose="detail">{target()}</Narrative>}
         </Show>
         <Pressable
           self="start"
@@ -77,9 +70,9 @@ function ExpandedMetrics(props: {
           onPress={() => props.onHide()}
           aria-label="Hide performance monitor"
         >
-          <P variant="footnote" tone="tint">
+          <Narrative purpose="detail" meaning="active">
             {'Hide'}
-          </P>
+          </Narrative>
         </Pressable>
       </StackVertical>
     </StackVertical>
@@ -134,7 +127,7 @@ export function PerfHudOverlayView(
         <MetricChip
           label="FPS"
           value={String(props.snap.fps)}
-          tone={fpsTone(props.snap.fps)}
+          health={fpsHealth(props.snap.fps)}
         />
         <MetricChip label="INP" value={inpLabel()} />
         <MetricChip label="maxLT" value={maxLtLabel()} />

@@ -9,18 +9,17 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
 import { Card } from '@pkgs/ui-root-client-ts/card';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { ArchiveArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Flag, Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
 import {
   Stack,
   StackHorizontal,
   StackVertical,
 } from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useToast } from '@pkgs/ui-root-client-ts/toaster';
 import type { JSX } from '@solidjs/web';
 import { useOwnPrivacySettings } from './use-social-profile';
@@ -37,10 +36,8 @@ function SelectRow(props: {
       gap={{ base: 'sm', sm: 'md' }}
     >
       <StackVertical grow gap="xs">
-        <P variant="label">{props.label}</P>
-        <P variant="caption" tone="secondary">
-          {props.description}
-        </P>
+        <Narrative purpose="label">{props.label}</Narrative>
+        <Narrative purpose="metadata">{props.description}</Narrative>
       </StackVertical>
       {props.control}
     </Stack>
@@ -59,15 +56,16 @@ function VisibilityRow(props: {
       label={props.label}
       description={props.description}
       control={
-        <Select<VisibilityLevel>
+        <Selection<VisibilityLevel>
+          purpose="answer"
           value={props.value}
-          onValueChange={props.onChange}
+          change={props.onChange}
           options={[
             { value: 'everyone', label: t`Everyone` },
             { value: 'friends', label: t`Friends only` },
             { value: 'nobody', label: t`Only me` },
           ]}
-          aria-label={props.label}
+          accessibleName={props.label}
         />
       }
     />
@@ -84,15 +82,14 @@ function ToggleRow(props: {
   return (
     <StackHorizontal justify="between" align="center" gap="md">
       <StackVertical grow gap="xs">
-        <P variant="label">{props.label}</P>
-        <P variant="caption" tone="secondary">
-          {props.description}
-        </P>
+        <Narrative purpose="label">{props.label}</Narrative>
+        <Narrative purpose="metadata">{props.description}</Narrative>
       </StackVertical>
-      <Switch
+      <Flag
+        purpose="setting"
         value={props.checked}
-        onValueChange={props.onChange}
-        aria-label={props.label}
+        change={props.onChange}
+        accessibleName={props.label}
         dataSet={props.testId ? { testid: props.testId } : undefined}
       />
     </StackHorizontal>
@@ -107,9 +104,9 @@ function AccountDiscoverabilityCard(props: {
   return (
     <Card>
       <StackVertical gap="lg">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Account & discoverability</Trans>
-        </H2>
+        </Heading>
         <ToggleRow
           label={t`Private account`}
           description={t`Only approved friends can see your bio, activity, friends list, matches, and stats.`}
@@ -154,16 +151,17 @@ function LocationVisibilityRow(props: {
         </Trans>
       }
       control={
-        <Select<LocationVisibilityLevel>
+        <Selection<LocationVisibilityLevel>
+          purpose="answer"
           value={props.value}
-          onValueChange={props.onChange}
+          change={props.onChange}
           options={[
             { value: 'city', label: t`City, region & country` },
             { value: 'region', label: t`Region & country` },
             { value: 'country', label: t`Country only` },
             { value: 'nobody', label: t`Hidden` },
           ]}
-          aria-label={t`Location visibility`}
+          accessibleName={t`Location visibility`}
         />
       }
     />
@@ -183,9 +181,9 @@ function ProfileVisibilityCard(props: {
   return (
     <Card>
       <StackVertical gap="lg">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Profile & info visibility</Trans>
-        </H2>
+        </Heading>
         <VisibilityRow
           label={t`Profile details`}
           description={t`Location, timezone and play style`}
@@ -239,16 +237,17 @@ function InteractionsCard(props: {
   return (
     <Card>
       <StackVertical gap="lg">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Interactions</Trans>
-        </H2>
+        </Heading>
         <SelectRow
           label={<Trans>Friend requests</Trans>}
           description={<Trans>Control who can send you a friend request</Trans>}
           control={
-            <Select<FriendRequestPolicy>
+            <Selection<FriendRequestPolicy>
+              purpose="answer"
               value={props.settings.friendRequestsPolicy}
-              onValueChange={(friendRequestsPolicy) =>
+              change={(friendRequestsPolicy) =>
                 props.onPatch({ friendRequestsPolicy })
               }
               options={[
@@ -256,7 +255,7 @@ function InteractionsCard(props: {
                 { value: 'friends_of_friends', label: t`Friends of friends` },
                 { value: 'nobody', label: t`Nobody` },
               ]}
-              aria-label={t`Friend requests`}
+              accessibleName={t`Friend requests`}
             />
           }
         />
@@ -266,9 +265,10 @@ function InteractionsCard(props: {
             <Trans>Control who can add or invite you to a space</Trans>
           }
           control={
-            <Select<SpaceInvitePolicy>
+            <Selection<SpaceInvitePolicy>
+              purpose="answer"
               value={props.settings.spaceInvitesPolicy}
-              onValueChange={(spaceInvitesPolicy) =>
+              change={(spaceInvitesPolicy) =>
                 props.onPatch({ spaceInvitesPolicy })
               }
               options={[
@@ -276,7 +276,7 @@ function InteractionsCard(props: {
                 { value: 'friends', label: t`Friends only` },
                 { value: 'nobody', label: t`Nobody` },
               ]}
-              aria-label={t`Space invites`}
+              accessibleName={t`Space invites`}
             />
           }
         />

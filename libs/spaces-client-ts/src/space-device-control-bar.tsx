@@ -2,8 +2,6 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import {
@@ -12,9 +10,13 @@ import {
   EyeIcon,
   WifiOffIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -145,9 +147,9 @@ function DeviceNotice(props: DeviceControlProps): JSX.Element {
             />
             <StackVertical grow shrink>
               <Show when={copy.detail()}>
-                <Text
-                  variant="caption"
-                  tone={props.failed ? 'destructive' : 'secondary'}
+                <Phrase
+                  purpose="annotation"
+                  meaning={props.failed ? 'failure' : 'inactive'}
                   dataSet={
                     props.hostOffline
                       ? { testid: Handles.spaceHostOffline }
@@ -159,17 +161,17 @@ function DeviceNotice(props: DeviceControlProps): JSX.Element {
                     {' '}
                     · <Trans>Reconnecting automatically</Trans>
                   </Show>
-                </Text>
+                </Phrase>
               </Show>
               <Show when={!waiting(props) && change()}>
-                <Text variant="caption" tone="info">
+                <Phrase purpose="annotation" meaning="information">
                   {change()}
-                </Text>
+                </Phrase>
               </Show>
               <Show when={!waiting(props) && props.offlineGuests}>
-                <Text variant="caption" tone="warning">
+                <Phrase purpose="annotation" meaning="warning">
                   <Trans>Disconnected: {props.offlineGuests}</Trans>
-                </Text>
+                </Phrase>
               </Show>
             </StackVertical>
           </StackHorizontal>
@@ -186,14 +188,12 @@ function TakeControlButton(props: DeviceControlProps): JSX.Element {
     <Show
       when={mode() === 'compact' && waiting(props)}
       fallback={
-        <Button
-          title={props.pending ? t`Switching…` : t`Take over`}
-          aria-label={
-            props.pending ? t`Switching…` : t`Take over on this device`
-          }
-          size="sm"
+        <Action
+          scope="item"
+          label={props.pending ? t`Switching…` : t`Take over`}
+          name={props.pending ? t`Switching…` : t`Take over on this device`}
           disabled={!!waiting(props) || props.pending}
-          onClick={props.onTakeControl}
+          run={props.onTakeControl}
           dataSet={{ testid: 'space-use-this-device' }}
         />
       }
@@ -234,9 +234,9 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
     >
       <Show when={!spinnerOnly() && copy.title()}>
         <StackVertical>
-          <Badge
+          <Status
             label={copy.title()}
-            intent={disconnected(props) ? 'warning' : 'info'}
+            meaning={disconnected(props) ? 'warning' : 'info'}
             icon={disconnected(props) ? WifiOffIcon : EyeIcon}
           />
         </StackVertical>
@@ -256,8 +256,8 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
         <TakeControlButton {...props} />
       </Show>
       <Show when={syncing(props)}>
-        <Spinner
-          size="sm"
+        <Loading
+          scope="operation"
           label={t`Waiting for the space to sync…`}
           dataSet={{ testid: 'space-sync-indicator' }}
         />

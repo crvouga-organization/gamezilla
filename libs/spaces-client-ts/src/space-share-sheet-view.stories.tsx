@@ -1,11 +1,10 @@
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { removeSpacePersonCopy } from './remove-space-person-step';
+import { RemoveSpacePersonStep } from './remove-space-person-step';
 import type { SharingExampleProps } from './space-management.example';
 import { SharingExample } from './space-management.example';
 import { withSpaceScreenBehind } from './space-screen-behind.example';
@@ -51,14 +50,11 @@ function RemovingJordan(props: {
   return (
     <>
       <SharingExample {...props.args} addPeople={addPeople()} />
-      <MutationModal
+      <RemoveSpacePersonStep
         visible
-        stackId="remove-space-person"
-        {...removeSpacePersonCopy({
-          name: JORDAN.name,
-          onClose: fn(),
-          operation: fn(() => Promise.resolve()),
-        })}
+        name={JORDAN.name}
+        onClose={fn()}
+        operation={fn(() => Promise.resolve())}
       />
     </>
   );

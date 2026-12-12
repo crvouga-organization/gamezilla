@@ -2,11 +2,12 @@ import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
-  EmptyState,
+  Empty,
   type EmptyStateAction,
-} from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+  Failure,
+  Loading,
+} from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 
@@ -40,7 +41,8 @@ function SpaceLimitWithWayToSpaces(props: {
       : { label: action.label, onClick: () => action.onPress() };
   };
   return (
-    <EmptyState
+    <Empty
+      scope="page"
       icon={props.denial.icon}
       title={props.denial.title}
       body={props.denial.body}
@@ -59,7 +61,7 @@ function Opening(props: MultiplayerLinkScreenViewProps): JSX.Element {
       breadcrumbs={[{ name: <Trans>Multiplayer</Trans> }]}
       dataSet={{ testid: 'multiplayer-link-screen' }}
     >
-      <Switch fallback={<LoadingState />}>
+      <Switch fallback={<Loading scope="page" />}>
         <Match when={props.status === 'limited' ? props.denial : undefined}>
           {(denial) => (
             <SpaceLimitWithWayToSpaces
@@ -69,7 +71,8 @@ function Opening(props: MultiplayerLinkScreenViewProps): JSX.Element {
           )}
         </Match>
         <Match when={props.status === 'failed'}>
-          <ErrorState
+          <Failure
+            scope="page"
             title={t`Couldn’t open multiplayer`}
             body={t`Your space didn’t open this time. Nothing you had is lost. Try again, or go to Spaces.`}
             retry={{
@@ -103,7 +106,8 @@ export function MultiplayerLinkScreenView(
       fallback={<Opening {...props} />}
     >
       <ContentScreen screenId="multiplayer-link-unavailable" breadcrumbs={[]}>
-        <ErrorState
+        <Failure
+          scope="page"
           title={<Trans>This game is unavailable.</Trans>}
           body={
             <Trans>

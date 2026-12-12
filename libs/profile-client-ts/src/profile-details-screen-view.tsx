@@ -1,20 +1,19 @@
 import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Card } from '@pkgs/ui-root-client-ts/card';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { CompassIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
+import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -25,28 +24,6 @@ type LocationFields = {
   readonly hasCoords: boolean;
 };
 
-function LabeledTextInput(props: {
-  readonly label: string;
-  readonly value: string;
-  readonly placeholder: string;
-  readonly onChange: (v: string) => void;
-  readonly testId?: string | undefined;
-}): JSX.Element {
-  return (
-    <FormField label={props.label}>
-      {(c) => (
-        <TextInput
-          id={c.id}
-          value={props.value}
-          onChangeText={props.onChange}
-          placeholder={props.placeholder}
-          dataSet={props.testId ? { testid: props.testId } : undefined}
-        />
-      )}
-    </FormField>
-  );
-}
-
 function AddressFieldsGroup(props: {
   readonly fields: LocationFields;
   readonly onChange: (patch: Partial<LocationFields>) => void;
@@ -56,27 +33,30 @@ function AddressFieldsGroup(props: {
   return (
     <>
       <Grid columns={2} gap="sm">
-        <LabeledTextInput
+        <Field
+          meaning="text"
           label={t`City`}
           value={f().city}
           placeholder={t`San Francisco`}
-          onChange={(city) => props.onChange({ city })}
-          testId="profile-city-input"
+          onEdit={(city) => props.onChange({ city })}
+          dataSet={{ testid: 'profile-city-input' }}
         />
-        <LabeledTextInput
+        <Field
+          meaning="text"
           label={t`State / Region`}
           value={f().region}
           placeholder={t`California`}
-          onChange={(region) => props.onChange({ region })}
-          testId="profile-region-input"
+          onEdit={(region) => props.onChange({ region })}
+          dataSet={{ testid: 'profile-region-input' }}
         />
       </Grid>
-      <LabeledTextInput
+      <Field
+        meaning="text"
         label={t`Country`}
         value={f().country}
         placeholder={t`United States`}
-        onChange={(country) => props.onChange({ country })}
-        testId="profile-country-input"
+        onEdit={(country) => props.onChange({ country })}
+        dataSet={{ testid: 'profile-country-input' }}
       />
     </>
   );
@@ -85,34 +65,32 @@ function AddressFieldsGroup(props: {
 function LocationCard(props: {
   readonly fields: LocationFields;
   readonly onChange: (patch: Partial<LocationFields>) => void;
-  readonly capture: UseMutationButtonResult;
+  readonly capture: Operation;
   readonly onClearGeo: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Card>
       <StackVertical gap="md">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Location</Trans>
-        </H2>
-        <P variant="caption" tone="secondary">
+        </Heading>
+        <Narrative purpose="metadata">
           <Trans>Your coordinates stay private.</Trans>
-        </P>
+        </Narrative>
         <AddressFieldsGroup fields={props.fields} onChange={props.onChange} />
         <StackHorizontal wrap gap="sm" align="center">
-          <Button
-            {...props.capture.buttonProps}
-            intent="neutral"
-            variant="outline"
+          <Action
+            purpose="alternative"
+            operation={props.capture}
             icon={CompassIcon}
             dataSet={{ testid: 'profile-use-geolocation' }}
           />
           <Show when={props.fields.hasCoords}>
-            <Button
-              title={t`Clear coordinates`}
-              intent="neutral"
-              variant="ghost"
-              onClick={props.onClearGeo}
+            <Action
+              purpose="support"
+              label={t`Clear coordinates`}
+              run={props.onClearGeo}
             />
           </Show>
         </StackHorizontal>
@@ -129,13 +107,14 @@ function GamingCard(props: {
   return (
     <Card>
       <StackVertical gap="md">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Gaming & recommendations</Trans>
-        </H2>
-        <Select<PlayStyle | ''>
+        </Heading>
+        <Selection<PlayStyle | ''>
+          purpose="answer"
           label={t`Play style`}
           value={props.playStyle}
-          onValueChange={props.onPlayStyle}
+          change={props.onPlayStyle}
           options={[
             { value: '', label: t`Not specified` },
             { value: 'casual', label: t`Casual` },
@@ -179,11 +158,9 @@ export type ProfileDetailsScreenViewProps = {
   readonly onSave: () => Promise<void>;
 };
 
-function useCaptureButton(
-  props: ProfileDetailsScreenViewProps
-): UseMutationButtonResult {
+function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
   const { t } = useLingui();
-  return useMutationButton({
+  return useOperation({
     operation: () => props.onCaptureLocation(),
     labels: {
       idle: t`Use current location`,
@@ -198,11 +175,9 @@ function useCaptureButton(
   });
 }
 
-function useSaveButton(
-  props: ProfileDetailsScreenViewProps
-): UseMutationButtonResult {
+function useSaveButton(props: ProfileDetailsScreenViewProps): Operation {
   const { t } = useLingui();
-  return useMutationButton({
+  return useOperation({
     operation: () => props.onSave(),
     labels: {
       idle: t`Save details`,
@@ -234,10 +209,9 @@ export function ProfileDetailsScreenView(
       ]}
       width="list"
       footer={
-        <Button
-          {...save.buttonProps}
-          size="lg"
-          fullWidth
+        <Action
+          scope="step"
+          operation={save}
           dataSet={{ testid: 'profile-details-save' }}
         />
       }

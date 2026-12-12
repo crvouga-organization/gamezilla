@@ -1,6 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import {
   ArchiveArt,
   FriendsArt,
@@ -11,8 +10,9 @@ import {
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -46,7 +46,7 @@ function IdentityChoices(props: ProfileEditScreenViewProps): JSX.Element {
         value={
           <Switch>
             <Match when={props.status === 'loading'}>
-              <Spinner size="sm" />
+              <Loading scope="operation" />
             </Match>
             <Match when={props.status === 'ready' && props.identity}>
               {(person) => (
@@ -54,7 +54,7 @@ function IdentityChoices(props: ProfileEditScreenViewProps): JSX.Element {
                   profileId={person().profileId}
                   username={person().username}
                   isBot={person().isBot}
-                  numberOfLines={1}
+                  purpose="account"
                 />
               )}
             </Match>
@@ -71,7 +71,7 @@ function IdentityChoices(props: ProfileEditScreenViewProps): JSX.Element {
         value={
           <Switch>
             <Match when={props.status === 'loading'}>
-              <Spinner size="sm" />
+              <Loading scope="operation" />
             </Match>
             <Match when={props.status === 'ready' && props.identity}>
               {(person) => (
@@ -140,16 +140,16 @@ export function ProfileEditScreenView(
       ]}
     >
       <IdentityChoices {...props} />
-      <ToastStack persistent>
+      <Alerts scope="page" lifetime="condition">
         <Show when={props.status === 'failed'}>
-          <ErrorState
-            variant="compact"
+          <Failure
+            scope="section"
             title={<Trans>Your profile could not be loaded</Trans>}
             body={<Trans>Check your connection and try again.</Trans>}
             retry={{ onClick: props.onRetry }}
           />
         </Show>
-      </ToastStack>
+      </Alerts>
       <SocialChoices {...props} />
       <MenuSection title={<Trans>Account data</Trans>}>
         <MenuRow

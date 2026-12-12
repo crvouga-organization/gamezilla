@@ -3,16 +3,17 @@ import { puzzleFeedHasNarrowingFilters } from '@libs/game-puzzle-shared-ts/feed-
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { PlayIcon, WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
   SearchArt,
   TimeControlArt,
 } from '@pkgs/ui-root-client-ts/illustration';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { PuzzleFeedSettingsView } from './puzzle-feed-settings-view';
@@ -33,12 +34,12 @@ function ExhaustedBody(props: { config: PuzzleFeedConfig }): JSX.Element {
       }
     >
       <Match when={isEmptyForNoFailedAttempts(props.config)}>
-        <Text variant="inherit" testId="chess-puzzle-empty-pool-no-failed">
+        <Phrase purpose="citation" testId="chess-puzzle-empty-pool-no-failed">
           <Trans>
             You have no failed puzzles yet. Puzzles you fail show here to try
             again.
           </Trans>
-        </Text>
+        </Phrase>
       </Match>
       <Match when={puzzleFeedHasNarrowingFilters(props.config)}>
         <Trans>
@@ -52,7 +53,8 @@ function ExhaustedBody(props: { config: PuzzleFeedConfig }): JSX.Element {
 
 function ExhaustedState(props: PuzzleSetupViewProps): JSX.Element {
   return (
-    <EmptyState
+    <Empty
+      scope="page"
       icon={SearchArt}
       title={<Trans>No puzzles match your feed</Trans>}
       body={<ExhaustedBody config={props.feed.config} />}
@@ -73,7 +75,8 @@ function StatusState(props: PuzzleSetupViewProps): JSX.Element {
   return (
     <Switch>
       <Match when={props.stage === 'offline'}>
-        <EmptyState
+        <Empty
+          scope="page"
           icon={WifiOffIcon}
           title={<Trans>You're offline</Trans>}
           body={
@@ -98,24 +101,23 @@ function StatusState(props: PuzzleSetupViewProps): JSX.Element {
 function StartButton(props: PuzzleSetupViewProps): JSX.Element {
   return (
     <StackVertical gap="sm">
-      <Button
-        title={<Trans>Solve puzzles</Trans>}
+      <Action
+        scope="step"
+        label={<Trans>Solve puzzles</Trans>}
         icon={PlayIcon}
-        fullWidth
-        loading={props.stage === 'loading'}
+        pending={props.stage === 'loading'}
         disabled={props.stage !== 'ready'}
-        onClick={() => props.onStart()}
+        run={() => props.onStart()}
         dataSet={{ testid: Handles.chessPuzzleStart }}
       />
       <Show when={props.allowanceLabel.length > 0}>
-        <P
-          variant="caption"
-          tone="secondary"
-          align="center"
+        <Narrative
+          purpose="guidance"
+          meaning="inactive"
           testId="chess-puzzle-remaining-today"
         >
           {props.allowanceLabel}
-        </P>
+        </Narrative>
       </Show>
     </StackVertical>
   );
@@ -140,7 +142,8 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
         <Show
           when={props.stage !== 'waiting'}
           fallback={
-            <EmptyState
+            <Empty
+              scope="page"
               icon={TimeControlArt}
               title={<Trans>Waiting for the host</Trans>}
               body={<Trans>The host hasn't started a puzzle yet.</Trans>}

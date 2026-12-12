@@ -2,12 +2,13 @@ import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view
 import type { SyntheticPopulationOverview } from '@libs/synthetic-population-shared-ts/population-views';
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import { DataTable } from '@pkgs/ui-root-client-ts/data-table';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -74,16 +75,16 @@ function HealthBadge(props: { health: WorkerHealth }): JSX.Element {
     ];
   return (
     <StackHorizontal gap="xs">
-      <Badge
+      <Status
+        subject="participant"
         label={label()}
-        intent={
+        meaning={
           props.health === 'ready'
             ? 'success'
             : props.health === 'draining'
               ? 'warning'
               : 'destructive'
         }
-        size="sm"
       />
     </StackHorizontal>
   );
@@ -98,7 +99,7 @@ function useIdentityWorkerColumns(): readonly TableColumn<WorkerRow>[] {
       header: t`Worker`,
       primary: true,
       sortValue: (row) => row.id,
-      render: (row) => <Text variant="mono">{row.id}</Text>,
+      render: (row) => <Phrase purpose="identifier">{row.id}</Phrase>,
     },
     {
       key: 'health',

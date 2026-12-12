@@ -6,7 +6,8 @@ import {
   OVERLAY_PORTAL_Z_INDEX,
   OverlayPortalProvider,
 } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastProvider, useToast } from '@pkgs/ui-root-client-ts/toaster';
@@ -34,17 +35,17 @@ export type BugReportSurfaceViewProps = BugReportFormViewProps & {
 export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
   const form = omit(props, 'visible');
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="form"
       visible={props.visible}
       onClose={form.onClose}
       title={FORM.title}
-      size="medium"
-      stackId="bug-report"
+      taskId="bug-report"
       dataSet={{ testid: 'bug-report' }}
       closeDataSet={{ testid: 'bug-report-close' }}
     >
       <BugReportFormView {...form} />
-    </ResponsiveSurface>
+    </Surface>
   );
 }
 

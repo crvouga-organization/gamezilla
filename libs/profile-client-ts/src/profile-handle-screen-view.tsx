@@ -7,9 +7,10 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Card } from '@pkgs/ui-root-client-ts/card';
 import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId } from 'solid-js';
 import {
@@ -72,26 +73,27 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
   return (
     <Card>
       <StackVertical gap="sm">
-        <TextInput
+        <Field
+          meaning="username"
           label={<Trans>Username</Trans>}
-          aria-label={t`Username`}
-          aria-describedby={rulesId}
-          startAdornment={<Text tone="secondary">@</Text>}
+          describedBy={rulesId}
           value={props.value}
-          onChangeText={(value) => props.onValueChange(value)}
+          onEdit={(value) => props.onValueChange(value)}
           error={props.hints.error()}
-          helperText={props.hints.helperText()}
+          help={props.hints.helperText()}
           placeholder={t`your_handle`}
-          autocapitalize="none"
-          autocorrect="off"
           dataSet={{ testid: Handles.profileUsernameInput }}
         />
-        <P id={rulesId} variant="caption" testId="profile-username-rules">
+        <Narrative
+          purpose="annotation"
+          testId="profile-username-rules"
+          id={rulesId}
+        >
           <Trans>
             {USERNAME_MIN_LENGTH} to {USERNAME_MAX_LENGTH} letters, numbers or
             _. Saved in lowercase.
           </Trans>
-        </P>
+        </Narrative>
       </StackVertical>
       <UsernameChangeFeedbackView change={props.usernameChange} />
     </Card>

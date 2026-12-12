@@ -3,9 +3,9 @@ import {
   CONTENT_EDGE_PADDING_STEP,
   useContentEdgePadding,
 } from '@pkgs/ui-root-client-ts/content-edge-padding';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { ScreenLargeTitle } from '@pkgs/ui-root-client-ts/screen-large-title';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { ScreenTitleScrollProps } from '@pkgs/ui-root-client-ts/use-screen-title-scroll';
 import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -64,7 +64,7 @@ export function CatalogDetail(props: CatalogDetailProps): JSX.Element {
       <Show
         when={known()}
         fallback={
-          <EmptyState title={t`Item not found`} body={notFoundBody()} />
+          <Empty scope="page" title={t`Item not found`} body={notFoundBody()} />
         }
       >
         <ScrollView

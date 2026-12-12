@@ -1,9 +1,10 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { ProductHarnessPubSubNode } from '@pkgs/harness-console-shared-ts/ports';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { For, Show } from 'solid-js';
 import { InspectorRow, InspectorSection } from './inspector-row';
 import { createLiveReading, subscribeWithPolling } from './live-reading';
@@ -28,8 +29,8 @@ export function ProductHarnessPubSubTopicsPane(props: {
       when={stats().length > 0}
       fallback={
         <StackVertical grow padding="sm">
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             title="No topics"
             body="Subscribed topics across pubsub peers will appear here."
           />
@@ -44,12 +45,12 @@ export function ProductHarnessPubSubTopicsPane(props: {
                 label={row.topic}
                 trailing={
                   <>
-                    <P variant="footnote" numeral>
+                    <Narrative purpose="measurement">
                       {`${row.subscriberCount} sub`}
-                    </P>
-                    <P variant="footnote" numeral>
+                    </Narrative>
+                    <Narrative purpose="measurement">
                       {`${row.instanceCount} peer`}
-                    </P>
+                    </Narrative>
                   </>
                 }
               />

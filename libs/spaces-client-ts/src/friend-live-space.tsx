@@ -1,11 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { openSpaceDetail } from './space-routes';
@@ -52,9 +54,9 @@ export function FriendLiveSpaceStatusView(
   return (
     <StackHorizontal align="center" gap="xs">
       <StatusDot status="online" size={STATUS_DOT_SIZE} />
-      <P variant="caption" lines={1}>
+      <Narrative purpose="byline">
         <FriendLiveSpaceWhat {...props} />
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -79,17 +81,15 @@ export function FriendLiveSpaceJoinView(props: {
   readonly prominent?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Button
-      title={
+    <Action
+      scope="turn"
+      purpose={props.prominent === true ? 'primary' : 'alternative'}
+      label={
         <Show when={props.action === 'open'} fallback={<Trans>Join</Trans>}>
           <Trans>Open</Trans>
         </Show>
       }
-      intent={props.prominent === true ? 'primary' : 'neutral'}
-      variant={props.prominent === true ? 'solid' : 'outline'}
-      size={props.prominent === true ? 'md' : 'sm'}
-      flex={props.prominent === true ? 1 : undefined}
-      onClick={() => props.onPress()}
+      run={() => props.onPress()}
       dataSet={
         props.hostAccountId === undefined
           ? undefined
@@ -162,7 +162,10 @@ export function FriendLiveSpaceJoin(props: {
       when={friend.live()?.spaceId}
       keyed
       fallback={
-        <Show when={!friend.isLoading()} fallback={<Spinner size="sm" />}>
+        <Show
+          when={!friend.isLoading()}
+          fallback={<Loading scope="operation" />}
+        >
           {props.fallback}
         </Show>
       }

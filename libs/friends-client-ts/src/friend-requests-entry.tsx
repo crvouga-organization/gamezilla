@@ -1,7 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {
@@ -34,12 +34,7 @@ export function FriendRequestsEntryView(props: {
         <MenuRow
           title={<Trans>Friend requests</Trans>}
           value={
-            <Badge
-              label={String(count())}
-              intent="brand"
-              tone="solid"
-              size="sm"
-            />
+            <Status subject="count" label={String(count())} meaning="brand" />
           }
           expanded={expanded()}
           onClick={() => setExpanded((now) => !now)}

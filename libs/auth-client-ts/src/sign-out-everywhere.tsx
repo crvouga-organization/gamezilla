@@ -2,7 +2,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { LogOutIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 
 const ROW_ICON_SIZE = 'md';
@@ -37,7 +38,8 @@ export function SignOutEverywhereConfirm(props: {
   readonly onConfirm: () => Promise<void>;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.confirming}
       onClose={() => props.onClose()}
       title={<Trans>Sign out of all devices?</Trans>}
@@ -48,7 +50,6 @@ export function SignOutEverywhereConfirm(props: {
         </Trans>
       }
       submitLabel={<Trans>Sign out everywhere</Trans>}
-      variant="destructive"
       operation={() => props.onConfirm()}
       loadingLabel={<Trans>Signing out…</Trans>}
       successTitle={<Trans>Signed out everywhere</Trans>}

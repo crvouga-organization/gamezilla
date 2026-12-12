@@ -6,8 +6,8 @@ import {
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 
@@ -130,12 +130,12 @@ export function SyntheticPopulationConfiguration(props: {
       <StackVertical padding="lg" gap="lg">
         <For each={[...numericFields, 'preferredVersion'] as const}>
           {(field) => (
-            <TextInput
+            <Field
+              meaning={field === 'preferredVersion' ? 'text' : 'number'}
               label={labels[field]}
-              type={field === 'preferredVersion' ? 'text' : 'number'}
               value={props.fields[field]}
               error={outOfBounds(field, props.fields[field])}
-              onChangeText={(value) => props.change(field, value)}
+              onEdit={(value) => props.change(field, value)}
               dataSet={{
                 testid:
                   field === 'desired'

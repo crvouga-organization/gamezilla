@@ -3,14 +3,16 @@ import { GameModeCard } from '@pkgs/game-ui-client-ts/game-lobby';
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge, HostBadge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { HostStatus, Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
@@ -43,15 +45,14 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   return (
     <>
       <Show when={props.seat.host}>
-        <HostBadge
-          size="sm"
+        <HostStatus
           dataSet={{ testid: `game-session-${props.seat.side}-host` }}
         />
       </Show>
       <Show when={props.seat.visiting}>
-        <Badge
-          intent="info"
-          size="sm"
+        <Status
+          subject="participant"
+          meaning="info"
           label={<Trans>You · guest</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-you` }}
         />
@@ -68,23 +69,21 @@ function SeatFacts(props: {
     <StackHorizontal gap="sm" align="center" wrap>
       <StackHorizontal gap="sm" align="center">
         <Show when={props.versus}>
-          <Text variant="caption" tone="secondary">
+          <Phrase purpose="metadata">
             <Trans>vs</Trans>
-          </Text>
+          </Phrase>
         </Show>
         <GameSeatSwatch look={props.seat.swatch} />
-        <Text variant="caption" lines={1}>
-          {props.seat.sideLabel}
-        </Text>
+        <Phrase purpose="byline">{props.seat.sideLabel}</Phrase>
       </StackHorizontal>
       <Show when={props.seat.clock}>
         {(clock) => (
-          <Text
-            variant="caption"
+          <Phrase
+            purpose="annotation"
             testId={`game-session-${props.seat.side}-clock`}
           >
             · {clock().value}
-          </Text>
+          </Phrase>
         )}
       </Show>
     </StackHorizontal>
@@ -96,23 +95,27 @@ function SeatState(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   return (
     <Switch>
       <Match when={showsReadiness(props.seat) && props.seat.ready}>
-        <Badge intent="success" tone="solid" label={<Trans>Ready</Trans>} />
+        <Status
+          subject="progress"
+          meaning="success"
+          label={<Trans>Ready</Trans>}
+        />
       </Match>
       <Match when={showsReadiness(props.seat)}>
-        <Badge intent="neutral" label={<Trans>Not ready</Trans>} />
+        <Status meaning="neutral" label={<Trans>Not ready</Trans>} />
       </Match>
       <Match when={kind() === 'invitation'}>
-        <Badge
-          intent="warning"
+        <Status
+          meaning="warning"
           label={<Trans>Invited</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-invited` }}
         />
       </Match>
       <Match when={kind() === 'open'}>
-        <Badge intent="brand" label={<Trans>Open</Trans>} />
+        <Status meaning="brand" label={<Trans>Open</Trans>} />
       </Match>
       <Match when={kind() === 'bot'}>
-        <Badge intent="neutral" label={<Trans>Bot</Trans>} />
+        <Status meaning="neutral" label={<Trans>Bot</Trans>} />
       </Match>
     </Switch>
   );
@@ -148,9 +151,8 @@ function SeatRow(
       }
       title={
         <StackHorizontal minHeight="row" gap="sm" align="start">
-          <Text
-            variant="inherit"
-            lines={1}
+          <Phrase
+            purpose="participant"
             testId={`game-session-${side()}-person`}
           >
             <FrameHolderName
@@ -158,7 +160,7 @@ function SeatRow(
               plainName={props.seat.plainName}
               people={props.people}
             />
-          </Text>
+          </Phrase>
           <StackHorizontal gap="sm" align="center">
             <SeatTags seat={props.seat} />
           </StackHorizontal>
@@ -183,19 +185,23 @@ function OwnInvitation(
   return (
     <Show when={props.seat.invitation?.mine ? props.seat.invitation : null}>
       {(invitation) => (
-        <Notice tone="info">
+        <Alert severity="info">
           <StackVertical gap="md">
-            <P role="status" testId={`game-session-${side()}-invitation`}>
+            <Narrative
+              purpose="body"
+              update="event"
+              testId={`game-session-${side()}-invitation`}
+            >
               <FramePersonName
                 person={invitation().inviter}
                 plainName={invitation().inviterName}
                 people={props.people}
-                bold
+                player
               />{' '}
               <Trans>invites you to play {props.seat.sideLabel}.</Trans>
-            </P>
+            </Narrative>
           </StackVertical>
-        </Notice>
+        </Alert>
       )}
     </Show>
   );
@@ -242,9 +248,9 @@ function PrivateSetupStatus(props: {
   readonly complete: boolean;
 }): JSX.Element {
   return (
-    <Text
-      variant="inherit"
-      role="status"
+    <Phrase
+      purpose="citation"
+      update="event"
       dataSet={{ testid: 'game-session-setup-status' }}
     >
       <Show
@@ -261,7 +267,7 @@ function PrivateSetupStatus(props: {
           complete<VisuallyHidden>.</VisuallyHidden>
         </Trans>
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -304,9 +310,9 @@ function LobbyMode(props: Props & { readonly setup: FrameSetup }): JSX.Element {
         <>
           <Trans>Play with friends</Trans>
           {'\u00a0· '}
-          <Text variant="inherit" testId="game-session-unrated">
+          <Phrase purpose="citation" testId="game-session-unrated">
             <Trans>Unrated</Trans>
-          </Text>
+          </Phrase>
           <Show when={props.setup.options?.clock == null}>
             {'\u00a0· '}
             <FrameClockWords
@@ -429,12 +435,10 @@ export function PlayFriendSetupPlace(props: FriendSetupProps): JSX.Element {
       <FriendAgreed {...props} onArrange={() => setArranging(true)} />
       <Show when={props.play.canCancel}>
         <GameActions sizing="fill">
-          <Button
-            title={<Trans>Cancel game</Trans>}
-            variant="ghost"
-            intent="danger"
-            size="md"
-            onClick={() => props.onConfirm('cancel')}
+          <Action
+            purpose="request-removal"
+            label={<Trans>Cancel game</Trans>}
+            run={() => props.onConfirm('cancel')}
             dataSet={{ testid: 'game-session-cancel' }}
           />
         </GameActions>
@@ -450,9 +454,9 @@ export function PlayFriendSetupPlace(props: FriendSetupProps): JSX.Element {
         }
       >
         {(text) => (
-          <P tone="secondary" testId="game-session-viewer">
+          <Narrative purpose="explanation" testId="game-session-viewer">
             {text()}
-          </P>
+          </Narrative>
         )}
       </Show>
       <Show when={props.setup.privateSetup}>

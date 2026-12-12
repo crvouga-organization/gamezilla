@@ -1,19 +1,23 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Card } from '@pkgs/ui-root-client-ts/card';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
 import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import type { SpaceCardData } from './space-card-view';
@@ -91,10 +95,10 @@ function JoinGuestsLine(props: {
     return '';
   };
   return (
-    <P variant="caption" align="center" lines={2} testId="space-join-guests">
+    <Narrative purpose="turn" testId="space-join-guests">
       <NameText name={nameOf(ordered()[0])} />
       <Show when={rest() !== ''}> {rest()}</Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -111,7 +115,7 @@ function SpaceJoinWhoIsHere(props: {
   };
   return (
     <StackVertical gap="sm" align="center">
-      <Text variant="label">{count()}</Text>
+      <Phrase purpose="label">{count()}</Phrase>
       <StackVertical gap="sm" align="center">
         <AvatarGroup
           size={JOIN_FACE_SIZE}
@@ -152,9 +156,9 @@ function SpaceJoinStatusTag(props: {
         <SpaceBadgeView badge={props.space.badge} />
       </Match>
       <Match when={props.host === 'offline'}>
-        <Badge
+        <Status
           label={<Trans>Host offline</Trans>}
-          intent="neutral"
+          meaning="neutral"
           dataSet={{ testid: Handles.spaceJoinHostOfflineTag }}
         />
       </Match>
@@ -189,24 +193,22 @@ function SpaceJoinInvitationBody(props: {
       <StackVertical gap="lg" align="center" paddingY="md">
         <SpaceCardMark space={props.space} size="xl" />
         <StackVertical gap="sm" align="center">
-          <H2 size="title" align="center">
-            {props.space.title}
-          </H2>
+          <Heading purpose="destination">{props.space.title}</Heading>
           <StackHorizontal align="center" justify="center" gap="xs">
             <Show when={props.space.host} keyed>
               {(host) => <SpacePersonAvatar person={host} size="xs" />}
             </Show>
             <StackVertical shrink>
-              <P variant="caption" lines={2}>
+              <Narrative purpose="summary">
                 <SpaceHostPhrase space={props.space} />
-              </P>
+              </Narrative>
             </StackVertical>
           </StackHorizontal>
           <Show when={props.host === 'ready' && props.space.gameTitle}>
             {(game) => (
-              <P variant="caption">
+              <Narrative purpose="annotation">
                 <Trans>Playing {game()}</Trans>
-              </P>
+              </Narrative>
             )}
           </Show>
           <StackHorizontal justify="center">
@@ -356,16 +358,16 @@ export function SpaceJoinScreenView(
       }
     >
       <StackVertical grow gap="md">
-        <ToastStack persistent>
+        <Alerts scope="page" lifetime="condition">
           <Show when={props.status === 'live' && props.joinPending}>
-            <Notice
-              tone="warning"
+            <Alert
+              severity="warning"
               dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
             >
               <Trans>
                 We haven't heard back about your join. Check if you're in.
               </Trans>
-            </Notice>
+            </Alert>
           </Show>
           <Show when={props.needsConnection && props.status !== 'offline'}>
             <SpacesNeedConnectionNotice />
@@ -377,7 +379,7 @@ export function SpaceJoinScreenView(
           >
             <SpaceHostOfflineNotice />
           </Show>
-        </ToastStack>
+        </Alerts>
         <Show
           when={props.status === 'live' && props.connection === 'host-offline'}
           fallback={<JoinPromptBody {...props} />}

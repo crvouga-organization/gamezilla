@@ -1,9 +1,9 @@
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
 import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 
@@ -69,7 +69,8 @@ export function PuzzleReviewScreenView(
     <Show
       when={props.status !== 'unselected'}
       fallback={
-        <EmptyState
+        <Empty
+          scope="page"
           icon={PuzzleArt}
           title={<Trans>No puzzle selected</Trans>}
           body={<Trans>Pick one from the game log.</Trans>}
@@ -87,11 +88,15 @@ export function PuzzleReviewScreenView(
         title={<ReviewTitle outcome={props.outcome} />}
         subtitle={<ReviewSubtitle rating={props.puzzleRating} />}
       >
-        <Show when={props.status !== 'loading'} fallback={<LoadingState />}>
+        <Show
+          when={props.status !== 'loading'}
+          fallback={<Loading scope="page" />}
+        >
           <Show
             when={props.status === 'ready'}
             fallback={
-              <EmptyState
+              <Empty
+                scope="page"
                 icon={PuzzleArt}
                 title={<Trans>Puzzle unavailable</Trans>}
                 body={

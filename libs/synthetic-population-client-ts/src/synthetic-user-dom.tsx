@@ -1,11 +1,11 @@
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { useMomentLabel } from './synthetic-user-labels';
@@ -46,7 +46,7 @@ export function SyntheticUserDom(props: {
   inspect: () => Promise<void>;
 }): JSX.Element {
   const { t } = useLingui();
-  const inspect = useMutationButton({
+  const inspect = useOperation({
     labels: {
       idle: t`Capture live DOM`,
       success: t`Capture requested`,
@@ -72,11 +72,10 @@ export function SyntheticUserDom(props: {
             : props.snapshot.route
         }
         trailing={
-          <Button
-            {...inspect.buttonProps}
-            intent="neutral"
-            variant="outline"
-            size="sm"
+          <Action
+            scope="item"
+            purpose="alternative"
+            operation={inspect}
             dataSet={{ testid: 'synthetic-population-inspect' }}
           />
         }

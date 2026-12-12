@@ -1,9 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {
@@ -50,9 +51,9 @@ function SpaceTileGuests(props: {
           </AvatarGroup>
         </Show>
         <StackVertical grow shrink>
-          <P variant="caption" lines={2}>
+          <Narrative purpose="summary">
             <SpaceGuestsPhrase guests={spaceCardOthers(props.space)} />
-          </P>
+          </Narrative>
         </StackVertical>
       </StackHorizontal>
     </Show>
@@ -66,9 +67,9 @@ function SpaceTileHost(props: { readonly space: SpaceCardData }): JSX.Element {
         {(host) => <SpacePersonAvatar person={host} size={HOST_FACE_SIZE} />}
       </Show>
       <StackVertical shrink>
-        <P variant="caption" lines={1}>
+        <Narrative purpose="byline">
           <SpaceHostPhrase space={props.space} oneLine />
-        </P>
+        </Narrative>
       </StackVertical>
     </StackHorizontal>
   );
@@ -108,9 +109,7 @@ export function SpaceCardTileView(props: {
             <StackHorizontal gap="md" align="start">
               <SpaceCardMark space={props.space} size="lg" />
               <StackVertical grow shrink gap="xs">
-                <Text variant="rowTitle" lines={2}>
-                  {props.space.title}
-                </Text>
+                <Phrase purpose="listing">{props.space.title}</Phrase>
                 <SpaceTileHost space={props.space} />
               </StackVertical>
               <StackHorizontal>

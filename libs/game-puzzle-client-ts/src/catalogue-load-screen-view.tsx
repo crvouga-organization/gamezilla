@@ -4,8 +4,8 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { placeBehind } from '@pkgs/turn-game-client-ts/screen-places';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import type { ScreenBaseBreadcrumb } from '@pkgs/ui-root-client-ts/screen-base-types';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { dynamic, type JSX } from '@solidjs/web';
 import { type Component, createSignal, Match, Show, Switch } from 'solid-js';
@@ -119,12 +119,12 @@ function CatalogueLoadContent(
       dataSet={{ stage: props.stage, place: props.place.screen }}
     >
       <Show when={props.link === 'offline' && props.stage !== 'denied'}>
-        <Notice dataSet={{ testid: 'puzzle-load-offline' }}>
+        <Alert severity="neutral" dataSet={{ testid: 'puzzle-load-offline' }}>
           <Trans>
             You are offline. The last status is shown. Reconnect to check or
             save the {props.copy.sourceName}, start loading, or stop loading.
           </Trans>
-        </Notice>
+        </Alert>
       </Show>
       <Switch>
         <Match when={props.place.screen === 'status'}>

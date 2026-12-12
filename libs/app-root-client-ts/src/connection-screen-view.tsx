@@ -6,17 +6,18 @@ import { RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  CurrentValue,
+  ValueExplanation,
+} from '@pkgs/ui-root-client-ts/semantic-value';
 import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { Text } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
 import { type ConnectionCause, connectionStateOf } from './connection-cause';
 import {
   useConnectionExplanation,
   useConnectionStatusLabel,
 } from './connection-copy';
-import { ConnectionValue } from './connection-value';
 import {
   DiagnosticsSection,
   type DiagnosticsSectionProps,
@@ -35,15 +36,11 @@ function ConnectionExplanation(props: {
 }): JSX.Element {
   const explanation = useConnectionExplanation();
   return (
-    <Text variant="inherit" dataSet={{ 'connection-explanations': '' }}>
-      <For each={CONNECTION_CAUSES}>
-        {(cause) => (
-          <Text variant="inherit" aria-hidden={props.cause !== cause}>
-            {explanation(cause)}
-          </Text>
-        )}
-      </For>
-    </Text>
+    <ValueExplanation
+      possibilities={CONNECTION_CAUSES}
+      current={props.cause}
+      describe={explanation}
+    />
   );
 }
 
@@ -87,7 +84,7 @@ function ConnectionSection(props: ConnectionScreenViewProps): JSX.Element {
       <MenuRow
         title={t`Status`}
         trailing={
-          <ConnectionValue
+          <CurrentValue
             value={statusLabel(props.cause)}
             trailing={
               <StatusDot status={dotOf(props.cause)} size={STATUS_DOT_SIZE} />
@@ -101,9 +98,7 @@ function ConnectionSection(props: ConnectionScreenViewProps): JSX.Element {
       />
       <MenuRow
         title={t`Last connected`}
-        trailing={
-          <ConnectionValue value={lastConnected(props.lastSyncedAtMs)} />
-        }
+        trailing={<CurrentValue value={lastConnected(props.lastSyncedAtMs)} />}
         hideChevron
       />
       <MenuRow

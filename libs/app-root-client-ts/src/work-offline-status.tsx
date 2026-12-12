@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -12,10 +13,10 @@ export function WorkOfflineStatus(): JSX.Element {
   return (
     <Show when={offline()}>
       <StackHorizontal align="center">
-        <Badge
+        <Status
+          subject="participant"
           label={<Trans>Working offline</Trans>}
-          intent="neutral"
-          size="sm"
+          meaning="neutral"
           dataSet={{ testid: Handles.statusWorkOffline }}
         />
       </StackHorizontal>

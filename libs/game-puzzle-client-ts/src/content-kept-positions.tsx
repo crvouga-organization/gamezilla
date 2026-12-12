@@ -7,7 +7,8 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
@@ -110,7 +111,8 @@ export function ContentPositionConfirm(props: {
   choice: Pick<ContentPositionChoice, 'visible' | 'close' | 'choose'>;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.choice.visible()}
       onClose={() => props.choice.close()}
       title={<Trans>Continue this kept position?</Trans>}

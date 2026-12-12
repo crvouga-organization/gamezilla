@@ -2,9 +2,9 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
 import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -29,9 +29,9 @@ export function ProfileFriendsCount(): JSX.Element {
       when={!friendsState.isLoading()}
       fallback={<FriendsCountPlaceholder />}
     >
-      <Text variant="label" numeral testId={Handles.profileFriendsCount}>
+      <Phrase purpose="value" testId={Handles.profileFriendsCount}>
         {String(friendsState.friends().length)}
-      </Text>
+      </Phrase>
     </Show>
   );
 }

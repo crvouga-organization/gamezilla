@@ -1,7 +1,8 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
 import type { FrameHolder, FramePeople } from './game-frame-view-types';
@@ -22,15 +23,15 @@ export function FramePersonName(props: {
   readonly person: string;
   readonly plainName: string;
   readonly people?: FramePeople | undefined;
-  readonly bold?: boolean | undefined;
+  readonly player?: boolean | undefined;
 }): JSX.Element {
   const plain = (): JSX.Element =>
-    props.bold === true ? (
-      <Text variant="bodyBold">{props.plainName}</Text>
+    props.player === true ? (
+      <Phrase purpose="instruction">{props.plainName}</Phrase>
     ) : (
       props.plainName
     );
-  return <>{props.people?.name?.(props.person, props.bold) ?? plain()}</>;
+  return <>{props.people?.name?.(props.person, props.player) ?? plain()}</>;
 }
 
 /** A person's picture: the live one, else their initials. */

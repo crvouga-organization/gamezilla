@@ -9,15 +9,16 @@ import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -70,9 +71,12 @@ function CardTitle(props: {
   readonly inactive: boolean;
 }): JSX.Element {
   return (
-    <P variant="body" tone={props.inactive ? 'secondary' : undefined} lines={3}>
+    <Narrative
+      purpose="notification"
+      meaning={props.inactive ? 'inactive' : undefined}
+    >
       {props.title}
-    </P>
+    </Narrative>
   );
 }
 
@@ -84,9 +88,9 @@ function TimeCriticalLine(props: { readonly text: string }): JSX.Element {
       dataSet={{ 'inbox-urgency': 'time-critical' }}
     >
       <Icon icon={ClockIcon} size="sm" tone="warning" />
-      <P variant="label" tone="warning" lines={2}>
+      <Narrative purpose="reminder" meaning="warning">
         {props.text}
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -97,9 +101,9 @@ function CardMeta(props: { readonly interaction: Notification }): JSX.Element {
     metaLine([relative(), props.interaction.subtitle])
   );
   return (
-    <P variant="caption" testId="notification-card-meta">
+    <Narrative purpose="annotation" testId="notification-card-meta">
       {meta()}
-    </P>
+    </Narrative>
   );
 }
 
@@ -122,11 +126,7 @@ function InteractionRowText(props: {
         {(text) => (
           <Show
             when={notificationTimeCritical(props.interaction)}
-            fallback={
-              <P variant="caption" lines={2}>
-                {text}
-              </P>
-            }
+            fallback={<Narrative purpose="summary">{text}</Narrative>}
           >
             <TimeCriticalLine text={text} />
           </Show>
@@ -180,9 +180,9 @@ function CardHeadline(props: {
 function UnavailableAnswer(props: { readonly reason: string }): JSX.Element {
   return (
     <StackVertical>
-      <Badge
+      <Status
         label={props.reason}
-        intent="neutral"
+        meaning="neutral"
         dataSet={{ 'inbox-answer': 'unavailable' }}
       />
     </StackVertical>
@@ -242,12 +242,11 @@ function CardOpenAnswer(props: {
       {(open) => (
         <Show when={props.label} keyed>
           {(label) => (
-            <Button
-              title={label}
-              size="sm"
-              intent="neutral"
-              variant="outline"
-              onClick={open}
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={label}
+              run={open}
             />
           )}
         </Show>

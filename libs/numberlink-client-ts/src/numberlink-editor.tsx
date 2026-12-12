@@ -5,16 +5,15 @@ import type {
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { PAIR_COLORS } from '@libs/numberlink-shared-ts/numberlink-types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
 import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
 import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
-
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
@@ -44,13 +43,13 @@ function PairTools(props: {
   });
   return (
     <StackVertical gap="md">
-      <TextInput
+      <Field
+        meaning="digits"
         label={t`Pair label`}
         value={props.pair.label}
-        maxlength={3}
-        inputmode="numeric"
+        limit={3}
         disabled={props.disabled}
-        onChangeText={(label) =>
+        onEdit={(label) =>
           props.editor.editPair({
             ...props.pair,
             label: label.replace(/\D/g, ''),
@@ -58,7 +57,8 @@ function PairTools(props: {
         }
         dataSet={{ testid: 'numberlink-pair-label' }}
       />
-      <Select
+      <Selection
+        purpose="answer"
         label={t`Pair color`}
         options={PAIR_COLORS.map((color) => ({
           value: color,
@@ -66,9 +66,7 @@ function PairTools(props: {
         }))}
         value={props.pair.color}
         disabled={props.disabled}
-        onValueChange={(color) =>
-          props.editor.editPair({ ...props.pair, color })
-        }
+        change={(color) => props.editor.editPair({ ...props.pair, color })}
       />
     </StackVertical>
   );
@@ -85,16 +83,16 @@ function RemoveEndpoints(props: {
   };
   return (
     <>
-      <Button
-        flex="content"
+      <Action
+        scope="turn"
+        purpose="alternative"
         icon={XIcon}
-        title={<Trans>Clear endpoints</Trans>}
+        label={<Trans>Clear endpoints</Trans>}
         disabled={props.disabled || props.editor.board()?.pairs.length === 0}
-        onClick={() => setAll(true)}
-        intent="neutral"
-        variant="outline"
+        run={() => setAll(true)}
       />
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={all() || props.editor.removing() !== null}
         onCancel={close}
         title={
@@ -113,7 +111,6 @@ function RemoveEndpoints(props: {
         confirmLabel={
           all() ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
         }
-        variant="destructive"
         onConfirm={() => {
           const id = props.editor.removing();
           if (all()) props.editor.clear();
@@ -234,7 +231,7 @@ function EditorCanvas(props: {
         }
       />
       <Show when={props.editor.error()}>
-        {(error) => <Notice tone="error">{error()}</Notice>}
+        {(error) => <Alert severity="error">{error()}</Alert>}
       </Show>
     </>
   );
@@ -317,19 +314,18 @@ function UnreadableDraft(props: {
   const { t } = useLingui();
   return (
     <StackVertical gap="sm" align="start">
-      <Notice tone="error">
+      <Alert severity="error">
         <Trans>
           This draft cannot be opened. Choose an earlier saved copy to keep
           editing.
         </Trans>
-      </Notice>
+      </Alert>
       <Show when={props.onChooseCopy}>
         {(choose) => (
-          <Button
-            title={t`Choose a saved copy`}
-            intent="neutral"
-            variant="outline"
-            onClick={() => choose()()}
+          <Action
+            purpose="alternative"
+            label={t`Choose a saved copy`}
+            run={() => choose()()}
             dataSet={{ testid: 'numberlink-editor-choose-copy' }}
           />
         )}

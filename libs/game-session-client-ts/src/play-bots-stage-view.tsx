@@ -6,14 +6,15 @@ import {
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   CrownIcon,
   FlagIcon,
   LightbulbIcon,
   PlayIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { compactChoices, FrameGameMenu } from './game-frame-commands-view';
@@ -110,11 +111,10 @@ function PlayActions(props: Props): JSX.Element {
       when={!(props.stopped && props.onReopen !== undefined)}
       fallback={
         <GameActionBar aria-label={t`Game actions`} items={[]} width="content">
-          <Button
-            title={<Trans>Reopen game</Trans>}
+          <Action
+            label={<Trans>Reopen game</Trans>}
             icon={PlayIcon}
-            variant="solid"
-            onClick={() => props.onReopen?.()}
+            run={() => props.onReopen?.()}
             dataSet={{ testid: 'play-bots-reopen' }}
           />
         </GameActionBar>
@@ -127,12 +127,11 @@ function PlayActions(props: Props): JSX.Element {
       >
         <ClaimWinAction {...props} />
         <Show when={props.play.canResign && !rail.inline()}>
-          <Button
-            title={<Trans>Resign</Trans>}
+          <Action
+            purpose="request-removal"
+            label={<Trans>Resign</Trans>}
             icon={FlagIcon}
-            variant="outline"
-            intent="danger"
-            onClick={() => props.onConfirm('resign')}
+            run={() => props.onConfirm('resign')}
             dataSet={{
               testid: compactChoices(props, rail).menu
                 ? 'play-bots-resign-now'
@@ -141,11 +140,10 @@ function PlayActions(props: Props): JSX.Element {
           />
         </Show>
         <Show when={props.play.heldResign}>
-          <Button
-            title={<Trans>Resign</Trans>}
+          <Action
+            purpose="alternative"
+            label={<Trans>Resign</Trans>}
             icon={FlagIcon}
-            variant="outline"
-            intent="neutral"
             disabled
             dataSet={{ testid: 'play-bots-resign-held' }}
           />
@@ -174,11 +172,11 @@ export function PlayBotsStagePlace(props: Props): JSX.Element {
       statusLine={
         <>
           <Show when={props.connection === 'offline-local'}>
-            <P variant="caption" tone="default" role="status">
+            <Narrative purpose="annotation" update="event">
               <Trans>
                 You're offline. Your game against the bot can continue.
               </Trans>
-            </P>
+            </Narrative>
           </Show>
           <Show
             when={!frameStageHeldUp(props)}

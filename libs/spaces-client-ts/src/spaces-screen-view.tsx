@@ -1,12 +1,12 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
 import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-primary-action';
 import type { ScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-types';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -35,15 +35,14 @@ export type SpacesScreenViewProps = {
 function StartSpaceButton(props: {
   readonly action: ScreenBasePrimaryAction;
 }): JSX.Element {
-  const start = useScreenBasePrimaryAction(() => props.action);
+  const start = useOperation(props.action);
   return (
     <StackVertical paddingTop="sm" paddingBottom="sm">
-      <Button
-        {...start.buttonProps}
-        size="lg"
-        fullWidth
+      <Action
+        scope="step"
+        operation={start}
         icon={PlusIcon}
-        dataSet={{ ...start.dataSet() }}
+        dataSet={props.action.dataSet}
       />
     </StackVertical>
   );
@@ -76,7 +75,9 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       breadcrumbs={[{ name: <Trans>Spaces</Trans> }]}
       primaryAction={mode() === 'wide' ? primaryAction() : undefined}
     >
-      <ToastStack placement="above-actions">{props.notice}</ToastStack>
+      <Alerts scope="session" lifetime="event">
+        {props.notice}
+      </Alerts>
       <SpacesLobbyView
         status={props.status}
         hostedCount={props.hostedCount}

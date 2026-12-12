@@ -9,18 +9,17 @@ import type {
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
 import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
   FriendsArt,
   MatchmakingArt,
 } from '@pkgs/ui-root-client-ts/illustration';
 import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { type TabItem, Tabs } from '@pkgs/ui-root-client-ts/tabs';
 import type { JSX } from '@solidjs/web';
@@ -56,7 +55,7 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
       }
       trailing={
         <Show when={props.friend.isMutual}>
-          <Badge label={t`Mutual`} intent="info" size="sm" />
+          <Status subject="participant" label={t`Mutual`} meaning="info" />
         </Show>
       }
       onClick={() => router.push(`/profile/user/${props.friend.userId}`)}
@@ -109,19 +108,19 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
       {props.friendsPlaying}
       <Switch>
         <Match when={props.reading}>
-          <LoadingState variant="compact" />
+          <Loading scope="section" />
         </Match>
         <Match when={props.data?.restricted === true}>
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             icon={LockIcon}
             title={<Trans>Friends list is private</Trans>}
             body={<Trans>This person keeps their friends list private.</Trans>}
           />
         </Match>
         <Match when={(props.data?.friends.length ?? 0) === 0}>
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             icon={FriendsArt}
             title={<Trans>No friends yet</Trans>}
             body={
@@ -202,8 +201,8 @@ function MatchesTabContent(props: {
     <Show
       when={props.canView}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={LockIcon}
           title={<Trans>Match history is private</Trans>}
           body={
@@ -215,8 +214,8 @@ function MatchesTabContent(props: {
       }
     >
       {props.matchActivity ?? (
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={MatchmakingArt}
           title={<Trans>No matches yet</Trans>}
           body={<Trans>Finished matches will appear here.</Trans>}
@@ -235,8 +234,8 @@ function StatsTabContent(props: {
     <Show
       when={props.canView}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={LockIcon}
           title={<Trans>Stats are private</Trans>}
           body={<Trans>This person restricts who can view their stats.</Trans>}

@@ -19,9 +19,11 @@ import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
@@ -133,12 +135,11 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
       screenId="connect-four-practice"
       title={t`Practice vs bot`}
       actions={
-        <Button
-          size="sm"
-          variant="outline"
-          intent="neutral"
-          title={t`Replay`}
-          onClick={props.onExit}
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Replay`}
+          run={props.onExit}
           dataSet={{ testid: 'rematch-exit' }}
         />
       }
@@ -207,7 +208,7 @@ function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
             : { color: 'disc-two', mark: '◆' }
         }
       />
-      <P variant="bodyBold">{status(props.model)}</P>
+      <Narrative purpose="instruction">{status(props.model)}</Narrative>
     </StackHorizontal>
   );
 }

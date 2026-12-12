@@ -8,8 +8,8 @@ import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-co
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
@@ -102,24 +102,22 @@ function CreateInPack(props: {
   return (
     <Show when={game.client.authoring !== undefined}>
       <StackVertical gap="sm">
-        <Button
-          {...props.tools.create.buttonProps}
-          fullWidth
-          intent="neutral"
-          variant="outline"
-          startIcon={<PlusIcon size="md" />}
+        <Action
+          scope="step"
+          purpose="alternative"
+          operation={props.tools.create}
+          icon={PlusIcon}
           dataSet={{ testid: 'content-create-in-pack' }}
           disabled={props.disabled}
         />
         <Show when={props.tools.created()}>
           {(id) => (
-            <Button
-              title={t`Open the new puzzle draft`}
+            <Action
+              scope="step"
+              purpose="alternative"
+              label={t`Open the new puzzle draft`}
               dataSet={{ testid: 'content-open-pack-puzzle' }}
-              intent="neutral"
-              variant="outline"
-              fullWidth
-              onClick={() => game.open({ kind: 'builder', documentId: id() })}
+              run={() => game.open({ kind: 'builder', documentId: id() })}
             />
           )}
         </Show>

@@ -12,14 +12,15 @@ import type {
   GameFrameAction,
   GameFrameBoardSession,
 } from '@pkgs/turn-game-shared-ts/game-frame';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { LayoutGridIcon, UndoIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -302,16 +303,16 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
       <Show when={!props.precise && playable(props.board) && !refusal()}>
         <Show when={guidance()} keyed>
           {(note) => (
-            <P variant="footnote" align="center" tone="secondary" aria-hidden>
+            <Narrative purpose="distance" meaning="inactive" repeated>
               {note}
-            </P>
+            </Narrative>
           )}
         </Show>
       </Show>
       <Show when={refusal() !== ''}>
-        <P variant="footnote" tone="destructive" align="center" aria-hidden>
+        <Narrative purpose="distance" meaning="failure" repeated>
           {refusal()}
-        </P>
+        </Narrative>
       </Show>
     </StackVertical>
   );
@@ -440,20 +441,19 @@ function WallConfirmation(props: {
         'quoridor-confirmation': 'true',
       }}
     >
-      <Button
-        title={t`Cancel`}
-        size="sm"
-        variant="ghost"
-        intent="neutral"
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Cancel`}
         dataSet={{ testid: `${props.testId}-wall-cancel` }}
-        onClick={props.cancel}
+        run={props.cancel}
       />
-      <Button
-        title={t`Place wall`}
-        size="sm"
+      <Action
+        scope="item"
+        label={t`Place wall`}
         disabled={!props.enabled}
         dataSet={{ testid: `${props.testId}-wall-commit` }}
-        onClick={props.commit}
+        run={props.commit}
       />
     </StackHorizontal>
   );

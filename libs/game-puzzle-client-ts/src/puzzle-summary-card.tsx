@@ -1,7 +1,7 @@
 import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { FlameIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -11,8 +11,8 @@ function SummaryMeta(props: { completion: PuzzleCompletion }): JSX.Element {
   return (
     <Show when={props.completion.streak > 1}>
       <StackHorizontal>
-        <Badge
-          intent="reward"
+        <Status
+          meaning="reward"
           icon={FlameIcon}
           label={<Trans>{props.completion.streak} streak</Trans>}
         />

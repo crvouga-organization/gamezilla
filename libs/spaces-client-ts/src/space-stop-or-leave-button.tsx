@@ -1,6 +1,7 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { RequestLeaveSpaceOptions } from './leave-space-modal-provider';
@@ -28,12 +29,12 @@ export function SpaceStopOrLeaveButtonView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      size="sm"
-      intent="neutral"
-      onClick={() => props.onPress()}
-      aria-label={props.canStop ? t`Stop space` : t`Leave space`}
-      title={
+    <Action
+      scope="item"
+      purpose="alternative"
+      run={() => props.onPress()}
+      name={props.canStop ? t`Stop space` : t`Leave space`}
+      label={
         <Show when={props.canStop} fallback={<Trans>Leave</Trans>}>
           <Trans>Stop</Trans>
         </Show>

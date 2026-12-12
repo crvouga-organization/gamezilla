@@ -1,7 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import {
   CompassIcon,
   EyeIcon,
@@ -14,6 +13,7 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { dynamic, type JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { GameSettingsPlace } from './game-settings';
@@ -86,9 +86,9 @@ export function GameSettingsScreenView(
         <Show
           when={props.rows.length > 0}
           fallback={
-            <EmptyState
-              variant="compact"
-              role="status"
+            <Empty
+              announce
+              scope="section"
               title={<Trans>Nothing to open here</Trans>}
               body={
                 <Trans>

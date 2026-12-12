@@ -3,13 +3,14 @@ import { placeText } from '@libs/moderation-shared-ts/display';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
 import { CompassIcon, LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -23,7 +24,7 @@ function PlayStyleBadge(props: { readonly playStyle: PlayStyle }): JSX.Element {
     if (props.playStyle === 'learner') return t`Learner`;
     return t`Casual`;
   };
-  return <Badge label={label()} intent="brand" />;
+  return <Status label={label()} meaning="brand" />;
 }
 
 function hasTags(view: UserProfileViewResult): boolean {
@@ -45,15 +46,15 @@ function ProfileTags(props: {
   return (
     <StackHorizontal wrap gap="xs" align="center">
       <Show when={props.view.isPrivateAccount}>
-        <Badge label={t`Private account`} intent="neutral" icon={LockIcon} />
+        <Status label={t`Private account`} meaning="neutral" icon={LockIcon} />
       </Show>
       <Show when={location()}>
-        {(loc) => <Badge label={loc()} intent="neutral" icon={CompassIcon} />}
+        {(loc) => <Status label={loc()} meaning="neutral" icon={CompassIcon} />}
       </Show>
       <Show when={props.view.distanceKm !== null}>
-        <Badge
+        <Status
           label={t`${String(props.view.distanceKm ?? 0)} km away`}
-          intent="info"
+          meaning="info"
         />
       </Show>
       <Show when={props.view.playStyle}>
@@ -73,13 +74,13 @@ function ProfileAbout(props: {
           <ProfileTags view={props.view} />
         </Show>
         <Show when={props.view.mutualFriendsCount > 0}>
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             <Plural
               value={props.view.mutualFriendsCount}
               one="# mutual friend"
               other="# mutual friends"
             />
-          </P>
+          </Narrative>
         </Show>
       </StackVertical>
     </Show>
@@ -94,12 +95,10 @@ function StatTile(props: {
   return (
     <Pressable shape="card" onPress={props.onPress}>
       <Surface kind="panel" paddingX="md" paddingY="md" width="full">
-        <P variant="caption" tone="secondary" lines={1}>
+        <Narrative purpose="byline" meaning="inactive">
           {props.label}
-        </P>
-        <Text variant="stat" numeral>
-          {props.value}
-        </Text>
+        </Narrative>
+        <Phrase purpose="statistic">{props.value}</Phrase>
       </Surface>
     </Pressable>
   );

@@ -1,9 +1,11 @@
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {
@@ -28,19 +30,15 @@ export function PuzzleFeedSettingsView(props: {
         {(denial) => <DenialSurfaceView denial={denial} variant="compact" />}
       </Match>
       <Match when={props.feed.status === 'loading'}>
-        <LoadingState variant="compact" />
+        <Loading scope="section" />
       </Match>
       <Match when={props.feed.status === 'ready'}>
         <StackVertical gap="xl">
-          <P
-            variant="caption"
-            tone="secondary"
-            testId={Handles.chessPuzzleFeedPool}
-          >
+          <Narrative purpose="metadata" testId={Handles.chessPuzzleFeedPool}>
             <Trans>
               {props.feed.matched} matching · {props.feed.total} local puzzles
             </Trans>
-          </P>
+          </Narrative>
           <PuzzleFeedTargetView feed={props.feed} />
           <PuzzleFeedHistoryView feed={props.feed} />
           <Show when={props.feed.themes !== null}>

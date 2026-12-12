@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import type { FocusTarget } from '@pkgs/ui-root-client-ts/focus';
 import {
@@ -12,7 +11,8 @@ import {
   CompassIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
@@ -47,23 +47,19 @@ export function QuoridorBoardTools(props: {
       {props.lead}
       <For keyed={false} each={props.actions}>
         {(action) => (
-          <Button
-            size={action().emphasis === 'primary' ? 'md' : 'sm'}
-            flex={action().emphasis === 'primary' ? 1 : undefined}
-            intent={action().emphasis === 'primary' ? 'primary' : 'neutral'}
-            title={action().id === 'mode-move' ? t`Move` : action().label}
-            aria-label={action().label}
+          <Action
+            scope={action().emphasis === 'primary' ? 'choice' : 'item'}
+            purpose={
+              action().emphasis === 'primary' ? 'primary' : 'alternative'
+            }
+            label={action().id === 'mode-move' ? t`Move` : action().label}
+            name={action().label}
             icon={toolIconFor(action())}
             disabled={!action().enabled}
-            aria-pressed={action().pressed}
-            variant={
-              action().pressed || action().emphasis === 'primary'
-                ? 'solid'
-                : 'ghost'
-            }
+            selected={action().pressed}
             dataSet={{ testid: `${props.testId}-${action().id}` }}
             focusTarget={action().pressed ? props.focusTarget : undefined}
-            onClick={action().run}
+            run={action().run}
           />
         )}
       </For>
@@ -103,8 +99,9 @@ export function QuoridorTargetPicker(props: {
       dataSet={{ 'quoridor-coordinates': 'true' }}
     >
       <StackVertical grow shrink>
-        <Select
-          aria-label={
+        <Selection
+          purpose="coordinate"
+          accessibleName={
             props.tool === 'move'
               ? t`Move to a coordinate`
               : props.tool === 'h'
@@ -116,16 +113,16 @@ export function QuoridorTargetPicker(props: {
               ? t`Choose destination`
               : t`Choose wall anchor`
           }
-          surfaceTitle={
+          question={
             props.tool === 'move'
               ? t`Choose destination`
               : t`Choose wall anchor`
           }
           value={props.selected ?? ''}
-          searchable={props.tool !== 'move'}
-          triggerDataSet={{ testid: `${props.testId}-precise-target` }}
+          lookup={props.tool !== 'move'}
+          inputDataSet={{ testid: `${props.testId}-precise-target` }}
           options={quoridorTargetOptions(props.testId, props.tool, props.cells)}
-          onValueChange={props.onActivate}
+          change={props.onActivate}
         />
       </StackVertical>
       <Pressable

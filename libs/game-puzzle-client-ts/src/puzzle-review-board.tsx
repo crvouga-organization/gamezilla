@@ -3,7 +3,8 @@ import { puzzleSwipeHandlers } from '@libs/game-puzzle-shared-ts/puzzle-swipe-ha
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
 import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { dynamic, type JSX } from '@solidjs/web';
 import { createMemo, onCleanup, Show } from 'solid-js';
@@ -30,7 +31,7 @@ function ReviewBoardSurface(props: {
   const Board = dynamic(() => client.Board);
   const model = props.model;
   return (
-    <Show when={model.ready()} fallback={<LoadingState size="lg" />}>
+    <Show when={model.ready()} fallback={<Loading scope="page" />}>
       <Board
         onBrowse={client.directBoard ? model.onNavigate : undefined}
         mode="review"

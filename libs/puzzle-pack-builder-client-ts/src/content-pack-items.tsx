@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ContentPackItem } from './content-pack-item';
@@ -53,7 +54,8 @@ export function ContentPackRemoval(props: {
     if (id !== null) await props.tools.run({ kind: 'remove', puzzleId: id });
   };
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.puzzleId !== null}
       onClose={() => props.onClose()}
       title={<Trans>Remove this puzzle from the pack?</Trans>}
@@ -64,7 +66,6 @@ export function ContentPackRemoval(props: {
         </Trans>
       }
       submitLabel={<Trans>Remove from pack</Trans>}
-      variant="destructive"
       successTitle={<Trans>Puzzle removed from the working pack</Trans>}
       operation={removePuzzle}
     />

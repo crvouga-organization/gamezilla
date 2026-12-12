@@ -1,9 +1,11 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { GameLobbyScreen } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
 import {
@@ -97,7 +99,8 @@ function ConfirmModal(props: {
 }): JSX.Element {
   const cancelling = (): boolean => props.asked.operation === 'cancel';
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible
       onClose={() => props.confirm.close()}
       title={<ConfirmTitle operation={props.asked.operation} />}
@@ -119,7 +122,6 @@ function ConfirmModal(props: {
         (() => props.onChoose({ operation: props.asked.operation }))
       }
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
-      variant="destructive"
       successTitle={<Trans>Game finished</Trans>}
       submitDataSet={{
         testid:
@@ -193,9 +195,9 @@ function FramePageNoticesView(
         connection={props.connection}
         beforeGame={props.beforeGame}
       />
-      <ToastStack placement="above-actions">
+      <Alerts scope="session" lifetime="event">
         <FrameErrorView text={props.error} />
-      </ToastStack>
+      </Alerts>
     </>
   );
 }

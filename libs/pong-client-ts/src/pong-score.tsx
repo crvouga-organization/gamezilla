@@ -1,7 +1,8 @@
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
-import { H3 } from '@pkgs/ui-root-client-ts/heading';
+import { Heading, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 
@@ -36,15 +37,11 @@ export function Scoreline(props: {
       aria-hidden
       testId={`${props.testId}-scoreline`}
     >
-      <H3 size="displayXl" numeral>
-        {props.score.left}
-      </H3>
-      <Text variant="rowTitle" tone="secondary">
+      <Heading purpose="score">{props.score.left}</Heading>
+      <Phrase purpose="item" meaning="inactive">
         –
-      </Text>
-      <H3 size="displayXl" numeral>
-        {props.score.right}
-      </H3>
+      </Phrase>
+      <Heading purpose="score">{props.score.right}</Heading>
     </StackHorizontal>
   );
 }

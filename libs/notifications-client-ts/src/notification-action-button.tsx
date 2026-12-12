@@ -4,11 +4,12 @@ import type {
   NotificationCardActions,
 } from '@libs/notifications-shared-ts/notification-action';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-root-client-ts/semantic-action';
+
 import type { JSX } from '@solidjs/web';
 import { inboxChoiceFailure } from './inbox-choice-failure';
 import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
@@ -42,7 +43,7 @@ export function NotificationActionButton(
 ): JSX.Element {
   const { t } = useLingui();
   const failureText = useInboxChoiceFailureText();
-  const mutation: UseMutationButtonResult = useMutationButton({
+  const mutation: Operation = useOperation({
     operation: () =>
       props.actions.performAction(props.interaction.id, props.action.id),
     labels: {
@@ -65,11 +66,10 @@ export function NotificationActionButton(
   });
 
   return (
-    <Button
-      {...mutation.buttonProps}
-      variant={props.emphasis === 'primary' ? 'solid' : 'outline'}
-      size="sm"
-      intent={props.emphasis === 'primary' ? 'primary' : 'neutral'}
+    <Action
+      scope="item"
+      purpose={props.emphasis === 'primary' ? 'primary' : 'alternative'}
+      operation={mutation}
       dataSet={
         props.testID !== undefined ? { testid: props.testID } : undefined
       }

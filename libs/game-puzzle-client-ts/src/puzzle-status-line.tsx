@@ -1,6 +1,7 @@
 import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import {
   type CoachMood,
   SpeakingAvatar,
@@ -26,16 +27,16 @@ function StatusLineTrailing(props: PuzzleStageScreenViewProps): JSX.Element {
     <>
       <Show when={change()} keyed>
         {(delta) => (
-          <Badge
-            intent="neutral"
+          <Status
+            meaning="neutral"
             label={formatSignedDelta(delta)}
             dataSet={{ testid: 'chess-puzzle-feed-rating-change' }}
           />
         )}
       </Show>
       <Show when={props.ratingChange === 'unrated'}>
-        <Badge
-          intent="neutral"
+        <Status
+          meaning="neutral"
           label={<Trans>Unrated</Trans>}
           dataSet={{ testid: 'chess-puzzle-feed-unrated-label' }}
         />

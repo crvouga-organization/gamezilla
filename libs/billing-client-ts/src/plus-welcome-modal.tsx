@@ -11,8 +11,9 @@ import {
   ModalHeader,
 } from '@pkgs/ui-root-client-ts/modal-parts';
 import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 
 export function PlusWelcomeModal(props: {
@@ -35,21 +36,21 @@ export function PlusWelcomeModal(props: {
               <StackVertical align="center" paddingBottom="sm">
                 <VictoryArt size="2xl" />
               </StackVertical>
-              <P>
+              <Narrative purpose="body">
                 <Trans>You're a Plus member. Here's what you can do now.</Trans>
-              </P>
-              <P tone="secondary">
+              </Narrative>
+              <Narrative purpose="explanation">
                 <Trans>
                   Unlimited access to {productName} servers, and as many spaces
                   as you like at once.
                 </Trans>
-              </P>
-              <P tone="secondary">
+              </Narrative>
+              <Narrative purpose="explanation">
                 <Trans>
                   Everything in the free plan, synced across your devices.
                   Manage or cancel anytime from the billing portal.
                 </Trans>
-              </P>
+              </Narrative>
             </StackVertical>
           </ModalBody>
           <ModalFooter>

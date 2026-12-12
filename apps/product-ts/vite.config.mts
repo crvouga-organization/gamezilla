@@ -40,7 +40,7 @@ const designSystem = designSystemViteSetup({
   documentFragments: {
     'browser-opening.html': resolve(
       repoRoot,
-      'libs/app-root-client-ts/src/browser-opening.html'
+      'pkgs/ui-root-client-ts/src/browser-opening.html'
     ),
     'browser-opening.css': resolve(
       repoRoot,
@@ -104,7 +104,7 @@ function devServer() {
       clientFiles: [
         './src/root.ts',
         './src/main.tsx',
-        './src/styles.css',
+        '../../pkgs/ui-root-client-ts/src/private-workspace.css',
         '../../pkgs/feedback-client-ts/src/wall.ts',
         '../../pkgs/tailwind-shared-ts/src/tailwind.css',
         '../../pkgs/ui-root-client-ts/src/hosts.css',

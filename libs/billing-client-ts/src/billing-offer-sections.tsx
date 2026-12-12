@@ -1,12 +1,13 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
@@ -65,27 +66,30 @@ function PriceRow(props: {
     <MenuRow
       title={<PriceInterval interval={props.price.interval} />}
       caption={
-        <Text variant="inherit" testId={Handles.billingPriceTerms}>
+        <Phrase purpose="citation" testId={Handles.billingPriceTerms}>
           <PriceTerms price={props.price} perMonth={perMonth()} />
-        </Text>
+        </Phrase>
       }
       trailing={
         <StackHorizontal align="center" gap="md">
           <Show when={props.price.savingsPercent}>
             {(percent) => (
-              <Badge
-                intent="success"
+              <Status
+                meaning="success"
                 label={
-                  <Text variant="inherit" testId={Handles.billingPriceSaving}>
+                  <Phrase
+                    purpose="citation"
+                    testId={Handles.billingPriceSaving}
+                  >
                     <Trans>Save {percent()}%</Trans>
-                  </Text>
+                  </Phrase>
                 }
               />
             )}
           </Show>
-          <Text variant="bodyBold" numeral testId={Handles.billingPriceAmount}>
+          <Phrase purpose="price" testId={Handles.billingPriceAmount}>
             {amount()}
-          </Text>
+          </Phrase>
         </StackHorizontal>
       }
       selected={props.current}

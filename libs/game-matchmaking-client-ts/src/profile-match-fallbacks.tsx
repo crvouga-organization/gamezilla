@@ -1,7 +1,9 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Card } from '@pkgs/ui-root-client-ts/card';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 
@@ -10,16 +12,16 @@ export function MatchActivityFallback(): JSX.Element {
   return (
     <StackVertical gap="lg" dataSet={{ 'waits-in-order': '' }}>
       <Card>
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Match stats</Trans>
-        </H2>
-        <LoadingState variant="compact" />
+        </Heading>
+        <Loading scope="section" />
       </Card>
       <Card>
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Recent match activity</Trans>
-        </H2>
-        <LoadingState variant="compact" />
+        </Heading>
+        <Loading scope="section" />
       </Card>
     </StackVertical>
   );
@@ -28,10 +30,10 @@ export function MatchActivityFallback(): JSX.Element {
 export function MatchLeaderboardFallback(): JSX.Element {
   return (
     <Card dataSet={{ testid: 'profile-match-leaderboard' }}>
-      <H2 size="subtitle">
+      <Heading purpose="section">
         <Trans>Match leaderboard</Trans>
-      </H2>
-      <LoadingState variant="compact" />
+      </Heading>
+      <Loading scope="section" />
     </Card>
   );
 }

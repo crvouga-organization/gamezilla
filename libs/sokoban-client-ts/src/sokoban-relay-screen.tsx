@@ -11,11 +11,12 @@ import {
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { createSignal, For, Show } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import { RelayBoard, type RelayProps } from './sokoban-relay-board';
@@ -68,23 +69,23 @@ function Seats(props: RelayProps) {
   const seat = () => props.run.players.indexOf(props.identity);
   return (
     <StackHorizontal justify="center" gap="sm" align="center">
-      <P variant="caption">
+      <Narrative purpose="annotation">
         {seat() === -1
           ? t`Tap a free robot to join`
           : t`You · Robot ${seat() + 1}`}
-      </P>
+      </Narrative>
       <Show when={seat() >= 0}>
-        <P variant="caption">
+        <Narrative purpose="annotation">
           {props.run.players[1 - seat()]
             ? t`Partner · Robot ${2 - seat()}`
             : t`Tap robot ${2 - seat()} to switch`}
-        </P>
-        <Button
-          size="sm"
-          title={t`Leave seat`}
-          variant="outline"
+        </Narrative>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Leave seat`}
           disabled={props.disabled}
-          onClick={() => props.send({ type: 'leave' })}
+          run={() => props.send({ type: 'leave' })}
         />
       </Show>
     </StackHorizontal>
@@ -102,25 +103,25 @@ function ShiftPicker(props: RelayProps & { edit: () => void }) {
       defaultOpen={false}
     >
       <StackVertical gap="sm">
-        <P variant="caption">
+        <Narrative purpose="annotation">
           <Trans>Changing shifts restarts the board for everyone.</Trans>
-        </P>
+        </Narrative>
         <StackHorizontal gap="xs" wrap>
           <For each={levels()}>
             {(i) => (
-              <Button
-                size="sm"
-                title={(props.run.solved.includes(i) ? '✓ ' : '') + label(i)}
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={(props.run.solved.includes(i) ? '✓ ' : '') + label(i)}
                 disabled={props.run.level === i}
-                variant="outline"
-                onClick={() => props.send({ type: 'select', level: i })}
+                run={() => props.send({ type: 'select', level: i })}
               />
             )}
           </For>
-          <Button
-            size="sm"
-            title={t`Build from this shift`}
-            onClick={props.edit}
+          <Action
+            scope="item"
+            label={t`Build from this shift`}
+            run={props.edit}
           />
         </StackHorizontal>
       </StackVertical>
@@ -136,17 +137,17 @@ function Play(props: RelayProps & { edit: () => void }) {
       <Seats {...props} />
       <RelayBoard {...props} />
       <StackHorizontal gap="sm" justify="center" wrap>
-        <Button
-          title={t`Undo`}
+        <Action
+          purpose="alternative"
+          label={t`Undo`}
           disabled={!props.run.history.length}
-          variant="outline"
-          onClick={() => props.send({ type: 'undo' })}
+          run={() => props.send({ type: 'undo' })}
         />
-        <Button
-          title={t`Restart`}
+        <Action
+          purpose="alternative"
+          label={t`Restart`}
           disabled={!props.run.frame.moves}
-          variant="outline"
-          onClick={() => props.send({ type: 'reset' })}
+          run={() => props.send({ type: 'reset' })}
         />
         <Show
           when={
@@ -155,9 +156,9 @@ function Play(props: RelayProps & { edit: () => void }) {
             props.run.solved.includes(props.run.level)
           }
         >
-          <Button
-            title={t`Next shift`}
-            onClick={() => props.send({ type: 'select', level: next() })}
+          <Action
+            label={t`Next shift`}
+            run={() => props.send({ type: 'select', level: next() })}
           />
         </Show>
       </StackHorizontal>

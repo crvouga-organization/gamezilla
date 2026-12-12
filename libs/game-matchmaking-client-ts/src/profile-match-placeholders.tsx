@@ -1,15 +1,15 @@
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import type { JSX } from '@solidjs/web';
 
 function ResultRowsPlaceholder(): JSX.Element {
-  return <LoadingState variant="compact" />;
+  return <Loading scope="section" />;
 }
 
 /** A titled block of the match record, on the profile's own surface. */
@@ -19,7 +19,7 @@ export function MatchSection(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="sm">
-      <H2 size="subtitle">{props.title}</H2>
+      <Heading purpose="section">{props.title}</Heading>
       {props.children}
     </StackVertical>
   );
@@ -34,9 +34,18 @@ export function MatchActivityPlaceholder(): JSX.Element {
         <MetricStrip
           aria-label={t`Match stats`}
           metrics={[
-            { label: <Trans>Finished</Trans>, value: <Spinner size="sm" /> },
-            { label: <Trans>Wins</Trans>, value: <Spinner size="sm" /> },
-            { label: <Trans>Draws</Trans>, value: <Spinner size="sm" /> },
+            {
+              label: <Trans>Finished</Trans>,
+              value: <Loading scope="operation" />,
+            },
+            {
+              label: <Trans>Wins</Trans>,
+              value: <Loading scope="operation" />,
+            },
+            {
+              label: <Trans>Draws</Trans>,
+              value: <Loading scope="operation" />,
+            },
           ]}
         />
       </MatchSection>

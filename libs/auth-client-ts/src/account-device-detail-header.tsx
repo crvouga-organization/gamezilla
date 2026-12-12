@@ -1,4 +1,5 @@
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
@@ -15,9 +16,9 @@ export function AccountDeviceDetailHeader(
 ): JSX.Element {
   return (
     <StackHorizontal wrap align="center" gap="sm">
-      <H2 size="heading" lines={2}>
+      <Heading purpose="device">
         <AccountDeviceListTitleText device={props.device} />
-      </H2>
+      </Heading>
       <AccountDeviceCurrentBadge current={props.device.current} />
     </StackHorizontal>
   );

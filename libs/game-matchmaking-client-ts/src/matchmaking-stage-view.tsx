@@ -6,7 +6,6 @@ import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowLeftRightIcon,
   CheckIcon,
@@ -17,6 +16,7 @@ import {
   RefreshCwIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -76,12 +76,11 @@ export function MultiplayerCommandsControl(props: {
 }): JSX.Element {
   return (
     <Show when={multiplayerHasCommands(props.game, props.stage)}>
-      <Button
-        title={<Trans>Game menu</Trans>}
-        variant="outline"
-        intent="neutral"
+      <Action
+        purpose="alternative"
+        label={<Trans>Game menu</Trans>}
         icon={EllipsisIcon}
-        onClick={() => props.onMenu()}
+        run={() => props.onMenu()}
         dataSet={{ testid: 'multiplayer-open-commands' }}
       />
     </Show>
@@ -126,12 +125,11 @@ function DrawDeclineAction(props: PlayProps): JSX.Element {
 function DrawOfferedAction(props: PlayProps): JSX.Element {
   return (
     <Show when={props.game.draw === 'offered'}>
-      <Button
+      <Action
+        purpose="alternative"
         icon={CheckIcon}
-        variant="outline"
-        intent="neutral"
         disabled
-        title={
+        label={
           <Show
             when={props.game.drawVotes}
             fallback={<Trans>Draw offered</Trans>}
@@ -184,8 +182,9 @@ function QuickCommands(props: QuickProps): JSX.Element {
         }
       >
         {(leave) => (
-          <Button
-            title={
+          <Action
+            purpose={props.offline === true ? 'alternative' : 'request-removal'}
+            label={
               <Show
                 when={leave() === 'abort'}
                 fallback={
@@ -200,10 +199,8 @@ function QuickCommands(props: QuickProps): JSX.Element {
               </Show>
             }
             icon={leave() === 'abort' ? XIcon : FlagIcon}
-            variant="outline"
-            intent={props.offline === true ? 'neutral' : 'danger'}
             disabled={props.offline === true}
-            onClick={() => props.commands.ask(leave())}
+            run={() => props.commands.ask(leave())}
             dataSet={{
               testid: props.menu
                 ? 'multiplayer-leave-now'
@@ -258,33 +255,30 @@ function MatchCommandBar(props: PlayProps): JSX.Element {
       <DrawAcceptAction {...props} />
       <DrawDeclineAction {...props} />
       <Show when={choices().direct.includes('flip')}>
-        <Button
-          title={<Trans>Flip board</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Flip board</Trans>}
           icon={RefreshCwIcon}
-          variant="outline"
-          intent="neutral"
-          aria-pressed={props.game.flip?.flipped}
-          onClick={props.commands.flip}
+          selected={props.game.flip?.flipped}
+          run={props.commands.flip}
           dataSet={{ testid: 'multiplayer-flip-board' }}
         />
       </Show>
       <Show when={choices().direct.includes('moves')}>
-        <Button
-          title={<Trans>Moves</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Moves</Trans>}
           icon={ListIcon}
-          variant="outline"
-          intent="neutral"
-          onClick={() => props.onMoves()}
+          run={() => props.onMoves()}
           dataSet={{ testid: 'multiplayer-open-moves' }}
         />
       </Show>
       <Show when={choices().direct.includes('browse')}>
-        <Button
-          title={<Trans>Games</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Games</Trans>}
           icon={Gamepad2Icon}
-          variant="outline"
-          intent="neutral"
-          onClick={props.onBrowse}
+          run={props.onBrowse}
           dataSet={{ testid: 'multiplayer-browse-games' }}
         />
       </Show>

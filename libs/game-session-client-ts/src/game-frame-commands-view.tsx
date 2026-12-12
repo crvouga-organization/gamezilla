@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   CheckCheckIcon,
   EllipsisIcon,
@@ -13,6 +12,7 @@ import {
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -151,25 +151,23 @@ function CommandsMenu(props: Props): JSX.Element {
       open={open()}
       onOpenChange={setOpen}
       trigger={(trigger) => (
-        <Button
-          title={<Trans>Game menu</Trans>}
-          variant="outline"
-          intent="neutral"
+        <Action
+          purpose="alternative"
+          label={<Trans>Game menu</Trans>}
           icon={EllipsisIcon}
-          onClick={() => trigger.onPress()}
-          aria-haspopup={trigger['aria-haspopup']}
-          aria-expanded={trigger['aria-expanded']}
-          aria-controls={trigger['aria-controls']}
+          run={() => trigger.onPress()}
+          opens={trigger['aria-haspopup']}
+          expanded={trigger['aria-expanded']}
+          controls={trigger['aria-controls']}
           dataSet={{ testid: 'game-session-commands' }}
         />
       )}
     >
       <StackVertical gap="md">
         <MenuCommands {...props} onDone={() => setOpen(false)} />
-        <Button
-          title={<Trans>Back to the game</Trans>}
-          variant="solid"
-          onClick={() => setOpen(false)}
+        <Action
+          label={<Trans>Back to the game</Trans>}
+          run={() => setOpen(false)}
           dataSet={{ testid: 'game-session-resume' }}
         />
       </StackVertical>
@@ -218,43 +216,39 @@ function CompactCommands(props: BarProps): JSX.Element {
   return (
     <>
       <Show when={choices().direct.includes('moves')}>
-        <Button
-          title={<Trans>Moves</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Moves</Trans>}
           icon={ListIcon}
-          variant="outline"
-          intent="neutral"
-          onClick={() => props.onOpenMoves()}
+          run={() => props.onOpenMoves()}
           dataSet={{ testid: 'game-session-review-moves' }}
         />
       </Show>
       <Show when={choices().direct.includes('history')}>
-        <Button
-          title={<Trans>History</Trans>}
-          aria-label={t`History and stats`}
+        <Action
+          purpose="alternative"
+          label={<Trans>History</Trans>}
+          name={t`History and stats`}
           icon={HistoryIcon}
-          variant="outline"
-          intent="neutral"
-          onClick={props.onOpenHistory}
+          run={props.onOpenHistory}
           dataSet={{ testid: 'game-session-history-stats' }}
         />
       </Show>
       <Show when={choices().direct.includes('resign')}>
-        <Button
-          title={<Trans>Resign</Trans>}
+        <Action
+          purpose="request-removal"
+          label={<Trans>Resign</Trans>}
           icon={FlagIcon}
-          variant="outline"
-          intent="danger"
-          onClick={() => props.onConfirm('resign')}
+          run={() => props.onConfirm('resign')}
           dataSet={{ testid: 'game-session-resign' }}
         />
       </Show>
       <Show when={choices().direct.includes('cancel')}>
-        <Button
-          title={<Trans>Cancel game</Trans>}
+        <Action
+          purpose="request-removal"
+          label={<Trans>Cancel game</Trans>}
           icon={XIcon}
-          variant="outline"
-          intent="danger"
-          onClick={() => props.onConfirm('cancel')}
+          run={() => props.onConfirm('cancel')}
           dataSet={{ testid: 'game-session-cancel' }}
         />
       </Show>

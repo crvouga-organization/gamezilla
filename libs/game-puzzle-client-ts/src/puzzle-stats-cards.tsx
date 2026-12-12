@@ -2,14 +2,15 @@ import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 
 function StatValue(props: { value: string; testId?: string }): JSX.Element {
   return (
-    <Text variant="inherit" testId={props.testId}>
+    <Phrase purpose="citation" testId={props.testId}>
       {props.value}
-    </Text>
+    </Phrase>
   );
 }
 

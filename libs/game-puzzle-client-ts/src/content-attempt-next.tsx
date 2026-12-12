@@ -3,12 +3,12 @@ import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   LayoutGridIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { nextPackAfter } from './content-packs';
@@ -105,17 +105,14 @@ export function ContentAttemptNextButton(props: {
     <>
       <Show when={next()}>
         {(item) => (
-          <Button
-            title={t`Next puzzle`}
+          <Action
+            label={t`Next puzzle`}
             icon={ArrowRightIcon}
-            aria-label={t`Next puzzle: ${item().title}`}
-            intent="primary"
-            variant="solid"
-            size="md"
+            name={t`Next puzzle: ${item().title}`}
             keyHint="N"
             shortcuts={NEXT_PUZZLE_SHORTCUTS}
             disabled={player.starting() !== null}
-            onClick={() =>
+            run={() =>
               player.play(item().revisionId, props.attempt.pack_revision_id)
             }
             dataSet={{ testid: 'content-board-next-puzzle' }}
@@ -134,14 +131,13 @@ function NextPackButton(): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
   return (
-    <Button
-      title={t`Next pack`}
+    <Action
+      scope="step"
+      label={t`Next pack`}
       icon={ArrowRightIcon}
-      size="md"
-      fullWidth
       keyHint="N"
       shortcuts={NEXT_PUZZLE_SHORTCUTS}
-      onClick={() =>
+      run={() =>
         game.openPacks ? game.openPacks() : game.open({ kind: 'library' })
       }
       dataSet={{ testid: 'content-next-pack' }}
@@ -155,15 +151,13 @@ function PackOverviewButton(props: { attempt: ContentAttempt }): JSX.Element {
   return (
     <Show when={props.attempt.pack_revision_id}>
       {(id) => (
-        <Button
-          title={t`Pack overview`}
+        <Action
+          scope="step"
+          purpose="alternative"
+          label={t`Pack overview`}
           icon={LayoutGridIcon}
           dataSet={{ testid: 'content-return-pack' }}
-          variant="outline"
-          intent="neutral"
-          size="md"
-          fullWidth
-          onClick={() =>
+          run={() =>
             game.open({
               kind: 'edition',
               revisionId: id(),
@@ -180,16 +174,12 @@ function ReturnToBuilderButton(props: { documentId: string }): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
   return (
-    <Button
-      title={t`Return to builder`}
+    <Action
+      scope="step"
+      purpose="alternative"
+      label={t`Return to builder`}
       icon={ArrowLeftIcon}
-      variant="outline"
-      intent="neutral"
-      size="md"
-      fullWidth
-      onClick={() =>
-        game.open({ kind: 'builder', documentId: props.documentId })
-      }
+      run={() => game.open({ kind: 'builder', documentId: props.documentId })}
       dataSet={{ testid: 'content-return-builder' }}
     />
   );
@@ -222,15 +212,14 @@ export function ContentAttemptNext(props: {
       </Show>
       <Show when={next()}>
         {(item) => (
-          <Button
-            title={t`Next puzzle: ${item().title}`}
+          <Action
+            scope="step"
+            label={t`Next puzzle: ${item().title}`}
             icon={ArrowRightIcon}
-            size="md"
-            fullWidth
             keyHint="N"
             shortcuts={NEXT_PUZZLE_SHORTCUTS}
             disabled={player.starting() !== null}
-            onClick={() =>
+            run={() =>
               player.play(item().revisionId, props.attempt.pack_revision_id)
             }
             dataSet={{ testid: 'content-next-puzzle' }}

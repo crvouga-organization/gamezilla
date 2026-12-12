@@ -8,7 +8,8 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -86,9 +87,9 @@ function useRecordShownScreen(
 
 function HostLeadsNotice(): JSX.Element {
   return (
-    <Text variant="caption" testId={Handles.spaceHostLeads}>
+    <Phrase purpose="annotation" testId={Handles.spaceHostLeads}>
       <Trans>The host leads this space. You follow along.</Trans>
-    </Text>
+    </Phrase>
   );
 }
 

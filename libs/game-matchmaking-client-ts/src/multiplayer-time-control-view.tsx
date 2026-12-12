@@ -5,9 +5,9 @@ import {
   timeControlKey,
 } from '@libs/game-matchmaking-shared-ts/time-control';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
@@ -34,13 +34,11 @@ function SpeedSection(props: {
       <Grid columns={3} gap="sm">
         <For each={TIME_CONTROLS.filter((c) => c.speed === props.speed)}>
           {(control) => (
-            <Button
-              title={timeControlChoiceText(control.id)}
-              aria-label={timeControlWords(control.id)}
-              aria-pressed={props.timeControl === control.id}
-              variant={props.timeControl === control.id ? 'solid' : 'outline'}
-              intent={props.timeControl === control.id ? 'primary' : 'neutral'}
-              onClick={() => props.onChoose(control.id)}
+            <Action
+              label={timeControlChoiceText(control.id)}
+              name={timeControlWords(control.id)}
+              selected={props.timeControl === control.id}
+              run={() => props.onChoose(control.id)}
               dataSet={{
                 testid: `multiplayer-time-control-${timeControlKey(control.id)}`,
               }}

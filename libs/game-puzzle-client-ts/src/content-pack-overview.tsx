@@ -10,17 +10,16 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { PuzzleGrid } from '@pkgs/game-board-ui-client-ts/puzzle-grid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Card } from '@pkgs/ui-root-client-ts/card';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { ArrowRightIcon, PlayIcon } from '@pkgs/ui-root-client-ts/icons';
 import { PuzzleArt, VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useNextPack } from './content-attempt-next';
@@ -111,16 +110,15 @@ function PackNextButton(props: {
   return (
     <Show when={props.next}>
       {(next) => (
-        <Button
+        <Action
+          scope="step"
           icon={PlayIcon}
-          size="lg"
-          title={
+          label={
             next().status === 'unplayed'
               ? t`Play ${next().title}`
               : t`Continue ${next().title}`
           }
-          fullWidth
-          onClick={() => props.onOpen(next().revisionId)}
+          run={() => props.onOpen(next().revisionId)}
           dataSet={{ testid: 'content-pack-next' }}
         />
       )}
@@ -142,18 +140,17 @@ function PackStanding(props: {
         </Show>
         <StackVertical grow gap="sm">
           <Show when={props.pack.complete}>
-            <H2 size="subtitle">
+            <Heading purpose="section">
               <Trans>Pack complete!</Trans>
-            </H2>
+            </Heading>
           </Show>
-          <P
-            role="status"
-            variant="caption"
-            tone="secondary"
+          <Narrative
+            purpose="metadata"
+            update="event"
             dataSet={{ testid: 'content-pack-progress' }}
           >
             {t`${props.pack.completedCount} of ${props.pack.total} puzzles completed`}
-          </P>
+          </Narrative>
           <ProgressBar
             progress={props.pack.completedCount / Math.max(1, props.pack.total)}
             tone={props.pack.complete ? 'success' : 'tint'}
@@ -164,12 +161,11 @@ function PackStanding(props: {
       <PackNextButton next={props.pack.next} onOpen={props.open} />
       <Show when={props.pack.complete ? props.nextPack : null}>
         {(next) => (
-          <Button
-            title={t`Next pack: ${next().title}`}
+          <Action
+            scope="step"
+            label={t`Next pack: ${next().title}`}
             icon={ArrowRightIcon}
-            size="lg"
-            fullWidth
-            onClick={() => next().onOpen()}
+            run={() => next().onOpen()}
             dataSet={{ testid: 'content-pack-next-pack' }}
           />
         )}
@@ -196,20 +192,20 @@ function PackBody(props: {
         />
       </Show>
       <Show when={props.pack.items.length < props.pack.total}>
-        <Notice>
+        <Alert severity="neutral">
           <Trans>
             Some puzzles have not reached this device. Reconnect to load the
             rest. Your progress stays saved.
           </Trans>
-        </Notice>
+        </Alert>
       </Show>
       <PackPlayFailure failure={props.failure} onRetry={props.onRetry} />
       <Show
         when={props.pack.total > 0}
         fallback={
-          <EmptyState
+          <Empty
+            scope="section"
             icon={PuzzleArt}
-            variant="compact"
             title={t`This pack has no puzzles yet`}
             body={t`Its author has not added a puzzle. Go back and choose another pack.`}
             dataSet={{ testid: 'content-pack-empty' }}
@@ -249,16 +245,16 @@ export function ContentPackOverviewView(
   props: ContentPackOverviewViewProps
 ): JSX.Element {
   return (
-    <Show when={!props.loading} fallback={<LoadingState />}>
+    <Show when={!props.loading} fallback={<Loading scope="page" />}>
       <Show
         when={props.pack}
         fallback={
-          <Notice tone="error">
+          <Alert severity="error">
             <Trans>
               This pack is not available on this device. Reconnect and open it
               again.
             </Trans>
-          </Notice>
+          </Alert>
         }
       >
         {(pack) => (

@@ -1,12 +1,13 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import {
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
@@ -21,8 +22,8 @@ function useDecisionPill(options: {
   operation: () => Promise<void>;
   labels: () => DecisionPillLabels;
   successCue: UiCue;
-}): UseMutationButtonResult {
-  return useMutationButton({
+}): Operation {
+  return useOperation({
     operation: () => options.decision.run(options.operation),
     get disabled() {
       return options.decision.pending();
@@ -72,24 +73,26 @@ export function AcceptDeclinePills(props: {
   return (
     <StackHorizontal gap="sm" self={compact() ? undefined : 'stretch'}>
       <StackVertical grow={!compact()}>
-        <Button
-          variant="solid"
-          size={compact() ? 'sm' : undefined}
-          {...accept.buttonProps}
-          {...(props.acceptTestID !== undefined
-            ? { dataSet: { testid: props.acceptTestID } }
-            : {})}
+        <Action
+          scope={compact() ? 'item' : 'task'}
+          operation={accept}
+          dataSet={
+            props.acceptTestID !== undefined
+              ? { testid: props.acceptTestID }
+              : undefined
+          }
         />
       </StackVertical>
       <StackVertical grow={!compact()}>
-        <Button
-          variant="outline"
-          intent="neutral"
-          size={compact() ? 'sm' : undefined}
-          {...decline.buttonProps}
-          {...(props.declineTestID !== undefined
-            ? { dataSet: { testid: props.declineTestID } }
-            : {})}
+        <Action
+          scope={compact() ? 'item' : 'task'}
+          purpose="alternative"
+          operation={decline}
+          dataSet={
+            props.declineTestID !== undefined
+              ? { testid: props.declineTestID }
+              : undefined
+          }
         />
       </StackVertical>
     </StackHorizontal>
@@ -101,7 +104,7 @@ export function SingleActionPill(props: {
   idle: JSX.Element;
   loading: string;
   error: string;
-  variant?: 'solid' | 'outline' | 'ghost';
+  alternative?: boolean;
   /**
    * A row's trailing control: the small outlined pill every row's single
    * action shares, whatever it does, so the rows end alike.
@@ -123,7 +126,7 @@ export function SingleActionPill(props: {
       return props.error;
     },
   };
-  const mutation = useMutationButton({
+  const mutation = useOperation({
     operation: () => props.operation(),
     labels,
     get disabled() {
@@ -134,18 +137,15 @@ export function SingleActionPill(props: {
     },
   });
   const small = (): boolean => props.compact === true;
-  const variant = (): 'solid' | 'outline' | 'ghost' =>
-    small() ? 'outline' : (props.variant ?? 'solid');
   return (
-    <Button
-      variant={variant()}
-      intent={variant() === 'outline' ? 'neutral' : undefined}
-      size={small() ? 'sm' : undefined}
+    <Action
+      scope={small() ? 'item' : 'task'}
+      purpose={small() || props.alternative ? 'alternative' : 'primary'}
       icon={props.icon}
-      {...mutation.buttonProps}
-      {...(props.testID !== undefined
-        ? { dataSet: { testid: props.testID } }
-        : {})}
+      operation={mutation}
+      dataSet={
+        props.testID !== undefined ? { testid: props.testID } : undefined
+      }
     />
   );
 }

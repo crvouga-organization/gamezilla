@@ -35,7 +35,9 @@ export type FrameHolder =
   | { readonly kind: 'local' | 'open' | 'closed' };
 
 export type FramePeople = {
-  readonly name?: ((person: string, bold?: boolean) => JSX.Element) | undefined;
+  readonly name?:
+    | ((person: string, player?: boolean) => JSX.Element)
+    | undefined;
   readonly avatar?:
     | ((person: string, size: AvatarSizeName) => JSX.Element)
     | undefined;

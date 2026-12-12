@@ -2,9 +2,11 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 
@@ -47,7 +49,8 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
       <Show
         when={props.view.state !== 'loading'}
         fallback={
-          <LoadingState
+          <Loading
+            scope="page"
             caption={<Trans>Checking your membership…</Trans>}
             dataSet={{ testid: Handles.billingStatus, state: 'loading' }}
           />
@@ -70,12 +73,12 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
             />
             <BillingBenefits />
           </Show>
-          <P variant="caption">
+          <Narrative purpose="annotation">
             <Trans>
               Payments are processed securely by our billing provider. We never
               see your card details.
             </Trans>
-          </P>
+          </Narrative>
           <BillingManagement view={props.view} actions={props.actions} />
           {props.cancellationFeedback}
         </StackVertical>

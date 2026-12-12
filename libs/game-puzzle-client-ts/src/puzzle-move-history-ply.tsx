@@ -1,8 +1,8 @@
 import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Notation, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { Code, Text } from '@pkgs/ui-root-client-ts/text';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -19,11 +19,7 @@ type HistoryPlyChipProps = {
 };
 
 function MoveNumberLabel(props: { label: string }): JSX.Element {
-  return (
-    <Text variant="label" tone="secondary" numeral>
-      {`${props.label}\u00a0`}
-    </Text>
-  );
+  return <Phrase purpose="sequence">{`${props.label}\u00a0`}</Phrase>;
 }
 
 function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
@@ -56,13 +52,9 @@ function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
         {props.prefix !== null ? (
           <MoveNumberLabel label={props.prefix} />
         ) : null}
-        <Code
-          variant="label"
-          numeral
-          tone={props.selected ? 'tint' : undefined}
-        >
+        <Notation current={props.selected}>
           {props.writing.format(props.ply.label)}
-        </Code>
+        </Notation>
       </Surface>
     </Pressable>
   );

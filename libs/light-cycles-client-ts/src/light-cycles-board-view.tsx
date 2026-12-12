@@ -5,7 +5,6 @@ import {
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-
 import {
   TrailArena,
   type TrailHeading,
@@ -18,9 +17,11 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -121,20 +122,18 @@ function Scores(props: { state: LightCyclesState; testId: string }) {
     <VisuallyHidden>
       <For keyed={false} each={props.state.riders}>
         {(rider, index) => (
-          <Text
-            variant="label"
-            numeral
+          <Phrase
+            purpose="value"
             testId={`${props.testId}-score-${rider().seat}`}
             dataSet={{
               score: String(props.state.scores[index] ?? 0),
               alive: String(rider().alive),
             }}
-          >{t`${riderName(rider().seat)} ${props.state.scores[index] ?? 0}`}</Text>
+          >{t`${riderName(rider().seat)} ${props.state.scores[index] ?? 0}`}</Phrase>
         )}
       </For>
-      <Text
-        variant="caption"
-        tone="secondary"
+      <Phrase
+        purpose="metadata"
         testId={`${props.testId}-round`}
         dataSet={{
           round: String(props.state.round),
@@ -145,7 +144,7 @@ function Scores(props: { state: LightCyclesState; testId: string }) {
         {props.state.overtime
           ? t`Round ${props.state.round} · lead by two`
           : t`Round ${props.state.round} · first to ${props.state.targetScore}`}
-      </Text>
+      </Phrase>
     </VisuallyHidden>
   );
 }
@@ -253,10 +252,11 @@ function ArenaStatus(props: ArenaProps & { readonly id: string }): JSX.Element {
     );
   return (
     <VisuallyHidden>
-      <P
-        id={props.id}
-        role="status"
+      <Narrative
+        purpose="body"
+        update="event"
         testId={`${props.board.testId}-status`}
+        id={props.id}
         dataSet={{ steering: ownSteering() }}
       >
         <Show
@@ -271,12 +271,14 @@ function ArenaStatus(props: ArenaProps & { readonly id: string }): JSX.Element {
             controlled()
           )}
         >
-          <Text variant="bodyBold" testId={`${props.board.testId}-result`}>
+          <Phrase purpose="instruction" testId={`${props.board.testId}-result`}>
             {arenaOverlay(props.state)?.title}
-          </Text>{' '}
-          <Text variant="caption">{arenaOverlay(props.state)?.detail}</Text>
+          </Phrase>{' '}
+          <Phrase purpose="annotation">
+            {arenaOverlay(props.state)?.detail}
+          </Phrase>
         </Show>
-      </P>
+      </Narrative>
     </VisuallyHidden>
   );
 }
@@ -319,9 +321,13 @@ function Arena(props: ArenaProps): JSX.Element {
     <StackVertical gap="md" testId={props.board.testId}>
       <Scores state={props.state} testId={props.board.testId} />
       <VisuallyHidden>
-        <P id={descriptionId} testId={`${props.board.testId}-description`}>
+        <Narrative
+          purpose="body"
+          testId={`${props.board.testId}-description`}
+          id={descriptionId}
+        >
           {arenaDescription(props.state, controlled())}
-        </P>
+        </Narrative>
       </VisuallyHidden>
       <ArenaStatus id={statusId} state={props.state} board={props.board} />
       <TrailArena
@@ -344,9 +350,9 @@ function Arena(props: ArenaProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.board.testId}-arena`}
       />
-      <Text variant="caption" tone="secondary" align="start">
+      <Phrase purpose="metadata">
         {gestureHint(mode() === 'wide', controlled().length > 0)}
-      </Text>
+      </Phrase>
       <Show when={mode() === 'wide'}>
         <SteeringKeys
           sides={controlled()}
@@ -374,17 +380,17 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
     <Show
       when={state()}
       fallback={
-        <Notice
-          tone="warning"
+        <Alert
+          severity="warning"
           dataSet={{ testid: `${props.testId}-unreadable` }}
         >
           <StackVertical gap="sm">
-            <P role="alert">
+            <Narrative purpose="body" update="urgent">
               <Trans>
                 This game cannot be shown by this app. Check your app version,
                 install an available update, then reopen this game.
               </Trans>
-            </P>
+            </Narrative>
             <TextLink
               href="/more/about"
               variant="standalone"
@@ -393,7 +399,7 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
               <Trans>Check app version</Trans>
             </TextLink>
           </StackVertical>
-        </Notice>
+        </Alert>
       }
     >
       {(game) => <Arena state={game()} board={props} />}

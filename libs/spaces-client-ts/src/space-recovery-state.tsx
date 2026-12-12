@@ -1,13 +1,15 @@
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { H1 } from '@pkgs/ui-root-client-ts/heading';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
   StateBlock,
   StateBlockIcon,
   type StateBlockTone,
 } from '@pkgs/ui-root-client-ts/state-block';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SpaceRecoveryBar } from './space-recovery-bar';
@@ -23,7 +25,7 @@ export type SpaceRecoveryStateProps = {
 };
 
 function OpeningIcon(): JSX.Element {
-  return <Spinner size="lg" decorative />;
+  return <Loading scope="preview" announcedByParent />;
 }
 
 export function SpaceRecoveryState(
@@ -40,12 +42,10 @@ export function SpaceRecoveryState(
     >
       <StateBlockIcon icon={props.icon ?? OpeningIcon} tone={props.tone} />
       <StackVertical width="full">
-        <H1 align="center">{props.title}</H1>
+        <Heading purpose="recovery">{props.title}</Heading>
       </StackVertical>
       <Show when={props.body}>
-        <P variant="body" tone="secondary" align="center">
-          {props.body}
-        </P>
+        <Narrative purpose="overview">{props.body}</Narrative>
       </Show>
       <Show when={props.icon !== undefined}>
         <StackVertical width="full" paddingTop="md">

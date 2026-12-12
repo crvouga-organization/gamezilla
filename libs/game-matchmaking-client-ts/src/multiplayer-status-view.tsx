@@ -1,11 +1,12 @@
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  EmptyState,
-  type EmptyStateAction,
-} from '@pkgs/ui-root-client-ts/empty-state';
 import { MatchmakingArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import {
+  Empty,
+  type EmptyStateAction,
+  Loading,
+} from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import {
@@ -29,10 +30,10 @@ function DeniedWithWayBack(props: {
       : { label: action.label, onClick: () => action.onPress() };
   };
   return (
-    <EmptyState
+    <Empty
+      announce
+      scope="section"
       icon={props.denial.icon}
-      variant="compact"
-      role="status"
       title={props.denial.title}
       body={props.denial.body}
       action={forward() ?? back()}
@@ -70,10 +71,10 @@ export function MultiplayerStatusView(
           )}
         </Match>
         <Match when={props.stage === 'unavailable'}>
-          <EmptyState
+          <Empty
+            announce
+            scope="section"
             icon={MatchmakingArt}
-            variant="compact"
-            role="status"
             title={<Trans>No game to watch here</Trans>}
             body={
               <Trans>
@@ -89,8 +90,8 @@ export function MultiplayerStatusView(
           />
         </Match>
         <Match when={props.stage === 'loading'}>
-          <LoadingState
-            variant="compact"
+          <Loading
+            scope="section"
             caption={<Trans>Loading the game…</Trans>}
             dataSet={{ testid: 'multiplayer-loading' }}
           />

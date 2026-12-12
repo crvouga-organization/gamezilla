@@ -1,33 +1,29 @@
-import {
-  storedText,
-  type UserWritten,
-} from '@libs/moderation-shared-ts/user-written';
+import { type UserWritten } from '@libs/moderation-shared-ts/user-written';
 import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
 import { SettingsArt } from '@pkgs/ui-root-client-ts/illustration';
 import { Layer } from '@pkgs/ui-root-client-ts/layer';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import {
   Stack,
   StackHorizontal,
   StackVertical,
 } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -92,20 +88,18 @@ function ProfileName(
 ): JSX.Element {
   return (
     <StackVertical minHeight="control" justify="center">
-      <Show when={props.status !== 'loading'} fallback={<Spinner size="md" />}>
+      <Show
+        when={props.status !== 'loading'}
+        fallback={<Loading scope="identity" />}
+      >
         <Show when={props.identity}>
           {(identity) => (
             <UserUsernameView
               profileId={identity().profileId}
               username={identity().username}
               isBot={identity().isBot}
-              variant={
-                (storedText(identity().username)?.length ?? 0) > LONG_USERNAME
-                  ? 'subtitle'
-                  : 'title'
-              }
-              align="start"
               dataSet={{ testid: Handles.profileDisplayUsername }}
+              purpose="profile"
             />
           )}
         </Show>
@@ -128,19 +122,19 @@ function ProfileNotices(
   return (
     <>
       <Show when={props.status === 'failed'}>
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={<Trans>Your profile could not be loaded</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
           retry={{ onClick: () => props.onRetry() }}
           dataSet={{ testid: 'profile-load-error' }}
         />
       </Show>
-      <ToastStack>
+      <Alerts scope="page" lifetime="event">
         <Show when={props.standInName}>
           {(alias) => <StandInNoticeView alias={alias()} />}
         </Show>
-      </ToastStack>
+      </Alerts>
       {props.notice}
       <UsernameChangeFeedbackView
         change={props.usernameChange}
@@ -155,14 +149,17 @@ function StandInNoticeView(props: { readonly alias: string }): JSX.Element {
   const notice = (alias: string) =>
     t`Other people see you as ${alias} until you choose a new username`;
   return (
-    <Notice dataSet={{ testid: Handles.profileStandInNotice }}>
+    <Alert
+      severity="neutral"
+      dataSet={{ testid: Handles.profileStandInNotice }}
+    >
       {notice(props.alias)}
-    </Notice>
+    </Alert>
   );
 }
 
 const EDIT_BADGE_ICON_SIZE = 'sm';
-const LONG_USERNAME = 16;
+
 const AVATAR_SIZE = 'xl';
 
 function useJoinedLabel(joinedAt: () => string | null): () => string | null {
@@ -186,9 +183,9 @@ function ProfileFriendsFact(props: {
   const { t } = useLingui();
   const fact = () => (
     <StackHorizontal align="center" gap="xs">
-      <P variant="caption">
+      <Narrative purpose="annotation">
         <Trans>Friends</Trans>
-      </P>
+      </Narrative>
       {props.count}
     </StackHorizontal>
   );
@@ -230,9 +227,9 @@ function ProfileFacts(props: {
         </Show>
         <Show when={joined()}>
           {(month) => (
-            <P variant="caption" tone="secondary">
+            <Narrative purpose="metadata">
               <Trans>Joined {month()}</Trans>
-            </P>
+            </Narrative>
           )}
         </Show>
       </Stack>
@@ -299,31 +296,28 @@ function ProfileIdentityActions(
   const { t } = useLingui();
   return (
     <StackHorizontal width="full" wrap gap="sm">
-      <Button
-        title={t`Edit profile`}
-        intent="neutral"
-        variant="outline"
-        flex="content"
-        onClick={() => props.onEditProfile()}
+      <Action
+        scope="turn"
+        purpose="alternative"
+        label={t`Edit profile`}
+        run={() => props.onEditProfile()}
         dataSet={{ testid: Handles.profileEdit }}
       />
       <Show when={props.onOpenPrivacy !== undefined}>
-        <Button
-          title={t`Privacy`}
-          intent="neutral"
-          variant="outline"
-          flex="content"
-          onClick={() => props.onOpenPrivacy?.()}
+        <Action
+          scope="turn"
+          purpose="alternative"
+          label={t`Privacy`}
+          run={() => props.onOpenPrivacy?.()}
           dataSet={{ testid: 'profile-open-privacy' }}
         />
       </Show>
       <Show when={props.onShareProfile !== undefined}>
-        <Button
-          title={t`Share`}
-          intent="neutral"
-          variant="outline"
-          flex="content"
-          onClick={() => props.onShareProfile?.()}
+        <Action
+          scope="turn"
+          purpose="alternative"
+          label={t`Share`}
+          run={() => props.onShareProfile?.()}
           dataSet={{ testid: 'profile-share' }}
         />
       </Show>
@@ -384,7 +378,7 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
               breadcrumbs={[{ name: <Trans>Profile</Trans> }]}
               width="list"
             >
-              <LoadingState variant="compact" />
+              <Loading scope="section" />
             </ContentScreen>
           }
         >

@@ -24,8 +24,8 @@ import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Match, Show, Switch } from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
@@ -245,7 +245,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
           <ContentConnectionStatus>
             <Show
               when={started() && !content.isLoading() && !play.isLoading()}
-              fallback={<LoadingState />}
+              fallback={<Loading scope="page" />}
             >
               <ContentScreen subject={nav.subject()} />
             </Show>

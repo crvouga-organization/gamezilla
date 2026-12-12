@@ -1,6 +1,7 @@
 import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { DefineBackButton } from './spaces-nav-context';
@@ -29,7 +30,8 @@ type LeaveConfirmProps = {
 function LeaveConfirmModal(props: LeaveConfirmProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.open}
       onClose={props.onClose}
       title={
@@ -42,7 +44,6 @@ function LeaveConfirmModal(props: LeaveConfirmProps): JSX.Element {
         props.choice.action === 'abort' ? t`Abort game` : t`Resign game`
       }
       cancelLabel={t`Keep playing`}
-      variant="destructive"
       operation={props.onConfirm}
       successTitle={t`Game finished`}
       submitDataSet={{ testid: 'game-back-confirm' }}

@@ -5,7 +5,6 @@ import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowLeftIcon,
   Gamepad2Icon,
@@ -13,6 +12,7 @@ import {
   ListIcon,
   RefreshCwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
@@ -32,11 +32,10 @@ type Props = FramePlayProps;
 
 function DoneButton(props: Props): JSX.Element {
   return (
-    <Button
-      title={<Trans>Done</Trans>}
+    <Action
+      label={<Trans>Done</Trans>}
       icon={ArrowLeftIcon}
-      variant="solid"
-      onClick={() => props.onBack()}
+      run={() => props.onBack()}
       dataSet={{ testid: 'game-session-back' }}
     />
   );
@@ -110,13 +109,12 @@ function NextActions(props: Props): JSX.Element {
         </Show>
       </Show>
       <Show when={props.next.reviewable}>
-        <Button
-          title={<Trans>Review</Trans>}
-          aria-label={t`Review moves`}
+        <Action
+          purpose="alternative"
+          label={<Trans>Review</Trans>}
+          name={t`Review moves`}
           icon={HistoryIcon}
-          variant="outline"
-          intent="neutral"
-          onClick={() => {
+          run={() => {
             props.onSeek(0);
             props.onOpenMoves();
           }}
@@ -124,13 +122,12 @@ function NextActions(props: Props): JSX.Element {
         />
       </Show>
       <Show when={props.record?.history}>
-        <Button
-          title={<Trans>History</Trans>}
-          aria-label={t`History and stats`}
+        <Action
+          purpose="alternative"
+          label={<Trans>History</Trans>}
+          name={t`History and stats`}
           icon={ListIcon}
-          variant="outline"
-          intent="neutral"
-          onClick={() => props.onOpenHistory()}
+          run={() => props.onOpenHistory()}
           dataSet={{ testid: 'game-session-history-stats' }}
         />
       </Show>

@@ -4,12 +4,7 @@ import { HarnessConsoleApp } from '@pkgs/harness-console-client-ts/app';
 import type { HarnessConsolePorts } from '@pkgs/harness-console-shared-ts/ports';
 import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { Application } from '@pkgs/ui-root-client-ts/semantic-application';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { JSX } from '@solidjs/web';
@@ -17,7 +12,6 @@ import {
   ConsoleChromeProvider,
   useConsoleChrome,
 } from './console-chrome-context';
-import { PreviewShell } from './mount-harness-preview';
 import { useConsoleNav } from './use-console-nav';
 
 export type ConsoleEnv = {
@@ -33,7 +27,6 @@ function ConsoleBody(props: {
   const nav = useConsoleChrome();
   return (
     <HarnessConsoleApp
-      shell={PreviewShell}
       ports={props.ports}
       nav={{
         show: nav.state.show,
@@ -52,19 +45,9 @@ function ConsoleShell(props: {
   const nav = useConsoleNav();
   return (
     <ConsoleChromeProvider value={nav}>
-      <ThemeProvider>
-        <OverlayPortalProvider>
-          <SurfaceStackProvider>
-            <ToastProvider>
-              <DismissibleBannerPortalProvider>
-                <StackVertical grow>
-                  <ConsoleBody ports={props.ports} />
-                </StackVertical>
-              </DismissibleBannerPortalProvider>
-            </ToastProvider>
-          </SurfaceStackProvider>
-        </OverlayPortalProvider>
-      </ThemeProvider>
+      <Application>
+        <ConsoleBody ports={props.ports} />
+      </Application>
     </ConsoleChromeProvider>
   );
 }

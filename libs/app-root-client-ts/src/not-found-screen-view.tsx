@@ -1,15 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H1 } from '@pkgs/ui-root-client-ts/heading';
 import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import {
   StateBlock,
   StateBlockActions,
   StateBlockIcon,
 } from '@pkgs/ui-root-client-ts/state-block';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -42,25 +42,24 @@ export function NotFoundScreenView(
       content={() => (
         <StateBlock dataSet={{ testid: Handles.routeNotFound }}>
           <StateBlockIcon icon={SearchArt} />
-          <H1 align="center">{props.title}</H1>
-          <P variant="body" tone="secondary" align="center">
+          <Heading purpose="recovery">{props.title}</Heading>
+          <Narrative purpose="overview">
             <Trans>
               The link may be old or mistyped. Your spaces are still here.
             </Trans>
-          </P>
+          </Narrative>
           <StateBlockActions>
-            <Button
-              title={<Trans>Go to Spaces</Trans>}
-              onClick={() => props.onGoToSpaces()}
+            <Action
+              label={<Trans>Go to Spaces</Trans>}
+              run={() => props.onGoToSpaces()}
               dataSet={{ testid: Handles.routeNotFoundAction }}
             />
             <Show when={props.onGoBack}>
               {(goBack) => (
-                <Button
-                  title={<Trans>Go back</Trans>}
-                  intent="neutral"
-                  variant="outline"
-                  onClick={() => goBack()()}
+                <Action
+                  purpose="alternative"
+                  label={<Trans>Go back</Trans>}
+                  run={() => goBack()()}
                 />
               )}
             </Show>

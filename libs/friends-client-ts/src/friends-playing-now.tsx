@@ -16,8 +16,9 @@ import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -94,9 +95,7 @@ function RoomCaption(props: { readonly room: PlayingRoom }): JSX.Element {
           )}
         </For>
       </AvatarGroup>
-      <P variant="caption" lines={1}>
-        {caption()}
-      </P>
+      <Narrative purpose="byline">{caption()}</Narrative>
     </StackHorizontal>
   );
 }

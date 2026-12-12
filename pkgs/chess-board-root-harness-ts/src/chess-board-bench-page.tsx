@@ -6,7 +6,8 @@ import {
 } from '@pkgs/chess-board-root-shared-ts/chess-board-bench';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 
@@ -70,9 +71,9 @@ function BenchToolbar(props: {
 }): JSX.Element {
   return (
     <div class="flex flex-wrap gap-2">
-      <Button title="Scrub 200 plies" onClick={() => props.onScrub()} />
-      <Button title="Mount 20 boards" onClick={() => props.onMountTwenty()} />
-      <Button title="Reset" onClick={() => props.onReset()} />
+      <Action label="Scrub 200 plies" run={() => props.onScrub()} />
+      <Action label="Mount 20 boards" run={() => props.onMountTwenty()} />
+      <Action label="Reset" run={() => props.onReset()} />
     </div>
   );
 }

@@ -16,10 +16,11 @@ import {
   sideReview,
 } from '@pkgs/turn-game-shared-ts/game-coach';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -160,7 +161,6 @@ function CoachReviewFigures(props: ReviewProps): JSX.Element {
   );
 }
 
-const REPORT_MAX_HEIGHT_PX = 760;
 const REPORT_TEST_ID = 'coach-review-report';
 
 function ReportWords(props: ReviewProps): JSX.Element {
@@ -183,14 +183,11 @@ function CoachReviewReport(
 ): JSX.Element {
   const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="review"
       visible={open()}
       onClose={() => setOpen(false)}
       title={<Trans>Game review</Trans>}
-      presentation="modal"
-      size="small"
-      height="full"
-      maxHeight={REPORT_MAX_HEIGHT_PX}
       dataSet={{ component: 'CoachReviewReport', testid: REPORT_TEST_ID }}
     >
       <StackVertical gap="lg">
@@ -199,11 +196,10 @@ function CoachReviewReport(
           fallback={<ReportWords {...props} />}
         >
           <ReportWords {...props} />
-          <Button
-            title={<Trans>Start review</Trans>}
+          <Action
+            label={<Trans>Start review</Trans>}
             icon={PlayIcon}
-            variant="solid"
-            onClick={() => {
+            run={() => {
               props.onSeek(1);
               setOpen(false);
             }}
@@ -211,7 +207,7 @@ function CoachReviewReport(
           />
         </Show>
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }
 

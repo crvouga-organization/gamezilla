@@ -10,16 +10,17 @@ import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
   DataTable,
   type DataTableFilter,
   type DataTableSearch,
 } from '@pkgs/ui-root-client-ts/data-table';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 import { useLiveLabels } from './live-labels';
@@ -67,11 +68,9 @@ function NameCell(props: { entry: OnlineNowEntry }): JSX.Element {
         name={props.entry.username}
         size="sm"
       />
-      <P variant="rowTitle" lines={1}>
-        <Text variant="inherit" wrap="break">
-          {props.entry.username || t`Unnamed`}
-        </Text>
-      </P>
+      <Narrative purpose="item">
+        <Phrase purpose="name">{props.entry.username || t`Unnamed`}</Phrase>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -81,13 +80,17 @@ function KindCell(props: { entry: OnlineNowEntry }): JSX.Element {
   const labels = useLiveLabels();
   return (
     <StackHorizontal gap="xs" wrap>
-      <Badge label={labels.kind(props.entry.kind)} intent="neutral" size="sm" />
+      <Status
+        subject="participant"
+        label={labels.kind(props.entry.kind)}
+        meaning="neutral"
+      />
       <AccountAutomationBadge
         profileId={props.entry.accountId}
         isBot={props.entry.kind === 'synthetic'}
       />
       <Show when={props.entry.paused}>
-        <Badge label={t`Paused`} intent="warning" size="sm" />
+        <Status subject="participant" label={t`Paused`} meaning="warning" />
       </Show>
     </StackHorizontal>
   );

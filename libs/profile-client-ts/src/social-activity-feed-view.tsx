@@ -1,6 +1,5 @@
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ProfileArt } from '@pkgs/ui-root-client-ts/illustration';
 import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
@@ -10,7 +9,8 @@ import {
   TimelineEntry,
   type TimelinePlace,
 } from '@pkgs/ui-root-client-ts/list';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
@@ -98,8 +98,8 @@ function ActivityEmptyState(props: {
   readonly isOwnProfile: boolean;
 }): JSX.Element {
   return (
-    <EmptyState
-      variant="compact"
+    <Empty
+      scope="section"
       icon={ProfileArt}
       title={<Trans>No activity yet</Trans>}
       body={
@@ -129,11 +129,11 @@ export function SocialActivityFeedView(props: FeedViewProps): JSX.Element {
     <StackVertical gap="md">
       <Switch>
         <Match when={props.loading}>
-          <LoadingState variant="compact" />
+          <Loading scope="section" />
         </Match>
         <Match when={props.restricted}>
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             icon={LockIcon}
             title={<Trans>Activity is private</Trans>}
             body={

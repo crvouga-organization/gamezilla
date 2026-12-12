@@ -4,7 +4,6 @@ import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   CheckIcon,
   HistoryIcon,
@@ -12,6 +11,7 @@ import {
   UsersIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -76,12 +76,11 @@ function AcceptRematchButton(props: ResultProps): JSX.Element {
 
 function RematchOfferedIndicator(props: ResultProps): JSX.Element {
   return (
-    <Button
+    <Action
+      purpose="alternative"
       icon={CheckIcon}
-      variant="outline"
-      intent="neutral"
       disabled
-      title={
+      label={
         <Show
           when={props.game.rematchVotes}
           fallback={<Trans>Rematch offered</Trans>}
@@ -180,15 +179,12 @@ function Review(props: ResultProps): JSX.Element {
     (props.game.moves?.moves.length ?? 0) > 0 || props.game.record !== null;
   return (
     <Show when={played()}>
-      <Button
-        title={<Trans>Review</Trans>}
-        aria-label={
-          props.game.moves === null ? t`Game record` : t`Review moves`
-        }
+      <Action
+        purpose="alternative"
+        label={<Trans>Review</Trans>}
+        name={props.game.moves === null ? t`Game record` : t`Review moves`}
         icon={HistoryIcon}
-        variant="outline"
-        intent="neutral"
-        onClick={() => props.onMoves()}
+        run={() => props.onMoves()}
         dataSet={{ testid: 'multiplayer-open-moves' }}
       />
     </Show>
@@ -199,13 +195,12 @@ function Flip(props: ResultProps): JSX.Element {
   return (
     <Show when={props.game.flip}>
       {(flip) => (
-        <Button
-          title={<Trans>Flip board</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Flip board</Trans>}
           icon={RefreshCwIcon}
-          variant="outline"
-          intent="neutral"
-          aria-pressed={flip().flipped}
-          onClick={props.commands.flip}
+          selected={flip().flipped}
+          run={props.commands.flip}
           dataSet={{ testid: 'multiplayer-flip-board' }}
         />
       )}

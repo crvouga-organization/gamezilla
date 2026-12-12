@@ -3,12 +3,13 @@ import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -59,12 +60,15 @@ function OwnerRows(props: ContentEditionScreenViewProps): JSX.Element {
 function WithdrawnNotice(props: { available: boolean }): JSX.Element {
   return (
     <Show when={!props.available}>
-      <Notice dataSet={{ testid: 'content-edition-withdrawn' }}>
+      <Alert
+        severity="neutral"
+        dataSet={{ testid: 'content-edition-withdrawn' }}
+      >
         <Trans>
           This publication is withdrawn. You can continue saved attempts from
           your library.
         </Trans>
-      </Notice>
+      </Alert>
     </Show>
   );
 }
@@ -85,7 +89,8 @@ export function ContentEditionScreenView(
     <Show
       when={props.edition}
       fallback={
-        <ErrorState
+        <Failure
+          scope="page"
           title={t`This edition is not available on this device`}
           body={t`Return to puzzles, reconnect and open it again. Saved attempts keep their original content.`}
           secondary={{
@@ -113,7 +118,9 @@ export function ContentEditionScreenView(
         >
           <WithdrawnNotice available={props.available} />
           <Show when={edition().kind === 'puzzle' && edition().description}>
-            {(description) => <P>{description()}</P>}
+            {(description) => (
+              <Narrative purpose="body">{description()}</Narrative>
+            )}
           </Show>
           <Show
             when={props.playDenial}

@@ -1,6 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ModalBody } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { EmailSignInForm } from './email-sign-in-form';
 import { useEmailSignIn } from './use-email-sign-in';
@@ -20,16 +21,16 @@ export function EmailSignInSurface(props: {
     pendingLink: () => props.pendingLink,
   });
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="decision"
       visible={props.visible}
       onClose={props.onClose}
       title={t`Continue with email`}
-      presentation="modal"
-      stackId="email-sign-in"
+      taskId="email-sign-in"
     >
       <ModalBody>
         <EmailSignInForm form={form} />
       </ModalBody>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

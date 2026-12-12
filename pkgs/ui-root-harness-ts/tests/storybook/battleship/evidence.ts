@@ -2,6 +2,7 @@ import type { Page, TestInfo } from '@playwright/test';
 import axe, { type AxeResults } from 'axe-core';
 import { expect } from '../../../storybook/browser-test';
 import { markStorybookHighlightReady, messageKeyOf } from '../axe-support';
+import { settleMotion } from '../settle-motion';
 
 export async function openBattleStory(page: Page, id: string, info?: TestInfo) {
   const errors: string[] = [];
@@ -156,19 +157,7 @@ async function incompleteSummary(page: Page, results: AxeResults) {
   };
 }
 
-export async function settleMotion(page: Page) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => {
-          const iterations = animation.effect?.getTiming().iterations;
-          return iterations !== Number.POSITIVE_INFINITY;
-        })
-        .map((animation) => animation.finished.catch(() => undefined))
-    ).then(() => undefined)
-  );
-}
+export { settleMotion } from '../settle-motion';
 
 const BATTLESHIP_LOCK_ON_MS = 900;
 

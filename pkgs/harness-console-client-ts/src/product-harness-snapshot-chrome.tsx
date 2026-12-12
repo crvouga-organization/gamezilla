@@ -6,7 +6,8 @@ import {
   SearchIcon,
   Trash2Icon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
 import { SnapshotChromeModals } from './product-harness-snapshot-modals';
@@ -111,13 +112,13 @@ function CompactSnapshotSurface(props: {
   readonly nowMs: () => number;
 }) {
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="commands"
       visible={props.open()}
       onClose={() => props.setOpen(false)}
       title="Snapshots"
-      label="Harness snapshots"
-      size="small"
-      stackId="product-harness-snapshot-controls"
+      name="Harness snapshots"
+      taskId="product-harness-snapshot-controls"
     >
       <StackVertical gap="lg">
         <SnapshotSelect
@@ -149,6 +150,6 @@ function CompactSnapshotSurface(props: {
           />
         </StackHorizontal>
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

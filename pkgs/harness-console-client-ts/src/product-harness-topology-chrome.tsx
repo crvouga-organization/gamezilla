@@ -1,9 +1,10 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { MonitorIcon, ServerIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useToast } from '@pkgs/ui-root-client-ts/toaster';
 import { createSignal, For, Show } from 'solid-js';
@@ -74,17 +75,17 @@ function TopologyAddButtons(props: {
 }) {
   return (
     <StackHorizontal align="center" gap="sm">
-      <Button
-        size="sm"
-        title="Add client"
+      <Action
+        scope="item"
+        label="Add client"
         disabled={props.busy}
-        onClick={props.onAddClient}
+        run={props.onAddClient}
       />
-      <Button
-        size="sm"
-        title="Add server"
+      <Action
+        scope="item"
+        label="Add server"
         disabled={props.busy}
-        onClick={props.onAddServer}
+        run={props.onAddServer}
       />
     </StackHorizontal>
   );
@@ -99,8 +100,8 @@ function TopologyNodeList(props: {
     <Show
       when={props.rows.length > 0}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           title="No clients and no servers"
           body="Add a client to use the app, and a server to answer it."
         />
@@ -152,13 +153,13 @@ export function ProductHarnessTopologySurface(props: {
 
   return (
     <>
-      <ResponsiveSurface
+      <Surface
+        purpose="commands"
         visible={props.open}
         onClose={props.onClose}
         title="Instances"
-        label="Harness instances"
-        size="small"
-        stackId="product-harness-topology"
+        name="Harness instances"
+        taskId="product-harness-topology"
       >
         <StackVertical gap="lg">
           <TopologyAddButtons
@@ -172,7 +173,7 @@ export function ProductHarnessTopologySurface(props: {
           />
           <TopologyNodeList rows={rows()} busy={busy()} onRemove={remove} />
         </StackVertical>
-      </ResponsiveSurface>
+      </Surface>
     </>
   );
 }

@@ -8,7 +8,7 @@ const opening = inlineDocumentFragments(
   {
     'browser-opening.html': join(
       import.meta.dir,
-      '../../../libs/app-root-client-ts/src/browser-opening.html'
+      '../../../pkgs/ui-root-client-ts/src/browser-opening.html'
     ),
     'browser-opening.css': join(
       import.meta.dir,

@@ -3,11 +3,9 @@ import { GameFact, GameFacts } from '@pkgs/game-ui-client-ts/game-facts';
 import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
 import { GameWatchingFooter } from '@pkgs/game-ui-client-ts/game-watching';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
@@ -177,21 +175,17 @@ export function FrameConnectionView(props: {
    */
   readonly page?: boolean | undefined;
 }): JSX.Element {
-  const mode = useLayoutMode();
   const standing = untrack(() => props.connection !== 'online');
-  const atHead = (): boolean =>
-    props.page === true && standing && mode() !== 'wide';
   return (
-    <ToastStack
-      placement={atHead() ? 'top' : 'above-actions'}
-      reserve={atHead()}
-      persistent
+    <Alerts
+      scope={props.page && standing ? 'initial-blocker' : 'session'}
+      lifetime="condition"
     >
       <FrameConnectionNotice
         connection={props.connection}
         beforeGame={props.beforeGame}
       />
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -204,19 +198,19 @@ export function FrameConnectionNotice(props: {
 }): JSX.Element {
   return (
     <Show when={props.connection !== 'online'}>
-      <Notice
-        tone="warning"
-        icon={WifiOffIcon}
+      <Alert
+        severity="warning"
+        cause="offline"
         dataSet={{ testid: 'game-session-connection-needed' }}
       >
-        <Text variant="inherit" role="status">
+        <Phrase purpose="citation" update="event">
           <FrameConnectionWords
             connection={props.connection}
             beforeGame={props.beforeGame}
             afterGame={props.afterGame}
           />
-        </Text>
-      </Notice>
+        </Phrase>
+      </Alert>
     </Show>
   );
 }
@@ -273,20 +267,19 @@ export function FrameErrorView(props: {
       <Show
         when={props.line !== true}
         fallback={
-          <P
-            variant="caption"
-            tone="destructive"
-            role="alert"
-            lines={2}
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
             testId="game-session-error"
           >
             {props.text}
-          </P>
+          </Narrative>
         }
       >
-        <Notice tone="error" dataSet={{ testid: 'game-session-error' }}>
+        <Alert severity="error" dataSet={{ testid: 'game-session-error' }}>
           {props.title ?? t`That didn't go through`}. {props.text}
-        </Notice>
+        </Alert>
       </Show>
     </Show>
   );
@@ -355,15 +348,9 @@ export function FrameStageConditionLine(props: {
   return (
     <Switch>
       <Match when={props.stopped}>
-        <P
-          variant="caption"
-          tone="destructive"
-          align="center"
-          role="status"
-          lines={2}
-        >
+        <Narrative purpose="turn" meaning="failure" update="event">
           <Trans>Game stopped. Reopen it to play on from here.</Trans>
-        </P>
+        </Narrative>
       </Match>
       <Match
         when={props.connection === 'waiting' || props.connection === 'needed'}
@@ -387,12 +374,10 @@ function FrameConnectionHoldLine(props: {
   readonly connection: FrameConnection;
 }): JSX.Element {
   return (
-    <P
-      variant="caption"
-      tone="warning"
-      align="center"
-      role="status"
-      lines={2}
+    <Narrative
+      purpose="turn"
+      meaning="warning"
+      update="event"
       testId="game-session-connection-needed"
     >
       <Switch
@@ -402,7 +387,7 @@ function FrameConnectionHoldLine(props: {
           <Trans>Your move will be played when the connection returns.</Trans>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }
 
@@ -412,13 +397,7 @@ function FrameAwayLine(props: {
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   return (
-    <P
-      variant="caption"
-      align="center"
-      role="status"
-      lines={2}
-      testId="game-session-away"
-    >
+    <Narrative purpose="turn" update="event" testId="game-session-away">
       <FramePersonName
         person={props.away.person}
         plainName={props.away.plainName}
@@ -434,7 +413,7 @@ function FrameAwayLine(props: {
           <Trans>is away. After a minute you may claim the win.</Trans>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }
 

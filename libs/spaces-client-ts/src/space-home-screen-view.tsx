@@ -14,7 +14,8 @@ import type {
   SpacePerson,
   SpaceViewerCan,
 } from '@pkgs/space-ui-client-ts/space-types';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import {
@@ -151,7 +152,9 @@ export function SpaceHomeScreenView(
       >
         <Show
           when={props.roleKnown !== false}
-          fallback={<LoadingState dataSet={{ testid: Handles.spaceLoading }} />}
+          fallback={
+            <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />
+          }
         >
           <SpaceOffer />
           <SpaceLauncher

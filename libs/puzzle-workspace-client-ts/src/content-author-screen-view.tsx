@@ -7,18 +7,18 @@ import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-vi
 import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { EditorStageScreen } from '@pkgs/ui-root-client-ts/editor-stage-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import {
   Stack,
   StackHorizontal,
   StackVertical,
 } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { ContentAuthorActions } from './content-author-actions';
@@ -98,13 +98,17 @@ export type ContentAuthorScreenViewProps = {
 function SaveLine(props: ContentAuthorScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <Text variant="inherit" role="status" testId="content-draft-save-status">
+    <Phrase
+      purpose="citation"
+      update="event"
+      testId="content-draft-save-status"
+    >
       {props.save.saving
         ? t`Saving…`
         : props.save.dirty
           ? t`Unsaved changes`
           : t`Saved on this device.`}
-    </Text>
+    </Phrase>
   );
 }
 
@@ -113,7 +117,10 @@ function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
   return (
     <>
       <Show when={props.conflicted}>
-        <Notice tone="warning" dataSet={{ testid: 'content-author-conflict' }}>
+        <Alert
+          severity="warning"
+          dataSet={{ testid: 'content-author-conflict' }}
+        >
           <Show
             when={props.place.screen === 'copies'}
             fallback={
@@ -124,12 +131,11 @@ function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
                 </Trans>
                 <Show when={props.place.screen !== 'board'}>
                   <StackHorizontal>
-                    <Button
-                      title={t`Open draft copies`}
-                      intent="neutral"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => props.onOpen({ screen: 'copies' })}
+                    <Action
+                      scope="item"
+                      purpose="alternative"
+                      label={t`Open draft copies`}
+                      run={() => props.onOpen({ screen: 'copies' })}
                       dataSet={{ testid: 'content-author-open-copies' }}
                     />
                   </StackHorizontal>
@@ -142,7 +148,7 @@ function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
               copy to keep working from below before publishing.
             </Trans>
           </Show>
-        </Notice>
+        </Alert>
       </Show>
     </>
   );
@@ -151,11 +157,11 @@ function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
 function AuthorAlerts(props: ContentAuthorScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <ToastStack>
+    <Alerts scope="page" lifetime="event">
       <Show when={props.save.error}>
         {(error) => (
-          <ErrorState
-            variant="compact"
+          <Failure
+            scope="section"
             title={t`Your changes are still here`}
             body={error()}
             retry={{ label: t`Save again`, onClick: props.onSaveAgain }}
@@ -165,7 +171,7 @@ function AuthorAlerts(props: ContentAuthorScreenViewProps): JSX.Element {
       <Show when={!(props.place.screen === 'publish' && props.refused)}>
         {props.refusal}
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -209,9 +215,9 @@ function AuthorStatus(props: ContentAuthorScreenViewProps): JSX.Element {
   const name = usePlaceName(props);
   return (
     <>
-      <Text variant="inherit" testId="content-author-stage-step">
+      <Phrase purpose="citation" testId="content-author-stage-step">
         {name()}
-      </Text>
+      </Phrase>
       {' · '}
       <SaveLine {...props} />
     </>
@@ -230,9 +236,9 @@ function authorDataSet(props: ContentAuthorScreenViewProps) {
 function AuthorTitle(props: { title: string }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Text variant="inherit" testId="content-author-title">
+    <Phrase purpose="citation" testId="content-author-title">
       {props.title || t`Untitled draft`}
-    </Text>
+    </Phrase>
   );
 }
 
@@ -301,11 +307,10 @@ function ReturnToPuzzles(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Return to puzzles`}
-      intent="neutral"
-      variant="outline"
-      onClick={() => props.onReturnToLibrary()}
+    <Action
+      purpose="alternative"
+      label={t`Return to puzzles`}
+      run={() => props.onReturnToLibrary()}
       dataSet={{ testid: 'content-author-return' }}
     />
   );
@@ -345,7 +350,8 @@ function AuthorUnavailable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <ErrorState
+    <Failure
+      scope="page"
       title={
         props.gone
           ? t`This draft is no longer here`
@@ -385,7 +391,7 @@ export function ContentAuthorScreenView(
   return (
     <Switch>
       <Match when={props.status === 'loading'}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={props.denial}>
         {(denial) => (

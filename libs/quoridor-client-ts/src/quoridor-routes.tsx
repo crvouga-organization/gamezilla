@@ -10,11 +10,12 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { t } from '@lingui/core/macro';
 import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { UndoIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { PAWN_GLYPHS, quoridorPlayerName } from './quoridor-board-cells';
 import type {
@@ -76,13 +77,12 @@ export function RouteControls(props: {
         <Show
           when={props.routes.player() !== null}
           fallback={
-            <Button
-              title={t`Compare routes`}
-              size="sm"
-              variant="outline"
-              intent="neutral"
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={t`Compare routes`}
               dataSet={{ testid: 'compare-routes' }}
-              onClick={() => props.routes.setPlayer(0)}
+              run={() => props.routes.setPlayer(0)}
             />
           }
         >
@@ -105,10 +105,7 @@ export function RouteControls(props: {
         </Show>
       </StackHorizontal>
       <Show when={props.routes.player() !== null}>
-        <P
-          variant="footnote"
-          align="center"
-        >{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</P>
+        <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>
   );
@@ -120,15 +117,14 @@ function RouteButton(props: {
   seat: number;
 }) {
   return (
-    <Button
-      title={`${PAWN_GLYPHS[props.seat]} ${props.routes.distance(props.seat)}`}
-      size="sm"
-      intent="neutral"
-      variant={props.routes.player() === props.seat ? 'solid' : 'ghost'}
-      aria-label={t`${quoridorPlayerName(props.game, props.seat)} distance ${props.routes.distance(props.seat)}`}
-      aria-pressed={props.routes.player() === props.seat}
+    <Action
+      scope="item"
+      purpose={props.routes.player() === props.seat ? 'alternative' : 'support'}
+      label={`${PAWN_GLYPHS[props.seat]} ${props.routes.distance(props.seat)}`}
+      name={t`${quoridorPlayerName(props.game, props.seat)} distance ${props.routes.distance(props.seat)}`}
+      selected={props.routes.player() === props.seat}
       dataSet={{ testid: `route-${props.seat}` }}
-      onClick={() =>
+      run={() =>
         props.routes.setPlayer(
           props.routes.player() === props.seat ? null : props.seat
         )

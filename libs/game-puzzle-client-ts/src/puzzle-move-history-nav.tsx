@@ -1,7 +1,6 @@
 import type { PuzzleNavIntent } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { PUZZLE_NAV_INTENT } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { t } from '@lingui/core/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import {
@@ -10,6 +9,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
@@ -126,16 +126,14 @@ export function PuzzleMoveNavCommands(props: {
   return (
     <For each={navSlots(props.nav)}>
       {(slot) => (
-        <Button
-          title={slot.short}
-          aria-label={slot.label}
+        <Action
+          scope="command"
+          purpose="alternative"
+          label={slot.short}
+          name={slot.label}
           icon={slot.icon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
           disabled={slot.disabled}
-          onClick={() => props.nav.onNavigate(slot.intent)}
+          run={() => props.nav.onNavigate(slot.intent)}
           dataSet={{ testid: `chess-puzzle-move-nav-${slot.intent}` }}
         />
       )}

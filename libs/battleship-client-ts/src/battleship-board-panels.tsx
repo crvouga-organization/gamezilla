@@ -18,8 +18,8 @@ import {
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, SwapText } from '@pkgs/ui-root-client-ts/text';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
@@ -149,16 +149,14 @@ export function LockOnStatus(props: LockOnStatusProps): JSX.Element {
           </VisuallyHidden>
         }
       >
-        <P
-          variant="caption"
-          align="center"
-          role="status"
-          aria-live="polite"
-          aria-atomic
+        <Narrative
+          purpose="guidance"
+          update="event"
           testId={`${props.testId}-${stage()}`}
+          liveValue
         >
-          <SwapText>{lockOnText(props)}</SwapText>
-        </P>
+          {lockOnText(props)}
+        </Narrative>
       </Show>
       <Show when={stage() === 'lock-on'}>
         <ProgressBar

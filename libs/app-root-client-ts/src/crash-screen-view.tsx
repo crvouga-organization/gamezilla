@@ -1,9 +1,7 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
 import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import {
   CircleAlertIcon,
   FeedbackIcon,
@@ -11,14 +9,15 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { Main } from '@pkgs/ui-root-client-ts/landmarks';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { CrashCopyButton } from './crash-copy-button';
-
-const BUTTON_ICON_SIZE = 'sm';
 
 export type CrashScreenViewProps = {
   readonly recovery: 'retry' | 'reload';
@@ -83,28 +82,26 @@ function CrashScreenDetails(props: CrashScreenDetailsProps): JSX.Element {
     <>
       <Show when={props.reference}>
         {(reference) => (
-          <P variant="caption" wrap="break" align="center" selectable>
+          <Narrative purpose="incident">
             <Trans>Reference: {reference()}</Trans>
-          </P>
+          </Narrative>
         )}
       </Show>
       <StackHorizontal wrap align="center" justify="center" gap="sm">
         <Show when={props.recovery === 'retry'}>
-          <Button
-            title={t`Reload app`}
-            intent="neutral"
-            variant="ghost"
-            startIcon={<RefreshCwIcon size={BUTTON_ICON_SIZE} />}
-            onClick={() => props.onReload()}
+          <Action
+            purpose="support"
+            label={t`Reload app`}
+            icon={RefreshCwIcon}
+            run={() => props.onReload()}
           />
         </Show>
         <CrashCopyButton copying={props.copying} onCopy={props.onCopy} />
-        <Button
-          title={t`Send feedback`}
-          intent="neutral"
-          variant="ghost"
-          startIcon={<FeedbackIcon size={BUTTON_ICON_SIZE} />}
-          onClick={() => props.onReportBug()}
+        <Action
+          purpose="support"
+          label={t`Send feedback`}
+          icon={FeedbackIcon}
+          run={() => props.onReportBug()}
         />
       </StackHorizontal>
       <CrashDetails message={props.message} />
@@ -127,7 +124,8 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
         flushEdge={false}
         dataSet={{ component: 'RootErrorBoundary' }}
       >
-        <ErrorState
+        <Failure
+          scope="page"
           icon={CircleAlertIcon}
           title={title()}
           body={

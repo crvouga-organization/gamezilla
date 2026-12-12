@@ -15,8 +15,9 @@ import {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { SwapText, Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -34,21 +35,19 @@ function SeatRatingDiff(props: {
   readonly side: MultiplayerSide;
 }): JSX.Element {
   const delta = () => props.diff ?? 0;
-  const tone = () =>
-    delta() > 0 ? 'success' : delta() < 0 ? 'destructive' : 'secondary';
+
   const formatted = () =>
     delta() > 0 ? `+${String(delta())}` : String(delta());
   return (
     <Show when={props.diff !== null && props.diff !== undefined}>
       {' '}
-      <Text
-        variant="inherit"
-        tone={tone()}
-        numeral
+      <Phrase
+        purpose="reference"
+        movement={{ delta: delta() }}
         testId={`multiplayer-seat-${props.side}-rating-diff`}
       >
         {formatted()}
-      </Text>
+      </Phrase>
     </Show>
   );
 }
@@ -67,7 +66,7 @@ function SeatName(props: {
       ? null
       : props.game[`${props.side}_rating_diff`];
   return (
-    <Text variant="inherit">
+    <Phrase purpose="citation">
       <Show
         when={!props.own && !props.multiple}
         fallback={
@@ -77,28 +76,25 @@ function SeatName(props: {
               {(value) => (
                 <>
                   {' '}
-                  <Text
-                    variant="inherit"
-                    tone="secondary"
-                    numeral
+                  <Phrase
+                    purpose="reference"
+                    meaning="inactive"
                     testId={`multiplayer-seat-${props.side}-rating`}
                   >
                     ({value()})
-                  </Text>
+                  </Phrase>
                 </>
               )}
             </Show>
           </>
         }
       >
-        <Text variant="inherit" testId="multiplayer-opponent">
-          <SwapText>
-            {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
-          </SwapText>
-        </Text>
+        <Phrase purpose="citation" testId="multiplayer-opponent" liveValue>
+          {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
+        </Phrase>
       </Show>
       <SeatRatingDiff diff={diff()} side={props.side} />
-    </Text>
+    </Phrase>
   );
 }
 
@@ -108,18 +104,17 @@ function OwnMark(props: {
 }): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   return (
-    <Badge
-      intent="brand"
-      size="sm"
-      tone="solid"
+    <Status
+      subject="identity"
+      meaning="brand"
       label={
-        <Text variant="inherit" testId="multiplayer-colour">
+        <Phrase purpose="citation" testId="multiplayer-colour">
           <Trans>You</Trans>
           <VisuallyHidden>
             {' '}
             <Trans>play {gameSideLabel(props.position, props.side)}</Trans>
           </VisuallyHidden>
-        </Text>
+        </Phrase>
       }
     />
   );
@@ -149,10 +144,10 @@ function SeatTags(
           props.connected === false && props.profileId === props.viewer.myId
         }
       >
-        <Badge intent="warning" label={<Trans>Offline</Trans>} />
+        <Status meaning="warning" label={<Trans>Offline</Trans>} />
       </Show>
       <For each={frame().seats.facts(props.position, props.side, [])}>
-        {(fact) => <Badge intent="neutral" label={fact} />}
+        {(fact) => <Status meaning="neutral" label={fact} />}
       </For>
     </>
   );

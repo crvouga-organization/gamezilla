@@ -8,8 +8,9 @@ import {
 } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
@@ -73,9 +74,9 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
           <>
             <Trans>Play against bots</Trans>
             {'\u00a0· '}
-            <Text variant="inherit" testId="play-bots-unrated">
+            <Phrase purpose="citation" testId="play-bots-unrated">
               <Trans>Unrated</Trans>
-            </Text>
+            </Phrase>
           </>
         }
         title={props.title}
@@ -96,9 +97,9 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
         />
       </Show>
       <Show when={!props.canCreate}>
-        <Notice>
+        <Alert severity="neutral">
           <Trans>Waiting for the host to start a game.</Trans>
-        </Notice>
+        </Alert>
       </Show>
       {props.otherGame}
     </FrameLobbyPage>

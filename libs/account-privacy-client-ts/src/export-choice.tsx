@@ -2,12 +2,13 @@ import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PrivacyActionAccess } from './privacy-action-access';
@@ -28,28 +29,31 @@ function ExportStatus(props: {
   return (
     <>
       <Show when={props.phase === 'preparing'}>
-        <P testId="privacy-export-preparing">
+        <Narrative purpose="body" testId="privacy-export-preparing">
           <Trans>
             Your personal-data export is being prepared. It will be ready within
             24 hours of asking.
           </Trans>
-        </P>
-        <P tone="secondary" testId="privacy-export-deadline">
+        </Narrative>
+        <Narrative purpose="explanation" testId="privacy-export-deadline">
           {t`Ready by ${readyBy()}`}
-        </P>
+        </Narrative>
       </Show>
       <Show when={props.phase === 'overdue'}>
-        <Notice tone="warning" dataSet={{ testid: 'privacy-export-overdue' }}>
+        <Alert
+          severity="warning"
+          dataSet={{ testid: 'privacy-export-overdue' }}
+        >
           {t`Your export is late: it was due by ${readyBy()}. You can ask again, which starts a new export.`}
-        </Notice>
+        </Alert>
       </Show>
       <Show when={props.row?.export_status === 'ExportFailed'}>
-        <Notice tone="error" dataSet={{ testid: 'privacy-export-failed' }}>
+        <Alert severity="error" dataSet={{ testid: 'privacy-export-failed' }}>
           <Trans>
             The export failed. You can ask again. No incomplete export is
             available.
           </Trans>
-        </Notice>
+        </Alert>
       </Show>
     </>
   );
@@ -71,7 +75,7 @@ export type ExportChoiceProps = {
 
 function ExportRequestControl(props: {
   readonly choice: ExportChoiceProps;
-  readonly request: ReturnType<typeof useMutationButton>;
+  readonly request: ReturnType<typeof useOperation>;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -85,17 +89,16 @@ function ExportRequestControl(props: {
         <Show
           when={props.choice.phase === 'readyToReplace'}
           fallback={
-            <Button
-              {...props.request.buttonProps}
+            <Action
+              operation={props.request}
               dataSet={{ testid: 'privacy-export-request' }}
             />
           }
         >
-          <Button
-            title={t`Request personal-data export`}
-            intent="neutral"
-            variant="outline"
-            onClick={() => props.choice.onReviewReplace()}
+          <Action
+            purpose="alternative"
+            label={t`Request personal-data export`}
+            run={() => props.choice.onReviewReplace()}
             dataSet={{ testid: 'privacy-export-request' }}
           />
         </Show>
@@ -115,7 +118,7 @@ function ExportRequestControl(props: {
 
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
-  const request: ReturnType<typeof useMutationButton> = useMutationButton({
+  const request: ReturnType<typeof useOperation> = useOperation({
     operation: () => props.onRequest(),
     get labels() {
       return {
@@ -133,7 +136,8 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
         {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
       </Show>
       <ExportStatus row={props.row} phase={props.phase} />
-      <MutationModal
+      <Change
+        consequence="change"
         visible={props.replacing}
         onClose={() => props.onCancelReplace()}
         title={t`Replace your ready export?`}

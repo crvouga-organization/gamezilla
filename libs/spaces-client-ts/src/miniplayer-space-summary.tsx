@@ -1,6 +1,7 @@
 import { Plural } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -35,20 +36,18 @@ export function MiniplayerSpaceSummaryView(
     <StackHorizontal grow align="center" gap="md">
       <SpaceMarkView spaceId={props.spaceId} title={props.title} />
       <StackVertical grow>
-        <Text variant="bodyBold" lines={1}>
-          {props.title}
-        </Text>
+        <Phrase purpose="item">{props.title}</Phrase>
         <StackHorizontal align="center" gap="sm">
           <StackVertical shrink>{props.host}</StackVertical>
           <Show when={props.peopleCount !== null && props.peopleCount > 0}>
             <StackVertical>
-              <P variant="caption" lines={1}>
+              <Narrative purpose="byline">
                 <Plural
                   value={props.peopleCount ?? 0}
                   one="# person here"
                   other="# people here"
                 />
-              </P>
+              </Narrative>
             </StackVertical>
           </Show>
         </StackHorizontal>
@@ -67,13 +66,7 @@ export function MiniplayerSpaceSummary(
     <MiniplayerSpaceSummaryView
       spaceId={props.spaceId}
       title={title()}
-      host={
-        <SpaceHostNameText
-          spaceId={props.spaceId}
-          variant="caption"
-          numberOfLines={1}
-        />
-      }
+      host={<SpaceHostNameText spaceId={props.spaceId} />}
       peopleCount={presence.isLoading() ? null : presence.people().length}
     />
   );

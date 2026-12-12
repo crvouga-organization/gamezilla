@@ -3,7 +3,8 @@ import {
   MenuRow,
   type MenuRowIconTone,
 } from '@pkgs/ui-root-client-ts/menu-row';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
 
@@ -74,7 +75,7 @@ export function FrameChoiceRow(props: {
             </Show>
           }
         >
-          <Spinner size="sm" />
+          <Loading scope="operation" />
         </Show>
       }
       disabled={props.disabled === true || props.choices.pending() !== null}

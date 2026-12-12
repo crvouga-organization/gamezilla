@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { useFriendRequestErrorText } from './friend-request-error-label';
@@ -21,7 +21,10 @@ export function FriendRequestFeedbackView(props: {
         when={props.outcome?.status === 'pending' ? props.outcome : undefined}
       >
         {(pending) => (
-          <Notice dataSet={{ testid: Handles.friendRequestPending }}>
+          <Alert
+            severity="neutral"
+            dataSet={{ testid: Handles.friendRequestPending }}
+          >
             <Switch
               fallback={
                 <Trans>
@@ -34,22 +37,22 @@ export function FriendRequestFeedbackView(props: {
                 <Trans>Sharing your friend request…</Trans>
               </Match>
             </Switch>
-          </Notice>
+          </Alert>
         )}
       </Match>
       <Match
         when={props.outcome?.status === 'rejected' ? props.outcome : undefined}
       >
         {(rejected) => (
-          <ToastStack>
-            <Notice
-              tone="error"
+          <Alerts scope="page" lifetime="event">
+            <Alert
+              severity="error"
               dataSet={{ testid: Handles.friendRequestRefusal }}
             >
               <Trans>Friend request not sent.</Trans>{' '}
               {errorText(rejected().code)}
-            </Notice>
-          </ToastStack>
+            </Alert>
+          </Alerts>
         )}
       </Match>
     </Switch>

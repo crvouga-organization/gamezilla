@@ -5,12 +5,14 @@ import type {
 } from '@libs/friends-shared-ts/friends-types';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ProfileArt } from '@pkgs/ui-root-client-ts/illustration';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-root-client-ts/semantic-state';
 
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import type { JSX } from '@solidjs/web';
@@ -32,10 +34,11 @@ export function FriendUserPlaceholder(props: {
   return (
     <Switch>
       <Match when={props.presence === 'loading'}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={props.presence === 'unreachable'}>
-        <ErrorState
+        <Failure
+          scope="page"
           icon={WifiOffIcon}
           title={<Trans>This profile could not be loaded</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
@@ -46,7 +49,8 @@ export function FriendUserPlaceholder(props: {
       <Match
         when={props.presence === 'unavailable' || props.presence === 'deleted'}
       >
-        <EmptyState
+        <Empty
+          scope="page"
           icon={ProfileArt}
           title={
             props.presence === 'deleted' ? (

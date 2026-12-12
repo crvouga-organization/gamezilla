@@ -3,11 +3,12 @@ import { DataTable } from '@pkgs/ui-devtools-client-ts/data-table';
 import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
 import type { DataTableColumn } from '@pkgs/ui-devtools-shared-ts/data-table-types';
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { writeClipboard } from './copy-to-clipboard';
@@ -25,7 +26,7 @@ export function SqlCellResults(props: {
       when={props.error() == null}
       fallback={
         <StackVertical paddingX="sm" paddingBottom="sm">
-          <Notice tone="error">{props.error()}</Notice>
+          <Alert severity="error">{props.error()}</Alert>
         </StackVertical>
       }
     >
@@ -57,9 +58,7 @@ function ResultsHeader(props: {
   return (
     <StackHorizontal align="center" gap="xs" paddingX="sm">
       <StackHorizontal grow>
-        <P variant="footnote" numeral lines={1}>
-          {status()}
-        </P>
+        <Narrative purpose="measurement">{status()}</Narrative>
       </StackHorizontal>
       <OverflowMenuButton
         size="xs"
@@ -113,9 +112,9 @@ function StatementResult(props: {
       when={props.result.kind === 'rows' ? props.result : null}
       fallback={
         <StackVertical paddingX="sm" paddingBottom="sm">
-          <P variant="footnote" tone="success" numeral>
+          <Narrative purpose="measurement" meaning="success">
             {changesLabel(props.result, props.index)}
-          </P>
+          </Narrative>
         </StackVertical>
       }
     >
@@ -134,12 +133,12 @@ function RowsResult(props: {
   );
   return (
     <StackVertical gap="xs" paddingX="sm" paddingBottom="sm">
-      <P variant="footnote" numeral>
+      <Narrative purpose="measurement">
         {rowsLabel(props.result, props.index)}
-      </P>
+      </Narrative>
       <Show
         when={props.result.columns.length > 0}
-        fallback={<P variant="caption">{'0 rows'}</P>}
+        fallback={<Narrative purpose="annotation">{'0 rows'}</Narrative>}
       >
         <ScrollView maxHeight="md">
           <DataTable

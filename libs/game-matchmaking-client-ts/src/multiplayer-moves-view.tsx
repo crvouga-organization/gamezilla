@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CopyToClipboardField } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
 import {
   ChevronLeftIcon,
@@ -10,9 +9,12 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -40,7 +42,7 @@ function Reviewing(props: StepsProps): JSX.Element {
           width="full"
           testId="multiplayer-reviewing"
         >
-          <P variant="label" role="status" lines={1}>
+          <Narrative purpose="outcome" update="event">
             <VisuallyHidden>
               <Show
                 when={reviewing().after}
@@ -59,26 +61,25 @@ function Reviewing(props: StepsProps): JSX.Element {
                 )}
               </Show>
             </VisuallyHidden>
-            <Text variant="inherit" aria-hidden>
+            <Phrase purpose="reference" repeated>
               <Show
                 when={reviewing().after}
                 fallback={<Trans>At the start</Trans>}
               >
                 {(move) => <Trans>After {move()}</Trans>}
               </Show>
-            </Text>
-          </P>
-          <Button
-            title={
+            </Phrase>
+          </Narrative>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={
               <Trans>
                 Return<VisuallyHidden> to current position</VisuallyHidden>
               </Trans>
             }
             icon={ChevronsRightIcon}
-            size="sm"
-            variant="outline"
-            intent="neutral"
-            onClick={props.commands.returnToCurrent}
+            run={props.commands.returnToCurrent}
             dataSet={{ testid: 'multiplayer-return-to-current' }}
           />
         </StackHorizontal>
@@ -89,18 +90,17 @@ function Reviewing(props: StepsProps): JSX.Element {
 
 function ReviewStart(props: StepsProps): JSX.Element {
   return (
-    <Button
-      title={
+    <Action
+      scope="item"
+      purpose="alternative"
+      label={
         <Trans>
           <VisuallyHidden>Go to the </VisuallyHidden>Start
         </Trans>
       }
       icon={ChevronsLeftIcon}
-      size="sm"
-      variant="outline"
-      intent="neutral"
       disabled={props.moves.shownPly === 0}
-      onClick={props.commands.goToStart}
+      run={props.commands.goToStart}
       dataSet={{ testid: 'multiplayer-review-start' }}
     />
   );
@@ -108,19 +108,18 @@ function ReviewStart(props: StepsProps): JSX.Element {
 
 function ReviewCurrent(props: StepsProps): JSX.Element {
   return (
-    <Button
-      title={
+    <Action
+      scope="item"
+      purpose="alternative"
+      label={
         <Trans>
           <VisuallyHidden>Return to the </VisuallyHidden>Current
           <VisuallyHidden> position</VisuallyHidden>
         </Trans>
       }
       icon={ChevronsRightIcon}
-      size="sm"
-      variant="outline"
-      intent="neutral"
       disabled={props.moves.reviewing === null}
-      onClick={props.commands.returnToCurrent}
+      run={props.commands.returnToCurrent}
       dataSet={{ testid: 'multiplayer-review-current' }}
     />
   );
@@ -129,32 +128,30 @@ function ReviewCurrent(props: StepsProps): JSX.Element {
 function ReviewSteps(props: StepsProps): JSX.Element {
   return (
     <>
-      <Button
-        title={
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={
           <Trans>
             Back<VisuallyHidden> one move</VisuallyHidden>
           </Trans>
         }
         icon={ChevronLeftIcon}
-        size="sm"
-        variant="outline"
-        intent="neutral"
         disabled={props.moves.shownPly === 0}
-        onClick={props.commands.stepBack}
+        run={props.commands.stepBack}
         dataSet={{ testid: 'multiplayer-review-back' }}
       />
-      <Button
-        title={
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={
           <Trans>
             Forward<VisuallyHidden> one move</VisuallyHidden>
           </Trans>
         }
         icon={ChevronRightIcon}
-        size="sm"
-        variant="outline"
-        intent="neutral"
         disabled={props.moves.reviewing === null}
-        onClick={props.commands.stepForward}
+        run={props.commands.stepForward}
         dataSet={{ testid: 'multiplayer-review-forward' }}
       />
     </>
@@ -222,11 +219,11 @@ export function MultiplayerMovesView(props: {
     props.onClose();
   };
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="history"
       visible
       onClose={close}
       title={<Trans>Moves</Trans>}
-      size="small"
       closeDataSet={{ testid: 'multiplayer-moves-close' }}
       dataSet={{ screen: 'matchmaking-moves' }}
     >
@@ -250,6 +247,6 @@ export function MultiplayerMovesView(props: {
           )}
         </Show>
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

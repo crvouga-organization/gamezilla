@@ -3,13 +3,11 @@ import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection
 import type { SyntheticUserDetail } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import {
   CodeIcon,
   HistoryIcon,
   RotateCcwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
@@ -17,6 +15,7 @@ import type {
   ScreenBaseAction,
   ScreenBaseBreadcrumb,
 } from '@pkgs/ui-root-client-ts/screen-base-types';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -69,8 +68,8 @@ type ScreenFrame = {
 
 function ReadFailed(props: { onRetry: () => void }): JSX.Element {
   return (
-    <ErrorState
-      variant="compact"
+    <Failure
+      scope="section"
       title={<Trans>Synthetic User could not be loaded.</Trans>}
       body={<Trans>Check your connection and try again.</Trans>}
       retry={{ onClick: () => props.onRetry() }}
@@ -167,8 +166,8 @@ function SyntheticUserInspector(
             <ReadFailed onRetry={props.onRefresh} />
           </Show>
           <Show when={props.loading}>
-            <LoadingState
-              variant="compact"
+            <Loading
+              scope="section"
               caption={<Trans>Reading Synthetic User…</Trans>}
             />
           </Show>

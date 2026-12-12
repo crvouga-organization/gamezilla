@@ -1,6 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceMetaPair } from './account-device-meta-pair';
 import type { AccountDeviceView } from './account-device-view';
@@ -32,7 +33,7 @@ function MetaPair(props: {
   return (
     <AccountDeviceMetaPair
       label={props.label}
-      valueAtom={<Text variant="inherit">{props.value}</Text>}
+      valueAtom={<Phrase purpose="citation">{props.value}</Phrase>}
     />
   );
 }

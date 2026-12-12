@@ -11,12 +11,12 @@ import {
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { SpaceMarkView } from './space-mark';
@@ -63,19 +63,14 @@ function RecommendedSpaceRow(props: {
     <MenuRow
       leading={<SpaceMarkView spaceId={props.space.spaceId} title={title()} />}
       title={title()}
-      caption={
-        <Text variant="inherit" lines={1}>
-          {caption()}
-        </Text>
-      }
+      caption={<Phrase purpose="participant">{caption()}</Phrase>}
       accessory={
-        <Button
-          title={t`Join`}
-          aria-label={t`Join space ${title()}`}
-          size="sm"
-          intent="neutral"
-          variant="outline"
-          onClick={props.onJoin}
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Join`}
+          name={t`Join space ${title()}`}
+          run={props.onJoin}
           dataSet={{ testid: `recommended-space-join-${props.space.spaceId}` }}
         />
       }
@@ -94,9 +89,9 @@ export function RecommendedSpacesView(props: {
   return (
     <Show when={props.spaces.length > 0}>
       <StackVertical gap="sm" testId="recommended-spaces-section">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>Recommended spaces</Trans>
-        </H2>
+        </Heading>
         <MenuSection>
           <For each={props.spaces}>
             {(space) => (

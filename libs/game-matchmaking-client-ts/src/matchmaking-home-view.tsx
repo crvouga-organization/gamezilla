@@ -7,9 +7,10 @@ import {
 } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';
@@ -121,14 +122,14 @@ function FindEyebrow(props: {
     <>
       <Trans>Ranked match</Trans>
       {'\u00a0· '}
-      <Text variant="inherit" testId="multiplayer-find-rated">
+      <Phrase purpose="citation" testId="multiplayer-find-rated">
         <Trans>Rated</Trans>
-      </Text>
+      </Phrase>
       <Show when={!props.find.timed}>
         {'\u00a0· '}
-        <Text variant="inherit" testId="multiplayer-find-clock">
+        <Phrase purpose="citation" testId="multiplayer-find-clock">
           <Trans>Untimed</Trans>
-        </Text>
+        </Phrase>
       </Show>
     </>
   );
@@ -158,19 +159,19 @@ function PlayersNeeded(props: {
 
 function MatchNotes(props: FindProps): JSX.Element {
   return (
-    <P variant="caption" tone="secondary">
+    <Narrative purpose="metadata">
       <Show when={props.find.players > 2}>
-        <Text variant="inherit" testId="multiplayer-find-players">
+        <Phrase purpose="citation" testId="multiplayer-find-players">
           <PlayersNeeded find={props.find} />
-        </Text>{' '}
+        </Phrase>{' '}
       </Show>
-      <Text variant="inherit" testId="multiplayer-find-space">
+      <Phrase purpose="citation" testId="multiplayer-find-space">
         <Trans>
           The game opens in this space, where everyone can watch. Your opponent
           plays from their own space.
         </Trans>
-      </Text>
-    </P>
+      </Phrase>
+    </Narrative>
   );
 }
 
@@ -178,24 +179,22 @@ function DockDenial(props: { readonly denial: DenialView }): JSX.Element {
   const body = () => props.denial.body;
   return (
     <>
-      <P
-        variant="bodyBold"
-        align="center"
-        role="status"
+      <Narrative
+        purpose="conclusion"
+        update="event"
         dataSet={body() === undefined ? props.denial.dataSet : undefined}
       >
         {props.denial.title}
-      </P>
+      </Narrative>
       <Show when={body()}>
         {(text) => (
-          <P
-            variant="caption"
-            tone="secondary"
-            align="center"
+          <Narrative
+            purpose="guidance"
+            meaning="inactive"
             dataSet={props.denial.dataSet}
           >
             {text()}
-          </P>
+          </Narrative>
         )}
       </Show>
     </>
@@ -204,18 +203,16 @@ function DockDenial(props: { readonly denial: DenialView }): JSX.Element {
 
 function DockOfflineLine(): JSX.Element {
   return (
-    <P
-      variant="caption"
-      tone="warning"
-      align="center"
-      role="status"
-      lines={2}
+    <Narrative
+      purpose="turn"
+      meaning="warning"
+      update="event"
       testId="multiplayer-offline"
     >
       <Trans>
         You're offline. Find an opponent comes back with the connection.
       </Trans>
-    </P>
+    </Narrative>
   );
 }
 
@@ -256,11 +253,10 @@ function FindDock(props: FindProps): JSX.Element {
     >
       <Show when={props.forward} keyed>
         {(forward) => (
-          <Button
-            title={forward.label}
-            size="lg"
-            fullWidth
-            onClick={() => forward.onPress()}
+          <Action
+            scope="step"
+            label={forward.label}
+            run={() => forward.onPress()}
             dataSet={{ testid: 'multiplayer-find-forward' }}
           />
         )}
@@ -306,13 +302,13 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
         <GameSetupMode />
       </Show>
       <Show when={props.find.fresh === true}>
-        <P variant="caption" tone="secondary" testId="multiplayer-unavailable">
-          <Text variant="inherit" role="status">
+        <Narrative purpose="metadata" testId="multiplayer-unavailable">
+          <Phrase purpose="citation" update="event">
             <Trans>
               No ranked game here yet. Your first search starts one.
             </Trans>
-          </Text>
-        </P>
+          </Phrase>
+        </Narrative>
       </Show>
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}

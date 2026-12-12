@@ -15,7 +15,8 @@ import {
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';
@@ -168,7 +169,7 @@ function MatchBoard(
   return (
     <Show when={props.data.game()}>
       {(game) => (
-        <Show when={settled(game())} fallback={<LoadingState />}>
+        <Show when={settled(game())} fallback={<Loading scope="page" />}>
           <MultiplayerBoard
             ownSetup={props.setup.own()}
             ownHand={props.hand.hand()}

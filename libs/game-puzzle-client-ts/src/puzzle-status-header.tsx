@@ -1,8 +1,8 @@
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleStatusIcon } from './puzzle-status-icons';
@@ -74,11 +74,13 @@ function shownKind(props: PuzzleStatusHeaderProps): PuzzleStatusKind {
     : props.kind;
 }
 
-function statusTone(props: PuzzleStatusHeaderProps): ColorTone | undefined {
+function attemptMeaning(
+  props: PuzzleStatusHeaderProps
+): 'success' | 'failure' | undefined {
   if (props.solutionShown) return undefined;
   const kind = shownKind(props);
   if (kind === 'solved') return 'success';
-  return kind === 'failed' ? 'destructive' : undefined;
+  return kind === 'failed' ? 'failure' : undefined;
 }
 
 /**
@@ -103,10 +105,9 @@ export function PuzzleStatusHeader(
         <Show when={!props.solutionShown}>
           <PuzzleStatusIcon kind={shownKind(props)} />
         </Show>
-        <P
-          variant="bodyBold"
-          lines={3}
-          tone={statusTone(props)}
+        <Narrative
+          purpose="attempt"
+          meaning={attemptMeaning(props)}
           testId="chess-puzzle-status-label"
         >
           <Show
@@ -126,17 +127,17 @@ export function PuzzleStatusHeader(
             }
           >
             {(side) => (
-              <Text
-                variant="bodyBold"
-                tone={props.correct === true ? 'success' : undefined}
+              <Phrase
+                purpose="instruction"
+                meaning={props.correct === true ? 'success' : undefined}
                 testId="chess-puzzle-your-move"
                 dataSet={{ correct: String(props.correct === true) }}
               >
                 {yourTurnLabel(side(), props.correct === true)}
-              </Text>
+              </Phrase>
             )}
           </Show>
-        </P>
+        </Narrative>
       </StackHorizontal>
       <StackHorizontal align="center" gap="sm">
         {props.trailing}

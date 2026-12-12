@@ -3,23 +3,33 @@ import {
   type SystemHarness,
   type SystemSurface,
 } from '@crvouga/mockingbird-ui/system';
-import type { PreviewShellProps } from '@pkgs/harness-console-client-ts/product-harness-screen';
-import { render } from '@solidjs/web';
-import { createSignal, getOwner, onCleanup } from 'solid-js';
-import { PreviewSurfacePicker } from './preview-surface-picker';
+
+import { type JSX, render } from '@solidjs/web';
+import { createSignal, getOwner, onCleanup, untrack } from 'solid-js';
+import { PreviewSurfacePicker } from './private-preview-picker';
+
+export type PreviewShellProps = {
+  readonly initial: string;
+  readonly apps: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly content: (preview: { readonly active: boolean }) => JSX.Element;
+  }[];
+};
 
 export function PreviewShell(props: PreviewShellProps) {
   const owner = getOwner();
   const [active, setActive] = createSignal(props.initial);
   let shell: SystemHarness | undefined;
   let observer: MutationObserver | undefined;
-  const surfaces: SystemSurface[] = props.apps.map((app) => ({
+  const surfaces: SystemSurface[] = untrack(() => props.apps).map((app) => ({
     id: app.id,
     label: app.label,
     mount(host) {
-      host.classList.add('harness-instances');
+      const Content = app.content;
+      host.classList.add('flex', 'flex-col');
       return render(
-        () => app.content(() => active() === app.id),
+        () => <Content active={active() === app.id} />,
         host,
         undefined,
         { owner }
@@ -51,7 +61,7 @@ export function PreviewShell(props: PreviewShellProps) {
   return (
     <PreviewSurfacePicker
       ref={mount}
-      class="harness-preview"
+      class="flex-1 min-h-0"
       aria-label="Preview surfaces"
       items={items}
       value={active()}

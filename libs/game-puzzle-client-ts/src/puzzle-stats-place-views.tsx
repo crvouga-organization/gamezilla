@@ -1,13 +1,13 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { HistoryArt, StatsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { PuzzleGameLog } from './puzzle-game-log';
@@ -25,8 +25,8 @@ function titleOf(
 
 function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
   return (
-    <Text
-      variant="inherit"
+    <Phrase
+      purpose="citation"
       testId="chess-stats-latest"
       dataSet={{ puzzle: props.entry.puzzleId }}
     >
@@ -39,7 +39,7 @@ function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
         </Match>
       </Switch>{' '}
       {props.entry.puzzleRating}
-    </Text>
+    </Phrase>
   );
 }
 
@@ -52,9 +52,9 @@ function StatsRows(props: PuzzleStatsScreenViewProps): JSX.Element {
         leading={<StatsArt />}
         title={<Trans>Rating trend</Trans>}
         value={
-          <Text variant="inherit" testId="chess-stats-rated-count">
+          <Phrase purpose="citation" testId="chess-stats-rated-count">
             <Trans>{rated()} rated</Trans>
-          </Text>
+          </Phrase>
         }
         onClick={() => props.onOpen({ screen: 'trend' })}
         dataSet={{ testid: 'chess-stats-open-trend' }}
@@ -67,9 +67,9 @@ function StatsRows(props: PuzzleStatsScreenViewProps): JSX.Element {
             when={props.gameLog[0]}
             keyed
             fallback={
-              <Text variant="inherit" testId="chess-stats-log-empty">
+              <Phrase purpose="citation" testId="chess-stats-log-empty">
                 <Trans>None yet</Trans>
-              </Text>
+              </Phrase>
             }
           >
             {(latest) => <LatestPuzzle entry={latest} />}
@@ -95,7 +95,7 @@ export function PuzzleStatsSummaryView(
       nested={props.nested}
       title={titleOf(props, () => <Trans>Puzzle stats</Trans>)}
     >
-      <Show when={props.stage === 'ready'} fallback={<LoadingState />}>
+      <Show when={props.stage === 'ready'} fallback={<Loading scope="page" />}>
         <StackVertical gap="xl">
           <PuzzleRatingCard
             stats={props.stats}
@@ -127,8 +127,8 @@ export function PuzzleStatsTrendView(
       <Show
         when={rated()}
         fallback={
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             icon={StatsArt}
             title={<Trans>No rated puzzles yet.</Trans>}
             body={<Trans>Solve a puzzle and your rating starts moving.</Trans>}

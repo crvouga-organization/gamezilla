@@ -15,15 +15,14 @@ import {
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
+import { CurrentValue } from '@pkgs/ui-root-client-ts/semantic-value';
 import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-
 import { useConnectivityStatusLabel } from './connection-copy';
-import { ConnectionValue } from './connection-value';
 
 export type SettingsScreenViewProps = {
   readonly connectivity: StatusDotStatus;
@@ -109,7 +108,7 @@ function ConnectionSection(props: SettingsScreenViewProps): JSX.Element {
         title={t`Connection status`}
         caption={t`Sync and diagnostics`}
         trailing={
-          <ConnectionValue
+          <CurrentValue
             value={status(props.connectivity)}
             trailing={<ChevronRightIcon size="md" />}
           />
@@ -134,10 +133,11 @@ function ConnectionSection(props: SettingsScreenViewProps): JSX.Element {
           </Show>
         }
         trailing={
-          <Switch
+          <Flag
+            purpose="setting"
             value={props.offline}
-            onValueChange={props.onOfflineChange}
-            aria-label={t`Work offline`}
+            change={props.onOfflineChange}
+            accessibleName={t`Work offline`}
             dataSet={{ testid: Handles.settingsWorkOfflineSwitch }}
           />
         }

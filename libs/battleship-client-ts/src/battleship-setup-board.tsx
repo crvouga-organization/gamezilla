@@ -8,9 +8,11 @@ import {
 import { BattleshipWholeBoard } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
 import { useGameAmbience } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
@@ -44,31 +46,27 @@ function SetupFeedback(props: {
       <Show
         when={props.setup.refusal()}
         fallback={
-          <P
-            variant="caption"
-            align="center"
-            role="status"
-            holds={3}
+          <Narrative
+            purpose="setup"
+            update="event"
             testId={`${props.testId}-guidance`}
           >
             {`${props.setup.instruction().text} ${props.setup.instruction().hint}`}
-          </P>
+          </Narrative>
         }
       >
         {(reason) => (
-          <P
-            variant="caption"
-            align="center"
-            tone="destructive"
-            role="alert"
-            holds={3}
+          <Narrative
+            purpose="setup"
+            meaning="failure"
+            update="urgent"
             testId={`${props.testId}-refusal`}
           >
             {`${reason()} `}
             <VisuallyHidden>
               {t`Choose another bow cell or rotate, then try again.`}
             </VisuallyHidden>
-          </P>
+          </Narrative>
         )}
       </Show>
     </Show>
@@ -83,15 +81,14 @@ function SetupProgress(props: {
 }): JSX.Element {
   return (
     <Show when={!props.locked}>
-      <P
-        id={props.statusId}
-        variant="label"
-        role="status"
-        aria-live="polite"
+      <Narrative
+        purpose="label"
+        update="event"
         testId={`${props.testId}-progress`}
+        id={props.statusId}
       >
         {props.setup.status()}
-      </P>
+      </Narrative>
     </Show>
   );
 }
@@ -152,9 +149,9 @@ function SetupLockedNotice(props: {
 }): JSX.Element {
   return (
     <Show when={props.locked}>
-      <Notice dataSet={{ testid: `${props.testId}-locked` }}>
+      <Alert severity="neutral" dataSet={{ testid: `${props.testId}-locked` }}>
         {t`Your fleet is locked in and can no longer change.`}
-      </Notice>
+      </Alert>
     </Show>
   );
 }

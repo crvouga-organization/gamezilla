@@ -1,14 +1,20 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Card } from '@pkgs/ui-root-client-ts/card';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { RewardsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  Status,
+  type StatusMeaning,
+} from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 
@@ -30,22 +36,18 @@ type PlanCardProps = {
   readonly creditAmount: string | null;
 };
 
-const TIER_INTENT: Record<BillingTier, BadgeIntent> = {
+const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
   free: 'info',
   paid: 'brand',
 };
 
 function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
   return (
-    <Badge
-      intent={TIER_INTENT[props.tier]}
-      tone={props.tier === 'paid' ? 'solid' : 'subtle'}
+    <Status
+      subject={props.tier === 'paid' ? 'entitlement' : 'fact'}
+      meaning={TIER_INTENT[props.tier]}
       dataSet={{ testid: Handles.billingTier }}
-      label={
-        <Text variant="inherit" capitalize>
-          {props.tier}
-        </Text>
-      }
+      label={<Phrase purpose="subscription">{props.tier}</Phrase>}
     />
   );
 }
@@ -69,13 +71,13 @@ function CreditLine(props: {
 }): JSX.Element {
   const amount = (): string => props.amount;
   return (
-    <P
-      tone="secondary"
+    <Narrative
+      purpose="explanation"
       testId={Handles.billingCredit}
       dataSet={{ 'credit-cents': String(props.cents) }}
     >
       <Trans>Plus credit · {amount()} left from your yearly plan</Trans>
-    </P>
+    </Narrative>
   );
 }
 
@@ -91,7 +93,7 @@ function PassingNotice(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   return (
-    <ToastStack persistent>
+    <Alerts scope="page" lifetime="condition">
       <Show when={passes(props.view)}>
         <StackVertical gap="sm">
           <PlanNotice view={props.view} />
@@ -100,7 +102,7 @@ function PassingNotice(props: {
           </Show>
         </StackVertical>
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -108,8 +110,8 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
   return (
     <Show when={props.view.notice}>
       {(notice) => (
-        <Notice
-          tone={notice() === 'delinquent' ? 'error' : 'info'}
+        <Alert
+          severity={notice() === 'delinquent' ? 'error' : 'info'}
           dataSet={{ testid: Handles.billingNotice, notice: notice() }}
         >
           <Switch>
@@ -154,7 +156,7 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
               </Trans>
             </Match>
           </Switch>
-        </Notice>
+        </Alert>
       )}
     </Show>
   );
@@ -172,9 +174,9 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         <StackHorizontal align="center" gap="md">
           <RewardsArt size="2xl" />
           <StackVertical grow gap="xs">
-            <H2 size="heading">
+            <Heading purpose="topic">
               <PlanTitle tier={props.view.tier} />
-            </H2>
+            </Heading>
             <BillingStatusLine
               view={props.view}
               formatDate={props.formatDate}

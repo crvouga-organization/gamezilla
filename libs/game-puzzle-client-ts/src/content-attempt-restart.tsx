@@ -4,9 +4,10 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { PlayIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
@@ -126,29 +127,25 @@ export function ContentAttemptRestart(props: {
     <Show
       when={props.tools.created()}
       fallback={
-        <Button
-          title={t`Restart`}
+        <Action
+          purpose="alternative"
+          label={t`Restart`}
           icon={RotateCcwIcon}
-          intent="neutral"
-          variant="outline"
-          size="md"
           keyHint="R"
           shortcuts={RESTART_SHORTCUTS}
           disabled={props.disabled}
-          onClick={() => props.tools.ask()}
+          run={() => props.tools.ask()}
           dataSet={{ testid: 'content-restart' }}
         />
       }
     >
-      <Button
-        title={t`Open restarted attempt`}
+      <Action
+        purpose="alternative"
+        label={t`Open restarted attempt`}
         icon={PlayIcon}
-        intent="neutral"
-        variant="outline"
-        size="md"
         keyHint="R"
         shortcuts={RESTART_SHORTCUTS}
-        onClick={() => props.tools.open()}
+        run={() => props.tools.open()}
         dataSet={{ testid: 'content-open-restart' }}
       />
     </Show>
@@ -160,15 +157,14 @@ export function ContentAttemptReplay(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Play again`}
+    <Action
+      purpose="alternative"
+      label={t`Play again`}
       icon={RotateCcwIcon}
-      intent="neutral"
-      variant="outline"
       keyHint="R"
       shortcuts={RESTART_SHORTCUTS}
       disabled={props.tools.replaying()}
-      onClick={() => {
+      run={() => {
         void props.tools.playAgain();
       }}
       dataSet={{ testid: 'content-play-again' }}
@@ -188,7 +184,8 @@ export function ContentAttemptRestartConfirm(props: {
   >;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.tools.asking()}
       onClose={() => props.tools.close()}
       title={<Trans>Restart this puzzle?</Trans>}

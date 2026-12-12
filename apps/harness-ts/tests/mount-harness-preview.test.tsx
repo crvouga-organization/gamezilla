@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { PreviewShell } from '@apps/harness-ts/mount-harness-preview';
+import { PreviewShell } from '@pkgs/ui-root-client-ts/semantic-preview';
 import { render } from '@solidjs/web';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { onCleanup } from 'solid-js';

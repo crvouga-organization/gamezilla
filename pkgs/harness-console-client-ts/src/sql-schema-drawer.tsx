@@ -1,10 +1,11 @@
 import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { Toolbar } from '@pkgs/ui-root-client-ts/toolbar';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
@@ -23,12 +24,12 @@ export function SqlSchemaDrawer(props: {
           <ScrollView maxHeight="sm" gap="sm" paddingEnd="sm">
             <Switch>
               <Match when={props.schema.status() === 'loading'}>
-                <LoadingState variant="compact" caption="Loading schema…" />
+                <Loading scope="section" caption="Loading schema…" />
               </Match>
               <Match when={props.schema.status() === 'error'}>
-                <Notice tone="error">
+                <Alert severity="error">
                   {props.schema.error() ?? 'Schema error'}
-                </Notice>
+                </Alert>
               </Match>
               <Match
                 when={
@@ -36,7 +37,7 @@ export function SqlSchemaDrawer(props: {
                   props.schema.tables().length === 0
                 }
               >
-                <P variant="caption">{'No tables yet.'}</P>
+                <Narrative purpose="annotation">{'No tables yet.'}</Narrative>
               </Match>
             </Switch>
             <For each={props.schema.tables()}>
@@ -74,10 +75,10 @@ function TableBlock(props: {
         aria-label={`Insert query for ${props.name}`}
         onPress={() => props.onInsertTable(props.name)}
       >
-        <Text variant="mono" tone="tint">
+        <Phrase purpose="identifier" meaning="active">
           {props.name}
-        </Text>
-        <Text variant="footnote">{props.type}</Text>
+        </Phrase>
+        <Phrase purpose="detail">{props.type}</Phrase>
       </Pressable>
       <StackVertical paddingStart="md" gap="xs">
         <For each={props.columns()}>
@@ -88,9 +89,9 @@ function TableBlock(props: {
               aria-label={`Insert column ${col}`}
               onPress={() => props.onInsertColumn(col)}
             >
-              <Text variant="mono" tone="secondary">
+              <Phrase purpose="identifier" meaning="inactive">
                 {col}
-              </Text>
+              </Phrase>
             </Pressable>
           )}
         </For>

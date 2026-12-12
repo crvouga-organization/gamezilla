@@ -76,7 +76,7 @@ test('a desktop lists them in the column instead, never twice', () => {
 test('a long search remains editable without being repeated in the empty heading', () => {
   const query = 'a_really_long_username_that_keeps_going_and_going';
   renderSearch(PHONE, query);
-  expect(screen.getByRole('textbox', { name: 'Search people' })).toHaveValue(
+  expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue(
     query
   );
   expect(

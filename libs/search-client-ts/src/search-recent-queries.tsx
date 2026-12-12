@@ -1,9 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { HistoryIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -20,15 +20,14 @@ export function SearchRecentQueries(props: {
     <Show when={props.queries.length > 0}>
       <StackVertical gap="xs">
         <StackHorizontal align="center" justify="between">
-          <H2 size="subtitle">
+          <Heading purpose="section">
             <Trans>Recent</Trans>
-          </H2>
-          <Button
-            title={t`Clear`}
-            intent="neutral"
-            variant="ghost"
-            size="sm"
-            onClick={props.onClear}
+          </Heading>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Clear`}
+            run={props.onClear}
           />
         </StackHorizontal>
         <MenuList>

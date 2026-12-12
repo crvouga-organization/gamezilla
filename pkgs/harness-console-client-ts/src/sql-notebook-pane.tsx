@@ -1,9 +1,8 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -103,12 +102,13 @@ function NotebookLoadStatus(props: {
     <Switch>
       <Match when={props.state().status === 'loading'}>
         <NotebookStatus>
-          <LoadingState variant="compact" caption="Loading notebook…" />
+          <Loading scope="section" caption="Loading notebook…" />
         </NotebookStatus>
       </Match>
       <Match when={errorMessage() != null}>
         <NotebookStatus>
-          <ErrorState
+          <Failure
+            scope="page"
             title="Notebook error"
             body={errorMessage() ?? ''}
             retry={{ label: 'Reload notebook', onClick: props.reload }}

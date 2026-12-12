@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
@@ -8,16 +7,17 @@ import {
   MenuSection,
   MenuSectionContent,
 } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { CurrentValue } from '@pkgs/ui-root-client-ts/semantic-value';
 import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show } from 'solid-js';
-import { ConnectionValue } from './connection-value';
 
 const STATUS_DOT_SIZE = 'lg';
-const BUTTON_ICON_SIZE = 'sm';
 
 export function connectionDotStatus(
   connection: SyncEngineStatus['connection'],
@@ -58,24 +58,22 @@ function StateSection(props: {
     <MenuSection title={<Trans>State</Trans>}>
       <MenuRow
         title={t`Online`}
-        trailing={<ConnectionValue value={yesNo(props.status.online)} />}
+        trailing={<CurrentValue value={yesNo(props.status.online)} />}
         dataSet={{ testid: 'sync-online' }}
       />
       <MenuRow
         title={t`Has synced`}
-        trailing={<ConnectionValue value={yesNo(props.status.hasSynced)} />}
+        trailing={<CurrentValue value={yesNo(props.status.hasSynced)} />}
         dataSet={{ testid: 'sync-has-synced' }}
       />
       <MenuRow
         title={t`Has ever synced`}
-        trailing={<ConnectionValue value={yesNo(props.status.hasEverSynced)} />}
+        trailing={<CurrentValue value={yesNo(props.status.hasEverSynced)} />}
       />
       <MenuRow
         title={t`Last error`}
         trailing={
-          <ConnectionValue
-            value={lastError() === null ? t`None` : t`See below`}
-          />
+          <CurrentValue value={lastError() === null ? t`None` : t`See below`} />
         }
       />
     </MenuSection>
@@ -89,11 +87,9 @@ function LastErrorNotice(props: {
     <Show when={lastErrorOf(props.status)}>
       {(err) => (
         <MenuSectionContent>
-          <Notice tone="error" dataSet={{ testid: 'sync-last-error' }}>
-            <P variant="inherit" tone="inherit" selectable>
-              {err()}
-            </P>
-          </Notice>
+          <Alert severity="error" dataSet={{ testid: 'sync-last-error' }}>
+            <Narrative purpose="cause">{err()}</Narrative>
+          </Alert>
         </MenuSectionContent>
       )}
     </Show>
@@ -128,7 +124,7 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
         <MenuRow
           title={t`Status`}
           trailing={
-            <ConnectionValue
+            <CurrentValue
               value={connectionLabel()}
               trailing={
                 <StatusDot
@@ -145,12 +141,11 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
       </MenuSection>
       <StateSection status={props.status} />
       <MenuSectionContent>
-        <Button
-          title={t`Retry sync`}
-          intent="neutral"
-          variant="outline"
-          startIcon={<RefreshCwIcon size={BUTTON_ICON_SIZE} />}
-          onClick={() => props.onRetry()}
+        <Action
+          purpose="alternative"
+          label={t`Retry sync`}
+          icon={RefreshCwIcon}
+          run={() => props.onRetry()}
           dataSet={{ testid: 'sync-retry' }}
         />
       </MenuSectionContent>

@@ -1,8 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { useUsernameErrorText } from './username-error-label';
@@ -18,7 +18,10 @@ function PendingUsernameNotice(props: {
   readonly change: PendingUsernameChange;
 }): JSX.Element {
   return (
-    <Notice dataSet={{ testid: Handles.profileUsernamePending }}>
+    <Alert
+      severity="neutral"
+      dataSet={{ testid: Handles.profileUsernamePending }}
+    >
       <Switch
         fallback={
           <Trans>
@@ -30,7 +33,7 @@ function PendingUsernameNotice(props: {
           <Trans>Sharing your username change…</Trans>
         </Match>
       </Switch>
-    </Notice>
+    </Alert>
   );
 }
 
@@ -44,20 +47,20 @@ function RejectedUsernameNotice(props: {
     <Show
       when={props.onChoose}
       fallback={
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           dataSet={{ testid: testId, code: props.change.code }}
         >
           {errorText({ code: props.change.code })}.{' '}
           <Trans>
             This username change could not be shared. Choose another username.
           </Trans>
-        </Notice>
+        </Alert>
       }
     >
       {(choose) => (
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={errorText({ code: props.change.code })}
           body={
             <Trans>
@@ -86,21 +89,21 @@ export function UsernameChangeFeedbackView(props: {
         when={props.change?.status === 'pending' ? props.change : undefined}
       >
         {(pending) => (
-          <ToastStack>
+          <Alerts scope="page" lifetime="event">
             <PendingUsernameNotice change={pending()} />
-          </ToastStack>
+          </Alerts>
         )}
       </Match>
       <Match
         when={props.change?.status === 'rejected' ? props.change : undefined}
       >
         {(rejected) => (
-          <ToastStack>
+          <Alerts scope="page" lifetime="event">
             <RejectedUsernameNotice
               change={rejected()}
               onChoose={props.onChoose}
             />
-          </ToastStack>
+          </Alerts>
         )}
       </Match>
     </Switch>

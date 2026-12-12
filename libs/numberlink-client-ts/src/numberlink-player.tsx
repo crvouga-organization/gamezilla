@@ -15,7 +15,8 @@ import type {
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, Show } from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
@@ -119,12 +120,12 @@ export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
     <Show
       when={input()}
       fallback={
-        <Notice tone="error">
+        <Alert severity="error">
           <Trans>
             This puzzle cannot be opened. Return to its overview and choose a
             saved edition.
           </Trans>
-        </Notice>
+        </Alert>
       }
     >
       {(value) => (
@@ -150,12 +151,12 @@ export function NumberlinkPreview(props: PuzzlePreviewProps): JSX.Element {
     <Show
       when={input()}
       fallback={
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           dataSet={{ testid: 'numberlink-preview-unreadable' }}
         >
           <Trans>This puzzle cannot be shown.</Trans>
-        </Notice>
+        </Alert>
       }
     >
       {(board) => (

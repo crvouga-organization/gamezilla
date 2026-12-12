@@ -1,7 +1,8 @@
 import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, For, Match, Switch } from 'solid-js';
 
@@ -104,11 +105,11 @@ function CountOption(props: OptionProps<'count'>): JSX.Element {
       onChange={draft.change}
       message={{
         text: (
-          <Text variant="inherit" testId={`${id()}-range`}>
+          <Phrase purpose="citation" testId={`${id()}-range`}>
             <Trans>
               Choose from {min()} to {max()}.
             </Trans>
-          </Text>
+          </Phrase>
         ),
       }}
     />

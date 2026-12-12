@@ -1,8 +1,8 @@
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Choice, Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, untrack } from 'solid-js';
 import {
@@ -25,10 +25,11 @@ function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
       title={props.preference.title()}
       caption={props.preference.caption?.()}
       trailing={
-        <Switch
+        <Flag
+          purpose="setting"
           value={value() === true}
-          onValueChange={setValue}
-          aria-label={props.preference.title()}
+          change={setValue}
+          accessibleName={props.preference.title()}
           dataSet={{ testid: `${props.testId}-switch` }}
         />
       }
@@ -51,13 +52,16 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
       caption={
         <StackVertical gap="sm">
           <Show when={props.preference.caption}>
-            {(caption) => <P variant="caption">{caption()()}</P>}
+            {(caption) => (
+              <Narrative purpose="annotation">{caption()()}</Narrative>
+            )}
           </Show>
-          <SegmentedControl
-            aria-label={props.preference.title()}
-            segments={segments()}
-            selected={String(value())}
-            onSelect={setValue}
+          <Choice
+            purpose="preference"
+            accessibleName={props.preference.title()}
+            options={segments()}
+            value={String(value())}
+            change={setValue}
             dataSet={{ testid: `${props.testId}-control` }}
           />
         </StackVertical>

@@ -3,20 +3,23 @@ import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-vi
 import { t } from '@lingui/core/macro';
 import { GameStat } from '@pkgs/game-ui-client-ts/game-stat';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge, type BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MainMenuItemRow } from '@pkgs/ui-root-client-ts/main-menu-item-row';
 import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Choice } from '@pkgs/ui-root-client-ts/semantic-selection';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import {
+  Status,
+  type StatusMeaning,
+} from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { FramePersonName } from './game-frame-people';
@@ -64,7 +67,7 @@ const SEPARATOR = '\u00a0·\u00a0';
 
 const FILTER_FROM = 6;
 
-const OUTCOME_INTENT: Readonly<Record<GameHistoryOutcome, BadgeIntent>> = {
+const OUTCOME_INTENT: Readonly<Record<GameHistoryOutcome, StatusMeaning>> = {
   won: 'success',
   lost: 'destructive',
   draw: 'neutral',
@@ -158,9 +161,8 @@ export function OutcomeBadge(props: {
   readonly outcome: GameHistoryOutcome;
 }): JSX.Element {
   return (
-    <Badge
-      size="md"
-      intent={OUTCOME_INTENT[props.outcome]}
+    <Status
+      meaning={OUTCOME_INTENT[props.outcome]}
       dataSet={{ testid: 'game-history-outcome', outcome: props.outcome }}
       label={
         <Switch>
@@ -228,9 +230,8 @@ function RecordRow(props: {
             <Show
               when={props.record.outcome}
               fallback={
-                <Badge
-                  size="md"
-                  intent="info"
+                <Status
+                  meaning="info"
                   dataSet={{
                     testid: 'game-history-outcome',
                     outcome: 'watched',
@@ -256,16 +257,17 @@ function ResultFilter(props: {
   readonly onFilter: (filter: Filter) => void;
 }): JSX.Element {
   return (
-    <SegmentedControl<Filter>
-      aria-label={t`Show games by result`}
-      segments={[
+    <Choice<Filter>
+      purpose="result-filter"
+      accessibleName={t`Show games by result`}
+      options={[
         { key: 'all', label: t`All` },
         { key: 'won', label: t`Won` },
         { key: 'lost', label: t`Lost` },
         { key: 'draw', label: t`Draws` },
       ]}
-      selected={props.filter}
-      onSelect={props.onFilter}
+      value={props.filter}
+      change={props.onFilter}
       dataSet={{ testid: 'game-history-filter' }}
     />
   );
@@ -296,14 +298,11 @@ function HistoryRecords(
       }
     >
       <Match when={props.records.length === 0 && props.loading}>
-        <LoadingState
-          variant="compact"
-          dataSet={{ testid: 'game-history-loading' }}
-        />
+        <Loading scope="section" dataSet={{ testid: 'game-history-loading' }} />
       </Match>
       <Match when={props.records.length === 0}>
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={HistoryArt}
           title={<Trans>No finished games yet</Trans>}
           body={
@@ -320,8 +319,8 @@ function HistoryRecords(
         />
       </Match>
       <Match when={shown().length === 0}>
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={HistoryArt}
           title={<Trans>No games with this result</Trans>}
           body={<Trans>Choose All to see every finished game.</Trans>}
@@ -340,9 +339,9 @@ function HistoryStatistics(props: GameHistoryScreenViewProps): JSX.Element {
   );
   return (
     <Surface kind="panel" padding="md" gap="xs">
-      <P variant="caption" tone="secondary">
+      <Narrative purpose="metadata">
         <Trans>All games</Trans>
-      </P>
+      </Narrative>
       <Grid
         columns={3}
         gap="md"
@@ -400,10 +399,9 @@ export function GameHistoryScreenView(
             <StackVertical gap="xs">
               <ResultFilter filter={filter()} onFilter={setFilter} />
               <Show when={filter() !== 'all'}>
-                <P
-                  variant="caption"
-                  tone="secondary"
-                  role="status"
+                <Narrative
+                  purpose="metadata"
+                  update="event"
                   testId="game-history-filter-count"
                 >
                   <Plural
@@ -416,7 +414,7 @@ export function GameHistoryScreenView(
                     other="# games"
                   />{' '}
                   <Trans>· the totals above are for all games</Trans>
-                </P>
+                </Narrative>
               </Show>
             </StackVertical>
           </Show>

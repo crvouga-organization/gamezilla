@@ -1,8 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
@@ -80,12 +81,11 @@ export function SyntheticUserControls(props: {
           <Grid columns={3} gap="sm">
             <For each={COMMANDS}>
               {(command) => (
-                <Button
-                  title={copy(command).button}
-                  intent="neutral"
-                  variant="outline"
-                  fullWidth
-                  onClick={() => setAsking(command)}
+                <Action
+                  scope="step"
+                  purpose="alternative"
+                  label={copy(command).button}
+                  run={() => setAsking(command)}
                   dataSet={{ testid: `synthetic-population-${command}` }}
                 />
               )}
@@ -95,7 +95,8 @@ export function SyntheticUserControls(props: {
       </MenuSection>
       <For each={COMMANDS}>
         {(command) => (
-          <MutationModal
+          <Change
+            consequence="change"
             visible={asking() === command}
             onClose={() => setAsking(null)}
             title={copy(command).title}

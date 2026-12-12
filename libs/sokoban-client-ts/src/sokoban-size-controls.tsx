@@ -1,9 +1,9 @@
 import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
@@ -33,32 +33,29 @@ export function SokobanSizeControls(props: {
       dataSet={{ testid: 'sokoban-size' }}
     >
       <StackHorizontal gap="sm" align="end">
-        <TextInput
-          grow
+        <Field
+          meaning="dimension"
           label={t`Columns`}
-          inputmode="numeric"
           value={columns()}
-          maxlength={3}
+          limit={3}
           disabled={props.disabled}
-          onChangeText={setColumns}
+          onEdit={setColumns}
           dataSet={{ testid: 'sokoban-columns' }}
         />
-        <TextInput
-          grow
+        <Field
+          meaning="dimension"
           label={t`Rows`}
-          inputmode="numeric"
           value={rows()}
-          maxlength={3}
+          limit={3}
           disabled={props.disabled}
-          onChangeText={setRows}
+          onEdit={setRows}
           dataSet={{ testid: 'sokoban-rows' }}
         />
-        <Button
-          title={t`Change size`}
-          intent="neutral"
-          variant="outline"
+        <Action
+          purpose="alternative"
+          label={t`Change size`}
           disabled={props.disabled}
-          onClick={() => props.onResize(whole(columns()), whole(rows()))}
+          run={() => props.onResize(whole(columns()), whole(rows()))}
           dataSet={{ testid: 'sokoban-resize' }}
         />
       </StackHorizontal>

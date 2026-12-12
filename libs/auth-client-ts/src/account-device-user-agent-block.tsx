@@ -1,4 +1,5 @@
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -12,11 +13,7 @@ export function AccountDeviceUserAgentBlock(
 ): JSX.Element {
   return (
     <Show when={props.userAgent}>
-      {(ua) => (
-        <Text variant="inherit" lines={6} wrap="break" selectable>
-          {ua()}
-        </Text>
-      )}
+      {(ua) => <Phrase purpose="agent">{ua()}</Phrase>}
     </Show>
   );
 }

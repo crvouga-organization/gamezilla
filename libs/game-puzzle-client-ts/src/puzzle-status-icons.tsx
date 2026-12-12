@@ -7,7 +7,8 @@ import {
   WifiOffIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -25,7 +26,7 @@ export function PuzzleStatusIcon(props: {
   return (
     <Switch>
       <Match when={kind() === 'loading'}>
-        <Spinner size="sm" />
+        <Loading scope="operation" />
       </Match>
       <Match when={kind() === 'empty' || kind() === 'limited'}>
         <SearchIcon size={ICON_SIZE} tone="secondary" />

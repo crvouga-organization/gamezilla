@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -75,8 +76,8 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
   const periodEndPassed = (): boolean =>
     props.view.periodEndMs !== null && props.view.daysLeft === null;
   return (
-    <P
-      tone="secondary"
+    <Narrative
+      purpose="explanation"
       testId={Handles.billingStatus}
       dataSet={marksOf(props.view)}
     >
@@ -115,6 +116,6 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
           <Trans>No membership yet.</Trans>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }

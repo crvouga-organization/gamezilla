@@ -1,10 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -32,7 +31,8 @@ export type SpacesLobbyViewProps = {
 
 function SpacesEmptyState(): JSX.Element {
   return (
-    <EmptyState
+    <Empty
+      scope="page"
       icon={GamesArt}
       title={<Trans>No spaces yet</Trans>}
       body={<Trans>Start one and invite your friends to play.</Trans>}
@@ -55,9 +55,9 @@ function SpacesGroupHeading(props: {
   readonly testId?: string | undefined;
 }): JSX.Element {
   return (
-    <H2 size="subtitle" lines={1} testId={props.testId}>
+    <Heading purpose="listing" testId={props.testId}>
       {props.title}
-    </H2>
+    </Heading>
   );
 }
 
@@ -158,7 +158,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       when={props.status === 'ready' && complete()}
       fallback={
         <StackVertical grow gap="md">
-          <LoadingState caption={<Trans>Loading your spaces…</Trans>} />
+          <Loading scope="page" caption={<Trans>Loading your spaces…</Trans>} />
         </StackVertical>
       }
     >

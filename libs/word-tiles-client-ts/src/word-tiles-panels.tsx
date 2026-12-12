@@ -5,10 +5,12 @@ import {
   WordTileBlankContext,
   WordTileLetterChoices,
 } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -53,21 +55,20 @@ export function WordTilesPreviewPanel(props: {
     props.preview.kind === 'none' && props.preview.prompt === true;
   return (
     <StackVertical dataSet={{ testid: `${props.testId}-preview` }}>
-      <P
-        role="status"
-        variant={
+      <Narrative
+        purpose={
           props.preview.kind === 'score' && props.preview.playable
-            ? 'bodyBold'
-            : 'body'
+            ? 'conclusion'
+            : 'objective'
         }
-        align="center"
+        update="event"
         dataSet={{ testid: `${props.testId}-status` }}
       >
         <Show when={prompt()} fallback={props.preview.message}>
           <VisuallyHidden>{props.preview.message}</VisuallyHidden>
           {NO_BREAK_SPACE}
         </Show>
-      </P>
+      </Narrative>
     </StackVertical>
   );
 }
@@ -84,13 +85,12 @@ export function WordTilesBlankChooser(props: {
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   const look = useWordTilesLook();
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="decision"
       visible
       onClose={props.onCancel}
-      presentation="modal"
       title={t`Choose the letter your blank plays`}
-      label={t`Choose the letter your blank plays`}
-      size="medium"
+      name={t`Choose the letter your blank plays`}
     >
       <StackVertical gap="sm">
         <WordTileBlankContext
@@ -106,24 +106,21 @@ export function WordTilesBlankChooser(props: {
         >
           <For each={letters}>
             {(letter) => (
-              <Button
-                title={letter}
-                size="md"
-                variant="outline"
-                intent="neutral"
+              <Action
+                purpose="alternative"
+                label={letter}
                 dataSet={{ testid: `${props.testId}-blank-${letter}` }}
-                onClick={() => props.onChoose(letter)}
+                run={() => props.onChoose(letter)}
               />
             )}
           </For>
         </WordTileLetterChoices>
-        <Button
-          title={t`Cancel blank placement`}
-          intent="neutral"
-          variant="outline"
-          onClick={props.onCancel}
+        <Action
+          purpose="alternative"
+          label={t`Cancel blank placement`}
+          run={props.onCancel}
         />
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

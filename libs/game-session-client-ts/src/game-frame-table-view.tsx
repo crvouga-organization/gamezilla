@@ -12,7 +12,8 @@ import {
   GameTableSeat,
 } from '@pkgs/game-ui-client-ts/game-table-seat';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
@@ -84,8 +85,8 @@ export function FrameSeatChipView(props: {
       }
       name={props.seat.plainName}
       nameContent={
-        <Text
-          variant="inherit"
+        <Phrase
+          purpose="citation"
           testId={`game-session-${props.seat.side}-person`}
         >
           <FrameHolderName
@@ -93,7 +94,7 @@ export function FrameSeatChipView(props: {
             plainName={props.seat.plainName}
             people={props.people}
           />
-        </Text>
+        </Phrase>
       }
       avatar={
         <FrameHolderAvatar
@@ -192,8 +193,8 @@ export function FrameBoardSeatView(
               : undefined
           }
           name={
-            <Text
-              variant="inherit"
+            <Phrase
+              purpose="citation"
               testId={`game-session-${shown().side}-person`}
             >
               <FrameHolderName
@@ -201,7 +202,7 @@ export function FrameBoardSeatView(
                 plainName={shown().plainName}
                 people={props.people}
               />
-            </Text>
+            </Phrase>
           }
           avatar={
             <FrameHolderAvatar

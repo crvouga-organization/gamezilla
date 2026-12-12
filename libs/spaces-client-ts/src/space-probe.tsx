@@ -1,5 +1,6 @@
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -16,7 +17,9 @@ export function SpaceProbe(props: {
   return (
     <Show when={props.known ?? true}>
       <StackVertical hidden aria-hidden>
-        <Text testId={props.testId}>{props.children}</Text>
+        <Phrase purpose="body" testId={props.testId}>
+          {props.children}
+        </Phrase>
       </StackVertical>
     </Show>
   );

@@ -1,8 +1,8 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
 import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleGameLogRow } from './puzzle-game-log-row';
@@ -24,8 +24,8 @@ export function PuzzleGameLog(props: PuzzleGameLogProps): JSX.Element {
     <Show
       when={props.entries.length > 0}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           icon={HistoryArt}
           title={<Trans>No puzzles played yet.</Trans>}
           body={<Trans>Solve a puzzle and it shows up here.</Trans>}

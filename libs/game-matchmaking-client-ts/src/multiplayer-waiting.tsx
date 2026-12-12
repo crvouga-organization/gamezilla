@@ -4,9 +4,10 @@ import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
 import { GameSearchStage } from '@pkgs/game-ui-client-ts/game-search-stage';
 import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -28,7 +29,7 @@ function WaitingDescription(props: {
 }): JSX.Element {
   const count = () => props.search.players;
   return (
-    <P variant="inherit" testId="multiplayer-waiting">
+    <Narrative purpose="citation" testId="multiplayer-waiting">
       <Show
         when={count() > 2}
         fallback={
@@ -65,7 +66,7 @@ function WaitingDescription(props: {
           )}
         </Show>
       </Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -119,14 +120,13 @@ function SearchSeat(props: {
           {(rating) => (
             <>
               {props.you.name}{' '}
-              <Text
-                variant="inherit"
-                tone="secondary"
-                numeral
+              <Phrase
+                purpose="reference"
+                meaning="inactive"
                 testId="multiplayer-search-rating"
               >
                 ({rating()})
-              </Text>
+              </Phrase>
             </>
           )}
         </Show>
@@ -134,12 +134,12 @@ function SearchSeat(props: {
       trailing={
         <Show when={props.timeControl}>
           {(control) => (
-            <Badge
-              intent="neutral"
+            <Status
+              meaning="neutral"
               label={
-                <Text variant="inherit" testId="multiplayer-waiting-clock">
+                <Phrase purpose="citation" testId="multiplayer-waiting-clock">
                   {timeControlWords(control())}
-                </Text>
+                </Phrase>
               }
             />
           )}
@@ -158,11 +158,11 @@ function WaitingDescriptionSlot(props: {
     <Show
       when={!props.offline}
       fallback={
-        <P variant="inherit" testId="multiplayer-waiting-offline">
+        <Narrative purpose="citation" testId="multiplayer-waiting-offline">
           <Trans>
             Your search is still open. Reconnect to see its progress or stop it.
           </Trans>
-        </P>
+        </Narrative>
       }
     >
       <WaitingDescription search={props.search} />
@@ -178,9 +178,9 @@ function WaitingElapsed(props: {
   return (
     <Show when={shown()} keyed>
       {({ seconds }) => (
-        <Text variant="inherit">
+        <Phrase purpose="citation">
           <ElapsedWords seconds={seconds} offline={props.offline} />
-        </Text>
+        </Phrase>
       )}
     </Show>
   );
@@ -199,9 +199,9 @@ function ElapsedWords(props: {
       <Switch
         fallback={
           <>
-            <Text variant="inherit" testId="multiplayer-waiting-seconds">
+            <Phrase purpose="citation" testId="multiplayer-waiting-seconds">
               {seconds()}
-            </Text>{' '}
+            </Phrase>{' '}
             <Plural value={seconds()} one="second" other="seconds" />
           </>
         }
@@ -234,20 +234,20 @@ function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
   return (
-    <Text variant="inherit" testId="multiplayer-waiting-range">
+    <Phrase purpose="citation" testId="multiplayer-waiting-range">
       <Show when={props.range} keyed>
         {(range) => (
-          <Text variant="inherit">
+          <Phrase purpose="citation">
             <Show
               when={range.widest}
               fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
             >
               <Trans>Widest rating range (±{range.maxRadius})</Trans>
             </Show>
-          </Text>
+          </Phrase>
         )}
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 

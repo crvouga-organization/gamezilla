@@ -5,15 +5,19 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { ArrowLeftIcon } from '@pkgs/ui-root-client-ts/icons';
 import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -39,7 +43,8 @@ function PackPreviewList(props: {
     <Show
       when={props.items.length > 0}
       fallback={
-        <EmptyState
+        <Empty
+          scope="page"
           icon={PuzzleArt}
           title={t`This pack has no puzzles yet`}
           body={t`Open Puzzles to add a published puzzle or create a new draft.`}
@@ -60,9 +65,7 @@ function PackPreviewList(props: {
             <MenuRow
               dataSet={{ testid: `content-preview-puzzle-${item.id}` }}
               leading={
-                <Text variant="label" tone="secondary" numeral>
-                  {String(index() + 1)}
-                </Text>
+                <Phrase purpose="sequence">{String(index() + 1)}</Phrase>
               }
               title={
                 item.title ||
@@ -113,22 +116,23 @@ export function ContentPackPreviewView(props: {
         {(puzzle) => (
           <>
             <StackVertical gap="xs">
-              <P variant="caption" tone="secondary">
+              <Narrative purpose="metadata">
                 {t`Puzzle ${puzzle().position} of ${props.items.length}`}
-              </P>
-              <H2 size="navigationTitle" testId="content-preview-puzzle-title">
+              </Narrative>
+              <Heading
+                purpose="selection"
+                testId="content-preview-puzzle-title"
+              >
                 {puzzle().title || t`Untitled draft`}
-              </H2>
+              </Heading>
             </StackVertical>
             {puzzle().board}
-            <Button
-              title={t`Back to the pack`}
-              intent="neutral"
-              variant="outline"
-              size="lg"
-              fullWidth
-              startIcon={<ArrowLeftIcon size="sm" />}
-              onClick={() => props.onBack()}
+            <Action
+              scope="step"
+              purpose="alternative"
+              label={t`Back to the pack`}
+              icon={ArrowLeftIcon}
+              run={() => props.onBack()}
               dataSet={{ testid: 'content-preview-back' }}
             />
           </>

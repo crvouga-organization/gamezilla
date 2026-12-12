@@ -17,9 +17,10 @@ import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { warehouseArt } from '@pkgs/sokoban-board-client-ts/piece';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { LayoutGridIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
@@ -113,7 +114,7 @@ function UnopenableNotice(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Notice tone="error" dataSet={{ testid: 'sokoban-unreadable' }}>
+    <Alert severity="error" dataSet={{ testid: 'sokoban-unreadable' }}>
       <Switch
         fallback={
           <Trans>This puzzle cannot be opened. Choose another puzzle.</Trans>
@@ -131,13 +132,13 @@ function UnopenableNotice(props: {
         </Match>
       </Switch>
       <Show when={props.context?.shellOffersWayOn !== true}>
-        <Button
-          title={t`More puzzles`}
+        <Action
+          label={t`More puzzles`}
           icon={LayoutGridIcon}
-          onClick={props.onReturnToLibrary}
+          run={props.onReturnToLibrary}
         />
       </Show>
-    </Notice>
+    </Alert>
   );
 }
 
@@ -194,9 +195,12 @@ export function SokobanPreview(props: PuzzlePreviewProps): JSX.Element {
     <Show
       when={board()}
       fallback={
-        <Notice tone="error" dataSet={{ testid: 'sokoban-preview-unreadable' }}>
+        <Alert
+          severity="error"
+          dataSet={{ testid: 'sokoban-preview-unreadable' }}
+        >
           {t`This puzzle cannot be shown.`}
-        </Notice>
+        </Alert>
       }
     >
       {(value) => {

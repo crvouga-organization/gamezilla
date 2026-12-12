@@ -9,7 +9,8 @@ import {
 } from '@libs/game-matchmaking-shared-ts/time-control';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 import { SpeedName } from './speed-name';
@@ -54,9 +55,9 @@ export function MultiplayerRatingFigure(props: {
     <>
       {props.rating.rating}
       <Show when={isProvisional(props.rating)}>
-        <Text variant="inherit" tone="secondary">
+        <Phrase purpose="citation" meaning="inactive">
           ?
-        </Text>
+        </Phrase>
       </Show>
     </>
   );
@@ -86,8 +87,8 @@ export function MultiplayerRatingGames(props: {
 }): JSX.Element {
   return (
     <>
-      <Text
-        variant="inherit"
+      <Phrase
+        purpose="citation"
         testId={`multiplayer-rating-${props.rating.pool}-games`}
       >
         <Show
@@ -104,15 +105,15 @@ export function MultiplayerRatingGames(props: {
             {props.rating.games} of {MULTIPLAYER_SETTLED_GAMES} rated games
           </Trans>
         </Show>
-      </Text>
+      </Phrase>
       <Show when={isProvisional(props.rating)}>
         {' · '}
-        <Text
-          variant="inherit"
+        <Phrase
+          purpose="citation"
           testId={`multiplayer-rating-${props.rating.pool}-settles`}
         >
           <Trans>the “?” goes once your rating settles</Trans>
-        </Text>
+        </Phrase>
       </Show>
     </>
   );

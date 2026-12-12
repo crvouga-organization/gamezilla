@@ -1,8 +1,10 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -23,8 +25,8 @@ export type ContentStatus =
 export function ContentKindChip(props: { kind: ContentKind }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Badge
-      intent="neutral"
+    <Status
+      meaning="neutral"
       label={props.kind === 'pack' ? t`Pack` : t`Puzzle`}
       dataSet={{ testid: 'content-chip-kind', kind: props.kind }}
     />
@@ -53,8 +55,8 @@ export function ContentDifficultyChip(props: {
   difficulty: string;
 }): JSX.Element {
   return (
-    <Badge
-      intent={difficultyTint(props.difficulty)}
+    <Status
+      meaning={difficultyTint(props.difficulty)}
       label={props.difficulty}
       dataSet={{ testid: 'content-chip-difficulty' }}
     />
@@ -92,9 +94,9 @@ export function ContentStatusChip(props: {
       playtest: t`Playtest`,
     })[props.status];
   return (
-    <Badge
-      intent={STATUS_LOOK[props.status].intent}
-      dot={STATUS_LOOK[props.status].dot}
+    <Status
+      meaning={STATUS_LOOK[props.status].intent}
+      presence={STATUS_LOOK[props.status].dot}
       label={label()}
       dataSet={{ testid: 'content-chip-status', status: props.status }}
     />
@@ -119,9 +121,7 @@ export function ContentRowCaption(props: {
     <StackVertical gap="xs">
       <Show when={props.description}>
         {(description) => (
-          <P variant="caption" tone="secondary" lines={2}>
-            {description()}
-          </P>
+          <Narrative purpose="description">{description()}</Narrative>
         )}
       </Show>
       <ContentChips>{props.children}</ContentChips>

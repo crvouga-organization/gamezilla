@@ -1,6 +1,5 @@
 import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { H1 } from '@pkgs/ui-root-client-ts/heading';
 import {
   FlaskConicalIcon,
   SaveIcon,
@@ -10,6 +9,7 @@ import {
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -76,7 +76,7 @@ export function HarnessHome(props: {
   return (
     <ScrollView grow padding="md" gap="lg" measure="menu" measureAlign="center">
       <StackVertical gap="xs">
-        <H1>Instances</H1>
+        <Heading purpose="page">Instances</Heading>
       </StackVertical>
       <Show when={props.panels.length > 0}>
         <MenuSection title="Instances added since startup">

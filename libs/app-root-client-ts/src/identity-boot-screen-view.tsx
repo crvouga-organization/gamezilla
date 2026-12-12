@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BootLoadingShell } from './boot-loading-shell';
@@ -23,7 +24,8 @@ export function IdentityBootScreenView(
   return (
     <Show when={props.status === 'stuck'} fallback={<BootLoadingShell />}>
       <OpeningContent>
-        <ErrorState
+        <Failure
+          scope="page"
           title={<Trans>App failed to start</Trans>}
           body={
             <Trans>

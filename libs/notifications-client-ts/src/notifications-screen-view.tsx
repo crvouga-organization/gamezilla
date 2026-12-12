@@ -9,11 +9,12 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import type { ScreenBaseAction } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
-import { createMemo, Loading, Show } from 'solid-js';
+import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import type { InboxChoiceFailure } from './inbox-choice-failure';
 import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
@@ -76,11 +77,11 @@ function InboxView(props: NotificationsScreenViewProps): JSX.Element {
       actions={actions()}
       controls={
         <>
-          <ToastStack>
+          <Alerts scope="page" lifetime="event">
             <Show when={props.failure} keyed>
               {(current) => <InboxChoiceFailureNotice failure={current} />}
             </Show>
-          </ToastStack>
+          </Alerts>
           <NotificationsFilterBar
             filter={props.filter}
             onFilterChange={props.onFilterChange}
@@ -88,14 +89,14 @@ function InboxView(props: NotificationsScreenViewProps): JSX.Element {
         </>
       }
     >
-      <Loading fallback={<LoadingState variant="compact" />}>
+      <Suspense fallback={<Loading scope="section" />}>
         <NotificationsList
           sections={props.sections}
           isLoading={props.isLoading}
           filter={props.filter}
           renderCard={props.renderCard}
         />
-      </Loading>
+      </Suspense>
     </CollectionScreen>
   );
 }

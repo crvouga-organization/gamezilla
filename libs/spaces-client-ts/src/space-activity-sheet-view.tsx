@@ -1,8 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
 import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
 import {
@@ -12,7 +10,10 @@ import {
   type TimelinePlace,
   type TimelineTone,
 } from '@pkgs/ui-root-client-ts/list';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
 import type { JSX } from '@solidjs/web';
@@ -136,9 +137,9 @@ export function SpaceActivityTimeline(
     <Show
       when={props.days.length > 0}
       fallback={
-        <EmptyState
+        <Empty
+          scope="section"
           icon={HistoryArt}
-          variant="compact"
           title={<Trans>Nothing here yet</Trans>}
           body={<Trans>What happens in this space shows up here.</Trans>}
         />
@@ -158,11 +159,10 @@ export function SpaceActivityTimeline(
           />
         </Timeline>
         <Show when={props.earlier > 0}>
-          <Button
-            title={<Trans>Show earlier</Trans>}
-            intent="neutral"
-            variant="outline"
-            onClick={props.onShowEarlier}
+          <Action
+            purpose="alternative"
+            label={<Trans>Show earlier</Trans>}
+            run={props.onShowEarlier}
             dataSet={{ testid: Handles.spaceActivityEarlier }}
           />
         </Show>
@@ -177,12 +177,10 @@ export function SpaceActivitySheetView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="activity"
       visible
-      presentation="responsive"
       title={t`Space activity`}
-      size="medium"
-      height="stable"
       onClose={props.onClose}
       closeDataSet={{ testid: Handles.spaceActivityClose }}
     >
@@ -208,6 +206,6 @@ export function SpaceActivitySheetView(
           </StackVertical>
         )}
       </Tabs>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

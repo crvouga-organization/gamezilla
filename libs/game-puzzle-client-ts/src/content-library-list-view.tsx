@@ -6,7 +6,6 @@ import {
 } from '@libs/puzzle-publication-client-ts/content-chips';
 import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import {
   BooksArt,
   HistoryArt,
@@ -14,6 +13,7 @@ import {
 } from '@pkgs/ui-root-client-ts/illustration';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
 import { PreviewCardGrid } from '@pkgs/ui-root-client-ts/preview-card-grid';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -72,7 +72,8 @@ function OwnedList(props: { view: View }): JSX.Element {
         when={props.view.drafts.length > 0}
         fallback={
           <Show when={!props.view.more.owned && !props.view.syncing}>
-            <EmptyState
+            <Empty
+              scope="page"
               icon={BooksArt}
               title={t`Nothing built yet`}
               body={t`Create a puzzle or a pack above. Drafts stay private until you publish them.`}
@@ -215,7 +216,8 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
         when={props.view.attempts.length > 0}
         fallback={
           <Show when={!props.view.more.attempts && !props.view.syncing}>
-            <EmptyState
+            <Empty
+              scope="page"
               icon={HistoryArt}
               title={t`Nothing played yet`}
               body={t`Puzzles you play wait here at the move you left them, and the ones you solve are kept.`}
@@ -269,7 +271,8 @@ export function ContentLibraryPlaytestsView(props: {
       attempts={props.view.playtests}
       testid="content-library-playtests"
       empty={
-        <EmptyState
+        <Empty
+          scope="page"
           icon={PuzzleArt}
           title={t`No playtests yet`}
           body={t`Start a playtest from a draft's Publish screen. Practice runs don't count toward your progress.`}

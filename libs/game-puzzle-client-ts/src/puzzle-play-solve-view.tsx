@@ -2,10 +2,11 @@ import { PUZZLE_NAV_INTENT } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { MoveStrip, MoveStripSlot } from '@pkgs/game-ui-client-ts/move-strip';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ChevronsRightIcon, ShareIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -21,13 +22,9 @@ export function PuzzleAllowance(props: { label: string }): JSX.Element {
   return (
     <Show when={props.label.length > 0}>
       <StackVertical paddingX="md" paddingY="xs">
-        <P
-          variant="caption"
-          tone="secondary"
-          testId="chess-puzzle-remaining-today"
-        >
+        <Narrative purpose="metadata" testId="chess-puzzle-remaining-today">
           {props.label}
-        </P>
+        </Narrative>
       </StackVertical>
     </Show>
   );
@@ -36,15 +33,13 @@ export function PuzzleAllowance(props: { label: string }): JSX.Element {
 function LatestMoveButton(props: PuzzleStageScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={<Trans>Latest</Trans>}
-      aria-label={t`Back to the latest move`}
+    <Action
+      scope="command"
+      purpose="alternative"
+      label={<Trans>Latest</Trans>}
+      name={t`Back to the latest move`}
       icon={ChevronsRightIcon}
-      intent="neutral"
-      variant="outline"
-      size="sm"
-      flex="content"
-      onClick={() => props.line.nav.onNavigate(PUZZLE_NAV_INTENT.end)}
+      run={() => props.line.nav.onNavigate(PUZZLE_NAV_INTENT.end)}
       dataSet={{ testid: 'chess-puzzle-return-live' }}
     />
   );
@@ -56,14 +51,12 @@ export function PuzzleShareButton(
   return (
     <Show when={props.share} keyed>
       {(link) => (
-        <Button
-          title={<PuzzleShareLabel short />}
+        <Action
+          scope="command"
+          purpose="alternative"
+          label={<PuzzleShareLabel short />}
           icon={ShareIcon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
-          onClick={() => link.onShare()}
+          run={() => link.onShare()}
           dataSet={{ testid: Handles.chessPuzzleShareLink }}
         />
       )}

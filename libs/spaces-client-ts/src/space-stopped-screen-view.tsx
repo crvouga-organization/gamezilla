@@ -2,11 +2,10 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
 import { useSetAppFrameHeader } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -39,10 +38,10 @@ function StoppedNotice(props: {
       title={t`This space has stopped`}
       body={props.body}
     >
-      <Button
-        title={<Trans>Back to Spaces</Trans>}
-        flex={1}
-        onClick={() => props.onBackToSpaces()}
+      <Action
+        scope="choice"
+        label={<Trans>Back to Spaces</Trans>}
+        run={() => props.onBackToSpaces()}
         dataSet={{ testid: Handles.spaceStoppedBack }}
       />
     </SpaceRecoveryState>
@@ -59,20 +58,16 @@ function StoppedHistory(props: {
     <>
       <Show when={props.lastGame}>
         {(game) => (
-          <P
-            tone="secondary"
-            align="center"
-            testId={Handles.spaceStoppedLastGame}
-          >
+          <Narrative purpose="overview" testId={Handles.spaceStoppedLastGame}>
             <Trans>It stopped while on {game()}</Trans>
-          </P>
+          </Narrative>
         )}
       </Show>
       <Show when={props.days.length > 0}>
         <StackVertical gap="sm">
-          <H2 size="subtitle">
+          <Heading purpose="section">
             <Trans>Activity</Trans>
-          </H2>
+          </Heading>
           <SpaceActivityTimeline
             days={props.days}
             earlier={props.earlier}

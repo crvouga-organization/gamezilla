@@ -1,4 +1,5 @@
-import { LiveBadge } from '@pkgs/ui-root-client-ts/badge';
+import { LiveBadge } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 

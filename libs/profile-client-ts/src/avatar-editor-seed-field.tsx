@@ -3,8 +3,8 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { CopyIcon, ShuffleIcon } from '@pkgs/ui-root-client-ts/icons';
 import { PickerSection } from '@pkgs/ui-root-client-ts/picker-section';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import type { JSX } from '@solidjs/web';
 
 export function AvatarEditorSeedField(props: {
@@ -24,13 +24,12 @@ export function AvatarEditorSeedField(props: {
     <PickerSection label={<Trans>Seed</Trans>}>
       <StackHorizontal gap="sm" align="end">
         <StackVertical grow>
-          <TextInput
+          <Field
+            meaning="seed"
             value={props.seed}
             placeholder={t`Empty: your default look`}
-            onChangeText={props.onSeedChange}
-            aria-label={t`Seed`}
-            autocapitalize="none"
-            autocorrect="off"
+            onEdit={props.onSeedChange}
+            accessibleName={t`Seed`}
             disabled={props.disabled === true}
             dataSet={{ testid: Handles.profileAvatarSeed }}
           />

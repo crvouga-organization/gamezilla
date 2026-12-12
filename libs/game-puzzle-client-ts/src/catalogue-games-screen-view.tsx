@@ -1,11 +1,11 @@
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
@@ -47,7 +47,8 @@ export function CatalogueGamesScreenView(
           {(denial) => <DenialSurfaceView denial={denial} />}
         </Match>
         <Match when={props.games.length === 0}>
-          <EmptyState
+          <Empty
+            scope="page"
             title={<Trans>No game loads puzzles from a file</Trans>}
             body={
               <Trans>

@@ -1,8 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import { XIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { SpaceRecoveryState } from './space-recovery-state';
 
@@ -41,18 +41,17 @@ export function SpaceUnreachableScreenView(
         body={t`${props.title} didn't answer. Check your connection and try again, or go back to Spaces.`}
         testId={Handles.spaceUnreachable}
       >
-        <Button
-          title={<Trans>Back to Spaces</Trans>}
-          intent="neutral"
-          variant="outline"
-          flex={1}
-          onClick={() => props.onBackToSpaces()}
+        <Action
+          scope="choice"
+          purpose="alternative"
+          label={<Trans>Back to Spaces</Trans>}
+          run={() => props.onBackToSpaces()}
           dataSet={{ testid: Handles.spaceUnreachableBack }}
         />
-        <Button
-          title={<Trans>Try again</Trans>}
-          flex={1}
-          onClick={() => props.onRetry()}
+        <Action
+          scope="choice"
+          label={<Trans>Try again</Trans>}
+          run={() => props.onRetry()}
           dataSet={{ testid: Handles.spaceUnreachableRetry }}
         />
       </SpaceRecoveryState>

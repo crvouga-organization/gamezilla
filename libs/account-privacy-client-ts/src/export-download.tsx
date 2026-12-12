@@ -1,9 +1,11 @@
 import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
@@ -15,12 +17,12 @@ function ExportReady(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="sm" testId="privacy-export-ready">
-      <P>
+      <Narrative purpose="body">
         <Trans>
           Your export is ready. Downloads are private to your recently proven
           account and expire 7 days after becoming ready.
         </Trans>
-      </P>
+      </Narrative>
       <TextLink
         variant="standalone"
         testId="privacy-export-summary"
@@ -44,8 +46,8 @@ function ExportReady(props: {
 function ExportArriving(): JSX.Element {
   const { t } = useLingui();
   return (
-    <LoadingState
-      variant="compact"
+    <Loading
+      scope="section"
       caption={t`Your export is ready. Getting its downloads onto this device…`}
       dataSet={{ testid: 'privacy-export-arriving' }}
     />
@@ -59,22 +61,22 @@ export function ExportDownload(props: {
   return (
     <Switch>
       <Match when={props.state.kind === 'ownerDenied'}>
-        <Notice
-          tone="warning"
+        <Alert
+          severity="warning"
           dataSet={{ testid: 'privacy-export-owner-denial' }}
         >
           <Trans>
             This export belongs to another account and cannot be downloaded.
           </Trans>
-        </Notice>
+        </Alert>
       </Match>
       <Match when={props.state.kind === 'arriving'}>
         <ExportArriving />
       </Match>
       <Match when={props.state.kind === 'expired'}>
-        <P tone="secondary" testId="privacy-export-expired">
+        <Narrative purpose="explanation" testId="privacy-export-expired">
           <Trans>The export has expired. Ask for a new one.</Trans>
-        </P>
+        </Narrative>
       </Match>
       <Match
         when={props.state.kind === 'denied' ? props.state.denial : undefined}

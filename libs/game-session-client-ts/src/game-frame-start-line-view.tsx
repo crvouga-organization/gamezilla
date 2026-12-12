@@ -3,8 +3,9 @@ import { t } from '@lingui/core/macro';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { P, SwapText } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { frameStartLine } from './game-frame-setup-copy';
@@ -125,11 +126,9 @@ function ReadinessCommand(props: StartProps): JSX.Element {
       when={mustArrange(props)}
       fallback={<FrameReadinessButton {...props} />}
     >
-      <Button
-        title={<Trans>Arrange your setup</Trans>}
-        variant="solid"
-        size="lg"
-        onClick={() => props.onArrange?.()}
+      <Action
+        label={<Trans>Arrange your setup</Trans>}
+        run={() => props.onArrange?.()}
         dataSet={{ testid: 'game-session-setup-arrange' }}
       />
     </Show>
@@ -169,41 +168,50 @@ function StartStatus(props: StartFacts): JSX.Element {
       }
       fallback={
         <>
-          <P variant="bodyBold" role="status" testId="game-session-host-starts">
+          <Narrative
+            purpose="instruction"
+            update="event"
+            testId="game-session-host-starts"
+          >
             <Trans>Waiting for the host to start.</Trans>
-          </P>
-          <P variant="caption" tone="secondary" testId="game-session-startable">
-            <SwapText>
-              <Show
-                when={props.start.reason !== null}
-                fallback={<Trans>Everyone is ready.</Trans>}
-              >
-                {startLine(props.start, props.invitedTo)}
-              </Show>
-            </SwapText>
-          </P>
+          </Narrative>
+          <Narrative
+            purpose="metadata"
+            testId="game-session-startable"
+            liveValue
+          >
+            <Show
+              when={props.start.reason !== null}
+              fallback={<Trans>Everyone is ready.</Trans>}
+            >
+              {startLine(props.start, props.invitedTo)}
+            </Show>
+          </Narrative>
         </>
       }
     >
-      <P variant="bodyBold" role="status" testId="game-session-startable">
-        <SwapText>
-          {startLine(
-            props.start,
-            props.invitedTo,
-            props.offline,
-            startsAtOnce(props)
-          )}
-        </SwapText>
-      </P>
+      <Narrative
+        purpose="instruction"
+        update="event"
+        testId="game-session-startable"
+        liveValue
+      >
+        {startLine(
+          props.start,
+          props.invitedTo,
+          props.offline,
+          startsAtOnce(props)
+        )}
+      </Narrative>
       <Show when={props.start.hostStarts}>
-        <P variant="caption" tone="secondary" testId="game-session-host-starts">
+        <Narrative purpose="metadata" testId="game-session-host-starts">
           <Show
             when={mustGetReady(props.start)}
             fallback={<Trans>Waiting for the host to start.</Trans>}
           >
             <Trans>The host starts the game once you're ready.</Trans>
           </Show>
-        </P>
+        </Narrative>
       </Show>
     </Show>
   );

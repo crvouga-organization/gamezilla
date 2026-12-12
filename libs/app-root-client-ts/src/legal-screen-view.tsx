@@ -1,9 +1,10 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
@@ -37,29 +38,31 @@ export function LegalScreenView(props: LegalScreenViewProps): JSX.Element {
       dataSet={{ testid: `legal-${props.document}` }}
     >
       <StackVertical gap="xl">
-        <P tone="secondary">
+        <Narrative purpose="explanation">
           <Trans>Effective November 30, 2026</Trans>
-        </P>
+        </Narrative>
         <For each={props.sections}>
           {(section) => (
             <StackVertical gap="sm">
-              <H2>{i18n()._(section.heading)}</H2>
+              <Heading purpose="topic">{i18n()._(section.heading)}</Heading>
               <For each={section.paragraphs}>
-                {(paragraph) => <P>{i18n()._(paragraph)}</P>}
+                {(paragraph) => (
+                  <Narrative purpose="body">{i18n()._(paragraph)}</Narrative>
+                )}
               </For>
             </StackVertical>
           )}
         </For>
         <StackVertical gap="sm">
-          <H2>
+          <Heading purpose="topic">
             <Trans>Contact</Trans>
-          </H2>
-          <P>
+          </Heading>
+          <Narrative purpose="body">
             <Trans>
               For privacy, legal or account concerns, use this published
               contact:
             </Trans>
-          </P>
+          </Narrative>
           <TextLink href={props.contact}>
             {props.contact.replace(/^mailto:/, '')}
           </TextLink>

@@ -4,7 +4,7 @@ import { GaugeIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -78,10 +78,11 @@ export function PerformanceSettingsScreenView(
           leading={<GaugeIcon size={ROW_ICON_SIZE} />}
           iconTone="warning"
           trailing={
-            <Switch
+            <Flag
+              purpose="setting"
               value={props.enabled}
-              onValueChange={props.onEnabledChange}
-              aria-label={t`Performance monitor`}
+              change={props.onEnabledChange}
+              accessibleName={t`Performance monitor`}
               dataSet={{ testid: 'perf-hud-switch' }}
             />
           }

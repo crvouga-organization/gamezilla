@@ -8,7 +8,9 @@ import {
 import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import {
   type CoachMood,
   SpeakingAvatar,
@@ -16,7 +18,7 @@ import {
 } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
@@ -129,18 +131,18 @@ function LessonControls(
       </Show>
       <Show when={!props.room.watching()}>
         <Show when={!props.reveal && !props.complete}>
-          <Button
-            title={t`Show hint`}
-            variant="outline"
-            size="sm"
-            onClick={() => props.room.change({ kind: 'hint' })}
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Show hint`}
+            run={() => props.room.change({ kind: 'hint' })}
             dataSet={{ testid: 'practice-hint' }}
           />
         </Show>
         <Show when={props.complete && props.room.saveFailed?.(props.step.id)}>
-          <Button
-            title={t`Retry saving progress`}
-            onClick={() => props.room.finish(props.step.id)}
+          <Action
+            label={t`Retry saving progress`}
+            run={() => props.room.finish(props.step.id)}
             dataSet={{ testid: 'practice-retry-save' }}
           />
         </Show>
@@ -223,13 +225,13 @@ function LessonCoach(
       speaker={props.speaker}
       mood={mood()}
       header={
-        <P variant="bodyBold">
+        <Narrative purpose="instruction">
           {props.complete
             ? t`Lesson complete`
             : props.room.watching()
               ? t`Host’s turn`
               : t`Your turn`}
-        </P>
+        </Narrative>
       }
       dataSet={{ testid: 'practice-prompt' }}
     />
@@ -247,11 +249,11 @@ function PracticeFacts(props: {
       <Show when={props.watching}>
         <SpectatorIndicator />
       </Show>
-      <P variant="caption">
+      <Narrative purpose="annotation">
         <Trans>
           {props.title} · Lesson {props.index + 1} of {props.total}
         </Trans>
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }

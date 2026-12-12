@@ -5,15 +5,16 @@ import {
   drawRegion,
   type QueryRegion,
 } from '@pkgs/sync-engine-client-ts/query-region';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { TournamentsArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { ListEntry, OrderedList } from '@pkgs/ui-root-client-ts/semantic-list';
+import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
@@ -52,8 +53,8 @@ function Places(props: {
                 dataSet={{ testid: `profile-standing-${row.person}` }}
                 hideChevron
                 leading={
-                  <Badge
-                    intent={row.rank === 1 ? 'reward' : 'neutral'}
+                  <Status
+                    meaning={row.rank === 1 ? 'reward' : 'neutral'}
                     label={<Trans>#{row.rank}</Trans>}
                   />
                 }
@@ -69,9 +70,9 @@ function Places(props: {
                   <Plural value={row.games} one="# match" other="# matches" />
                 }
                 value={
-                  <Text variant="label" numeral>
+                  <Phrase purpose="value">
                     <Plural value={row.wins} one="# win" other="# wins" />
-                  </Text>
+                  </Phrase>
                 }
               />
             </ListEntry>
@@ -79,12 +80,11 @@ function Places(props: {
         </For>
       </OrderedList>
       <Show when={props.entries.length > limit()}>
-        <Button
-          title={t`Show more players`}
-          variant="outline"
-          intent="neutral"
-          size="sm"
-          onClick={() => setLimit((current) => current + INITIAL_PLACES)}
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Show more players`}
+          run={() => setLimit((current) => current + INITIAL_PLACES)}
         />
       </Show>
     </StackVertical>
@@ -114,9 +114,9 @@ function Standings(props: {
   return (
     <Switch
       fallback={
-        <EmptyState
+        <Empty
+          scope="section"
           icon={TournamentsArt}
-          variant="compact"
           title={<Trans>No rankings yet</Trans>}
           body={
             <Trans>Finish a matched game to rank against your opponents.</Trans>
@@ -129,19 +129,19 @@ function Standings(props: {
       <Match when={entries().length > 0}>
         <StackVertical gap="xs">
           <Show when={props.values.games.length > 1}>
-            <Select
-              size="sm"
-              aria-label={t`Choose leaderboard game`}
-              surfaceTitle={t`Choose a game`}
+            <Selection
+              purpose="resource"
+              accessibleName={t`Choose leaderboard game`}
+              question={t`Choose a game`}
               value={current()?.id ?? ''}
               options={options()}
-              onValueChange={choose}
-              triggerDataSet={{ testid: 'profile-leaderboard-game' }}
+              change={choose}
+              inputDataSet={{ testid: 'profile-leaderboard-game' }}
             />
           </Show>
-          <Text variant="caption" tone="secondary">
+          <Phrase purpose="metadata">
             <Trans>Wins in your completed matched games</Trans>
-          </Text>
+          </Phrase>
           <Places entries={entries()} myId={props.myId} name={props.name} />
         </StackVertical>
       </Match>
@@ -175,9 +175,9 @@ export function ProfileMatchLeaderboardView(props: {
             />
           ),
         denied: () => (
-          <EmptyState
+          <Empty
+            scope="section"
             icon={TournamentsArt}
-            variant="compact"
             title={<Trans>Rankings are unavailable</Trans>}
             body={
               <Trans>This account can’t see match results right now.</Trans>

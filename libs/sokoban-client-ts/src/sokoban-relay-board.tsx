@@ -26,8 +26,9 @@ import {
   WarehouseTargets,
 } from '@pkgs/sokoban-board-client-ts/view-tools';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 
@@ -268,13 +269,13 @@ export function RelayBoard(props: RelayProps) {
             : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
         }
       />
-      <P role="status" variant="label">
+      <Narrative purpose="label" update="event">
         {solved()
           ? t`All crates delivered!`
           : blocked()
             ? t`Blocked. Check the path or wait for your partner.`
             : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`}
-      </P>
+      </Narrative>
     </StackVertical>
   );
 }

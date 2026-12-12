@@ -1,7 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { InfoIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -57,8 +57,8 @@ export function RouteStubScreenView(
       }
     >
       <ContentScreen screenId={props.screenId} breadcrumbs={breadcrumbs()}>
-        <EmptyState
-          align="start"
+        <Empty
+          scope="document"
           icon={InfoIcon}
           title={props.title}
           body={

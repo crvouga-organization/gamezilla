@@ -10,9 +10,9 @@ import type {
 } from '@libs/puzzle-draft-client-ts/content-places';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { ContentLibraryProgress } from './content-library-card';
@@ -145,11 +145,11 @@ function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
   const failed = () =>
     props.create.status === 'failed' ? props.create : undefined;
   return (
-    <ToastStack>
+    <Alerts scope="page" lifetime="event">
       <Show when={props.playFailure}>
         {(message) => (
-          <ErrorState
-            variant="compact"
+          <Failure
+            scope="section"
             title={t`The puzzle was not started`}
             body={message()}
             retry={{ onClick: () => props.onRetryPlay?.() }}
@@ -159,8 +159,8 @@ function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
       </Show>
       <Show when={failed()}>
         {(failure) => (
-          <ErrorState
-            variant="compact"
+          <Failure
+            scope="section"
             title={t`Your draft was not created`}
             body={failure().message}
             retry={{ onClick: () => props.onCreate(failure().kind) }}
@@ -168,7 +168,7 @@ function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
           />
         )}
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -207,7 +207,7 @@ export function PuzzlePacksHomeScreenView(
   const title = usePlaceTitle(props);
   const subtitle = usePlaceSubtitle(props);
   return (
-    <Show when={props.status === 'ready'} fallback={<LoadingState />}>
+    <Show when={props.status === 'ready'} fallback={<Loading scope="page" />}>
       <Show when={props.place.screen} keyed>
         {(screen) => (
           <EmbeddedScreen

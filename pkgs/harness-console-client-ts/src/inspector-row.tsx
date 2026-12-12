@@ -1,6 +1,7 @@
 import { Divider } from '@pkgs/ui-root-client-ts/divider';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 
 export function InspectorRow(props: {
@@ -14,13 +15,12 @@ export function InspectorRow(props: {
       <StackHorizontal align="center" gap="sm" paddingY="xs">
         {props.leading}
         <StackHorizontal grow>
-          <P
-            variant="mono"
-            tone={props.secondary === true ? 'secondary' : 'default'}
-            lines={1}
+          <Narrative
+            purpose="command"
+            meaning={props.secondary === true ? 'inactive' : undefined}
           >
             {props.label}
-          </P>
+          </Narrative>
         </StackHorizontal>
         {props.trailing}
       </StackHorizontal>
@@ -35,7 +35,7 @@ export function InspectorSection(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="xs">
-      <P variant="footnote">{props.title}</P>
+      <Narrative purpose="detail">{props.title}</Narrative>
       <StackVertical>{props.children}</StackVertical>
     </StackVertical>
   );

@@ -1,8 +1,7 @@
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { removeSpacePersonCopy } from './remove-space-person-step';
+import { RemoveSpacePersonStep } from './remove-space-person-step';
 import {
   SpaceManagementView,
   type SpaceManagementViewProps,
@@ -17,16 +16,11 @@ function RemovePersonStory(props: {
   return (
     <>
       <SpaceManagementView {...props.sheet} />
-      <MutationModal
+      <RemoveSpacePersonStep
         visible
-        stackId="remove-space-person"
-        {...removeSpacePersonCopy({
-          get name() {
-            return props.name;
-          },
-          onClose: () => props.sheet.onClose(),
-          operation: fn(() => Promise.resolve()),
-        })}
+        name={props.name}
+        onClose={props.sheet.onClose}
+        operation={fn(() => Promise.resolve())}
       />
     </>
   );

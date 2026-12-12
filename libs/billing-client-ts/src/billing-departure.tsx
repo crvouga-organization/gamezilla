@@ -1,7 +1,8 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { BlockingSurface } from '@pkgs/ui-root-client-ts/blocking-surface';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import type { UseMutationButtonResult } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { type Operation } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -10,9 +11,7 @@ import type { JSX } from '@solidjs/web';
  * fails closes it and a toast says what did not happen, with a way to try
  * again.
  */
-export function BillingDeparture(props: {
-  button: UseMutationButtonResult;
-}): JSX.Element {
+export function BillingDeparture(props: { button: Operation }): JSX.Element {
   const { t } = useLingui();
   return (
     <BlockingSurface
@@ -21,7 +20,7 @@ export function BillingDeparture(props: {
       onRequestClose={() => undefined}
       busy
     >
-      <LoadingState caption={t`Opening payment provider…`} />
+      <Loading scope="page" caption={t`Opening payment provider…`} />
     </BlockingSurface>
   );
 }

@@ -1,10 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import { Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 
@@ -23,42 +25,40 @@ export function WordTilesPuzzleStatus(props: {
 }) {
   return (
     <>
-      <P
-        variant="bodyBold"
-        align="center"
+      <Narrative
+        purpose="conclusion"
         dataSet={{ testid: 'word-tiles-puzzle-target' }}
       >
         {t`Score at least ${props.target} points in one move.`}
-      </P>
+      </Narrative>
       <Show when={props.score !== null}>
-        <P
-          role="status"
-          align="center"
+        <Narrative
+          purpose="objective"
+          update="event"
           dataSet={{ testid: 'word-tiles-puzzle-score' }}
         >
           {t`Your last move scored ${props.score ?? 0} of ${props.target}.`}
-        </P>
+        </Narrative>
       </Show>
       <Show when={props.complete}>
-        <P
-          variant="bodyBold"
-          align="center"
-          role="status"
+        <Narrative
+          purpose="conclusion"
+          update="event"
           dataSet={{ testid: 'word-tiles-puzzle-complete' }}
         >
           {t`Target reached. Puzzle solved!`}
-        </P>
-        <Button
-          title={t`Puzzle library`}
-          fullWidth
-          onClick={props.onReturnToLibrary}
+        </Narrative>
+        <Action
+          scope="step"
+          label={t`Puzzle library`}
+          run={props.onReturnToLibrary}
         />
       </Show>
       <Show when={props.disabled && !props.complete}>
-        <P
-          role="status"
-          align="center"
-        >{t`This attempt is read-only. Placement is unavailable.`}</P>
+        <Narrative
+          purpose="objective"
+          update="event"
+        >{t`This attempt is read-only. Placement is unavailable.`}</Narrative>
       </Show>
       <PuzzleLexiconNotice
         hidden={props.complete || props.lexicon.status === 'ready'}
@@ -77,29 +77,33 @@ export function PuzzleLexiconNotice(props: {
   const layout = useThemeLayout();
   const notice = () => (
     <Show when={!props.hidden}>
-      <Notice
-        tone={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
+      <Alert
+        severity={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
       >
-        <P role="status">
+        <Narrative purpose="body" update="event">
           {props.lexicon.status === 'loading'
             ? t`Loading the word list. Your tiles are kept.`
             : t`The word list could not load. Your tiles are kept. Retry to check and play your word.`}
-        </P>
+        </Narrative>
         <Show when={props.lexicon.status === 'unavailable'}>
           <StackHorizontal gap="sm">
-            <Button
-              title={t`Retry word list`}
-              onClick={() => props.onRetryLexicon()}
+            <Action
+              label={t`Retry word list`}
+              run={() => props.onRetryLexicon()}
             />
           </StackHorizontal>
         </Show>
-      </Notice>
+      </Alert>
     </Show>
   );
   return (
     <Show
       when={layout.breakpoint() === 'mobile'}
-      fallback={<ToastStack persistent>{notice()}</ToastStack>}
+      fallback={
+        <Alerts scope="page" lifetime="condition">
+          {notice()}
+        </Alerts>
+      }
     >
       {notice()}
     </Show>

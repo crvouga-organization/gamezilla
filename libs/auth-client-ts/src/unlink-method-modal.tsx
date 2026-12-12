@@ -1,7 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 
 import { providerName } from './auth-flow-messages';
@@ -17,7 +18,8 @@ export function UnlinkMethodModal(props: {
   const name = () =>
     props.provider === null ? '' : providerName(i18n(), props.provider);
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.provider !== null}
       onClose={() => props.onClose()}
       title={<Trans>Remove {name()} sign-in?</Trans>}
@@ -28,7 +30,6 @@ export function UnlinkMethodModal(props: {
         </Trans>
       }
       submitLabel={<Trans>Remove</Trans>}
-      variant="destructive"
       operation={() => props.onConfirm()}
       loadingLabel={<Trans>Removing…</Trans>}
       successTitle={<Trans>Removed</Trans>}

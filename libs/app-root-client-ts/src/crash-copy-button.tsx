@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CopyIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -13,13 +13,12 @@ export function CrashCopyButton(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Copy error`}
+    <Action
+      purpose="support"
+      label={t`Copy error`}
       icon={CopyIcon}
-      intent="neutral"
-      variant="ghost"
       disabled={props.copying}
-      onClick={() => props.onCopy()}
+      run={() => props.onCopy()}
     />
   );
 }

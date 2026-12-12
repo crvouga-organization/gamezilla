@@ -10,9 +10,11 @@ import {
 import { CellGridPalette } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { WarehouseCanvas } from '@pkgs/sokoban-board-client-ts/workshop';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { createMemo, createSignal } from 'solid-js';
 import { artOf, useLegend } from './sokoban-relay-board';
 import { SokobanSizeControls } from './sokoban-size-controls';
@@ -160,20 +162,22 @@ export function RelayEditor(props: EditorProps) {
         disabled={props.disabled}
         onResize={resize}
       />
-      <P role="status">{feedback()}</P>
+      <Narrative purpose="body" update="event">
+        {feedback()}
+      </Narrative>
       <StackHorizontal wrap gap="sm" justify="center">
-        <Button
-          title={t`Undo edit`}
-          variant="outline"
-          onClick={draft.undo}
+        <Action
+          purpose="alternative"
+          label={t`Undo edit`}
+          run={draft.undo}
           disabled={!draft.canUndo()}
         />
-        <Button title={t`Restore`} variant="outline" onClick={draft.reset} />
-        <Button title={t`Cancel`} variant="outline" onClick={props.cancel} />
-        <Button
-          title={t`Save and play`}
+        <Action purpose="alternative" label={t`Restore`} run={draft.reset} />
+        <Action purpose="alternative" label={t`Cancel`} run={props.cancel} />
+        <Action
+          label={t`Save and play`}
           disabled={props.disabled || !!issue()}
-          onClick={() => props.save(draft.rows())}
+          run={() => props.save(draft.rows())}
         />
       </StackHorizontal>
     </StackVertical>

@@ -15,7 +15,8 @@ import {
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -83,11 +84,11 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
           board={
             <>
               <Show when={exercise()}>
-                <Button
-                  title={t`Practice again`}
-                  onClick={() => setStudying(true)}
-                  size="sm"
-                  variant="outline"
+                <Action
+                  scope="item"
+                  purpose="alternative"
+                  label={t`Practice again`}
+                  run={() => setStudying(true)}
                 />
               </Show>
               <PuzzleReviewBoard

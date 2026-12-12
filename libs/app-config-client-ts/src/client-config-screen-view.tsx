@@ -4,15 +4,16 @@ import type {
 } from '@libs/app-config-shared-ts/parse-client-config';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import {
   MenuSection,
   MenuSectionContent,
 } from '@pkgs/ui-root-client-ts/menu-section';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -52,9 +53,9 @@ function ClientConfigSnapshot(props: ClientConfigScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
     <MenuSectionContent>
-      <P variant="label" tone="secondary">
+      <Narrative purpose="label" meaning="inactive">
         <Trans>Snapshot (JSON)</Trans>
-      </P>
+      </Narrative>
       <CodeBlock wrap aria-label={t`Snapshot (JSON)`}>
         {configSnapshotJson(props.config, props.rows)}
       </CodeBlock>
@@ -70,7 +71,7 @@ function ClientConfigEntityCard(
     <Show
       when={props.status === 'ready'}
       fallback={
-        <LoadingState caption={<Trans>Loading client config…</Trans>} />
+        <Loading scope="page" caption={<Trans>Loading client config…</Trans>} />
       }
     >
       <StackVertical gap="xl">

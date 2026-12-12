@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { MailIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
@@ -20,12 +20,11 @@ export function ContinueWithEmailButton(props: {
   const capabilities = useSignInCapabilities();
   return (
     <Show when={capabilities.email}>
-      <Button
-        title={t`Continue with email`}
+      <Action
+        purpose="alternative"
+        label={t`Continue with email`}
         icon={MailIcon}
-        intent="neutral"
-        variant="outline"
-        onClick={props.onClick}
+        run={props.onClick}
         dataSet={{ testid: Handles.authMethodEmail }}
       />
     </Show>

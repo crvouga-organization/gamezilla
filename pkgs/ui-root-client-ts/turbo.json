@@ -15,6 +15,7 @@
         "@pkgs/kv-root-shared-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/solid-context-client-ts#src",
+        "@pkgs/tailwind-shared-ts#src",
         "@pkgs/ui-root-shared-ts#src"
       ]
     }

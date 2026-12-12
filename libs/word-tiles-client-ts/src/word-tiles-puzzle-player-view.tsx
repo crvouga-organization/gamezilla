@@ -19,7 +19,8 @@ import { t } from '@lingui/core/macro';
 import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
 import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
 import { WordTileWorkspace } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
@@ -236,16 +237,16 @@ function PuzzleActions(props: {
   return (
     <StackHorizontal gap="sm" align="center">
       <StackVertical grow>
-        <Button
-          title={t`Play word`}
-          fullWidth
+        <Action
+          scope="step"
+          label={t`Play word`}
           disabled={
             !props.state.editable() ||
             props.lexicon.status !== 'ready' ||
             !props.state.preview().playable
           }
           dataSet={{ testid: 'word-tiles-puzzle-submit' }}
-          onClick={props.state.submit}
+          run={props.state.submit}
         />
       </StackVertical>
     </StackHorizontal>

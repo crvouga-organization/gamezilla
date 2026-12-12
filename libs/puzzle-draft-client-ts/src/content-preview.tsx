@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+
 import { dynamic, type JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useContentGame } from './game-context';
@@ -19,12 +20,12 @@ export function ContentPreview(props: { definition: string }): JSX.Element {
         <Show
           when={initial()}
           fallback={
-            <Notice>
+            <Alert severity="neutral">
               <Trans>
                 Complete the required puzzle details before previewing or
                 playtesting.
               </Trans>
-            </Notice>
+            </Alert>
           }
         >
           {(result) => (

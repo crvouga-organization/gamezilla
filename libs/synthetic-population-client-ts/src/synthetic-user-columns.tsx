@@ -1,9 +1,11 @@
 import type { SyntheticPopulationDirectoryPage } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { useGameName } from './game-names';
@@ -17,9 +19,7 @@ function UserCell(props: { user: DirectoryUser }): JSX.Element {
   return (
     <StackHorizontal gap="sm" align="center">
       <SyntheticUserAvatar user={props.user} size="sm" />
-      <P variant="rowTitle" wrap="break">
-        {props.user.username}
-      </P>
+      <Narrative purpose="record">{props.user.username}</Narrative>
     </StackHorizontal>
   );
 }
@@ -30,7 +30,7 @@ function StatusCell(props: { user: DirectoryUser }): JSX.Element {
     <StackHorizontal gap="xs" wrap>
       <AvailabilityBadge paused={props.user.paused} />
       <Show when={props.user.activity === 'recovering'}>
-        <Badge label={t`Recovering`} intent="warning" size="sm" />
+        <Status subject="participant" label={t`Recovering`} meaning="warning" />
       </Show>
     </StackHorizontal>
   );
@@ -44,12 +44,18 @@ function FavoriteGamesCell(props: { user: DirectoryUser }): JSX.Element {
       <For
         each={games()}
         fallback={
-          <Text variant="caption">
+          <Phrase purpose="annotation">
             <Trans>None recorded</Trans>
-          </Text>
+          </Phrase>
         }
       >
-        {(game) => <Badge label={gameName(game)} intent="neutral" size="sm" />}
+        {(game) => (
+          <Status
+            subject="participant"
+            label={gameName(game)}
+            meaning="neutral"
+          />
+        )}
       </For>
     </StackHorizontal>
   );

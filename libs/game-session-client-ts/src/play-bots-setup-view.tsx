@@ -14,12 +14,13 @@ import type {
   BotDifficulty,
   GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
@@ -43,20 +44,20 @@ function SeatFacts(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   return (
     <StackHorizontal gap="sm" align="center" wrap>
       <GameSeatSwatch look={props.seat.swatch} />
-      <Text variant="caption">{props.seat.sideLabel}</Text>
+      <Phrase purpose="annotation">{props.seat.sideLabel}</Phrase>
     </StackHorizontal>
   );
 }
 
 function SeatName(props: Props & { readonly seat: FrameSetupSeat }) {
   return (
-    <Text variant="inherit" testId={`play-bots-${props.seat.side}-person`}>
+    <Phrase purpose="citation" testId={`play-bots-${props.seat.side}-person`}>
       <FrameHolderName
         holder={props.seat.holder}
         plainName={props.seat.plainName}
         people={props.people}
       />
-    </Text>
+    </Phrase>
   );
 }
 
@@ -221,9 +222,9 @@ function PrivateSetupStatus(props: {
   readonly complete: boolean;
 }): JSX.Element {
   return (
-    <Text
-      variant="inherit"
-      role="status"
+    <Phrase
+      purpose="citation"
+      update="event"
       dataSet={{ testid: 'play-bots-setup-status' }}
     >
       <Show
@@ -240,7 +241,7 @@ function PrivateSetupStatus(props: {
           complete<VisuallyHidden>.</VisuallyHidden>
         </Trans>
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -292,9 +293,9 @@ function BotModeEyebrow(props: Props): JSX.Element {
     <>
       <Trans>Play against bots</Trans>
       {'\u00a0· '}
-      <Text variant="inherit" testId="play-bots-unrated">
+      <Phrase purpose="citation" testId="play-bots-unrated">
         <Trans>Unrated</Trans>
-      </Text>
+      </Phrase>
       <Show when={props.setup.options?.clock == null}>
         {'\u00a0· '}
         <FrameClockWords
@@ -328,21 +329,19 @@ export function PlayBotsSetupPlace(props: Props): JSX.Element {
       <BotAgreed {...props} onArrange={() => setArranging(true)} />
       <Show when={props.play.canCancel}>
         <GameActions sizing="fill">
-          <Button
-            title={<Trans>Cancel game</Trans>}
-            variant="ghost"
-            intent="danger"
-            size="md"
-            onClick={() => props.onConfirm('cancel')}
+          <Action
+            purpose="request-removal"
+            label={<Trans>Cancel game</Trans>}
+            run={() => props.onConfirm('cancel')}
             dataSet={{ testid: 'play-bots-cancel' }}
           />
         </GameActions>
       </Show>
       <Show when={props.setup.viewerNotice}>
         {(text) => (
-          <P tone="secondary" testId="play-bots-viewer">
+          <Narrative purpose="explanation" testId="play-bots-viewer">
             {text()}
-          </P>
+          </Narrative>
         )}
       </Show>
       {props.otherGame}

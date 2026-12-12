@@ -1,14 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { ModalBody } from '@pkgs/ui-root-client-ts/modal-parts';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 import {
   SocialSignInButton,
   SocialSignInRoom,
 } from '@pkgs/ui-root-client-ts/social-sign-in-button';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { ContinueWithEmailButton } from './continue-with-email-button';
@@ -35,7 +36,7 @@ export function SignInModalBody(props: {
   return (
     <ModalBody>
       <StackVertical self="stretch" gap="sm" paddingTop="xs">
-        <P variant="caption">
+        <Narrative purpose="annotation">
           <Show
             when={methodsLoading() || anyMethod()}
             fallback={
@@ -46,7 +47,7 @@ export function SignInModalBody(props: {
           >
             <Trans>Choose a sign-in method</Trans>
           </Show>
-        </P>
+        </Narrative>
 
         <ContinueWithEmailButton onClick={props.onContinueWithEmail} />
 
@@ -54,8 +55,8 @@ export function SignInModalBody(props: {
           <Show
             when={!methodsLoading()}
             fallback={
-              <LoadingState
-                variant="compact"
+              <Loading
+                scope="section"
                 caption={<Trans>Loading sign-in methods…</Trans>}
               />
             }

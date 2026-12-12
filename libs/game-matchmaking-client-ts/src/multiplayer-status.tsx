@@ -27,8 +27,9 @@ import { countdownCue } from '@pkgs/turn-game-client-ts/game-cue-moments';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -441,8 +442,9 @@ function RatingChange(props: StatusProps): JSX.Element {
   };
   return (
     <Show when={props.viewer.participant && diff() !== null}>
-      <Badge
-        intent={
+      <Status
+        subject="result"
+        meaning={
           (diff() ?? 0) > 0
             ? 'success'
             : (diff() ?? 0) < 0
@@ -469,7 +471,6 @@ function RatingChange(props: StatusProps): JSX.Element {
             </Trans>
           </Show>
         }
-        tone="subtle"
         dataSet={{ testid: 'multiplayer-rating-change' }}
       />
     </Show>
@@ -699,14 +700,14 @@ export function MultiplayerStatusTitle(props: StatusProps): JSX.Element {
           props.game.outcome === 'ongoing' && props.game.paused_at_ms !== null
         }
       >
-        <Text variant="inherit" testId="multiplayer-paused">
+        <Phrase purpose="citation" testId="multiplayer-paused">
           <Show
             when={timeControlOf(props.game.time_control) !== null}
             fallback={<Trans>Multiplayer game is paused.</Trans>}
           >
             <Trans>Multiplayer clocks are paused.</Trans>
           </Show>{' '}
-        </Text>
+        </Phrase>
       </Show>
       <Show
         when={props.viewer.participant}

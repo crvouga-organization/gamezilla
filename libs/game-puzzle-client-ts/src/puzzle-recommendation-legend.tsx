@@ -4,9 +4,10 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { XIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For, Show } from 'solid-js';
 
@@ -35,9 +36,9 @@ export function PuzzleRecommendationLegend(props: {
         overflow="hidden"
         testId="chess-puzzle-recommendation-legend"
       >
-        <P variant="caption" tone="secondary">
+        <Narrative purpose="metadata">
           <Trans>Suggested</Trans>
-        </P>
+        </Narrative>
         <For each={props.entries()}>
           {(entry) => (
             <StackHorizontal align="center" gap="xs">
@@ -45,10 +46,11 @@ export function PuzzleRecommendationLegend(props: {
               <UserUsername
                 profileId={entry.by}
                 withAt={false}
-                variant="caption"
-                numberOfLines={1}
+                purpose="author"
               />
-              <P variant="caption">{suggestionLabel(entry)}</P>
+              <Narrative purpose="annotation">
+                {suggestionLabel(entry)}
+              </Narrative>
               <Show when={entry.by === props.myId}>
                 <Pressable
                   align="center"

@@ -1,7 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import { groupCatalogItems } from '@pkgs/ui-root-shared-ts/catalog-item';
 import type { JSX } from '@solidjs/web';
@@ -24,8 +24,8 @@ export function CatalogListRows(props: CatalogListRowsProps): JSX.Element {
     <Show
       when={props.items.length > 0}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           title={t`No matching items`}
           body={t`Try a different search term.`}
         />

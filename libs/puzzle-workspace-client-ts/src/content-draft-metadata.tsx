@@ -4,11 +4,9 @@ import {
   listedDifficulty,
 } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
+import { Field, ResponseField } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Choice } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
 import type { JSX } from '@solidjs/web';
 
 function difficultyOptions(labels: Readonly<Record<string, string>>) {
@@ -27,32 +25,30 @@ export function ContentDraftMetadata(props: {
   const { t } = useLingui();
   return (
     <StackVertical gap="md">
-      <TextInput
+      <Field
+        meaning="text"
         label={t`Title`}
         placeholder={t`Name it`}
         value={props.body.title}
-        maxlength={160}
+        limit={160}
         disabled={props.disabled}
-        onChangeText={(title) => props.onChange({ ...props.body, title })}
+        onEdit={(title) => props.onChange({ ...props.body, title })}
         dataSet={{ testid: 'content-title' }}
       />
-      <FormField label={t`Description`}>
-        {() => (
-          <Textarea
-            value={props.body.description}
-            placeholder={t`What it asks, in a sentence`}
-            maxLength={4_000}
-            disabled={props.disabled}
-            onValueChange={(description) =>
-              props.onChange({ ...props.body, description })
-            }
-            testId="content-description"
-          />
-        )}
-      </FormField>
-      <ChipGroup
+      <ResponseField
+        label={t`Description`}
+        meaning="description"
+        value={props.body.description}
+        placeholder={t`What it asks, in a sentence`}
+        limit={4_000}
+        disabled={props.disabled}
+        onEdit={(description) => props.onChange({ ...props.body, description })}
+        testId="content-description"
+      />
+      <Choice
+        purpose="classification"
         label={t`Difficulty (optional)`}
-        selected={listedDifficulty(props.body.difficulty)}
+        value={listedDifficulty(props.body.difficulty)}
         options={difficultyOptions({
           '': t`Not specified`,
           Beginner: t`Beginner`,
@@ -63,7 +59,7 @@ export function ContentDraftMetadata(props: {
           Master: t`Master`,
         })}
         disabled={props.disabled}
-        onSelect={(difficulty) => props.onChange({ ...props.body, difficulty })}
+        change={(difficulty) => props.onChange({ ...props.body, difficulty })}
         dataSet={{ testid: 'content-difficulty' }}
       />
     </StackVertical>

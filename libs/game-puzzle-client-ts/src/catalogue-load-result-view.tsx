@@ -1,10 +1,11 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { CatalogueLoadJob } from './catalogue-load-client';
@@ -33,8 +34,8 @@ function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
       aria-atomic
       testId="puzzle-load-status"
     >
-      <Notice
-        tone={
+      <Alert
+        severity={
           props.job.status === 'failed'
             ? 'error'
             : props.job.status === 'adding'
@@ -58,7 +59,7 @@ function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
             <Trans>Stopped</Trans>
           </Match>
         </Switch>
-      </Notice>
+      </Alert>
     </StackVertical>
   );
 }
@@ -70,13 +71,13 @@ function ProgressNote(props: { job: CatalogueLoadJob }): JSX.Element {
         <StackVertical gap="xs">
           <Show when={props.job.error} keyed>
             {(error) => (
-              <Text
-                variant="inherit"
-                tone="destructive"
+              <Phrase
+                purpose="citation"
+                meaning="failure"
                 testId="puzzle-load-error"
               >
                 {error}
-              </Text>
+              </Phrase>
             )}
           </Show>
           <Trans>

@@ -18,6 +18,7 @@ import {
   useConfirmNavigation,
 } from '../pending-navigation';
 import type { PresenceCues } from '../presence';
+import { surfaceEdge } from '../private-surface-policy';
 import { ResponsiveSurfaceHeader } from '../responsive-surface-header/index';
 import { ScrollView } from '../scroll-view/index';
 import { useLayoutMode } from '../use-layout-mode';
@@ -293,13 +294,7 @@ export function ResponsiveSurface(props: ResponsiveSurfaceProps): JSX.Element {
   return (
     <PendingOperationScopeContext value={scope}>
       <SurfaceDialog
-        edge={
-          props.presentation === 'modal'
-            ? undefined
-            : layoutMode() === 'wide'
-              ? 'side'
-              : 'bottom'
-        }
+        edge={surfaceEdge(props.presentation, layoutMode())}
         {...props}
         size={size()}
         onClose={requestClose}

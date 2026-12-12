@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
+import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { confirmMoves } from './word-tiles-preferences';
@@ -41,7 +42,8 @@ export function useMoveConfirmation(args: {
       else run();
     },
     Dialog: () => (
-      <ConfirmationModal
+      <Confirmation
+        consequence="change"
         visible={pending() !== null}
         title={
           pending()?.id === 'pass' ? t`Pass your turn?` : t`Play this word?`

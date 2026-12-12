@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -48,13 +48,12 @@ export function SpaceBarDestinations(): JSX.Element {
             </IconButton>
           }
         >
-          <Button
-            title={tab.label}
-            size="sm"
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={tab.label}
             icon={tab.Icon}
-            intent="neutral"
-            variant="solid"
-            onClick={() => router.push(tab.href)}
+            run={() => router.push(tab.href)}
             dataSet={{ testid: `${tab.testID}-space-bar` }}
           />
         </Show>

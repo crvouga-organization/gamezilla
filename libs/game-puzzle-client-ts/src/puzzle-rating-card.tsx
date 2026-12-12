@@ -1,12 +1,12 @@
 import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
 import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { Sparkline } from '@pkgs/ui-root-client-ts/sparkline';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 
@@ -14,20 +14,15 @@ function signed(change: number): string {
   return change > 0 ? `+${change}` : String(change);
 }
 
-function changeTone(change: number): ColorTone {
-  if (change === 0) return 'secondary';
-  return change > 0 ? 'success' : 'destructive';
-}
-
 function Extremes(props: { readonly series: readonly number[] }): JSX.Element {
   return (
     <StackHorizontal justify="between">
-      <P variant="caption" numeral>
+      <Narrative purpose="range">
         <Trans>Lowest {Math.min(...props.series)}</Trans>
-      </P>
-      <P variant="caption" numeral>
+      </Narrative>
+      <Narrative purpose="range">
         <Trans>Highest {Math.max(...props.series)}</Trans>
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -52,20 +47,20 @@ export function PuzzleRatingCard(props: PuzzleRatingCardProps): JSX.Element {
     <Surface kind="panel" padding="lg" gap="md" self="stretch">
       <StackHorizontal align="end" justify="between" gap="md">
         <StackVertical gap="xs">
-          <P variant="caption">
+          <Narrative purpose="annotation">
             <Trans>Puzzle rating</Trans>
-          </P>
-          <H2 size="title" numeral testId={props.ratingTestId}>
+          </Narrative>
+          <Heading purpose="rating" testId={props.ratingTestId}>
             {formatPuzzleRating({
               rating: props.stats.currentRating,
               provisional: props.stats.provisional,
             })}
-          </H2>
+          </Heading>
         </StackVertical>
         <Show when={drawn()}>
-          <P variant="bodyBold" numeral tone={changeTone(change())}>
+          <Narrative purpose="result" movement={{ delta: change() }}>
             {signed(change())}
-          </P>
+          </Narrative>
         </Show>
       </StackHorizontal>
       <Show when={drawn()}>

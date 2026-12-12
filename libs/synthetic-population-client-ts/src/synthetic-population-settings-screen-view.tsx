@@ -1,9 +1,9 @@
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -76,14 +76,14 @@ function SettingsWait(
       <Show
         when={props.failed}
         fallback={
-          <LoadingState
-            variant="compact"
+          <Loading
+            scope="section"
             caption={<Trans>Reading population settings…</Trans>}
           />
         }
       >
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={<Trans>Population settings could not be loaded.</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
           retry={{ onClick: () => props.onRetry() }}

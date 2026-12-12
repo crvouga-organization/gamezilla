@@ -2,10 +2,11 @@ import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-actio
 import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { CheckIcon, UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show } from 'solid-js';
 import {
@@ -30,13 +31,12 @@ function RelationshipStatus(props: {
       <Show when={props.intent === 'success'}>
         <CheckIcon size={STATUS_ICON_SIZE} tone="success" />
       </Show>
-      <Text
-        variant="label"
-        tone={props.intent === 'success' ? 'success' : 'secondary'}
-        lines={1}
+      <Phrase
+        purpose="outcome"
+        meaning={props.intent === 'success' ? 'success' : 'inactive'}
       >
         {props.label}
-      </Text>
+      </Phrase>
     </StackHorizontal>
   );
 }
@@ -96,7 +96,7 @@ function renderPendingIncoming(
  * it over "Cancel request".
  */
 export function FriendRequestSentTag(): JSX.Element {
-  return <Badge label={<Trans>Request sent</Trans>} intent="info" />;
+  return <Status label={<Trans>Request sent</Trans>} meaning="info" />;
 }
 
 /**
@@ -105,7 +105,7 @@ export function FriendRequestSentTag(): JSX.Element {
  * it answers. Short, so it fits beside both pills on a phone.
  */
 export function FriendRequestReceivedTag(): JSX.Element {
-  return <Badge label={<Trans>Asked you</Trans>} intent="info" />;
+  return <Status label={<Trans>Asked you</Trans>} meaning="info" />;
 }
 
 function renderPendingOutgoing(
@@ -123,7 +123,7 @@ function renderPendingOutgoing(
       idle={<Trans>Cancel request</Trans>}
       loading={t`Cancelling…`}
       error={t`Couldn't cancel`}
-      variant="outline"
+      alternative
       {...(named ? { testID: Handles.friendCancel(username) } : {})}
     />
   );

@@ -4,16 +4,17 @@ import type {
   SignInMethodId,
 } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { BrandIcon } from '@pkgs/ui-root-client-ts/brand-icon';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -45,7 +46,7 @@ function ConnectableMethodRow(props: {
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
 }): JSX.Element {
   const { i18n, t } = useLingui();
-  const connect: UseMutationButtonResult = useMutationButton({
+  const connect: Operation = useOperation({
     operation: () => props.onConnect(props.provider),
     get labels() {
       return {
@@ -59,17 +60,17 @@ function ConnectableMethodRow(props: {
     <MenuRow
       title={providerName(i18n(), props.provider)}
       caption={
-        <P variant="inherit">
+        <Narrative purpose="citation">
           <Trans>Not connected</Trans>
-        </P>
+        </Narrative>
       }
       leading={<BrandIcon name={props.provider} size={ICON_SIZE} />}
       hideChevron
       trailing={
-        <Button
-          {...connect.buttonProps}
-          variant="outline"
-          size="sm"
+        <Action
+          scope="item"
+          purpose="alternative"
+          operation={connect}
           dataSet={{ testid: Handles.accountLinkProvider(props.provider) }}
         />
       }
@@ -94,21 +95,20 @@ export function RemoveMethodControl(props: {
       when={props.removable}
       fallback={
         <StackVertical justify="center">
-          <Badge
+          <Status
             label={t`Only sign-in`}
-            intent="neutral"
+            meaning="neutral"
             dataSet={{ testid: Handles.accountUnlinkProvider(props.method) }}
           />
         </StackVertical>
       }
     >
-      <Button
-        title={t`Remove`}
-        aria-label={t`Remove ${providerName(i18n(), props.method)} sign-in`}
-        variant="ghost"
-        intent="danger"
-        size="sm"
-        onClick={() => props.onRemove()}
+      <Action
+        scope="item"
+        purpose="request-removal"
+        label={t`Remove`}
+        name={t`Remove ${providerName(i18n(), props.method)} sign-in`}
+        run={() => props.onRemove()}
         dataSet={{ testid: Handles.accountUnlinkProvider(props.method) }}
       />
     </Show>

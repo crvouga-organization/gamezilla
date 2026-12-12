@@ -5,8 +5,8 @@ import {
 import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
 import { TabStrip } from '@pkgs/ui-devtools-client-ts/tab-strip';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import type { JSX } from '@solidjs/web';
@@ -41,8 +41,8 @@ export type NodeWindowProps = {
 function NodeGone(props: { readonly title: string }): JSX.Element {
   return (
     <Surface kind="canvas" grow align="center" justify="center" padding="lg">
-      <EmptyState
-        variant="compact"
+      <Empty
+        scope="section"
         title="Not running"
         body={`${props.title} is not part of this session right now.`}
       />

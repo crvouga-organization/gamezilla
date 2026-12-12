@@ -1,6 +1,7 @@
 import type { SokobanPosition } from '@libs/sokoban-shared-ts/sokoban-types';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -22,21 +23,19 @@ export function SokobanRefusal(props: {
   return (
     <Switch>
       <Match when={props.feedback?.kind === 'overflow'}>
-        <P
-          role="status"
-          variant="caption"
-          tone="default"
+        <Narrative
+          purpose="annotation"
+          update="event"
           dataSet={{ testid: 'sokoban-saving', state: 'full' }}
         >
           <Trans>Not added: four moves waiting.</Trans>
-        </P>
+        </Narrative>
       </Match>
       <Match when={props.feedback?.kind === 'refusal' && props.feedback}>
         {(refused) => (
-          <P
-            role="status"
-            variant="caption"
-            tone="default"
+          <Narrative
+            purpose="annotation"
+            update="event"
             dataSet={{
               testid: 'sokoban-refusal',
               'warehouse-blocked': 'true',
@@ -44,7 +43,7 @@ export function SokobanRefusal(props: {
             }}
           >
             {words.refusal(refused().code, refused().message)}
-          </P>
+          </Narrative>
         )}
       </Match>
     </Switch>
@@ -70,9 +69,9 @@ export function SokobanLive(props: {
       }}
     >
       <Show when={props.complete}>
-        <Text variant="inherit" testId="sokoban-solved">
+        <Phrase purpose="citation" testId="sokoban-solved">
           <Trans>All crates are on goals</Trans>
-        </Text>
+        </Phrase>
       </Show>
     </VisuallyHidden>
   );

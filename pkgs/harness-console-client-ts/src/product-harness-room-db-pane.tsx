@@ -1,10 +1,11 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { ProductHarnessRoomNode } from '@pkgs/harness-console-shared-ts/ports';
 import { JsonView } from '@pkgs/ui-devtools-client-ts/json-view';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { createLiveReading, subscribeWithPolling } from './live-reading';
@@ -29,8 +30,8 @@ export function ProductHarnessRoomDbPane(props: {
       when={snap()}
       fallback={
         <StackVertical grow padding="sm">
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             title="Room gone"
             body="This room topic is no longer live."
           />
@@ -43,7 +44,7 @@ export function ProductHarnessRoomDbPane(props: {
           <Section title={`Roster (${current().roster.length})`}>
             <Show
               when={current().roster.length > 0}
-              fallback={<P variant="caption">{'Empty'}</P>}
+              fallback={<Narrative purpose="annotation">{'Empty'}</Narrative>}
             >
               <JsonView value={current().roster} initialExpandDepth={1} />
             </Show>
@@ -53,7 +54,9 @@ export function ProductHarnessRoomDbPane(props: {
           >
             <Show
               when={current().entries.length > 0}
-              fallback={<P variant="caption">{'No events'}</P>}
+              fallback={
+                <Narrative purpose="annotation">{'No events'}</Narrative>
+              }
             >
               <JsonView value={current().entries} initialExpandDepth={2} />
             </Show>
@@ -74,11 +77,9 @@ function Section(props: {
 }) {
   return (
     <StackVertical gap="xs">
-      <P variant="footnote">{props.title}</P>
+      <Narrative purpose="detail">{props.title}</Narrative>
       {props.body !== undefined ? (
-        <P variant="mono" wrap="break" selectable>
-          {props.body}
-        </P>
+        <Narrative purpose="diagnostic">{props.body}</Narrative>
       ) : null}
       {props.children}
     </StackVertical>

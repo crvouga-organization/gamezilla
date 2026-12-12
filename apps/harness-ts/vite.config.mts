@@ -37,7 +37,14 @@ function servedBuildEnv(): void {
 
 const designSystem = designSystemViteSetup({
   documentFragments: {
-    'opening.css': resolve(harnessDir, 'src/opening.css'),
+    'opening.css': resolve(
+      repoRoot,
+      'pkgs/ui-root-client-ts/src/harness-opening.css'
+    ),
+    'opening.html': resolve(
+      repoRoot,
+      'pkgs/ui-root-client-ts/src/harness-opening.html'
+    ),
   },
 });
 

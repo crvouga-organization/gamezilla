@@ -25,11 +25,7 @@ export function UserSearchResultRow(
         size="md"
       />
       <StackVertical grow>
-        <UserUsername
-          profileId={props.user.userId}
-          variant="bodyBold"
-          numberOfLines={1}
-        />
+        <UserUsername profileId={props.user.userId} purpose="match" />
       </StackVertical>
     </StackHorizontal>
   );

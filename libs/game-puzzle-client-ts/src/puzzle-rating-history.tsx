@@ -1,10 +1,10 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -14,28 +14,21 @@ function signedDelta(delta: number): string {
   return delta > 0 ? `+${delta}` : String(delta);
 }
 
-function deltaTone(delta: number): ColorTone | undefined {
-  if (delta > 0) return 'success';
-  if (delta < 0) return 'destructive';
-  return undefined;
-}
-
 function HistoryPoint(props: {
   readonly entry: PuzzleGameLogEntry;
   readonly index: number;
 }): JSX.Element {
   return (
     <Surface kind="well" align="center" paddingX="sm" paddingY="xs">
-      <P
-        variant="label"
-        numeral
+      <Narrative
+        purpose="value"
         testId={Handles.chessStatsRatingHistoryPoint(props.index)}
       >
         {props.entry.ratingAfter}
-      </P>
-      <P variant="footnote" numeral tone={deltaTone(props.entry.delta)}>
+      </Narrative>
+      <Narrative purpose="measurement" movement={{ delta: props.entry.delta }}>
         {signedDelta(props.entry.delta)}
-      </P>
+      </Narrative>
     </Surface>
   );
 }
@@ -62,9 +55,9 @@ export function PuzzleRatingHistory(
   return (
     <Show when={latest().length > 0}>
       <StackVertical gap="sm" self="stretch">
-        <P variant="caption">
+        <Narrative purpose="annotation">
           <Trans>Rating after each puzzle</Trans>
-        </P>
+        </Narrative>
         <StackHorizontal wrap gap="sm">
           <For each={latest()}>
             {(entry, index) => <HistoryPoint entry={entry} index={index()} />}

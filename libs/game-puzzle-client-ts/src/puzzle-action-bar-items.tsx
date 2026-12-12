@@ -2,7 +2,6 @@ import type { PuzzleActionBarSlot } from '@libs/game-puzzle-shared-ts/action-bar
 import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowRightIcon,
   ChevronsRightIcon,
@@ -10,6 +9,7 @@ import {
   LightbulbIcon,
   RotateCcwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -43,8 +43,10 @@ function HintButton(props: {
     props.slot.hintLabel !== 'hint' && props.hintStage === 'solution';
   const compactReveal = (): boolean => revealing() && mode() === 'compact';
   return (
-    <Button
-      title={
+    <Action
+      scope="command"
+      purpose="alternative"
+      label={
         <Switch fallback={<Trans>Reveal move</Trans>}>
           <Match when={props.slot.hintLabel === 'hint'}>
             <Trans>Hint</Trans>
@@ -57,14 +59,10 @@ function HintButton(props: {
           </Match>
         </Switch>
       }
-      aria-label={compactReveal() ? t`Reveal and end attempt` : undefined}
-      intent="neutral"
-      variant="outline"
-      size={props.row === true ? 'sm' : undefined}
-      flex={props.row === true ? 'content' : undefined}
+      name={compactReveal() ? t`Reveal and end attempt` : undefined}
       icon={revealing() ? EyeIcon : LightbulbIcon}
       disabled={props.slot.disabled}
-      onClick={() => props.onHint()}
+      run={() => props.onHint()}
       dataSet={{ testid: 'chess-puzzle-action-hint' }}
     />
   );
@@ -80,23 +78,20 @@ function SolutionButton(props: {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() === 'compact';
   return (
-    <Button
-      title={
+    <Action
+      scope={props.fullWidth ? 'step' : 'command'}
+      purpose="alternative"
+      label={
         compact() ? (
           <Trans>Reveal</Trans>
         ) : (
           <Trans>Reveal and end attempt</Trans>
         )
       }
-      aria-label={compact() ? t`Reveal and end attempt` : undefined}
-      intent="neutral"
-      variant="outline"
-      size={props.row === true ? 'sm' : undefined}
-      flex={props.row === true ? 'content' : undefined}
+      name={compact() ? t`Reveal and end attempt` : undefined}
       icon={EyeIcon}
-      fullWidth={props.fullWidth}
       disabled={props.slot.type === 'action' && props.slot.disabled}
-      onClick={() => props.onSolution()}
+      run={() => props.onSolution()}
       dataSet={{ testid: 'chess-puzzle-action-solution' }}
     />
   );
@@ -110,16 +105,13 @@ function RetryButton(props: {
 }): JSX.Element {
   const prominent = (): boolean => props.slot.type === 'button';
   return (
-    <Button
-      title={<Trans>Retry</Trans>}
-      intent={prominent() ? 'primary' : 'neutral'}
-      variant={prominent() ? 'solid' : 'outline'}
-      size={props.row === true ? 'sm' : undefined}
-      flex={props.row === true ? 'content' : undefined}
+    <Action
+      scope={props.fullWidth ? 'step' : 'command'}
+      purpose={prominent() ? 'primary' : 'alternative'}
+      label={<Trans>Retry</Trans>}
       icon={RotateCcwIcon}
-      fullWidth={props.fullWidth}
       disabled={props.slot.type === 'action' && props.slot.disabled}
-      onClick={() => props.onRetry()}
+      run={() => props.onRetry()}
       dataSet={{ testid: 'chess-puzzle-action-retry' }}
     />
   );
@@ -131,18 +123,15 @@ function NextButton(props: {
   fullWidth?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Button
-      title={
+    <Action
+      scope={props.fullWidth ? 'step' : 'command'}
+      label={
         <Show when={props.fullWidth === true} fallback={<Trans>Next</Trans>}>
           <Trans>Next puzzle</Trans>
         </Show>
       }
-      intent="primary"
-      size={props.row === true ? 'sm' : undefined}
-      flex={props.row === true ? 'content' : undefined}
-      fullWidth={props.fullWidth}
       icon={ArrowRightIcon}
-      onClick={() => props.onNext()}
+      run={() => props.onNext()}
       dataSet={{ testid: 'chess-puzzle-action-next' }}
     />
   );
@@ -213,17 +202,14 @@ export function PuzzleSkipButton(props: {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() === 'compact';
   return (
-    <Button
-      title={compact() ? <Trans>Skip</Trans> : <Trans>Skip puzzle</Trans>}
-      aria-label={compact() ? t`Skip puzzle` : undefined}
-      intent="neutral"
-      variant="outline"
-      size={props.size}
-      flex={props.flex}
+    <Action
+      scope={props.fullWidth ? 'step' : 'command'}
+      purpose="alternative"
+      label={compact() ? <Trans>Skip</Trans> : <Trans>Skip puzzle</Trans>}
+      name={compact() ? t`Skip puzzle` : undefined}
       icon={ChevronsRightIcon}
-      fullWidth={props.fullWidth}
       disabled={props.disabled}
-      onClick={() => props.onSkip()}
+      run={() => props.onSkip()}
       dataSet={{ testid: 'chess-puzzle-action-skip' }}
     />
   );

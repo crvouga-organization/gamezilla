@@ -7,8 +7,9 @@ import {
 import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
@@ -227,12 +228,12 @@ export function ActivityClusterBody(props: {
     <StackHorizontal gap="sm" align="center">
       <ClusterArt cluster={props.cluster} art={props.art} />
       <StackVertical gap="xs" grow>
-        <P variant="body">
+        <Narrative purpose="body">
           <ClusterHeadline cluster={props.cluster} />
-        </P>
-        <P variant="caption" tone="secondary">
+        </Narrative>
+        <Narrative purpose="metadata">
           <ClusterCaption cluster={props.cluster} />
-        </P>
+        </Narrative>
       </StackVertical>
     </StackHorizontal>
   );

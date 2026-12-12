@@ -2,7 +2,8 @@ import type {
   ProductHarnessSession,
   ProductHarnessSnapshotInfo,
 } from '@pkgs/harness-console-shared-ts/ports';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import { createEffect, createSignal } from 'solid-js';
 
 export function useProductHarnessSnapshots(
@@ -103,7 +104,7 @@ export function useSaveSnapshot(
   list: SnapshotList,
   onSaved: (id: string) => void
 ): () => void {
-  const save = useMutationButton({
+  const save = useOperation({
     operation: async () => {
       const info = await list.onSave();
       onSaved(info.id);
@@ -119,7 +120,7 @@ export function useSaveSnapshot(
 
 export function useLoadSnapshot(list: SnapshotList): (id: string) => void {
   let wanted = '';
-  const load = useMutationButton({
+  const load = useOperation({
     operation: async () => {
       await list.onLoad(wanted);
     },

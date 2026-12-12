@@ -1,10 +1,11 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { FeedbackIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
@@ -79,7 +80,8 @@ export function LocalDatabaseBootErrorScreenView(
   const [confirmReset, setConfirmReset] = createSignal(false);
   return (
     <StackVertical grow align="center" justify="center">
-      <ErrorState
+      <Failure
+        scope="page"
         dataSet={{ component: 'LocalDatabaseBootErrorScreen' }}
         title={<BootErrorTitle kind={props.kind} />}
         body={<BootErrorBody kind={props.kind} />}
@@ -98,12 +100,11 @@ export function LocalDatabaseBootErrorScreenView(
         details={
           <StackVertical gap="md">
             <StackHorizontal justify="center">
-              <Button
-                title={t`Send feedback`}
-                intent="neutral"
-                variant="ghost"
-                startIcon={<FeedbackIcon size="sm" />}
-                onClick={() => props.onReportBug()}
+              <Action
+                purpose="support"
+                label={t`Send feedback`}
+                icon={FeedbackIcon}
+                run={() => props.onReportBug()}
               />
             </StackHorizontal>
             <Show when={props.kind === 'failed'}>
@@ -114,14 +115,14 @@ export function LocalDatabaseBootErrorScreenView(
           </StackVertical>
         }
       />
-      <MutationModal
+      <Change
+        consequence="destructive"
         visible={confirmReset()}
         onClose={() => setConfirmReset(false)}
         title={t`Reset data on this device?`}
         message={t`Changes that have not synced and progress saved only on this device will be permanently lost. Data already synced to your account stays available. Try closing other app tabs and reloading first.`}
         operation={() => props.onReset()}
         submitLabel={t`Reset and reload`}
-        variant="destructive"
         loadingLabel={t`Resetting local data…`}
         successTitle={t`Local data reset`}
         successBody={t`Reload the app to continue.`}

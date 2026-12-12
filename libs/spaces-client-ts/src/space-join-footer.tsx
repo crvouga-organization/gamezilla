@@ -1,15 +1,16 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { SpaceJoinScreenViewProps } from './space-join-screen-view';
 
 function SpaceJoinButton(props: SpaceJoinScreenViewProps): JSX.Element {
   const { t } = useLingui();
-  const join = useMutationButton({
+  const join = useOperation({
     operation: () => props.onJoin(),
     labels: {
       get idle() {
@@ -29,10 +30,9 @@ function SpaceJoinButton(props: SpaceJoinScreenViewProps): JSX.Element {
     successCue: 'space-joined',
   });
   return (
-    <Button
-      {...join.buttonProps}
-      size={props.joinPending || props.needsConnection ? 'md' : 'lg'}
-      flex="content"
+    <Action
+      scope="turn"
+      operation={join}
       dataSet={{ testid: Handles.spaceJoin }}
     />
   );
@@ -46,12 +46,11 @@ function JoinPromptFooter(props: SpaceJoinScreenViewProps): JSX.Element {
         fallback={
           <>
             <Show when={props.joinPending || props.needsConnection}>
-              <Button
-                title={<Trans>Back to Spaces</Trans>}
-                intent="neutral"
-                variant="outline"
-                flex="content"
-                onClick={() => props.onBackToSpaces()}
+              <Action
+                scope="turn"
+                purpose="alternative"
+                label={<Trans>Back to Spaces</Trans>}
+                run={() => props.onBackToSpaces()}
               />
             </Show>
             <SpaceJoinButton {...props} />
@@ -59,21 +58,18 @@ function JoinPromptFooter(props: SpaceJoinScreenViewProps): JSX.Element {
         }
       >
         <Show when={props.canLeave}>
-          <Button
-            title={<Trans>Leave space</Trans>}
-            intent="neutral"
-            variant="outline"
-            size="lg"
-            flex={1}
+          <Action
+            scope="choice"
+            purpose="alternative"
+            label={<Trans>Leave space</Trans>}
             dataSet={{ testid: Handles.spaceLeave }}
-            onClick={() => props.onLeave()}
+            run={() => props.onLeave()}
           />
         </Show>
-        <Button
-          title={<Trans>Back to Spaces</Trans>}
-          size="lg"
-          flex={1}
-          onClick={() => props.onBackToSpaces()}
+        <Action
+          scope="choice"
+          label={<Trans>Back to Spaces</Trans>}
+          run={() => props.onBackToSpaces()}
         />
       </Show>
     </StackHorizontal>
@@ -84,7 +80,7 @@ function SpaceJoinRetryButton(props: {
   readonly onRetry: () => Promise<void>;
 }): JSX.Element {
   const { t } = useLingui();
-  const retry = useMutationButton({
+  const retry = useOperation({
     operation: () => props.onRetry(),
     labels: {
       get idle() {
@@ -99,9 +95,9 @@ function SpaceJoinRetryButton(props: {
     },
   });
   return (
-    <Button
-      {...retry.buttonProps}
-      flex={1}
+    <Action
+      scope="choice"
+      operation={retry}
       dataSet={{ testid: Handles.spaceJoinRetry }}
     />
   );
@@ -119,12 +115,11 @@ export function SpaceJoinRecoveryActions(
   const offline = (): boolean => props.status === 'offline';
   return (
     <>
-      <Button
-        title={<Trans>Back to Spaces</Trans>}
-        intent={offline() ? 'neutral' : undefined}
-        variant={offline() ? 'outline' : undefined}
-        flex={1}
-        onClick={() => props.onBackToSpaces()}
+      <Action
+        scope="choice"
+        purpose={offline() ? 'alternative' : undefined}
+        label={<Trans>Back to Spaces</Trans>}
+        run={() => props.onBackToSpaces()}
         dataSet={
           props.status === 'missing'
             ? { testid: Handles.spaceNotFoundBack }

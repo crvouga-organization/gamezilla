@@ -1,8 +1,8 @@
 // @io-wall-ok locale
 import type { ProductHarnessLogBuffer } from '@pkgs/harness-console-shared-ts/ports';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { LogLine } from '@pkgs/ui-root-client-ts/log-line';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { For, Show } from 'solid-js';
 import { createLiveReading } from './live-reading';
@@ -25,8 +25,8 @@ export function ProductHarnessLogsPane(props: {
       when={entries().length > 0}
       fallback={
         <StackVertical grow padding="sm">
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             title="No logs yet"
             body="HTTP traffic for this node will appear here."
           />

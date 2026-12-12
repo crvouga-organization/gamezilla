@@ -18,9 +18,7 @@ import {
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import '@pkgs/ui-root-client-ts/fonts';
-import '@pkgs/ui-root-client-ts/application.css';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
+import { renderApplication } from '@pkgs/ui-root-client-ts/browser-entry';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();

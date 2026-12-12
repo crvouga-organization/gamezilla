@@ -11,12 +11,12 @@ import { ProfileBioMetaView } from '@libs/profile-client-ts/profile-bio-meta-vie
 import type { ProfileTabKey } from '@libs/profile-client-ts/social-profile-tabs-view';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
 import { EllipsisIcon, ShareIcon } from '@pkgs/ui-root-client-ts/icons';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
 import type { ScreenBaseAction } from '@pkgs/ui-root-client-ts/screen-base-types';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
@@ -131,14 +131,13 @@ function ShareProfileButton(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Share`}
-      aria-label={t`Share profile`}
-      intent="neutral"
-      variant="outline"
+    <Action
+      scope="turn"
+      purpose="alternative"
+      label={t`Share`}
+      name={t`Share profile`}
       icon={ShareIcon}
-      flex={props.grow ? 1 : undefined}
-      onClick={() => props.onShare()}
+      run={() => props.onShare()}
       dataSet={{ testid: 'friend-profile-share' }}
     />
   );

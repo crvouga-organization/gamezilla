@@ -1,7 +1,5 @@
 import { MAX_DESCRIPTION_LENGTH } from '@pkgs/feedback-shared-ts/bug-report';
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
 import { FileDropZone } from '@pkgs/ui-root-client-ts/file-drop-zone';
 import { Form } from '@pkgs/ui-root-client-ts/form';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
@@ -12,11 +10,14 @@ import {
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { Image } from '@pkgs/ui-root-client-ts/image';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-root-client-ts/semantic-field';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import { createSignal, For, Show } from 'solid-js';
 import type { BugReportState } from './controller';
@@ -78,9 +79,9 @@ function Attachments(props: BugReportFormViewProps) {
       {(attachment) => (
         <StackHorizontal align="center" gap="xs" testId="bug-report-attachment">
           <FileIcon size="sm" tone="secondary" />
-          <P variant="caption">
+          <Narrative purpose="annotation">
             {`${attachment.name} · ${fileSizeText(attachment.size)}`}
-          </P>
+          </Narrative>
           <IconButton
             label={`Remove ${attachment.name}`}
             tooltip="none"
@@ -134,14 +135,14 @@ function Screenshots(props: BugReportFormViewProps & { open: () => void }) {
           </StackHorizontal>
         )}
       </For>
-      <Button
-        title={DROP.add}
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={DROP.add}
         icon={PlusIcon}
-        variant="outline"
-        size="sm"
         disabled={busy()}
-        loading={props.adding > 0}
-        onClick={props.open}
+        pending={props.adding > 0}
+        run={props.open}
         dataSet={{ testid: 'bug-report-add-files' }}
       />
     </StackHorizontal>
@@ -153,18 +154,17 @@ function Files(props: BugReportFormViewProps & { open: () => void }) {
     <StackVertical gap="xs">
       <Screenshots {...props} />
       <Attachments {...props} />
-      <P variant="caption" tone="secondary" testId="bug-report-drop-hint">
+      <Narrative purpose="metadata" testId="bug-report-drop-hint">
         {DROP.hint}
-      </P>
+      </Narrative>
       <Show when={props.compressing}>
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
+        <Narrative
+          purpose="metadata"
+          update="event"
           testId="bug-report-compressing"
         >
           Compressing video…
-        </P>
+        </Narrative>
       </Show>
       <Show
         when={
@@ -173,19 +173,16 @@ function Files(props: BugReportFormViewProps & { open: () => void }) {
           !props.compressing
         }
       >
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
+        <Narrative
+          purpose="metadata"
+          update="event"
           testId="bug-report-capturing"
         >
           Taking screenshot…
-        </P>
+        </Narrative>
       </Show>
       <Show when={props.screenshots.length === 0 && props.adding === 0}>
-        <P variant="caption" tone="secondary">
-          No screenshot will be sent.
-        </P>
+        <Narrative purpose="metadata">No screenshot will be sent.</Narrative>
       </Show>
     </StackVertical>
   );
@@ -195,22 +192,21 @@ function Discard(props: BugReportFormViewProps) {
   const [asking, setAsking] = createSignal(false);
   return (
     <>
-      <Button
-        title={DISCARD.action}
-        intent="danger"
-        variant="ghost"
-        fullWidth
+      <Action
+        scope="step"
+        purpose="request-removal"
+        label={DISCARD.action}
         disabled={props.phase === 'sending'}
-        onClick={() => setAsking(true)}
+        run={() => setAsking(true)}
         dataSet={{ testid: 'bug-report-discard' }}
       />
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={asking()}
         title={DISCARD.title}
         message={DISCARD.message}
         confirmLabel={DISCARD.action}
         cancelLabel={DISCARD.keep}
-        variant="destructive"
         confirmDataSet={{ testid: 'bug-report-discard-confirm' }}
         cancelDataSet={{ testid: 'bug-report-discard-keep' }}
         onConfirm={() => {
@@ -231,29 +227,27 @@ function Description(props: BugReportFormViewProps) {
       .join(' ') || undefined;
   return (
     <>
-      <Textarea
-        rows={5}
-        autoGrow
-        maxLength={MAX_DESCRIPTION_LENGTH}
-        aria-label={asLocalized(FORM.label)}
-        aria-describedby={describedBy()}
+      <ResponseField
+        meaning="report"
+        limit={MAX_DESCRIPTION_LENGTH}
+        accessibleName={asLocalized(FORM.label)}
+        describedBy={describedBy()}
         placeholder={asLocalized(FORM.placeholder)}
         value={props.description}
-        onValueChange={(description) => props.onDescribe(description)}
+        onEdit={(description) => props.onDescribe(description)}
         disabled={props.phase === 'sending'}
         invalid={props.notice === 'describe'}
         testId="bug-report-description"
       />
       <Show when={full()}>
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
-          id={FULL_ID}
+        <Narrative
+          purpose="metadata"
+          update="event"
           testId="bug-report-description-full"
+          id={FULL_ID}
         >
           {DESCRIPTION_FULL}
-        </P>
+        </Narrative>
       </Show>
     </>
   );
@@ -263,31 +257,31 @@ function Notices(props: BugReportFormViewProps) {
   return (
     <>
       <Show when={props.notice === 'describe'}>
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           id={NOTICE_ID}
           dataSet={{ testid: 'bug-report-notice' }}
         >
           {noticeText('describe')}
-        </Notice>
+        </Alert>
       </Show>
-      <ToastStack placement="dialog">
+      <Alerts scope="task" lifetime="event">
         <Show when={refusalNotice(props.notice)}>
           {(notice) => (
-            <Notice tone="error" dataSet={{ testid: 'bug-report-notice' }}>
+            <Alert severity="error" dataSet={{ testid: 'bug-report-notice' }}>
               {noticeText(notice())}
-            </Notice>
+            </Alert>
           )}
         </Show>
-      </ToastStack>
+      </Alerts>
       <Show when={props.waiting > 0}>
-        <Notice tone="info" dataSet={{ testid: 'bug-report-waiting' }}>
+        <Alert severity="info" dataSet={{ testid: 'bug-report-waiting' }}>
           {waitingText(props.waiting)}
-        </Notice>
+        </Alert>
       </Show>
-      <Notice dataSet={{ testid: 'bug-report-debug-info' }}>
+      <Alert severity="neutral" dataSet={{ testid: 'bug-report-debug-info' }}>
         {DEBUG_INFO_NOTE}
-      </Notice>
+      </Alert>
     </>
   );
 }
@@ -303,13 +297,13 @@ function Draft(props: BugReportFormViewProps & { open: () => void }) {
       <Description {...props} />
       <Files {...props} />
       <Notices {...props} />
-      <Button
-        title={FORM.send}
-        loadingLabel={FORM.sending}
+      <Action
+        scope="step"
+        label={FORM.send}
+        pendingLabel={FORM.sending}
         icon={SendIcon}
-        type="submit"
-        fullWidth
-        loading={props.phase === 'sending'}
+        submit
+        pending={props.phase === 'sending'}
         dataSet={{ testid: 'bug-report-send' }}
       />
       <Discard {...props} />

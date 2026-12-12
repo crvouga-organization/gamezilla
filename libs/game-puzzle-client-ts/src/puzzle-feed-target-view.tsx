@@ -14,8 +14,9 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
@@ -82,9 +83,9 @@ function TargetStepper(props: FeedProps): JSX.Element {
           step={PUZZLE_FEED_AUTO_OFFSET_STEP}
           dataSet={{ testid: 'chess-puzzle-feed-offset' }}
         />
-        <P variant="caption" testId={Handles.chessPuzzleFeedTarget}>
+        <Narrative purpose="annotation" testId={Handles.chessPuzzleFeedTarget}>
           <Trans>Target rating: {props.feed.target}</Trans>
-        </P>
+        </Narrative>
       </StackVertical>
     </Show>
   );

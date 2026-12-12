@@ -5,10 +5,10 @@ import type {
 } from '@libs/notifications-shared-ts/notification';
 import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { H2, H3 } from '@pkgs/ui-root-client-ts/heading';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { VirtualListPanelPlace } from '@pkgs/ui-root-client-ts/virtual-list';
 import type { JSX } from '@solidjs/web';
@@ -124,16 +124,11 @@ function GroupHeading(props: {
       paddingTop={props.leading ? 'none' : 'xl'}
       paddingBottom="sm"
     >
-      <H2 size="subtitle">{props.title}</H2>
+      <Heading purpose="section">{props.title}</Heading>
       <Show when={props.count}>
         {(count) => (
           <StackVertical testId="notifications-group-count">
-            <Badge
-              label={String(count())}
-              intent="brand"
-              tone="solid"
-              size="sm"
-            />
+            <Status subject="count" label={String(count())} meaning="brand" />
           </StackVertical>
         )}
       </Show>
@@ -153,15 +148,9 @@ function DayHeading(props: {
     >
       <Show
         when={props.nested}
-        fallback={
-          <H2 size="label" tone="secondary">
-            {props.title}
-          </H2>
-        }
+        fallback={<Heading purpose="group">{props.title}</Heading>}
       >
-        <H3 size="label" tone="secondary">
-          {props.title}
-        </H3>
+        <Heading purpose="subgroup">{props.title}</Heading>
       </Show>
     </StackVertical>
   );
@@ -182,7 +171,7 @@ function renderListRow(
     );
   }
   if (row.kind === 'loading') {
-    return <LoadingState variant="compact" size="sm" />;
+    return <Loading scope="item" />;
   }
   return (
     <StackVertical paddingX="lg">{renderCard(row.interaction)}</StackVertical>
@@ -216,7 +205,7 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
       }
     >
       <Match when={noItems() && props.isLoading}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={noItems()}>
         <StackVertical grow>

@@ -4,12 +4,14 @@ import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
 import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
 import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
 import {
@@ -33,14 +35,14 @@ function FrameOptionsSection(props: {
       dataSet={{ testid: 'game-session-setup-options' }}
     >
       <StackVertical gap="md">
-        <P variant="caption" tone="secondary">
+        <Narrative purpose="metadata">
           <Show
             when={props.options.editable}
             fallback={<Trans>The host chooses these.</Trans>}
           >
             <Trans>Each change is saved as you make it.</Trans>
           </Show>
-        </P>
+        </Narrative>
         <Show when={props.options.players}>
           {(players) => (
             <StackVertical gap="none">
@@ -54,9 +56,9 @@ function FrameOptionsSection(props: {
                 onChange={() => undefined}
                 dataSet={{ testid: 'game-session-players' }}
               />
-              <P variant="caption" tone="secondary">
+              <Narrative purpose="metadata">
                 <Trans>Players are set by the seats in setup.</Trans>
-              </P>
+              </Narrative>
             </StackVertical>
           )}
         </Show>
@@ -80,25 +82,25 @@ function ClockTimeFields(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="md">
-      <TextInput
+      <Field
+        meaning="number"
         label={<Trans>Minutes per side</Trans>}
-        type="number"
         value={props.minutes}
-        onChangeText={props.onMinutes}
-        onChange={props.onSave}
+        onEdit={props.onMinutes}
+        onCommit={props.onSave}
         dataSet={{ testid: 'game-session-minutes' }}
       />
-      <TextInput
+      <Field
+        meaning="number"
         label={<Trans>Seconds added after a move</Trans>}
-        type="number"
         value={props.increment}
-        onChangeText={props.onIncrement}
-        onChange={props.onSave}
+        onEdit={props.onIncrement}
+        onCommit={props.onSave}
         dataSet={{ testid: 'game-session-increment' }}
       />
-      <P variant="caption" tone="secondary">
+      <Narrative purpose="metadata">
         <Trans>Each time is saved as you leave its field.</Trans>
-      </P>
+      </Narrative>
     </StackVertical>
   );
 }
@@ -238,9 +240,9 @@ function PrivateSetupStatus(props: {
   readonly complete: boolean;
 }): JSX.Element {
   return (
-    <P
-      variant="bodyBold"
-      role="status"
+    <Narrative
+      purpose="instruction"
+      update="event"
       dataSet={{ testid: 'game-session-setup-status' }}
     >
       <Show
@@ -249,7 +251,7 @@ function PrivateSetupStatus(props: {
       >
         <Trans>Your private setup is complete.</Trans>
       </Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -258,7 +260,7 @@ function PrivateSetupHint(props: {
   readonly ready: boolean;
 }): JSX.Element {
   return (
-    <Text variant="inherit" testId="game-session-setup-hint">
+    <Phrase purpose="citation" testId="game-session-setup-hint">
       <Switch
         fallback={<Trans>Place every piece, or take a random setup.</Trans>}
       >
@@ -269,7 +271,7 @@ function PrivateSetupHint(props: {
           <Trans>You can still move pieces until you are ready.</Trans>
         </Match>
       </Switch>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -319,19 +321,18 @@ export function FramePrivateSetupSheet(
   const offered = (): boolean =>
     ready() || props.setup?.start.readiness?.blocked === false;
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="setup"
       visible={props.open}
       onClose={props.onClose}
       title={<Trans>Your private setup</Trans>}
-      size="large"
-      height="full"
       dataSet={{ testid: 'game-session-private-setup' }}
     >
       <StackVertical gap="md">
-        <P variant="caption" tone="secondary">
+        <Narrative purpose="metadata">
           <Trans>Only you see it.</Trans>{' '}
           <PrivateSetupHint complete={props.own.complete} ready={ready()} />
-        </P>
+        </Narrative>
         {props.setupBoard}
         <GameLobbyDock
           status={<PrivateSetupStatus complete={props.own.complete} />}
@@ -348,17 +349,15 @@ export function FramePrivateSetupSheet(
               disabled={props.own.locked}
               operation={() => props.onRandomSetup()}
             />
-            <Button
-              title={<Trans>Done</Trans>}
-              variant="outline"
-              intent="neutral"
-              size="lg"
-              onClick={() => props.onClose()}
+            <Action
+              purpose="alternative"
+              label={<Trans>Done</Trans>}
+              run={() => props.onClose()}
               dataSet={{ testid: 'game-session-setup-done' }}
             />
           </GameActions>
         </GameLobbyDock>
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

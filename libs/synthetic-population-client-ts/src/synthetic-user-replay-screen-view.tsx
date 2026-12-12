@@ -1,16 +1,16 @@
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticUserReplayResult } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import { DataTable } from '@pkgs/ui-root-client-ts/data-table';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -39,14 +39,18 @@ function OutcomeBadge(props: { decision: ReplayedDecision }): JSX.Element {
       <Show
         when={outcome()}
         fallback={
-          <Badge label={t`Inputs unavailable`} intent="neutral" size="sm" />
+          <Status
+            subject="participant"
+            label={t`Inputs unavailable`}
+            meaning="neutral"
+          />
         }
       >
         {(result) => (
-          <Badge
+          <Status
+            subject="participant"
             label={result().matches ? t`Choice reproduced` : t`Policy changed`}
-            intent={result().matches ? 'success' : 'warning'}
-            size="sm"
+            meaning={result().matches ? 'success' : 'warning'}
           />
         )}
       </Show>
@@ -79,7 +83,9 @@ function useDecisionColumns(): () => readonly TableColumn<ReplayedDecision>[] {
     {
       key: 'event',
       header: t`Event`,
-      render: (decision) => <Text variant="mono">{decision.eventId}</Text>,
+      render: (decision) => (
+        <Phrase purpose="identifier">{decision.eventId}</Phrase>
+      ),
     },
   ];
 }
@@ -91,7 +97,7 @@ type ReplayPolicyProps = Pick<
 
 function ReplayPolicySection(props: ReplayPolicyProps): JSX.Element {
   const { t } = useLingui();
-  const action = useMutationButton({
+  const action = useOperation({
     labels: {
       idle: t`Replay decisions`,
       error: t`Couldn't replay decisions`,
@@ -116,11 +122,10 @@ function ReplayPolicySection(props: ReplayPolicyProps): JSX.Element {
             : t`Replayed with the current Decision Policy`
         }
         trailing={
-          <Button
-            {...action.buttonProps}
-            intent="neutral"
-            variant="outline"
-            size="sm"
+          <Action
+            scope="item"
+            purpose="alternative"
+            operation={action}
             dataSet={{ testid: 'synthetic-population-replay' }}
           />
         }

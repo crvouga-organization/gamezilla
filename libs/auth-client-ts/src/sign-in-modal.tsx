@@ -2,7 +2,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { useToast } from '@pkgs/ui-root-client-ts/toaster';
 import type { JSX } from '@solidjs/web';
 import {
@@ -122,9 +123,9 @@ function useSignedInToast(args: {
   const { t } = useLingui();
   const toast = useToast();
   const message = (
-    <Text variant="inherit" testId={Handles.authSignInOutcome}>
+    <Phrase purpose="citation" testId={Handles.authSignInOutcome}>
       {t`Signed in`}
-    </Text>
+    </Phrase>
   );
   let told = false;
   createEffect(args.phase, (phase) => {

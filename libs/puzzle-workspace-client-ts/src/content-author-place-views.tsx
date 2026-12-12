@@ -1,8 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Card } from '@pkgs/ui-root-client-ts/card';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { ContentAuthorScreenViewProps } from './content-author-screen-view';
@@ -13,13 +14,11 @@ type View = ContentAuthorScreenViewProps;
 function DoneButton(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Done`}
-      intent="neutral"
-      variant="outline"
-      size="lg"
-      fullWidth
-      onClick={() => props.view.onOpen({ screen: 'board' })}
+    <Action
+      scope="step"
+      purpose="alternative"
+      label={t`Done`}
+      run={() => props.view.onOpen({ screen: 'board' })}
       dataSet={{ testid: 'content-step-done' }}
     />
   );
@@ -41,13 +40,11 @@ export function ContentAuthorDetailsView(props: { view: View }): JSX.Element {
           onChange={props.view.onChangeBody}
         />
       </Card>
-      <Button
-        title={t`Done`}
-        intent="neutral"
-        variant="outline"
-        size="lg"
-        fullWidth
-        onClick={() => props.view.onOpen({ screen: 'board' })}
+      <Action
+        scope="step"
+        purpose="alternative"
+        label={t`Done`}
+        run={() => props.view.onOpen({ screen: 'board' })}
         dataSet={{ testid: 'content-details-done' }}
       />
     </StackVertical>
@@ -66,13 +63,13 @@ export function ContentAuthorBoardView(props: { view: View }): JSX.Element {
       <Show
         when={props.view.kind === 'puzzle' && props.view.playable === false}
       >
-        <Text
-          variant="caption"
-          tone="warning"
+        <Phrase
+          purpose="annotation"
+          meaning="warning"
           testId="content-author-board-unplayable"
         >
           <Trans>Cannot be played yet. Fix the board.</Trans>
-        </Text>
+        </Phrase>
       </Show>
     </StackVertical>
   );

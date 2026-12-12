@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@crvouga/mockingbird-notifications": "catalog:",
-    "@crvouga/mockingbird-ui": "catalog:",
     "@libs/app-root-client-ts": "workspace:*",
     "@libs/app-root-shared-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
@@ -54,8 +53,6 @@
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
-    "@ui-sdk/core": "catalog:",
-    "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:",
     "zod": "catalog:"
   },
@@ -71,6 +68,7 @@
     "@tailwindcss/vite": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
+    "@ui-sdk/solid": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   },

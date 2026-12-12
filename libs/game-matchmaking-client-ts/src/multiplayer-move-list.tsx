@@ -4,7 +4,8 @@ import {
   type GameMoveListEntry,
 } from '@pkgs/game-ui-client-ts/game-move-list';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { MultiplayerMovesShown } from './multiplayer-game-view';
@@ -47,9 +48,9 @@ export function MultiplayerMoveList(props: ListProps): JSX.Element {
         dataSet={{ testid: 'multiplayer-move-list' }}
       />
       <Show when={props.moves.moves.length === 0}>
-        <P variant="caption" tone="secondary">
+        <Narrative purpose="metadata">
           <Trans>No moves yet.</Trans>
-        </P>
+        </Narrative>
       </Show>
     </>
   );

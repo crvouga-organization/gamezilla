@@ -1,12 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { SoundPreferenceRows } from '@pkgs/design-system-client-ts/sound-controls';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H3 } from '@pkgs/ui-root-client-ts/heading';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
@@ -33,18 +34,22 @@ function GeneralSettings(props: {
   return (
     <StackHorizontal align="center" justify="between" gap="md">
       <StackVertical grow shrink gap="xs">
-        <H3 size="label">
+        <Heading purpose="item">
           <Trans>Space name</Trans>
-        </H3>
-        <P dataSet={{ testid: Handles.spaceSettingsName }}>{props.spaceName}</P>
+        </Heading>
+        <Narrative
+          purpose="body"
+          dataSet={{ testid: Handles.spaceSettingsName }}
+        >
+          {props.spaceName}
+        </Narrative>
       </StackVertical>
       <Show when={props.onRename} keyed>
         {(rename) => (
-          <Button
-            title={<Trans>Edit name</Trans>}
-            intent="neutral"
-            variant="outline"
-            onClick={rename}
+          <Action
+            purpose="alternative"
+            label={<Trans>Edit name</Trans>}
+            run={rename}
             dataSet={{ testid: Handles.spaceRename }}
           />
         )}
@@ -99,11 +104,10 @@ export function SpaceManagementView(
       props.onNavigate({ area: 'people', tab });
   };
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose={settings() ? 'settings' : 'activity'}
       visible
       title={settings() ? t`Space settings` : t`People in this space`}
-      size={settings() ? 'large' : 'medium'}
-      height="stable"
       onClose={() => props.onClose()}
       closeDataSet={{
         testid:
@@ -131,6 +135,6 @@ export function SpaceManagementView(
           )}
         </Tabs>
       </Show>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

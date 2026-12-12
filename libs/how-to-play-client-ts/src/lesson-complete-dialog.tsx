@@ -4,13 +4,15 @@ import {
 } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { GameResultCard } from '@pkgs/game-ui-client-ts/game-stage-overlay';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
 import { ArrowRightIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, Show } from 'solid-js';
 import type { LessonStep } from './lesson';
@@ -28,12 +30,12 @@ export function PracticeNext(props: {
     }
   );
   return (
-    <Button
-      title={props.last ? t`View syllabus` : t`Next lesson`}
+    <Action
+      scope="step"
+      label={props.last ? t`View syllabus` : t`Next lesson`}
       icon={ArrowRightIcon}
-      fullWidth
       focusTarget={next.target}
-      onClick={props.onNext}
+      run={props.onNext}
       dataSet={{ testid: 'practice-next' }}
     />
   );
@@ -49,25 +51,21 @@ export function PracticeSecondaryActions(props: {
   return (
     <StackHorizontal align="center" gap="sm">
       <Show when={!props.complete || !props.last}>
-        <Button
-          title={t`Syllabus`}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex={1}
+        <Action
+          scope="choice"
+          purpose="alternative"
+          label={t`Syllabus`}
           dataSet={{ testid: 'practice-syllabus' }}
-          onClick={props.onLeave}
+          run={props.onLeave}
         />
       </Show>
-      <Button
-        title={t`Restart lesson`}
-        intent="neutral"
-        variant="outline"
-        size="sm"
-        flex={1}
+      <Action
+        scope="choice"
+        purpose="alternative"
+        label={t`Restart lesson`}
         icon={RotateCcwIcon}
         dataSet={{ testid: 'practice-retry' }}
-        onClick={props.onRetry}
+        run={props.onRetry}
       />
     </StackHorizontal>
   );
@@ -81,12 +79,12 @@ function LessonCompleteAlerts(props: {
   return (
     <Show when={props.visible}>
       <StackVertical gap="sm">
-        <Notice tone="warning">
+        <Alert severity="warning">
           <Trans>Progress could not be saved.</Trans>
-        </Notice>
-        <Button
-          title={t`Retry saving progress`}
-          onClick={props.onRetrySave}
+        </Alert>
+        <Action
+          label={t`Retry saving progress`}
+          run={props.onRetrySave}
           dataSet={{ testid: 'practice-retry-save' }}
         />
       </StackVertical>
@@ -106,9 +104,9 @@ function LessonCompleteActions(props: {
       <Show
         when={!props.watching}
         fallback={
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             <Trans>Waiting for the host to choose the next lesson.</Trans>
-          </P>
+          </Narrative>
         }
       >
         <PracticeSecondaryActions

@@ -11,10 +11,11 @@ import {
   Trash2Icon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { Pane } from '@pkgs/ui-root-client-ts/pane';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { Spacer } from '@pkgs/ui-root-client-ts/spacer';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import { Toolbar } from '@pkgs/ui-root-client-ts/toolbar';
 import type { CodeSelection } from '@pkgs/ui-root-shared-ts/code-editor-types';
 import type { JSX } from '@solidjs/web';
@@ -236,7 +237,7 @@ function CellChrome(props: {
   return (
     <Toolbar edge="none" wrap aria-label={`Cell ${props.index() + 1}`}>
       <StackVertical paddingX="xs">
-        <Text variant="footnote" numeral>{`[${props.index() + 1}]`}</Text>
+        <Phrase purpose="measurement">{`[${props.index() + 1}]`}</Phrase>
       </StackVertical>
       <IconButton
         label="Run cell"
@@ -253,10 +254,11 @@ function CellChrome(props: {
         onRemove={props.onRemove}
       />
       <Spacer />
-      <Switch
+      <Flag
+        purpose="setting"
         label="Live"
         value={props.live()}
-        onValueChange={() => props.onToggleLive()}
+        change={() => props.onToggleLive()}
       />
     </Toolbar>
   );

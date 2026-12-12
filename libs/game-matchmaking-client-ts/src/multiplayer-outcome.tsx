@@ -10,7 +10,8 @@ import {
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import type { GameResultPlayer } from '@pkgs/game-ui-client-ts/game-result/game-result-players';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import {
@@ -98,9 +99,9 @@ function resultPlayer(
     score: sideScore(game, side),
     winner: game.outcome === side,
     detail: rating ? (
-      <Text variant="caption" tone="secondary" numeral>
+      <Phrase purpose="range" meaning="inactive">
         {rating}
-      </Text>
+      </Phrase>
     ) : undefined,
   };
 }

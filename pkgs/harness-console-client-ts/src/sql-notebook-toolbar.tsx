@@ -2,8 +2,9 @@ import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { PlayIcon, PlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { Toolbar } from '@pkgs/ui-root-client-ts/toolbar';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
@@ -21,9 +22,9 @@ export function SqlNotebookToolbar(props: {
   return (
     <Toolbar kind="panel" aria-label="SQL notebook">
       <StackHorizontal grow>
-        <P variant="footnote" lines={1}>
+        <Narrative purpose="detail">
           {`SQL notebook · ${props.dialect()} · debug writes bypass sync mutations`}
-        </P>
+        </Narrative>
       </StackHorizontal>
       <IconButton
         label="Run all"

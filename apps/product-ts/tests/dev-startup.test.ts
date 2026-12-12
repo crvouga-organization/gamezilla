@@ -33,7 +33,7 @@ function paintsImmediatelyWhileVitePrepares(): void {
       ),
       'browser-opening.html': join(
         repoRoot,
-        'libs/app-root-client-ts/src/browser-opening.html'
+        'pkgs/ui-root-client-ts/src/browser-opening.html'
       ),
     },
     withDocumentPalette,

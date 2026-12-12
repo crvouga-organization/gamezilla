@@ -1,6 +1,7 @@
 import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -36,7 +37,8 @@ export function DenialSurfaceView(props: DenialSurfaceViewProps): JSX.Element {
     <Show
       when={props.variant === 'compact'}
       fallback={
-        <EmptyState
+        <Empty
+          scope="page"
           icon={props.denial.icon}
           title={props.denial.title}
           body={props.denial.body}

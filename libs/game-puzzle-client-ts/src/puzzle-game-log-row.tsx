@@ -3,8 +3,8 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { CircleCheckIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 
@@ -28,24 +28,17 @@ function GameLogOutcome(props: {
   );
 }
 
-function changeTone(entry: PuzzleGameLogEntry): ColorTone {
-  if (!entry.rated || entry.delta === 0) return 'secondary';
-  return entry.delta > 0 ? 'success' : 'destructive';
-}
-
 function GameLogChange(props: { entry: PuzzleGameLogEntry }): JSX.Element {
   return (
-    <Text
-      variant="label"
-      numeral
-      wrap="nowrap"
-      tone={changeTone(props.entry)}
+    <Phrase
+      purpose="sequence"
+      movement={{ delta: props.entry.delta, counted: props.entry.rated }}
       testId={`chess-game-log-row-${props.entry.puzzleId}-change`}
     >
       <Show when={props.entry.rated} fallback={<Trans>Unrated</Trans>}>
         {formatSignedDelta(props.entry.delta)}
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -72,15 +65,15 @@ export function PuzzleGameLogRow(props: PuzzleGameLogRowProps): JSX.Element {
         </Show>
       }
       title={
-        <Text
-          variant="inherit"
+        <Phrase
+          purpose="citation"
           testId={`chess-game-log-row-${props.entry.puzzleId}-title`}
         >
           <GameLogOutcome outcome={props.entry.outcome} />{' '}
-          <Text variant="inherit" numeral tone="secondary">
+          <Phrase purpose="reference" meaning="inactive">
             {props.entry.puzzleRating}
-          </Text>
-        </Text>
+          </Phrase>
+        </Phrase>
       }
       caption={timeLabel()}
       value={<GameLogChange entry={props.entry} />}

@@ -1,15 +1,14 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { HostBadge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H3 } from '@pkgs/ui-root-client-ts/heading';
 import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
 import { List } from '@pkgs/ui-root-client-ts/list';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { HostStatus } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { SpacePerson } from './space-person-view';
@@ -37,7 +36,7 @@ function SpaceShareLinkSection(props: {
   readonly youHost: boolean;
 }): JSX.Element {
   const { t } = useLingui();
-  const copyButton = useMutationButton({
+  const copyButton = useOperation({
     operation: () => props.onCopyLink(),
     get labels() {
       return {
@@ -50,10 +49,10 @@ function SpaceShareLinkSection(props: {
   });
   return (
     <StackVertical gap="sm">
-      <H3 size="label">
+      <Heading purpose="item">
         <Trans>Invite with a link</Trans>
-      </H3>
-      <P variant="caption">
+      </Heading>
+      <Narrative purpose="annotation">
         <Show
           when={props.youHost}
           fallback={
@@ -64,9 +63,9 @@ function SpaceShareLinkSection(props: {
         >
           <Trans>Anyone with the link can join while you're online.</Trans>
         </Show>
-      </P>
-      <Button
-        {...copyButton.buttonProps}
+      </Narrative>
+      <Action
+        operation={copyButton}
         dataSet={{ testid: Handles.spaceCopyLink }}
       />
     </StackVertical>
@@ -90,17 +89,11 @@ function SpaceShareUserRow(props: {
       <StackVertical grow shrink>
         <Show
           when={props.you === true}
-          fallback={
-            <SpacePersonName
-              person={props.person}
-              variant="rowTitle"
-              lines={1}
-            />
-          }
+          fallback={<SpacePersonName person={props.person} purpose="member" />}
         >
-          <P variant="rowTitle" lines={1}>
+          <Narrative purpose="item">
             <Trans>You</Trans>
-          </P>
+          </Narrative>
         </Show>
       </StackVertical>
       <StackHorizontal align="center">{props.trailing}</StackHorizontal>
@@ -129,20 +122,19 @@ function PeopleAccessRow(props: {
         <SpaceShareUserRow
           person={props.person}
           you={props.you}
-          trailing={<HostBadge size="sm" />}
+          trailing={<HostStatus />}
         />
       </Match>
       <Match when={props.canManage}>
         <SpaceShareUserRow
           person={props.person}
           trailing={
-            <Button
-              onClick={() => props.onRemove()}
-              size="sm"
-              intent="neutral"
-              variant="outline"
+            <Action
+              scope="item"
+              purpose="alternative"
+              run={() => props.onRemove()}
               dataSet={{ testid: Handles.spaceRemovePerson(props.person.id) }}
-              title={<Trans>Remove</Trans>}
+              label={<Trans>Remove</Trans>}
             />
           }
         />
@@ -154,16 +146,16 @@ function PeopleAccessRow(props: {
 function SharePeopleIntro(props: { readonly canManage: boolean }): JSX.Element {
   return (
     <>
-      <H3 size="label">
+      <Heading purpose="item">
         <Trans>People with access</Trans>
-      </H3>
+      </Heading>
       <Show when={!props.canManage}>
-        <P variant="caption">
+        <Narrative purpose="annotation">
           <Trans>
             People the host adds find this space in Spaces, under Shared with
             you.
           </Trans>
-        </P>
+        </Narrative>
       </Show>
     </>
   );
@@ -185,11 +177,7 @@ function SharePeopleRows(props: SharePeopleRowsProps): JSX.Element {
       <Show
         when={props.peopleStatus === 'loading' && props.people.length === 0}
       >
-        <LoadingState
-          variant="compact"
-          size="sm"
-          caption={<Trans>Loading people…</Trans>}
-        />
+        <Loading scope="item" caption={<Trans>Loading people…</Trans>} />
       </Show>
       <Show when={props.people.length > 0}>
         <List>
@@ -223,9 +211,9 @@ function SharePeopleEmptyState(
         props.people.every((person) => person.id === props.hostId)
       }
     >
-      <EmptyState
+      <Empty
+        scope="section"
         icon={FriendsArt}
-        variant="compact"
         title={<Trans>No one added yet</Trans>}
         body={
           <Show

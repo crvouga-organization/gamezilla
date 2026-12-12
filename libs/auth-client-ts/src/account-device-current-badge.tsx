@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -15,10 +16,10 @@ export function AccountDeviceCurrentBadge(
 ): JSX.Element {
   return (
     <Show when={props.current}>
-      <Badge
+      <Status
+        subject="participant"
         label={<Trans>This device</Trans>}
-        intent="info"
-        size="sm"
+        meaning="info"
         dataSet={{ testid: Handles.accountDeviceCurrent }}
       />
     </Show>

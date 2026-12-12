@@ -1,7 +1,8 @@
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -18,12 +19,12 @@ export function ContentAuthorStage(props: {
       when={game.client.authoring?.Editor}
       keyed
       fallback={
-        <Notice>
+        <Alert severity="neutral">
           <Trans>
             This game has no editor for puzzle details. Metadata and kept copies
             remain available.
           </Trans>
-        </Notice>
+        </Alert>
       }
     >
       {(Editor) => (

@@ -13,13 +13,13 @@ import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
 import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -76,22 +76,19 @@ export function RecommendedFriendCard(props: {
       title={name() || props.person.userId}
       caption={
         why() === '' ? undefined : (
-          <Text variant="inherit" lines={1}>
-            {why()}
-          </Text>
+          <Phrase purpose="participant">{why()}</Phrase>
         )
       }
       hideChevron
       onClick={props.onOpen}
       accessory={
-        <Button
-          title={props.sent ? t`Request sent` : t`Add friend`}
-          size="sm"
-          intent="neutral"
-          variant="outline"
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={props.sent ? t`Request sent` : t`Add friend`}
           icon={UserPlusIcon}
           disabled={props.sent}
-          onClick={props.onAdd}
+          run={props.onAdd}
           dataSet={{ testid: `recommended-friend-add-${props.person.userId}` }}
         />
       }
@@ -113,9 +110,9 @@ export function RecommendedFriendsView(props: {
   return (
     <Show when={props.people.length > 0}>
       <StackVertical gap="sm" testId="recommended-friends-section">
-        <H2 size="subtitle">
+        <Heading purpose="section">
           <Trans>People you may know</Trans>
-        </H2>
+        </Heading>
         <MenuList>
           <For each={props.people}>
             {(person) => (

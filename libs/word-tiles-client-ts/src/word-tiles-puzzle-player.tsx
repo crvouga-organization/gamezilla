@@ -9,9 +9,11 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { t } from '@lingui/core/macro';
 import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
@@ -55,12 +57,12 @@ export function WordTilesPuzzlePreview(props: PuzzlePreviewProps): JSX.Element {
         return read.valid ? read.value : null;
       })()}
       fallback={
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           dataSet={{ testid: 'word-tiles-puzzle-preview-unreadable' }}
         >
           {t`This puzzle cannot be shown.`}
-        </Notice>
+        </Alert>
       }
     >
       {(read) => <PreviewBoard puzzle={read()} />}
@@ -85,11 +87,11 @@ function PreviewBoard(props: { puzzle: WordTilesPuzzle }): JSX.Element {
         cells={cells()}
         squareText={squareText}
       />
-      <P>
+      <Narrative purpose="body">
         {props.puzzle.nextRacks
           ? t`Three racks: ${[props.puzzle.rack, ...props.puzzle.nextRacks].join(' · ')}. Target: ${props.puzzle.target} points.`
           : t`Rack: ${props.puzzle.rack.replaceAll('?', '·')}. Target: ${props.puzzle.target} points.`}
-      </P>
+      </Narrative>
     </StackVertical>
   );
 }

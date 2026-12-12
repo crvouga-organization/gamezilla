@@ -11,12 +11,14 @@ import {
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
@@ -163,10 +165,7 @@ function SeatWorkspace(props: SeatWorkspaceProps): JSX.Element {
           notice={review()}
           finished={props.position.ended !== null}
           rack={
-            <P
-              tone="secondary"
-              align="center"
-            >{t`Racks stay private to their players.`}</P>
+            <Narrative purpose="overview">{t`Racks stay private to their players.`}</Narrative>
           }
           board={props.board()}
         />
@@ -226,19 +225,22 @@ function DraftBoard(props: {
     <Show
       when={props.draft.position()}
       fallback={
-        <Notice
-          tone="warning"
+        <Alert
+          severity="warning"
           dataSet={{ testid: `${props.draft.props.testId}-unreadable` }}
         >
           <StackVertical gap="sm">
-            <P role="alert">{t`This game cannot be shown by this app. Check your app version, install an available update, then reopen this game.`}</P>
+            <Narrative
+              purpose="body"
+              update="urgent"
+            >{t`This game cannot be shown by this app. Check your app version, install an available update, then reopen this game.`}</Narrative>
             <TextLink
               href="/more/about"
               variant="standalone"
               testId={`${props.draft.props.testId}-app-info`}
             >{t`Check app version`}</TextLink>
           </StackVertical>
-        </Notice>
+        </Alert>
       }
     >
       {(position) => (
@@ -365,21 +367,24 @@ export function WordTilesBoardView(
 
 function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
   return (
-    <ToastStack placement="top" persistent>
+    <Alerts scope="play" lifetime="condition">
       <Show when={props.draft.lexicon.state().status === 'unavailable'}>
-        <Notice tone="warning">
-          <P role="status">{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</P>
+        <Alert severity="warning">
+          <Narrative
+            purpose="body"
+            update="event"
+          >{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</Narrative>
           <StackHorizontal gap="sm">
-            <Button
-              title={t`Reload word list`}
-              variant="outline"
+            <Action
+              purpose="alternative"
+              label={t`Reload word list`}
               dataSet={{ testid: `${props.draft.props.testId}-lexicon-retry` }}
-              onClick={props.draft.lexicon.retry}
+              run={props.draft.lexicon.retry}
             />
           </StackHorizontal>
-        </Notice>
+        </Alert>
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -423,19 +428,19 @@ function FinalScoring(props: SeatWorkspaceProps) {
     <Show when={scores().length}>
       <WordTilesInset>
         <StackVertical gap="xs" paddingY="sm">
-          <P variant="bodyBold">{t`Final scoring`}</P>
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
+          <Narrative purpose="metadata">
             {props.position.ended === 'out'
               ? t`Unplayed points go to the player who emptied their rack.`
               : t`After six scoreless turns, each player loses the points left on their rack.`}
-          </P>
+          </Narrative>
           <For each={scores()}>
             {(score, index) => (
-              <P>
+              <Narrative purpose="body">
                 {seatName(index())} · {score.before}{' '}
                 {score.adjustment < 0 ? '−' : '+'} {Math.abs(score.adjustment)}{' '}
                 = {score.total}
-              </P>
+              </Narrative>
             )}
           </For>
         </StackVertical>

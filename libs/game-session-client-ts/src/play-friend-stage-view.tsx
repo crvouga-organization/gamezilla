@@ -3,7 +3,6 @@ import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowLeftRightIcon,
   CheckIcon,
@@ -12,7 +11,9 @@ import {
   PlayIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -84,21 +85,19 @@ function HeldActions(props: Props): JSX.Element {
   return (
     <>
       <Show when={props.play.heldOfferDraw}>
-        <Button
-          title={<Trans>Offer draw</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Offer draw</Trans>}
           icon={ArrowLeftRightIcon}
-          variant="outline"
-          intent="neutral"
           disabled
           dataSet={{ testid: 'game-session-offer-draw-held' }}
         />
       </Show>
       <Show when={props.play.heldResign}>
-        <Button
-          title={<Trans>Resign</Trans>}
+        <Action
+          purpose="alternative"
+          label={<Trans>Resign</Trans>}
           icon={FlagIcon}
-          variant="outline"
-          intent="neutral"
           disabled
           dataSet={{ testid: 'game-session-resign-held' }}
         />
@@ -142,11 +141,10 @@ function StoppedActions(props: Props): JSX.Element {
   const rail = createRailCommands();
   return (
     <GameActionBar items={[]} aria-label={t`Game actions`} width="content">
-      <Button
-        title={<Trans>Reopen game</Trans>}
+      <Action
+        label={<Trans>Reopen game</Trans>}
         icon={PlayIcon}
-        variant="solid"
-        onClick={() => props.onReopen?.()}
+        run={() => props.onReopen?.()}
         dataSet={{ testid: 'game-session-reopen' }}
       />
       <Show when={commandsOffered(props)}>
@@ -190,12 +188,11 @@ function MatchActions(
           props.play.canResign && !props.play.canAnswerDraw && !rail.inline()
         }
       >
-        <Button
-          title={<Trans>Resign</Trans>}
+        <Action
+          purpose="request-removal"
+          label={<Trans>Resign</Trans>}
           icon={FlagIcon}
-          variant="outline"
-          intent="danger"
-          onClick={() => props.onConfirm('resign')}
+          run={() => props.onConfirm('resign')}
           dataSet={{
             testid: compactChoices(props, rail).menu
               ? 'game-session-resign-now'
@@ -261,9 +258,9 @@ function StageStatusLine(props: Props): JSX.Element {
   return (
     <>
       <Show when={props.connection === 'offline-local'}>
-        <P variant="caption" tone="default" role="status">
+        <Narrative purpose="annotation" update="event">
           <Trans>You're offline. Your local game can continue.</Trans>
-        </P>
+        </Narrative>
       </Show>
       <Show
         when={props.phase === 'active' && props.viewerSide === null}
@@ -281,10 +278,9 @@ function StageStatusLine(props: Props): JSX.Element {
           </Show>
         }
       >
-        <P
-          variant="caption"
-          tone="secondary"
-          align="center"
+        <Narrative
+          purpose="guidance"
+          meaning="inactive"
           testId="game-session-watching"
         >
           <Show
@@ -300,7 +296,7 @@ function StageStatusLine(props: Props): JSX.Element {
               </Show>
             )}
           </Show>
-        </P>
+        </Narrative>
       </Show>
     </>
   );

@@ -1,5 +1,9 @@
 import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
-import { Badge, type BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
+import {
+  Status,
+  type StatusMeaning,
+} from '@pkgs/ui-root-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 
 const HIDDEN_RATING = ' '.repeat(4);
@@ -9,7 +13,7 @@ export type PuzzleRatingBadgeProps = {
   /** §8: append the "?" marker while the rating is still provisional. */
   provisional?: boolean;
   /** Default `neutral`: a quiet fact among the feed's other tags. */
-  intent?: BadgeIntent;
+  intent?: StatusMeaning;
   testId?: string;
   /** Hide the badge without dropping its box, so a later rating cannot reflow the row. */
   invisible?: boolean;
@@ -31,10 +35,10 @@ export function PuzzleRatingBadge(props: PuzzleRatingBadgeProps): JSX.Element {
       ? value()
       : `${props.prefix} ${value()}`;
   return (
-    <Badge
+    <Status
       label={label()}
-      intent={props.intent ?? 'neutral'}
-      invisible={props.invisible === true}
+      meaning={props.intent ?? 'neutral'}
+      awaitingValue={props.invisible === true}
       dataSet={
         props.testId === undefined ? undefined : { testid: props.testId }
       }

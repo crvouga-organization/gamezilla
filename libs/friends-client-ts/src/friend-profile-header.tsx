@@ -4,12 +4,10 @@ import { usernameLabel } from '@libs/moderation-shared-ts/display';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-
-const LONG_HANDLE = 16;
 
 function useMonthLabel(at: () => string | null): () => string | null {
   const { i18n } = useLingui();
@@ -48,20 +46,16 @@ export function FriendProfileHeader(props: {
 
   return (
     <>
-      <H2
-        size={handle().length > LONG_HANDLE ? 'subtitle' : 'title'}
-        align="start"
+      <Heading
+        purpose="identity"
         testId={Handles.friendUserUsername}
-      >
-        <Text variant="inherit" wrap="break">
-          {handle()}
-        </Text>
-      </H2>
+        name={handle()}
+      />
       <Show when={joined()}>
         {(month) => (
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             <Trans>Joined {month()}</Trans>
-          </P>
+          </Narrative>
         )}
       </Show>
       {props.status}

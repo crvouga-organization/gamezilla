@@ -37,7 +37,7 @@ const designSystem = designSystemViteSetup({
   documentFragments: {
     'browser-opening.html': resolve(
       repoRoot,
-      'libs/app-root-client-ts/src/browser-opening.html'
+      'pkgs/ui-root-client-ts/src/browser-opening.html'
     ),
     'browser-opening.css': resolve(
       repoRoot,

@@ -14,18 +14,19 @@ import {
 import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ArrowLeftIcon,
   ChevronsRightIcon,
   ListChecksIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { CoachReviewCommands } from './coach-review-commands';
@@ -72,9 +73,8 @@ export function recordPlayed(record: FrameRecord | null): boolean {
 function EarlierMoves(props: { readonly count: number }): JSX.Element {
   return (
     <Show when={props.count > 0}>
-      <P
-        variant="caption"
-        tone="secondary"
+      <Narrative
+        purpose="metadata"
         dataSet={{ testid: 'game-session-earlier-moves' }}
       >
         <Plural
@@ -82,7 +82,7 @@ function EarlierMoves(props: { readonly count: number }): JSX.Element {
           one="# earlier move"
           other="# earlier moves"
         />
-      </P>
+      </Narrative>
     </Show>
   );
 }
@@ -161,13 +161,17 @@ function RecordOutline(props: { readonly record: FrameRecord }): JSX.Element {
           {(step) => (
             <StackHorizontal align="center" justify="between" gap="sm">
               <StackHorizontal align="center" gap="sm">
-                <P variant="caption" tone="secondary">
-                  {step.label}
-                </P>
-                <P variant={step.current ? 'label' : 'body'}>{step.detail}</P>
+                <Narrative purpose="metadata">{step.label}</Narrative>
+                <Narrative purpose={step.current ? 'label' : 'body'}>
+                  {step.detail}
+                </Narrative>
               </StackHorizontal>
               <Show when={step.current}>
-                <Badge label={<Trans>Now</Trans>} intent="brand" size="sm" />
+                <Status
+                  subject="participant"
+                  label={<Trans>Now</Trans>}
+                  meaning="brand"
+                />
               </Show>
             </StackHorizontal>
           )}
@@ -199,9 +203,9 @@ export function FrameMovesCard(props: FramePlayProps): JSX.Element {
               <Show
                 when={(record().outline?.length ?? 0) > 0}
                 fallback={
-                  <P variant="caption" tone="secondary">
+                  <Narrative purpose="metadata">
                     <Trans>No moves yet.</Trans>
-                  </P>
+                  </Narrative>
                 }
               >
                 <RecordOutline record={record()} />
@@ -249,20 +253,19 @@ function ReviewJumpField(props: RecordProps): JSX.Element {
   return (
     <StackHorizontal align="end" gap="sm">
       <StackVertical grow>
-        <TextInput
-          type="number"
+        <Field
+          meaning="number"
           label={<Trans>Go to move number</Trans>}
           value={jump()}
-          onChangeText={setJump}
+          onEdit={setJump}
           dataSet={{ testid: 'game-session-review-ply' }}
         />
       </StackVertical>
-      <Button
-        title={<Trans>Go</Trans>}
+      <Action
+        purpose="alternative"
+        label={<Trans>Go</Trans>}
         icon={ChevronsRightIcon}
-        variant="outline"
-        intent="neutral"
-        onClick={() => props.onSeek(Number(jump()))}
+        run={() => props.onSeek(Number(jump()))}
         dataSet={{ testid: 'game-session-review-seek' }}
       />
     </StackHorizontal>
@@ -279,11 +282,12 @@ function RecordSelect(props: RecordProps): JSX.Element {
   ]);
   return (
     <Show when={props.record.earlier.length > 0}>
-      <Select
+      <Selection
+        purpose="answer"
         label={<Trans>Game</Trans>}
         options={options()}
         value={props.record.selection}
-        onValueChange={(value) => props.onSelectRecord(String(value))}
+        change={(value) => props.onSelectRecord(String(value))}
         dataSet={{ testid: 'game-session-history' }}
       />
     </Show>
@@ -372,9 +376,9 @@ function ReviewActions(props: RecordProps): JSX.Element {
       <Show
         when={!props.directBoard}
         fallback={
-          <P variant="caption">
+          <Narrative purpose="annotation">
             <Trans>Tap either half of the board, or swipe it, to step.</Trans>
-          </P>
+          </Narrative>
         }
       >
         <RecordSteps {...props} />
@@ -438,8 +442,9 @@ export function FrameMovesPlace(
         statusSpokenOnly={gameOver(props.phase) && props.coachReview != null}
         coach={<MovesCoach {...props} />}
         primaryAction={
-          <Button
-            title={
+          <Action
+            scope="choice"
+            label={
               <Show
                 when={gameOver(props.phase)}
                 fallback={<Trans>Back to the game</Trans>}
@@ -448,9 +453,7 @@ export function FrameMovesPlace(
               </Show>
             }
             icon={ArrowLeftIcon}
-            variant="solid"
-            flex={1}
-            onClick={() => props.onClose()}
+            run={() => props.onClose()}
             dataSet={{ testid: 'game-session-back-to-live' }}
           />
         }

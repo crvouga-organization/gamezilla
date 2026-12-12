@@ -2,7 +2,8 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { GaugeIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {
@@ -48,13 +49,12 @@ export function MultiplayerRatingsView(props: {
             title={<MultiplayerRatingPoolName pool={rating.pool} />}
             caption={<MultiplayerRatingGames rating={rating} />}
             value={
-              <Text
-                variant="stat"
-                numeral
+              <Phrase
+                purpose="statistic"
                 testId={`multiplayer-rating-${rating.pool}-value`}
               >
                 <MultiplayerRatingFigure rating={rating} />
-              </Text>
+              </Phrase>
             }
             dataSet={{ testid: `multiplayer-rating-${rating.pool}` }}
           />

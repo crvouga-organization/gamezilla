@@ -1,6 +1,5 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { SearchIcon } from '@pkgs/ui-root-client-ts/icons';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
 
 export type CatalogListSearchProps = {
@@ -14,15 +13,12 @@ export type CatalogListSearchProps = {
  */
 export function CatalogListSearch(props: CatalogListSearchProps): JSX.Element {
   return (
-    <TextInput
-      type="search"
+    <Field
+      meaning="search"
       value={props.value}
-      onChangeText={props.onChangeText}
+      onEdit={props.onChangeText}
       placeholder={props.placeholder}
-      aria-label={props.placeholder}
-      autocorrect="off"
-      autocapitalize="none"
-      startAdornment={<SearchIcon size="md" />}
+      accessibleName={props.placeholder}
     />
   );
 }

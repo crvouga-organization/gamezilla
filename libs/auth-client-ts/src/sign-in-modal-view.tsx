@@ -2,13 +2,13 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { ModalButton, ModalFooter } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch, untrack } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { authFlowErrorMessage } from './auth-flow-messages';
 import { SignInIdleBody, SignInIdleFooter } from './sign-in-idle-content';
 import { SignInLinkRequiredContent } from './sign-in-link-required';
@@ -40,23 +40,6 @@ export type SignInModalViewProps = {
 
 const FACES = ['idle', 'loading', 'error'] as const;
 
-function faceCues(
-  face: (typeof FACES)[number],
-  modal: SignInModalViewProps
-): {
-  readonly open: 'modal-open' | undefined;
-  readonly close: 'modal-close' | undefined;
-} {
-  return {
-    get open() {
-      return face === 'idle' ? 'modal-open' : undefined;
-    },
-    get close() {
-      return untrack(() => modal.visible) ? undefined : 'modal-close';
-    },
-  };
-}
-
 /**
  * The sign-in dialog, presentational: one surface per phase (choose a
  * method, signing in, failed or connect-your-accounts). `SignInModal` runs
@@ -67,13 +50,13 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
   return (
     <>
       {FACES.map((face) => (
-        <ResponsiveSurface
+        <Surface
+          step={{ initial: face === 'idle', active: props.visible }}
+          purpose="decision"
           visible={props.visible && props.phase === face}
           onClose={props.onDismiss}
           title={t`Sign in`}
-          presentation="modal"
           closeDataSet={{ testid: Handles.authModalClose }}
-          cues={faceCues(face, props)}
           dataSet={{ phase: face }}
         >
           <SignInPhaseContent
@@ -95,7 +78,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
             }
             idleFooter={<SignInIdleFooter onClose={props.onClose} />}
           />
-        </ResponsiveSurface>
+        </Surface>
       ))}
     </>
   );
@@ -139,7 +122,7 @@ function SignInLoadingContent(): JSX.Element {
   const { t } = useLingui();
   return (
     <StateArea>
-      <LoadingState caption={t`Signing in…`} />
+      <Loading scope="page" caption={t`Signing in…`} />
     </StateArea>
   );
 }
@@ -195,7 +178,8 @@ function SignInErrorContent(props: {
   return (
     <StackVertical testId={Handles.authSignInFailed}>
       <StateArea outcome>
-        <ErrorState
+        <Failure
+          scope="page"
           title={t`Sign-in failed`}
           body={message() ?? t`Sign-in was cancelled or didn't finish.`}
           retry={{ label: t`Try again`, onClick: props.onRetry }}

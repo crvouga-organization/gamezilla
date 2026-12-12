@@ -4,14 +4,15 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { AvatarHero } from '@pkgs/ui-root-client-ts/avatar-hero';
 import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
   FormScreen,
   type FormScreenProps,
 } from '@pkgs/ui-root-client-ts/form-screen';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -65,7 +66,7 @@ function EditorLoading(props: {
       <Grid columns={{ base: 1, lg: 2 }} align="start" gap="lg">
         <Card>
           <AvatarHero size={HERO_SIZE}>
-            <Spinner size="lg" />
+            <Loading scope="preview" />
           </AvatarHero>
         </Card>
       </Grid>
@@ -186,12 +187,12 @@ export function AvatarEditorScreenView(
   );
   return (
     <>
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={props.confirmingDiscard}
         title={<Trans>Discard changes?</Trans>}
         message={<Trans>You have unsaved avatar changes.</Trans>}
         confirmLabel={<Trans>Discard</Trans>}
-        variant="destructive"
         onConfirm={() => props.onConfirmDiscard()}
         onCancel={() => props.onKeepEditing()}
         confirmDataSet={{ testid: Handles.profileAvatarDiscardConfirm }}

@@ -22,10 +22,15 @@ export function AccountDeviceMenuRow(
 ): JSX.Element {
   return (
     <MenuRow
-      title={<AccountDeviceListTitleText device={props.device} lines={1} />}
+      title={
+        <AccountDeviceListTitleText device={props.device} context="directory" />
+      }
       caption={
         <StackVertical>
-          <AccountDeviceListCaptionText device={props.device} lines={1} />
+          <AccountDeviceListCaptionText
+            device={props.device}
+            context="directory"
+          />
           <AccountDeviceSessionCaptionText device={props.device} />
         </StackVertical>
       }

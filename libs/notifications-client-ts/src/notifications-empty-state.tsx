@@ -1,10 +1,10 @@
 import type { NotificationFilter } from '@libs/notifications-shared-ts/notification';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import {
   ArchiveArt,
   NotificationsArt,
 } from '@pkgs/ui-root-client-ts/illustration';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
@@ -15,14 +15,16 @@ export function NotificationsEmptyState(props: {
   return (
     <Switch>
       <Match when={props.filter === 'archived'}>
-        <EmptyState
+        <Empty
+          scope="page"
           icon={ArchiveArt}
           title={<Trans>Nothing archived</Trans>}
           body={<Trans>Notifications you archive are kept here.</Trans>}
         />
       </Match>
       <Match when={props.filter === 'action_required'}>
-        <EmptyState
+        <Empty
+          scope="page"
           icon={NotificationsArt}
           title={<Trans>Nothing needs your attention</Trans>}
           body={
@@ -31,7 +33,8 @@ export function NotificationsEmptyState(props: {
         />
       </Match>
       <Match when={true}>
-        <EmptyState
+        <Empty
+          scope="page"
           icon={NotificationsArt}
           title={<Trans>You're all caught up</Trans>}
           body={

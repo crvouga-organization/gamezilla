@@ -2,8 +2,9 @@ import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history'
 import { puzzleSwipeHandlers } from '@libs/game-puzzle-shared-ts/puzzle-swipe-handlers';
 import { MoveStrip, MoveStripSlot } from '@pkgs/game-ui-client-ts/move-strip';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { PuzzleMoveNavProps } from './puzzle-move-history-nav';
@@ -61,14 +62,9 @@ export function PuzzleMoveHistory(props: PuzzleMoveHistoryProps): JSX.Element {
   return (
     <StackVertical gap="xs" paddingX="lg" testId="chess-puzzle-moves">
       <StackHorizontal align="center" justify="between" gap="sm">
-        <P
-          variant="caption"
-          tone="secondary"
-          wrap="nowrap"
-          testId="chess-puzzle-moves-label"
-        >
+        <Narrative purpose="metadata" testId="chess-puzzle-moves-label">
           <Trans>Moves</Trans>
-        </P>
+        </Narrative>
         <Show when={hasPlies()}>
           <StackHorizontal align="center" gap="xs">
             <PuzzleMoveNav side="leading" nav={props.nav} />

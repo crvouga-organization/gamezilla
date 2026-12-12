@@ -4,14 +4,15 @@ import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-vi
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import type { ScreenBaseAction } from '@pkgs/ui-root-client-ts/screen-base-types';
 import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
+import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { VirtualListPanelPlace } from '@pkgs/ui-root-client-ts/virtual-list';
@@ -68,7 +69,8 @@ const BREADCRUMBS = () => [
 function FriendsEmptyState(props: { onFindFriends: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
+    <Empty
+      scope="page"
       icon={FriendsArt}
       title={<Trans>No friends yet</Trans>}
       body={
@@ -176,14 +178,14 @@ function GroupHeading(props: {
       paddingBottom="sm"
       testId={`friends-group-${props.group}`}
     >
-      <H2 size="label" tone="secondary">
+      <Heading purpose="group">
         <Show
           when={props.group === 'playing'}
           fallback={<Trans>Everyone else</Trans>}
         >
           <Trans>Playing now</Trans>
         </Show>
-      </H2>
+      </Heading>
     </StackVertical>
   );
 }
@@ -199,10 +201,11 @@ function FriendsListPlaceholder(
       fallback={<FriendsEmptyState onFindFriends={props.onFindFriends} />}
     >
       <Match when={props.status === 'loading'}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={props.status === 'failed'}>
-        <ErrorState
+        <Failure
+          scope="page"
           title={<Trans>Your friends could not be loaded</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
           retry={{ onClick: () => props.onRetry() }}

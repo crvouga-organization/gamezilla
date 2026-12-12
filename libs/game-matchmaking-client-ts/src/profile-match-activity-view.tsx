@@ -8,12 +8,12 @@ import {
   drawRegion,
   type QueryRegion,
 } from '@pkgs/sync-engine-client-ts/query-region';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { MatchmakingArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import type { JSX } from '@solidjs/web';
@@ -60,13 +60,13 @@ function MatchActivityRow(props: {
       value={
         <Switch>
           <Match when={props.entry.result === 'won'}>
-            <Badge label={<Trans>Won</Trans>} intent="success" />
+            <Status label={<Trans>Won</Trans>} meaning="success" />
           </Match>
           <Match when={props.entry.result === 'lost'}>
-            <Badge label={<Trans>Lost</Trans>} intent="neutral" />
+            <Status label={<Trans>Lost</Trans>} meaning="neutral" />
           </Match>
           <Match when={props.entry.result === 'draw'}>
-            <Badge label={<Trans>Draw</Trans>} intent="info" />
+            <Status label={<Trans>Draw</Trans>} meaning="info" />
           </Match>
         </Switch>
       }
@@ -108,9 +108,9 @@ function MatchRecord(props: {
           when={props.state.values.recent.length > 0}
           fallback={
             <Surface kind="panel">
-              <EmptyState
+              <Empty
+                scope="section"
                 icon={MatchmakingArt}
-                variant="compact"
                 title={<Trans>No finished matches yet</Trans>}
                 body={<Trans>Find an opponent in a space to play one.</Trans>}
                 dataSet={{ testid: 'profile-match-activity-empty' }}
@@ -161,9 +161,9 @@ export function ProfileMatchActivityView(props: {
         ),
         denied: () => (
           <Surface kind="panel">
-            <EmptyState
+            <Empty
+              scope="section"
               icon={MatchmakingArt}
-              variant="compact"
               title={<Trans>Match results are unavailable</Trans>}
               body={
                 <Trans>This account can’t see match results right now.</Trans>

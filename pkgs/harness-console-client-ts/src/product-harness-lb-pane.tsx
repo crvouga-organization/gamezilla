@@ -4,12 +4,13 @@ import type {
   ProductHarnessLoadBalancerRoute,
   ProductHarnessLoadBalancerSnapshot,
 } from '@pkgs/harness-console-shared-ts/ports';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { For, Show } from 'solid-js';
 import { InspectorRow, InspectorSection } from './inspector-row';
 import { createLiveReading, subscribeWithPolling } from './live-reading';
@@ -21,14 +22,18 @@ function BalancerSummary(props: {
 }) {
   return (
     <StackHorizontal align="center" gap="sm" wrap>
-      <Badge label={props.snapshot.algorithm} intent="neutral" size="sm" />
-      <P variant="footnote" numeral>
+      <Status
+        subject="participant"
+        label={props.snapshot.algorithm}
+        meaning="neutral"
+      />
+      <Narrative purpose="measurement">
         {`${String(props.snapshot.requests)} routed`}
-      </P>
+      </Narrative>
       <Show when={props.snapshot.rejected > 0}>
-        <P variant="footnote" tone="warning" numeral>
+        <Narrative purpose="measurement" meaning="warning">
           {`${String(props.snapshot.rejected)} rejected`}
-        </P>
+        </Narrative>
       </Show>
     </StackHorizontal>
   );
@@ -53,11 +58,11 @@ function BackendRow(props: {
       trailing={
         <>
           <Show when={props.next}>
-            <Badge label="next" intent="brand" size="sm" />
+            <Status subject="participant" label="next" meaning="brand" />
           </Show>
-          <P variant="footnote" numeral>
+          <Narrative purpose="measurement">
             {`${String(props.requests)} req`}
-          </P>
+          </Narrative>
         </>
       }
     />
@@ -70,12 +75,12 @@ function RouteRow(props: { readonly route: ProductHarnessLoadBalancerRoute }) {
       secondary
       label={`${props.route.method} ${props.route.path}`}
       trailing={
-        <P
-          variant="mono"
-          tone={props.route.to === null ? 'warning' : 'secondary'}
+        <Narrative
+          purpose="identifier"
+          meaning={props.route.to === null ? 'warning' : 'inactive'}
         >
           {`${props.route.from} → ${props.route.to ?? 'none'}`}
-        </P>
+        </Narrative>
       }
     />
   );
@@ -102,8 +107,8 @@ export function ProductHarnessLoadBalancerPane(props: {
       <Show
         when={snapshot().backends.length > 0}
         fallback={
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             title="No backends"
             body="Add a server node to put an instance in the rotation."
           />

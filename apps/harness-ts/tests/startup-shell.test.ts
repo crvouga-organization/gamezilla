@@ -5,7 +5,16 @@ import { startupShellIssues } from '@pkgs/ui-root-shared-ts/startup-shell-check'
 import { inlineDocumentFragments } from '@pkgs/vite-workspace-resolver-server-ts/inline-document-fragments';
 
 const opening = inlineDocumentFragments(
-  { 'opening.css': join(import.meta.dir, '../src/opening.css') },
+  {
+    'opening.css': join(
+      import.meta.dir,
+      '../../../pkgs/ui-root-client-ts/src/harness-opening.css'
+    ),
+    'opening.html': join(
+      import.meta.dir,
+      '../../../pkgs/ui-root-client-ts/src/harness-opening.html'
+    ),
+  },
   withDocumentPalette
 );
 

@@ -8,16 +8,16 @@ import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { GameResultCard } from '@pkgs/game-ui-client-ts/game-stage-overlay';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { ArrowRightIcon, ListChecksIcon } from '@pkgs/ui-root-client-ts/icons';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import {
@@ -117,15 +117,15 @@ function RulesChangedNotice(
 ): JSX.Element {
   return (
     <Show when={props.rulesChanged}>
-      <Notice
-        tone="warning"
+      <Alert
+        severity="warning"
         dataSet={{ testid: 'content-attempt-rules-changed' }}
       >
         <Trans>
           This puzzle needs a version of the app with its rules. Your saved
           attempt stays kept; update the app to continue it.
         </Trans>
-      </Notice>
+      </Alert>
     </Show>
   );
 }
@@ -135,8 +135,8 @@ function ChangeNotSaved(props: PuzzlePackStageScreenViewProps): JSX.Element {
   return (
     <Show when={props.changeError}>
       {(error) => (
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={t`Your change was not saved`}
           body={error()}
           retry={{
@@ -153,9 +153,9 @@ function AttemptAlerts(props: PuzzlePackStageScreenViewProps): JSX.Element {
   return (
     <>
       <RulesChangedNotice {...props} />
-      <ToastStack>
+      <Alerts scope="page" lifetime="event">
         <ChangeNotSaved {...props} />
-      </ToastStack>
+      </Alerts>
     </>
   );
 }
@@ -172,23 +172,17 @@ function AttemptFacts(props: PuzzlePackStageScreenViewProps): JSX.Element {
     <>
       <Show when={props.pack}>
         {(pack) => (
-          <Badge
-            intent="neutral"
+          <Status
+            meaning="neutral"
             label={t`${pack().position} of ${pack().total}`}
             dataSet={{ testid: 'puzzle-attempt-position' }}
           />
         )}
       </Show>
       <Show when={figuresText(props) !== ''}>
-        <Text
-          variant="label"
-          tone="secondary"
-          wrap="nowrap"
-          numeral
-          testId="puzzle-attempt-status-figures"
-        >
+        <Phrase purpose="sequence" testId="puzzle-attempt-status-figures">
           {figuresText(props)}
-        </Text>
+        </Phrase>
       </Show>
       <ContentAttemptSaveStatus {...props} announceOnly />
     </>
@@ -227,15 +221,13 @@ function OpenProgress(props: PuzzlePackStageScreenViewProps): JSX.Element {
   const lead = () =>
     props.complete && !props.packComplete && props.next === undefined;
   return (
-    <Button
-      title={lead() ? t`What next` : t`Progress`}
+    <Action
+      purpose={lead() ? 'primary' : 'alternative'}
+      label={lead() ? t`What next` : t`Progress`}
       icon={ListChecksIcon}
-      intent={lead() ? 'primary' : 'neutral'}
-      variant={lead() ? 'solid' : 'outline'}
-      size="md"
       keyHint="P"
       shortcuts={PROGRESS_SHORTCUTS}
-      onClick={() => props.onOpen({ screen: 'progress' })}
+      run={() => props.onOpen({ screen: 'progress' })}
       dataSet={{
         testid: 'content-open-progress',
         complete: String(props.complete),
@@ -246,7 +238,7 @@ function OpenProgress(props: PuzzlePackStageScreenViewProps): JSX.Element {
 
 function Unopenable(props: PuzzlePackStageScreenViewProps): JSX.Element {
   return (
-    <Notice tone="error">
+    <Alert severity="error">
       <Show
         when={props.unreadable === true}
         fallback={
@@ -262,7 +254,7 @@ function Unopenable(props: PuzzlePackStageScreenViewProps): JSX.Element {
           library to choose another puzzle.
         </Trans>
       </Show>
-    </Notice>
+    </Alert>
   );
 }
 
@@ -285,13 +277,10 @@ function SolvedPrimaryAction(
       when={props.packComplete}
       fallback={props.next ?? <OpenProgress {...props} />}
     >
-      <Button
-        title={t`Next pack`}
+      <Action
+        label={t`Next pack`}
         icon={ArrowRightIcon}
-        intent="primary"
-        variant="solid"
-        size="md"
-        onClick={props.onNextPack ?? props.onReturnToLibrary}
+        run={props.onNextPack ?? props.onReturnToLibrary}
         dataSet={{ testid: 'content-next-pack' }}
       />
     </Show>
@@ -411,7 +400,8 @@ function AttemptUnavailable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <ErrorState
+    <Failure
+      scope="page"
       title={
         props.gone
           ? t`This attempt is no longer here`
@@ -489,7 +479,7 @@ export function PuzzlePackStageScreenView(
   return (
     <Switch>
       <Match when={props.status === 'loading'}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={props.denial}>
         {(denial) => (

@@ -8,11 +8,8 @@ import {
 import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Card } from '@pkgs/ui-root-client-ts/card';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import {
   ChevronRightIcon,
   CircleCheckIcon,
@@ -27,10 +24,13 @@ import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { ContentLibraryProgress } from './content-library-card';
@@ -62,14 +62,13 @@ function PackSolved(props: {
     t`${props.progress.completed} of ${props.progress.total} solved`;
   return (
     <StackVertical gap="xs">
-      <Text
-        variant="caption"
-        tone="secondary"
-        lines={1}
+      <Phrase
+        purpose="byline"
+        meaning="inactive"
         testId={props.size === 'sm' ? 'content-pack-solved' : undefined}
       >
         {label()}
-      </Text>
+      </Phrase>
       <ProgressBar
         progress={props.progress.completed / props.progress.total}
         size={props.size}
@@ -89,9 +88,7 @@ function EditionDetails(props: {
       when={props.showKind === true || props.edition.difficulty !== ''}
       fallback={
         <Show when={props.edition.description}>
-          <Text variant="caption" tone="secondary" lines={2}>
-            {props.edition.description}
-          </Text>
+          <Phrase purpose="description">{props.edition.description}</Phrase>
         </Show>
       }
     >
@@ -118,9 +115,7 @@ function EditionFacts(props: {
   return (
     <StackVertical grow gap="sm">
       <StackVertical gap="xs">
-        <Text variant="rowTitle" lines={2}>
-          {props.edition.title}
-        </Text>
+        <Phrase purpose="listing">{props.edition.title}</Phrase>
         <EditionDetails edition={props.edition} showKind={props.showKind} />
       </StackVertical>
       <Show when={progress()}>
@@ -186,7 +181,7 @@ function EditionSection(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="sm" testId={props.testid}>
-      <H2 size="label">{props.title}</H2>
+      <Heading purpose="stage">{props.title}</Heading>
       <Grid columns={PACK_COLUMNS} gap="sm">
         {props.children}
       </Grid>
@@ -229,12 +224,10 @@ function ContinuePack(props: { view: View }): JSX.Element {
             />
             <StackVertical grow gap="sm">
               <StackVertical>
-                <H2 size="subtitle">{pack().title}</H2>
+                <Heading purpose="section">{pack().title}</Heading>
                 <Show when={pack().description}>
                   {(description) => (
-                    <Text variant="caption" tone="secondary" lines={2}>
-                      {description()}
-                    </Text>
+                    <Phrase purpose="description">{description()}</Phrase>
                   )}
                 </Show>
               </StackVertical>
@@ -243,8 +236,9 @@ function ContinuePack(props: { view: View }): JSX.Element {
               </Show>
             </StackVertical>
           </StackHorizontal>
-          <Button
-            title={
+          <Action
+            scope="step"
+            label={
               (pack().progress?.completed ?? 0) > 0 ? (
                 <Trans>Continue</Trans>
               ) : (
@@ -252,9 +246,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
               )
             }
             icon={PlayIcon}
-            size="lg"
-            fullWidth
-            onClick={() => props.view.onOpenEdition(pack().id)}
+            run={() => props.view.onOpenEdition(pack().id)}
             dataSet={{ testid: 'content-pack-continue' }}
           />
         </Card>
@@ -317,7 +309,8 @@ function PublishedPacks(props: { view: View }): JSX.Element {
         </EditionSection>
       </Show>
       <Show when={nothingToShow()}>
-        <EmptyState
+        <Empty
+          scope="page"
           icon={BooksArt}
           title={t`No published puzzles yet`}
           body={t`Puzzles and packs other people publish appear here.`}
@@ -396,7 +389,7 @@ function CreateRow(props: { view: View; kind: ContentKind }): JSX.Element {
       hideChevron
       trailing={
         <Show when={mine()} fallback={<PlusIcon size="md" />}>
-          <Spinner size="sm" label={t`Creating…`} />
+          <Loading scope="operation" label={t`Creating…`} />
         </Show>
       }
       disabled={creating(props.view)}

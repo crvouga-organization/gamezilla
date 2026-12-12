@@ -14,12 +14,13 @@ import {
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ArrowLeftIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
@@ -86,7 +87,7 @@ function ShownPosition(props: GameReplayScreenViewProps): JSX.Element {
       testId="game-history-review-move"
       dataSet={{ 'shown-position': props.position, ply: String(props.ply) }}
     >
-      <P variant="label">
+      <Narrative purpose="label">
         <Show when={last() > 0} fallback={<Trans>No moves were played</Trans>}>
           <Show when={props.ply > 0} fallback={<Trans>Start</Trans>}>
             <Trans>
@@ -94,12 +95,12 @@ function ShownPosition(props: GameReplayScreenViewProps): JSX.Element {
             </Trans>
           </Show>
         </Show>
-      </P>
+      </Narrative>
       <Show when={last() > 0}>
         <Show
           when={props.ply > 0 && props.ply < last()}
           fallback={
-            <P variant="caption" tone="secondary">
+            <Narrative purpose="metadata">
               <Show when={props.ply > 0} fallback={<Trans>No moves yet</Trans>}>
                 <Show
                   when={props.outcome}
@@ -108,7 +109,7 @@ function ShownPosition(props: GameReplayScreenViewProps): JSX.Element {
                   {(outcome) => <ReplayOutcome outcome={outcome()} />}
                 </Show>
               </Show>
-            </P>
+            </Narrative>
           }
         >
           <ShownMove {...props} />
@@ -127,10 +128,10 @@ function ShownMove(props: GameReplayScreenViewProps): JSX.Element {
           <GameSeatSwatch look={look()} label={move()?.sideLabel ?? ''} />
         )}
       </Show>
-      <P variant="caption" tone="secondary">
+      <Narrative purpose="metadata">
         <Show when={props.moveHeading !== ''}>{props.moveHeading} </Show>
         {move()?.label}
-      </P>
+      </Narrative>
     </StackHorizontal>
   );
 }
@@ -276,7 +277,7 @@ function ReplaySeat(
       }
       tags={
         <Show when={won()}>
-          <Badge intent="success" label={<Trans>Winner</Trans>} />
+          <Status meaning="success" label={<Trans>Winner</Trans>} />
         </Show>
       }
     />
@@ -340,13 +341,12 @@ export function GameReplayScreenView(
       actions={
         <StackHorizontal align="center" gap="xs">
           <ReplayPracticeButton {...props} />
-          <Button
-            title={<Trans>All games</Trans>}
-            size="sm"
-            variant="outline"
-            intent="neutral"
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>All games</Trans>}
             icon={ArrowLeftIcon}
-            onClick={() => props.onBack()}
+            run={() => props.onBack()}
             dataSet={{ testid: 'game-history-review-back-to-list' }}
           />
         </StackHorizontal>
@@ -375,10 +375,10 @@ export function GameReplayScreenView(
 function ReplayPracticeButton(props: GameReplayScreenViewProps): JSX.Element {
   return (
     <Show when={props.onStudy && props.moves.length > 0}>
-      <Button
-        size="sm"
-        title={<Trans>Practice</Trans>}
-        onClick={() => props.onStudy?.()}
+      <Action
+        scope="item"
+        label={<Trans>Practice</Trans>}
+        run={() => props.onStudy?.()}
         dataSet={{ testid: 'game-history-practice' }}
       />
     </Show>

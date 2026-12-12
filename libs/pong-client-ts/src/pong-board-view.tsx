@@ -18,13 +18,14 @@ import {
   requireTwoPlayerSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useOptionalRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import {
   createMediaQuery,
   useHoverCapable,
 } from '@pkgs/ui-root-client-ts/media-query';
 import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -152,19 +153,19 @@ function CourtSummary(props: {
   );
   return (
     <VisuallyHidden>
-      <Text
-        variant="inherit"
-        aria-hidden={!live()}
+      <Phrase
+        purpose="citation"
+        repeated={!live()}
         testId={live() ? `${props.testId}-status` : undefined}
       >
         {t`Keep the ball in play.`}
-      </Text>
-      <Text variant="inherit" testId={`${props.testId}-score-left`}>
+      </Phrase>
+      <Phrase purpose="citation" testId={`${props.testId}-score-left`}>
         {t`Left ${props.score.left}`}
-      </Text>{' '}
-      <Text variant="inherit" testId={`${props.testId}-score-right`}>
+      </Phrase>{' '}
+      <Phrase purpose="citation" testId={`${props.testId}-score-right`}>
         {t`Right ${props.score.right}`}
-      </Text>
+      </Phrase>
     </VisuallyHidden>
   );
 }
@@ -182,9 +183,9 @@ function CourtHint(props: {
   const shared = () => (props.board.simulation?.sides.length ?? 0) > 1;
   return (
     <VisuallyHidden id={props.id}>
-      <Text variant="inherit" testId={`${props.board.testId}-target`}>
+      <Phrase purpose="citation" testId={`${props.board.testId}-target`}>
         {deuce() ? t`Win by two from ${target()}` : t`First to ${target()}`}
-      </Text>
+      </Phrase>
       {' · '}
       <Show
         when={!props.board.simulation?.stale && !props.board.simulation?.paused}
@@ -546,8 +547,8 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
 function PongUnreadable(props: { readonly retry: () => void }): JSX.Element {
   const router = useOptionalRouter();
   return (
-    <ErrorState
-      variant="compact"
+    <Failure
+      scope="section"
       title={t`Pong could not be opened`}
       body={t`Return to your spaces to choose a game. If you're playing, resigning ends this one.`}
       retry={{

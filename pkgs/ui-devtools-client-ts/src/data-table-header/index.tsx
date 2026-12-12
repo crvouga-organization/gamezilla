@@ -4,7 +4,7 @@ import type {
   DataTableColumn,
   DataTableOrderDir,
 } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
+import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
@@ -47,11 +47,12 @@ export function DataTableHeader<T>(props: {
                 class="box items-center justify-center"
                 style={{ width: cssPx(DATA_TABLE_SELECTION_COL_WIDTH) }}
               >
-                <Checkbox
-                  checked={selection().checked}
-                  indeterminate={selection().indeterminate}
-                  onToggle={selection().onToggle}
-                  aria-label={t`Select all rows on this page`}
+                <Flag
+                  purpose="membership"
+                  value={selection().checked}
+                  partial={selection().indeterminate}
+                  change={selection().onToggle}
+                  accessibleName={t`Select all rows on this page`}
                 />
               </div>
             </th>

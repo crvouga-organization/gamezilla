@@ -1,7 +1,6 @@
 import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
 import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
 import {
   ChevronDownIcon,
@@ -13,12 +12,14 @@ import {
 import { PuzzleArt, SearchArt } from '@pkgs/ui-root-client-ts/illustration';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
@@ -108,14 +109,9 @@ export function ContentPackItemRow(
   return (
     <MenuRow
       leading={
-        <Text
-          variant="label"
-          tone="secondary"
-          numeral
-          testId={`content-pack-position-${props.id}`}
-        >
+        <Phrase purpose="sequence" testId={`content-pack-position-${props.id}`}>
           {String(props.position)}
-        </Text>
+        </Phrase>
       }
       title={props.title}
       caption={props.caption || undefined}
@@ -185,9 +181,9 @@ function CandidateRow(
 function NoCandidates(props: { readonly searching: boolean }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
+    <Empty
+      scope="section"
       icon={props.searching ? SearchArt : PuzzleArt}
-      variant="compact"
       title={
         props.searching
           ? t`No matching puzzles.`
@@ -214,12 +210,12 @@ function Candidates(props: ContentPackEditorViewProps): JSX.Element {
   });
   return (
     <StackVertical gap="sm">
-      <TextInput
+      <Field
+        meaning="search"
         label={t`Find a published puzzle`}
-        type="search"
         placeholder={t`Search by title`}
         value={query()}
-        onChangeText={setQuery}
+        onEdit={setQuery}
       />
       <ScrollView
         maxHeight="md"
@@ -288,12 +284,12 @@ function PackOrder(props: ContentPackEditorViewProps): JSX.Element {
     <Show
       when={props.readable}
       fallback={
-        <Notice tone="error">
+        <Alert severity="error">
           <Trans>
             This pack cannot be read. Choose one of its draft copies to
             continue.
           </Trans>
-        </Notice>
+        </Alert>
       }
     >
       <MenuSection
@@ -304,9 +300,9 @@ function PackOrder(props: ContentPackEditorViewProps): JSX.Element {
         <Show
           when={props.count > 0}
           fallback={
-            <EmptyState
+            <Empty
+              scope="section"
               icon={PuzzleArt}
-              variant="compact"
               title={<Trans>No puzzles yet</Trans>}
               body={
                 <Trans>Add a published puzzle or create a new draft.</Trans>

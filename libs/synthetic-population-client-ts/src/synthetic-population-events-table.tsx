@@ -10,10 +10,12 @@ import {
   ModalButton,
   ModalFooter,
 } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useMomentLabel } from './synthetic-user-labels';
@@ -33,11 +35,11 @@ function EventDetail(props: {
   const { t } = useLingui();
   const moment = useMomentLabel();
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="details"
       visible={props.event !== null}
       onClose={() => props.onClose()}
       title={props.event?.event}
-      size="large"
     >
       <Show when={props.event} keyed>
         {(event) => {
@@ -46,8 +48,8 @@ function EventDetail(props: {
           return (
             <ModalBody>
               <StackVertical gap="sm">
-                <P variant="caption">{t`Recorded ${at}`}</P>
-                <P variant="caption">{t`Correlation ${correlation}`}</P>
+                <Narrative purpose="annotation">{t`Recorded ${at}`}</Narrative>
+                <Narrative purpose="annotation">{t`Correlation ${correlation}`}</Narrative>
                 <CodeBlock wrap testId="synthetic-population-event-context">
                   {JSON.stringify(event.context, null, 2)}
                 </CodeBlock>
@@ -62,7 +64,7 @@ function EventDetail(props: {
           onClick={() => props.onClose()}
         />
       </ModalFooter>
-    </ResponsiveSurface>
+    </Surface>
   );
 }
 
@@ -75,7 +77,7 @@ function useEventColumns(): () => readonly TableColumn<SyntheticPopulationEventV
       header: t`Event`,
       primary: true,
       sortValue: (event) => event.event,
-      render: (event) => <P variant="rowTitle">{event.event}</P>,
+      render: (event) => <Narrative purpose="record">{event.event}</Narrative>,
     },
     {
       key: 'when',

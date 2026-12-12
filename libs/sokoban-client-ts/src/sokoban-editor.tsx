@@ -19,11 +19,13 @@ import {
   WarehouseCanvas,
   WarehouseWorkshop,
 } from '@pkgs/sokoban-board-client-ts/workshop';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -120,40 +122,44 @@ function Feedback(props: { editor: Editor; board: SokobanBoard }) {
     <>
       <Show when={props.editor.refusal()}>
         {(refused) => (
-          <Notice
-            tone="warning"
+          <Alert
+            severity="warning"
             dataSet={{ testid: 'sokoban-edit-refusal', code: refused().code }}
           >
             {words.refusal(refused().code, refused().message)}
-          </Notice>
+          </Alert>
         )}
       </Show>
       <Show when={removed().length > 0}>
-        <Notice
+        <Alert
+          severity="neutral"
           dataSet={{ testid: 'sokoban-removed', removed: removed().join(',') }}
         >
           {t`The smaller board removed: ${removed().join(', ')}.`}
-        </Notice>
+        </Alert>
       </Show>
       <Show
         when={corrections().length > 0}
         fallback={
-          <Notice dataSet={{ testid: 'sokoban-ready' }}>
+          <Alert severity="neutral" dataSet={{ testid: 'sokoban-ready' }}>
             <Trans>Nothing to correct. Playtest the board to prove it.</Trans>
-          </Notice>
+          </Alert>
         }
       >
-        <Notice tone="warning" dataSet={{ testid: 'sokoban-corrections' }}>
+        <Alert severity="warning" dataSet={{ testid: 'sokoban-corrections' }}>
           <StackVertical gap="xs">
             <For each={corrections()}>
               {(issue) => (
-                <P dataSet={{ testid: `sokoban-correction-${issue.code}` }}>
+                <Narrative
+                  purpose="body"
+                  dataSet={{ testid: `sokoban-correction-${issue.code}` }}
+                >
                   {words.refusal(issue.code, issue.message)}
-                </P>
+                </Narrative>
               )}
             </For>
           </StackVertical>
-        </Notice>
+        </Alert>
       </Show>
     </>
   );
@@ -209,19 +215,18 @@ function UnreadableDraft(props: {
   const { t } = useLingui();
   return (
     <StackVertical gap="sm" align="start">
-      <Notice tone="error">
+      <Alert severity="error">
         <Trans>
           This draft cannot be opened. Choose an earlier saved copy to keep
           editing.
         </Trans>
-      </Notice>
+      </Alert>
       <Show when={props.onChooseCopy}>
         {(choose) => (
-          <Button
-            title={t`Choose a saved copy`}
-            intent="neutral"
-            variant="outline"
-            onClick={() => choose()()}
+          <Action
+            purpose="alternative"
+            label={t`Choose a saved copy`}
+            run={() => choose()()}
             dataSet={{ testid: 'sokoban-editor-choose-copy' }}
           />
         )}

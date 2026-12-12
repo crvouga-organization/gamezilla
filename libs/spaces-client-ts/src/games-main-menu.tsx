@@ -10,10 +10,11 @@ import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscrip
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -86,9 +87,9 @@ function gameModes(
 
 function HostChoosesNotice(): JSX.Element {
   return (
-    <Text variant="caption" testId={Handles.spaceHostChoosesGame}>
+    <Phrase purpose="annotation" testId={Handles.spaceHostChoosesGame}>
       <Trans>The host picks the game for this space.</Trans>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -114,7 +115,8 @@ function OfflineGameDownloadFallback(props: {
       <Show when={props.canSelectGame}>
         <DefineBackButton onPress={backToGames} label={t`Games`} />
       </Show>
-      <ErrorState
+      <Failure
+        scope="page"
         icon={WifiOffIcon}
         title={t`Couldn’t open ${props.gameTitle}`}
         body={t`Connect to the internet to download this screen, then try again. Anything already saved on this device is kept.`}

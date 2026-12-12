@@ -10,8 +10,9 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -151,7 +152,7 @@ function DrawRows(
           }
           trailing={
             props.draw.sending() ? (
-              <Spinner size="sm" label={t`Sending`} />
+              <Loading scope="operation" label={t`Sending`} />
             ) : undefined
           }
           hideChevron
@@ -197,11 +198,11 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
   const reviewable = () =>
     props.stage === 'playing' && props.game.moves !== null;
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="commands"
       visible
       onClose={() => props.onClose()}
       title={<Trans>Game menu</Trans>}
-      size="small"
       closeDataSet={{ testid: 'multiplayer-commands-close' }}
       dataSet={{ screen: 'matchmaking-stage-menu' }}
     >
@@ -234,6 +235,6 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
         </Show>
         <LeaveRows {...props} busy={draw.sending()} />
       </StackVertical>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

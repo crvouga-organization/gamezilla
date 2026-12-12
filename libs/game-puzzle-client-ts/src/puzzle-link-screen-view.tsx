@@ -3,10 +3,10 @@ import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-vi
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -38,13 +38,16 @@ export function PuzzleLinkScreenView(
       dataSet={{ testid: Handles.chessPuzzleLinkScreen }}
     >
       <Switch
-        fallback={<LoadingState caption={<Trans>Opening puzzle…</Trans>} />}
+        fallback={
+          <Loading scope="page" caption={<Trans>Opening puzzle…</Trans>} />
+        }
       >
         <Match when={props.status === 'denied' && props.denial} keyed>
           {(denial) => <DenialSurfaceView denial={denial} />}
         </Match>
         <Match when={props.status === 'offline'}>
-          <EmptyState
+          <Empty
+            scope="page"
             icon={WifiOffIcon}
             title={<Trans>You're offline</Trans>}
             body={
@@ -58,7 +61,8 @@ export function PuzzleLinkScreenView(
           />
         </Match>
         <Match when={props.status === 'unavailable'}>
-          <EmptyState
+          <Empty
+            scope="page"
             icon={PuzzleArt}
             title={<Trans>This puzzle is no longer available</Trans>}
             body={

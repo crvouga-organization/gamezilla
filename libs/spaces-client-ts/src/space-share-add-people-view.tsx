@@ -1,9 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { ComboboxOption } from '@pkgs/ui-root-shared-ts/combobox-types';
 import type { JSX } from '@solidjs/web';
 import { children, createMemo, Match, Show, Switch } from 'solid-js';
@@ -43,17 +44,16 @@ function AdditionFailed(props: {
   return (
     <StackHorizontal align="center" gap="sm" testId={Handles.spaceAddFailed}>
       <StackVertical grow shrink>
-        <P variant="caption" tone="destructive">
+        <Narrative purpose="annotation" meaning="failure">
           <Trans>Couldn't add {props.outcome.name}.</Trans>{' '}
           {props.outcome.reason}
-        </P>
+        </Narrative>
       </StackVertical>
-      <Button
-        onClick={() => props.onRetry()}
-        size="sm"
-        intent="neutral"
-        variant="outline"
-        title={<Trans>Try again</Trans>}
+      <Action
+        scope="item"
+        purpose="alternative"
+        run={() => props.onRetry()}
+        label={<Trans>Try again</Trans>}
         dataSet={{ testid: Handles.spaceAddRetry }}
       />
     </StackHorizontal>
@@ -75,25 +75,25 @@ function AdditionStatus(
     <StackVertical role="status">
       <Switch
         fallback={
-          <P variant="caption">
+          <Narrative purpose="annotation">
             <Trans>
               People you add find this space in Spaces, under Shared with you.
             </Trans>
-          </P>
+          </Narrative>
         }
       >
         <Match when={added()}>
           {(outcome) => (
-            <P
-              variant="caption"
-              tone="success"
+            <Narrative
+              purpose="annotation"
+              meaning="success"
               dataSet={{ testid: Handles.spaceAddSuccess }}
             >
               <Trans>
                 {outcome().name} added. They'll find this space in Spaces, under
                 Shared with you.
               </Trans>
-            </P>
+            </Narrative>
           )}
         </Match>
         <Match when={failed()}>

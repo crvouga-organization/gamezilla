@@ -3,10 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./src/report-entry.ts",
+    "./src/browser-entry.ts",
+    "./src/workspace-entry.ts"
   ],
   "type": "module",
   "exports": {
+    "./private-*": null,
+    "./semantic-application": "./src/semantic-application.tsx",
+    "./semantic-preview": "./src/semantic-preview.tsx",
+    "./semantic-action": "./src/semantic-action.tsx",
+    "./semantic-content": "./src/semantic-content.tsx",
+    "./semantic-identity": "./src/semantic-identity.tsx",
+    "./semantic-field": "./src/semantic-field.tsx",
+    "./semantic-selection": "./src/semantic-selection.tsx",
+    "./semantic-alert": "./src/semantic-alert.tsx",
+    "./semantic-confirmation": "./src/semantic-confirmation.tsx",
+    "./semantic-state": "./src/semantic-state.tsx",
+    "./semantic-status": "./src/semantic-status.tsx",
+    "./semantic-surface": "./src/semantic-surface.tsx",
+    "./semantic-value": "./src/semantic-value.tsx",
     "./fixtures/*": [
       "./storybook/fixtures/*.tsx",
       "./storybook/fixtures/*.ts"
@@ -28,6 +45,7 @@
     "tokens:verify": "bun run scripts/generate-tokens-css.ts --check"
   },
   "dependencies": {
+    "@crvouga/mockingbird-ui": "catalog:",
     "@fontsource-variable/fredoka": "catalog:",
     "@fontsource-variable/nunito-sans": "catalog:",
     "@lingui/core": "catalog:",
@@ -42,6 +60,7 @@
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/solid-context-client-ts": "workspace:*",
+    "@pkgs/tailwind-shared-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",

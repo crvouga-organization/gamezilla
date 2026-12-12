@@ -4,7 +4,8 @@ import {
   ModalButton,
   ModalFooter,
 } from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { DenialView } from './denial-surface-view';
@@ -27,13 +28,11 @@ export function DenialModalView(props: DenialModalViewProps): JSX.Element {
   const testId = (): string =>
     props.denial.dataSet['testid'] ?? 'permission-denial';
   return (
-    <ResponsiveSurface
-      kind="alert"
+    <Surface
+      purpose="denial"
       visible={props.visible}
       onClose={() => props.onDismiss()}
       title={props.denial.title}
-      presentation="modal"
-      size="small"
       dataSet={{ component: 'DenialModal', ...props.denial.dataSet }}
     >
       <ModalBody message={props.denial.body} />
@@ -57,6 +56,6 @@ export function DenialModalView(props: DenialModalViewProps): JSX.Element {
           dataSet={{ testid: `${testId()}-dismiss` }}
         />
       </ModalFooter>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

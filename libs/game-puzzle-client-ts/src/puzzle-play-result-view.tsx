@@ -3,12 +3,12 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { ArrowRightIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Heading, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -26,9 +26,9 @@ function ResultTitle(props: PuzzleStageScreenViewProps): JSX.Element {
         <Trans>Attempt recorded as failed</Trans>
       </Match>
       <Match when={props.status === 'solved'}>
-        <Text variant="inherit" tone="reward">
+        <Phrase purpose="citation" meaning="reward">
           <Trans>Puzzle solved!</Trans>
-        </Text>
+        </Phrase>
       </Match>
       <Match when={props.status === 'revealed'}>
         <Trans>Solution shown</Trans>
@@ -79,7 +79,7 @@ function ResultFacts(props: PuzzleStageScreenViewProps): JSX.Element {
           testId={Handles.chessPuzzleFeedPuzzleThemes}
         >
           <For each={props.result.themes}>
-            {(theme) => <Badge intent="neutral" label={themeLabel(theme)} />}
+            {(theme) => <Status meaning="neutral" label={themeLabel(theme)} />}
           </For>
         </StackHorizontal>
       </Show>
@@ -99,28 +99,24 @@ function ResultLeadSecondary(
       when={props.retryLeads}
       fallback={
         <Show when={props.offersRetry}>
-          <Button
-            title={<Trans>Retry</Trans>}
+          <Action
+            scope="command"
+            purpose="alternative"
+            label={<Trans>Retry</Trans>}
             icon={RotateCcwIcon}
-            intent="neutral"
-            variant="outline"
-            size="sm"
-            flex="content"
-            onClick={() => props.onRetry()}
+            run={() => props.onRetry()}
             dataSet={{ testid: Handles.chessPuzzleActionRetry }}
           />
         </Show>
       }
     >
       <Show when={props.offersNext}>
-        <Button
-          title={<Trans>Next</Trans>}
+        <Action
+          scope="command"
+          purpose="alternative"
+          label={<Trans>Next</Trans>}
           icon={ArrowRightIcon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
-          onClick={() => props.onNext()}
+          run={() => props.onNext()}
           dataSet={{ testid: Handles.chessPuzzleSummaryNext }}
         />
       </Show>
@@ -187,23 +183,21 @@ function WideResultCommand(
       when={props.retryLeads}
       fallback={
         <Show when={props.offersNext}>
-          <Button
-            title={<Trans>Next puzzle</Trans>}
-            size="md"
-            fullWidth
+          <Action
+            scope="step"
+            label={<Trans>Next puzzle</Trans>}
             icon={ArrowRightIcon}
-            onClick={() => props.onNext()}
+            run={() => props.onNext()}
             dataSet={{ testid: Handles.chessPuzzleSummaryNext }}
           />
         </Show>
       }
     >
-      <Button
-        title={<Trans>Retry</Trans>}
-        size="md"
-        fullWidth
+      <Action
+        scope="step"
+        label={<Trans>Retry</Trans>}
         icon={RotateCcwIcon}
-        onClick={() => props.onRetry()}
+        run={() => props.onRetry()}
         dataSet={{ testid: Handles.chessPuzzleActionRetry }}
       />
     </Show>
@@ -250,9 +244,9 @@ export function PuzzleResultSummary(
       dataSet={{ testid: Handles.chessPuzzleSummary, outcome: props.status }}
     >
       <VisuallyHidden>
-        <H2 size="heading">
+        <Heading purpose="topic">
           <ResultTitle {...props} />
-        </H2>
+        </Heading>
       </VisuallyHidden>
       <VisuallyHidden>
         <ResultCaption {...props} />

@@ -1,6 +1,7 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 
 export function useActivityLabel(): (activity: string) => string {
@@ -34,10 +35,10 @@ export function useMomentLabel(): (at: string | number) => string {
 export function AvailabilityBadge(props: { paused: boolean }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Badge
+    <Status
+      subject="participant"
       label={props.paused ? t`Paused` : t`Available`}
-      intent={props.paused ? 'warning' : 'success'}
-      size="sm"
+      meaning={props.paused ? 'warning' : 'success'}
     />
   );
 }

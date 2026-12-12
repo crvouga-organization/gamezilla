@@ -70,6 +70,7 @@ import {
 } from './p10-config-policy';
 import { p10Violations } from './p10-lint';
 import { packageBoundaryViolations } from './package-boundaries';
+import { contractViolations } from './semantic-boundary';
 import { spawnedCliViolations } from './spawned-clis';
 import { swiftFormatOk } from './swift-format';
 import {
@@ -307,6 +308,11 @@ function sourceRules(input: PackageInput): boolean[] {
         files: pkgFiles,
         specDomains: manifest.specDomains ?? [],
       })
+    ),
+    clean(
+      pkg,
+      'Use semantic contracts without forwarding or presentation props',
+      contractViolations(pkg, [...modules, ...stylesheets])
     ),
     designVocabularyOk(pkg, [...sources, ...stylesheets]),
     platformBoundaryOk(pkg, sources),

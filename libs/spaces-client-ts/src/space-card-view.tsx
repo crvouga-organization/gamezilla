@@ -3,11 +3,15 @@ import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { CurrentBadge, LiveBadge } from '@pkgs/ui-root-client-ts/badge';
 import { NameText } from '@pkgs/ui-root-client-ts/name-text';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  CurrentBadge,
+  LiveBadge,
+} from '@pkgs/ui-root-client-ts/semantic-status';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+
 import { dynamic, type JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
@@ -79,14 +83,8 @@ export function SpaceSummaryView(props: {
           size="lg"
         />
         <StackVertical grow>
-          <Text variant="bodyBold" lines={1}>
-            {props.space.title}
-          </Text>
-          <SpacePersonName
-            person={props.space.host}
-            variant="caption"
-            lines={1}
-          />
+          <Phrase purpose="item">{props.space.title}</Phrase>
+          <SpacePersonName person={props.space.host} purpose="author" />
         </StackVertical>
       </StackHorizontal>
       <SpaceBadgeView badge={props.space.badge} />
@@ -105,20 +103,20 @@ function SpaceGuestNames(props: {
   return (
     <StackHorizontal align="center" gap="xs">
       <StackVertical shrink>
-        <P variant="caption" lines={1}>
+        <Narrative purpose="byline">
           <For keyed={false} each={named()}>
             {(guest, index) => (
               <>
                 {index > 0 ? ', ' : null}
-                <SpacePersonName person={guest()} variant="caption" />
+                <SpacePersonName person={guest()} purpose="guest" />
               </>
             )}
           </For>
-        </P>
+        </Narrative>
       </StackVertical>
       <Show when={more() > 0}>
         <StackVertical>
-          <P variant="caption">{t`+${more()} more`}</P>
+          <Narrative purpose="annotation">{t`+${more()} more`}</Narrative>
         </StackVertical>
       </Show>
     </StackHorizontal>
@@ -141,7 +139,7 @@ export function SpaceGuestsView(props: {
   return (
     <Show when={props.guests.length > 0}>
       <StackVertical gap="sm">
-        <P variant="caption">{count()}</P>
+        <Narrative purpose="annotation">{count()}</Narrative>
         <AvatarGroup
           size={GUEST_AVATAR_SIZE}
           maxVisible={GUEST_AVATAR_MAX_VISIBLE}
@@ -260,9 +258,9 @@ function SpaceCardGuests(props: {
         </AvatarGroup>
       </Match>
       <Match when={props.space.hostHere}>
-        <P variant="caption" lines={1}>
+        <Narrative purpose="byline">
           <Trans>No one else here</Trans>
-        </P>
+        </Narrative>
       </Match>
     </Switch>
   );
@@ -274,9 +272,9 @@ function SpaceCardMetaLine(props: {
   return (
     <StackHorizontal wrap align="center" justify="between" gap="xs">
       <StackVertical shrink>
-        <P variant="caption" lines={1}>
+        <Narrative purpose="byline">
           <SpaceHostPhrase space={props.space} oneLine />
-        </P>
+        </Narrative>
       </StackVertical>
       <SpaceCardGuests space={props.space} />
     </StackHorizontal>
@@ -340,11 +338,11 @@ export function SpaceCardActionLabel(props: {
   readonly action: SpaceCardAction;
 }): JSX.Element {
   return (
-    <Text variant="rowTitle" tone="tint">
+    <Phrase purpose="item" meaning="active">
       <Show when={props.action === 'open'} fallback={<Trans>Join</Trans>}>
         <Trans>Open</Trans>
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -397,9 +395,7 @@ export function SpaceCardView(props: {
           <StackVertical grow shrink gap="xs">
             <StackHorizontal align="center" justify="between" gap="sm">
               <StackVertical shrink>
-                <Text variant="rowTitle" lines={2}>
-                  {props.space.title}
-                </Text>
+                <Phrase purpose="listing">{props.space.title}</Phrase>
               </StackVertical>
               <StackHorizontal>
                 <SpaceCardActionLabel action={spaceCardAction(props.space)} />

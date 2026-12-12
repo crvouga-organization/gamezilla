@@ -13,8 +13,9 @@ import {
   BattleshipWholeBoard,
 } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
 import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -219,19 +220,17 @@ export function RoundHint(props: {
       .map((power) => marks[power] + ' ' + label(power))
       .join('  ');
   return (
-    <P
-      variant="caption"
-      role="status"
-      dataSet={{ 'battleship-rounds': 'true' }}
-      align="center"
-      aria-live="polite"
+    <Narrative
+      purpose="guidance"
+      update="event"
       testId={`${props.testId}-patterns`}
+      dataSet={{ 'battleship-rounds': 'true' }}
     >
       {props.anchor
         ? t`${props.anchor.toUpperCase()} · ◎ Single`
         : t`Tap a center`}{' '}
       · {left()}
-    </P>
+    </Narrative>
   );
 }
 

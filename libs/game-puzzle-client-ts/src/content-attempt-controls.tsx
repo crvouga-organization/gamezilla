@@ -1,11 +1,11 @@
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   LightbulbIcon,
   RedoIcon,
   UndoIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
 import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -24,17 +24,15 @@ const HINT_SHORTCUTS = ['h'] as const;
 function HintButton(props: { hint: ContentAttemptHint }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Hint`}
+    <Action
+      purpose="alternative"
+      label={t`Hint`}
       icon={LightbulbIcon}
-      intent="neutral"
-      variant="outline"
-      size="md"
       keyHint="H"
       shortcuts={HINT_SHORTCUTS}
-      aria-keyshortcuts="H"
+      shortcutDescription="H"
       disabled={props.hint.disabled()}
-      onClick={() => props.hint.run()}
+      run={() => props.hint.run()}
       dataSet={{ testid: 'content-hint' }}
     />
   );
@@ -58,32 +56,28 @@ export function ContentAttemptControls(props: {
   return (
     <StackHorizontal gap="sm" wrap shrink>
       <Show when={game.content.history === 'snapshots'}>
-        <Button
-          title={t`Undo`}
+        <Action
+          purpose="alternative"
+          label={t`Undo`}
           icon={UndoIcon}
-          intent="neutral"
-          variant="outline"
-          size="md"
           keyHint="Z"
           shortcuts={UNDO_SHORTCUTS}
           shortcutRepeat
-          aria-keyshortcuts="Z U Control+Z Meta+Z"
+          shortcutDescription="Z U Control+Z Meta+Z"
           disabled={locked() || !props.progress?.canUndo}
-          onClick={() => props.writer.execute({ kind: 'undo' })}
+          run={() => props.writer.execute({ kind: 'undo' })}
           dataSet={{ testid: 'content-undo' }}
         />
-        <Button
-          title={t`Redo`}
+        <Action
+          purpose="alternative"
+          label={t`Redo`}
           icon={RedoIcon}
-          intent="neutral"
-          variant="outline"
-          size="md"
           keyHint="Y"
           shortcuts={REDO_SHORTCUTS}
           shortcutRepeat
-          aria-keyshortcuts="Y Shift+Z Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
+          shortcutDescription="Y Shift+Z Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
           disabled={locked() || !props.progress?.canRedo}
-          onClick={() => props.writer.execute({ kind: 'redo' })}
+          run={() => props.writer.execute({ kind: 'redo' })}
           dataSet={{ testid: 'content-redo' }}
         />
       </Show>

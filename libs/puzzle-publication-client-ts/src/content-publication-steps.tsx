@@ -1,16 +1,17 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
   StepTrack,
   type StepTrackStep,
 } from '@pkgs/ui-root-client-ts/step-track';
-import { P } from '@pkgs/ui-root-client-ts/text';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { ContentStatusChip } from './content-chips';
-import { useLeadFace } from './lead-face';
 
 export type PublicationStep = 'puzzles' | 'playtest' | 'validate' | 'publish';
 
@@ -110,27 +111,23 @@ function NextLine(props: PublicationStepsProps): JSX.Element {
   };
   return (
     <Show when={line() !== ''}>
-      <P
-        variant="caption"
-        tone="secondary"
+      <Narrative
+        purpose="metadata"
         dataSet={{ testid: 'content-publication-status' }}
       >
         {line()}
-      </P>
+      </Narrative>
     </Show>
   );
 }
 
 function OpenWaiting(props: PublicationStepsProps): JSX.Element {
   const { t } = useLingui();
-  const face = useLeadFace();
   return (
-    <Button
-      title={t`Finish ${props.waitingOn[0] ?? ''}`}
-      intent="primary"
-      variant="solid"
-      {...face()}
-      onClick={() => props.onOpenWaiting?.()}
+    <Action
+      scope="workflow"
+      label={t`Finish ${props.waitingOn[0] ?? ''}`}
+      run={() => props.onOpenWaiting?.()}
       dataSet={{ testid: 'content-open-waiting' }}
     />
   );
@@ -179,19 +176,16 @@ function FixLead(props: {
   onFix: (where: 'details' | 'board') => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const face = useLeadFace();
   const title = () => {
     if (props.where === 'details') return t`Edit details`;
     if (props.kind === 'pack') return t`Edit puzzles`;
     return props.unplayable ? t`Fix the board` : t`Edit board`;
   };
   return (
-    <Button
-      title={title()}
-      intent="primary"
-      variant="solid"
-      {...face()}
-      onClick={() => props.onFix(props.where)}
+    <Action
+      scope="workflow"
+      label={title()}
+      run={() => props.onFix(props.where)}
       dataSet={{ testid: `content-author-fix-${props.where}` }}
     />
   );
@@ -266,13 +260,12 @@ function ProgressStatus(props: {
       <Show
         when={props.progress?.complete}
         fallback={
-          <P
-            variant="caption"
-            tone="secondary"
+          <Narrative
+            purpose="metadata"
             dataSet={{ testid: 'content-publication-status' }}
           >
             {props.progress?.label}
-          </P>
+          </Narrative>
         }
       >
         <StackHorizontal
