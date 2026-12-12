@@ -365,6 +365,7 @@ async function seekFromFindingAnOpponent(
     (await openMultiplayerPlace(s, actor, 'home')) !== 'unreachable'
   ) {
     await forgetMultiplayerReply(s, actor);
+    if (await isFindOfflineBlocked(ui)) return;
     await ui.get('multiplayer-find').tap();
     await s.session.waitForIdle();
     return;
@@ -381,8 +382,18 @@ async function seekFromFindingAnOpponent(
   }
   await forgetMultiplayerReply(s, actor);
   await choice.tap();
+  if (await isFindOfflineBlocked(ui)) return;
   await ui.get('multiplayer-find').tap();
   await s.session.waitForIdle();
+}
+
+async function isFindOfflineBlocked(
+  ui: Awaited<ReturnType<typeof actorUi>>
+): Promise<boolean> {
+  return (
+    (await ui.get('multiplayer-find').attribute('disabled')) !== null &&
+    (await ui.get('multiplayer-offline').isVisible())
+  );
 }
 
 export const findGameOpponent = scenarioAction({
