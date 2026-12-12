@@ -6,7 +6,10 @@ import {
   createClient,
   deferredModule,
 } from '@libs/app-root-client-ts/create-client';
-import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
+import {
+  wallClientEnv,
+  wallWebAnimationFramePort,
+} from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
@@ -66,7 +69,11 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 const dispose = renderApplication(
   () => (
-    <BrowserOpening root={root} timers={wallTimers}>
+    <BrowserOpening
+      root={root}
+      timers={wallTimers}
+      frames={wallWebAnimationFramePort()}
+    >
       <client.App />
     </BrowserOpening>
   ),
