@@ -66,13 +66,20 @@ function loadProfileViewRow(db: QueryDb, viewerId: string, userId: string) {
   `);
 }
 
-async function countMutualFriends(
-  db: QueryDb,
-  viewerId: string,
-  targetId: string
-): Promise<number> {
-  if (viewerId === targetId) return 0;
-  const rows = await db.query(sql`
+function loadFriendCounts(db: QueryDb, viewerId: string, userId: string) {
+  if (viewerId === userId) {
+    return db.query(sql`
+      WITH user_friends AS (
+        SELECT id FROM friends_friendships
+        WHERE user_low = ${userId} AND deleted_at IS NULL
+        UNION ALL
+        SELECT id FROM friends_friendships
+        WHERE user_high = ${userId} AND deleted_at IS NULL
+      )
+      SELECT COUNT(*) AS cnt FROM user_friends
+    `);
+  }
+  return db.query(sql`
     WITH viewer_friends AS (
       SELECT user_high AS fid
       FROM friends_friendships
@@ -83,33 +90,27 @@ async function countMutualFriends(
       WHERE user_high = ${viewerId} AND deleted_at IS NULL
     ),
     target_friends AS (
-      SELECT user_high AS fid
+      SELECT id, user_high AS fid
       FROM friends_friendships
-      WHERE user_low = ${targetId} AND deleted_at IS NULL
+      WHERE user_low = ${userId} AND deleted_at IS NULL
       UNION ALL
-      SELECT user_low AS fid
+      SELECT id, user_low AS fid
       FROM friends_friendships
-      WHERE user_high = ${targetId} AND deleted_at IS NULL
+      WHERE user_high = ${userId} AND deleted_at IS NULL
     )
-    SELECT COUNT(*) AS cnt
-    FROM viewer_friends AS v
-    INNER JOIN target_friends AS t ON v.fid = t.fid
+    SELECT
+      (SELECT COUNT(*) FROM target_friends) AS cnt,
+      (
+        SELECT COUNT(*)
+        FROM viewer_friends AS v
+        INNER JOIN target_friends AS t ON v.fid = t.fid
+      ) AS mutual_count
   `);
-  return wireCount(rows[0]?.['cnt'] ?? 0);
 }
 
-async function loadCounts(db: QueryDb, userId: string) {
+async function loadCounts(db: QueryDb, viewerId: string, userId: string) {
   const [friendRows, matchRows] = await Promise.all([
-    db.query(sql`
-      WITH user_friends AS (
-        SELECT id FROM friends_friendships
-        WHERE user_low = ${userId} AND deleted_at IS NULL
-        UNION ALL
-        SELECT id FROM friends_friendships
-        WHERE user_high = ${userId} AND deleted_at IS NULL
-      )
-      SELECT COUNT(*) AS cnt FROM user_friends
-    `),
+    loadFriendCounts(db, viewerId, userId),
     rowsOrEmpty(
       db,
       sql`
@@ -141,6 +142,7 @@ async function loadCounts(db: QueryDb, userId: string) {
   ]);
   return {
     friendsCount: wireCount(friendRows[0]?.['cnt'] ?? 0),
+    mutualFriendsCount: wireCount(friendRows[0]?.['mutual_count'] ?? 0),
     matchesCount: wireCount(matchRows[0]?.['total'] ?? 0),
     winsCount: wireCount(matchRows[0]?.['wins'] ?? 0),
   };
@@ -288,10 +290,9 @@ function buildProfileView(args: {
 export const userProfileViewRunner = implementQuery(userProfileView, {
   async run({ db, env }, { userId }) {
     const viewerId = env.actorId;
-    const [[row], counts, mutual, person] = await Promise.all([
+    const [[row], counts, person] = await Promise.all([
       loadProfileViewRow(db, viewerId, userId),
-      loadCounts(db, userId),
-      countMutualFriends(db, viewerId, userId),
+      loadCounts(db, viewerId, userId),
       readPersonScope(db, { viewerId, targetId: userId }),
     ]);
     return buildProfileView({
@@ -302,7 +303,7 @@ export const userProfileViewRunner = implementQuery(userProfileView, {
       privacy: privacyFromRow(row),
       row,
       counts,
-      mutual,
+      mutual: counts.mutualFriendsCount,
     });
   },
 });
