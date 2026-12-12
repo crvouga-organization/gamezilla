@@ -23,7 +23,7 @@ export async function searchRating(
       WHERE w.partition_signature = ${args.poolSignature} AND w.deleted_at IS NULL
         AND o.deleted_at IS NULL AND o.available = ${true} AND w.owner_id <> ${args.ownerId}
         AND (p.account_kind IS NULL OR p.account_kind <> ${'synthetic'})
-      ORDER BY w.joined_at, w.id LIMIT 1`
+      ORDER BY w.joined_at ASC NULLS LAST, w.id ASC LIMIT 1`
   );
   const raw = waiting[0]?.data;
   const data: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;

@@ -1,10 +1,13 @@
 {
-  "release": 37,
+  "release": 39,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
         "device_id": "text",
         "user_id": "text"
+      },
+      "auth_consumed_room_tickets": {
+        "expires_at": "timestamp"
       },
       "auth_devices": {
         "account_id": "text",
@@ -26,6 +29,10 @@
         "metadata": "json",
         "provider": "text",
         "user_id": "text"
+      },
+      "auth_issued_room_tickets": {
+        "device_id": "text",
+        "expires_at": "timestamp"
       },
       "auth_users": {
         "is_anon": "boolean",
@@ -572,6 +579,8 @@
     "retiredTables": [],
     "indexes": [
       ["auth_account_devices", "device_id", "user_id"],
+      ["auth_consumed_room_tickets", "expires_at"],
+      ["auth_issued_room_tickets", "expires_at"],
       ["billing_account_closures", "account_id"],
       ["billing_cancellation_feedback", "account_id"],
       ["billing_payment_evidence", "erase_by"],

@@ -101,7 +101,7 @@ export const Crashed: Story = {
   play: playerBounds,
 };
 
-/** The round's winner shows over the arena until the next round starts. */
+/** The round's winner and the count to the next round show in the status line. */
 export const RoundOver: Story = {
   args: { position: ROUND_OVER },
   play: playerBounds,
@@ -217,7 +217,7 @@ export const SteerUp: Story = {
     const arena = canvas.getByTestId('game-session-board-arena');
     const rider = canvas.getByTestId('game-session-board-arena-rider-0');
     const y = Number(rider.getAttribute('data-y'));
-    await userEvent.click(arena);
+    arena.focus();
     await userEvent.keyboard('{ArrowUp}');
     await expect(rider).toHaveAttribute('data-heading', 'up');
     await expect(rider).toHaveAttribute('data-y', String(y - 1));
@@ -269,7 +269,7 @@ export const SharedKeyboard: Story = {
     interactiveRender(3, ['white', 'black'])(args, context),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByTestId('game-session-board-arena'));
+    canvas.getByTestId('game-session-board-arena').focus();
     await userEvent.keyboard('{ArrowUp}w');
     await expect(
       canvas.getByTestId('game-session-board-arena-rider-0')
@@ -334,7 +334,7 @@ function collisionJourney(): Story {
       const rider = canvas.getByTestId('game-session-board-arena-rider-2');
       const before = Number(rider.getAttribute('data-y'));
       await expect(rider).toHaveAttribute('data-alive', 'true');
-      await userEvent.click(canvas.getByTestId('game-session-board-arena'));
+      canvas.getByTestId('game-session-board-arena').focus();
       await userEvent.keyboard('{ArrowDown}');
       await expect(rider).toHaveAttribute('data-y', String(before + 1));
       journey.advance(17);
@@ -391,14 +391,14 @@ function recoveryJourney(): Story {
       const arena = canvas.getByTestId('game-session-board-arena');
       const rider = canvas.getByTestId('game-session-board-arena-rider-0');
       const before = rider.getAttribute('data-y');
-      await userEvent.click(arena);
+      arena.focus();
       await userEvent.keyboard('{ArrowUp}');
       await expect(rider).toHaveAttribute('data-y', before);
       await expect(arena).toHaveAttribute('data-interactive', 'false');
       journey.setStale(false);
       flush();
       await expect(arena).toHaveAttribute('data-interactive', 'true');
-      await userEvent.click(arena);
+      arena.focus();
       await userEvent.keyboard('{ArrowUp}');
       await expect(rider).toHaveAttribute('data-heading', 'up');
       await expect(rider).toHaveAttribute('data-y', String(Number(before) - 1));

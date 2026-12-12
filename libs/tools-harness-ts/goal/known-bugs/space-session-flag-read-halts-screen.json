@@ -1,0 +1,4 @@
+{
+  "summary": "A board that read the space session's flags from an effect, as Pong does when it releases its paddle on losing the connection, threw and halted every later update on the screen. The provider now holds each flag in a memo.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-device-control-bar.test.tsx"
+}

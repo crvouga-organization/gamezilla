@@ -4,7 +4,11 @@ import {
   StandInGameSession,
 } from '@libs/game-session-shared-ts/game-session-commands';
 import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+import { ObserveSpacePresence } from '@libs/spaces-shared-ts/space-service-command';
+import {
+  ROOM_PRESENCE_IDENTITY,
+  ROOM_SCHEDULER_IDENTITY,
+} from '@pkgs/room-root-shared-ts/builtin';
 import { fourSeatRoom } from './four-seat-room';
 
 const AWAY_AT = 2_000;
@@ -28,6 +32,20 @@ const standIn = (room: ReturnType<typeof fourSeatRoom>, at: number) =>
     StandInGameSession({ gameId: room.current().id }),
     at
   );
+
+function observePresence(
+  room: ReturnType<typeof fourSeatRoom>,
+  present: readonly string[],
+  at: number
+) {
+  const result = room.deliver(
+    ROOM_PRESENCE_IDENTITY,
+    ObserveSpacePresence({ present }),
+    at
+  );
+  expect(result.ok).toBe(true);
+  return result.ok ? result.effects : [];
+}
 
 // regression: stand-in-move-chosen-by-creator
 test("the creator cannot choose the move a stand-in makes for an away person's side", () => {
@@ -115,7 +133,7 @@ test('a person alone with bots, or with everyone else away, gets no stand-in', (
   const room = bobToMove();
   room.away({ alice: AWAY_AT, bob: AWAY_AT, carol: AWAY_AT });
   standIn(room, DUE);
-  expect(room.current().standIns).toEqual(['white', 'black', 'red']);
+  expect(room.current().standIns).toEqual([]);
   const deserted = bobToMove();
   deserted.away({
     alice: AWAY_AT,
@@ -125,4 +143,46 @@ test('a person alone with bots, or with everyone else away, gets no stand-in', (
   });
   standIn(deserted, DUE);
   expect(deserted.current().standIns).toEqual([]);
+});
+
+test('away participants get stand-ins in side order while the host is here', () => {
+  const room = bobToMove();
+  room.away({ bob: AWAY_AT, carol: AWAY_AT, dave: AWAY_AT });
+  expect(standIn(room, DUE).ok).toBe(true);
+  expect(room.current().standIns).toEqual(['black', 'red', 'blue']);
+});
+
+test('the stand-in timer resumes when the host returns', () => {
+  const room = bobToMove();
+  observePresence(room, ['alice', 'carol', 'dave'], AWAY_AT);
+  observePresence(room, ['carol', 'dave'], AWAY_AT + 10_000);
+  expect(standIn(room, DUE).ok).toBe(true);
+  expect(room.current().standIns).toEqual([]);
+
+  const effects = observePresence(room, ['alice', 'carol', 'dave'], DUE);
+  expect(effects).toContainEqual(
+    expect.objectContaining({
+      payload: expect.objectContaining({ at: DUE + 50_000 }),
+    })
+  );
+  expect(standIn(room, DUE + 49_999).ok).toBe(true);
+  expect(room.current().standIns).toEqual([]);
+  expect(standIn(room, DUE + 50_000).ok).toBe(true);
+  expect(room.current().standIns).toEqual(['black']);
+});
+
+test('the stand-in timer counts overlapping host, everyone-away, and availability pauses once', () => {
+  const room = bobToMove();
+  observePresence(room, ['alice', 'carol', 'dave'], AWAY_AT);
+  observePresence(room, ['carol', 'dave'], AWAY_AT + 10_000);
+  observePresence(room, [], AWAY_AT + 15_000);
+  room.available(false, AWAY_AT + 20_000);
+  observePresence(room, ['carol', 'dave'], AWAY_AT + 30_000);
+  observePresence(room, ['alice', 'carol', 'dave'], AWAY_AT + 40_000);
+  room.available(true, AWAY_AT + 50_000);
+
+  expect(standIn(room, DUE + 39_999).ok).toBe(true);
+  expect(room.current().standIns).toEqual([]);
+  expect(standIn(room, DUE + 40_000).ok).toBe(true);
+  expect(room.current().standIns).toEqual(['black']);
 });

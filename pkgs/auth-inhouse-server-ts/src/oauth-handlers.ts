@@ -57,10 +57,14 @@ async function launchIntent(
   const ticket = c.req.query('linkTicket') ?? '';
   const pendingToken = c.req.query('pendingLink') ?? '';
   if (ticket.length > 0) {
-    const userId = await repo(ctx.deps).consumeLinkTicket(ticket);
-    return userId === null
-      ? null
-      : { intent: 'link', linkUserId: userId, pendingLinkId: null };
+    const link = await repo(ctx.deps).consumeLinkTicket(ticket);
+    if (link === null) return null;
+    const { userId, sessionTokenHash: replacedSessionTokenHash } = link;
+    return {
+      intent: 'link',
+      linkUserId: userId,
+      pendingLinkId: replacedSessionTokenHash,
+    };
   }
   if (pendingToken.length > 0) {
     const pending = await new PendingLinkRepository(

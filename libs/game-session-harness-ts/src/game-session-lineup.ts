@@ -11,8 +11,9 @@ import {
 } from '@libs/harness-ts/actions';
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
-import type { ProductHarness } from '@libs/harness-ts/harness';
+import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
 import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { connectionDiagnostics } from '@libs/harness-ts/network-notices';
 import { backToTabs } from '@libs/harness-ts/shell-actions';
 import {
   reopenSpaceLink,
@@ -277,12 +278,21 @@ async function playHistory(
       async () => {
         const probe = await readGameSessionProbe(s, person);
         return probe?.connected === true &&
-          probe.current?.moves.length === reached
+          probe.current?.moves.length === reached &&
+          (await deviceOnline(s, person))
           ? true
           : null;
       },
       { maxMs: 30_000, stepMs: 10, description: `${person} catches up` }
     );
+}
+
+async function deviceOnline(
+  s: ProductHarness,
+  person: string
+): Promise<boolean> {
+  if (productExtra(s).ui.kind !== 'solid-dom') return true;
+  return (await connectionDiagnostics(s, person)).sync?.online !== false;
 }
 
 async function seatLineup(
@@ -419,4 +429,10 @@ export const establishGameSession = scenarioAction({
     });
     await playGameSessionMoves(s, host, seats, lineup.moves ?? []);
   },
+});
+
+export const playRemainingGameSessionMoves = scenarioAction({
+  name: 'playRemainingGameSessionMoves',
+  act: (s, host: string, opponent: string, moves: readonly string[]) =>
+    playGameSessionMoves(s, host, { white: host, black: opponent }, moves),
 });

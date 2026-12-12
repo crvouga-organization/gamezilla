@@ -38,9 +38,9 @@ function createWaveTracker(): {
   };
 }
 
-test('friendships issues friendship and peer-profile queries in a single concurrent wave', async () => {
+test('friendships reads friendship rows and peer profiles in one statement', async () => {
   const tracker = createWaveTracker();
   await friendships.run(tracker.ctx, {});
-  expect(tracker.getStatementCount()).toBe(2);
-  expect(tracker.getMaxConcurrency()).toBe(2);
+  expect(tracker.getStatementCount()).toBe(1);
+  expect(tracker.getMaxConcurrency()).toBe(1);
 });

@@ -75,10 +75,7 @@
 .profileRail:empty {
   display: none;
 }
-.profileSections[data-waits-in-order]
-  > :has([data-component="LoadingState"])
-  ~ *,
-.profileRail[data-waits-in-order] > :has([data-component="LoadingState"]) ~ * {
+.profile [data-waits-in-order] > :has([data-component="LoadingState"]) ~ * {
   display: none;
 }
 @container (max-width: 55.99rem) {
@@ -238,6 +235,10 @@
   flex-direction: column;
   flex-shrink: 0;
   min-width: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  padding: var(--ui-space-1);
+  margin: calc(-1 * var(--ui-space-1));
 }
 .well {
   box-sizing: content-box;
@@ -394,6 +395,7 @@
   }
   .puzzle[data-board-sizing="width"] > .well {
     flex: 1 0 auto;
+    align-items: flex-start;
     aspect-ratio: auto;
     container-type: normal;
     overflow: visible;

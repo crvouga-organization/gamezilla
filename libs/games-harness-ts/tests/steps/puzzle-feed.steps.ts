@@ -7,10 +7,10 @@ import {
   clearPuzzleFeedTheme,
   closePuzzleFeedSettings,
   closePuzzleFeedSettingsNoWait,
-  discardFeedSettings,
   includePlayedPuzzles,
   isFeedLimitedToTheme,
   isFeedSignInInviteVisible,
+  isFeedStepperRefused,
   lowerPuzzleFeedCustomTarget,
   lowerPuzzleFeedOffset,
   openPuzzleFeedSettings,
@@ -180,13 +180,6 @@ When('{actor} saves the feed settings', async (w, actor: Actor) => {
   await trackIfPlaced(w, actor);
 });
 
-When(
-  '{actor} closes the feed settings without saving',
-  async (w, actor: Actor) => {
-    await w.s.apply(discardFeedSettings, actor);
-  }
-);
-
 Given(
   '{actor} has chosen {string} for the unsaved feed history',
   async (w, actor: Actor, label: string) => {
@@ -275,6 +268,9 @@ Then(
   '{actor} cannot raise the feed rating offset past {int}',
   async (w, actor: Actor, limit: number) => {
     expect(await w.s.read(readFeedOffsetValue, actor)).toBe(limit);
+    expect(await w.s.read(isFeedStepperRefused, actor, 'raiseOffset')).toBe(
+      true
+    );
   }
 );
 
@@ -282,6 +278,9 @@ Then(
   '{actor} cannot lower the feed rating offset past {int}',
   async (w, actor: Actor, limit: number) => {
     expect(await w.s.read(readFeedOffsetValue, actor)).toBe(limit);
+    expect(await w.s.read(isFeedStepperRefused, actor, 'lowerOffset')).toBe(
+      true
+    );
   }
 );
 
@@ -338,6 +337,9 @@ Then(
   '{actor} cannot raise the custom feed target past {int}',
   async (w, actor: Actor, limit: number) => {
     expect(await w.s.read(readFeedModalTargetRating, actor)).toBe(limit);
+    expect(
+      await w.s.read(isFeedStepperRefused, actor, 'raiseCustomTarget')
+    ).toBe(true);
   }
 );
 
@@ -345,6 +347,9 @@ Then(
   '{actor} cannot lower the custom feed target past {int}',
   async (w, actor: Actor, limit: number) => {
     expect(await w.s.read(readFeedModalTargetRating, actor)).toBe(limit);
+    expect(
+      await w.s.read(isFeedStepperRefused, actor, 'lowerCustomTarget')
+    ).toBe(true);
   }
 );
 
@@ -369,17 +374,6 @@ Then(
     await w.s.apply(openPuzzleFeedSettings, actor);
     expect(await w.s.read(readSavedFeedChoice, actor, puzzleGameId(w))).toBe(
       'after one second'
-    );
-  }
-);
-
-Then(
-  "{actor}'s unsaved choices cannot replace saved feed choices without saving",
-  async (w, actor: Actor) => {
-    await focusPuzzle(w, actor);
-    await w.s.apply(openPuzzleFeedSettings, actor);
-    expect(await w.s.read(readSavedFeedChoice, actor, puzzleGameId(w))).toBe(
-      'own rating'
     );
   }
 );

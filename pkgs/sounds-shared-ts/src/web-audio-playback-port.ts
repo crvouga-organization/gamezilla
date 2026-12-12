@@ -272,7 +272,24 @@ export type WebAudioPlaybackOptions = {
   readonly now: () => number;
   readonly context?: AudioContextLike | null;
   readonly shown?: () => boolean;
+  readonly gestures?: EventTarget;
 };
+
+const ACTIVATION_EVENTS = ['pointerup', 'keydown'] as const;
+
+function onFirstGesture(target: EventTarget, open: () => void): void {
+  const heard = new AbortController();
+  const first = (): void => {
+    heard.abort();
+    open();
+  };
+  for (const name of ACTIVATION_EVENTS) {
+    target.addEventListener(name, first, {
+      capture: true,
+      signal: heard.signal,
+    });
+  }
+}
 
 function whenShown(
   channel: EffectChannel | undefined,
@@ -329,6 +346,10 @@ export function createWebAudioPlaybackPort(
   const music = createEffectChannel();
   const players = new WeakMap<AudioPlayerHandle, WebPlayer>();
   const shown = options.shown ?? pageIsShown;
+  const gestures =
+    options.gestures ??
+    (typeof document === 'undefined' ? undefined : document);
+  if (gestures !== undefined) onFirstGesture(gestures, engine);
   return {
     createPlayer: (source, kind) => {
       const channel =

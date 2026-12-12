@@ -17,7 +17,7 @@ import type {
   GameSimulationControls,
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
+import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P, Text } from '@pkgs/ui-root-client-ts/text';
@@ -204,36 +204,40 @@ function SteeringHint(props: {
   );
 }
 
+const STEERING_KEYS = [
+  ['←', '↑', '→', '↓'],
+  ['W', 'A', 'S', 'D'],
+] as const;
+
+function sharedKeyHints(
+  sides: readonly GameSide[],
+  steerable: (side: GameSide) => boolean
+): readonly KeyHint[] {
+  const riding = sides.some(steerable);
+  return sides.flatMap((side, index) => {
+    const keys = STEERING_KEYS[index];
+    return keys !== undefined && (steerable(side) || !riding)
+      ? [{ keys, label: riderName(side) }]
+      : [];
+  });
+}
+
 function SteeringKeys(props: {
   sides: readonly GameSide[];
+  steerable: (side: GameSide) => boolean;
   testId: string;
 }): JSX.Element {
-  const arrows = ['←', '↑', '→', '↓'];
-  const letters = ['W', 'A', 'S', 'D'];
   return (
     <KeyHints
       hints={
         props.sides.length > 1
-          ? [
-              {
-                keys: arrows,
-                label: riderName(
-                  present(props.sides[0], 'first steering side')
-                ),
-              },
-              {
-                keys: letters,
-                label: riderName(
-                  present(props.sides[1], 'second steering side')
-                ),
-              },
-            ]
+          ? sharedKeyHints(props.sides, props.steerable)
           : [
-              { keys: arrows, label: t`or` },
-              { keys: letters, label: t`steer` },
+              { keys: STEERING_KEYS[0], label: t`or` },
+              { keys: STEERING_KEYS[1], label: t`steer` },
             ]
       }
-      concealed={props.sides.length === 0}
+      concealed={!props.sides.some(props.steerable)}
       testId={`${props.testId}-steering-keys`}
     />
   );
@@ -340,11 +344,15 @@ function Arena(props: ArenaProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.board.testId}-arena`}
       />
-      <Text variant="caption" tone="secondary" align="center">
-        {gestureHint(mode() === 'wide', canSteerHere())}
+      <Text variant="caption" tone="secondary" align="start">
+        {gestureHint(mode() === 'wide', controlled().length > 0)}
       </Text>
       <Show when={mode() === 'wide'}>
-        <SteeringKeys sides={controlled()} testId={props.board.testId} />
+        <SteeringKeys
+          sides={controlled()}
+          steerable={steerable}
+          testId={props.board.testId}
+        />
       </Show>
       <Show when={canSteerHere()}>
         <SteeringHint id={instructionsId} sides={controlled()} />

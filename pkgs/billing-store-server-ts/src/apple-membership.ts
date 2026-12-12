@@ -120,7 +120,10 @@ function toAppleMembershipChange(args: {
     offerPriceKey: resolveOfferPriceKey(args.offer, args.tx.productId),
     membership: {
       status,
-      periodEndMs: args.tx.expiresDate,
+      periodEndMs:
+        args.tx.revocationDate !== null || args.statusCode === 5
+          ? null
+          : args.tx.expiresDate,
       endsAtPeriodEnd: status === 'ended' ? false : args.autoRenewStatus === 0,
     },
   };

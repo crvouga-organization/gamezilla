@@ -16,6 +16,7 @@ import {
 import { SHIP_IDS } from '@libs/battleship-shared-ts/battleship-board';
 import { partition } from '@libs/harness-ts/actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
+import { shownText } from '@libs/harness-ts/observations';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type BattleshipWorld,
@@ -139,6 +140,17 @@ When(
   "{actor} shoots at a second cell of {actor}'s {word}",
   async (w, actor: string, _owner: string, ship: string) => {
     await w.s.apply(shootBattleship, actor, RED_SHIP_CELLS[shipNamed(ship)][1]);
+  }
+);
+
+Then(
+  '{actor} is told play is paused until she reconnects',
+  async (w, actor: string) => {
+    expect(await w.s.read(shownText, actor, ['space-device-notice'])).toContain(
+      'Play paused until you reconnect'
+    );
+    const target = Object.values((await sees(w, actor)).target);
+    expect(target.filter((cell) => cell.enabled)).toEqual([]);
   }
 );
 

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { decodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
-import { rules, setupRules } from './battleship-oracle';
+import { occupancy, rules, setupRules } from './battleship-oracle';
 
 const ROWS =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
@@ -48,6 +48,11 @@ const at = (actions: readonly string[]) =>
   rules.replay(actions, actions.length);
 const resolve = (actions: readonly string[], proposal: string) =>
   setupRules.resolve(at(actions), proposal, FLEETS);
+const rowCells = occupancy(ROWS);
+function sunkAction(cell: string, ship: string): string {
+  const cells = [...rowCells].filter(([, id]) => id === ship).map(([at]) => at);
+  return `${cell}:sunk:${ship}:${cells.join('+')}`;
+}
 
 describe('positions', () => {
   test('a game starts with no shots and white to fire at any of 100 cells', () => {
@@ -109,7 +114,7 @@ describe('resolving shots against the hidden fleet', () => {
       for (const [index, cell] of cells.entries()) {
         const last = index === cells.length - 1;
         const action = resolve(actions, cell);
-        expect(action).toBe(last ? `${cell}:sunk:${ship}` : `${cell}:hit`);
+        expect(action).toBe(last ? sunkAction(cell, ship) : `${cell}:hit`);
         actions.push(present(action, 'action'), `j${index + 1}:miss`);
       }
     }
@@ -130,7 +135,7 @@ describe('resolving shots against the hidden fleet', () => {
       true
     );
     expect(battle.winner).toBeNull();
-    expect(resolve(actions, 'e1')).toBe('e1:sunk:carrier');
+    expect(resolve(actions, 'e1')).toBe('e1:sunk:carrier:a1+b1+c1+d1+e1');
   });
   test('a repeated, foreign or off-board cell is refused', () => {
     expect(resolve(['a1:hit', 'j1:miss'], 'a1')).toBeNull();
@@ -175,14 +180,13 @@ describe('playing resolved shots', () => {
 
 describe('playing resolved shots', () => {
   test('the 17th hit sinks the fifth ship and wins at once', () => {
-    VICTORY.forEach((action, ply) =>
-      expect(
-        resolve(
-          VICTORY.slice(0, ply),
-          present(action.split(':')[0], "action.split(':')[0]")
-        )
-      ).toBe(action)
-    );
+    VICTORY.forEach((action, ply) => {
+      const [target, , ship] = action.split(':');
+      const cell = present(target, 'shot cell');
+      expect(resolve(VICTORY.slice(0, ply), cell)).toBe(
+        ship === undefined ? action : sunkAction(cell, ship)
+      );
+    });
     let position = rules.initial();
     for (const [ply, action] of VICTORY.entries()) {
       const played = present(

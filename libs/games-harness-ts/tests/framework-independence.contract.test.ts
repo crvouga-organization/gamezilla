@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
@@ -98,24 +98,45 @@ function assertChecked(result: Awaited<ReturnType<typeof execute>>): void {
   }
 }
 
+const SLOWEST_SUITE = 'matchmaking';
+const OTHER_SUITES = readdirSync(join(import.meta.dir, 'conformance'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory() && entry.name !== SLOWEST_SUITE)
+  .map((entry) => `tests/conformance/${entry.name}`);
+const COMBINED_RUNS = [
+  [SLOWEST_SUITE, [`tests/conformance/${SLOWEST_SUITE}`], []],
+  [
+    'every other',
+    [
+      ...OTHER_SUITES,
+      'tests/game-conformance-matrix.test.ts',
+      'tests/reference-game',
+    ],
+    [
+      'setup race › rules',
+      'counting race › rules',
+      'solo count › rules',
+      'solo count › puzzles',
+    ],
+  ],
+] as const;
+
 // regression: isolated-framework-combined-run-timeout
-test('shared client/server suites execute with only independent test consumers', async () => {
-  const result = await execute([
-    'test',
-    ...PRELOADS,
-    '--timeout',
-    '240000',
-    'tests/conformance',
-    'tests/game-conformance-matrix.test.ts',
-    'tests/reference-game',
-  ]);
-  assertIndependent(result, [
-    'setup race › rules',
-    'counting race › rules',
-    'solo count › rules',
-    'solo count › puzzles',
-  ]);
-}, 180_000);
+test.each(COMBINED_RUNS)(
+  '%s shared client/server suites execute with only independent test consumers',
+  async (_part, paths, names) => {
+    const result = await execute([
+      'test',
+      ...PRELOADS,
+      '--timeout',
+      '240000',
+      ...paths,
+    ]);
+    assertIndependent(result, names);
+  },
+  180_000
+);
 
 const ISOLATED_RUNS = ['game-sessions', 'game-turns'].flatMap((name) =>
   ['setup race', 'counting race', 'secret pick'].map(

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { chessPositionDraw } from '@libs/chess-rules-shared-ts/chess-rules';
 import { t } from '@lingui/core/macro';
 import { positionStatus } from '@pkgs/chess-rules-shared-ts/moves';
@@ -18,6 +19,31 @@ function situation(fen: string) {
   if (check?.isCheckmate) return t`Checkmate`;
   if (check?.isStalemate) return t`Stalemate`;
   if (chessPositionDraw(fen)) return t`Draw`;
+||||||| 9216c01ad2
+=======
+import { t } from '@lingui/core/macro';
+import {
+  isDrawnPosition,
+  positionStatus,
+} from '@pkgs/chess-rules-shared-ts/moves';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
+import { continuations, MAX_PLIES, type StudyBook } from './study-book';
+import { play, type StudyMove, squares, trace } from './study-lines';
+
+export type Session = {
+  readonly line: PracticeLine;
+  readonly practice: boolean;
+  readonly resume?: boolean;
+};
+
+function situation(fen: string) {
+  const check = positionStatus(fen);
+  if (check?.isCheckmate) return t`Checkmate`;
+  if (check?.isStalemate) return t`Stalemate`;
+  if (isDrawnPosition(fen)) return t`Draw`;
+>>>>>>> origin/main
   if (check?.isCheck)
     return fen.split(' ')[1] === 'w' ? t`White in check` : t`Black in check`;
   return '';

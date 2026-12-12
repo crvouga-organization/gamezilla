@@ -22,6 +22,7 @@ import {
   establishGameSession,
   joinGameSessions,
   joinGameSessionsAsGuest,
+  playRemainingGameSessionMoves,
   returnToGameSessions,
 } from './game-session-lineup';
 import { makeGameSessionMove } from './game-session-moves';
@@ -49,6 +50,7 @@ export const GAME_SESSION_HARNESS_ACTIONS = [
   ...GAME_NAVIGATION_ACTIONS,
   ...SPACE_GAME_CHOICE_ACTIONS,
   establishGameSession,
+  playRemainingGameSessionMoves,
   joinGameSessions,
   joinGameSessionsAsGuest,
   returnToGameSessions,

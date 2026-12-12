@@ -4,10 +4,12 @@ import {
   theKnownPuzzle,
 } from '@libs/game-session-harness-ts/puzzle-moves';
 import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
+import { moveOnToNextPuzzle } from '@libs/game-session-harness-ts/puzzle-screen';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import { otherDevice } from '@libs/harness-ts/platform';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { useThisDevice } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { turnGameOf } from './game-world';
 import { isStringRecord } from './memo-guards';
 import {
@@ -93,6 +95,16 @@ Then(
 When('{actor} opens puzzles on their other device', async (w, actor: Actor) => {
   await otherDevicePuzzles(w, actor);
 });
+
+When(
+  '{actor} takes over on their other device and moves on to the next puzzle',
+  async (w, actor: Actor) => {
+    const device = otherDevice(actor);
+    await focusPuzzle(w, device);
+    await w.s.apply(useThisDevice, device);
+    await w.s.apply(moveOnToNextPuzzle, device);
+  }
+);
 
 Then(
   '{actor} is not offered that puzzle on their other device',

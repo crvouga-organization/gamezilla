@@ -4,7 +4,7 @@ import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { z } from 'zod';
 
-export const gameSessionAbsenceSchema = z
+const absencePauseSchema = z
   .object({
     pausedAt: z.number().nullable(),
     shifts: z.record(
@@ -18,35 +18,56 @@ export const gameSessionAbsenceSchema = z
     ),
   })
   .strict();
+export const gameSessionAbsenceSchema = absencePauseSchema.extend({
+  standInPause: absencePauseSchema.optional(),
+});
+
+type AbsencePause = z.infer<typeof absencePauseSchema>;
+type GameSessionAbsence = z.infer<typeof gameSessionAbsenceSchema>;
+
 const ns = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'custom');
-export const GameSessionAbsenceAttr = ns.json('absence-pause', (value) =>
-  value === undefined
-    ? { pausedAt: null, shifts: {} }
-    : gameSessionAbsenceSchema.parse(value)
+export const GameSessionAbsenceAttr = ns.json(
+  'absence-pause',
+  (value): GameSessionAbsence =>
+    value === undefined
+      ? { pausedAt: null, shifts: {} }
+      : gameSessionAbsenceSchema.parse(value)
 );
+
+function shiftedAwaySince(
+  state: RoomState,
+  person: string,
+  pause: AbsencePause
+): number | null {
+  const since = SpaceMembersRoomAttr.away.from(state)[person];
+  if (since === undefined) return null;
+  const shift = pause.shifts[person];
+  return since + (shift?.since === since ? shift.pausedMs : 0);
+}
 
 export function gameSessionAwaySince(
   state: RoomState,
   person: string
 ): number | null {
-  const since = SpaceMembersRoomAttr.away.from(state)[person];
-  if (since === undefined) return null;
-  const shift = GameSessionAbsenceAttr.from(state).shifts[person];
-  return since + (shift?.since === since ? shift.pausedMs : 0);
+  return shiftedAwaySince(state, person, GameSessionAbsenceAttr.from(state));
 }
 
-export function changeGameSessionAbsence(
+export function gameSessionStandInAwaySince(
   state: RoomState,
-  available: boolean,
+  person: string
+): number | null {
+  const absence = GameSessionAbsenceAttr.from(state);
+  return shiftedAwaySince(state, person, absence.standInPause ?? absence);
+}
+
+function resumeAbsencePause(
+  previous: AbsencePause,
+  away: Readonly<Record<string, number>>,
   now: number
-) {
-  const previous = GameSessionAbsenceAttr.from(state);
-  if (!available) return { ...previous, pausedAt: now };
+): AbsencePause {
   if (previous.pausedAt === null) return previous;
-  const shifts: z.infer<typeof gameSessionAbsenceSchema>['shifts'] = {};
-  for (const [person, since] of Object.entries(
-    SpaceMembersRoomAttr.away.from(state)
-  )) {
+  const shifts: AbsencePause['shifts'] = {};
+  for (const [person, since] of Object.entries(away)) {
     const old = previous.shifts[person];
     shifts[person] = {
       since,
@@ -56,4 +77,61 @@ export function changeGameSessionAbsence(
     };
   }
   return { pausedAt: null, shifts };
+}
+
+export function changeGameSessionAbsence(
+  state: RoomState,
+  available: boolean,
+  now: number,
+  previous: GameSessionAbsence
+): GameSessionAbsence {
+  if (!available) return { ...previous, pausedAt: now };
+  return {
+    ...previous,
+    ...resumeAbsencePause(previous, SpaceMembersRoomAttr.away.from(state), now),
+  };
+}
+
+function changeStandInPause(
+  previous: AbsencePause,
+  away: Readonly<Record<string, number>>,
+  shouldPause: boolean,
+  now: number
+): AbsencePause {
+  if (!shouldPause) return resumeAbsencePause(previous, away, now);
+  if (previous.pausedAt !== null) return previous;
+  return { ...previous, pausedAt: now };
+}
+
+export function updateGameSessionStandInPause(
+  state: RoomState,
+  {
+    previous,
+    absence,
+    host,
+    now,
+  }: {
+    readonly previous: GameSessionAbsence;
+    readonly absence: GameSessionAbsence;
+    readonly host: string | undefined;
+    readonly now: number;
+  }
+): GameSessionAbsence {
+  const away = SpaceMembersRoomAttr.away.from(state);
+  const hostAway = host !== undefined && away[host] !== undefined;
+  if (!hostAway && previous.standInPause === undefined) return absence;
+
+  const standInBefore = previous.standInPause ?? {
+    pausedAt: previous.pausedAt,
+    shifts: previous.shifts,
+  };
+  const standInPause = changeStandInPause(
+    standInBefore,
+    away,
+    hostAway || absence.pausedAt !== null,
+    now
+  );
+  return standInPause === previous.standInPause
+    ? absence
+    : { ...absence, standInPause };
 }

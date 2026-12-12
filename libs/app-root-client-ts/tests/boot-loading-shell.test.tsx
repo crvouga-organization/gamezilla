@@ -44,13 +44,14 @@ function openDocument(content: () => JSX.Element) {
   const root = document.createElement('div');
   document.body.append(shell, root);
   const time = createHarnessClock();
+  const frames = { request: () => 0, cancel: () => {} };
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   const view = render(
     () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <I18nProvider i18n={i18n}>
           <ThemeProvider>
-            <BrowserOpening root={root} timers={time.timers}>
+            <BrowserOpening root={root} timers={time.timers} frames={frames}>
               <PassiveActivity>{content()}</PassiveActivity>
             </BrowserOpening>
           </ThemeProvider>

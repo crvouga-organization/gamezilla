@@ -22,7 +22,7 @@ async function touch(page: Page) {
   ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
 }
 
-async function inspect(page: Page, phone: boolean) {
+async function inspect(page: Page) {
   const frame = page.locator('[data-hearts-viewport]');
   const c = await center(frame);
   const hit = await frame.evaluate(
@@ -30,38 +30,38 @@ async function inspect(page: Page, phone: boolean) {
     c
   );
   expect(hit, 'The inspection starts on the visible fitted table').toBe(true);
-  if (phone) {
-    const send = await touch(page);
-    const contacts = (radius: number) =>
-      [-1, 1].map((sign, id) => ({
-        x: c.x + sign * radius,
-        y: c.y,
-        id: id + 1,
-      }));
-    await send('touchStart', contacts(20));
-    await send('touchMove', contacts(40));
-    await send('touchEnd', []);
-  } else {
-    await page.mouse.move(c.x, c.y);
-    await page.keyboard.down('Control');
-    await page.mouse.wheel(0, -210);
-    await page.keyboard.up('Control');
-  }
-  await expect(page.getByRole('button', { name: 'Fit table' })).toBeVisible();
   const felt = frame.locator('[data-table-felt]');
-  const rect = await bounds(frame);
-  const enlarged = await bounds(felt);
-  expect(enlarged.width / rect.width).toBeCloseTo(2, 1);
-  expect(Math.abs(enlarged.x + enlarged.width / 2 - c.x)).toBeLessThan(3);
+  const fitted = await bounds(felt);
+  const pinchable = await felt.evaluate((element) =>
+    [...element.ownerDocument.querySelectorAll('*')]
+      .filter((node) => node.contains(element))
+      .every((node) => {
+        const action = getComputedStyle(node).touchAction;
+        return action === 'auto' || /manipulation|pinch-zoom/.test(action);
+      })
+  );
+  expect(pinchable, 'A finger pinch is left to the browser').toBe(true);
+  const prevented = page.evaluate(
+    () =>
+      new Promise<boolean>((done) =>
+        window.addEventListener(
+          'wheel',
+          (event) => done(event.defaultPrevented),
+          { once: true }
+        )
+      )
+  );
   await page.mouse.move(c.x, c.y);
-  await page.mouse.down();
-  await page.mouse.move(c.x + rect.width, c.y + rect.height, { steps: 6 });
-  await page.mouse.up();
-  const panned = await bounds(felt);
-  expect(Math.abs(panned.x - rect.x)).toBeLessThan(2);
-  await page.getByRole('button', { name: 'Fit table' }).click();
-  await expect(page.getByRole('button', { name: 'Zoom table' })).toBeVisible();
-  expect((await bounds(felt)).width).toBeCloseTo(rect.width, 0);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -210);
+  await page.keyboard.up('Control');
+  expect(await prevented, 'A trackpad pinch is left to the browser').toBe(
+    false
+  );
+  await expect(
+    page.getByRole('button', { name: /^(Fit|Zoom) table$/ })
+  ).toHaveCount(0);
+  expect(await bounds(felt)).toEqual(fitted);
 }
 
 async function drag(
@@ -70,6 +70,7 @@ async function drag(
   phone: boolean,
   cancel: boolean
 ) {
+  await card.hover({ trial: true });
   const start = await center(card);
   const end = await center(page.locator('[data-hearts-viewport]'));
   if (phone) {
@@ -117,7 +118,7 @@ for (const phone of [true, false]) {
       await startHeartsMetrics(page);
       const initial = await board.getAttribute('data-position');
       const cards = board.getByRole('toolbar').getByRole('button');
-      await inspect(page, phone);
+      await inspect(page);
       await drag(page, cards.first(), phone, true);
       await expect(board.locator('[aria-pressed="true"]')).toHaveCount(0);
       await expect(board).toHaveAttribute('data-position', initial ?? '');
@@ -157,10 +158,10 @@ test('Hearts gestures show the queen-bearing trick beside its winner', async ({
 });
 
 // regression: hearts-table-inspection-at-fit
-test('Hearts gestures: a 1440px trackpad pinch enlarges the mounted felt', async ({
+test('Hearts gestures: a 1440px trackpad pinch is left to browser zoom', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openHearts(page, 'screens-games-hearts-interaction--pass-and-play');
-  await inspect(page, false);
+  await inspect(page);
 });
