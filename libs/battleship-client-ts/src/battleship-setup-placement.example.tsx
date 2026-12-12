@@ -8,7 +8,7 @@ export async function checkSetupScreenOnPhone(
     return element;
   };
   const at = (id: string) => find(`[data-testid="game-session-${id}"]`);
-  for (const id of ['setup-random', 'place-back']) {
+  for (const id of ['setup-random', 'setup-done']) {
     const label = at(id).firstElementChild;
     if (!label) throw new Error(`Missing the label of ${id}`);
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
