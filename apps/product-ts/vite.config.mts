@@ -51,6 +51,10 @@ const designSystem = designSystemViteSetup({
 });
 
 function devPlugins(): PluginOption[] {
+  const bootEntries = [
+    '/runtime-shared-ts/src/app-subs-boot.ts',
+    '/app-env-client-ts/src/create-local-sync-engine.ts',
+  ];
   return [
     compactDesignTokens(),
     splitIllustrations(),
@@ -60,8 +64,9 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx'),
+    stageDynamicEntry('/src/main.tsx', bootEntries),
     openingChunks({
+      bootEntries,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: [
