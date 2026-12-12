@@ -15,10 +15,13 @@ import {
   CELLS,
   cellLabel,
   FLEET_CELL_COUNT,
+  isCell,
+  isShipId,
   SHIP_IDS,
   type ShipId,
   shipLength,
 } from './battleship-board';
+import { ORIENTATIONS, placementCells } from './battleship-fleet';
 
 export const BATTLESHIP_PREFIX = 'bs:1:';
 export const BATTLESHIP_REASON = 'fleet sunk';
@@ -28,6 +31,7 @@ export type Shot = {
   readonly cell: string;
   readonly outcome: ShotOutcome;
   readonly ship?: ShipId;
+  readonly cells?: readonly string[];
   readonly roundSize?: number;
 };
 const SHOTS = new Map<string, Shot>(
@@ -56,12 +60,26 @@ export function otherSide(side: BattleshipSide): BattleshipSide {
   return side === 'white' ? 'black' : 'white';
 }
 export function parseShotAction(action: string): Shot | null {
-  return SHOTS.get(action) ?? null;
+  const [cell, outcome, ship, list, extra] = action.split(':', 5);
+  if (list === undefined) return SHOTS.get(action) ?? null;
+  if (
+    extra !== undefined ||
+    cell === undefined ||
+    !isCell(cell) ||
+    outcome !== 'sunk' ||
+    ship === undefined ||
+    !isShipId(ship)
+  )
+    return null;
+  const cells = list.split('+');
+  return cells.every(isCell)
+    ? Object.freeze({ cell, outcome, ship, cells: Object.freeze(cells) })
+    : null;
 }
 export function shotAction(shot: Shot): string {
-  return shot.outcome === 'sunk'
-    ? `${shot.cell}:sunk:${shot.ship}`
-    : `${shot.cell}:${shot.outcome}`;
+  if (shot.outcome !== 'sunk') return `${shot.cell}:${shot.outcome}`;
+  const sink = `${shot.cell}:sunk:${shot.ship}`;
+  return shot.cells === undefined ? sink : `${sink}:${shot.cells.join('+')}`;
 }
 export function shotLabel(shot: Shot): string {
   return `${cellLabel(shot.cell)} ${shot.outcome}`;
@@ -84,7 +102,7 @@ export function parseRound(
     return null;
   const shots: Shot[] = [];
   for (const token of body.split('+')) {
-    const shot = parseShotAction(token);
+    const shot = SHOTS.get(token);
     if (!shot) return null;
     shots.push(shot);
   }
@@ -168,6 +186,29 @@ function stepHitStatus(
   return { ok: true, won: nextSunkCount === SHIP_IDS.length };
 }
 
+function sunkCellsConsistent(
+  shots: readonly Shot[],
+  { cell, cells, ship }: Shot
+): boolean {
+  if (cells === undefined) return true;
+  const bow = cells[0];
+  if (bow === undefined || ship === undefined || !cells.includes(cell))
+    return false;
+  const length = shipLength(ship);
+  return (
+    cells.length === length &&
+    ORIENTATIONS.some((orientation) => {
+      const placement = placementCells({ bow, orientation }, length);
+      return placement?.every((at, index) => at === cells[index]);
+    }) &&
+    cells.every(
+      (at) =>
+        at === cell ||
+        shots.some((prior) => prior.cell === at && prior.outcome === 'hit')
+    )
+  );
+}
+
 function stepConsistent(
   shots: readonly Shot[],
   shot: Shot
@@ -176,6 +217,7 @@ function stepConsistent(
     if (prior.cell === shot.cell) return { ok: false, won: false };
   }
   if (shot.outcome === 'miss') return { ok: true, won: false };
+  if (!sunkCellsConsistent(shots, shot)) return { ok: false, won: false };
   return stepHitStatus(shots, shot);
 }
 

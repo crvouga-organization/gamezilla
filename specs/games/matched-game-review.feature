@@ -29,8 +29,9 @@ Feature: Review earlier positions in a matched game
       And Alice sees the matched game was aborted
 
     Scenario: A watcher reviews an earlier position of a matched game that is over
-      Given Bob has resigned the matched game after their first moves
+      Given Alice has the first side against Bob in a 5+0 matched game after their first moves
       And Carol is a guest watching Alice's matched game
+      And Bob resigns the matched game
       When Carol chooses the first move in the move list
       Then Carol's board shows the earlier position after the first move
       And Carol sees Alice won the matched game

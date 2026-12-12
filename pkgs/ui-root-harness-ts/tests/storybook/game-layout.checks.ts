@@ -55,7 +55,8 @@ test('storybook integration: three Word Tiles players keep every fact inside its
   const chips = page.locator('[data-component="GamePlayerChip"]');
   await expect(chips).toHaveCount(3);
   await expect(chips.getByText('7 tiles', { exact: true })).toHaveCount(3);
-  await expect(chips.getByText('10', { exact: true })).toBeVisible();
+  for (const score of ['112', '120'])
+    await expect(chips.getByText(score, { exact: true })).toBeVisible();
   expect(await containedItems(chips, facts)).toEqual([]);
   await openGame(
     page,
@@ -84,7 +85,7 @@ for (const sample of [
   }) => {
     await openGame(page, sample.story, 1440);
     if (sample.story.includes('quoridor'))
-      await page.getByRole('button', { name: 'Coordinates' }).click();
+      await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
     const panel = sample.story.includes('quoridor')
       ? page.getByTestId('game-session-board-tools')
       : page.getByRole('group', { name: 'Word actions' });
@@ -152,7 +153,7 @@ test('storybook integration: literal Quoridor wall tools fit their board workspa
   page,
 }) => {
   await openGame(page, 'screens-games-quoridor-hill--opening', 1440);
-  await page.getByRole('button', { name: 'Coordinates' }).click();
+  await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
   const tools = page.getByTestId('game-session-board-tools');
   for (const name of ['Move pawn', 'Horizontal wall', 'Vertical wall'])
     await expect(

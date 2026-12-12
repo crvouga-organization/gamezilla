@@ -58,6 +58,7 @@ export function CourtLines(props: { miniature?: boolean }): JSX.Element {
   );
 }
 
+/** A paddle centred on the given court point, in its seat's colour. */
 export function CourtPaddle(props: {
   x: number;
   y: number;
@@ -88,6 +89,7 @@ export function CourtPaddle(props: {
   );
 }
 
+/** The ball centred on the given court point. */
 export function CourtBall(props: {
   x: number;
   y: number;
@@ -112,6 +114,7 @@ export function CourtBall(props: {
   );
 }
 
+/** The miniature court shown on Pong's game tile. */
 export function CourtArtwork(): JSX.Element {
   return (
     <g data-game-surface="pong">

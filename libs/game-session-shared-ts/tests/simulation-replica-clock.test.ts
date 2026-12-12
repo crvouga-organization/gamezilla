@@ -56,3 +56,39 @@ test('presentation runs ahead of the latest snapshot, never falls behind what it
   receive(0, 'race:2');
   expect(distanceOf()).toBeCloseTo(3 * tickMs);
 });
+
+test('a game that runs on this device is presented where it is, not predicted ahead', () => {
+  const time = createHarnessClock();
+  const simulation = present(
+    continuousRaceGame.registration.simulation,
+    'continuousRaceGame.registration.simulation'
+  );
+  const replica = new SimulationReplica({
+    simulation,
+    clock: time.clock,
+    send: () => null,
+    measure: () => {},
+    origin: () => ({ seed: 'race:1', bots: [] }),
+    onDevice: true,
+  });
+  const tickMs = 1000 / simulation.timing.tickRate;
+  expect(
+    replica.receive(
+      SimulationStateChanged({
+        version: 1,
+        epoch: 'race:1',
+        revision: 1,
+        tick: 27,
+        paused: false,
+        state: simulation.codec.encode({
+          distance: 27 * tickMs,
+          luck: 0,
+          inputs: [],
+        }),
+        acknowledged: {},
+      }),
+      'race:1'
+    )
+  ).toBe(true);
+  expect(replica.sample()).toMatchObject({ distance: 27 * tickMs });
+});

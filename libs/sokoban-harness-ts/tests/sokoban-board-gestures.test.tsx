@@ -83,3 +83,16 @@ test('modified arrow keys cannot push the adjacent crate', () => {
   fireEvent.keyDown(board, { key: 'ArrowRight' });
   expect(moves).toEqual(['right']);
 });
+
+// regression: sokoban-worker-target-under-touch-size
+test('a tap that starts on a target acts on it, however far its box reaches past the square', () => {
+  const { board, moves } = warehouse();
+  const target = board.querySelector<HTMLElement>(
+    '[data-target="walk"], [data-target="push"]'
+  );
+  if (target === null) throw new Error('No square beside the worker');
+  const press = { button: 0, pointerId: 1, clientX: 1, clientY: 1 };
+  fireEvent.pointerDown(target, press);
+  fireEvent.pointerUp(target, press);
+  expect(moves).toEqual([Number(target.dataset['square'])]);
+});

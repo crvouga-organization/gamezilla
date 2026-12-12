@@ -53,19 +53,18 @@ function dragRackTile(releaseOver: () => Element | null): {
         testId="rack"
         placement={{
           boardId: 'table',
+          swap: (tile, other) => placed.push(`${tile}<->${other}`),
           place: (tile, square) => placed.push(`${tile}@${square}`),
         }}
-        tiles={[
-          {
-            id: '0',
-            letter: 'S',
-            points: 1,
-            selected: false,
-            placed: false,
-            label: 'S, 1 point',
-            enabled: true,
-          },
-        ]}
+        tiles={['S', 'A'].map((letter, index) => ({
+          id: String(index),
+          letter,
+          points: 1,
+          selected: false,
+          placed: false,
+          label: `${letter}, 1 point`,
+          enabled: true,
+        }))}
         onActivate={noop}
       />
       <div data-drop-board="table">
@@ -186,7 +185,6 @@ function wordCells(
 
 function wordBoard(
   state: WordTileBoardCell['state'],
-  purpose: 'placement' | 'locator' = 'placement',
   canActivate?: (id: string) => boolean
 ): JSX.Element {
   return (
@@ -197,7 +195,6 @@ function wordBoard(
       rowLabels={['1']}
       cells={wordCells(state)}
       squareText={(square) => square}
-      purpose={purpose}
       canActivate={canActivate}
       onActivate={noop}
     />
@@ -240,12 +237,6 @@ function discBoard(): JSX.Element {
       cellLabel={(column, row) => `Column ${column + 1}, row ${row + 1}`}
       columnLabel={(column) => `Column ${column + 1}`}
       onDrop={noop}
-      inspection={{
-        enlarge: 'Enlarge board',
-        fit: 'Fit board',
-        guidance: 'Pan the board',
-        columnLabel: (column) => `Column ${column + 1}`,
-      }}
     />
   );
 }
@@ -316,7 +307,7 @@ const STAGING: readonly Scenario[] = [
   },
   {
     name: 'a press on a square the game says changes nothing',
-    ui: () => wordBoard('empty', 'placement', () => false),
+    ui: () => wordBoard('empty', () => false),
     act: press(/empty/),
     cues: [],
   },
@@ -325,12 +316,6 @@ const STAGING: readonly Scenario[] = [
     ui: () => wordBoard('tentative'),
     act: press(/tentative/),
     cues: ['cancel'],
-  },
-  {
-    name: 'a square chosen in the whole-board locator',
-    ui: () => wordBoard('empty', 'locator'),
-    act: press(/empty/),
-    cues: [],
   },
   {
     name: 'selecting a rack tile, placing it, then taking it back',
@@ -386,12 +371,6 @@ const STAGING: readonly Scenario[] = [
     ui: () => <CardTableExample />,
     act: pressTestId('example-play-card-9D'),
     cues: ['warning'],
-  },
-  {
-    name: 'the magnifier of the disc board',
-    ui: discBoard,
-    act: press('Enlarge board'),
-    cues: ['tick'],
   },
   {
     name: 'a region of the battleship board chosen',
@@ -497,11 +476,19 @@ describe('a board sounds what a person stages and leaves the committed move to t
       'choose',
       'cancel',
       'pick',
-      'tick',
       'warning',
       'forward',
     ] satisfies UiCue[])
       expect(staged.has(cue)).toBe(true);
     expect(COMMITTING.flatMap((scenario) => scenario.cues)).toEqual([]);
   });
+});
+
+test('dropping on another rack letter swaps once with a choose cue', () => {
+  const target = () => document.querySelector('[data-rack-tile="1"]');
+  const { placed, heard } = dragRackTile(target);
+  expect(placed).toEqual(['0<->1']);
+  expect(heard).toEqual(['choose']);
+  expect(document.querySelector('[data-drop-target]')).toBeNull();
+  expect(document.querySelector('[data-lifted]')).toBeNull();
 });

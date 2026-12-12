@@ -4,6 +4,7 @@ import {
   applyUci,
   castlingFromRookInput,
   castlingRookTargets,
+  isDrawnPosition,
   legalMoves,
   playUci,
   positionStatus,
@@ -348,4 +349,12 @@ describe('SAN disambiguation', () => {
     });
     expect(uciFromSan('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', 'Nf3')).toBeNull();
   });
+});
+
+test('a position drawn by rule is told apart from one still being played', () => {
+  expect(isDrawnPosition('4k3/8/8/8/8/8/8/4K3 w - - 0 1')).toBe(true);
+  expect(isDrawnPosition('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')).toBe(true);
+  expect(isDrawnPosition('4k3/8/8/8/8/8/4P3/4K3 w - - 100 60')).toBe(true);
+  expect(isDrawnPosition('4k3/8/8/8/8/8/4P3/4K3 w - - 99 60')).toBe(false);
+  expect(isDrawnPosition('bad fen')).toBe(false);
 });

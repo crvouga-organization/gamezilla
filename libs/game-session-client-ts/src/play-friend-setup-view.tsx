@@ -60,11 +60,23 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   );
 }
 
-function SeatFacts(props: { readonly seat: FrameSetupSeat }): JSX.Element {
+function SeatFacts(props: {
+  readonly seat: FrameSetupSeat;
+  readonly versus: boolean;
+}): JSX.Element {
   return (
     <StackHorizontal gap="sm" align="center" wrap>
-      <GameSeatSwatch look={props.seat.swatch} />
-      <Text variant="caption">{props.seat.sideLabel}</Text>
+      <StackHorizontal gap="sm" align="center">
+        <Show when={props.versus}>
+          <Text variant="caption" tone="secondary">
+            <Trans>vs</Trans>
+          </Text>
+        </Show>
+        <GameSeatSwatch look={props.seat.swatch} />
+        <Text variant="caption" lines={1}>
+          {props.seat.sideLabel}
+        </Text>
+      </StackHorizontal>
       <Show when={props.seat.clock}>
         {(clock) => (
           <Text
@@ -135,13 +147,12 @@ function SeatRow(
         />
       }
       title={
-        <StackHorizontal gap="sm" align="center">
-          <Show when={props.versus}>
-            <Text variant="inherit" tone="secondary">
-              <Trans>vs</Trans>
-            </Text>
-          </Show>
-          <Text variant="inherit" testId={`game-session-${side()}-person`}>
+        <StackHorizontal minHeight="row" gap="sm" align="start">
+          <Text
+            variant="inherit"
+            lines={1}
+            testId={`game-session-${side()}-person`}
+          >
             <FrameHolderName
               holder={props.seat.holder}
               plainName={props.seat.plainName}
@@ -153,7 +164,7 @@ function SeatRow(
           </StackHorizontal>
         </StackHorizontal>
       }
-      caption={<SeatFacts seat={props.seat} />}
+      caption={<SeatFacts seat={props.seat} versus={props.versus} />}
       value={<SeatState seat={props.seat} />}
       valueArrives
       dataSet={{

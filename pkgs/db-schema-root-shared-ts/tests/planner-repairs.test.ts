@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
 import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
+import { pgTypeToToken } from '@pkgs/db-schema-root-shared-ts/type-map';
+import type { IntrospectedColumn } from '@pkgs/db-schema-root-shared-ts/types';
 import { catalog, declared, table } from './planner-fixtures';
 
 describe('planServer — lossless repairs', () => {
@@ -27,6 +29,38 @@ describe('planServer — lossless repairs', () => {
     );
   });
 
+  test('an introspected smallint widens to bigint', () => {
+    const schema = declared([
+      defineTable({
+        domain: 'alpha',
+        name: 'alpha',
+        columns: { rating: 'integer' },
+      }),
+    ]);
+    const token = pgTypeToToken('int2', 'smallint');
+    const rating: IntrospectedColumn = {
+      name: 'rating',
+      type: token ?? 'int2',
+      physical: 'int2',
+      nullable: true,
+      isPrimaryKey: false,
+    };
+    const base = table('alpha', 'postgres', []);
+    const existing = catalog({
+      tables: [{ ...base, columns: [...base.columns, rating] }],
+    });
+    const plan = planServer(schema, existing, { operations: 'table' });
+    if (!plan.ok) throw new Error('expected a repair plan');
+    expect(
+      plan.operations.some(
+        (op) => op.kind === 'widen_integer' && String(op.column) === 'rating'
+      )
+    ).toBe(true);
+    expect(token).toBe('integer');
+  });
+});
+
+describe('planServer — lossless repairs', () => {
   test('a NOT NULL non-PK column drops NOT NULL on postgres', () => {
     const schema = declared([
       defineTable({

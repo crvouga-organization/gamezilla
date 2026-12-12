@@ -329,6 +329,19 @@ export const openFindingAnOpponent = scenarioAction({
     reachFindingAnOpponent(s, actor, gameId, false),
 });
 
+export const openMatchedGame = scenarioAction({
+  name: 'openMatchedGame',
+  act: async (s, actor: string, gameId: string) => {
+    await ensureActor(s, actor);
+    await bringToFront(s, actor);
+    const screen = (await actorUi(s, actor)).get(MULTIPLAYER_SCREEN);
+    const finished =
+      (await screen.isVisible()) &&
+      (await screen.attribute('data-stage')) === 'finished';
+    if (!finished) await reachFindingAnOpponent(s, actor, gameId, false);
+  },
+});
+
 export const openFindingAnOpponentIfAny = scenarioAction({
   name: 'openFindingAnOpponentIfAny',
   act: (s, actor: string, gameId: string) =>
@@ -352,6 +365,7 @@ async function seekFromFindingAnOpponent(
     (await openMultiplayerPlace(s, actor, 'home')) !== 'unreachable'
   ) {
     await forgetMultiplayerReply(s, actor);
+    if (await isFindOfflineBlocked(ui)) return;
     await ui.get('multiplayer-find').tap();
     await s.session.waitForIdle();
     return;
@@ -368,8 +382,18 @@ async function seekFromFindingAnOpponent(
   }
   await forgetMultiplayerReply(s, actor);
   await choice.tap();
+  if (await isFindOfflineBlocked(ui)) return;
   await ui.get('multiplayer-find').tap();
   await s.session.waitForIdle();
+}
+
+async function isFindOfflineBlocked(
+  ui: Awaited<ReturnType<typeof actorUi>>
+): Promise<boolean> {
+  return (
+    (await ui.get('multiplayer-find').attribute('disabled')) !== null &&
+    (await ui.get('multiplayer-offline').isVisible())
+  );
 }
 
 export const findGameOpponent = scenarioAction({
@@ -433,5 +457,6 @@ export const OPPONENT_SEEKING_ACTIONS = [
   findGameOpponentOutsideSpaces,
   givenGameSpace,
   openFindingAnOpponent,
+  openMatchedGame,
   stopSeekingOpponent,
 ];

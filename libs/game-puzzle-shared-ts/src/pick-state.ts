@@ -66,7 +66,8 @@ function linkedPlacement(
   a: PuzzlePlacementArgs
 ): PuzzlePlacementDecision | null {
   const linked = a.linked ?? null;
-  if (linked === null || linked === a.active) return null;
+  if (linked === null) return null;
+  if (linked === a.active && a.seed === a.placedSeed) return null;
   return { kind: 'place', puzzleId: linked, armStart: true };
 }
 

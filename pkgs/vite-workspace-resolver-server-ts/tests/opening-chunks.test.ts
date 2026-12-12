@@ -36,6 +36,21 @@ describe('openingChunkModules', () => {
     expect([...groups.opening].sort()).toEqual(['/app.tsx', '/screen.tsx']);
   });
 
+  test('renderer re-exports do not pull deferred pickers into startup', () => {
+    const renderer = '/node_modules/@ui-sdk/core/dist/renderer.js';
+    const graph: Record<string, string[]> = {
+      '/main': [renderer, '/button'],
+      [renderer]: ['/button', '/combobox'],
+      '/combobox': ['/picker'],
+    };
+    const { opening } = openingChunkModules({
+      startup: '/root',
+      opening: '/main',
+      importsOf: (id) => graph[id] ?? [],
+    });
+    expect([...opening].sort()).toEqual(['/button', renderer]);
+  });
+
   test('deferred modules stay out of both groups', () => {
     const groups = openingChunkModules({
       startup: '/src/root.ts',
@@ -121,4 +136,23 @@ describe('openingChunks', () => {
       expect(Object.hasOwn(group, 'maxSize')).toBe(false);
     }
   });
+});
+
+test('boot entries group their dependencies only after opening chunks claim shared modules', () => {
+  const groups = readSplittingGroups(
+    openingChunks({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      bootEntries: ['/runtime/boot.ts'],
+    })
+  );
+  expect(groups.at(-1)).toMatchObject({
+    name: 'boot',
+    priority: 0,
+    includeDependenciesRecursively: true,
+  });
+  const matches = groups.at(-1)?.['test'];
+  if (typeof matches !== 'function') throw new Error('Missing boot matcher');
+  expect(matches('/repo/runtime/boot.ts')).toBe(true);
+  expect(matches('/repo/other/boot.ts')).toBe(false);
 });

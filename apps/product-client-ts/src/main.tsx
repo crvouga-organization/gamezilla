@@ -6,7 +6,10 @@ import {
   createClient,
   deferredModule,
 } from '@libs/app-root-client-ts/create-client';
-import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
+import {
+  wallClientEnv,
+  wallWebAnimationFramePort,
+} from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
@@ -22,10 +25,14 @@ import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
+const http = {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+    globalThis.fetch(input, init),
+};
 const clientEnv = wallClientEnv({
-  http: { fetch: (input, init) => globalThis.fetch(input, init) },
+  http,
   ...(platform && { platform }),
-  room: wallSpaceRoomTransport,
+  room: wallSpaceRoomTransport(http.fetch),
   offline,
 });
 bootBrowserObservability({
@@ -62,7 +69,11 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 const dispose = renderApplication(
   () => (
-    <BrowserOpening root={root} timers={wallTimers}>
+    <BrowserOpening
+      root={root}
+      timers={wallTimers}
+      frames={wallWebAnimationFramePort()}
+    >
       <client.App />
     </BrowserOpening>
   ),

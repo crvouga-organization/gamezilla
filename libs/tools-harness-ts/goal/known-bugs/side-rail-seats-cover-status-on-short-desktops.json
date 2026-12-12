@@ -1,0 +1,4 @@
+{
+  "summary": "With four seats on a short desktop window, the side rail's seat list kept its full height and covered the turn status, and the action band was squeezed until its last button left the panel. The seat list now scrolls inside its row and the actions keep their height.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/side-rail-rows.test.ts"
+}

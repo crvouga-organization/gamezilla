@@ -413,3 +413,35 @@ test('an effect whose bytes are not audio stays silent without an unhandled reje
     playing: false,
   });
 });
+
+describe('web audio context', () => {
+  test('is opened by the first gesture, not by the first cue', () => {
+    const original = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'AudioContext'
+    );
+    let opened = 0;
+    Object.defineProperty(globalThis, 'AudioContext', {
+      configurable: true,
+      value: function AudioContext() {
+        opened += 1;
+        return {};
+      },
+    });
+    try {
+      const gestures = new EventTarget();
+      createWebAudioPlaybackPort({
+        fetch: () => Promise.reject(new Error('nothing is loaded')),
+        now: () => 0,
+        gestures,
+      });
+      expect(opened).toBe(0);
+      gestures.dispatchEvent(new Event('pointerup'));
+      gestures.dispatchEvent(new Event('keydown'));
+      expect(opened).toBe(1);
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'AudioContext', original);
+      else Reflect.deleteProperty(globalThis, 'AudioContext');
+    }
+  });
+});

@@ -82,15 +82,33 @@ function buildHistoryCondition(
   }
   return sql<void>`
     id IN (
-      SELECT puzzle_id
-      FROM chess_puzzle_interactions
-      WHERE owner_id = ${ownerId}
-    )
-    AND id NOT IN (
-      SELECT puzzle_id
-      FROM chess_puzzle_interactions
-      WHERE owner_id = ${ownerId}
-        AND kind = ${PUZZLE_INTERACTION_KIND.solved}
+      SELECT failed_try.puzzle_id
+      FROM chess_puzzle_interactions AS failed_try
+      WHERE failed_try.owner_id = ${ownerId}
+        AND failed_try.kind = ${PUZZLE_INTERACTION_KIND.failed}
+        AND NOT EXISTS (
+          SELECT 1
+          FROM chess_puzzle_interactions AS earlier
+          WHERE earlier.owner_id = failed_try.owner_id
+            AND earlier.puzzle_id = failed_try.puzzle_id
+            AND earlier.kind IN (
+              ${PUZZLE_INTERACTION_KIND.solved},
+              ${PUZZLE_INTERACTION_KIND.failed},
+              ${PUZZLE_INTERACTION_KIND.abandoned}
+            )
+            AND (
+              earlier.activity_order < failed_try.activity_order
+              OR (
+                earlier.activity_order = failed_try.activity_order
+                AND earlier.at < failed_try.at
+              )
+              OR (
+                earlier.activity_order = failed_try.activity_order
+                AND earlier.at = failed_try.at
+                AND earlier.id < failed_try.id
+              )
+            )
+        )
     )
   `;
 }

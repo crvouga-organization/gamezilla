@@ -106,7 +106,7 @@ export const puzzleContentAttemptsOwned = defineQuery({
     const attempts = (
       await ctx.db.query(sql`
       SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-        AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC, updated_at DESC, id DESC
+        AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
     `)
     ).slice(0, CONTENT_PAGE_SIZE);
     return loadAttemptDetails(ctx, actor, attempts);

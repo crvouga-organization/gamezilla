@@ -20,6 +20,7 @@ import {
 } from 'solid-js';
 import { useAppSubs } from './app-subs-context';
 import { AppTabBar } from './app-tab-bar';
+import { OpeningStage } from './browser-opening';
 import { OpeningRoute } from './opening-route';
 import {
   assertKeepAliveDeckInvariants,
@@ -117,13 +118,36 @@ function useMountedTabs(args: {
   return mountedTabs;
 }
 
+function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
+  const mode = useLayoutMode();
+  const pathname = usePathname();
+  const router = useRouter();
+  const subs = useAppSubs();
+  const docks = (): JSX.Element => (
+    <Show when={props.shown}>
+      <Loading fallback={null}>
+        <For each={subs.tabsDocks}>{(Dock) => <Dock />}</For>
+      </Loading>
+    </Show>
+  );
+  return (
+    <Show when={mode() === 'compact'} fallback={docks()}>
+      <AppTabBar
+        pathname={pathname()}
+        dock={docks()}
+        onSelect={(tab) => {
+          if (pathname() !== tab.href) router.push(tab.href);
+        }}
+      />
+    </Show>
+  );
+}
+
 function TabDeckSurface(props: {
   readonly prewarmReady: Accessor<boolean>;
   readonly fallbackChildren?: (() => JSX.Element) | undefined;
 }): JSX.Element {
-  const mode = useLayoutMode();
   const pathname = usePathname();
-  const router = useRouter();
   const subs = useAppSubs();
   const tabRoutes = subs.routes.filter((entry) => entry.tab === true);
   const activeTab = createMemo(() => {
@@ -140,13 +164,6 @@ function TabDeckSurface(props: {
     mountedTabs,
     totalTabRoutes: tabRoutes.length,
   });
-  const docks = (): JSX.Element => (
-    <Show when={activeTab() !== undefined}>
-      <Loading fallback={null}>
-        <For each={subs.tabsDocks}>{(Dock) => <Dock />}</For>
-      </Loading>
-    </Show>
-  );
   return (
     <StackVertical grow>
       <StackVertical grow>
@@ -165,15 +182,9 @@ function TabDeckSurface(props: {
           {props.fallbackChildren?.()}
         </Show>
       </StackVertical>
-      <Show when={mode() === 'compact'} fallback={docks()}>
-        <AppTabBar
-          pathname={pathname()}
-          dock={docks()}
-          onSelect={(tab) => {
-            if (pathname() !== tab.href) router.push(tab.href);
-          }}
-        />
-      </Show>
+      <OpeningStage>
+        <TabDeckDocks shown={activeTab() !== undefined} />
+      </OpeningStage>
     </StackVertical>
   );
 }

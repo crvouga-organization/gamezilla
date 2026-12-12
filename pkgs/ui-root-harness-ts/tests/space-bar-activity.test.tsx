@@ -76,6 +76,7 @@ test('the button grows into a pill that says what just happened, and folds back'
   expect(button.getAttribute('data-open')).toBe('true');
   expect(button.getAttribute('data-tone')).toBe('arrival');
   expect(button.textContent).toContain('Bob joined');
+  expect(button.getAttribute('aria-label')).toBe('Space activity: Bob joined');
   expect(view.getByRole('status').textContent).toBe('Bob joined');
 
   fireEvent.click(button);
@@ -84,5 +85,6 @@ test('the button grows into a pill that says what just happened, and folds back'
   setPill(null);
   flush();
   expect(button.getAttribute('data-open')).toBe('false');
+  expect(button.getAttribute('aria-label')).toBe('Space activity');
   expect(view.getByRole('status').textContent).toBe('');
 });

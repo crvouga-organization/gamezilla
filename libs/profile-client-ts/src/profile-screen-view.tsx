@@ -20,7 +20,11 @@ import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Stack,
+  StackHorizontal,
+  StackVertical,
+} from '@pkgs/ui-root-client-ts/stack';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
@@ -87,24 +91,26 @@ function ProfileName(
   props: Pick<ProfileScreenViewProps, 'status' | 'identity'>
 ): JSX.Element {
   return (
-    <Show when={props.status !== 'loading'} fallback={<Spinner size="md" />}>
-      <Show when={props.identity}>
-        {(identity) => (
-          <UserUsernameView
-            profileId={identity().profileId}
-            username={identity().username}
-            isBot={identity().isBot}
-            variant={
-              (storedText(identity().username)?.length ?? 0) > LONG_USERNAME
-                ? 'subtitle'
-                : 'title'
-            }
-            align="start"
-            dataSet={{ testid: Handles.profileDisplayUsername }}
-          />
-        )}
+    <StackVertical minHeight="control" justify="center">
+      <Show when={props.status !== 'loading'} fallback={<Spinner size="md" />}>
+        <Show when={props.identity}>
+          {(identity) => (
+            <UserUsernameView
+              profileId={identity().profileId}
+              username={identity().username}
+              isBot={identity().isBot}
+              variant={
+                (storedText(identity().username)?.length ?? 0) > LONG_USERNAME
+                  ? 'subtitle'
+                  : 'title'
+              }
+              align="start"
+              dataSet={{ testid: Handles.profileDisplayUsername }}
+            />
+          )}
+        </Show>
       </Show>
-    </Show>
+    </StackVertical>
   );
 }
 
@@ -209,10 +215,11 @@ function ProfileFacts(props: {
   const joined = useJoinedLabel(() => props.joinedAt);
   return (
     <Show when={props.friendsCount !== undefined || joined() !== null}>
-      <StackHorizontal
+      <Stack
+        direction={{ base: 'vertical', md: 'horizontal' }}
         wrap
-        align="center"
-        gap="md"
+        align="baseline"
+        gap={{ base: 'xs', md: 'md' }}
         testId={Handles.profileFacts}
       >
         <Show when={props.friendsCount !== undefined}>
@@ -228,7 +235,7 @@ function ProfileFacts(props: {
             </P>
           )}
         </Show>
-      </StackHorizontal>
+      </Stack>
     </Show>
   );
 }

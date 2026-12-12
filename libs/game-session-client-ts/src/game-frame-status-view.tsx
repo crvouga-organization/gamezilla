@@ -7,9 +7,10 @@ import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { P, Text } from '@pkgs/ui-root-client-ts/text';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { FramePersonName } from './game-frame-people';
 import type {
   FrameConnection,
@@ -169,9 +170,23 @@ export function FrameConnectionView(props: {
   readonly connection: FrameConnection;
   /** Before any game: the notice speaks of starting one, not of moves. */
   readonly beforeGame?: boolean | undefined;
+  /**
+   * On a page of choices: offline as it is drawn, a phone holds room above
+   * its head so the lasting notice covers no choice. A connection lost
+   * later floats over the page, which stays where it is.
+   */
+  readonly page?: boolean | undefined;
 }): JSX.Element {
+  const mode = useLayoutMode();
+  const standing = untrack(() => props.connection !== 'online');
+  const atHead = (): boolean =>
+    props.page === true && standing && mode() !== 'wide';
   return (
-    <ToastStack placement="above-actions" persistent>
+    <ToastStack
+      placement={atHead() ? 'top' : 'above-actions'}
+      reserve={atHead()}
+      persistent
+    >
       <FrameConnectionNotice
         connection={props.connection}
         beforeGame={props.beforeGame}
@@ -189,36 +204,19 @@ export function FrameConnectionNotice(props: {
 }): JSX.Element {
   return (
     <Show when={props.connection !== 'online'}>
-      <Show
-        when={props.afterGame !== true}
-        fallback={
-          <P
-            variant="caption"
-            tone="warning"
-            role="status"
-            lines={2}
-            testId="game-session-connection-needed"
-          >
-            <Trans>
-              Offline. Rematch or New game is sent when you're back.
-            </Trans>
-          </P>
-        }
+      <Notice
+        tone="warning"
+        icon={WifiOffIcon}
+        dataSet={{ testid: 'game-session-connection-needed' }}
       >
-        <Notice
-          tone="warning"
-          icon={WifiOffIcon}
-          dataSet={{ testid: 'game-session-connection-needed' }}
-        >
-          <Text variant="inherit" role="status">
-            <FrameConnectionWords
-              connection={props.connection}
-              beforeGame={props.beforeGame}
-              afterGame={props.afterGame}
-            />
-          </Text>
-        </Notice>
-      </Show>
+        <Text variant="inherit" role="status">
+          <FrameConnectionWords
+            connection={props.connection}
+            beforeGame={props.beforeGame}
+            afterGame={props.afterGame}
+          />
+        </Text>
+      </Notice>
     </Show>
   );
 }

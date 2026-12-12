@@ -12,7 +12,7 @@ import {
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { OnDevice } from './connect-four-device.example';
 import {
@@ -87,7 +87,11 @@ export const YourTurn: Story = {
 export const DrawOffered: Story = {
   args: { position: after(MID_GAME_LONGER), drawToAnswer: true },
   parameters: {
-    table: { turn: 'white', moves: columnsPlayed(MID_GAME_LONGER) },
+    table: {
+      turn: 'white',
+      moves: columnsPlayed(MID_GAME_LONGER),
+      drawOfferedBy: 'black',
+    } satisfies GameTableStory,
   },
   play: async ({ canvasElement }) => {
     await expect(
@@ -219,7 +223,9 @@ const interactiveRender: NonNullable<typeof meta.render> = (args, context) => {
       return game().turn === 1 ? 'white' : 'black';
     },
     get viewer() {
-      return game().turn === 1 ? 'white' : 'black';
+      const { result, turn } = game();
+      const mover = result === 0 ? turn : turn === 1 ? 2 : 1;
+      return mover === 1 ? 'white' : 'black';
     },
     get moves() {
       return game().moves.map((column) => String(column + 1));
@@ -381,8 +387,10 @@ export const WithoutLastDiscMarker: Story = {
     </OnDevice>
   ),
   play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelectorAll('[data-last="true"]')
-    ).toHaveLength(0);
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-last="true"]')).toHaveLength(
+        0
+      )
+    );
   },
 };

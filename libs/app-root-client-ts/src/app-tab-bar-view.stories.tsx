@@ -1,4 +1,5 @@
 import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
+import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -16,6 +17,16 @@ const meta = {
     controls: { exclude: ['tabs'] },
   },
   args: { tabs: STORY_APP_TABS, pathname: '/', onSelect: fn() },
+  decorators: [
+    (Story) => (
+      <AppFrame>
+        <StackVertical grow>
+          <StackVertical grow>{null}</StackVertical>
+          <Story />
+        </StackVertical>
+      </AppFrame>
+    ),
+  ],
 } satisfies Meta<typeof AppTabBarView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -73,12 +84,12 @@ export const SelectSearch: Story = {
 };
 
 /**
- * The running space floats above the phone navigation without taking room in
- * the layout, so the bar and the page above it stay where they were.
+ * The running space takes its own row above the phone navigation, so it
+ * covers neither the tabs nor the page's last controls.
  */
 export const LiveSpace: Story = {
   render: (args) => (
-    <StackVertical paddingTop="3xl">
+    <StackVertical>
       <AppTabBarView
         {...args}
         dock={
@@ -98,6 +109,9 @@ export const LiveSpace: Story = {
     const pill = await canvas.findByRole('button', {
       name: 'Return to Chess, your turn',
     });
-    await expect(getComputedStyle(pill).position).toBe('absolute');
+    const tab = canvas.getByRole('button', { name: 'Spaces' });
+    await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      tab.getBoundingClientRect().top
+    );
   },
 };

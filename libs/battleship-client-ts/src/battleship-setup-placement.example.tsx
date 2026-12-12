@@ -8,7 +8,7 @@ export async function checkSetupScreenOnPhone(
     return element;
   };
   const at = (id: string) => find(`[data-testid="game-session-${id}"]`);
-  for (const id of ['setup-random', 'place-back']) {
+  for (const id of ['setup-random', 'setup-done']) {
     const label = at(id).firstElementChild;
     if (!label) throw new Error(`Missing the label of ${id}`);
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
@@ -17,7 +17,7 @@ export async function checkSetupScreenOnPhone(
   const dock = find('[data-component="GameLobbyDock"]');
   await expect(dock.querySelectorAll('button')).toHaveLength(2);
   const screenTop = find(
-    '[data-component="GameLobbyScreen"]'
+    '[data-component="ScrollView"]'
   ).getBoundingClientRect().top;
   const dockTop = dock.getBoundingClientRect().top + 1;
   for (const id of ['setup-grid', 'setup-guidance']) {
