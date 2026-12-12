@@ -46,46 +46,48 @@ function asPlayStyle(raw: unknown): PlayStyle | null {
   return null;
 }
 
-function loadProfileViewRow(db: QueryDb, viewerId: string, userId: string) {
-  return db.query(sql`
-    SELECT p.username, p.created_at,
-      d.city, d.region, d.country, d.latitude_micros, d.longitude_micros, d.play_style,
-      vd.latitude_micros AS viewer_latitude_micros,
-      vd.longitude_micros AS viewer_longitude_micros,
-      ps.account_private, ps.profile_visibility, ps.location_visibility,
-      ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
-      ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
-      ps.space_invites_policy, ps.discoverable_in_search, ps.discoverable_in_recommendations
-    FROM (SELECT 1 AS anchor) AS anchor
-    LEFT JOIN profile AS p ON p.id = ${userId} AND p.deleted_at IS NULL
-    LEFT JOIN profile_details AS d ON d.owner_id = ${userId} AND d.deleted_at IS NULL
-    LEFT JOIN profile_details AS vd
-      ON vd.owner_id = ${viewerId} AND vd.owner_id <> ${userId} AND vd.deleted_at IS NULL
-    LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
-    LIMIT 1
-  `);
+function profileRowCte(viewerId: string, userId: string) {
+  return sql`profile_row AS (
+      SELECT p.username, p.created_at,
+        d.city, d.region, d.country, d.latitude_micros, d.longitude_micros, d.play_style,
+        vd.latitude_micros AS viewer_latitude_micros,
+        vd.longitude_micros AS viewer_longitude_micros,
+        ps.account_private, ps.profile_visibility, ps.location_visibility,
+        ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
+        ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
+        ps.space_invites_policy, ps.discoverable_in_search, ps.discoverable_in_recommendations
+      FROM (SELECT 1 AS anchor) AS anchor
+      LEFT JOIN profile AS p ON p.id = ${userId} AND p.deleted_at IS NULL
+      LEFT JOIN profile_details AS d ON d.owner_id = ${userId} AND d.deleted_at IS NULL
+      LEFT JOIN profile_details AS vd
+        ON vd.owner_id = ${viewerId} AND vd.owner_id <> ${userId} AND vd.deleted_at IS NULL
+      LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
+      LIMIT 1
+    )`;
 }
 
-function queryOwnFriendCount(db: QueryDb, userId: string) {
+function queryOwnProfileViewRow(db: QueryDb, userId: string) {
   return db.query(sql`
-    WITH user_friends AS (
-      SELECT id FROM friends_friendships
-      WHERE user_low = ${userId} AND deleted_at IS NULL
-      UNION ALL
-      SELECT id FROM friends_friendships
-      WHERE user_high = ${userId} AND deleted_at IS NULL
+    WITH ${profileRowCte(userId, userId)}, friend_total AS (
+      SELECT COUNT(*) AS cnt
+      FROM (
+        SELECT id FROM friends_friendships
+        WHERE user_low = ${userId} AND deleted_at IS NULL
+        UNION ALL
+        SELECT id FROM friends_friendships
+        WHERE user_high = ${userId} AND deleted_at IS NULL
+      ) AS user_friends
     )
-    SELECT COUNT(*) AS cnt FROM user_friends
+    SELECT profile_row.*, friend_total.cnt
+    FROM profile_row
+    CROSS JOIN friend_total
   `);
 }
 
-function queryFriendAndMutualCounts(
-  db: QueryDb,
-  viewerId: string,
-  userId: string
-) {
+function loadProfileViewRow(db: QueryDb, viewerId: string, userId: string) {
+  if (viewerId === userId) return queryOwnProfileViewRow(db, userId);
   return db.query(sql`
-    WITH viewer_friends AS (
+    WITH ${profileRowCte(viewerId, userId)}, viewer_friends AS (
       SELECT user_high AS fid
       FROM friends_friendships
       WHERE user_low = ${viewerId} AND deleted_at IS NULL
@@ -111,55 +113,45 @@ function queryFriendAndMutualCounts(
       FROM viewer_friends AS v
       INNER JOIN target_friends AS t ON v.fid = t.fid
     )
-    SELECT friend_total.cnt AS cnt,
-      mutual_total.mutual_count AS mutual_count
-    FROM friend_total
+    SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count
+    FROM profile_row
+    CROSS JOIN friend_total
     CROSS JOIN mutual_total
   `);
 }
 
-function loadFriendCounts(db: QueryDb, viewerId: string, userId: string) {
-  if (viewerId === userId) return queryOwnFriendCount(db, userId);
-  return queryFriendAndMutualCounts(db, viewerId, userId);
-}
-
-async function loadCounts(db: QueryDb, viewerId: string, userId: string) {
-  const [friendRows, matchRows] = await Promise.all([
-    loadFriendCounts(db, viewerId, userId),
-    rowsOrEmpty(
-      db,
-      sql`
-        WITH user_games AS (
-          SELECT id, outcome, white_id, black_id, red_id, blue_id
-          FROM chess_multiplayer_games
-          WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
-          UNION
-          SELECT id, outcome, white_id, black_id, red_id, blue_id
-          FROM chess_multiplayer_games
-          WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
-          UNION
-          SELECT id, outcome, white_id, black_id, red_id, blue_id
-          FROM chess_multiplayer_games
-          WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
-          UNION
-          SELECT id, outcome, white_id, black_id, red_id, blue_id
-          FROM chess_multiplayer_games
-          WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
-        )
-        SELECT COUNT(*) AS total,
-          SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
-            OR (outcome = 'black' AND black_id = ${userId})
-            OR (outcome = 'red' AND red_id = ${userId})
-            OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
-        FROM user_games
-      `
-    ),
-  ]);
+async function loadMatchCounts(db: QueryDb, userId: string) {
+  const [row] = await rowsOrEmpty(
+    db,
+    sql`
+      WITH user_games AS (
+        SELECT id, outcome, white_id, black_id, red_id, blue_id
+        FROM chess_multiplayer_games
+        WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+        UNION
+        SELECT id, outcome, white_id, black_id, red_id, blue_id
+        FROM chess_multiplayer_games
+        WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+        UNION
+        SELECT id, outcome, white_id, black_id, red_id, blue_id
+        FROM chess_multiplayer_games
+        WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+        UNION
+        SELECT id, outcome, white_id, black_id, red_id, blue_id
+        FROM chess_multiplayer_games
+        WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      )
+      SELECT COUNT(*) AS total,
+        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
+          OR (outcome = 'black' AND black_id = ${userId})
+          OR (outcome = 'red' AND red_id = ${userId})
+          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+      FROM user_games
+    `
+  );
   return {
-    friendsCount: wireCount(friendRows[0]?.['cnt'] ?? 0),
-    mutualFriendsCount: wireCount(friendRows[0]?.['mutual_count'] ?? 0),
-    matchesCount: wireCount(matchRows[0]?.['total'] ?? 0),
-    winsCount: wireCount(matchRows[0]?.['wins'] ?? 0),
+    matchesCount: wireCount(row?.['total'] ?? 0),
+    winsCount: wireCount(row?.['wins'] ?? 0),
   };
 }
 
@@ -305,9 +297,9 @@ function buildProfileView(args: {
 export const userProfileViewRunner = implementQuery(userProfileView, {
   async run({ db, env }, { userId }) {
     const viewerId = env.actorId;
-    const [[row], counts, person] = await Promise.all([
+    const [[row], matchCounts, person] = await Promise.all([
       loadProfileViewRow(db, viewerId, userId),
-      loadCounts(db, viewerId, userId),
+      loadMatchCounts(db, userId),
       readPersonScope(db, { viewerId, targetId: userId }),
     ]);
     return buildProfileView({
@@ -317,8 +309,8 @@ export const userProfileViewRunner = implementQuery(userProfileView, {
       flags: await decideProfileFlags({ db, env }, person),
       privacy: privacyFromRow(row),
       row,
-      counts,
-      mutual: counts.mutualFriendsCount,
+      counts: { ...matchCounts, friendsCount: wireCount(row?.['cnt'] ?? 0) },
+      mutual: wireCount(row?.['mutual_count'] ?? 0),
     });
   },
 });

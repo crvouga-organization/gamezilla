@@ -11,7 +11,7 @@ const QUERY_STATEMENT_BUDGETS: Readonly<Record<string, number>> = {
   recommendedFriends: 2,
   userActivityFeed: 4,
   userFriendsList: 3,
-  userProfileView: 5,
+  userProfileView: 4,
   puzzleContentEditions: 1,
   puzzleContentPlatformPacks: 1,
   puzzleContentPublished: 1,
