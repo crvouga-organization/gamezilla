@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -39,6 +41,7 @@
         "@pkgs/gherkin-shared-ts#src",
         "@pkgs/glicko2-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/message-shared-ts#src",
         "@pkgs/object-store-root-shared-ts#src",
         "@pkgs/outbox-shared-ts#src",
         "@pkgs/property-shared-ts#src",
