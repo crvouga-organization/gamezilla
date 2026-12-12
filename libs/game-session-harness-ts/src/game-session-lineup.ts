@@ -420,3 +420,9 @@ export const establishGameSession = scenarioAction({
     await playGameSessionMoves(s, host, seats, lineup.moves ?? []);
   },
 });
+
+export const playRemainingGameSessionMoves = scenarioAction({
+  name: 'playRemainingGameSessionMoves',
+  act: (s, host: string, opponent: string, moves: readonly string[]) =>
+    playGameSessionMoves(s, host, { white: host, black: opponent }, moves),
+});

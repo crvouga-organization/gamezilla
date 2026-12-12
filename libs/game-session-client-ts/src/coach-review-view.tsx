@@ -161,6 +161,7 @@ function CoachReviewFigures(props: ReviewProps): JSX.Element {
 }
 
 const REPORT_MAX_HEIGHT_PX = 760;
+const REPORT_TEST_ID = 'coach-review-report';
 
 function ReportWords(props: ReviewProps): JSX.Element {
   return (
@@ -190,7 +191,7 @@ function CoachReviewReport(
       size="small"
       height="full"
       maxHeight={REPORT_MAX_HEIGHT_PX}
-      dataSet={{ component: 'CoachReviewReport' }}
+      dataSet={{ component: 'CoachReviewReport', testid: REPORT_TEST_ID }}
     >
       <StackVertical gap="lg">
         <Show
