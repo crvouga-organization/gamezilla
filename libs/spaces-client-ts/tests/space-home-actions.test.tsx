@@ -475,13 +475,13 @@ async function mountMenu(args: {
   return { ...mounted, room };
 }
 
-test('space home shows Quick actions for puzzles and matchmaking and launches them directly', async () => {
+test('space home shows one Quick action per game and launches it directly', async () => {
   const kv = new KvImplInMemory();
   const { room } = await mountMenu({ kv });
 
   expect(screen.getByText('Quick actions')).toBeTruthy();
   expect(screen.getByText('Play Board Tactics puzzles')).toBeTruthy();
-  expect(screen.getByText('Board Tactics matchmaking')).toBeTruthy();
+  expect(screen.queryByText('Board Tactics matchmaking')).toBeNull();
   expect(screen.getByText('Neon Trails matchmaking')).toBeTruthy();
 
   fireEvent.click(screen.getByText('Play Board Tactics puzzles'));
