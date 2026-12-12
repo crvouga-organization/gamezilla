@@ -1,0 +1,4 @@
+{
+  "summary": "On a touch phone with a coach, the board guidance was set to display: none, which also removed it from screen readers: chess no longer said which side was at the bottom or that a king was in check. It is now hidden by sight only, as on a wide screen.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/board-guidance-on-touch.test.ts"
+}
