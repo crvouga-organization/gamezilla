@@ -21,7 +21,10 @@ export function parseDistinctStates(output: string): number | null {
     : Number(states[1].replaceAll(',', ''));
 }
 
-export function runTlc(config: string): TlcRun | { readonly error: string } {
+export function runTlc(
+  config: string,
+  workers: '1' | 'auto' = '1'
+): TlcRun | { readonly error: string } {
   const apalache = toolHome('http:apalache', 'APALACHE_HOME');
   const jar = apalache === null ? '' : join(apalache, 'lib', 'apalache.jar');
   if (!existsSync(jar)) {
@@ -45,7 +48,7 @@ export function runTlc(config: string): TlcRun | { readonly error: string } {
       '-lncheck',
       'final',
       '-workers',
-      '1',
+      workers,
       '-config',
       config,
       '-metadir',
