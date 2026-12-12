@@ -376,7 +376,7 @@
     grid-template-columns: minmax(0, 1fr) clamp(19rem, 28cqi, 24rem);
     grid-template-rows:
       var(--game-side-head, 0) auto minmax(0, auto) minmax(3.5rem, 1fr)
-      auto;
+      max-content;
     column-gap: var(--ui-space-3);
     padding: var(--ui-space-2);
     &::before {
@@ -415,7 +415,7 @@
     }
     & > [data-game-players] {
       grid-area: 3 / 2;
-      align-self: start;
+      align-self: stretch;
       justify-self: stretch;
       max-width: none;
       overflow: hidden auto;
