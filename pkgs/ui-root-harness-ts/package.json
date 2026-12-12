@@ -38,7 +38,6 @@
   "dependencies": {
     "@lingui/core": "catalog:",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/sokoban-board-client-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

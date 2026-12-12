@@ -1,4 +1,4 @@
 {
   "summary": "On the largest Sokoban boards a square is about 19px on a phone, and so were the worker and the squares beside it, although tapping the worker is the only way to zoom in. Those targets are now at least 24px, and a tap that starts on one acts on it.",
-  "regressionTest": "pkgs/ui-root-harness-ts/tests/warehouse-targets.test.tsx"
+  "regressionTest": "libs/sokoban-harness-ts/tests/sokoban-board-gestures.test.tsx"
 }
