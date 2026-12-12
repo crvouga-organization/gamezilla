@@ -130,6 +130,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.tile[data-dimmed="true"] .fit {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--ui-color-text-secondary);
+}
 .mark {
   position: absolute;
   inset-block-start: 100%;
