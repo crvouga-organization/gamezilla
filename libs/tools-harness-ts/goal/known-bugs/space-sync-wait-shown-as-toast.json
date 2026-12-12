@@ -1,0 +1,4 @@
+{
+  "summary": "While a space room was still syncing, \"Waiting for the space to sync…\" showed as a toast with no close (issue 2323), and the controlling device was labelled Offline. A sync in progress is now a spinner in the space bar and draws no toast.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-device-control-bar.test.tsx"
+}
