@@ -112,7 +112,7 @@ export const puzzleContentPlatformPacks = defineQuery({
       SELECT * FROM puzzle_content_publications
       WHERE game_id = ${params.gameId} AND kind = 'pack'
         AND owner_id = ${BUNDLED_OWNER_ID} AND published_revision_id IS NOT NULL
-      ORDER BY published_at, id
+      ORDER BY published_at ASC NULLS FIRST, id ASC
     `)
     ).slice(0, PLATFORM_PACK_LIMIT);
     const editions = publications.map((row) =>
