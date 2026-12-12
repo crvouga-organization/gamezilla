@@ -25,7 +25,16 @@ async function visibleBoxes(nodes: Locator) {
 }
 
 async function frame(page: Page) {
-  const board = await rect(page.locator('[data-game-board]'));
+  const surface = page.locator('[data-game-board]');
+  const board = await rect(surface);
+  await expect
+    .poll(async () =>
+      surface.evaluate((element) => [
+        element.scrollWidth - element.clientWidth,
+        element.scrollHeight - element.clientHeight,
+      ])
+    )
+    .toEqual([0, 0]);
   const host = await rect(page.locator('[data-game-column]'));
   const actions = await rect(page.locator('[data-game-slot="controls"]'));
   const besideBoard = (box: { x: number }) =>
@@ -154,6 +163,7 @@ const consumers = [
 ];
 
 for (const viewport of [
+  { width: 320, height: 568 },
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
   { width: 844, height: 390 },

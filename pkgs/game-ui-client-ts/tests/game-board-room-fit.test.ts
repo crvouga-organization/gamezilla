@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { compositeScale } from '../src/game-board-stage/composite-fit';
 import {
   boardRoomFit,
   boardRoomLimit,
@@ -98,4 +99,11 @@ test('a square board a pixel short of its room takes the pixel, so centring leav
       boardHeight: 729,
     })
   ).toBe(730);
+});
+
+test('a composite board fits its rack and hand without enlarging a smaller board', () => {
+  expect(compositeScale(382, 372, 382, 515)).toBeCloseTo(371 / 515);
+  expect(compositeScale(382, 372, 460, 320)).toBeCloseTo(381 / 460);
+  expect(compositeScale(382, 372, 330, 350)).toBe(1);
+  expect(compositeScale(0, 0, 382, 515)).toBe(1);
 });

@@ -12,7 +12,7 @@ test('short screens reserve the full command row and safe inset', () => {
     'utf8'
   );
   expect(css).toMatch(
-    /--controls-room: calc\(6.75rem \+ env\(safe-area-inset-bottom/
+    /--controls-room: calc\(7rem \+ env\(safe-area-inset-bottom/
   );
   expect(css).toContain('var(--controls-room)');
 });

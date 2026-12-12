@@ -19,6 +19,7 @@ function heldRoom(element: HTMLElement): number | undefined {
   const region = element.closest<HTMLElement>('[data-game-board]');
   const view = element.ownerDocument.defaultView;
   if (!region || !view) return undefined;
+  if (region.closest('[data-game-fixed]')) return region.clientHeight;
   const scrolls = view.getComputedStyle(region).overflowY;
   return scrolls === 'auto' || scrolls === 'scroll'
     ? region.clientHeight
