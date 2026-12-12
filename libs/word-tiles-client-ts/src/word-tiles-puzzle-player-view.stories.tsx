@@ -263,7 +263,10 @@ export const ReachTarget: Story = {
     await expect(next.getBoundingClientRect().left).toBe(left);
     const board = canvas.getByTestId('word-tiles-puzzle');
     if (board.getAttribute('data-enlarged') === 'false') {
-      await expect(board.getBoundingClientRect().left).toBe(left);
+      await expect(
+        canvas.getByTestId('word-tiles-puzzle-cell-a1').getBoundingClientRect()
+          .left
+      ).toBe(left);
       const points = canvas.getByTestId(
         'word-tiles-puzzle-cell-j8'
       ).lastElementChild;
