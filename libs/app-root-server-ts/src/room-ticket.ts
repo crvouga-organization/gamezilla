@@ -11,10 +11,13 @@ const decoder = new TextDecoder();
 
 type RoomTicketClaims = {
   readonly accountId: string;
-  readonly deviceId: string;
   readonly topic: string;
   readonly jti: string;
   readonly expiresAtMs: number;
+};
+
+type RoomTicketIdentity = Pick<RoomTicketClaims, 'accountId'> & {
+  readonly deviceId: string;
 };
 
 function encodeBase64Url(bytes: Uint8Array): string {
@@ -45,34 +48,49 @@ function signedPayload(payload: string): Uint8Array<ArrayBuffer> {
   return encoder.encode(`room-ticket:v1.${payload}`);
 }
 
-export async function mintRoomTicket(
-  claims: Omit<RoomTicketClaims, 'jti' | 'expiresAtMs'>
-): Promise<string> {
-  const { clock, createId } = requireRequestStore();
+export async function mintRoomTicket({
+  accountId,
+  deviceId,
+  topic,
+}: RoomTicketIdentity & Pick<RoomTicketClaims, 'topic'>): Promise<string> {
+  const { clock, createId, sqlClient } = requireRequestStore();
   const jti = createId();
-  const expiresAtMs = clock.now() + ROOM_TICKET_LIFETIME_MS;
+  const nowMs = clock.now();
+  const expiresAtMs = nowMs + ROOM_TICKET_LIFETIME_MS;
+  const expiresAt = new Date(expiresAtMs).toISOString();
+  const retainedThrough = new Date(
+    nowMs - ROOM_TICKET_LIFETIME_MS
+  ).toISOString();
   const payload = encodeBase64Url(
-    encoder.encode(JSON.stringify({ ...claims, jti, expiresAtMs }))
+    encoder.encode(JSON.stringify({ accountId, topic, jti, expiresAtMs }))
   );
   const signature = await crypto.subtle.sign(
     'HMAC',
     await roomTicketKey(),
     signedPayload(payload)
   );
+  await sqlClient.transaction(async (tx) => {
+    await tx.run(sql`
+      DELETE FROM auth_issued_room_tickets
+      WHERE expires_at <= ${retainedThrough}
+    `);
+    await tx.run(sql`
+      INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
+      VALUES (${jti}, ${deviceId}, ${expiresAt})
+    `);
+  });
   return `${payload}.${encodeBase64Url(new Uint8Array(signature))}`;
 }
 
-function hasRoomIdentity(
+function hasAccountId(
   claims: unknown
-): claims is Pick<RoomTicketClaims, 'accountId' | 'deviceId'> {
+): claims is Pick<RoomTicketClaims, 'accountId'> {
   return (
     typeof claims === 'object' &&
     claims !== null &&
     'accountId' in claims &&
     typeof claims.accountId === 'string' &&
-    claims.accountId.length > 0 &&
-    'deviceId' in claims &&
-    typeof claims.deviceId === 'string'
+    claims.accountId.length > 0
   );
 }
 
@@ -82,7 +100,7 @@ function validClaims(
   nowMs: number
 ): claims is RoomTicketClaims {
   return (
-    hasRoomIdentity(claims) &&
+    hasAccountId(claims) &&
     'topic' in claims &&
     claims.topic === topic &&
     'jti' in claims &&
@@ -150,13 +168,18 @@ export async function verifyRoomTicket(
   ticket: string,
   topic: string,
   deviceId: string | null
-): Promise<RoomTicketClaims | null> {
+): Promise<RoomTicketIdentity | null> {
   if (!isUuid(deviceId)) return null;
   const claims = await readSignedClaims(ticket);
-  const { clock } = requireRequestStore();
+  const { clock, sqlClient } = requireRequestStore();
   const nowMs = clock.now();
   if (!validClaims(claims, topic, nowMs)) return null;
-  if (claims.deviceId !== deviceId) return null;
+  const [issued] = await sqlClient.query(sql<{ device_id: string }>`
+    SELECT device_id FROM auth_issued_room_tickets WHERE id = ${claims.jti}
+  `);
+  if (issued?.device_id !== deviceId) return null;
   if (!(await consumeRoomTicket(claims, nowMs))) return null;
-  return claims.expiresAtMs > clock.now() ? claims : null;
+  return claims.expiresAtMs > clock.now()
+    ? { accountId: claims.accountId, deviceId }
+    : null;
 }
