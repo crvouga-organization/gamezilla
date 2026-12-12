@@ -64,10 +64,21 @@ const authConsumedRoomTickets = defineTable({
   indexes: ['expires_at'],
 });
 
+const authIssuedRoomTickets = defineTable({
+  domain: 'auth',
+  name: 'auth_issued_room_tickets',
+  columns: {
+    device_id: 'text',
+    expires_at: 'timestamp',
+  },
+  indexes: ['expires_at'],
+});
+
 export const AUTH_TABLES = [
   authUsers,
   authDevices,
   authExternalAccounts,
   authAccountDevices,
   authConsumedRoomTickets,
+  authIssuedRoomTickets,
 ] as const;
