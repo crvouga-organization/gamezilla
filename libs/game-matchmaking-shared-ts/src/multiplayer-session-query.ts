@@ -56,7 +56,7 @@ export const multiplayerSessionQuery = defineQuery({
         SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
       )
       SELECT * FROM user_games
-      ORDER BY created_at DESC, id ASC`),
+      ORDER BY created_at DESC NULLS LAST, id ASC`),
         ctx.db.query(
           sql`SELECT * FROM chess_opponent_searches WHERE owner_id = ${actor} ORDER BY id`
         ),
