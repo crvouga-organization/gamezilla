@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, the space's session notice took room above the page when control moved to another device and gave it back when the host returned, so the whole page jumped about 56px with no input from the person. A handoff now floats above the commands, and room once held stays for as long as the screen does.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-device-control-bar.test.tsx"
+}

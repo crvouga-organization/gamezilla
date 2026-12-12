@@ -81,6 +81,35 @@ test('sync checks leave the stage in place and an offline host gets reserved roo
   expect(reserved()).not.toBeNull();
 });
 
+// regression: space-notice-moves-page-mid-screen
+test('a handoff floats and a reconnect leaves the held room alone', () => {
+  const { setFollowing, setOnline } = renderGuestSession();
+  const room = () =>
+    document.querySelector('[data-component="ToastStackReserve"]');
+  const placement = () =>
+    document
+      .querySelector('[data-component="SpaceSessionNotice"]')
+      ?.getAttribute('data-placement');
+  flush();
+  setFollowing(true);
+  flush();
+  expect(
+    screen.getByRole('button', { name: 'Take over on this device' })
+  ).toBeTruthy();
+  expect(room()).toBeNull();
+  expect(placement()).toBe('above-commands');
+  setFollowing(false);
+  flush();
+  setOnline(false);
+  flush();
+  const held = room();
+  expect(held).not.toBeNull();
+  setOnline(true);
+  flush();
+  expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
+  expect(room()).toBe(held);
+});
+
 test('a guest cannot play while disconnected, checking the host or spectating', () => {
   const { disabled, setOnline, setHostOffline, setChecking, setFollowing } =
     renderGuestSession();
