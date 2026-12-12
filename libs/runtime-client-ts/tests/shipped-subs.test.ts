@@ -40,6 +40,7 @@ const TABLE_NAMES = [
   'auth_consumed_room_tickets',
   'auth_devices',
   'auth_external_accounts',
+  'auth_issued_room_tickets',
   'auth_users',
   'billing_account_closures',
   'billing_cancellation_feedback',
