@@ -206,6 +206,14 @@ test('wide: two riders on one device keep only the keys of the one still riding'
   expect(keys.textContent).not.toContain('Nova');
 });
 
+// regression: light-cycles-gesture-hint-shifts-after-crash
+test('the gesture hint keeps its words once the rider here is out', () => {
+  mount(390, after(140), ['red']);
+  expect(
+    screen.getByText('Swipe to steer · Tap a rider to follow or release')
+  ).toBeTruthy();
+});
+
 // regression: light-cycles-wide-keys-resize-arena
 test('wide: the steering keys keep their room when this device steers no rider', () => {
   mount(1440);

@@ -1,0 +1,4 @@
+{
+  "summary": "The line under the Light Cycles arena changed its words when the rider on this device crashed or the round ended, so the centred text jumped sideways. It now depends on whether this device rides at all, not on whether it can turn right now.",
+  "regressionTest": "libs/light-cycles-client-ts/tests/light-cycles-board-layout.test.tsx"
+}

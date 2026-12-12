@@ -137,6 +137,14 @@ export function RiderHead(props: {
     >
       <title>{props.rider.label}</title>
       <Show when={props.toggle}>
+        <rect
+          class={styles['hitArea']}
+          data-hit-area=""
+          x="-1.58"
+          y="-1.58"
+          width="3.16"
+          height="3.16"
+        />
         <path
           class={styles['focusBrackets']}
           d="M-1.58-.96v-.62h.62 M.96-1.58h.62v.62 M1.58.96v.62H.96 M-.96 1.58h-.62V.96"
