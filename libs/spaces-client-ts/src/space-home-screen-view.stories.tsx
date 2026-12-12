@@ -199,8 +199,8 @@ export const ManyPeople: Story = {
   render: (args, context) => home(args, context, { people: FULL_ROOM }),
 };
 
-/** The host's recent game actions sit under the quick actions, newest first. */
-export const WithRecentActions: Story = {
+/** What the host played lately leads the quick actions, two at most. */
+export const WithHistory: Story = {
   args: {
     recentActionKeys: [
       encodeSpaceActionKey('example-cards', 'vs-human'),
