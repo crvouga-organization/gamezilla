@@ -129,6 +129,38 @@ test('large PRs can use spare runners beside bounded maintenance workflows', () 
   }
 });
 
+const PR_SIZING_CASES = [
+  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'mise.toml' }, 12],
+  [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
+  [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
+  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
+  [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
+  [
+    1,
+    {
+      filename: 'other.ts',
+      previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
+    },
+    12,
+  ],
+  [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
+  [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 1],
+  [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
+  [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
+  [
+    1,
+    { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
+    12,
+  ],
+  [101, { filename: 'README.md' }, 12, 'unavailable'],
+  [101, { filename: 'README.md' }, 16, 'idle'],
+  [101, { filename: 'README.md' }, 16, 'scope'],
+  [101, { filename: 'README.md' }, 12, 'queued'],
+  [101, { filename: 'README.md' }, 12, 'incomplete'],
+  [1, { filename: 'README.md' }, 1, 'idle'],
+] as const;
+
 test('PR sizing accounts for shared sources, renames and runner demand', () => {
   const command = sizingCommand();
   const dir = mkdtempSync(join(tmpdir(), 'pr-size-'));
@@ -140,32 +172,7 @@ test('PR sizing accounts for shared sources, renames and runner demand', () => {
         mode: 0o755,
       }
     );
-    for (const [count, file, expected, demand] of [
-      [1, { filename: 'README.md' }, 1],
-      [1, { filename: 'mise.toml' }, 12],
-      [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
-      [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
-      [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
-      [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
-      [
-        1,
-        {
-          filename: 'other.ts',
-          previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
-        },
-        12,
-      ],
-      [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
-      [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 1],
-      [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
-      [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
-      [101, { filename: 'README.md' }, 12, 'unavailable'],
-      [101, { filename: 'README.md' }, 16, 'idle'],
-      [101, { filename: 'README.md' }, 16, 'scope'],
-      [101, { filename: 'README.md' }, 12, 'queued'],
-      [101, { filename: 'README.md' }, 12, 'incomplete'],
-      [1, { filename: 'README.md' }, 1, 'idle'],
-    ] as const) {
+    for (const [count, file, expected, demand] of PR_SIZING_CASES) {
       const env = {
         ...sizingEnv(dir),
         NUMBER: '1',
