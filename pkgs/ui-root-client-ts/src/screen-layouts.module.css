@@ -395,6 +395,7 @@
   }
   .puzzle[data-board-sizing="width"] > .well {
     flex: 1 0 auto;
+    align-items: flex-start;
     aspect-ratio: auto;
     container-type: normal;
     overflow: visible;
