@@ -94,6 +94,7 @@ function RiderChassis(props: { rider: TrailRider }): JSX.Element {
 
 /** The chassis shows the current heading. A detached chevron shows the queued turn. */
 export function RiderHead(props: {
+  visible: boolean;
   focused: boolean;
   toggle: ((index: TrailRiderIndex) => void) | undefined;
   rider: TrailRider;
@@ -105,6 +106,7 @@ export function RiderHead(props: {
   return (
     <g
       class={styles['head']}
+      display={props.visible ? undefined : 'none'}
       role={props.toggle ? 'button' : undefined}
       tabindex={props.toggle ? 0 : undefined}
       aria-label={props.toggle ? t`Follow ${props.rider.label}` : undefined}

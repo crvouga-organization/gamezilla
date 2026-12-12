@@ -75,10 +75,18 @@ async function selectView(arena: Locator, target: string) {
   const head = arena.getByTestId('game-session-board-arena-rider-0');
   const position = await head.getAttribute('transform');
   const heading = await head.getAttribute('data-heading');
-  const picker = arena.getByRole('combobox', { name: 'Arena camera' });
-  await picker.selectOption(target);
+  const active = arena.getByRole('button', { pressed: true });
+  if ((await arena.getAttribute('data-follow')) !== 'arena') {
+    await active.press('Enter');
+    await expect(arena).toHaveAttribute('data-follow', 'arena');
+  }
+  if (target !== 'arena') {
+    const rider = arena.getByTestId('game-session-board-arena-rider-' + target);
+    await rider.press('Enter');
+    await expect(rider).toHaveAttribute('aria-pressed', 'true');
+  }
   await expect(arena).toHaveAttribute('data-follow', target);
-  await expect(picker).toHaveValue(target);
+  await expect(active).toHaveCount(target === 'arena' ? 0 : 1);
   await expect(head).toHaveAttribute('transform', position ?? '');
   await expect(head).toHaveAttribute('data-heading', heading ?? '');
 }
@@ -133,23 +141,22 @@ for (const phone of [true, false]) {
       await openFollowStory(page, phone, player, reduced);
       const arena = page.getByTestId('game-session-board-arena');
       const rider = arena.getByTestId('game-session-board-arena-rider-0');
-      const picker = arena.getByRole('combobox', { name: 'Arena camera' });
       await expect(arena).toHaveAttribute(
         'data-follow',
         player ? '0' : 'arena'
       );
-      await expect(picker).toHaveValue(player ? '0' : 'arena');
+      await expect(rider).toHaveAttribute('aria-pressed', String(player));
       await selectView(arena, 'arena');
       await capture(arena, info, 'full-arena');
       await selectView(arena, '0');
       const field = arena.locator('[data-follow-field]');
       const start = await field.getAttribute('style');
+      await capture(arena, info, 'following');
+      await bends(page, arena, phone, player);
       const duration = await field.evaluate(
         (el) => getComputedStyle(el).transitionDuration
       );
       expect(parseFloat(duration) > 0).toBe(!reduced);
-      await capture(arena, info, 'following');
-      await bends(page, arena, phone, player);
       expect(await field.getAttribute('style')).not.toBe(start);
       await capture(arena, info, 'corner');
       await selectView(arena, '1');
@@ -158,9 +165,8 @@ for (const phone of [true, false]) {
       await selectView(arena, '0');
       await ride(page, 8);
       await expect(rider).toHaveAttribute('data-alive', 'false');
-      await expect(picker.locator('option:checked')).toContainText(
-        'Comet (out)'
-      );
+      await expect(rider).toHaveAccessibleName('Follow Comet');
+      await expect(rider).toHaveAttribute('aria-pressed', 'true');
       await visibleHead(arena, 0);
       await capture(arena, info, 'crash');
       const stopped = await field.getAttribute('style');
