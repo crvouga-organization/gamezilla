@@ -117,24 +117,41 @@ function mapMatchesToFeed(
   }));
 }
 
-async function fetchSoloActivity(db: QueryDb, userId: string) {
+async function fetchCoreAndSoloActivity(
+  db: QueryDb,
+  userId: string,
+  flags: Parameters<typeof coreSocialActivitySql>[1]
+) {
+  const core = coreSocialActivitySql(userId, flags);
   const lessons = userLessonsSql(userId);
   const puzzles = userPuzzlesSql(userId);
   try {
     const rows = await db.query(sql`
-      SELECT 'lesson' AS src, id, created_at, game_id, lesson_id, NULL AS title
-      FROM (${lessons}) AS lessons
+      WITH core_activity AS (${core}),
+        lesson_activity AS (${lessons}),
+        puzzle_activity AS (${puzzles})
+      SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
+        NULL AS game_id, NULL AS lesson_id, NULL AS title
+      FROM core_activity
       UNION ALL
-      SELECT src, id, created_at, game_id, NULL AS lesson_id, title
-      FROM (${puzzles}) AS puzzles
+      SELECT 'lesson', 'lesson', id, created_at, NULL, NULL, game_id, lesson_id, NULL
+      FROM lesson_activity
+      UNION ALL
+      SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title
+      FROM puzzle_activity
     `);
     return [
-      rows.filter((row) => row['src'] === 'lesson'),
-      rows.filter((row) => row['src'] !== 'lesson'),
+      rows.filter((row) => row['activity_source'] === 'core'),
+      rows.filter((row) => row['activity_source'] === 'lesson'),
+      rows.filter((row) => row['activity_source'] === 'puzzle'),
     ] as const;
   } catch (err) {
     if (!isMissingRelation(err)) throw err;
-    return Promise.all([rowsOrEmpty(db, lessons), rowsOrEmpty(db, puzzles)]);
+    return Promise.all([
+      db.query(core),
+      rowsOrEmpty(db, lessons),
+      rowsOrEmpty(db, puzzles),
+    ]);
   }
 }
 
@@ -148,11 +165,10 @@ async function fetchActivitySources(
   }
 ) {
   return Promise.all([
-    db.query(coreSocialActivitySql(userId, flags)),
+    fetchCoreAndSoloActivity(db, userId, flags),
     flags.canMatches
       ? rowsOrEmpty(db, userMatchesSql(userId))
       : Promise.resolve([]),
-    fetchSoloActivity(db, userId),
   ]);
 }
 
@@ -189,7 +205,7 @@ export const userActivityFeedRunner = implementQuery(userActivityFeed, {
     if (!access.can(PERMISSION.profileViewActivity)) {
       return { restricted: true, items: [] };
     }
-    const [coreRows, matches, [lessons, puzzles]] = await fetchActivitySources(
+    const [[coreRows, lessons, puzzles], matches] = await fetchActivitySources(
       db,
       userId,
       {
