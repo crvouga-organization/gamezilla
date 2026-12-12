@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import type { PreloadChunk } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
-import { dynamicEntryStages } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
+import {
+  dynamicEntryStages,
+  openingPreloads,
+} from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
 
 function chunk(
   fileName: string,
@@ -43,4 +46,34 @@ test('stages the chunks of the entry dependencies first, without what already ra
 
 test('stages nothing when the build has no such dynamic entry', () => {
   expect(dynamicEntryStages({ bundle, entry: '/src/absent.tsx' })).toEqual([]);
+});
+
+test('preloads the boot groups and styles once without duplicating staged scripts', () => {
+  const build = {
+    ...bundle,
+    'boot.js': chunk('boot.js', {
+      moduleIds: ['/repo/runtime/boot.ts'],
+      imports: ['packages.js', 'startup.js'],
+      viteMetadata: { importedCss: new Set(['main.css']) },
+    }),
+    'sync.js': chunk('sync.js', {
+      moduleIds: ['/repo/runtime/sync.ts'],
+      imports: ['boot.js'],
+    }),
+    'lazy.js': chunk('lazy.js', { isDynamicEntry: true }),
+  };
+  const entry = '/src/main.tsx';
+  const tags = openingPreloads({
+    bundle: build,
+    entries: [entry, '/runtime/boot.ts', '/runtime/sync.ts'],
+    html: '<link rel="modulepreload" href="/app/startup.js">',
+    stages: dynamicEntryStages({ bundle: build, entry }),
+    base: '/app/',
+  });
+  expect(tags.map((tag) => tag.attrs?.['href'])).toEqual([
+    '/app/main.js',
+    '/app/boot.js',
+    '/app/main.css',
+    '/app/sync.js',
+  ]);
 });

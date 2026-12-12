@@ -137,3 +137,22 @@ describe('openingChunks', () => {
     }
   });
 });
+
+test('boot entries group their dependencies only after opening chunks claim shared modules', () => {
+  const groups = readSplittingGroups(
+    openingChunks({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      bootEntries: ['/runtime/boot.ts'],
+    })
+  );
+  expect(groups.at(-1)).toMatchObject({
+    name: 'boot',
+    priority: 0,
+    includeDependenciesRecursively: true,
+  });
+  const matches = groups.at(-1)?.['test'];
+  if (typeof matches !== 'function') throw new Error('Missing boot matcher');
+  expect(matches('/repo/runtime/boot.ts')).toBe(true);
+  expect(matches('/repo/other/boot.ts')).toBe(false);
+});

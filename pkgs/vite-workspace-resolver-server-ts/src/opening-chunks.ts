@@ -62,6 +62,7 @@ function openingCodeSplittingGroups(
 export function openingChunks(args: {
   readonly startup: string;
   readonly opening: string;
+  readonly bootEntries?: readonly string[];
   readonly openingGroups?: readonly OpeningSubgroup[];
 }): Plugin {
   let groups: OpeningGroupsState = {
@@ -69,6 +70,12 @@ export function openingChunks(args: {
     opening: new Set(),
   };
   const subgroups = args.openingGroups ?? [];
+  const bootGroups = (args.bootEntries ?? []).map((entry) => ({
+    name: entry.slice(entry.lastIndexOf('/') + 1).replace(/\.tsx?$/, ''),
+    test: (id: string) => id.endsWith(entry),
+    priority: 0,
+    includeDependenciesRecursively: true,
+  }));
   return {
     name: 'opening-chunks',
     apply: 'build',
@@ -77,7 +84,10 @@ export function openingChunks(args: {
         rolldownOptions: {
           output: {
             codeSplitting: {
-              groups: openingCodeSplittingGroups(() => groups, subgroups),
+              groups: [
+                ...openingCodeSplittingGroups(() => groups, subgroups),
+                ...bootGroups,
+              ],
             },
           },
         },
