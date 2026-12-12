@@ -84,8 +84,8 @@ export const SelectSearch: Story = {
 };
 
 /**
- * The running space floats above the phone navigation without taking room in
- * the layout, so the bar and the page above it stay where they were.
+ * The running space takes its own row above the phone navigation, so it
+ * covers neither the tabs nor the page's last controls.
  */
 export const LiveSpace: Story = {
   render: (args) => (
@@ -109,6 +109,9 @@ export const LiveSpace: Story = {
     const pill = await canvas.findByRole('button', {
       name: 'Return to Chess, your turn',
     });
-    await expect(getComputedStyle(pill).position).toBe('absolute');
+    const tab = canvas.getByRole('button', { name: 'Spaces' });
+    await expect(pill.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      tab.getBoundingClientRect().top
+    );
   },
 };
