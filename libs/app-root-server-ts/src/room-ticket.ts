@@ -1,6 +1,7 @@
 import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
 import { AUTH_SECRET } from '@libs/secrets-shared-ts/auth-secrets';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
 const ROOM_TICKET_LIFETIME_MS = 60_000;
 const MAX_ROOM_TICKET_LENGTH = 4096;
@@ -147,12 +148,15 @@ async function readSignedClaims(ticket: string): Promise<unknown> {
 
 export async function verifyRoomTicket(
   ticket: string,
-  topic: string
+  topic: string,
+  deviceId: string | null
 ): Promise<RoomTicketClaims | null> {
+  if (!isUuid(deviceId)) return null;
   const claims = await readSignedClaims(ticket);
   const { clock } = requireRequestStore();
   const nowMs = clock.now();
   if (!validClaims(claims, topic, nowMs)) return null;
+  if (claims.deviceId !== deviceId) return null;
   if (!(await consumeRoomTicket(claims, nowMs))) return null;
   return claims.expiresAtMs > clock.now() ? claims : null;
 }
