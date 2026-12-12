@@ -50,7 +50,8 @@ function createWordsCut(args: {
         return undefined;
       }
       const read = (): void => {
-        setCut(words.scrollHeight > room + 1);
+        const area = words.closest<HTMLElement>('[data-speech-room]');
+        setCut(words.scrollHeight > (area?.clientHeight || room) + 1);
       };
       read();
       words.addEventListener(ELEMENT_LAYOUT_EVENT, read);
@@ -73,7 +74,7 @@ function WholeMessageToggle(props: {
   const cue = useUiCue();
   return (
     <>
-      <div class="box size-6 items-center justify-center" aria-hidden="true">
+      <div class="box w-6 items-center justify-center" aria-hidden="true">
         <Show when={props.cut}>
           <Show
             when={props.open}
@@ -88,7 +89,7 @@ function WholeMessageToggle(props: {
           class={
             props.open
               ? 'clickable absolute inset-0 rounded-b-card'
-              : 'clickable absolute -inset-x-4 top-0 -bottom-3 rounded-b-card'
+              : 'clickable absolute -inset-x-3 top-0 bottom-0 rounded-b-card'
           }
           type="button"
           onClick={() => {
@@ -137,13 +138,13 @@ function SpeechBubbleText(props: {
             class="text min-w-0 flex-1"
             style={{
               color: INK,
-              'line-height': `${BUBBLE_LINE_HEIGHT}px`,
+              'line-height': `var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px)`,
               'overflow-wrap': 'anywhere',
               ...(props.fixed && !props.open
                 ? {
                     display: '-webkit-box',
                     '-webkit-box-orient': 'vertical',
-                    '-webkit-line-clamp': String(props.lines),
+                    '-webkit-line-clamp': `var(--speech-lines, ${props.lines})`,
                     overflow: 'hidden',
                   }
                 : {}),
@@ -203,11 +204,21 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
       />
       <div class="box flex-1 min-w-0 rounded-card px-3 py-2" style={PAPER}>
         <Show when={props.header !== undefined}>
-          <div class="box min-h-9 justify-center">{props.header}</div>
+          <div
+            class="box justify-center"
+            data-speech-heading
+            style={{ 'min-height': 'var(--speech-heading, 2.25rem)' }}
+          >
+            {props.header}
+          </div>
         </Show>
         <div
+          data-speech-room
           class="box shrink-0 justify-start"
-          style={{ 'min-height': `${room()}px` }}
+          style={{
+            [fixed() ? 'height' : 'min-height']:
+              `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
+          }}
         >
           <SpeechBubbleText
             text={props.text}

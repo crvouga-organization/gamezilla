@@ -1,18 +1,19 @@
 import { t } from '@lingui/core/macro';
 import { CoachLine } from '@pkgs/game-coach-client-ts/coach-line';
-import {
-  createRailCommands,
-  RAIL_COACH_LINES,
-} from '@pkgs/game-ui-client-ts/use-rail-commands';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';
 
 export function SessionCoach(props: FramePlaceProps): JSX.Element {
-  const rail = createRailCommands();
+  return (
+    <Show when={props.mode === 'vs-bot'}>
+      <BotCoach {...props} />
+    </Show>
+  );
+}
+
+function BotCoach(props: FramePlaceProps): JSX.Element {
   const guidance = () => {
-    if (props.play.canAnswerDraw)
-      return t`Accept the draw to end the game, or decline to keep playing.`;
     if (props.record?.moves.length && props.ruleReminder)
       return props.ruleReminder;
     return (
@@ -23,13 +24,12 @@ export function SessionCoach(props: FramePlaceProps): JSX.Element {
   };
   return (
     <Show
-      when={props.mode === 'vs-bot' && props.viewerSide !== null && props.coach}
+      when={props.viewerSide !== null && props.coach}
       fallback={
         <Show when={guidance()}>
           {(message) => (
             <CoachLine
               hushed
-              about="game"
               fixedHeight
               message={message()}
               numberOfLines={2}
@@ -39,13 +39,7 @@ export function SessionCoach(props: FramePlaceProps): JSX.Element {
         </Show>
       }
     >
-      {(coach) => (
-        <CoachLine
-          {...coach().line}
-          fixedHeight
-          numberOfLines={rail.inline() ? RAIL_COACH_LINES : 2}
-        />
-      )}
+      {(coach) => <CoachLine {...coach().line} fixedHeight numberOfLines={2} />}
     </Show>
   );
 }
@@ -63,12 +57,7 @@ export function ReplayPrompt(props: {
   };
   return (
     <Show when={props.total > 0}>
-      <CoachLine
-        hushed
-        fixedHeight={false}
-        numberOfLines={2}
-        message={question()}
-      />
+      <CoachLine hushed fixedHeight numberOfLines={2} message={question()} />
     </Show>
   );
 }

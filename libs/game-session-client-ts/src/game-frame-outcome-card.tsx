@@ -135,28 +135,30 @@ export function FrameOutcomeCard(props: Props): JSX.Element {
       titleDataSet={{ testid: 'game-session-result-headline' }}
       dataSet={{ testid: 'game-session-outcome' }}
     >
-      <Show
-        when={props.coachReview}
-        fallback={
-          <Show when={props.result}>
+      <Show when={props.mode === 'vs-bot'}>
+        <Show
+          when={props.coachReview}
+          fallback={
+            <Show when={props.result}>
+              <CoachLine
+                message={resultTip(tone())}
+                hushed
+                fixedHeight={false}
+                numberOfLines={1}
+              />
+            </Show>
+          }
+        >
+          {(review) => (
             <CoachLine
-              message={resultTip(tone())}
-              hushed
-              fixedHeight={false}
-              numberOfLines={1}
+              message={review().summary.message}
+              mood={review().summary.mood}
+              contextKey={`${review().id}:result`}
+              about="game"
+              hushed={!reviewRead(review())}
             />
-          </Show>
-        }
-      >
-        {(review) => (
-          <CoachLine
-            message={review().summary.message}
-            mood={review().summary.mood}
-            contextKey={`${review().id}:result`}
-            about="game"
-            hushed={!reviewRead(review())}
-          />
-        )}
+          )}
+        </Show>
       </Show>
       <Show when={props.result}>
         {(result) => (

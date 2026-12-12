@@ -123,16 +123,18 @@ export function RoomPuzzleStage(props: { pack: RoomPuzzlePack }): JSX.Element {
       <FixedGameSession
         dataSet={{ 'puzzle-attempt': 'true' }}
         coach={
-          <SpeakingAvatar
-            message={
-              pack.complete
-                ? t`Puzzle solved!`
-                : (current()?.hint ?? pack.description)
-            }
-            mood={pack.complete ? 'pleased' : 'calm'}
-            numberOfLines={3}
-            fixedHeight
-          />
+          <Show when={pack.seat >= 0 && pack.vacant >= 0}>
+            <SpeakingAvatar
+              message={
+                pack.complete
+                  ? t`Puzzle solved!`
+                  : (current()?.hint ?? pack.description)
+              }
+              mood={pack.complete ? 'pleased' : 'calm'}
+              numberOfLines={3}
+              fixedHeight
+            />
+          </Show>
         }
         status={
           <P variant="caption" role="status">

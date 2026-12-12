@@ -113,12 +113,13 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .commandBar[data-layout="bar"] .row {
+  [data-game-slot="controls"] .commandBar[data-layout="bar"] .row {
     flex-wrap: nowrap;
     overflow: auto hidden;
     scrollbar-width: none;
     & :global(.btn) {
       min-width: 2.5rem;
+      container: game-action / inline-size;
       & > span > div {
         gap: 0;
       }
@@ -136,7 +137,7 @@
 }
 
 @container game-column (width < 380px) {
-  .commandBar[data-layout="bar"] .row {
+  [data-game-slot="controls"] .commandBar[data-layout="bar"] .row {
     gap: 0;
     & :global(.btn) {
       min-width: 2.25rem;
@@ -145,5 +146,42 @@
     & :global(.btn) > span > div > p {
       font-size: var(--ui-font-size-xs);
     }
+  }
+}
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  .commandBar[data-layout="bar"]:has(.primary:not(:empty)) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ui-space-1);
+    & .primary {
+      width: auto;
+      flex: 1 1 32%;
+    }
+    & .primary :global(.btn) {
+      padding-inline: var(--ui-space-1);
+      & p {
+        font-size: var(--ui-text-caption-size);
+        line-height: 1.15;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+    & .row {
+      flex: 2 1 68%;
+    }
+  }
+}
+
+@container game-action (width < 2.75rem) {
+  .commandBar[data-layout="bar"] .row :global(.btn) > span > div:has(svg) > p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
