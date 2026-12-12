@@ -2,12 +2,7 @@ import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { attemptSucceeds } from './journey-attempt';
-import {
-  check,
-  expectVisible,
-  JOURNEY_WAIT_MS,
-  tap,
-} from './journey-gestures';
+import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 const BOARD_MEASURE_LIMIT = 20;
 const BOARD_SETTLE_MS = 1_000;
