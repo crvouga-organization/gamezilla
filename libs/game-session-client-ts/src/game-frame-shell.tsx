@@ -189,6 +189,7 @@ function FramePageNoticesView(
   return (
     <>
       <FrameConnectionView
+        page
         connection={props.connection}
         beforeGame={props.beforeGame}
       />
