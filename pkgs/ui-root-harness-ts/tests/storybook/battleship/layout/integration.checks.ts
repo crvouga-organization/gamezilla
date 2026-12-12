@@ -67,7 +67,7 @@ test('storybook integration: battleship shot history keeps the own seat on a pho
 
 // regression: battleship-placement-heading-band
 // regression: phone-floating-bars-crowd-stage
-test('storybook integration: battleship placement heading sits with its guidance on a phone', async ({
+test('storybook integration: battleship placement heading sits on its board on a phone', async ({
   page,
 }, info) => {
   await openBattleStory(page, 'screens-games-battleship-setup--partial', info);
@@ -79,8 +79,9 @@ test('storybook integration: battleship placement heading sits with its guidance
     .boundingBox();
   const grid = await page.getByTestId('game-session-setup-grid').boundingBox();
   if (!heading || !guidance || !grid) throw new Error('Placement not shown');
-  expect(guidance.y - (heading.y + heading.height)).toBeLessThanOrEqual(8);
-  expect(grid.y + grid.height).toBeLessThanOrEqual(844);
+  expect(grid.y - (heading.y + heading.height)).toBeLessThanOrEqual(8);
+  expect(guidance.y).toBeGreaterThanOrEqual(grid.y + grid.height);
+  expect(guidance.y + guidance.height).toBeLessThanOrEqual(844);
 });
 
 // regression: battleship-sink-line-pushes-seat
