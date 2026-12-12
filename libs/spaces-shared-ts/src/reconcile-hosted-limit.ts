@@ -26,7 +26,7 @@ export async function reconcileHostedLimit(
       AND deleted_at IS NULL
       AND (host_member_id = ${args.memberId} OR host_account_id = ${args.memberId})
       AND id <> ${args.spaceId}
-    ORDER BY created_at ASC
+    ORDER BY created_at ASC NULLS LAST
   `);
   const nowMs = (env.serverNow ?? env.now)().getTime();
   const decision = await decideLimitForActor(tx, {
