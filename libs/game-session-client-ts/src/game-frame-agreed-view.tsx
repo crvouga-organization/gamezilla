@@ -1,8 +1,9 @@
-import {GameSetupDetails} from '@pkgs/game-ui-client-ts/game-lobby';
-import { FrameClockWords as TimeLabel } from './game-frame-status-view';
 import { t } from '@lingui/core/macro';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
+import {
+  GameLobbyDock,
+  GameSetupDetails,
+} from '@pkgs/game-ui-client-ts/game-lobby';
 import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
 import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -20,6 +21,7 @@ import {
   type FrameChoices,
 } from './game-frame-choice';
 import { GameFrameOptions } from './game-frame-options';
+import { FrameClockWords as TimeLabel } from './game-frame-status-view';
 import type { FrameOptions } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
@@ -222,18 +224,30 @@ export function FrameAgreedSections(props: {
 }): JSX.Element {
   return (
     <Show when={props.options?.clock || hasRules(props.options)}>
-    <GameSetupDetails testId="game-session-options" title={<Trans>Game settings</Trans>} value={<Show when={props.options?.clock}>{clock=><TimeLabel {...clock()}/>}</Show>}>
-      <Show when={props.options?.clock}>
-        {(clock) => (
-          <FrameClockSection clock={clock()} onChoose={props.onChoose} />
-        )}
-      </Show>
-      <Show when={hasRules(props.options) ? props.options : null}>
-        {(options) => (
-          <FrameOptionsSection options={options()} onChoose={props.onChoose} />
-        )}
-      </Show>
-    </GameSetupDetails></Show>
+      <GameSetupDetails
+        testId="game-session-options"
+        title={<Trans>Game settings</Trans>}
+        value={
+          <Show when={props.options?.clock}>
+            {(clock) => <TimeLabel {...clock()} />}
+          </Show>
+        }
+      >
+        <Show when={props.options?.clock}>
+          {(clock) => (
+            <FrameClockSection clock={clock()} onChoose={props.onChoose} />
+          )}
+        </Show>
+        <Show when={hasRules(props.options) ? props.options : null}>
+          {(options) => (
+            <FrameOptionsSection
+              options={options()}
+              onChoose={props.onChoose}
+            />
+          )}
+        </Show>
+      </GameSetupDetails>
+    </Show>
   );
 }
 

@@ -2,9 +2,11 @@ import type { LessonAttempt } from '@libs/spaces-shared-ts/games';
 import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import {
-  FixedGameSession, StageDetails, createGameResultDialog,
+  createGameResultDialog,
+  FixedGameSession,
   type GameResultDialogState,
   ShowResultButton,
+  StageDetails,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -348,7 +350,7 @@ function PracticeBody(props: {
   readonly hasSurfaceStack: boolean;
   readonly dialog: GameResultDialogState;
 }): JSX.Element {
-  const {t}=useLingui();
+  const { t } = useLingui();
   return (
     <FixedGameSession
       coach={
@@ -361,35 +363,38 @@ function PracticeBody(props: {
       }
       actions={
         <>
-        <LessonControls
-          {...props.practice}
-          reveal={props.state.reveal()}
-          complete={props.state.complete()}
-          modalOpen={props.dialog.open()}
-          canShowModal={props.hasSurfaceStack}
-          dialog={props.dialog}
-        />
-        <StageDetails label={t`How it works`} testId="practice-details">
-        <LessonExplanation
-          step={props.practice.step}
-          complete={props.state.complete()}
-        />
-      </StageDetails></>
+          <LessonControls
+            {...props.practice}
+            reveal={props.state.reveal()}
+            complete={props.state.complete()}
+            modalOpen={props.dialog.open()}
+            canShowModal={props.hasSurfaceStack}
+            dialog={props.dialog}
+          />
+          <StageDetails label={t`How it works`} testId="practice-details">
+            <LessonExplanation
+              step={props.practice.step}
+              complete={props.state.complete()}
+            />
+          </StageDetails>
+        </>
       }
     >
-      {(information) => <GameBoardStage information={information}>
-      <PracticeBoardSlot
-        {...props.practice}
-        position={
-          props.state.played()?.position ?? props.practice.step.initial()
-        }
-        moveCount={props.state.moveCount()}
-        complete={props.state.complete()}
-        reveal={props.state.reveal()}
-        authorized={props.state.authorized()}
-        onAction={props.state.act}
-      />
-    </GameBoardStage>}
+      {(information) => (
+        <GameBoardStage information={information}>
+          <PracticeBoardSlot
+            {...props.practice}
+            position={
+              props.state.played()?.position ?? props.practice.step.initial()
+            }
+            moveCount={props.state.moveCount()}
+            complete={props.state.complete()}
+            reveal={props.state.reveal()}
+            authorized={props.state.authorized()}
+            onAction={props.state.act}
+          />
+        </GameBoardStage>
+      )}
     </FixedGameSession>
   );
 }
@@ -406,7 +411,6 @@ function Practice(props: PracticeProps): JSX.Element {
       screenId="game-lesson"
       title={props.step.title()}
       keepTitle
-      compactInset="narrow"
       facts={
         <PracticeFacts
           title={props.title}

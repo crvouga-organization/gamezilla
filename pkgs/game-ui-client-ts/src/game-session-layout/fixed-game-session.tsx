@@ -204,13 +204,15 @@ function StageControls(props: StageControlsProps): JSX.Element {
       aria-hidden={props.open ? 'true' : undefined}
     >
       <Show when={!props.open}>
-        {props.commandBar ?? <GameCommandBar
-          primary={
-            props.primary.present() ? props.primary.content() : undefined
-          }
-        >
-          <GameActions>{props.actions}</GameActions>
-        </GameCommandBar>}
+        {props.commandBar ?? (
+          <GameCommandBar
+            primary={
+              props.primary.present() ? props.primary.content() : undefined
+            }
+          >
+            <GameActions>{props.actions}</GameActions>
+          </GameCommandBar>
+        )}
       </Show>
     </div>
   );
@@ -297,6 +299,7 @@ export function StageDetails(props: {
         onClick={() => setOpen(true)}
       />
       <ResponsiveSurface
+        closeDataSet={{ testid: `${props.testId}-close` }}
         visible={open()}
         title={props.label}
         onClose={() => setOpen(false)}

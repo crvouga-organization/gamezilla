@@ -5,12 +5,14 @@
   gap: var(--ui-space-4);
   min-width: 0;
   padding-block: var(--ui-space-2);
-  & p { color: var(--ui-color-text-secondary); }
+  & p {
+    color: var(--ui-color-text-secondary);
+  }
 }
 .art {
- flex:none;
- width:3.5rem;
- height:3.5rem;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 .grid {
   display: grid;
@@ -81,8 +83,8 @@
 }
 
 .item .settings {
- flex:none;
- justify-content:center;
- width:3.5rem;
- padding:var(--ui-space-2);
+  flex: none;
+  justify-content: center;
+  width: 3.5rem;
+  padding: var(--ui-space-2);
 }

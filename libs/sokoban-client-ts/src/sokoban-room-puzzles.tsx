@@ -1,101 +1,145 @@
+import type { RoomPuzzlePack } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import {
   ChangeRelay,
   relayRows,
   roomRelay,
 } from '@libs/sokoban-shared-ts/relay-room';
-import { delivered,readDepot } from '@libs/sokoban-shared-ts/relay-rules';
-import type {RoomPuzzlePack} from '@libs/game-puzzle-client-ts/puzzle-content-client';
+import { delivered, readDepot } from '@libs/sokoban-shared-ts/relay-rules';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import {createMemo,createSignal} from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import { RelayBoard, type RelayProps } from './sokoban-relay-board';
 import { RelayEditor } from './sokoban-relay-editor';
 
 function useShifts() {
   const { t } = useLingui();
-  return () => [
+  return () =>
     [
-      t`Twin lanes`,
-      t`Push each crate onto its ring. Switch movers to control the other robot.`,
-    ],
-    [
-      t`Hold the line`,
-      t`Stand on the arrow switch. Keep it down until the gate is clear.`,
-    ],
-    [
-      t`Key exchange`,
-      t`Pick up a key. Either robot can spend it by walking into a lock.`,
-    ],
-    [
-      t`Special delivery`,
-      t`Push a crate into a portal. Your partner can finish the delivery at the other end.`,
-    ],
-    [
-      t`Cold storage`,
-      t`Ice slides until it hits an obstacle, a portal or a goal.`,
-    ],
-    [
-      t`Heavy lifting`,
-      t`Line up behind the weight. The front robot pushes both of you forward.`,
-    ],
-    [
-      t`Night shift`,
-      t`Share a key and hold the gate before sending the second crate through the portal.`,
-    ],
-    [
-      t`Cross traffic`,
-      t`Keep the switch down until your partner crosses. Leave room to turn.`,
-    ],
-    [
-      t`Back entrance`,
-      t`Open a route to the far side before sending the crate through.`,
-    ],
-    [t`Closing time`, t`Clear the lock before lining up to move the weight.`],
-  ] as const;
+      [
+        t`Twin lanes`,
+        t`Push each crate onto its ring. Switch movers to control the other robot.`,
+      ],
+      [
+        t`Hold the line`,
+        t`Stand on the arrow switch. Keep it down until the gate is clear.`,
+      ],
+      [
+        t`Key exchange`,
+        t`Pick up a key. Either robot can spend it by walking into a lock.`,
+      ],
+      [
+        t`Special delivery`,
+        t`Push a crate into a portal. Your partner can finish the delivery at the other end.`,
+      ],
+      [
+        t`Cold storage`,
+        t`Ice slides until it hits an obstacle, a portal or a goal.`,
+      ],
+      [
+        t`Heavy lifting`,
+        t`Line up behind the weight. The front robot pushes both of you forward.`,
+      ],
+      [
+        t`Night shift`,
+        t`Share a key and hold the gate before sending the second crate through the portal.`,
+      ],
+      [
+        t`Cross traffic`,
+        t`Keep the switch down until your partner crosses. Leave room to turn.`,
+      ],
+      [
+        t`Back entrance`,
+        t`Open a route to the far side before sending the crate through.`,
+      ],
+      [t`Closing time`, t`Clear the lock before lining up to move the weight.`],
+    ] as const;
 }
 
-export function useWarehousePuzzles(props: RelayProps):RoomPuzzlePack{
- const {t}=useLingui();
- const titles=useShifts();
- const [blocked,setBlocked]=createSignal(-1);
- const frame=()=>props.run.frame;
- const rows=createMemo(()=>relayRows(props.run).join('\n'));
- const depot=createMemo(()=>readDepot(rows().split('\n')));
- const count=()=>delivered(depot(),frame());
- const items=createMemo(()=>[
- ...titles().map(([title,hint],id)=>({id,title,hint})),
- ...(props.run.custom?[{id:-1,title:t`Custom puzzle`,hint:t`Deliver all the crates.`}]:[])
- ]);
- return {
- get title(){return t`Twin lanes`;},
- get description(){return t`Switch between two movers or let a friend join in this space.`;},
- get items(){return items();},
- get selected(){return props.run.level;},
- get solved(){return props.run.solved;},
- get complete(){return count()===frame().boxes.length;},
- get status(){return blocked()===props.run.revision?t`Blocked. Check the path.`:t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;},
- get disabled(){return props.disabled;},
- get occupied(){return props.run.players.some(Boolean);},
- get seat(){return props.run.players.indexOf(props.identity);},
- get vacant(){return props.run.players.indexOf(null);},
- get canUndo(){return props.run.history.length>0;},
- get canRestart(){return frame().moves>0;},
- Board:()=> <RelayBoard {...props} onBlocked={setBlocked}/>,
- Editor:({close})=><RelayEditor initial={relayRows(props.run)} disabled={props.disabled || !props.run.players.includes(props.identity)} cancel={close} save={rows=>{props.send({type:'publish',rows});close();}}/>,
- select:level=>props.send({type:'select',level}),
- take:()=>{const seat=props.run.players.indexOf(null);if(seat===0||seat===1)props.send({type:'join',seat});},
- leave:()=>props.send({type:'leave'}),
- undo:()=>props.send({type:'undo'}),
- restart:()=>props.send({type:'reset'}),
- };
+export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
+  const { t } = useLingui();
+  const titles = useShifts();
+  const [blocked, setBlocked] = createSignal(-1);
+  const frame = () => props.run.frame;
+  const rows = createMemo(() => relayRows(props.run).join('\n'));
+  const depot = createMemo(() => readDepot(rows().split('\n')));
+  const count = () => delivered(depot(), frame());
+  const items = createMemo(() => [
+    ...titles().map(([title, hint], id) => ({ id, title, hint })),
+    ...(props.run.custom
+      ? [{ id: -1, title: t`Custom puzzle`, hint: t`Deliver all the crates.` }]
+      : []),
+  ]);
+  return {
+    get title() {
+      return t`Twin lanes`;
+    },
+    get description() {
+      return t`Switch between two movers or let a friend join in this space.`;
+    },
+    get items() {
+      return items();
+    },
+    get selected() {
+      return props.run.level;
+    },
+    get solved() {
+      return props.run.solved;
+    },
+    get complete() {
+      return count() === frame().boxes.length;
+    },
+    get status() {
+      return blocked() === props.run.revision
+        ? t`Blocked. Check the path.`
+        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;
+    },
+    get disabled() {
+      return props.disabled;
+    },
+    get occupied() {
+      return props.run.players.some(Boolean);
+    },
+    get seat() {
+      return props.run.players.indexOf(props.identity);
+    },
+    get vacant() {
+      return props.run.players.indexOf(null);
+    },
+    get canUndo() {
+      return props.run.history.length > 0;
+    },
+    get canRestart() {
+      return frame().moves > 0;
+    },
+    Board: () => <RelayBoard {...props} onBlocked={setBlocked} />,
+    Editor: ({ close }) => (
+      <RelayEditor
+        initial={relayRows(props.run)}
+        disabled={props.disabled || !props.run.players.includes(props.identity)}
+        cancel={close}
+        save={(rows) => {
+          props.send({ type: 'publish', rows });
+          close();
+        }}
+      />
+    ),
+    select: (level) => props.send({ type: 'select', level }),
+    take: () => {
+      const seat = props.run.players.indexOf(null);
+      if (seat === 0 || seat === 1) props.send({ type: 'join', seat });
+    },
+    leave: () => props.send({ type: 'leave' }),
+    undo: () => props.send({ type: 'undo' }),
+    restart: () => props.send({ type: 'reset' }),
+  };
 }
 
-export function useRoomPack(identity:()=>string):RoomPuzzlePack{
+export function useRoomPack(identity: () => string): RoomPuzzlePack {
   const hold = holdToRepeat.use();
   const tap = tapToStep.use();
   const run = useSpaceRoomSelector(roomRelay);

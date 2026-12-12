@@ -1,16 +1,15 @@
+import { GameSetupDetails } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { GaugeIcon, PauseIcon, UsersIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import type { JSX } from '@solidjs/web';
 
-/** What a search does, in three short points, inline on the setup. */
+/** What a search does, in three short points, available from setup. */
 export function MultiplayerGuideView(): JSX.Element {
   return (
-    <MenuSection
-      title={<Trans>How it works</Trans>}
-      dataSet={{ testid: 'multiplayer-guide' }}
-    >
+    <GameSetupDetails title={<Trans>How it works</Trans>} testId="multiplayer-guide">
+    <MenuSection dataSet={{ testid: 'multiplayer-guide-points' }}>
       <MenuRow
         leading={<GaugeIcon size="md" />}
         iconTone="brand"
@@ -34,5 +33,6 @@ export function MultiplayerGuideView(): JSX.Element {
         }
       />
     </MenuSection>
+    </GameSetupDetails>
   );
 }

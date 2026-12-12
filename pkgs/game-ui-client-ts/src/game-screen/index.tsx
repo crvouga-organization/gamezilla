@@ -1,7 +1,4 @@
-import {
-  EmbeddedScreen,
-  type EmbeddedScreenProps,
-} from '@pkgs/ui-root-client-ts/embedded-screen';
+import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -15,7 +12,7 @@ export type GameScreenProps = {
   screenId: string;
   headingComponent?: string;
   title: JSX.Element;
-  compactInset?: EmbeddedScreenProps['compactInset'];
+
   subtitle?: JSX.Element | undefined;
   /**
    * The game's facts on the title's own line, after it (`Unrated`, the
@@ -69,9 +66,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           <div
             class={componentStyles['heading']}
             data-game-heading
-            data-component={props.headingComponent ?? "GameHeading"}
+            data-component={props.headingComponent ?? 'GameHeading'}
             data-keep-title={String(props.keepTitle === true)}
-
           >
             <div
               class={componentStyles['headingTitle']}

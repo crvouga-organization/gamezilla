@@ -9,7 +9,6 @@ import {
 } from './puzzle-play-result-view';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 import {
-
   EarlierPosition,
   PuzzleAllowance,
   PuzzleSolveActions,
@@ -34,10 +33,7 @@ export function PuzzleStageScreenView(
         lead={<PuzzleAllowance label={props.allowanceLabel} />}
         positionNotice={<EarlierPosition {...props} />}
         info={
-          <Show
-            when={puzzleShowsResult(props)}
-
-          >
+          <Show when={puzzleShowsResult(props)}>
             <PuzzleResultInfo {...props} />
           </Show>
         }

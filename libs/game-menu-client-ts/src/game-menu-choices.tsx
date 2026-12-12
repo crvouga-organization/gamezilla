@@ -52,7 +52,7 @@ export function sharedScreens(
   game: GameClient,
   offers: Offers,
   navigation: VisitedGameScreen,
- takePuzzleStart:()=>boolean=()=>false
+  takePuzzleStart: () => boolean = () => false
 ): readonly SharedScreen[] {
   const back = navigation.showChoices;
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
@@ -61,7 +61,7 @@ export function sharedScreens(
     ...contentSharedScreens(game, offers, navigation),
     ...(game.puzzles === undefined
       ? []
-      : puzzleScreens(historyHub(game, offers), toHub,takePuzzleStart)),
+      : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
     ...historyScreens(game, offers, navigation),
     ...settingsScreen(game, back),
     ...classroomScreen(game, navigation),
@@ -274,9 +274,16 @@ function settingsScreen(
   ];
 }
 
-function puzzleScreens(hub: boolean, toHub: () => void, takeStart:()=>boolean): SharedScreen[] {
+function puzzleScreens(
+  hub: boolean,
+  toHub: () => void,
+  takeStart: () => boolean
+): SharedScreen[] {
   return [
-    { screen: SHARED_GAME_SCREEN.puzzlesHome, Screen: ()=><PuzzlePlayScreen takeStart={takeStart}/> },
+    {
+      screen: SHARED_GAME_SCREEN.puzzlesHome,
+      Screen: () => <PuzzlePlayScreen takeStart={takeStart} />,
+    },
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
       Screen: () =>

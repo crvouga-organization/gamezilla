@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { actionSlots } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { useGameTableSeat } from '@pkgs/game-ui-client-ts/game-table-seat';
+import { actionSlots } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, untrack } from 'solid-js';
 import {

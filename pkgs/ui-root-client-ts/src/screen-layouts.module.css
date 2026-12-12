@@ -204,6 +204,17 @@
     grid-row: span 2;
   }
 }
+.fixed {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  padding: var(--ui-space-1);
+  margin: calc(-1 * var(--ui-space-1));
+}
+
 .sectionAside {
   display: grid;
   grid-template-columns: 176px minmax(0, 1fr);

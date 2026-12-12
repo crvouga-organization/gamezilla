@@ -39,7 +39,11 @@ export const ChallengePerson: Story = {
     await expect(people).toHaveLength(2);
     await userEvent.click(present(people[0], 'first challenge row'));
     await expect(args.onChallenge).toHaveBeenCalledTimes(1);
-    await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan,{local:false,minutes:0,increment:0});
+    await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan, {
+      local: false,
+      minutes: 0,
+      increment: 0,
+    });
     await expect(args.onChoose).not.toHaveBeenCalled();
   },
 };

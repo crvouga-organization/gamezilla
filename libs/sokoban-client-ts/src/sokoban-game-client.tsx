@@ -6,8 +6,8 @@ import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {useRoomPack} from './sokoban-room-puzzles';
 import { sokobanLesson } from './sokoban-lesson';
+import { useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';
 
 export const sokobanPuzzleFrame: PuzzleContentFrame = {

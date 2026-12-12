@@ -70,7 +70,7 @@ export type SpaceScreenChromeValue = {
   readonly onBack: () => void;
   readonly backLabel: string | undefined;
   readonly backDisabled?: boolean | undefined;
-  readonly onShare?: (()=>void) | undefined;
+  readonly onShare?: (() => void) | undefined;
   readonly onMembers: () => void;
   readonly onActivity?: (() => void) | undefined;
   readonly activity?: SpaceActivityPill | null | undefined;

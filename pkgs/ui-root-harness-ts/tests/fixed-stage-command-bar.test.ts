@@ -3,26 +3,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // regression: short-landscape-command-bar-shifts-board
-test("a short screen's command bar is never shorter than a full-height command", () => {
+test('short screens reserve the full command row and safe inset', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
+      '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
     ),
     'utf8'
   );
-  const baseOpen = css.indexOf('{', css.indexOf('.commands {'));
-  const baseRule = css.slice(baseOpen + 1, css.indexOf('}', baseOpen));
-  expect(baseRule.replace(/\s+/g, ' ')).toContain(
-    'padding: var(--ui-space-xs) calc(var(--ui-space-sm) + env(safe-area-inset-right, 0px))'
+  expect(css).toMatch(
+    /--controls-room: calc\(6.75rem \+ env\(safe-area-inset-bottom/
   );
-  expect(baseRule.replace(/\s+/g, ' ')).toContain(
-    'min-height: calc(var(--game-command-height) + 2 * var(--ui-space-xs));'
-  );
-  const short = css.slice(css.indexOf('@media (max-height: 560px)'));
-  const open = short.indexOf('{', short.indexOf('  .commands {'));
-  const rule = short.slice(open + 1, short.indexOf('}', open));
-  expect(rule.replace(/\s+/g, ' ')).toContain(
-    '--game-command-height: var(--ui-control-size-md);'
-  );
+  expect(css).toContain('var(--controls-room)');
 });

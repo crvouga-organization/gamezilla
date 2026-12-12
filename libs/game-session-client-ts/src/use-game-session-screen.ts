@@ -293,10 +293,14 @@ function useGameSessionOverview(args: {
     sides: () => current()?.sides ?? gameSides(rules.byId(gameId())),
     otherGame: useOtherGame(current, gameId),
     elsewhere: createMemo(() => games().elsewhere),
-    entry: createMemo(()=>({
-     clock:rules.turnsForPosition(rules.byId(gameId()).initial())!==undefined,
-     local:rules.byId(gameId()).setup===undefined && rules.capability(gameId(),'vs-human')?.localPlayers===true,
-     levels: rules.capability(gameId(),'vs-bot')?.bots.difficulties ?? []
+    initialPosition: createMemo(() => rules.byId(gameId()).initial()),
+    entry: createMemo(() => ({
+      clock:
+        rules.turnsForPosition(rules.byId(gameId()).initial()) !== undefined,
+      local:
+        rules.byId(gameId()).setup === undefined &&
+        rules.capability(gameId(), 'vs-human')?.localPlayers === true,
+      levels: rules.capability(gameId(), 'vs-bot')?.bots.difficulties ?? [],
     })),
     quickStart: () => rules.byId(gameId()).setup === undefined,
     mySide: useMySide(current, myId),

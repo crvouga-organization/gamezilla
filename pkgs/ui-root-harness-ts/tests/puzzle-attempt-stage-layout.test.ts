@@ -18,28 +18,21 @@ const TILE_BOARD = source(
   'game-board-ui-client-ts/src/tile-board/tile-board.module.css'
 );
 
-test('wide app-frame command bar horizontal centering applies to puzzle attempts too', () => {
-  expect(COMMAND_BAR).not.toMatch(
-    /:global\(\[data-component="AppFrame"\]\[data-mode="wide"\]\)\s*\[data-game-fixed="true"\]:not\(\[data-puzzle-attempt\]\)\s*\.commandBar\[data-layout="bar"\]/
-  );
-  expect(COMMAND_BAR).toMatch(
-    /:global\(\[data-component="AppFrame"\]\[data-mode="wide"\]\)\s*\[data-game-fixed="true"\]:not\(\[data-space-session\] \[data-bottom-actions\]\)\s*\.commandBar\[data-layout="bar"\]\s*\{[^}]*flex-direction:\s*row;[^}]*justify-content:\s*safe center;/
-  );
+test('wide puzzle attempts use the same sidebar actions as other games', () => {
+  expect(COMMAND_BAR).not.toContain('data-puzzle-attempt');
+  expect(SIDE_RAIL).toContain('grid-area: 6 / 2');
 });
 
-test('wide puzzle stages frame the board with clean inset spacing and filled tile boards carry card elevation', () => {
-  expect(FIXED_STAGE).toMatch(
-    /\.fixed\[data-puzzle-attempt\]\s+\[data-board-workspace="true"\]\s+\[data-game-board-content\]\s*\{[^}]*--board-fit-block-size:\s*max\(16rem,\s*100dvh - 9rem\);[^}]*padding-block:/
-  );
+test('the workspace inherits its height from the board cell', () => {
+  expect(FIXED_STAGE).toContain('--board-fit-block-size: 100cqb');
   expect(TILE_BOARD).toMatch(
     /\.board\[data-size="fill"\]\s*\{[^}]*box-shadow:\s*var\(--ui-elev-inset\),\s*var\(--ui-elev-card\);/
   );
 });
 
 test('wide puzzle boards shrink to their own room instead of scrolling', () => {
-  expect(SIDE_RAIL).toMatch(
-    /\.railed\[data-puzzle-attempt\]\s+\[data-board-workspace="true"\]\s*>\s*\[data-game-board\]:not\([^{]*\)\s*\{[^}]*container:\s*puzzle-board-room\s*\/\s*size;[^}]*--board-fit-block-size:\s*max\(10rem,\s*100cqb - var\(--ui-space-3\) \* 2\);/
-  );
+  expect(FIXED_STAGE).toContain('container: arena-room / size;');
+  expect(FIXED_STAGE).toContain('overflow: clip;');
 });
 
 test('the bottom command bar stays in view when a result dialog opens', () => {

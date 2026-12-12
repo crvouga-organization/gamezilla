@@ -78,14 +78,14 @@ test('what is played opens the screen as one compact card, and the one command i
 // regression: matchmaking-guide-dominates
 // regression: matchmaking-guide-nested-card
 // regression: matchmaking-card-lonely
-test('the guide is inline on every size: three points, no disclosure', () => {
+test('the guide is available on demand without crowding setup', () => {
   for (const width of WIDTHS) {
-    const view = mountScreen({ stage: 'idle', width });
-    expect(screen.queryByTestId('multiplayer-guide-toggle')).toBeNull();
-    expect(view.container.querySelector('[aria-expanded]')).toBeNull();
+    mountScreen({ stage: 'idle', width });
+    expect(screen.queryByTestId('multiplayer-guide-points')).toBeNull();
+    screen.getByTestId('multiplayer-guide').click();
     const points = [
       ...screen
-        .getByTestId('multiplayer-guide')
+        .getByTestId('multiplayer-guide-points')
         .querySelectorAll('[data-component="MenuRow"]'),
     ].map((point) => point.textContent);
     expect(points).toEqual([
@@ -94,7 +94,7 @@ test('the guide is inline on every size: three points, no disclosure', () => {
       "Only people you can playNever someone you've blocked, or who blocked you.",
     ]);
     expect(
-      screen.getByTestId('multiplayer-guide').querySelector('button')
+      screen.getByTestId('multiplayer-guide-points').querySelector('button')
     ).toBeNull();
     cleanup();
   }
@@ -219,7 +219,7 @@ test('the search is one lobby column in reading order, with no column beside it'
       .closest('[data-component="MenuSection"]');
     const guide = screen.getByTestId('multiplayer-guide');
     expect(ratings?.parentElement).toBe(card.parentElement);
-    expect(guide.parentElement).toBe(card.parentElement);
+    expect(guide.closest('[data-component="MenuSection"]')?.parentElement).toBe(card.parentElement);
     cleanup();
   }
 });

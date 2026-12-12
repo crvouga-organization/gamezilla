@@ -1,5 +1,3 @@
-/* The parent supplies the available rectangle. No part of a play screen
-   measures the browser window, another screen, or its current message. */
 [data-game-column]:has(> .fixed) {
   position: relative;
   container-type: size;
@@ -56,14 +54,17 @@
     height: 100%;
     margin: 0;
   }
-  & [data-game-players], & [data-game-tools] {
+  & [data-game-players],
+  & [data-game-tools] {
     margin: 0;
     max-width: none;
     min-height: 0;
     min-width: 0;
   }
 }
-.stage:has([data-board-sizing="width"], [data-board-scores]):not(:has([data-board-drawing][data-board-sizing="width"])) {
+.stage:has([data-board-sizing="width"], [data-board-scores]):not(
+  :has([data-board-drawing][data-board-sizing="width"])
+) {
   --game-stage-room: 0;
 }
 .information {
@@ -132,7 +133,9 @@
     align-content: center;
   }
 }
-@container game-column (width < 550px) or ((width < 880px) and (height >= 440px)) {
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
   .status:not(:has([role="timer"], [data-component="Notice"]))
     [data-component="GameTurnPillWords"]
     > * {
@@ -190,7 +193,9 @@
     flex: none;
   }
 }
-@container game-column (width < 550px) or ((width < 880px) and (height >= 440px)) {
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
   .fixed:not([data-puzzle-attempt])
     .information:not(:has([data-record-outline])):has(> .strip > *) {
     flex-wrap: nowrap;

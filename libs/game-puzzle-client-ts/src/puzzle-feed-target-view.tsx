@@ -11,7 +11,7 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {ChipGroup} from '@pkgs/ui-root-client-ts/chip-group';
+import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
@@ -28,9 +28,23 @@ function TargetMode(props: FeedProps): JSX.Element {
     props.feed.profileRating > 0 ? String(props.feed.profileRating) : '—';
   const choose = (mode: PuzzleFeedMode): void => props.feed.onChange({ mode });
   return (
-    <ChipGroup label={<Trans>Rating</Trans>} selected={props.feed.config.mode} onSelect={choose}
-    options={[{key:'auto',label:t`Automatic (${rating()})`,testid:Handles.chessPuzzleFeedModeSegment('auto')},
-    {key:'custom',label:t`Custom`,testid:Handles.chessPuzzleFeedModeSegment('custom')}]}/>
+    <ChipGroup
+      label={<Trans>Rating</Trans>}
+      selected={props.feed.config.mode}
+      onSelect={choose}
+      options={[
+        {
+          key: 'auto',
+          label: t`Automatic (${rating()})`,
+          testid: Handles.chessPuzzleFeedModeSegment('auto'),
+        },
+        {
+          key: 'custom',
+          label: t`Custom`,
+          testid: Handles.chessPuzzleFeedModeSegment('custom'),
+        },
+      ]}
+    />
   );
 }
 

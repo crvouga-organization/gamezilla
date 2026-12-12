@@ -50,19 +50,25 @@ function requireBoardAspectRatio(value: number | undefined): number {
   return ratio;
 }
 
-
 /** A puzzle supplies the same coach, record, board and commands as any game. */
 export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
   return (
-    <GameScreen screenId={props.screenId} title={props.title}
-      headingComponent="PuzzleTitle" facts={props.facts} keepTitle
-      dataSet={{component:'PuzzleScreen', ...props.dataSet}}>
+    <GameScreen
+      screenId={props.screenId}
+      title={props.title}
+      headingComponent="PuzzleTitle"
+      facts={props.facts}
+      keepTitle
+      dataSet={{ component: 'PuzzleScreen', ...props.dataSet }}
+    >
       <FixedGameSession
         coach={<div data-component="PuzzleHeader">{props.header}</div>}
         history={
           <div class={styles['record']}>
             <Show when={props.info !== undefined}>
-              <div class={styles['info']} data-component="PuzzleInfo">{props.info}</div>
+              <div class={styles['info']} data-component="PuzzleInfo">
+                {props.info}
+              </div>
             </Show>
             <div data-component="PuzzleLegend">{props.legend}</div>
             <div data-component="PuzzleTimeline">{props.timeline}</div>
@@ -71,9 +77,20 @@ export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
         commandBar={<div data-component="PuzzleActions">{props.actions}</div>}
       >
         {(information) => (
-          <GameBoardStage information={information} workspace overlay={props.overlay}>
-            <div class={styles['board']} data-component="PuzzleBoard"
-              style={{'--ui-play-aspect-ratio': requireBoardAspectRatio(props.boardAspectRatio)}}>
+          <GameBoardStage
+            information={information}
+            workspace
+            overlay={props.overlay}
+          >
+            <div
+              class={styles['board']}
+              data-component="PuzzleBoard"
+              style={{
+                '--ui-play-aspect-ratio': requireBoardAspectRatio(
+                  props.boardAspectRatio
+                ),
+              }}
+            >
               {props.children}
             </div>
           </GameBoardStage>

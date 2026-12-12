@@ -20,7 +20,7 @@ export function actionSlots(width: number): number {
 export function createRailCommands(): RailCommands {
   const mode = useLayoutMode();
   const [measured, setMeasured] = createSignal(0);
-  const [short,setShort]=createSignal(false);
+  const [short, setShort] = createSignal(false);
   createEffect(
     () => undefined,
     () => {
@@ -28,7 +28,10 @@ export function createRailCommands(): RailCommands {
       if (column === null) return undefined;
       const read = (): void => {
         const width = column.getBoundingClientRect().width;
-        if(width>0){setMeasured(width);setShort(width>=550 && column.clientHeight<440);}
+        if (width > 0) {
+          setMeasured(width);
+          setShort(column.clientHeight < 540);
+        }
       };
       read();
       return observeElementResize(column, read);
@@ -36,7 +39,7 @@ export function createRailCommands(): RailCommands {
   );
   return {
     inline: () =>
-      measured() ? measured() >= RAIL_MIN_WIDTH || short() : mode() === 'wide',
-    slots: () => actionSlots(measured()),
+      measured() ? measured() >= RAIL_MIN_WIDTH && !short() : mode() === 'wide',
+    slots: () => actionSlots(short() ? Math.min(300, measured()) : measured()),
   };
 }

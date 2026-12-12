@@ -180,13 +180,15 @@ function useRelayCues(props: RelayProps, board: () => Depot) {
   );
 }
 
-function useRelayInput(props: RelayProps & {onBlocked:(revision:number)=>void}) {
+function useRelayInput(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
   const cue = useGameCuePort();
   const seat = () =>
     props.disabled ? -1 : props.run.players.indexOf(props.identity);
   const rows = createMemo(() => relayRows(props.run).join('\n'));
   const board = createMemo(() => readDepot(rows().split('\n')));
-  const setRefused = props.onBlocked;
+  const setRefused = (revision: number) => props.onBlocked(revision);
   const frame = () => props.run.frame;
   const count = () => delivered(board(), frame());
   const solved = () => count() === frame().boxes.length;
@@ -225,11 +227,12 @@ function useRelayInput(props: RelayProps & {onBlocked:(revision:number)=>void}) 
     tap,
     gestures,
     solved,
-
   };
 }
 
-export function RelayBoard(props: RelayProps & {onBlocked:(revision:number)=>void}) {
+export function RelayBoard(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
   const { t } = useLingui();
   const legend = useLegend();
   const { board, seat, frame, step, gestures, tap, solved } =
@@ -238,32 +241,33 @@ export function RelayBoard(props: RelayProps & {onBlocked:(revision:number)=>voi
   const targets = useRelayTargets(props, { board, frame, seat, solved }, cells);
   const actors = createMemo(() => pieces(board(), frame(), seat()));
   return (
-    <TileBoard size="fill"
-        boardTheme="warehouse"
-        label={t`Co-op warehouse`}
-        testId="relay-board"
-        disabled={props.disabled}
-        columns={board().width}
-        rows={board().floor.length / board().width}
-        tiles={cells()}
-        pieces={actors()}
-        bindPointerInput={gestures.bind}
-        onDirection={step}
-        onTile={tap}
-        boardTool={
-          <WarehouseTargets
-            columns={board().width}
-            rows={board().floor.length / board().width}
-            targets={targets()}
-            tap={tap}
-          />
-        }
-        inputDescription={
-          props.disabled
-            ? t`Read-only warehouse`
-            : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
-        }
-      />
+    <TileBoard
+      size="fill"
+      boardTheme="warehouse"
+      label={t`Co-op warehouse`}
+      testId="relay-board"
+      disabled={props.disabled}
+      columns={board().width}
+      rows={board().floor.length / board().width}
+      tiles={cells()}
+      pieces={actors()}
+      bindPointerInput={gestures.bind}
+      onDirection={step}
+      onTile={tap}
+      boardTool={
+        <WarehouseTargets
+          columns={board().width}
+          rows={board().floor.length / board().width}
+          targets={targets()}
+          tap={tap}
+        />
+      }
+      inputDescription={
+        props.disabled
+          ? t`Read-only warehouse`
+          : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
+      }
+    />
   );
 }
 

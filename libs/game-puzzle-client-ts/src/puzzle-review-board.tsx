@@ -3,7 +3,6 @@ import { puzzleSwipeHandlers } from '@libs/game-puzzle-shared-ts/puzzle-swipe-ha
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
 import { GameReviewStage } from '@pkgs/game-ui-client-ts/game-review-screen';
-import {PuzzleMoveNavCommands} from './puzzle-move-history-nav';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { dynamic, type JSX } from '@solidjs/web';
@@ -11,6 +10,7 @@ import { createMemo, onCleanup, Show } from 'solid-js';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
 import { PuzzleMoveHistory } from './puzzle-move-history';
+import { PuzzleMoveNavCommands } from './puzzle-move-history-nav';
 import { PuzzleReviewTest } from './puzzle-review-test';
 import { usePuzzleMoveWriting } from './use-puzzle-notation';
 import type {
@@ -62,7 +62,7 @@ export function PuzzleReviewBoard(props: {
   fen: string;
   moves: string;
   cursor: PuzzleReviewCursor;
-  nested?:boolean|undefined;
+  nested?: boolean | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const puzzle = createMemo(
@@ -71,19 +71,28 @@ export function PuzzleReviewBoard(props: {
   );
   return (
     <Show when={puzzle()} keyed>
-      {(reviewed) => <PuzzleReview puzzle={reviewed} cursor={props.cursor} actions={props.actions} nested={props.nested} />}
+      {(reviewed) => (
+        <PuzzleReview
+          puzzle={reviewed}
+          cursor={props.cursor}
+          actions={props.actions}
+          nested={props.nested}
+        />
+      )}
     </Show>
   );
 }
 
 function ReviewFooter(props: {
   model: ReturnType<typeof usePuzzleReviewBoard>;
-  writing: ReturnType<typeof usePuzzleMoveWriting>;nested?:boolean|undefined;
+  writing: ReturnType<typeof usePuzzleMoveWriting>;
+  nested?: boolean | undefined;
 }): JSX.Element {
   const { model, writing } = props;
   return (
     <>
-      <PuzzleMoveHistory showNavigation={props.nested === true}
+      <PuzzleMoveHistory
+        showNavigation={props.nested === true}
         plies={model.plies()}
         selectedSolveIdx={model.solveIdx()}
         interactive={model.ready()}
@@ -109,7 +118,7 @@ function ReviewFooter(props: {
 function PuzzleReview(props: {
   puzzle: ReviewedPuzzle;
   cursor: PuzzleReviewCursor;
-  nested?:boolean|undefined;
+  nested?: boolean | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const { fen, moves } = props.puzzle;
@@ -146,11 +155,23 @@ function PuzzleReview(props: {
     ? undefined
     : puzzleSwipeHandlers(model.onNavigate);
   return (
-    <GameReviewStage nested={props.nested} actions={props.actions}
-      steps={<PuzzleMoveNavCommands nav={{canGoBack:model.canGoBack(),canGoForward:model.canGoForward(),onNavigate:model.onNavigate}}/>}
+    <GameReviewStage
+      nested={props.nested}
+      actions={props.actions}
+      steps={
+        <PuzzleMoveNavCommands
+          nav={{
+            canGoBack: model.canGoBack(),
+            canGoForward: model.canGoForward(),
+            onNavigate: model.onNavigate,
+          }}
+        />
+      }
       testId={Handles.chessPuzzleBoardFrame}
       pointer={swipe}
-      footer={<ReviewFooter nested={props.nested} model={model} writing={writing} />}
+      footer={
+        <ReviewFooter nested={props.nested} model={model} writing={writing} />
+      }
     >
       {(size) => <ReviewBoardSurface model={model} size={size()} />}
     </GameReviewStage>

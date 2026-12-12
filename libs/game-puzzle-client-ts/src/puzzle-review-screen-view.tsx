@@ -1,6 +1,6 @@
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
 import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
@@ -82,42 +82,50 @@ export function PuzzleReviewScreenView(
         />
       }
     >
-      <Show when={props.status!=='ready'||props.nested} fallback={
-        <GameScreen screenId="puzzle-review" title={<ReviewTitle outcome={props.outcome}/>} facts={<ReviewSubtitle rating={props.puzzleRating}/>}>
-          {props.board}
-        </GameScreen>
-      }>
-      <GameReviewScreen
-        screenId="puzzle-review"
-        nested={props.nested}
-        title={<ReviewTitle outcome={props.outcome} />}
-        subtitle={<ReviewSubtitle rating={props.puzzleRating} />}
-      >
-        <Show when={props.status !== 'loading'} fallback={<LoadingState />}>
-          <Show
-            when={props.status === 'ready'}
-            fallback={
-              <EmptyState
-                icon={PuzzleArt}
-                title={<Trans>Puzzle unavailable</Trans>}
-                body={
-                  <Trans>
-                    This puzzle is not on this device yet. It shows here once
-                    your puzzles have synced.
-                  </Trans>
-                }
-                action={{
-                  label: <Trans>Back to the game log</Trans>,
-                  onClick: props.onBackToLog,
-                }}
-                dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
-              />
-            }
+      <Show
+        when={props.status !== 'ready' || props.nested}
+        fallback={
+          <GameScreen
+            screenId="puzzle-review"
+            title={<ReviewTitle outcome={props.outcome} />}
+            facts={<ReviewSubtitle rating={props.puzzleRating} />}
           >
             {props.board}
+          </GameScreen>
+        }
+      >
+        <GameReviewScreen
+          screenId="puzzle-review"
+          nested={props.nested}
+          title={<ReviewTitle outcome={props.outcome} />}
+          subtitle={<ReviewSubtitle rating={props.puzzleRating} />}
+        >
+          <Show when={props.status !== 'loading'} fallback={<LoadingState />}>
+            <Show
+              when={props.status === 'ready'}
+              fallback={
+                <EmptyState
+                  icon={PuzzleArt}
+                  title={<Trans>Puzzle unavailable</Trans>}
+                  body={
+                    <Trans>
+                      This puzzle is not on this device yet. It shows here once
+                      your puzzles have synced.
+                    </Trans>
+                  }
+                  action={{
+                    label: <Trans>Back to the game log</Trans>,
+                    onClick: props.onBackToLog,
+                  }}
+                  dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
+                />
+              }
+            >
+              {props.board}
+            </Show>
           </Show>
-        </Show>
-      </GameReviewScreen></Show>
+        </GameReviewScreen>
+      </Show>
     </Show>
   );
 }

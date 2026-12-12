@@ -1,6 +1,4 @@
-import {useMyId} from '@libs/auth-client-ts/use-current-user';
-import {RoomPuzzleStage} from './room-puzzle-pack';
-import type { RoomPuzzlePack } from './puzzle-content-client';
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   CONTENT_PLACES,
   type ContentSection,
@@ -30,7 +28,14 @@ import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
@@ -41,12 +46,18 @@ import {
   contentSubscriptionPlan,
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
+import type { RoomPuzzlePack } from './puzzle-content-client';
+import { RoomPuzzleStage } from './room-puzzle-pack';
 import { useContentAttempts } from './use-content-attempts';
 import { useContentLibrary } from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
 
-function ContentScreen(props: { subject: ContentSubject;room:RoomPuzzlePack|undefined;onRoom:()=>void }): JSX.Element {
+function ContentScreen(props: {
+  subject: ContentSubject;
+  room: RoomPuzzlePack | undefined;
+  onRoom: () => void;
+}): JSX.Element {
   const builder = () =>
     props.subject.kind === 'builder' ? props.subject : null;
   const edition = () =>
@@ -54,7 +65,11 @@ function ContentScreen(props: { subject: ContentSubject;room:RoomPuzzlePack|unde
   const attempt = () =>
     props.subject.kind === 'attempt' ? props.subject : null;
   return (
-    <Switch fallback={<ContentLibraryScreen room={props.room} onRoom={props.onRoom} />}>
+    <Switch
+      fallback={
+        <ContentLibraryScreen room={props.room} onRoom={props.onRoom} />
+      }
+    >
       <Match when={builder()?.documentId} keyed>
         {(id) => <ContentAuthorScreen documentId={id} />}
       </Match>
@@ -229,22 +244,26 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     subject: nav.subject,
   });
   const game = contentGameValue(props, nav);
-  const identity=useMyId();
-  const room=props.section==='play'?props.client.useRoomPack?.(identity):undefined;
+  const identity = useMyId();
+  const room =
+    props.section === 'play' ? props.client.useRoomPack?.(identity) : undefined;
   // Follow an occupied board from the library, never interrupt an attempt
   // or reopen the board after a spectator explicitly backed out.
-  const [visiting,setVisiting]=createSignal<boolean|undefined>(undefined);
-  const current=()=>nav.subject().kind==='library' && (visiting()??room?.occupied) ? room : undefined;
-  const openRoom=()=>{
-   if(!room)return;
-   setVisiting(true);
-   if(room.seat<0 && !room.disabled) room.take();
+  const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
+  const current = () =>
+    nav.subject().kind === 'library' && (visiting() ?? room?.occupied)
+      ? room
+      : undefined;
+  const openRoom = () => {
+    if (!room) return;
+    setVisiting(true);
+    if (room.seat < 0 && !room.disabled) room.take();
   };
-  const back=()=>{
-    const active=current();
-    if(!active)return nav.back();
+  const back = () => {
+    const active = current();
+    if (!active) return nav.back();
     setVisiting(false);
-    if(active.seat>=0 && !active.disabled)active.leave();
+    if (active.seat >= 0 && !active.disabled) active.leave();
   };
   return (
     <ContentGameProvider value={game}>
@@ -267,7 +286,19 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
               when={started() && !content.isLoading() && !play.isLoading()}
               fallback={<LoadingState />}
             >
-              <Show when={current()} keyed fallback={<ContentScreen room={room} onRoom={openRoom} subject={nav.subject()} />}>{pack=><RoomPuzzleStage pack={pack}/>}</Show>
+              <Show
+                when={current()}
+                keyed
+                fallback={
+                  <ContentScreen
+                    room={room}
+                    onRoom={openRoom}
+                    subject={nav.subject()}
+                  />
+                }
+              >
+                {(pack) => <RoomPuzzleStage pack={pack} />}
+              </Show>
             </Show>
           </ContentConnectionStatus>
         </ContentPlaceProvider>

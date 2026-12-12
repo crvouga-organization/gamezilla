@@ -1,11 +1,11 @@
-import {t} from '@lingui/core/macro';
 import type {
   PuzzleAutoAdvance,
   PuzzleFeedHistoryFilter,
 } from '@libs/game-puzzle-shared-ts/feed-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {ChipGroup} from '@pkgs/ui-root-client-ts/chip-group';
+import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
@@ -56,8 +56,16 @@ function ChoiceRows<Key extends string>(props: {
   readonly onChoose: (key: Key) => void;
 }): JSX.Element {
   return (
-    <ChipGroup label={props.title} selected={props.selected} onSelect={props.onChoose}
-    options={props.choices.map(choice=>({key:choice.key,label:choice.title(),testid:props.testId(choice.key)}))} />
+    <ChipGroup
+      label={props.title}
+      selected={props.selected}
+      onSelect={props.onChoose}
+      options={props.choices.map((choice) => ({
+        key: choice.key,
+        label: choice.title(),
+        testid: props.testId(choice.key),
+      }))}
+    />
   );
 }
 

@@ -45,16 +45,16 @@ test('a draw decision takes precedence over a rule reminder', () => {
   expect(line()).toContain('Accept the draw');
 });
 
-test('a game without guidance can stay quiet', () => {
+test('a game without guidance uses public coaching', () => {
   mountFrame(() => frameProps({ record: null }));
-  expect(screen.queryByTestId('coach-line')).toBeNull();
+  expect(line()).toContain('Select a move');
 });
 
-test("a phone leaves a board workspace's room to its board, which guides play itself", () => {
+test('board workspaces use the same public coach on phones and desktop', () => {
   mountFrame(() =>
     frameProps({ ...game, boardWorkspace: true, record: record(['A']) })
   );
-  expect(screen.queryByTestId('coach-line')).toBeNull();
+  expect(line()).toContain(game.ruleReminder);
   cleanup();
   mountFrame(
     () => frameProps({ ...game, boardWorkspace: true, record: record(['A']) }),

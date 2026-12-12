@@ -118,7 +118,7 @@ function useGameChoiceModel(props: {
 }
 
 function GameChoices(props: {
- onChoose:(screen:string,settings?:boolean)=>void;
+  onChoose: (screen: string, settings?: boolean) => void;
   game: GameClient;
   offers: Offers;
   navigation: VisitedGameScreen;
@@ -220,23 +220,24 @@ function GameMenuContent(props: GameMenuProps): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  // An explicit local click can start a rated attempt once. Following a
-  // room, restoring a route or returning to settings never spends a play.
-  let requested=false;
-  const takePuzzleStart=()=>{const start=requested;requested=false;return start;};
+  let requested = false;
+  const takePuzzleStart = () => {
+    const start = requested;
+    requested = false;
+    return start;
+  };
   const screens = createMemo(
     () =>
       new Map(
-        sharedScreens(props.game, offers, navigation,takePuzzleStart).map((entry) => [
-          entry.screen,
-          entry.Screen,
-        ])
+        sharedScreens(props.game, offers, navigation, takePuzzleStart).map(
+          (entry) => [entry.screen, entry.Screen]
+        )
       )
   );
   const choices = () => (
     <GameChoices
-      onChoose={(screen,settings)=>{
-        requested=!settings && screen===SHARED_GAME_SCREEN.puzzlesHome;
+      onChoose={(screen, settings) => {
+        requested = !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
         navigation.show(screen);
       }}
       game={props.game}

@@ -183,15 +183,12 @@
 }
 @container game-column (min-width: 0) {
   .board[data-fill="true"][data-board-theme="quoridor"] {
-    --chrome: clamp(440px, calc(500px - (100vw - 768px) * 0.09), 500px);
-    --fit: calc(100dvh - var(--chrome) - var(--ui-host-chrome-block-size, 0px));
-    max-width: max(calc(var(--ui-control-size-lg) * 7), min(100%, var(--fit)));
+    max-width: min(100%, var(--board-fit-block-size, 100%));
     margin-inline: auto;
   }
 }
 @container game-column (min-width: 880px) {
   .board[data-fill="true"][data-board-theme="quoridor"] {
-    --chrome: 300px;
     --quoridor-gap: var(--ui-space-2);
     grid-template-columns: repeat(var(--cell-grid-columns), minmax(0, 1fr));
   }

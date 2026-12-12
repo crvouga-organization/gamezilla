@@ -334,10 +334,12 @@ test('lessons show concept explanations, play game cues, and celebrate completio
   });
 
   try {
+    view.getByTestId('practice-details').click();
     expect(view.getByTestId('practice-explanation').textContent).toContain(
       'Tactics combine threats so your opponent cannot stop both.'
     );
 
+    view.getByTestId('practice-details-close').click();
     view.getByTestId('mock-move-bad').click();
     expect(playedCues).toContain('puzzle-wrong');
 
@@ -357,10 +359,12 @@ test('lessons show concept explanations, play game cues, and celebrate completio
     view.getByTestId('game-result-close').click();
     expect(view.queryByRole('dialog')).toBeNull();
     expect(view.getByTestId('practice-next')).toBeTruthy();
+    view.getByTestId('practice-details').click();
     expect(view.getByTestId('practice-explanation').textContent).toContain(
       'Tactic solved!'
     );
 
+    view.getByTestId('practice-details-close').click();
     view.getByTestId('game-show-result').click();
     expect(view.getByRole('dialog')).toBeTruthy();
   } finally {

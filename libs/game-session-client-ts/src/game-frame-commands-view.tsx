@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import type { RailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -19,7 +20,6 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';
 import { recordPlayed } from './game-frame-moves-view';
 import type { FramePlayProps } from './game-session-screen-view';
-import type { RailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 
 type Props = FramePlayProps;
 

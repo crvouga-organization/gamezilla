@@ -48,7 +48,7 @@ export type PuzzleContentFrame = {
 };
 
 export type PuzzleContentClient = {
-  readonly useRoomPack?: (identity:()=>string)=>RoomPuzzlePack;
+  readonly useRoomPack?: (identity: () => string) => RoomPuzzlePack;
   readonly cues: GameCues;
   readonly livePathPreview?: true;
   readonly Player: Component<PuzzlePlayerProps>;
@@ -62,26 +62,25 @@ export type PuzzleContentClient = {
   readonly Preview?: Component<PuzzlePreviewProps>;
 };
 
-/** A puzzle pack whose current position and mover seats belong to the space. */
 export type RoomPuzzlePack = {
- readonly title:string;
- readonly description:string;
- readonly items: readonly {id:number;title:string;hint:string}[];
- readonly selected:number;
- readonly solved:readonly number[];
- readonly complete:boolean;
- readonly status:string;
- readonly disabled:boolean;
- readonly occupied:boolean;
- readonly seat:number;
- readonly vacant:number;
- readonly canUndo:boolean;
- readonly canRestart:boolean;
- readonly Board:Component;
- readonly Editor?:Component<{close:()=>void}>;
- readonly select:(id:number)=>void;
- readonly take:()=>void;
- readonly leave:()=>void;
- readonly undo:()=>void;
- readonly restart:()=>void;
+  readonly title: string;
+  readonly description: string;
+  readonly items: readonly { id: number; title: string; hint: string }[];
+  readonly selected: number;
+  readonly solved: readonly number[];
+  readonly complete: boolean;
+  readonly status: string;
+  readonly disabled: boolean;
+  readonly occupied: boolean;
+  readonly seat: number;
+  readonly vacant: number;
+  readonly canUndo: boolean;
+  readonly canRestart: boolean;
+  readonly Board: Component;
+  readonly Editor?: Component<{ close: () => void }>;
+  readonly select: (id: number) => void;
+  readonly take: () => void;
+  readonly leave: () => void;
+  readonly undo: () => void;
+  readonly restart: () => void;
 };

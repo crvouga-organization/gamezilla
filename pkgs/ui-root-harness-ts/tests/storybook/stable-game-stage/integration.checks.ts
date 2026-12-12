@@ -203,7 +203,7 @@ for (const viewport of [
 test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const [story, selector] of [
-    ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
+    ['screens-game-home--with-puzzles-and-settings', '[data-component="GameLobbyScreen"]'],
     ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
     [
       'screens-matchmaking-searching--searching',
@@ -221,4 +221,85 @@ test.describe('game menu and puzzle stage evidence', () => {
       await info.attach(story, { path, contentType: 'image/png' });
     });
   }
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [844, 390],
+  [1440, 900],
+] as const) {
+  test.describe(`shared board geometry ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } });
+    test('the puzzle result keeps the exact solving board', async ({
+      page,
+    }) => {
+      let before: Awaited<ReturnType<typeof rect>> | undefined;
+      for (const story of [
+        'screens-puzzles-stage--solving',
+        'screens-puzzles-result--solved',
+      ]) {
+        await open(page, story);
+        const box = await rect(page.locator('[data-component="PuzzleBoard"]'));
+        await verifyPlayArea(page);
+        if (before) expect(box).toEqual(before);
+        before = box;
+      }
+    });
+    test('a hint cannot resize or hide a lesson board', async ({ page }) => {
+      await open(page, 'screens-game-home-how-to-play--skill-check');
+      const drawing = page.locator('[data-game-surface]').first();
+      const before = await rect(drawing);
+      await verifyPlayArea(page);
+      await page.getByTestId('practice-hint').click();
+      await verifyPlayArea(page);
+      expect(await rect(drawing)).toEqual(before);
+    });
+    test('switching movers keeps the position in place', async ({ page }) => {
+      await open(page, 'screens-games-sokoban-relay--together');
+      const drawing = page.getByTestId('relay-board');
+      const before = await rect(drawing);
+      await verifyPlayArea(page);
+      await page.getByTestId('room-puzzle-seat').click();
+      await expect(page.getByText('You · Mover 2')).toBeVisible();
+      expect(await rect(drawing)).toEqual(before);
+      await verifyPlayArea(page);
+    });
+  });
+}
+async function verifyPlayArea(page: Page) {
+  const stage = page.locator('[data-game-fixed]');
+  const board = await rect(stage.locator('[data-game-board]'));
+  const controls = await rect(stage.locator('[data-game-slot="controls"]'));
+  const coach = await rect(stage.locator('[data-game-slot="coach"]'));
+  const screen = await rect(page.locator('[data-game-column]'));
+  const beside = controls.x >= board.x + board.width - 1;
+  expect(beside || controls.y >= board.y + board.height - 1).toBe(true);
+  expect(
+    beside
+      ? coach.x >= board.x + board.width - 1
+      : coach.y + coach.height <= board.y + 1
+  ).toBe(true);
+  expect(controls.y + controls.height).toBeLessThanOrEqual(
+    screen.y + screen.height + 1
+  );
+  expect(
+    await stage.evaluate((element) => {
+      const well = element.querySelector('[data-game-board]');
+      if (!well) throw new Error('Missing board');
+      return [
+        document.documentElement.scrollHeight - innerHeight,
+        element.scrollHeight - element.clientHeight,
+        well.scrollHeight - well.clientHeight,
+      ];
+    })
+  ).toEqual([0, 0, 0]);
+}
+
+test('a second client takes the free mover without disturbing the first', async ({page})=>{
+  await open(page,'screens-games-sokoban-relay--two-clients');
+  await expect(page.getByText('You · Mover 1 · Partner joined')).toBeVisible();
+  await expect(page.getByText('You · Mover 2 · Partner joined')).toBeVisible();
+  await expect(page.getByTestId('room-puzzle-seat')).toHaveCount(0);
 });

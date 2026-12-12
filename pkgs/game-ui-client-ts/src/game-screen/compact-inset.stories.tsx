@@ -1,13 +1,13 @@
+import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { GameScreen } from './index';
 
 const meta = {
   id: 'templates-game-compact-inset',
-  title: 'Templates/Games/GameScreen compact inset',
-  component: GameScreen,
+  title: 'Templates/Games/EmbeddedScreen compact inset',
+  component: EmbeddedScreen,
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 export default meta;
@@ -15,7 +15,7 @@ export default meta;
 function Workspace(props: { inset: 'standard' | 'narrow' | 'narrowest' }) {
   return (
     <ExampleRoot grow>
-      <GameScreen
+      <EmbeddedScreen
         screenId="precision-inset"
         title="Precision board"
         compactInset={props.inset}
@@ -28,7 +28,7 @@ function Workspace(props: { inset: 'standard' | 'narrow' | 'narrowest' }) {
           <P>Board workspace</P>
           <P>The frame keeps one scroll owner and a readable board edge.</P>
         </Surface>
-      </GameScreen>
+      </EmbeddedScreen>
     </ExampleRoot>
   );
 }

@@ -1,7 +1,3 @@
-import type {BotDifficulty} from '@pkgs/turn-game-shared-ts/game-rules';
-
-export type FriendSettings = {local:boolean; minutes:number; increment:number};
-
 import type {
   GameSessionChoice,
   GameSessionInput,
@@ -14,8 +10,15 @@ import {
   gameSessionPersonSide,
   gameSessionTerminal,
 } from '@libs/game-session-shared-ts/game-session-state';
+import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
+
+export type FriendSettings = {
+  local: boolean;
+  minutes: number;
+  increment: number;
+};
 
 type ChoiceOptions = {
   myId: Accessor<string>;
@@ -41,15 +44,38 @@ function readiness(setup: ChoiceOptions['privateSetup']) {
     : null;
 }
 
+function useConfiguring(latest: ChoiceOptions['latest']) {
+  let left = false;
+  onCleanup(() => {
+    left = true;
+  });
+  return (id: string | null | undefined) => {
+    const game = latest();
+    return !left && game?.id === id && game?.status === 'configuring'
+      ? game
+      : null;
+  };
+}
+
+async function applySetup(
+  game: GameSession,
+  inputs: readonly GameSessionInput[],
+  send: Send,
+  configuring: ReturnType<typeof useConfiguring>
+) {
+  for (const input of inputs) {
+    const current = configuring(game.id);
+    if (!current) return;
+    await send(input, current);
+  }
+}
+
 function useBotStart(
   options: ChoiceOptions,
   send: Send,
   create: (mode: PlayMode) => Promise<string | null>
 ) {
-  let left = false;
-  onCleanup(() => {
-    left = true;
-  });
+  const configuring = useConfiguring(options.latest);
   const setUp = async (): Promise<GameSession | null> => {
     const shown = options.current();
     if (shown !== null && !gameSessionTerminal(shown))
@@ -58,32 +84,28 @@ function useBotStart(
     const opened = options.latest();
     return id !== null && opened?.id === id ? opened : null;
   };
-  const run = async (level?:BotDifficulty): Promise<void> => {
-    let game = await setUp();
-    if (left || game?.status !== 'configuring') return;
-    if(level!==undefined){
-      for(const seat of game.sides){
-        const holder=game[seat];
-        if(holder.kind!=='bot'||game.difficulty[seat]===level) continue;
-        await send({operation:'difficulty',side:seat,difficulty:level},game);
-        const changed=options.latest();
-        if(left||changed?.id!==game.id||changed.status!=='configuring')return;
-        game=changed;
+  const run = async (level?: BotDifficulty): Promise<void> => {
+    const opened = await setUp();
+    const game = configuring(opened?.id);
+    if (!game) return;
+    const inputs: GameSessionInput[] = [];
+    if (level !== undefined) {
+      for (const side of game.sides) {
+        if (game[side].kind === 'bot' && game.difficulty[side] !== level)
+          inputs.push({ operation: 'difficulty', side, difficulty: level });
       }
     }
     const side = gameSessionPersonSide(game, options.myId());
-    if (side !== null && !game.ready.includes(side)) {
+    if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
       const ready = readiness(options.privateSetup);
       if (ready === null) return;
-      await send(ready, game);
-      const changed = options.latest();
-      if (left || changed?.id!==game.id || changed.status!=='configuring') return;
-      game=changed;
+      inputs.push(ready);
     }
-    await send({ operation: 'start' }, game);
+    inputs.push({ operation: 'start' });
+    await applySetup(game, inputs, send, configuring);
   };
   let starting: Promise<void> | null = null;
-  return (level?:BotDifficulty): Promise<void> => {
+  return (level?: BotDifficulty): Promise<void> => {
     starting ??= run(level).finally(() => {
       starting = null;
     });
@@ -96,36 +118,47 @@ function useFriendChallenge(
   send: Send,
   create: (mode: PlayMode) => Promise<string | null>
 ) {
-  let left = false;
-  onCleanup(() => {
-    left = true;
-  });
-  const run = async (person?: string, settings?:FriendSettings): Promise<void> => {
+  const configuring = useConfiguring(options.latest);
+  const run = async (
+    person?: string,
+    settings?: FriendSettings
+  ): Promise<void> => {
     const shown = options.current();
     if (shown !== null && !gameSessionTerminal(shown)) return;
     const id = await create('vs-human');
-    let game = options.latest();
-    if (left || id === null || game?.id !== id) return;
-    if (game.status !== 'configuring') return;
-    if(settings && settings.minutes>0){
-      await send({operation:'clock',minutes:settings.minutes,increment:settings.increment},game);
-      game=options.latest();
-      if(left||game?.id!==id||game.status!=='configuring') return;
+    let game = configuring(id);
+    if (!game) return;
+    if (settings && settings.minutes > 0) {
+      await send(
+        {
+          operation: 'clock',
+          minutes: settings.minutes,
+          increment: settings.increment,
+        },
+        game
+      );
+      game = configuring(id);
+      if (!game) return;
     }
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;
-    if(person!==undefined) await send({ operation: 'invite', side, person }, game);
-    else if(settings?.local){
-      for(const input of [{operation:'local',side},{operation:'ready'},{operation:'start'}] as const){
-        const latest=options.latest();
-        if(left||latest?.id!==id||latest.status!=='configuring') return;
-        await send(input,latest);
-      }
-    }
+    if (person !== undefined)
+      await send({ operation: 'invite', side, person }, game);
+    else if (settings?.local)
+      await applySetup(
+        game,
+        [
+          { operation: 'local', side },
+          { operation: 'ready' },
+          { operation: 'start' },
+        ],
+        send,
+        configuring
+      );
   };
   let challenging: Promise<void> | null = null;
-  return (person?: string, settings?:FriendSettings): Promise<void> => {
-    challenging ??= run(person,settings).finally(() => {
+  return (person?: string, settings?: FriendSettings): Promise<void> => {
+    challenging ??= run(person, settings).finally(() => {
       challenging = null;
     });
     return challenging;

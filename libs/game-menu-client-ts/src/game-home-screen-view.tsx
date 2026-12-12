@@ -2,12 +2,12 @@ import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { t } from '@lingui/core/macro';
 import {
   type GameMenuChoice,
   GameMenuScreen,
 } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
-import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
@@ -72,7 +72,7 @@ export type GameHomeScreenViewProps = {
   readonly progress?: ClassroomProgress | undefined;
   /** The template screens the game offers, in the one order every game shares. */
   readonly choices: readonly GameMenuChoiceView[];
-  readonly onChoose: (screen: string, settings?:boolean) => void;
+  readonly onChoose: (screen: string, settings?: boolean) => void;
   /** The small screen this device shows: the choices, or how to play. */
   readonly place: GameMenuPlace;
   readonly onOpen: (place: GameMenuPlace) => void;
@@ -94,12 +94,16 @@ function menuChoice(
 
 function GameMenuHub(props: GameHomeScreenViewProps): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
-    ...props.choices.map((choice) =>
-      ({
+    ...props.choices.map((choice) => ({
       ...menuChoice(choice, () => props.onChoose(choice.screen)),
-      settings:choice.screen===SHARED_GAME_SCREEN.puzzlesHome?{label:t`Puzzle settings`,open:()=>props.onChoose(choice.screen,true)}:undefined
-    })
-    ),
+      settings:
+        choice.screen === SHARED_GAME_SCREEN.puzzlesHome
+          ? {
+              label: t`Puzzle settings`,
+              open: () => props.onChoose(choice.screen, true),
+            }
+          : undefined,
+    })),
     ...(props.Study
       ? [
           menuChoice(

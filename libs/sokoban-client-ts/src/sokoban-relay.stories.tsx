@@ -1,3 +1,4 @@
+import { RoomPuzzleStage } from '@libs/game-puzzle-client-ts/room-puzzle-pack';
 import {
   ChangeRelay,
   type RelayAction,
@@ -11,12 +12,11 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { RelayProps } from './sokoban-relay-board';
-import {useWarehousePuzzles} from './sokoban-room-puzzles';
-import {RoomPuzzleStage} from '@libs/game-puzzle-client-ts/room-puzzle-pack';
+import { useWarehousePuzzles } from './sokoban-room-puzzles';
 
-function RelayView(props:RelayProps){
- const pack=useWarehousePuzzles(props);
- return <RoomPuzzleStage pack={pack}/>;
+function RelayView(props: RelayProps) {
+  const pack = useWarehousePuzzles(props);
+  return <RoomPuzzleStage pack={pack} />;
 }
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
@@ -25,8 +25,24 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
   let serial = 0;
   let state = host.initial;
+  const initial = props.pair
+    ? null
+    : host.decide(
+        state,
+        host.envelope(
+          'alex',
+          ChangeRelay({ action: { type: 'join', seat: 0 }, revision: 0 }),
+          ++serial
+        ),
+        'alex'
+      );
+  const opening = initial?.ok ? initial.events : [];
+  for (const event of opening) state = host.reduce(state, event);
   const players = [room(), room()].map((device) => {
-    const [snapshot, setSnapshot] = createSignal(device.initial);
+    let seated = device.initial;
+    for (const event of opening)
+      seated = device.reduce(seated, structuredClone(event));
+    const [snapshot, setSnapshot] = createSignal(seated);
     return { device, snapshot, setSnapshot };
   });
   function send(identity: string, action: RelayAction, revision: number) {
@@ -64,7 +80,7 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
       </StackVertical>
     );
   }
-  if(!props.pair)send('alex',{type:'join',seat:0},0);
+
   const clients = () => (
     <>
       {viewer(0, 'alex')}
@@ -107,12 +123,18 @@ export const TwoClients: StoryObj<typeof meta> = {
     const canvas = within(canvasElement);
     canvas.getAllByRole('button', { name: 'Join' })[0]?.focus();
     await userEvent.keyboard('{Enter}');
-    await userEvent.click(canvas.getByRole('button',{name:'Switch mover'}));
+    await userEvent.click(canvas.getByRole('button', { name: 'Switch mover' }));
     await expect(canvas.getByText('You · Mover 2')).toBeVisible();
     canvas.getByRole('button', { name: 'Join' }).focus();
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByText('You · Mover 1 · Partner joined')).toBeVisible();
-    await expect(canvas.getByText('You · Mover 2 · Partner joined')).toBeVisible();
-    await expect(canvas.queryByRole('button',{name:'Switch mover'})).toBeNull();
+    await expect(
+      canvas.getByText('You · Mover 1 · Partner joined')
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('You · Mover 2 · Partner joined')
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Switch mover' })
+    ).toBeNull();
   },
 };

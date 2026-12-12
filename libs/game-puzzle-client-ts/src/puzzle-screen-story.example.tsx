@@ -7,13 +7,13 @@ import {
   type CellGridCell,
 } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 import { GameReviewStage } from '@pkgs/game-ui-client-ts/game-review-screen';
-import {PuzzleMoveNavCommands} from './puzzle-move-history-nav';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { PuzzleMoveHistory } from './puzzle-move-history';
+import { PuzzleMoveNavCommands } from './puzzle-move-history-nav';
 import type {
   PuzzleFeedSettingsModel,
   PuzzleLineModel,
@@ -83,10 +83,19 @@ export function StoryReviewBoard(props: {
 }): JSX.Element {
   return (
     <GameReviewStage
-      steps={<PuzzleMoveNavCommands nav={{canGoBack:props.selectedSolveIdx>0,canGoForward:props.selectedSolveIdx<props.plies.length,onNavigate:noop}}/>}
+      steps={
+        <PuzzleMoveNavCommands
+          nav={{
+            canGoBack: props.selectedSolveIdx > 0,
+            canGoForward: props.selectedSolveIdx < props.plies.length,
+            onNavigate: noop,
+          }}
+        />
+      }
       testId={Handles.chessPuzzleBoardFrame}
       footer={
-        <PuzzleMoveHistory showNavigation={false}
+        <PuzzleMoveHistory
+          showNavigation={false}
           plies={props.plies}
           selectedSolveIdx={props.selectedSolveIdx}
           interactive

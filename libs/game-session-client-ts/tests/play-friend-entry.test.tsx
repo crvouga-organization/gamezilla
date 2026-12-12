@@ -27,9 +27,9 @@ test('Play a Friend submits chosen settings in one action', () => {
   mountFrame(() =>
     entryProps({
       canCreate: true,
-      entry:{clock:true,local:true,levels:[]},
-      onChallenge: async (person,input) => {
-        chosen.push({person,input});
+      entry: { clock: true, local: true, levels: [] },
+      onChallenge: async (person, input) => {
+        chosen.push({ person, input });
       },
     })
   );
@@ -39,7 +39,9 @@ test('Play a Friend submits chosen settings in one action', () => {
   fireEvent.click(screen.getByText('3+2'));
   fireEvent.click(screen.getByText('One device'));
   fireEvent.click(screen.getByTestId('game-session-create'));
-  expect(chosen).toEqual([{person:undefined,input:{local:true,minutes:3,increment:2}}]);
+  expect(chosen).toEqual([
+    { person: undefined, input: { local: true, minutes: 3, increment: 2 } },
+  ]);
 });
 
 test('someone who cannot open a table is told the host does, and is offered no command', () => {
@@ -63,7 +65,7 @@ test('Play a Friend lists the other people in the space, each one press from a g
         { person: 'carol-id', plainName: 'carol', disabled: false },
       ],
       onChallenge: async (person) => {
-        if(person) challenged.push(person);
+        if (person) challenged.push(person);
       },
       onChoose: async (input) => {
         chosen.push(input);

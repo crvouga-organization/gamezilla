@@ -5,7 +5,6 @@ import { PuzzleMoveHistory } from './puzzle-move-history';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 import { CompactLine } from './puzzle-play-solve-view';
 
-
 /**
  * Wide screens show the move list with step, jump and swipe navigation.
  * On phones, the compact list moves here when the result replaces the

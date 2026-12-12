@@ -25,7 +25,7 @@ export type PuzzleMoveHistoryProps = {
    * progress.
    */
   awaiting?: boolean | undefined;
-  showNavigation?:boolean|undefined;
+  showNavigation?: boolean | undefined;
 };
 
 function MoveHistoryPlies(props: PuzzleMoveHistoryProps): JSX.Element {
@@ -61,22 +61,24 @@ export function PuzzleMoveHistory(props: PuzzleMoveHistoryProps): JSX.Element {
   const hasPlies = (): boolean => props.plies.length > 0;
   return (
     <StackVertical gap="xs" paddingX="lg" testId="chess-puzzle-moves">
-      <StackHorizontal align="center" justify="between" gap="sm">
-        <P
-          variant="caption"
-          tone="secondary"
-          wrap="nowrap"
-          testId="chess-puzzle-moves-label"
-        >
-          <Trans>Moves</Trans>
-        </P>
-        <Show when={hasPlies() && props.showNavigation!==false}>
-          <StackHorizontal align="center" gap="xs">
-            <PuzzleMoveNav side="leading" nav={props.nav} />
-            <PuzzleMoveNav side="trailing" nav={props.nav} />
-          </StackHorizontal>
-        </Show>
-      </StackHorizontal>
+      <Show when={props.showNavigation !== false}>
+        <StackHorizontal align="center" justify="between" gap="sm">
+          <P
+            variant="caption"
+            tone="secondary"
+            wrap="nowrap"
+            testId="chess-puzzle-moves-label"
+          >
+            <Trans>Moves</Trans>
+          </P>
+          <Show when={hasPlies()}>
+            <StackHorizontal align="center" gap="xs">
+              <PuzzleMoveNav side="leading" nav={props.nav} />
+              <PuzzleMoveNav side="trailing" nav={props.nav} />
+            </StackHorizontal>
+          </Show>
+        </StackHorizontal>
+      </Show>
       <MoveStrip
         testId="chess-puzzle-move-history"
         overflow="wrap"

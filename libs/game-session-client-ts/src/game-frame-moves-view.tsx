@@ -12,6 +12,7 @@ import {
   StageDetails,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
@@ -39,7 +40,6 @@ import type {
   FramePlayProps,
 } from './game-session-screen-view';
 import { ReplayPrompt } from './session-coach';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 
 export type FrameReviewHandlers = {
   readonly onSeek: (ply: number) => void;
@@ -423,7 +423,6 @@ export function FrameMovesPlace(
     <GameScreen
       screenId="game-session-stage-moves"
       title={<Trans>Moves</Trans>}
-      compactInset={props.table.compactInset}
     >
       <FixedGameSession
         dataSet={{
