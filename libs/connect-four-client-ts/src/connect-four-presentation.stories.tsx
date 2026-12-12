@@ -388,9 +388,9 @@ export const WithoutLastDiscMarker: Story = {
   ),
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(
-        canvasElement.querySelectorAll('[data-last="true"]')
-      ).toHaveLength(0)
+      expect(canvasElement.querySelectorAll('[data-last="true"]')).toHaveLength(
+        0
+      )
     );
   },
 };

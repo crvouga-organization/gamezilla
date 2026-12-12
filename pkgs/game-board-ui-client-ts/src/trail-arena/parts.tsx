@@ -92,6 +92,25 @@ function RiderChassis(props: { rider: TrailRider }): JSX.Element {
   );
 }
 
+function FollowTarget(): JSX.Element {
+  return (
+    <>
+      <rect
+        class={styles['hitArea']}
+        data-hit-area=""
+        x="-1.58"
+        y="-1.58"
+        width="3.16"
+        height="3.16"
+      />
+      <path
+        class={styles['focusBrackets']}
+        d="M-1.58-.96v-.62h.62 M.96-1.58h.62v.62 M1.58.96v.62H.96 M-.96 1.58h-.62V.96"
+      />
+    </>
+  );
+}
+
 /** The chassis shows the current heading. A detached chevron shows the queued turn. */
 export function RiderHead(props: {
   focused: boolean;
@@ -135,18 +154,7 @@ export function RiderHead(props: {
     >
       <title>{props.rider.label}</title>
       <Show when={props.toggle}>
-        <rect
-          class={styles['hitArea']}
-          data-hit-area=""
-          x="-1.58"
-          y="-1.58"
-          width="3.16"
-          height="3.16"
-        />
-        <path
-          class={styles['focusBrackets']}
-          d="M-1.58-.96v-.62h.62 M.96-1.58h.62v.62 M1.58.96v.62H.96 M-.96 1.58h-.62V.96"
-        />
+        <FollowTarget />
       </Show>
       <Show when={props.rider.controlSlot !== null}>
         <circle class={styles['ring']} r="1.45" />

@@ -85,10 +85,7 @@ async function selectView(arena: Locator, target: string) {
   await expect(arena).toHaveAttribute('data-follow', 'arena');
   if (target !== 'arena') await head(arena, target).click();
   await expect(arena).toHaveAttribute('data-follow', target);
-  await expect(own).toHaveAttribute(
-    'aria-pressed',
-    String(target === '0')
-  );
+  await expect(own).toHaveAttribute('aria-pressed', String(target === '0'));
   await expect(own).toHaveAttribute('transform', position ?? '');
   await expect(own).toHaveAttribute('data-heading', heading ?? '');
 }
