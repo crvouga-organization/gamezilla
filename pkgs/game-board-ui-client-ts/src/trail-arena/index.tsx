@@ -21,6 +21,7 @@ import styles from './trail-arena.module.css';
 import {
   TRAIL_RIDER_INDICES,
   type TrailArenaProps,
+  type TrailRider,
   type TrailRiderIndex,
 } from './types';
 
@@ -142,6 +143,7 @@ function Drawing(props: {
           <ArenaField
             board={props.board}
             arenaId={props.arenaId}
+            contains={props.origin()?.contains}
             followed={props.follow.rider()?.index}
             toggle={props.input.toggle}
           />
@@ -203,6 +205,7 @@ function followOrigin(board: TrailArenaProps, follow: RiderCamera) {
     session: string;
     jump: boolean;
     transform: string;
+    contains: (rider: TrailRider) => boolean;
   };
   return createMemo<Tracking | undefined>((previous) => {
     const session = follow.session();
@@ -224,9 +227,15 @@ function followOrigin(board: TrailArenaProps, follow: RiderCamera) {
       !prior ||
       Math.abs(x - prior.x * width) > 2 ||
       Math.abs(y - prior.y * height) > 2;
+    const fitsFocusBracket = (cell: number, start: number, extent: number) =>
+      cell + 0.5 >= start &&
+      cell + 0.5 <= start + extent / FOLLOW_ZOOM - 2 * margin;
     const offset = (v: number) => (FOLLOW_ZOOM - 1) * margin - v * FOLLOW_ZOOM;
     return {
       session,
+      contains: (head) =>
+        fitsFocusBracket(head.x, x, width) &&
+        fitsFocusBracket(head.y, y, height),
       x: x / width,
       y: y / height,
       jump,
@@ -236,6 +245,7 @@ function followOrigin(board: TrailArenaProps, follow: RiderCamera) {
 }
 
 type FocusProps = {
+  contains: ((head: TrailRider) => boolean) | undefined;
   followed: TrailRiderIndex | undefined;
   toggle: (index: TrailRiderIndex) => void;
 };
@@ -287,6 +297,7 @@ function ArenaField(props: FieldProps) {
         rx="0.5"
       />
       <Markers
+        contains={props.contains}
         followed={props.followed}
         toggle={props.toggle}
         focusable={props.board.round !== undefined}
@@ -315,6 +326,10 @@ function Markers(
       <For keyed={false} each={props.riders}>
         {(rider) => (
           <RiderHead
+            visible={
+              props.followed === rider().index ||
+              props.contains?.(rider()) !== false
+            }
             focused={props.followed === rider().index}
             toggle={props.focusable ? props.toggle : undefined}
             rider={rider()}
