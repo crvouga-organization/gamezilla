@@ -375,7 +375,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(19rem, 28cqi, 24rem);
     grid-template-rows:
-      var(--game-side-head, 0) auto auto minmax(0, 1fr)
+      var(--game-side-head, 0) auto minmax(0, auto) minmax(3.5rem, 1fr)
       auto;
     column-gap: var(--ui-space-3);
     padding: var(--ui-space-2);
@@ -418,6 +418,8 @@
       align-self: start;
       justify-self: stretch;
       max-width: none;
+      min-height: 0;
+      overflow: hidden auto;
       padding: var(--ui-space-2);
       border-block-end: 1px solid var(--ui-color-border);
     }
