@@ -4,6 +4,7 @@ import { walkDepthFirst } from './depth-first.ts';
 export type PreloadChunk = {
   readonly type: 'chunk';
   readonly fileName: string;
+  readonly moduleIds?: readonly string[];
   readonly facadeModuleId: string | null;
   readonly isEntry: boolean;
   readonly isDynamicEntry: boolean;
@@ -44,8 +45,10 @@ export function dynamicEntryPreloadTags(args: {
   const root = Object.values(args.bundle).find(
     (output): output is PreloadChunk =>
       isChunk(output) &&
-      output.isDynamicEntry &&
-      output.facadeModuleId?.endsWith(args.entry) === true
+      ((output.isDynamicEntry &&
+        output.facadeModuleId?.endsWith(args.entry) === true) ||
+        (output.facadeModuleId === null &&
+          output.moduleIds?.some((id) => id.endsWith(args.entry)) === true))
   );
   if (root === undefined) return [];
   const chunks = [root, ...staticClosure(args.bundle, root)];
