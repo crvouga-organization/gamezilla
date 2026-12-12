@@ -147,6 +147,7 @@ function Dock(): JSX.Element {
 
 export const sokobanSymbols = { Dock, Freight, Porter } as const;
 
+/** The warehouse drawing shown on Sokoban's game tile. */
 export function Crates(): JSX.Element {
   return (
     <>
@@ -203,6 +204,7 @@ function LetterSquare(props: {
   );
 }
 
+/** The letter squares shown on Word Tiles' game tile. */
 export function Letters(): JSX.Element {
   return (
     <g class={paint['wordSurface']}>

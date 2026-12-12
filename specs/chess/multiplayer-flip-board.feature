@@ -64,8 +64,10 @@ Feature: Flip the multiplayer board
       Then Bob's multiplayer board faces White
 
     Scenario: A multiplayer rematch shows a watcher who had flipped the board White's side again
-      Given Bob has offered Alice a multiplayer rematch
+      Given Alice is White and Bob is Black in a 5+0 multiplayer game after e4 and e5
       And Carol is a guest watching Alice's multiplayer game
       And Carol has flipped the board
+      And Bob has resigned multiplayer chess
+      And Bob has offered Alice a multiplayer rematch
       When Alice accepts the multiplayer rematch
       Then Carol's multiplayer board faces White

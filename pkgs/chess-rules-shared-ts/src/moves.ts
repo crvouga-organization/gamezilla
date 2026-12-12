@@ -94,10 +94,9 @@ export function castlingFromRookInput(
   ) {
     return null;
   }
-  const kingside = move.to > move.from;
   const castle = chess
     .moves({ square: from, verbose: true })
-    .find((m) => (kingside ? m.isKingsideCastle() : m.isQueensideCastle()));
+    .find((m) => isCastle(m) && castleRookSquare(m) === to);
   return castle === undefined ? null : { from: castle.from, to: castle.to };
 }
 
@@ -158,6 +157,10 @@ export function applyUci(fen: string, uci: string): ApplyResult {
 export function positionStatus(fen: string): PositionStatus | null {
   const chess = loadChess(fen);
   return chess === null ? null : positionStatusOf(chess);
+}
+
+export function isDrawnPosition(fen: string): boolean {
+  return loadChess(fen)?.isDraw() ?? false;
 }
 
 export function hasMateInOne(fen: string): boolean {

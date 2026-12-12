@@ -44,13 +44,24 @@ onAppGamePluginsLoaded(() => {
 const root = document.getElementById('root');
 assert.ok(root !== null, 'root element is missing');
 
+const offline = wallOfflineNetworkController();
+const http = {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+    globalThis.fetch(input, init),
+};
+const env = wallClientEnv({
+  http,
+  room: wallSpaceRoomTransport(http.fetch),
+  offline,
+});
+const client = createClient(env, {
+  subs: APP_SUB_CLIENTS,
+  loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+  poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
+  offlineController: offline,
+});
+
 function AppBoot(): JSX.Element {
-  const offline = wallOfflineNetworkController();
-  const env = wallClientEnv({
-    http: { fetch: (input, init) => globalThis.fetch(input, init) },
-    room: wallSpaceRoomTransport,
-    offline,
-  });
   const opening = useBrowserOpening();
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
@@ -63,12 +74,6 @@ function AppBoot(): JSX.Element {
         : opening.afterReveal(() => {
             wallTimers.setTimeout(start, 0);
           }),
-  });
-  const client = createClient(env, {
-    subs: APP_SUB_CLIENTS,
-    loadApp: () => appSubs.load().then((loaded) => loaded.APP),
-    poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
-    offlineController: offline,
   });
   const onPageHide = (): void => {
     void client.close();
@@ -85,7 +90,11 @@ function renderAppBoot(root: HTMLElement): void {
   root.replaceChildren();
   const dispose = renderApplication(
     () => (
-      <BrowserOpening root={root} timers={wallTimers}>
+      <BrowserOpening
+        root={root}
+        timers={wallTimers}
+        frames={wallWebAnimationFramePort()}
+      >
         <AppBoot />
       </BrowserOpening>
     ),

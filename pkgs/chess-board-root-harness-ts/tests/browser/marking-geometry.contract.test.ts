@@ -155,29 +155,45 @@ const LABEL_PIECE_OVERLAP = `(async () => {
   return out;
 })()`;
 
+const COLLISION_FENS = [
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  EDGE_ZOO,
+];
+const COLLISION_WIDTHS = ['', 'DejaVu Sans'].flatMap((fallback) =>
+  [358, 536, 640].map((width) => ({ fallback, width }))
+);
+const COLLISION_BOARDS = ['white', 'black'].flatMap((orientation) =>
+  COLLISION_FENS.map((fen) => ({ orientation, fen }))
+);
+const COLLISION_CASES = COLLISION_WIDTHS.flatMap((size) =>
+  COLLISION_BOARDS.map((board) => ({ ...size, ...board }))
+);
+
+async function expectClearLabels(
+  shown: (typeof COLLISION_CASES)[number]
+): Promise<void> {
+  const { fallback, width, orientation, fen } = shown;
+  await browser.view.evaluate(`(async () => {
+    const api=window.boardExample;
+    api.reset({size:${width},orientation:"${orientation}",showCoordinates:true,fen:${JSON.stringify(fen)}});
+    api.parent(${width},1);
+    await api.paint();
+    for (const label of document.querySelectorAll('svg text'))
+      label.style.fontFamily="${fallback}";
+  })()`);
+  const overlaps = await browser.view.evaluate<Overlap[]>(LABEL_PIECE_OVERLAP);
+  expect(overlaps.length).toBeGreaterThanOrEqual(12);
+  const inked = overlaps.filter((overlap) => overlap.ink !== 0);
+  expect(
+    inked,
+    JSON.stringify({ fallback, width, orientation, inked })
+  ).toEqual([]);
+}
+
 // regression: chessboard-webkit-knight-label-collision
 test('no coordinate label touches the figure of the piece on its square', async () => {
   // regression: chessboard-coordinate-piece-collision
-  for (const width of [358, 536, 640])
-    for (const orientation of ['white', 'black'])
-      for (const fen of [
-        'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-        EDGE_ZOO,
-      ]) {
-        await browser.view.evaluate(`(async () => {
-          const api=window.boardExample;
-          api.reset({size:${width},orientation:"${orientation}",showCoordinates:true,fen:${JSON.stringify(fen)}});
-          api.parent(${width},1);
-          await api.paint();
-        })()`);
-        const overlaps =
-          await browser.view.evaluate<Overlap[]>(LABEL_PIECE_OVERLAP);
-        expect(overlaps.length).toBeGreaterThanOrEqual(12);
-        const inked = overlaps.filter((overlap) => overlap.ink !== 0);
-        expect(inked, JSON.stringify({ width, orientation, inked })).toEqual(
-          []
-        );
-      }
+  for (const shown of COLLISION_CASES) await expectClearLabels(shown);
 });
 
 type LabelInk = { px: number; ink: string; fill: string; square: string };

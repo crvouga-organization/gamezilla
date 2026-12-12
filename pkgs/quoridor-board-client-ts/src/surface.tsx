@@ -93,6 +93,7 @@ function connect(board: HTMLElement, props: SurfaceProps) {
   };
 }
 
+/** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
 export function QuoridorSurface(props: SurfaceProps): JSX.Element {
   const [host, setHost] = createSignal<HTMLDivElement>();
   let controls: ReturnType<typeof connect> | undefined;

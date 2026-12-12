@@ -135,6 +135,15 @@ function subscribeSimulationSignals(
     });
 }
 
+function refreshOnceSettled(
+  local: LocalSimulationSession | null,
+  refresh: () => void,
+  failed: (error: unknown) => void
+): void {
+  if (local === null) refresh();
+  else local.flush().then(refresh, failed);
+}
+
 function connectSimulationDevice(
   options: RoomSimulationOptions,
   ownsControl: () => boolean,
@@ -157,6 +166,7 @@ function connectSimulationDevice(
       ? {}
       : { visibility: options.visibility }),
     framed: simulationFrameMeasures(mode),
+    onDevice: local !== null,
     generation: () => roomExecutionGeneration(room),
     origin: () => roomSimulationOrigin(room),
     isReady: () =>
@@ -179,11 +189,9 @@ function connectSimulationDevice(
     accepted: options.accepted,
     measure: simulationReplicaMeasures(mode),
   });
-  if (local === null) connection.refresh();
-  else
-    local.flush().then(connection.refresh, (error) => {
-      if (ownsControl()) options.failed(error);
-    });
+  refreshOnceSettled(local, connection.refresh, (error) => {
+    if (ownsControl()) options.failed(error);
+  });
   return {
     replica: connection.replica,
     chooseLocal: (choice: GameSessionChoice) => local?.choose(choice) ?? null,

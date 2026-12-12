@@ -62,17 +62,35 @@ function sizingCommand() {
   return command;
 }
 
+function scanJobs(active: number) {
+  return JSON.stringify({
+    total_count: active + 1,
+    jobs: active
+      ? [
+          { status: 'completed' },
+          ...Array.from({ length: active }, () => ({ status: 'in_progress' })),
+        ]
+      : [],
+  });
+}
+
 test('large PRs can use spare runners beside bounded maintenance workflows', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pr-bounded-demand-'));
   try {
     writeFileSync(
       join(dir, 'gh'),
-      '#!/bin/sh\ncase "$2" in */actions/runs?status=queued*) echo "$QUEUED" ;; *) echo "$ACTIVE" ;; esac\n',
+      '#!/bin/sh\ncase "$2" in */jobs?*) echo "$JOBS" ;; */actions/runs?status=queued*) echo "$QUEUED" ;; *) echo "$ACTIVE" ;; esac\n',
       { mode: 0o755 }
     );
     const bounded = ['deploy', 'ci-watchdog', 'ci-failure-issues'];
-    for (const [workflows, expected] of [
+    for (const [workflows, expected, jobs = 0] of [
       [bounded, 16],
+      [['codeql'], 15, 5],
+      [['codeql', 'factory-scope'], 14, 5],
+      [['codeql'], 16, 3],
+      [['codeql'], 12, 9],
+      [['codeql'], 12],
+      [['codeql', 'verify-pr'], 12, 3],
       [[...bounded, 'ci-watchdog'], 12],
       [['verify-nightly'], 12],
       [['verify-pr'], 12],
@@ -81,13 +99,17 @@ test('large PRs can use spare runners beside bounded maintenance workflows', () 
         { id: 1 },
         ...workflows.map((name, i) => ({
           id: i + 2,
-          path: '.github/workflows/' + name + '.yml',
+          path:
+            name === 'codeql'
+              ? 'dynamic/github-code-scanning/codeql'
+              : '.github/workflows/' + name + '.yml',
         })),
       ];
       const env = {
         ...sizingEnv(dir),
         ...runnerDemand('idle'),
         COUNT: '101',
+        JOBS: scanJobs(jobs),
         ACTIVE: JSON.stringify({
           total_count: runs.length,
           workflow_runs: runs,
@@ -107,6 +129,38 @@ test('large PRs can use spare runners beside bounded maintenance workflows', () 
   }
 });
 
+const PR_SIZING_CASES = [
+  [1, { filename: 'README.md' }, 1],
+  [1, { filename: 'mise.toml' }, 12],
+  [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
+  [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
+  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
+  [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
+  [
+    1,
+    {
+      filename: 'other.ts',
+      previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
+    },
+    12,
+  ],
+  [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
+  [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 1],
+  [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
+  [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
+  [
+    1,
+    { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
+    12,
+  ],
+  [101, { filename: 'README.md' }, 12, 'unavailable'],
+  [101, { filename: 'README.md' }, 16, 'idle'],
+  [101, { filename: 'README.md' }, 16, 'scope'],
+  [101, { filename: 'README.md' }, 12, 'queued'],
+  [101, { filename: 'README.md' }, 12, 'incomplete'],
+  [1, { filename: 'README.md' }, 1, 'idle'],
+] as const;
+
 test('PR sizing accounts for shared sources, renames and runner demand', () => {
   const command = sizingCommand();
   const dir = mkdtempSync(join(tmpdir(), 'pr-size-'));
@@ -118,32 +172,7 @@ test('PR sizing accounts for shared sources, renames and runner demand', () => {
         mode: 0o755,
       }
     );
-    for (const [count, file, expected, demand] of [
-      [1, { filename: 'README.md' }, 1],
-      [1, { filename: 'mise.toml' }, 12],
-      [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
-      [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
-      [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
-      [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
-      [
-        1,
-        {
-          filename: 'other.ts',
-          previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
-        },
-        12,
-      ],
-      [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
-      [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 1],
-      [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
-      [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
-      [101, { filename: 'README.md' }, 12, 'unavailable'],
-      [101, { filename: 'README.md' }, 16, 'idle'],
-      [101, { filename: 'README.md' }, 16, 'scope'],
-      [101, { filename: 'README.md' }, 12, 'queued'],
-      [101, { filename: 'README.md' }, 12, 'incomplete'],
-      [1, { filename: 'README.md' }, 1, 'idle'],
-    ] as const) {
+    for (const [count, file, expected, demand] of PR_SIZING_CASES) {
       const env = {
         ...sizingEnv(dir),
         NUMBER: '1',
@@ -190,10 +219,11 @@ test('only narrow follow-ups to substantially completed runs reduce runner deman
   try {
     mockRunHistory(dir);
     const file = '.github/workflows/verify-pr.yml';
-    for (const [passed, change, expected] of [
+    for (const [passed, change, expected, elapsed = 50] of [
       [12, { filename: file }, 4],
       [9, { filename: 'libs/tools-harness-ts/scripts/verify.ts' }, 6],
       [8, { filename: file }, 12],
+      [10, { filename: file }, 12, 121],
       [12, { filename: 'turbo.json' }, 12],
       [12, { filename: file, previous_filename: 'bun.lock' }, 12],
     ] as const) {
@@ -210,6 +240,9 @@ test('only narrow follow-ups to substantially completed runs reduce runner deman
               status: 'completed',
               head_sha: previous,
               created_at: '2026-01-01T00:00:00Z',
+              updated_at: new Date(
+                Date.UTC(2026, 0, 1, 0, 0, elapsed)
+              ).toISOString(),
             },
           ],
         }),

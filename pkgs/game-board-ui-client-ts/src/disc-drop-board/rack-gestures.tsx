@@ -127,6 +127,7 @@ function bindRack(frame: HTMLElement, props: RackViewportProps) {
   };
 }
 
+/** The frame around the disc rack that turns a trusted drag into aiming and dropping a disc while enabled. */
 export function RackViewport(props: RackViewportProps): JSX.Element {
   const [frame, setFrame] = createSignal<HTMLDivElement>();
   createEffect(

@@ -5,8 +5,12 @@ import {
   reviewGameSessionMove,
 } from '@libs/game-session-harness-ts/game-history-actions';
 import { switchSpaceGame } from '@libs/game-session-harness-ts/game-navigation';
-import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
+import {
+  establishGameSession,
+  playRemainingGameSessionMoves,
+} from '@libs/game-session-harness-ts/game-session-lineup';
 import { Given, Then, When } from '@libs/harness-ts/define';
+import { inSpace } from './game-session-set-up-world';
 import {
   anotherTurnGame,
   before,
@@ -19,6 +23,25 @@ import {
 
 Given('{actor} has won a game session', async (w) =>
   setupGameSession(w, { moves: turnGameOf(w).fixtures.firstSideVictory })
+);
+Given(
+  "{actor} watched {actor}'s victory over {actor}",
+  async (w, watcher: string, winner: string, loser: string) => {
+    const moves = turnGameOf(w).fixtures.firstSideVictory;
+    await setupGameSession(w, {
+      host: winner,
+      second: loser,
+      moves: moves.slice(0, -1),
+    });
+    await inSpace(w, watcher);
+    await view(w, watcher);
+    await w.s.apply(
+      playRemainingGameSessionMoves,
+      winner,
+      loser,
+      moves.slice(-1)
+    );
+  }
 );
 Given(
   '{actor} has won a game session of another game',

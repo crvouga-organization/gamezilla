@@ -1,9 +1,11 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 
+export const CHESS_PUZZLE_INTERACTION_LIMIT = 5000;
+
 export const chessPuzzleInteractions = defineQuery({
   name: 'chessPuzzleInteractions',
-  limit: 5000,
+  limit: CHESS_PUZZLE_INTERACTION_LIMIT,
   async run(ctx) {
     const rows = await ctx.db.query(sql`
       SELECT
@@ -20,7 +22,7 @@ export const chessPuzzleInteractions = defineQuery({
         deleted_at
       FROM chess_puzzle_interactions
       WHERE owner_id = ${ctx.env.actorId}
-      ORDER BY "at" DESC, id ASC
+      ORDER BY "at" DESC NULLS LAST, id ASC
 `);
     return { chess_puzzle_interactions: rows };
   },

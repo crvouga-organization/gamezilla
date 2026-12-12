@@ -8,6 +8,25 @@ export type Target = {
   kind: 'actor' | 'walk' | 'push' | 'join';
 };
 
+function squareStyle(
+  target: Target | undefined,
+  actor: Target | undefined,
+  columns: number
+): JSX.CSSProperties {
+  const column = (target?.index ?? 0) % columns;
+  const row = Math.floor((target?.index ?? 0) / columns);
+  const from = actor ?? target;
+  return {
+    '--column': String(column),
+    '--row': String(row),
+    '--out-x': String(Math.sign(column - ((from?.index ?? 0) % columns))),
+    '--out-y': String(
+      Math.sign(row - Math.floor((from?.index ?? 0) / columns))
+    ),
+  };
+}
+
+/** Keyboard and pointer targets for the worker and the squares beside them, each at least a touch target wide even when the squares are smaller. */
 export function WarehouseTargets(props: {
   columns: number;
   rows: number;
@@ -30,17 +49,13 @@ export function WarehouseTargets(props: {
             aria-hidden={target() ? 'false' : 'true'}
             tabindex={target() ? 0 : -1}
             data-target={target()?.kind}
+            data-square={target()?.index}
             class={styles['target']}
-            style={{
-              transform:
-                'translate(' +
-                String(((target()?.index ?? 0) % props.columns) * 100) +
-                '%, ' +
-                String(
-                  Math.floor((target()?.index ?? 0) / props.columns) * 100
-                ) +
-                '%)',
-            }}
+            style={squareStyle(
+              target(),
+              props.targets.find((each) => each.kind === 'actor'),
+              props.columns
+            )}
             onClick={(event) => {
               const action = target();
               if (action && event.detail === 0) props.tap(action.index);
@@ -52,6 +67,7 @@ export function WarehouseTargets(props: {
   );
 }
 
+/** The crate and goal counts beside the board, readable by tests from its data attributes. */
 export function WarehouseChip(props: {
   children: JSX.Element;
   testId: string;

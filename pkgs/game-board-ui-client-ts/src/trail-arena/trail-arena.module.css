@@ -219,6 +219,9 @@
   cursor: pointer;
   outline: none;
 }
+.hitArea {
+  fill: transparent;
+}
 .focusBrackets {
   fill: none;
   stroke: var(--rider-color);

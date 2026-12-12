@@ -102,10 +102,10 @@ export function buildWordTrie(artifact: string): WordTrie {
     },
     terminal: (node) => terminal[node] === 1,
     forEachChild: (node, visit) => {
-      let c = present(firstChild[node], 'firstChild[node]');
+      let c = firstChild[node] ?? -1;
       for (let step = 0; step < capacity && c !== -1; step++) {
-        visit(present(letter[c], 'letter[c]'), c);
-        c = present(nextSibling[c], 'nextSibling[c]');
+        visit(letter[c] ?? 0, c);
+        c = nextSibling[c] ?? -1;
       }
     },
   };

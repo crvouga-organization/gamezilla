@@ -13,7 +13,20 @@ type Play = {
   tap: (index: number) => void;
 };
 
-type Contact = { id: number; x: number; y: number; dragged: boolean };
+type Contact = {
+  id: number;
+  x: number;
+  y: number;
+  dragged: boolean;
+  square: number | null;
+};
+
+function pressedSquare(event: PointerEvent): number | null {
+  const pressed = event.target;
+  if (!(pressed instanceof Element)) return null;
+  const square = pressed.closest('[data-square]')?.getAttribute('data-square');
+  return square === undefined || square === null ? null : Number(square);
+}
 
 function tapSquare(board: HTMLElement, play: Play, event: PointerEvent) {
   const box = board.getBoundingClientRect();
@@ -51,6 +64,7 @@ function bindInput(board: HTMLElement, play: Play) {
       x: event.clientX,
       y: event.clientY,
       dragged: false,
+      square: pressedSquare(event),
     };
     board.setPointerCapture(event.pointerId);
   }
@@ -75,7 +89,8 @@ function bindInput(board: HTMLElement, play: Play) {
     const direction = tileBoardSwipe(dx, dy);
     if (direction) return play.step(direction);
     if (start.dragged || Math.hypot(dx, dy) >= 8) return;
-    tapSquare(board, play, event);
+    if (start.square === null) tapSquare(board, play, event);
+    else play.tap(start.square);
   }
   function cancel(event: PointerEvent) {
     if (contact?.id === event.pointerId) abandon();

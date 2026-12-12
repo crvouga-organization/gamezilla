@@ -23,6 +23,7 @@ const hulls = {
   },
 };
 
+/** The top-down drawing of one escort ship's hull, deck, bridge and stripe, painted with the colours and opacity it is given. */
 export function EscortArt(props: {
   readonly paint: ShipPaint;
   readonly ship: keyof typeof hulls;

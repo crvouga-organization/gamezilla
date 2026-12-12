@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 import { generateKeyPairSync } from 'node:crypto';
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
+import { membershipGrantsAccess } from '@pkgs/billing-root-shared-ts/precedence';
 import { AppleMembershipBilling } from '@pkgs/billing-store-server-ts/apple-membership';
 import { GoogleMembershipBilling } from '@pkgs/billing-store-server-ts/google-membership';
 import { timingSafeEqualStrings } from '@pkgs/billing-store-server-ts/store-jwt';
@@ -136,8 +137,8 @@ test('AppleMembershipBilling verifies purchase with sandbox fallback', async () 
   ).toBe(true);
 });
 
-test('AppleMembershipBilling handles ASSN v2 cancel, refund, and rejects forged JWS', async () => {
-  const billing = makeAppleBilling({
+function makeAppleCallbackBilling(expiredAtMs: number): AppleMembershipBilling {
+  return makeAppleBilling({
     jwsMap: {
       'payload-cancel': {
         notificationType: 'DID_CHANGE_RENEWAL_STATUS',
@@ -156,6 +157,15 @@ test('AppleMembershipBilling handles ASSN v2 cancel, refund, and rejects forged 
           signedRenewalInfo: 'ren-off',
         },
       },
+      'payload-expired': {
+        notificationType: 'EXPIRED',
+        data: {
+          bundleId: 'app.exampleproduct.mobile',
+          status: 2,
+          signedTransactionInfo: 'tx-expired',
+          signedRenewalInfo: 'ren-off',
+        },
+      },
       'tx-active': {
         originalTransactionId: 'orig_2002',
         productId: 'subscription_yearly',
@@ -169,10 +179,21 @@ test('AppleMembershipBilling handles ASSN v2 cancel, refund, and rejects forged 
         expiresDate: FUTURE_MS,
         revocationDate: NOW_MS,
       },
+      'tx-expired': {
+        originalTransactionId: 'orig_2002',
+        productId: 'subscription_yearly',
+        bundleId: 'app.exampleproduct.mobile',
+        expiresDate: expiredAtMs,
+      },
       'ren-off': { autoRenewStatus: 0 },
     },
     fetch: async () => jsonResponse({}, 500),
   });
+}
+
+test('AppleMembershipBilling handles ASSN v2 lifecycle callbacks and rejects forged JWS', async () => {
+  const expiredAtMs = NOW_MS - 86_400_000;
+  const billing = makeAppleCallbackBilling(expiredAtMs);
 
   const canceled = await billing.readCallback({
     headers: new Headers(),
@@ -181,6 +202,7 @@ test('AppleMembershipBilling handles ASSN v2 cancel, refund, and rejects forged 
   expect(canceled.kind).toBe('membership');
   if (canceled.kind === 'membership') {
     expect(canceled.membership.endsAtPeriodEnd).toBe(true);
+    expect(canceled.membership.periodEndMs).toBe(FUTURE_MS);
     expect(canceled.offerPriceKey).toBe('subscription_yearly');
   }
 
@@ -191,6 +213,27 @@ test('AppleMembershipBilling handles ASSN v2 cancel, refund, and rejects forged 
   expect(refunded.kind).toBe('membership');
   if (refunded.kind === 'membership') {
     expect(refunded.membership.status).toBe('ended');
+    expect(refunded.membership.periodEndMs).toBeNull();
+    expect(
+      membershipGrantsAccess(
+        { ...refunded.membership, verifiedAtMs: NOW_MS },
+        {
+          nowMs: NOW_MS,
+          graceMs: 7 * 24 * 60 * 60 * 1000,
+          confirmedAtMs: NOW_MS,
+        }
+      )
+    ).toBe(false);
+  }
+
+  const expired = await billing.readCallback({
+    headers: new Headers(),
+    rawBody: JSON.stringify({ signedPayload: 'payload-expired' }),
+  });
+  expect(expired.kind).toBe('membership');
+  if (expired.kind === 'membership') {
+    expect(expired.membership.status).toBe('ended');
+    expect(expired.membership.periodEndMs).toBe(expiredAtMs);
   }
 
   const invalid = await billing.readCallback({

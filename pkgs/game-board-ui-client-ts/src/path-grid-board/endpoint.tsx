@@ -16,6 +16,7 @@ export function endpointLines(label: string): readonly string[] {
   return [`${label.slice(0, split)}-`, label.slice(split)];
 }
 
+/** The label of a path endpoint, sized to stay inside its ring or tag; hidden from assistive technology, which hears the square's own name. */
 export function EndpointGlyph(props: {
   endpoint: PathGridEndpoint;
 }): JSX.Element {

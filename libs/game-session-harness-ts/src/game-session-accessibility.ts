@@ -20,9 +20,11 @@ export const chooseGameSessionSideWithKeyboard = scenarioAction({
     const probe = await readGameSessionProbe(s, actor);
     if (probe === null) throw new Error(`${actor} sees no game session`);
     const ui = await actorUi(s, actor);
-    await tabTo(s, actor, `game-session-${side}-choices`);
-    await ui.key('enter');
-    await s.session.waitForIdle();
+    if (!(await ui.get(`game-session-${side}-${choice}`).isVisible())) {
+      await tabTo(s, actor, `game-session-${side}-choices`);
+      await ui.key('enter');
+      await s.session.waitForIdle();
+    }
     await tabTo(s, actor, `game-session-${side}-${choice}`);
     await ui.key('enter');
     await waitGameSessionSettled(s, actor, probe.settled);

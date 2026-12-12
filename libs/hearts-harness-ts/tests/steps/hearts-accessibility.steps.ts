@@ -123,7 +123,11 @@ Then(
   '{actor} hears {heartsSeat} has passed',
   async (w, actor: string, side: GameSide) => {
     const heard = await hears(w, actor, [/passed/i]);
-    expect(heard).toMatch(new RegExp(`${SEAT_NAMES[side]} has passed`, 'i'));
+    const passer = present(
+      (await sees(w, actor)).seats[side]?.facts[0],
+      `the name shown at ${SEAT_NAMES[side]}`
+    );
+    expect(heard).toContain(`${passer} has passed`);
   }
 );
 Then(

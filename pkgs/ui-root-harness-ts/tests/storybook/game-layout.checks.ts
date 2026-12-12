@@ -85,7 +85,7 @@ for (const sample of [
   }) => {
     await openGame(page, sample.story, 1440);
     if (sample.story.includes('quoridor'))
-      await page.getByRole('button', { name: 'Coordinates' }).click();
+      await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
     const panel = sample.story.includes('quoridor')
       ? page.getByTestId('game-session-board-tools')
       : page.getByRole('group', { name: 'Word actions' });
@@ -153,7 +153,7 @@ test('storybook integration: literal Quoridor wall tools fit their board workspa
   page,
 }) => {
   await openGame(page, 'screens-games-quoridor-hill--opening', 1440);
-  await page.getByRole('button', { name: 'Coordinates' }).click();
+  await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
   const tools = page.getByTestId('game-session-board-tools');
   for (const name of ['Move pawn', 'Horizontal wall', 'Vertical wall'])
     await expect(

@@ -263,12 +263,13 @@ export const ReachTarget: Story = {
     await expect(next.getBoundingClientRect().left).toBe(left);
     const board = canvas.getByTestId('word-tiles-puzzle');
     if (board.getAttribute('data-enlarged') === 'false') {
-      await expect(board.getBoundingClientRect().left).toBe(left);
-      const points = canvas.getByTestId(
-        'word-tiles-puzzle-cell-j8'
-      ).lastElementChild;
-      if (!points) throw new Error('Missing tile value');
-      await expect(getComputedStyle(points).display).not.toBe('none');
+      const a1 = canvas.getByTestId('word-tiles-puzzle-cell-a1');
+      const edge = board.getBoundingClientRect().left === 0 ? a1 : board;
+      await expect(edge.getBoundingClientRect().left).toBe(left);
+      const j8 = canvas.getByTestId('word-tiles-puzzle-cell-j8');
+      if (!j8.lastElementChild) throw new Error('Missing tile value');
+      const hidden = getComputedStyle(j8.lastElementChild).display === 'none';
+      await expect(hidden).toBe(j8.getBoundingClientRect().width <= 1.55 * 16);
     }
     await userEvent.click(next);
     await expect(args.onReturnToLibrary).toHaveBeenCalledOnce();

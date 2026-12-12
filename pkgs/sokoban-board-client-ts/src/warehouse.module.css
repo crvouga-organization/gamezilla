@@ -104,18 +104,32 @@
 
 .targets {
   contain: strict;
+  container-type: size;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .target {
+  --cell-width: calc(100cqw / var(--tile-board-columns));
+  --cell-height: calc(100cqh / var(--tile-board-rows));
+  --grow-x: calc(max(var(--cell-width), 24px) - var(--cell-width));
+  --grow-y: calc(max(var(--cell-height), 24px) - var(--cell-height));
   position: absolute;
   left: 0;
   top: 0;
   border: 0;
   padding: 0;
-  width: calc(100% / var(--tile-board-columns));
-  height: calc(100% / var(--tile-board-rows));
+  width: max(var(--cell-width), 24px);
+  height: max(var(--cell-height), 24px);
+  transform: translate(
+    calc(
+      var(--column) *
+      var(--cell-width) +
+      (var(--out-x) - 0.5) *
+      var(--grow-x)
+    ),
+    calc(var(--row) * var(--cell-height) + (var(--out-y) - 0.5) * var(--grow-y))
+  );
   display: grid;
   place-items: center;
   border-radius: 15%;
@@ -132,7 +146,10 @@
 .target::before {
   position: absolute;
   content: "";
-  inset: 0;
+  left: calc((0.5 - var(--out-x)) * var(--grow-x));
+  right: calc((0.5 + var(--out-x)) * var(--grow-x));
+  top: calc((0.5 - var(--out-y)) * var(--grow-y));
+  bottom: calc((0.5 + var(--out-y)) * var(--grow-y));
   margin: auto;
   pointer-events: none;
 }
@@ -148,23 +165,23 @@
   }
 }
 .target[data-target="walk"]::before {
-  width: 16%;
-  height: 16%;
+  width: calc(var(--cell-width) * 0.16);
+  height: calc(var(--cell-height) * 0.16);
   aspect-ratio: 1;
   background: currentColor;
   border-radius: 50%;
   opacity: 0.72;
 }
 .target[data-target="push"]::before {
-  width: 94%;
-  height: 94%;
+  width: calc(var(--cell-width) * 0.94);
+  height: calc(var(--cell-height) * 0.94);
   aspect-ratio: 1;
   border-radius: 19%;
   outline: 2px solid var(--ui-color-game-sokoban-one);
 }
 .target[data-target="join"]::before {
-  width: 90%;
-  height: 90%;
+  width: calc(var(--cell-width) * 0.9);
+  height: calc(var(--cell-height) * 0.9);
   aspect-ratio: 1;
   outline: 2px dashed currentColor;
   border-radius: 24%;
