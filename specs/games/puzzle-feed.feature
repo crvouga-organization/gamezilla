@@ -74,6 +74,7 @@ Feature: Customize the puzzle feed
       Then Alice's feed targets 1600 automatically
       And Alice has a puzzle on the board
 
+    @regression:puzzle-feed-unsaved-choice-persists
     Scenario: A changed offset is kept without starting to solve
       Given Alice is signed in
       And Alice is playing puzzles in their space

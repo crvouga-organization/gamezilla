@@ -1,0 +1,4 @@
+{
+  "summary": "Editing the puzzle feed wrote each preview to synced account settings while the screen promised that closing without saving discarded it. Feed settings now save as they change and promise no discard, so the guard holds that what the settings show is what is kept.",
+  "regressionTest": "specs/games/puzzle-feed.feature"
+}
