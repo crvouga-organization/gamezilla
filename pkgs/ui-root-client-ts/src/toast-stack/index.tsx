@@ -291,6 +291,32 @@ function createHeldAlerts(alerts: () => JSX.Element) {
   return { nodes, held, key };
 }
 
+function SwipeItem(props: {
+  readonly swipe: ReturnType<typeof useToastSwipe>;
+  readonly closable: boolean;
+  readonly onDismiss: () => void;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div
+      ref={props.swipe.ref}
+      class={styles['item']}
+      style={props.swipe.style()}
+      {...props.swipe.attrs()}
+    >
+      {props.children}
+      <Show when={props.closable}>
+        <span class={styles['close']}>
+          <CloseIconButton
+            onClick={() => props.onDismiss()}
+            dataSet={{ testid: 'toast-dismiss' }}
+          />
+        </span>
+      </Show>
+    </div>
+  );
+}
+
 function StackBody(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims }
 ): JSX.Element {
@@ -331,26 +357,15 @@ function StackBody(
             data-ending-style={endingStyleAttr(presence.ending())}
             inert={presence.ending()}
           >
-            <div
-              ref={swipe.ref}
-              class={styles['item']}
-              style={swipe.style()}
-              {...swipe.attrs()}
+            <SwipeItem
+              swipe={swipe}
+              closable={
+                props.persistent !== true && !props.ownDismissal.claimed()
+              }
+              onDismiss={() => setDismissed(key())}
             >
               {held()}
-              <Show
-                when={
-                  props.persistent !== true && !props.ownDismissal.claimed()
-                }
-              >
-                <span class={styles['close']}>
-                  <CloseIconButton
-                    onClick={() => setDismissed(key())}
-                    dataSet={{ testid: 'toast-dismiss' }}
-                  />
-                </span>
-              </Show>
-            </div>
+            </SwipeItem>
           </div>
         </Portal>
       </Show>

@@ -32,14 +32,14 @@ async function inspect(page: Page) {
   expect(hit, 'The inspection starts on the visible fitted table').toBe(true);
   const felt = frame.locator('[data-table-felt]');
   const fitted = await bounds(felt);
-  const pinchable = await felt.evaluate((element) => {
-    for (let node: Element | null = element; node; node = node.parentElement) {
-      const action = getComputedStyle(node).touchAction;
-      if (action !== 'auto' && !/manipulation|pinch-zoom/.test(action))
-        return false;
-    }
-    return true;
-  });
+  const pinchable = await felt.evaluate((element) =>
+    [...element.ownerDocument.querySelectorAll('*')]
+      .filter((node) => node.contains(element))
+      .every((node) => {
+        const action = getComputedStyle(node).touchAction;
+        return action === 'auto' || /manipulation|pinch-zoom/.test(action);
+      })
+  );
   expect(pinchable, 'A finger pinch is left to the browser').toBe(true);
   const prevented = page.evaluate(
     () =>
@@ -55,7 +55,9 @@ async function inspect(page: Page) {
   await page.keyboard.down('Control');
   await page.mouse.wheel(0, -210);
   await page.keyboard.up('Control');
-  expect(await prevented, 'A trackpad pinch is left to the browser').toBe(false);
+  expect(await prevented, 'A trackpad pinch is left to the browser').toBe(
+    false
+  );
   await expect(
     page.getByRole('button', { name: /^(Fit|Zoom) table$/ })
   ).toHaveCount(0);

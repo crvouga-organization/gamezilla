@@ -136,12 +136,9 @@ export function BoardViewActions(props: {
   );
 }
 
-/**
- * Holds each flag in a memo. A caller's expression reaches the provider as a
- * getter that builds a memo on every read, which throws inside an effect (a
- * court releasing its input) and halts the whole screen.
- */
-function createSessionStatus(props: SpaceSessionStatus): SpaceSessionStatus {
+function createMemoizedSessionStatus(
+  props: SpaceSessionStatus
+): SpaceSessionStatus {
   const following = createMemo(() => props.following === true);
   const paused = createMemo(() => props.paused === true);
   const readOnly = createMemo(() => props.readOnly);
@@ -177,7 +174,7 @@ export function SpaceSessionStatusProvider(
 ): JSX.Element {
   const view = createBoardView();
   const live = createLiveBoards();
-  const session = createSessionStatus(props);
+  const session = createMemoizedSessionStatus(props);
   return (
     <Context value={session}>
       <LiveBoards value={live}>
@@ -278,14 +275,12 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const live = useContext(LiveBoards);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
-  // The room above the page's head is for a lasting notice standing when the
-  // screen is drawn, or one that stops play. A handoff comes while the screen
-  // is being read, so its notice floats instead of pushing the page down.
-  const standing = untrack(
+  const lastingNoticeWhenDrawn = untrack(
     () => session?.readOnly === true && !session.transientNotice
   );
   const atHead = () =>
-    !session?.transientNotice && (standing || session?.paused === true);
+    !session?.transientNotice &&
+    (lastingNoticeWhenDrawn || session?.paused === true);
   return (
     <div
       class={styles['shell']}

@@ -13,10 +13,6 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { RelayProps } from './sokoban-relay-board';
 import { RelayView } from './sokoban-relay-screen';
 
-/**
- * Two players' phones: side by side where each keeps a phone's width, one
- * above the other in a window that is itself a phone.
- */
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const mode = useLayoutMode();
   const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
