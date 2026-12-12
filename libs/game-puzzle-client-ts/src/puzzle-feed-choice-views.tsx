@@ -1,3 +1,4 @@
+import {t} from '@lingui/core/macro';
 import type {
   PuzzleAutoAdvance,
   PuzzleFeedHistoryFilter,
@@ -16,34 +17,34 @@ type Choice<Key extends string> = {
 const HISTORY: readonly Choice<PuzzleFeedHistoryFilter>[] = [
   {
     key: 'neverSeen',
-    title: () => <Trans>Unseen</Trans>,
+    title: () => t`Unseen`,
   },
   {
     key: 'any',
-    title: () => <Trans>Any</Trans>,
+    title: () => t`Any`,
   },
   {
     key: 'seen',
-    title: () => <Trans>Seen</Trans>,
+    title: () => t`Seen`,
   },
   {
     key: 'failed',
-    title: () => <Trans>Failed</Trans>,
+    title: () => t`Failed`,
   },
 ];
 
 const ADVANCE: readonly Choice<PuzzleAutoAdvance>[] = [
   {
     key: 'off',
-    title: () => <Trans>Manual</Trans>,
+    title: () => t`Manual`,
   },
   {
     key: 'after1s',
-    title: () => <Trans>After 1 s</Trans>,
+    title: () => t`After 1 s`,
   },
   {
     key: 'immediate',
-    title: () => <Trans>Immediately</Trans>,
+    title: () => t`Immediately`,
   },
 ];
 

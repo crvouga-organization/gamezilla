@@ -101,7 +101,7 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
         >
         <Show when={props.quickStart && selected()}>{value=>
         <ChipGroup label={<Trans>Difficulty</Trans>} selected={value()} onSelect={(key)=>setLevel(key)}
-        options={levels().map(key=>({key,label:key==='easy'?<Trans>Easy</Trans>:key==='medium'?<Trans>Medium</Trans>:<Trans>Hard</Trans>}))}/>}</Show>
+        options={levels().map(key=>({key,label:key==='easy'?t`Easy`:key==='medium'?t`Medium`:t`Hard`}))}/>}</Show>
         </GameOpponentCard>
       </Show>
       <Show when={!props.canCreate}>

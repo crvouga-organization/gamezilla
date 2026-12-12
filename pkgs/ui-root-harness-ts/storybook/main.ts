@@ -18,7 +18,7 @@ const storyDirectories = ['pkgs', 'libs']
     readdirSync(resolve(root, tier))
       .filter(
         (name) =>
-          /^(game-menu|game-session|game-puzzle|game-matchmaking|sokoban|how-to-play|chess-puzzle|spaces|connect-four|game-ui|space-ui|chess)-client-ts$/.test(name) &&
+          name.endsWith('-client-ts') &&
           existsSync(resolve(root, tier, name, 'src')) &&
           readdirSync(resolve(root, tier, name, 'src'), {
             recursive: true,
@@ -55,11 +55,11 @@ const config: StorybookConfig = {
   previewAnnotations: previewAnnotations.map((path) => resolve(root, path)),
   addons: [
     '@storybook/addon-docs',
-    
-    
+    '@storybook/addon-a11y',
+    '@storybook/addon-mcp',
   ],
   features: {
-    componentsManifest: false,
+    componentsManifest: true,
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,
   },
@@ -82,7 +82,6 @@ const config: StorybookConfig = {
     ];
     config.optimizeDeps = {
       ...config.optimizeDeps,
-      entries: [],
       exclude: [...(config.optimizeDeps?.exclude ?? []), '@ui-sdk/core'],
     };
     config.resolve = {

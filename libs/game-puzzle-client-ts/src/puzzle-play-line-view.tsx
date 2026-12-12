@@ -1,10 +1,10 @@
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleMoveHistory } from './puzzle-move-history';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 import { CompactLine } from './puzzle-play-solve-view';
-import { puzzleShowsResult } from './puzzle-status-line';
+
 
 /**
  * Wide screens show the move list with step, jump and swipe navigation.
@@ -14,12 +14,12 @@ import { puzzleShowsResult } from './puzzle-status-line';
 export function PuzzleLineMoves(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
+  const rail = createRailCommands();
   return (
     <Show
-      when={mode() === 'wide'}
+      when={rail.inline()}
       fallback={
-        <Show when={puzzleShowsResult(props) && props.line.plies.length > 0}>
+        <Show when={props.line.plies.length > 0}>
           <CompactLine {...props} />
         </Show>
       }

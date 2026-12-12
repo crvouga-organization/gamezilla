@@ -25,7 +25,7 @@ import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { CoachReading } from './use-coach-reading';
-import { createRailCommands, RAIL_COACH_LINES } from './use-rail-commands';
+import { createRailCommands, RAIL_COACH_LINES } from '@pkgs/game-ui-client-ts/use-rail-commands';
 
 export type CoachReviewSide = {
   readonly side: GameSide;

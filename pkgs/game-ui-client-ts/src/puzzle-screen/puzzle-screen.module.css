@@ -24,7 +24,7 @@
   overflow: auto hidden;
   white-space: nowrap;
 }
-@container game-column (min-width: 880px) {
+@container game-column (width >= 880px) or ((width >= 550px) and (height < 440px)) {
   .info, .info * {
     flex-wrap: wrap;
     min-width: 0;

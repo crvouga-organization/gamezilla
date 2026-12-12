@@ -1,3 +1,4 @@
+import {t} from '@lingui/core/macro';
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import {
@@ -117,11 +118,11 @@ export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
       />
       <Show when={props.canCreate && props.entry?.local}>
         <ChipGroup label={<Trans>Play on</Trans>} selected={where()} onSelect={setWhere}
-        options={[{key:'space',label:<Trans>Separate devices</Trans>},{key:'local',label:<Trans>One device</Trans>}]}/>
+        options={[{key:'space',label:t`Separate devices`},{key:'local',label:t`One device`}]}/>
       </Show>
       <Show when={props.canCreate && props.entry?.clock}>
         <ChipGroup label={<Trans>Time control</Trans>} selected={time()} onSelect={setTime}
-        options={clocks.map(({key,minutes})=>({key,label:minutes===0?<Trans>Untimed</Trans>:key}))}/>
+        options={clocks.map(({key,minutes})=>({key,label:minutes===0?t`Untimed`:key}))}/>
       </Show>
       <Show when={props.canCreate && !settings().local ? props.opponents : null}>
         {(people) => <Opponents {...props} settings={settings()} listed={people()} />}

@@ -111,13 +111,21 @@
 }
 
 
-@container game-column (width < 880px) {
+@container game-column (width < 550px) or ((width < 880px) and (height >= 440px)) {
   .commandBar[data-layout="bar"] .row {
     flex-wrap: nowrap;
     overflow: auto hidden;
     scrollbar-width: none;
     & :global(.btn) {
       min-width: 2.75rem;
+      & > span > div > p {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: clamp(0.75rem, 3.5cqi, 0.875rem);
+        text-align:center;
+        line-height: 1.1;
+      }
     }
   }
 }

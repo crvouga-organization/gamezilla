@@ -1,3 +1,4 @@
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
 import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -81,6 +82,11 @@ export function PuzzleReviewScreenView(
         />
       }
     >
+      <Show when={props.status!=='ready'||props.nested} fallback={
+        <GameScreen screenId="puzzle-review" title={<ReviewTitle outcome={props.outcome}/>} facts={<ReviewSubtitle rating={props.puzzleRating}/>}>
+          {props.board}
+        </GameScreen>
+      }>
       <GameReviewScreen
         screenId="puzzle-review"
         nested={props.nested}
@@ -111,7 +117,7 @@ export function PuzzleReviewScreenView(
             {props.board}
           </Show>
         </Show>
-      </GameReviewScreen>
+      </GameReviewScreen></Show>
     </Show>
   );
 }

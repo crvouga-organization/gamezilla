@@ -17,7 +17,7 @@ import type {
   FramePlayProps,
 } from './game-session-screen-view';
 import { SessionCoach } from './session-coach';
-import { createRailCommands } from './use-rail-commands';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 
 /** The title-row facts and exact watcher count. */
 export function FrameFacts(

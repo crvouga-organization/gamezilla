@@ -25,7 +25,7 @@ import {
 } from './game-frame-status-view';
 import { GameSessionBoardLayout } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
-import { createRailCommands } from './use-rail-commands';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 
 type Props = FramePlayProps;
 

@@ -9,7 +9,7 @@ import {
 } from './puzzle-play-result-view';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 import {
-  CompactLine,
+
   EarlierPosition,
   PuzzleAllowance,
   PuzzleSolveActions,
@@ -36,7 +36,7 @@ export function PuzzleStageScreenView(
         info={
           <Show
             when={puzzleShowsResult(props)}
-            fallback={<CompactLine {...props} />}
+
           >
             <PuzzleResultInfo {...props} />
           </Show>

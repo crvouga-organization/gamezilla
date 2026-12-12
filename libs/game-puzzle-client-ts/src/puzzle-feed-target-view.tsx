@@ -29,8 +29,8 @@ function TargetMode(props: FeedProps): JSX.Element {
   const choose = (mode: PuzzleFeedMode): void => props.feed.onChange({ mode });
   return (
     <ChipGroup label={<Trans>Rating</Trans>} selected={props.feed.config.mode} onSelect={choose}
-    options={[{key:'auto',label:<Trans>Automatic ({rating()})</Trans>,testid:Handles.chessPuzzleFeedModeSegment('auto')},
-    {key:'custom',label:<Trans>Custom</Trans>,testid:Handles.chessPuzzleFeedModeSegment('custom')}]}/>
+    options={[{key:'auto',label:t`Automatic (${rating()})`,testid:Handles.chessPuzzleFeedModeSegment('auto')},
+    {key:'custom',label:t`Custom`,testid:Handles.chessPuzzleFeedModeSegment('custom')}]}/>
   );
 }
 

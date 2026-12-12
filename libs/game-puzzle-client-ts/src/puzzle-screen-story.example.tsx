@@ -6,7 +6,8 @@ import {
   CellGridBoard,
   type CellGridCell,
 } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
+import { GameReviewStage } from '@pkgs/game-ui-client-ts/game-review-screen';
+import {PuzzleMoveNavCommands} from './puzzle-move-history-nav';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
@@ -81,11 +82,11 @@ export function StoryReviewBoard(props: {
   readonly board: (size: number) => JSX.Element;
 }): JSX.Element {
   return (
-    <BoardFit
-      height="bounded"
+    <GameReviewStage
+      steps={<PuzzleMoveNavCommands nav={{canGoBack:props.selectedSolveIdx>0,canGoForward:props.selectedSolveIdx<props.plies.length,onNavigate:noop}}/>}
       testId={Handles.chessPuzzleBoardFrame}
       footer={
-        <PuzzleMoveHistory
+        <PuzzleMoveHistory showNavigation={false}
           plies={props.plies}
           selectedSolveIdx={props.selectedSolveIdx}
           interactive
@@ -100,7 +101,7 @@ export function StoryReviewBoard(props: {
       }
     >
       {(size) => props.board(size())}
-    </BoardFit>
+    </GameReviewStage>
   );
 }
 

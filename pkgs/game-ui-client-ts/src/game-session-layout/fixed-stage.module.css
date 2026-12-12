@@ -132,7 +132,7 @@
     align-content: center;
   }
 }
-@container game-column (max-width: 879px) {
+@container game-column (width < 550px) or ((width < 880px) and (height >= 440px)) {
   .status:not(:has([role="timer"], [data-component="Notice"]))
     [data-component="GameTurnPillWords"]
     > * {
@@ -190,7 +190,7 @@
     flex: none;
   }
 }
-@container game-column (max-width: 879.98px) {
+@container game-column (width < 550px) or ((width < 880px) and (height >= 440px)) {
   .fixed:not([data-puzzle-attempt])
     .information:not(:has([data-record-outline])):has(> .strip > *) {
     flex-wrap: nowrap;

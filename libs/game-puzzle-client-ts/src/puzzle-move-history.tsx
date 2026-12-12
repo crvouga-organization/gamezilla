@@ -25,6 +25,7 @@ export type PuzzleMoveHistoryProps = {
    * progress.
    */
   awaiting?: boolean | undefined;
+  showNavigation?:boolean|undefined;
 };
 
 function MoveHistoryPlies(props: PuzzleMoveHistoryProps): JSX.Element {
@@ -69,7 +70,7 @@ export function PuzzleMoveHistory(props: PuzzleMoveHistoryProps): JSX.Element {
         >
           <Trans>Moves</Trans>
         </P>
-        <Show when={hasPlies()}>
+        <Show when={hasPlies() && props.showNavigation!==false}>
           <StackHorizontal align="center" gap="xs">
             <PuzzleMoveNav side="leading" nav={props.nav} />
             <PuzzleMoveNav side="trailing" nav={props.nav} />

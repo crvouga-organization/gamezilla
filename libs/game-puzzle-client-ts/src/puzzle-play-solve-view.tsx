@@ -6,7 +6,7 @@ import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ChevronsRightIcon, ShareIcon } from '@pkgs/ui-root-client-ts/icons';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -75,9 +75,9 @@ export function PuzzleShareButton(
 export function PuzzleLineSteps(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
+  const rail = createRailCommands();
   return (
-    <Show when={mode() === 'compact' && props.line.plies.length > 0}>
+    <Show when={!rail.inline() && props.line.plies.length > 0}>
       <PuzzleMoveNavCommands nav={props.line.nav} />
     </Show>
   );
