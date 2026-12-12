@@ -178,7 +178,7 @@ async function recordedPlayerMoves(
     WHERE owner_id = ${ownerId}
       AND puzzle_id = ${puzzleId}
       AND deleted_at IS NULL
-    ORDER BY activity_order ASC, id ASC
+    ORDER BY activity_order ASC NULLS LAST, id ASC
   `);
   let playStart = -1;
   for (let index = 0; index < rows.length; index += 1) {
