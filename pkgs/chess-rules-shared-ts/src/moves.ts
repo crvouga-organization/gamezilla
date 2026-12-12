@@ -159,6 +159,10 @@ export function positionStatus(fen: string): PositionStatus | null {
   return chess === null ? null : positionStatusOf(chess);
 }
 
+export function isDrawnPosition(fen: string): boolean {
+  return loadChess(fen)?.isDraw() ?? false;
+}
+
 export function hasMateInOne(fen: string): boolean {
   const chess = loadChess(fen);
   return chess !== null && chess.moves().some((san) => san.endsWith('#'));
