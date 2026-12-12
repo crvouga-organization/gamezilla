@@ -152,7 +152,6 @@ function offering(
   });
 }
 
-/** What the host opened before and can do again with who is here now. */
 function recentCandidates(
   games: readonly SpaceActionGame[],
   historyKeys: readonly string[],
@@ -173,7 +172,6 @@ function recentCandidates(
   });
 }
 
-/** Games to play with the people here, closest to their number first. */
 function togetherCandidates(
   games: readonly SpaceActionGame[],
   recent: readonly Candidate[],
@@ -207,11 +205,6 @@ function defaultCandidates(
   return [...featured, ...kinds.flatMap((kind) => offering(games, kind))];
 }
 
-/**
- * The few shortcuts worth a host's next press: something to play with the
- * people here, then what they opened lately, then each game's featured
- * mode. One per game, so no game fills the list.
- */
 export function spaceQuickActions(
   games: readonly SpaceActionGame[],
   present: number,

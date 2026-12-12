@@ -1,0 +1,4 @@
+{
+  "summary": "The space home stacked a list of six quick actions on a list of six recent actions, repeating games and modes, instead of a few recommendations.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-quick-actions.test.ts"
+}

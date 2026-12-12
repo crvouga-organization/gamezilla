@@ -5,7 +5,6 @@ import { GamesMainMenu } from '@libs/spaces-client-ts/games-main-menu';
 import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
-  spaceQuickActions,
   spaceQuickActionTestId,
 } from '@libs/spaces-client-ts/space-home-actions';
 import { SpaceHomeScreenView } from '@libs/spaces-client-ts/space-home-screen-view';
@@ -492,45 +491,6 @@ test('space home shows one Quick action per game and launches it directly', asyn
     );
     expect(GamesRoomAttr.screen.from(room.state.read())).toBe('puzzle');
   });
-});
-
-function quickActionKeys(
-  present: number,
-  history: readonly string[]
-): readonly string[] {
-  return spaceQuickActions(SAMPLE_GAMES, present, history, (name, kind) => ({
-    title: `${name} ${kind}`,
-    caption: kind,
-  })).map((action) => action.key);
-}
-
-// regression: space-home-too-many-action-lists
-test('quick actions are a few recommendations, one per game', () => {
-  expect(quickActionKeys(1, [])).toEqual([
-    'example-board:puzzle',
-    'example-race:matchmaking',
-    'example-puzzle:puzzle-library',
-  ]);
-  expect(
-    quickActionKeys(1, [
-      'example-board:vs-bot',
-      'example-board:matchmaking',
-      'example-board:vs-human',
-      'example-race:vs-bot',
-    ])
-  ).toEqual([
-    'example-board:vs-bot',
-    'example-race:vs-bot',
-    'example-puzzle:puzzle-library',
-  ]);
-});
-
-test('with others here, quick actions lead with something to play together', () => {
-  expect(quickActionKeys(2, ['example-puzzle:puzzle-library'])).toEqual([
-    'example-board:vs-human',
-    'example-race:vs-human',
-    'example-puzzle:puzzle-library',
-  ]);
 });
 
 test('a visited game action is recommended again after a remount', async () => {
