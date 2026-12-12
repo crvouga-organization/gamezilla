@@ -269,19 +269,8 @@ function placeAt(
   };
 }
 
-function childrenOf(
-  trie: WordTrie,
-  node: number
-): { letter: number; child: number }[] {
-  const children: { letter: number; child: number }[] = [];
-  trie.forEachChild(node, (letter, child) => {
-    children.push({ letter, child });
-  });
-  return children;
-}
-
-function advance(path: Path, node: number): Path {
-  return { ...path, node, index: path.index + 1 };
+function advance({ line, tiles, index, anchor }: Path, node: number): Path {
+  return { line, tiles, node, index: index + 1, anchor };
 }
 
 function endsWordHere(search: Search, path: Path): boolean {
@@ -303,13 +292,13 @@ function passThroughTile(search: Search, path: Path, cell: number): Task[] {
 function placeTiles(search: Search, path: Path): Task[] {
   const allowed = path.line.allowed[path.index];
   const tasks: Task[] = [];
-  for (const { letter, child } of childrenOf(search.trie, path.node)) {
-    if (!canSpend(search.rack, letter)) continue;
+  search.trie.forEachChild(path.node, (letter, child) => {
+    if (!canSpend(search.rack, letter)) return;
     if (allowed !== null && allowed !== undefined && !allowed.has(letter))
-      continue;
+      return;
     for (const use of spendOptions(search.rack, letter))
       tasks.push({ kind: 'place', path, letter, use, child });
-  }
+  });
   return tasks;
 }
 
@@ -326,11 +315,11 @@ function runRight(search: Search, path: Path): Task[] {
 
 function leftSpends(search: Search, task: LeftTask): Task[] {
   const tasks: Task[] = [];
-  for (const { letter, child } of childrenOf(search.trie, task.node)) {
-    if (!canSpend(search.rack, letter)) continue;
+  search.trie.forEachChild(task.node, (letter, child) => {
+    if (!canSpend(search.rack, letter)) return;
     for (const use of spendOptions(search.rack, letter))
       tasks.push({ kind: 'spend', left: task, letter, use, child });
-  }
+  });
   return tasks;
 }
 
@@ -403,10 +392,11 @@ function runTask(search: Search, task: Task): Task[] {
 
 function runTasks(search: Search, roots: readonly Task[]): void {
   const pending = [...roots].reverse();
-  for (let step = 0; step < search.taskLimit && pending.length > 0; step++)
-    pending.push(
-      ...runTask(search, present(pending.pop(), 'pending.pop()')).reverse()
-    );
+  for (let step = 0; step < search.taskLimit && pending.length > 0; step++) {
+    const next = runTask(search, present(pending.pop(), 'pending.pop()'));
+    for (let at = next.length - 1; at >= 0; at--)
+      pending.push(present(next[at], 'next[at]'));
+  }
 }
 
 function occupiedRunStart(
