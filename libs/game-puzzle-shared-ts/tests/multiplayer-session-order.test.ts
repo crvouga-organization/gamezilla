@@ -23,12 +23,14 @@ const env = {
   now: () => new Date(CREATED_AT),
 };
 
-function readsProfile(query: Sql): boolean {
+function readsProfile(query: Sql<unknown>): boolean {
   return query.text.includes('FROM profile');
 }
 
-function engineQuery(db: SqlClient) {
-  return async (query: Sql) => {
+function engineQuery(
+  db: SqlClient
+): (query: Sql<unknown>) => Promise<QueryRow[]> {
+  return async (query) => {
     if (readsProfile(query)) return [];
     return db.query(sql<QueryRow>`${query}`);
   };
