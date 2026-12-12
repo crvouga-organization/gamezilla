@@ -189,7 +189,7 @@ async function resolveRoomActor(
 ): Promise<ResolvedRoomActor | null> {
   const ticket = new URL(request.url).searchParams.get('ticket');
   if (ticket !== null) {
-    const claims = await verifyRoomTicket(ticket, topic);
+    const claims = await verifyRoomTicket(ticket, topic, parseAnonId(request));
     if (claims === null) return null;
     return {
       memberId: claims.accountId,
