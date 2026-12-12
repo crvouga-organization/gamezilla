@@ -1,4 +1,3 @@
-import { RoomPuzzleStage } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import {
   ChangeRelay,
   type RelayAction,
@@ -12,12 +11,7 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { RelayProps } from './sokoban-relay-board';
-import { useWarehousePuzzles } from './sokoban-room-puzzles';
-
-function RelayView(props: RelayProps) {
-  const pack = useWarehousePuzzles(props);
-  return <RoomPuzzleStage pack={pack} />;
-}
+import { RelayView } from './sokoban-relay-fixture';
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const mode = useLayoutMode();

@@ -16,6 +16,7 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
   useGameChoicesName,
@@ -292,9 +293,12 @@ function useRoomNavigation(
   nav: ContentNavigation
 ) {
   const identity = useMyId();
-  const getPack = createMemo(() => props.client.useRoomPack);
-  const pack = createMemo(() => getPack()?.(identity));
-  const room = () => (props.section === 'play' ? pack() : undefined);
+  const inSpace = useHasSpaceRoomSession();
+  const room = createMemo(() =>
+    inSpace && props.section === 'play'
+      ? props.client.useRoomPack?.(identity)
+      : undefined
+  );
   const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
   const current = () =>
     nav.subject().kind === 'library' && (visiting() ?? room()?.occupied)
