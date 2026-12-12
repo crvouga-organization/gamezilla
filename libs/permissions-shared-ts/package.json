@@ -31,11 +31,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/db-schema-postgres-server-ts": "workspace:*",
-    "@pkgs/db-schema-postgres-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
-    "@pkgs/sync-engine-server-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
