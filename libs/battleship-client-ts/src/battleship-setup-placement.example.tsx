@@ -17,7 +17,7 @@ export async function checkSetupScreenOnPhone(
   const dock = find('[data-component="GameLobbyDock"]');
   await expect(dock.querySelectorAll('button')).toHaveLength(2);
   const screenTop = find(
-    '[data-component="GameLobbyScreen"]'
+    '[data-component="ScrollView"]'
   ).getBoundingClientRect().top;
   const dockTop = dock.getBoundingClientRect().top + 1;
   for (const id of ['setup-grid', 'setup-guidance']) {
