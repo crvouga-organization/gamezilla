@@ -30,8 +30,10 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import { spaceDataSet } from '../space-data-set';
@@ -239,6 +241,15 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const live = useContext(LiveBoards);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
+  // The room above the page's head is for a lasting notice standing when the
+  // screen is drawn, or one that stops play. A handoff comes while the screen
+  // is being read, so its notice floats instead of pushing the page down.
+  const standing = untrack(
+    () => session?.readOnly === true && !session.transientNotice
+  );
+  const atHead = createMemo(
+    () => !session?.transientNotice && (standing || session?.paused === true)
+  );
   return (
     <div
       class={styles['shell']}
@@ -249,8 +260,8 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       <SpaceBar {...props} />
       <ToastStack
         persistent={session?.readOnly === true}
-        placement={session?.transientNotice ? 'above-commands' : 'top'}
-        reserve={!session?.transientNotice}
+        placement={atHead() ? 'top' : 'above-commands'}
+        reserve={atHead()}
         dataSet={{ component: 'SpaceSessionNotice' }}
       >
         {session?.content}

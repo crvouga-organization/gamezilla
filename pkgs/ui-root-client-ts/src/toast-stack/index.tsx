@@ -53,8 +53,9 @@ export type ToastStackProps = {
   /**
    * On phones, where a stack spans the page, hold its height in the page's
    * flow at the call site, so the alert lies above the page's head instead
-   * of over it. The room is there from the alert's first frame and goes
-   * when it leaves.
+   * of over it. The room is there from the alert's first frame and stays,
+   * at the height it last had, as long as the call site does, so the page
+   * never moves back up when the alert leaves.
    */
   reserve?: boolean | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -117,9 +118,12 @@ function ToastReserve(props: {
   readonly when: boolean;
   readonly stack: Accessor<HTMLElement | undefined>;
 }): JSX.Element {
+  const held = createMemo(
+    (was: boolean | undefined) => was === true || props.when
+  );
   return (
-    <Show when={props.when}>
-      <ReserveRoom stack={props.stack} />
+    <Show when={held()}>
+      <ReserveRoom stack={() => (props.when ? props.stack() : undefined)} />
     </Show>
   );
 }
@@ -134,6 +138,7 @@ function ReserveRoom(props: {
     ({ stack, spacer: room }) => {
       if (stack === undefined || room === undefined) return undefined;
       const measure = (): void => {
+        if (!stack.isConnected) return;
         const top = room.getBoundingClientRect().top;
         setHeight(Math.max(0, Math.ceil(stackBottom(stack) - top)));
       };
@@ -302,46 +307,53 @@ function StackBody(
   const swipe = useToastSwipe(props, () => setDismissed(key()));
   const place = createHeldPlace(presence.mounted);
   return (
-    <Show when={place.mounted()}>
-      <ToastReserve when={props.reserve === true} stack={place.stack} />
-      <Portal
-        mount={toastHost(props.placement ?? 'bottom', containedPortalHost())}
-      >
-        <div
-          class={styles['stack']}
-          role="region"
-          aria-label={t`Alerts`}
-          aria-live="polite"
-          data-placement={props.placement ?? 'bottom'}
-          data-docked-pill={dockedPill() ? '' : undefined}
-          {...dataAttrs({ component: 'ToastStack', ...props.dataSet })}
-          ref={(element) => {
-            presence.ref(element);
-            place.ref(element);
-          }}
-          data-ending-style={endingStyleAttr(presence.ending())}
-          inert={presence.ending()}
+    <>
+      <ToastReserve
+        when={props.reserve === true && place.mounted()}
+        stack={place.stack}
+      />
+      <Show when={place.mounted()}>
+        <Portal
+          mount={toastHost(props.placement ?? 'bottom', containedPortalHost())}
         >
           <div
-            ref={swipe.ref}
-            class={styles['item']}
-            style={swipe.style()}
-            {...swipe.attrs()}
+            class={styles['stack']}
+            role="region"
+            aria-label={t`Alerts`}
+            aria-live="polite"
+            data-placement={props.placement ?? 'bottom'}
+            data-docked-pill={dockedPill() ? '' : undefined}
+            {...dataAttrs({ component: 'ToastStack', ...props.dataSet })}
+            ref={(element) => {
+              presence.ref(element);
+              place.ref(element);
+            }}
+            data-ending-style={endingStyleAttr(presence.ending())}
+            inert={presence.ending()}
           >
-            {held()}
-            <Show
-              when={props.persistent !== true && !props.ownDismissal.claimed()}
+            <div
+              ref={swipe.ref}
+              class={styles['item']}
+              style={swipe.style()}
+              {...swipe.attrs()}
             >
-              <span class={styles['close']}>
-                <CloseIconButton
-                  onClick={() => setDismissed(key())}
-                  dataSet={{ testid: 'toast-dismiss' }}
-                />
-              </span>
-            </Show>
+              {held()}
+              <Show
+                when={
+                  props.persistent !== true && !props.ownDismissal.claimed()
+                }
+              >
+                <span class={styles['close']}>
+                  <CloseIconButton
+                    onClick={() => setDismissed(key())}
+                    dataSet={{ testid: 'toast-dismiss' }}
+                  />
+                </span>
+              </Show>
+            </div>
           </div>
-        </div>
-      </Portal>
-    </Show>
+        </Portal>
+      </Show>
+    </>
   );
 }
