@@ -136,13 +136,50 @@ export function BoardViewActions(props: {
   );
 }
 
+/**
+ * Holds each flag in a memo. A caller's expression reaches the provider as a
+ * getter that builds a memo on every read, which throws inside an effect (a
+ * court releasing its input) and halts the whole screen.
+ */
+function createSessionStatus(props: SpaceSessionStatus): SpaceSessionStatus {
+  const following = createMemo(() => props.following === true);
+  const paused = createMemo(() => props.paused === true);
+  const readOnly = createMemo(() => props.readOnly);
+  const liveReadOnly = createMemo(() => props.liveReadOnly ?? props.readOnly);
+  const transient = createMemo(() => props.transientNotice === true);
+  return {
+    get toolbar() {
+      return props.toolbar;
+    },
+    get content() {
+      return props.content;
+    },
+    get following() {
+      return following();
+    },
+    get paused() {
+      return paused();
+    },
+    get readOnly() {
+      return readOnly();
+    },
+    get liveReadOnly() {
+      return liveReadOnly();
+    },
+    get transientNotice() {
+      return transient();
+    },
+  };
+}
+
 export function SpaceSessionStatusProvider(
   props: SpaceSessionStatus & { readonly children: JSX.Element }
 ): JSX.Element {
   const view = createBoardView();
   const live = createLiveBoards();
+  const session = createSessionStatus(props);
   return (
-    <Context value={props}>
+    <Context value={session}>
       <LiveBoards value={live}>
         <BoardView value={view}>{props.children}</BoardView>
       </LiveBoards>
@@ -247,9 +284,8 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const standing = untrack(
     () => session?.readOnly === true && !session.transientNotice
   );
-  const atHead = createMemo(
-    () => !session?.transientNotice && (standing || session?.paused === true)
-  );
+  const atHead = () =>
+    !session?.transientNotice && (standing || session?.paused === true);
   return (
     <div
       class={styles['shell']}
