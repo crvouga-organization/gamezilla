@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { children, createMemo, Show } from 'solid-js';
 import { ActionBar } from '../action-bar/index';
 import { useActionBarChrome } from '../action-bar-chrome';
 import { BackIconButton } from '../back-icon-button/index';
@@ -93,7 +93,9 @@ export function ScreenBaseHeader(props: ScreenBaseHeaderProps): JSX.Element {
     showTitle() && layout().title !== undefined && layout().title !== null;
   const hasTrailing = (): boolean =>
     (props.actions?.length ?? 0) > 0 ||
-    (props.globalTrailing !== undefined && props.globalTrailing !== null);
+    (globalTrailing() !== undefined && globalTrailing() !== null);
+  const globalTrailing = children(() => props.globalTrailing);
+  const leading = children(() => props.leading);
   const onBack = (): void => {
     const crumb = layout().backCrumb;
     if (crumb !== undefined) resolveClick(crumb)?.();
@@ -104,9 +106,9 @@ export function ScreenBaseHeader(props: ScreenBaseHeaderProps): JSX.Element {
       divider={props.scrolled === true}
       dataSet={{ component: 'ScreenBaseHeader' }}
       leading={
-        props.leading !== undefined || layout().showBack ? (
+        leading() !== undefined || layout().showBack ? (
           <HeaderLeading
-            leading={props.leading}
+            leading={leading()}
             showBack={layout().showBack}
             onBack={onBack}
           />
@@ -117,7 +119,7 @@ export function ScreenBaseHeader(props: ScreenBaseHeaderProps): JSX.Element {
           <TopBarTitle
             label={layout().title}
             size={
-              props.leading === undefined && !layout().showBack
+              leading() === undefined && !layout().showBack
                 ? 'large'
                 : 'regular'
             }
@@ -126,7 +128,7 @@ export function ScreenBaseHeader(props: ScreenBaseHeaderProps): JSX.Element {
       }
       trailing={
         <Show when={hasTrailing()}>
-          <HeaderTrailing {...props} />
+          <HeaderTrailing {...props} globalTrailing={globalTrailing()} />
         </Show>
       }
     />
