@@ -159,6 +159,11 @@ test('PR sizing accounts for shared sources, renames and runner demand', () => {
       [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 1],
       [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
       [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
+      [
+        1,
+        { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
+        12,
+      ],
       [101, { filename: 'README.md' }, 12, 'unavailable'],
       [101, { filename: 'README.md' }, 16, 'idle'],
       [101, { filename: 'README.md' }, 16, 'scope'],
