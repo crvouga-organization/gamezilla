@@ -41,31 +41,38 @@ export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
   return new Hono<ApiHonoEnv>()
     .post('/room/ticket', issueRoomTicket)
     .get('/room', async (c) => {
-      const topic =
-        new URL(c.req.raw.url).searchParams.get('topic')?.trim() ?? '';
+      const request = c.req.raw;
+      const params = new URL(request.url).searchParams;
+      const topic = params.get('topic')?.trim() ?? '';
       if (topic.length === 0) {
         return c.json({ error: 'missing topic query parameter' }, 400);
       }
       const unknown = roomTopicRefusal(topic);
       if (unknown !== null) return c.json({ error: unknown }, 403);
 
-      if (!isWebSocketUpgrade(c.req.raw))
-        return await answerAdmission(c, roomGrants, topic);
-      return await openRoom(c, roomGrants, topic);
+      const ticket = params.get('ticket');
+      const authorization = request.headers.get('Authorization') ?? '';
+      if (ticket === null && /^Bearer(?:\s|$)/i.test(authorization)) {
+        return c.json({ error: 'invalid room ticket' }, 401);
+      }
+      if (!isWebSocketUpgrade(request))
+        return await answerAdmission(c, roomGrants, topic, ticket);
+      return await openRoom(c, roomGrants, topic, ticket);
     });
 }
 
 async function openRoom(
   c: Context<ApiHonoEnv>,
   roomGrants: ComposedSubServers['roomGrants'],
-  topic: string
+  topic: string,
+  ticket: string | null
 ): Promise<Response> {
   const ns = c.env?.ROOM;
   if (ns === undefined || ns === null) {
     return c.json({ error: 'ROOM binding not configured' }, 503);
   }
 
-  const actor = await resolveRoomActor(c.req.raw, topic);
+  const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
   const grants = (await decideRoomGrants(roomGrants, { topic, actor })) ?? [];
   const refusal = roomRefusal(topic, grants);
@@ -124,17 +131,15 @@ async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
 async function answerAdmission(
   c: Context<ApiHonoEnv>,
   roomGrants: ComposedSubServers['roomGrants'],
-  topic: string
+  topic: string,
+  ticket: string | null
 ): Promise<Response> {
-  const actor = await resolveRoomActor(c.req.raw, topic);
+  const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
   const grants = await decideRoomGrants(roomGrants, { topic, actor });
   if (grants === null) return c.json({ error: 'undecided' }, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal === null) return c.body(null, 204);
-  if (actor.sessionUnrecognised) {
-    return c.json({ error: 'session not recognised' }, 401);
-  }
   return c.json({ error: refusal }, 403);
 }
 
@@ -179,15 +184,11 @@ function roomRefusal(topic: string, grants: readonly string[]): string | null {
   return null;
 }
 
-type ResolvedRoomActor = RoomActor & {
-  readonly sessionUnrecognised: boolean;
-};
-
 async function resolveRoomActor(
   request: Request,
-  topic: string
-): Promise<ResolvedRoomActor | null> {
-  const ticket = new URL(request.url).searchParams.get('ticket');
+  topic: string,
+  ticket: string | null
+): Promise<RoomActor | null> {
   if (ticket !== null) {
     const claims = await verifyRoomTicket(ticket, topic, parseAnonId(request));
     if (claims === null) return null;
@@ -195,21 +196,18 @@ async function resolveRoomActor(
       memberId: claims.accountId,
       accountId: claims.accountId,
       deviceId: claims.deviceId,
-      sessionUnrecognised: false,
     };
   }
-  const bearer = parseBearer(request);
   const anonId = parseAnonId(request);
 
   if (anonId !== null && isUuid(anonId)) {
-    const auth = await tryResolveAuth(request, bearer, anonId);
+    const auth = await tryResolveAuth(request, null, anonId);
     const accountId = auth?.accountId ?? null;
     if (accountId !== null) {
       return {
         memberId: accountId,
         deviceId: anonId,
         accountId,
-        sessionUnrecognised: false,
       };
     }
   }
@@ -218,7 +216,6 @@ async function resolveRoomActor(
     memberId: deviceId,
     deviceId,
     accountId: null,
-    sessionUnrecognised: bearer !== null,
   };
 }
 
