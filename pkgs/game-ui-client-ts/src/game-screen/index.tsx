@@ -6,13 +6,13 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from '../game-ui.module.css';
+import { GameColumn } from './game-column';
 import componentStyles from './game-screen.module.css';
 
 export type GameScreenProps = {
   screenId: string;
   headingComponent?: string;
   title: JSX.Element;
-
   subtitle?: JSX.Element | undefined;
   /**
    * The game's facts on the title's own line, after it (`Unrated`, the
@@ -48,11 +48,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       compactInset="narrow"
       dataSet={{ component: 'GameScreen', ...props.dataSet }}
     >
-      <div
-        class={`${styles['column']} ${componentStyles['column']}`}
-        data-game-column
-        {...dataAttrs({ component: 'GameColumn' })}
-      >
+      <GameColumn>
         <Show
           when={facts.present() || props.headingComponent !== undefined}
           fallback={
@@ -83,7 +79,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           </div>
         </Show>
         {props.children}
-      </div>
+      </GameColumn>
     </EmbeddedScreen>
   );
 }
