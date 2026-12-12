@@ -84,11 +84,12 @@ test('the capped interaction history keeps the same prefix on Postgres and SQLit
       {
         name: chessPuzzleInteractions.name,
         params: {},
-        lastHash: null,
       }
     );
     expect(result.status).toBe('ok');
-    if (result.status !== 'ok') return;
+    if (result.status !== 'ok' || !('tables' in result)) {
+      throw new Error('interaction query did not return entity tables');
+    }
     const remoteIds = (result.tables['chess_puzzle_interactions'] ?? []).map(
       (row) => String(row['id'])
     );
