@@ -183,7 +183,7 @@ jobs:
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => dir.endsWith('-harness-ts')).length;
-            if (reach > 64 || harnesses >= 20) return 12;
+            if (reach > 64 || harnesses >= 16) return 12;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
             return reach > 32 ? 8 : reach > 12 ? 4 : reach > 5 || count > 6 ? 2 : 1;
