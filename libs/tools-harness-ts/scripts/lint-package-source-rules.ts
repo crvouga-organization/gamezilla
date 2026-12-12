@@ -153,7 +153,10 @@ export function sqlVerifyOk(
     pkg,
     'SQL is a static sql template checked against the schema (libs/tools-harness-ts/scripts/sql-verify.ts)',
     sqlVerifyViolations(
-      sources.map((source) => ({ path: `${pkg}/${source.path}`, text: source.text }))
+      sources.map((source) => ({
+        path: `${pkg}/${source.path}`,
+        text: source.text,
+      }))
     )
   );
 }

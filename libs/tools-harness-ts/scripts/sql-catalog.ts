@@ -1,8 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import ts from 'typescript';
-import { REPO_ROOT } from './lint-package-inputs';
+import { walkSyntax } from './bounded-walk';
+import { listFiles, REPO_ROOT, readText } from './lint-package-inputs';
 import { isProductionSource } from './production-source';
 
 export type SqlColumnType =
@@ -36,7 +34,7 @@ const IMPLICIT: readonly [string, SqlColumnType][] = [
   ['deleted_at', 'timestamp'],
 ];
 
-const COLUMN_TYPES = new Set<string>([
+const COLUMN_TYPES: readonly SqlColumnType[] = [
   'uuid',
   'text',
   'integer',
@@ -47,7 +45,7 @@ const COLUMN_TYPES = new Set<string>([
   'blob',
   'numeric',
   'date',
-]);
+];
 
 export const SQL_CATALOG_GLOBS = [
   'libs/*/src/**/*table*.ts',
@@ -94,13 +92,18 @@ function property(
   return null;
 }
 
+function typeToken(value: string | null): SqlColumnType | undefined {
+  return COLUMN_TYPES.find((type) => type === value);
+}
+
 function columnType(expr: ts.Expression, path: string): SqlColumnType {
-  const literal = stringLiteral(expr);
-  if (literal !== null && COLUMN_TYPES.has(literal)) return literal as SqlColumnType;
+  const direct = typeToken(stringLiteral(expr));
+  if (direct !== undefined) return direct;
   if (ts.isObjectLiteralExpression(expr)) {
     const typeExpr = property(expr, 'type');
-    const nested = typeExpr === null ? null : stringLiteral(typeExpr);
-    if (nested !== null && COLUMN_TYPES.has(nested)) return nested as SqlColumnType;
+    const nested =
+      typeExpr === null ? undefined : typeToken(stringLiteral(typeExpr));
+    if (nested !== undefined) return nested;
   }
   throw new Error(`${path}: column type is not a schema token`);
 }
@@ -115,7 +118,8 @@ function stringArray(expr: ts.Expression, path: string): string[] {
   });
 }
 
-function indexList(expr: ts.Expression, path: string): string[][] {
+function indexList(expr: ts.Expression | null, path: string): string[][] {
+  if (expr === null) return [];
   if (!ts.isArrayLiteralExpression(expr))
     throw new Error(`${path}: expected an index list`);
   return expr.elements.map((element, index) => {
@@ -124,29 +128,50 @@ function indexList(expr: ts.Expression, path: string): string[][] {
   });
 }
 
+function retiredColumn(
+  element: ts.Expression,
+  path: string
+): [string, SqlColumnType] {
+  if (!ts.isObjectLiteralExpression(element))
+    throw new Error(`${path}: retired column must be an object`);
+  const nameExpr = property(element, 'name');
+  const typeExpr = property(element, 'type');
+  if (nameExpr === null || typeExpr === null)
+    throw new Error(`${path}: retired column needs name and type`);
+  const name = stringLiteral(nameExpr);
+  if (name === null) throw new Error(`${path}: retired name must be literal`);
+  return [name, columnType(typeExpr, path)];
+}
+
 function retiredColumns(
   expr: ts.Expression | null,
   path: string
 ): Map<string, SqlColumnType> {
-  const retired = new Map<string, SqlColumnType>();
-  if (expr === null) return retired;
+  if (expr === null) return new Map();
   if (!ts.isArrayLiteralExpression(expr))
     throw new Error(`${path}: retiredColumns must be an array`);
-  for (const element of expr.elements) {
-    if (!ts.isObjectLiteralExpression(element))
-      throw new Error(`${path}: retired column must be an object`);
-    const nameExpr = property(element, 'name');
-    const typeExpr = property(element, 'type');
-    if (nameExpr === null || typeExpr === null)
-      throw new Error(`${path}: retired column needs name and type`);
-    const name = stringLiteral(nameExpr);
-    if (name === null) throw new Error(`${path}: retired name must be literal`);
-    retired.set(name, columnType(typeExpr, path));
-  }
-  return retired;
+  return new Map(expr.elements.map((element) => retiredColumn(element, path)));
 }
 
-function tableFromObject(
+function declaredColumns(
+  expr: ts.Expression,
+  path: string
+): Map<string, SqlColumnType> {
+  if (!ts.isObjectLiteralExpression(expr))
+    throw new Error(`${path}: columns must be an object literal`);
+  const columns = new Map(IMPLICIT);
+  for (const element of expr.properties) {
+    if (!ts.isPropertyAssignment(element))
+      throw new Error(`${path}: column entries must be literals`);
+    const column = propName(element.name);
+    if (column === null)
+      throw new Error(`${path}: column name must be literal`);
+    columns.set(column, columnType(element.initializer, `${path}.${column}`));
+  }
+  return columns;
+}
+
+export function tableFromObject(
   object: ts.ObjectLiteralExpression,
   path: string
 ): { name: string; table: SqlTable } {
@@ -156,102 +181,95 @@ function tableFromObject(
     throw new Error(`${path}: defineTable needs name and columns`);
   const name = stringLiteral(nameExpr);
   if (name === null) throw new Error(`${path}: table name must be a literal`);
-  if (!ts.isObjectLiteralExpression(columnsExpr))
-    throw new Error(`${path}: columns must be an object literal`);
-  const columns = new Map<string, SqlColumnType>();
-  for (const [implicit, type] of IMPLICIT) columns.set(implicit, type);
-  for (const element of columnsExpr.properties) {
-    if (!ts.isPropertyAssignment(element))
-      throw new Error(`${path}: column entries must be literals`);
-    const column = propName(element.name);
-    if (column === null) throw new Error(`${path}: column name must be literal`);
-    columns.set(column, columnType(element.initializer, `${path}.${column}`));
-  }
-  const indexExpr = property(object, 'indexes');
-  const uniqueExpr = property(object, 'uniqueIndexes');
-  const indexes = indexExpr === null ? [] : indexList(indexExpr, `${path}.indexes`);
-  const unique =
-    uniqueExpr === null ? [] : indexList(uniqueExpr, `${path}.uniqueIndexes`);
+  const unique = indexList(
+    property(object, 'uniqueIndexes'),
+    `${path}.uniqueIndexes`
+  );
   return {
     name,
     table: {
-      columns,
+      columns: declaredColumns(columnsExpr, path),
       retired: retiredColumns(property(object, 'retiredColumns'), path),
       uniqueKeys: [['id'], ...unique],
-      indexes,
+      indexes: indexList(property(object, 'indexes'), `${path}.indexes`),
     },
   };
 }
 
-export function tablesInSource(path: string, text: string): SqlCatalog['tables'] {
+export function defineTableObjects(
+  source: ts.SourceFile
+): readonly ts.ObjectLiteralExpression[] {
+  const found: ts.ObjectLiteralExpression[] = [];
+  walkSyntax(source, (node) => {
+    if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
+    if (node.expression.text !== 'defineTable') return;
+    const [argument] = node.arguments;
+    if (argument !== undefined && ts.isObjectLiteralExpression(argument))
+      found.push(argument);
+  });
+  return found;
+}
+
+export function tablesInSource(
+  path: string,
+  text: string
+): SqlCatalog['tables'] {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const tables = new Map<string, SqlTable>();
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'defineTable' &&
-      node.arguments[0] !== undefined &&
-      ts.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      const defined = tableFromObject(node.arguments[0], path);
-      if (tables.has(defined.name))
-        throw new Error(`${path}: duplicate table ${defined.name}`);
-      tables.set(defined.name, defined.table);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  for (const object of defineTableObjects(source)) {
+    const defined = tableFromObject(object, path);
+    if (tables.has(defined.name))
+      throw new Error(`${path}: duplicate table ${defined.name}`);
+    tables.set(defined.name, defined.table);
+  }
   return tables;
 }
 
-function catalogFiles(): string[] {
-  const result = spawnSync(
-    'git',
-    ['grep', '-l', 'defineTable(', '--', '*.ts'],
-    { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
-  );
-  if (result.status !== 0 && result.status !== 1)
-    throw new Error('git grep defineTable failed');
-  return result.stdout
-    .split('\n')
-    .filter((path) => path.length > 0 && isSqlCatalogSource(path))
-    .sort();
+function catalogFiles(): readonly string[] {
+  const listed = listFiles(SQL_CATALOG_GLOBS.map((glob) => `:(glob)${glob}`));
+  if (listed === null) throw new Error('git ls-files failed');
+  return listed.filter(isSqlCatalogSource).toSorted();
+}
+
+function byName<Value>(entries: ReadonlyMap<string, Value>): [string, Value][] {
+  return [...entries].toSorted(([a], [b]) => (a < b ? -1 : Number(a > b)));
+}
+
+function described(columns: ReadonlyMap<string, SqlColumnType>): string {
+  return byName(columns)
+    .map(([column, type]) => `${column}:${type}`)
+    .join(',');
 }
 
 function fingerprintOf(tables: ReadonlyMap<string, SqlTable>): string {
-  const parts: string[] = [];
-  for (const name of [...tables.keys()].sort()) {
-    const table = tables.get(name);
-    if (table === undefined) continue;
-    const columns = [...table.columns.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([column, type]) => `${column}:${type}`)
-      .join(',');
-    const retired = [...table.retired.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([column, type]) => `${column}:${type}`)
-      .join(',');
-    parts.push(`${name}|${columns}|${retired}`);
-  }
-  return parts.join('\n');
+  return byName(tables)
+    .map(
+      ([name, table]) =>
+        `${name}|${described(table.columns)}|${described(table.retired)}`
+    )
+    .join('\n');
 }
 
-let cached: SqlCatalog | null = null;
-
-export function loadSqlCatalog(): SqlCatalog {
-  if (cached !== null) return cached;
+function readCatalog(): SqlCatalog {
   const tables = new Map<string, SqlTable>();
   for (const path of catalogFiles()) {
-    const text = readFileSync(join(REPO_ROOT, path), 'utf8');
+    const text = readText(`${REPO_ROOT}/${path}`);
+    if (text === null) throw new Error(`${path}: cannot be read`);
     for (const [name, table] of tablesInSource(path, text)) {
       if (tables.has(name))
         throw new Error(`duplicate table ${name} in ${path}`);
       tables.set(name, table);
     }
   }
-  cached = { tables, fingerprint: fingerprintOf(tables) };
-  return cached;
+  return { tables, fingerprint: fingerprintOf(tables) };
+}
+
+const loaded = new Map<'catalog', SqlCatalog>();
+
+export function loadSqlCatalog(): SqlCatalog {
+  const catalog = loaded.get('catalog') ?? readCatalog();
+  loaded.set('catalog', catalog);
+  return catalog;
 }
 
 export function catalogCovers(path: string): boolean {

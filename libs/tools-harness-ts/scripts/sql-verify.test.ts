@@ -1,6 +1,7 @@
+import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'bun:test';
+import { REPO_ROOT } from './lint-package-inputs';
 import { resetSqlAnalysisCache, sqlParseCount } from './sql-analyze';
 import {
   catalogCovers,
@@ -9,10 +10,12 @@ import {
   type SqlColumnType,
   type SqlTable,
 } from './sql-catalog';
-import { REPO_ROOT } from './lint-package-inputs';
 import { explainSql, sqlVerifyViolations } from './sql-verify';
 
-function table(columns: ReadonlyArray<readonly [string, SqlColumnType]>, retired: ReadonlyArray<readonly [string, SqlColumnType]> = []): SqlTable {
+function table(
+  columns: ReadonlyArray<readonly [string, SqlColumnType]>,
+  retired: ReadonlyArray<readonly [string, SqlColumnType]> = []
+): SqlTable {
   return {
     columns: new Map(columns),
     retired: new Map(retired),
@@ -21,26 +24,54 @@ function table(columns: ReadonlyArray<readonly [string, SqlColumnType]>, retired
   };
 }
 
-function catalog(extra: ReadonlyArray<readonly [string, SqlTable]> = []): SqlCatalog {
+function catalog(
+  extra: ReadonlyArray<readonly [string, SqlTable]> = []
+): SqlCatalog {
   return {
     fingerprint: 'fixture',
     tables: new Map([
-      ['books', table([['id', 'text'], ['title', 'text'], ['pages', 'integer'], ['active', 'boolean'], ['published_at', 'timestamp']])],
-      ['loans', table([['id', 'text'], ['book_id', 'text'], ['user_id', 'text']])],
+      [
+        'books',
+        table([
+          ['id', 'text'],
+          ['title', 'text'],
+          ['pages', 'integer'],
+          ['active', 'boolean'],
+          ['published_at', 'timestamp'],
+        ]),
+      ],
+      [
+        'loans',
+        table([
+          ['id', 'text'],
+          ['book_id', 'text'],
+          ['user_id', 'text'],
+        ]),
+      ],
       ...extra,
     ]),
   };
 }
 
-function violations(text: string, tables: SqlCatalog = catalog(), path = 'libs/example-shared-ts/src/query.ts'): string[] {
-  return sqlVerifyViolations([{ path, text }], { catalog: tables, read: () => null });
+function violations(
+  text: string,
+  tables: SqlCatalog = catalog(),
+  path = 'libs/example-shared-ts/src/query.ts'
+): string[] {
+  return sqlVerifyViolations([{ path, text }], {
+    catalog: tables,
+    read: () => null,
+  });
 }
 
 function rules(text: string, tables?: SqlCatalog, path?: string): string[] {
-  return violations(text, tables, path).map((violation) => violation.split(': ')[1] ?? '');
+  return violations(text, tables, path).map(
+    (violation) => violation.split(': ')[1] ?? ''
+  );
 }
 
-const SQL_IMPORT = "import sql, { ident, idents, raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';\n";
+const SQL_IMPORT =
+  "import sql, { ident, idents, raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';\n";
 
 test('join and bulk of static lists keep a parseable shape', () => {
   const text = `import sql, { join, bulk } from '@pkgs/sql-root-shared-ts/sql';
@@ -55,7 +86,7 @@ test('join and bulk of static lists keep a parseable shape', () => {
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
     'UPDATE books SET title = ?,pages = ? WHERE id = ?',
     'INSERT INTO books (id, title) VALUES (?,?)',
-    "INSERT INTO books (id, title) VALUES (?, ?) ON CONFLICT (id) DO NOTHING",
+    'INSERT INTO books (id, title) VALUES (?, ?) ON CONFLICT (id) DO NOTHING',
   ]);
   expect(rules(text)).not.toContain('sql-parse');
   expect(rules(text)).not.toContain('sql-sqlite-parse');
@@ -163,14 +194,16 @@ test('fixture files may create local tables and still reject raw selects', () =>
       path
     )
   ).toContain('sql-raw');
-  expect(rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM probe\`;\n`)).toContain(
-    'sql-unknown-table'
-  );
+  expect(
+    rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM probe\`;\n`)
+  ).toContain('sql-unknown-table');
 });
 
 test('a long identifier line does not stall discovery', () => {
   const text = `const lexicon = '${'a'.repeat(80_000)}';\n`;
-  expect(sqlVerifyViolations([{ path: 'libs/example-shared-ts/src/lex.ts', text }])).toEqual([]);
+  expect(
+    sqlVerifyViolations([{ path: 'libs/example-shared-ts/src/lex.ts', text }])
+  ).toEqual([]);
 });
 
 test('an alias of the sql tag is still checked against the schema', () => {
@@ -223,9 +256,11 @@ test('a string literal inside sql is a parameter, not spliced SQL', () => {
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
     'SELECT id FROM books WHERE title = ?',
   ]);
-  expect(rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE title = \${'missing_column'}\`;\n`)).not.toContain(
-    'sql-unknown-column'
-  );
+  expect(
+    rules(
+      `${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE title = \${'missing_column'}\`;\n`
+    )
+  ).not.toContain('sql-unknown-column');
 });
 
 test('raw drop, dynamic ident, null comparison, unordered limit, and union are rejected', () => {
@@ -252,7 +287,9 @@ test('raw drop, dynamic ident, null comparison, unordered limit, and union are r
   expect(found).toContain('sql-unordered-limit');
   expect(found).toContain('sql-union-or');
   expect(found.filter((rule) => rule === 'sql-union-or')).toHaveLength(1);
-  expect(found.filter((rule) => rule === 'sql-unordered-limit')).toHaveLength(1);
+  expect(found.filter((rule) => rule === 'sql-unordered-limit')).toHaveLength(
+    1
+  );
 });
 
 test('engine-boundary raw SQL is accounted and fixture tables are allowed there', () => {
@@ -268,14 +305,29 @@ test('schema changes change the diagnostic for the same statement', () => {
   const text = `${SQL_IMPORT}export const q = sql\`SELECT title FROM books\`;\n`;
   expect(rules(text)).not.toContain('sql-unknown-column');
   const withoutTitle = catalog([
-    ['books', table([['id', 'text'], ['pages', 'integer']])],
+    [
+      'books',
+      table([
+        ['id', 'text'],
+        ['pages', 'integer'],
+      ]),
+    ],
   ]);
   expect(rules(text, withoutTitle)).toContain('sql-unknown-column');
 });
 
 test('unknown functions, ambiguous columns, missing joins, and retired columns are rejected', () => {
   const retired = catalog([
-    ['books', table([['id', 'text'], ['title', 'text']], [['isbn', 'text']])],
+    [
+      'books',
+      table(
+        [
+          ['id', 'text'],
+          ['title', 'text'],
+        ],
+        [['isbn', 'text']]
+      ),
+    ],
   ]);
   const found = rules(
     `${SQL_IMPORT}
@@ -309,10 +361,14 @@ test('identical statement text is parsed once', () => {
 });
 
 test('catalog globs cover every production defineTable file', () => {
-  const listed = spawnSync('git', ['grep', '-l', 'defineTable(', '--', '*.ts'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
+  const listed = spawnSync(
+    'git',
+    ['grep', '-l', 'defineTable(', '--', '*.ts'],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    }
+  );
   expect(listed.status === 0 || listed.status === 1).toBe(true);
   const turbo = readFileSync(`${REPO_ROOT}/turbo.json`, 'utf8');
   const missed: string[] = [];
