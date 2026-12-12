@@ -62,7 +62,7 @@ Feature: Take turns shooting in Battleship
     Scenario: A player without a connection cannot shoot
       Given Alice is offline
       When Alice shoots at C3
-      Then Alice is told the game needs a connection
+      Then Alice is told play is paused until she reconnects
       And the Battleship boards and turn are unchanged
 
     Scenario: A player without a connection keeps their last boards

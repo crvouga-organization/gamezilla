@@ -5,7 +5,6 @@ import {
   preferBattleshipReducedMotion,
   shootBattleship,
 } from '@libs/battleship-harness-ts/battleship-actions';
-import { SIDE_NAMES } from '@libs/battleship-harness-ts/battleship-fixtures';
 import {
   battleshipHeard,
   shotCells,
@@ -18,12 +17,11 @@ import {
   remembered,
   sees,
   shipNamed,
-  sideOf,
 } from './battleship-world';
 
 const SETTLE_MS = 10_000;
 const FOUND: Readonly<Partial<Record<string, string>>> = {
-  hit: 'hit',
+  hit: 'hit at',
   miss: 'missed at',
 };
 
@@ -74,35 +72,28 @@ Then(
   '{actor} hears her shot at {word} is a {word}',
   async (w, actor: string, cell: string, result: string) => {
     const found = present(FOUND[result], 'FOUND[result]');
-    await hears(w, actor, new RegExp(`You ${found} ${escaped(cell)}\\.`));
+    const words = `${found} ${escaped(cell)}\\. (?!Your turn)\\S+ to fire\\.`;
+    await hears(w, actor, new RegExp(words, 'i'));
   }
 );
 Then(
   "{actor} hears it is {actor}'s turn",
   async (w, actor: string, player: string) => {
-    const name = SIDE_NAMES[await sideOf(w, player)];
-    await hears(w, actor, new RegExp(`${name} is firing\\.`));
+    await hears(w, actor, new RegExp(`${escaped(player)} to fire\\.`, 'i'));
   }
 );
 Then(
   "{actor} hears {actor}'s shot at {word} on her own board",
-  async (w, actor: string, shooter: string, cell: string) => {
-    const name = SIDE_NAMES[await sideOf(w, shooter)];
-    await hears(
-      w,
-      actor,
-      new RegExp(`${name} (missed at|hit|sank the \\S+ at) ${escaped(cell)}\\.`)
-    );
+  async (w, actor: string, _shooter: string, cell: string) => {
+    const words = `(missed at|hit at) ${escaped(cell)}\\. Your turn\\.`;
+    await hears(w, actor, new RegExp(words, 'i'));
   }
 );
 Then(
   "{actor} hears she sank {actor}'s {word}",
-  async (w, actor: string, _owner: string, ship: string) => {
-    await hears(
-      w,
-      actor,
-      new RegExp(`You sank the ${shipNamed(ship)} at \\S+\\.`, 'i')
-    );
+  async (w, actor: string, owner: string, ship: string) => {
+    const words = `${shipNamed(ship)} sunk\\. ${escaped(owner)} to fire\\.`;
+    await hears(w, actor, new RegExp(words, 'i'));
   }
 );
 Then(
