@@ -118,17 +118,6 @@ export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
   },
 ];
 
-export const SPACE_EXAMPLE_RECENT_ACTIONS: readonly SpaceLauncherAction[] = [
-  {
-    key: 'numberlink:puzzle-library',
-    gameKey: 'numberlink',
-    screen: 'puzzle-library',
-    title: 'Play Numberlink puzzles',
-    caption: 'Puzzle packs',
-    motif: 'paths',
-  },
-];
-
 export type SpaceLauncherExampleProps = SpaceExampleSpies & {
   viewpoint: SpaceStoryViewpoint;
   onChoose: (key: string) => void;
@@ -150,7 +139,6 @@ export default function SpaceLauncherExample(
           present={people().length}
           games={withSuggestion(props.viewpoint.seat)}
           quickActions={SPACE_EXAMPLE_QUICK_ACTIONS}
-          recentActions={SPACE_EXAMPLE_RECENT_ACTIONS}
           lookingAt={undefined}
           onChoose={(key) => props.onChoose(key)}
           onAction={props.onAction}

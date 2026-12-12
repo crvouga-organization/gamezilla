@@ -1,0 +1,4 @@
+{
+  "summary": "A host choosing a game saw every game for more players than were present dimmed, although bots could fill the seats, and the only reason given was hidden text a screen reader could reach.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-launcher.test.tsx"
+}

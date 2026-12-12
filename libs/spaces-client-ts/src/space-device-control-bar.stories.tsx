@@ -128,6 +128,10 @@ export const GuestMirrorOffline: Story = {
 export const GuestCheckingHost: Story = {
   args: { runsRoom: false, following: false, checking: true },
 };
+/** A spectator still catching up: a spinner in the bar, no toast. */
+export const GuestMirrorSyncing: Story = {
+  args: { runsRoom: false, checking: true },
+};
 export const GuestHostOffline: Story = {
   args: { runsRoom: false, following: false, hostOffline: true },
 };

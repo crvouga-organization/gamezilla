@@ -111,6 +111,37 @@ function hoistedTheHostPicksAnyGameMorePeople() {
   expect(onChoose.mock.calls).toEqual([['duel'], ['solo'], ['four']]);
 }
 
+function hoistedAHostWhoOnlyChoosesSeesBotsFillSeats() {
+  renderUi(() => (
+    <SpaceLauncher
+      can={{ chooseGame: true, setUpGame: false, managePeople: true }}
+      hostName="bob"
+      present={1}
+      onChoose={mock()}
+      games={[
+        {
+          key: 'duel',
+          name: 'Duel',
+          motif: 'checkered',
+          players: { counts: [2], bots: true },
+        },
+        {
+          key: 'four',
+          name: 'Four',
+          motif: 'cards',
+          players: { counts: [4], bots: false },
+        },
+      ]}
+    />
+  ));
+  const duel = screen.getByRole('button', { name: /Duel/ });
+  expect(duel.getAttribute('data-dimmed')).toBe('false');
+  expect(duel.textContent).toBe('Duel1 player + 1 bot');
+  const four = screen.getByRole('button', { name: /Four/ });
+  expect(four.getAttribute('data-dimmed')).toBe('true');
+  expect(four.textContent).toBe('FourNeeds 4');
+}
+
 function hoistedWhereGuestsCannotSuggestTheirTilesOnly() {
   const view = renderUi(() => (
     <SpaceLauncher
@@ -137,7 +168,7 @@ function hoistedWhereGuestsCannotSuggestTheirTilesOnly() {
   ).toBe('true');
 }
 
-function hoistedHostSeesQuickAndRecentActionsAndLaunchesThem() {
+function hoistedHostSeesQuickActionsAndLaunchesThem() {
   const onAction = mock<(action: SpaceLauncherAction) => void>();
   renderUi(() => (
     <SpaceLauncher
@@ -163,31 +194,17 @@ function hoistedHostSeesQuickAndRecentActionsAndLaunchesThem() {
           testId: 'quick-chess-puzzle',
         },
       ]}
-      recentActions={[
-        {
-          key: 'chess:matchmaking',
-          gameKey: 'chess',
-          screen: 'matchmaking',
-          title: 'Chess matchmaking',
-          caption: 'Find an opponent',
-          motif: 'checkered',
-          testId: 'recent-chess-matchmaking',
-        },
-      ]}
       onAction={onAction}
     />
   ));
   expect(screen.getByText('Quick actions')).toBeDefined();
-  expect(screen.getByText('Recent actions')).toBeDefined();
   fireEvent.click(screen.getByTestId('quick-chess-puzzle'));
-  fireEvent.click(screen.getByTestId('recent-chess-matchmaking'));
   expect(onAction.mock.calls.map(([call]) => call.key)).toEqual([
     'chess:puzzle',
-    'chess:matchmaking',
   ]);
 }
 
-function hoistedGuestDoesNotSeeQuickOrRecentActions() {
+function hoistedGuestDoesNotSeeQuickActions() {
   renderUi(() => (
     <SpaceLauncher
       can={GUEST}
@@ -210,19 +227,9 @@ function hoistedGuestDoesNotSeeQuickOrRecentActions() {
           motif: 'checkered',
         },
       ]}
-      recentActions={[
-        {
-          key: 'chess:matchmaking',
-          gameKey: 'chess',
-          screen: 'matchmaking',
-          title: 'Chess matchmaking',
-          motif: 'checkered',
-        },
-      ]}
     />
   ));
   expect(screen.queryByText('Quick actions')).toBeNull();
-  expect(screen.queryByText('Recent actions')).toBeNull();
 }
 
 describe('SpaceLauncher', () => {
@@ -242,18 +249,24 @@ describe('SpaceLauncher', () => {
     hoistedTheHostPicksAnyGameMorePeople
   );
 
+  // regression: space-launcher-host-dims-bot-games
+  test(
+    'a host is not shown a game dimmed when bots can fill its seats',
+    hoistedAHostWhoOnlyChoosesSeesBotsFillSeats
+  );
+
   test(
     'where guests cannot suggest, their tiles only show and nothing offers it',
     hoistedWhereGuestsCannotSuggestTheirTilesOnly
   );
 
   test(
-    'the host sees quick actions and recent actions and clicking them triggers onAction',
-    hoistedHostSeesQuickAndRecentActionsAndLaunchesThem
+    'the host sees quick actions and clicking one triggers onAction',
+    hoistedHostSeesQuickActionsAndLaunchesThem
   );
 
   test(
-    'guests do not see host quick actions or recent actions',
-    hoistedGuestDoesNotSeeQuickOrRecentActions
+    'guests do not see host quick actions',
+    hoistedGuestDoesNotSeeQuickActions
   );
 });

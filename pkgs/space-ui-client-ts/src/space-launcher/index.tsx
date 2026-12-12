@@ -47,11 +47,9 @@ export type SpaceLauncherProps = {
   lookingAt?: string | undefined;
   /** The host picked a game: open its setup. */
   onChoose?: ((key: string) => void) | undefined;
-  /** Common one-click shortcuts into game modes, shown to the host. */
+  /** Recommended one-click shortcuts into game modes, shown to the host. */
   quickActions?: readonly SpaceLauncherAction[] | undefined;
-  /** Recently opened game actions, shown to the host. */
-  recentActions?: readonly SpaceLauncherAction[] | undefined;
-  /** The host picked a quick or recent action: jump straight to that game screen. */
+  /** The host picked a quick action: jump straight to that game screen. */
   onAction?: ((action: SpaceLauncherAction) => void) | undefined;
   /**
    * A guest suggested a game to the host. Unset where guests cannot
@@ -63,7 +61,6 @@ export type SpaceLauncherProps = {
     | {
         status?: string | undefined;
         quickActions?: string | undefined;
-        recentActions?: string | undefined;
       }
     | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -108,7 +105,6 @@ function useCopy(props: SpaceLauncherProps) {
     showActions: () => host() && !session?.readOnly,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Quick actions`,
-    recentActions: () => t`Recent actions`,
     foot: () => (host() ? '' : guestFoot()),
   };
 }
@@ -189,12 +185,6 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
           onAction={props.onAction}
           testId={props.testIds?.quickActions}
         />
-        <SpaceLauncherActionSection
-          title={copy.recentActions()}
-          actions={props.recentActions ?? []}
-          onAction={props.onAction}
-          testId={props.testIds?.recentActions}
-        />
       </Show>
     </div>
   );
@@ -271,7 +261,7 @@ function viewerAddsBots(
   can: SpaceViewerCan,
   onSuggest: SpaceLauncherProps['onSuggest']
 ): boolean {
-  return can.setUpGame || (!can.chooseGame && onSuggest === undefined);
+  return can.chooseGame || can.setUpGame || onSuggest === undefined;
 }
 
 function SpaceLauncherGamesSection(props: {
@@ -444,7 +434,7 @@ export function SpaceLauncherTile(props: {
 }): JSX.Element {
   const watching = () => !props.can.chooseGame && props.onPress === undefined;
   const fit = () =>
-    fitFor(watching() || props.can.setUpGame)(
+    fitFor(viewerAddsBots(props.can, props.onPress))(
       props.game.players,
       props.present
     );
