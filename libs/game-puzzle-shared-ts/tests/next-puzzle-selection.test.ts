@@ -1,3 +1,4 @@
+import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
 import {
   buildPuzzleCandidatesSql,
@@ -8,6 +9,7 @@ import {
   pickPuzzleIdFromPool,
   selectPuzzleCandidates,
 } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
+import { sqliteBindings } from './query-rows';
 
 describe('buildPuzzleCandidatesSql', () => {
   test('rating band bounds are present in SQL', () => {
@@ -50,6 +52,36 @@ describe('buildPuzzleCandidatesSql', () => {
   });
 });
 
+const failedPuzzleCatalog = `
+  CREATE TABLE chess_puzzles (
+    id TEXT PRIMARY KEY, rating INTEGER, popularity INTEGER,
+    nb_plays INTEGER, themes TEXT, deleted_at TEXT
+  );
+  CREATE TABLE chess_puzzle_interactions (
+    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, puzzle_id TEXT NOT NULL,
+    kind TEXT NOT NULL, activity_order INTEGER NOT NULL, at TEXT NOT NULL
+  );
+  INSERT INTO chess_puzzles VALUES
+    ('abandoned-only', 1500, 90, 300, '[]', NULL),
+    ('failed-only', 1500, 90, 300, '[]', NULL),
+    ('failed-then-solved', 1500, 90, 300, '[]', NULL),
+    ('failed-then-solved-by-time', 1500, 90, 300, '[]', NULL),
+    ('solved-then-failed', 1500, 90, 300, '[]', NULL),
+    ('started-only', 1500, 90, 300, '[]', NULL);
+  INSERT INTO chess_puzzle_interactions VALUES
+    ('01', 'alice', 'failed-then-solved', 'solved', 2, '2026-01-01'),
+    ('02', 'alice', 'failed-then-solved', 'failed', 1, '2026-01-02'),
+    ('03', 'alice', 'failed-then-solved-by-time', 'solved', 0, '2026-01-02'),
+    ('04', 'alice', 'failed-then-solved-by-time', 'failed', 0, '2026-01-01'),
+    ('05', 'alice', 'solved-then-failed', 'solved', 0, '2026-01-01'),
+    ('06', 'alice', 'solved-then-failed', 'failed', 0, '2026-01-01'),
+    ('07', 'alice', 'abandoned-only', 'abandoned', 1, '2026-01-01'),
+    ('08', 'alice', 'started-only', 'started', 1, '2026-01-01'),
+    ('09', 'alice', 'failed-only', 'failed', 1, '2026-01-01'),
+    ('10', 'alice', 'failed-then-solved-by-time', 'started', 0, '2025-12-31'),
+    ('11', 'bob', 'failed-then-solved', 'solved', 0, '2026-01-01');
+`;
+
 describe('buildPuzzleCandidatesSql history filters', () => {
   test('seen requires prior interaction', () => {
     const query = buildPuzzleCandidatesSql({
@@ -68,19 +100,26 @@ describe('buildPuzzleCandidatesSql history filters', () => {
     expect(normalized).not.toContain('NOT IN');
   });
 
-  test('failed excludes solved puzzles', () => {
+  test('failed serves puzzles whose first outcome for the owner was failed', () => {
+    using db = new Database(':memory:');
+    db.run(failedPuzzleCatalog);
     const query = buildPuzzleCandidatesSql({
       namespace: '',
       rating: 1500,
       halfWindow: null,
-      ownerId: 'user_123',
+      ownerId: 'alice',
       historyFilter: 'failed',
       themes: [],
       currentPuzzleId: null,
     });
-    const normalized = query.sql.replace(/\s+/g, ' ');
-    expect(normalized).toContain('kind = ?');
-    expect(query.values).toContain('solved');
+    const rows = db
+      .query<{ id: string }, (string | number | null)[]>(query.sql)
+      .all(...sqliteBindings(query.values));
+    expect(rows.map((row) => row.id)).toEqual([
+      'failed-only',
+      'failed-then-solved',
+      'failed-then-solved-by-time',
+    ]);
   });
 
   test('themes add a quoted-id OR filter over the synced array', () => {
