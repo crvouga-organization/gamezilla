@@ -345,7 +345,7 @@ function Arena(props: ArenaProps): JSX.Element {
         testId={`${props.board.testId}-arena`}
       />
       <Text variant="caption" tone="secondary" align="center">
-        {gestureHint(mode() === 'wide', canSteerHere())}
+        {gestureHint(mode() === 'wide', controlled().length > 0)}
       </Text>
       <Show when={mode() === 'wide'}>
         <SteeringKeys
