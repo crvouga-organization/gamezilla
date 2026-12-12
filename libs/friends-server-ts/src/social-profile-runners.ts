@@ -62,7 +62,6 @@ function profileRowCte(viewerId: string, userId: string) {
       LEFT JOIN profile_details AS vd
         ON vd.owner_id = ${viewerId} AND vd.owner_id <> ${userId} AND vd.deleted_at IS NULL
       LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
-      LIMIT 1
     )`;
 }
 
@@ -131,14 +130,63 @@ function userGamesCte(userId: string) {
     )`;
 }
 
-function matchCountsSelect(userId: string) {
+function matchTotalSql(userId: string) {
   return sql`
-    SELECT COUNT(*) AS total,
-      SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
-        OR (outcome = 'black' AND black_id = ${userId})
-        OR (outcome = 'red' AND red_id = ${userId})
-        OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
-    FROM user_games`;
+    match_total AS (
+      SELECT COUNT(*) AS total,
+        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
+          OR (outcome = 'black' AND black_id = ${userId})
+          OR (outcome = 'red' AND red_id = ${userId})
+          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+      FROM user_games
+    )`;
+}
+
+function selfProfileSql(userId: string, includeMatches: boolean) {
+  if (!includeMatches) {
+    return sql`
+      WITH ${profileRowCte(userId, userId)}, ${ownFriendTotalCte(userId)}
+      SELECT profile_row.*, friend_total.cnt
+      FROM profile_row AS profile_row
+      CROSS JOIN friend_total AS friend_total
+    `;
+  }
+  return sql`
+    WITH ${profileRowCte(userId, userId)}, ${ownFriendTotalCte(userId)},
+      ${userGamesCte(userId)}, ${matchTotalSql(userId)}
+    SELECT profile_row.*, friend_total.cnt, match_total.total, match_total.wins
+    FROM profile_row AS profile_row
+    CROSS JOIN friend_total AS friend_total
+    CROSS JOIN match_total AS match_total
+  `;
+}
+
+function otherProfileSql(
+  viewerId: string,
+  userId: string,
+  includeMatches: boolean
+) {
+  if (!includeMatches) {
+    return sql`
+      WITH ${profileRowCte(viewerId, userId)},
+        ${friendAndMutualTotalsCtes(viewerId, userId)}
+      SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count
+      FROM profile_row AS profile_row
+      CROSS JOIN friend_total AS friend_total
+      CROSS JOIN mutual_total AS mutual_total
+    `;
+  }
+  return sql`
+    WITH ${profileRowCte(viewerId, userId)},
+      ${friendAndMutualTotalsCtes(viewerId, userId)},
+      ${userGamesCte(userId)}, ${matchTotalSql(userId)}
+    SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
+      match_total.total, match_total.wins
+    FROM profile_row AS profile_row
+    CROSS JOIN friend_total AS friend_total
+    CROSS JOIN mutual_total AS mutual_total
+    CROSS JOIN match_total AS match_total
+  `;
 }
 
 function profileViewStatement(
@@ -146,27 +194,8 @@ function profileViewStatement(
   userId: string,
   includeMatches: boolean
 ) {
-  const self = viewerId === userId;
-  const friendCtes = self
-    ? ownFriendTotalCte(userId)
-    : friendAndMutualTotalsCtes(viewerId, userId);
-  const matchCtes = includeMatches
-    ? sql`, ${userGamesCte(userId)}, match_total AS (${matchCountsSelect(userId)})`
-    : sql``;
-  const mutualColumn = self ? sql`` : sql`, mutual_total.mutual_count`;
-  const mutualJoin = self ? sql`` : sql`CROSS JOIN mutual_total`;
-  const matchColumns = includeMatches
-    ? sql`, match_total.total, match_total.wins`
-    : sql``;
-  const matchJoin = includeMatches ? sql`CROSS JOIN match_total` : sql``;
-  return sql`
-    WITH ${profileRowCte(viewerId, userId)}, ${friendCtes}${matchCtes}
-    SELECT profile_row.*, friend_total.cnt${mutualColumn}${matchColumns}
-    FROM profile_row
-    CROSS JOIN friend_total
-    ${mutualJoin}
-    ${matchJoin}
-  `;
+  if (viewerId === userId) return selfProfileSql(userId, includeMatches);
+  return otherProfileSql(viewerId, userId, includeMatches);
 }
 
 function readMatchCounts(row: Record<string, unknown> | undefined) {
@@ -179,7 +208,13 @@ function readMatchCounts(row: Record<string, unknown> | undefined) {
 async function loadMatchCounts(db: QueryDb, userId: string) {
   const [row] = await rowsOrEmpty(
     db,
-    sql`WITH ${userGamesCte(userId)} ${matchCountsSelect(userId)}`
+    sql`WITH ${userGamesCte(userId)}
+      SELECT COUNT(*) AS total,
+        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
+          OR (outcome = 'black' AND black_id = ${userId})
+          OR (outcome = 'red' AND red_id = ${userId})
+          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+      FROM user_games`
   );
   return readMatchCounts(row);
 }

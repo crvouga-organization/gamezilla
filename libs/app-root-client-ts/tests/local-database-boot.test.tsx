@@ -216,10 +216,8 @@ async function openMatchResults(
 
 function readMatchResults(): Promise<string> {
   const hook: TestLocalSql = Reflect.get(globalThis, TEST_LOCAL_SQL_GLOBAL);
-  return hook.query(
-    ['SELECT revision, outcome FROM match_results WHERE id = ', ''],
-    [MATCH_ID]
-  );
+  const query = sql`SELECT revision, outcome FROM match_results WHERE id = ${MATCH_ID}`;
+  return hook.query(query.strings, query.values);
 }
 
 describe('booting the app', () => {

@@ -120,7 +120,7 @@ export class SyntheticPopulationReads {
   async workers(): Promise<WorkerRecord[]> {
     return selectRows(
       this.reader,
-      sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC LIMIT 1000`,
+      sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC, id ASC LIMIT 1000`,
       workerRowSchema
     );
   }
@@ -136,7 +136,7 @@ export class SyntheticPopulationReads {
   async eventRecorded(correlationId: string, name: string): Promise<boolean> {
     const rows = await selectRows(
       this.reader,
-      sql<QueryRow>`SELECT id FROM population_events WHERE correlation_id = ${correlationId} AND event = ${name} AND deleted_at IS NULL LIMIT 1`,
+      sql<QueryRow>`SELECT id FROM population_events WHERE correlation_id = ${correlationId} AND event = ${name} AND deleted_at IS NULL ORDER BY id ASC LIMIT 1`,
       idRowSchema
     );
     return rows.length > 0;

@@ -76,7 +76,7 @@ export class MultiplayerGameRepository {
       ownerIds.map((id) => [id, { unfinished: 0, colourBalance: 0 }])
     );
     if (facts.size === 0) return facts;
-    const owners = [...facts.keys()];
+    const owners: readonly string[] = [...facts.keys()];
     const rows = await this.tx.query(sql<{
       white_id: string;
       black_id: string;

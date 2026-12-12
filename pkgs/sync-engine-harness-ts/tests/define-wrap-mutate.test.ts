@@ -98,7 +98,7 @@ async function hardDeleteRefusedAndRowStaysLive() {
   await setNoteBody.run({ tx: wrapped.tx, env }, { id: 'n1', body: 'keep-me' });
 
   await expect(
-    wrapped.tx.run(sql`DELETE FROM notes WHERE id = ${'n1'}`)
+    wrapped.tx.run(sql`DELETE FROM notes WHERE notes.id = ${'n1'}`)
   ).rejects.toMatchObject({
     code: 'NO_HARD_DELETE',
   } satisfies Partial<MutationError>);

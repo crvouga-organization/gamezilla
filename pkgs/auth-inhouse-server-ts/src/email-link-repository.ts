@@ -59,7 +59,8 @@ export class EmailLinkRepository {
     const expiresAtMs = nowMs + AUTH_EMAIL_LINK_TTL_MS;
     await this.db.run(sql`
       DELETE FROM idp_email_links
-      WHERE email = ${args.email} AND expires_at <= ${now}
+      WHERE idp_email_links.email = ${args.email}
+        AND idp_email_links.expires_at <= ${now}
     `);
     await this.db.run(sql`
       INSERT INTO idp_email_links (

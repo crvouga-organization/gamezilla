@@ -47,12 +47,14 @@ export async function linkMutationBlobs(
     at,
     at,
     null,
-  ]);
+  ] as const);
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`
       INSERT INTO sync_engine_staged_mutation_blobs (
         id, mutation_id, blob_id, created_at, updated_at, deleted_at
-      ) VALUES ${bulk(chunk)}
+      ) VALUES ${bulk(
+        chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5]])
+      )}
       ON CONFLICT (mutation_id, blob_id) DO NOTHING
     `);
   });

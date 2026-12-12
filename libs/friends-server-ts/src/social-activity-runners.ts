@@ -17,7 +17,7 @@ import {
   userFriendsList,
 } from '@libs/profile-shared-ts/social-result-queries';
 import type { ReactionEmoji } from '@libs/profile-shared-ts/social-types';
-import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
@@ -117,33 +117,102 @@ function mapMatchesToFeed(
   }));
 }
 
-async function fetchActivitySources(
-  db: QueryDb,
+type ActivityFlags = {
+  readonly canMatches: boolean;
+  readonly canFriends: boolean;
+  readonly canPresence: boolean;
+};
+
+function feedUserJoined(userId: string) {
+  return sql`user_joined AS (
+    SELECT id, created_at
+    FROM profile
+    WHERE id = ${userId} AND deleted_at IS NULL
+    LIMIT 1
+  )`;
+}
+
+function feedFriendActivity(userId: string) {
+  return sql`, recent_friend_rows AS (
+    SELECT f.id, f.created_at,
+      CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END AS friend_id,
+      p.username AS friend_username
+    FROM friends_friendships AS f
+    LEFT JOIN profile AS p
+      ON p.id = CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END
+    WHERE (f.user_low = ${userId} OR f.user_high = ${userId})
+      AND f.deleted_at IS NULL
+    ORDER BY f.created_at DESC, f.id ASC, p.id ASC
+    LIMIT 8
+  )`;
+}
+
+function feedSpaceActivity(userId: string) {
+  return sql`, hosted_spaces AS (
+    SELECT id, title, created_at
+    FROM spaces
+    WHERE host_id = ${userId} AND deleted_at IS NULL
+    ORDER BY created_at DESC, id ASC LIMIT 6
+  ), joined_spaces AS (
+    SELECT s.id, s.title, su.created_at
+    FROM spaces_users AS su
+    INNER JOIN spaces AS s ON s.id = su.space_id
+    WHERE su.user_id = ${userId}
+      AND su.joined = ${true}
+      AND su.deleted_at IS NULL
+      AND s.deleted_at IS NULL
+      AND s.host_id != ${userId}
+    ORDER BY su.created_at DESC, su.id ASC, s.id ASC LIMIT 6
+  )`;
+}
+
+function feedFriendRows() {
+  return sql`UNION ALL
+    SELECT 'friendship' AS src, id, created_at, friend_id AS related_id, friend_username AS related_name
+    FROM recent_friend_rows`;
+}
+
+function feedSpaceRows() {
+  return sql`UNION ALL
+    SELECT 'space' AS src, id, created_at, id AS related_id, title AS related_name
+    FROM hosted_spaces
+    UNION ALL
+    SELECT 'space_joined' AS src, id, created_at, id AS related_id, title AS related_name
+    FROM joined_spaces`;
+}
+
+function feedCoreSql(
   userId: string,
-  flags: {
-    readonly canMatches: boolean;
-    readonly canFriends: boolean;
-    readonly canPresence: boolean;
-  }
+  flags: { readonly canFriends: boolean; readonly canPresence: boolean }
 ) {
-  const core = coreSocialActivitySql(userId, flags);
+  if (flags.canFriends && flags.canPresence) {
+    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)} ${feedSpaceActivity(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedFriendRows()} ${feedSpaceRows()}`;
+  }
+  if (flags.canFriends) {
+    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedFriendRows()}`;
+  }
+  if (flags.canPresence) {
+    return sql`WITH ${feedUserJoined(userId)} ${feedSpaceActivity(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedSpaceRows()}`;
+  }
+  return sql`WITH ${feedUserJoined(userId)}
+    SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined`;
+}
+
+function activityFeedSql(userId: string, flags: ActivityFlags) {
   const lessons = userLessonsSql(userId);
   const puzzles = userPuzzlesSql(userId);
-  const matches = flags.canMatches ? userMatchesSql(userId) : null;
-  const matchCte =
-    matches === null ? empty : sql`, match_activity AS (${matches})`;
-  const matchBranch =
-    matches === null
-      ? empty
-      : sql`UNION ALL
-        SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
-          outcome, white_id, black_id, red_id, blue_id
-        FROM match_activity`;
-  try {
-    const rows = await db.query(sql`
-      WITH core_activity AS (${core}),
+  if (flags.canMatches) {
+    return sql`
+      WITH core_activity AS (${feedCoreSql(userId, flags)}),
         lesson_activity AS (${lessons}),
-        puzzle_activity AS (${puzzles})${matchCte}
+        puzzle_activity AS (${puzzles}),
+        match_activity AS (${userMatchesSql(userId)})
       SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
         NULL AS game_id, NULL AS lesson_id, NULL AS title,
         NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
@@ -156,8 +225,38 @@ async function fetchActivitySources(
       SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
         NULL, NULL, NULL, NULL, NULL
       FROM puzzle_activity
-      ${matchBranch}
-    `);
+      UNION ALL
+      SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
+        outcome, white_id, black_id, red_id, blue_id
+      FROM match_activity
+    `;
+  }
+  return sql`
+    WITH core_activity AS (${feedCoreSql(userId, flags)}),
+      lesson_activity AS (${lessons}),
+      puzzle_activity AS (${puzzles})
+    SELECT 'core' AS activity_source, src, id, created_at, related_id, related_name,
+      NULL AS game_id, NULL AS lesson_id, NULL AS title,
+      NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+    FROM core_activity
+    UNION ALL
+    SELECT 'lesson', 'lesson', id, created_at, NULL, NULL, game_id, lesson_id, NULL,
+      NULL, NULL, NULL, NULL, NULL
+    FROM lesson_activity
+    UNION ALL
+    SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
+      NULL, NULL, NULL, NULL, NULL
+    FROM puzzle_activity
+  `;
+}
+
+async function fetchActivitySources(
+  db: QueryDb,
+  userId: string,
+  flags: ActivityFlags
+) {
+  try {
+    const rows = await db.query(activityFeedSql(userId, flags));
     return [
       rows.filter((row) => row['activity_source'] === 'core'),
       rows.filter((row) => row['activity_source'] === 'lesson'),
@@ -167,10 +266,10 @@ async function fetchActivitySources(
   } catch (err) {
     if (!isMissingRelation(err)) throw err;
     return Promise.all([
-      db.query(core),
-      rowsOrEmpty(db, lessons),
-      rowsOrEmpty(db, puzzles),
-      matches === null ? [] : rowsOrEmpty(db, matches),
+      db.query(coreSocialActivitySql(userId, flags)),
+      rowsOrEmpty(db, userLessonsSql(userId)),
+      rowsOrEmpty(db, userPuzzlesSql(userId)),
+      flags.canMatches ? rowsOrEmpty(db, userMatchesSql(userId)) : [],
     ]);
   }
 }
@@ -245,63 +344,61 @@ function friendRelation(raw: unknown): UserFriendEntry['relation'] {
   return 'none';
 }
 
+function friendListSql(userId: string, viewerId: string) {
+  return sql`
+    WITH target_friends AS (
+      SELECT id, user_high AS fid
+      FROM friends_friendships
+      WHERE user_low = ${userId} AND deleted_at IS NULL
+      UNION ALL
+      SELECT id, user_low AS fid
+      FROM friends_friendships
+      WHERE user_high = ${userId} AND deleted_at IS NULL
+    )
+    SELECT tf.fid, p.username, p.avatar_config,
+      CASE
+        WHEN tf.fid = ${viewerId} THEN 'self'
+        WHEN EXISTS (
+          SELECT 1 FROM friends_friendships AS vf
+          WHERE vf.deleted_at IS NULL
+            AND (
+              (vf.user_low = ${viewerId} AND vf.user_high = tf.fid)
+              OR (vf.user_high = ${viewerId} AND vf.user_low = tf.fid)
+            )
+        ) THEN 'friend'
+        WHEN EXISTS (
+          SELECT 1 FROM friends_requests AS outgoing
+          WHERE outgoing.from_user_id = ${viewerId}
+            AND outgoing.to_user_id = tf.fid
+            AND outgoing.status = 'pending'
+            AND outgoing.deleted_at IS NULL
+        ) THEN 'outgoing'
+        WHEN EXISTS (
+          SELECT 1 FROM friends_requests AS incoming
+          WHERE incoming.to_user_id = ${viewerId}
+            AND incoming.from_user_id = tf.fid
+            AND incoming.status = 'pending'
+            AND incoming.deleted_at IS NULL
+        ) THEN 'incoming'
+        ELSE 'none'
+      END AS relation
+    FROM target_friends AS tf
+    INNER JOIN profile AS p ON p.id = tf.fid AND p.deleted_at IS NULL
+    WHERE NOT EXISTS (
+      SELECT 1 FROM friends_blocks AS bu
+      WHERE bu.deleted_at IS NULL
+        AND (
+          (bu.blocker_id = ${viewerId} AND bu.blocked_id = p.id)
+          OR (bu.blocked_id = ${viewerId} AND bu.blocker_id = p.id)
+        )
+    )
+    ORDER BY p.username_norm ASC, p.id ASC, tf.id ASC
+    LIMIT ${USER_FRIENDS_LIST_LIMIT}
+  `;
+}
+
 function friendListRows(db: QueryDb, userId: string, viewerId: string) {
-  return db.query(sql`
-      WITH target_friends AS (
-        SELECT user_high AS fid
-        FROM friends_friendships
-        WHERE user_low = ${userId} AND deleted_at IS NULL
-        UNION ALL
-        SELECT user_low AS fid
-        FROM friends_friendships
-        WHERE user_high = ${userId} AND deleted_at IS NULL
-      ),
-      blocked_users AS (
-        SELECT blocked_id AS user_id
-        FROM friends_blocks
-        WHERE blocker_id = ${viewerId} AND deleted_at IS NULL
-        UNION
-        SELECT blocker_id AS user_id
-        FROM friends_blocks
-        WHERE blocked_id = ${viewerId} AND deleted_at IS NULL
-      ),
-      viewer_friends AS (
-        SELECT user_high AS fid
-        FROM friends_friendships
-        WHERE user_low = ${viewerId} AND deleted_at IS NULL
-        UNION
-        SELECT user_low AS fid
-        FROM friends_friendships
-        WHERE user_high = ${viewerId} AND deleted_at IS NULL
-      ),
-      outgoing_requests AS (
-        SELECT DISTINCT to_user_id AS fid
-        FROM friends_requests
-        WHERE from_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
-      ),
-      incoming_requests AS (
-        SELECT DISTINCT from_user_id AS fid
-        FROM friends_requests
-        WHERE to_user_id = ${viewerId} AND status = 'pending' AND deleted_at IS NULL
-      )
-      SELECT tf.fid, p.username, p.avatar_config,
-        CASE
-          WHEN tf.fid = ${viewerId} THEN 'self'
-          WHEN vf.fid IS NOT NULL THEN 'friend'
-          WHEN outgoing.fid IS NOT NULL THEN 'outgoing'
-          WHEN incoming.fid IS NOT NULL THEN 'incoming'
-          ELSE 'none'
-        END AS relation
-      FROM target_friends AS tf
-      INNER JOIN profile AS p ON p.id = tf.fid AND p.deleted_at IS NULL
-      LEFT JOIN viewer_friends AS vf ON vf.fid = tf.fid
-      LEFT JOIN outgoing_requests AS outgoing ON outgoing.fid = tf.fid
-      LEFT JOIN incoming_requests AS incoming ON incoming.fid = tf.fid
-      WHERE NOT EXISTS (
-        SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = p.id
-      )
-      ORDER BY p.username_norm ASC LIMIT ${USER_FRIENDS_LIST_LIMIT}
-    `);
+  return db.query(friendListSql(userId, viewerId));
 }
 
 export const userFriendsListRunner = implementQuery(userFriendsList, {

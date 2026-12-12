@@ -108,16 +108,6 @@ export async function reconcileServerProfilesFromClients(
     for (const row of rows) byId.set(row.id, row);
   }
   await runSqlChunks([...byId.values()], 50, async (chunk) => {
-    const values = chunk.map((row) => [
-      row.id,
-      row.created_at,
-      row.updated_at,
-      row.deleted_at,
-      row.username,
-      row.avatar_config,
-      row.username_changed_at,
-      row.username_norm,
-    ]);
     await ctx.serverHandle.sqlClient.run(sql`
       INSERT INTO profile (
         id,
@@ -128,7 +118,18 @@ export async function reconcileServerProfilesFromClients(
         avatar_config,
         username_changed_at,
         username_norm
-      ) VALUES ${bulk(values)}
+      ) VALUES ${bulk(
+        chunk.map((row) => [
+          row.id,
+          row.created_at,
+          row.updated_at,
+          row.deleted_at,
+          row.username,
+          row.avatar_config,
+          row.username_changed_at,
+          row.username_norm,
+        ])
+      )}
       ON CONFLICT (id) DO UPDATE SET
         updated_at = excluded.updated_at,
         deleted_at = excluded.deleted_at,

@@ -1,6 +1,7 @@
+import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'bun:test';
+import { REPO_ROOT } from './lint-package-inputs';
 import { resetSqlAnalysisCache, sqlParseCount } from './sql-analyze';
 import {
   catalogCovers,
@@ -9,10 +10,12 @@ import {
   type SqlColumnType,
   type SqlTable,
 } from './sql-catalog';
-import { REPO_ROOT } from './lint-package-inputs';
 import { explainSql, sqlVerifyViolations } from './sql-verify';
 
-function table(columns: ReadonlyArray<readonly [string, SqlColumnType]>, retired: ReadonlyArray<readonly [string, SqlColumnType]> = []): SqlTable {
+function table(
+  columns: ReadonlyArray<readonly [string, SqlColumnType]>,
+  retired: ReadonlyArray<readonly [string, SqlColumnType]> = []
+): SqlTable {
   return {
     columns: new Map(columns),
     retired: new Map(retired),
@@ -21,26 +24,54 @@ function table(columns: ReadonlyArray<readonly [string, SqlColumnType]>, retired
   };
 }
 
-function catalog(extra: ReadonlyArray<readonly [string, SqlTable]> = []): SqlCatalog {
+function catalog(
+  extra: ReadonlyArray<readonly [string, SqlTable]> = []
+): SqlCatalog {
   return {
     fingerprint: 'fixture',
     tables: new Map([
-      ['books', table([['id', 'text'], ['title', 'text'], ['pages', 'integer'], ['active', 'boolean'], ['published_at', 'timestamp']])],
-      ['loans', table([['id', 'text'], ['book_id', 'text'], ['user_id', 'text']])],
+      [
+        'books',
+        table([
+          ['id', 'text'],
+          ['title', 'text'],
+          ['pages', 'integer'],
+          ['active', 'boolean'],
+          ['published_at', 'timestamp'],
+        ]),
+      ],
+      [
+        'loans',
+        table([
+          ['id', 'text'],
+          ['book_id', 'text'],
+          ['user_id', 'text'],
+        ]),
+      ],
       ...extra,
     ]),
   };
 }
 
-function violations(text: string, tables: SqlCatalog = catalog(), path = 'libs/example-shared-ts/src/query.ts'): string[] {
-  return sqlVerifyViolations([{ path, text }], { catalog: tables, read: () => null });
+function violations(
+  text: string,
+  tables: SqlCatalog = catalog(),
+  path = 'libs/example-shared-ts/src/query.ts'
+): string[] {
+  return sqlVerifyViolations([{ path, text }], {
+    catalog: tables,
+    read: () => null,
+  });
 }
 
 function rules(text: string, tables?: SqlCatalog, path?: string): string[] {
-  return violations(text, tables, path).map((violation) => violation.split(': ')[1] ?? '');
+  return violations(text, tables, path).map(
+    (violation) => violation.split(': ')[1] ?? ''
+  );
 }
 
-const SQL_IMPORT = "import sql, { ident, idents, raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';\n";
+const SQL_IMPORT =
+  "import sql, { ident, idents, raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';\n";
 
 test('join and bulk of static lists keep a parseable shape', () => {
   const text = `import sql, { join, bulk } from '@pkgs/sql-root-shared-ts/sql';
@@ -55,7 +86,7 @@ test('join and bulk of static lists keep a parseable shape', () => {
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
     'UPDATE books SET title = ?,pages = ? WHERE id = ?',
     'INSERT INTO books (id, title) VALUES (?,?)',
-    "INSERT INTO books (id, title) VALUES (?, ?) ON CONFLICT (id) DO NOTHING",
+    'INSERT INTO books (id, title) VALUES (?, ?) ON CONFLICT (id) DO NOTHING',
   ]);
   expect(rules(text)).not.toContain('sql-parse');
   expect(rules(text)).not.toContain('sql-sqlite-parse');
@@ -163,14 +194,16 @@ test('fixture files may create local tables and still reject raw selects', () =>
       path
     )
   ).toContain('sql-raw');
-  expect(rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM probe\`;\n`)).toContain(
-    'sql-unknown-table'
-  );
+  expect(
+    rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM probe\`;\n`)
+  ).toContain('sql-unknown-table');
 });
 
 test('a long identifier line does not stall discovery', () => {
   const text = `const lexicon = '${'a'.repeat(80_000)}';\n`;
-  expect(sqlVerifyViolations([{ path: 'libs/example-shared-ts/src/lex.ts', text }])).toEqual([]);
+  expect(
+    sqlVerifyViolations([{ path: 'libs/example-shared-ts/src/lex.ts', text }])
+  ).toEqual([]);
 });
 
 test('an alias of the sql tag is still checked against the schema', () => {
@@ -223,9 +256,11 @@ test('a string literal inside sql is a parameter, not spliced SQL', () => {
   expect(explained.statements.map((statement) => statement.sql)).toEqual([
     'SELECT id FROM books WHERE title = ?',
   ]);
-  expect(rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE title = \${'missing_column'}\`;\n`)).not.toContain(
-    'sql-unknown-column'
-  );
+  expect(
+    rules(
+      `${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE title = \${'missing_column'}\`;\n`
+    )
+  ).not.toContain('sql-unknown-column');
 });
 
 test('raw drop, dynamic ident, null comparison, unordered limit, and union are rejected', () => {
@@ -241,6 +276,7 @@ test('raw drop, dynamic ident, null comparison, unordered limit, and union are r
       export const pinned = sql\`SELECT id FROM books WHERE id = \${'b'} LIMIT 1\`;
       export const united = sql\`SELECT id FROM books WHERE title = \${'a'} UNION SELECT id FROM books WHERE title = \${'b'}\`;
       export const titled = sql\`SELECT title FROM books WHERE id = \${'a'} UNION SELECT title FROM books WHERE id = \${'b'}\`;
+      export const aliased = sql\`SELECT title AS id FROM books WHERE pages = \${1} UNION SELECT title AS id FROM books WHERE pages = \${2}\`;
       export const chained = sql\`SELECT id FROM books WHERE title = \${'a'} UNION SELECT id FROM books WHERE title = \${'b'} UNION SELECT id FROM books WHERE title = \${'c'} UNION SELECT id FROM books WHERE title = \${'d'}\`;
       export const columns = sql\`SELECT \${idents(['id', 'title'])} FROM books\`;
     `
@@ -252,7 +288,130 @@ test('raw drop, dynamic ident, null comparison, unordered limit, and union are r
   expect(found).toContain('sql-unordered-limit');
   expect(found).toContain('sql-union-or');
   expect(found.filter((rule) => rule === 'sql-union-or')).toHaveLength(1);
-  expect(found.filter((rule) => rule === 'sql-unordered-limit')).toHaveLength(1);
+  expect(found.filter((rule) => rule === 'sql-unordered-limit')).toHaveLength(
+    1
+  );
+});
+
+test('FOR UPDATE is rejected in product SQL and accepted as an engine parser gap', () => {
+  const product = rules(
+    `${SQL_IMPORT}export const q = sql\`SELECT id FROM books FOR UPDATE\`;\n`
+  );
+  expect(product).toContain('sql-parse');
+  const engine = rules(
+    `${SQL_IMPORT}export const q = sql\`SELECT id FROM books FOR UPDATE\`;\n`,
+    catalog(),
+    'pkgs/sql-client-postgres-server-ts/src/lock.ts'
+  );
+  expect(engine).not.toContain('sql-parse');
+});
+
+test('a fixture CREATE TABLE shadows a product table of the same name', () => {
+  const tables = catalog([
+    [
+      'kv',
+      table([
+        ['id', 'text'],
+        ['value', 'text'],
+      ]),
+    ],
+  ]);
+  const text = `import sql from '@pkgs/sql-root-shared-ts/sql';
+    const create = sql\`CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)\`;
+    export const read = sql\`SELECT k, v FROM kv ORDER BY k\`;
+    export const write = sql\`INSERT INTO kv (k, v) VALUES (\${'a'}, \${'b'})\`;
+  `;
+  const path = 'pkgs/sql-client-contract-harness-ts/tests/kv-fixture.ts';
+  expect(rules(text, tables, path)).not.toContain('sql-unknown-column');
+});
+
+test('a fixture defineTable overrides a product table inside that package', () => {
+  const tables = catalog([
+    [
+      'spaces',
+      table([
+        ['id', 'text'],
+        ['title', 'text'],
+        ['host_id', 'text'],
+      ]),
+    ],
+  ]);
+  const schema = `import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+    export const spaces = defineTable({
+      domain: 'spaces',
+      name: 'spaces',
+      columns: { title: 'text', owner_id: 'text' },
+    });
+  `;
+  const query = `import sql from '@pkgs/sql-root-shared-ts/sql';
+    export const q = sql\`SELECT owner_id FROM spaces WHERE id = \${'s'}\`;
+  `;
+  const found = sqlVerifyViolations(
+    [
+      { path: 'pkgs/sync-engine-harness-ts/src/schema.ts', text: schema },
+      {
+        path: 'pkgs/sync-engine-harness-ts/src/membership-query.ts',
+        text: query,
+      },
+    ],
+    { catalog: tables, read: () => null }
+  );
+  expect(found.join('\n')).not.toContain('sql-unknown-column');
+  const product = sqlVerifyViolations(
+    [{ path: 'libs/spaces-shared-ts/src/read.ts', text: query }],
+    { catalog: tables, read: () => null }
+  );
+  expect(product.join('\n')).toContain('sql-unknown-column');
+  const host = `import sql from '@pkgs/sql-root-shared-ts/sql';
+    export const q = sql\`SELECT host_id FROM spaces WHERE id = \${'s'}\`;
+  `;
+  const kept = sqlVerifyViolations(
+    [
+      { path: 'pkgs/sync-engine-harness-ts/src/schema.ts', text: schema },
+      {
+        path: 'pkgs/sync-engine-harness-ts/src/membership-query.ts',
+        text: host,
+      },
+    ],
+    { catalog: tables, read: () => null }
+  );
+  expect(kept.join('\n')).not.toContain('sql-unknown-column');
+});
+
+test('a value and null in one interpolation stay a parameter', () => {
+  const text = `${SQL_IMPORT}const name = 'ada';
+    export const q = sql\`SELECT id FROM books WHERE title = \${name} OR title = \${name === 'ada' ? name : null}\`;
+  `;
+  expect(rules(text)).not.toContain('sql-opaque-fragment');
+});
+
+test('nondeterministic SQL stays banned outside engine fixtures', () => {
+  const text = `${SQL_IMPORT}export const q = sql\`SELECT now()\`;\n`;
+  expect(rules(text)).toContain('sql-nondeterministic');
+  expect(
+    rules(text, catalog(), 'pkgs/sql-client-postgres-server-ts/src/clock.ts')
+  ).toContain('sql-nondeterministic');
+  expect(
+    rules(
+      text,
+      catalog(),
+      'pkgs/sql-client-postgres-server-ts/tests/clock.test.ts'
+    )
+  ).not.toContain('sql-nondeterministic');
+});
+
+test('a fixture probe with no FROM is not a schema column', () => {
+  const text = `import sql from '@pkgs/sql-root-shared-ts/sql';
+    export const q = sql\`SELECT fail\`;
+  `;
+  expect(rules(text)).toContain('sql-unknown-column');
+  expect(
+    rules(
+      text,
+      catalog(),
+      'pkgs/sql-client-postgres-shared-ts/tests/probe.test.ts'
+    )
+  ).not.toContain('sql-unknown-column');
 });
 
 test('engine-boundary raw SQL is accounted and fixture tables are allowed there', () => {
@@ -268,14 +427,29 @@ test('schema changes change the diagnostic for the same statement', () => {
   const text = `${SQL_IMPORT}export const q = sql\`SELECT title FROM books\`;\n`;
   expect(rules(text)).not.toContain('sql-unknown-column');
   const withoutTitle = catalog([
-    ['books', table([['id', 'text'], ['pages', 'integer']])],
+    [
+      'books',
+      table([
+        ['id', 'text'],
+        ['pages', 'integer'],
+      ]),
+    ],
   ]);
   expect(rules(text, withoutTitle)).toContain('sql-unknown-column');
 });
 
 test('unknown functions, ambiguous columns, missing joins, and retired columns are rejected', () => {
   const retired = catalog([
-    ['books', table([['id', 'text'], ['title', 'text']], [['isbn', 'text']])],
+    [
+      'books',
+      table(
+        [
+          ['id', 'text'],
+          ['title', 'text'],
+        ],
+        [['isbn', 'text']]
+      ),
+    ],
   ]);
   const found = rules(
     `${SQL_IMPORT}
@@ -290,6 +464,43 @@ test('unknown functions, ambiguous columns, missing joins, and retired columns a
   expect(found).toContain('sql-ambiguous-column');
   expect(found).toContain('sql-missing-join');
   expect(found).toContain('sql-retired-column');
+});
+
+test('an interpolated subquery does not invent a schema column', () => {
+  const text = `import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+    import sql from '@pkgs/sql-root-shared-ts/sql';
+    export function wrap(query: Sql<unknown>) {
+      return sql\`SELECT *, deleted_at FROM (\${query}) AS _sync_q\`;
+    }
+  `;
+  const found = rules(text);
+  expect(found).not.toContain('sql-unproven-column');
+  expect(found).not.toContain('sql-unknown-column');
+  const mixed = `import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+    import sql from '@pkgs/sql-root-shared-ts/sql';
+    export function wrap(query: Sql<unknown>) {
+      return sql\`SELECT title FROM books, (\${query}) AS q\`;
+    }
+  `;
+  expect(rules(mixed)).toContain('sql-unproven-column');
+});
+
+test('a listed subquery projection rejects columns it does not output', () => {
+  const known = `${SQL_IMPORT}export const q = sql\`SELECT id FROM (SELECT id FROM books) AS q\`;\n`;
+  expect(rules(known)).not.toContain('sql-unknown-column');
+  expect(rules(known)).not.toContain('sql-unproven-column');
+  const missing = `${SQL_IMPORT}export const q = sql\`SELECT deleted_at FROM (SELECT id FROM books) AS q\`;\n`;
+  expect(rules(missing)).toContain('sql-unknown-column');
+  const star = `${SQL_IMPORT}export const q = sql\`SELECT deleted_at FROM (SELECT * FROM books) AS q\`;\n`;
+  expect(rules(star)).toContain('sql-unproven-column');
+  expect(
+    rules(`${SQL_IMPORT}export const q = sql\`SELECT missing FROM books\`;\n`)
+  ).toContain('sql-unknown-column');
+  expect(
+    rules(
+      `${SQL_IMPORT}export const q = sql\`SELECT id FROM books LIMIT 10\`;\n`
+    )
+  ).toContain('sql-unordered-limit');
 });
 
 test('direct Sql construction and a direct driver import are rejected', () => {
@@ -309,10 +520,14 @@ test('identical statement text is parsed once', () => {
 });
 
 test('catalog globs cover every production defineTable file', () => {
-  const listed = spawnSync('git', ['grep', '-l', 'defineTable(', '--', '*.ts'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
+  const listed = spawnSync(
+    'git',
+    ['grep', '-l', 'defineTable(', '--', '*.ts'],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    }
+  );
   expect(listed.status === 0 || listed.status === 1).toBe(true);
   const turbo = readFileSync(`${REPO_ROOT}/turbo.json`, 'utf8');
   const missed: string[] = [];

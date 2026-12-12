@@ -37,7 +37,7 @@ async function seedSolvedLine(db: SqlClient, puzzleId: string): Promise<void> {
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`alice|${puzzleId}|moved|${String(index)}`}, ${'alice'},
         ${puzzleId}, ${1500}, ${'moved'}, ${index * 2 + 1}, ${uci},

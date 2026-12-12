@@ -58,6 +58,8 @@ const ENGINE_PREFIXES = [
   'libs/game-session-harness-ts/src/private-setup-observation.ts',
   'libs/app-root-server-ts/tests/scheduled-outbox-round-postgres.test.ts',
   'libs/app-root-server-ts/tests/outbox-service-targets.test.ts',
+  'libs/game-puzzle-shared-ts/tests/next-puzzle-selection.test.ts',
+  'libs/runtime-server-ts/tests/mockingbird-reconcile.contract.test.ts',
 ] as const;
 
 export function isEngineSqlPath(path: string): boolean {

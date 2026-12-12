@@ -169,7 +169,8 @@ export class IdentityRepository {
   async remove(userId: string, provider: SignInMethodId): Promise<void> {
     await this.db.run(sql`
       DELETE FROM idp_accounts
-      WHERE user_id = ${userId} AND provider = ${provider}
+      WHERE idp_accounts.user_id = ${userId}
+        AND idp_accounts.provider = ${provider}
     `);
   }
 
@@ -179,7 +180,8 @@ export class IdentityRepository {
   ): Promise<void> {
     await this.db.run(sql`
       DELETE FROM idp_accounts
-      WHERE provider = ${provider} AND provider_user_id = ${providerUserId}
+      WHERE idp_accounts.provider = ${provider}
+        AND idp_accounts.provider_user_id = ${providerUserId}
     `);
   }
 

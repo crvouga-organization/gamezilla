@@ -75,8 +75,8 @@ function attemptRows(
 ) {
   return db.query(sql<PuzzleInteractionRow>`
     SELECT puzzle_id AS puzzleId, puzzle_rating AS puzzleRating,
-      kind, solve_idx AS solveIdx, uci, correct, at
-    FROM chess_puzzle_interactions ORDER BY at ASC, id ASC
+      kind, solve_idx AS solveIdx, uci, correct, "at"
+    FROM chess_puzzle_interactions ORDER BY "at" ASC, id ASC
   `);
 }
 

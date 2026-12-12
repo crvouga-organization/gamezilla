@@ -51,7 +51,7 @@ async function seedGames(db: SqlClient): Promise<void> {
       .map(([id, createdAt]) => [id, id, ACTOR, createdAt]);
     await db.run(sql`
       INSERT INTO chess_multiplayer_games (id, match_id, white_id, created_at)
-      VALUES ${bulk(batch)}
+      VALUES ${bulk(batch.map((row) => [row[0], row[1], row[2], row[3]]))}
     `);
   }
 }

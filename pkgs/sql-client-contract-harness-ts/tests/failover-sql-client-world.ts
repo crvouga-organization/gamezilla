@@ -8,15 +8,15 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export type Row = { k: string; v: string };
 
-export const READ_ALL = sql<Row>`SELECT k, v FROM kv ORDER BY k`;
-const CREATE = sql`CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)`;
+export const READ_ALL = sql<Row>`SELECT k, v FROM client_kv ORDER BY k`;
+const CREATE = sql`CREATE TABLE client_kv (k TEXT PRIMARY KEY, v TEXT)`;
 
 export async function createSchema(client: SqlClient): Promise<void> {
   await client.run(CREATE);
 }
 
 export function insert(k: string, v: string) {
-  return sql`INSERT INTO kv (k, v) VALUES (${k}, ${v})`;
+  return sql`INSERT INTO client_kv (k, v) VALUES (${k}, ${v})`;
 }
 
 export function manualTimers() {

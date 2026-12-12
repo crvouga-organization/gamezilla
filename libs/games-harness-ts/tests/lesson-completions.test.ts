@@ -10,7 +10,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { bootMigratedHarnessSqlite } from '@pkgs/sql-client-root-harness-ts/boot-harness-sqlite';
-import sql, { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 async function openCompletionStore() {
   const { handle } = await bootMigratedHarnessSqlite({
@@ -49,7 +49,7 @@ function lessonDb(handle: CompletionStore) {
   return {
     query: (statement: Sql<unknown>) =>
       handle.sqlClient.query(
-        new Sql<Record<string, unknown>>(statement.strings, statement.values)
+        retypeSql<Record<string, unknown>>(statement)
       ),
   };
 }

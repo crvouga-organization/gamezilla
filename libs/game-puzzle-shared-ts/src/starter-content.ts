@@ -114,11 +114,23 @@ async function publishPack(
     iso,
     iso,
     null,
-  ]);
+  ] as const);
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`INSERT INTO puzzle_content_pack_items
       (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position, created_at, updated_at, deleted_at)
-      VALUES ${bulk(chunk)}
+      VALUES ${bulk(
+        chunk.map((row) => [
+          row[0],
+          row[1],
+          row[2],
+          row[3],
+          row[4],
+          row[5],
+          row[6],
+          row[7],
+          row[8],
+        ])
+      )}
       ON CONFLICT (id) DO NOTHING`);
   });
 }

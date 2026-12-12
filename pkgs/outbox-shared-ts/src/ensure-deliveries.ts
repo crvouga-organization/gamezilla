@@ -1,6 +1,6 @@
 import { retryConflictingTransaction } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk, empty, join } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { type ClaimRow, leaseDueDeliveries } from './delivery-claim';
 import type { DrainOutboxDeps, ObserveOutboxPhase } from './drain';
@@ -20,22 +20,43 @@ type ReconcileScope = Pick<
   'clock' | 'registry' | 'eventIds' | 'causationIds' | 'reconcileSinceMs'
 >;
 
+export type OutboxScopeKind = 'window' | 'events' | 'causation' | 'both';
+
+export function outboxScopeKind(
+  eventIds: readonly string[] | undefined,
+  causationIds: readonly string[] | undefined
+): OutboxScopeKind {
+  if (eventIds === undefined && causationIds === undefined) return 'window';
+  if (eventIds !== undefined && causationIds !== undefined) return 'both';
+  if (eventIds !== undefined) return 'events';
+  return 'causation';
+}
+
+export function outboxScopePredicate(
+  eventIds: readonly string[],
+  causationIds: readonly string[],
+  sinceIso: string,
+  kind: OutboxScopeKind
+) {
+  const events =
+    kind === 'events' || kind === 'both' ? eventIds.length > 0 : false;
+  const causes = kind === 'causation' || kind === 'both';
+  return sql`${kind === 'window' ? sql`AND e.created_at >= ${sinceIso}` : empty}${events ? sql`AND e.id IN (${join(eventIds)})` : empty}${causes ? sql`AND e.causation_id IN (${join(causationIds)})` : empty}`;
+}
+
 export function reconciledEvents(scope: ReconcileScope) {
-  const scoped = [
-    scope.eventIds !== undefined && scope.eventIds.length > 0
-      ? sql`AND e.id IN (${join(scope.eventIds)})`
-      : sql``,
-    scope.causationIds === undefined
-      ? sql``
-      : sql`AND e.causation_id IN (${join(scope.causationIds)})`,
-  ];
-  if (scope.eventIds !== undefined || scope.causationIds !== undefined)
-    return join(scoped, ' ');
-  const since = new Date(
+  const eventIds: readonly string[] = scope.eventIds ?? [];
+  const causationIds: readonly string[] = scope.causationIds ?? [];
+  const sinceIso = new Date(
     scope.reconcileSinceMs ??
       scope.clock.now() - OUTBOX_RECONCILIATION_WINDOW_MS
   ).toISOString();
-  return sql`AND e.created_at >= ${since}`;
+  return outboxScopePredicate(
+    eventIds,
+    causationIds,
+    sinceIso,
+    outboxScopeKind(scope.eventIds, scope.causationIds)
+  );
 }
 
 type RawDeliveryRow = {
@@ -119,30 +140,37 @@ export async function findMissingDeliveries(
   deps: ReconcileScope,
   limit = DELIVERIES_PER_CONSUMER_PER_PASS * deps.registry.all().length
 ): Promise<readonly DeliveryCandidate[]> {
-  const types = deps.registry.messageTypes();
+  const types: readonly string[] = deps.registry.messageTypes();
   if (types.length === 0 || limit <= 0) return [];
+  const eventIds: readonly string[] = deps.eventIds ?? [];
+  const causationIds: readonly string[] = deps.causationIds ?? [];
+  const sinceIso = new Date(
+    deps.reconcileSinceMs ?? deps.clock.now() - OUTBOX_RECONCILIATION_WINDOW_MS
+  ).toISOString();
   const nowIso = new Date(deps.clock.now()).toISOString();
   const rows = await db.query(sql<RawDeliveryRow>`
-    SELECT e.id AS event_id, e.type,
-           COALESCE(e.available_at, ${nowIso}) AS available_at,
+    WITH pending AS (
+      SELECT e.id, e.type, e.available_at
+        FROM outbox_events AS e
+       WHERE e.deleted_at IS NULL
+         AND e.type IN (${join(types)})
+         ${outboxScopePredicate(eventIds, causationIds, sinceIso, outboxScopeKind(deps.eventIds, deps.causationIds))}
+         AND (
+           SELECT COUNT(*)
+             FROM outbox_deliveries AS d
+            WHERE d.event_id = e.id
+              AND d.deleted_at IS NULL
+              AND (${matchingConsumerPredicate(deps.registry, types)})
+         ) < ${expectedCountCase(deps.registry, types)}
+       ORDER BY e.id
+       LIMIT ${limit}
+    )
+    SELECT pending.id AS event_id, pending.type,
+           COALESCE(pending.available_at, ${nowIso}) AS available_at,
            d.consumer_id AS existing_consumer_id
-      FROM (
-        SELECT e.id, e.type, e.available_at
-          FROM outbox_events e
-         WHERE e.deleted_at IS NULL
-           AND e.type IN (${join(types)})
-           ${reconciledEvents(deps)}
-           AND (
-             SELECT COUNT(*)
-               FROM outbox_deliveries d
-              WHERE d.event_id = e.id
-                AND d.deleted_at IS NULL
-                AND (${matchingConsumerPredicate(deps.registry, types)})
-           ) < ${expectedCountCase(deps.registry, types)}
-         LIMIT ${limit}
-      ) e
-      LEFT JOIN outbox_deliveries d
-        ON d.event_id = e.id
+      FROM pending
+      LEFT JOIN outbox_deliveries AS d
+        ON d.event_id = pending.id
        AND d.deleted_at IS NULL
   `);
   return groupMissingFromRows(rows, deps.registry, limit);
@@ -162,23 +190,24 @@ export async function insertDeliveries(
 ): Promise<void> {
   const nowIso = new Date(deps.clock.now()).toISOString();
   await runSqlChunks(candidates, 99, async (chunk) => {
-    const values = chunk.map((row) => [
-      deps.createId(),
-      row.event_id,
-      row.consumer_id,
-      0,
-      row.available_at,
-      null,
-      null,
-      nowIso,
-      nowIso,
-      null,
-    ]);
     await tx.run(sql`
       INSERT INTO outbox_deliveries (
         id, event_id, consumer_id, attempts, available_at, processed_at,
         last_error, created_at, updated_at, deleted_at
-      ) VALUES ${bulk(values)}
+      ) VALUES ${bulk(
+        chunk.map((row) => [
+          deps.createId(),
+          row.event_id,
+          row.consumer_id,
+          0,
+          row.available_at,
+          null,
+          null,
+          nowIso,
+          nowIso,
+          null,
+        ])
+      )}
       ON CONFLICT (event_id, consumer_id) DO NOTHING
     `);
   });

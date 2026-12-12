@@ -123,7 +123,7 @@ async function nameOfflineSyntheticUser(
       await db.query(
         sql<{
           id: string;
-        }>`SELECT id FROM population_users WHERE deleted_at IS NULL LIMIT 1000`
+        }>`SELECT id FROM population_users WHERE deleted_at IS NULL ORDER BY id ASC LIMIT 1000`
       )
     ).length;
     const desired = await desiredSyntheticPopulation(s);

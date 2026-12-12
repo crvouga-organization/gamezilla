@@ -32,9 +32,13 @@ export async function recordOptimisticOwnRows(
     markOptimisticPeerRowsPresent(tx);
     const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / 7));
     await runSqlChunks(unique, maxRows, async (chunk) => {
-      const data = chunk.map(
-        (id) =>
-          [
+      await tx.run(sql`
+        INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
+          id, table_name, row_id, mutation_id,
+          created_at, updated_at, deleted_at
+        )
+        VALUES ${bulk(
+          chunk.map((id) => [
             optimisticPeerRowId(table, id),
             table,
             id,
@@ -42,14 +46,8 @@ export async function recordOptimisticOwnRows(
             nowIso,
             nowIso,
             null,
-          ] as const
-      );
-      await tx.run(sql`
-        INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
-          id, table_name, row_id, mutation_id,
-          created_at, updated_at, deleted_at
-        )
-        VALUES ${bulk(data)}
+          ])
+        )}
         ON CONFLICT (table_name, row_id) DO UPDATE SET
           mutation_id = excluded.mutation_id,
           updated_at = excluded.updated_at,

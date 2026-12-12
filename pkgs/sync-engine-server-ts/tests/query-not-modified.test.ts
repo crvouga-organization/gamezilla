@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
@@ -202,15 +202,13 @@ async function booleansAndJsonHashAsStored() {
   const db = SqlClientImplMockingbirdSqlite.open();
   await db.connect();
   await db.run(
-    unsafe(
-      'CREATE TABLE profiles (id TEXT PRIMARY KEY, is_anon INTEGER, avatar_config TEXT, deleted_at TEXT)'
-    )
+    sql`CREATE TABLE profiles (id TEXT PRIMARY KEY, is_anon INTEGER, avatar_config TEXT, deleted_at TEXT)`
   );
   await db.run(
     sql`INSERT INTO profiles (id, is_anon, avatar_config, deleted_at) VALUES (${PROFILE_ID}, ${1}, ${JSON.stringify(AVATAR)}, ${null})`
   );
   await db.run(
-    unsafe('CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT)')
+    sql`CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT)`
   );
   await db.run(
     sql`INSERT INTO settings (id, value) VALUES (${'enabled'}, ${1}), (${'grace_ms'}, ${GRACE_MS})`

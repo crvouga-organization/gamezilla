@@ -8,7 +8,7 @@ import {
 } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 
 const ROWS = 2500;
 const CHUNK = 500;
@@ -17,13 +17,13 @@ async function insertEntryRows(sqlClient: PostgresSqlClient): Promise<void> {
   const chunkCount = Math.ceil(ROWS / CHUNK);
   for (let chunk = 0; chunk < chunkCount; chunk++) {
     const start = chunk * CHUNK;
-    const tuples = [];
-    for (let i = start; i < Math.min(start + CHUNK, ROWS); i++) {
-      const id = `r${String(i).padStart(4, '0')}`;
-      tuples.push(sql`(${id}, ${`label-${i}`})`);
-    }
+    const end = Math.min(start + CHUNK, ROWS);
+    const rows = Array.from({ length: end - start }, (_, offset) => {
+      const i = start + offset;
+      return [`r${String(i).padStart(4, '0')}`, `label-${i}`];
+    });
     await sqlClient.run(
-      sql`INSERT INTO entries (id, label) VALUES ${join(tuples, ', ')}`
+      sql`INSERT INTO entries (id, label) VALUES ${bulk(rows.map((row) => [row[0], row[1]]))}`
     );
   }
 }

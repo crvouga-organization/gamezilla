@@ -39,7 +39,7 @@ export const forgetPuzzleFileChecks = scenarioAction({
     const db = actorLocalSql(s, actor);
     if (db === null) return;
     await db.run(
-      sql`DELETE FROM sync_engine_query_snapshots WHERE query_name = ${catalogueSource.name}`
+      sql`DELETE FROM sync_engine_query_snapshots WHERE sync_engine_query_snapshots.query_name = ${catalogueSource.name}`
     );
   },
 });

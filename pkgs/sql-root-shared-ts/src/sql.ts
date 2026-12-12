@@ -411,6 +411,10 @@ assert.equals(empty.strings[0], '', 'empty string must be ""', {
   strings: empty.strings,
 });
 
+export function retypeSql<T>(statement: Sql<unknown>): Sql<T> {
+  return new Sql<T>(statement.strings, statement.values);
+}
+
 export default function sql<T>(
   strings: readonly string[],
   ...values: readonly RawValue[]

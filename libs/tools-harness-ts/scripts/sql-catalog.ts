@@ -36,7 +36,7 @@ const IMPLICIT: readonly [string, SqlColumnType][] = [
   ['deleted_at', 'timestamp'],
 ];
 
-const COLUMN_TYPES = new Set<string>([
+const COLUMN_TYPE_LIST = [
   'uuid',
   'text',
   'integer',
@@ -47,7 +47,14 @@ const COLUMN_TYPES = new Set<string>([
   'blob',
   'numeric',
   'date',
-]);
+] as const;
+
+function columnToken(value: string): SqlColumnType | null {
+  for (const token of COLUMN_TYPE_LIST) {
+    if (token === value) return token;
+  }
+  return null;
+}
 
 export const SQL_CATALOG_GLOBS = [
   'libs/*/src/**/*table*.ts',
@@ -95,14 +102,20 @@ function property(
 }
 
 function columnType(expr: ts.Expression, path: string): SqlColumnType {
-  const literal = stringLiteral(expr);
-  if (literal !== null && COLUMN_TYPES.has(literal)) return literal as SqlColumnType;
-  if (ts.isObjectLiteralExpression(expr)) {
-    const typeExpr = property(expr, 'type');
-    const nested = typeExpr === null ? null : stringLiteral(typeExpr);
-    if (nested !== null && COLUMN_TYPES.has(nested)) return nested as SqlColumnType;
-  }
+  const direct = columnToken(stringLiteral(expr) ?? '');
+  if (stringLiteral(expr) !== null && direct !== null) return direct;
+  const nested = nestedColumnType(expr);
+  if (nested !== null) return nested;
   throw new Error(`${path}: column type is not a schema token`);
+}
+
+function nestedColumnType(expr: ts.Expression): SqlColumnType | null {
+  if (!ts.isObjectLiteralExpression(expr)) return null;
+  const typeExpr = property(expr, 'type');
+  if (typeExpr === null) return null;
+  const nested = stringLiteral(typeExpr);
+  if (nested === null) return null;
+  return columnToken(nested);
 }
 
 function stringArray(expr: ts.Expression, path: string): string[] {
@@ -164,14 +177,18 @@ function tableFromObject(
     if (!ts.isPropertyAssignment(element))
       throw new Error(`${path}: column entries must be literals`);
     const column = propName(element.name);
-    if (column === null) throw new Error(`${path}: column name must be literal`);
+    if (column === null)
+      throw new Error(`${path}: column name must be literal`);
     columns.set(column, columnType(element.initializer, `${path}.${column}`));
   }
-  const indexExpr = property(object, 'indexes');
-  const uniqueExpr = property(object, 'uniqueIndexes');
-  const indexes = indexExpr === null ? [] : indexList(indexExpr, `${path}.indexes`);
-  const unique =
-    uniqueExpr === null ? [] : indexList(uniqueExpr, `${path}.uniqueIndexes`);
+  const indexes = optionalIndexes(
+    property(object, 'indexes'),
+    `${path}.indexes`
+  );
+  const unique = optionalIndexes(
+    property(object, 'uniqueIndexes'),
+    `${path}.uniqueIndexes`
+  );
   return {
     name,
     table: {
@@ -183,25 +200,200 @@ function tableFromObject(
   };
 }
 
-export function tablesInSource(path: string, text: string): SqlCatalog['tables'] {
+function optionalIndexes(expr: ts.Expression | null, path: string): string[][] {
+  if (expr === null) return [];
+  return indexList(expr, path);
+}
+
+function mergedColumns(
+  left: ReadonlyMap<string, SqlColumnType>,
+  right: ReadonlyMap<string, SqlColumnType>,
+  unionColumns: boolean
+): Map<string, SqlColumnType> {
+  const columns = new Map<string, SqlColumnType>();
+  for (const [name, type] of left) {
+    if (unionColumns || right.has(name)) columns.set(name, type);
+  }
+  if (!unionColumns) return columns;
+  for (const [name, type] of right) {
+    if (!columns.has(name)) columns.set(name, type);
+  }
+  return columns;
+}
+
+function combineTables(
+  left: SqlTable,
+  right: SqlTable,
+  unionColumns: boolean
+): SqlTable {
+  const columns = mergedColumns(left.columns, right.columns, unionColumns);
+  const retired = mergedColumns(left.retired, right.retired, unionColumns);
+  const rightKeys = new Set(right.uniqueKeys.map((key) => key.join('\0')));
+  return {
+    columns,
+    retired,
+    uniqueKeys: left.uniqueKeys.filter((key) => rightKeys.has(key.join('\0'))),
+    indexes: [],
+  };
+}
+
+function recordDefineTable(
+  node: ts.Node,
+  path: string,
+  tables: Map<string, SqlTable>
+): void {
+  if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
+  if (node.expression.text !== 'defineTable') return;
+  const argument = node.arguments[0];
+  if (argument === undefined || !ts.isObjectLiteralExpression(argument)) return;
+  try {
+    const defined = tableFromObject(argument, path);
+    const prior = tables.get(defined.name);
+    tables.set(
+      defined.name,
+      prior === undefined
+        ? defined.table
+        : combineTables(prior, defined.table, true)
+    );
+  } catch {
+    return;
+  }
+}
+
+const SYNTAX_WALK_LIMIT = 20_000;
+
+function pushSyntaxChildren(pending: ts.Node[], node: ts.Node): void {
+  const children: ts.Node[] = [];
+  ts.forEachChild(node, (child) => {
+    children.push(child);
+  });
+  for (let index = children.length - 1; index >= 0; index -= 1)
+    pending.push(children[index]);
+}
+
+function walkSyntax(
+  source: ts.SourceFile,
+  visit: (node: ts.Node) => void
+): void {
+  const pending: ts.Node[] = [source];
+  for (let steps = 0; steps < SYNTAX_WALK_LIMIT; steps += 1) {
+    const node = pending.pop();
+    if (node === undefined) return;
+    visit(node);
+    pushSyntaxChildren(pending, node);
+  }
+  throw new Error('syntax walk exceeded the analyzer walk limit');
+}
+
+export function fixtureTablesInSource(
+  path: string,
+  text: string
+): ReadonlyMap<string, SqlTable> {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const tables = new Map<string, SqlTable>();
-  const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'defineTable' &&
-      node.arguments[0] !== undefined &&
-      ts.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      const defined = tableFromObject(node.arguments[0], path);
-      if (tables.has(defined.name))
-        throw new Error(`${path}: duplicate table ${defined.name}`);
-      tables.set(defined.name, defined.table);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  walkSyntax(source, (node) => {
+    recordDefineTable(node, path, tables);
+  });
+  return tables;
+}
+
+function packageRoot(path: string): string {
+  const parts = path.split('/');
+  const head = parts[0] ?? path;
+  const name = parts[1];
+  if (name === undefined) return head;
+  if (head !== 'libs' && head !== 'pkgs' && head !== 'apps') return head;
+  return `${head}/${name}`;
+}
+
+function absorbTables(
+  into: Map<string, SqlTable>,
+  tables: ReadonlyMap<string, SqlTable>
+): void {
+  for (const [name, table] of tables) {
+    const prior = into.get(name);
+    into.set(
+      name,
+      prior === undefined ? table : combineTables(prior, table, true)
+    );
+  }
+}
+
+function collectFixtureTables(
+  sources: readonly { readonly path: string; readonly text: string }[],
+  fixture: (path: string) => boolean,
+  own: Map<string, ReadonlyMap<string, SqlTable>>,
+  packages: Map<string, Map<string, SqlTable>>
+): void {
+  for (const source of sources) {
+    if (!fixture(source.path)) continue;
+    const tables = fixtureTablesInSource(source.path, source.text);
+    if (tables.size === 0) continue;
+    own.set(source.path, tables);
+    const key = packageRoot(source.path);
+    const merged = packages.get(key) ?? new Map<string, SqlTable>();
+    absorbTables(merged, tables);
+    packages.set(key, merged);
+  }
+}
+
+function overlayFixtureFile(
+  path: string,
+  own: ReadonlyMap<string, ReadonlyMap<string, SqlTable>>,
+  packages: ReadonlyMap<string, Map<string, SqlTable>>,
+  defined: Map<string, ReadonlyMap<string, SqlTable>>
+): void {
+  const pkg = packages.get(packageRoot(path));
+  const file = own.get(path);
+  if (pkg === undefined && file === undefined) return;
+  const local = new Map(pkg ?? []);
+  if (file === undefined) {
+    defined.set(path, local);
+    return;
+  }
+  for (const [name, table] of file) local.set(name, table);
+  defined.set(path, local);
+}
+
+export function fixtureSchemaByPath(
+  sources: readonly { readonly path: string; readonly text: string }[],
+  fixture: (path: string) => boolean
+): ReadonlyMap<string, ReadonlyMap<string, SqlTable>> {
+  const own = new Map<string, ReadonlyMap<string, SqlTable>>();
+  const packages = new Map<string, Map<string, SqlTable>>();
+  collectFixtureTables(sources, fixture, own, packages);
+  const defined = new Map<string, ReadonlyMap<string, SqlTable>>();
+  for (const source of sources) {
+    if (!fixture(source.path)) continue;
+    overlayFixtureFile(source.path, own, packages, defined);
+  }
+  return defined;
+}
+
+function recordStrictTable(
+  node: ts.Node,
+  path: string,
+  tables: Map<string, SqlTable>
+): void {
+  if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
+  if (node.expression.text !== 'defineTable') return;
+  const argument = node.arguments[0];
+  if (argument === undefined || !ts.isObjectLiteralExpression(argument)) return;
+  const defined = tableFromObject(argument, path);
+  if (tables.has(defined.name))
+    throw new Error(`${path}: duplicate table ${defined.name}`);
+  tables.set(defined.name, defined.table);
+}
+
+export function tablesInSource(
+  path: string,
+  text: string
+): SqlCatalog['tables'] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const tables = new Map<string, SqlTable>();
+  walkSyntax(source, (node) => {
+    recordStrictTable(node, path, tables);
+  });
   return tables;
 }
 
@@ -237,10 +429,13 @@ function fingerprintOf(tables: ReadonlyMap<string, SqlTable>): string {
   return parts.join('\n');
 }
 
-let cached: SqlCatalog | null = null;
+function createCatalogCache(): { current: SqlCatalog | null } {
+  return { current: null };
+}
 
-export function loadSqlCatalog(): SqlCatalog {
-  if (cached !== null) return cached;
+const catalogCache = createCatalogCache();
+
+function readCatalogTables(): Map<string, SqlTable> {
   const tables = new Map<string, SqlTable>();
   for (const path of catalogFiles()) {
     const text = readFileSync(join(REPO_ROOT, path), 'utf8');
@@ -250,8 +445,14 @@ export function loadSqlCatalog(): SqlCatalog {
       tables.set(name, table);
     }
   }
-  cached = { tables, fingerprint: fingerprintOf(tables) };
-  return cached;
+  return tables;
+}
+
+export function loadSqlCatalog(): SqlCatalog {
+  if (catalogCache.current !== null) return catalogCache.current;
+  const tables = readCatalogTables();
+  catalogCache.current = { tables, fingerprint: fingerprintOf(tables) };
+  return catalogCache.current;
 }
 
 export function catalogCovers(path: string): boolean {

@@ -83,7 +83,17 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     });
     await runSqlChunks(closureRows, 50, async (chunk) => {
       await ctx.tx.run(
-        sql`INSERT INTO billing_account_closures (id, account_id, provider, subscription_id, customer_id, confirmed_at, cancellation_status) VALUES ${bulk(chunk.map((entry) => entry.values))} ON CONFLICT (provider, subscription_id) DO NOTHING`
+        sql`INSERT INTO billing_account_closures (id, account_id, provider, subscription_id, customer_id, confirmed_at, cancellation_status) VALUES ${bulk(
+          chunk.map((entry) => [
+            `${entry.row.provider}:${entry.row.provider_subscription_id}`,
+            ctx.env.actorId,
+            entry.row.provider,
+            entry.row.provider_subscription_id,
+            entry.customerId,
+            confirmedAt,
+            'pending',
+          ])
+        )} ON CONFLICT (provider, subscription_id) DO NOTHING`
       );
     });
     for (const { row, customerId } of closureRows) {

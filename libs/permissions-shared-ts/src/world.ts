@@ -75,14 +75,28 @@ async function insertMemberships(
     SEEDED_AT,
     SEEDED_AT,
     null,
-  ]);
+  ] as const);
   await runSqlChunks(values, 50, async (chunk) => {
     await db.run(sql`
       INSERT INTO billing_subscriptions (
         id, account_id, provider, provider_subscription_id, price_key,
         status, current_period_end, cancel_at_period_end,
         created_at, updated_at, deleted_at
-      ) VALUES ${bulk(chunk)}
+      ) VALUES ${bulk(
+        chunk.map((row) => [
+          row[0],
+          row[1],
+          row[2],
+          row[3],
+          row[4],
+          row[5],
+          row[6],
+          row[7],
+          row[8],
+          row[9],
+          row[10],
+        ])
+      )}
     `);
   });
 }

@@ -47,7 +47,7 @@ async function seedLedger(db: SqlClient): Promise<void> {
     await db.run(sql`
       INSERT INTO permissions_quota_ledger (
         id, owner_id, quota, idempotency_key, amount, consumed_at, policy_version
-      ) VALUES ${bulk(batch)}
+      ) VALUES ${bulk(batch.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6]]))}
     `);
   }
 }

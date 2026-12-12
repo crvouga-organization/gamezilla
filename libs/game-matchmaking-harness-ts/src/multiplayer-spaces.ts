@@ -41,7 +41,7 @@ export async function everInASpace(
     id: string;
   }>`SELECT s.id FROM spaces AS s
     LEFT JOIN spaces_users AS u ON u.space_id = s.id AND u.user_id = ${id}
-    WHERE s.host_member_id = ${id} OR u.id IS NOT NULL LIMIT 1`);
+    WHERE s.host_member_id = ${id} OR u.id IS NOT NULL ORDER BY s.id ASC, u.id ASC LIMIT 1`);
   return rows.length > 0;
 }
 

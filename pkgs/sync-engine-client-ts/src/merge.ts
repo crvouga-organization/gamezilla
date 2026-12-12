@@ -131,11 +131,10 @@ export async function touchScopeMeta(
 
   await tx.run(sql`
     INSERT INTO sync_engine_scope_meta (
-      rowid, id, scope_hash, last_active_at, last_checkpoint, last_hash,
+      id, scope_hash, last_active_at, last_checkpoint, last_hash,
       created_at, updated_at, deleted_at
     )
     VALUES (
-      (SELECT COALESCE(MAX(rowid), 0) + 1 FROM sync_engine_scope_meta),
       ${input.scopeHash},
       ${input.scopeHash},
       ${nowIso},
