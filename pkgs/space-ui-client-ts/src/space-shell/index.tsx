@@ -369,13 +369,15 @@ function WideActivityButton(props: ActivityFaceProps): JSX.Element {
 function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
   const { t } = useLingui();
   const cue = useUiCue();
+  const name = (): string =>
+    [t`Space activity`, props.activity?.text].filter(Boolean).join(': ');
   return (
     <button
       type="button"
       class={styles['activity']}
       data-open={props.activity == null ? 'false' : 'true'}
       data-tone={props.activity?.tone}
-      aria-label={t`Space activity`}
+      aria-label={name()}
       title={t`Space activity`}
       onClick={() => {
         cue('press');
