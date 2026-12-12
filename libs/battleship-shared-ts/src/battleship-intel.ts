@@ -53,7 +53,7 @@ export function sunkShipCells(
     hits.add(shot.cell);
     const ship = shot.ship;
     if (ship === undefined) continue;
-    const cells = sunkRun({ ...shot, ship }, hits, attributed);
+    const cells = shot.cells ?? sunkRun({ ...shot, ship }, hits, attributed);
     for (const cell of cells) attributed.add(cell);
     sunk.set(ship, cells);
   }

@@ -50,15 +50,6 @@ function shotCells(steps: readonly Step[], side: BattleshipSide): string[] {
     .filter((step) => step.mover === side)
     .map((step) => cellOf(step.action));
 }
-function isWhollyHit(
-  occupied: ReadonlyMap<string, string>,
-  ship: string,
-  hits: ReadonlySet<string>
-): boolean {
-  return [...occupied]
-    .filter(([, id]) => id === ship)
-    .every(([cell]) => hits.has(cell));
-}
 function expectedShot(
   cell: string,
   occupied: ReadonlyMap<string, string>,
@@ -66,8 +57,9 @@ function expectedShot(
 ): string {
   const ship = occupied.get(cell);
   if (ship === undefined) return `${cell}:miss`;
-  return isWhollyHit(occupied, ship, hits)
-    ? `${cell}:sunk:${ship}`
+  const cells = [...occupied].filter(([, id]) => id === ship).map(([at]) => at);
+  return cells.every((at) => hits.has(at))
+    ? `${cell}:sunk:${ship}:${cells.join('+')}`
     : `${cell}:hit`;
 }
 function assertPublicShots({ steps, fleets }: Game): void {
@@ -94,6 +86,17 @@ function moveLabels(
 ): string[] {
   return rules.moves(position, '', actions).map((move) => move.label);
 }
+function transformAction(action: string, moved: (cell: string) => string) {
+  const mirrored = action.replace(/[a-j](?:10|[1-9])/g, moved);
+  const [cell, outcome, ship, cells] = mirrored.split(':');
+  if (cells === undefined) return mirrored;
+  const bowToStern = cells.split('+').sort((a, b) => {
+    const first = point(a);
+    const second = point(b);
+    return first.r - second.r || first.c - second.c;
+  });
+  return `${cell}:${outcome}:${ship}:${bowToStern.join('+')}`;
+}
 function assertSymmetry(drawn: Drawn, name: string): void {
   const transform = present(TRANSFORMS[name], 'TRANSFORMS[name]');
   const moved = (cell: string) => token(transform(point(cell)));
@@ -114,9 +117,7 @@ function assertSymmetry(drawn: Drawn, name: string): void {
     drawn.plies
   );
   expect(mirrored.actions).toEqual(
-    original.actions.map((action) =>
-      action.replace(/^[a-j]\d+/, (cell) => moved(cell))
-    )
+    original.actions.map((action) => transformAction(action, moved))
   );
 }
 
