@@ -79,7 +79,7 @@ export class RollbackTimeline<S, I> {
   }
 
   presentTick(): number {
-    return this.base.tick + this.states.length - 1;
+    return this.base.tick + (this.states.length - 1);
   }
 
   confirmed(): S {
@@ -159,6 +159,7 @@ export class RollbackTimeline<S, I> {
     this.resolve();
     const limit = Math.min(
       tick,
+      Number.MAX_SAFE_INTEGER,
       this.base.tick + this.options.maxRollbackTicks
     );
     const from = this.presentTick();

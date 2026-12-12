@@ -1,11 +1,12 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok filesystem process environment
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 type Mutant = {
   readonly id: string;
+  readonly evidence: RegExp;
   readonly file: string;
   readonly find: string;
   readonly replace: string;
@@ -15,9 +16,19 @@ type Mutant = {
 const REPO = join(import.meta.dirname, '../../..');
 const PACKAGE = join(REPO, 'pkgs/sync-engine-harness-ts');
 
-const MUTANTS: readonly Mutant[] = [
+export const MUTANTS: readonly Mutant[] = [
+  {
+    id: 'checkpoint-monotonic-production-ids',
+    evidence: /checkpoint-monotonic-per-scope/,
+    file: 'pkgs/sync-engine-harness-ts/src/invariant-tracker.ts',
+    find: 'if (checkpoint === null || checkpoint.length === 0) continue;',
+    replace:
+      'if (checkpoint === null || checkpoint.length === 0 || isLegacyWallClockCheckpoint(checkpoint)) continue;',
+    test: 'tests/checkpoint-monotonic-scope.test.ts',
+  },
   {
     id: 'expired-credentials-wipe-queue',
+    evidence: /identity database wipe failed Cannot use a closed database/,
     file: 'pkgs/sync-engine-client-ts/src/create-local-sync-engine.ts',
     find: '  if (state.options.isAuthRevoked(error)) {\n    state.revokePromise',
     replace:
@@ -26,13 +37,15 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'duplicate-mutation-applied-again',
+    evidence: /applied [2-9]\d* times:/,
     file: 'pkgs/sync-engine-server-ts/src/replay-mutation.ts',
     find: 'return claimed.length > 0;',
     replace: 'return claimed.length >= 0;',
     test: 'tests/long-offline.property.test.ts',
   },
   {
-    id: 'offline-app-keeps-polling',
+    id: 'offline-refresh-never-settles',
+    evidence: /expect\(settled\)\.toBe\(true\)/,
     file: 'pkgs/sync-engine-client-ts/src/subscription-runtime.ts',
     find: 'return this.running && visible && this.foregrounded && online;',
     replace: 'return this.running && visible && this.foregrounded;',
@@ -40,8 +53,44 @@ const MUTANTS: readonly Mutant[] = [
   },
 ];
 
-function bunTest(testFile: string): number | null {
-  return spawnSync(
+function installMutation(id: string): void {
+  const mutant = MUTANTS.find((item) => item.id === id);
+  if (!mutant) throw new Error('Unknown mutation ' + id);
+  const target = join(REPO, mutant.file);
+  const source = readFileSync(target, 'utf8');
+  if (source.split(mutant.find).length !== 2)
+    throw new Error('Expected exactly one mutation site in ' + target);
+  Bun.plugin({
+    name: id,
+    setup(build) {
+      build.onLoad(
+        { filter: new RegExp(mutant.file.replaceAll('.', '[.]') + '$') },
+        ({ path }) => {
+          if (path !== target) throw new Error('Unexpected module ' + path);
+          process.stderr.write('Injected ' + id + '\n');
+          return {
+            loader: 'ts',
+            contents: source.replace(mutant.find, mutant.replace),
+          };
+        }
+      );
+    },
+  });
+}
+
+function detected(status: number | null, log: string, mutant: Mutant): boolean {
+  return (
+    status === 1 &&
+    log.includes('Injected ' + mutant.id + '\n') &&
+    mutant.evidence.test(log) &&
+    /^\(fail\) /m.test(log) &&
+    /expect\(|Counterexample:/.test(log) &&
+    !/timed out|Unhandled error/i.test(log)
+  );
+}
+
+function bunTest(testFile: string, mutant?: Mutant): void {
+  const result = spawnSync(
     process.execPath,
     [
       'test',
@@ -50,40 +99,45 @@ function bunTest(testFile: string): number | null {
       '--conditions=browser',
       '--conditions=development',
       '--preload',
+      import.meta.path,
+      '--preload',
       '@pkgs/bun-test-solid-client-ts/preload',
       testFile,
     ],
-    { cwd: PACKAGE, timeout: 600_000, stdio: 'ignore' }
-  ).status;
+    {
+      cwd: PACKAGE,
+      timeout: 600_000,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        SYNC_MUTANT: mutant?.id ?? '',
+        FC_SEED: '424242',
+        PBT_NUM_RUNS: '40',
+        PBT_RANDOM: '0',
+      },
+    }
+  );
+  const log = result.stderr ?? '';
+  if (result.error) throw result.error;
+  const clean = result.status === 0 && /[1-9]\d* pass\b/.test(log);
+  if (mutant === undefined ? clean : detected(result.status, log, mutant))
+    return;
+  throw new Error(
+    (mutant?.id ?? 'baseline') +
+      ' failed evidence check for ' +
+      testFile +
+      ' (' +
+      String(result.signal ?? result.status) +
+      ')\n' +
+      log.slice(-3000)
+  );
 }
 
-function survivors(): string[] {
-  const survived: string[] = [];
+const selected = process.env['SYNC_MUTANT'];
+if (import.meta.main) {
+  for (const file of new Set(MUTANTS.map((item) => item.test))) bunTest(file);
   for (const mutant of MUTANTS) {
-    const path = join(REPO, mutant.file);
-    const original = readFileSync(path, 'utf8');
-    if (!original.includes(mutant.find)) {
-      survived.push(`${mutant.id}: the mutation site moved; update the script`);
-      continue;
-    }
-    try {
-      writeFileSync(path, original.replace(mutant.find, mutant.replace));
-      if (bunTest(mutant.test) === 0) {
-        survived.push(`${mutant.id}: ${mutant.test} still passes`);
-      }
-    } finally {
-      writeFileSync(path, original);
-    }
+    bunTest(mutant.test, mutant);
+    process.stdout.write('killed  ' + mutant.id + '\n');
   }
-  return survived;
-}
-
-const survived = survivors();
-for (const mutant of MUTANTS) {
-  const alive = survived.some((line) => line.startsWith(`${mutant.id}:`));
-  process.stdout.write(`${alive ? 'SURVIVED' : 'killed  '} ${mutant.id}\n`);
-}
-if (survived.length > 0) {
-  console.error(survived.join('\n'));
-  process.exitCode = 1;
-}
+} else if (selected) installMutation(selected);

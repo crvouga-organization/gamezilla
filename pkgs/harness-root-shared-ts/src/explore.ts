@@ -1,13 +1,13 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { isMergeableArgs, isRecord, spreadableArgs } from './args-merge';
-import { disposeMonitors } from './checkpoint';
+import { disposeMonitors, transitionCoverage } from './checkpoint';
 import { isRuntimeDef } from './define-runtime';
 import type { CatalogAction } from './effect';
 import { errorText } from './error-text';
 import type { Gen } from './gen';
 import { randomActions } from './random-actions';
 import type { Recording, Step } from './recording';
-import { parseRecording, RECORDING_VERSION } from './recording';
+import { RECORDING_VERSION, toRepro } from './recording';
 import type {
   ActionSlice,
   RuntimeOption,
@@ -221,7 +221,8 @@ async function concludeEpisode<S, Args>(
       error: disposeError,
     });
   }
-  if (walk.violations.length === 0) return 'ok';
+  if (walk.violations.length === 0)
+    return endViolations.length || disposeError !== undefined ? 'fail' : 'ok';
   await recordWalkViolation(input, walk);
   return 'fail';
 }
@@ -280,12 +281,23 @@ async function scriptEpisode<S, Args>(
   }
 }
 
+function validateBudget(episodes: number, steps: number): void {
+  if (
+    !Number.isSafeInteger(episodes) ||
+    episodes < 1 ||
+    !Number.isSafeInteger(steps) ||
+    steps < 1
+  )
+    throw new RangeError('explore needs positive integer episodes and steps');
+}
+
 export async function explore<S, Args = void>(
   system: System<S, Args>,
   opts: ExploreOptions<S, Args> = {}
 ): Promise<Report> {
   const episodes = opts.episodes ?? 20;
   const steps = opts.steps ?? 40;
+  validateBudget(episodes, steps);
   const seed = opts.seed ?? DEFAULT_CAMPAIGN_SEED;
   const rng = createRng(seed);
   const runtimeName = resolveRuntimeName(system, opts.runtime);
@@ -295,14 +307,16 @@ export async function explore<S, Args = void>(
   const acc: EpisodeAcc = {
     failures: [],
     obligationMisses: new Map(),
-    allActions: {},
+    allActions: Object.create(null),
     allStates: new Set(),
   };
   for (const p of properties) {
     acc.obligationMisses.set(p.name, 0);
   }
 
+  let completed = 0;
   for (let ep = 0; ep < episodes; ep++) {
+    completed += 1;
     const epSeed = Math.floor(rng.next() * 1_000_000_000);
     const status = await scriptEpisode({
       system,
@@ -319,12 +333,12 @@ export async function explore<S, Args = void>(
   }
 
   const vacuity = [...acc.obligationMisses.entries()]
-    .filter(([, n]) => n === episodes)
+    .filter(([, n]) => n === completed)
     .map(([name]) => name);
 
   const report: Report = {
     ok: acc.failures.length === 0 && vacuity.length === 0,
-    episodes,
+    episodes: completed,
     failures: acc.failures,
     vacuity,
     coverage: { states: acc.allStates.size, actions: acc.allActions },
@@ -422,11 +436,12 @@ async function shrinkRepro<S>(
   return { ...repro, args: systemArgs, steps: shrunkSteps };
 }
 
-const PROPERTY_VIOLATION_PREFIX = /^PropertyViolation: ([^ ]+) at /;
+const PROPERTY_VIOLATION_PREFIX =
+  /^PropertyViolation: (.+?) at (?:\d+|dispose): /;
 
 function sameFailure(original: string, candidate: string): boolean {
   const property = PROPERTY_VIOLATION_PREFIX.exec(original)?.[1];
-  if (property === undefined) return true;
+  if (property === undefined) return candidate === original;
   return PROPERTY_VIOLATION_PREFIX.exec(candidate)?.[1] === property;
 }
 
@@ -447,21 +462,6 @@ export type ReplayOptions<S> = {
   readonly runtime?: RuntimeOption;
   readonly actions?: ActionSlice<S>;
 };
-
-function toRepro<S, Args>(
-  system: System<S, Args>,
-  input: Recording | RandomActionsReport | string
-): Recording {
-  if (typeof input === 'string') return parseRecording(input);
-  if ('version' in input) return input;
-  return {
-    version: RECORDING_VERSION,
-    seed: 0,
-    args: input.args,
-    steps: input.steps,
-    meta: { system: system.name },
-  };
-}
 
 function replayFailure(repro: Recording, error: string): Failure {
   return {
@@ -493,6 +493,8 @@ export async function replay<S, Args = void>(
   opts: ReplayOptions<S> = {}
 ): Promise<Report> {
   const repro = toRepro(system, input);
+  if (repro.meta.system !== system.name)
+    throw new Error('replay: mismatched system ' + repro.meta.system);
   const actions =
     opts.actions === undefined
       ? getSystemRegistry(system).actions
@@ -503,7 +505,7 @@ export async function replay<S, Args = void>(
   );
 
   const handle = await openRun(system, {
-    seed: repro.seed,
+    seed: repro.meta.bigintSeed ? BigInt(repro.seed) : repro.seed,
     runtime,
     args: repro.args ?? undefined,
   });
@@ -521,11 +523,12 @@ export async function replay<S, Args = void>(
     failures.push(replayFailure(repro, disposeError));
   }
 
+  const coverage = transitionCoverage(handle.internal.transitions);
   return {
     ok: failures.length === 0,
     episodes: 1,
     failures,
     vacuity: [],
-    coverage: { states: 0, actions: {} },
+    coverage: { states: coverage.states.size, actions: coverage.actions },
   };
 }

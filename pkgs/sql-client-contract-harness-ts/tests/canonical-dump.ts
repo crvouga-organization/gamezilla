@@ -129,7 +129,7 @@ export function canonicalizeRow(
     readonly type: LogicalColumnType;
   }[]
 ): Record<string, SqlDumpValue> {
-  const out: Record<string, SqlDumpValue> = {};
+  const out: Record<string, SqlDumpValue> = Object.create(null);
   for (const col of columns) {
     out[col.name] = canonicalizeCell(row[col.name], col.type);
   }
@@ -173,7 +173,7 @@ function scalarOrContainerSlots(slot: SortSlot): SortSlot[] {
       },
     }));
   }
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   assign(out);
   const keys = Object.keys(source).sort();
   for (const key of keys) out[key] = undefined;

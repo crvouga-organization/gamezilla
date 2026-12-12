@@ -1,5 +1,6 @@
 import type { Awaitable } from './awaitable';
 import { buildRegistry } from './build-registry';
+import type { Observer } from './checkpoint';
 import type { RuntimeDef } from './define-runtime';
 import type { CatalogAction, CatalogProperty } from './effect';
 import { SYSTEM_TAG } from './effect';
@@ -27,6 +28,7 @@ export function defineSystem<S, Args = void>(def: {
   readonly args?: Args;
   readonly sample?: () => Gen<Args>;
   readonly runtimes: readonly RuntimeDef[];
+  readonly observe?: Observer<S>;
   readonly actions?: readonly CatalogAction<S>[];
   readonly properties?: readonly CatalogProperty<S>[];
 }): System<S, Args> {
@@ -43,6 +45,7 @@ export function defineSystem<S, Args = void>(def: {
     [SYSTEM_TAG]: true as const,
     name: def.name,
     create: def.create,
+    observe: def.observe,
     args: def.args,
     sample: def.sample,
     async run(opts: RunOptions<S, Args>): Promise<Run<S>> {

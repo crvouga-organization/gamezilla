@@ -1,4 +1,5 @@
 import type { Awaitable } from './awaitable';
+import type { Observer } from './checkpoint';
 import type { RuntimeDef } from './define-runtime';
 import { isRuntimeDef } from './define-runtime';
 import type { CatalogAction, CatalogProperty, SYSTEM_TAG } from './effect';
@@ -26,6 +27,7 @@ export type SystemCore<S, Args = void> = {
   readonly [SYSTEM_TAG]: true;
   readonly name: string;
   readonly create: SystemCreate<S, Args>;
+  readonly observe: Observer<S> | undefined;
   readonly args: Args | undefined;
   readonly sample: (() => Gen<Args>) | undefined;
 };
@@ -96,8 +98,8 @@ export type ResolvedRuntime = {
   readonly runtime: Runtime<Ports>;
 };
 
-export async function resolveRuntime(
-  system: SystemCore<unknown, unknown>,
+export async function resolveRuntime<S>(
+  system: SystemCore<S, unknown>,
   runtime: RuntimeOption | undefined
 ): Promise<ResolvedRuntime> {
   if (isRuntimeDef(runtime)) {

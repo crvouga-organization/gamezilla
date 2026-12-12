@@ -37,7 +37,7 @@ function expandObject(
   frame: JsonFrame,
   source: Record<string, unknown>
 ): JsonFrame[] {
-  const out: Record<string, JsonValue> = {};
+  const out: Record<string, JsonValue> = Object.create(null);
   frame.place(out);
   return Object.keys(source)
     .sort()
@@ -103,7 +103,7 @@ export function assertJsonValue(value: unknown, path = 'value'): JsonValue {
 
 function sortedObjectReplacer(_key: string, value: unknown): unknown {
   if (!isPlainObject(value)) return value;
-  const sorted: Record<string, unknown> = {};
+  const sorted: Record<string, unknown> = Object.create(null);
   for (const key of Object.keys(value).sort()) {
     sorted[key] = value[key];
   }

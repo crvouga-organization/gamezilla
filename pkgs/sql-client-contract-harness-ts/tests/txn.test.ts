@@ -2,9 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { canonicalizeRows, stableJson } from './canonical-dump';
 import { forEachBackendSample } from './for-each-backend';
 import {
   arbRowForTable,
+  boundRowValues,
   type RowValues,
   renderCreateTable,
   renderInsert,
@@ -42,27 +44,37 @@ async function checkRollbackAndCommit({
   await forEachBackendSample(ALWAYS_FACTORIES, schema, async (backend) => {
     await backend.client.run(renderCreateTable(backend.dialect, table));
     await backend.client.run(renderInsert(table, keep));
-    try {
-      await backend.client.transaction(async (tx) => {
+    const expected = (rows: RowValues[]) =>
+      stableJson(
+        canonicalizeRows(
+          rows.map((row) => boundRowValues(table, row)),
+          table.columns
+        )
+      );
+    const rollback = new Error('rollback');
+    await expect(
+      backend.client.transaction(async (tx) => {
         await tx.run(renderInsert(table, rolled));
-        throw new Error('rollback');
-      });
-    } catch (err: unknown) {
-      if (!(err instanceof Error) || err.message !== 'rollback') {
-        throw err;
-      }
-    }
+        throw rollback;
+      })
+    ).rejects.toBe(rollback);
     const afterRollback = await backend.client.query(renderSelectAll(table));
     assertWireSafeRows(afterRollback, `${backend.name}:rollback`);
-    expect(afterRollback.length).toBe(1);
-    expect(String(afterRollback[0]?.['id'])).toBe(String(keep['id']));
+    expect(stableJson(canonicalizeRows(afterRollback, table.columns))).toBe(
+      expected([keep])
+    );
 
     await backend.client.transaction(async (tx) => {
       await tx.run(renderInsert(table, rolled));
     });
     const afterCommit = await backend.client.query(renderSelectAll(table));
     assertWireSafeRows(afterCommit, `${backend.name}:commit`);
-    expect(afterCommit.length).toBe(2);
+    const ordered = [keep, rolled].sort((a, b) =>
+      String(a['id']) < String(b['id']) ? -1 : 1
+    );
+    expect(stableJson(canonicalizeRows(afterCommit, table.columns))).toBe(
+      expected(ordered)
+    );
   });
 }
 

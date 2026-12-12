@@ -240,3 +240,33 @@ describe('testScriptViolations: disabled files and orphans', () => {
     );
   });
 });
+
+test('a file filter cannot hide a focused invocation', () => {
+  for (const flag of ['--only', '--test-name-pattern=one', '-t one']) {
+    expect(
+      testScriptViolations({
+        scripts: { test: 'bun test tests ' + flag },
+        files: ['tests/a.test.ts'],
+      }).join()
+    ).toContain('filters individual tests');
+  }
+});
+
+test('each scheduled shard runs a different part of exactly the same suite', () => {
+  const scripts = {
+    test: 'bun test --shard=1/3 tests',
+    'test:unit:1': 'bun test --shard=2/3 tests',
+    'test:unit:2': 'bun test --shard=3/3 tests',
+  };
+  const files = ['tests/a.test.ts', 'tests/b.test.ts'];
+  expect(testScriptViolations({ scripts, files })).toEqual([]);
+  for (const broken of [
+    { test: scripts.test },
+    { ...scripts, 'test:unit:1': scripts.test },
+    { ...scripts, 'test:unit:2': scripts['test:unit:2'] + '/a.test.ts' },
+  ]) {
+    expect(testScriptViolations({ scripts: broken, files }).join()).toContain(
+      'Unit shards'
+    );
+  }
+});

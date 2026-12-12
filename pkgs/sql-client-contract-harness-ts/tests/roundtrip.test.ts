@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { encodeSqlDumpCell } from '@pkgs/sql-client-root-shared-ts/cell-codec';
 import fc from 'fast-check';
 import { canonicalizeRows, stableJson } from './canonical-dump';
 import { forEachBackendSample } from './for-each-backend';
@@ -37,6 +38,10 @@ async function checkRoundtrip({
   table,
   row,
 }: RoundtripCase): Promise<void> {
+  const expected = stableJson(
+    canonicalizeRows([boundRowValues(table, row)], table.columns)
+  );
+  const checked: string[] = [];
   await forEachBackendSample(ALWAYS_FACTORIES, schema, async (backend) => {
     await backend.client.run(renderCreateTable(backend.dialect, table));
     await backend.client.run(renderInsert(table, row));
@@ -44,12 +49,16 @@ async function checkRoundtrip({
     assertWireSafeRows(rows, `${backend.name}:roundtrip`);
     expect(rows.length).toBe(1);
     const got = canonicalizeRows(rows, table.columns);
-    const expected = canonicalizeRows(
-      [boundRowValues(table, row)],
-      table.columns
-    );
-    expect(stableJson(got)).toBe(stableJson(expected));
+    expect(stableJson(got), backend.name).toBe(expected);
+    checked.push(backend.kind);
   });
+  expect(checked).toEqual(
+    expect.arrayContaining([
+      'bun-sqlite',
+      'mockingbird-sqlite',
+      'mockingbird-postgres',
+    ])
+  );
 }
 
 describe('roundtrip', () => {
@@ -70,11 +79,20 @@ describe('roundtrip', () => {
 });
 
 describe('roundtrip.pbt', () => {
-  test('insert then select matches canonical dump of bound row', async () => {
+  test('SQLite and both emulators agree with the expected bound row', async () => {
     await assertProperty(
       'roundtrip insert/select',
       fc.asyncProperty(arbSchemaAndRow(), checkRoundtrip),
-      { numRuns: 25 }
+      { numRuns: 40 }
     );
   }, 180_000);
+});
+
+test('the dump encoder and comparison oracle preserve special JSON members', () => {
+  const text = '{"__proto__":{"owner":"alice"},"constructor":null}';
+  const input: unknown = JSON.parse(text);
+  const encoded = encodeSqlDumpCell(input);
+  expect(JSON.stringify(encoded)).toBe(text);
+  expect(Object.getPrototypeOf(Object(encoded))).toBe(Object.prototype);
+  expect(stableJson(input)).toBe(text);
 });

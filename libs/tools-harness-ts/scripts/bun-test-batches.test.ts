@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   batchArguments,
-  missingTestPackages,
+  missingTestResults,
   testBatches,
 } from './bun-test-batches';
 import { jsonField, jsonRecordField } from './json-fields';
@@ -50,13 +50,6 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   expect(() =>
     batchArguments([clock, plain('../outside')], 'out.xml')
   ).toThrow();
-});
-
-test('a green process cannot hide a missing package', () => {
-  const xml =
-    '<testsuites><testsuite file="pkgs/clock-shared-ts/tests/clock.test.ts"><testcase name="ticks"/></testsuite></testsuites>';
-  expect(missingTestPackages([clock, equal], xml)).toEqual([equal.directory]);
-  expect(missingTestPackages([clock, equal], '')).toHaveLength(2);
 });
 
 test('batch membership retains every original task hash through the shard handoff', () => {
@@ -143,9 +136,9 @@ test('shared Bun runs both packages in one PID, isolates globals and propagates 
     }
     const result = run();
     expect(result.exitCode).toBe(0);
-    expect(missingTestPackages(packages, readFileSync(report, 'utf8'))).toEqual(
-      []
-    );
+    expect(
+      missingTestResults(packages, readFileSync(report, 'utf8'), cwd)
+    ).toEqual([]);
     for (const item of packages)
       expect(readFileSync(join(cwd, item.directory, 'tests/pid'), 'utf8')).toBe(
         String(result.pid)
@@ -154,7 +147,22 @@ test('shared Bun runs both packages in one PID, isolates globals and propagates 
       join(cwd, equal.directory, 'tests/fail.test.js'),
       "import {test} from 'bun:test';test('fails',()=>{throw Error('fail')})"
     );
+    const xml = readFileSync(report, 'utf8');
+    expect(missingTestResults(packages, xml, cwd)).toEqual([
+      equal.directory + '/tests/fail.test.js',
+    ]);
+    expect(missingTestResults(packages, '', cwd)).toHaveLength(3);
+    expect(() =>
+      missingTestResults(
+        packages,
+        '<testcase name="ignored"><skipped/></testcase>',
+        cwd
+      )
+    ).toThrow('skipped');
     expect(run().exitCode).toBe(1);
+    expect(() =>
+      missingTestResults(packages, readFileSync(report, 'utf8'), cwd)
+    ).toThrow('failed');
   } finally {
     removeTree(cwd);
   }

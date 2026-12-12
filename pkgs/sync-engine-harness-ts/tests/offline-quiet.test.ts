@@ -8,6 +8,22 @@ import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lif
 
 const DAY_MS = 86_400_000;
 
+async function expectOfflineRefresh(
+  refreshQueries: () => Promise<void>,
+  advance: (ms: number) => void
+) {
+  let settled = false;
+  const refresh = refreshQueries().then(() => {
+    settled = true;
+  });
+  for (let day = 0; day < 30; day += 1) {
+    advance(DAY_MS);
+    await Promise.resolve();
+  }
+  expect(settled).toBe(true);
+  await refresh;
+}
+
 test('an app the platform reports offline sends no queries for a month, then resumes on reconnect', async () => {
   // regression: sync-reconcile-tick-polls-while-offline
   const db = SqlClientImplBunSqlite.openMemory();
@@ -52,10 +68,7 @@ test('an app the platform reports offline sends no queries for a month, then res
     await engine.refreshQueries();
     control.setOnline(false);
     const sentBeforeLeaving = queriesSent;
-    for (let day = 0; day < 30; day += 1) {
-      time.clock.advance(DAY_MS);
-      await Promise.resolve();
-    }
+    await expectOfflineRefresh(engine.refreshQueries, time.clock.advance);
     expect(queriesSent).toBe(sentBeforeLeaving);
     control.setOnline(true);
     await engine.refreshQueries();

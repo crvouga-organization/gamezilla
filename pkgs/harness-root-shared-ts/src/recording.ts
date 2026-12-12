@@ -1,3 +1,4 @@
+import type { RandomActionsReport } from './run-types';
 export const RECORDING_VERSION = 6 as const;
 
 export type Step = {
@@ -8,6 +9,7 @@ export type Step = {
 export type RecordingMeta = {
   readonly system: string;
   readonly runtime?: string;
+  readonly bigintSeed?: true;
 };
 
 export type Recording = {
@@ -44,6 +46,7 @@ function isRecordingMeta(value: unknown): value is RecordingMeta {
     isObject(value) &&
     'system' in value &&
     typeof value.system === 'string' &&
+    (!('bigintSeed' in value) || value.bigintSeed === true) &&
     (!('runtime' in value) ||
       value.runtime === undefined ||
       typeof value.runtime === 'string')
@@ -93,5 +96,24 @@ export function parseRecording(raw: string | Recording): Recording {
 }
 
 export function stringifyRecording(repro: Recording): string {
-  return JSON.stringify(repro);
+  return JSON.stringify({ ...repro, args: repro.args ?? null });
+}
+
+export function toRepro(
+  system: { readonly name: string },
+  input: Recording | RandomActionsReport | string
+): Recording {
+  if (typeof input === 'string') return parseRecording(input);
+  if ('version' in input) return parseRecording(input);
+  return {
+    version: RECORDING_VERSION,
+    seed: typeof input.seed === 'bigint' ? String(input.seed) : input.seed,
+    args: input.args,
+    steps: input.steps,
+    meta: {
+      system: system.name,
+      runtime: input.runtime,
+      ...(typeof input.seed === 'bigint' ? { bigintSeed: true as const } : {}),
+    },
+  };
 }

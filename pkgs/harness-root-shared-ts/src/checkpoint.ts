@@ -1,5 +1,5 @@
 import type { CheckpointAction, Property } from './effect';
-import { memoRead, popMemoFrame, pushMemoFrame, snapshotMemo } from './memo';
+import { fingerprint } from './fingerprint';
 import type { Step } from './recording';
 
 export class PropertyViolation extends Error {
@@ -21,6 +21,8 @@ export type MonitorState<S> = {
   closed: boolean;
   checks: number;
 };
+
+export type Observer<S> = (surface: S) => Record<string, unknown>;
 
 export type Transition = {
   readonly t: number;
@@ -95,6 +97,7 @@ export async function disposeMonitors<S>(
 }
 
 export async function checkpoint<S>(args: {
+  readonly observe: Observer<S> | undefined;
   readonly actionName: string;
   readonly applyArgs: readonly unknown[];
   readonly act: (s: S, ...a: unknown[]) => unknown | Promise<unknown>;
@@ -103,31 +106,25 @@ export async function checkpoint<S>(args: {
   readonly monitors: MonitorState<S>[];
   readonly t: number;
 }): Promise<CheckpointResult> {
-  const before: Record<string, unknown> = {};
+  const before = args.observe?.(args.surface) ?? {};
   await args.act(args.surface, ...args.applyArgs);
   await args.waitForIdle();
-  pushMemoFrame();
-  try {
-    const violations = await resumeMonitors(
-      args.monitors,
-      args.surface,
-      args.t,
-      { name: args.actionName, args: args.applyArgs }
-    );
-    const after = snapshotMemo();
-    return {
-      transition: {
-        t: args.t,
-        before,
-        action: { name: args.actionName, args: args.applyArgs },
-        after,
-      },
-      step: { action: args.actionName, args: args.applyArgs },
-      violations,
-    };
-  } finally {
-    popMemoFrame();
-  }
+
+  const violations = await resumeMonitors(args.monitors, args.surface, args.t, {
+    name: args.actionName,
+    args: args.applyArgs,
+  });
+  const after = args.observe?.(args.surface) ?? {};
+  return {
+    transition: {
+      t: args.t,
+      before,
+      action: { name: args.actionName, args: args.applyArgs },
+      after,
+    },
+    step: { action: args.actionName, args: args.applyArgs },
+    violations,
+  };
 }
 
 export async function assertProperty<S>(
@@ -135,22 +132,22 @@ export async function assertProperty<S>(
   surface: S,
   step: number
 ): Promise<void> {
-  pushMemoFrame();
   try {
     const model = p.setup !== undefined ? await p.setup(surface) : undefined;
     await p.check(surface, model, null);
   } catch (e) {
     if (e instanceof PropertyViolation) throw e;
     throw new PropertyViolation(p.name, step, e);
-  } finally {
-    popMemoFrame();
   }
 }
 
-export async function observeRead<S, A extends unknown[], T>(
-  read: (s: S, ...args: A) => T | Promise<T>,
-  surface: S,
-  args: A
-): Promise<T> {
-  return memoRead(read, surface, args);
+export function transitionCoverage(transitions: readonly Transition[]) {
+  const states = new Set<string>();
+  const actions: Record<string, number> = Object.create(null);
+  for (const { action, before, after } of transitions) {
+    actions[action.name] = (actions[action.name] ?? 0) + 1;
+    if (Object.keys(before).length) states.add(fingerprint(before));
+    if (Object.keys(after).length) states.add(fingerprint(after));
+  }
+  return { states, actions };
 }

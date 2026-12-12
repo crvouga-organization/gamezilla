@@ -4,7 +4,7 @@ import { arbJsonValue } from '@pkgs/property-shared-ts/json';
 import fc from 'fast-check';
 
 function failingProperty() {
-  return fc.property(fc.nat(), (n) => n < 5);
+  return fc.property(fc.integer({ min: 5, max: 1000 }), (n) => n < 5);
 }
 
 type PbtVariable = 'PBT_NUM_RUNS' | 'PBT_RANDOM' | 'FC_SEED';
@@ -43,7 +43,7 @@ function samples(numRuns: number, seed?: number): number[] {
 }
 
 describe('assertProperty', () => {
-  test('uses the pinned seed by default and samples fresh seeds in random mode', () => {
+  test('uses the pinned seed by default and respects an explicit seed in random mode', () => {
     withPbtEnv(
       [
         ['FC_SEED', undefined],
@@ -59,7 +59,7 @@ describe('assertProperty', () => {
         ['PBT_RANDOM', '1'],
       ],
       () => {
-        expect(samples(10)).not.toEqual(samples(10));
+        expect(samples(10, 72)).toEqual(samples(10, 72));
       }
     );
   });
@@ -115,4 +115,29 @@ describe('assertProperty seed replay and failures', () => {
       })
     );
   });
+});
+
+test('invalid budgets and replay seeds fail before sampling', () => {
+  for (const value of ['-1', '0', '0.5', 'x', 'Infinity']) {
+    withPbtEnv([['PBT_NUM_RUNS', value]], () =>
+      expect(() => samples(2)).toThrow('PBT_NUM_RUNS')
+    );
+  }
+  for (const value of ['1.5', 'x', ' ', '2147483648']) {
+    withPbtEnv([['FC_SEED', value]], () =>
+      expect(() => samples(2)).toThrow('FC_SEED')
+    );
+  }
+  expect(() => samples(0)).toThrow('numRuns');
+});
+
+test('async failures retain the minimized input and replay settings', async () => {
+  await expect(
+    assertProperty(
+      'async defect',
+      fc.asyncProperty(fc.integer({ min: 5, max: 1000 }), async (n) => n < 5)
+    )
+  ).rejects.toThrow(
+    /async defect[\s\S]*FC_SEED=-?\d+ PBT_NUM_RUNS=\d+[\s\S]*Counterexample: \[5\]/
+  );
 });
