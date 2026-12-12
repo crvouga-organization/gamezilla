@@ -4,8 +4,9 @@ import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-conte
 import { GamesMainMenu } from '@libs/spaces-client-ts/games-main-menu';
 import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
 import {
-  SPACE_RECENT_ACTIONS_TEST_ID,
-  spaceRecentActionTestId,
+  SPACE_QUICK_ACTIONS_TEST_ID,
+  spaceQuickActions,
+  spaceQuickActionTestId,
 } from '@libs/spaces-client-ts/space-home-actions';
 import { SpaceHomeScreenView } from '@libs/spaces-client-ts/space-home-screen-view';
 import {
@@ -493,7 +494,46 @@ test('space home shows Quick actions for puzzles and matchmaking and launches th
   });
 });
 
-test('visiting a game action records it under Recent actions and persists across remounts', async () => {
+function quickActionKeys(
+  present: number,
+  history: readonly string[]
+): readonly string[] {
+  return spaceQuickActions(SAMPLE_GAMES, present, history, (name, kind) => ({
+    title: `${name} ${kind}`,
+    caption: kind,
+  })).map((action) => action.key);
+}
+
+// regression: space-home-too-many-action-lists
+test('quick actions are a few recommendations, one per game', () => {
+  expect(quickActionKeys(1, [])).toEqual([
+    'example-board:puzzle',
+    'example-race:matchmaking',
+    'example-puzzle:puzzle-library',
+  ]);
+  expect(
+    quickActionKeys(1, [
+      'example-board:vs-bot',
+      'example-board:matchmaking',
+      'example-board:vs-human',
+      'example-race:vs-bot',
+    ])
+  ).toEqual([
+    'example-board:vs-bot',
+    'example-race:vs-bot',
+    'example-puzzle:puzzle-library',
+  ]);
+});
+
+test('with others here, quick actions lead with something to play together', () => {
+  expect(quickActionKeys(2, ['example-puzzle:puzzle-library'])).toEqual([
+    'example-board:vs-human',
+    'example-race:vs-human',
+    'example-puzzle:puzzle-library',
+  ]);
+});
+
+test('a visited game action is recommended again after a remount', async () => {
   const kv = new KvImplInMemory();
   const first = await mountMenu({ kv });
 
@@ -510,23 +550,27 @@ test('visiting a game action records it under Recent actions and persists across
   fireEvent.click(screen.getByTestId('dummy-back-to-games'));
 
   await waitFor(() => {
-    expect(screen.getByText('Recent actions')).toBeTruthy();
+    expect(screen.getByText('Quick actions')).toBeTruthy();
   });
 
   first.unmount();
 
   const second = await mountMenu({ kv });
-  await waitFor(() => {
-    expect(screen.getByText('Recent actions')).toBeTruthy();
-  });
-
-  const recentSection = screen.getByTestId(SPACE_RECENT_ACTIONS_TEST_ID);
-  expect(recentSection.textContent).toContain('Play Path Finder puzzles');
-
-  const recentButton = screen.getByTestId(
-    spaceRecentActionTestId('example-puzzle', 'puzzle-library')
+  const recommended = spaceQuickActionTestId(
+    'example-puzzle',
+    'puzzle-library'
   );
-  fireEvent.click(recentButton);
+  await waitFor(() => {
+    expect(
+      screen
+        .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
+        .querySelector('[data-testid^="space-quick-action-"]')
+        ?.getAttribute('data-testid')
+    ).toBe(recommended);
+  });
+  expect(screen.queryByText('Recent actions')).toBeNull();
+
+  fireEvent.click(screen.getByTestId(recommended));
 
   await waitFor(() => {
     expect(GamesRoomAttr.selected.from(second.room.state.read())).toBe(
@@ -557,7 +601,7 @@ test('a game tapped before the room syncs opens at once and reaches the room onc
   expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
 });
 
-test('a guest does not see host Quick actions or Recent actions', () => {
+test('a guest does not see host Quick actions', () => {
   const time = createHarnessClock();
   const onSelectGame = mock();
   renderWithI18n(() => (
@@ -583,5 +627,4 @@ test('a guest does not see host Quick actions or Recent actions', () => {
   ));
 
   expect(screen.queryByText('Quick actions')).toBeNull();
-  expect(screen.queryByText('Recent actions')).toBeNull();
 });

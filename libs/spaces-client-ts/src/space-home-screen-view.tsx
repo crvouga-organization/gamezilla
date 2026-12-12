@@ -19,9 +19,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
-  SPACE_RECENT_ACTIONS_TEST_ID,
   spaceQuickActions,
-  spaceRecentActions,
   useSpaceActionCopy,
 } from './space-home-actions';
 import { SpaceOffer } from './space-offer-context';
@@ -98,13 +96,9 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   const games = createMemo(() => spaceLauncherGames(props.games));
   const quickActions = createMemo(() =>
     props.can.chooseGame
-      ? spaceQuickActions(props.games, presentCount(), actionCopy)
-      : []
-  );
-  const recentActions = createMemo(() =>
-    props.can.chooseGame
-      ? spaceRecentActions(
+      ? spaceQuickActions(
           props.games,
+          presentCount(),
           props.recentActionKeys ?? [],
           actionCopy
         )
@@ -120,7 +114,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
     }
     props.onSelectGame(action.gameKey);
   };
-  return { chrome, presentCount, games, quickActions, recentActions, onAction };
+  return { chrome, presentCount, games, quickActions, onAction };
 }
 
 /**
@@ -166,7 +160,6 @@ export function SpaceHomeScreenView(
             present={model.presentCount()}
             games={model.games()}
             quickActions={model.quickActions()}
-            recentActions={model.recentActions()}
             onChoose={(key) => props.onSelectGame(key)}
             onAction={model.onAction}
             testIds={{
@@ -174,7 +167,6 @@ export function SpaceHomeScreenView(
                 ? undefined
                 : Handles.spaceHostChoosesGame,
               quickActions: SPACE_QUICK_ACTIONS_TEST_ID,
-              recentActions: SPACE_RECENT_ACTIONS_TEST_ID,
             }}
           />
         </Show>

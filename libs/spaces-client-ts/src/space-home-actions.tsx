@@ -25,21 +25,14 @@ export type SpaceActionCopy = (
   players: number
 ) => { readonly title: string; readonly caption: string };
 
-const MAX_QUICK_ACTIONS = 6;
-const MAX_RECENT_ACTIONS = 6;
+const MAX_QUICK_ACTIONS = 4;
+const MAX_TOGETHER_PICKS = 2;
+const MAX_RECENT_PICKS = 2;
 
 export const SPACE_QUICK_ACTIONS_TEST_ID = 'space-quick-actions';
-export const SPACE_RECENT_ACTIONS_TEST_ID = 'space-recent-actions';
 
 export function spaceQuickActionTestId(gameId: string, screen: string): string {
   return `space-quick-action-${gameId}-${screen}`;
-}
-
-export function spaceRecentActionTestId(
-  gameId: string,
-  screen: string
-): string {
-  return `space-recent-action-${gameId}-${screen}`;
 }
 
 export function encodeSpaceActionKey(gameId: string, screen: string): string {
@@ -144,91 +137,109 @@ function primaryGames(
   return result;
 }
 
-function fallbackQuickCandidates(
-  games: readonly SpaceActionGame[],
-  present: number
-): readonly {
+type Candidate = {
   readonly game: SpaceActionGame;
   readonly action: GameClientAction;
-}[] {
-  const order: readonly GameQuickActionKind[] =
-    present >= 2
-      ? ['vs-human', 'puzzles', 'matchmaking', 'puzzle-packs', 'vs-bot']
-      : ['puzzles', 'matchmaking', 'puzzle-packs', 'vs-bot'];
-  const result: {
-    readonly game: SpaceActionGame;
-    readonly action: GameClientAction;
-  }[] = [];
-  for (const kind of order) {
-    for (const game of games) {
-      const action = game.actions?.find((entry) => entry.kind === kind);
-      if (action !== undefined) result.push({ game, action });
-    }
-  }
-  return result;
-}
+};
 
-export function spaceQuickActions(
+function offering(
   games: readonly SpaceActionGame[],
-  present: number,
-  copy: SpaceActionCopy
-): readonly SpaceLauncherAction[] {
-  const primaries = primaryGames(games);
-  const featured = primaries.flatMap((game) =>
-    (game.actions ?? [])
-      .filter((action) => action.featured === true)
-      .map((action) => ({ game, action }))
-  );
-  const candidates =
-    featured.length > 0
-      ? featured
-      : fallbackQuickCandidates(primaries, present);
-  const out: SpaceLauncherAction[] = [];
-  const seen = new Set<string>();
-  for (const { game, action } of candidates) {
-    if (out.length >= MAX_QUICK_ACTIONS) break;
-    const key = encodeSpaceActionKey(game.id, action.screen);
-    if (seen.has(key)) continue;
-    const built = toLauncherAction(
-      game,
-      action,
-      copy,
-      spaceQuickActionTestId(game.id, action.screen)
-    );
-    if (built === null) continue;
-    seen.add(key);
-    out.push(built);
-  }
-  return out;
+  kind: GameQuickActionKind
+): readonly Candidate[] {
+  return games.flatMap((game) => {
+    const action = game.actions?.find((entry) => entry.kind === kind);
+    return action === undefined ? [] : [{ game, action }];
+  });
 }
 
-export function spaceRecentActions(
+/** What the host opened before and can do again with who is here now. */
+function recentCandidates(
   games: readonly SpaceActionGame[],
   historyKeys: readonly string[],
-  copy: SpaceActionCopy
-): readonly SpaceLauncherAction[] {
+  present: number
+): readonly Candidate[] {
   const byId = new Map(games.map((game) => [game.id, game]));
-  const out: SpaceLauncherAction[] = [];
-  const seen = new Set<string>();
-  for (const raw of historyKeys) {
-    if (out.length >= MAX_RECENT_ACTIONS) break;
-    if (seen.has(raw)) continue;
+  return historyKeys.flatMap((raw) => {
     const parsed = decodeSpaceActionKey(raw);
-    if (parsed === null) continue;
+    if (parsed === null) return [];
     const game = byId.get(parsed.gameId);
     const action = game?.actions?.find(
       (entry) => entry.screen === parsed.screen
     );
-    if (game === undefined || action === undefined) continue;
-    const built = toLauncherAction(
-      game,
-      action,
-      copy,
-      spaceRecentActionTestId(game.id, action.screen)
-    );
-    if (built === null) continue;
-    seen.add(raw);
-    out.push(built);
-  }
-  return out;
+    if (game === undefined || action === undefined) return [];
+    if (action.kind === 'learn') return [];
+    if (action.kind === 'vs-human' && present < 2) return [];
+    return [{ game, action }];
+  });
+}
+
+/** Games to play with the people here, closest to their number first. */
+function togetherCandidates(
+  games: readonly SpaceActionGame[],
+  recent: readonly Candidate[],
+  present: number
+): readonly Candidate[] {
+  if (present < 2) return [];
+  const distance = (game: SpaceActionGame): number =>
+    Math.abs((game.players ?? 1) - present);
+  return [
+    ...recent.filter(({ action }) => action.kind === 'vs-human'),
+    ...[...offering(games, 'vs-human')].sort(
+      (a, b) => distance(a.game) - distance(b.game)
+    ),
+  ];
+}
+
+function defaultCandidates(
+  games: readonly SpaceActionGame[]
+): readonly Candidate[] {
+  const featured = games.flatMap((game) =>
+    (game.actions ?? [])
+      .filter((action) => action.featured === true)
+      .map((action) => ({ game, action }))
+  );
+  const kinds: readonly GameQuickActionKind[] = [
+    'puzzles',
+    'matchmaking',
+    'puzzle-packs',
+    'vs-bot',
+  ];
+  return [...featured, ...kinds.flatMap((kind) => offering(games, kind))];
+}
+
+/**
+ * The few shortcuts worth a host's next press: something to play with the
+ * people here, then what they opened lately, then each game's featured
+ * mode. One per game, so no game fills the list.
+ */
+export function spaceQuickActions(
+  games: readonly SpaceActionGame[],
+  present: number,
+  historyKeys: readonly string[],
+  copy: SpaceActionCopy
+): readonly SpaceLauncherAction[] {
+  const primaries = primaryGames(games);
+  const recent = recentCandidates(games, historyKeys, present);
+  const picked = new Map<string, SpaceLauncherAction>();
+  const pick = (candidates: readonly Candidate[], limit: number): void => {
+    let taken = 0;
+    for (const { game, action } of candidates) {
+      if (taken >= limit || picked.size >= MAX_QUICK_ACTIONS) return;
+      const family = game.family ?? game.id;
+      if (picked.has(family)) continue;
+      const built = toLauncherAction(
+        game,
+        action,
+        copy,
+        spaceQuickActionTestId(game.id, action.screen)
+      );
+      if (built === null) continue;
+      picked.set(family, built);
+      taken += 1;
+    }
+  };
+  pick(togetherCandidates(primaries, recent, present), MAX_TOGETHER_PICKS);
+  pick(recent, MAX_RECENT_PICKS);
+  pick(defaultCandidates(primaries), MAX_QUICK_ACTIONS);
+  return [...picked.values()];
 }
