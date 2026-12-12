@@ -81,6 +81,7 @@ function useFramePresentationFacts(model: FrameProps['model']) {
     goal: (): string | undefined => shown()?.goal?.(),
     ruleReminder: (): string | undefined => shown()?.ruleReminder?.(),
     boardFit: () => shown()?.frame.boardFit,
+    directBoard: () => shown()?.directBoard,
     canFlip: () => shown()?.canFlip,
     boardAlign: () => shown()?.frame.boardAlign,
     boardWorkspace: () => shown()?.frame.boardWorkspace === true,
@@ -98,8 +99,8 @@ function useStageStatus(
   );
 }
 
-function useLeavePlay(
-  model: GameSessionScreenModel,
+export function useLeavePlay(
+  model: Pick<GameSessionScreenModel, 'current' | 'resignCurrent'>,
   canResign: () => boolean,
   backFromBoard: FrameProps['onBackFromBoard']
 ) {
@@ -108,9 +109,15 @@ function useLeavePlay(
   const leave = (): void => {
     const game = model.current();
     if (game === null) return;
-    const away = (): void => visit.dismiss(game.id);
+    const gameId = game.id;
+    const away = (): void => visit.dismiss(gameId);
     if (game.status !== 'active') return away();
-    if (canResign()) return confirm.ask('resign', away);
+    if (canResign())
+      return confirm.ask('resign', async () => {
+        const resigned = await model.resignCurrent(gameId);
+        confirm.close();
+        if (resigned) away();
+      });
     backFromBoard(true);
   };
   return { confirm, leave };
@@ -189,10 +196,12 @@ function useFrameState(props: FrameProps) {
 
 type FrameState = ReturnType<typeof useFrameState>;
 
-function FrameScreenView(props: {
+type FrameScreenViewProps = {
   readonly frame: FrameState;
   readonly title: JSX.Element;
-}): JSX.Element {
+};
+
+function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   const frame = props.frame;
   const model = frame.model;
   return (
@@ -226,6 +235,7 @@ function FrameScreenView(props: {
       setupBoard={<GameSessionSetupBoard model={model} />}
       boardState={frame.boardState()}
       boardFit={frame.shown.boardFit()}
+      directBoard={frame.shown.directBoard()}
       canFlip={frame.shown.canFlip()}
       boardAlign={frame.shown.boardAlign()}
       boardWorkspace={frame.shown.boardWorkspace()}

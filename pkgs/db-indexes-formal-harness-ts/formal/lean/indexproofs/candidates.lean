@@ -55,14 +55,12 @@ theorem candidate_not_pk_led {p : Path} {s : Shape} (h : candidate p = some s) :
       rw [filter_const_true, dedup_head]
       intro hh
       cases hr : p.range with
-      | cons y ys =>
-        simp [Path.sorted, hr] at hh hrest
-        exact hrest hh
+      | cons x xs =>
+        simp [hr] at hh
+        simp [hr, hh] at hrest
       | nil =>
-        cases ho : p.order with
-        | nil => simp [Path.sorted, hr, ho] at hh
-        | cons z zs =>
-          have hz : z ≠ pk := by simpa [hr, ho] using hrest
-          simp [Path.sorted, hr, ho, hz] at hh
+        rw [hr, List.nil_append] at hh
+        have hm := List.mem_of_mem_head? hh
+        simp at hm
 
 end indexproofs

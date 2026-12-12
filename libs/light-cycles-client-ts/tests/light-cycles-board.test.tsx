@@ -396,7 +396,14 @@ test('camera choices identify the followed rider and never steer a cycle', () =>
   const view = board(['white'], state);
   const arena = view.getByTestId('arena-arena');
   expect(view.queryByRole('combobox')).toBeNull();
+  const comet = view.getByRole('button', { name: 'Follow Comet' });
+  expect(view.getByTestId('arena-arena-rider-1').getAttribute('display')).toBe(
+    'none'
+  );
+  fireEvent.keyDown(comet, { key: 'Enter' });
+  expect(arena.dataset['follow']).toBe('arena');
   const head = view.getByRole('button', { name: 'Follow Ember' });
+  expect(head.hasAttribute('display')).toBe(false);
   fireEvent.keyDown(head, { key: 'Enter' });
   expect(arena.dataset['follow']).toBe('1');
   expect(head.getAttribute('aria-pressed')).toBe('true');
