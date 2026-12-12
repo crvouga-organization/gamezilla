@@ -6,6 +6,7 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   changeGameSessionAbsence,
   GameSessionAbsenceAttr,
+  updateGameSessionStandInPause,
 } from './game-session-absence';
 import {
   GameSessionAvailabilityChanged,
@@ -50,7 +51,13 @@ export function createGameSessionAvailabilityChange(
           turnStartedAt: available ? now : null,
         };
     }
-    const absence = changeGameSessionAbsence(state, available, now);
+    const previous = GameSessionAbsenceAttr.from(state);
+    const absence = updateGameSessionStandInPause(state, {
+      previous,
+      absence: changeGameSessionAbsence(state, available, now, previous),
+      host: game?.creator,
+      now,
+    });
     return {
       events: [
         GameSessionAvailabilityChanged({ available, absence }),

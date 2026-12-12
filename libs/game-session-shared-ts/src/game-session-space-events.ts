@@ -12,6 +12,7 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   changeGameSessionAbsence,
   GameSessionAbsenceAttr,
+  updateGameSessionStandInPause,
 } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import { GameSessionAbsencePaused } from './game-session-commands';
@@ -75,14 +76,32 @@ function spaceWaiting(state: RoomState): boolean {
   return seats.length > 0 && seats.every((id) => Object.hasOwn(away, id));
 }
 
-function hostAbsenceChange(state: RoomState, now: number) {
-  const pausedAt = GameSessionAbsenceAttr.from(state).pausedAt;
+function absenceAvailabilityChange(state: RoomState, pausedAt: number | null) {
   const waiting = spaceWaiting(state);
-  if (waiting && pausedAt === null)
-    return changeGameSessionAbsence(state, false, now);
+  if (waiting && pausedAt === null) return false;
   if (!waiting && pausedAt !== null && GameSessionAvailableAttr.from(state))
-    return changeGameSessionAbsence(state, true, now);
+    return true;
   return null;
+}
+
+function hostAbsenceChange(
+  state: RoomState,
+  host: string | undefined,
+  now: number
+) {
+  const previous = GameSessionAbsenceAttr.from(state);
+  const available = absenceAvailabilityChange(state, previous.pausedAt);
+  const sharedAbsence =
+    available === null
+      ? previous
+      : changeGameSessionAbsence(state, available, now, previous);
+  const absence = updateGameSessionStandInPause(state, {
+    previous,
+    absence: sharedAbsence,
+    host,
+    now,
+  });
+  return absence === previous ? null : absence;
 }
 
 function awayChangeResult(
@@ -90,17 +109,14 @@ function awayChangeResult(
   ctx: GameCommandContext,
   rules: TurnGames
 ): HandleResult {
-  const absence = hostAbsenceChange(state, ctx.ts);
+  const game = GameSessionsAttr.from(state).current;
+  const absence = hostAbsenceChange(state, game?.creator, ctx.ts);
   const next =
     absence === null ? state : { ...state, ...GameSessionAbsenceAttr(absence) };
   return {
     ok: true,
     events: absence === null ? [] : [GameSessionAbsencePaused({ absence })],
-    effects: gameSessionStandInEffects(
-      next,
-      GameSessionsAttr.from(state).current,
-      rules
-    ),
+    effects: gameSessionStandInEffects(next, game, rules),
   };
 }
 

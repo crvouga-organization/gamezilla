@@ -13,6 +13,7 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   GameSessionAbsenceAttr,
   gameSessionAwaySince,
+  gameSessionStandInAwaySince,
 } from './game-session-absence';
 import {
   GameSessionsChanged,
@@ -45,10 +46,12 @@ function awayDeadlines(
 ): readonly { readonly side: GameSessionSide; readonly at: number }[] {
   if (game.status !== 'active' || game.sides.length <= 2) return [];
   if (!rules.offers(rules.forPosition(game.fen).id, 'vs-bot')) return [];
-  if (GameSessionAbsenceAttr.from(state).pausedAt !== null) return [];
+  const absence = GameSessionAbsenceAttr.from(state);
+  if ((absence.standInPause ?? absence).pausedAt !== null) return [];
+  if (gameSessionAwaySince(state, game.creator) !== null) return [];
   return game.sides.flatMap((side) => {
     if (game[side].kind !== 'person' || game.standIns.includes(side)) return [];
-    const since = gameSessionAwaySince(state, game[side].person);
+    const since = gameSessionStandInAwaySince(state, game[side].person);
     if (since === null) return [];
     const heldUp = game.sides.some(
       (other) => other !== side && playedByPersonHere(state, game, other)
