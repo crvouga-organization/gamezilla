@@ -2,9 +2,11 @@ import { expect, test } from 'bun:test';
 import { createRoomApp } from '@libs/app-root-server-ts/room-route';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   ACCOUNT_ID,
   INSTALL_ID,
+  recordingRoomHost,
   SESSION_BEARER,
   withTicketFixture,
 } from './room-gateway.fixture';
@@ -37,26 +39,23 @@ async function issueTicket() {
   return body.ticket;
 }
 
-function recordingRoomHost() {
-  const names: string[] = [];
-  const forwarded: Request[] = [];
-  return {
-    names,
-    forwarded,
-    ROOM: {
-      idFromName: (name: string) => {
-        names.push(name);
-        return { name };
-      },
-      get: () => ({
-        fetch: (request: Request) => {
-          forwarded.push(request);
-          return Promise.resolve(new Response(null, { status: 200 }));
-        },
-      }),
-    },
-  };
-}
+test('the signed room ticket payload omits the minting install ID', async () => {
+  await withTicketFixture(async ({ store }) => {
+    await apiRequestAsyncLocalStorage.run(store, async () => {
+      const ticket = await issueTicket();
+      const encoded = ticket.slice(0, ticket.indexOf('.'));
+      const payload = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
+      const claims: unknown = JSON.parse(payload);
+      expect(claims).toEqual({
+        accountId: ACCOUNT_ID,
+        topic: TOPIC,
+        jti: expect.any(String),
+        expiresAtMs: expect.any(Number),
+      });
+      expect(payload).not.toContain(INSTALL_ID);
+    });
+  });
+});
 
 test.each([
   ['a different UUID', 'e4123597-6aaa-4593-9014-b531afad2370'],
@@ -80,6 +79,10 @@ test.each([
       expect(upgrade.status).toBe(401);
       expect(host.names).toEqual([]);
       expect(host.forwarded).toEqual([]);
+      const consumed = await store.sqlClient.query(sql<{ id: string }>`
+        SELECT id FROM auth_consumed_room_tickets
+      `);
+      expect(consumed).toEqual([]);
 
       params.set('anonId', INSTALL_ID);
       const admitted = await app.request(`/room?${params}`, {}, env);
@@ -92,6 +95,45 @@ test.each([
       expect(replay.status).toBe(401);
       expect(host.names).toEqual([]);
       expect(host.forwarded).toEqual([]);
+    });
+  });
+});
+
+test('a missing issued binding rejects a valid ticket without consuming it', async () => {
+  await withTicketFixture(async ({ store }) => {
+    await apiRequestAsyncLocalStorage.run(store, async () => {
+      const ticket = await issueTicket();
+      await store.sqlClient.run(sql`DELETE FROM auth_issued_room_tickets`);
+      const params = new URLSearchParams({
+        topic: TOPIC,
+        ticket,
+        anonId: INSTALL_ID,
+      });
+      const admission = await app.request(`/room?${params}`);
+      expect(admission.status).toBe(401);
+      const consumed = await store.sqlClient.query(sql<{ id: string }>`
+        SELECT id FROM auth_consumed_room_tickets
+      `);
+      expect(consumed).toEqual([]);
+    });
+  });
+});
+
+test('minting retains issued bindings for one lifetime after expiry', async () => {
+  await withTicketFixture(async ({ store, time }) => {
+    const originalExpiry = new Date(time.clock.now() + 60_000).toISOString();
+    const originalBinding = () =>
+      store.sqlClient.query(sql<{ id: string }>`
+      SELECT id FROM auth_issued_room_tickets WHERE expires_at = ${originalExpiry}
+    `);
+    await apiRequestAsyncLocalStorage.run(store, async () => {
+      await issueTicket();
+      time.clock.advance(119_999);
+      await issueTicket();
+      expect(await originalBinding()).toHaveLength(1);
+      time.clock.advance(1);
+      await issueTicket();
+      expect(await originalBinding()).toEqual([]);
     });
   });
 });
