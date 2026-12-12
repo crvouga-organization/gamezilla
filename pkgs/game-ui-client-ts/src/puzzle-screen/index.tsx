@@ -62,6 +62,7 @@ export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
       dataSet={{ component: 'PuzzleScreen', ...props.dataSet }}
     >
       <FixedGameSession
+        dataSet={{ 'puzzle-attempt': 'true' }}
         coach={<div data-component="PuzzleHeader">{props.header}</div>}
         history={
           <div class={styles['record']}>

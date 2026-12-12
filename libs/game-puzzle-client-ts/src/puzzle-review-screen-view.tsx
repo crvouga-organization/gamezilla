@@ -69,18 +69,7 @@ export function PuzzleReviewScreenView(
   return (
     <Show
       when={props.status !== 'unselected'}
-      fallback={
-        <EmptyState
-          icon={PuzzleArt}
-          title={<Trans>No puzzle selected</Trans>}
-          body={<Trans>Pick one from the game log.</Trans>}
-          action={{
-            label: <Trans>Back to the game log</Trans>,
-            onClick: props.onBackToLog,
-          }}
-          dataSet={{ testid: 'chess-puzzle-review-unselected' }}
-        />
-      }
+      fallback={<UnselectedPuzzle {...props} />}
     >
       <Show
         when={props.status !== 'ready' || props.nested}
@@ -127,5 +116,20 @@ export function PuzzleReviewScreenView(
         </GameReviewScreen>
       </Show>
     </Show>
+  );
+}
+
+function UnselectedPuzzle(props: PuzzleReviewScreenViewProps) {
+  return (
+    <EmptyState
+      icon={PuzzleArt}
+      title={<Trans>No puzzle selected</Trans>}
+      body={<Trans>Pick one from the game log.</Trans>}
+      action={{
+        label: <Trans>Back to the game log</Trans>,
+        onClick: props.onBackToLog,
+      }}
+      dataSet={{ testid: 'chess-puzzle-review-unselected' }}
+    />
   );
 }

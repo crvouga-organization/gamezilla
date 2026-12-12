@@ -50,7 +50,7 @@
     }
   }
   .railed[data-game-fixed] {
-    --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px));
+    --controls-room: calc(7.75rem + env(safe-area-inset-bottom, 0px));
     --overview-room: clamp(12rem, 30cqb, 14rem);
     --play-room: min(
       100cqi,
@@ -345,7 +345,7 @@
 @container game-column (width < 880px) and (height < 640px) {
   .railed[data-game-fixed] {
     --overview-room: 10.5rem;
-    --controls-room: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+    --controls-room: calc(7rem + env(safe-area-inset-bottom, 0px));
     & [data-game-slot="controls"] {
       padding-block: 0;
     }

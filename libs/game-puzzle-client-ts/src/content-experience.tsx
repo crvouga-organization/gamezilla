@@ -244,27 +244,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     subject: nav.subject,
   });
   const game = contentGameValue(props, nav);
-  const identity = useMyId();
-  const room =
-    props.section === 'play' ? props.client.useRoomPack?.(identity) : undefined;
-  // Follow an occupied board from the library, never interrupt an attempt
-  // or reopen the board after a spectator explicitly backed out.
-  const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
-  const current = () =>
-    nav.subject().kind === 'library' && (visiting() ?? room?.occupied)
-      ? room
-      : undefined;
-  const openRoom = () => {
-    if (!room) return;
-    setVisiting(true);
-    if (room.seat < 0 && !room.disabled) room.take();
-  };
-  const back = () => {
-    const active = current();
-    if (!active) return nav.back();
-    setVisiting(false);
-    if (active.seat >= 0 && !active.disabled) active.leave();
-  };
+  const { room, current, openRoom, back } = useRoomNavigation(props, nav);
   return (
     <ContentGameProvider value={game}>
       <ContentLibraryProvider
@@ -291,7 +271,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
                 keyed
                 fallback={
                   <ContentScreen
-                    room={room}
+                    room={room()}
                     onRoom={openRoom}
                     subject={nav.subject()}
                   />
@@ -305,4 +285,35 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
       </ContentLibraryProvider>
     </ContentGameProvider>
   );
+}
+
+function useRoomNavigation(
+  props: ContentExperienceProps,
+  nav: ContentNavigation
+) {
+  const identity = useMyId();
+  const getPack = createMemo(() => props.client.useRoomPack);
+  const pack = createMemo(() => getPack()?.(identity));
+  const room = () => (props.section === 'play' ? pack() : undefined);
+  const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
+  const current = () =>
+    nav.subject().kind === 'library' && (visiting() ?? room()?.occupied)
+      ? room()
+      : undefined;
+  const openRoom = () => {
+    const active = room();
+    if (!active) return;
+    setVisiting(true);
+    if (active.seat < 0 && !active.disabled) active.take();
+  };
+  const back = () => {
+    const active = current();
+    if (!active) {
+      nav.back();
+      return;
+    }
+    setVisiting(false);
+    if (active.seat >= 0 && !active.disabled) active.leave();
+  };
+  return { room, current, openRoom, back };
 }

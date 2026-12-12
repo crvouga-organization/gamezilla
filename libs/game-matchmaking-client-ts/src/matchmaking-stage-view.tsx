@@ -17,6 +17,7 @@ import {
   RefreshCwIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -34,6 +35,7 @@ import type { MultiplayerStage } from './use-multiplayer-stage';
 
 type PlayProps = MultiplayerPlaceFrame & {
   readonly title: string;
+  readonly goal?: string | undefined;
   readonly menuOpen: boolean;
   readonly onBrowse: () => void;
   /** The seats around the board on the live position, with its information. */
@@ -327,6 +329,13 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
         dataSet={{
           'can-flip': String(props.game.flip !== null),
         }}
+        coach={
+          <Show when={props.goal}>
+            {(goal) => (
+              <SpeakingAvatar message={goal()} fixedHeight numberOfLines={3} />
+            )}
+          </Show>
+        }
         notices={props.notices}
         status={device?.readOnly ? undefined : props.status}
         allMoves={device?.readOnly ? undefined : allMovesLink(props)}

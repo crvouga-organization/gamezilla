@@ -34,9 +34,7 @@
     flex-shrink: 0;
   }
 }
-@container game-column (width >= 880px) or (
-  (width >= 550px) and (height < 440px)
-) {
+@container game-column (height >= 680px) or (width >= 550px) {
   .info,
   .info [data-component="StackHorizontal"] {
     flex-shrink: 1;
@@ -44,7 +42,33 @@
     min-width: 0;
     white-space: normal;
   }
+  .info {
+    flex-shrink: 0;
+  }
   .info > * {
-    row-gap: var(--ui-space-2);
+    row-gap: var(--ui-space-1);
+  }
+}
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed] [data-game-information]:has(.record) {
+    align-items: start;
+    & [data-game-slot="history"] {
+      height: auto;
+      min-width: 0;
+    }
+  }
+  [data-game-slot="coach"]:has([data-component="PuzzleHeader"]) {
+    & [data-component="SpeakingAvatar"] {
+      padding-block: 0;
+    }
+    & [data-component="SpeechBubble"] > :last-child {
+      padding-block: var(--ui-space-1);
+      & > div {
+        min-height: 0 !important;
+      }
+    }
   }
 }

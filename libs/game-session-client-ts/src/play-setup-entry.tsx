@@ -1,20 +1,14 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import {
-  GameLobbyDock,
-  GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { Text } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { createFrameChoices } from './game-frame-choice';
-import { FrameLobbyPage } from './game-frame-shell';
+import { FrameStart } from './game-frame-shell';
 import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
@@ -112,30 +106,14 @@ export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
     };
   };
   return (
-    <FrameLobbyPage
+    <FrameStart
       {...props}
-      screenId={props.mode}
       dock={
         <Show when={props.canCreate}>
           <EntryDock {...props} settings={settings()} />
         </Show>
       }
     >
-      <GameSetupMode />
-      <GameModeCard
-        eyebrow={
-          <>
-            <Trans>Play with friends</Trans>
-            {'\u00a0· '}
-            <Text variant="inherit" testId="play-friend-unrated">
-              <Trans>Unrated</Trans>
-            </Text>
-          </>
-        }
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'play-friend-mode' }}
-      />
       <Show when={props.canCreate && props.entry?.local}>
         <ChipGroup
           label={<Trans>Play on</Trans>}
@@ -165,12 +143,6 @@ export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
           <Opponents {...props} settings={settings()} listed={people()} />
         )}
       </Show>
-      <Show when={!props.canCreate}>
-        <Notice>
-          <Trans>Waiting for the host to start a game.</Trans>
-        </Notice>
-      </Show>
-      {props.otherGame}
-    </FrameLobbyPage>
+    </FrameStart>
   );
 }

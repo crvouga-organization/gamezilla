@@ -16,13 +16,15 @@ import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import { RelayBoard, type RelayProps } from './sokoban-relay-board';
 import { RelayEditor } from './sokoban-relay-editor';
 
-function useShifts() {
+function useShifts(props: RelayProps) {
   const { t } = useLingui();
   return () =>
     [
       [
         t`Twin lanes`,
-        t`Push each crate onto its ring. Switch movers to control the other robot.`,
+        props.run.players.includes(null) && !props.disabled
+          ? t`Push each crate onto its ring. Switch movers to control the other robot.`
+          : t`Push each crate onto its ring. Each mover controls one lane.`,
       ],
       [
         t`Hold the line`,
@@ -61,28 +63,17 @@ function useShifts() {
 }
 
 export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
-  const { t } = useLingui();
-  const titles = useShifts();
   const [blocked, setBlocked] = createSignal(-1);
-  const frame = () => props.run.frame;
-  const rows = createMemo(() => relayRows(props.run).join('\n'));
-  const depot = createMemo(() => readDepot(rows().split('\n')));
-  const count = () => delivered(depot(), frame());
-  const items = createMemo(() => [
-    ...titles().map(([title, hint], id) => ({ id, title, hint })),
-    ...(props.run.custom
-      ? [{ id: -1, title: t`Custom puzzle`, hint: t`Deliver all the crates.` }]
-      : []),
-  ]);
+  const progress = useProgress(props, blocked);
   return {
     get title() {
-      return t`Twin lanes`;
+      return progress.title;
     },
     get description() {
-      return t`Switch between two movers or let a friend join in this space.`;
+      return progress.description;
     },
     get items() {
-      return items();
+      return progress.items;
     },
     get selected() {
       return props.run.level;
@@ -91,12 +82,10 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
       return props.run.solved;
     },
     get complete() {
-      return count() === frame().boxes.length;
+      return progress.complete;
     },
     get status() {
-      return blocked() === props.run.revision
-        ? t`Blocked. Check the path.`
-        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;
+      return progress.status;
     },
     get disabled() {
       return props.disabled;
@@ -114,31 +103,13 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
       return props.run.history.length > 0;
     },
     get canRestart() {
-      return frame().moves > 0;
+      return props.run.frame.moves > 0;
     },
     Board: () => <RelayBoard {...props} onBlocked={setBlocked} />,
-    Editor: ({ close }) => (
-      <RelayEditor
-        initial={relayRows(props.run)}
-        disabled={props.disabled || !props.run.players.includes(props.identity)}
-        cancel={close}
-        save={(rows) => {
-          props.send({ type: 'publish', rows });
-          close();
-        }}
-      />
-    ),
-    select: (level) => props.send({ type: 'select', level }),
-    take: () => {
-      const seat = props.run.players.indexOf(null);
-      if (seat === 0 || seat === 1) props.send({ type: 'join', seat });
-    },
-    leave: () => props.send({ type: 'leave' }),
-    undo: () => props.send({ type: 'undo' }),
-    restart: () => props.send({ type: 'reset' }),
+    ...roomActions(props),
+    Editor: (editor) => <PuzzleEditor {...props} close={editor.close} />,
   };
 }
-
 export function useRoomPack(identity: () => string): RoomPuzzlePack {
   const hold = holdToRepeat.use();
   const tap = tapToStep.use();
@@ -167,4 +138,66 @@ export function useRoomPack(identity: () => string): RoomPuzzlePack {
     },
   };
   return useWarehousePuzzles(controls);
+}
+function roomActions(
+  props: RelayProps
+): Pick<RoomPuzzlePack, 'select' | 'take' | 'leave' | 'undo' | 'restart'> {
+  return {
+    select: (level) => props.send({ type: 'select', level }),
+    take: () => {
+      const seat = props.run.players.indexOf(null);
+      if (seat === 0 || seat === 1) props.send({ type: 'join', seat });
+    },
+    leave: () => props.send({ type: 'leave' }),
+    undo: () => props.send({ type: 'undo' }),
+    restart: () => props.send({ type: 'reset' }),
+  };
+}
+
+function PuzzleEditor(props: RelayProps & { close: () => void }) {
+  return (
+    <RelayEditor
+      initial={relayRows(props.run)}
+      disabled={props.disabled || !props.run.players.includes(props.identity)}
+      cancel={props.close}
+      save={(rows) => {
+        props.send({ type: 'publish', rows });
+        props.close();
+      }}
+    />
+  );
+}
+
+function useProgress(props: RelayProps, blocked: () => number) {
+  const { t } = useLingui();
+  const titles = useShifts(props);
+  const frame = () => props.run.frame;
+  const rows = createMemo(() => relayRows(props.run).join('\n'));
+  const depot = createMemo(() => readDepot(rows().split('\n')));
+  const count = () => delivered(depot(), frame());
+  const items = createMemo(() => [
+    ...titles().map(([title, hint], id) => ({ id, title, hint })),
+    ...(props.run.custom
+      ? [{ id: -1, title: t`Custom puzzle`, hint: t`Deliver all the crates.` }]
+      : []),
+  ]);
+  return {
+    get title() {
+      return t`Twin lanes`;
+    },
+    get description() {
+      return t`Switch between two movers or let a friend join in this space.`;
+    },
+    get items() {
+      return items();
+    },
+    get complete() {
+      return count() === frame().boxes.length;
+    },
+    get status() {
+      return blocked() === props.run.revision
+        ? t`Blocked. Check the path.`
+        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`;
+    },
+  };
 }

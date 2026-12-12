@@ -1,4 +1,4 @@
-import { RoomPuzzleStage } from '@libs/game-puzzle-client-ts/room-puzzle-pack';
+import { RoomPuzzleStage } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import {
   ChangeRelay,
   type RelayAction,
@@ -21,45 +21,7 @@ function RelayView(props: RelayProps) {
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const mode = useLayoutMode();
-  const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
-  const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
-  let serial = 0;
-  let state = host.initial;
-  const initial = props.pair
-    ? null
-    : host.decide(
-        state,
-        host.envelope(
-          'alex',
-          ChangeRelay({ action: { type: 'join', seat: 0 }, revision: 0 }),
-          ++serial
-        ),
-        'alex'
-      );
-  const opening = initial?.ok ? initial.events : [];
-  for (const event of opening) state = host.reduce(state, event);
-  const players = [room(), room()].map((device) => {
-    let seated = device.initial;
-    for (const event of opening)
-      seated = device.reduce(seated, structuredClone(event));
-    const [snapshot, setSnapshot] = createSignal(seated);
-    return { device, snapshot, setSnapshot };
-  });
-  function send(identity: string, action: RelayAction, revision: number) {
-    const result = host.decide(
-      state,
-      host.envelope(identity, ChangeRelay({ action, revision }), ++serial),
-      identity
-    );
-    if (!result.ok) return;
-    for (const event of result.events) {
-      state = host.reduce(state, event);
-      for (const player of players)
-        player.setSnapshot((old) =>
-          player.device.reduce(old, structuredClone(event))
-        );
-    }
-  }
+  const { players, send } = createClients(() => props.pair);
   function viewer(i: number, identity: string) {
     const player = players[i];
     if (!player) return null;
@@ -138,3 +100,46 @@ export const TwoClients: StoryObj<typeof meta> = {
     ).toBeNull();
   },
 };
+
+function createClients(pair: () => boolean) {
+  const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
+  const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
+  let serial = 0;
+  let state = host.initial;
+  const initial = pair()
+    ? null
+    : host.decide(
+        state,
+        host.envelope(
+          'alex',
+          ChangeRelay({ action: { type: 'join', seat: 0 }, revision: 0 }),
+          ++serial
+        ),
+        'alex'
+      );
+  const opening = initial?.ok ? initial.events : [];
+  for (const event of opening) state = host.reduce(state, event);
+  const players = [room(), room()].map((device) => {
+    let seated = device.initial;
+    for (const event of opening)
+      seated = device.reduce(seated, structuredClone(event));
+    const [snapshot, setSnapshot] = createSignal(seated);
+    return { device, snapshot, setSnapshot };
+  });
+  function send(identity: string, action: RelayAction, revision: number) {
+    const result = host.decide(
+      state,
+      host.envelope(identity, ChangeRelay({ action, revision }), ++serial),
+      identity
+    );
+    if (!result.ok) return;
+    for (const event of result.events) {
+      state = host.reduce(state, event);
+      for (const player of players)
+        player.setSnapshot((old) =>
+          player.device.reduce(old, structuredClone(event))
+        );
+    }
+  }
+  return { players, send };
+}

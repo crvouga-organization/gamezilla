@@ -314,12 +314,11 @@ function AttemptBoardActions(
   );
 }
 
-function AttemptStageSession(
-  props: PuzzlePackStageScreenViewProps & {
-    readonly resultDismissed: boolean;
-    readonly onResultDismissedChange: (dismissed: boolean) => void;
-  }
-): JSX.Element {
+type AttemptStageProps = PuzzlePackStageScreenViewProps & {
+  readonly resultDismissed: boolean;
+  readonly onResultDismissedChange: (dismissed: boolean) => void;
+};
+function AttemptStageSession(props: AttemptStageProps): JSX.Element {
   const { t } = useLingui();
   const solved = () => props.complete && !props.unopenable;
   const device = useSpaceSessionStatus();
@@ -327,16 +326,9 @@ function AttemptStageSession(
     <FixedGameSession
       dataSet={{ 'puzzle-attempt': 'true' }}
       coach={
-        <SpeakingAvatar
-          message={
-            solved()
-              ? t`Puzzle solved! Review the board or keep going.`
-              : props.attempt.description ||
-                t`Try a move. You can undo it or restart at any time.`
-          }
-          mood={solved() ? 'pleased' : 'calm'}
-          numberOfLines={3}
-          fixedHeight
+        <AttemptCoach
+          solved={solved()}
+          description={props.attempt.description}
         />
       }
       history={<Show when={!device?.readOnly}>{props.support}</Show>}
@@ -384,12 +376,7 @@ function AttemptStageSession(
   );
 }
 
-function AttemptStage(
-  props: PuzzlePackStageScreenViewProps & {
-    readonly resultDismissed: boolean;
-    readonly onResultDismissedChange: (dismissed: boolean) => void;
-  }
-): JSX.Element {
+function AttemptStage(props: AttemptStageProps): JSX.Element {
   return (
     <GameScreen
       screenId="puzzle-pack-stage"
@@ -534,5 +521,25 @@ export function PuzzlePackStageScreenView(
         />
       </Match>
     </Switch>
+  );
+}
+
+function AttemptCoach(props: {
+  solved: boolean;
+  description: string | undefined | null;
+}) {
+  const { t } = useLingui();
+  return (
+    <SpeakingAvatar
+      message={
+        props.solved
+          ? t`Puzzle solved! Review the board or keep going.`
+          : props.description ||
+            t`Try a move. You can undo it or restart at any time.`
+      }
+      mood={props.solved ? 'pleased' : 'calm'}
+      numberOfLines={3}
+      fixedHeight
+    />
   );
 }

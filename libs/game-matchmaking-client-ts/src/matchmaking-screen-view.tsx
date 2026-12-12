@@ -295,6 +295,7 @@ function PlayPlace(
   return (
     <>
       <MatchmakingStageView
+        goal={props.goal}
         menuOpen={sheet() === 'commands'}
         movesOpen={sheet() === 'moves'}
         onBrowse={props.onLeave}

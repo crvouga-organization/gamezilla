@@ -203,7 +203,7 @@ for (const viewport of [
 test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const [story, selector] of [
-    ['screens-game-home--with-puzzles-and-settings', '[data-component="GameLobbyScreen"]'],
+    ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
     ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
     [
       'screens-matchmaking-searching--searching',
@@ -297,8 +297,10 @@ async function verifyPlayArea(page: Page) {
   ).toEqual([0, 0, 0]);
 }
 
-test('a second client takes the free mover without disturbing the first', async ({page})=>{
-  await open(page,'screens-games-sokoban-relay--two-clients');
+test('a second client takes the free mover without disturbing the first', async ({
+  page,
+}) => {
+  await open(page, 'screens-games-sokoban-relay--two-clients');
   await expect(page.getByText('You · Mover 1 · Partner joined')).toBeVisible();
   await expect(page.getByText('You · Mover 2 · Partner joined')).toBeVisible();
   await expect(page.getByTestId('room-puzzle-seat')).toHaveCount(0);

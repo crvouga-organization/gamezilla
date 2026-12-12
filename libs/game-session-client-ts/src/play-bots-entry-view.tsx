@@ -1,20 +1,16 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import {
   GameLobbyDock,
-  GameModeCard,
   GameOpponentCard,
 } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { Text } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { FrameLobbyPage } from './game-frame-shell';
+import { FrameStart } from './game-frame-shell';
 import type { FramePlaceProps } from './game-session-screen-view';
 
 function EntryDock(
@@ -65,30 +61,14 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
   const levels = () => props.entry?.levels ?? [];
   const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   return (
-    <FrameLobbyPage
+    <FrameStart
       {...props}
-      screenId="vs-bot"
       dock={
         <Show when={props.canCreate}>
           <EntryDock {...props} level={selected()} />
         </Show>
       }
     >
-      <GameSetupMode />
-      <GameModeCard
-        eyebrow={
-          <>
-            <Trans>Play against bots</Trans>
-            {'\u00a0· '}
-            <Text variant="inherit" testId="play-bots-unrated">
-              <Trans>Unrated</Trans>
-            </Text>
-          </>
-        }
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'play-bots-mode' }}
-      />
       <Show when={props.canCreate}>
         <GameOpponentCard
           avatar={<Avatar kind="bot" size="lg" />}
@@ -120,12 +100,6 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
           </Show>
         </GameOpponentCard>
       </Show>
-      <Show when={!props.canCreate}>
-        <Notice>
-          <Trans>Waiting for the host to start a game.</Trans>
-        </Notice>
-      </Show>
-      {props.otherGame}
-    </FrameLobbyPage>
+    </FrameStart>
   );
 }

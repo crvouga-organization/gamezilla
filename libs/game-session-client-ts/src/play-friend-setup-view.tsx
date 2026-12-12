@@ -178,6 +178,7 @@ function SeatRow(
       />
       <ResponsiveSurface
         visible={open() && seatOpens(props.seat)}
+        closeDataSet={{ testid: 'game-session-seat-close' }}
         title={props.seat.sideLabel}
         onClose={() => setOpen(false)}
       >

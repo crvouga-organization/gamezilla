@@ -49,49 +49,11 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
         <Show
           when={editing() && pack.Editor}
           fallback={
-            <StackVertical gap="md">
-              <P variant="caption">{t`Choosing another puzzle restarts the board for everyone.`}</P>
-              <MenuSection>
-                <For each={pack.items}>
-                  {(item) => (
-                    <MenuRow
-                      title={item.title}
-                      selected={pack.selected === item.id}
-                      value={
-                        pack.solved.includes(item.id) ? t`Solved` : undefined
-                      }
-                      onClick={
-                        pack.seat < 0 ||
-                        pack.disabled ||
-                        item.id === pack.selected
-                          ? undefined
-                          : () => {
-                              pack.select(item.id);
-                              close();
-                            }
-                      }
-                    />
-                  )}
-                </For>
-              </MenuSection>
-              <Show when={pack.seat >= 0 && !pack.disabled}>
-                <Show when={pack.Editor}>
-                  <Button
-                    title={t`Edit a copy`}
-                    variant="outline"
-                    onClick={() => setEditing(true)}
-                  />
-                </Show>
-                <Button
-                  title={t`Leave seat`}
-                  variant="ghost"
-                  onClick={() => {
-                    pack.leave();
-                    close();
-                  }}
-                />
-              </Show>
-            </StackVertical>
+            <PuzzleChoices
+              pack={pack}
+              close={close}
+              edit={() => setEditing(true)}
+            />
           }
         >
           {(Editor) => {
@@ -145,9 +107,6 @@ export function RoomPuzzleStage(props: { pack: RoomPuzzlePack }): JSX.Element {
   const pack = props.pack;
   const index = () => pack.items.findIndex((item) => item.id === pack.selected);
   const current = () => pack.items[index()];
-  const next = () => pack.items[index() + 1];
-  const playing = () => pack.seat >= 0 && !pack.disabled;
-  const mover = () => pack.seat + 1;
   const Board = pack.Board;
   return (
     <GameScreen
@@ -180,37 +139,104 @@ export function RoomPuzzleStage(props: { pack: RoomPuzzlePack }): JSX.Element {
             {pack.status}
           </P>
         }
-        primaryAction={
-          <Show when={playing() && pack.complete && next()}>
-            {(item) => (
-              <Button
-                title={t`Next puzzle`}
-                icon={ArrowRightIcon}
-                onClick={() => pack.select(item().id)}
-              />
-            )}
-          </Show>
-        }
+        primaryAction={<RoomNext pack={pack} />}
         actions={<RoomActions pack={pack} />}
       >
         {(information) => (
           <GameBoardStage
             workspace
             information={information}
-            players={
-              <P align="center" variant="label">
-                {!playing()
-                  ? t`Watching`
-                  : pack.vacant < 0
-                    ? t`You · Mover ${mover()} · Partner joined`
-                    : t`You · Mover ${mover()}`}
-              </P>
-            }
+            players={<RoomPlayers pack={pack} />}
           >
             <Board />
           </GameBoardStage>
         )}
       </FixedGameSession>
     </GameScreen>
+  );
+}
+
+function PuzzleChoices(props: {
+  pack: RoomPuzzlePack;
+  close: () => void;
+  edit: () => void;
+}) {
+  const { t } = useLingui();
+  const pack = props.pack;
+  return (
+    <StackVertical gap="md">
+      <P variant="caption">{t`Choosing another puzzle restarts the board for everyone.`}</P>
+      <MenuSection>
+        <For each={pack.items}>
+          {(item) => (
+            <MenuRow
+              title={item.title}
+              selected={pack.selected === item.id}
+              value={pack.solved.includes(item.id) ? t`Solved` : undefined}
+              onClick={
+                pack.seat < 0 || pack.disabled || item.id === pack.selected
+                  ? undefined
+                  : () => {
+                      pack.select(item.id);
+                      props.close();
+                    }
+              }
+            />
+          )}
+        </For>
+      </MenuSection>
+      <Show when={pack.seat >= 0 && !pack.disabled}>
+        <Show when={pack.Editor}>
+          <Button
+            title={t`Edit a copy`}
+            variant="outline"
+            onClick={() => props.edit()}
+          />
+        </Show>
+        <Button
+          title={t`Leave seat`}
+          variant="ghost"
+          onClick={() => {
+            pack.leave();
+            props.close();
+          }}
+        />
+      </Show>
+    </StackVertical>
+  );
+}
+
+function RoomPlayers(props: { pack: RoomPuzzlePack }) {
+  const { t } = useLingui();
+  const pack = props.pack;
+  const playing = () => pack.seat >= 0 && !pack.disabled;
+  const mover = () => pack.seat + 1;
+  return (
+    <P align="center" variant="label">
+      {!playing()
+        ? t`Watching`
+        : pack.vacant < 0
+          ? t`You · Mover ${mover()} · Partner joined`
+          : t`You · Mover ${mover()}`}
+    </P>
+  );
+}
+
+function RoomNext(props: { pack: RoomPuzzlePack }) {
+  const { t } = useLingui();
+  const pack = props.pack;
+  const playing = () => pack.seat >= 0 && !pack.disabled;
+  const next = () =>
+    pack.items[pack.items.findIndex((item) => item.id === pack.selected) + 1];
+  return (
+    <Show when={playing() && pack.complete && next()}>
+      {(item) => (
+        <Button
+          title={t`Next puzzle`}
+          icon={ArrowRightIcon}
+          onClick={() => pack.select(item().id)}
+        />
+      )}
+    </Show>
   );
 }
