@@ -17,6 +17,27 @@ export const INSTALL_ID = '0b6f6a52-5f0e-4a39-9d1c-2f7f3f1f7a10';
 export const ACCOUNT_ID = '68148fea-7fbd-4134-ae05-4b35fbfa1bcb';
 export const SESSION_BEARER = 'session-bearer-secret';
 
+export function recordingRoomHost() {
+  const forwarded: Request[] = [];
+  const names: string[] = [];
+  return {
+    forwarded,
+    names,
+    ROOM: {
+      idFromName: (name: string) => {
+        names.push(name);
+        return { name };
+      },
+      get: () => ({
+        fetch: (request: Request) => {
+          forwarded.push(request);
+          return Promise.resolve(new Response(null, { status: 200 }));
+        },
+      }),
+    },
+  };
+}
+
 function unused(): never {
   throw new Error('port is not used by the room gateway');
 }
