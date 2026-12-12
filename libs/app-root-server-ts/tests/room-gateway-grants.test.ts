@@ -24,6 +24,7 @@ import {
   ACCOUNT_ID,
   INSTALL_ID,
   NO_BEARER_AUTH_SERVER,
+  recordingRoomHost,
   requestStore,
   SESSION_BEARER,
   TrackingSessionAuth,
@@ -84,27 +85,6 @@ function grantsOnlyForAccount(ctx: RoomGrantsCtx): Promise<readonly string[]> {
   return Promise.resolve(
     ctx.actor.accountId === ACCOUNT_ID ? ['spaces:participate'] : []
   );
-}
-
-function recordingRoomHost() {
-  const forwarded: Request[] = [];
-  const names: string[] = [];
-  return {
-    forwarded,
-    names,
-    ROOM: {
-      idFromName: (name: string) => {
-        names.push(name);
-        return { name };
-      },
-      get: () => ({
-        fetch: (request: Request) => {
-          forwarded.push(request);
-          return Promise.resolve(new Response(null, { status: 200 }));
-        },
-      }),
-    },
-  };
 }
 
 async function upgrade(
@@ -341,27 +321,34 @@ async function expectInvalidTicket(
   }
 }
 
-describe('room gateway authentication', () => {
-  test('a query token cannot authenticate a session that works in a header', async () => {
-    const time = createHarnessAdapters({ seed: 1, startMs: START_MS });
-    const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
-    const store = requestStore(time, unusedSqlClient, auth);
-    const query = `&token=${SESSION_BEARER}`;
-    const admission = await askAdmission(grantsOnlyForAccount, query, store);
-    const connection = await upgrade(grantsOnlyForAccount, {}, store, query);
-    expect(admission.response.status).toBe(403);
-    expect(connection.response.status).toBe(403);
-    expect(connection.forwarded).toEqual([]);
-    expect(auth.bearers).toEqual([null, null]);
+test('a query token cannot authenticate a session that works in a header', async () => {
+  const time = createHarnessAdapters({ seed: 1, startMs: START_MS });
+  const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
+  const store = requestStore(time, unusedSqlClient, auth);
+  const query = `&token=${SESSION_BEARER}`;
+  const admission = await askAdmission(grantsOnlyForAccount, query, store);
+  const connection = await upgrade(grantsOnlyForAccount, {}, store, query);
+  expect(admission.response.status).toBe(403);
+  expect(admission.forwarded).toEqual([]);
+  expect(connection.response.status).toBe(403);
+  expect(connection.forwarded).toEqual([]);
+  expect(auth.bearers).toEqual([null, null]);
 
-    const header = await upgrade(
-      grantsOnlyForAccount,
-      { Authorization: `Bearer ${SESSION_BEARER}` },
-      store
-    );
-    expect(header.response.status).toBe(200);
+  const header = await upgrade(
+    grantsOnlyForAccount,
+    { Authorization: `Bearer ${SESSION_BEARER}` },
+    store
+  );
+  expect(header.response.status).toBe(401);
+  expect(await header.response.json()).toEqual({
+    error: 'invalid room ticket',
   });
+  expect(header.names).toEqual([]);
+  expect(header.forwarded).toEqual([]);
+  expect(auth.bearers).toEqual([null, null]);
+});
 
+describe('room gateway authentication', () => {
   test('an admission ticket supplies the account and is refused on reuse', async () => {
     await withTicketFixture(async ({ store, auth }) => {
       const ticket = await issueTicket(store);
