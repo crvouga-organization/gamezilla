@@ -132,7 +132,7 @@ export class SimulationAuthority<S, I> {
         reason: 'invalid game control',
       });
     if (this.simulation.seen(input.playerId, input.sequence)) return null;
-    if (this.belongsToOtherRound(value))
+    if (this.belongsToOtherRound(value, input.tick))
       return this.refused('round', 'this input belongs to an earlier round');
     const scheduled = this.schedule({ ...input, value });
     if ('refusal' in scheduled) return scheduled.refusal;
@@ -154,12 +154,14 @@ export class SimulationAuthority<S, I> {
     return null;
   }
 
-  private belongsToOtherRound(value: I): boolean {
+  private belongsToOtherRound(value: I, tick: number): boolean {
     const rounds = this.rules.rounds;
-    return (
-      rounds !== undefined &&
-      rounds.ofInput(value) !== rounds.current(this.simulation.current())
-    );
+    if (rounds === undefined) return false;
+    const ahead =
+      rounds.ofInput(value) - rounds.current(this.simulation.current());
+    const forTheNextRound =
+      ahead === 1 && tick > this.simulation.committedTick();
+    return ahead !== 0 && !forTheNextRound;
   }
 
   private enqueued(

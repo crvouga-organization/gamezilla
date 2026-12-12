@@ -1,3 +1,6 @@
+import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
+
+const INITIAL_LEAD_TICKS = 3;
 const SAFETY_TICKS = 2;
 const SMOOTHING = 0.25;
 
@@ -27,4 +30,20 @@ export class SimulationInputLead {
   reset(): void {
     this.ticks = this.initialTicks;
   }
+}
+
+export function onDeviceInputLead(): SimulationInputLead {
+  return new SimulationInputLead(0, 0);
+}
+
+export function networkInputLead(
+  timing: RegisteredSimulation['timing']
+): SimulationInputLead {
+  return new SimulationInputLead(
+    Math.min(INITIAL_LEAD_TICKS, timing.maxInputLeadTicks),
+    Math.max(
+      0,
+      Math.min(timing.maxInputLeadTicks - 2, Math.ceil(timing.tickRate / 2) - 1)
+    )
+  );
 }

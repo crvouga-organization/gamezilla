@@ -8,7 +8,11 @@ import {
 import type { RollbackTimeline } from './rollback-timeline';
 import { SimulationAuthorityClock } from './simulation-authority-clock';
 import { SimulationCommandOutbox } from './simulation-command-outbox';
-import { SimulationInputLead } from './simulation-input-lead';
+import {
+  networkInputLead,
+  onDeviceInputLead,
+  type SimulationInputLead,
+} from './simulation-input-lead';
 import {
   heldInputCadence,
   SimulationInputTiming,
@@ -48,11 +52,10 @@ type ReplicaOptions = {
   readonly send: (message: Message) => string | null;
   readonly measure: (sample: SimulationReplicaSample) => void;
   readonly origin?: () => SimulationOrigin;
+  readonly onDevice?: boolean;
 };
 
 type Rendered = { readonly epoch: string; readonly tick: number };
-
-const INITIAL_LEAD_TICKS = 3;
 
 export class SimulationReplica {
   private latest: SimulationSnapshotPayload | null = null;
@@ -84,16 +87,10 @@ export class SimulationReplica {
     this.inputTiming = new SimulationInputTiming(
       Math.min(64, timing.maxQueuedInputs)
     );
-    this.lead = new SimulationInputLead(
-      Math.min(INITIAL_LEAD_TICKS, timing.maxInputLeadTicks),
-      Math.max(
-        0,
-        Math.min(
-          timing.maxInputLeadTicks - 2,
-          Math.ceil(timing.tickRate / 2) - 1
-        )
-      )
-    );
+    this.lead =
+      options.onDevice === true
+        ? onDeviceInputLead()
+        : networkInputLead(timing);
     const policy = simulationInputPolicy(options.simulation);
     this.commands =
       policy.mode === 'commands'
