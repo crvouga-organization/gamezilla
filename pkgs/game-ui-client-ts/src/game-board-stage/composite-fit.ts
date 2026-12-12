@@ -30,7 +30,6 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
       height = box.clientHeight;
       scale = 1;
       content.style.removeProperty('zoom');
-      content.style.removeProperty('width');
     }
     if (box.scrollHeight <= height && box.scrollWidth <= width) return scale;
     const next = compositeScale(
@@ -41,7 +40,6 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
     );
     if (next > 0 && next < scale) {
       scale = next;
-      content.style.width = `${width}px`;
       content.style.zoom = String(next);
     }
     return scale;

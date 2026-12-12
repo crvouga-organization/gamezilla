@@ -129,7 +129,7 @@ function StageCoach(props: { readonly children?: JSX.Element }): JSX.Element {
   return (
     <Show when={coach.present()}>
       <div
-        class={railStyles['coach']}
+        class={styles['coach']}
         data-game-slot="coach"
         data-component="GameStageCoach"
       >
