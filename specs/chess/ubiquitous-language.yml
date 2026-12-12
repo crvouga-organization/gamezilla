@@ -219,9 +219,8 @@ terms:
     definition: >-
       A solver's choices for their puzzle feed: the history filter, a puzzle
       theme, and the feed target. Only a person with an account can change
-      them; saved choices stick after the app closes and follow the person to
-      their other devices. Editing previews choices; saving applies them.
-      Closing without saving keeps the saved choices.
+      them; each choice is saved as it changes, sticks after the app closes
+      and follows the person to their other devices.
     forms: [feed choices, unsaved feed settings]
 
   - term: history filter
