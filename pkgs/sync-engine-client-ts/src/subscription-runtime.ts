@@ -450,6 +450,7 @@ export class SubscriptionRuntime {
   private async flushPending(): Promise<void> {
     if (!this.running || !this.foregrounded) return this.settleIdleFlush();
     if (this.inFlight) return;
+    if (!this.lifecycle.isOnline()) return;
     const pending = this.pending;
     if (pending === null) return this.settleIdleFlush();
     this.pending = null;
