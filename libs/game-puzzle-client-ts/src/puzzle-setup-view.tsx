@@ -4,7 +4,7 @@ import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-vi
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
+import { GameLobbyScreen,GameModeCard,GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
 import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { PlayIcon, WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
@@ -100,7 +100,7 @@ function StartButton(props: PuzzleSetupViewProps): JSX.Element {
     <StackVertical gap="sm">
       <Button
         title={<Trans>Solve puzzles</Trans>}
-        icon={PlayIcon}
+        icon={PlayIcon} size="lg"
         fullWidth
         loading={props.stage === 'loading'}
         disabled={props.stage !== 'ready'}
@@ -136,7 +136,8 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
     >
       {props.probe}
       {props.notices}
-      <EmbeddedScreen screenId="puzzle-setup" title={<Trans>Puzzles</Trans>}>
+      <GameLobbyScreen screenId="puzzle-setup" dock={<Show when={props.stage!=='waiting'}><GameLobbyDock><StartButton {...props}/></GameLobbyDock></Show>}>
+      <GameModeCard title={<Trans>Puzzles</Trans>} eyebrow={<Trans>Rated practice</Trans>} />
         <Show
           when={props.stage !== 'waiting'}
           fallback={
@@ -148,13 +149,13 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
             />
           }
         >
-          <StackVertical gap="xl">
+          <StackVertical gap="md">
             <StatusState {...props} />
-            <StartButton {...props} />
+
             <PuzzleFeedSettingsView feed={props.feed} />
           </StackVertical>
         </Show>
-      </EmbeddedScreen>
+      </GameLobbyScreen>
     </StackVertical>
   );
 }

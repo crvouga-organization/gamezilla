@@ -70,6 +70,7 @@ export type SpaceScreenChromeValue = {
   readonly onBack: () => void;
   readonly backLabel: string | undefined;
   readonly backDisabled?: boolean | undefined;
+  readonly onShare?: (()=>void) | undefined;
   readonly onMembers: () => void;
   readonly onActivity?: (() => void) | undefined;
   readonly activity?: SpaceActivityPill | null | undefined;
@@ -281,6 +282,7 @@ function spaceChromeValue(
     get backDisabled() {
       return back.disabled();
     },
+    onShare: overlays.openSharing,
     onMembers: overlays.openMembers,
     onActivity: overlays.openActivity,
     get activity() {

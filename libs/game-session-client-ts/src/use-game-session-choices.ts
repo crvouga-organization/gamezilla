@@ -1,3 +1,7 @@
+import type {BotDifficulty} from '@pkgs/turn-game-shared-ts/game-rules';
+
+export type FriendSettings = {local:boolean; minutes:number; increment:number};
+
 import type {
   GameSessionChoice,
   GameSessionInput,
@@ -54,21 +58,33 @@ function useBotStart(
     const opened = options.latest();
     return id !== null && opened?.id === id ? opened : null;
   };
-  const run = async (): Promise<void> => {
-    const game = await setUp();
+  const run = async (level?:BotDifficulty): Promise<void> => {
+    let game = await setUp();
     if (left || game?.status !== 'configuring') return;
+    if(level!==undefined){
+      for(const seat of game.sides){
+        const holder=game[seat];
+        if(holder.kind!=='bot'||game.difficulty[seat]===level) continue;
+        await send({operation:'difficulty',side:seat,difficulty:level},game);
+        const changed=options.latest();
+        if(left||changed?.id!==game.id||changed.status!=='configuring')return;
+        game=changed;
+      }
+    }
     const side = gameSessionPersonSide(game, options.myId());
     if (side !== null && !game.ready.includes(side)) {
       const ready = readiness(options.privateSetup);
       if (ready === null) return;
       await send(ready, game);
-      if (left) return;
+      const changed = options.latest();
+      if (left || changed?.id!==game.id || changed.status!=='configuring') return;
+      game=changed;
     }
     await send({ operation: 'start' }, game);
   };
   let starting: Promise<void> | null = null;
-  return (): Promise<void> => {
-    starting ??= run().finally(() => {
+  return (level?:BotDifficulty): Promise<void> => {
+    starting ??= run(level).finally(() => {
       starting = null;
     });
     return starting;
@@ -84,20 +100,32 @@ function useFriendChallenge(
   onCleanup(() => {
     left = true;
   });
-  const run = async (person: string): Promise<void> => {
+  const run = async (person?: string, settings?:FriendSettings): Promise<void> => {
     const shown = options.current();
     if (shown !== null && !gameSessionTerminal(shown)) return;
     const id = await create('vs-human');
-    const game = options.latest();
+    let game = options.latest();
     if (left || id === null || game?.id !== id) return;
     if (game.status !== 'configuring') return;
+    if(settings && settings.minutes>0){
+      await send({operation:'clock',minutes:settings.minutes,increment:settings.increment},game);
+      game=options.latest();
+      if(left||game?.id!==id||game.status!=='configuring') return;
+    }
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;
-    await send({ operation: 'invite', side, person }, game);
+    if(person!==undefined) await send({ operation: 'invite', side, person }, game);
+    else if(settings?.local){
+      for(const input of [{operation:'local',side},{operation:'ready'},{operation:'start'}] as const){
+        const latest=options.latest();
+        if(left||latest?.id!==id||latest.status!=='configuring') return;
+        await send(input,latest);
+      }
+    }
   };
   let challenging: Promise<void> | null = null;
-  return (person: string): Promise<void> => {
-    challenging ??= run(person).finally(() => {
+  return (person?: string, settings?:FriendSettings): Promise<void> => {
+    challenging ??= run(person,settings).finally(() => {
       challenging = null;
     });
     return challenging;

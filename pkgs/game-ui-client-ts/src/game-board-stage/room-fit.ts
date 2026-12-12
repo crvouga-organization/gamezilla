@@ -227,14 +227,17 @@ function createRoomFitRead(
       report(undefined);
       return undefined;
     }
+    // In a fixed session the grid has already deducted every surrounding
+    // control. Measuring siblings again introduces feedback from the rail.
+    const fixedCell = stage.closest('[data-game-fixed]') !== null;
     const limit = fit({
       width: box.clientWidth,
-      height: Math.min(
+      height: fixedCell ? box.clientHeight : Math.min(
         cell.clientHeight,
         wholeHeight(cell, Math.floor, cell.clientHeight)
       ),
       allowWrappedChrome: stage.dataset['viewportFit'] === 'square',
-      chrome: stageChrome(stage, box),
+      chrome: fixedCell ? 0 : stageChrome(stage, box),
       boardWidth: drawnBoardWidth(surface),
       boardHeight: boardContentHeight(surface),
       smallest: smallestIn(style),

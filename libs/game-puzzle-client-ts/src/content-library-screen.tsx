@@ -1,3 +1,4 @@
+import type {RoomPuzzlePack} from './puzzle-content-client';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import {
@@ -32,6 +33,7 @@ import { dynamic, type JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { shippedPacks } from './content-packs';
 import {
+  type ContentLibraryEdition,
   type ContentLibraryAttempt,
   type ContentLibraryDraft,
   PuzzlePacksHomeScreenView,
@@ -246,7 +248,8 @@ export function useLibraryLists(
   return { bundled, drafts, attempts, playtests, published };
 }
 
-export function ContentLibraryScreen(): JSX.Element {
+const ROOM_PACK='room-puzzles';
+export function ContentLibraryScreen(props:{room?:RoomPuzzlePack|undefined;onRoom?:()=>void}={}): JSX.Element {
   const game = useContentGame();
   const nav = useContentPlace();
   const data = useContentLibraryState();
@@ -261,9 +264,22 @@ export function ContentLibraryScreen(): JSX.Element {
   });
   const preview = game.client.Preview;
   const Preview = dynamic(() => preview);
-  const openEdition = (revisionId: string): void =>
+  const packs=createMemo(():readonly ContentLibraryEdition[]=>{
+    const room=props.room;
+    if(!room)return lists.bundled();
+    return [{kind:'pack',id:ROOM_PACK,document_id:ROOM_PACK,title:room.title,description:room.description,difficulty:'',progress:{completed:room.solved.length,total:room.items.length}},...lists.bundled()];
+  });
+  const openEdition = (revisionId: string): void =>{
+    if(revisionId===ROOM_PACK && props.room)return props.onRoom?.();
     game.open({ kind: 'edition', revisionId, packRevisionId: null });
+  };
   const player = useContentPlay();
+  const resume=(packRevisionId:string)=>{
+   if(packRevisionId===ROOM_PACK || !player.allowed())return openEdition(packRevisionId);
+   const next=packProgress({content:data.content(),play:data.play(),packRevisionId})?.next;
+   if(!next)return openEdition(packRevisionId);
+   player.play(next.revisionId,packRevisionId);
+  };
   return (
     <PuzzlePacksHomeScreenView
       gameId={game.id}
@@ -275,7 +291,7 @@ export function ContentLibraryScreen(): JSX.Element {
       createDenial={createDenial()}
       canCreatePuzzle={game.client.authoring !== undefined}
       onCreate={creation.create}
-      bundledPacks={lists.bundled()}
+      bundledPacks={packs()} onContinuePack={resume}
       personalDenial={personalDenial()}
       drafts={lists.drafts()}
       attempts={lists.attempts()}

@@ -1,17 +1,14 @@
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
-import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
-import styles from '@pkgs/ui-root-client-ts/screen-layouts.module.css';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
-import own from './puzzle-screen.module.css';
+import { Show } from 'solid-js';
+import { GameBoardStage } from '../game-board-stage/index';
+import { GameScreen } from '../game-screen/index';
+import { FixedGameSession } from '../game-session-layout/index';
+import styles from './puzzle-screen.module.css';
 
 export type PuzzleScreenProps = {
   screenId: string;
-  /** Width-driven boards precede coaching on phones and scroll rather than shrink. */
+  /** Width-driven boards read their fitted width from the board slot. */
   boardSizing?: 'fit' | 'width' | undefined;
   /**
    * The screen's title, as every game screen opens (`ScreenIntro`): above
@@ -39,7 +36,7 @@ export type PuzzleScreenProps = {
   legend?: JSX.Element | undefined;
   timeline?: JSX.Element | undefined;
   actions?: JSX.Element | undefined;
-  stickyActions?: boolean | undefined;
+
   /** Announcements, completion feedback, and optional dialogs. */
   overlay?: JSX.Element | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -53,125 +50,35 @@ function requireBoardAspectRatio(value: number | undefined): number {
   return ratio;
 }
 
-type PuzzleArea = 'title' | 'header' | 'legend' | 'timeline' | 'actions';
 
-function PuzzleFixedRegion(props: {
-  children: JSX.Element;
-  name: string;
-  area: PuzzleArea;
-}): JSX.Element {
-  const slot = createScreenSlot(() => props.children);
-  return (
-    <Show when={slot.present()}>
-      <div
-        class={`${styles['fixed']} ${styles[props.area]}`}
-        {...dataAttrs({ component: props.name })}
-      >
-        {slot.content()}
-      </div>
-    </Show>
-  );
-}
-
-function PuzzleTitle(props: {
-  title: JSX.Element | undefined;
-  facts: JSX.Element | undefined;
-}): JSX.Element {
-  const facts = createScreenSlot(() => props.facts);
-  return (
-    <PuzzleFixedRegion name="PuzzleTitle" area="title">
-      <Show when={props.title}>
-        <div class={styles['puzzleHeading']}>
-          <ScreenIntro title={props.title} />
-          <Show when={facts.present()}>
-            <div class={styles['puzzleFacts']}>{facts.content()}</div>
-          </Show>
-        </div>
-      </Show>
-    </PuzzleFixedRegion>
-  );
-}
-
-function PuzzleHeader(props: {
-  header: JSX.Element | undefined;
-  info: JSX.Element | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <PuzzleFixedRegion name="PuzzleHeader" area="header">
-      {props.header}
-      <Show when={props.info !== undefined}>
-        <div
-          class={own['info']}
-          role="group"
-          aria-label={t`Puzzle details`}
-          tabindex={props.info === true ? undefined : 0}
-          {...dataAttrs({ component: 'PuzzleInfo' })}
-        >
-          {props.info}
-        </div>
-      </Show>
-    </PuzzleFixedRegion>
-  );
-}
-
-/** Lays out the puzzle board and its coaching panel to fit the available screen. */
+/** A puzzle supplies the same coach, record, board and commands as any game. */
 export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
-  const ratio = createMemo(() =>
-    requireBoardAspectRatio(props.boardAspectRatio)
-  );
-  let root: HTMLDivElement | undefined;
-  useScreenFocus(
-    () => root,
-    () => props.screenId
-  );
   return (
-    <div class={styles['puzzleFrame']}>
-      <div
-        ref={root}
-        class={own['workspace']}
-        style={{ '--ui-puzzle-column-ratio': ratio() }}
-        data-board-sizing={props.boardSizing ?? 'fit'}
-        {...dataAttrs({
-          component: 'PuzzleScreen',
-          ...props.dataSet,
-          screen: props.screenId,
-        })}
+    <GameScreen screenId={props.screenId} title={props.title}
+      headingComponent="PuzzleTitle" facts={props.facts} keepTitle
+      dataSet={{component:'PuzzleScreen', ...props.dataSet}}>
+      <FixedGameSession
+        coach={<div data-component="PuzzleHeader">{props.header}</div>}
+        history={
+          <div class={styles['record']}>
+            <Show when={props.info !== undefined}>
+              <div class={styles['info']} data-component="PuzzleInfo">{props.info}</div>
+            </Show>
+            <div data-component="PuzzleLegend">{props.legend}</div>
+            <div data-component="PuzzleTimeline">{props.timeline}</div>
+          </div>
+        }
+        commandBar={<div data-component="PuzzleActions">{props.actions}</div>}
       >
-        <div
-          class={`${styles['puzzle']} ${own['root']}`}
-          data-square={String(ratio() === 1)}
-          data-board-sizing={props.boardSizing ?? 'fit'}
-        >
-          <PuzzleTitle title={props.title} facts={props.facts} />
-          <div class={styles['panelCard']} aria-hidden="true" />
-          <PuzzleHeader header={props.header} info={props.info} />
-          <div class={`${styles['well']} ${own['boardColumn']}`}>
-            <div
-              class={styles['board']}
-              style={{ '--ui-play-aspect-ratio': ratio() }}
-              {...dataAttrs({ component: 'PuzzleBoard' })}
-            >
+        {(information) => (
+          <GameBoardStage information={information} workspace overlay={props.overlay}>
+            <div class={styles['board']} data-component="PuzzleBoard"
+              style={{'--ui-play-aspect-ratio': requireBoardAspectRatio(props.boardAspectRatio)}}>
               {props.children}
             </div>
-          </div>
-          <PuzzleFixedRegion name="PuzzleLegend" area="legend">
-            {props.legend}
-          </PuzzleFixedRegion>
-          <PuzzleFixedRegion name="PuzzleTimeline" area="timeline">
-            {props.timeline}
-          </PuzzleFixedRegion>
-          <div class={styles['overlay']}>{props.overlay}</div>
-        </div>
-        <div
-          class={own['dock']}
-          data-sticky={String(props.stickyActions !== false)}
-        >
-          <PuzzleFixedRegion name="PuzzleActions" area="actions">
-            {props.actions}
-          </PuzzleFixedRegion>
-        </div>
-      </div>
-    </div>
+          </GameBoardStage>
+        )}
+      </FixedGameSession>
+    </GameScreen>
   );
 }

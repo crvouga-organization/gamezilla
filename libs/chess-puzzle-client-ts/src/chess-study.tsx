@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { GameLayout, GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { FixedGameSession, StageDetails } from '@pkgs/game-ui-client-ts/game-session-layout';
+import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   GameStudyProps,
@@ -88,21 +91,11 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
     return turn();
   };
   return (
-    <Surface kind="well" gap="xs" padding="md" role="status" aria-live="polite">
-      <P variant="bodyBold">{message()}</P>
-      <P variant="caption" tone="secondary">
-        {s.practice
-          ? s.done()
-            ? s.line.explanation
-            : t`Find the continuation. Swipe right from empty space to retry.`
-          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
-      </P>
-      <P variant="caption" tone="secondary">
-        {s.done()
-          ? t`Tap the left half to retry.`
-          : t`Swipe vertically from an empty square to flip.`}
-      </P>
-    </Surface>
+    <SpeakingAvatar
+      header={<P variant="bodyBold">{message()}</P>}
+      message={s.practice ? s.done() ? s.line.explanation : t`Find the continuation. Swipe right from empty space to retry.` : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
+      fixedHeight numberOfLines={3}
+    />
   );
 }
 
@@ -371,33 +364,21 @@ function Workspace(
       screenId="chess-study"
       title={s.line.title}
       keepTitle
-      actions={
-        <Button
-          size="sm"
-          variant="outline"
-          title={t`Done`}
-          onClick={props.onExit}
-        />
-      }
     >
-      <GameLayout
-        panel
-        stageAlign="center"
-        setup={<StudyStatus state={s} />}
-        aside={
-          <StackVertical gap="md">
-            <Show
-              when={s.practice}
-              fallback={<BranchControls {...props} state={s} />}
-            >
-              <DrillControls {...props} state={s} />
-            </Show>
-            <StudyAside {...props} state={s} />
-          </StackVertical>
-        }
+      <FixedGameSession
+        coach={<StudyStatus state={s} />}
+        actions={<>
+          <Show when={s.practice} fallback={<BranchControls {...props} state={s} />}>
+            <DrillControls {...props} state={s} />
+          </Show>
+          <StageDetails label={t`My lines`} testId="study-lines"><StudyAside {...props} state={s} /></StageDetails>
+          <Button size="sm" variant="outline" title={t`Done`} onClick={props.onExit}/>
+        </>}
       >
-        <StudyBoard state={s} />
-      </GameLayout>
+        {(information) => <GameBoardStage information={information} viewportFit="square">
+          <StudyBoard state={s} />
+        </GameBoardStage>}
+      </FixedGameSession>
     </GameScreen>
   );
 }

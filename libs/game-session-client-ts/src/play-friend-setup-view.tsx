@@ -1,3 +1,4 @@
+import {ResponsiveSurface} from '@pkgs/ui-root-client-ts/responsive-surface';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameModeCard } from '@pkgs/game-ui-client-ts/game-lobby';
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
@@ -123,7 +124,7 @@ function seatOpens(seat: FrameSetupSeat): boolean {
     seat.choices !== null ||
     seat.canSit ||
     seat.canLeave ||
-    seat.invitation?.canAnswer === true ||
+    
     seat.invitation?.canRevoke === true
   );
 }
@@ -135,8 +136,10 @@ function SeatRow(
   }
 ): JSX.Element {
   const side = () => props.seat.side;
+  const [open,setOpen]=createSignal(false);
   return (
-    <MenuRow
+    <>
+    <MenuRow onClick={seatOpens(props.seat)?()=>setOpen(true):undefined}
       leading={
         <FrameHolderAvatar
           holder={props.seat.holder}
@@ -173,6 +176,10 @@ function SeatRow(
           : `game-session-${side()}`,
       }}
     />
+    <ResponsiveSurface visible={open() && seatOpens(props.seat)} title={props.seat.sideLabel} onClose={()=>setOpen(false)}>
+    <FrameSeatSection {...props} onClose={()=>setOpen(false)} />
+    </ResponsiveSurface>
+    </>
   );
 }
 
@@ -399,9 +406,6 @@ function FriendAgreed(
 ): JSX.Element {
   return (
     <>
-      <For each={props.setup.seats.filter(seatOpens)}>
-        {(seat) => <FrameSeatSection {...props} seat={seat} />}
-      </For>
       <FrameAgreedSections
         options={props.setup.options}
         onChoose={props.onChoose}

@@ -254,7 +254,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
             icon={PlayIcon}
             size="lg"
             fullWidth
-            onClick={() => props.view.onOpenEdition(pack().id)}
+            onClick={() => (props.view.onContinuePack??props.view.onOpenEdition)(pack().id)}
             dataSet={{ testid: 'content-pack-continue' }}
           />
         </Card>

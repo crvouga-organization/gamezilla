@@ -1,3 +1,5 @@
+import type {BotDifficulty} from '@pkgs/turn-game-shared-ts/game-rules';
+import type {FriendSettings} from './use-game-session-choices';
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
 import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
@@ -57,6 +59,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * for no private setup, which its player arranges first.
    */
   readonly quickStart: boolean;
+  readonly onShare?: (()=>void)|undefined;
+  readonly entry?: {clock:boolean;local:boolean;levels:readonly BotDifficulty[]};
   readonly sides: readonly GameSide[];
   /**
    * The other people in the space, each one press from a game with them,
@@ -102,12 +106,12 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * One press to a game against bots: creates the game when there is none
    * to start, makes its creator ready and starts it.
    */
-  readonly onStartBots: () => Promise<void>;
+  readonly onStartBots: (level?:BotDifficulty) => Promise<void>;
   /**
    * One press to a game with a person of the space: opens a table and
    * invites them to its open seat.
    */
-  readonly onChallenge: (person: string) => Promise<void>;
+  readonly onChallenge: (person?: string, settings?:FriendSettings) => Promise<void>;
   readonly onRandomSetup: () => Promise<void>;
   /** Put the finished game away: the result's way out when no next game starts. */
   readonly onBack: () => void;

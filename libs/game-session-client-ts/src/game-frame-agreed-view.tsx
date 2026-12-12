@@ -1,3 +1,5 @@
+import {GameSetupDetails} from '@pkgs/game-ui-client-ts/game-lobby';
+import { FrameClockWords as TimeLabel } from './game-frame-status-view';
 import { t } from '@lingui/core/macro';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
@@ -219,7 +221,8 @@ export function FrameAgreedSections(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <>
+    <Show when={props.options?.clock || hasRules(props.options)}>
+    <GameSetupDetails testId="game-session-options" title={<Trans>Game settings</Trans>} value={<Show when={props.options?.clock}>{clock=><TimeLabel {...clock()}/>}</Show>}>
       <Show when={props.options?.clock}>
         {(clock) => (
           <FrameClockSection clock={clock()} onChoose={props.onChoose} />
@@ -230,7 +233,7 @@ export function FrameAgreedSections(props: {
           <FrameOptionsSection options={options()} onChoose={props.onChoose} />
         )}
       </Show>
-    </>
+    </GameSetupDetails></Show>
   );
 }
 

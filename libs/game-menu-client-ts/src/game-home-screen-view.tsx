@@ -7,6 +7,7 @@ import {
   GameMenuScreen,
 } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
@@ -44,7 +45,6 @@ const ICON: Readonly<Record<string, IconComponent>> = {
   [SHARED_GAME_SCREEN.puzzlePacksHome]: PuzzleArt,
   [SHARED_GAME_SCREEN.puzzleBuildHome]: ThemeArt,
   [SHARED_GAME_SCREEN.puzzleHistoryHome]: HistoryArt,
-  [SHARED_GAME_SCREEN.cooperative]: FriendsArt,
   [SHARED_GAME_SCREEN.vsHuman]: FriendsArt,
   [SHARED_GAME_SCREEN.vsBot]: AutomationArt,
   [SHARED_GAME_SCREEN.matchmakingHome]: MatchmakingArt,
@@ -72,7 +72,7 @@ export type GameHomeScreenViewProps = {
   readonly progress?: ClassroomProgress | undefined;
   /** The template screens the game offers, in the one order every game shares. */
   readonly choices: readonly GameMenuChoiceView[];
-  readonly onChoose: (screen: string) => void;
+  readonly onChoose: (screen: string, settings?:boolean) => void;
   /** The small screen this device shows: the choices, or how to play. */
   readonly place: GameMenuPlace;
   readonly onOpen: (place: GameMenuPlace) => void;
@@ -95,7 +95,10 @@ function menuChoice(
 function GameMenuHub(props: GameHomeScreenViewProps): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
     ...props.choices.map((choice) =>
-      menuChoice(choice, () => props.onChoose(choice.screen))
+      ({
+      ...menuChoice(choice, () => props.onChoose(choice.screen)),
+      settings:choice.screen===SHARED_GAME_SCREEN.puzzlesHome?{label:t`Puzzle settings`,open:()=>props.onChoose(choice.screen,true)}:undefined
+    })
     ),
     ...(props.Study
       ? [

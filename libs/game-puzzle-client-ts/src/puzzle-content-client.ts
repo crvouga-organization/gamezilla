@@ -1,5 +1,6 @@
 export {
   type PuzzleContentClient,
+  type RoomPuzzlePack,
   type PuzzleContentFrame,
   type PuzzleEditorProps,
   type PuzzlePlayContext,

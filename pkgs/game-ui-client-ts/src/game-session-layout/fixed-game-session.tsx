@@ -36,6 +36,8 @@ export type FixedGameSessionProps = {
   readonly coach?: JSX.Element;
   readonly history?: JSX.Element;
   readonly allMoves?: GameSessionAllMoves | undefined;
+  /** A complete GameCommandBar for features with grouped actions. */
+  readonly commandBar?: JSX.Element;
   readonly primaryAction?: JSX.Element;
   readonly actions?: JSX.Element;
   readonly notices?: JSX.Element;
@@ -185,6 +187,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
 }
 
 type StageControlsProps = {
+  readonly commandBar?: JSX.Element;
   readonly open: boolean;
   readonly primary: ReturnType<typeof createScreenSlot>;
   readonly actions: JSX.Element;
@@ -201,13 +204,13 @@ function StageControls(props: StageControlsProps): JSX.Element {
       aria-hidden={props.open ? 'true' : undefined}
     >
       <Show when={!props.open}>
-        <GameCommandBar
+        {props.commandBar ?? <GameCommandBar
           primary={
             props.primary.present() ? props.primary.content() : undefined
           }
         >
           <GameActions>{props.actions}</GameActions>
-        </GameCommandBar>
+        </GameCommandBar>}
       </Show>
     </div>
   );
@@ -246,6 +249,7 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
       </div>
       <StageControls
         open={dialog.open()}
+        commandBar={props.commandBar}
         primary={primary}
         actions={actions()}
       />

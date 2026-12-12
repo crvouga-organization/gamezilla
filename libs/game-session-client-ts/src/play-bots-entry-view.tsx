@@ -11,11 +11,13 @@ import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { Text } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import {ChipGroup} from '@pkgs/ui-root-client-ts/chip-group';
+import type {BotDifficulty} from '@pkgs/turn-game-shared-ts/game-rules';
+import { createSignal,Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FramePlaceProps } from './game-session-screen-view';
 
-function EntryDock(props: FramePlaceProps): JSX.Element {
+function EntryDock(props: FramePlaceProps & {level:BotDifficulty|undefined}): JSX.Element {
   const setUp = () => props.onChoose({ operation: 'create', mode: 'vs-bot' });
   return (
     <GameLobbyDock>
@@ -35,7 +37,7 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
           title={<Trans>Start game</Trans>}
           variant="solid"
           size="lg"
-          operation={() => props.onStartBots()}
+          operation={() => props.onStartBots(props.level)}
           dataSet={{ testid: 'game-session-start' }}
         />
         <GameActionButton
@@ -57,13 +59,16 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
  * the host does.
  */
 export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
+  const [level,setLevel]=createSignal<BotDifficulty>('medium');
+  const levels=()=>props.entry?.levels??[];
+  const selected=()=>levels().includes(level())?level():levels()[0];
   return (
     <FrameLobbyPage
       {...props}
       screenId="vs-bot"
       dock={
         <Show when={props.canCreate}>
-          <EntryDock {...props} />
+          <EntryDock {...props} level={selected()} />
         </Show>
       }
     >
@@ -85,15 +90,19 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
       <Show when={props.canCreate}>
         <GameOpponentCard
           avatar={<Avatar kind="bot" size="lg" />}
-          name={<Trans>Bots</Trans>}
-          caption={<Trans>They take every other seat.</Trans>}
+          name={<Trans>Opponent</Trans>}
+
           line={
             props.quickStart
-              ? t`Ready when you are. Start the game and we play.`
+              ? t`Ready when you are!`
               : t`Set up your side first, then we play.`
           }
           dataSet={{ testid: 'play-bots-opponent' }}
-        />
+        >
+        <Show when={props.quickStart && selected()}>{value=>
+        <ChipGroup label={<Trans>Difficulty</Trans>} selected={value()} onSelect={(key)=>setLevel(key)}
+        options={levels().map(key=>({key,label:key==='easy'?<Trans>Easy</Trans>:key==='medium'?<Trans>Medium</Trans>:<Trans>Hard</Trans>}))}/>}</Show>
+        </GameOpponentCard>
       </Show>
       <Show when={!props.canCreate}>
         <Notice>

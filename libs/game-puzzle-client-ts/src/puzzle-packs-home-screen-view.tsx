@@ -98,6 +98,7 @@ export type PuzzlePacksHomeScreenViewProps = {
    */
   readonly renderPreview?: ((definition: string) => JSX.Element) | undefined;
   /** Opens a pack's grid of puzzles. */
+  readonly onContinuePack?: (revisionId:string)=>void;
   readonly onOpenEdition: (revisionId: string) => void;
   /** Puts the person on a published puzzle's board, saved or new. */
   readonly onPlay: (revisionId: string) => void;

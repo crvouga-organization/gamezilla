@@ -1,7 +1,8 @@
 import type { LessonAttempt } from '@libs/spaces-shared-ts/games';
-import { GameLayout, GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import {
-  createGameResultDialog,
+  FixedGameSession, StageDetails, createGameResultDialog,
   type GameResultDialogState,
   ShowResultButton,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
@@ -44,7 +45,7 @@ function PracticeActions(props: {
   onLeave: () => void;
 }) {
   return (
-    <StackVertical gap="sm">
+    <>
       <Show when={props.complete}>
         <PracticeNext last={props.last} onNext={props.onNext} />
       </Show>
@@ -54,7 +55,7 @@ function PracticeActions(props: {
         onRetry={props.onRetry}
         onLeave={props.onLeave}
       />
-    </StackVertical>
+    </>
   );
 }
 
@@ -216,7 +217,7 @@ function LessonCoach(
   };
   return (
     <SpeakingAvatar
-      numberOfLines={4}
+      numberOfLines={3}
       fixedHeight={layout() === 'compact'}
       message={message()}
       contextKey={`${props.attempt.run}-${props.attempt.moves.length}-${props.attempt.retries}-${props.attempt.hint ? 1 : 0}`}
@@ -347,11 +348,10 @@ function PracticeBody(props: {
   readonly hasSurfaceStack: boolean;
   readonly dialog: GameResultDialogState;
 }): JSX.Element {
+  const {t}=useLingui();
   return (
-    <GameLayout
-      panel
-      stageAlign="center"
-      setup={
+    <FixedGameSession
+      coach={
         <LessonCoach
           {...props.practice}
           position={props.state.played()?.position}
@@ -359,7 +359,8 @@ function PracticeBody(props: {
           courseComplete={props.state.courseComplete()}
         />
       }
-      controls={
+      actions={
+        <>
         <LessonControls
           {...props.practice}
           reveal={props.state.reveal()}
@@ -368,14 +369,15 @@ function PracticeBody(props: {
           canShowModal={props.hasSurfaceStack}
           dialog={props.dialog}
         />
-      }
-      aside={
+        <StageDetails label={t`How it works`} testId="practice-details">
         <LessonExplanation
           step={props.practice.step}
           complete={props.state.complete()}
         />
+      </StageDetails></>
       }
     >
+      {(information) => <GameBoardStage information={information}>
       <PracticeBoardSlot
         {...props.practice}
         position={
@@ -387,7 +389,8 @@ function PracticeBody(props: {
         authorized={props.state.authorized()}
         onAction={props.state.act}
       />
-    </GameLayout>
+    </GameBoardStage>}
+    </FixedGameSession>
   );
 }
 

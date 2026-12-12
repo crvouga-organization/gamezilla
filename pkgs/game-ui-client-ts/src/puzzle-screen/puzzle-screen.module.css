@@ -1,145 +1,34 @@
-.workspace {
+.board {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  width: 100%;
-  min-width: 0;
+  align-self: center;
+  width: min(100%, 100cqb * var(--ui-play-aspect-ratio));
+  aspect-ratio: var(--ui-play-aspect-ratio);
+  max-height: 100%;
   min-height: 0;
 }
-
+.record {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  flex: 1;
+}
+.record > :empty { display: none; }
 .info {
   display: flex;
   align-items: center;
-  box-sizing: border-box;
-  height: 28px;
   min-width: 0;
-  padding-inline: var(--ui-space-lg);
-  overflow-x: auto;
-  overflow-y: hidden;
+  min-height: var(--ui-space-8);
+  overflow: auto hidden;
   white-space: nowrap;
 }
-
-[data-region="column"]:has(.workspace) {
-  max-width: max(var(--ui-max-width-wide), 100dvh + 28rem);
-}
-
-@container puzzle-frame (min-width: 880px) {
-  .workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(19rem, 28cqi, 24rem);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
-    column-gap: var(--ui-space-3);
-    padding: var(--ui-space-2);
-  }
-  .workspace > .dock {
-    grid-area: 6 / 2;
-    max-height: none;
-    padding: var(--ui-space-2);
-    background: transparent;
-  }
-  .info {
-    height: auto;
-    min-height: 36px;
-    padding: var(--ui-space-2) 0;
-    overflow: visible;
-    white-space: normal;
-  }
-  .info,
-  .info * {
+@container game-column (min-width: 880px) {
+  .info, .info * {
     flex-wrap: wrap;
     min-width: 0;
+    white-space: normal;
   }
-  .info > * {
-    flex: 1 1 100%;
-    row-gap: var(--ui-space-2);
-  }
-}
-
-@container puzzle-frame (width < 880px) {
-  .info [data-testid="chess-puzzle-feed-puzzle-themes"] {
-    display: none;
-  }
-  .workspace[data-board-sizing="width"]:not(
-      :has(> .dock [data-command-part="primary"])
-    )
-    .boardColumn {
-    box-sizing: border-box;
-    padding-block-end: calc(var(--ui-control-size-md) + var(--ui-space-2));
-  }
-}
-
-.dock {
-  flex: none;
-  max-height: 40%;
-  overflow: auto;
-  padding: var(--ui-space-1) var(--ui-space-2)
-    calc(var(--ui-space-1) + env(safe-area-inset-bottom, 0px));
-  background: var(--ui-color-background);
-}
-.dock:empty {
-  display: none;
-}
-.dock > * {
-  width: 100%;
-  margin-inline: auto;
-}
-
-@media (max-height: 700px) {
-  @container puzzle-frame (width < 880px) {
-    .workspace[data-board-sizing="width"] {
-      max-width: none;
-      margin-inline: auto;
-      gap: var(--ui-space-3);
-      overflow: auto;
-    }
-    .workspace[data-board-sizing="width"] > .root {
-      display: contents;
-      overflow: visible;
-    }
-    .workspace[data-board-sizing="width"] > .dock {
-      order: 4;
-    }
-    .workspace[data-board-sizing="width"] > .dock[data-sticky="true"] {
-      position: sticky;
-      bottom: 0;
-      z-index: 1;
-      max-height: 45dvh;
-    }
-  }
-}
-@media (orientation: portrait) {
-  @container puzzle-frame (width < 480px) {
-    .workspace[data-board-sizing="width"]:has(> .dock[data-sticky="false"]) {
-      overflow-y: auto;
-    }
-    .workspace[data-board-sizing="width"] > .dock[data-sticky="true"] {
-      position: sticky;
-      bottom: 0;
-      z-index: 1;
-      max-height: 45dvh;
-    }
-  }
-}
-@media (orientation: landscape) and (max-height: 560px) {
-  @container puzzle-frame (min-width: 600px) and (width < 880px) {
-    .workspace[data-board-sizing="width"] {
-      display: grid;
-      grid-template-columns: min(100dvh - 104px, 100cqw - 304px) minmax(0, 1fr);
-      grid-template-rows: repeat(6, auto) 1fr;
-      column-gap: var(--ui-space-6);
-    }
-    .root[data-board-sizing="width"] > *,
-    .workspace[data-board-sizing="width"] > .dock {
-      grid-column: 2;
-    }
-    .root[data-board-sizing="width"] > .boardColumn {
-      grid-column: 1;
-      grid-row: 1 / -1;
-      padding-inline: 0;
-      padding-block-end: 0;
-      position: sticky;
-      top: 0;
-      align-self: start;
-    }
-  }
+  .info > * { row-gap: var(--ui-space-2); }
 }

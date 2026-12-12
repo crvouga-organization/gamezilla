@@ -11,7 +11,13 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { RelayProps } from './sokoban-relay-board';
-import { RelayView } from './sokoban-relay-screen';
+import {useWarehousePuzzles} from './sokoban-room-puzzles';
+import {RoomPuzzleStage} from '@libs/game-puzzle-client-ts/room-puzzle-pack';
+
+function RelayView(props:RelayProps){
+ const pack=useWarehousePuzzles(props);
+ return <RoomPuzzleStage pack={pack}/>;
+}
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const mode = useLayoutMode();
@@ -58,6 +64,7 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
       </StackVertical>
     );
   }
+  if(!props.pair)send('alex',{type:'join',seat:0},0);
   const clients = () => (
     <>
       {viewer(0, 'alex')}
@@ -98,11 +105,14 @@ export const TwoClients: StoryObj<typeof meta> = {
   render: (args) => <RelayExample controls={args} pair />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    canvas.getAllByRole('button', { name: 'Take robot 1' })[0]?.focus();
+    canvas.getAllByRole('button', { name: 'Join' })[0]?.focus();
     await userEvent.keyboard('{Enter}');
-    canvas.getAllByRole('button', { name: 'Take robot 2' })[1]?.focus();
+    await userEvent.click(canvas.getByRole('button',{name:'Switch mover'}));
+    await expect(canvas.getByText('You · Mover 2')).toBeVisible();
+    canvas.getByRole('button', { name: 'Join' }).focus();
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByText('Partner · Robot 1')).toBeVisible();
-    await expect(canvas.getByText('Partner · Robot 2')).toBeVisible();
+    await expect(canvas.getByText('You · Mover 1 · Partner joined')).toBeVisible();
+    await expect(canvas.getByText('You · Mover 2 · Partner joined')).toBeVisible();
+    await expect(canvas.queryByRole('button',{name:'Switch mover'})).toBeNull();
   },
 };

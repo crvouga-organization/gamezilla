@@ -172,9 +172,9 @@ function HolderRows(
 
 /** One seat's choices at a friend's table, inline on Setup. */
 export function FrameSeatSection(
-  props: Props & { readonly seat: FrameSetupSeat }
+  props: Props & { readonly seat: FrameSetupSeat; readonly onClose?:()=>void }
 ): JSX.Element {
-  const choices = createFrameChoices();
+  const choices = createFrameChoices(props.onClose);
   return (
     <>
       <OwnSeatRows {...props} choices={choices} />

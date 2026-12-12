@@ -1,0 +1,75 @@
+import type {RoomPuzzlePack} from './puzzle-content-client';
+import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Button } from '@pkgs/ui-root-client-ts/button';
+import { ArrowLeftRightIcon, ArrowRightIcon, ListChecksIcon, RotateCcwIcon, UndoIcon } from '@pkgs/ui-root-client-ts/icons';
+import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { P } from '@pkgs/ui-root-client-ts/text';
+import type { JSX } from '@solidjs/web';
+import {createSignal,For,Show} from 'solid-js';
+
+function PuzzleList(props:{pack:RoomPuzzlePack}):JSX.Element{
+ const {t}=useLingui();
+ const pack=props.pack;
+ const [open,setOpen]=createSignal(false);
+ const [editing,setEditing]=createSignal(false);
+ const close=()=>{setEditing(false);setOpen(false);};
+ return <>
+ <Button title={t`Puzzles`} icon={ListChecksIcon} variant="outline" intent="neutral" onClick={()=>setOpen(true)} dataSet={{testid:'room-puzzles'}}/>
+ <ResponsiveSurface visible={open()} onClose={close} title={editing()?t`Edit puzzle`:pack.title} size="large">
+ <Show when={editing() && pack.Editor} fallback={
+ <StackVertical gap="md">
+ <P variant="caption">{t`Choosing another puzzle restarts the board for everyone.`}</P>
+ <MenuSection>
+ <For each={pack.items}>{item=><MenuRow title={item.title} selected={pack.selected===item.id}
+ value={pack.solved.includes(item.id)?t`Solved`:undefined}
+ onClick={pack.seat<0 || pack.disabled || item.id===pack.selected?undefined:()=>{pack.select(item.id);close();}}/>}</For>
+ </MenuSection>
+ <Show when={pack.seat>=0&&!pack.disabled}>
+ <Show when={pack.Editor}><Button title={t`Edit a copy`} variant="outline" onClick={()=>setEditing(true)}/></Show>
+ <Button title={t`Leave seat`} variant="ghost" onClick={()=>{pack.leave();close();}}/>
+ </Show>
+ </StackVertical>
+ }>{Editor=>{const View=Editor();return <View close={close}/>;}}</Show>
+ </ResponsiveSurface>
+ </>;
+}
+
+export function RoomPuzzleStage(props:{pack:RoomPuzzlePack}):JSX.Element{
+ const {t}=useLingui();
+ const pack=props.pack;
+ const index=()=>pack.items.findIndex(item=>item.id===pack.selected);
+ const current=()=>pack.items[index()];
+ const next=()=>pack.items[index()+1];
+ const playing=()=>pack.seat>=0&&!pack.disabled;
+ const mover=()=>pack.seat+1;
+ const Board=pack.Board;
+ return <GameScreen screenId="puzzle-pack-stage" title={current()?.title ?? pack.title} keepTitle
+ facts={<Badge intent="neutral" label={t`${index()+1} of ${pack.items.length}`}/>}>
+ <FixedGameSession dataSet={{'puzzle-attempt':'true'}}
+ coach={<SpeakingAvatar message={pack.complete?t`Puzzle solved!`:current()?.hint??pack.description} mood={pack.complete?'pleased':'calm'} numberOfLines={3} fixedHeight/>}
+ status={<P variant="caption" role="status">{pack.status}</P>}
+ primaryAction={<Show when={playing()&&pack.complete && next()}>{item=><Button title={t`Next puzzle`} icon={ArrowRightIcon} onClick={()=>pack.select(item().id)}/>}</Show>}
+ actions={<>
+ <Show when={!pack.disabled && pack.vacant>=0}>
+ <Button title={playing()?t`Switch mover`:t`Join`} icon={ArrowLeftRightIcon} onClick={pack.take} dataSet={{testid:'room-puzzle-seat'}}/>
+ </Show>
+ <Show when={playing()}>
+ <Button title={t`Undo`} icon={UndoIcon} variant="outline" intent="neutral" disabled={!pack.canUndo} onClick={pack.undo}/>
+ <Button title={t`Restart`} icon={RotateCcwIcon} variant="outline" intent="neutral" disabled={!pack.canRestart} onClick={pack.restart}/>
+ </Show>
+ <PuzzleList pack={pack}/>
+ </>}>
+ {information=><GameBoardStage workspace information={information} players={
+ <P align="center" variant="label">{!playing()?t`Watching`:pack.vacant<0?t`You · Mover ${mover()} · Partner joined`:t`You · Mover ${mover()}`}</P>
+ }><Board/></GameBoardStage>}
+ </FixedGameSession>
+ </GameScreen>;
+}

@@ -1,3 +1,4 @@
+import {useSpaceScreenChrome} from '@libs/spaces-client-ts/space-screen-chrome';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
@@ -202,6 +203,7 @@ type FrameScreenViewProps = {
 };
 
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
+  const chrome=useSpaceScreenChrome();
   const frame = props.frame;
   const model = frame.model;
   return (
@@ -221,6 +223,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       status={frame.status()}
       canCreate={model.canCreate()}
       quickStart={model.quickStart()}
+      onShare={chrome.onShare}
+      entry={model.entry()}
       sides={model.sides()}
       opponents={frame.opponents()}
       setup={frame.setup()}

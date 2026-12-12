@@ -11,8 +11,7 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {ChipGroup} from '@pkgs/ui-root-client-ts/chip-group';
 import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
@@ -29,24 +28,9 @@ function TargetMode(props: FeedProps): JSX.Element {
     props.feed.profileRating > 0 ? String(props.feed.profileRating) : '—';
   const choose = (mode: PuzzleFeedMode): void => props.feed.onChange({ mode });
   return (
-    <MenuSection title={<Trans>Target rating</Trans>}>
-      <MenuRow
-        title={<Trans>Automatic</Trans>}
-        caption={<Trans>Your rating ({rating()}), plus an offset.</Trans>}
-        selected={props.feed.config.mode === 'auto'}
-        hideChevron
-        onClick={() => choose('auto')}
-        dataSet={{ testid: Handles.chessPuzzleFeedModeSegment('auto') }}
-      />
-      <MenuRow
-        title={<Trans>Custom</Trans>}
-        caption={<Trans>A fixed rating you choose.</Trans>}
-        selected={props.feed.config.mode === 'custom'}
-        hideChevron
-        onClick={() => choose('custom')}
-        dataSet={{ testid: Handles.chessPuzzleFeedModeSegment('custom') }}
-      />
-    </MenuSection>
+    <ChipGroup label={<Trans>Rating</Trans>} selected={props.feed.config.mode} onSelect={choose}
+    options={[{key:'auto',label:<Trans>Automatic ({rating()})</Trans>,testid:Handles.chessPuzzleFeedModeSegment('auto')},
+    {key:'custom',label:<Trans>Custom</Trans>,testid:Handles.chessPuzzleFeedModeSegment('custom')}]}/>
   );
 }
 

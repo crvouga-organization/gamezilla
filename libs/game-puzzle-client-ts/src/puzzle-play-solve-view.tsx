@@ -91,9 +91,8 @@ export function PuzzleLineSteps(
 export function PuzzleSolveActions(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
   return (
-    <StackVertical paddingX={mode() === 'wide' ? 'lg' : 'none'} gap="sm">
+    <StackVertical gap="sm">
       <PuzzleActionBar
         status={props.status}
         hintStage={props.hintStage}

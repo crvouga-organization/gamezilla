@@ -326,6 +326,11 @@ function AttemptStageSession(
   return (
     <FixedGameSession
       dataSet={{ 'puzzle-attempt': 'true' }}
+      coach={<SpeakingAvatar
+        message={solved() ? t`Puzzle solved! Review the board or keep going.` : props.attempt.description || t`Try a move. You can undo it or restart at any time.`}
+        mood={solved() ? 'pleased' : 'calm'} numberOfLines={3} fixedHeight
+      />}
+      history={<Show when={!device?.readOnly}>{props.support}</Show>}
       notices={<ChangeNotSaved {...props} />}
       dismissOnBackdrop={false}
       initialResultDismissed={props.resultDismissed}
@@ -363,7 +368,7 @@ function AttemptStageSession(
         >
           <Show when={!props.unopenable} fallback={<Unopenable {...props} />}>
             {props.player}
-            <Show when={!device?.readOnly}>{props.support}</Show>
+
           </Show>
         </GameBoardStage>
       )}

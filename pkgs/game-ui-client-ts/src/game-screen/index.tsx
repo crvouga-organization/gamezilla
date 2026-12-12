@@ -13,6 +13,7 @@ import componentStyles from './game-screen.module.css';
 
 export type GameScreenProps = {
   screenId: string;
+  headingComponent?: string;
   title: JSX.Element;
   compactInset?: EmbeddedScreenProps['compactInset'];
   subtitle?: JSX.Element | undefined;
@@ -46,8 +47,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     <EmbeddedScreen
       screenId={props.screenId}
       width="full"
-      compactInset={props.compactInset}
-      dataSet={{ ...props.dataSet, component: 'GameScreen' }}
+      fill
+      compactInset="narrow"
+      dataSet={{ component: 'GameScreen', ...props.dataSet }}
     >
       <div
         class={`${styles['column']} ${componentStyles['column']}`}
@@ -55,7 +57,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         {...dataAttrs({ component: 'GameColumn' })}
       >
         <Show
-          when={facts.present()}
+          when={facts.present() || props.headingComponent !== undefined}
           fallback={
             <ScreenIntro
               title={props.title}
@@ -67,8 +69,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           <div
             class={componentStyles['heading']}
             data-game-heading
+            data-component={props.headingComponent ?? "GameHeading"}
             data-keep-title={String(props.keepTitle === true)}
-            {...dataAttrs({ component: 'GameHeading' })}
+
           >
             <div
               class={componentStyles['headingTitle']}
