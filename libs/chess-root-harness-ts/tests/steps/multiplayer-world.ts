@@ -1,4 +1,5 @@
 import { playMultiplayerMove } from '@libs/chess-root-harness-ts/chess-multiplayer-board';
+import { CHESS_GAME_ID } from '@libs/chess-root-harness-ts/chess-playable';
 import {
   acceptedMoves,
   matchedGameOf,
@@ -6,6 +7,7 @@ import {
   rememberBoardBeforeMove,
   resignedBySecond,
 } from '@libs/game-matchmaking-harness-ts/matched-game-world';
+import { openMatchedGame } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { multiplayerPeople } from './multiplayer-people';
 
@@ -55,5 +57,14 @@ export async function givenOverGame(
   timeControl = '5+0'
 ) {
   await givenBegunGame(w, white, black, timeControl);
+  await watchOwnGame(w, [white, black]);
   return resignedBySecond(w);
+}
+
+export async function watchOwnGame(
+  w: HarnessWorld,
+  players: readonly string[]
+) {
+  for (const player of players)
+    await w.s.apply(openMatchedGame, player, CHESS_GAME_ID);
 }

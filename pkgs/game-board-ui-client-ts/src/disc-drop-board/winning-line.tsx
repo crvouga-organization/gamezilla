@@ -31,6 +31,7 @@ function winningPath({ winning, rows, columns }: Win): string {
   return segments.join(' ');
 }
 
+/** The decorative stroke drawn through the discs that won, scaled to the rack's columns and rows. */
 export function WinningLine(props: Win): JSX.Element {
   return (
     <svg

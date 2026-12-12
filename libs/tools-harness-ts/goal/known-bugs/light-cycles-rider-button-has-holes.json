@@ -1,0 +1,4 @@
+{
+  "summary": "A Light Cycles rider became a follow button, but only its painted shapes took a press: the space inside its brackets fell through to the trail underneath, so a rider partly past the edge of the follow view read as covered. The whole bracketed box now takes the press.",
+  "regressionTest": "pkgs/game-board-ui-client-ts/tests/trail-arena.test.tsx"
+}

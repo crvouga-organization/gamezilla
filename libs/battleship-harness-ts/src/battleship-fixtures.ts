@@ -103,8 +103,6 @@ export function answeredShots(shots: readonly string[]): readonly string[] {
   ]);
 }
 
-export const SIDE_NAMES = { white: 'Blue fleet', black: 'Red fleet' } as const;
-
 export const SHIP_LENGTHS = {
   carrier: 5,
   battleship: 4,

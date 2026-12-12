@@ -14,7 +14,9 @@ export type TlcRun = {
 };
 
 export function parseDistinctStates(output: string): number | null {
-  const states = /(\d[\d,]*) distinct states found/.exec(output);
+  const states = [...output.matchAll(/(\d[\d,]*) distinct states found/g)].at(
+    -1
+  );
   return states?.[1] === undefined
     ? null
     : Number(states[1].replaceAll(',', ''));

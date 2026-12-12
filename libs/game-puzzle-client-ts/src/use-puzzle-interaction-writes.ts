@@ -21,6 +21,7 @@ type PuzzleWriteArgs = {
   puzzleRatingDeviation: Accessor<number>;
   solveIdx: Accessor<number>;
   attemptKey: Accessor<string | null>;
+  followedLine?: Accessor<string>;
   missingMoves?: Accessor<readonly AcceptedMove[]>;
 };
 
@@ -77,6 +78,8 @@ export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
         terminalKind === 'solved' ? (args.missingMoves?.() ?? []) : [],
       terminalKind,
       scorePermille,
+      followedLine:
+        terminalKind === 'solved' ? args.followedLine?.() : undefined,
     });
   };
 

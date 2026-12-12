@@ -7,10 +7,12 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   SpaceSessionStatusProvider,
   SpaceShell,
+  useSpaceSessionStatus,
 } from '@pkgs/space-ui-client-ts/space-shell';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -79,6 +81,70 @@ test('sync checks leave the stage in place and an offline host gets reserved roo
   flush();
   expect(screen.getByText(/Alice is offline/)).toBeTruthy();
   expect(reserved()).not.toBeNull();
+});
+
+// regression: space-session-flag-read-halts-screen
+test('a board can read the session flags from an effect as control moves', () => {
+  const time = createHarnessClock();
+  const [following, setFollowing] = createSignal(false);
+  const read: boolean[] = [];
+  function Court(): JSX.Element {
+    const session = useSpaceSessionStatus();
+    createEffect(following, () => {
+      read.push(
+        session?.liveReadOnly === true &&
+          session.following === true &&
+          session.paused !== true
+      );
+    });
+    return <p>Court</p>;
+  }
+  renderWithI18n(() => (
+    <ClockProvider {...time}>
+      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <SpaceControlSession
+          online
+          following={following()}
+          onTakeControl={() => {}}
+        >
+          <Court />
+        </SpaceControlSession>
+      </ThemeProvider>
+    </ClockProvider>
+  ));
+  flush();
+  setFollowing(true);
+  flush();
+  expect(read).toEqual([false, true]);
+});
+
+// regression: space-notice-moves-page-mid-screen
+test('a handoff floats and a reconnect leaves the held room alone', () => {
+  const { setFollowing, setOnline } = renderGuestSession();
+  const room = () =>
+    document.querySelector('[data-component="ToastStackReserve"]');
+  const placement = () =>
+    document
+      .querySelector('[data-component="SpaceSessionNotice"]')
+      ?.getAttribute('data-placement');
+  flush();
+  setFollowing(true);
+  flush();
+  expect(
+    screen.getByRole('button', { name: 'Take over on this device' })
+  ).toBeTruthy();
+  expect(room()).toBeNull();
+  expect(placement()).toBe('above-commands');
+  setFollowing(false);
+  flush();
+  setOnline(false);
+  flush();
+  const held = room();
+  expect(held).not.toBeNull();
+  setOnline(true);
+  flush();
+  expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
+  expect(room()).toBe(held);
 });
 
 test('a guest cannot play while disconnected, checking the host or spectating', () => {

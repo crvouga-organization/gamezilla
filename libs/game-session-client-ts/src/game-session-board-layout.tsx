@@ -70,6 +70,10 @@ function ReadOnlyTurn(props: FramePlaceProps): JSX.Element {
   );
 }
 
+function hasStarted(phase: FramePlayProps['phase']): boolean {
+  return phase !== 'none' && phase !== 'configuring';
+}
+
 export function GameSessionBoardLayout(
   props: FramePlayProps & {
     readonly facts: JSX.Element;
@@ -114,7 +118,7 @@ export function GameSessionBoardLayout(
         }
         statusSpokenOnly={props.statusSpokenOnly}
         coach={
-          <Show when={props.phase === 'active' && !session?.paused}>
+          <Show when={hasStarted(props.phase) && !session?.paused}>
             <SessionCoach {...props} />
           </Show>
         }

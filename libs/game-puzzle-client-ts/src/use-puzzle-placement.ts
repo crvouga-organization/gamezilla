@@ -128,13 +128,16 @@ function placeFrom(facts: PlacementFacts, board: PlacementBoard): void {
 
 function createLinkedPuzzleRequest(state: {
   activePuzzleId: Accessor<string | null>;
+  roomPuzzleId: Accessor<string | null>;
   setActivePuzzleId: Setter<string | null>;
   setLinked: Setter<string | null>;
   setAttemptSeed: Setter<number>;
   clearRoomPuzzle: () => void;
 }): PuzzlePlacement['requestLinked'] {
   return (puzzleId, over) => {
-    const onBoard = untrack(state.activePuzzleId) === puzzleId;
+    const onBoard =
+      untrack(state.activePuzzleId) === puzzleId ||
+      untrack(state.roomPuzzleId) === puzzleId;
     if (onBoard && !over) return;
     state.clearRoomPuzzle();
     if (onBoard) state.setActivePuzzleId(null);
@@ -266,6 +269,7 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     },
     requestLinked: createLinkedPuzzleRequest({
       activePuzzleId,
+      roomPuzzleId: args.roomPuzzleId,
       setActivePuzzleId,
       setLinked,
       setAttemptSeed,

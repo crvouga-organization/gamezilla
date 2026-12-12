@@ -81,11 +81,6 @@ export const savePuzzleFeedSettings = scenarioAction({
   },
 });
 
-export const discardFeedSettings = scenarioAction({
-  name: 'discardFeedSettings',
-  act: showPuzzleSetup,
-});
-
 export const setPuzzleFeedHistory = scenarioAction({
   name: 'setPuzzleFeedHistory',
   act: (s, actorId: string, filter: FeedHistoryFilter) =>
@@ -197,6 +192,23 @@ export const includePlayedPuzzles = scenarioAction({
     await waitNextPuzzle(s, actorId);
   },
 });
+
+const FEED_STEPPER_CONTROLS = {
+  raiseOffset: Handles.chessPuzzleFeedOffsetIncrease,
+  lowerOffset: Handles.chessPuzzleFeedOffsetDecrease,
+  raiseCustomTarget: Handles.chessPuzzleFeedCustomRatingIncrease,
+  lowerCustomTarget: Handles.chessPuzzleFeedCustomRatingDecrease,
+} as const;
+
+export async function isFeedStepperRefused(
+  s: ProductHarness,
+  actorId: string,
+  control: keyof typeof FEED_STEPPER_CONTROLS
+): Promise<boolean> {
+  const ui = await actorUi(s, actorId);
+  const button = ui.get(FEED_STEPPER_CONTROLS[control]);
+  return (await button.attribute('disabled')) !== null;
+}
 
 export async function readFeedOffsetValue(
   s: ProductHarness,
@@ -338,7 +350,6 @@ export const PUZZLE_FEED_ACTIONS = [
   closePuzzleFeedSettings,
   closePuzzleFeedSettingsNoWait,
   savePuzzleFeedSettings,
-  discardFeedSettings,
   setPuzzleFeedHistory,
   setPuzzleFeedMode,
   setPuzzleFeedAutoAdvance,

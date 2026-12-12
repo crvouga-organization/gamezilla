@@ -30,8 +30,10 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import { spaceDataSet } from '../space-data-set';
@@ -134,13 +136,47 @@ export function BoardViewActions(props: {
   );
 }
 
+function createMemoizedSessionStatus(
+  props: SpaceSessionStatus
+): SpaceSessionStatus {
+  const following = createMemo(() => props.following === true);
+  const paused = createMemo(() => props.paused === true);
+  const readOnly = createMemo(() => props.readOnly);
+  const liveReadOnly = createMemo(() => props.liveReadOnly ?? props.readOnly);
+  const transient = createMemo(() => props.transientNotice === true);
+  return {
+    get toolbar() {
+      return props.toolbar;
+    },
+    get content() {
+      return props.content;
+    },
+    get following() {
+      return following();
+    },
+    get paused() {
+      return paused();
+    },
+    get readOnly() {
+      return readOnly();
+    },
+    get liveReadOnly() {
+      return liveReadOnly();
+    },
+    get transientNotice() {
+      return transient();
+    },
+  };
+}
+
 export function SpaceSessionStatusProvider(
   props: SpaceSessionStatus & { readonly children: JSX.Element }
 ): JSX.Element {
   const view = createBoardView();
   const live = createLiveBoards();
+  const session = createMemoizedSessionStatus(props);
   return (
-    <Context value={props}>
+    <Context value={session}>
       <LiveBoards value={live}>
         <BoardView value={view}>{props.children}</BoardView>
       </LiveBoards>
@@ -239,6 +275,12 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const live = useContext(LiveBoards);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
+  const lastingNoticeWhenDrawn = untrack(
+    () => session?.readOnly === true && !session.transientNotice
+  );
+  const atHead = () =>
+    !session?.transientNotice &&
+    (lastingNoticeWhenDrawn || session?.paused === true);
   return (
     <div
       class={styles['shell']}
@@ -249,8 +291,8 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       <SpaceBar {...props} />
       <ToastStack
         persistent={session?.readOnly === true}
-        placement={session?.transientNotice ? 'above-commands' : 'top'}
-        reserve={!session?.transientNotice}
+        placement={atHead() ? 'top' : 'above-commands'}
+        reserve={atHead()}
         dataSet={{ component: 'SpaceSessionNotice' }}
       >
         {session?.content}
@@ -369,13 +411,15 @@ function WideActivityButton(props: ActivityFaceProps): JSX.Element {
 function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
   const { t } = useLingui();
   const cue = useUiCue();
+  const name = (): string =>
+    [t`Space activity`, props.activity?.text].filter(Boolean).join(': ');
   return (
     <button
       type="button"
       class={styles['activity']}
       data-open={props.activity == null ? 'false' : 'true'}
       data-tone={props.activity?.tone}
-      aria-label={t`Space activity`}
+      aria-label={name()}
       title={t`Space activity`}
       onClick={() => {
         cue('press');

@@ -12,7 +12,7 @@ import {
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { OnDevice } from './connect-four-device.example';
 import {
@@ -387,8 +387,10 @@ export const WithoutLastDiscMarker: Story = {
     </OnDevice>
   ),
   play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelectorAll('[data-last="true"]')
-    ).toHaveLength(0);
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-last="true"]')).toHaveLength(
+        0
+      )
+    );
   },
 };

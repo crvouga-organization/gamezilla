@@ -108,7 +108,9 @@ export const SolutionShown: Story = {
   play: async ({ canvasElement }) => {
     await assertPuzzleBounds(canvasElement);
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Solution shown')).toBeVisible();
+    await expect(
+      canvas.getByTestId('chess-puzzle-status-label')
+    ).toHaveTextContent('Solution shown');
     await expect(canvas.queryByText('Failed')).toBeNull();
     await expect(
       canvas.getByRole('button', {
