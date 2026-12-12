@@ -66,19 +66,24 @@ function loadProfileViewRow(db: QueryDb, viewerId: string, userId: string) {
   `);
 }
 
-function loadFriendCounts(db: QueryDb, viewerId: string, userId: string) {
-  if (viewerId === userId) {
-    return db.query(sql`
-      WITH user_friends AS (
-        SELECT id FROM friends_friendships
-        WHERE user_low = ${userId} AND deleted_at IS NULL
-        UNION ALL
-        SELECT id FROM friends_friendships
-        WHERE user_high = ${userId} AND deleted_at IS NULL
-      )
-      SELECT COUNT(*) AS cnt FROM user_friends
-    `);
-  }
+function queryOwnFriendCount(db: QueryDb, userId: string) {
+  return db.query(sql`
+    WITH user_friends AS (
+      SELECT id FROM friends_friendships
+      WHERE user_low = ${userId} AND deleted_at IS NULL
+      UNION ALL
+      SELECT id FROM friends_friendships
+      WHERE user_high = ${userId} AND deleted_at IS NULL
+    )
+    SELECT COUNT(*) AS cnt FROM user_friends
+  `);
+}
+
+function queryFriendAndMutualCounts(
+  db: QueryDb,
+  viewerId: string,
+  userId: string
+) {
   return db.query(sql`
     WITH viewer_friends AS (
       SELECT user_high AS fid
@@ -97,15 +102,25 @@ function loadFriendCounts(db: QueryDb, viewerId: string, userId: string) {
       SELECT id, user_low AS fid
       FROM friends_friendships
       WHERE user_high = ${userId} AND deleted_at IS NULL
+    ),
+    friend_total AS (
+      SELECT COUNT(*) AS cnt FROM target_friends
+    ),
+    mutual_total AS (
+      SELECT COUNT(*) AS mutual_count
+      FROM viewer_friends AS v
+      INNER JOIN target_friends AS t ON v.fid = t.fid
     )
-    SELECT
-      (SELECT COUNT(*) FROM target_friends) AS cnt,
-      (
-        SELECT COUNT(*)
-        FROM viewer_friends AS v
-        INNER JOIN target_friends AS t ON v.fid = t.fid
-      ) AS mutual_count
+    SELECT friend_total.cnt AS cnt,
+      mutual_total.mutual_count AS mutual_count
+    FROM friend_total
+    CROSS JOIN mutual_total
   `);
+}
+
+function loadFriendCounts(db: QueryDb, viewerId: string, userId: string) {
+  if (viewerId === userId) return queryOwnFriendCount(db, userId);
+  return queryFriendAndMutualCounts(db, viewerId, userId);
 }
 
 async function loadCounts(db: QueryDb, viewerId: string, userId: string) {
