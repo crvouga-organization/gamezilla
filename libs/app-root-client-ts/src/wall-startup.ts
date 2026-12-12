@@ -7,6 +7,7 @@ import {
   pendingInteractionRequestTraceparent,
   runInInteractionRequestContext,
 } from '@pkgs/sync-engine-shared-ts/interaction-correlation';
+import { evaluateOpeningStages } from './evaluate-opening-stages';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineHttp } from './offline-network-http';
 import { refreshStartupModulesFromOrigin } from './refresh-startup-modules';
@@ -43,6 +44,13 @@ export function watchStartupStallOnWall(
     timers: startupTimers,
     progress: wallStartupProgress,
   });
+}
+
+export function evaluateOpeningStagesOnWall(
+  document: Document,
+  evaluate: (url: string) => Promise<unknown>
+): Promise<void> {
+  return evaluateOpeningStages(document, startupTimers, evaluate);
 }
 
 export function refreshStartupModulesOnWall(document: Document): Promise<void> {
