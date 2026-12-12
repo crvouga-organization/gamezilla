@@ -74,10 +74,7 @@ test('capped platform packs keep the same prefix on Postgres and SQLite when pub
       { db: { query: rowsOf(sqlite) }, env: ENV },
       params
     );
-    const localPrefix = applyHardLimit(
-      localRows,
-      puzzleContentPlatformPacks.limit
-    );
+    const localPrefix = applyHardLimit(localRows, PLATFORM_PACK_LIMIT * 2);
     const localIds = (localPrefix['puzzle_content_publications'] ?? []).map(
       (row) => String(row['id'])
     );
