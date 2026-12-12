@@ -15,12 +15,15 @@ const PATH_GRID = source(
   'game-board-ui-client-ts/src/path-grid-board/path-grid-board.module.css'
 );
 
+// regression: game-heading-clips-title-and-badge
 test('headings reserve a stable slot with room for title and facts', () => {
   expect(RAIL).toContain('flex: 0 0 3.5rem;');
   expect(RAIL).toContain('align-content: center');
+  expect(RAIL).toContain('white-space: nowrap');
   expect(RAIL).toContain('text-overflow: ellipsis');
 });
 
+// regression: puzzle-commands-clip-labels-on-phones
 test('narrow command labels can wrap inside the shared controls', () => {
   const css = source(
     'game-ui-client-ts/src/game-session-layout/command-bar.module.css'

@@ -8,6 +8,7 @@ const source = (file: string): string =>
     'utf8'
   );
 
+// regression: board-measure-mismatch
 test('puzzle and live boards have a single owner for column sizing', () => {
   expect(source('puzzle-screen/index.tsx')).toContain('<FixedGameSession');
   expect(source('puzzle-screen/puzzle-screen.module.css')).not.toContain(
