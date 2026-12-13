@@ -21,8 +21,6 @@ export function parseDistinctStates(output: string): number | null {
     : Number(states[1].replaceAll(',', ''));
 }
 
-// The hostile model explores 21 million states, about six minutes on a two-core
-// runner. This only stops a hung checker.
 export const TLC_TIMEOUT_MS = 900_000;
 
 export function runTlc(

@@ -10,10 +10,10 @@ import {
   secretChoiceOnScreen,
 } from '@libs/game-session-harness-ts/game-session-secret-choice';
 import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-setup-reach';
-import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { restoreActorConnection } from '@libs/harness-ts/actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from '../present-value';
@@ -196,7 +196,6 @@ export async function backOnline(
   await rememberGameSession(w);
 }
 
-/** An offline guest's device is read-only, so nothing they do there is sent. */
 export async function seesPlayWaiting(
   w: HarnessWorld,
   actor: string

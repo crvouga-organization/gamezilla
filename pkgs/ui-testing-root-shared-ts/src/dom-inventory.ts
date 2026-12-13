@@ -130,7 +130,6 @@ export function readDomInventory(document: Document): Inventory {
   };
 }
 
-/** The visible error texts alone, without listing every control on screen. */
 export function readDomErrors(document: Document): readonly string[] {
   return errorsOf(document, visibilityOf(document));
 }
