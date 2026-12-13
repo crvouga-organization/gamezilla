@@ -22,24 +22,26 @@ function entryProps(
 }
 
 // regression: play-friend-entry-unexplained
-test('Play a Friend says what it is and what opening a table does, with Open table as its one command', () => {
-  const chosen: GameSessionInput[] = [];
+test('Play a Friend submits chosen settings in one action', () => {
+  const chosen: unknown[] = [];
   mountFrame(() =>
     entryProps({
       canCreate: true,
-      onChoose: async (input) => {
-        chosen.push(input);
+      entry: { clock: true, local: true, levels: [] },
+      onChallenge: async (person, input) => {
+        chosen.push({ person, input });
       },
     })
   );
   expect(screen.getByTestId('play-friend-mode').textContent).toContain(
     'Play with friends'
   );
-  expect(screen.getByTestId('play-friend-entry-line').textContent).toBe(
-    'Open a table, then people in this space take its seats.'
-  );
+  fireEvent.click(screen.getByText('3+2'));
+  fireEvent.click(screen.getByText('One device'));
   fireEvent.click(screen.getByTestId('game-session-create'));
-  expect(chosen).toEqual([{ operation: 'create', mode: 'vs-human' }]);
+  expect(chosen).toEqual([
+    { person: undefined, input: { local: true, minutes: 3, increment: 2 } },
+  ]);
 });
 
 test('someone who cannot open a table is told the host does, and is offered no command', () => {
@@ -63,7 +65,7 @@ test('Play a Friend lists the other people in the space, each one press from a g
         { person: 'carol-id', plainName: 'carol', disabled: false },
       ],
       onChallenge: async (person) => {
-        challenged.push(person);
+        if (person) challenged.push(person);
       },
       onChoose: async (input) => {
         chosen.push(input);
@@ -75,24 +77,18 @@ test('Play a Friend lists the other people in the space, each one press from a g
     expect.stringContaining('bob'),
     expect.stringContaining('carol'),
   ]);
-  expect(screen.getByTestId('play-friend-entry-line').textContent).toBe(
-    'Invite someone, or open a table anyone here can join.'
-  );
   fireEvent.click(present(people[1], 'carol challenge row'));
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);
   expect(screen.getByTestId('game-session-create')).toBeDefined();
 });
 
-test('alone in the space, the list says so and Open table is the way on', () => {
+test('alone in the space, the host can invite a friend', () => {
   mountFrame(() => entryProps({ canCreate: true, opponents: [] }));
   expect(screen.getByTestId('play-friend-nobody').textContent).toContain(
-    'Nobody else is in this space yet'
+    'Invite a friend'
   );
   expect(screen.queryByTestId('play-friend-challenge')).toBeNull();
-  expect(screen.getByTestId('play-friend-entry-line').textContent).toBe(
-    'Open a table, then people in this space take its seats.'
-  );
 });
 
 test('someone who cannot open a table is shown nobody to invite', () => {

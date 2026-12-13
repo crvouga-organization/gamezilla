@@ -7,17 +7,15 @@ const css = await Bun.file(
     '..',
     'src',
     'game-session-layout',
-    'fixed-stage.module.css'
+    'side-rail.module.css'
   )
 ).text();
 
 // regression: side-rail-seats-cover-status-on-short-desktops
 test('a short desktop side rail takes room from the seats, not the status or the actions', () => {
+  expect(css).toMatch(/minmax\(3rem,\s*1fr\)\s+auto auto/);
   expect(css).toMatch(
-    /minmax\(0, auto\) minmax\(3\.5rem, 1fr\)\s+max-content;/
+    /\[data-game-players\]\s*\{\s*grid-area: 3 \/ 2;[^}]*overflow: auto/
   );
-  const seats =
-    /& > \[data-game-players\] \{\s+grid-area: 3 \/ 2;([^}]*)\}/.exec(css)?.[1];
-  expect(seats).toContain('align-self: stretch');
-  expect(seats).toContain('overflow: hidden auto');
+  expect(css).toContain('grid-area: 6 / 2');
 });

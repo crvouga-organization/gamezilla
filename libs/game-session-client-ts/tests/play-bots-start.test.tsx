@@ -74,7 +74,7 @@ function playBotsStartPart1(): void {
       'Counting race'
     );
     expect(screen.getByTestId('play-bots-opponent').textContent).toContain(
-      'Start the game and we play.'
+      'Ready when you are!'
     );
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
@@ -194,8 +194,9 @@ function soloBotSetupPart2(): void {
     expect(chosen).toEqual([
       { operation: 'difficulty', side: 'black', difficulty: 'hard' },
     ]);
-    expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
     expect(filled()).toEqual(['game-session-start']);
+    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
   });
 }
 

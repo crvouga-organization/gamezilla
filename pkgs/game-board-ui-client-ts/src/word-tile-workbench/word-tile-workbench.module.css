@@ -160,6 +160,7 @@
 }
 
 .layout[data-fill="true"][data-layout="stacked"] {
+  --word-tile-board-least: 0px;
   display: flex;
   flex-direction: column;
 }

@@ -2,6 +2,10 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  awaitingSetups,
+  setupReadySides,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { frameSwatch } from '@libs/game-session-client-ts/game-frame-look';
 import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
@@ -135,12 +139,32 @@ type SeatProps = {
   readonly connected?: boolean | undefined;
 };
 
+export function SetupReadiness(props: {
+  readonly side: MultiplayerSide;
+  readonly ready: boolean;
+}): JSX.Element {
+  return (
+    <Badge
+      size="sm"
+      dataSet={{ testid: `multiplayer-setup-readiness-${props.side}` }}
+      intent={props.ready ? 'success' : 'neutral'}
+      label={props.ready ? <Trans>Ready</Trans> : <Trans>Getting ready</Trans>}
+    />
+  );
+}
+
 function SeatTags(
   props: SeatProps & { readonly profileId: string }
 ): JSX.Element {
   const frame = () => useGamePresentation()(props.game.fen).frame;
   return (
     <>
+      <Show when={awaitingSetups(props.game)}>
+        <SetupReadiness
+          side={props.side}
+          ready={setupReadySides(props.game).includes(props.side)}
+        />
+      </Show>
       <Show when={!props.own}>
         <AccountAutomationLabel profileId={props.profileId} />
       </Show>
@@ -221,7 +245,11 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
       }
       swatch={frameSwatch(frame().seats.look(props.side))}
       swatchLabel={gameSideLabel(props.position, props.side)}
-      stat={frame().seats.stat(props.position, props.side)}
+      stat={
+        awaitingSetups(props.game)
+          ? null
+          : frame().seats.stat(props.position, props.side)
+      }
       state={seatState(frame(), props.position, props.side)}
       tags={<SeatTags {...props} profileId={profileId()} />}
       trailing={

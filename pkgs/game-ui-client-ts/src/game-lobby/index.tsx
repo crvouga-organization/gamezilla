@@ -1,12 +1,16 @@
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { useGameMotif } from '../game-motif';
 import { GameTile } from '../game-tile/index';
 import styles from './game-lobby.module.css';
@@ -244,6 +248,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         root = el;
       }}
       class={styles['screen']}
+      data-measure={props.measure ?? 'menu'}
       data-wide={String(mode() === 'wide')}
       {...dataAttrs({
         component: 'GameLobbyScreen',
@@ -258,7 +263,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         paddingX={mode() === 'wide' ? undefined : 'lg'}
         paddingTop="sm"
         paddingBottom="xl"
-        gap="lg"
+        gap="md"
         measure={props.measure ?? 'menu'}
         measureAlign="center"
       >
@@ -270,5 +275,35 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         </footer>
       </Show>
     </div>
+  );
+}
+
+/** Keep the current choice in the lobby. Mount its editor only when requested. */
+export function GameSetupDetails(props: {
+  title: JSX.Element;
+  value?: JSX.Element;
+  testId: string;
+  children: JSX.Element;
+}): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <MenuSection>
+        <MenuRow
+          title={props.title}
+          value={props.value}
+          onClick={() => setOpen(true)}
+          dataSet={{ testid: props.testId }}
+        />
+      </MenuSection>
+      <ResponsiveSurface
+        closeDataSet={{ testid: `${props.testId}-close` }}
+        visible={open()}
+        title={props.title}
+        onClose={() => setOpen(false)}
+      >
+        <StackVertical gap="md">{props.children}</StackVertical>
+      </ResponsiveSurface>
+    </>
   );
 }

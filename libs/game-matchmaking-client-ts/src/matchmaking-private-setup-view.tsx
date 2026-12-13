@@ -1,6 +1,9 @@
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import type { JSX } from '@solidjs/web';
-import type { MultiplayerBoardSlot } from './matchmaking-screen-view';
+import type {
+  MatchmakingScreenViewProps,
+  MultiplayerBoardSlot,
+} from './matchmaking-screen-view';
 import { MultiplayerCommandsControl } from './matchmaking-stage-view';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 import {
@@ -18,7 +21,7 @@ export function MatchmakingPrivateSetupView(
   props: MultiplayerPlaceFrame & {
     readonly title: string;
     /** The person's own setup, its commands and who is ready. */
-    readonly setup: JSX.Element;
+    readonly setup: MatchmakingScreenViewProps['setup'];
     /** The seats around the board. */
     readonly board: MultiplayerBoardSlot | undefined;
     /** The line that says who is still getting ready. */
@@ -31,20 +34,23 @@ export function MatchmakingPrivateSetupView(
     <MultiplayerStagePlace {...props} title={props.title}>
       <FixedGameSession
         notices={props.notices}
-        status={props.status}
+        status={props.setup?.status ?? props.status}
         actions={
-          <MultiplayerCommandsControl
-            game={props.game}
-            stage={props.stage}
-            onMenu={props.onMenu}
-          />
+          <>
+            {props.setup?.actions}
+            <MultiplayerCommandsControl
+              game={props.game}
+              stage={props.stage}
+              onMenu={props.onMenu}
+            />
+          </>
         }
       >
         {(information) =>
-          props.board?.({ information, setup: props.setup }) ?? (
+          props.board?.({ information, setup: props.setup?.board }) ?? (
             <>
               {information}
-              {props.setup}
+              {props.setup?.board}
             </>
           )
         }

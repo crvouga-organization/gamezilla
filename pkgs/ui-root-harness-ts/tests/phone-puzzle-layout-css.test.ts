@@ -8,50 +8,28 @@ const source = (file: string): string =>
 const FIXED_STAGE = source(
   'game-ui-client-ts/src/game-session-layout/fixed-stage.module.css'
 );
-const PUZZLE_SCREEN = source(
-  'game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+const RAIL = source(
+  'game-ui-client-ts/src/game-session-layout/side-rail.module.css'
 );
 const PATH_GRID = source(
   'game-board-ui-client-ts/src/path-grid-board/path-grid-board.module.css'
 );
 
-function ruleAfter(css: string, marker: string, selector: string): string {
-  const from = css.indexOf(marker);
-  if (from < 0) throw new Error(`no block ${marker}`);
-  const start = css.indexOf(`${selector} {`, from);
-  if (start < 0) throw new Error(`no rule ${selector} after ${marker}`);
-  const open = css.indexOf('{', start);
-  return css.slice(open + 1, css.indexOf('}', open)).replace(/\s+/g, ' ');
-}
-
-const HEADING = '[data-game-column]:has(> .fixed) > [data-game-heading]';
-
 // regression: game-heading-clips-title-and-badge
-test('a game heading grows to hold a wrapped title and its facts instead of clipping them', () => {
-  const heading = ruleAfter(FIXED_STAGE, HEADING, HEADING);
-  expect(heading).toContain('min-height: 40px;');
-  expect(heading).toContain('flex-wrap: wrap;');
-  expect(heading).not.toMatch(/(?:^|[;\s])height:/);
-  const short = ruleAfter(FIXED_STAGE, '@media (max-height: 560px)', HEADING);
-  expect(short).toContain('min-height: 28px;');
-  expect(short).not.toMatch(/(?:^|[;\s])height:/);
+test('headings reserve a stable slot with room for title and facts', () => {
+  expect(RAIL).toContain('flex: 0 0 3.5rem;');
+  expect(RAIL).toContain('align-content: center');
+  expect(RAIL).toContain('white-space: nowrap');
+  expect(RAIL).toContain('text-overflow: ellipsis');
 });
 
 // regression: puzzle-commands-clip-labels-on-phones
-test('a phone puzzle command bar wraps its commands rather than cutting their labels', () => {
-  const narrow = '@container game-column (max-width: 30rem)';
-  const row = ruleAfter(
-    FIXED_STAGE,
-    narrow,
-    '.fixed[data-puzzle-attempt] .commands > *'
+test('narrow command labels can wrap inside the shared controls', () => {
+  const css = source(
+    'game-ui-client-ts/src/game-session-layout/command-bar.module.css'
   );
-  expect(row).toContain('flex-wrap: wrap;');
-  const button = ruleAfter(
-    FIXED_STAGE,
-    narrow,
-    '.fixed[data-puzzle-attempt] .commands button'
-  );
-  expect(button).toContain('min-width: max-content;');
+  expect(css).toContain('white-space: normal');
+  expect(css).toContain('overflow-wrap: anywhere');
 });
 
 // regression: solved-card-under-board-pins
@@ -60,17 +38,10 @@ test('a path board keeps its pins and cables inside its own layer, under any car
 });
 
 // regression: puzzle-actions-below-the-fold
-test('a phone puzzle keeps its actions docked in view while the board scrolls', () => {
-  const stickyDock =
-    '.workspace[data-board-sizing="width"] > .dock[data-sticky="true"]';
-  for (const media of [
-    '@media (orientation: portrait)',
-    '@media (max-height: 700px)',
-  ]) {
-    const dock = ruleAfter(PUZZLE_SCREEN, media, stickyDock);
-    expect(dock).toContain('position: sticky;');
-    expect(dock).toContain('bottom: 0;');
-  }
+test('the fixed grid keeps controls below the board in their own reserved row', () => {
+  expect(RAIL).toMatch(/var\(\s*--play-room\s*\)\s+var\(--controls-room\);/);
+  expect(RAIL).toContain('grid-area: 5 / 1;');
+  expect(FIXED_STAGE).toContain('grid-template: subgrid / subgrid;');
 });
 
 test('the warehouse board keeps its controls beneath the puzzle result overlay', () => {

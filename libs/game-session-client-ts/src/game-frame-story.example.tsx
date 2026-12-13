@@ -250,6 +250,7 @@ export function frameArgs(): GameSessionScreenViewProps {
     people: STORY_PEOPLE,
     onChoose: resolved(),
     onReady: resolved(),
+    entry: { clock: true, local: true, levels: ['easy', 'medium', 'hard'] },
     onStartBots: resolved(),
     onChallenge: resolved(),
     onRandomSetup: resolved(),

@@ -115,9 +115,11 @@ test('Find opponents runs main, Setup and Play in one line, Back stopping the se
   await ui.get(Handles.gameChoices).expect.visible();
 }, 120_000);
 
-test('Solve puzzles goes choices, Setup, Play and back the same way', async () => {
+test('Solve puzzles opens on Play, Back leading through Setup to the choices', async () => {
   await using s = await openMode('puzzle');
   const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
+  await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.chessPuzzleStart).expect.visible();
   await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
   await s.apply(tap, Handles.chessPuzzleStart);

@@ -3,12 +3,11 @@ import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
 import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
-import { createEffect, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
-import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';
+import { PuzzleStatusLine } from './puzzle-status-line';
 
 export type PuzzleBoardFrameProps = {
   readonly screenId: string;
@@ -32,18 +31,6 @@ export type PuzzleBoardFrameProps = {
  */
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
   const boardMeasure = createMeasure();
-  const boardReveal = createScrollTarget();
-  createEffect(
-    () => props.view.status,
-    (status, before) => {
-      if (before === 'wrong' && status !== 'wrong')
-        boardReveal.scrollIntoView({
-          behavior: 'instant',
-          block: 'nearest',
-          scope: 'scroller',
-        });
-    }
-  );
   return (
     <PuzzleScreen
       screenId={props.screenId}
@@ -60,7 +47,6 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
       info={props.info ?? true}
       legend={props.view.legend}
       actions={props.actions}
-      stickyActions={!puzzleShowsResult(props.view)}
       timeline={props.timeline}
     >
       <Show
@@ -74,7 +60,6 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
         <StackVertical
           self="stretch"
           measureTarget={boardMeasure.target}
-          scrollTarget={boardReveal.target}
           testId={Handles.chessPuzzleBoardFrame}
         >
           {props.view.board?.(boardMeasure.width)}

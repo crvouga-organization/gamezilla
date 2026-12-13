@@ -1,5 +1,6 @@
 import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import {
+  createRailCommands,
   FixedGameSession,
   type GameSessionAllMoves,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
@@ -17,7 +18,6 @@ import type {
   FramePlayProps,
 } from './game-session-screen-view';
 import { SessionCoach } from './session-coach';
-import { createRailCommands } from './use-rail-commands';
 
 /** The title-row facts and exact watcher count. */
 export function FrameFacts(
@@ -90,7 +90,6 @@ export function GameSessionBoardLayout(
     <GameScreen
       screenId={props.mode + '-play'}
       title={props.title}
-      compactInset={props.table.compactInset}
       facts={props.facts}
     >
       <FixedGameSession

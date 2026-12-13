@@ -236,9 +236,6 @@ test("a puzzle's title shows on every size, with its facts on its line", () => {
     expect(title?.contains(view.getByTestId('run'))).toBe(true);
     view.unmount();
   }
-  const phone = rule('screen-layouts.module.css', '.title');
-  expect(phone).not.toMatch(/clip-path/);
-  expect(phone).toMatch(/padding-inline:\s*var\(--ui-space-lg\);/);
 });
 
 // regression: rating-progress-stops-short

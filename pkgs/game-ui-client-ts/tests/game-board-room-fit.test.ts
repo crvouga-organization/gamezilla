@@ -4,6 +4,7 @@ import {
   boardRoomLimit,
   createBoardRoomFitter,
 } from '../src/game-board-stage/room-fit';
+import { compositeScale } from '../src/game-board-stage/viewport-fit';
 
 // regression: chess-fixed-stage-board-below-playable
 test('a chess board in a 320 x 640 room stays large enough to take moves', () => {
@@ -98,4 +99,11 @@ test('a square board a pixel short of its room takes the pixel, so centring leav
       boardHeight: 729,
     })
   ).toBe(730);
+});
+
+test('a composite board fits its rack and hand without enlarging a smaller board', () => {
+  expect(compositeScale(382, 372, 382, 515)).toBeCloseTo(371 / 515);
+  expect(compositeScale(382, 372, 460, 320)).toBeCloseTo(381 / 460);
+  expect(compositeScale(382, 372, 330, 350)).toBe(1);
+  expect(compositeScale(0, 0, 382, 515)).toBe(1);
 });

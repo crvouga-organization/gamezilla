@@ -81,7 +81,7 @@ test('waiting: a watcher waits for the host and has nothing to set', () => {
 });
 
 // regression: puzzle-feed-settings-unlabelled
-test('every setting is inline, and each choice is applied as it is made', () => {
+test('common choices are inline and themes open on demand', () => {
   const patches: Partial<PuzzleFeedConfig>[] = [];
   mountSetup({
     feed: {
@@ -99,7 +99,10 @@ test('every setting is inline, and each choice is applied as it is made', () => 
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-offset-increase'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-mode-custom'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-history-seen'));
+  expect(shown('chess-puzzle-feed-theme-pin')).toBe(false);
+  fireEvent.click(screen.getByTestId('puzzle-theme-settings'));
   fireEvent.click(screen.getByTestId('chess-puzzle-feed-theme-pin'));
+  fireEvent.click(screen.getByTestId('puzzle-theme-settings-close'));
   fireEvent.click(
     screen.getByTestId('chess-puzzle-feed-auto-advance-immediate')
   );

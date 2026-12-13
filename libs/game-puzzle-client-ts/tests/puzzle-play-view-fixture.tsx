@@ -8,6 +8,7 @@ import { PuzzleStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-stage-
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 
 export const none = (): void => undefined;
@@ -118,7 +119,7 @@ function mount(view: () => ReturnType<typeof PuzzleSetupView>, width: number) {
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <ThemeProvider fixedLayout={{ width, height: 844 }}>
-        {view()}
+        <SurfaceStackProvider>{view()}</SurfaceStackProvider>
       </ThemeProvider>
     </ClockProvider>
   ));
