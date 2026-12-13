@@ -97,18 +97,22 @@ type PersonFacts = {
   readonly friendInCommon: SqlFragment;
 };
 
+function friendshipIds(userId: string): SqlFragment {
+  return sql`
+    SELECT user_high AS fid FROM friends_friendships
+    WHERE user_low = ${userId} AND deleted_at IS NULL
+    UNION ALL
+    SELECT user_low AS fid FROM friends_friendships
+    WHERE user_high = ${userId} AND deleted_at IS NULL
+  `;
+}
+
 function friendInCommonSql(viewerId: string, targetId: string): SqlFragment {
   return sql`
     SELECT 1 AS hit
-    FROM friends_friendships AS viewer
-    INNER JOIN friends_friendships AS target
-      ON (CASE WHEN viewer.user_low = ${viewerId} THEN viewer.user_high ELSE viewer.user_low END)
-       = (CASE WHEN target.user_low = ${targetId} THEN target.user_high ELSE target.user_low END)
-    WHERE viewer.deleted_at IS NULL
-      AND target.deleted_at IS NULL
-      AND (viewer.user_low = ${viewerId} OR viewer.user_high = ${viewerId})
-      AND (target.user_low = ${targetId} OR target.user_high = ${targetId})
-    LIMIT 1
+    FROM (${friendshipIds(viewerId)}) AS viewer_friends
+    INNER JOIN (${friendshipIds(targetId)}) AS target_friends
+      ON target_friends.fid = viewer_friends.fid
   `;
 }
 
@@ -138,61 +142,51 @@ const PRIVACY_COLUMNS = sql`
   ps.presence_visibility, ps.friend_requests_policy, ps.space_invites_policy
 `;
 
-function blockedExists(viewerId: string, targetId: string) {
-  return sql`EXISTS (
-    SELECT 1 FROM friends_blocks
-    WHERE deleted_at IS NULL
-      AND (
-        (blocker_id = ${viewerId} AND blocked_id = ${targetId})
-        OR (blocker_id = ${targetId} AND blocked_id = ${viewerId})
-      )
-  )`;
+function blockedFact(viewerId: string, targetId: string): SqlFragment {
+  return sql`
+    SELECT MIN(1) AS hit FROM (
+      SELECT 1 AS marker FROM friends_blocks
+      WHERE deleted_at IS NULL
+        AND blocker_id = ${viewerId} AND blocked_id = ${targetId}
+      UNION ALL
+      SELECT 1 AS marker FROM friends_blocks
+      WHERE deleted_at IS NULL
+        AND blocker_id = ${targetId} AND blocked_id = ${viewerId}
+    ) AS blocked_hits
+  `;
 }
 
-function friendPairExists(low: string, high: string) {
-  return sql`EXISTS (
-    SELECT 1 FROM friends_friendships
+function friendFact(low: string, high: string): SqlFragment {
+  return sql`
+    SELECT MIN(1) AS hit FROM friends_friendships
     WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
-  )`;
+  `;
 }
 
-function friendInCommonExists(viewerId: string, targetId: string) {
-  return sql`EXISTS (
-    SELECT 1
-    FROM friends_friendships AS viewer
-    INNER JOIN friends_friendships AS target
-      ON (CASE WHEN viewer.user_low = ${viewerId} THEN viewer.user_high ELSE viewer.user_low END)
-       = (CASE WHEN target.user_low = ${targetId} THEN target.user_high ELSE target.user_low END)
-    WHERE viewer.deleted_at IS NULL
-      AND target.deleted_at IS NULL
-      AND (viewer.user_low = ${viewerId} OR viewer.user_high = ${viewerId})
-      AND (target.user_low = ${targetId} OR target.user_high = ${targetId})
-  )`;
+function commonFact(viewerId: string, targetId: string): SqlFragment {
+  return sql`
+    SELECT MIN(1) AS hit
+    FROM (${friendshipIds(viewerId)}) AS viewer_friends
+    INNER JOIN (${friendshipIds(targetId)}) AS target_friends
+      ON target_friends.fid = viewer_friends.fid
+  `;
 }
 
 function combinedFactsSql(viewerId: string, targetId: string): Sql<Row> {
   const [low, high] = pairOf(viewerId, targetId);
   return sql<Row>`
-    WITH anchor AS (
-      SELECT id FROM profile_privacy_settings
-      WHERE owner_id = ${targetId} AND deleted_at IS NULL
-      UNION ALL
-      SELECT ${targetId} AS id
-      WHERE NOT EXISTS (
-        SELECT 1 FROM profile_privacy_settings
-        WHERE owner_id = ${targetId} AND deleted_at IS NULL
-      )
-    )
-    SELECT
-      ${blockedExists(viewerId, targetId)} AS is_blocked,
-      ${friendPairExists(low, high)} AS is_friend,
-      ${friendInCommonExists(viewerId, targetId)} AS has_friend_in_common,
-      ${PRIVACY_COLUMNS}
-    FROM anchor
+    WITH blocked_fact AS (${blockedFact(viewerId, targetId)}),
+      friend_fact AS (${friendFact(low, high)}),
+      common_fact AS (${commonFact(viewerId, targetId)})
+    SELECT blocked_fact.hit AS is_blocked, friend_fact.hit AS is_friend,
+      common_fact.hit AS has_friend_in_common, ${PRIVACY_COLUMNS}
+    FROM (SELECT 1 AS anchor) AS anchor
     LEFT JOIN profile_privacy_settings AS ps
-      ON ps.id = anchor.id AND ps.owner_id = ${targetId} AND ps.deleted_at IS NULL
-    ORDER BY anchor.id ASC, ps.id ASC
-    LIMIT 1
+      ON ps.owner_id = ${targetId} AND ps.deleted_at IS NULL
+    LEFT JOIN blocked_fact ON 1 = 1
+    LEFT JOIN friend_fact ON 1 = 1
+    LEFT JOIN common_fact ON 1 = 1
+    ORDER BY ps.id ASC
   `;
 }
 
