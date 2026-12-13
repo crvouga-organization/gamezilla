@@ -28,6 +28,7 @@ function reviewed(
   return verdicts;
 }
 
+const SLIP_PLY = 5;
 const LIVE_WORDS = 100;
 const REVIEW_WORDS = 130;
 
@@ -42,12 +43,15 @@ describe('the chess coach on a game', () => {
   });
 
   test("sees a chance in the opponent's mistake, and names no side to a watcher", () => {
-    const slip = reviewed(SCHOLARS_MATE, 'white')[5];
+    const [slip] = reviewed(SCHOLARS_MATE, 'white', SLIP_PLY);
+    expect(slip?.ply).toBe(SLIP_PLY + 1);
     expect(slip?.mood).toBe('surprised');
     expect(slip?.message).toBe(
       "This walks into checkmate next move. That's your chance."
     );
-    expect(reviewed(SCHOLARS_MATE, null)[5]?.message).not.toContain('your');
+    const [watched] = reviewed(SCHOLARS_MATE, null, SLIP_PLY);
+    expect(watched?.message).toContain('checkmate');
+    expect(watched?.message).not.toContain('your');
   });
 
   test('speaks of every move, never twice the same, and of the mate as a mate', () => {

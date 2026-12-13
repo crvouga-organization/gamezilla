@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { widenPuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
+import {
+  puzzleFeedSelectionKey,
+  widenPuzzleFeedConfig,
+} from '@libs/game-puzzle-shared-ts/feed-config';
 import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { resolvePuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
@@ -17,7 +20,9 @@ import {
   useDriverPlacement,
   useLinkedPuzzles,
 } from './use-puzzle-placement';
+import { isUnfinishedPuzzleStatus } from './use-puzzle-player-handlers';
 import { useIsPuzzleAlreadyRated } from './use-puzzle-rating-events';
+import type { RatedStartGate } from './use-rated-start-gate';
 
 export type PuzzlePlayScreenModel = {
   activePuzzleId: Accessor<string | null>;
@@ -57,38 +62,61 @@ function createTestLoadingStatus(args: {
   }));
 }
 
+function createPickState(args: {
+  canPick: Accessor<boolean>;
+  feed: Accessor<string>;
+  placement: PuzzlePlacement;
+  gate: RatedStartGate;
+  online: Accessor<boolean>;
+}): Accessor<PuzzlePickState> {
+  const { next } = args.placement;
+  return createMemo<PuzzlePickState>(() => {
+    if (!args.canPick()) return 'waiting';
+    if (args.placement.isWaiting(args.feed())) return 'ready';
+    if (args.placement.isArriving()) return 'loading';
+    return resolvePuzzlePickState({
+      nextPuzzleId: next.puzzleId(),
+      loading: next.loading(),
+      localPuzzleTotal: next.localPuzzleTotal(),
+      online: args.online(),
+      limitReached: args.gate.denial() !== null,
+    });
+  });
+}
+
 export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   const myId = useMyId();
   const gameScreen = useVisitedGameScreen();
   const { status: syncStatus } = useSyncEngine();
   const { poolReady } = usePuzzleFeedState();
-  const [, setFeedConfig] = usePuzzleFeedConfig();
+  const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
+  const feed = () => puzzleFeedSelectionKey(feedConfig());
+  const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
   const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
   const { canPick, gate, placement, clearRoomPuzzle } = useDriverPlacement(
     myId,
     poolReady
   );
   useLinkedPuzzles({ canPick, placement, denial: gate.denial });
-  const next = placement.next;
 
-  const pickState = createMemo<PuzzlePickState>(() => {
-    if (!canPick()) return 'waiting';
-    return resolvePuzzlePickState({
-      nextPuzzleId: next.puzzleId(),
-      loading: next.loading(),
-      localPuzzleTotal: next.localPuzzleTotal(),
-      online: syncStatus().online,
-      limitReached: gate.denial() !== null,
-    });
+  const pickState = createPickState({
+    canPick,
+    feed,
+    placement,
+    gate,
+    online: () => syncStatus().online,
   });
 
   const start = (): void => {
+    if (placement.isWaiting(feed())) return placement.pickUp();
     if (roomPuzzleId() !== null) clearRoomPuzzle();
     placement.onRequestNext();
   };
 
   const leavePlay = (): void => {
     if (!canPick()) return gameScreen.backFromBoard(true);
+    if (isUnfinishedPuzzleStatus(roomStatus()))
+      return placement.setAside(feed());
     clearRoomPuzzle();
     placement.stop();
   };

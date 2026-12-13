@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 export const STARTUP_SLOW_MS = 8_000;

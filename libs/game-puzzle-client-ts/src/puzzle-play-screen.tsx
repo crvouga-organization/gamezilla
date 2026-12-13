@@ -268,7 +268,8 @@ function PuzzleSetup(props: {
 /**
  * The puzzle feed's mode in a space: Setup (what the feed serves, and
  * Start) until a puzzle is placed, then Play (the board, the line and the
- * result). Back from Play puts the puzzle away; back from Setup leaves.
+ * result). Back from Play puts a finished puzzle away and leaves an
+ * unfinished one waiting; back from Setup leaves.
  */
 export function PuzzlePlayScreen(
   props: { takeStart?: () => boolean } = {}

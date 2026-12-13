@@ -27,8 +27,16 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
   let width = 0;
   let height = 0;
   let scale = 1;
+  let fills = false;
   return () => {
-    if (width !== box.clientWidth || height !== box.clientHeight) {
+    const filling =
+      content.querySelector('[data-word-tile-workspace][data-fill]') !== null;
+    if (
+      filling !== fills ||
+      width !== box.clientWidth ||
+      height !== box.clientHeight
+    ) {
+      fills = filling;
       width = box.clientWidth;
       height = box.clientHeight;
       scale = 1;
