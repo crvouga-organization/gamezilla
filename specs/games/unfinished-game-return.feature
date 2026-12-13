@@ -131,11 +131,11 @@ Feature: Returning to their game
       When Alice chooses to keep playing
       Then Alice and Bob see the same board and turn
 
-    Scenario: A participant who confirms goes back to the choices the board opened from
+    Scenario: A participant who confirms goes back to the setup the board opened from
       Given Alice and Bob have a game session under way
       And Alice has been asked whether to resign on her way back
       When Alice confirms her resignation
-      Then Alice is shown the game's choices within 15 seconds
+      Then Alice is shown the setup for playing a friend within 15 seconds
 
     Scenario: A watcher goes back without interrupting the participants
       Given Alice and Bob have a game session under way watched by Carol

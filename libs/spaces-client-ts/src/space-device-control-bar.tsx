@@ -258,6 +258,7 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
       <Show when={syncing(props)}>
         <Spinner
           size="sm"
+          dialOnly
           label={t`Waiting for the space to sync…`}
           dataSet={{ testid: 'space-sync-indicator' }}
         />
@@ -270,7 +271,7 @@ function DeviceControlStatus(props: DeviceControlProps): JSX.Element {
  * Shows which device controls play and lets a spectator take control when
  * the space permits it. On a phone the bar has no room for it, so once there
  * is something to show it moves into the space's session notice. A sync in
- * progress stays in the bar as a spinner.
+ * progress stays in the bar as a dial, never as words.
  */
 export function SpaceDeviceControlBar(props: DeviceControlProps): JSX.Element {
   const copy = useControlCopy(props);
