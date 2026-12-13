@@ -9,6 +9,7 @@ import {
   SpaceShell,
   useSpaceSessionStatus,
 } from '@pkgs/space-ui-client-ts/space-shell';
+import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -388,5 +389,41 @@ test.each([
     setChecking(false);
     flush();
     expect(syncSpinner()).toBeNull();
+  }
+);
+
+// regression: space-sync-wait-drawn-over-bar
+test.each([
+  [414, false],
+  [414, true],
+  [1440, false],
+  [1440, true],
+])(
+  'before the first tap, a sync puts a dial in the bar and no words, at %ipx (following %p)',
+  (width, following) => {
+    const time = createHarnessClock();
+    renderWithI18n(() => (
+      <ClockProvider {...time}>
+        <ThemeProvider fixedLayout={{ width, height: 714 }}>
+          <SpinnerProvider quietActivity={() => true}>
+            <SpaceControlSession
+              online={false}
+              following={following}
+              checking
+              onTakeControl={() => {}}
+            >
+              <SpaceShell spaceName="Game" onBack={() => {}}>
+                <button type="button">Move</button>
+              </SpaceShell>
+            </SpaceControlSession>
+          </SpinnerProvider>
+        </ThemeProvider>
+      </ClockProvider>
+    ));
+    flush();
+    expect(
+      screen.getByTestId('space-device-control-status').textContent
+    ).not.toContain('Waiting for the space to sync');
+    expect(syncSpinner()?.querySelector('svg')).toBeTruthy();
   }
 );
