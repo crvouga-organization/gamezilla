@@ -1,6 +1,6 @@
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 
@@ -16,7 +16,7 @@ function matchedGameRow(input: {
   readonly black: string;
   readonly fen: string;
   readonly iso: string;
-}): readonly unknown[] {
+}): readonly RawValue[] {
   return [
     input.id,
     input.id,
@@ -59,7 +59,7 @@ function matchedGameRow(input: {
 
 async function insertMatchedGames(
   tx: SqlTx,
-  rows: readonly (readonly unknown[])[]
+  rows: readonly (readonly RawValue[])[]
 ): Promise<void> {
   await runSqlChunks(rows, 20, async (chunk) => {
     await tx.run(sql`INSERT INTO chess_multiplayer_games
