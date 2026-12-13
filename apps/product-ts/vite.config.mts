@@ -64,12 +64,21 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', bootEntries),
+    stageDynamicEntry('/src/main.tsx', bootEntries, {
+      'game-plugins': [
+        '/runtime-client-ts/src/game-plugins-bundle.ts',
+        '/games-client-ts/src/game-plugins.client.ts',
+      ],
+    }),
     openingChunks({
       bootEntries,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: [
+        {
+          name: 'opening-zod',
+          match: (id) => id.includes('/node_modules/zod/'),
+        },
         {
           name: 'opening-vendor',
           match: (id) => id.includes('/node_modules/'),

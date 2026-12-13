@@ -267,3 +267,11 @@ export function decodePuzzleFeedConfig(
     return undefined;
   }
 }
+
+export function puzzleFeedSelectionKey(config: PuzzleFeedConfig): string {
+  return encodePuzzleFeedConfig({
+    ...config,
+    autoAdvance: DEFAULT_PUZZLE_FEED_CONFIG.autoAdvance,
+    notation: DEFAULT_PUZZLE_FEED_CONFIG.notation,
+  });
+}

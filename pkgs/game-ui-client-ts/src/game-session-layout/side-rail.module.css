@@ -1,3 +1,9 @@
+[data-region="column"]:has(.railed) {
+  max-width: max(var(--ui-max-width-wide), 100dvh + 28rem);
+}
+[data-region="column"]:has(.railed [data-paired-panels]) {
+  max-width: max(var(--ui-max-width-wide), 200dvh);
+}
 .railed [data-game-information] {
   min-height: 0;
   align-content: start;

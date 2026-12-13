@@ -54,6 +54,8 @@ export const backToTabs = scenarioAction({
       if (await ui.get(Handles.tabProfile).isVisible()) break;
       if (await spaceBarShown(ui)) {
         await minimizeSpace(ui);
+      } else if (await ui.get(Handles.spaceStoppedBack).isVisible()) {
+        await ui.get(Handles.spaceStoppedBack).tap({ timeoutMs: WAIT_MS });
       } else if (await ui.get(Handles.navBack).isVisible()) {
         await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
       } else break;

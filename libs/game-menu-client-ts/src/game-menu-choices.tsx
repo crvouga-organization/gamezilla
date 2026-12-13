@@ -97,7 +97,7 @@ function playScreens(
   const history = offers('history')
     ? {
         onHistory: () =>
-          navigation.show(gameHistoryScreen(historyHub(game, offers))),
+          navigation.showOwn(gameHistoryScreen(historyHub(game, offers))),
       }
     : {};
   return [

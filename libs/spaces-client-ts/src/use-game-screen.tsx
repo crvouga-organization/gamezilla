@@ -51,6 +51,7 @@ function useSharedGameScreen(): GameScreen {
 export type VisitedGameScreen = GameScreen & {
   readonly showInRoom: (screen: string) => void;
   readonly backFromBoard: (personal: boolean) => void;
+  readonly showOwn: (screen: string) => void;
 };
 const ScreenContext = createContext<VisitedGameScreen | null>(null);
 
@@ -125,6 +126,11 @@ function useVisitedNavigation(args: {
   return {
     screen,
     show,
+    showOwn: (next: string) => {
+      if (session?.readOnly) return;
+      if (args.canShow()) show(next);
+      else setPersonal(next === shared.screen() ? null : next);
+    },
     showChoices: () => show(GAME_HOME_SCREEN),
     showInRoom: (next: string) => {
       if (session?.readOnly) return;

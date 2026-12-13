@@ -1,5 +1,6 @@
 import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
 import { deferredModule } from '@libs/app-root-client-ts/create-client';
+import { evaluateStagedModulesOnWall } from '@libs/app-root-client-ts/wall-startup';
 import { BILLING_CLIENT } from '@libs/billing-client-ts/sub-client';
 import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
 import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
@@ -23,7 +24,9 @@ import {
 } from './deferred-live-reporter';
 
 const GAME_PLUGINS = deferredModule(() =>
-  import('./game-plugins-bundle').then((bundle) => bundle.loadGamePlugins())
+  evaluateStagedModulesOnWall('game-plugins')
+    .then(() => import('./game-plugins-bundle'))
+    .then((bundle) => bundle.loadGamePlugins())
 );
 
 const loadedListeners: (() => void)[] = [];

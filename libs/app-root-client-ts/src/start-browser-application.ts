@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
 
 export type BrowserApplicationStarter = {
   readonly load: () => Promise<unknown>;
