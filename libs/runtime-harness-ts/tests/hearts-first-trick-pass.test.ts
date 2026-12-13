@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { passThreeHeartsCards } from '@libs/runtime-harness-ts/hearts-trick-journey';
+import {
+  observeHeartsFirstTrick,
+  passThreeHeartsCards,
+} from '@libs/runtime-harness-ts/hearts-trick-journey';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
@@ -73,4 +76,22 @@ test('a delivered tap that leaves the jack unselected identifies that card befor
   const hand = passingHand('JC');
   await expect(passThreeHeartsCards(hand.ui)).rejects.toThrow('JC');
   expect(hand.taps).toEqual([PREFIX + '4C', PREFIX + 'JC']);
+});
+
+test('a failed turn observation preserves the original browser failure', async () => {
+  const { ui } = passingHand();
+  const failure = new Error('Layout shifted');
+  const result = observeHeartsFirstTrick({
+    act: async (_, gesture) =>
+      gesture({
+        ...ui,
+        get: (id) => ({
+          ...ui.get(id),
+          wait: async () => {
+            throw failure;
+          },
+        }),
+      }),
+  });
+  await expect(result).rejects.toBe(failure);
 });

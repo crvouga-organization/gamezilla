@@ -4,7 +4,7 @@ import type {
 } from '@libs/game-puzzle-harness-ts/content-journey-device';
 import {
   contentInput,
-  contentTap,
+  showContentControl,
 } from '@libs/game-puzzle-harness-ts/content-journey-device';
 
 const LABEL_READS = 100;
@@ -28,6 +28,16 @@ async function draftSaved(device: ContentJourneyDevice): Promise<void> {
     .expect.text('Saved on this device.', { ...device, exact: false });
 }
 
+async function tapCell(
+  device: ContentJourneyDevice,
+  id: string
+): Promise<void> {
+  await showContentControl(device, id);
+  const cell = device.ui.get(id);
+  await cell.wait('enabled', device);
+  await cell.tapAt({ xRatio: 0.5, yRatio: 0.5 });
+}
+
 async function edit(device: ContentJourneyDevice): Promise<void> {
   const columns = device.ui.get('numberlink-columns-value');
   await columns.key('arrowUp');
@@ -36,7 +46,7 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
   await columns.key('arrowDown');
   await columns.expect.text('3', device);
   await draftSaved(device);
-  await contentTap(device, 'numberlink-board-cell-1');
+  await tapCell(device, 'numberlink-board-cell-1');
   const moved = await labelBecomes(
     device,
     'numberlink-board-cell-1',
@@ -51,8 +61,8 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
     );
   }
   await draftSaved(device);
-  await contentTap(device, 'numberlink-board-cell-1');
-  await contentTap(device, 'numberlink-board-cell-0');
+  await tapCell(device, 'numberlink-board-cell-1');
+  await tapCell(device, 'numberlink-board-cell-0');
   const restored = await labelBecomes(
     device,
     'numberlink-board-cell-0',

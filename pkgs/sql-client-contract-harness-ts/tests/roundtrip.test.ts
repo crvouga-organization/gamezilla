@@ -13,7 +13,7 @@ import {
   renderInsert,
   renderSelectAll,
 } from './program';
-import { ALWAYS_FACTORIES } from './registry';
+import { CONTRACT_FACTORIES } from './registry';
 import {
   arbLogicalSchema,
   type LogicalSchema,
@@ -42,7 +42,7 @@ async function checkRoundtrip({
     canonicalizeRows([boundRowValues(table, row)], table.columns)
   );
   const checked: string[] = [];
-  await forEachBackendSample(ALWAYS_FACTORIES, schema, async (backend) => {
+  await forEachBackendSample(CONTRACT_FACTORIES, schema, async (backend) => {
     await backend.client.run(renderCreateTable(backend.dialect, table));
     await backend.client.run(renderInsert(table, row));
     const rows = await backend.client.query(renderSelectAll(table));

@@ -1,4 +1,3 @@
-import { installPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install';
 import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
@@ -119,7 +118,7 @@ async function trySqliteWasm(): Promise<BackendFactory | null> {
   }
 }
 
-export const ALWAYS_FACTORIES: readonly BackendFactory[] = [
+export const CONTRACT_FACTORIES: BackendFactory[] = [
   MOCKINGBIRD_SQLITE_FACTORY,
   BUN_SQLITE_FACTORY,
   MOCKINGBIRD_POSTGRES_FACTORY,
@@ -144,23 +143,9 @@ export async function loadAvailableFactories(): Promise<
   readonly BackendFactory[]
 > {
   const wasm = await probeSqliteWasm();
-  return wasm === null ? [...ALWAYS_FACTORIES] : [...ALWAYS_FACTORIES, wasm];
-}
-
-export async function openBackend(
-  factory: BackendFactory
-): Promise<MatrixBackend> {
-  const backend = await factory.open();
-  if (
-    factory.dialect === 'postgres' &&
-    factory.kind === 'mockingbird-postgres'
-  ) {
-    return backend;
-  }
-  if (factory.dialect === 'postgres') {
-    await installPostgresSqliteCompat({ sqlClient: backend.client });
-  }
-  return backend;
+  return wasm === null
+    ? [...CONTRACT_FACTORIES]
+    : [...CONTRACT_FACTORIES, wasm];
 }
 
 export function factoriesForDialect(

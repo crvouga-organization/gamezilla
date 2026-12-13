@@ -43,7 +43,7 @@ export function normalizePgInt8Rows<T extends Record<string, unknown>>(
 
 function normalizePgInt8Row<T extends Record<string, unknown>>(row: T): T {
   if (!isPlainObject(row)) return row;
-  const overrides: Record<string, unknown> = {};
+  const overrides: Record<string, unknown> = Object.create(null);
   for (const [key, nested] of Object.entries(row)) {
     overrides[key] = normalizePgInt8Value(nested);
   }
@@ -94,7 +94,7 @@ function expandObject(
   source: Record<string, unknown>,
   place: (value: unknown) => void
 ): NormalizeTask[] {
-  const out: Record<string, unknown> = {};
+  const out = { ...source };
   place(out);
   return Object.entries(source).map(([key, nested]) => ({
     source: nested,

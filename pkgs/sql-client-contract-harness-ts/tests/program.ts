@@ -3,34 +3,11 @@ import sql, { ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
 import fc from 'fast-check';
 import type { LogicalColumnType } from './canonical-dump';
 import { PG_DDL, SQLITE_DDL } from './canonical-dump';
-import type { LogicalSchema, LogicalTable } from './schema';
+import type { LogicalTable } from './schema';
 import type { SqlDialect } from './types';
 import { arbValueForType } from './values';
 
 export type RowValues = Record<string, unknown>;
-
-export type ProgramStep =
-  | { readonly kind: 'insert'; readonly table: string; readonly row: RowValues }
-  | { readonly kind: 'select'; readonly table: string }
-  | {
-      readonly kind: 'update';
-      readonly table: string;
-      readonly id: string;
-      readonly patch: RowValues;
-    }
-  | {
-      readonly kind: 'soft_delete';
-      readonly table: string;
-      readonly id: string;
-      readonly deletedAt: string;
-    }
-  | { readonly kind: 'count'; readonly table: string }
-  | {
-      readonly kind: 'tx_rollback_insert';
-      readonly table: string;
-      readonly row: RowValues;
-    }
-  | { readonly kind: 'prepare_select'; readonly table: string };
 
 function ddlType(dialect: SqlDialect, type: LogicalColumnType): string {
   return dialect === 'postgres' ? PG_DDL[type] : SQLITE_DDL[type];
@@ -135,50 +112,4 @@ export const arbRowForTable = (
     fields[col.name] = arbValueForType(col.type);
   }
   return fc.record(fields);
-};
-
-export const arbProgram = (
-  schema: LogicalSchema
-): fc.Arbitrary<readonly ProgramStep[]> => {
-  const table = schema.tables[0];
-  if (table === undefined) {
-    return fc.constant([]);
-  }
-  const arbRow = arbRowForTable(table);
-  const step = fc.oneof(
-    arbRow.map(
-      (row): ProgramStep => ({ kind: 'insert', table: table.name, row })
-    ),
-    fc.constant({ kind: 'select', table: table.name } satisfies ProgramStep),
-    fc.constant({ kind: 'count', table: table.name } satisfies ProgramStep),
-    fc.constant({
-      kind: 'prepare_select',
-      table: table.name,
-    } satisfies ProgramStep),
-    fc.tuple(arbRow, arbRow).map(([row, patch]): ProgramStep => {
-      const { id: _id, ...rest } = patch;
-      return {
-        kind: 'update',
-        table: table.name,
-        id: String(row['id']),
-        patch: rest,
-      };
-    }),
-    arbRow.map(
-      (row): ProgramStep => ({
-        kind: 'soft_delete',
-        table: table.name,
-        id: String(row['id']),
-        deletedAt: '2020-06-01T00:00:00.000Z',
-      })
-    ),
-    arbRow.map(
-      (row): ProgramStep => ({
-        kind: 'tx_rollback_insert',
-        table: table.name,
-        row,
-      })
-    )
-  );
-  return fc.array(step, { minLength: 1, maxLength: 6 });
 };

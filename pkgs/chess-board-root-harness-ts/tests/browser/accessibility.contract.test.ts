@@ -51,21 +51,37 @@ test('selected, destination and check marks align with their squares at fourfold
     await act(
       `window.boardExample.reset({fen:"${checked}",size:196,orientation:"${orientation}"})`
     );
-    const check = await browser.view.evaluate<{
-      error: number;
-      color: string;
-    }>(`(() => {
+    await expectCheckMark();
+  }
+});
+
+async function expectCheckMark(): Promise<void> {
+  const check = await browser.view.evaluate<{
+    error: number;
+    color: string;
+    themed: string;
+    alpha: number;
+  }>(`(() => {
       const square=document.querySelector('[data-square="e1"]');
       const wash=[...document.querySelectorAll('[data-testid="browser-board-layer-squares"] div')]
         .find(el=>el.textContent==='⟦check@e1⟧');
       const a=square.getBoundingClientRect(), b=wash.getBoundingClientRect();
-      return {color:getComputedStyle(wash).backgroundImage,
+      const color=getComputedStyle(wash).backgroundColor;
+      const probe=document.createElement('span');
+      probe.style.backgroundColor='var(--chess-check)';
+      wash.append(probe);
+      const themed=getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.fillStyle=color;
+      ctx.fillRect(0,0,1,1);
+      return {color,themed,alpha:ctx.getImageData(0,0,1,1).data[3],
         error:Math.max(Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height))};
     })()`);
-    expect(check.color).toContain('radial-gradient(');
-    expect(check.error).toBeLessThanOrEqual(4 / 32);
-  }
-});
+  expect(check.color).toBe(check.themed);
+  expect(check.alpha).toBeGreaterThan(0);
+  expect(check.error).toBeLessThanOrEqual(4 / 32);
+}
 
 test('native promotion gives named choices focus and returns focus on cancel or choice', async () => {
   const fen = '1n5k/P7/8/8/8/8/8/6K1 w - - 0 1';

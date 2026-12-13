@@ -128,10 +128,11 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
     wait: async (waitState, options) => {
       expect(waitState).toBe('visible');
       if (id === 'multiplayer-dismiss') return;
-      expect(options?.visibleOr).toEqual([
-        'game-result-close',
-        Handles.navBack,
-      ]);
+      expect(
+        [id, ...(options?.visibleOr ?? [])].some((candidate) =>
+          loadingVisible(state, candidate)
+        )
+      ).toBe(true);
       expect(state.hub || !state.ongoing).toBe(true);
     },
     text: loadingUnused,
