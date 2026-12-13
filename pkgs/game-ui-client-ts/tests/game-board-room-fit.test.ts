@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { compositeScale } from '../src/game-board-stage/composite-fit';
 import {
   boardRoomFit,
   boardRoomLimit,
   createBoardRoomFitter,
 } from '../src/game-board-stage/room-fit';
+import { compositeScale } from '../src/game-board-stage/viewport-fit';
 
 // regression: chess-fixed-stage-board-below-playable
 test('a chess board in a 320 x 640 room stays large enough to take moves', () => {

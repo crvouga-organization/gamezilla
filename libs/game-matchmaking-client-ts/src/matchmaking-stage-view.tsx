@@ -2,8 +2,10 @@ import { t } from '@lingui/core/macro';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
+import {
+  createRailCommands,
+  FixedGameSession,
+} from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';

@@ -1,11 +1,9 @@
+import { GameColumn } from '@pkgs/game-ui-client-ts/game-screen';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
 import { P } from '@pkgs/ui-root-client-ts/text';
 
-import { GameColumn } from './game-column';
-
-/** Shows how an embedded board keeps a readable edge at each host inset. */
 export function Workspace(props: {
   inset: 'standard' | 'narrow' | 'narrowest';
 }) {

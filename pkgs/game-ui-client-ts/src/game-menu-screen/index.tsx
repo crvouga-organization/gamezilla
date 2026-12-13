@@ -18,7 +18,7 @@ export type GameMenuChoice = Pick<
 > & {
   icon: IconComponent;
   onClick: () => void;
-  settings?: { label: string; open: () => void } | undefined;
+  settings?: { label: string; testid: string; open: () => void } | undefined;
 };
 
 export type GameMenuScreenProps = {
@@ -65,7 +65,7 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
             class={`${styles['tile']} ${styles['settings']} clickable clickableTint`}
             aria-label={settings().label}
             title={settings().label}
-            data-testid="game-choice-settings"
+            data-testid={settings().testid}
             onClick={() => confirmNavigation(settings().open)}
           >
             <SettingsIcon size="lg" />

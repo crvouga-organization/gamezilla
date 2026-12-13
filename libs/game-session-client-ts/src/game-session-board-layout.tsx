@@ -1,10 +1,10 @@
 import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import {
+  createRailCommands,
   FixedGameSession,
   type GameSessionAllMoves,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { GameWatcherCount } from '@pkgs/game-ui-client-ts/game-watching';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { P } from '@pkgs/ui-root-client-ts/text';

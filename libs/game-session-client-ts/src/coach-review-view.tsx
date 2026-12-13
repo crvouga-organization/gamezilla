@@ -9,7 +9,7 @@ import { ReviewReport } from '@pkgs/game-coach-client-ts/review-report';
 import {
   createRailCommands,
   RAIL_COACH_LINES,
-} from '@pkgs/game-ui-client-ts/use-rail-commands';
+} from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type CoachWords,

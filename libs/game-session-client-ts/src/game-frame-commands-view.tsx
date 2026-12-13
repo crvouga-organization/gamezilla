@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import type { RailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
+import type { RailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';

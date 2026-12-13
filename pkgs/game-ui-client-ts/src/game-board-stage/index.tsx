@@ -7,10 +7,9 @@ import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
 import { GameBoardPreviewContext } from './board-presentation';
-import { createCompositeFit } from './composite-fit';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
-import { createViewportSquareFit } from './viewport-fit';
+import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
 
 export {
   GameBoardPreviewContext,

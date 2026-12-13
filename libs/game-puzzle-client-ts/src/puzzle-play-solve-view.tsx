@@ -1,7 +1,7 @@
 import { PUZZLE_NAV_INTENT } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { MoveStrip, MoveStripSlot } from '@pkgs/game-ui-client-ts/move-strip';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ChevronsRightIcon, ShareIcon } from '@pkgs/ui-root-client-ts/icons';

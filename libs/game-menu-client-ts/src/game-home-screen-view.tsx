@@ -100,6 +100,7 @@ function GameMenuHub(props: GameHomeScreenViewProps): JSX.Element {
         choice.screen === SHARED_GAME_SCREEN.puzzlesHome
           ? {
               label: t`Puzzle settings`,
+              testid: Handles.gameChoice('puzzle-settings'),
               open: () => props.onChoose(choice.screen, true),
             }
           : undefined,

@@ -8,11 +8,11 @@ import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import {
+  createRailCommands,
   FixedGameSession,
   StageDetails,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';

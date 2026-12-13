@@ -1,10 +1,11 @@
+import { Workspace } from '@pkgs/game-ui-client-ts/fixtures/compact-inset-workspace';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { Workspace } from './compact-inset-fixture';
+import { GameScreen } from './index';
 
 const meta = {
   id: 'templates-game-compact-inset',
   title: 'Templates/Games/GameScreen compact inset',
-  component: Workspace,
+  component: GameScreen,
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 export default meta;

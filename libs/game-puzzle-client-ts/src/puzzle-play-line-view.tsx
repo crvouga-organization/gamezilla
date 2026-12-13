@@ -1,4 +1,4 @@
-import { createRailCommands } from '@pkgs/game-ui-client-ts/use-rail-commands';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleMoveHistory } from './puzzle-move-history';

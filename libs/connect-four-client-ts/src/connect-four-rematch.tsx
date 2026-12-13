@@ -13,7 +13,7 @@ import { practiceStart } from '@libs/connect-four-shared-ts/connect-four-practic
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-practice-stage';
+import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-review-screen';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Button } from '@pkgs/ui-root-client-ts/button';

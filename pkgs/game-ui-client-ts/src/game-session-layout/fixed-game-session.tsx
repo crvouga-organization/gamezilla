@@ -2,14 +2,22 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { HistoryIcon, ListIcon } from '@pkgs/ui-root-client-ts/icons';
+import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { children, createSignal, Show } from 'solid-js';
+import {
+  type Accessor,
+  children,
+  createEffect,
+  createSignal,
+  Show,
+} from 'solid-js';
 import { GameCommandBar } from '../game-action-bar/index';
 import { GameActions } from '../game-section/index';
 import styles from './fixed-stage.module.css';
@@ -20,6 +28,48 @@ import {
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
+
+const RAIL_MIN_WIDTH = 880;
+
+export const RAIL_COACH_LINES = 3;
+
+const PLAYED_COLUMN = '[data-game-column]:has(> [data-game-fixed])';
+
+export type RailCommands = {
+  readonly inline: Accessor<boolean>;
+  readonly slots: Accessor<number>;
+};
+
+export function actionSlots(width: number): number {
+  return Math.max(0, Math.floor((width - 12) / 72));
+}
+
+export function createRailCommands(): RailCommands {
+  const mode = useLayoutMode();
+  const [measured, setMeasured] = createSignal(0);
+  const [short, setShort] = createSignal(false);
+  createEffect(
+    () => undefined,
+    () => {
+      const column = document.querySelector(PLAYED_COLUMN);
+      if (column === null) return undefined;
+      const read = (): void => {
+        const width = column.getBoundingClientRect().width;
+        if (width > 0) {
+          setMeasured(width);
+          setShort(column.clientHeight < 540);
+        }
+      };
+      read();
+      return observeElementResize(column, read);
+    }
+  );
+  return {
+    inline: () =>
+      measured() ? measured() >= RAIL_MIN_WIDTH && !short() : mode() === 'wide',
+    slots: () => actionSlots(short() ? Math.min(300, measured()) : measured()),
+  };
+}
 
 export type GameSessionAllMoves = {
   readonly label: JSX.Element;

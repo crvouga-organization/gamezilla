@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-practice-stage';
+import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-review-screen';
 import { StageDetails } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
