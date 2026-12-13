@@ -47,7 +47,15 @@ const designSystem = designSystemViteSetup({
   preloadDisplayFont: true,
 });
 
-function productPlugins(analyze: boolean): PluginOption[] {
+const mobileBootEntries = [
+  '/product-client-ts/src/wall-capacitor.ts',
+  '/runtime-shared-ts/src/app-subs-boot.ts',
+];
+
+function productPlugins(
+  analyze: boolean,
+  bootEntries: readonly string[]
+): PluginOption[] {
   const plugins: PluginOption[] = [
     compactDesignTokens(),
     splitIllustrations(),
@@ -58,7 +66,11 @@ function productPlugins(analyze: boolean): PluginOption[] {
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
     preloadDynamicEntry('/src/main.tsx'),
-    openingChunks({ startup: '/src/root.ts', opening: '/src/main.tsx' }),
+    openingChunks({
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      bootEntries,
+    }),
     sqliteWebAssets({
       repoRoot,
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
@@ -119,8 +131,17 @@ function productOptimizeDeps() {
 
 export default defineConfig(({ mode }) => {
   const analyze = process.env['ANALYZE'] === '1';
-  const plugins = productPlugins(analyze);
-  if (mode === 'mobile') plugins.push(mobileHtml(process.env['VITE_API_URL']));
+  const plugins = productPlugins(
+    analyze,
+    mode === 'mobile' ? mobileBootEntries : []
+  );
+  if (mode === 'mobile') {
+    // Fetch native ports and the local app model while the WebView starts main.
+    plugins.push(
+      ...mobileBootEntries.map(preloadDynamicEntry),
+      mobileHtml(process.env['VITE_API_URL'])
+    );
+  }
   return {
     root: clientDir,
     publicDir: resolve(clientDir, 'public'),
