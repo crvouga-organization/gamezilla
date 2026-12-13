@@ -19,11 +19,17 @@ function heldRoom(element: HTMLElement): number | undefined {
   const region = element.closest<HTMLElement>('[data-game-board]');
   const view = element.ownerDocument.defaultView;
   if (!region || !view) return undefined;
-  if (region.closest('[data-game-fixed]')) return region.clientHeight;
+  if (region.closest('[data-game-fixed]'))
+    return region.clientHeight - heightBeside(element);
   const scrolls = view.getComputedStyle(region).overflowY;
   return scrolls === 'auto' || scrolls === 'scroll'
     ? region.clientHeight
     : undefined;
+}
+
+function heightBeside(element: HTMLElement): number {
+  const content = element.closest<HTMLElement>('[data-game-board-content]');
+  return content ? content.offsetHeight - element.offsetHeight : 0;
 }
 
 function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
@@ -48,12 +54,17 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
     read();
     const view = element.ownerDocument.defaultView;
     const cancelSettle = view ? settleBeforePaint(view, read) : undefined;
-    const region = element.closest('[data-game-board]');
-    const stops = [element, ...(region ? [region] : [])].map((target) =>
-      observeElementResize(target, () => {
-        read();
-      })
-    );
+    const stops = [
+      element,
+      element.closest('[data-game-board]'),
+      element.closest('[data-game-board-content]'),
+    ]
+      .filter((target) => target !== null)
+      .map((target) =>
+        observeElementResize(target, () => {
+          read();
+        })
+      );
     return () => {
       cancelSettle?.();
       for (const stop of stops) stop();

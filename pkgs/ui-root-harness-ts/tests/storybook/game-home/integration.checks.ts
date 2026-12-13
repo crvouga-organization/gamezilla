@@ -48,13 +48,15 @@ async function verifyMenu(page: Page, info: TestInfo, width: number) {
   const rows = await list.boundingBox();
   if (!board || !title || !rows)
     throw new Error('Missing game identity or action list');
-  expect(board.width).toBe(width === 1280 ? 128 : 112);
+  expect(board.width).toBe(56);
   expect(board.height).toBe(board.width);
-  expect(board.y + board.height).toBeLessThanOrEqual(title.y);
-  expect(title.y + title.height).toBeLessThanOrEqual(rows.y);
-  const center = rows.x + rows.width / 2;
+  expect(Math.abs(board.x - rows.x)).toBeLessThanOrEqual(1);
+  expect(board.x + board.width).toBeLessThanOrEqual(title.x);
+  expect(title.x + title.width).toBeLessThanOrEqual(rows.x + rows.width + 1);
+  expect(title.y).toBeLessThan(board.y + board.height);
+  expect(title.y + title.height).toBeGreaterThan(board.y);
   for (const box of [board, title]) {
-    expect(Math.abs(box.x + box.width / 2 - center)).toBeLessThanOrEqual(1);
+    expect(box.y + box.height).toBeLessThanOrEqual(rows.y);
   }
   await expectArtwork(
     list.getByRole('button', { name: 'Play with friends', exact: true }),

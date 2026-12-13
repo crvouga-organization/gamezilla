@@ -11,6 +11,7 @@ import {
 import { openFindingAnOpponentIfAny } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { gameOf } from './game-world';
 import { isMultiplayerGame } from './memo-guards';
 
@@ -43,7 +44,8 @@ export async function deviceOffline(w: HarnessWorld, actor: string) {
   await w.s.until(
     async (s) =>
       (await multiplayerText(s, actor, 'multiplayer-offline')) ??
-      (await multiplayerText(s, actor, 'multiplayer-waiting-offline')),
+      (await multiplayerText(s, actor, 'multiplayer-waiting-offline')) ??
+      (await multiplayerText(s, actor, Handles.statusConnectionMissing)),
     { pred: (shown) => shown !== null }
   );
 }

@@ -9,6 +9,7 @@ export type PreloadChunk = {
   readonly isEntry: boolean;
   readonly isDynamicEntry: boolean;
   readonly imports: readonly string[];
+  readonly code?: string;
   readonly viteMetadata?:
     | { readonly importedCss: ReadonlySet<string> }
     | undefined;
@@ -37,19 +38,26 @@ function staticClosure(
   return closure;
 }
 
+export function findEntryChunk(
+  bundle: Readonly<Record<string, BundleOutput>>,
+  entry: string
+): PreloadChunk | undefined {
+  return Object.values(bundle).find(
+    (output): output is PreloadChunk =>
+      isChunk(output) &&
+      ((output.isDynamicEntry &&
+        output.facadeModuleId?.endsWith(entry) === true) ||
+        (output.facadeModuleId === null &&
+          output.moduleIds?.some((id) => id.endsWith(entry)) === true))
+  );
+}
+
 export function dynamicEntryPreloadTags(args: {
   readonly bundle: Readonly<Record<string, BundleOutput>>;
   readonly entry: string;
   readonly base: string;
 }): HtmlTagDescriptor[] {
-  const root = Object.values(args.bundle).find(
-    (output): output is PreloadChunk =>
-      isChunk(output) &&
-      ((output.isDynamicEntry &&
-        output.facadeModuleId?.endsWith(args.entry) === true) ||
-        (output.facadeModuleId === null &&
-          output.moduleIds?.some((id) => id.endsWith(args.entry)) === true))
-  );
+  const root = findEntryChunk(args.bundle, args.entry);
   if (root === undefined) return [];
   const chunks = [root, ...staticClosure(args.bundle, root)];
   const styles = new Set(

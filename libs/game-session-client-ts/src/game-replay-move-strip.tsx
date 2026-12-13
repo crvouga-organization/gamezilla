@@ -3,6 +3,7 @@ import {
   GameMoveList,
   type GameMoveListEntry,
 } from '@pkgs/game-ui-client-ts/game-move-list';
+import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { gradeBadge } from './coach-review-view';
@@ -13,8 +14,11 @@ import type { GameReplayScreenViewProps } from './game-replay-screen-view';
  * the stage's own line of moves does, the shown move marked and kept in
  * view, so the moves never take the board's room or push the steps under
  * it. Each move says its game's word in its name (`Move 3 · column 4`).
+ * A following device cannot press a move, so it shows the shown one alone,
+ * never a line that only a press could be scrolled by.
  */
 export function ReplayMoveStrip(props: GameReplayScreenViewProps): JSX.Element {
+  const session = useSpaceSessionStatus();
   const moves = createMemo((): readonly GameMoveListEntry[] =>
     props.moves.map((move, index) => {
       const ply = index + 1;
@@ -36,7 +40,7 @@ export function ReplayMoveStrip(props: GameReplayScreenViewProps): JSX.Element {
   return (
     <Show when={props.moves.length > 0}>
       <GameMoveList
-        layout="table"
+        layout={session?.readOnly ? 'turn' : 'table'}
         aria-label={t`Moves played`}
         perTurn={1}
         current={props.ply}

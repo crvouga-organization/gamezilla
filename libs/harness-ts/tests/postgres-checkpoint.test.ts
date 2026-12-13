@@ -75,7 +75,7 @@ test('a Postgres checkpoint loads a canonical JSON array as JSON', async () => {
       sql<{
         first_choice: string;
         second_choice: string;
-      }>`SELECT json_extract(choices, '$[0]') AS first_choice, json_extract(choices, '$[1]') AS second_choice FROM checkpoint_choices`
+      }>`SELECT json_extract(CAST(choices AS text), '$[0]') AS first_choice, json_extract(CAST(choices AS text), '$[1]') AS second_choice FROM checkpoint_choices`
     );
     expect(rows).toEqual([{ first_choice: 'e2e4', second_choice: 'e7e5' }]);
   } finally {

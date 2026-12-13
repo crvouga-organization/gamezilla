@@ -10,8 +10,8 @@ import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import type { RelayProps } from './sokoban-relay-board';
-import { RelayView } from './sokoban-relay-fixture';
+import { RelayView } from './sokoban-relay.example';
+import { RelayBoard, type RelayProps } from './sokoban-relay-board';
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
   const mode = useLayoutMode();
@@ -56,21 +56,22 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
 const meta = {
   id: 'screens-games-sokoban-relay',
   title: 'Screens/Space/Boards/Sokoban/Relay',
-  component: RelayView,
+  component: RelayBoard,
   parameters: {
     appRouter: true,
-    controls: { exclude: ['identity', 'run', 'send'] },
+    controls: { exclude: ['identity', 'onBlocked', 'run', 'send'] },
   },
   args: {
     run: roomRelay({}),
     identity: 'alex',
     send: fn(),
+    onBlocked: fn(),
     repeat: true,
     tap: true,
     disabled: false,
   },
   render: (args) => <RelayExample controls={args} pair={false} />,
-} satisfies Meta<typeof RelayView>;
+} satisfies Meta<typeof RelayBoard>;
 export default meta;
 export const Together: StoryObj<typeof meta> = {};
 export const TwoClients: StoryObj<typeof meta> = {

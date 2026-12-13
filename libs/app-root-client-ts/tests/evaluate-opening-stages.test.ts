@@ -49,3 +49,19 @@ test('a document that names no chunks has nothing to evaluate', async () => {
   expect(evaluated).toEqual([]);
   expect(page.querySelector('link')).toBeNull();
 });
+
+test('chunks named together for a later load share a task', async () => {
+  const page = documentNaming('/rules.js,/art.js /games.js');
+  const time = createHarnessClock();
+  const evaluated: string[] = [];
+  const done = evaluateOpeningStages(page, time.timers, async (url) => {
+    evaluated.push(url);
+  });
+  await drain();
+  expect(evaluated).toEqual(['/rules.js', '/art.js']);
+  time.clock.advance(0);
+  await drain();
+  expect(evaluated).toEqual(['/rules.js', '/art.js', '/games.js']);
+  time.clock.advance(0);
+  await done;
+});
