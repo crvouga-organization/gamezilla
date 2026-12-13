@@ -131,19 +131,16 @@ function createDrawingStroke(
       commitIfChanged(ports, move.drawing);
       return;
     }
-    if (move.outcome === 'blocked') {
+    if (reachedEndPlace(definition, move.drawing, at) === 'beyond') {
+      overshot = true;
+      releaseBlocked = false;
+    } else if (move.outcome === 'blocked') {
       releaseBlocked = true;
       rejection.reject(index);
     } else if (releaseBlocked && hasCell(move.drawing.cells, at)) {
       releaseBlocked = false;
     }
-    if (move.drawing === current) return;
-    drawing.set(move.drawing);
-    const destination = reachedEndPlace(definition, move.drawing, at);
-    if (destination === 'beyond') {
-      overshot = true;
-      releaseBlocked = true;
-    }
+    if (move.drawing !== current) drawing.set(move.drawing);
   };
   const extend = (index: number): void => {
     const current = drawing.current();
@@ -153,7 +150,6 @@ function createDrawingStroke(
     const place = reachedEndPlace(definition, current, at);
     if (place === 'beyond' || (overshot && place === 'stroke')) {
       overshot = true;
-      releaseBlocked = place === 'beyond';
       return;
     }
     overshot = false;
