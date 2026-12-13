@@ -182,11 +182,14 @@ export function mountMutationsRoute(
       db
     );
     const { result, push } = notified;
-    await notifyAfterCommit(deps, {
-      db: withScopedRequestCache(db),
-      auth,
-      notified,
-    });
+    const settle = deps.settleCommitted ?? ((followOn) => followOn());
+    await settle(() =>
+      notifyAfterCommit(deps, {
+        db: withScopedRequestCache(db),
+        auth,
+        notified,
+      })
+    );
     return c.json(
       {
         ok: result.ok,
