@@ -2,7 +2,41 @@ import type { Report } from './sql-analyze-report';
 import type { SqlTable } from './sql-catalog';
 import type { SqlStatement } from './sql-resolve';
 
-export type Node = Record<string, unknown>;
+export type Node = {
+  [key: string]: unknown | undefined;
+  args?: unknown;
+  as?: unknown;
+  ast?: unknown;
+  column?: unknown;
+  columns?: unknown;
+  db?: unknown;
+  distinct?: unknown;
+  expr?: unknown;
+  from?: unknown;
+  groupby?: unknown;
+  having?: unknown;
+  join?: unknown;
+  left?: unknown;
+  limit?: unknown;
+  name?: unknown;
+  _next?: unknown;
+  on?: unknown;
+  operator?: unknown;
+  orderby?: unknown;
+  prefix?: unknown;
+  returning?: unknown;
+  right?: unknown;
+  set?: unknown;
+  set_op?: unknown;
+  stmt?: unknown;
+  table?: unknown;
+  type?: unknown;
+  using?: unknown;
+  value?: unknown;
+  values?: unknown;
+  where?: unknown;
+  with?: unknown;
+};
 
 export type Columns = ReadonlyMap<string, string>;
 

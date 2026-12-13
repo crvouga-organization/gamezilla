@@ -8,6 +8,7 @@ import type {
   ListPartsJob,
   MapPartsJob,
   PartsBox,
+  RowBox,
   RowJob,
 } from './sql-resolve-job';
 import { evalJob, freshBox, freshParts } from './sql-resolve-job';
@@ -22,8 +23,18 @@ import {
   piecesFromResolved,
 } from './sql-resolve-parts';
 import { unwrap } from './sql-resolve-session';
-import type { EvalScope } from './sql-resolve-types';
+import type { EvalScope, Resolved } from './sql-resolve-types';
 import { literalValues } from './sql-resolve-value';
+
+function isStringRow(
+  value: readonly string[] | Resolved
+): value is readonly string[] {
+  return Array.isArray(value);
+}
+
+function freshRow(): RowBox {
+  return { value: undefined };
+}
 
 const GLUE = [
   { index: 1, fallback: ',' },
@@ -263,7 +274,7 @@ function stepArrayParts(job: ArrayPartsJob, stack: Job[]): void {
 
 function takeArrayPart(job: ArrayPartsJob, stack: Job[]): void {
   const piece = asPieces(job.child.value ?? null);
-  if (!Array.isArray(piece)) {
+  if (!isStringRow(piece)) {
     job.box.value = piece;
     return;
   }
@@ -370,7 +381,7 @@ function askMapPart(job: MapPartsJob, stack: Job[]): void {
 
 function takeMapPart(job: MapPartsJob, stack: Job[]): void {
   const piece = asPieces(job.child.value ?? null);
-  if (!Array.isArray(piece)) {
+  if (!isStringRow(piece)) {
     job.box.value = piece;
     return;
   }
@@ -398,7 +409,7 @@ function bulkJob(
     elements,
     index: 0,
     rows: [],
-    childParts: freshParts(),
+    childParts: freshRow(),
   };
 }
 
@@ -421,15 +432,19 @@ function stepBulkRows(job: BulkRowsJob, stack: Job[]): void {
     return;
   }
   job.phase = 'take';
-  job.childParts = freshParts();
+  job.childParts = freshRow();
   stack.push(job);
   stack.push(rowJob(element, job.separator, job.scope, job.childParts));
 }
 
 function takeBulkRow(job: BulkRowsJob, stack: Job[]): void {
   const row = job.childParts.value;
-  if (row === undefined || row === null || !isParts(row)) {
-    job.box.value = row === undefined ? null : row;
+  if (row === undefined || row === null) {
+    job.box.value = null;
+    return;
+  }
+  if (!isStringRow(row)) {
+    job.box.value = row;
     return;
   }
   job.rows.push(row);
@@ -447,7 +462,7 @@ function startBulkMap(job: BulkRowsJob, stack: Job[]): void {
   }
   job.phase = 'take';
   job.elements = [];
-  job.childParts = freshParts();
+  job.childParts = freshRow();
   stack.push(job);
   stack.push(rowJob(body, job.separator, job.scope, job.childParts));
 }
@@ -478,7 +493,7 @@ function rowJob(
   expr: ts.Expression,
   separator: string,
   scope: EvalScope,
-  box: PartsBox
+  box: RowBox
 ): RowJob {
   return {
     op: 'row',
@@ -504,8 +519,12 @@ function stepRow(job: RowJob, stack: Job[]): void {
 
 function finishRow(job: RowJob): void {
   const parts = job.childParts.value;
-  if (parts === undefined || parts === null || !isParts(parts)) {
-    job.box.value = parts === undefined ? null : parts;
+  if (parts === undefined || parts === null) {
+    job.box.value = null;
+    return;
+  }
+  if (!isParts(parts)) {
+    job.box.value = parts;
     return;
   }
   const sqls = combineParts(parts, job.separator, '(', ')');

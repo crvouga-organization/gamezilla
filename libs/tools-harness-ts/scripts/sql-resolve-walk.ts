@@ -11,7 +11,7 @@ import {
   reportRawImports,
   seedTopLevel,
 } from './sql-resolve-walk-bind';
-import type { WalkFrame, WalkPlan } from './sql-resolve-walk-frame';
+import type { WalkFrame, WalkPlan, WalkTarget } from './sql-resolve-walk-frame';
 import { enterFrame, scopeOf } from './sql-resolve-walk-frame';
 import { notePropertyIssues, noteTail } from './sql-resolve-walk-notes';
 

@@ -4,6 +4,8 @@ import type { EvalScope, Resolved } from './sql-resolve-types';
 export type Box = { value: Resolved | null | undefined };
 export type Parts = readonly (readonly string[])[] | Resolved | null;
 export type PartsBox = { value: Parts | undefined };
+export type RowValue = readonly string[] | Resolved | null;
+export type RowBox = { value: RowValue | undefined };
 
 export type EvalJob = {
   op: 'eval';
@@ -194,7 +196,7 @@ export type BulkRowsJob = {
   elements: readonly ts.Node[];
   index: number;
   rows: (readonly string[])[];
-  childParts: PartsBox;
+  childParts: RowBox;
 };
 
 export type RowJob = {
@@ -202,7 +204,7 @@ export type RowJob = {
   expr: ts.Expression;
   separator: string;
   scope: EvalScope;
-  box: PartsBox;
+  box: RowBox;
   phase: 'ask' | 'take';
   childParts: PartsBox;
 };

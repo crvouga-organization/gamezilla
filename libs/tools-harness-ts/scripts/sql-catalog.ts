@@ -268,8 +268,10 @@ function pushSyntaxChildren(pending: ts.Node[], node: ts.Node): void {
   ts.forEachChild(node, (child) => {
     children.push(child);
   });
-  for (let index = children.length - 1; index >= 0; index -= 1)
-    pending.push(children[index]);
+  for (let index = children.length - 1; index >= 0; index -= 1) {
+    const child = children[index];
+    if (child !== undefined) pending.push(child);
+  }
 }
 
 function walkSyntax(

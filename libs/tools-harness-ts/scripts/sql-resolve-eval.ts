@@ -14,7 +14,7 @@ import type {
 import { callJob, evalJob, freshBox } from './sql-resolve-job';
 import type { Session } from './sql-resolve-session';
 import { unwrap } from './sql-resolve-session';
-import type { Binding, Resolved } from './sql-resolve-types';
+import type { Binding, EvalScope, Resolved } from './sql-resolve-types';
 import { IDENT_TEXT, STEP_LIMIT } from './sql-resolve-types';
 import {
   fan,
@@ -73,7 +73,7 @@ function runJobs(stack: Job[], session: Session): boolean {
 function stepJob(job: Job, stack: Job[], session: Session): void {
   if (stepCore(job, stack)) return;
   if (stepCallJobs(job, stack, session)) return;
-  if (stepListJobs(job, stack, session)) return;
+  if (stepListJobs(job, stack)) return;
   failJob(job);
 }
 

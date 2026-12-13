@@ -1,8 +1,8 @@
 import type { CteShape, Ctx, Node, Rel, Scope } from './sql-analyze-nodes';
 
-export type RelBox = { rels: Rel[] | undefined };
-export type OneBox = { rel: Rel | undefined };
-export type KeyBox = { keys: readonly (readonly string[])[] | undefined };
+export type RelBox = { rels?: Rel[] };
+export type OneBox = { rel?: Rel };
+export type KeyBox = { keys?: readonly (readonly string[])[] };
 
 export type SelectWork = {
   readonly op: 'select';
