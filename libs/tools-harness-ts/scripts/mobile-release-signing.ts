@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process clock
+// @io-wall-ok filesystem clock
 
 import { createPrivateKey, X509Certificate } from 'node:crypto';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

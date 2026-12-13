@@ -83,8 +83,11 @@ async function appRecord(apple: AppleClient, bundle: string, name: string) {
     line(
       'Check agreements at https://appstoreconnect.apple.com/business if creation is unavailable.'
     );
-    while (!app && (await prompter.confirm('Check again for the saved app?')))
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (!(await prompter.confirm('Check again for the saved app?'))) break;
       app = await findApp(apple, bundle);
+      if (app) break;
+    }
     if (!app)
       throw new Error(
         'No matching app. Rerun when Apple shows the app on this team.'
@@ -191,22 +194,7 @@ async function configure(repo: string, raw: string) {
   return link;
 }
 
-async function upload(
-  repo: string,
-  raw: string,
-  values: {
-    teamId: string;
-    password: string;
-    p12: string;
-    keyId: string;
-    issuer: string;
-    pem: Buffer;
-    prefix: string;
-    bundle: string;
-  }
-) {
-  const { teamId, password, p12, keyId, issuer, pem, prefix, bundle } = values;
-  const identity = parseMobileIdentityJson(raw);
+async function confirmUpload(repo: string, prefix: string, bundle: string) {
   line('\n4. GitHub · https://github.com/' + repo + '/settings/environments');
   line(
     'Save three Apple secrets and three IDs in ' +
@@ -224,6 +212,25 @@ async function upload(
     ))
   )
     throw new Error('GitHub configuration cancelled.');
+}
+
+async function upload(
+  repo: string,
+  raw: string,
+  values: {
+    teamId: string;
+    password: string;
+    p12: string;
+    keyId: string;
+    issuer: string;
+    pem: Buffer;
+    prefix: string;
+    bundle: string;
+  }
+) {
+  const { teamId, password, p12, keyId, issuer, pem, prefix, bundle } = values;
+  const identity = parseMobileIdentityJson(raw);
+  await confirmUpload(repo, prefix, bundle);
   if (readRawProductIdentity(repo) !== raw)
     throw new Error(
       'Product identity changed. Rerun to avoid overwriting another update.'
@@ -303,6 +310,16 @@ export async function stepAppleTestFlight(repo: string) {
       throw new Error('Install OpenSSL to set up signing.');
     link = await configure(repo, raw);
   }
+  await offerBuild(repo);
+  line('After processing, check the internal group and build at ' + link);
+  line(
+    'On your iPhone install https://apps.apple.com/app/testflight/id899247664 and accept the invitation with the tester account. Tap Install beside ' +
+      identity.brandName +
+      '.'
+  );
+}
+
+async function offerBuild(repo: string) {
   const workflow =
     'https://github.com/' + repo + '/actions/workflows/mobile.yml';
   line('\n5. Internal testing · ' + workflow);
@@ -333,10 +350,4 @@ export async function stepAppleTestFlight(repo: string) {
         (result.stdout || workflow)
     );
   }
-  line('After processing, check the internal group and build at ' + link);
-  line(
-    'On your iPhone install https://apps.apple.com/app/testflight/id899247664 and accept the invitation with the tester account. Tap Install beside ' +
-      identity.brandName +
-      '.'
-  );
 }

@@ -1,4 +1,4 @@
-// @io-wall-ok network clock
+// @io-wall-ok network clock timers
 import { createPrivateKey, sign } from 'node:crypto';
 
 type Resource = {
@@ -25,6 +25,30 @@ function resource(value: unknown): Resource {
   };
 }
 
+function bearerToken(
+  key: ReturnType<typeof createPrivateKey>,
+  keyId: string,
+  issuerId: string
+) {
+  const encode = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const payload =
+    encode({ alg: 'ES256', kid: keyId, typ: 'JWT' }) +
+    '.' +
+    encode({
+      iss: issuerId,
+      iat: now,
+      exp: now + 300,
+      aud: 'appstoreconnect-v1',
+    });
+  const signature = sign('sha256', Buffer.from(payload), {
+    key,
+    dsaEncoding: 'ieee-p1363',
+  });
+  return 'Bearer ' + payload + '.' + signature.toString('base64url');
+}
+
 export function appleClient(
   keyId: string,
   issuerId: string,
@@ -35,31 +59,14 @@ export function appleClient(
   if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') {
     throw new Error('Expected an App Store Connect ES256 .p8 key');
   }
-  const encode = (value: unknown) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url');
   async function call(path: string, data?: object): Promise<unknown> {
-    const now = Math.floor(Date.now() / 1000);
-    const payload =
-      encode({ alg: 'ES256', kid: keyId, typ: 'JWT' }) +
-      '.' +
-      encode({
-        iss: issuerId,
-        iat: now,
-        exp: now + 300,
-        aud: 'appstoreconnect-v1',
-      });
-    const signature = sign('sha256', Buffer.from(payload), {
-      key,
-      dsaEncoding: 'ieee-p1363',
-    });
     const response = await request(
       'https://api.appstoreconnect.apple.com/v1/' + path,
       {
         redirect: 'error',
         signal: AbortSignal.timeout(30000),
         headers: {
-          Authorization:
-            'Bearer ' + payload + '.' + signature.toString('base64url'),
+          Authorization: bearerToken(key, keyId, issuerId),
           'Content-Type': 'application/json',
         },
         ...(data ? { method: 'POST', body: JSON.stringify({ data }) } : {}),

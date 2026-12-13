@@ -113,17 +113,7 @@ async function stepDeepLinks(repo: string): Promise<void> {
   );
 }
 
-async function main(): Promise<void> {
-  if (process.argv.includes('--help')) {
-    line(
-      'bun run mobile:setup --ios   Configure TestFlight and optionally start a main build.\nRequires Bun, gh, OpenSSL and Apple Developer access. Use --android or --links for other platforms. With no flags, configure all platforms.'
-    );
-    return;
-  }
-  if (!process.stdin.isTTY) {
-    throw new Error('mobile:setup must be run in an interactive terminal.');
-  }
-  const scope = parseScope(process.argv.slice(2));
+function ensureGitHubLogin() {
   if (!Bun.which('gh'))
     throw new Error('Install GitHub CLI from https://cli.github.com/');
   if (
@@ -139,6 +129,20 @@ async function main(): Promise<void> {
     ])
   )
     throw new Error('GitHub sign-in failed.');
+}
+
+async function main(): Promise<void> {
+  if (process.argv.includes('--help')) {
+    line(
+      'bun run mobile:setup --ios   Configure TestFlight and optionally start a main build.\nRequires Bun, gh, OpenSSL and Apple Developer access. Use --android or --links for other platforms. With no flags, configure all platforms.'
+    );
+    return;
+  }
+  if (!process.stdin.isTTY) {
+    throw new Error('mobile:setup must be run in an interactive terminal.');
+  }
+  const scope = parseScope(process.argv.slice(2));
+  ensureGitHubLogin();
   const repo = resolveGitHubRepo();
   process.stdout.write(`Mobile Release Setup Wizard (${repo})\n`);
   if (scope.android) {
