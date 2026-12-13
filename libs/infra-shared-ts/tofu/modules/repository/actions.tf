@@ -14,9 +14,10 @@ resource "github_actions_repository_permissions" "this" {
 }
 
 resource "github_workflow_repository_permissions" "this" {
-  repository                       = github_repository.this.name
-  default_workflow_permissions     = "read"
-  can_approve_pull_request_reviews = true
+  repository                   = github_repository.this.name
+  default_workflow_permissions = "read"
+  # The owning organization refuses `true` with a 409, and no workflow holds `pull-requests: write`.
+  can_approve_pull_request_reviews = false
 }
 
 resource "github_repository_environment" "this" {
