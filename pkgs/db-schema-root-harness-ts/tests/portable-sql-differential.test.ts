@@ -25,11 +25,11 @@ async function postgresValue(sqlText: string): Promise<unknown> {
 }
 
 describe('portable SQL diverges where the static rules say it does', () => {
-  test('integer division is not the same value on SQLite and Postgres', async () => {
+  test('integer division truncates on SQLite and Postgres', async () => {
     const sqlite = sqliteValue('SELECT (5 / 2) AS v');
     const postgres = await postgresValue('SELECT (5 / 2) AS v');
     expect(sqlite).toBe(2);
-    expect(Number(postgres)).toBe(2.5);
+    expect(Number(postgres)).toBe(2);
   });
 
   test('equality with NULL is unknown on both engines', async () => {

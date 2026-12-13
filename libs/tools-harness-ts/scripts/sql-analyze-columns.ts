@@ -194,7 +194,6 @@ export function checkBinary(node: Node, scope: Scope, ctx: Ctx): void {
   const right = isNode(node.right) ? node.right : null;
   if (left === null || right === null) return;
   reportNullEq(operator, left, right, ctx);
-  reportDivision(operator, { left, right }, scope, ctx);
   if (compareOp(operator)) checkCompare(left, right, scope, ctx);
 }
 
@@ -218,21 +217,6 @@ function equalityOp(operator: string): boolean {
 
 function compareOp(operator: string): boolean {
   return '= != <> < > <= >='.split(' ').includes(operator);
-}
-
-function reportDivision(
-  operator: string,
-  sides: { readonly left: Node; readonly right: Node },
-  scope: Scope,
-  ctx: Ctx
-): void {
-  if (operator !== '/' || ctx.engine) return;
-  if (integerSide(sides.left, scope) !== true) return;
-  if (integerSide(sides.right, scope) !== true) return;
-  ctx.report.add(
-    'sql-integer-division',
-    'Dividing two integers yields an integer on SQLite and a numeric value on Postgres. Fix: cast at least one side with CAST(x AS REAL).'
-  );
 }
 
 function checkCompare(left: Node, right: Node, scope: Scope, ctx: Ctx): void {
@@ -342,46 +326,6 @@ function literalKind(node: Node): LiteralKind | null {
     return 'string';
   if (node.type === 'null') return 'null';
   return null;
-}
-
-export function integerSide(node: Node, scope: Scope): boolean | null {
-  if (node.type === 'number') return /^-?\d+$/.test(String(node.value));
-  if (node.type === 'cast') return integerCast(node);
-  return integerColumn(node, scope);
-}
-
-function integerCast(node: Node): boolean | null {
-  const target = castTarget(node);
-  if (target === null) return null;
-  if (intCast(target)) return true;
-  if (realCast(target)) return false;
-  return null;
-}
-
-function intCast(target: string): boolean {
-  return target === 'integer' || target === 'int' || target === 'bigint';
-}
-
-function realCast(target: string): boolean {
-  return (
-    target === 'real' ||
-    target === 'float' ||
-    target === 'numeric' ||
-    target === 'double'
-  );
-}
-
-function integerColumn(node: Node, scope: Scope): boolean | null {
-  const type = columnTypeOf(node, scope);
-  if (type === null || type === 'unknown') return null;
-  return type === 'integer';
-}
-
-function castTarget(node: Node): string | null {
-  const target = node.target;
-  if (!Array.isArray(target) || !isNode(target[0])) return null;
-  const dataType = target[0].dataType;
-  return typeof dataType === 'string' ? dataType.toLowerCase() : null;
 }
 
 export function checkFunction(node: Node, ctx: Ctx): void {

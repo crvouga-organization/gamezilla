@@ -8,7 +8,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
 import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
 
 const NOW = '2026-12-11T08:00:00.000Z';
