@@ -91,8 +91,9 @@ test('releasing past the next number off the right edge saves the match', () => 
     const board = view.getByRole('group', { name: 'Numberlink board' });
     stubBoardGeometry(board, 200);
     const pointer = pointerOn(board);
-    // Cover both a visible match and a fast release that skips over it.
-    for (const samples of [[75, 125, 900], []]) {
+    const visibleMatch = [75, 125, 900];
+    const fastRelease: number[] = [];
+    for (const samples of [visibleMatch, fastRelease]) {
       pointer('pointerdown', 25, 25);
       for (const x of samples) pointer('pointermove', x, 25);
       expect(actions).toHaveLength(0);

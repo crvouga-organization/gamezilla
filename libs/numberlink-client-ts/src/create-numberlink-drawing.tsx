@@ -131,7 +131,6 @@ function createDrawingStroke(
       commitIfChanged(ports, move.drawing);
       return;
     }
-    // A single pointer sample can cross the match and land on another pair.
     if (reachedEndPlace(definition, move.drawing, at) === 'beyond') {
       overshot = true;
       releaseBlocked = false;
