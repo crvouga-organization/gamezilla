@@ -2,7 +2,10 @@ import { t } from '@lingui/core/macro';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+import {
+  createRailCommands,
+  FixedGameSession,
+} from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -26,7 +29,6 @@ import {
 import { FrameFacts } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
 import { SessionCoach } from './session-coach';
-import { createRailCommands } from './use-rail-commands';
 
 type Props = FramePlayProps;
 
@@ -153,7 +155,6 @@ export function FrameResultPlace(
     <GameScreen
       screenId="game-session-result"
       title={props.title}
-      compactInset={props.table.compactInset}
       facts={<FrameFacts {...props} />}
     >
       <FixedGameSession

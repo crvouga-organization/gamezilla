@@ -64,7 +64,9 @@ test('the options open the set-up, where Start game is still one press', async (
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await s.apply(tap, 'game-session-create');
   await ui.get('play-bots-black-choices').expect.visible();
+  await s.apply(tap, 'game-session-options');
   await ui.get('game-session-minutes').expect.visible();
+  await s.apply(tap, 'game-session-options-close');
   await ui
     .get('game-session-startable')
     .expect.text('Ready to start.', { exact: true });

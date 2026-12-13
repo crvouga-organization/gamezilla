@@ -5,7 +5,6 @@ import {
   type CoachMood,
   SpeakingAvatar,
 } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';
@@ -88,8 +87,6 @@ export function PuzzleStatusLine(
     finishedAfterFailing(props)
       ? t`This one counts as failed. Retry to solve it cleanly.`
       : props.coach.message;
-  const mode = useLayoutMode();
-  const compact = (): boolean => mode() === 'compact';
   return (
     <SpeakingAvatar
       message={message()}
@@ -113,7 +110,7 @@ export function PuzzleStatusLine(
         />
       }
       numberOfLines={3}
-      fixedHeight={compact()}
+      fixedHeight
     />
   );
 }

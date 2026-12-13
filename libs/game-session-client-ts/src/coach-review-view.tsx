@@ -6,6 +6,10 @@ import {
 import { EvaluationGraph } from '@pkgs/game-coach-client-ts/evaluation-graph';
 import { MoveGradeMark } from '@pkgs/game-coach-client-ts/move-grade';
 import { ReviewReport } from '@pkgs/game-coach-client-ts/review-report';
+import {
+  createRailCommands,
+  RAIL_COACH_LINES,
+} from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type CoachWords,
@@ -25,7 +29,6 @@ import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { CoachReading } from './use-coach-reading';
-import { createRailCommands, RAIL_COACH_LINES } from './use-rail-commands';
 
 export type CoachReviewSide = {
   readonly side: GameSide;

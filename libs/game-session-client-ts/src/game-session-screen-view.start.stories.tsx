@@ -28,7 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No game yet: the people in the space, each one press from a game with them, over Open table. */
+/** No game yet: the people in the space, each one press from a game with them, with settings. */
 export const NoGame: Story = {};
 
 /** Pressing a person opens a table and invites them, in one press. */
@@ -39,12 +39,16 @@ export const ChallengePerson: Story = {
     await expect(people).toHaveLength(2);
     await userEvent.click(present(people[0], 'first challenge row'));
     await expect(args.onChallenge).toHaveBeenCalledTimes(1);
-    await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan);
+    await expect(args.onChallenge).toHaveBeenCalledWith(PEOPLE.jordan, {
+      local: false,
+      minutes: 0,
+      increment: 0,
+    });
     await expect(args.onChoose).not.toHaveBeenCalled();
   },
 };
 
-/** Alone in the space: the list says so, and Open table is the way on. */
+/** Alone in the space: the host can share a link or play locally. */
 export const NobodyElse: Story = {
   args: { opponents: [] },
   play: async ({ canvasElement }) => {

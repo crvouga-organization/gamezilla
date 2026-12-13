@@ -286,7 +286,7 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
     return t`Press a gap to preview · Release to place`;
   };
   return (
-    <StackVertical dataSet={{ 'quoridor-notes': '' }}>
+    <StackVertical dataSet={{ 'quoridor-notes': '', 'board-guidance': '' }}>
       <VisuallyHidden
         id={`${props.board.testId}-wall-status`}
         role="status"

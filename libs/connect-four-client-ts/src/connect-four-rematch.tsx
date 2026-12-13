@@ -13,15 +13,10 @@ import { practiceStart } from '@libs/connect-four-shared-ts/connect-four-practic
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-review-screen';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
@@ -129,38 +124,33 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
 
   const startMove = () => model.start().moves.length + 1;
   return (
-    <GameScreen
+    <GamePracticeStage
       screenId="connect-four-practice"
       title={t`Practice vs bot`}
+      facts={t`From move ${startMove()} · Game unchanged`}
+      message={status(model)}
       actions={
-        <Button
-          size="sm"
-          variant="outline"
-          intent="neutral"
-          title={t`Replay`}
-          onClick={props.onExit}
-          dataSet={{ testid: 'rematch-exit' }}
-        />
+        <>
+          <PracticeActions model={model} />
+          <Button
+            size="sm"
+            variant="outline"
+            intent="neutral"
+            title={t`Replay`}
+            onClick={props.onExit}
+            dataSet={{ testid: 'rematch-exit' }}
+          />
+        </>
       }
-      subtitle={t`From move ${startMove()} · Game unchanged`}
     >
-      <FixedGameSession
-        status={<PracticeStatus model={model} />}
-        actions={<PracticeActions model={model} />}
-      >
-        {(information) => (
-          <GameBoardStage information={information}>
-            <ConnectFourBoard
-              position={encodeConnectFour(model.game())}
-              interactive={model.canPlay()}
-              testId="rematch-board"
-              onDrop={model.drop}
-              suggested={model.hint()?.toString()}
-            />
-          </GameBoardStage>
-        )}
-      </FixedGameSession>
-    </GameScreen>
+      <ConnectFourBoard
+        position={encodeConnectFour(model.game())}
+        interactive={model.canPlay()}
+        testId="rematch-board"
+        onDrop={model.drop}
+        suggested={model.hint()?.toString()}
+      />
+    </GamePracticeStage>
   );
 }
 
@@ -194,20 +184,5 @@ function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
         },
       ]}
     />
-  );
-}
-
-function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
-  return (
-    <StackHorizontal align="center" role="status" gap="sm">
-      <GameSeatSwatch
-        look={
-          props.model.start().turn === 1
-            ? { color: 'disc-one', mark: '●' }
-            : { color: 'disc-two', mark: '◆' }
-        }
-      />
-      <P variant="bodyBold">{status(props.model)}</P>
-    </StackHorizontal>
   );
 }

@@ -1,11 +1,11 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
+import { GameSetupDetails } from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
@@ -108,8 +108,12 @@ export function PuzzleFeedThemesView(props: {
       themes().choices.includes(theme)
     );
   return (
-    <MenuSection title={<Trans>Themes</Trans>}>
-      <StackVertical gap="lg" padding="md">
+    <GameSetupDetails
+      testId="puzzle-theme-settings"
+      title={<Trans>Themes</Trans>}
+      value={<ChosenCount count={chosen().length} />}
+    >
+      <StackVertical gap="md">
         <TextInput
           type="search"
           value={query()}
@@ -129,6 +133,6 @@ export function PuzzleFeedThemesView(props: {
           chosen={chosen}
         />
       </StackVertical>
-    </MenuSection>
+    </GameSetupDetails>
   );
 }

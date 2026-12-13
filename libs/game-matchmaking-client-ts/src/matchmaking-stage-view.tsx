@@ -1,9 +1,11 @@
-import { createRailCommands } from '@libs/game-session-client-ts/use-rail-commands';
 import { t } from '@lingui/core/macro';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+import {
+  createRailCommands,
+  FixedGameSession,
+} from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -34,6 +36,7 @@ import type { MultiplayerStage } from './use-multiplayer-stage';
 
 type PlayProps = MultiplayerPlaceFrame & {
   readonly title: string;
+  readonly goal?: string | undefined;
   readonly menuOpen: boolean;
   readonly onBrowse: () => void;
   /** The seats around the board on the live position, with its information. */
@@ -325,7 +328,6 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
     <MultiplayerStagePlace {...props} title={props.title}>
       <FixedGameSession
         dataSet={{
-          'bottom-actions': '',
           'can-flip': String(props.game.flip !== null),
         }}
         notices={props.notices}

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { ContentAttemptPlace } from '@libs/game-puzzle-client-ts/content-places';
 import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { fireEvent } from '@solidjs/testing-library';
@@ -13,36 +14,46 @@ function fixture(initial: 'panel' | 'board' | undefined) {
     screen: 'attempt',
   });
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 768, height: 1024 }}>
-      <PuzzlePackStageScreenView
-        status="ready"
-        place={place()}
-        onOpen={setPlace}
-        attempt={{
-          id: 'attempt',
-          sourceId: 'puzzle',
-          packRevisionId: null,
-          title: 'Puzzle',
-          difficulty: 'Easy',
-          description: '',
-        }}
-        playtest={false}
-        saving={false}
-        changeError={null}
-        complete={false}
-        rulesChanged={false}
-        unopenable={false}
-        figures={[
-          { key: 'connectedPairs', label: 'Connected pairs', value: '2' },
-        ]}
-        figuresPlacement={placement()}
-        player={
-          <P dataSet={{ testid: 'inline-figures' }}>2/5 pairs connected</P>
-        }
-        onRetryChange={() => undefined}
-        onReturnToLibrary={() => undefined}
-      />
-    </ThemeProvider>
+    <ClockProvider
+      clock={{ now: () => 0 }}
+      timers={{
+        setTimeout: () => 0,
+        clearTimeout: () => undefined,
+        setInterval: () => 0,
+        clearInterval: () => undefined,
+      }}
+    >
+      <ThemeProvider fixedLayout={{ width: 768, height: 1024 }}>
+        <PuzzlePackStageScreenView
+          status="ready"
+          place={place()}
+          onOpen={setPlace}
+          attempt={{
+            id: 'attempt',
+            sourceId: 'puzzle',
+            packRevisionId: null,
+            title: 'Puzzle',
+            difficulty: 'Easy',
+            description: '',
+          }}
+          playtest={false}
+          saving={false}
+          changeError={null}
+          complete={false}
+          rulesChanged={false}
+          unopenable={false}
+          figures={[
+            { key: 'connectedPairs', label: 'Connected pairs', value: '2' },
+          ]}
+          figuresPlacement={placement()}
+          player={
+            <P dataSet={{ testid: 'inline-figures' }}>2/5 pairs connected</P>
+          }
+          onRetryChange={() => undefined}
+          onReturnToLibrary={() => undefined}
+        />
+      </ThemeProvider>
+    </ClockProvider>
   ));
   return { view, setPlacement };
 }
