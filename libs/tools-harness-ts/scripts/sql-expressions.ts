@@ -114,7 +114,7 @@ function checkDivision(left: Node, right: Node, scope: Scope, ctx: Ctx): void {
   if (integerSide(right, scope) !== true) return;
   ctx.report.add(
     'sql-integer-division',
-    'Dividing two integers yields an integer on SQLite and a numeric value on Postgres. Fix: cast at least one side with CAST(x AS REAL).'
+    'Dividing two integers silently truncates the fraction. Fix: cast at least one side with CAST(x AS REAL).'
   );
 }
 
