@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
-import { MultiplayerPrivateSetupPanel } from '@libs/game-matchmaking-client-ts/multiplayer-private-setup';
+import { MultiplayerSetupActions } from '@libs/game-matchmaking-client-ts/multiplayer-private-setup';
 import {
   type OptimisticCommandPort,
   type OptimisticReadPort,
@@ -187,8 +187,7 @@ describe('instant setup controls and confirm copy', () => {
     const setup = makeSetupFixture(random);
     renderMatchFrame(frameFixture(), () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <MultiplayerPrivateSetupPanel
-          game={makeGame({ setup_ready: '' })}
+        <MultiplayerSetupActions
           setup={setup}
           onChoose={async () => undefined}
         />

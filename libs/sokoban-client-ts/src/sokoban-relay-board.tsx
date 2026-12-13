@@ -26,10 +26,8 @@ import {
   WarehouseTargets,
 } from '@pkgs/sokoban-board-client-ts/view-tools';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo } from 'solid-js';
 
 export type Controls = { repeat: boolean; tap: boolean };
 export type RelayProps = Controls & {
@@ -182,13 +180,15 @@ function useRelayCues(props: RelayProps, board: () => Depot) {
   );
 }
 
-function useRelayInput(props: RelayProps) {
+function useRelayInput(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
   const cue = useGameCuePort();
   const seat = () =>
     props.disabled ? -1 : props.run.players.indexOf(props.identity);
   const rows = createMemo(() => relayRows(props.run).join('\n'));
   const board = createMemo(() => readDepot(rows().split('\n')));
-  const [refused, setRefused] = createSignal(-1);
+  const setRefused = (revision: number) => props.onBlocked(revision);
   const frame = () => props.run.frame;
   const count = () => delivered(board(), frame());
   const solved = () => count() === frame().boxes.length;
@@ -226,56 +226,48 @@ function useRelayInput(props: RelayProps) {
     ...controls,
     tap,
     gestures,
-    count,
     solved,
-    blocked: () => refused() === props.run.revision,
   };
 }
 
-export function RelayBoard(props: RelayProps) {
+export function RelayBoard(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
   const { t } = useLingui();
   const legend = useLegend();
-  const { board, seat, frame, step, gestures, tap, count, solved, blocked } =
+  const { board, seat, frame, step, gestures, tap, solved } =
     useRelayInput(props);
   const cells = createMemo(() => tiles(board(), frame(), legend()));
   const targets = useRelayTargets(props, { board, frame, seat, solved }, cells);
   const actors = createMemo(() => pieces(board(), frame(), seat()));
   return (
-    <StackVertical align="center" gap="sm">
-      <TileBoard
-        boardTheme="warehouse"
-        label={t`Co-op warehouse`}
-        testId="relay-board"
-        disabled={props.disabled}
-        columns={board().width}
-        rows={board().floor.length / board().width}
-        tiles={cells()}
-        pieces={actors()}
-        bindPointerInput={gestures.bind}
-        onDirection={step}
-        onTile={tap}
-        boardTool={
-          <WarehouseTargets
-            columns={board().width}
-            rows={board().floor.length / board().width}
-            targets={targets()}
-            tap={tap}
-          />
-        }
-        inputDescription={
-          props.disabled
-            ? t`Read-only warehouse`
-            : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
-        }
-      />
-      <P role="status" variant="label">
-        {solved()
-          ? t`All crates delivered!`
-          : blocked()
-            ? t`Blocked. Check the path or wait for your partner.`
-            : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`}
-      </P>
-    </StackVertical>
+    <TileBoard
+      size="fill"
+      boardTheme="warehouse"
+      label={t`Co-op warehouse`}
+      testId="relay-board"
+      disabled={props.disabled}
+      columns={board().width}
+      rows={board().floor.length / board().width}
+      tiles={cells()}
+      pieces={actors()}
+      bindPointerInput={gestures.bind}
+      onDirection={step}
+      onTile={tap}
+      boardTool={
+        <WarehouseTargets
+          columns={board().width}
+          rows={board().floor.length / board().width}
+          targets={targets()}
+          tap={tap}
+        />
+      }
+      inputDescription={
+        props.disabled
+          ? t`Read-only warehouse`
+          : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
+      }
+    />
   );
 }
 

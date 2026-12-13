@@ -4,6 +4,7 @@ import {
   type GameActionItem,
 } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -25,7 +26,6 @@ import {
 } from './game-frame-status-view';
 import { GameSessionBoardLayout } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
-import { createRailCommands } from './use-rail-commands';
 
 type Props = FramePlayProps;
 

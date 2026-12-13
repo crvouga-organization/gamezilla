@@ -10,9 +10,6 @@ const FIXED_STAGE = source(
 );
 const BAR = source('ui-root-client-ts/src/app-bar/bar-surface.module.css');
 const LOBBY = source('game-ui-client-ts/src/game-lobby/game-lobby.module.css');
-const PUZZLE = source(
-  'game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
-);
 
 function ruleBody(css: string, header: string): string {
   const start = css.indexOf(header);
@@ -37,7 +34,6 @@ test('top and bottom bars lie flat on the page', () => {
     ruleBody(BAR, '.bar {'),
     ruleBody(FIXED_STAGE, '\n.commands {'),
     ruleBody(LOBBY, '\n.dock {'),
-    ruleBody(PUZZLE, '\n.dock {'),
   ];
   for (const bar of bars) expect(bar).not.toMatch(SURFACE);
 });

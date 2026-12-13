@@ -1,5 +1,8 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { readDomInventory } from '@pkgs/ui-testing-root-shared-ts/dom-inventory';
+import {
+  readDomErrors,
+  readDomInventory,
+} from '@pkgs/ui-testing-root-shared-ts/dom-inventory';
 import type {
   ActiveFocus,
   Driver,
@@ -115,6 +118,11 @@ export class SolidDomDriver<TContext = void> implements Driver {
     for (const item of inventory.pressables)
       if (await this.get(item.testId).isVisible()) pressables.push(item);
     return { ...inventory, pressables };
+  }
+
+  async errorTexts(): Promise<readonly string[]> {
+    await this.activate();
+    return readDomErrors(this.document);
   }
 
   async key(key: DriverKey): Promise<void> {

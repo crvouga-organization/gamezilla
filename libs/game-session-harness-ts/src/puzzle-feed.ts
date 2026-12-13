@@ -126,6 +126,7 @@ async function pickFeedTheme(
 ): Promise<void> {
   await showPuzzleSetup(s, actorId);
   const ui = await actorUi(s, actorId);
+  await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.chessPuzzleFeedThemeSearch).clear();
   await ui
     .get(Handles.chessPuzzleFeedThemeSearch)
@@ -134,6 +135,7 @@ async function pickFeedTheme(
     await ui
       .get(Handles.chessPuzzleFeedThemeOption(pick.theme))
       .tap({ timeoutMs: WAIT_MS });
+  await ui.get('puzzle-theme-settings-close').tap({ timeoutMs: WAIT_MS });
 }
 
 export const setPuzzleFeedTheme = scenarioAction({
@@ -261,7 +263,7 @@ async function isChosen(
   const ui = await actorUi(s, actorId);
   const node = ui.get(handle);
   if (!(await node.isVisible())) return false;
-  return (await node.attribute('aria-current')) !== null;
+  return (await node.attribute('aria-checked')) === 'true';
 }
 
 export async function readFeedTargetLabel(
@@ -321,6 +323,8 @@ export async function isFeedLimitedToTheme(
   theme: string
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
+  if (!(await ui.get('puzzle-theme-settings').isVisible())) return false;
+  await ui.get('puzzle-theme-settings').tap({ timeoutMs: WAIT_MS });
   const chosen: string[] = [];
   for (const choice of feedThemesOf(turnHarnessGameOf(s, gameId))) {
     const option = ui.get(Handles.chessPuzzleFeedThemeOption(choice));
@@ -330,6 +334,7 @@ export async function isFeedLimitedToTheme(
     )
       chosen.push(choice);
   }
+  await ui.get('puzzle-theme-settings-close').tap({ timeoutMs: WAIT_MS });
   return chosen.length === 1 && chosen[0] === theme;
 }
 

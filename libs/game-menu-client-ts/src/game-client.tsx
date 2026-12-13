@@ -65,7 +65,6 @@ type GameClientParts = {
   readonly subtitle: () => JSX.Element;
   readonly loadBoardAssets?: () => Promise<unknown>;
   readonly lesson?: GameLesson;
-  readonly cooperative?: (props: { identity: string }) => JSX.Element;
   readonly settings?: GameSettings;
   readonly mode?: GameClientMode;
   readonly quickActions?: readonly GameQuickActionKind[];

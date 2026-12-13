@@ -1,0 +1,4 @@
+{
+  "summary": "Claiming due server operations checked serial order for every operation ever accepted, not only the due ones, so each claim got quadratically slower as settled history grew. On the in-memory Postgres emulator a billing scenario ran past its 240 second limit. The due rows are now narrowed first.",
+  "regressionTest": "pkgs/sync-engine-harness-ts/tests/claim-settled-history.test.ts"
+}

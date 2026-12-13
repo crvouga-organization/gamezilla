@@ -9,7 +9,6 @@ import { H2 } from '@pkgs/ui-root-client-ts/heading';
 import { ArrowRightIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Text } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
@@ -242,11 +241,9 @@ export function PuzzleResultInfo(
 export function PuzzleResultSummary(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
   return (
     <StackVertical
-      paddingX={mode() === 'wide' ? 'lg' : 'none'}
-      gap={mode() === 'wide' ? 'lg' : 'sm'}
+      gap="sm"
       dataSet={{ testid: Handles.chessPuzzleSummary, outcome: props.status }}
     >
       <VisuallyHidden>

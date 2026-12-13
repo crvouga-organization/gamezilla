@@ -1,33 +1,35 @@
 import { t } from '@lingui/core/macro';
 import { CoachLine } from '@pkgs/game-coach-client-ts/coach-line';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';
-import { createRailCommands, RAIL_COACH_LINES } from './use-rail-commands';
 
 export function SessionCoach(props: FramePlaceProps): JSX.Element {
-  const mode = useLayoutMode();
-  const rail = createRailCommands();
-  const boardGuides = () =>
-    props.boardWorkspace === true && mode() === 'compact';
+  return (
+    <Show when={props.mode === 'vs-bot'}>
+      <BotCoach {...props} />
+    </Show>
+  );
+}
+
+function BotCoach(props: FramePlaceProps): JSX.Element {
   const guidance = () => {
-    if (props.play.canAnswerDraw)
-      return t`Accept the draw to end the game, or decline to keep playing.`;
-    if (boardGuides()) return undefined;
     if (props.record?.moves.length && props.ruleReminder)
       return props.ruleReminder;
-    return props.goal;
+    return (
+      props.goal ||
+      props.ruleReminder ||
+      t`Select a move to see it on the board.`
+    );
   };
   return (
     <Show
-      when={props.mode === 'vs-bot' && props.viewerSide !== null && props.coach}
+      when={props.viewerSide !== null && props.coach}
       fallback={
         <Show when={guidance()}>
           {(message) => (
             <CoachLine
               hushed
-              about="game"
               fixedHeight
               message={message()}
               numberOfLines={2}
@@ -37,12 +39,7 @@ export function SessionCoach(props: FramePlaceProps): JSX.Element {
         </Show>
       }
     >
-      {(coach) => (
-        <CoachLine
-          {...coach().line}
-          numberOfLines={rail.inline() ? RAIL_COACH_LINES : undefined}
-        />
-      )}
+      {(coach) => <CoachLine {...coach().line} fixedHeight numberOfLines={2} />}
     </Show>
   );
 }
@@ -60,12 +57,7 @@ export function ReplayPrompt(props: {
   };
   return (
     <Show when={props.total > 0}>
-      <CoachLine
-        hushed
-        fixedHeight={false}
-        numberOfLines={2}
-        message={question()}
-      />
+      <CoachLine hushed fixedHeight numberOfLines={2} message={question()} />
     </Show>
   );
 }

@@ -5,5 +5,6 @@ export {
   type PuzzlePlayContext,
   type PuzzlePlayerProps,
   type PuzzlePreviewProps,
+  type RoomPuzzlePack,
   usePuzzleLibraryNavigation,
 } from '@libs/puzzle-draft-client-ts/puzzle-content-client';

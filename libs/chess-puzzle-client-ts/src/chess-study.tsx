@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { GameLayout, GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-review-screen';
+import { StageDetails } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   GameStudyProps,
@@ -65,6 +66,7 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
       interactive={s.interactive()}
       onBrowse={s.waiting() ? undefined : s.browse}
       premoves={false}
+      sound={undefined}
       endSound={false}
       enableUserArrows={!s.practice}
       arrows={arrows()}
@@ -87,23 +89,7 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
     if (s.status()) return s.status();
     return turn();
   };
-  return (
-    <Surface kind="well" gap="xs" padding="md" role="status" aria-live="polite">
-      <P variant="bodyBold">{message()}</P>
-      <P variant="caption" tone="secondary">
-        {s.practice
-          ? s.done()
-            ? s.line.explanation
-            : t`Find the continuation. Swipe right from empty space to retry.`
-          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
-      </P>
-      <P variant="caption" tone="secondary">
-        {s.done()
-          ? t`Tap the left half to retry.`
-          : t`Swipe vertically from an empty square to flip.`}
-      </P>
-    </Surface>
-  );
+  return <P variant="bodyBold">{message()}</P>;
 }
 
 type ActiveProps = StudyProps & { readonly state: StudyState };
@@ -367,38 +353,39 @@ function Workspace(
 ): JSX.Element {
   const s = useStudySession(props.session, props.book);
   return (
-    <GameScreen
+    <GamePracticeStage
       screenId="chess-study"
       title={s.line.title}
-      keepTitle
+      prompt={<StudyStatus state={s} />}
+      message={
+        s.practice
+          ? s.done()
+            ? s.line.explanation
+            : t`Find the continuation. Swipe right from empty space to retry.`
+          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`
+      }
       actions={
-        <Button
-          size="sm"
-          variant="outline"
-          title={t`Done`}
-          onClick={props.onExit}
-        />
+        <>
+          <Show
+            when={s.practice}
+            fallback={<BranchControls {...props} state={s} />}
+          >
+            <DrillControls {...props} state={s} />
+          </Show>
+          <StageDetails label={t`My lines`} testId="study-lines">
+            <StudyAside {...props} state={s} />
+          </StageDetails>
+          <Button
+            size="sm"
+            variant="outline"
+            title={t`Done`}
+            onClick={props.onExit}
+          />
+        </>
       }
     >
-      <GameLayout
-        panel
-        stageAlign="center"
-        setup={<StudyStatus state={s} />}
-        aside={
-          <StackVertical gap="md">
-            <Show
-              when={s.practice}
-              fallback={<BranchControls {...props} state={s} />}
-            >
-              <DrillControls {...props} state={s} />
-            </Show>
-            <StudyAside {...props} state={s} />
-          </StackVertical>
-        }
-      >
-        <StudyBoard state={s} />
-      </GameLayout>
-    </GameScreen>
+      <StudyBoard state={s} />
+    </GamePracticeStage>
   );
 }
 

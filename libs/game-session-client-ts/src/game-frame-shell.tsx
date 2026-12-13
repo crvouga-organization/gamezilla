@@ -1,8 +1,14 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { GameLobbyScreen } from '@pkgs/game-ui-client-ts/game-lobby';
+import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import {
+  GameLobbyScreen,
+  GameModeCard,
+} from '@pkgs/game-ui-client-ts/game-lobby';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Notice } from '@pkgs/ui-root-client-ts/notice';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Text } from '@pkgs/ui-root-client-ts/text';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
@@ -11,7 +17,10 @@ import {
   FrameErrorView,
   FrameStatusView,
 } from './game-frame-status-view';
-import type { GameSessionScreenViewProps } from './game-session-screen-view';
+import type {
+  FramePlaceProps,
+  GameSessionScreenViewProps,
+} from './game-session-screen-view';
 
 type Choose = (input: GameSessionInput) => Promise<void>;
 
@@ -233,5 +242,40 @@ export function FrameLobbyPage(
         <FrameStatusView status={props.status} spokenOnly />
       </StackVertical>
     </GameLobbyScreen>
+  );
+}
+
+export function FrameStart(
+  props: FramePlaceProps & { dock: JSX.Element; children: JSX.Element }
+): JSX.Element {
+  const bots = () => props.mode === 'vs-bot';
+  const prefix = () => (bots() ? 'play-bots' : 'play-friend');
+  return (
+    <FrameLobbyPage {...props} screenId={props.mode} dock={props.dock}>
+      <GameSetupMode />
+      <GameModeCard
+        eyebrow={
+          <>
+            <Show when={bots()} fallback={<Trans>Play with friends</Trans>}>
+              <Trans>Play against bots</Trans>
+            </Show>
+            {'\u00a0· '}
+            <Text variant="inherit" testId={prefix() + '-unrated'}>
+              <Trans>Unrated</Trans>
+            </Text>
+          </>
+        }
+        title={props.title}
+        summary={props.goal}
+        dataSet={{ testid: prefix() + '-mode' }}
+      />
+      {props.children}
+      <Show when={!props.canCreate}>
+        <Notice>
+          <Trans>Waiting for the host to start a game.</Trans>
+        </Notice>
+      </Show>
+      {props.otherGame}
+    </FrameLobbyPage>
   );
 }

@@ -43,7 +43,7 @@ function navSlots(props: PuzzleMoveNavProps): readonly NavSlot[] {
       intent: PUZZLE_NAV_INTENT.back,
       icon: ChevronLeftIcon,
       label: t`Previous move`,
-      short: t`Previous`,
+      short: t`Back`,
       disabled: !props.canGoBack,
     },
     {

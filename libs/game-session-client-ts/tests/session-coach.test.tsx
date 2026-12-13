@@ -21,13 +21,14 @@ test('a new mode can coach without analysis or a move record', () => {
   expect(line()).toContain(game.goal);
 });
 
-test('human play and spectators get only the public rule even if hints are available', () => {
+test('human play and spectators have no coach even when a hint is available', () => {
   for (const viewerSide of ['white', null] as const) {
     mountFrame(() =>
       frameProps({ ...game, viewerSide, coach, record: record(['A']) })
     );
-    expect(line()).toContain(game.ruleReminder);
-    expect(line()).not.toContain(coach.line.message);
+    expect(screen.queryByTestId('coach-line')).toBeNull();
+    expect(document.querySelector('[data-game-slot="coach"]')).toBeNull();
+    expect(screen.queryByText(game.ruleReminder)).toBeNull();
     cleanup();
   }
 });
@@ -38,27 +39,29 @@ test('private bot guidance replaces the public reminder', () => {
   expect(screen.getAllByTestId('coach-line')).toHaveLength(1);
 });
 
-test('a draw decision takes precedence over a rule reminder', () => {
+test('draw decisions keep both actions without coach dialogue', () => {
   mountFrame(() =>
     frameProps({ ...game, play: { ...FRAME_NO_PLAY, canAnswerDraw: true } })
   );
-  expect(line()).toContain('Accept the draw');
+  expect(screen.queryByTestId('coach-line')).toBeNull();
+  expect(screen.getByTestId('game-session-agree')).toBeVisible();
+  expect(screen.getByTestId('game-session-reject')).toBeVisible();
 });
 
-test('a game without guidance can stay quiet', () => {
-  mountFrame(() => frameProps({ record: null }));
-  expect(screen.queryByTestId('coach-line')).toBeNull();
+test('bot games without analysis still offer guidance', () => {
+  mountFrame(() => frameProps({ record: null }), 390, 'vs-bot');
+  expect(line()).toContain('Select a move');
 });
 
-test("a phone leaves a board workspace's room to its board, which guides play itself", () => {
-  mountFrame(() =>
-    frameProps({ ...game, boardWorkspace: true, record: record(['A']) })
-  );
-  expect(screen.queryByTestId('coach-line')).toBeNull();
-  cleanup();
-  mountFrame(
-    () => frameProps({ ...game, boardWorkspace: true, record: record(['A']) }),
-    1440
-  );
-  expect(line()).toContain(game.ruleReminder);
+test('board workspaces reserve coaching for bot games at either width', () => {
+  const props = () =>
+    frameProps({ ...game, boardWorkspace: true, record: record(['A']) });
+  for (const width of [390, 1440] as const) {
+    mountFrame(props, width, 'vs-human');
+    expect(screen.queryByTestId('coach-line')).toBeNull();
+    cleanup();
+    mountFrame(props, width, 'vs-bot');
+    expect(line()).toContain(game.ruleReminder);
+    cleanup();
+  }
 });

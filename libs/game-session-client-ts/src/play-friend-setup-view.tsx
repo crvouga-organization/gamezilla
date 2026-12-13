@@ -9,6 +9,7 @@ import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P, Text } from '@pkgs/ui-root-client-ts/text';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -123,7 +124,6 @@ function seatOpens(seat: FrameSetupSeat): boolean {
     seat.choices !== null ||
     seat.canSit ||
     seat.canLeave ||
-    seat.invitation?.canAnswer === true ||
     seat.invitation?.canRevoke === true
   );
 }
@@ -135,44 +135,56 @@ function SeatRow(
   }
 ): JSX.Element {
   const side = () => props.seat.side;
+  const [open, setOpen] = createSignal(false);
   return (
-    <MenuRow
-      leading={
-        <FrameHolderAvatar
-          holder={props.seat.holder}
-          plainName={props.seat.plainName}
-          size={SEAT_AVATAR_SIZE}
-          setup
-          people={props.people}
-        />
-      }
-      title={
-        <StackHorizontal minHeight="row" gap="sm" align="start">
-          <Text
-            variant="inherit"
-            lines={1}
-            testId={`game-session-${side()}-person`}
-          >
-            <FrameHolderName
-              holder={props.seat.holder}
-              plainName={props.seat.plainName}
-              people={props.people}
-            />
-          </Text>
-          <StackHorizontal gap="sm" align="center">
-            <SeatTags seat={props.seat} />
+    <>
+      <MenuRow
+        onClick={seatOpens(props.seat) ? () => setOpen(true) : undefined}
+        leading={
+          <FrameHolderAvatar
+            holder={props.seat.holder}
+            plainName={props.seat.plainName}
+            size={SEAT_AVATAR_SIZE}
+            setup
+            people={props.people}
+          />
+        }
+        title={
+          <StackHorizontal minHeight="row" gap="sm" align="start">
+            <Text
+              variant="inherit"
+              lines={1}
+              testId={`game-session-${side()}-person`}
+            >
+              <FrameHolderName
+                holder={props.seat.holder}
+                plainName={props.seat.plainName}
+                people={props.people}
+              />
+            </Text>
+            <StackHorizontal gap="sm" align="center">
+              <SeatTags seat={props.seat} />
+            </StackHorizontal>
           </StackHorizontal>
-        </StackHorizontal>
-      }
-      caption={<SeatFacts seat={props.seat} versus={props.versus} />}
-      value={<SeatState seat={props.seat} />}
-      valueArrives
-      dataSet={{
-        testid: seatOpens(props.seat)
-          ? `game-session-${side()}-choices`
-          : `game-session-${side()}`,
-      }}
-    />
+        }
+        caption={<SeatFacts seat={props.seat} versus={props.versus} />}
+        value={<SeatState seat={props.seat} />}
+        valueArrives
+        dataSet={{
+          testid: seatOpens(props.seat)
+            ? `game-session-${side()}-choices`
+            : `game-session-${side()}`,
+        }}
+      />
+      <ResponsiveSurface
+        visible={open() && seatOpens(props.seat)}
+        closeDataSet={{ testid: 'game-session-seat-close' }}
+        title={props.seat.sideLabel}
+        onClose={() => setOpen(false)}
+      >
+        <FrameSeatSection {...props} onClose={() => setOpen(false)} />
+      </ResponsiveSurface>
+    </>
   );
 }
 
@@ -399,9 +411,6 @@ function FriendAgreed(
 ): JSX.Element {
   return (
     <>
-      <For each={props.setup.seats.filter(seatOpens)}>
-        {(seat) => <FrameSeatSection {...props} seat={seat} />}
-      </For>
       <FrameAgreedSections
         options={props.setup.options}
         onChoose={props.onChoose}

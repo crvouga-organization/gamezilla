@@ -68,7 +68,7 @@ test('rectangular boards update without remounting and own their overlays and co
 });
 
 // regression: puzzle-phone-moves-split-actions
-test('the actions come right after the board, the move list after them', () => {
+test('the stage contains the move list and precedes the controls', () => {
   const view = renderUi(() => (
     <PuzzleScreen
       screenId="puzzle"
@@ -94,7 +94,7 @@ test('wide, the board takes everything the side panel leaves', () => {
   const css = readFileSync(
     join(
       import.meta.dirname,
-      '../../game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+      '../../game-ui-client-ts/src/game-session-layout/side-rail.module.css'
     ),
     'utf8'
   );

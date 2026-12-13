@@ -7,17 +7,13 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { sokobanLesson } from './sokoban-lesson';
+import { useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';
 
 export const sokobanPuzzleFrame: PuzzleContentFrame = {
   stats: { moves: () => t`Moves`, pushes: () => t`Pushes` },
   turnStatus: () => null,
 };
-
-const RelayScreen = deferredComponent(
-  () => import('./sokoban-relay-screen'),
-  'RelayScreen'
-);
 
 const SokobanEditor = deferredComponent(
   () => import('./sokoban-editor'),
@@ -39,7 +35,6 @@ export const sokobanGameClient = defineGameClient({
   tile: 'crates',
   subtitle: () => <Trans>Push every crate onto a goal, one at a time.</Trans>,
   lesson: sokobanLesson,
-  cooperative: RelayScreen,
   quickActions: ['puzzle-packs'],
   settings: sokobanSettings,
   loadBoardAssets: () =>
@@ -49,6 +44,7 @@ export const sokobanGameClient = defineGameClient({
       SokobanPreview.preload(),
     ]),
   puzzleContent: {
+    useRoomPack,
     cues: sokobanCues,
     Player: SokobanPlayer,
     Preview: SokobanPreview,
