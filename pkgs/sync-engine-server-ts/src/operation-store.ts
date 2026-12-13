@@ -120,8 +120,6 @@ function notBehindEarlierOperation() {
   )`;
 }
 
-// The due rows are narrowed first: the serial-order probe then runs once per
-// due operation, not once per operation ever accepted.
 export async function claimDueOperations(
   db: SqlClient,
   claim: {

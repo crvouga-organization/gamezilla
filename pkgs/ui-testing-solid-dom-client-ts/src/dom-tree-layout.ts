@@ -195,7 +195,6 @@ type Estimator = (
 
 type Known = Map<Element, number | null>;
 
-/** Subtree sizes already estimated in one layout pass. */
 type Estimates = { readonly widths: Known; readonly heights: Known };
 
 function flowNodesChildrenFirst(root: Element, known: Known): FlowNode[] {
