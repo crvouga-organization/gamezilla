@@ -44,7 +44,7 @@ test.each(['rollback', 'promote', 'recover'])(
         ],
         {
           cwd: fixture,
-          env: { ...process.env, GITHUB_ACTIONS: 'false' },
+          env: { PATH: process.env['PATH'], GITHUB_ACTIONS: 'false' },
           stdout: 'pipe',
           stderr: 'pipe',
         }
