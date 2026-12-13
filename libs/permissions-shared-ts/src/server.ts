@@ -19,9 +19,14 @@ import type { AppGrantKey, AppPermission } from './permission-catalog';
 import { queryRequires } from './query-permission';
 import type { ReasonWords } from './reasons';
 import { requirePermission } from './require-permission';
-import { storedRows } from './stored-rows';
+import { storedRows } from './tables';
 import type { AppPolicy } from './world';
-import { mutationEnvFor, openConformanceDb, seedAccess } from './world';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+  seedAccess,
+  uniqueTables,
+} from './world';
 
 export class OperationRefused extends Error {
   constructor(detail: string) {
@@ -101,14 +106,15 @@ async function answerCase(
       policy: options.policy,
     });
     await options.seed?.(c);
-    const before = await storedRows(db, options.tables);
+    const tables = uniqueTables(options.tables);
+    const before = await storedRows(db, tables);
     const refusal = await refusalOf(run.operation, c);
     if (refusal === null) {
       return options.reasons === undefined
         ? { answer: 'yes' }
         : { answer: 'yes', reason: 'none' };
     }
-    if ((await storedRows(db, options.tables)) !== before) {
+    if ((await storedRows(db, tables)) !== before) {
       throw new Error('the refused operation changed stored rows');
     }
     return refusedAnswer(refusal, options.reasons);

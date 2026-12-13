@@ -52,7 +52,7 @@ const ENGINE_PREFIXES = [
   'libs/infra-server-ts/scripts/restore-drill.ts',
   'libs/chess-puzzle-server-ts/src/defer-indexes.ts',
   'libs/chess-puzzle-server-ts/src/fast-path.ts',
-  'libs/permissions-shared-ts/src/stored-rows.ts',
+  'libs/permissions-shared-ts/src/tables.ts',
   'libs/game-puzzle-server-ts/src/catalogue-load-lock.ts',
   'libs/game-puzzle-harness-ts/src/example-app-convergence.ts',
   'libs/game-session-harness-ts/src/private-setup-observation.ts',
