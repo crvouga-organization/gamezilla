@@ -18,6 +18,9 @@ import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 const hooks = join(import.meta.dirname, '../workspace');
 const DEV = 'bun run --silent dev -- --web-port 5800 --keep-data';
 const INSTALL = 'bun install --frozen-lockfile';
+const RUNTIME_INSTALL = `${INSTALL} --ignore-scripts`;
+const RUNTIME_PREPARE = [RUNTIME_INSTALL, 'bun run generate:runtime'];
+const DEFERRED_SETUP = ['bun run ffmpeg:install', 'bun run generate'];
 const STOP = 'bun libs/tools-harness-ts/scripts/kill-dev-stack.ts';
 
 const checkouts: string[] = [];
@@ -40,7 +43,8 @@ function writeFakeTools(dir: string): void {
       'else\n' +
       '  printf "bun %s\\n" "$*" >> "$WORKSPACE_RUN_TEST_CALLS"\n' +
       'fi\n' +
-      'if [ "$*" = "run setup:full" ] && [ "${WORKSPACE_RUN_TEST_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
+      'if [ "$*" = "run generate" ] && [ "${WORKSPACE_RUN_TEST_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
+      'if [ "$*" = "run generate:runtime" ] && [ "${WORKSPACE_RUN_TEST_RUNTIME_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
       'if [ "$1" = "install" ]; then\n' +
       '  echo "bun: resolving packages" >&2\n' +
       '  [ "${WORKSPACE_RUN_TEST_INSTALL:-ok}" != "fail" ] || exit 1\n' +
@@ -201,7 +205,7 @@ test('run prepares a cold checkout and preserves the caller UI on warm launches'
   const { run } = checkout();
   const cold = run();
   expect(cold.status).toBe(0);
-  expect(cold.calls).toEqual([INSTALL, STOP, DEV]);
+  expect(cold.calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   const result = run({ TURBO_UI: 'stream', WORKSPACE_RUN_TEST_RECORD_UI: '1' });
   expect(result.status).toBe(0);
   expect(result.calls).toEqual([
@@ -215,10 +219,10 @@ test('workspace installs again when a dependency patch changes', () => {
   mkdirSync(join(dir, 'patches'));
   const patch = join(dir, 'patches/example.patch');
   writeFileSync(patch, 'first');
-  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   expect(run().calls).toEqual([STOP, DEV]);
   writeFileSync(patch, 'second');
-  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
 });
 
 // regression: workspace-run-reuse-silent
@@ -241,8 +245,8 @@ test('setup is repeatable and restores missing or changed dependencies', () => {
     join(dir, 'apps/product-ts/package.json'),
     '{"name":"changed"}'
   );
-  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
-  expect(setup().calls).toEqual(['bun run setup:full']);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
+  expect(setup().calls).toEqual(DEFERRED_SETUP);
   expect(setup().calls).toEqual([]);
   removeTree(join(dir, 'node_modules'), { whenLocked: 'leave' });
   expect(setup().calls).toEqual([INSTALL]);
@@ -250,13 +254,21 @@ test('setup is repeatable and restores missing or changed dependencies', () => {
 
 test('full setup retries deferred generation without reinstalling or delaying localhost', () => {
   const { run, setup, step } = checkout();
-  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   expect(step('install')().calls).toEqual([]);
   expect(setup({ WORKSPACE_RUN_TEST_GENERATE: 'fail' }).status).toBe(1);
   expect(run().calls).toEqual([STOP, DEV]);
-  expect(setup().calls).toEqual(['bun run setup:full']);
+  expect(setup().calls).toEqual(DEFERRED_SETUP);
   expect(setup().calls).toEqual([]);
   expect(run().calls).toEqual([STOP, DEV]);
+});
+
+test('a failed runtime generation is not accepted as a prepared checkout', () => {
+  const { run } = checkout();
+  const failed = run({ WORKSPACE_RUN_TEST_RUNTIME_GENERATE: 'fail' });
+  expect(failed.status).toBe(1);
+  expect(failed.calls).toEqual(RUNTIME_PREPARE);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
 });
 
 // regression: workspace-run-missing-system-tools
@@ -388,7 +400,7 @@ test('Localhost updates a mise older than a config requires, then starts', () =>
   expect(readFileSync(join(dir, '.mise-installed'), 'utf8').trim()).toBe(
     'v2026.11.11'
   );
-  expect(result.calls).toEqual([INSTALL, STOP, DEV]);
+  expect(result.calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   rmSync(join(dir, '.mise-installed'));
   expect(run().calls).toEqual([STOP, DEV]);
   expect(existsSync(join(dir, '.mise-installed'))).toBe(false);
@@ -434,7 +446,7 @@ test.each(['WORKSPACE_RUN_TEST_INSTALL', 'WORKSPACE_RUN_TEST_SYSTEM'])(
       existsSync(join(dir, 'node_modules/.workspace-install-fingerprint'))
     ).toBe(false);
     expect(run({ [failure]: 'fail' }).status).not.toBe(0);
-    expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+    expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   }
 );
 
@@ -443,7 +455,7 @@ test('Start stack delegates to the canonical stack without nesting a Storybook s
   const { run } = checkout();
   const result = run();
   expect(result.status).toBe(0);
-  expect(result.calls).toEqual([INSTALL, STOP, DEV]);
+  expect(result.calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
 });
 
 // regression: workspace-run-auto-setup
@@ -453,11 +465,11 @@ test('run repairs missing install tools and retries a failed automatic setup', (
   rmSync(join(dir, 'node_modules/.bin/turbo'));
   const failed = run({ WORKSPACE_RUN_TEST_INSTALL: 'partial' });
   expect(failed.status).not.toBe(0);
-  expect(failed.calls).toEqual([INSTALL]);
+  expect(failed.calls).toEqual([RUNTIME_INSTALL]);
   expect(
     existsSync(join(dir, 'node_modules/.workspace-install-fingerprint'))
   ).toBe(false);
-  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(run().calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
   expect(run().calls).toEqual([STOP, DEV]);
 });
 
@@ -499,7 +511,7 @@ test('Localhost rebuilds a conflicting Bun link before it starts the stack', () 
   symlinkSync('missing', join(dir, 'node_modules/.bun/stale-link'));
   const result = run();
   expect(result.status, result.stderr).toBe(0);
-  expect(result.calls).toEqual([INSTALL, INSTALL, STOP, DEV]);
+  expect(result.calls).toEqual([RUNTIME_INSTALL, ...RUNTIME_PREPARE, STOP, DEV]);
   expect(
     readFileSync(join(dir, '.cache/localhost-stack/dev.log'), 'utf8')
   ).toContain('rebuilding conflicting Bun dependency links');
@@ -518,7 +530,7 @@ if [ "$1" = env ]; then echo 'export PATH="$PWD/.bin:$PATH"'; fi
   );
   const result = run({ MISE_LOCKED: 'true', MISE_LOCKFILE: 'true' });
   expect(result.status, result.stderr).toBe(0);
-  expect(result.calls).toEqual([INSTALL, STOP, DEV]);
+  expect(result.calls).toEqual([...RUNTIME_PREPARE, STOP, DEV]);
 });
 
 // regression: workspace-bootstrap-cache-brand-check
@@ -544,7 +556,7 @@ test('Localhost starts without contacting external sign-ins or installing unrela
   });
   expect(result.status, result.stderr).toBe(0);
   expect(result.calls.filter((call) => call.startsWith('bun '))).toEqual([
-    INSTALL,
+    ...RUNTIME_PREPARE,
     STOP,
     DEV,
   ]);
