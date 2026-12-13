@@ -1,6 +1,10 @@
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { bulk, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, {
+  bulk,
+  type RawValue,
+  type Sql,
+} from '@pkgs/sql-root-shared-ts/sql';
 import {
   type QueryTruncation,
   runQuery,
@@ -21,8 +25,8 @@ export const contentQueryPublishedAt = (index: number): string =>
 
 export async function insertRows(
   fixture: ContentFixture,
-  rows: readonly (readonly unknown[])[],
-  write: (chunk: readonly (readonly unknown[])[]) => Sql<unknown>
+  rows: readonly (readonly RawValue[])[],
+  write: (chunk: readonly (readonly RawValue[])[]) => Sql<unknown>
 ): Promise<void> {
   for (let start = 0; start < rows.length; start += 64)
     await fixture.db.run(write(rows.slice(start, start + 64)));
