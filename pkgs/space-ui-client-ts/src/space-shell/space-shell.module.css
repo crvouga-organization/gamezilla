@@ -46,6 +46,16 @@
   flex: none;
   gap: var(--ui-space-2);
 }
+@container space-bar (width < 80rem) {
+  .barViewActions :global(.btn) p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .viewActions {
   flex: none;
   padding: var(--ui-space-xs) var(--ui-space-sm)

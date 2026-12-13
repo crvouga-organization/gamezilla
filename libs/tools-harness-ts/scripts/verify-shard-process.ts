@@ -8,9 +8,18 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { killProcessTree } from './kill-process-tree';
 import { createRunnerResourceDiagnostics } from './runner-resource-io';
 import { dryRunPlan, resolveTurboCacheDir } from './turbo-preflight';
-import { resolveRunDeadlineSeconds } from './verify-budget';
+import {
+  type RunSummary,
+  readLatestRunSummary,
+  resolveRunDeadlineSeconds,
+} from './verify-budget';
 import { cacheFlushStop } from './verify-cache-flush';
 import type { StopReason, StreamSnapshot } from './verify-shard-diagnosis';
+import {
+  type ExecutionBatch,
+  executionBatches,
+  mergeRunSummaries,
+} from './verify-shard-exclusive';
 import { redactSecrets, taskStream } from './verify-shard-stream';
 import type { VerifyPlan } from './verify-shards';
 import { assignedTests } from './verify-unit-batches';
@@ -24,12 +33,14 @@ export type ShardExecution = {
   readonly status: number;
   readonly stop: StopReason | null;
   readonly stream: StreamSnapshot;
+  readonly summary?: RunSummary | null;
 };
 
 type Deadline = { readonly remaining: number; readonly total: number };
 type TurboShutdown = ReturnType<typeof createTurboShutdown>;
 type Resources = ReturnType<typeof createRunnerResourceDiagnostics>;
 type TaskStream = ReturnType<typeof taskStream>;
+type Running = StreamSnapshot['running'];
 
 type PassState = { timedOut: boolean; stopReason: StopReason | null };
 
@@ -285,6 +296,9 @@ export function tasksAfterSettled(
 const LEFTOVER_PASS_MIN_SECONDS = 30;
 
 type Accumulated = {
+  summary: RunSummary | null;
+  status: number;
+  stop: StopReason | null;
   readonly finished: Map<string, StreamSnapshot['finished'][number]>;
   readonly failed: Map<string, StreamSnapshot['failed'][number]>;
   readonly overBudget: Map<string, StreamSnapshot['overBudget'][number]>;
@@ -309,16 +323,13 @@ function nextPending(
   ]);
 }
 
-function finalShard(
-  pass: ShardExecution,
-  acc: Accumulated,
-  budgetKilled: boolean
-): ShardExecution {
+function finalShard(running: Running, acc: Accumulated): ShardExecution {
   return {
-    status: budgetKilled && pass.status === 0 ? 124 : pass.status,
-    stop: pass.stop ?? (budgetKilled ? { kind: 'task-budget' } : null),
+    status: acc.status,
+    stop: acc.stop,
+    summary: acc.summary,
     stream: {
-      running: pass.stream.running,
+      running,
       finished: [...acc.finished.values()],
       failed: [...acc.failed.values()],
       overBudget: [...acc.overBudget.values()],
@@ -336,6 +347,52 @@ function removeColdArtifacts(
       rmSync(join(cacheDir, `${task.hash}${suffix}`), { force: true });
 }
 
+type ShardRun = {
+  readonly tasks: VerifyPlan['tasks'];
+  readonly acc: Accumulated;
+  readonly total: number;
+  readonly remaining: () => number;
+};
+
+async function executeBatch(
+  run: ShardRun,
+  batch: ExecutionBatch
+): Promise<{ pass: ShardExecution; budgetKilled: boolean }> {
+  const { tasks, acc } = run;
+  let pending = [...batch.ids];
+  let budgetKilled = false;
+  for (let turn = 0; turn < MAX_EXECUTION_PASSES; turn++) {
+    const pass = await executePass(pending, batch.env, tasks, {
+      remaining: run.remaining(),
+      total: run.total,
+    });
+    accumulate(acc, pass.stream);
+    acc.summary = mergeRunSummaries(acc.summary, readLatestRunSummary(ROOT));
+    budgetKilled ||= pass.stop?.kind === 'task-budget';
+    const next =
+      batch.env['GITHUB_WORKFLOW'] === 'Release'
+        ? []
+        : nextPending(pending, tasks, pass, acc);
+    if (next.length === 0 || run.remaining() < LEFTOVER_PASS_MIN_SECONDS)
+      return { pass, budgetKilled };
+    console.error(
+      `Continuing the shard past ${[...acc.overBudget.keys()].join(', ')}: ${next.length} task(s) can still pass and be cached. The shard stays red.`
+    );
+    pending = next;
+  }
+  throw new RangeError(
+    `shard exceeds ${MAX_EXECUTION_PASSES} execution passes`
+  );
+}
+
+function endsShard(pass: ShardExecution, env: NodeJS.ProcessEnv): boolean {
+  return (
+    pass.status === 130 ||
+    pass.stop?.kind === 'shard-deadline' ||
+    (env['GITHUB_WORKFLOW'] === 'Release' && pass.status !== 0)
+  );
+}
+
 export async function executeShard(
   ids: readonly string[],
   env: NodeJS.ProcessEnv,
@@ -347,35 +404,37 @@ export async function executeShard(
     slowRunner: true,
   });
   const started = process.hrtime.bigint();
-  const elapsed = () => Number(process.hrtime.bigint() - started) / 1e9;
-  const acc: Accumulated = {
-    finished: new Map(),
-    failed: new Map(),
-    overBudget: new Map(),
+  const run: ShardRun = {
+    tasks,
+    total: deadline,
+    remaining: () => deadline - Number(process.hrtime.bigint() - started) / 1e9,
+    acc: {
+      summary: null,
+      status: 0,
+      stop: null,
+      finished: new Map(),
+      failed: new Map(),
+      overBudget: new Map(),
+    },
   };
-  let pending = [...ids];
-  let budgetKilled = false;
-  for (let turn = 0; turn < MAX_EXECUTION_PASSES; turn++) {
-    const pass = await executePass(pending, env, tasks, {
-      remaining: deadline - elapsed(),
-      total: deadline,
+  const { acc } = run;
+  let running: Running = [];
+  for (const batch of executionBatches(ids, tasks, env)) {
+    const runnable = tasksAfterSettled(batch.ids, tasks, [
+      ...acc.overBudget.keys(),
+      ...acc.failed.keys(),
+    ]);
+    if (runnable.length === 0) continue;
+    const { pass, budgetKilled } = await executeBatch(run, {
+      ids: runnable,
+      env: batch.env,
     });
-    accumulate(acc, pass.stream);
-    budgetKilled ||= pass.stop?.kind === 'task-budget';
-    const next =
-      env['GITHUB_WORKFLOW'] === 'Release'
-        ? []
-        : nextPending(pending, tasks, pass, acc);
-    if (next.length === 0 || deadline - elapsed() < LEFTOVER_PASS_MIN_SECONDS)
-      return finalShard(pass, acc, budgetKilled);
-    console.error(
-      `Continuing the shard past ${[...acc.overBudget.keys()].join(', ')}: ${next.length} task(s) can still pass and be cached. The shard stays red.`
-    );
-    pending = next;
+    running = pass.stream.running;
+    acc.status ||= budgetKilled && pass.status === 0 ? 124 : pass.status;
+    acc.stop ??= pass.stop ?? (budgetKilled ? { kind: 'task-budget' } : null);
+    if (endsShard(pass, env)) break;
   }
-  throw new RangeError(
-    `shard exceeds ${MAX_EXECUTION_PASSES} execution passes`
-  );
+  return finalShard(running, acc);
 }
 
 function verifyExecution(

@@ -230,6 +230,7 @@ function useRelayInput(
   };
 }
 
+/** Presents the shared puzzle pack with the warehouse board and its two mover seats. */
 export function RelayBoard(
   props: RelayProps & { onBlocked: (revision: number) => void }
 ) {
