@@ -1,7 +1,6 @@
 // @io-wall-ok filesystem process
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { verifyAppStoreConnectKey } from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC,
   MOBILE_VALIDATORS,
@@ -14,7 +13,6 @@ import {
   runExec,
   runInteractive,
   signingVaultDir,
-  verifyP12Archive,
 } from './mobile-release-setup-io';
 import { readMobileReadinessSnapshot } from './mobile-release-status';
 
@@ -25,7 +23,6 @@ const PLAY_TOFU_DIR = join(
 );
 const CLIENT_DIR = join(REPO_ROOT, 'apps/product-client-ts');
 const INTERNAL_ENV = MOBILE_RELEASE_SPEC.envs.internal;
-const WEB_PROD_ENV = MOBILE_RELEASE_SPEC.envs.webProduction;
 
 function createUploadKeystore(
   identity: ParsedMobileIdentity,
@@ -284,228 +281,4 @@ export async function stepGcpPlayPublisherIaC(
       `  3. App access -> ${identity.androidPackageId} -> Release to testing tracks -> Invite user\n` +
       '  4. Testing    -> Internal testing -> upload your first signed .aab manually once\n'
   );
-}
-
-function packCerToP12(
-  vault: string,
-  keyPath: string,
-  cerPath: string
-): { readonly p12Path: string; readonly password: string } {
-  const pemPath = join(vault, 'ios-distribution.cer.pem');
-  const p12Path = join(vault, 'ios-distribution.p12');
-  const derToPem = runExec([
-    'openssl',
-    'x509',
-    '-inform',
-    'DER',
-    '-in',
-    cerPath,
-    '-out',
-    pemPath,
-  ]);
-  if (!derToPem.ok) throw new Error(`CER->PEM failed: ${derToPem.stderr}`);
-  const password = generateStrongPassword();
-  const pack = runExec([
-    'openssl',
-    'pkcs12',
-    '-export',
-    '-inkey',
-    keyPath,
-    '-in',
-    pemPath,
-    '-out',
-    p12Path,
-    '-passout',
-    `pass:${password}`,
-  ]);
-  if (!pack.ok) throw new Error(`PKCS12 export failed: ${pack.stderr}`);
-  chmodSync(p12Path, 0o600);
-  writeFileSync(join(vault, 'ios-distribution.password.txt'), `${password}\n`, {
-    mode: 0o600,
-  });
-  process.stdout.write(`[OK] Packaged Apple Distribution .p12 at ${p12Path}\n`);
-  return { p12Path, password };
-}
-
-async function generateP12FromAppleCer(
-  identity: ParsedMobileIdentity
-): Promise<{ readonly p12Path: string; readonly password: string }> {
-  const vault = signingVaultDir(identity.namespace);
-  const keyPath = join(vault, 'ios-distribution.key');
-  const csrPath = join(vault, 'ios-distribution.csr');
-  const csrGen = runExec([
-    'openssl',
-    'req',
-    '-new',
-    '-newkey',
-    'rsa:2048',
-    '-nodes',
-    '-keyout',
-    keyPath,
-    '-out',
-    csrPath,
-    '-subj',
-    `/CN=${identity.brandName} Distribution`,
-  ]);
-  if (!csrGen.ok) throw new Error(`openssl CSR failed: ${csrGen.stderr}`);
-  chmodSync(keyPath, 0o600);
-  process.stdout.write(
-    `\n[OK] Generated CSR (no Mac required): ${csrPath}\n` +
-      '  1. Open https://developer.apple.com/account/resources/certificates/list\n' +
-      '  2. Click (+) -> choose "Apple Distribution" -> Continue -> upload the CSR above\n' +
-      '  3. Download the resulting distribution.cer file.\n'
-  );
-  const cerPath = await prompter.existingFile(
-    'Path to downloaded Apple Distribution .cer file'
-  );
-  return packCerToP12(vault, keyPath, cerPath);
-}
-
-async function resolveIosDistributionP12(
-  identity: ParsedMobileIdentity
-): Promise<{ readonly p12Path: string; readonly password: string }> {
-  const haveP12 = await prompter.confirm(
-    'Do you already have an exported Apple Distribution .p12 certificate?',
-    false
-  );
-  if (!haveP12) return generateP12FromAppleCer(identity);
-  const p12Path = await prompter.existingFile(
-    'Path to Apple Distribution .p12 file'
-  );
-  const password = await prompter.readHidden('Password for .p12 file: ');
-  if (!verifyP12Archive(p12Path, password)) {
-    throw new Error(
-      'openssl could not unlock that .p12 with the password provided.'
-    );
-  }
-  return { p12Path, password };
-}
-
-function hasAllIosCreds(repo: string): boolean {
-  const { snapshot } = readMobileReadinessSnapshot(repo);
-  const v = snapshot.mobileInternal.variables;
-  const s = snapshot.mobileInternal.secrets;
-  return (
-    v.has('APPLE_TEAM_ID') &&
-    v.has('ASC_KEY_ID') &&
-    v.has('ASC_ISSUER_ID') &&
-    s.has('ASC_KEY_P8_B64') &&
-    s.has('IOS_DISTRIBUTION_P12_B64') &&
-    s.has('IOS_P12_PASSWORD')
-  );
-}
-
-function uploadAppleCreds(
-  repo: string,
-  vals: {
-    readonly teamId: string;
-    readonly keyId: string;
-    readonly issuerId: string;
-    readonly p8Path: string;
-    readonly p12Path: string;
-    readonly p12Password: string;
-  }
-): void {
-  const vars: readonly [string, string][] = [
-    ['APPLE_TEAM_ID', vals.teamId],
-    ['ASC_KEY_ID', vals.keyId],
-    ['ASC_ISSUER_ID', vals.issuerId],
-  ];
-  for (const [k, v] of vars) ghClient.setEnvVar(repo, INTERNAL_ENV, k, v);
-  const secrets: readonly [string, string][] = [
-    ['ASC_KEY_P8_B64', readFileSync(vals.p8Path).toString('base64')],
-    ['IOS_DISTRIBUTION_P12_B64', readFileSync(vals.p12Path).toString('base64')],
-    ['IOS_P12_PASSWORD', vals.p12Password],
-  ];
-  for (const [k, v] of secrets) ghClient.setEnvSecret(repo, INTERNAL_ENV, k, v);
-  ghClient.setEnvVar(repo, WEB_PROD_ENV, 'APPLE_APP_ID_PREFIX', vals.teamId);
-  process.stdout.write(
-    `[OK] Uploaded all 6 TestFlight credentials to ${INTERNAL_ENV} and APPLE_APP_ID_PREFIX to ${WEB_PROD_ENV}\n`
-  );
-}
-
-function printAppleConsoleGuide(identity: ParsedMobileIdentity): void {
-  process.stdout.write(
-    'Apple Console links for this step (ensure you are signed into the right Apple Developer team):\n' +
-      `  1. Identifiers (${identity.appleBundleId} with Associated Domains applinks:www.${identity.domain} & In-App Purchase):\n` +
-      '     https://developer.apple.com/account/resources/identifiers/list\n' +
-      '  2. Apple Team ID (10 characters under Membership details):\n' +
-      '     https://developer.apple.com/account\n' +
-      `  3. App Store Connect app (${identity.appleBundleId}) & TestFlight Internal group:\n` +
-      '     https://appstoreconnect.apple.com/apps\n' +
-      '  4. App Store Connect API Key (Admin role recommended -> Key ID, Issuer ID, .p8):\n' +
-      '     https://appstoreconnect.apple.com/access/integrations/api\n\n'
-  );
-}
-
-async function shouldConfigureApple(
-  repo: string,
-  identity: ParsedMobileIdentity
-): Promise<boolean> {
-  process.stdout.write(
-    '\n=== 4. Apple TestFlight Credentials (Guided + Live Verified) ===\n'
-  );
-  if (
-    hasAllIosCreds(repo) &&
-    !(await prompter.confirm(
-      'Apple TestFlight credentials already exist. Reconfigure?',
-      false
-    ))
-  ) {
-    return false;
-  }
-  printAppleConsoleGuide(identity);
-  return prompter.confirm(
-    'Ready to enter Apple Team ID, ASC API Key, and Distribution cert now?',
-    true
-  );
-}
-
-export async function stepAppleTestFlight(
-  repo: string,
-  identity: ParsedMobileIdentity
-): Promise<void> {
-  if (!(await shouldConfigureApple(repo, identity))) return;
-  process.stdout.write(
-    '  Team ID page (Membership details): https://developer.apple.com/account\n'
-  );
-  const teamId = await prompter.validated(
-    'Apple Team ID (10 chars)',
-    MOBILE_VALIDATORS.appleTeamId
-  );
-  process.stdout.write(
-    '  ASC API Keys: https://appstoreconnect.apple.com/access/integrations/api\n'
-  );
-  const keyId = await prompter.validated(
-    'App Store Connect Key ID',
-    MOBILE_VALIDATORS.ascKeyId
-  );
-  const issuerId = await prompter.validated(
-    'App Store Connect Issuer ID (UUID)',
-    MOBILE_VALIDATORS.ascIssuerId
-  );
-  const p8Path = await prompter.existingFile(`Path to AuthKey_${keyId}.p8`);
-  process.stdout.write('Verifying App Store Connect API key live...\n');
-  const check = await verifyAppStoreConnectKey({
-    keyId,
-    issuerId,
-    p8Path,
-    bundleId: identity.appleBundleId,
-  });
-  process.stdout.write(`${check.ok ? '[OK]' : '[WARN]'} ${check.message}\n`);
-  if (
-    !check.ok &&
-    !(await prompter.confirm('Upload credentials anyway?', false))
-  )
-    return;
-  const { p12Path, password: p12Password } =
-    await resolveIosDistributionP12(identity);
-  uploadAppleCreds(repo, {
-    teamId,
-    keyId,
-    issuerId,
-    p8Path,
-    p12Path,
-    p12Password,
-  });
 }

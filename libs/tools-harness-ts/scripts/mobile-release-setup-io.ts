@@ -66,18 +66,6 @@ export function generateStrongPassword(): string {
   return res.stdout;
 }
 
-export function verifyP12Archive(p12Path: string, password: string): boolean {
-  return runExec([
-    'openssl',
-    'pkcs12',
-    '-in',
-    p12Path,
-    '-noout',
-    '-passin',
-    `pass:${password}`,
-  ]).ok;
-}
-
 async function askLine(
   question: string,
   defaultValue?: string
@@ -107,7 +95,7 @@ function createHiddenReader(
         return;
       }
       if (ch === '\r' || ch === '\n') {
-        settle({ kind: 'submitted', value: value.trim() });
+        settle({ kind: 'submitted', value });
         return;
       }
       if (ch === '\u007f') value = value.slice(0, -1);
@@ -160,7 +148,7 @@ export const prompter = {
   },
   async existingFile(question: string): Promise<string> {
     for (let attempt = 0; attempt < MAX_PROMPT_ATTEMPTS; attempt += 1) {
-      const raw = await askLine(question);
+      const raw = (await askLine(question)).replace(/^(['"])(.*)\1$/, '$2');
       const expanded = raw.startsWith('~/')
         ? join(homedir(), raw.slice(2))
         : resolve(raw);
@@ -265,3 +253,7 @@ export const ghClient = {
     }
   },
 } as const;
+
+export function line(message: string): void {
+  process.stdout.write(message + '\n');
+}
