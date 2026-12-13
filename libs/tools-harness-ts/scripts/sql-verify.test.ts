@@ -523,6 +523,27 @@ test('direct Sql construction and a direct driver import are rejected', () => {
   expect(found).toContain('sql-direct-driver');
 });
 
+test('a grouped join is limited only when every output key is ordered', () => {
+  const text = `${SQL_IMPORT}export const q = sql\`
+    WITH played AS (
+      SELECT book_id, MAX(user_id) AS last_user
+      FROM loans
+      GROUP BY book_id
+    )
+    SELECT books.id
+    FROM books
+    INNER JOIN played p ON p.book_id = books.id
+    ORDER BY books.id ASC, p.book_id ASC
+    LIMIT 10
+  \`;\n`;
+  expect(rules(text)).not.toContain('sql-unordered-limit');
+  const missing = text.replace(
+    'ORDER BY books.id ASC, p.book_id ASC',
+    'ORDER BY books.id ASC'
+  );
+  expect(rules(missing)).toContain('sql-unordered-limit');
+});
+
 test('identical statement text is parsed once', () => {
   resetSqlAnalysisCache();
   const text = `${SQL_IMPORT}export const q = sql\`SELECT id FROM books WHERE id = \${'b'}\`;\n`;

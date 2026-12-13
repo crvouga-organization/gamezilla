@@ -277,43 +277,33 @@ export type BuildExhaustedPuzzleCandidatesArgs = {
   readonly currentPuzzleId: string | null;
 };
 
-function lastInteractionAt(ownerId: string) {
-  return sql`(
-    SELECT MAX("at")
-    FROM chess_puzzle_interactions
-    WHERE owner_id = ${ownerId} AND puzzle_id = chess_puzzles.id
-  )`;
-}
-
-function lastInteractionOrder(ownerId: string) {
-  return sql`(
-    SELECT MAX(activity_order)
-    FROM chess_puzzle_interactions
-    WHERE owner_id = ${ownerId} AND puzzle_id = chess_puzzles.id
-  )`;
-}
-
 export function buildExhaustedPuzzleCandidatesSql(
   args: BuildExhaustedPuzzleCandidatesArgs
 ): Sql<PuzzleExhaustedCandidateRow> {
   const themes: readonly string[] = args.themes;
   return sql<PuzzleExhaustedCandidateRow>`
+    WITH played AS (
+      SELECT
+        puzzle_id,
+        MAX("at") AS last_at,
+        MAX(activity_order) AS last_order
+      FROM chess_puzzle_interactions
+      WHERE owner_id = ${args.ownerId}
+      GROUP BY puzzle_id
+    )
     SELECT
-      chess_puzzles.id,
-      chess_puzzles.rating,
-      ${lastInteractionAt(args.ownerId)} AS last_at,
-      ${lastInteractionOrder(args.ownerId)} AS last_order
-    FROM chess_puzzles
-    WHERE chess_puzzles.deleted_at IS NULL
+      e.id,
+      e.rating,
+      p.last_at,
+      p.last_order
+    FROM chess_puzzles e
+    INNER JOIN played p ON p.puzzle_id = e.id
+    WHERE e.deleted_at IS NULL
       AND ${puzzleNamespaceCondition(args.namespace)}
       ${qualityAnd()}
       ${themeAnd(themes)}
       ${currentPuzzleAnd(args.currentPuzzleId)}
-      AND EXISTS (
-        SELECT 1 FROM chess_puzzle_interactions
-        WHERE owner_id = ${args.ownerId} AND puzzle_id = chess_puzzles.id
-      )
-    ORDER BY last_order ASC, last_at ASC, chess_puzzles.id ASC
+    ORDER BY p.last_order ASC, p.last_at ASC, e.id ASC, p.puzzle_id ASC
     LIMIT ${PUZZLE_CANDIDATE_LIMIT}
   `;
 }

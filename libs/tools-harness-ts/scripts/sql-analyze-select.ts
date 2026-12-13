@@ -67,7 +67,49 @@ export function directKeys(
   if (relation === undefined) return [];
   const columns = asArray(select.columns);
   if (columns.length === 1 && isStar(columns[0])) return relation.uniqueKeys;
-  return keysFromOutputs(relation, outputNames(columns));
+  const outputs = outputNames(columns);
+  return withGroupedKey(select, keysFromOutputs(relation, outputs), outputs);
+}
+
+function withGroupedKey(
+  select: Node,
+  keys: readonly (readonly string[])[],
+  outputs: ReadonlyMap<string, string>
+): readonly (readonly string[])[] {
+  const grouped = groupedKey(select, outputs);
+  if (grouped === null) return keys;
+  return [...keys, grouped];
+}
+
+function groupedKey(
+  select: Node,
+  outputs: ReadonlyMap<string, string>
+): readonly string[] | null {
+  const columns = groupColumns(select);
+  if (columns.length === 0) return null;
+  const key: string[] = [];
+  for (const column of columns) {
+    const name = groupedOutput(column, outputs);
+    if (name === null) return null;
+    key.push(name);
+  }
+  return key;
+}
+
+function groupColumns(select: Node): unknown[] {
+  const group = select.groupby;
+  if (!isNode(group)) return asArray(group);
+  return asArray(group.columns);
+}
+
+function groupedOutput(
+  column: unknown,
+  outputs: ReadonlyMap<string, string>
+): string | null {
+  if (!isNode(column)) return null;
+  const ref = columnRef(column);
+  if (ref === null) return null;
+  return outputs.get(ref.name) ?? null;
 }
 
 function outputNames(columns: readonly unknown[]): Map<string, string> {
