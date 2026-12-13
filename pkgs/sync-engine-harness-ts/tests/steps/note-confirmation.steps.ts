@@ -1,6 +1,7 @@
 import {
   connect,
   nudge,
+  online,
 } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import {
   auth,
@@ -50,6 +51,8 @@ When('{device} signs back in', async (w, device: Device) => {
   const person = await ensureDevice(w, device);
   await w.s.apply(resumeNetwork, person, 'sync');
   await w.s.apply(connect, person);
+  // A sign-in needs the platform online: queries stay unsent while it is not.
+  await w.s.apply(online, person, true);
   await w.s.apply(nudge, person).catch(() => undefined);
   await w.s.advanceTime(5_000);
   await w.s.apply(restart, person, { preserveLocalDb: true });

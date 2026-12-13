@@ -232,13 +232,6 @@ When(
   }
 );
 
-When(
-  '{actor} lowers the feed rating offset by {int} step(s)',
-  async (w, actor: Actor, steps: number) => {
-    await w.s.apply(lowerPuzzleFeedOffset, actor, steps);
-  }
-);
-
 Given(
   '{actor} has raised the unsaved feed rating offset by {int} step(s)',
   async (w, actor: Actor, steps: number) => {
@@ -323,13 +316,6 @@ When(
   '{actor} raises the custom feed target by {int} step(s)',
   async (w, actor: Actor, steps: number) => {
     await w.s.apply(raisePuzzleFeedCustomTarget, actor, steps);
-  }
-);
-
-When(
-  '{actor} lowers the custom feed target by {int} step(s)',
-  async (w, actor: Actor, steps: number) => {
-    await w.s.apply(lowerPuzzleFeedCustomTarget, actor, steps);
   }
 );
 

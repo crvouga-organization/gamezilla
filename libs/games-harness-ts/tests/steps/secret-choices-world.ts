@@ -10,6 +10,7 @@ import {
   secretChoiceOnScreen,
 } from '@libs/game-session-harness-ts/game-session-secret-choice';
 import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-setup-reach';
+import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { restoreActorConnection } from '@libs/harness-ts/actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
@@ -193,6 +194,17 @@ export async function backOnline(
     maxMs: SHOWN_WITHIN_MS,
   });
   await rememberGameSession(w);
+}
+
+/** An offline guest's device is read-only, so nothing they do there is sent. */
+export async function seesPlayWaiting(
+  w: HarnessWorld,
+  actor: string
+): Promise<void> {
+  await w.s.until((s) => deviceControlStatus(s, actor), {
+    pred: (status) => status === 'offline',
+    maxMs: SHOWN_WITHIN_MS,
+  });
 }
 
 export async function gameShownToOthers(

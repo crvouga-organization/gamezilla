@@ -120,6 +120,8 @@ function notBehindEarlierOperation() {
   )`;
 }
 
+// The due rows are narrowed first: the serial-order probe then runs once per
+// due operation, not once per operation ever accepted.
 export async function claimDueOperations(
   db: SqlClient,
   claim: {
@@ -137,10 +139,14 @@ export async function claimDueOperations(
           lease_until = ${iso(claim.nowMs + claim.leaseMs)},
           attempts = attempts + 1, updated_at = ${nowIso}
       WHERE id IN (
-        SELECT o.id FROM sync_engine_operations o
-        WHERE o.deleted_at IS NULL
-          AND ${eligible(nowIso)}
-          AND ${notBehindEarlierOperation()}
+        WITH due AS (
+          SELECT o.id, o.serial_key, o.accepted_at
+          FROM sync_engine_operations o
+          WHERE o.deleted_at IS NULL
+            AND ${eligible(nowIso)}
+        )
+        SELECT o.id FROM due o
+        WHERE ${notBehindEarlierOperation()}
         ORDER BY o.accepted_at ASC, o.id ASC
         LIMIT ${claim.limit}
       )

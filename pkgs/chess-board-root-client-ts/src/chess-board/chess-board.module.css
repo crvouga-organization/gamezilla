@@ -206,6 +206,8 @@
 .coords {
   font-family: var(--ui-font-sans);
   font-weight: var(--ui-font-weight-semibold);
+  /* Small boards otherwise round glyph metrics past the edge of the cell. */
+  text-rendering: geometricPrecision;
 }
 
 .coords text[data-ink="on-light"] {

@@ -193,23 +193,33 @@ type Estimator = (
   kidValue: KidValue
 ) => number | null;
 
-function flowNodesChildrenFirst(root: Element): FlowNode[] {
+type Known = Map<Element, number | null>;
+
+/** Subtree sizes already estimated in one layout pass. */
+type Estimates = { readonly widths: Known; readonly heights: Known };
+
+function flowNodesChildrenFirst(root: Element, known: Known): FlowNode[] {
   const nodes: FlowNode[] = [];
   drainBounded([root], (el) => {
     const kids = flowKids(el);
     nodes.push({ el, kids });
-    return kids;
+    return kids.filter((kid) => !known.has(kid));
   });
   return nodes.reverse();
 }
 
-function estimateSubtree(root: Element, estimator: Estimator): number | null {
-  const values = new Map<Element, number | null>();
-  const kidValue: KidValue = (kid) => values.get(kid) ?? null;
-  for (const { el, kids } of flowNodesChildrenFirst(root)) {
-    values.set(el, estimator(el, kids, kidValue));
+function estimateSubtree(
+  root: Element,
+  estimator: Estimator,
+  known: Known
+): number | null {
+  if (!known.has(root)) {
+    const kidValue: KidValue = (kid) => known.get(kid) ?? null;
+    for (const { el, kids } of flowNodesChildrenFirst(root, known)) {
+      known.set(el, estimator(el, kids, kidValue));
+    }
   }
-  return values.get(root) ?? null;
+  return known.get(root) ?? null;
 }
 
 function sumOrNull(
@@ -272,12 +282,12 @@ function heightEstimate(
   return sumOrNull(kids.map(kidHeight), gapTotal(el, kids.length));
 }
 
-function estimateFlowWidth(el: Element): number | null {
-  return estimateSubtree(el, widthEstimate);
+function estimateFlowWidth(el: Element, known: Estimates): number | null {
+  return estimateSubtree(el, widthEstimate, known.widths);
 }
 
-function estimateFlowHeight(el: Element): number | null {
-  return estimateSubtree(el, heightEstimate);
+function estimateFlowHeight(el: Element, known: Estimates): number | null {
+  return estimateSubtree(el, heightEstimate, known.heights);
 }
 
 function distribute(
@@ -365,14 +375,15 @@ function rowStep(
 function placeRow(
   el: Element,
   box: ElementLayout,
-  kids: readonly Element[]
+  kids: readonly Element[],
+  known: Estimates
 ): LayoutTask[] {
   const gap = gapPx(el);
   const flow = kids.filter((k) => !isAbsolute(k));
   const abs = kids.filter((k) => isAbsolute(k));
   const widths = distribute(
     box.width,
-    flow.map((k) => estimateFlowWidth(k)),
+    flow.map((k) => estimateFlowWidth(k, known)),
     gap
   );
   const { start, step } = rowStep(el, box, widths, gap);
@@ -380,7 +391,8 @@ function placeRow(
   let x = start;
   for (const [index, child] of flow.entries()) {
     const w = widths[index] ?? box.width;
-    const h = estimateFlowHeight(child) ?? hintSize(child).h ?? box.height;
+    const h =
+      estimateFlowHeight(child, known) ?? hintSize(child).h ?? box.height;
     const y = box.y + Math.max(0, (box.height - h) / 2);
     tasks.push({ el: child, box: { x, y, width: w, height: h } });
     x += w + step;
@@ -392,21 +404,22 @@ function placeRow(
 function placeColumn(
   el: Element,
   box: ElementLayout,
-  kids: readonly Element[]
+  kids: readonly Element[],
+  known: Estimates
 ): LayoutTask[] {
   const gap = gapPx(el);
   const flow = kids.filter((k) => !isAbsolute(k));
   const abs = kids.filter((k) => isAbsolute(k));
   const heights = distribute(
     box.height,
-    flow.map((k) => estimateFlowHeight(k)),
+    flow.map((k) => estimateFlowHeight(k, known)),
     gap
   );
   const tasks: LayoutTask[] = [];
   let y = box.y;
   for (const [index, child] of flow.entries()) {
     const h = heights[index] ?? 0;
-    const hintW = estimateFlowWidth(child);
+    const hintW = estimateFlowWidth(child, known);
     const fitted = hintW === null ? box.width : Math.min(hintW, box.width);
     tasks.push({
       el: child,
@@ -423,18 +436,19 @@ function placeColumn(
   return tasks;
 }
 
-function placeChildren(task: LayoutTask): LayoutTask[] {
+function placeChildren(task: LayoutTask, known: Estimates): LayoutTask[] {
   const kids = flowChildren(task.el);
   if (kids.length === 0) return [];
   return isFlexRow(task.el)
-    ? placeRow(task.el, task.box, kids)
-    : placeColumn(task.el, task.box, kids);
+    ? placeRow(task.el, task.box, kids, known)
+    : placeColumn(task.el, task.box, kids, known);
 }
 
 function layoutSubtree(root: LayoutTask): void {
+  const known: Estimates = { widths: new Map(), heights: new Map() };
   drainBounded([root], (task) => {
     installElementLayout(task.el, task.box);
-    return placeChildren(task);
+    return placeChildren(task, known);
   });
 }
 

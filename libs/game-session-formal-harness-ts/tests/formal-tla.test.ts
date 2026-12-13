@@ -8,7 +8,10 @@ import {
   texts,
 } from '@libs/game-session-formal-harness-ts/formal-json';
 import { TLA_DIR } from '@libs/game-session-formal-harness-ts/paths';
-import { runTlc } from '@libs/game-session-formal-harness-ts/tlc';
+import {
+  runTlc,
+  TLC_TIMEOUT_MS,
+} from '@libs/game-session-formal-harness-ts/tlc';
 
 const manifestJson: unknown = JSON.parse(
   readFileSync(join(TLA_DIR, 'manifest.json'), 'utf8')
@@ -131,24 +134,28 @@ function everyGuardHasMutant(): void {
 
 function registerModelChecks(): void {
   for (const check of checks) {
-    test(`${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`, () => {
-      const result = runTlc(
-        check.config,
-        check.expectation === 'pass' ? 'auto' : '1'
-      );
-      if ('error' in result) throw new Error(result.error);
-      const tail = result.output.slice(-2000);
-      if (check.expectation === 'pass') {
-        expect(result.status, tail).toBe(0);
-        expect(result.output, tail).toContain(
-          'Model checking completed. No error has been found.'
+    test(
+      `${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`,
+      () => {
+        const result = runTlc(
+          check.config,
+          check.expectation === 'pass' ? 'auto' : '1'
         );
-        expect(result.distinctStates ?? 0, tail).toBeGreaterThan(1000);
-        return;
-      }
-      expect(result.status, tail).not.toBe(0);
-      expect(result.output, tail).toContain(check.violationMessage);
-    }, 300_000);
+        if ('error' in result) throw new Error(result.error);
+        const tail = result.output.slice(-2000);
+        if (check.expectation === 'pass') {
+          expect(result.status, tail).toBe(0);
+          expect(result.output, tail).toContain(
+            'Model checking completed. No error has been found.'
+          );
+          expect(result.distinctStates ?? 0, tail).toBeGreaterThan(1000);
+          return;
+        }
+        expect(result.status, tail).not.toBe(0);
+        expect(result.output, tail).toContain(check.violationMessage);
+      },
+      TLC_TIMEOUT_MS
+    );
   }
 }
 
