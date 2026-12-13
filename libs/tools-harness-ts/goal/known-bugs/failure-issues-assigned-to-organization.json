@@ -1,0 +1,4 @@
+{
+  "summary": "CI and SLO failure issues defaulted their assignee to the repository owner. Once an organization owned the repository, `gh issue create` filed the issue and then failed, so Health reconcile and verdict went red and only the first failing objective was queued. Fixed: issues are assigned only when CI_TRIAGE_OWNER names a user.",
+  "regressionTest": "libs/tools-harness-ts/scripts/ci-failure-issues.test.ts"
+}

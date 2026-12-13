@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER || github.repository_owner }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         with:
           script: |
             const run = context.payload.workflow_run;
@@ -84,4 +84,5 @@ jobs:
             if (!labels.some(entry => entry.name === label)) {
               await github.rest.issues.createLabel({...repo, name: label, color: 'b60205', description: 'A workflow failed on main; the factory repairs it'});
             }
-            await github.rest.issues.create({...repo, title, body: report, labels: [label], assignees: [process.env.CI_TRIAGE_OWNER]});
+            const owner = process.env.CI_TRIAGE_OWNER;
+            await github.rest.issues.create({...repo, title, body: report, labels: [label], ...(owner ? {assignees: [owner]} : {})});
