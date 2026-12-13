@@ -46,6 +46,7 @@
     "dev:harness": "bun run own -- turbo run @apps/harness-ts#dev --",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
+    "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
     "fmt": "turbo run //#fmt:biome //#fmt:empty-dirs //#fmt:package-json --continue --env-mode=loose",
     "fmt:biome": "biome format --write .",
     "fmt:empty-dirs": "bun run libs/tools-harness-ts/scripts/remove-empty-dirs.ts",
@@ -68,8 +69,7 @@
     "infra:fleet": "SECRETS_ENV=shared bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/infra-server-ts#apply:fleet",
     "infra:map": "turbo run @libs/infra-shared-ts#generate:infra-map --",
     "inspect": "SECRETS_ENV=prd bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run //#task:inspect --",
-    "setup:full": "bun run apps/product-ts/src/ensure-ffmpeg.ts && bun run generate",
-    "postinstall": "if [ \"$WORKSPACE_RUNTIME_INSTALL\" = 1 ]; then bun run generate:runtime; else bun run setup:full; fi",
+    "postinstall": "bun run generate",
     "install-system": "turbo run //#task:install-system --",
     "kill": "turbo run //#task:kill --",
     "lint": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts lint @libs/tools-harness-ts#verify:root-lint",
@@ -118,6 +118,7 @@
     "task:deps:unused": "knip --include-entry-exports --include exports,types,files,cycles --reporter json --no-exit-code --no-config-hints --output-file .cache/architecture/unused.json",
     "task:fc": "bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run libs/tools-harness-ts/scripts/verify-local.ts",
     "task:feedback": "bun run pkgs/feedback-server-ts/scripts/reports.ts",
+    "task:ffmpeg:install": "bun run apps/product-ts/src/ensure-ffmpeg.ts",
     "task:gc": "bun run libs/tools-harness-ts/scripts/kill-dev-stack.ts --gc",
     "task:gh": "bun run libs/tools-harness-ts/scripts/open-actions.ts",
     "task:git:hygiene": "bun run libs/tools-harness-ts/scripts/git-hygiene.ts",
@@ -315,7 +316,6 @@
     "ffmpeg-static"
   ],
   "patchedDependencies": {
-    "ffmpeg-static@5.3.0": "patches/ffmpeg-static@5.3.0.patch",
     "vitefu@1.1.3": "patches/vitefu@1.1.3.patch"
   }
 }

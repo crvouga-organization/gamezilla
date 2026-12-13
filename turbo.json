@@ -1756,6 +1756,10 @@
     "//#task:coach:generate": {
       "cache": false
     },
+    "//#task:ffmpeg:install": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "//#task:gc": {
       "cache": false,
       "passThroughEnv": ["*"]
