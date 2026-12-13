@@ -1,41 +1,27 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useOptionalSoundsPreference } from '@pkgs/sounds-client-ts/solid';
-import {
-  MonitorIcon,
-  MoonIcon,
-  SunIcon,
-  Volume2Icon,
-  VolumeXIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+import { MonitorIcon, MoonIcon, SunIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
 import { useThemePreference } from '@pkgs/ui-root-client-ts/theme-context';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
+import { useSoundsControlState } from '../private-sounds';
 
-export function useThemeMenuAction(
-  dataSet?: ComponentDataSet
-): Accessor<OverflowMenuAction> {
+function useThemeMenuAction(): Accessor<Option> {
   const { t } = useLingui();
   const { colorScheme, setPreference } = useThemePreference();
   return createMemo(() => {
     const isLight = colorScheme() === 'light';
     return {
-      id: 'theme',
+      task: isLight ? 'dark' : 'light',
       label: isLight ? t`Switch to dark mode` : t`Switch to light mode`,
-      icon: isLight ? MoonIcon : SunIcon,
-      onClick: () => setPreference(isLight ? 'dark' : 'light'),
-      dataSet: { testid: 'global-menu-theme', ...dataSet },
+      run: () => setPreference(isLight ? 'dark' : 'light'),
+      dataSet: { testid: 'global-menu-theme' },
     };
   });
 }
 
-/**
- * `ThemeCommands` -- registers appearance commands with the command palette
- * while keeping theme choices encapsulated in the design system.
- */
-export function ThemeCommands(): JSX.Element {
+function ThemeCommands(): JSX.Element {
   const { t } = useLingui();
   const { preference, setPreference } = useThemePreference();
   useRegisterCommands(() => [
@@ -70,37 +56,23 @@ export function ThemeCommands(): JSX.Element {
   return null;
 }
 
-function useSoundsCommandState() {
-  const provided = useOptionalSoundsPreference();
-  if (provided !== undefined) return provided;
-  const [muted, setMuted] = createSignal(false);
-  return { muted, setMuted };
-}
-
-export function useSoundMenuAction(
-  dataSet?: ComponentDataSet
-): Accessor<OverflowMenuAction> {
+function useSoundMenuAction(): Accessor<Option> {
   const { t } = useLingui();
-  const prefs = useSoundsCommandState();
+  const prefs = useSoundsControlState();
   return createMemo(() => {
     const muted = prefs.muted();
     return {
-      id: 'sound',
+      task: muted ? 'unmute' : 'mute',
       label: muted ? t`Unmute sound effects` : t`Mute sound effects`,
-      icon: muted ? VolumeXIcon : Volume2Icon,
-      onClick: () => prefs.setMuted(!muted),
-      dataSet: { testid: 'global-menu-sound', ...dataSet },
+      run: () => prefs.setMuted(!muted),
+      dataSet: { testid: 'global-menu-sound' },
     };
   });
 }
 
-/**
- * Registers sound mute and unmute commands with the command palette
- * while keeping sound state encapsulated inside the design system.
- */
-export function SoundCommands(): JSX.Element {
+function SoundCommands(): JSX.Element {
   const { t } = useLingui();
-  const prefs = useSoundsCommandState();
+  const prefs = useSoundsControlState();
   useRegisterCommands(() => [
     {
       id: 'toggle-sound-effects',
@@ -117,11 +89,17 @@ export function SoundCommands(): JSX.Element {
 /**
  * Registers theme and sound preference commands with the command palette.
  */
-export function DesignSystemCommands(): JSX.Element {
+export function DeviceTasks(): JSX.Element {
   return (
     <>
       <ThemeCommands />
       <SoundCommands />
     </>
   );
+}
+
+export function usePreferenceTasks(): Accessor<readonly Option[]> {
+  const appearance = useThemeMenuAction();
+  const sounds = useSoundMenuAction();
+  return () => [appearance(), sounds()];
 }

@@ -5,13 +5,22 @@ import {
 } from '@pkgs/ui-root-shared-ts/component-id';
 import { dynamic, type JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, For, Show } from 'solid-js';
+import {
+  createContext,
+  createMemo,
+  dynamicComponent,
+  For,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import {
   useAppFrameBreadcrumbs,
   useAppFrameGlobalTrailing,
   useAppFrameLiveSpace,
   useAppFrameScreenTitleId,
   usePublishDockedPill,
+  usePublishLiveSpace,
 } from '../app-frame-chrome/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -19,6 +28,7 @@ import { Maximize2Icon } from '../icons';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { BreadcrumbPills } from '../screen-breadcrumb-trail/pills';
 import { useUiCue } from '../theme-context/index';
+import { useLayoutMode } from '../use-layout-mode';
 import styles from './bar-surface.module.css';
 
 export type BarProps = {
@@ -96,7 +106,7 @@ function trailKey(breadcrumbs: readonly ScreenBaseBreadcrumb[]): string {
 
 function NavItem(props: { item: AppNavItem }): JSX.Element {
   const cue = useUiCue();
-  const Art = dynamic(() => props.item.icon);
+  const Art = dynamicComponent(() => props.item.icon);
   return (
     <SdkButton
       type="button"
@@ -280,5 +290,34 @@ function LiveSpacePillButton(props: LiveSpacePillProps): JSX.Element {
         <Maximize2Icon size={iconPixels(20)} tone="inherit" />
       </span>
     </button>
+  );
+}
+
+import { activityLocation } from '../layout-props';
+
+export const ApplicationNavigation = createContext<'workspace' | 'application'>(
+  'workspace'
+);
+
+export function useActivityLocation() {
+  const host = useContext(ApplicationNavigation);
+  const mode = useLayoutMode();
+  return () => activityLocation(host, mode());
+}
+
+function PublishedActivity(props: { content: JSX.Element }): JSX.Element {
+  usePublishLiveSpace(untrack(() => props.content));
+  return null;
+}
+
+/** Publish one live control to the active navigation landmark. */
+export function LiveActivityHost(props: {
+  control: (placement: 'bar' | 'dock') => JSX.Element;
+}): JSX.Element {
+  const location = useActivityLocation();
+  return (
+    <Show when={location() === 'bar'} fallback={props.control('dock')}>
+      <PublishedActivity content={props.control('bar')} />
+    </Show>
   );
 }

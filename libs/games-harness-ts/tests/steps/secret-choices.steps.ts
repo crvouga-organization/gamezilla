@@ -5,7 +5,11 @@ import { recordedLine } from '@libs/game-session-harness-ts/played-rules';
 import { restoreNetwork } from '@libs/harness-ts/actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import { cutConnection } from '@libs/harness-ts/platform';
-import { current, toldOf } from './game-session-set-up-world';
+import {
+  current,
+  expectConnectionNeeded,
+  toldOf,
+} from './game-session-set-up-world';
 import { before, turnGameOf } from './game-world';
 import {
   followKnownLine,
@@ -96,7 +100,8 @@ Given(
   async (w, actor: string) => {
     await cutConnection(w, actor);
     await makeOwnSecretChoice(w, actor);
-    await toldOf(w, actor, 'connection needed');
+    await expectConnectionNeeded(w, actor);
+    expect(await w.s.read(ownGameSessionSecretChoiceShown, actor)).toBeNull();
     await backOnline(w, actor);
   }
 );

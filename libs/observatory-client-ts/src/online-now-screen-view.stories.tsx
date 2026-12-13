@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   face,
@@ -144,7 +143,7 @@ export const Denied: Story = {
   args: {
     entries: undefined,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: { testid: 'observatory-denied', reason: 'not_granted' },
     },

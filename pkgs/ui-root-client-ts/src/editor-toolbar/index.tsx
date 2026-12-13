@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { redo, undo } from 'prosemirror-history';
 import type { Command } from 'prosemirror-state';
-import { For } from 'solid-js';
+import { dynamicComponent, For } from 'solid-js';
 import { editorFormats } from '../editor-commands';
 import { IconButton } from '../icon-button/index';
 import {
@@ -62,7 +62,9 @@ function FormatButtons(props: {
   return (
     <For each={editorFormats}>
       {(format, index) => {
-        const FormatIcon = dynamic(() => formatIcons[index()] ?? CodeIcon);
+        const FormatIcon = dynamicComponent(
+          () => formatIcons[index()] ?? CodeIcon
+        );
         return (
           <ToolbarButton
             label={format.label}

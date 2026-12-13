@@ -14,9 +14,9 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/space-types';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 type Viewpoint = 'host' | 'guest';
@@ -87,23 +87,21 @@ function mount(input: {
   const time = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: input.width ?? 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <SpaceScreenChromeValueProvider value={chrome(input)}>
-            <SpaceScreenFrame>
-              <SpaceHomeScreenView
-                games={GAMES}
-                can={{
-                  chooseGame: input.role === 'host',
-                  setUpGame: input.role === 'host',
-                  managePeople: input.role === 'host',
-                }}
-                onSelectGame={input.onSelectGame ?? noop}
-              />
-            </SpaceScreenFrame>
-          </SpaceScreenChromeValueProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: input.width ?? 390, height: 844 }}>
+        <SpaceScreenChromeValueProvider value={chrome(input)}>
+          <SpaceScreenFrame>
+            <SpaceHomeScreenView
+              games={GAMES}
+              can={{
+                chooseGame: input.role === 'host',
+                setUpGame: input.role === 'host',
+                managePeople: input.role === 'host',
+              }}
+              onSelectGame={input.onSelectGame ?? noop}
+            />
+          </SpaceScreenFrame>
+        </SpaceScreenChromeValueProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return container;
@@ -275,11 +273,14 @@ test('each registered game becomes one launcher tile with its harness handle', (
   expect(spaceLauncherGames(GAMES).map((game) => game.testId)).toEqual(
     GAMES.map((game) => Handles.gameMenu(game.id))
   );
-  expect(() =>
-    spaceLauncherGames([
-      { id: 'x', title: 'X', bots: false, motif: 'not-a-motif' },
-    ])
-  ).toThrow('x: "not-a-motif" is not a game tile motif');
+  expect(spaceLauncherGames([{ id: 'x', title: 'X', bots: false }])).toEqual([
+    {
+      key: 'x',
+      name: 'X',
+      players: { counts: [1], bots: false },
+      testId: Handles.gameMenu('x'),
+    },
+  ]);
 });
 
 test('a game with several modes is one tile that opens its own mode', () => {
@@ -288,7 +289,6 @@ test('a game with several modes is one tile that opens its own mode', () => {
     title: `Trails ${name}`,
     players,
     bots: true,
-    motif: 'trails',
     family: 'trails',
     mode: { game: 'Trails' },
   });
@@ -298,7 +298,6 @@ test('a game with several modes is one tile that opens its own mode', () => {
       title: 'Draughts',
       players: 2,
       bots: true,
-      motif: 'checkered',
     },
     mode('trails', 2, 'Duel'),
     mode('trails-4', 4, 'Quad'),

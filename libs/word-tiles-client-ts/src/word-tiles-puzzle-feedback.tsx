@@ -1,18 +1,21 @@
 import type { Relay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { WordProspect } from '@pkgs/game-board-ui-client-ts/letters';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import { Show } from 'solid-js';
-import { NO_BREAK_SPACE, WordTilesPreviewPanel } from './word-tiles-panels';
+import { WordTilesPreviewPanel } from './word-tiles-panels';
 import type { WordTilesPreview } from './word-tiles-preview';
 
 function HeldLine() {
-  return <Narrative purpose="annotation">{NO_BREAK_SPACE}</Narrative>;
+  return <WordProspect state="waiting" />;
 }
 
 function sentence(message: string): string {
@@ -34,7 +37,7 @@ export function PuzzlePlacementFeedback(props: {
     <Show
       when={props.hasPlacement && !props.preview.playable}
       fallback={
-        <StackVertical gap="none">
+        <Section purpose="unit">
           <WordTilesPreviewPanel
             preview={props.preview}
             testId="word-tiles-puzzle"
@@ -55,10 +58,10 @@ export function PuzzlePlacementFeedback(props: {
               />
             )}
           </Show>
-        </StackVertical>
+        </Section>
       }
     >
-      <StackVertical gap="none">
+      <Section purpose="unit">
         <Narrative
           purpose="objective"
           update="urgent"
@@ -67,10 +70,10 @@ export function PuzzlePlacementFeedback(props: {
           <Phrase purpose="instruction" meaning="failure">
             {sentence(props.preview.message)}
           </Phrase>{' '}
-          <VisuallyHidden>{t`Recall tiles to try another word. Your rack is kept.`}</VisuallyHidden>
+          <Supplement purpose="instruction">{t`Recall tiles to try another word. Your rack is kept.`}</Supplement>
         </Narrative>
         <HeldLine />
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -78,13 +81,13 @@ export function PuzzlePlacementFeedback(props: {
 /** Returning to the library leaves the existing attempt intact. */
 export function UnreadablePuzzle(props: { onReturnToLibrary: () => void }) {
   return (
-    <StackVertical gap="sm" padding="lg" width="full" maxWidth="prose">
+    <Section purpose="playNotice">
       <Alert severity="error">
         <Narrative purpose="instruction">{t`This puzzle cannot be opened.`}</Narrative>
         <Narrative purpose="body">{t`Choose another puzzle from the library. This attempt is kept.`}</Narrative>
         <Action label={t`Puzzle library`} run={props.onReturnToLibrary} />
       </Alert>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -118,7 +121,7 @@ function Projection(props: {
             fallback={t`This word reaches the ${props.target}-point target. Play it to finish.`}
           >
             {t`You need ${props.target - props.total} more points to reach ${props.target}.`}{' '}
-            <VisuallyHidden>{t`Try adding tiles or using a bonus square.`}</VisuallyHidden>
+            <Supplement purpose="instruction">{t`Try adding tiles or using a bonus square.`}</Supplement>
           </Show>
         }
       >

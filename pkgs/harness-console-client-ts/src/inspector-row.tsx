@@ -1,6 +1,8 @@
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 
@@ -11,21 +13,20 @@ export function InspectorRow(props: {
   readonly secondary?: boolean;
 }): JSX.Element {
   return (
-    <StackVertical>
-      <StackHorizontal align="center" gap="sm" paddingY="xs">
+    <Supplementary subject="attribute">
+      <Section purpose="property">
         {props.leading}
-        <StackHorizontal grow>
+        <Section purpose="propertyName">
           <Narrative
             purpose="command"
             meaning={props.secondary === true ? 'inactive' : undefined}
           >
             {props.label}
           </Narrative>
-        </StackHorizontal>
+        </Section>
         {props.trailing}
-      </StackHorizontal>
-      <Divider />
-    </StackVertical>
+      </Section>
+    </Supplementary>
   );
 }
 
@@ -34,9 +35,9 @@ export function InspectorSection(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="xs">
+    <Section purpose="sequence">
       <Narrative purpose="detail">{props.title}</Narrative>
-      <StackVertical>{props.children}</StackVertical>
-    </StackVertical>
+      <Section purpose="unit">{props.children}</Section>
+    </Section>
   );
 }

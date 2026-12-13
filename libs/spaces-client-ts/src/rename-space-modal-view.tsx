@@ -1,10 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -43,7 +42,7 @@ export function RenameSpaceModalView(
       cancelDataSet={{ testid: Handles.spaceRenameCancel }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
     >
-      <StackVertical gap="sm">
+      <Section purpose="rename">
         <Field
           meaning="proper-name"
           label={<Trans>Space name</Trans>}
@@ -76,7 +75,7 @@ export function RenameSpaceModalView(
             <Trans>That name isn't allowed. Try a different one.</Trans>
           </Narrative>
         </Show>
-      </StackVertical>
+      </Section>
     </Change>
   );
 }

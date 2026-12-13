@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { SpaceFeedEvent } from '@libs/spaces-shared-ts/space-feed';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup } from '@solidjs/testing-library';
 import {
   type SpaceFeedLine,
@@ -26,7 +27,7 @@ function words(event: SpaceFeedEvent, actorId: string | null = null) {
       line = describe({ id: '1:0', seq: 1, at: null, actorId, event });
       return line.text;
     };
-    return <p>{told()}</p>;
+    return <Observation>{told()}</Observation>;
   };
   renderWithI18n(() => <Probe />);
   if (line === undefined) throw new Error('nothing was told');
@@ -74,5 +75,5 @@ test('how a game ends decides what is said and how important it looks', () => {
   expect(ended(['alice']).text).toBe('Alice won the game');
   expect(ended([], true).text).toBe('The game ended in a draw');
   expect(ended(['alice', 'bob']).text).toBe('The game ended');
-  expect(words({ kind: 'game-cancelled' }).pill).toBe('game');
+  expect(words({ kind: 'game-cancelled' }).event).toBe('cancelled');
 });

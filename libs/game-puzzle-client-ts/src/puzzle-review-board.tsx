@@ -1,13 +1,9 @@
-import { puzzleNavIntentFromKey } from '@libs/game-puzzle-shared-ts/puzzle-nav';
-import { puzzleSwipeHandlers } from '@libs/game-puzzle-shared-ts/puzzle-swipe-handlers';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
-import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-import { dynamic, type JSX } from '@solidjs/web';
-import { createMemo, onCleanup, Show } from 'solid-js';
+import { StudyPosition } from '@pkgs/game-coach-client-ts/review';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { createMemo, dynamicComponent, onCleanup, Show } from 'solid-js';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
 import { PuzzleMoveHistory } from './puzzle-move-history';
@@ -25,18 +21,16 @@ const ignoreAction = (): void => {};
 
 function ReviewBoardSurface(props: {
   model: PuzzleReviewBoardModel;
-  size: number;
 }): JSX.Element {
   const { client } = usePuzzleGame();
-  const Board = dynamic(() => client.Board);
+  const Board = dynamicComponent(() => client.Board);
   const model = props.model;
   return (
     <Show when={model.ready()} fallback={<Loading scope="page" />}>
       <Board
-        onBrowse={client.directBoard ? model.onNavigate : undefined}
+        onBrowse={client.supportsMoveBrowsing ? model.onNavigate : undefined}
         mode="review"
         testId="chess-puzzle-review-board"
-        size={props.size}
         position={model.displayPosition()}
         orientation={model.orientation()}
         interactive={false}
@@ -45,8 +39,7 @@ function ReviewBoardSurface(props: {
         committed={[]}
         commitment={null}
         syncKey={model.solveIdx()}
-        animated={model.animated()}
-        moveMs={null}
+        progression={model.progression()}
         marks={NO_MARKS}
         suggestions={[]}
         onAction={ignoreAction}
@@ -61,7 +54,7 @@ type ReviewedPuzzle = { readonly fen: string; readonly moves: string };
 export function PuzzleReviewBoard(props: {
   fen: string;
   moves: string;
-  cursor: PuzzleReviewCursor;
+  reviewCursor: PuzzleReviewCursor;
 }): JSX.Element {
   const puzzle = createMemo(
     (): ReviewedPuzzle => ({ fen: props.fen, moves: props.moves }),
@@ -69,7 +62,9 @@ export function PuzzleReviewBoard(props: {
   );
   return (
     <Show when={puzzle()} keyed>
-      {(reviewed) => <PuzzleReview puzzle={reviewed} cursor={props.cursor} />}
+      {(reviewed) => (
+        <PuzzleReview puzzle={reviewed} reviewCursor={props.reviewCursor} />
+      )}
     </Show>
   );
 }
@@ -96,7 +91,7 @@ function ReviewFooter(props: {
       <PuzzleReviewTest
         solveIdx={model.solveIdx}
         lastSolveIdx={model.lastSolveIdx}
-        animated={model.animated}
+        animated={() => model.progression() === 'step'}
         notation={writing.notation}
         displayPosition={model.displayPosition}
       />
@@ -106,10 +101,10 @@ function ReviewFooter(props: {
 
 function PuzzleReview(props: {
   puzzle: ReviewedPuzzle;
-  cursor: PuzzleReviewCursor;
+  reviewCursor: PuzzleReviewCursor;
 }): JSX.Element {
   const { fen, moves } = props.puzzle;
-  const model = usePuzzleReviewBoard(fen, moves, props.cursor);
+  const model = usePuzzleReviewBoard(fen, moves, props.reviewCursor);
   const writing = usePuzzleMoveWriting();
   onCleanup(
     registerFeedbackContext({
@@ -120,35 +115,22 @@ function PuzzleReview(props: {
         displayPosition: model.displayPosition(),
         solveIndex: model.solveIdx(),
         orientation: model.orientation(),
-        animated: model.animated(),
+        animated: model.progression() === 'step',
         notation: writing.notation(),
       }),
     })
   );
 
-  useDocumentShortcuts({
-    enabled: model.ready,
-    onKeyDown: (ev) => {
-      if (ev.metaKey || ev.ctrlKey || ev.altKey) return undefined;
-      const intent = puzzleNavIntentFromKey(ev.key);
-      if (intent === null) return undefined;
-      model.onNavigate(intent);
-      return true;
-    },
-  });
-
   const { client } = usePuzzleGame();
-  const swipe = client.directBoard
-    ? undefined
-    : puzzleSwipeHandlers(model.onNavigate);
   return (
-    <BoardFit
-      height="bounded"
+    <StudyPosition
+      ready={model.ready()}
+      supportsMoveBrowsing={client.supportsMoveBrowsing === true}
+      onNavigate={model.onNavigate}
       testId={Handles.chessPuzzleBoardFrame}
-      pointer={swipe}
-      footer={<ReviewFooter model={model} writing={writing} />}
+      moves={<ReviewFooter model={model} writing={writing} />}
     >
-      {(size) => <ReviewBoardSurface model={model} size={size()} />}
-    </BoardFit>
+      <ReviewBoardSurface model={model} />
+    </StudyPosition>
   );
 }

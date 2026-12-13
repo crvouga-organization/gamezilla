@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { ReturnToGame } from './index';
+import { ResumeGame } from './index';
 import Example from './return-to-game.example';
 
 const meta = {
   id: 'organisms-returntogame',
   title: 'Organisms/ReturnToGame',
-  component: ReturnToGame,
+  component: ResumeGame,
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

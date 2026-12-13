@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@pkgs/fs-server-ts": "workspace:*",
+    "@pkgs/tailwind-shared-ts": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

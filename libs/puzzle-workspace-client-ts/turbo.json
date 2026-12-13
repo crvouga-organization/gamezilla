@@ -6,11 +6,11 @@
       "dependsOn": [
         "@libs/game-puzzle-shared-ts#src",
         "@libs/moderation-client-ts#src",
-        "@libs/permissions-client-ts#src",
         "@libs/puzzle-draft-client-ts#src",
         "@libs/puzzle-publication-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

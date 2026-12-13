@@ -37,7 +37,9 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@pkgs/intl-format-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
@@ -61,6 +63,7 @@
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/space-ui-client-ts": "workspace:*",
     "@pkgs/ui-catalog-client-ts": "workspace:*",
+    "@pkgs/ui-evidence-server-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
@@ -71,7 +74,6 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/addon-mcp": "catalog:",
-    "@tailwindcss/vite": "catalog:",
     "@testing-library/user-event": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

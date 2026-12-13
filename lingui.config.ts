@@ -1,7 +1,7 @@
 import { defineConfig } from '@lingui/cli';
 import { formatter } from '@lingui/format-po';
 
-import { LINGUI_CATALOG_SOURCES } from './libs/tools-harness-ts/scripts/lingui-scope';
+import { LINGUI_CATALOG_SOURCES } from './libs/tools-harness-ts/catalog/lingui-scope';
 
 export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
   (dir) => `<rootDir>/${dir}`

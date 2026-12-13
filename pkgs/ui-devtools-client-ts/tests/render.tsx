@@ -1,22 +1,17 @@
-import { setupI18n } from '@lingui/core';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
 export function renderUi(ui: () => JSX.Element) {
   const harness = createHarnessClock();
-  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  const result = render(() => (
-    <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
-          {ui()}
-        </ThemeProvider>
-      </ClockProvider>
-    </I18nProvider>
+  const result = renderWithI18n(() => (
+    <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
+        {ui()}
+      </ThemeProvider>
+    </ClockProvider>
   ));
   return { ...result, clock: harness.clock, timers: harness.timers };
 }

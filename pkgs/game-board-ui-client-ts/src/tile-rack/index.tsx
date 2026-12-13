@@ -6,7 +6,7 @@ import {
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, For, Show } from 'solid-js';
+import { createEffect, createMemo, For, Show } from 'solid-js';
 import {
   bindWordPointers,
   type Contact,
@@ -44,16 +44,15 @@ export type TileRackProps = {
 export function TileRack(props: TileRackProps): JSX.Element {
   const cue = useUiCue();
   let rack: HTMLDivElement | undefined;
-  createEffect(
-    () => props.placement?.boardId,
-    (id) =>
-      rack && id ? bindRackDrag(rack, () => props.placement, cue) : undefined
+  const boardId = createMemo(() => props.placement?.boardId);
+  createEffect(boardId, (id) =>
+    rack && id ? bindRackDrag(rack, () => props.placement, cue) : undefined
   );
   return (
     <div class={styles['frame']}>
       <div
         ref={rack}
-        data-return-rack={props.placement?.boardId}
+        data-return-rack={boardId()}
         data-drag-enabled={String(props.placement !== undefined)}
         class={`${styles['rack']} ${paint['wordSurface']}`}
         role="group"

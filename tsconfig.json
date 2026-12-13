@@ -546,8 +546,6 @@
     "pkgs/ui-testing-bun-webview-harness-ts/src/**/*.tsx",
     "pkgs/secure-storage-web-client-ts/src/**/*.ts",
     "pkgs/secure-storage-web-client-ts/src/**/*.tsx",
-    "pkgs/assert-crash-browser-shared-ts/src/**/*.ts",
-    "pkgs/assert-crash-browser-shared-ts/src/**/*.tsx",
     "pkgs/tts-elevenlabs-server-ts/src/**/*.ts",
     "pkgs/tts-elevenlabs-shared-ts/src/**/*.ts",
     "pkgs/tts-elevenlabs-server-ts/src/**/*.tsx",

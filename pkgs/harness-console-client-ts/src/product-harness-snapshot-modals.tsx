@@ -1,4 +1,4 @@
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { useSnapshotChromeState } from './use-snapshot-chrome-state';
 

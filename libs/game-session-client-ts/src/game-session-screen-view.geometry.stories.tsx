@@ -1,6 +1,7 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
+import { FrameStory } from './game-frame-board.example';
 import {
   FRAME_OVER,
   FRAME_PLAYING,
@@ -39,14 +40,18 @@ const meta = {
   globals: { viewport: { value: 'phone', isRotated: false } },
   args: frameArgs(),
   render: (args) => (
-    <PlayFriendScreenView
-      {...args}
-      board={
-        <ConnectFourStoryBoard
-          moves={args.phase === 'completed' ? WON_MOVES : MID_GAME_MOVES}
-          winning={args.phase === 'completed' ? WON_LINE : undefined}
-        />
-      }
+    <FrameStory
+      session={args}
+      changes={{
+        get board() {
+          return (
+            <ConnectFourStoryBoard
+              moves={args.phase === 'completed' ? WON_MOVES : MID_GAME_MOVES}
+              winning={args.phase === 'completed' ? WON_LINE : undefined}
+            />
+          );
+        },
+      }}
     />
   ),
 } satisfies Meta<typeof PlayFriendScreenView>;

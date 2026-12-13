@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 

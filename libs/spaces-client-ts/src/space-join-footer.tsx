@@ -1,21 +1,30 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { SpaceJoinScreenViewProps } from './space-join-screen-view';
 
-function SpaceJoinButton(props: SpaceJoinScreenViewProps): JSX.Element {
+function SpaceJoinButton(props: {
+  readonly space: Pick<
+    SpaceJoinScreenViewProps,
+    'onJoin' | 'joinPending' | 'needsConnection' | 'joinDisabled'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const join = useOperation({
-    operation: () => props.onJoin(),
+    operation: () => props.space.onJoin(),
     labels: {
       get idle() {
-        if (props.joinPending) return t`Check if I'm in`;
-        return props.needsConnection ? t`Reconnect and join` : t`Join space`;
+        if (props.space.joinPending) return t`Check if I'm in`;
+        return props.space.needsConnection
+          ? t`Reconnect and join`
+          : t`Join space`;
       },
       get loading() {
         return t`Joining…`;
@@ -25,9 +34,9 @@ function SpaceJoinButton(props: SpaceJoinScreenViewProps): JSX.Element {
       },
     },
     get disabled() {
-      return props.joinDisabled;
+      return props.space.joinDisabled;
     },
-    successCue: 'space-joined',
+    outcome: 'space-joined',
   });
   return (
     <Action
@@ -38,41 +47,43 @@ function SpaceJoinButton(props: SpaceJoinScreenViewProps): JSX.Element {
   );
 }
 
-function JoinPromptFooter(props: SpaceJoinScreenViewProps): JSX.Element {
+function JoinPromptFooter(props: {
+  readonly space: SpaceJoinScreenViewProps;
+}): JSX.Element {
   return (
-    <StackHorizontal gap="sm">
+    <Section purpose="navigation">
       <Show
-        when={props.connection === 'host-offline'}
+        when={props.space.connection === 'host-offline'}
         fallback={
           <>
-            <Show when={props.joinPending || props.needsConnection}>
+            <Show when={props.space.joinPending || props.space.needsConnection}>
               <Action
                 scope="turn"
                 purpose="alternative"
                 label={<Trans>Back to Spaces</Trans>}
-                run={() => props.onBackToSpaces()}
+                run={() => props.space.onBackToSpaces()}
               />
             </Show>
-            <SpaceJoinButton {...props} />
+            <SpaceJoinButton space={props.space} />
           </>
         }
       >
-        <Show when={props.canLeave}>
+        <Show when={props.space.canLeave}>
           <Action
             scope="choice"
             purpose="alternative"
             label={<Trans>Leave space</Trans>}
             dataSet={{ testid: Handles.spaceLeave }}
-            run={() => props.onLeave()}
+            run={() => props.space.onLeave()}
           />
         </Show>
         <Action
           scope="choice"
           label={<Trans>Back to Spaces</Trans>}
-          run={() => props.onBackToSpaces()}
+          run={() => props.space.onBackToSpaces()}
         />
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -109,19 +120,22 @@ function SpaceJoinRetryButton(props: {
  * `SpaceRecoveryState` stands them right under the message they answer,
  * as on Stopped and Unreachable.
  */
-export function SpaceJoinRecoveryActions(
-  props: SpaceJoinScreenViewProps
-): JSX.Element {
-  const offline = (): boolean => props.status === 'offline';
+export function SpaceJoinRecoveryActions(props: {
+  readonly joining: Pick<
+    SpaceJoinScreenViewProps,
+    'status' | 'onBackToSpaces' | 'onRetry'
+  >;
+}): JSX.Element {
+  const offline = (): boolean => props.joining.status === 'offline';
   return (
     <>
       <Action
         scope="choice"
         purpose={offline() ? 'alternative' : undefined}
         label={<Trans>Back to Spaces</Trans>}
-        run={() => props.onBackToSpaces()}
+        run={() => props.joining.onBackToSpaces()}
         dataSet={
-          props.status === 'missing'
+          props.joining.status === 'missing'
             ? { testid: Handles.spaceNotFoundBack }
             : offline()
               ? { testid: `${Handles.spacesNeedConnection}-action` }
@@ -129,7 +143,7 @@ export function SpaceJoinRecoveryActions(
         }
       />
       <Show when={offline()}>
-        <SpaceJoinRetryButton onRetry={props.onRetry} />
+        <SpaceJoinRetryButton onRetry={props.joining.onRetry} />
       </Show>
     </>
   );
@@ -139,10 +153,12 @@ export function SpaceJoinRecoveryActions(
  * The join screen's bottom bar while the space is live; a state that cannot
  * join has its ways on under its message instead.
  */
-export function SpaceJoinFooter(props: SpaceJoinScreenViewProps): JSX.Element {
+export function SpaceJoinFooter(props: {
+  readonly joining: SpaceJoinScreenViewProps;
+}): JSX.Element {
   return (
-    <Show when={props.status === 'live'}>
-      <JoinPromptFooter {...props} />
+    <Show when={props.joining.status === 'live'}>
+      <JoinPromptFooter space={props.joining} />
     </Show>
   );
 }

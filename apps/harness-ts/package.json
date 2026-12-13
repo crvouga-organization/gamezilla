@@ -17,7 +17,6 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests"
   },
   "dependencies": {
-    "@crvouga/mockingbird-notifications": "catalog:",
     "@libs/app-root-client-ts": "workspace:*",
     "@libs/app-root-shared-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
@@ -27,7 +26,6 @@
     "@libs/runtime-harness-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-crash-browser-client-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-inhouse-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
@@ -48,7 +46,9 @@
     "@pkgs/sync-engine-client-ts": "workspace:*",
     "@pkgs/sync-engine-server-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-recovery-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@pkgs/ui-shell-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/router": "catalog:",
@@ -65,10 +65,8 @@
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@solidjs/vite-plugin": "catalog:",
-    "@tailwindcss/vite": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
-    "@ui-sdk/solid": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   },

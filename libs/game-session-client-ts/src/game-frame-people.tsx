@@ -1,22 +1,14 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Portrait,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
 import type { FrameHolder, FramePeople } from './game-frame-view-types';
 import { botName } from './game-session-bot-name';
-
-function initialsOf(name: string): string {
-  return name
-    .replace(/[^\p{L}\p{N} ]/gu, ' ')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-}
 
 /** A person known by id: the live username, else the plain name. */
 export function FramePersonName(props: {
@@ -38,14 +30,18 @@ export function FramePersonName(props: {
 export function FramePersonAvatar(props: {
   readonly person: string;
   readonly plainName: string;
-  readonly size: AvatarSizeName;
+  readonly purpose: PortraitPurpose;
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   const person = createMemo(() => props.person);
   return (
     <>
-      {props.people?.avatar?.(person(), props.size) ?? (
-        <Avatar size={props.size} initials={initialsOf(props.plainName)} />
+      {props.people?.avatar?.(person(), props.purpose) ?? (
+        <Portrait
+          purpose={props.purpose}
+          subject="person"
+          name={props.plainName}
+        />
       )}
     </>
   );
@@ -95,13 +91,13 @@ export function FrameHolderName(props: {
 export function FrameHolderAvatar(props: {
   readonly holder: FrameHolder;
   readonly plainName: string;
-  readonly size: AvatarSizeName;
+  readonly purpose: PortraitPurpose;
   readonly setup?: boolean | undefined;
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   const kind = () => props.holder.kind;
   return (
-    <Switch fallback={<Avatar size={props.size} />}>
+    <Switch fallback={<Portrait purpose={props.purpose} subject="person" />}>
       <Match
         when={
           kind() === 'person' ||
@@ -111,18 +107,18 @@ export function FrameHolderAvatar(props: {
         <FramePersonAvatar
           person={personOf(props.holder)}
           plainName={props.plainName}
-          size={props.size}
+          purpose={props.purpose}
           people={props.people}
         />
       </Match>
       <Match when={kind() === 'bot'}>
-        <Avatar size={props.size} kind="bot" />
+        <Portrait purpose={props.purpose} subject="bot" />
       </Match>
       <Match when={props.setup === true && kind() === 'local'}>
-        <Avatar size={props.size} kind="guest" />
+        <Portrait purpose={props.purpose} subject="guest" />
       </Match>
       <Match when={props.setup === true && kind() === 'open'}>
-        <Avatar size={props.size} kind="emptySeat" />
+        <Portrait purpose={props.purpose} subject="vacancy" />
       </Match>
     </Switch>
   );

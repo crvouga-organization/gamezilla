@@ -1,5 +1,6 @@
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent } from 'solid-js';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
 /**
@@ -20,7 +21,7 @@ export function GameSessionSetupBoard(props: {
       mine !== null && (props.model.current()?.ready.includes(mine) ?? false);
     return ready || !props.model.connected();
   };
-  const SetupBoard = dynamic(() => {
+  const SetupBoard = dynamicComponent(() => {
     const game = props.model.current();
     return game === null ? undefined : presentation(game.fen).SetupBoard;
   });

@@ -1,14 +1,21 @@
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { FriendsArt, SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Emblem,
+  People,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -60,14 +67,14 @@ export function storyFriend(name: string): {
 function StoryFace(props: {
   readonly id: string;
   readonly name: string;
-  readonly size: AvatarSizeName;
+  readonly purpose: PortraitPurpose;
 }): JSX.Element {
   return (
     <DeviceAvatar
       avatarConfig={createDefaultAvatarConfig(props.id)}
       seedFallback={props.id}
       name={props.name}
-      size={props.size}
+      purpose={props.purpose}
     />
   );
 }
@@ -76,19 +83,21 @@ export function StoryFriendsStats(props: {
   readonly count: number;
 }): JSX.Element {
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       value={
-        <AvatarGroup size="sm" maxVisible={4} ringColor="surface">
-          <For each={STORY_FRIENDS.slice(0, props.count)}>
-            {(friend) => (
-              <StoryFace id={friend.id} name={friend.name} size="sm" />
-            )}
-          </For>
-        </AvatarGroup>
+        <People
+          audience="friends"
+          people={STORY_FRIENDS.slice(0, props.count)}
+          member={(friend, purpose) => (
+            <StoryFace name={friend.name} id={friend.id} purpose={purpose} />
+          )}
+        />
       }
-      leading={<FriendsArt />}
+      valueKind="pending"
+      identity={<Subject subject="friends" />}
       title="All friends"
-      onClick={() => undefined}
+      run={() => undefined}
     />
   );
 }
@@ -96,20 +105,17 @@ export function StoryFriendsStats(props: {
 export function StoryFriendsCount(props: {
   readonly count: number;
 }): JSX.Element {
-  return (
-    <Text variant="label" numeral>
-      {String(props.count)}
-    </Text>
-  );
+  return <Phrase purpose="value">{String(props.count)}</Phrase>;
 }
 
 export function StoryFriendsActions(): JSX.Element {
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       title="Find friends"
-      caption="Search by username"
-      leading={<SearchArt />}
-      onClick={() => undefined}
+      description="Search by username"
+      identity={<Subject subject="search" />}
+      run={() => undefined}
     />
   );
 }
@@ -137,40 +143,47 @@ const STORY_ROOMS = [
 
 export function StoryFriendsPlaying(): JSX.Element {
   return (
-    <MenuSection title="Playing now">
+    <Collection scope="topic" title="Playing now">
       <For each={STORY_ROOMS}>
         {(room) => (
-          <MenuRow
-            leading={
-              <MonogramTile name={room.title} seed={room.spaceId} size="md" />
+          <Entry
+            behavior="read"
+            identity={
+              <Emblem
+                subject="space"
+                title={room.title}
+                spaceId={room.spaceId}
+                use="directory"
+              />
             }
             title={room.title}
-            caption={
-              <StackHorizontal align="center" gap="xs">
-                <AvatarGroup size="xs" maxVisible={3} ringColor="surface">
-                  <For each={room.people}>
-                    {(friend) => (
-                      <StoryFace id={friend.id} name={friend.name} size="xs" />
-                    )}
-                  </For>
-                </AvatarGroup>
-                <P variant="caption" lines={1}>
-                  {room.caption}
-                </P>
-              </StackHorizontal>
+            description={
+              <Section purpose="attribute">
+                <People
+                  audience="active-friends"
+                  people={room.people}
+                  member={(friend, purpose) => (
+                    <StoryFace
+                      name={friend.name}
+                      id={friend.id}
+                      purpose={purpose}
+                    />
+                  )}
+                />
+                <Narrative purpose="byline">{room.caption}</Narrative>
+              </Section>
             }
-            trailing={
-              <Button
-                title="Join"
-                intent="neutral"
-                variant="outline"
-                size="sm"
-                onClick={() => undefined}
+            control={
+              <Action
+                scope="item"
+                purpose="alternative"
+                label="Join"
+                run={() => undefined}
               />
             }
           />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }

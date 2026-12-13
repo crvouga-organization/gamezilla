@@ -1,17 +1,21 @@
 import {
-  DenialSurfaceView,
+  Activity,
+  useSpaceSessionStatus,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
   type DenialView,
-} from '@libs/permissions-client-ts/denial-surface-view';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createSignal,
   Match,
+  merge,
   onCleanup,
   Show,
   Switch,
+  untrack,
 } from 'solid-js';
 import { FrameMovesPlace } from './game-frame-moves-view';
 import { FrameResultPlace } from './game-frame-result-place-view';
@@ -23,6 +27,12 @@ import type {
   FramePlayProps,
   GameSessionScreenViewProps,
 } from './game-session-screen-view';
+import { PlayBotsEntryPlace } from './play-bots-entry-view';
+import { PlayBotsSetupPlace } from './play-bots-setup-view';
+import { PlayBotsStagePlace } from './play-bots-stage-view';
+import { PlayFriendSetupPlace } from './play-friend-setup-view';
+import { PlayFriendStagePlace } from './play-friend-stage-view';
+import { PlaySetupEntry } from './play-setup-entry';
 
 export function SessionDenial(props: {
   mode: FramePlaceProps['mode'];
@@ -30,86 +40,112 @@ export function SessionDenial(props: {
   denial: DenialView;
 }): JSX.Element {
   return (
-    <EmbeddedScreen
-      screenId={
+    <Activity
+      purpose="task"
+      route={
         props.mode === 'vs-bot' ? 'play-bots-denied' : 'play-friend-denied'
       }
       title={props.title}
     >
-      <DenialSurfaceView denial={props.denial} />
-    </EmbeddedScreen>
+      <Restriction denial={props.denial} />
+    </Activity>
   );
 }
 
-export type SessionPages = {
+type SessionPages = {
   readonly mode: FramePlaceProps['mode'];
-  /** Setup before any game. */
-  readonly Entry: (props: FramePlaceProps) => JSX.Element;
-  /** Setup once a game is being set up. */
-  readonly Setup: (
-    props: FramePlaceProps & { readonly setup: FrameSetup }
-  ) => JSX.Element;
-  /** Play while the game is under way. */
-  readonly Stage: (props: FramePlayProps) => JSX.Element;
+  readonly Entry: (props: { session: FramePlaceProps }) => JSX.Element;
+  readonly Setup: (props: {
+    session: FramePlaceProps & { readonly setup: FrameSetup };
+  }) => JSX.Element;
+  readonly Stage: (props: { session: FramePlayProps }) => JSX.Element;
 };
-
 export function framePlays(phase: FramePhase): boolean {
   return phase === 'active' || phase === 'completed' || phase === 'cancelled';
 }
 
-function SessionSetup(props: FramePlaceProps & SessionPages): JSX.Element {
+function SessionSetup(props: {
+  session: FramePlaceProps;
+  pages: SessionPages;
+}): JSX.Element {
   return (
     <Show
-      when={props.phase === 'configuring' ? props.setup : null}
-      fallback={<props.Entry {...props} />}
+      when={props.session.phase === 'configuring' ? props.session.setup : null}
+      fallback={<props.pages.Entry session={props.session} />}
     >
-      {(setup) => <props.Setup {...props} setup={setup()} />}
+      {(setup) => {
+        const preparing = merge(props.session, {
+          get setup() {
+            return setup();
+          },
+        });
+        return <props.pages.Setup session={preparing} />;
+      }}
     </Show>
   );
 }
-
-function SessionPlay(
-  props: FramePlaceProps & SessionPages & { readonly confirming: boolean }
-): JSX.Element {
+function SessionPlay(props: {
+  session: FramePlaceProps;
+  pages: SessionPages;
+  confirming: boolean;
+}): JSX.Element {
   const [moves, setMoves] = createSignal(false);
   const showMoves = (shown: boolean): void => {
     setMoves(shown);
-    props.onReviewing?.(shown);
+    props.session.onReviewing?.(shown);
   };
   const closeMoves = (): void => {
     showMoves(false);
-    props.onReturnLive();
+    props.session.onReturnLive();
   };
   onCleanup(() => {
-    props.onReviewing?.(false);
-    props.onReturnLive();
+    props.session.onReviewing?.(false);
+    props.session.onReturnLive();
   });
+  const active = merge(props.session, { onOpenMoves: () => showMoves(true) });
   return (
     <Switch>
-      <Match when={moves() ? props.record : null}>
-        {(record) => (
-          <FrameMovesPlace {...props} record={record()} onClose={closeMoves} />
-        )}
+      <Match when={moves() ? props.session.record : null}>
+        {(record) => {
+          const review = merge(props.session, {
+            get record() {
+              return record();
+            },
+          });
+          return <FrameMovesPlace session={review} onClose={closeMoves} />;
+        }}
       </Match>
-      <Match when={props.phase === 'active'}>
-        <props.Stage {...props} onOpenMoves={() => showMoves(true)} />
+      <Match when={props.session.phase === 'active'}>
+        <props.pages.Stage session={active} />
       </Match>
-      <Match when={framePlays(props.phase)}>
-        <FrameResultPlace
-          {...props}
-          onOpenMoves={() => showMoves(true)}
-          confirming={props.confirming}
-        />
+      <Match when={framePlays(props.session.phase)}>
+        <FrameResultPlace session={active} confirming={props.confirming} />
       </Match>
     </Switch>
   );
 }
 
+const sessions = {
+  'vs-human': {
+    mode: 'vs-human',
+    Entry: PlaySetupEntry,
+    Setup: PlayFriendSetupPlace,
+    Stage: PlayFriendStagePlace,
+  },
+  'vs-bot': {
+    mode: 'vs-bot',
+    Entry: PlayBotsEntryPlace,
+    Setup: PlayBotsSetupPlace,
+    Stage: PlayBotsStagePlace,
+  },
+} satisfies Record<FramePlaceProps['mode'], SessionPages>;
 /** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
-export function SessionScreenView(
-  props: GameSessionScreenViewProps & SessionPages
-): JSX.Element {
-  const confirm = props.confirm ?? createFrameConfirm();
+export function SessionScreenView(props: {
+  session: GameSessionScreenViewProps;
+  mode: FramePlaceProps['mode'];
+}): JSX.Element {
+  const owner = untrack(() => props.session.confirm);
+  const confirm = owner ?? createFrameConfirm();
   const device = useSpaceSessionStatus();
   createEffect(
     () => device?.readOnly,
@@ -117,19 +153,26 @@ export function SessionScreenView(
       if (locked) confirm.close();
     }
   );
-  const stable = withStableTable(props);
+  const session = merge(withStableTable(props.session), {
+    get mode() {
+      return props.mode;
+    },
+    onConfirm: confirm.ask,
+  });
   return (
     <>
       <Show
-        when={props.denial}
+        when={props.session.denial}
         fallback={
           <Show
-            when={framePlays(props.phase)}
-            fallback={<SessionSetup {...stable} onConfirm={confirm.ask} />}
+            when={framePlays(props.session.phase)}
+            fallback={
+              <SessionSetup session={session} pages={sessions[props.mode]} />
+            }
           >
             <SessionPlay
-              {...stable}
-              onConfirm={confirm.ask}
+              session={session}
+              pages={sessions[props.mode]}
               confirming={confirm.asked() !== null}
             />
           </Show>
@@ -138,17 +181,17 @@ export function SessionScreenView(
         {(denial) => (
           <SessionDenial
             mode={props.mode}
-            title={props.title}
+            title={props.session.title}
             denial={denial()}
           />
         )}
       </Show>
-      <Show when={props.confirm === undefined}>
+      <Show when={owner === undefined}>
         <FrameConfirmDialog
           confirm={confirm}
-          onChoose={props.onChoose}
-          beforeGame={props.phase === 'configuring'}
-          drawnByResigning={props.sides.length > 2}
+          onChoose={props.session.onChoose}
+          beforeGame={props.session.phase === 'configuring'}
+          drawnByResigning={props.session.sides.length > 2}
         />
       </Show>
     </>

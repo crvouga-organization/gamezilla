@@ -24,23 +24,6 @@
       "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
       "outputLogs": "errors-only",
       "outputs": []
-    },
-    "generate:infra-map": {
-      "inputs": [
-        "src/**",
-        "scripts/render-infra-map.ts",
-        "tofu/**",
-        "policy/**",
-        "package.json",
-        "$TURBO_ROOT$/.github/workflows/**",
-        "$TURBO_ROOT$/apps/product-ts/wrangler.toml",
-        "$TURBO_ROOT$/libs/infra-server-ts/package.json"
-      ],
-      "outputs": [".cache/infra-map.html"],
-      "dependsOn": [
-        "@libs/tools-harness-ts#generate:identity",
-        "@libs/observability-server-ts#generate:slo"
-      ]
     }
   }
 }

@@ -18,8 +18,7 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
-import type { PathGridTraceCancellation } from '@pkgs/game-board-ui-client-ts/path-grid-board';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
   createEffect,
@@ -51,7 +50,7 @@ function pairAt(
   );
 }
 
-function createRejection(cue: ReturnType<typeof useUiCue>) {
+function createRejection(cue: ReturnType<typeof useFeedback>) {
   const [rejected, setRejected] = createSignal<{
     readonly cell: number;
     readonly count: number;
@@ -59,7 +58,7 @@ function createRejection(cue: ReturnType<typeof useUiCue>) {
   return {
     rejected,
     reject: (cell: number): void => {
-      cue('drop-rejected');
+      cue('placement-refused');
       setRejected((previous) => ({ cell, count: (previous?.count ?? 0) + 1 }));
     },
   };
@@ -200,7 +199,7 @@ function createDrawingInput(
   ports: DrawingPorts,
   drawing: Gesture,
   commands: DrawingCommands,
-  cue: ReturnType<typeof useUiCue>
+  cue: ReturnType<typeof useFeedback>
 ) {
   const activate = (index: number): void => {
     if (drawing.current() === null) commands.begin(index);
@@ -209,31 +208,28 @@ function createDrawingInput(
       commands.finish();
     }
   };
-  const key = (name: string, index: number): boolean => {
-    if (name === 'Escape') {
-      if (drawing.current() !== null) cue('cancel');
-      commands.cancel();
-      return true;
-    }
-    if (name !== 'Backspace' && name !== 'Delete') return false;
+  const cancel = (): void => {
+    if (drawing.current() !== null) cue('selection-cancelled');
+    commands.cancel();
+  };
+  const clear = (index: number): void => {
     const id = pairAt(ports.definition(), ports.state(), commands.cell(index));
     commands.cancel();
     if (id !== undefined && !ports.disabled())
       ports.onAction({ pairId: id, cells: [] });
-    return true;
   };
-  return { activate, key };
+  return { activate, cancel, clear };
 }
 
 export function createNumberlinkDrawing(ports: DrawingPorts) {
-  const cue = useUiCue();
+  const cue = useFeedback();
   const drawing = createGesture(ports);
   const rejection = createRejection(cue);
   const commands = createDrawingCommands(ports, drawing, rejection);
   const input = createDrawingInput(ports, drawing, commands, cue);
   return {
     gesture: drawing.shown,
-    traceFocus: (index: number) => {
+    tip: (index: number) => {
       const head = drawing.current()?.cells.at(-1);
       return head ? head.y * ports.definition().width + head.x : index;
     },
@@ -244,11 +240,12 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
     extend: commands.extend,
     finish: commands.finish,
     cancel: commands.cancel,
-    release: (reason: PathGridTraceCancellation): void => {
+    release: (reason: 'stationary' | 'interrupted'): void => {
       if (reason === 'stationary') commands.tap();
       else commands.cancel();
     },
     activate: input.activate,
-    key: input.key,
+    clear: input.clear,
+    abandon: input.cancel,
   };
 }

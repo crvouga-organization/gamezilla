@@ -1,10 +1,9 @@
 import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/design-system-provider';
+import { DeviceFeedback } from '@pkgs/design-system-client-ts/application-host';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
+import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { useOpening } from './browser-opening';
 import { DevicePortsProvider } from './device-ports-context';
 import { PerfRoot } from './perf-root';
 
@@ -15,18 +14,15 @@ export function AppShellProvider(props: {
   const opening = useOpening();
   return (
     <DevicePortsProvider network={env.network} devMenu={env.devMenu}>
-      <DesignSystemProvider
+      <DeviceFeedback
         audio={env.audio}
         haptics={env.haptics}
-        manageDocumentTheme={false}
-        transparent
+        opening={opening.quietActivity}
       >
         <I18nProvider i18n={i18n}>
-          <SpinnerProvider quietActivity={opening.quietActivity}>
-            <PerfRoot>{props.children}</PerfRoot>
-          </SpinnerProvider>
+          <PerfRoot>{props.children}</PerfRoot>
         </I18nProvider>
-      </DesignSystemProvider>
+      </DeviceFeedback>
     </DevicePortsProvider>
   );
 }

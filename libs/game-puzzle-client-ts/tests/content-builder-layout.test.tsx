@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { Place } from './content-builder-fixtures';
 import {
@@ -38,7 +39,7 @@ test('until a playtest proves a puzzle, the playtest is the one filled step', ()
       kind: 'puzzle',
       before: (isNext) => {
         next.push(isNext());
-        return <span data-testid="playtest" />;
+        return <Observation testId="playtest" />;
       },
     })
   );
@@ -55,7 +56,7 @@ test('a proven puzzle not yet checked fills Validate, and Publish stays quiet', 
       proven: true,
       before: (isNext) => {
         next.push(isNext());
-        return <span data-testid="playtest" />;
+        return <Observation testId="playtest" />;
       },
     })
   );
@@ -194,7 +195,7 @@ test('undo and redo are the bar under the board; publishing is a screen of its o
       place: { screen: 'publish' },
       publication: publication({
         kind: 'puzzle',
-        before: () => <span data-testid="playtest" />,
+        before: () => <Observation testId="playtest" />,
       }),
     })
   );

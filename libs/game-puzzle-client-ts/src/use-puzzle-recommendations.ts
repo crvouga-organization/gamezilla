@@ -2,10 +2,6 @@ import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
 import type { PuzzleRecommendationEntry } from '@libs/game-puzzle-shared-ts/recommendations';
 import { sortedRecommendations } from '@libs/game-puzzle-shared-ts/recommendations';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import {
-  assignParticipantColors,
-  resolveParticipantColor,
-} from '@pkgs/collab-root-shared-ts/participant-color';
 import { type Accessor, createMemo } from 'solid-js';
 import type { PuzzleSuggestion } from './puzzle-client';
 
@@ -14,16 +10,11 @@ export function usePuzzleRecommendations(args: {
 }): {
   entries: Accessor<readonly PuzzleRecommendationEntry[]>;
   suggestions: Accessor<readonly PuzzleSuggestion[]>;
-  colorFor: (memberId: string) => string;
 } {
   const recommendations = useSpaceRoomSelector(
     PuzzlePlayAttr.recommendations.from
   );
-  const colors = createMemo(() =>
-    assignParticipantColors(Object.keys(recommendations()))
-  );
-  const colorFor = (memberId: string): string =>
-    (colors().get(memberId) ?? resolveParticipantColor(memberId)).css;
+  const contributors = createMemo(() => Object.keys(recommendations()));
   const entries = createMemo(() => sortedRecommendations(recommendations()));
   return {
     entries,
@@ -34,9 +25,8 @@ export function usePuzzleRecommendations(args: {
           by: entry.by,
           from: entry.from,
           to: entry.to,
-          color: colorFor(entry.by),
+          contributors: contributors(),
         }))
     ),
-    colorFor,
   };
 }

@@ -1,10 +1,7 @@
-import { GameFact, GameFacts } from '@pkgs/game-ui-client-ts/game-facts';
-import { GameLobbyScreen } from '@pkgs/game-ui-client-ts/game-lobby';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
+import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
+import { Preparation } from '@pkgs/game-ui-client-ts/game-subject';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 import type { MultiplayerStage } from './use-multiplayer-stage';
 
 export type MultiplayerPlaceFrame = {
@@ -36,15 +33,16 @@ export function MultiplayerMenuPlace(
   }
 ): JSX.Element {
   return (
-    <EmbeddedScreen
-      screenId={placeScreenId(props)}
+    <Activity
+      purpose="task"
+      route={placeScreenId(props)}
       title={props.title}
-      subtitle={props.subtitle}
+      description={props.subtitle}
       dataSet={placeMark(props)}
     >
       {props.notices}
       {props.children}
-    </EmbeddedScreen>
+    </Activity>
   );
 }
 
@@ -60,14 +58,10 @@ export function MultiplayerLobbyPlace(
   }
 ): JSX.Element {
   return (
-    <GameLobbyScreen
-      screenId={placeScreenId(props)}
-      dock={props.dock}
-      dataSet={placeMark(props)}
-    >
+    <Preparation activity="matchmaking" stage={props.stage} next={props.dock}>
       {props.notices}
       {props.children}
-    </GameLobbyScreen>
+    </Preparation>
   );
 }
 
@@ -83,31 +77,14 @@ export function MultiplayerStagePlace(
   }
 ): JSX.Element {
   return (
-    <GameScreen
-      screenId={placeScreenId(props)}
-      title={props.title}
-      facts={
-        <GameFacts>
-          <GameFact label={<Trans>Rated</Trans>} />
-          <Show
-            when={props.clock}
-            fallback={
-              <Show when={props.target}>
-                {(target) => (
-                  <GameFact label={target()} testId="multiplayer-target" />
-                )}
-              </Show>
-            }
-          >
-            {(clock) => (
-              <GameFact label={clock()} testId="multiplayer-time-control" />
-            )}
-          </Show>
-        </GameFacts>
-      }
-      dataSet={placeMark(props)}
+    <GameActivity
+      activity="match"
+      stage={props.stage}
+      clock={props.clock}
+      target={props.target}
+      name={props.title}
     >
       {props.children}
-    </GameScreen>
+    </GameActivity>
   );
 }

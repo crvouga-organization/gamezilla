@@ -4,12 +4,10 @@ import type {
   ProductHarnessLoadBalancerRoute,
   ProductHarnessLoadBalancerSnapshot,
 } from '@pkgs/harness-console-shared-ts/ports';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Indicator, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import { For, Show } from 'solid-js';
 import { InspectorRow, InspectorSection } from './inspector-row';
@@ -21,7 +19,7 @@ function BalancerSummary(props: {
   readonly snapshot: ProductHarnessLoadBalancerSnapshot;
 }) {
   return (
-    <StackHorizontal align="center" gap="sm" wrap>
+    <Section purpose="identity">
       <Status
         subject="participant"
         label={props.snapshot.algorithm}
@@ -35,7 +33,7 @@ function BalancerSummary(props: {
           {`${String(props.snapshot.rejected)} rejected`}
         </Narrative>
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -49,16 +47,16 @@ function BackendRow(props: {
     <InspectorRow
       label={props.id}
       leading={
-        <StatusDot
-          status={props.reachable ? 'online' : 'offline'}
-          size="sm"
-          label={props.reachable ? 'reachable' : 'unreachable'}
+        <Indicator
+          subject="service"
+          state={props.reachable ? 'online' : 'offline'}
+          name={props.reachable ? 'reachable' : 'unreachable'}
         />
       }
       trailing={
         <>
           <Show when={props.next}>
-            <Status subject="participant" label="next" meaning="brand" />
+            <Status subject="participant" label="next" meaning="current" />
           </Show>
           <Narrative purpose="measurement">
             {`${String(props.requests)} req`}
@@ -102,7 +100,7 @@ export function ProductHarnessLoadBalancerPane(props: {
   const recent = () => [...snapshot().recentRoutes].reverse();
 
   return (
-    <ScrollView grow padding="md" gap="lg">
+    <Region purpose="inspection">
       <BalancerSummary snapshot={snapshot()} />
       <Show
         when={snapshot().backends.length > 0}
@@ -132,6 +130,6 @@ export function ProductHarnessLoadBalancerPane(props: {
           <For each={recent()}>{(route) => <RouteRow route={route} />}</For>
         </InspectorSection>
       </Show>
-    </ScrollView>
+    </Region>
   );
 }

@@ -1,6 +1,6 @@
 import { TEST_HOOKS_ENABLED } from '@libs/app-config-shared-ts/test-hooks';
 import { gameSessionChoiceSchema } from '@libs/game-session-shared-ts/game-session-choice';
-import { TestCommandProbe } from '@pkgs/ui-root-client-ts/test-command-probe';
+import { SessionConformance } from '@pkgs/game-ui-client-ts/game-command';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { gameSessionCanMove } from './game-session-can-move';
@@ -65,8 +65,10 @@ function testPrivateSetup(model: GameSessionScreenModel) {
 
 function testReadout(props: TestProps, receipt: TestReceipt): string {
   const { model, review } = props;
+  const latest = model.visible().current;
   return JSON.stringify({
     ...model.games(),
+    cancelledId: latest?.status === 'cancelled' ? latest.id : null,
     error: model.error() || review.error(),
     myId: model.myId(),
     members: model.members(),
@@ -93,18 +95,11 @@ export function GameSessionTest(props: TestProps): JSX.Element {
   );
   return (
     <Show when={TEST_HOOKS_ENABLED}>
-      <TestCommandProbe
-        commandLabel="Game Session conformance command"
-        sendLabel="Send game choice"
-        command={request()}
-        onCommandInput={setRequest}
-        onSend={() => {
-          void attempt();
-        }}
-        commandTestId="game-session-command-input"
-        sendTestId="game-session-command-send"
-        readoutTestId="game-session-debug"
-        readout={testReadout(props, receipt())}
+      <SessionConformance
+        request={request()}
+        change={setRequest}
+        send={attempt}
+        observation={testReadout(props, receipt())}
       />
     </Show>
   );

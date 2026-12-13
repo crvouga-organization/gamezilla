@@ -4,7 +4,6 @@ import {
   bothHaveMoved,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,
@@ -16,28 +15,25 @@ import {
   isDailyTimeControl,
   timeControlOf,
 } from '@libs/game-matchmaking-shared-ts/time-control';
-import { GameCountdown } from '@pkgs/game-ui-client-ts/game-countdown';
-import type {
-  GameTurnPillEmphasis,
-  GameTurnPillTone,
-} from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { countdownCue } from '@pkgs/turn-game-client-ts/game-cue-moments';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import {
+  type NextActor,
+  TurnUpdate,
+} from '@pkgs/game-ui-client-ts/game-command';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Status,
+  Supplement,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';
-import { timeLeftWords } from './multiplayer-time-left';
+import { FirstMoveCountdown, timeLeftWords } from './multiplayer-time-left';
 import { timeControlText } from './time-control-name';
 import type { LowOnTime } from './use-low-on-time';
-import { useOfflineSince } from './use-offline-since';
 import { useShownName } from './use-shown-name';
 
 export type MultiplayerStatusProps = {
@@ -83,36 +79,40 @@ function useFrameTurnStatus(props: StatusProps): () => string | null {
       : null;
 }
 
-function PlayerResult(props: StatusProps): JSX.Element {
-  const won = () => props.game.outcome === ownSide(props);
+function PlayerResult(props: { readonly match: StatusProps }): JSX.Element {
+  const won = () => props.match.game.outcome === ownSide(props.match);
   return (
     <Switch>
-      <Match when={props.game.outcome === 'aborted'}>
+      <Match when={props.match.game.outcome === 'aborted'}>
         <Trans>
-          The <VisuallyHidden>multiplayer </VisuallyHidden>game was aborted
-          <VisuallyHidden>.</VisuallyHidden>
+          The <Supplement purpose="description">multiplayer </Supplement>game
+          was aborted
+          <Supplement purpose="description">.</Supplement>
         </Trans>
       </Match>
-      <Match when={props.game.outcome === 'draw'}>
+      <Match when={props.match.game.outcome === 'draw'}>
         <Trans>
-          The <VisuallyHidden>multiplayer </VisuallyHidden>game was drawn
-          <VisuallyHidden>.</VisuallyHidden>
+          The <Supplement purpose="description">multiplayer </Supplement>game
+          was drawn
+          <Supplement purpose="description">.</Supplement>
         </Trans>
       </Match>
       <Match when={won()}>
         <Trans>
-          You won<VisuallyHidden> the multiplayer game.</VisuallyHidden>
+          You won
+          <Supplement purpose="description"> the multiplayer game.</Supplement>
         </Trans>
       </Match>
-      <Match when={multiplayerSides(props.game).length > 2}>
+      <Match when={multiplayerSides(props.match.game).length > 2}>
         <Trans>
-          {props.winnerName} won
-          <VisuallyHidden> the multiplayer game.</VisuallyHidden>
+          {props.match.winnerName} won
+          <Supplement purpose="description"> the multiplayer game.</Supplement>
         </Trans>
       </Match>
       <Match when={!won()}>
         <Trans>
-          You lost<VisuallyHidden> the multiplayer game.</VisuallyHidden>
+          You lost
+          <Supplement purpose="description"> the multiplayer game.</Supplement>
         </Trans>
       </Match>
     </Switch>
@@ -124,12 +124,12 @@ type TurnWords = {
   readonly turnName: () => string;
 };
 
-type TurnStatusProps = StatusProps & TurnWords;
+type TurnStatusProps = { readonly match: StatusProps } & TurnWords;
 
-function PlayerSeatWords(props: StatusProps): JSX.Element {
+function PlayerSeatWords(props: { readonly match: StatusProps }): JSX.Element {
   const gameSideLabel = useGameSideLabel();
-  const count = () => multiplayerSides(props.game).length;
-  const timed = () => timeControlOf(props.game.time_control) !== null;
+  const count = () => multiplayerSides(props.match.game).length;
+  const timed = () => timeControlOf(props.match.game.time_control) !== null;
   return (
     <>
       <Show
@@ -137,12 +137,12 @@ function PlayerSeatWords(props: StatusProps): JSX.Element {
         fallback={
           <>
             <Trans>
-              Matched with {props.viewer.opponentName}, rated{' '}
-              {props.viewer.opponentRating}.
+              Matched with {props.match.viewer.opponentName}, rated{' '}
+              {props.match.viewer.opponentRating}.
             </Trans>{' '}
             <Show when={timed()}>
               <Trans>
-                Time control: {timeControlText(props.game.time_control)}.
+                Time control: {timeControlText(props.match.game.time_control)}.
               </Trans>{' '}
             </Show>
           </>
@@ -154,32 +154,36 @@ function PlayerSeatWords(props: StatusProps): JSX.Element {
         >
           <Trans>
             A multiplayer game for {count()} players at{' '}
-            {timeControlText(props.game.time_control)}.
+            {timeControlText(props.match.game.time_control)}.
           </Trans>
         </Show>{' '}
       </Show>
       <Trans>
-        You are {gameSideLabel(props.game.fen, ownSide(props))}.
+        You are {gameSideLabel(props.match.game.fen, ownSide(props.match))}.
       </Trans>{' '}
     </>
   );
 }
 
 function PlayerTurnWords(props: TurnStatusProps): JSX.Element {
-  const count = () => multiplayerSides(props.game).length;
+  const count = () => multiplayerSides(props.match.game).length;
   return (
     <>
       <Show
-        when={count() === 2 && props.game.turn !== '' && props.turnStatus()}
+        when={
+          count() === 2 && props.match.game.turn !== '' && props.turnStatus()
+        }
       >
         <Show
-          when={props.game.turn === props.viewer.myId}
+          when={props.match.game.turn === props.match.viewer.myId}
           fallback={<Trans>Your opponent's turn.</Trans>}
         >
           <Trans>Your turn.</Trans>
         </Show>{' '}
       </Show>
-      <Show when={count() > 2 && props.game.turn !== '' && props.turnStatus()}>
+      <Show
+        when={count() > 2 && props.match.game.turn !== '' && props.turnStatus()}
+      >
         <Show when={props.turnName()}>
           <Trans>{props.turnName()}'s turn.</Trans>
         </Show>{' '}
@@ -188,9 +192,10 @@ function PlayerTurnWords(props: TurnStatusProps): JSX.Element {
   );
 }
 
-function PlayerSetupLine(props: StatusProps): JSX.Element {
-  const ready = () => setupReadySides(props.game).includes(ownSide(props));
-  const many = () => multiplayerSides(props.game).length > 2;
+function PlayerSetupLine(props: { readonly match: StatusProps }): JSX.Element {
+  const ready = () =>
+    setupReadySides(props.match.game).includes(ownSide(props.match));
+  const many = () => multiplayerSides(props.match.game).length > 2;
   return (
     <Show when={ready()} fallback={<Trans>Choose your private setup.</Trans>}>
       <Show
@@ -204,18 +209,18 @@ function PlayerSetupLine(props: StatusProps): JSX.Element {
 }
 
 function PlayerTurnFallback(props: TurnStatusProps): JSX.Element {
-  const count = () => multiplayerSides(props.game).length;
+  const count = () => multiplayerSides(props.match.game).length;
   return (
     <Show
-      when={!awaitingSetups(props.game)}
-      fallback={<PlayerSetupLine {...props} />}
+      when={!awaitingSetups(props.match.game)}
+      fallback={<PlayerSetupLine match={props.match} />}
     >
       <Show
-        when={props.game.turn !== ''}
+        when={props.match.game.turn !== ''}
         fallback={<Trans>Game in progress.</Trans>}
       >
         <Show
-          when={props.game.turn === props.viewer.myId}
+          when={props.match.game.turn === props.match.viewer.myId}
           fallback={
             <Show
               when={count() > 2}
@@ -238,48 +243,62 @@ function PlayerTurnLine(props: TurnStatusProps): JSX.Element {
   return (
     <Show
       when={props.turnStatus()}
-      fallback={<PlayerTurnFallback {...props} />}
+      fallback={
+        <PlayerTurnFallback
+          match={props.match}
+          turnName={props.turnName}
+          turnStatus={props.turnStatus}
+        />
+      }
     >
       {(status) => <>{status()}</>}
     </Show>
   );
 }
 
-function PlayerHeadline(props: StatusProps): JSX.Element {
-  const turnStatus = useFrameTurnStatus(props);
-  const turnName = useShownName(() => props.game.turn);
+function PlayerHeadline(props: { readonly match: StatusProps }): JSX.Element {
+  const turnStatus = useFrameTurnStatus(props.match);
+  const turnName = useShownName(() => props.match.game.turn);
   return (
     <Show
-      when={props.game.outcome === 'ongoing'}
-      fallback={<PlayerResult {...props} />}
+      when={props.match.game.outcome === 'ongoing'}
+      fallback={<PlayerResult match={props.match} />}
     >
-      <VisuallyHidden>
-        <PlayerSeatWords {...props} />
+      <Supplement purpose="description">
+        <PlayerSeatWords match={props.match} />
         <PlayerTurnWords
-          {...props}
+          match={props.match}
           turnStatus={turnStatus}
           turnName={turnName}
         />
-      </VisuallyHidden>
-      <PlayerTurnLine {...props} turnStatus={turnStatus} turnName={turnName} />
+      </Supplement>
+      <PlayerTurnLine
+        match={props.match}
+        turnStatus={turnStatus}
+        turnName={turnName}
+      />
     </Show>
   );
 }
 
-function WatcherLead(props: StatusProps): JSX.Element {
+function WatcherLead(props: {
+  readonly match: Pick<StatusProps, 'game'>;
+}): JSX.Element {
   const presentation = useGamePresentation();
   return (
     <Show
-      when={props.game.outcome === 'ongoing'}
+      when={props.match.game.outcome === 'ongoing'}
       fallback={
-        <VisuallyHidden>
+        <Supplement purpose="description">
           <Trans>
-            Watching multiplayer {presentation(props.game.fen).name()}.
+            Watching multiplayer {presentation(props.match.game.fen).name()}.
           </Trans>
-        </VisuallyHidden>
+        </Supplement>
       }
     >
-      <Trans>Watching multiplayer {presentation(props.game.fen).name()}.</Trans>
+      <Trans>
+        Watching multiplayer {presentation(props.match.game.fen).name()}.
+      </Trans>
     </Show>
   );
 }
@@ -291,8 +310,8 @@ function WatcherTurn(props: TurnStatusProps): JSX.Element {
       fallback={
         <Show
           when={
-            props.game.outcome === 'ongoing' &&
-            multiplayerSides(props.game).length > 2
+            props.match.game.outcome === 'ongoing' &&
+            multiplayerSides(props.match.game).length > 2
           }
         >
           {' '}
@@ -306,15 +325,16 @@ function WatcherTurn(props: TurnStatusProps): JSX.Element {
         <>
           <Show
             when={
-              multiplayerSides(props.game).length > 2 && props.game.turn !== ''
+              multiplayerSides(props.match.game).length > 2 &&
+              props.match.game.turn !== ''
             }
           >
-            <VisuallyHidden>
+            <Supplement purpose="description">
               {' '}
               <Show when={props.turnName()}>
                 <Trans>{props.turnName()}'s turn.</Trans>
               </Show>
-            </VisuallyHidden>
+            </Supplement>
           </Show>{' '}
           {status()}
         </>
@@ -323,55 +343,60 @@ function WatcherTurn(props: TurnStatusProps): JSX.Element {
   );
 }
 
-function WatcherOutcome(props: StatusProps): JSX.Element {
+function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
   return (
     <>
       <Show
-        when={multiplayerSides(props.game).some(
-          (side) => side === props.game.outcome
+        when={multiplayerSides(props.match.game).some(
+          (side) => side === props.match.game.outcome
         )}
       >
         {' '}
         <Trans>
-          {props.winnerName} won
-          <VisuallyHidden> the multiplayer game.</VisuallyHidden>
+          {props.match.winnerName} won
+          <Supplement purpose="description"> the multiplayer game.</Supplement>
         </Trans>
       </Show>
-      <Show when={props.game.outcome === 'draw'}>
+      <Show when={props.match.game.outcome === 'draw'}>
         {' '}
         <Trans>
-          The<VisuallyHidden> multiplayer</VisuallyHidden> game was drawn
-          <VisuallyHidden>.</VisuallyHidden>
+          The<Supplement purpose="description"> multiplayer</Supplement> game
+          was drawn
+          <Supplement purpose="description">.</Supplement>
         </Trans>
       </Show>
     </>
   );
 }
 
-function WatcherHeadline(props: StatusProps): JSX.Element {
-  const turnStatus = useFrameTurnStatus(props);
-  const turnName = useShownName(() => props.game.turn);
+function WatcherHeadline(props: { readonly match: StatusProps }): JSX.Element {
+  const turnStatus = useFrameTurnStatus(props.match);
+  const turnName = useShownName(() => props.match.game.turn);
   return (
     <>
-      <WatcherLead {...props} />
-      <WatcherTurn {...props} turnStatus={turnStatus} turnName={turnName} />
-      <WatcherOutcome {...props} />
+      <WatcherLead match={props.match} />
+      <WatcherTurn
+        match={props.match}
+        turnStatus={turnStatus}
+        turnName={turnName}
+      />
+      <WatcherOutcome match={props.match} />
     </>
   );
 }
 
-function LowOnTimeWords(props: StatusProps): JSX.Element {
+function LowOnTimeWords(props: { readonly match: StatusProps }): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   return (
-    <Show when={props.lowOnTime}>
+    <Show when={props.match.lowOnTime}>
       {(low) => (
-        <VisuallyHidden>
+        <Supplement purpose="description">
           {' '}
           <Trans>
-            {gameSideLabel(props.game.fen, low().side)} is low on time, with{' '}
-            {timeLeftWords(low().leftMs)} left.
+            {gameSideLabel(props.match.game.fen, low().side)} is low on time,
+            with {timeLeftWords(low().leftMs)} left.
           </Trans>
-        </VisuallyHidden>
+        </Supplement>
       )}
     </Show>
   );
@@ -429,19 +454,20 @@ function Reason(props: { readonly game: MultiplayerGame }): JSX.Element {
   );
 }
 
-function RatingChange(props: StatusProps): JSX.Element {
-  const diff = () => props.game[`${ownSide(props)}_rating_diff`] ?? null;
+function RatingChange(props: { readonly match: StatusProps }): JSX.Element {
+  const diff = () =>
+    props.match.game[`${ownSide(props.match)}_rating_diff`] ?? null;
   const nextRating = (): number | null => {
     const delta = diff();
     if (delta === null) return null;
     const prior = Number.parseInt(
-      props.game[`${ownSide(props)}_rating`] ?? '',
+      props.match.game[`${ownSide(props.match)}_rating`] ?? '',
       10
     );
     return Number.isFinite(prior) ? prior + delta : null;
   };
   return (
-    <Show when={props.viewer.participant && diff() !== null}>
+    <Show when={props.match.viewer.participant && diff() !== null}>
       <Status
         subject="result"
         meaning={
@@ -456,18 +482,19 @@ function RatingChange(props: StatusProps): JSX.Element {
             when={(diff() ?? 0) !== 0}
             fallback={
               <Trans>
-                <VisuallyHidden>Your </VisuallyHidden>Rating unchanged
-                <VisuallyHidden>.</VisuallyHidden>
+                <Supplement purpose="description">Your </Supplement>Rating
+                unchanged
+                <Supplement purpose="description">.</Supplement>
               </Trans>
             }
           >
             <Trans>
-              <VisuallyHidden>Your </VisuallyHidden>Rating
-              <VisuallyHidden> changed by</VisuallyHidden>{' '}
+              <Supplement purpose="description">Your </Supplement>Rating
+              <Supplement purpose="description"> changed by</Supplement>{' '}
               {(diff() ?? 0) > 0 ? '+' : ''}
               {diff() ?? 0}
               <Show when={nextRating() !== null}> ({nextRating()})</Show>
-              <VisuallyHidden>.</VisuallyHidden>
+              <Supplement purpose="description">.</Supplement>
             </Trans>
           </Show>
         }
@@ -497,15 +524,15 @@ function rematchStatusOf(props: StatusProps) {
   });
 }
 
-function DrawOfferWords(props: StatusProps): JSX.Element {
-  const drawName = useShownName(() => props.game.draw_offer_by ?? '');
-  const status = () => drawStatusOf(props);
+function DrawOfferWords(props: { readonly match: StatusProps }): JSX.Element {
+  const drawName = useShownName(() => props.match.game.draw_offer_by ?? '');
+  const status = () => drawStatusOf(props.match);
   return (
     <>
       <Show when={status().state === 'answer' && drawName()}>
         <Trans>
           {drawName()} offered you a
-          <VisuallyHidden> multiplayer</VisuallyHidden> draw.
+          <Supplement purpose="description"> multiplayer</Supplement> draw.
         </Trans>
         <Show when={status().total > 2}>
           {' '}
@@ -528,15 +555,19 @@ function DrawOfferWords(props: StatusProps): JSX.Element {
   );
 }
 
-function RematchOfferWords(props: StatusProps): JSX.Element {
-  const rematchName = useShownName(() => props.game.rematch_offer_by ?? '');
-  const status = () => rematchStatusOf(props);
+function RematchOfferWords(props: {
+  readonly match: StatusProps;
+}): JSX.Element {
+  const rematchName = useShownName(
+    () => props.match.game.rematch_offer_by ?? ''
+  );
+  const status = () => rematchStatusOf(props.match);
   return (
     <>
       <Show when={status().state === 'answer' && rematchName()}>
         <Trans>
           {rematchName()} offered you a
-          <VisuallyHidden> multiplayer</VisuallyHidden> rematch.
+          <Supplement purpose="description"> multiplayer</Supplement> rematch.
         </Trans>
         <Show when={status().total > 2}>
           {' '}
@@ -559,11 +590,11 @@ function RematchOfferWords(props: StatusProps): JSX.Element {
   );
 }
 
-function Offers(props: StatusProps): JSX.Element {
+function Offers(props: { readonly match: StatusProps }): JSX.Element {
   return (
     <>
-      <DrawOfferWords {...props} />
-      <RematchOfferWords {...props} />
+      <DrawOfferWords match={props.match} />
+      <RematchOfferWords match={props.match} />
     </>
   );
 }
@@ -580,9 +611,9 @@ export function MultiplayerStatusDetail(
       <Show when={props.game.outcome !== 'ongoing'}>
         <Reason game={props.game} />{' '}
       </Show>
-      <Offers {...props} />
+      <Offers match={props} />
       <Show when={props.withoutRating !== true}>
-        <RatingChange {...props} />
+        <RatingChange match={props} />
       </Show>
     </>
   );
@@ -590,7 +621,7 @@ export function MultiplayerStatusDetail(
 
 /** What the game did to the person's rating, as its own badge. */
 export function MultiplayerRatingChange(props: StatusProps): JSX.Element {
-  return <RatingChange {...props} />;
+  return <RatingChange match={props} />;
 }
 
 export function multiplayerStatusHasDetail(props: StatusProps): boolean {
@@ -617,69 +648,16 @@ const ownClockLow = (props: StatusProps): boolean =>
   props.viewer.participant &&
   props.lowOnTime.side === ownSide(props);
 
-function tone(props: StatusProps): GameTurnPillTone {
-  const game = props.game;
-  if (ownClockLow(props)) return 'warning';
-  if (game.outcome === 'ongoing') return 'neutral';
-  const won = props.viewer.participant && game.outcome === ownSide(props);
-  return won ? 'success' : 'neutral';
-}
-
-function emphasis(props: StatusProps): GameTurnPillEmphasis {
+function nextActor(props: StatusProps): NextActor {
   if (props.game.outcome !== 'ongoing' || !props.viewer.participant)
-    return 'neutral';
-  if (props.game.turn === props.viewer.myId) return 'yours';
-  return awaitingFirstMoves(props) ? 'neutral' : 'thinking';
+    return 'none';
+  if (props.game.turn === props.viewer.myId) return 'viewer';
+  return awaitingFirstMoves(props) ? 'none' : 'opponent';
 }
 
-function FirstMoveCountdown(props: StatusProps): JSX.Element {
-  const { t } = useLingui();
-  const offlineSince = useOfflineSince();
-  const cues = useGameCuePort();
-  const setupPhase = () => awaitingSetups(props.game);
-  const needsMyAction = () =>
-    setupPhase()
-      ? props.viewer.participant &&
-        !setupReadySides(props.game).includes(ownSide(props))
-      : props.game.turn === props.viewer.myId;
-  return (
-    <GameCountdown
-      deadline={multiplayerDeadlineMs(props.game)}
-      pausedAt={offlineSince()}
-      onSecond={(left) => {
-        const cue = countdownCue(left);
-        if (needsMyAction() && cue !== null) cues.play(cue);
-      }}
-      label={
-        <Show
-          when={setupPhase()}
-          fallback={
-            <Show
-              when={props.game.turn === props.viewer.myId}
-              fallback={<Trans>Waiting for the first move</Trans>}
-            >
-              <Trans>Make your first move</Trans>
-            </Show>
-          }
-        >
-          <Show
-            when={needsMyAction()}
-            fallback={<Trans>Waiting for private setup</Trans>}
-          >
-            <Trans>Finish your setup</Trans>
-          </Show>
-        </Show>
-      }
-      labelRoom={[
-        t`Waiting for the first move`,
-        t`Make your first move`,
-        t`Waiting for private setup`,
-        t`Finish your setup`,
-      ]}
-      dataSet={{ testid: 'multiplayer-first-move-countdown' }}
-    />
-  );
-}
+const needsSetup = (props: StatusProps): boolean =>
+  props.viewer.participant &&
+  !setupReadySides(props.game).includes(ownSide(props));
 
 const awaitingFirstMoves = (props: StatusProps): boolean =>
   props.game.outcome === 'ongoing' &&
@@ -711,11 +689,11 @@ export function MultiplayerStatusTitle(props: StatusProps): JSX.Element {
       </Show>
       <Show
         when={props.viewer.participant}
-        fallback={<WatcherHeadline {...props} />}
+        fallback={<WatcherHeadline match={props} />}
       >
-        <PlayerHeadline {...props} />
+        <PlayerHeadline match={props} />
       </Show>
-      <LowOnTimeWords {...props} />
+      <LowOnTimeWords match={props} />
     </>
   );
 }
@@ -737,6 +715,18 @@ function createTitleWords(props: StatusProps): () => string {
   );
 }
 
+function MatchTitle(props: { readonly match: StatusProps }): JSX.Element {
+  return (
+    <MultiplayerStatusTitle
+      game={props.match.game}
+      viewer={props.match.viewer}
+      winnerName={props.match.winnerName}
+      lowOnTime={props.match.lowOnTime}
+      boardLine={props.match.boardLine}
+    />
+  );
+}
+
 /**
  * Where the game stands, in one line under the board: whose turn, or how it
  * ended and why. It is the screen's live announcement, so a listener hears
@@ -745,14 +735,13 @@ function createTitleWords(props: StatusProps): () => string {
 export function MultiplayerStatus(props: StatusProps): JSX.Element {
   const titleWords = createTitleWords(props);
   return (
-    <GameTurnPill
-      live
-      emphasis={drawOfferedToMe(props) ? 'yours' : emphasis(props)}
-      tone={tone(props)}
-      look={
-        tone(props) === 'neutral' && !drawOfferedToMe(props) ? 'plain' : 'pill'
-      }
-      dataSet={{ testid: 'multiplayer-announcement' }}
+    <TurnUpdate
+      event="match"
+      actor={nextActor(props)}
+      lowTime={ownClockLow(props)}
+      answerRequired={drawOfferedToMe(props)}
+      won={props.viewer.participant && props.game.outcome === ownSide(props)}
+      testId="multiplayer-announcement"
       title={
         <Show
           when={drawOfferedToMe(props)}
@@ -761,30 +750,40 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
               when={awaitingFirstMoves(props)}
               fallback={
                 <Show when={titleWords()} keyed>
-                  {(_words) => <MultiplayerStatusTitle {...props} />}
+                  {(_words) => <MatchTitle match={props} />}
                 </Show>
               }
             >
-              <VisuallyHidden>
-                <MultiplayerStatusTitle {...props} />
-              </VisuallyHidden>
+              <Supplement purpose="description">
+                <MatchTitle match={props} />
+              </Supplement>
             </Show>
           }
         >
-          <VisuallyHidden>
-            <MultiplayerStatusTitle {...props} />{' '}
-          </VisuallyHidden>
-          <Offers {...props} />
+          <Supplement purpose="description">
+            <MatchTitle match={props} />{' '}
+          </Supplement>
+          <Offers match={props} />
         </Show>
       }
       detail={
         multiplayerStatusHasDetail(props) && !drawOfferedToMe(props) ? (
-          <MultiplayerStatusDetail {...props} />
+          <MultiplayerStatusDetail
+            game={props.game}
+            viewer={props.viewer}
+            winnerName={props.winnerName}
+            lowOnTime={props.lowOnTime}
+            boardLine={props.boardLine}
+          />
         ) : undefined
       }
-      note={
+      deadline={
         awaitingFirstMoves(props) ? (
-          <FirstMoveCountdown {...props} />
+          <FirstMoveCountdown
+            game={props.game}
+            viewer={props.viewer}
+            needsSetup={needsSetup(props)}
+          />
         ) : undefined
       }
     />

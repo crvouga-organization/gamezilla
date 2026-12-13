@@ -86,7 +86,6 @@ export const wordTilesGameClient = defineGameClient({
   title: 'Word Tiles',
   mode: { game: 'Word Tiles', name: '2 players' },
   caption: 'Two players. Build crossing words for points.',
-  tile: 'letters',
   subtitle: () => (
     <Trans>Place letter tiles, cross words, score squares.</Trans>
   ),
@@ -113,7 +112,6 @@ export const wordTiles3GameClient = defineGameClient({
   title: 'Word Tiles for three',
   mode: { game: 'Word Tiles', name: '3 players' },
   caption: 'Three players. Build crossing words for points.',
-  tile: 'letters',
   subtitle: () => (
     <Trans>Three racks, one board, the highest score wins.</Trans>
   ),
@@ -127,7 +125,6 @@ export const wordTiles4GameClient = defineGameClient({
   title: 'Word Tiles for four',
   mode: { game: 'Word Tiles', name: '4 players' },
   caption: 'Four players. Build crossing words for points.',
-  tile: 'letters',
   subtitle: () => <Trans>Four racks, one board, the highest score wins.</Trans>,
   lesson: wordTilesLesson,
   settings: wordTilesSettings,

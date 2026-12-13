@@ -50,7 +50,7 @@ function said(words: {
   readonly thinking?: boolean | undefined;
 }): JSX.Element {
   const title = words.title;
-  return words.thinking === true ? [title, <ThinkingMark />] : title;
+  return words.thinking === true ? [<ThinkingMark />, title] : title;
 }
 
 function PillWords(
@@ -217,5 +217,132 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
         <div class={styles['playerTrailing']}>{props.trailing}</div>
       </Show>
     </div>
+  );
+}
+
+import { createMemo } from 'solid-js';
+import { type Participant, Side } from '../game-seat-swatch/index';
+
+export type NextActor = 'viewer' | 'opponent' | 'none';
+
+type TurnFacts =
+  | {
+      event: 'session';
+      actor: NextActor;
+      ready: boolean;
+      pending: boolean;
+      hasDescription: boolean;
+      routine: boolean;
+      context: 'overview' | 'play' | 'real-time' | 'already-reported';
+    }
+  | { event: 'offer'; answerRequired: boolean }
+  | { event: 'review'; historical: boolean }
+  | {
+      event: 'match';
+      actor: NextActor;
+      answerRequired: boolean;
+      lowTime: boolean;
+      won: boolean;
+    };
+
+type Treatment = {
+  tone: GameTurnPillTone;
+  emphasis: GameTurnPillEmphasis;
+  look: 'plain' | 'pill';
+  spokenOnly: boolean;
+};
+
+const actorSignal = {
+  viewer: 'yours',
+  opponent: 'thinking',
+  none: 'neutral',
+} as const satisfies Record<NextActor, GameTurnPillEmphasis>;
+
+export function turnPlan(facts: TurnFacts): Treatment {
+  switch (facts.event) {
+    case 'offer':
+      return {
+        tone: 'neutral',
+        emphasis: facts.answerRequired ? 'yours' : 'neutral',
+        look: 'pill',
+        spokenOnly: false,
+      };
+    case 'review':
+      return {
+        tone: facts.historical ? 'warning' : 'neutral',
+        emphasis: 'neutral',
+        look: 'pill',
+        spokenOnly: false,
+      };
+    case 'match':
+      return matchUpdate(facts);
+    case 'session':
+      return sessionUpdate(facts);
+  }
+}
+
+function matchUpdate(facts: Extract<TurnFacts, { event: 'match' }>): Treatment {
+  const tone = facts.lowTime ? 'warning' : facts.won ? 'success' : 'neutral';
+  return {
+    tone,
+    emphasis: facts.answerRequired ? 'yours' : actorSignal[facts.actor],
+    look: tone === 'neutral' && !facts.answerRequired ? 'plain' : 'pill',
+    spokenOnly: false,
+  };
+}
+
+type SessionUpdate = Extract<TurnFacts, { event: 'session' }>;
+
+function redundantUpdate(facts: SessionUpdate) {
+  if (facts.context === 'already-reported') return true;
+  if (facts.pending) return false;
+  if (!facts.hasDescription) return true;
+  return facts.context === 'real-time' && facts.routine && !facts.ready;
+}
+
+function sessionUpdate(facts: SessionUpdate): Treatment {
+  const active = facts.context === 'play' || facts.context === 'real-time';
+  return {
+    tone: facts.ready ? 'success' : 'neutral',
+    emphasis: actorSignal[facts.actor],
+    look: active && !facts.pending && !facts.ready ? 'plain' : 'pill',
+    spokenOnly: redundantUpdate(facts),
+  };
+}
+
+type Update = {
+  title: JSX.Element;
+  testId: string;
+} & (
+  | Extract<TurnFacts, { event: 'session' | 'offer' }>
+  | (Extract<TurnFacts, { event: 'match' }> & {
+      detail: JSX.Element;
+      deadline: JSX.Element;
+    })
+  | (Extract<TurnFacts, { event: 'review' }> & {
+      mover: Participant | undefined;
+    })
+);
+
+/** Announces a turn, an answer due, or a position being reviewed. */
+export function TurnUpdate(props: Update): JSX.Element {
+  const plan = createMemo(() => turnPlan(props));
+  return (
+    <GameTurnPill
+      live
+      title={props.title}
+      dataSet={{ testid: props.testId }}
+      tone={plan().tone}
+      emphasis={plan().emphasis}
+      look={plan().look}
+      spokenOnly={plan().spokenOnly}
+      detail={props.event === 'match' ? props.detail : undefined}
+      note={props.event === 'match' ? props.deadline : undefined}
+      mark={
+        props.event === 'review' && props.mover !== undefined ? (
+          <Side player={props.mover} />
+        ) : undefined
+      }
+    />
   );
 }

@@ -15,13 +15,19 @@ import {
 } from '@pkgs/ui-root-client-ts/scroll-view';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   ToolbarButton as SdkToolbarButton,
   Toolbar,
 } from '@ui-sdk/solid/toolbar';
 import { Tree } from '@ui-sdk/solid/tree';
-import { createMemo, createSignal, type Setter, Show } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  type Setter,
+  Show,
+} from 'solid-js';
 import type { JsonViewCopy } from '../json-view-node/index';
 import { JsonViewNode, treeItemValue } from '../json-view-node/index';
 import styles from './json-view.module.css';
@@ -217,7 +223,7 @@ function ToolbarButton(props: {
   onClick: () => void;
   disabled?: boolean | undefined;
 }): JSX.Element {
-  const Icon = dynamic(() => props.icon);
+  const Icon = dynamicComponent(() => props.icon);
   return (
     <SdkToolbarButton
       focusableWhenDisabled={false}

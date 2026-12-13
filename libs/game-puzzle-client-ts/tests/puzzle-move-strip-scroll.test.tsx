@@ -3,7 +3,8 @@ import { PuzzleMoveHistory } from '@libs/game-puzzle-client-ts/puzzle-move-histo
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -27,7 +28,7 @@ test('the selected move is revealed inside the strip, never by scrolling the pag
   try {
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <PuzzleMoveHistory
             plies={PLIES}
             selectedSolveIdx={4}
@@ -44,7 +45,7 @@ test('the selected move is revealed inside the strip, never by scrolling the pag
               moveNumber: () => null,
             }}
           />
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     expect(pageReveals).toEqual([]);

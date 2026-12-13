@@ -5,11 +5,9 @@ import {
 } from '@libs/profile-shared-ts/username';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Edit, Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId } from 'solid-js';
@@ -71,8 +69,8 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
   const { t } = useLingui();
   const rulesId = createUniqueId();
   return (
-    <Card>
-      <StackVertical gap="sm">
+    <Task>
+      <Section purpose="preference">
         <Field
           meaning="username"
           label={<Trans>Username</Trans>}
@@ -94,9 +92,9 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
             _. Saved in lowercase.
           </Trans>
         </Narrative>
-      </StackVertical>
+      </Section>
       <UsernameChangeFeedbackView change={props.usernameChange} />
-    </Card>
+    </Task>
   );
 }
 
@@ -112,29 +110,29 @@ export function ProfileHandleScreenView(
   const { t } = useLingui();
   const errorText = useUsernameErrorText();
   return (
-    <FormScreen
-      screenId="profile-handle"
-      width="prose"
-      breadcrumbs={[
+    <Edit
+      subject="username"
+      route="profile-handle"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Username</Trans> },
       ]}
       cancel={{
         label: <Trans>Cancel</Trans>,
-        onClick: () => props.onCancel(),
+        run: () => props.onCancel(),
         dataSet: { testid: Handles.profileUsernameCancel },
       }}
-      submit={{
+      save={{
         label: <Trans>Save</Trans>,
-        loadingLabel: <Trans>Saving…</Trans>,
-        successLabel: t`Saved`,
-        get errorLabel() {
+        pending: <Trans>Saving…</Trans>,
+        success: t`Saved`,
+        get failure() {
           return errorText(props.saveError);
         },
-        operation: () => props.onSave(),
-        get disabled() {
-          return !props.canSave;
+        run: () => props.onSave(),
+        get allowed() {
+          return props.canSave;
         },
         dataSet: { testid: Handles.profileUsernameSave },
       }}
@@ -145,6 +143,6 @@ export function ProfileHandleScreenView(
         usernameChange={props.usernameChange}
         hints={hints}
       />
-    </FormScreen>
+    </Edit>
   );
 }

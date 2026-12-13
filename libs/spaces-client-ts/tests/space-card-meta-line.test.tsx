@@ -1,13 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
-import type { SpaceCardData } from '@libs/spaces-client-ts/space-card-view';
-import { SpaceCardView } from '@libs/spaces-client-ts/space-card-view';
+import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
   JOINED_SPACE,
 } from '@libs/spaces-client-ts/spaces-story.example';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -19,9 +20,9 @@ function metaLine(space: SpaceCardData): {
   oneRow: boolean;
 } {
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-      <SpaceCardView space={space} onOpen={() => undefined} />
-    </ThemeProvider>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <SpacesList spaces={[space]} onOpenSpace={() => undefined} />
+    </TaskContext>
   ));
   const captions = [...container.querySelectorAll('p.textCaption')].filter(
     (p) => p.parentElement?.closest('p.textCaption') === null

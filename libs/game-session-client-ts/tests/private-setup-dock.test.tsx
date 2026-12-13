@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { hostSetup, mountFrame, setupProps } from './frame-fixture';
 
@@ -11,7 +12,7 @@ function arranging(state: {
 }): GameSessionScreenViewProps {
   const ready = state.ready === true;
   return setupProps({
-    setupBoard: <output data-testid="story-setup-board" />,
+    setupBoard: <Observation testId="story-setup-board" subject="result" />,
     setup: hostSetup({
       privateSetup: { complete: state.complete, locked: ready },
       start: {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
+import { BOARD_PERF_BUDGETS } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { CAPTURE } from '@pkgs/chess-board-root-harness-ts/positions';
-import { BOARD_PERF_BUDGETS } from '@pkgs/chess-board-root-shared-ts/chess-board-bench';
 import { Chess } from 'chess.js';
 import { useBrowserExample } from './browser-fixture';
 

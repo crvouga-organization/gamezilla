@@ -6,6 +6,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { isGameSessionProbe } from './game-session-probe-shape';
 
 export type GameSessionProbe = GameSessions & {
+  readonly cancelledId: string | null;
   readonly myId: string;
   readonly members: readonly string[];
   readonly mySide: GameSide | null;

@@ -1,6 +1,6 @@
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { type Accessor, createMemo } from 'solid-js';
 
 const NO_DENIAL: Decision = { allowed: true, policyVersion: '' };

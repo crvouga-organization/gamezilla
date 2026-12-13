@@ -12,9 +12,9 @@ import {
 } from '@libs/profile-shared-ts/avatar-config';
 import type { UserFriendEntry } from '@libs/profile-shared-ts/social-result-queries';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -36,13 +36,13 @@ const STORED_AVATAR = serializeAvatarConfig(
 
 function renderWide(ui: () => JSX.Element): HTMLElement {
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
+    <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
       <ModerationProvider rules={shippedModerationRules()}>
-        <StaticAppRouterProvider router={router}>
+        <TaskSession scope="content" destination={router}>
           {ui()}
-        </StaticAppRouterProvider>
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
   return container;
 }

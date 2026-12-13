@@ -99,6 +99,12 @@ Feature: Customize the puzzle feed
       Then Alice cannot raise the feed rating offset past 400
       And Alice's unsaved feed settings preview a target of 1900
 
+    Scenario: Lowering the rating offset to −400 is allowed
+      Given Alice is editing the feed settings
+      When Alice lowers the feed rating offset by 8 steps
+      Then Alice's feed rating offset is -400
+      And Alice's unsaved feed settings preview a target of 1100
+
     Scenario: Lowering the rating offset past −400 is refused
       Given Alice has lowered the unsaved feed rating offset by 8 steps
       Then Alice cannot lower the feed rating offset past -400
@@ -113,6 +119,11 @@ Feature: Customize the puzzle feed
       Given Alice has chosen an unsaved custom feed target raised by 30 steps
       Then Alice cannot raise the custom feed target past 3000
       And Alice's unsaved feed settings preview a target of 3000
+
+    Scenario: Lowering a custom feed target to 400 is allowed
+      Given Alice has chosen an unsaved custom feed target lowered by 21 steps
+      When Alice lowers the custom feed target by 1 step
+      Then Alice's unsaved feed settings preview a target of 400
 
     Scenario: Lowering a custom feed target past 400 is refused
       Given Alice has chosen an unsaved custom feed target lowered by 22 steps

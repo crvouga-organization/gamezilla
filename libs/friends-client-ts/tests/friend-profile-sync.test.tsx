@@ -12,7 +12,8 @@ import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
 } from '@pkgs/sync-engine-client-ts/sync-status';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { fakeRowEngine } from './fake-sync-engine';
@@ -110,8 +111,9 @@ function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
   const view = render(() => (
     <SecureStorageStoreProvider value={storage}>
       <SyncEngineProvider value={engine}>
-        <StaticAppRouterProvider
-          router={{
+        <TaskSession
+          scope="content"
+          destination={{
             push: () => undefined,
             replace: () => undefined,
             back: () => undefined,
@@ -119,7 +121,7 @@ function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
           }}
         >
           <Probe />
-        </StaticAppRouterProvider>
+        </TaskSession>
       </SyncEngineProvider>
     </SecureStorageStoreProvider>
   ));

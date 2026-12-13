@@ -189,7 +189,25 @@ describe('designProfile', () => {
     expect(designProfile('libs/spaces-client-ts')).toBe('product');
     expect(designProfile('apps/product-client-ts')).toBe('product');
     expect(designProfile('pkgs/feedback-client-ts')).toBe('product');
-    expect(designProfile('pkgs/chess-board-root-client-ts')).toBe('component');
+    expect(designProfile('pkgs/chess-board-root-client-ts')).toBe(
+      'design-system'
+    );
+    expect(designProfile('pkgs/device-client-ts')).toBe('component');
     expect(designProfile('libs/spaces-shared-ts')).toBeNull();
   });
 });
+
+test.each(['design-system', 'product'] as const)(
+  'forbids test selectors in %s CSS',
+  (profile) => {
+    const files = [
+      {
+        path: 'src/content.module.css',
+        text: '/* [data-testid] */\n[ DATA-TESTID$="notice"] { display: grid }',
+      },
+    ];
+    expect(designVocabularyViolations(files, profile)).toEqual([
+      'src/content.module.css:2: test identifiers cannot select presentation',
+    ]);
+  }
+);

@@ -1,6 +1,7 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
 import type { TestDevicePorts } from '@libs/app-root-client-ts/test-device-ports';
 import { TEST_DEVICE_PORTS_GLOBAL } from '@libs/app-root-client-ts/test-device-ports';
+import { isRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import type {
   MotionPreferencePort,
   MutableMotionPreferencePort,
@@ -134,11 +135,7 @@ export function inProcessDevice(
       return Promise.resolve([...env.clipboard.writes]);
     },
     hapticCalls: () => {
-      if (
-        !('calls' in env.haptics) ||
-        !Array.isArray(env.haptics.calls) ||
-        !env.haptics.calls.every((value: unknown) => typeof value === 'string')
-      )
+      if (!isRecordingHaptics(env.haptics) || !isStringArray(env.haptics.calls))
         throw new Error('The device haptics do not retain completed calls');
       return Promise.resolve([...env.haptics.calls]);
     },

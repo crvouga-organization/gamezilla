@@ -4,7 +4,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -15,7 +16,7 @@ test('the only-method note is the methods card last row, on phone and desktop', 
     const time = createHarnessClock();
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <ThemeProvider fixedLayout={{ width, height: 900 }}>
+        <TaskContext scope="content" viewport={{ width, height: 900 }}>
           <SignInMethodsSection
             methods={{
               status: 'ready',
@@ -37,7 +38,7 @@ test('the only-method note is the methods card last row, on phone and desktop', 
             onCancelRemove={() => undefined}
             onConfirmRemove={() => Promise.resolve()}
           />
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     const note = screen.getByText(/needs at least one way to sign in/);

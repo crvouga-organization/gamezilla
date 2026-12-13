@@ -1,6 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 
@@ -11,9 +12,10 @@ import type { JSX } from '@solidjs/web';
  */
 export function ClientEventsScreenView(): JSX.Element {
   return (
-    <ContentScreen
-      screenId="client-events"
-      breadcrumbs={[
+    <Page
+      purpose="document"
+      route="client-events"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Client events</Trans> },
@@ -28,6 +30,6 @@ export function ClientEventsScreenView(): JSX.Element {
           </Trans>
         }
       />
-    </ContentScreen>
+    </Page>
   );
 }

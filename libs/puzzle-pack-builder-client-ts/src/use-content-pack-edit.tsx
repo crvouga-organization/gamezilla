@@ -9,8 +9,8 @@ import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-c
 import {
   type OperationLabels,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
@@ -107,7 +107,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
 
 export function useContentPackEdit(props: PackEditProps) {
   const { t } = useLingui();
-  const toast = useToast();
+  const report = useOutcome();
   const [created, setCreated] = createSignal<string | null>(null);
   const change = usePackChange(props);
   const run = (edit: PackEdit): Promise<void> => change.run(edit);
@@ -115,10 +115,7 @@ export function useContentPackEdit(props: PackEditProps) {
     run(edit).catch(onFailure);
   };
   const failure = (retry?: () => void) => (): void => {
-    toast.error(
-      t`Couldn't change the pack`,
-      retry === undefined ? undefined : { retry: { onClick: retry } }
-    );
+    report({ result: 'failed', message: t`Couldn't change the pack`, retry });
   };
   const execute = (edit: PackEdit): void =>
     attempt(

@@ -1,5 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,
@@ -9,9 +9,9 @@ import {
 import { SignedOutNoticeBannerView } from './signed-out-notice-banner';
 
 const withBannerHost = createJSXDecorator((Story) => (
-  <DismissibleBannerPortalProvider>
+  <ExampleContext subject="notifications">
     <Story />
-  </DismissibleBannerPortalProvider>
+  </ExampleContext>
 ));
 
 const meta = {

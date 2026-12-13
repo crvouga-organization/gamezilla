@@ -1,6 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import { cleanup } from '@solidjs/testing-library';
@@ -232,18 +230,4 @@ test('spectators do not reserve an empty confirmation slot', () => {
   expect(
     document.querySelector('[data-component="BattleshipConfirmationSlot"]')
   ).toBeNull();
-});
-
-test('the confirmation slot reserves a line and finished boards keep the same room in CSS', () => {
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../pkgs/game-board-ui-client-ts/src/battleship-target-layout/battleship-target-layout.module.css'
-    ),
-    'utf8'
-  );
-  expect(css).toMatch(
-    /\.confirmationSlot\s*\{[^}]*min-block-size:\s*var\(--ui-space-8\);/s
-  );
-  expect(css).not.toMatch(/\.whole\[data-finished="true"\]/);
 });

@@ -2,8 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { OnDevice } from '../src/connect-four-device.example';
 import { ConnectFourRematch } from '../src/connect-four-rematch';
 import { settled } from './render';
@@ -14,16 +13,14 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   const view = renderWithI18n(() => (
     <OnDevice saved={{}}>
       <ClockProvider clock={clock} timers={timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-          <SurfaceStackProvider>
-            <ConnectFourRematch
-              position="c4:1:0616253"
-              onExit={() => {
-                exits++;
-              }}
-            />
-          </SurfaceStackProvider>
-        </ThemeProvider>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <ConnectFourRematch
+            position="c4:1:0616253"
+            onExit={() => {
+              exits++;
+            }}
+          />
+        </TaskContext>
       </ClockProvider>
     </OnDevice>
   ));

@@ -8,9 +8,9 @@ import {
 import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
 import { XIcon } from '@pkgs/ui-root-client-ts/icons';
 import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, Show, untrack } from 'solid-js';
+import { createEffect, dynamicComponent, Show, untrack } from 'solid-js';
 import styles from '../tab-strip/tab-strip.module.css';
 import {
   useWindowManager,
@@ -104,7 +104,7 @@ function WindowManagerTabButton(props: {
 }): JSX.Element {
   const api = useWindowManager();
   const title = (): string => props.panel.title;
-  const Icon = dynamic(() => props.panel.icon);
+  const Icon = dynamicComponent(() => props.panel.icon);
   return (
     <SdkButton
       ref={(element) =>

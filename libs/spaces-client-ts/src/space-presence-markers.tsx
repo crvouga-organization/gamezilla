@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -15,7 +15,7 @@ export function SpacePresenceMarkers(props: {
 }): JSX.Element {
   return (
     <Show when={props.known}>
-      <StackVertical hidden aria-hidden>
+      <Section purpose="instrumentation">
         <Phrase purpose="body" testId={Handles.spaceOwnActivity}>
           {props.activity}
         </Phrase>
@@ -33,7 +33,7 @@ export function SpacePresenceMarkers(props: {
             </Phrase>
           )}
         </For>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }

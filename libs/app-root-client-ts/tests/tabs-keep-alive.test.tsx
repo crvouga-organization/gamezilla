@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
 import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
-import { AppThemeProvider } from '@libs/app-root-client-ts/app-theme-provider';
 import { buildAppRoutes } from '@libs/app-root-client-ts/routes';
 import { PersistentTabDeck } from '@libs/app-root-client-ts/tabs-layout';
 import { defineSubClient } from '@libs/sub-client-ts/client';
@@ -8,11 +7,13 @@ import { composeSubClients } from '@libs/sub-client-ts/compose-client';
 import { i18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -28,19 +29,15 @@ function createTestTabs() {
     homeMounts += 1;
     const [count, setCount] = createSignal(0);
     return (
-      <button
-        type="button"
-        data-testid="home-counter"
-        onClick={() => setCount((n) => n + 1)}
-      >
+      <SampleAction testId="home-counter" run={() => setCount((n) => n + 1)}>
         Home:{count()}
-      </button>
+      </SampleAction>
     );
   }
 
   function SearchTab(): JSX.Element {
     searchMounts += 1;
-    return <div data-testid="search-tab">Search</div>;
+    return <Observation testId="search-tab">Search</Observation>;
   }
 
   const sub = defineSubClient({
@@ -48,7 +45,10 @@ function createTestTabs() {
     routes: [
       { path: '/', tab: true, component: HomeTab },
       { path: '/search', tab: true, component: SearchTab },
-      { path: '/stack', component: () => <div data-testid="stack">Stack</div> },
+      {
+        path: '/stack',
+        component: () => <Observation testId="stack">Stack</Observation>,
+      },
     ],
   });
   return {
@@ -77,8 +77,8 @@ function mountKeepAliveTabs(options?: {
   render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TestViewportProvider value={{ width: 1280, height: 800 }}>
-          <AppThemeProvider
+        <TaskSession scope="content" collection={{ width: 1280, height: 800 }}>
+          <AppPreferences
             kv={new KvImplInMemory()}
             motion={createMotionPreference()}
           >
@@ -90,7 +90,7 @@ function mountKeepAliveTabs(options?: {
             >
               <Router>
                 {(route) => (
-                  <AppRouterProvider documentHistory={false}>
+                  <Journey history="local">
                     {options?.persistent ? (
                       <PersistentTabDeck
                         prewarmReady={options.prewarmReady ?? (() => false)}
@@ -100,12 +100,12 @@ function mountKeepAliveTabs(options?: {
                     ) : (
                       route.children
                     )}
-                  </AppRouterProvider>
+                  </Journey>
                 )}
               </Router>
             </AppCompositionProvider>
-          </AppThemeProvider>
-        </TestViewportProvider>
+          </AppPreferences>
+        </TaskSession>
       </ClockProvider>
     </I18nProvider>
   ));

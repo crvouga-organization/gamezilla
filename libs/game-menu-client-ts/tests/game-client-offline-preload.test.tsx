@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading } from 'solid-js';
 import { content, contentFrame } from './game-client-contract-fixtures';
@@ -24,10 +25,10 @@ async function mountMainMenu(
     <Errored
       fallback={(error) => {
         caught.push(error());
-        return <div data-testid="boundary" />;
+        return <Observation testId="boundary" />;
       }}
     >
-      <Loading fallback={<div data-testid="loading" />}>
+      <Loading fallback={<Observation testId="loading" />}>
         {MainMenu({ onBackToGames: () => undefined })}
       </Loading>
     </Errored>
@@ -43,7 +44,6 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
     shared: defineGame({ id: 'crate-puzzle-offline', puzzleContent: content }),
     title: 'Crate Puzzle',
     caption: 'Push crates onto goals',
-    tile: 'crates',
     subtitle: () => 'Push every crate onto a goal, one at a time.',
     loadBoardAssets: async () => {
       attempts += 1;
@@ -52,19 +52,25 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
     puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
   });
 
-  const first = await mountMainMenu((props) => <game.MainMenu {...props} />);
+  const first = await mountMainMenu((props) => (
+    <game.MainMenu onBackToGames={props.onBackToGames} />
+  ));
   expect(attempts).toBe(1);
   expect(first.caught.some(isPreloadError)).toBe(false);
   first.unmount();
 
   failPreload = false;
-  const second = await mountMainMenu((props) => <game.MainMenu {...props} />);
+  const second = await mountMainMenu((props) => (
+    <game.MainMenu onBackToGames={props.onBackToGames} />
+  ));
   await Promise.resolve();
   expect(attempts).toBe(2);
   expect(second.caught.some(isPreloadError)).toBe(false);
   second.unmount();
 
-  const third = await mountMainMenu((props) => <game.MainMenu {...props} />);
+  const third = await mountMainMenu((props) => (
+    <game.MainMenu onBackToGames={props.onBackToGames} />
+  ));
   await Promise.resolve();
   expect(attempts).toBe(2);
   third.unmount();

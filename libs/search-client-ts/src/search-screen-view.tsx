@@ -1,25 +1,22 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { searchResultPhase } from '@libs/search-shared-ts/search-result-phase';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
 import {
-  SearchArt,
-  TimeControlArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Loading as Suspense, Switch } from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';
@@ -91,7 +88,7 @@ function SearchRateLimited(props: {
       fallback={
         <Empty
           scope="page"
-          icon={TimeControlArt}
+          subject="time-control"
           title={<Trans>Too many searches</Trans>}
           body={<Trans>Wait a minute. This search will try again.</Trans>}
           dataSet={{ testid: 'search-rate-limited' }}
@@ -114,7 +111,7 @@ function SearchNeedsConnection(props: {
   return (
     <Empty
       scope="page"
-      icon={SearchArt}
+      subject="search"
       title={<Trans>Search needs a connection</Trans>}
       body={
         <Show
@@ -182,7 +179,7 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
       <Match when={phase() === 'empty'}>
         <Empty
           scope="page"
-          icon={SearchArt}
+          subject="search"
           title={<Trans>No people found</Trans>}
           body={<Trans>Check the spelling or try a different username.</Trans>}
           dataSet={{ testid: Handles.searchEmpty }}
@@ -218,7 +215,7 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
 
 function SearchHowTo(): JSX.Element {
   return (
-    <Surface kind="panel" padding="lg" gap="sm">
+    <Section purpose="introduction">
       <Heading purpose="stage">
         <Trans>How to find people</Trans>
       </Heading>
@@ -233,7 +230,7 @@ function SearchHowTo(): JSX.Element {
           Add them as a friend, then invite them to a space to play together.
         </Trans>
       </Narrative>
-    </Surface>
+    </Section>
   );
 }
 
@@ -241,10 +238,10 @@ function SearchAside(props: {
   readonly extra: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <StackVertical gap="xl">
+    <Section purpose="directory">
       <SearchHowTo />
       {props.extra}
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -255,19 +252,19 @@ function SearchIdle(
   >
 ): JSX.Element {
   return (
-    <ScreenBodyScrollView fill gap="xl" paddingBottom="xl">
+    <Records purpose="search">
       <Show
         when={props.recentQueries.length > 0}
         fallback={
-          <StackVertical grow justify="center" gap="xl">
+          <Section purpose="suggestions">
             <Empty
               scope="section"
-              icon={SearchArt}
+              subject="search"
               title={<Trans>Find your friends</Trans>}
               body={<Trans>Type a username to add someone and play.</Trans>}
             />
             {props.suggestions}
-          </StackVertical>
+          </Section>
         }
       >
         <SearchRecentQueries
@@ -277,7 +274,7 @@ function SearchIdle(
         />
         {props.suggestions}
       </Show>
-    </ScreenBodyScrollView>
+    </Records>
   );
 }
 
@@ -294,15 +291,14 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
-  const mode = useLayoutMode();
-  const active = useScreenActive();
+
   const aside = <SearchAside extra={props.aside} />;
   return (
-    <CollectionScreen
-      screenId="search"
-      breadcrumbs={[{ name: t`Find people` }]}
-      aside={aside}
-      controls={
+    <Directory
+      route="search"
+      trail={[{ name: t`Find people` }]}
+      context={aside}
+      tools={
         <>
           <Field
             meaning="search"
@@ -311,12 +307,12 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
             onEdit={(query) => props.onQueryChange(query)}
             placeholder={t`Search people by username`}
             accessibleName={t`Search people`}
-            initial={active()}
+            initial
             dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
           />
-          <Show when={mode() === 'compact'}>{props.requests}</Show>
         </>
       }
+      pendingRequests={props.requests}
     >
       <Show when={showRecent()}>
         <SearchIdle
@@ -327,7 +323,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
         />
       </Show>
       <Show when={!showRecent() ? props.denial : undefined}>
-        {(denial) => <DenialSurfaceView denial={denial()} />}
+        {(denial) => <Restriction denial={denial()} />}
       </Show>
       <Show when={!showRecent() && props.denial === undefined}>
         <SearchResults
@@ -336,6 +332,6 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           renderUserRow={props.renderUserRow}
         />
       </Show>
-    </CollectionScreen>
+    </Directory>
   );
 }

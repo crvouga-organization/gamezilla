@@ -10,13 +10,20 @@ import { GlobalMenuIdentityRoot } from '@libs/app-env-client-ts/global-menu-iden
 import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
 import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
 import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Application,
+  Journey,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  OpeningContent,
+  OpeningStage,
+  useOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Loading, onCleanup, onSettled, Show } from 'solid-js';
@@ -24,9 +31,7 @@ import { AppBarHost, SpaceBarDestinations } from './app-bar-host';
 import { AppHeaderGlobalMenu } from './app-header-global-menu';
 import { AppProvidersOuter, AppProvidersSession } from './app-providers';
 import { useAppSubs } from './app-subs-context';
-import { AppThemeProvider } from './app-theme-provider';
 import { BootLoadingShell } from './boot-loading-shell';
-import { OpeningContent, OpeningStage, useOpening } from './browser-opening';
 import { ConnectionNotice } from './connection-notice';
 import {
   type AppHostCapabilities,
@@ -58,10 +63,10 @@ const ENGLISH_MESSAGES = deferredModule(
 
 function AppStatus(): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="sm">
+    <Section purpose="heading">
       <WorkOfflineStatus />
       <ConnectionNotice />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -144,39 +149,32 @@ function ProductAppBody(props: {
       <SyncStatusRoot>
         <GlobalMenuIdentityRoot>
           <subs.Chrome>
-            <AppFrameChromeProvider
-              screenNavigation
-              globalStatus={<AppStatus />}
+            <Application
+              status={<AppStatus />}
+              account={<AppHeaderGlobalMenu />}
               notifications={<SpaceBarDestinations />}
-              globalTrailing={
-                <StackHorizontal align="center" gap="sm">
-                  <AppStatus />
-                  <AppHeaderGlobalMenu />
-                </StackHorizontal>
-              }
+              navigation={<AppBarHost />}
             >
-              <AppFrame header={<AppBarHost />}>
-                <AppProvidersSession>
-                  <Loading fallback={<BootLoadingShell />}>
-                    <OpeningContent>
-                      <PrefetchAfterOpening
-                        installPerfAssertions={props.host.installPerfAssertions}
-                        onOpened={props.onOpened}
-                      />
-                      <DeferredFallback value={() => <BootLoadingShell />}>
-                        <PersistentTabDeck
-                          prewarmReady={() =>
-                            !props.openingActive() && props.host.prewarmTabs
-                          }
-                        >
-                          {props.children}
-                        </PersistentTabDeck>
-                      </DeferredFallback>
-                    </OpeningContent>
-                  </Loading>
-                </AppProvidersSession>
-              </AppFrame>
-            </AppFrameChromeProvider>
+              <AppProvidersSession>
+                <Loading fallback={<BootLoadingShell />}>
+                  <OpeningContent>
+                    <PrefetchAfterOpening
+                      installPerfAssertions={props.host.installPerfAssertions}
+                      onOpened={props.onOpened}
+                    />
+                    <DeferredFallback value={() => <BootLoadingShell />}>
+                      <PersistentTabDeck
+                        prewarmReady={() =>
+                          !props.openingActive() && props.host.prewarmTabs
+                        }
+                      >
+                        {props.children}
+                      </PersistentTabDeck>
+                    </DeferredFallback>
+                  </OpeningContent>
+                </Loading>
+              </AppProvidersSession>
+            </Application>
           </subs.Chrome>
         </GlobalMenuIdentityRoot>
       </SyncStatusRoot>
@@ -199,16 +197,16 @@ export function ProductApp(props: ProductAppProps): JSX.Element {
   useOriginAvailabilityLifecycle(availability);
   return (
     <OriginAvailabilityProvider value={availability}>
-      <AppThemeProvider
+      <AppPreferences
         kv={env.kv}
         motion={env.motion}
-        manageDocumentTheme={host().manageDocumentTheme}
+        location={host().documentHistory ? 'application' : 'embedded'}
       >
         <RootErrorBoundary
           copyError={env.clipboard.writeText}
           goToSpaces={goToSpaces}
         >
-          <AppRouterProvider documentHistory={host().documentHistory}>
+          <Journey history={host().documentHistory ? 'document' : 'local'}>
             <Show when={host().trackScreenExperience}>
               <ScreenExperience />
             </Show>
@@ -225,9 +223,9 @@ export function ProductApp(props: ProductAppProps): JSX.Element {
                 </ScreenQueryOpening>
               </ProductAppBody>
             </OpeningStage>
-          </AppRouterProvider>
+          </Journey>
         </RootErrorBoundary>
-      </AppThemeProvider>
+      </AppPreferences>
     </OriginAvailabilityProvider>
   );
 }

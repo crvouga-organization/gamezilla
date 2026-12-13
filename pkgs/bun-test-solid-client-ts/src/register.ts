@@ -33,12 +33,14 @@ const CACHE_DIR = join(
   import.meta.dirname,
   '../node_modules/.cache/bun-test-solid'
 );
-const TRANSFORM_PACKAGES = [
-  '@babel/core',
-  '@babel/preset-typescript',
-  '@babel/plugin-transform-explicit-resource-management',
-  '@lingui/babel-plugin-lingui-macro',
-  '@solidjs/babel-plugin',
+const TRANSFORM_MANIFESTS = [
+  require.resolve('@babel/core/package.json'),
+  require.resolve('@babel/preset-typescript/package.json'),
+  require.resolve(
+    '@babel/plugin-transform-explicit-resource-management/package.json'
+  ),
+  require.resolve('@lingui/babel-plugin-lingui-macro/package.json'),
+  require.resolve('@solidjs/babel-plugin/package.json'),
 ] as const;
 const CACHE_SALT = [
   readFileSync(configFile, 'utf8'),
@@ -47,9 +49,7 @@ const CACHE_SALT = [
     join(import.meta.dirname, '../../../lingui.solid.config.ts'),
     'utf8'
   ),
-  ...TRANSFORM_PACKAGES.map((name) =>
-    readFileSync(require.resolve(`${name}/package.json`), 'utf8')
-  ),
+  ...TRANSFORM_MANIFESTS.map((path) => readFileSync(path, 'utf8')),
   process.env.NODE_ENV ?? '',
   process.env['VITE_TEST_HOOKS'] ?? '',
 ].join('\0');

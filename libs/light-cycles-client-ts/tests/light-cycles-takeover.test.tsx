@@ -4,7 +4,8 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderInDevice } from './render-in-device';
@@ -29,7 +30,7 @@ test('a spectator can scroll and taking control requires a fresh gesture', () =>
   const [riding, setRiding] = createSignal(false);
   const inputs: unknown[] = [];
   const view = renderInDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <LightCyclesBoardView
         position={lightCyclesPositionCodec(3).encode(lightCyclesStart(3, 3))}
         orientation="white"
@@ -52,7 +53,7 @@ test('a spectator can scroll and taking control requires a fresh gesture', () =>
           onRelease: () => {},
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const surface = view.getByRole('application', { name: 'Light Cycles arena' });
   const arena = view.getByTestId('board-arena');

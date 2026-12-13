@@ -6,6 +6,7 @@ import {
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';
@@ -65,7 +66,12 @@ const meta = {
   tags: ['autodocs'],
   decorators: [withChessBoardContext],
   render: (args, context) =>
-    renderGameTable(chessPresentation, TWO_PLAYER_SIDES, args, context),
+    renderGameTable(
+      { gameId: 'chess', presentation: chessPresentation },
+      TWO_PLAYER_SIDES,
+      merge(boardArgs(''), args),
+      context
+    ),
   parameters: {
     appRouter: true,
     controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },

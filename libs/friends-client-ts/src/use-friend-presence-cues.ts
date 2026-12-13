@@ -1,30 +1,20 @@
 import type { Friend } from '@libs/friends-shared-ts/friends-types';
 import type { FriendLiveSpace } from '@libs/spaces-client-ts/use-friend-live-space';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import {
-  emitCue,
-  type UiCueChoice,
-  useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   type FriendPresence,
   friendPresence,
-  type PresenceChange,
   type PresenceReading,
   watchFriendPresence,
 } from './watch-friend-presence';
-
-const CUE_OF: Readonly<Record<NonNullable<PresenceChange>, UiCueChoice>> = {
-  online: 'friend-online',
-  offline: 'friend-offline',
-};
 
 export function useFriendPresenceCues(input: {
   readonly connected: Accessor<boolean>;
   readonly presence: Accessor<FriendPresence | undefined>;
 }): void {
-  const cue = useUiCue();
+  const cue = useFeedback();
   let known: FriendPresence | undefined;
   createEffect(
     (): PresenceReading => ({
@@ -34,7 +24,8 @@ export function useFriendPresenceCues(input: {
     (reading) => {
       const watch = watchFriendPresence(known, reading);
       known = watch.known;
-      emitCue(cue, watch.change === null ? 'none' : CUE_OF[watch.change]);
+      if (watch.change !== null)
+        cue(watch.change === 'online' ? 'available' : 'unavailable');
     }
   );
 }

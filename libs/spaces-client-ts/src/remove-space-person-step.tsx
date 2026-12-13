@@ -1,8 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Identity } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 
@@ -22,7 +22,7 @@ export function RemoveSpacePersonStep(
       taskId="remove-space-person"
       consequence="destructive"
       title={<Trans>Remove person?</Trans>}
-      subject={<NameText name={props.name} />}
+      subject={<Identity name={props.name} />}
       message={
         <Trans>
           They will leave this space. They can choose to join again through the

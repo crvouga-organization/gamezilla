@@ -1,5 +1,5 @@
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { closeSpaceDetail } from './space-routes';
 import { SpaceScreenChromeProvider } from './space-screen-chrome';
@@ -28,12 +28,12 @@ export function SpaceDetailInitialLoading(
   };
 
   return (
-    <StackVertical grow>
+    <Section purpose="workspace">
       <SpaceSessionUiProvider value={sessionUi}>
         <SpaceScreenChromeProvider status="loading" hostOffline={false}>
           <SpaceScreenFrame>{null}</SpaceScreenFrame>
         </SpaceScreenChromeProvider>
       </SpaceSessionUiProvider>
-    </StackVertical>
+    </Section>
   );
 }

@@ -4,8 +4,8 @@ import {
 } from '@libs/spaces-shared-ts/space-quiet';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { VisitActivity } from '@pkgs/space-ui-client-ts/visit';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -91,12 +91,12 @@ export function SpaceQuietHost(props: {
 
   return (
     <ClearQuietContext value={() => poke}>
-      <ActivityRegion grow onActivity={poke}>
+      <VisitActivity active={poke}>
         <SpaceProbe testId={Handles.spaceQuietClient}>
           {clientId() ?? ''}
         </SpaceProbe>
         {props.children}
-      </ActivityRegion>
+      </VisitActivity>
     </ClearQuietContext>
   );
 }

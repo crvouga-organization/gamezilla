@@ -4,8 +4,8 @@ import type {
   DataTableColumn,
   DataTableOrderDir,
 } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { Membership } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
@@ -47,8 +47,7 @@ export function DataTableHeader<T>(props: {
                 class="box items-center justify-center"
                 style={{ width: cssPx(DATA_TABLE_SELECTION_COL_WIDTH) }}
               >
-                <Flag
-                  purpose="membership"
+                <Membership
                   value={selection().checked}
                   partial={selection().indeterminate}
                   change={selection().onToggle}

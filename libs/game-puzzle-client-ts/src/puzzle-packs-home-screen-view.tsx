@@ -2,16 +2,19 @@ import type {
   ContentKind,
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type {
   ContentBuildPlace,
   ContentHistoryPlace,
   ContentPlayPlace,
 } from '@libs/puzzle-draft-client-ts/content-places';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alerts,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -140,19 +143,26 @@ function usePlaceSubtitle(
   };
 }
 
-function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
+function LibraryNotices(props: {
+  readonly collection: Pick<
+    PuzzlePacksHomeScreenViewProps,
+    'create' | 'playFailure' | 'onRetryPlay' | 'onCreate'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const failed = () =>
-    props.create.status === 'failed' ? props.create : undefined;
+    props.collection.create.status === 'failed'
+      ? props.collection.create
+      : undefined;
   return (
     <Alerts scope="page" lifetime="event">
-      <Show when={props.playFailure}>
+      <Show when={props.collection.playFailure}>
         {(message) => (
           <Failure
             scope="section"
             title={t`The puzzle was not started`}
             body={message()}
-            retry={{ onClick: () => props.onRetryPlay?.() }}
+            retry={{ onClick: () => props.collection.onRetryPlay?.() }}
             dataSet={{ testid: 'content-play-failed' }}
           />
         )}
@@ -163,7 +173,7 @@ function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
             scope="section"
             title={t`Your draft was not created`}
             body={failure().message}
-            retry={{ onClick: () => props.onCreate(failure().kind) }}
+            retry={{ onClick: () => props.collection.onCreate(failure().kind) }}
             dataSet={{ testid: 'content-create-failed' }}
           />
         )}
@@ -172,20 +182,22 @@ function LibraryNotices(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
   );
 }
 
-function LibraryPlace(props: PuzzlePacksHomeScreenViewProps): JSX.Element {
+function LibraryPlace(props: {
+  readonly collection: PuzzlePacksHomeScreenViewProps;
+}): JSX.Element {
   return (
     <Switch>
-      <Match when={props.place.screen === 'packs'}>
-        <ContentPlayPacksView view={props} />
+      <Match when={props.collection.place.screen === 'packs'}>
+        <ContentPlayPacksView view={props.collection} />
       </Match>
-      <Match when={props.place.screen === 'creations'}>
-        <ContentCreationsView view={props} />
+      <Match when={props.collection.place.screen === 'creations'}>
+        <ContentCreationsView view={props.collection} />
       </Match>
-      <Match when={props.place.screen === 'playtests'}>
-        <ContentLibraryPlaytestsView view={props} />
+      <Match when={props.collection.place.screen === 'playtests'}>
+        <ContentLibraryPlaytestsView view={props.collection} />
       </Match>
-      <Match when={props.place.screen === 'history'}>
-        <ContentHistoryView view={props} />
+      <Match when={props.collection.place.screen === 'history'}>
+        <ContentHistoryView view={props.collection} />
       </Match>
     </Switch>
   );
@@ -210,21 +222,21 @@ export function PuzzlePacksHomeScreenView(
     <Show when={props.status === 'ready'} fallback={<Loading scope="page" />}>
       <Show when={props.place.screen} keyed>
         {(screen) => (
-          <EmbeddedScreen
-            screenId={`puzzle-packs-home-${screen}`}
-            scrollScope={
+          <Activity
+            purpose={screen === 'packs' ? 'catalogue' : 'records'}
+            route={`puzzle-packs-home-${screen}`}
+            title={title()}
+            description={subtitle()}
+            recordId={
               props.gameId === undefined
                 ? undefined
                 : `puzzle-library:${props.gameId}:${screen}`
             }
             dataSet={{ testid: 'content-library', place: screen }}
-            width={screen === 'packs' ? 'menu' : 'list'}
-            title={title()}
-            subtitle={subtitle()}
           >
-            <LibraryNotices {...props} />
-            <LibraryPlace {...props} />
-          </EmbeddedScreen>
+            <LibraryNotices collection={props} />
+            <LibraryPlace collection={props} />
+          </Activity>
         )}
       </Show>
     </Show>

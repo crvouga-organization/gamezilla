@@ -2,6 +2,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CrownIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -106,4 +107,11 @@ export function ShowResultButton(props: {
       />
     </span>
   );
+}
+
+export function useLessonResult(complete: Accessor<boolean>) {
+  const hosted = useSurfaceStackOptional() !== null;
+  const available = () => hosted && complete();
+  const state = createGameResultDialog(available);
+  return { state, available };
 }

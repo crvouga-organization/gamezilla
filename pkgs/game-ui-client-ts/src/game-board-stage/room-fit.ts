@@ -141,16 +141,28 @@ function heightAt(
 export function createStageRoomFit(
   root: Accessor<HTMLElement | undefined>,
   region: Accessor<HTMLElement | undefined>,
-  board: Accessor<HTMLElement | undefined>
+  board: Accessor<HTMLElement | undefined>,
+  onNarrowed?: (narrowed: boolean) => void
 ): Accessor<number | undefined> {
   const [limit, setLimit] = createSignal<number>();
   createEffect(
     () => [root(), region(), board()] as const,
     ([stage, box, surface]) => {
       const view = stage?.ownerDocument.defaultView;
-      if (!stage || !box || !surface || !view) return undefined;
-      const read = createRoomFitRead({ stage, box, surface, view }, setLimit);
-      read();
+      if (!stage || !box || !surface || !view) {
+        onNarrowed?.(false);
+        setLimit(undefined);
+        return undefined;
+      }
+      const read = createRoomFitRead(
+        { stage, box, surface, view },
+        (fit, width) => {
+          onNarrowed?.(
+            fit !== undefined && width !== undefined && fit < width - 1
+          );
+          setLimit(fit);
+        }
+      );
       const cancelSettle = settleBeforePaint(view, read);
       const observer = createFitObserver(view, read);
       for (const target of [stage.parentElement, stage, box, surface])
@@ -208,7 +220,7 @@ export function stageChrome(stage: HTMLElement, box: HTMLElement): number {
 
 function createRoomFitRead(
   parts: RoomFitParts,
-  report: (limit: number | undefined) => void
+  report: (limit: number | undefined, width?: number) => void
 ): () => number | undefined {
   const { stage, box, surface, view } = parts;
   const fit = createBoardRoomFitter();
@@ -227,8 +239,9 @@ function createRoomFitRead(
       report(undefined);
       return undefined;
     }
+    const width = box.clientWidth;
     const limit = fit({
-      width: box.clientWidth,
+      width,
       height: Math.min(
         cell.clientHeight,
         wholeHeight(cell, Math.floor, cell.clientHeight)
@@ -240,7 +253,7 @@ function createRoomFitRead(
       smallest: smallestIn(style),
       heightAt: (width) => heightAt(stage, surface, width),
     });
-    report(limit);
+    report(limit, width);
     return limit;
   };
 }

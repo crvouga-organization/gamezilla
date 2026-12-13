@@ -1,12 +1,15 @@
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import {
+  Destination,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Alert,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import type { ExportDownloadState } from './privacy-export-state';
@@ -16,30 +19,30 @@ function ExportReady(props: {
   readonly detail: string;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" testId="privacy-export-ready">
+    <Section purpose="description" testId="privacy-export-ready">
       <Narrative purpose="body">
         <Trans>
           Your export is ready. Downloads are private to your recently proven
           account and expire 7 days after becoming ready.
         </Trans>
       </Narrative>
-      <TextLink
-        variant="standalone"
-        testId="privacy-export-summary"
-        download="personal-data-summary.txt"
+      <Destination
+        purpose="download"
         href={`data:text/plain;charset=utf-8,${encodeURIComponent(props.summary)}`}
+        testId="privacy-export-summary"
+        file="personal-data-summary.txt"
       >
         <Trans>Download readable summary</Trans>
-      </TextLink>
-      <TextLink
-        variant="standalone"
-        testId="privacy-export-detail"
-        download="personal-data.json"
+      </Destination>
+      <Destination
+        purpose="download"
         href={`data:application/json;charset=utf-8,${encodeURIComponent(props.detail)}`}
+        testId="privacy-export-detail"
+        file="personal-data.json"
       >
         <Trans>Download reusable detail</Trans>
-      </TextLink>
-    </StackVertical>
+      </Destination>
+    </Section>
   );
 }
 
@@ -81,7 +84,7 @@ export function ExportDownload(props: {
       <Match
         when={props.state.kind === 'denied' ? props.state.denial : undefined}
       >
-        {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+        {(denial) => <Restriction denial={denial()} scope="task" />}
       </Match>
       <Match when={props.state.kind === 'ready' ? props.state : undefined}>
         {(ready) => (

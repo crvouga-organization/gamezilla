@@ -1,13 +1,11 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import type { ComboboxOption } from '@pkgs/ui-root-shared-ts/combobox-types';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { MemberSearch } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { children, createMemo, Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import type { SpacePerson } from './space-person-view';
 import { SpacePersonAvatar } from './space-person-view';
 
@@ -29,7 +27,7 @@ export type SpaceShareAddPeopleViewProps = {
   /** A person is being added; the search waits for the answer. */
   readonly adding: boolean;
   /** Shown instead of results when the viewer may not search people. */
-  readonly searchDenied?: JSX.Element;
+  readonly access: { allowed: true } | { allowed: false; notice: JSX.Element };
   readonly onPick: (person: SpaceAddCandidate) => void;
   /** The last addition's answer, shown under the search. */
   readonly outcome?: SpaceAddOutcome | undefined;
@@ -42,13 +40,13 @@ function AdditionFailed(props: {
   readonly onRetry: () => void;
 }): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="sm" testId={Handles.spaceAddFailed}>
-      <StackVertical grow shrink>
+    <Section purpose="heading" testId={Handles.spaceAddFailed}>
+      <Section purpose="body">
         <Narrative purpose="annotation" meaning="failure">
           <Trans>Couldn't add {props.outcome.name}.</Trans>{' '}
           {props.outcome.reason}
         </Narrative>
-      </StackVertical>
+      </Section>
       <Action
         scope="item"
         purpose="alternative"
@@ -56,7 +54,7 @@ function AdditionFailed(props: {
         label={<Trans>Try again</Trans>}
         dataSet={{ testid: Handles.spaceAddRetry }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -72,7 +70,7 @@ function AdditionStatus(
     return outcome?.kind === 'failed' ? outcome : undefined;
   };
   return (
-    <StackVertical role="status">
+    <Section purpose="feedback">
       <Switch
         fallback={
           <Narrative purpose="annotation">
@@ -105,7 +103,7 @@ function AdditionStatus(
           )}
         </Match>
       </Switch>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -113,51 +111,30 @@ function AdditionStatus(
 export function SpaceShareAddPeopleView(
   props: SpaceShareAddPeopleViewProps
 ): JSX.Element {
-  const { t } = useLingui();
-  const options = createMemo((): ComboboxOption[] =>
-    props.candidates.map((person) => ({
-      value: person.id,
-      label: person.name,
-      searchText: person.searchText,
-      dataSet: { testid: Handles.spaceAddPerson(person.id) },
-      preview: <SpacePersonAvatar person={person} size="sm" />,
-    }))
-  );
-  const emptyMessage = (): JSX.Element | undefined =>
-    props.query.trim().length > 0 && !props.searching ? (
-      <Trans>No people found</Trans>
-    ) : undefined;
-  const onValueChange = (id: string): void => {
-    const person = props.candidates.find((candidate) => candidate.id === id);
-    if (person !== undefined) props.onPick(person);
-  };
-  const denied = children(() => props.searchDenied);
-  const searchAllowed = (): boolean =>
-    !denied.toArray().some((node) => node !== null && node !== undefined);
+  const denied = () => (props.access.allowed ? undefined : props.access.notice);
   return (
-    <StackVertical gap="sm">
-      <Show when={searchAllowed()} fallback={denied()}>
-        <Combobox
-          label={t`Add people`}
-          surfaceTitle={<Trans>Add people</Trans>}
-          options={options()}
-          onValueChange={onValueChange}
+    <Section purpose="actions">
+      <Show when={props.access.allowed} fallback={denied()}>
+        <MemberSearch
+          results={props.candidates}
           query={props.query}
-          onQueryChange={(query) => props.onQueryChange(query)}
-          filterOption={() => true}
-          placeholder={t`Search by username`}
-          searchPlaceholder={t`Search by username`}
-          loading={props.searching && options().length === 0}
-          disabled={props.adding}
-          emptyMessage={emptyMessage()}
-          triggerDataSet={{ testid: Handles.spaceAddTrigger }}
-          searchDataSet={{ testid: Handles.spaceAddQuery }}
+          change={props.onQueryChange}
+          select={props.onPick}
+          state={
+            props.adding ? 'adding' : props.searching ? 'searching' : 'ready'
+          }
+          portrait={(person, purpose) => (
+            <SpacePersonAvatar person={person} purpose={purpose} />
+          )}
+          identify={(id) => Handles.spaceAddPerson(id)}
+          testId={Handles.spaceAddTrigger}
+          queryId={Handles.spaceAddQuery}
         />
         <AdditionStatus
           outcome={props.outcome}
           onRetry={() => props.onRetry()}
         />
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

@@ -1,40 +1,22 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
 import {
-  Timeline,
-  TimelineDayHeading,
-  TimelineEntry,
-  type TimelinePlace,
-  type TimelineTone,
-} from '@pkgs/ui-root-client-ts/list';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
+  History,
+  type SpaceDay,
+  type SpaceRecord,
+} from '@pkgs/ui-records-client-ts/history';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { Show } from 'solid-js';
 
 export type SpaceActivityFilter = 'all' | 'people' | 'games';
 
-export type SpaceActivityRow = {
-  readonly id: string;
-  readonly text: string;
-  readonly time: string;
-  readonly icon: IconComponent;
-  readonly tone: TimelineTone;
-};
-
-export type SpaceActivityDay = {
-  readonly key: string;
-  readonly label: string;
-  readonly rows: readonly SpaceActivityRow[];
-};
-
+export type SpaceActivityRow = SpaceRecord;
+export type SpaceActivityDay = SpaceDay;
 export type SpaceActivitySheetViewProps = {
   readonly days: readonly SpaceActivityDay[];
   readonly filter: SpaceActivityFilter;
@@ -50,114 +32,29 @@ export type SpaceActivityTimelineProps = {
   readonly onShowEarlier: () => void;
 };
 
-type TimelineRow =
-  | {
-      readonly kind: 'day';
-      readonly key: string;
-      readonly label: string;
-      readonly leading: boolean;
-    }
-  | {
-      readonly kind: 'entry';
-      readonly key: string;
-      readonly row: SpaceActivityRow;
-      readonly place: TimelinePlace;
-    };
-
-function placeIn(index: number, count: number): TimelinePlace {
-  if (count === 1) return 'only';
-  if (index === 0) return 'first';
-  return index === count - 1 ? 'last' : 'middle';
-}
-
-export function spaceActivityRows(
-  days: readonly SpaceActivityDay[]
-): readonly TimelineRow[] {
-  const out: TimelineRow[] = [];
-  days.forEach((day, dayIndex) => {
-    out.push({
-      kind: 'day',
-      key: `day:${day.key}`,
-      label: day.label,
-      leading: dayIndex === 0,
-    });
-    day.rows.forEach((row, index) => {
-      out.push({
-        kind: 'entry',
-        key: `entry:${row.id}`,
-        row,
-        place: placeIn(index, day.rows.length),
-      });
-    });
-  });
-  return out;
-}
-
-const DAY_ROW_ESTIMATE = 36;
-const ENTRY_ROW_ESTIMATE = 40;
-
-function TimelineRowView(props: { readonly row: TimelineRow }): JSX.Element {
-  const row = props.row;
-  if (row.kind === 'day') {
-    return (
-      <TimelineDayHeading
-        label={row.label === '' ? undefined : row.label}
-        leading={row.leading}
-      />
-    );
-  }
-  return (
-    <TimelineEntry
-      tone={row.row.tone}
-      icon={row.row.icon}
-      timestamp={row.row.time === '' ? undefined : row.row.time}
-      place={row.place}
-    >
-      {row.row.text}
-    </TimelineEntry>
-  );
-}
-
-/**
- * The space's activity as a dense feed grouped under days, newest first.
- * "Show earlier" grows it a hundred at a time without limit, so only the
- * rows near the viewport are drawn.
- */
 export function SpaceActivityTimeline(
   props: SpaceActivityTimelineProps
 ): JSX.Element {
   const { t } = useLingui();
-  const rows = createMemo(() => spaceActivityRows(props.days));
-  const estimates = createMemo(() => {
-    const list = rows();
-    return (index: number): number =>
-      list[index]?.kind === 'day' ? DAY_ROW_ESTIMATE : ENTRY_ROW_ESTIMATE;
-  });
   return (
     <Show
       when={props.days.length > 0}
       fallback={
         <Empty
           scope="section"
-          icon={HistoryArt}
+          subject="history"
           title={<Trans>Nothing here yet</Trans>}
           body={<Trans>What happens in this space shows up here.</Trans>}
         />
       }
     >
-      <StackVertical gap="md">
-        <Timeline
+      <Section purpose="workflow">
+        <History
+          source="space"
+          days={props.days}
           label={t`Everything that has happened in this space`}
-          density="compact"
-          dataSet={{ testid: Handles.spaceActivityList }}
-        >
-          <InlineVirtualList
-            items={rows()}
-            keyExtractor={(row) => row.key}
-            estimateSize={estimates()}
-            renderItem={(row) => <TimelineRowView row={row} />}
-          />
-        </Timeline>
+          testId={Handles.spaceActivityList}
+        />
         <Show when={props.earlier > 0}>
           <Action
             purpose="alternative"
@@ -166,7 +63,7 @@ export function SpaceActivityTimeline(
             dataSet={{ testid: Handles.spaceActivityEarlier }}
           />
         </Show>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -184,28 +81,28 @@ export function SpaceActivitySheetView(
       onClose={props.onClose}
       closeDataSet={{ testid: Handles.spaceActivityClose }}
     >
-      <Tabs<SpaceActivityFilter>
-        aria-label={t`Show`}
+      <Topics<SpaceActivityFilter>
+        purpose="filter"
+        label={t`Show`}
         testId={Handles.spaceActivityFilters}
-        variant="pill"
-        items={[
+        topics={[
           { value: 'all', label: t`All` },
           { value: 'people', label: t`People` },
           { value: 'games', label: t`Games` },
         ]}
-        value={props.filter}
-        onValueChange={props.onFilter}
+        current={props.filter}
+        choose={props.onFilter}
       >
         {() => (
-          <StackVertical paddingY="md" gap="sm">
+          <Section purpose="members">
             <SpaceActivityTimeline
               days={props.days}
               earlier={props.earlier}
               onShowEarlier={props.onShowEarlier}
             />
-          </StackVertical>
+          </Section>
         )}
-      </Tabs>
+      </Topics>
     </Surface>
   );
 }

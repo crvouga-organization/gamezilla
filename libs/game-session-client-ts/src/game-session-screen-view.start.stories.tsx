@@ -1,6 +1,5 @@
 import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';
@@ -10,7 +9,6 @@ import {
   PEOPLE,
 } from './game-frame-story.example';
 import { StoryOtherGame } from './game-session-other-game.example';
-import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const meta = {
@@ -23,7 +21,7 @@ const meta = {
     controls: { exclude: FRAME_CONTROLS_EXCLUDE },
   },
   args: frameArgs(),
-  render: (args) => <FrameStory {...args} />,
+  render: (args) => <FrameStory session={args} />,
 } satisfies Meta<typeof PlayFriendScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -107,7 +105,7 @@ export const ChoiceRefused: Story = {
 export const Denied: Story = {
   args: {
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Join this space to watch its games',
       body: 'Games in a space are for the people in it.',
       action: { label: 'Join space', onPress: fn() },
@@ -122,7 +120,7 @@ export const Denied: Story = {
  * creates nothing.
  */
 export const PlayBot: Story = {
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-session-start'));
@@ -133,7 +131,7 @@ export const PlayBot: Story = {
 
 /** The bots, the clock and the rules are one quiet press away, before anything starts. */
 export const PlayBotChangeOptions: Story = {
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-session-create'));
@@ -148,7 +146,7 @@ export const PlayBotChangeOptions: Story = {
 /** A game whose player arranges a private setup opens its set-up first. */
 export const PlayBotArrangesFirst: Story = {
   args: { quickStart: false },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('game-session-create')).toBeVisible();
@@ -159,7 +157,7 @@ export const PlayBotArrangesFirst: Story = {
 /** Starting against bots was refused: the reason stays, and Start game tries again. */
 export const PlayBotRefused: Story = {
   args: { error: 'The host is offline.' },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
 };
 
 /**
@@ -191,7 +189,7 @@ export const KingOfTheHill: Story = {
         onSelect: fn(),
       }}
     >
-      <FrameStory {...args} />
+      <FrameStory session={args} />
     </GameSetupModeContext>
   ),
   play: async ({ canvasElement }) => {
@@ -206,7 +204,7 @@ export const KingOfTheHill: Story = {
 /** Playing bots needs the host: someone who may not start a game waits for them. */
 export const PlayBotWaitingForHost: Story = {
   args: { canCreate: false },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
 };
 
 /**
@@ -220,7 +218,16 @@ export const BotGameElsewhere: Story = {
       shown="Connect Four"
       situation={{ kind: 'elsewhere', mode: 'vs-bot' }}
     >
-      {(notice) => <FrameStory {...args} otherGame={notice} />}
+      {(notice) => (
+        <FrameStory
+          session={args}
+          changes={{
+            get otherGame() {
+              return notice;
+            },
+          }}
+        />
+      )}
     </StoryOtherGame>
   ),
 };
@@ -237,7 +244,15 @@ export const FriendTableElsewhere: Story = {
       situation={{ kind: 'elsewhere', mode: 'vs-human' }}
     >
       {(notice) => (
-        <FrameStory {...args} view={PlayBotsScreenView} otherGame={notice} />
+        <FrameStory
+          session={args}
+          mode="vs-bot"
+          changes={{
+            get otherGame() {
+              return notice;
+            },
+          }}
+        />
       )}
     </StoryOtherGame>
   ),

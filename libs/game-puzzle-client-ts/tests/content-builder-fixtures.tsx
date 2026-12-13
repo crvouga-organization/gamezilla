@@ -1,20 +1,16 @@
 import { ContentPackItemRow } from '@libs/puzzle-pack-builder-client-ts/content-pack-editor-view';
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
-import {
-  ContentPublicationControlsView,
-  type ContentPublicationControlsViewProps,
-} from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
-import {
-  ContentAuthorScreenView,
-  type ContentAuthorScreenViewProps,
-} from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
+import type { ContentPublicationControlsViewProps } from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
+import type { ContentAuthorScreenViewProps } from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { mergeProps } from '@solidjs/web';
+import { authorView, publicationView } from './puzzle-fixture-views';
 
 export function buttonNamed(testid: string): HTMLButtonElement {
   const element = screen.getByTestId(testid);
@@ -33,9 +29,9 @@ export function mount(
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={size}>
-        <ToastProvider>{ui()}</ToastProvider>
-      </ThemeProvider>
+      <TaskContext scope="messages" viewport={size}>
+        {ui()}
+      </TaskContext>
     </ClockProvider>
   ));
 }
@@ -45,23 +41,22 @@ export const resolved = async (): Promise<void> => undefined;
 export function publication(
   overrides: Partial<ContentPublicationControlsViewProps> = {}
 ): JSX.Element {
-  return (
-    <ContentPublicationControlsView
-      copyState={{ kind: 'draft' }}
-      kind="pack"
-      validation="unchecked"
-      validationMessage=""
-      proven={false}
-      pending={null}
-      published={false}
-      disabled={false}
-      onValidate={resolved}
-      onPublish={resolved}
-      onViewPublication={() => undefined}
-      onWithdraw={() => undefined}
-      {...overrides}
-    />
-  );
+  const initialState: ContentPublicationControlsViewProps = {
+    copyState: { kind: 'draft' },
+    kind: 'pack',
+    validation: 'unchecked',
+    validationMessage: '',
+    proven: false,
+    pending: null,
+    published: false,
+    disabled: false,
+    onValidate: resolved,
+    onPublish: resolved,
+    onViewPublication: () => undefined,
+    onWithdraw: () => undefined,
+  };
+  const state = mergeProps(initialState, overrides);
+  return publicationView(state);
 }
 
 export function variants(): {
@@ -120,38 +115,45 @@ export const PLACES: readonly Place[] = [
 export function builder(
   overrides: Partial<ContentAuthorScreenViewProps> = {}
 ): JSX.Element {
-  return (
-    <ContentAuthorScreenView
-      status="ready"
-      documentId="doc-1"
-      draftId="draft-1"
-      kind="pack"
-      body={{
-        title: 'Weekend counts',
-        description: 'Three counts that get harder.',
-        difficulty: '',
-        definition: '',
-      }}
-      save={{ saving: false, dirty: false, error: null }}
-      conflicted={false}
-      metadataDisabled={false}
-      disabled={false}
-      place={{ screen: 'board' }}
-      onOpen={() => undefined}
-      standing={{ kind: 'validate', invalid: false }}
-      copies={2}
-      history={<span data-testid="history" />}
-      publication={publication()}
-      stage={<span data-testid="editor" />}
-      preview={<span data-testid="solver-view" />}
-      keptCopies={<span data-testid="copies" />}
-      onChangeBody={() => undefined}
-      onSaveAgain={() => undefined}
-      onReturnToLibrary={() => undefined}
-      onLeave={() => undefined}
-      {...overrides}
-    />
-  );
+  const initialState: ContentAuthorScreenViewProps = {
+    status: 'ready',
+    documentId: 'doc-1',
+    draftId: 'draft-1',
+    kind: 'pack',
+    body: {
+      title: 'Weekend counts',
+      description: 'Three counts that get harder.',
+      difficulty: '',
+      definition: '',
+    },
+    save: { saving: false, dirty: false, error: null },
+    conflicted: false,
+    metadataDisabled: false,
+    disabled: false,
+    place: { screen: 'board' },
+    onOpen: () => undefined,
+    standing: { kind: 'validate', invalid: false },
+    copies: 2,
+    get history() {
+      return <Observation testId="history" />;
+    },
+    publication: publication(),
+    get stage() {
+      return <Observation testId="editor" />;
+    },
+    get preview() {
+      return <Observation testId="solver-view" />;
+    },
+    get keptCopies() {
+      return <Observation testId="copies" />;
+    },
+    onChangeBody: () => undefined,
+    onSaveAgain: () => undefined,
+    onReturnToLibrary: () => undefined,
+    onLeave: () => undefined,
+  };
+  const state = mergeProps(initialState, overrides);
+  return authorView(state);
 }
 
 export const OWN: Record<Place['screen'], string> = {

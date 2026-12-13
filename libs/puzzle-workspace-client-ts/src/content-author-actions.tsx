@@ -1,10 +1,9 @@
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
 import { publicationCopyLabel } from '@libs/puzzle-publication-client-ts/content-publication-copy-view';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CopyIcon, EyeIcon, SendIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -62,7 +61,7 @@ function PublishNext(props: {
           scope="workflow"
           purpose="alternative"
           label={props.title}
-          icon={SendIcon}
+          task="send"
           run={() => props.view.onOpen({ screen: 'publish' })}
           dataSet={{ testid: 'content-open-publish' }}
         />
@@ -159,13 +158,13 @@ export function ContentAuthorActions(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const standing = useStandingValue();
   return (
-    <StackVertical gap="sm">
-      <StackHorizontal gap="sm" wrap>
+    <Section purpose="actions">
+      <Section purpose="commands">
         <Action
           scope="workflow"
           purpose="alternative"
           label={t`Preview`}
-          icon={EyeIcon}
+          task="reveal"
           disabled={props.view.disabled || props.view.previewable === false}
           run={() => props.view.onOpen({ screen: 'preview', puzzleId: null })}
           dataSet={{ testid: 'content-preview' }}
@@ -174,7 +173,7 @@ export function ContentAuthorActions(props: { view: View }): JSX.Element {
           scope="workflow"
           purpose="alternative"
           label={t`Copies (${props.view.copies ?? 0})`}
-          icon={CopyIcon}
+          task="copy"
           run={() => props.view.onOpen({ screen: 'copies' })}
           dataSet={{ testid: 'content-open-copies' }}
         />
@@ -182,12 +181,12 @@ export function ContentAuthorActions(props: { view: View }): JSX.Element {
           <PublishNext view={props.view} title={t`Publish`} quiet />
         </Show>
         <NextStep view={props.view} />
-      </StackHorizontal>
+      </Section>
       <Phrase purpose="metadata" testId="content-author-standing">
         {props.view.refused === true
           ? t`Did not go ahead. Correct the draft, then publish again.`
           : standing(props.view.standing)}
       </Phrase>
-    </StackVertical>
+    </Section>
   );
 }

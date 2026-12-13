@@ -1,0 +1,304 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { JSX } from '@solidjs/web';
+import { createMemo, createUniqueId, For, Show } from 'solid-js';
+import { TrailArena } from '../trail-arena/index';
+import {
+  type Rider,
+  racePlan,
+  type TrailRaceProps,
+  trailCrashes,
+  trailRiders,
+} from './model';
+
+type Driver = { readonly side: Rider; readonly name: string };
+function riderName(driver: Driver | undefined) {
+  if (!driver) throw new Error('Missing steering side');
+  return driver.name;
+}
+
+function touchRegionLabels(
+  controlled: readonly Driver[],
+  steerable: (side: Driver) => boolean
+): readonly [string, string] | undefined {
+  if (controlled.length !== 2 || !controlled.some(steerable)) return undefined;
+  return [
+    t`Left: ${riderName(controlled[1])}`,
+    t`Right: ${riderName(controlled[0])}`,
+  ];
+}
+
+function SteeringHint(props: {
+  keys: boolean;
+  id: string;
+  sides: readonly Driver[];
+}): JSX.Element {
+  return (
+    <Supplement purpose="description" id={props.id}>
+      <Show
+        when={props.keys}
+        fallback={
+          <Show
+            when={props.sides.length > 1}
+            fallback={
+              <Trans>
+                Swipe the arena or tap toward your turn. Avoid solid walls and
+                every trail. Keyboard: click or Tab to the arena, then use arrow
+                keys or W, A, S and D.
+              </Trans>
+            }
+          >
+            <Trans>
+              Swipe your half. Avoid solid walls and trails. Keyboard: click or
+              Tab to the arena. {riderName(props.sides[0])} uses arrow keys;{' '}
+              {riderName(props.sides[1])} uses W, A, S and D.
+            </Trans>
+          </Show>
+        }
+      >
+        <Show
+          when={props.sides.length > 1}
+          fallback={
+            <Trans>
+              Click the arena or Tab to it, then steer with arrow keys or W, A,
+              S and D. You can also drag to steer. Avoid solid walls and trails.
+            </Trans>
+          }
+        >
+          <Trans>
+            Focus the arena. {riderName(props.sides[0])} uses arrow keys;{' '}
+            {riderName(props.sides[1])} uses W, A, S and D. Avoid solid walls
+            and every trail. You can also drag your half to steer.
+          </Trans>
+        </Show>
+      </Show>
+    </Supplement>
+  );
+}
+
+const STEERING_KEYS = [
+  ['←', '↑', '→', '↓'],
+  ['W', 'A', 'S', 'D'],
+] as const;
+
+function sharedKeyHints(
+  sides: readonly Driver[],
+  steerable: (side: Driver) => boolean
+): readonly KeyHint[] {
+  const riding = sides.some(steerable);
+  return sides.flatMap((side, index) => {
+    const keys = STEERING_KEYS[index];
+    return keys !== undefined && (steerable(side) || !riding)
+      ? [{ keys, label: riderName(side) }]
+      : [];
+  });
+}
+
+function SteeringKeys(props: {
+  sides: readonly Driver[];
+  steerable: (side: Driver) => boolean;
+  testId: string;
+}): JSX.Element {
+  return (
+    <KeyHints
+      hints={
+        props.sides.length > 1
+          ? sharedKeyHints(props.sides, props.steerable)
+          : [
+              { keys: STEERING_KEYS[0], label: t`or` },
+              { keys: STEERING_KEYS[1], label: t`steer` },
+            ]
+      }
+      concealed={!props.sides.some(props.steerable)}
+      testId={`${props.testId}-steering-keys`}
+    />
+  );
+}
+
+function Scores(props: { race: TrailRaceProps }) {
+  return (
+    <Supplement purpose="description">
+      <For keyed={false} each={props.race.state.riders}>
+        {(rider, index) => (
+          <Phrase
+            purpose="value"
+            testId={`${props.race.testId}-score-${rider().seat}`}
+            dataSet={{
+              score: String(props.race.state.scores[index] ?? 0),
+              alive: String(rider().alive),
+            }}
+          >{t`${props.race.names[rider().seat].name} ${props.race.state.scores[index] ?? 0}`}</Phrase>
+        )}
+      </For>
+      <Phrase
+        purpose="metadata"
+        testId={`${props.race.testId}-round`}
+        dataSet={{
+          round: String(props.race.state.round),
+          phase: props.race.state.phase,
+          target: String(props.race.state.targetScore),
+        }}
+      >
+        {props.race.state.overtime
+          ? t`Round ${props.race.state.round} · lead by two`
+          : t`Round ${props.race.state.round} · first to ${props.race.state.targetScore}`}
+      </Phrase>
+    </Supplement>
+  );
+}
+
+function ArenaStatus(props: { race: TrailRaceProps; id: string }): JSX.Element {
+  return (
+    <Supplement purpose="description">
+      <Narrative
+        purpose="body"
+        update="event"
+        testId={`${props.race.testId}-status`}
+        id={props.id}
+        dataSet={{ steering: props.race.activity }}
+      >
+        <Show
+          when={
+            props.race.activity !== 'away' &&
+            (props.race.state.phase === 'round-over' ||
+              props.race.state.phase === 'completed')
+          }
+          fallback={props.race.guidance}
+        >
+          <Phrase purpose="instruction" testId={`${props.race.testId}-result`}>
+            {props.race.report?.title}
+          </Phrase>{' '}
+          <Phrase purpose="annotation">{props.race.report?.detail}</Phrase>
+        </Show>
+      </Narrative>
+    </Supplement>
+  );
+}
+
+function gestureHint(wide: boolean, steering: boolean) {
+  if (wide)
+    return steering
+      ? t`Drag to steer · Click a rider to follow or release`
+      : t`Click a rider to follow or release`;
+  return steering
+    ? t`Swipe to steer · Tap a rider to follow or release`
+    : t`Tap a rider to follow or release`;
+}
+
+/** Connect the race state to the controls and instructions for the current participant. */
+export function TrailRace(props: TrailRaceProps): JSX.Element {
+  const instructionsId = createUniqueId();
+  const statusId = createUniqueId();
+  const descriptionId = createUniqueId();
+  const mode = useLayoutMode();
+  const plan = createMemo(() => racePlan(mode(), props.preferences.riderSize));
+  const canSteerHere = () => props.controls.some(props.canSteer);
+  const controlled = createMemo(() =>
+    props.controls.map((side) => ({ side, name: props.names[side].name }))
+  );
+  const steerable = (driver: Driver) => props.canSteer(driver.side);
+  const away = () => props.activity === 'away';
+  return (
+    <Section purpose="workflow" testId={props.testId}>
+      <RaceDescription
+        race={props}
+        description={descriptionId}
+        status={statusId}
+      />
+      <TrailArena
+        round={props.state.round}
+        touchRegions={touchRegionLabels(controlled(), steerable)}
+        width={props.state.width}
+        height={props.state.height}
+        cells={props.state.trails}
+        barriers={props.barriers}
+        gates={props.gates}
+        riders={trailRiders(
+          props.state,
+          props.controls,
+          props.names,
+          props.preferences.turnPreview
+        )}
+        crashes={trailCrashes(props.state)}
+        overlay={
+          away() || props.state.phase === 'countdown' ? props.report : undefined
+        }
+        dimmed={away()}
+        enabled={canSteerHere()}
+        onDirection={(heading, slot) => props.onSteer(slot, heading)}
+        label={t`Light Cycles arena`}
+        heads={plan().heads}
+        camera={props.preferences.camera}
+        instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
+        testId={`${props.testId}-arena`}
+      />
+      <RaceInstructions
+        controlled={controlled()}
+        showKeys={plan().showKeys}
+        steerable={steerable}
+        testId={props.testId}
+        id={instructionsId}
+      />
+    </Section>
+  );
+}
+
+function RaceInstructions(props: {
+  controlled: readonly Driver[];
+  showKeys: boolean;
+  steerable: (rider: Driver) => boolean;
+  id: string;
+  testId: string;
+}) {
+  return (
+    <>
+      <Phrase purpose="metadata">
+        {gestureHint(props.showKeys, props.controlled.length > 0)}
+      </Phrase>
+      <Show when={props.showKeys}>
+        <SteeringKeys
+          sides={props.controlled}
+          steerable={props.steerable}
+          testId={props.testId}
+        />
+      </Show>
+      <Show when={props.controlled.some(props.steerable)}>
+        <SteeringHint
+          keys={props.showKeys}
+          id={props.id}
+          sides={props.controlled}
+        />
+      </Show>
+    </>
+  );
+}
+
+function RaceDescription(props: {
+  race: TrailRaceProps;
+  description: string;
+  status: string;
+}) {
+  return (
+    <>
+      <Scores race={props.race} />
+      <Supplement purpose="description">
+        <Narrative
+          purpose="body"
+          testId={`${props.race.testId}-description`}
+          id={props.description}
+        >
+          {props.race.description}
+        </Narrative>
+      </Supplement>
+      <ArenaStatus id={props.status} race={props.race} />
+    </>
+  );
+}

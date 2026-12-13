@@ -1,7 +1,3 @@
-import {
-  redactDiagnostic,
-  sanitizeDomSnapshot,
-} from '@libs/observatory-shared-ts/dom-sanitizer';
 import { SyntheticUserApplication } from '@libs/synthetic-population-behavior-shared-ts/synthetic-user-application';
 import { BEHAVIOR_EVENTS } from '@libs/synthetic-population-shared-ts/behavior-statechart';
 import {
@@ -11,6 +7,10 @@ import {
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
+import {
+  redactDiagnostic,
+  sanitizeDomSnapshot,
+} from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { createApplicationInstance } from './application-instance';

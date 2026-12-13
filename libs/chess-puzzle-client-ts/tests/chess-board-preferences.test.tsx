@@ -1,15 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  chessBoardLookProps,
+  chessSlide,
+  FAST_SLIDE_MS,
+} from '@pkgs/chess-board-root-client-ts/testing';
+import {
   type ChessBoardLook,
   CLASSROOM_LOOK,
   chessAnimation,
   chessAutoQueen,
-  chessBoardLookProps,
   chessCoordinates,
   chessLastMove,
   chessLegalMoves,
-  chessSlide,
-  FAST_SLIDE_MS,
 } from '../src/chess-board-preferences';
 
 const STAGED = { animated: true, moveMs: null } as const;

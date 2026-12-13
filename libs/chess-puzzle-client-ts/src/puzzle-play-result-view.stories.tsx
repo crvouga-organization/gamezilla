@@ -39,7 +39,6 @@ const meta = {
   },
   args: {
     ...PUZZLE_PLAY_STORY_ARGS,
-    boardSizing: 'width',
     statusKind: 'solved',
     status: 'solved',
     elapsedMs: 41_000,

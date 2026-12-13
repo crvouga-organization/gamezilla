@@ -9,8 +9,8 @@ import {
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
-import type { GameResultPlayer } from '@pkgs/game-ui-client-ts/game-result/game-result-players';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import type { Competitor } from '@pkgs/game-ui-client-ts/game-result/completion';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
@@ -22,14 +22,15 @@ import {
 } from './multiplayer-status';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 
-export function multiplayerResultTone(
+export function matchVerdict(
   game: Pick<MultiplayerGame, 'outcome'>,
   ownSide: string | null
-): MultiplayerResultShown['tone'] {
-  if (ownSide === null) return 'neutral';
-  if (game.outcome === 'ongoing' || game.outcome === 'aborted')
-    return 'neutral';
-  if (game.outcome === 'draw') return 'drawn';
+): MultiplayerResultShown['verdict'] {
+  if (game.outcome === 'aborted') return 'aborted';
+  if (game.outcome === 'ongoing') return 'pending';
+  if (game.outcome === 'draw')
+    return ownSide === null ? 'observedDraw' : 'drawn';
+  if (ownSide === null) return 'observed';
   return game.outcome === ownSide ? 'won' : 'lost';
 }
 
@@ -89,13 +90,13 @@ function sideScore(game: MultiplayerGame, side: MultiplayerSide): string {
 function resultPlayer(
   game: MultiplayerGame,
   side: MultiplayerSide
-): GameResultPlayer {
+): Competitor {
   const person = multiplayerOwner(game, side);
   const rating = game[`${side}_rating`];
   return {
     id: side,
     name: <UserUsername profileId={person} withAt={false} />,
-    avatar: <UserProfileAvatar profileId={person} size="lg" />,
+    avatar: <UserProfileAvatar profileId={person} purpose="result" />,
     score: sideScore(game, side),
     winner: game.outcome === side,
     detail: rating ? (
@@ -131,9 +132,7 @@ export function multiplayerResultShown(
     lowOnTime: null,
   });
   return {
-    tone: multiplayerResultTone(game, multiplayerSideOf(game, myId)),
-    aborted: game.outcome === 'aborted',
-    drawn: game.outcome === 'draw',
+    verdict: matchVerdict(game, multiplayerSideOf(game, myId)),
     title: <ResultTitle game={game} myId={myId} />,
     caption: detailed ? <ResultCaption game={game} myId={myId} /> : undefined,
     rating: <ResultRating game={game} myId={myId} />,

@@ -144,7 +144,11 @@ export const Preferences: Story = {
   },
   render: (args) => (
     <GameSettingsScreenView
-      {...args}
+      place={args.place}
+      title={args.title}
+      subtitle={args.subtitle}
+      rows={args.rows}
+      onOpen={args.onOpen}
       controls={
         <GamePreferencesDevice>
           <GamePreferenceRows

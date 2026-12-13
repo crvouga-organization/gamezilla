@@ -1,9 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { CatalogDetail } from '@pkgs/ui-catalog-client-ts/catalog-detail';
-import { CatalogDetailNav } from '@pkgs/ui-catalog-client-ts/catalog-detail-nav';
-import { CatalogList } from '@pkgs/ui-catalog-client-ts/catalog-list';
+import { Catalog, type CatalogItem } from '@pkgs/ui-catalog-client-ts/catalog';
 import { ContentEdgePaddingProvider } from '@pkgs/ui-root-client-ts/content-edge-padding';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { cssOf, renderUi } from './render';
@@ -15,11 +12,13 @@ const ITEMS: readonly CatalogItem[] = [
   { id: 'misc', label: 'Misc thing' },
 ];
 
-describe('CatalogList', () => {
+describe('catalog search', () => {
   // regression: ui-explorer-list-without-panels
   test('renders each group as a menu section panel of rows and selects by id', () => {
     const onSelect = mock();
-    renderUi(() => <CatalogList items={ITEMS} onSelect={onSelect} />);
+    renderUi(() => (
+      <Catalog purpose="find" items={ITEMS} onSelect={onSelect} />
+    ));
     const inputs = screen.getByRole('heading', { name: 'Inputs' });
     expect(inputs.className).toMatch(/\btextSectionLabel\b/);
     expect(
@@ -47,7 +46,9 @@ describe('CatalogList', () => {
   });
 
   test('search field filters rows and shows the empty state', () => {
-    renderUi(() => <CatalogList items={ITEMS} onSelect={() => {}} />);
+    renderUi(() => (
+      <Catalog purpose="find" items={ITEMS} onSelect={() => {}} />
+    ));
     const input = screen.getByRole('searchbox', { name: 'Search…' });
     fireEvent.input(input, { target: { value: 'check' } });
     expect(screen.getAllByRole('button')).toHaveLength(1);
@@ -60,12 +61,13 @@ describe('CatalogList', () => {
   });
 });
 
-describe('CatalogDetailNav', () => {
+describe('catalog traversal', () => {
   test('prev/next buttons navigate in flattened order and clamp at ends', () => {
     const onNavigate = mock();
     const [current, setCurrent] = createSignal('btn');
     renderUi(() => (
-      <CatalogDetailNav
+      <Catalog
+        purpose="traverse"
         items={ITEMS}
         currentId={current()}
         onNavigate={onNavigate}
@@ -89,7 +91,12 @@ describe('CatalogDetailNav', () => {
 
   test('unknown id shows a dash position with both ends disabled', () => {
     renderUi(() => (
-      <CatalogDetailNav items={ITEMS} currentId="nope" onNavigate={() => {}} />
+      <Catalog
+        purpose="traverse"
+        items={ITEMS}
+        currentId="nope"
+        onNavigate={() => {}}
+      />
     ));
     expect(screen.getByText('— of 4')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
@@ -97,13 +104,18 @@ describe('CatalogDetailNav', () => {
   });
 });
 
-describe('CatalogDetail', () => {
+describe('reading a catalog entry', () => {
   test('renders children plus a bottom nav bar when onNavigate is set', () => {
     const onNavigate = mock();
     renderUi(() => (
-      <CatalogDetail items={ITEMS} currentId="chk" onNavigate={onNavigate}>
+      <Catalog
+        purpose="read"
+        items={ITEMS}
+        currentId="chk"
+        onNavigate={onNavigate}
+      >
         <p>Body copy</p>
-      </CatalogDetail>
+      </Catalog>
     ));
     expect(screen.getByText('Body copy')).toBeInTheDocument();
     expect(screen.getByText('2 of 4')).toBeInTheDocument();
@@ -114,20 +126,12 @@ describe('CatalogDetail', () => {
   test('omits the nav without onNavigate and shows not-found for unknown ids', () => {
     renderUi(() => (
       <>
-        <CatalogDetail
-          items={ITEMS}
-          currentId="chk"
-          dataSet={{ component: 'Known' }}
-        >
+        <Catalog purpose="read" items={ITEMS} currentId="chk">
           <p>Known body</p>
-        </CatalogDetail>
-        <CatalogDetail
-          items={ITEMS}
-          currentId="ghost"
-          dataSet={{ component: 'Unknown' }}
-        >
+        </Catalog>
+        <Catalog purpose="read" items={ITEMS} currentId="ghost">
           <p>Never shown</p>
-        </CatalogDetail>
+        </Catalog>
       </>
     ));
     expect(screen.queryByRole('navigation')).toBeNull();
@@ -138,17 +142,17 @@ describe('CatalogDetail', () => {
     expect(screen.queryByText('Never shown')).toBeNull();
   });
 
-  test('screenBodyBleed cancels the shell edge padding on the nav bar', () => {
+  test('embedding in a padded shell cancels the shell edge padding on the nav bar', () => {
     renderUi(() => (
       <ContentEdgePaddingProvider step={4}>
-        <CatalogDetail
+        <Catalog
+          purpose="read"
           items={ITEMS}
           currentId="chk"
           onNavigate={() => {}}
-          screenBodyBleed
         >
           <p>x</p>
-        </CatalogDetail>
+        </Catalog>
       </ContentEdgePaddingProvider>
     ));
     const nav = screen.getByRole('navigation');

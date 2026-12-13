@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
 import { usePuzzleLibraryNavigation } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { render } from '@solidjs/web';
+import { render } from '@solidjs/testing-library';
 import { createComponent } from 'solid-js';
 
 test('the public board navigation action opens the existing library without reading or changing puzzle state', () => {
@@ -33,8 +33,8 @@ test('the public board navigation action opens the existing library without read
           return null;
         },
       }),
-    document.createElement('div')
-  );
+    { container: document.createElement('div') }
+  ).unmount;
   try {
     expect(destinations).toEqual([]);
     navigate();

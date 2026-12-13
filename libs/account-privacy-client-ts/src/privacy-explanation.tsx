@@ -1,7 +1,9 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 
@@ -52,7 +54,7 @@ function RetentionNotices(props: {
   readonly legalNotice?: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" testId="privacy-retention">
+    <Section purpose="description" testId="privacy-retention">
       <Heading purpose="topic">
         <Trans>Data retention and legal obligations</Trans>
       </Heading>
@@ -79,7 +81,7 @@ function RetentionNotices(props: {
         </Trans>
       </Narrative>
       {props.legalNotice}
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -87,10 +89,10 @@ export function PrivacyExplanation(props: {
   readonly legalNotice?: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="md" testId="privacy-consequences">
+    <Section purpose="workflow" testId="privacy-consequences">
       <DeletionChanges />
       <SpacesAndPayments />
       <RetentionNotices legalNotice={props.legalNotice} />
-    </StackVertical>
+    </Section>
   );
 }

@@ -40,7 +40,13 @@ function renderMode(riders: 2 | 4) {
   return (
     args: GameBoardProps,
     context: { readonly parameters: Readonly<Record<string, unknown>> }
-  ) => renderGameTable(presentation, LIGHT_CYCLES_SEATS[riders], args, context);
+  ) =>
+    renderGameTable(
+      { gameId: 'light-cycles', presentation: presentation },
+      LIGHT_CYCLES_SEATS[riders],
+      args,
+      context
+    );
 }
 
 const meta = {

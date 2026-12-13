@@ -14,6 +14,11 @@ async function openSpace(page: Page, story: string, width: number) {
     'true'
   );
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.locator('[data-space-row="stage"]')).toHaveRole('region');
+  await expect(page.locator('[data-space-row="stage"]')).toHaveAccessibleName(
+    /.+/
+  );
 }
 
 for (const story of STORIES)
@@ -23,7 +28,7 @@ for (const story of STORIES)
     await openSpace(page, story, 390);
     const notice = page.locator('[data-component="SpaceSessionNotice"]');
     const heading = page
-      .locator('main[data-space-row="stage"]')
+      .locator('[data-space-row="stage"]')
       .getByRole('heading')
       .first();
     await expect(notice).toBeVisible();
@@ -42,7 +47,7 @@ test('storybook integration: a returning host leaves the page in place on a phon
   page,
 }) => {
   await openSpace(page, 'screens-space-device-control--host-returns', 390);
-  const main = page.locator('main[data-space-row="stage"]');
+  const main = page.locator('[data-space-row="stage"]');
   const notice = page.locator('[data-component="SpaceSessionNotice"]');
   await expect(notice).toContainText('Reconnected to the space.');
   const room = await page

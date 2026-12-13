@@ -1,12 +1,13 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { t as message } from '@lingui/core/macro';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -38,7 +39,7 @@ export function PublicationCopyLead(props: {
         <Show
           when={props.state.kind === 'edition' && props.state.current}
           fallback={
-            <StackHorizontal gap="xs" align="center">
+            <Section purpose="attribute">
               <Show
                 when={
                   props.state.kind === 'reading' ||
@@ -55,7 +56,7 @@ export function PublicationCopyLead(props: {
               >
                 {publicationCopyLabel(props.state)}
               </Phrase>
-            </StackHorizontal>
+            </Section>
           }
         >
           <Action
@@ -67,7 +68,7 @@ export function PublicationCopyLead(props: {
         </Show>
       }
     >
-      {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+      {(denial) => <Restriction denial={denial()} scope="task" />}
     </Show>
   );
 }

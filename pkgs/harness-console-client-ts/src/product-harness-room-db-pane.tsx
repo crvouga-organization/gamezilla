@@ -1,10 +1,9 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { ProductHarnessRoomNode } from '@pkgs/harness-console-shared-ts/ports';
-import { JsonView } from '@pkgs/ui-devtools-client-ts/json-view';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Inspection } from '@pkgs/ui-devtools-client-ts/inspector';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -29,27 +28,27 @@ export function ProductHarnessRoomDbPane(props: {
     <Show
       when={snap()}
       fallback={
-        <StackVertical grow padding="sm">
+        <Section purpose="unavailable">
           <Empty
             scope="section"
             title="Room gone"
             body="This room topic is no longer live."
           />
-        </StackVertical>
+        </Section>
       }
     >
       {(current) => (
-        <ScrollView grow padding="md" gap="lg">
-          <Section title="Topic" body={current().topic} />
-          <Section title={`Roster (${current().roster.length})`}>
+        <Region purpose="inspection">
+          <Details title="Topic" body={current().topic} />
+          <Details title={`Roster (${current().roster.length})`}>
             <Show
               when={current().roster.length > 0}
               fallback={<Narrative purpose="annotation">{'Empty'}</Narrative>}
             >
-              <JsonView value={current().roster} initialExpandDepth={1} />
+              <Inspection subject="roster" value={current().roster} />
             </Show>
-          </Section>
-          <Section
+          </Details>
+          <Details
             title={`Log (seq ${current().lastSeq}, dedup ${current().dedupSize})`}
           >
             <Show
@@ -58,30 +57,30 @@ export function ProductHarnessRoomDbPane(props: {
                 <Narrative purpose="annotation">{'No events'}</Narrative>
               }
             >
-              <JsonView value={current().entries} initialExpandDepth={2} />
+              <Inspection subject="entries" value={current().entries} />
             </Show>
-          </Section>
-          <Section title="Committed state">
-            <JsonView value={current().committedState} initialExpandDepth={2} />
-          </Section>
-        </ScrollView>
+          </Details>
+          <Details title="Committed state">
+            <Inspection subject="snapshot" value={current().committedState} />
+          </Details>
+        </Region>
       )}
     </Show>
   );
 }
 
-function Section(props: {
+function Details(props: {
   readonly title: string;
   readonly body?: string;
   readonly children?: JSX.Element;
 }) {
   return (
-    <StackVertical gap="xs">
+    <Section purpose="sequence">
       <Narrative purpose="detail">{props.title}</Narrative>
       {props.body !== undefined ? (
         <Narrative purpose="diagnostic">{props.body}</Narrative>
       ) : null}
       {props.children}
-    </StackVertical>
+    </Section>
   );
 }

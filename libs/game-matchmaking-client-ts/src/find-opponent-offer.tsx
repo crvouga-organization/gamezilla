@@ -3,7 +3,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';

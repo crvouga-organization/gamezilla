@@ -1,28 +1,12 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   WINDOW_EDGES,
-  type WindowEdge,
   type WindowGroup,
   windowById,
   windowSplits,
 } from '@pkgs/ui-devtools-shared-ts/window-layout';
 import { windowNeighbor } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import {
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  Columns2Icon,
-  Maximize2Icon,
-  Minimize2Icon,
-  PanelBottomIcon,
-  PanelLeftIcon,
-  PanelRightIcon,
-  PanelTopIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import {
   useWindowManager,
   type WindowManagerApi,
@@ -32,48 +16,32 @@ import {
   type WindowManagerText,
 } from './window-manager-text';
 
-const SPLIT_ICON: Readonly<Record<WindowEdge, IconComponent>> = {
-  left: PanelLeftIcon,
-  right: PanelRightIcon,
-  top: PanelTopIcon,
-  bottom: PanelBottomIcon,
-};
-
-const MOVE_ICON: Readonly<Record<WindowEdge, IconComponent>> = {
-  left: ArrowLeftIcon,
-  right: ArrowRightIcon,
-  top: ArrowUpIcon,
-  bottom: ArrowDownIcon,
-};
-
 function arrangeActions(
   api: WindowManagerApi,
   text: WindowManagerText,
   group: WindowGroup
-): OverflowMenuAction[] {
+): Option[] {
   const panel = group.active;
   const splits = WINDOW_EDGES.map(
-    (edge): OverflowMenuAction => ({
-      id: `split-${edge}`,
+    (edge): Option => ({
+      task: `split-${edge}`,
       label: text.splitLabel(edge),
-      icon: SPLIT_ICON[edge],
       disabled: group.tabs.length === 1,
-      onClick: () =>
+      run: () =>
         api.dispatch(
           { type: 'split', panel, window: group.id, edge },
           { focus: true }
         ),
     })
   );
-  const moves = WINDOW_EDGES.flatMap((edge): OverflowMenuAction[] => {
+  const moves = WINDOW_EDGES.flatMap((edge): Option[] => {
     const neighbor = windowNeighbor(api.layout(), group.id, edge);
     if (neighbor === null) return [];
     return [
       {
-        id: `move-${edge}`,
+        task: `move-${edge}`,
         label: text.moveLabel(edge),
-        icon: MOVE_ICON[edge],
-        onClick: () =>
+        run: () =>
           api.dispatch(
             { type: 'move', panel, window: neighbor },
             { focus: true }
@@ -81,10 +49,7 @@ function arrangeActions(
       },
     ];
   });
-  const rows = [...splits, ...moves];
-  return rows.map((row, index) =>
-    index === rows.length - 1 ? { ...row, endsGroup: true } : row
-  );
+  return [...splits, ...moves];
 }
 
 type WindowMenuLabels = {
@@ -98,16 +63,15 @@ function sizingActions(
   api: WindowManagerApi,
   labels: WindowMenuLabels,
   group: WindowGroup
-): OverflowMenuAction[] {
+): Option[] {
   const layout = api.layout();
   const maximized = layout.maximized === group.id;
   if (windowSplits(layout).length === 0) return [];
   return [
     {
-      id: 'maximize',
+      task: maximized ? 'restore' : 'maximize',
       label: maximized ? labels.restoreWindows() : labels.maximizeWindow(),
-      icon: maximized ? Minimize2Icon : Maximize2Icon,
-      onClick: () =>
+      run: () =>
         api.dispatch(
           maximized
             ? { type: 'restore' }
@@ -115,10 +79,9 @@ function sizingActions(
         ),
     },
     {
-      id: 'equalize',
+      task: 'equalize',
       label: labels.evenOutSizes(),
-      icon: Columns2Icon,
-      onClick: () => api.dispatch({ type: 'equalize' }),
+      run: () => api.dispatch({ type: 'equalize' }),
     },
   ];
 }
@@ -127,31 +90,30 @@ function closingActions(
   api: WindowManagerApi,
   labels: WindowMenuLabels,
   group: WindowGroup
-): OverflowMenuAction[] {
+): Option[] {
   const panel = api.panel(group.active);
   if (panel === undefined || panel.closable === false) return [];
   const title = panel.title;
   return [
     {
-      id: 'close',
+      task: 'close',
       label: labels.closePanel(title),
-      icon: XIcon,
-      onClick: () =>
+      run: () =>
         api.dispatch({ type: 'close', panel: panel.id }, { focus: true }),
     },
   ];
 }
 
 function withMenuGroups(
-  own: readonly OverflowMenuAction[],
-  extra: readonly OverflowMenuAction[]
-): OverflowMenuAction[] {
-  const last = own.length - 1;
+  own: readonly Option[],
+  extra: readonly Option[]
+): Option[] {
   return [
-    ...own.map((row, index) => ({
+    ...own.map((row) => ({
       ...row,
-      dataSet: { 'window-action': row.id },
-      ...(index === last && extra.length > 0 ? { endsGroup: true } : {}),
+      dataSet: {
+        'window-action': row.task === 'restore' ? 'maximize' : row.task,
+      },
     })),
     ...extra,
   ];
@@ -162,7 +124,7 @@ function windowMenuOwnActions(
   text: WindowManagerText,
   labels: WindowMenuLabels,
   group: WindowGroup
-): OverflowMenuAction[] {
+): Option[] {
   if (api.compact()) return closingActions(api, labels, group);
   return [
     ...arrangeActions(api, text, group),
@@ -173,7 +135,7 @@ function windowMenuOwnActions(
 
 export function useWindowMenuActions(
   windowId: () => string
-): () => readonly OverflowMenuAction[] {
+): () => readonly Option[] {
   const { t } = useLingui();
   const api = useWindowManager();
   const text = useWindowManagerText();

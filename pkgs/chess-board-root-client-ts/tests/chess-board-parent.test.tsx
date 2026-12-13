@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
-import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/board-motion-context';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createEffect, createSignal, flush } from 'solid-js';
+import { BoardMotionProvider } from '../src/board-motion-context';
+import { ChessBoard } from '../src/chess-board';
 
 import { BOARD_PX, centerOf, noopAudio } from './board-fixture';
 

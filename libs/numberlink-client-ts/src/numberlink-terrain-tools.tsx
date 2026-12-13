@@ -9,8 +9,11 @@ import {
   sameCell,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Choice, Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
+import {
+  Choice,
+  Selection,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 

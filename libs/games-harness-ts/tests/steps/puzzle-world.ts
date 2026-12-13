@@ -47,6 +47,7 @@ import {
   reopenSpaceLink,
   startSpace,
 } from '@libs/spaces-harness-ts/space-actions';
+import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
 import {
   activeSpaceVisible,
   readSpaceLink,
@@ -241,6 +242,7 @@ export async function focusStats(
   actor: string
 ): Promise<void> {
   await w.s.apply(focusActor, actor);
+  await w.s.apply(controlHere, actor);
   await w.s.apply(showGamePuzzleStats, actor, puzzleGameId(w));
 }
 

@@ -18,10 +18,10 @@ import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import {
   useLocalSearchParams,
+  useOpenExternalUrl,
   usePathname,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { useOpenExternalUrl } from '@pkgs/ui-root-client-ts/external-url';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

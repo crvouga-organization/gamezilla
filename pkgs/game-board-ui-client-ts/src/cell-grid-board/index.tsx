@@ -20,6 +20,7 @@ import {
 import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
+import { CellGlyph } from './glyph';
 
 export type CellGridTone = 'open' | 'occupied' | 'quiet' | 'alert' | 'critical';
 export type CellGridEmphasis =
@@ -299,14 +300,7 @@ function CellButton(props: {
       onKeyDown={(event) => props.onKey(event, props.index)}
       onClick={() => pressCell(props.board, cell(), cue)}
     >
-      <span
-        class={`${styles['glyph']} ${battleship['glyph']}`}
-        aria-hidden="true"
-      >
-        <Show when={cell()?.art} keyed fallback={cell()?.glyph ?? ''}>
-          {(draw) => draw()}
-        </Show>
-      </span>
+      <CellGlyph cell={cell()} />
     </SdkButton>
   );
 }

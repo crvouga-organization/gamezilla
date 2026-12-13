@@ -1,15 +1,17 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
-  GameLobbyDock,
-  GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+  PlayConditions,
+  PreparationStep,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -70,6 +72,7 @@ type FindProps = MultiplayerPlaceFrame & {
   readonly returnTo?: UnfinishedGame | undefined;
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
+  readonly onReview?: (() => void) | undefined;
   /**
    * How many matched games are left today, said only once few are, with the
    * way to play unlimited (its unlock's label and action).
@@ -89,8 +92,7 @@ function GamesLeftNotice(props: {
 }): JSX.Element {
   const left = () => props.gamesLeft.left;
   return (
-    <ActionNotice
-      icon={ClockIcon}
+    <Allowance
       title={
         <Plural
           value={left()}
@@ -112,26 +114,6 @@ function GamesLeftNotice(props: {
         left: String(left()),
       }}
     />
-  );
-}
-
-function FindEyebrow(props: {
-  readonly find: MultiplayerFindChoice;
-}): JSX.Element {
-  return (
-    <>
-      <Trans>Ranked match</Trans>
-      {'\u00a0· '}
-      <Phrase purpose="citation" testId="multiplayer-find-rated">
-        <Trans>Rated</Trans>
-      </Phrase>
-      <Show when={!props.find.timed}>
-        {'\u00a0· '}
-        <Phrase purpose="citation" testId="multiplayer-find-clock">
-          <Trans>Untimed</Trans>
-        </Phrase>
-      </Show>
-    </>
   );
 }
 
@@ -157,12 +139,14 @@ function PlayersNeeded(props: {
   );
 }
 
-function MatchNotes(props: FindProps): JSX.Element {
+function MatchNotes(props: {
+  readonly match: Pick<FindProps, 'find'>;
+}): JSX.Element {
   return (
     <Narrative purpose="metadata">
-      <Show when={props.find.players > 2}>
+      <Show when={props.match.find.players > 2}>
         <Phrase purpose="citation" testId="multiplayer-find-players">
-          <PlayersNeeded find={props.find} />
+          <PlayersNeeded find={props.match.find} />
         </Phrase>{' '}
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
@@ -216,42 +200,45 @@ function DockOfflineLine(): JSX.Element {
   );
 }
 
-function DockFindButton(props: FindProps): JSX.Element {
-  const many = () => props.find.players > 2;
+function DockFindButton(props: {
+  readonly match: Pick<FindProps, 'find' | 'onFind' | 'findRefused'>;
+}): JSX.Element {
+  const many = () => props.match.find.players > 2;
   return (
-    <GameActionButton
-      title={
+    <GameCommand
+      intent="find-rival"
+      label={
         <Show when={many()} fallback={<Trans>Find an opponent</Trans>}>
           <Trans>Find players</Trans>
         </Show>
       }
-      operation={() =>
-        props.onFind(props.find.timed ? props.find.timeControl : undefined)
+      run={() =>
+        props.match.onFind(
+          props.match.find.timed ? props.match.find.timeControl : undefined
+        )
       }
-      variant="solid"
-      size="lg"
-      fullWidth
-      disabled={props.findRefused === true}
+      disabled={props.match.findRefused === true}
       dataSet={{ testid: 'multiplayer-find' }}
     />
   );
 }
 
-function FindDock(props: FindProps): JSX.Element {
+function FindDock(props: { readonly match: FindProps }): JSX.Element {
   return (
-    <GameLobbyDock
-      status={
+    <PreparationStep
+      task="search"
+      progress={
         <>
-          <Show when={props.denial}>
+          <Show when={props.match.denial}>
             {(denial) => <DockDenial denial={denial()} />}
           </Show>
-          <Show when={props.offline === true}>
+          <Show when={props.match.offline === true}>
             <DockOfflineLine />
           </Show>
         </>
       }
     >
-      <Show when={props.forward} keyed>
+      <Show when={props.match.forward} keyed>
         {(forward) => (
           <Action
             scope="step"
@@ -261,10 +248,28 @@ function FindDock(props: FindProps): JSX.Element {
           />
         )}
       </Show>
-      <Show when={props.forward === undefined}>
-        <DockFindButton {...props} />
+      <Show when={props.match.forward === undefined}>
+        <DockFindButton match={props.match} />
       </Show>
-    </GameLobbyDock>
+    </PreparationStep>
+  );
+}
+
+function PreviousMatch(props: {
+  readonly onReview: FindProps['onReview'];
+}): JSX.Element {
+  return (
+    <Show when={props.onReview} keyed>
+      {(review) => (
+        <Action
+          purpose="alternative"
+          task="history"
+          label={<Trans>Game record</Trans>}
+          run={review}
+          dataSet={{ testid: 'multiplayer-review-last' }}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -276,27 +281,31 @@ function FindDock(props: FindProps): JSX.Element {
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
   return (
     <MultiplayerLobbyPlace
-      {...props}
+      stage={props.stage}
+      clock={props.clock}
+      target={props.target}
+      notices={props.notices}
       dock={
-        <Show when={props.returnTo} fallback={<FindDock {...props} />}>
+        <Show when={props.returnTo} fallback={<FindDock match={props} />}>
           {(game) => (
-            <GameLobbyDock>
+            <PreparationStep task="return">
               <ReturnOffer
                 game={game()}
-                placement="inline"
+                scope="matchmaking"
                 finishFirst
                 onReturn={() => props.onReturn?.()}
               />
-            </GameLobbyDock>
+            </PreparationStep>
           )}
         </Show>
       }
     >
-      <GameModeCard
-        eyebrow={<FindEyebrow find={props.find} />}
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'multiplayer-find-conditions' }}
+      <PlayConditions
+        play="ranked"
+        phase="choice"
+        timed={props.find.timed}
+        name={props.title}
+        goal={props.goal}
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode />
@@ -319,7 +328,8 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
           onChoose={props.onChooseTimeControl}
         />
       </Show>
-      <MatchNotes {...props} />
+      <MatchNotes match={props} />
+      <PreviousMatch onReview={props.onReview} />
       <MultiplayerRatingsView ratings={props.ratings} />
       <MultiplayerGuideView />
     </MultiplayerLobbyPlace>

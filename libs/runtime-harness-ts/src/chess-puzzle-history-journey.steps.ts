@@ -4,7 +4,10 @@ import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
-import { expectPuzzlePlayable } from './space-gestures';
+import {
+  expectPuzzlePlayable,
+  takeSpaceControlIfNeeded,
+} from './space-gestures';
 
 const { Given, When, Then } = stepsFor<JourneyWorld>();
 
@@ -12,7 +15,14 @@ Given(
   'they have opened the shared four-move mate-in-two chess puzzle',
   async (w) => {
     await w.journey.openLink('/chess/puzzle/01Xbe');
-    await w.journey.act('openMateInTwo', expectPuzzlePlayable);
+    await w.journey.act('openMateInTwo', async (ui) => {
+      await ui.get(Handles.chessPuzzleBoardFrame).wait('visible', {
+        timeoutMs: JOURNEY_WAIT_MS,
+        visibleOr: ['space-use-this-device'],
+      });
+      await takeSpaceControlIfNeeded(ui);
+      await expectPuzzlePlayable(ui);
+    });
   }
 );
 

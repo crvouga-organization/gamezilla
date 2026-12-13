@@ -34,6 +34,7 @@ export type EmptyStateProps = {
   secondaryAction?: EmptyStateAction | undefined;
   /** Layout density. Defaults to `'fill'`. */
   variant?: StateBlockVariant | undefined;
+  anchored?: boolean | undefined;
   /**
    * `start` lines the block up on its column's leading edge, under a page
    * title on the same edge. Defaults to `center`.
@@ -102,9 +103,11 @@ function EmptyStateActions(
 export function EmptyState(props: EmptyStateProps): JSX.Element {
   const variant = (): StateBlockVariant => props.variant ?? 'fill';
   const isFill = (): boolean => variant() === 'fill';
-  const centered = (): boolean => (props.align ?? 'center') === 'center';
+  const centered = (): boolean => props.align !== 'start';
+  const size = () => (isFill() ? ('subtitle' as const) : ('label' as const));
   return (
     <StateBlock
+      anchored={props.anchored}
       variant={variant()}
       align={props.align}
       role={props.role}
@@ -130,10 +133,7 @@ export function EmptyState(props: EmptyStateProps): JSX.Element {
           </p>
         }
       >
-        <H1
-          size={isFill() ? 'subtitle' : 'label'}
-          align={props.align ?? 'center'}
-        >
+        <H1 size={size()} align={props.align ?? 'center'}>
           {props.title}
         </H1>
       </Show>

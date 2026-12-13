@@ -4,8 +4,7 @@ import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import {
   Identity,
   type IdentityPurpose,
-} from '@pkgs/ui-root-client-ts/semantic-identity';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 
@@ -15,7 +14,7 @@ export type UserUsernameViewProps = {
   readonly isBot: boolean;
   readonly purpose?: IdentityPurpose | undefined;
   readonly withAt?: boolean | undefined;
-  readonly dataSet?: ComponentDataSet | undefined;
+  readonly testId?: string | undefined;
 };
 
 /** Apply moderation before exposing the handle to the identity renderer. */
@@ -31,7 +30,7 @@ export function UserUsernameView(props: UserUsernameViewProps): JSX.Element {
       purpose={props.purpose}
       name={label()}
       automationId={props.isBot ? props.profileId : undefined}
-      testId={props.dataSet?.['testid']}
+      testId={props.testId}
     />
   );
 }

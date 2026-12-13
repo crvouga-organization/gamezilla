@@ -22,7 +22,7 @@ export const over = () =>
     play: FRAME_NO_PLAY,
     status: status({
       description: 'Second side wins by resignation.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
     next: { plays: true, canCreate: true, reviewable: true },
     result: {

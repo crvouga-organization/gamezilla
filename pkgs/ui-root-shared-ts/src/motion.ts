@@ -1,5 +1,5 @@
-import { readCubicBezier, readGroup, readMs } from './design-tokens';
 import designTokens from './design-tokens.json' with { type: 'json' };
+import { readCubicBezier, readGroup, readMs } from './design-tokens.ts';
 
 const { motion: motionTokens } = designTokens;
 

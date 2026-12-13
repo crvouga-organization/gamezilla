@@ -1,25 +1,16 @@
-import { t } from '@lingui/core/macro';
+import { SessionDecisions } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
+import { Perspective } from '@pkgs/space-ui-client-ts/visit';
 import {
-  CheckCheckIcon,
-  EllipsisIcon,
-  FlagIcon,
-  HistoryIcon,
-  ListIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Popover } from '@pkgs/ui-root-client-ts/popover';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  Collection,
+  Entry,
+  EntryOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';
 import { recordPlayed } from './game-frame-moves-view';
 import type { FramePlayProps } from './game-session-screen-view';
-import type { RailCommands } from './use-rail-commands';
 
 type Props = FramePlayProps;
 
@@ -31,12 +22,12 @@ function DrawCommand(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <MenuSection>
+    <Collection scope="topic">
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-offer"
-        leading={<CheckCheckIcon size="md" />}
-        iconTone="success"
+        leading={<EntryOperation operation="offerDraw" />}
+        subject="progress"
         title={<Trans>Offer draw</Trans>}
         caption={
           <Show when={props.play.offerAgainLater}>
@@ -46,7 +37,7 @@ function DrawCommand(props: {
         disabled={!props.play.canOfferDraw}
         operation={() => props.onChoose({ operation: 'offer' })}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -56,26 +47,26 @@ function LookingCommands(props: {
   readonly onOpenHistory: Props['onOpenHistory'];
 }): JSX.Element {
   return (
-    <MenuSection>
+    <Collection scope="topic">
       <Show when={recordPlayed(props.record)}>
-        <MenuRow
-          leading={<ListIcon size="md" />}
-          iconTone="info"
+        <Entry
+          behavior="open"
+          topic="moveHistory"
           title={<Trans>Review moves</Trans>}
-          onClick={() => props.onOpenMoves()}
+          run={() => props.onOpenMoves()}
           dataSet={{ testid: 'game-session-review-moves' }}
         />
       </Show>
       <Show when={props.record?.history}>
-        <MenuRow
-          leading={<HistoryIcon />}
-          iconTone="brand"
+        <Entry
+          behavior="open"
+          topic="gameHistory"
           title={<Trans>History and stats</Trans>}
-          onClick={() => props.onOpenHistory()}
+          run={() => props.onOpenHistory()}
           dataSet={{ testid: 'game-session-history-stats' }}
         />
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -84,196 +75,113 @@ function EndingCommands(props: {
   readonly onConfirm: Props['onConfirm'];
 }): JSX.Element {
   return (
-    <MenuSection>
+    <Collection scope="topic">
       <Show when={props.play.canResign}>
-        <MenuRow
-          leading={<FlagIcon size="md" tone="destructive" />}
+        <Entry
+          behavior="perform"
+          topic="resign"
           title={<Trans>Resign</Trans>}
-          tone="destructive"
-          hideChevron
-          onClick={() => props.onConfirm('resign')}
-          dataSet={{ testid: 'game-session-resign' }}
-        />
-      </Show>
-      <Show when={props.play.canCancel}>
-        <MenuRow
-          leading={<XIcon size="md" tone="destructive" />}
-          title={<Trans>Cancel game</Trans>}
-          tone="destructive"
-          hideChevron
-          onClick={() => props.onConfirm('cancel')}
-          dataSet={{ testid: 'game-session-cancel' }}
-        />
-      </Show>
-    </MenuSection>
-  );
-}
-
-function MenuCommands(
-  props: Props & { readonly onDone?: () => void }
-): JSX.Element {
-  const choices = createFrameChoices(props.onDone);
-  const ending = (): boolean => props.play.canResign || props.play.canCancel;
-  const looking = (): boolean =>
-    recordPlayed(props.record) || props.record?.history === true;
-  return (
-    <>
-      {props.otherGame}
-      <Show when={props.play.canOfferDraw || props.play.offerAgainLater}>
-        <DrawCommand
-          choices={choices}
-          play={props.play}
-          onChoose={props.onChoose}
-        />
-      </Show>
-      <Show when={looking()}>
-        <LookingCommands
-          record={props.record}
-          onOpenMoves={props.onOpenMoves}
-          onOpenHistory={props.onOpenHistory}
-        />
-      </Show>
-      <Show when={ending()}>
-        <EndingCommands play={props.play} onConfirm={props.onConfirm} />
-      </Show>
-    </>
-  );
-}
-
-function CommandsMenu(props: Props): JSX.Element {
-  const [open, setOpen] = createSignal(false);
-  return (
-    <Popover
-      label={t`Game menu`}
-      size="md"
-      placement="top-end"
-      testId="game-session-stage-menu"
-      open={open()}
-      onOpenChange={setOpen}
-      trigger={(trigger) => (
-        <Action
-          purpose="alternative"
-          label={<Trans>Game menu</Trans>}
-          icon={EllipsisIcon}
-          run={() => trigger.onPress()}
-          opens={trigger['aria-haspopup']}
-          expanded={trigger['aria-expanded']}
-          controls={trigger['aria-controls']}
-          dataSet={{ testid: 'game-session-commands' }}
-        />
-      )}
-    >
-      <StackVertical gap="md">
-        <MenuCommands {...props} onDone={() => setOpen(false)} />
-        <Action
-          label={<Trans>Back to the game</Trans>}
-          run={() => setOpen(false)}
-          dataSet={{ testid: 'game-session-resume' }}
-        />
-      </StackVertical>
-    </Popover>
-  );
-}
-
-type BarProps = Props & { readonly rail: RailCommands };
-
-function reservedSlots(props: Props): number {
-  const play = props.play;
-  return (
-    play.sessionActions.length +
-    Number(!!props.canFlip) +
-    Number(props.viewerSide === null) +
-    Number(!!props.coach) +
-    Number(play.heldResign) +
-    Number(play.heldOfferDraw) +
-    Number(play.canClaimWin) +
-    (play.canAnswerDraw ? 2 : 0) +
-    Number(play.canOfferDraw) +
-    Number(play.canResign && !play.canAnswerDraw)
-  );
-}
-
-function optionalActions(props: Props) {
-  return [
-    ...(recordPlayed(props.record) ? ['moves'] : []),
-    ...(props.record?.history ? ['history'] : []),
-    ...(props.play.canAnswerDraw && props.play.canResign ? ['resign'] : []),
-    ...(props.play.canCancel ? ['cancel'] : []),
-  ];
-}
-
-export function compactChoices(props: Props, rail: RailCommands) {
-  const choices = optionalActions(props);
-  const required =
-    !!props.otherGame || props.play.offerAgainLater || props.stopped;
-  const room = rail.slots() - reservedSlots(props);
-  const menu = required || room < choices.length;
-  return { menu, direct: choices.slice(0, Math.max(0, room - Number(menu))) };
-}
-
-function CompactCommands(props: BarProps): JSX.Element {
-  const choices = createMemo(() => compactChoices(props, props.rail));
-  return (
-    <>
-      <Show when={choices().direct.includes('moves')}>
-        <Action
-          purpose="alternative"
-          label={<Trans>Moves</Trans>}
-          icon={ListIcon}
-          run={() => props.onOpenMoves()}
-          dataSet={{ testid: 'game-session-review-moves' }}
-        />
-      </Show>
-      <Show when={choices().direct.includes('history')}>
-        <Action
-          purpose="alternative"
-          label={<Trans>History</Trans>}
-          name={t`History and stats`}
-          icon={HistoryIcon}
-          run={props.onOpenHistory}
-          dataSet={{ testid: 'game-session-history-stats' }}
-        />
-      </Show>
-      <Show when={choices().direct.includes('resign')}>
-        <Action
-          purpose="request-removal"
-          label={<Trans>Resign</Trans>}
-          icon={FlagIcon}
+          consequence="destructive"
           run={() => props.onConfirm('resign')}
           dataSet={{ testid: 'game-session-resign' }}
         />
       </Show>
-      <Show when={choices().direct.includes('cancel')}>
-        <Action
-          purpose="request-removal"
-          label={<Trans>Cancel game</Trans>}
-          icon={XIcon}
+      <Show when={props.play.canCancel}>
+        <Entry
+          behavior="perform"
+          topic="abortMatch"
+          title={<Trans>Cancel game</Trans>}
+          consequence="destructive"
           run={() => props.onConfirm('cancel')}
           dataSet={{ testid: 'game-session-cancel' }}
         />
       </Show>
-      <Show when={choices().menu}>
-        <CommandsMenu {...props} />
+    </Collection>
+  );
+}
+
+function MenuCommands(
+  props: {
+    readonly session: Pick<
+      Props,
+      | 'play'
+      | 'record'
+      | 'otherGame'
+      | 'onChoose'
+      | 'onOpenMoves'
+      | 'onOpenHistory'
+      | 'onConfirm'
+    >;
+  } & { readonly onDone?: (() => void) | undefined }
+): JSX.Element {
+  const choices = createFrameChoices(props.onDone);
+  const ending = (): boolean =>
+    props.session.play.canResign || props.session.play.canCancel;
+  const looking = (): boolean =>
+    recordPlayed(props.session.record) ||
+    props.session.record?.history === true;
+  return (
+    <>
+      {props.session.otherGame}
+      <Show
+        when={
+          props.session.play.canOfferDraw || props.session.play.offerAgainLater
+        }
+      >
+        <DrawCommand
+          choices={choices}
+          play={props.session.play}
+          onChoose={props.session.onChoose}
+        />
+      </Show>
+      <Show when={looking()}>
+        <LookingCommands
+          record={props.session.record}
+          onOpenMoves={props.session.onOpenMoves}
+          onOpenHistory={props.session.onOpenHistory}
+        />
+      </Show>
+      <Show when={ending()}>
+        <EndingCommands
+          play={props.session.play}
+          onConfirm={props.session.onConfirm}
+        />
       </Show>
     </>
   );
 }
 
-export function FrameGameMenu(props: BarProps): JSX.Element {
+export function sessionFacts(props: Props) {
+  return {
+    play: props.play,
+    canFlip: !!props.canFlip,
+    observing: props.viewerSide === null,
+    coaching: !!props.coach,
+    stopped: props.stopped,
+    otherGame: !!props.otherGame,
+    record: recordPlayed(props.record)
+      ? 'played'
+      : props.record?.turns
+        ? 'empty'
+        : 'none',
+    history: props.record?.history === true,
+  } as const;
+}
+
+export function FrameGameMenu(props: { session: Props }): JSX.Element {
   return (
     <>
-      <BoardViewActions canFlip={props.canFlip} />
-      <Show
-        when={props.rail.inline()}
-        fallback={<CompactCommands {...props} />}
-      >
-        <StackVertical
-          gap="md"
-          dataSet={{ testid: 'game-session-commands-inline' }}
-        >
-          <MenuCommands {...props} />
-        </StackVertical>
-      </Show>
+      <Perspective
+        viewer="organizer"
+        reversible={props.session.canFlip === true}
+      />
+      <SessionDecisions
+        facts={sessionFacts(props.session)}
+        review={props.session.onOpenMoves}
+        history={props.session.onOpenHistory}
+        confirm={(choice) => props.session.onConfirm(choice)}
+        all={(done) => <MenuCommands session={props.session} onDone={done} />}
+      />
     </>
   );
 }

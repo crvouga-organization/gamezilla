@@ -1,24 +1,16 @@
 import type { ShipId } from '@libs/battleship-shared-ts/battleship-board';
 import type { Orientation } from '@libs/battleship-shared-ts/battleship-fleet';
-import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  otherSide,
+  type Shot,
+} from '@libs/battleship-shared-ts/battleship-position';
 import { t } from '@lingui/core/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
+import {
+  type GameSide,
+  requireTwoPlayerSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import type { PlacementRefusal } from './battleship-draft';
-
-export const COLUMN_LABELS: readonly string[] = 'ABCDEFGHIJ'.split('');
-export const ROW_LABELS: readonly string[] = Array.from(
-  { length: 10 },
-  (_, n) => String(n + 1)
-);
-export const GLYPHS = {
-  ship: '■',
-  miss: '•',
-  hit: '✕',
-  sunk: '✖',
-  aiming: '◎',
-  fits: '+',
-  refused: '⊘',
-} as const;
 
 export function shipName(ship: ShipId): string {
   const names: Readonly<Record<ShipId, string>> = {
@@ -81,4 +73,26 @@ export function turnSentence(args: {
   return args.turn === args.viewer
     ? t`Your turn to fire.`
     : t`${turn} is firing.`;
+}
+
+function watersOf(
+  side: GameSide,
+  seats: readonly GameFrameSeat[] | undefined
+): string {
+  const name = seats?.find((seat) => seat.side === side)?.name?.trim();
+  if (name === undefined || name === '') {
+    const fleet = sideName(side);
+    return t`${fleet} waters`;
+  }
+  return t`${name}’s waters`;
+}
+
+export function panelLabels(
+  viewer: GameSide | null,
+  orientation: GameSide,
+  seats: readonly GameFrameSeat[] | undefined
+) {
+  if (viewer !== null) return { own: t`Your fleet`, target: t`Targeting` };
+  const rival = otherSide(requireTwoPlayerSide(orientation));
+  return { own: watersOf(orientation, seats), target: watersOf(rival, seats) };
 }

@@ -1,10 +1,10 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import type { QueryInsert as CellInsertApi } from '@pkgs/ui-devtools-client-ts/notebook';
+import { Notebook } from '@pkgs/ui-devtools-client-ts/notebook';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import {
@@ -32,11 +32,8 @@ import {
 import type { SqlCellRun } from './run-sql-cell';
 import { runSqlCell } from './run-sql-cell';
 import { SqlCell } from './sql-cell';
-import type { CellInsertApi } from './sql-cell-types';
 import type { SqlDialect } from './sql-dialect';
 import { detectSqlDialect } from './sql-dialect';
-import { SqlNotebookToolbar } from './sql-notebook-toolbar';
-import { SqlSchemaDrawer } from './sql-schema-drawer';
 import type { NotebookDocSetter, NotebookDocState } from './use-notebook-doc';
 import { useNotebookDoc } from './use-notebook-doc';
 import type { SchemaIndex, SchemaWakeSubscribe } from './use-schema-index';
@@ -63,7 +60,7 @@ export function SqlNotebookPane(props: {
   });
 
   return (
-    <StackVertical grow>
+    <Section purpose="workspace">
       <NotebookLoadStatus state={nb.state} reload={nb.reload} />
       <Show when={readyDoc(nb.state)}>
         {(doc) => (
@@ -80,7 +77,7 @@ export function SqlNotebookPane(props: {
           />
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -120,14 +117,10 @@ function NotebookLoadStatus(props: {
 }
 
 function NotebookStatus(props: { readonly children: JSX.Element }) {
-  return (
-    <Surface kind="canvas" grow padding="2xl" gap="sm">
-      {props.children}
-    </Surface>
-  );
+  return <Section purpose="notebook">{props.children}</Section>;
 }
 
-function ReadyNotebook(props: {
+type NotebookRequest = {
   readonly doc: Accessor<SqlNotebookDoc>;
   readonly setDoc: NotebookDocSetter;
   readonly resetDoc: () => void;
@@ -137,7 +130,8 @@ function ReadyNotebook(props: {
   readonly active: Accessor<boolean>;
   readonly reloadToken: Accessor<number>;
   readonly subscribeDomainWake: Accessor<SchemaWakeSubscribe | undefined>;
-}): JSX.Element {
+};
+function ReadyNotebook(props: NotebookRequest): JSX.Element {
   const createId = useCreateId();
   const clock = useClock();
   const [results, setResults] = createSignal<
@@ -170,8 +164,17 @@ function ReadyNotebook(props: {
   });
 
   return (
-    <Surface kind="canvas" grow testId="sql-notebook">
-      <SqlNotebookToolbar dialect={props.dialect} {...actions.toolbar} />
+    <Notebook
+      dialect={props.dialect}
+      onRunAll={actions.toolbar.onRunAll}
+      onAddCell={actions.toolbar.onAddCell}
+      onClearResults={actions.toolbar.onClearResults}
+      onClearNotebook={actions.toolbar.onClearNotebook}
+      onExport={actions.toolbar.onExport}
+      schema={props.schema}
+      onInsertTable={actions.schema.onInsertTable}
+      onInsertColumn={actions.schema.onInsertColumn}
+    >
       <NotebookCells
         doc={props.doc}
         setDoc={props.setDoc}
@@ -185,8 +188,7 @@ function ReadyNotebook(props: {
         createId={createId}
         insertApi={insertApi}
       />
-      <SqlSchemaDrawer schema={props.schema} {...actions.schema} />
-    </Surface>
+    </Notebook>
   );
 }
 
@@ -275,28 +277,41 @@ type NotebookCellsProps = {
 function NotebookCells(props: NotebookCellsProps): JSX.Element {
   const cellIds = createMemo(() => props.doc().cells.map((c) => c.id));
   return (
-    <ScrollView grow kind="canvas" gap="md" padding="sm">
-      <For each={cellIds()}>{(id) => <NotebookCell {...props} id={id} />}</For>
-    </ScrollView>
+    <Region purpose="notebook">
+      <For each={cellIds()}>
+        {(id) => <NotebookCell notebook={props} id={id} />}
+      </For>
+    </Region>
   );
 }
 
-function NotebookCell(props: NotebookCellsProps & { readonly id: string }) {
+function NotebookCell(
+  props: { readonly notebook: NotebookCellsProps } & { readonly id: string }
+) {
   const id = props.id;
   const cell = () =>
-    props.doc().cells.find((c) => c.id === id) ?? missingCell(id);
+    props.notebook.doc().cells.find((c) => c.id === id) ?? missingCell(id);
+  const actions = cellHandlers(props.notebook, id);
   return (
     <SqlCell
       cell={cell}
-      index={() => props.doc().cells.findIndex((c) => c.id === id)}
-      total={() => props.doc().cells.length}
-      sqlClient={props.sqlClient}
-      dialect={props.dialect}
-      schema={props.schema}
-      result={() => props.results()[id] ?? null}
-      focused={() => props.focusId() === id}
-      onFocus={() => props.setFocusId(id)}
-      {...cellHandlers(props, id)}
+      index={() => props.notebook.doc().cells.findIndex((c) => c.id === id)}
+      total={() => props.notebook.doc().cells.length}
+      sqlClient={props.notebook.sqlClient}
+      dialect={props.notebook.dialect}
+      schema={props.notebook.schema}
+      result={() => props.notebook.results()[id] ?? null}
+      focused={() => props.notebook.focusId() === id}
+      onFocus={() => props.notebook.setFocusId(id)}
+      onChangeSql={actions.onChangeSql}
+      onToggleLive={actions.onToggleLive}
+      onRun={actions.onRun}
+      onRunAndNext={actions.onRunAndNext}
+      onAddBelow={actions.onAddBelow}
+      onRemove={actions.onRemove}
+      onMove={actions.onMove}
+      onDuplicate={actions.onDuplicate}
+      onRegisterInsert={actions.onRegisterInsert}
     />
   );
 }

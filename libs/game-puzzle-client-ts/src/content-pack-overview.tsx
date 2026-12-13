@@ -8,17 +8,21 @@ import {
 } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
-import { PuzzleGrid } from '@pkgs/game-board-ui-client-ts/puzzle-grid';
+import { Challenges } from '@pkgs/game-board-ui-client-ts/composition';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ArrowRightIcon, PlayIcon } from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt, VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Alert,
+  Empty,
+  Loading,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -46,25 +50,17 @@ export function PackPuzzleGrid(props: {
   next: ShownPackPuzzle | null;
   onOpen: (revisionId: string) => void;
 }): JSX.Element {
-  const { t } = useLingui();
   const status = useStatusWord();
   return (
-    <PuzzleGrid
-      label={t`Puzzles in this pack`}
-      dataSet={{ testid: 'content-pack-puzzles' }}
-      tiles={props.items.map((item, index) => ({
-        key: item.revisionId,
-        number: index + 1,
-        label: t`${index + 1}. ${item.title}, ${status(item.status)}`,
-        state:
-          item.status === 'completed'
-            ? 'solved'
-            : item.revisionId === props.next?.revisionId
-              ? 'current'
-              : 'open',
-        onPress: () => props.onOpen(item.revisionId),
-        dataSet: { testid: `content-pack-puzzle-${item.revisionId}` },
+    <Challenges
+      entries={props.items.map((item) => ({
+        id: item.revisionId,
+        title: item.title,
+        progress: status(item.status),
+        completed: item.status === 'completed',
       }))}
+      resume={props.next?.revisionId}
+      open={props.onOpen}
     />
   );
 }
@@ -112,7 +108,7 @@ function PackNextButton(props: {
       {(next) => (
         <Action
           scope="step"
-          icon={PlayIcon}
+          task="play"
           label={
             next().status === 'unplayed'
               ? t`Play ${next().title}`
@@ -133,12 +129,12 @@ function PackStanding(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Card dataSet={{ testid: 'content-pack-standing' }}>
-      <StackHorizontal align="center" gap="md">
+    <Task dataSet={{ testid: 'content-pack-standing' }}>
+      <Section purpose="item">
         <Show when={props.pack.complete}>
-          <VictoryArt size="3xl" />
+          <Subject subject="victory" use="preview" />
         </Show>
-        <StackVertical grow gap="sm">
+        <Section purpose="overview">
           <Show when={props.pack.complete}>
             <Heading purpose="section">
               <Trans>Pack complete!</Trans>
@@ -151,26 +147,27 @@ function PackStanding(props: {
           >
             {t`${props.pack.completedCount} of ${props.pack.total} puzzles completed`}
           </Narrative>
-          <ProgressBar
-            progress={props.pack.completedCount / Math.max(1, props.pack.total)}
-            tone={props.pack.complete ? 'success' : 'tint'}
-            accessibleLabel={t`Pack progress`}
+          <Progress
+            scope="sequence"
+            state={props.pack.complete ? 'completed' : 'active'}
+            name={t`Pack progress`}
+            fraction={props.pack.completedCount / Math.max(1, props.pack.total)}
           />
-        </StackVertical>
-      </StackHorizontal>
+        </Section>
+      </Section>
       <PackNextButton next={props.pack.next} onOpen={props.open} />
       <Show when={props.pack.complete ? props.nextPack : null}>
         {(next) => (
           <Action
             scope="step"
             label={t`Next pack: ${next().title}`}
-            icon={ArrowRightIcon}
+            task="advance"
             run={() => next().onOpen()}
             dataSet={{ testid: 'content-pack-next-pack' }}
           />
         )}
       </Show>
-    </Card>
+    </Task>
   );
 }
 
@@ -183,7 +180,7 @@ function PackBody(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg">
+    <Section purpose="chapter">
       <Show when={props.pack.total > 0}>
         <PackStanding
           pack={props.pack}
@@ -205,7 +202,7 @@ function PackBody(props: {
         fallback={
           <Empty
             scope="section"
-            icon={PuzzleArt}
+            subject="puzzle"
             title={t`This pack has no puzzles yet`}
             body={t`Its author has not added a puzzle. Go back and choose another pack.`}
             dataSet={{ testid: 'content-pack-empty' }}
@@ -218,7 +215,7 @@ function PackBody(props: {
           onOpen={props.open}
         />
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 

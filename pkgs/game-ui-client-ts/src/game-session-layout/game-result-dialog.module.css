@@ -19,6 +19,11 @@
 }
 .body > [data-component="GameResultCard"] > :first-child > div {
   align-items: center;
+  width: 100%;
+}
+.body > [data-component="GameResultCard"] > :first-child [role="status"] p {
+  inline-size: 100%;
+  min-block-size: 2lh;
 }
 .body
   > [data-component="GameResultCard"]
@@ -90,6 +95,14 @@
 .actions [data-component="GameActionBar"] > [data-variant="solid"] {
   flex-basis: 100%;
 }
+.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
+  .actions
+  [data-component="GameActionBar"]
+  > * {
+  flex: 1 1 calc(50% - var(--ui-space-2));
+  min-width: 0;
+  max-width: calc(50% - var(--ui-space-1));
+}
 .body li[data-place] > div {
   min-height: 44px;
   padding-block: var(--ui-space-1);
@@ -118,9 +131,6 @@
   .body li[data-place] > div {
     min-height: 40px;
     padding-block: 0;
-  }
-  .body [data-testid="multiplayer-onward"] {
-    margin-block: calc(var(--ui-space-2) * -1);
   }
 }
 :global([data-component="GameResultDialog"])

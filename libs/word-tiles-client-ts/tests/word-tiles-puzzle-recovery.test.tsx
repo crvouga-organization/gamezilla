@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { WordTilesPuzzleStatus } from '@libs/word-tiles-client-ts/word-tiles-puzzle-status';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -10,7 +11,7 @@ test('the unavailable puzzle offers recovery and reports loading after retry', (
   render(() => {
     const [loading, setLoading] = createSignal(false);
     return (
-      <ThemeProvider>
+      <TaskContext scope="content">
         <WordTilesPuzzleStatus
           target={20}
           score={null}
@@ -24,7 +25,7 @@ test('the unavailable puzzle offers recovery and reports loading after retry', (
           onReturnToLibrary={() => undefined}
           onRetryLexicon={() => setLoading(true)}
         />
-      </ThemeProvider>
+      </TaskContext>
     );
   });
   flush();

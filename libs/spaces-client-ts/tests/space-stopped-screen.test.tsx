@@ -20,9 +20,8 @@ import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { keyValueRoomClientKeywords } from '@pkgs/room-root-client-ts/keys';
 import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { ActivityIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -78,9 +77,7 @@ function Stopped(props: {
     () => props.items,
     (item) => ({
       text: `${item.event.kind} #${String(item.seq)}`,
-      icon: ActivityIcon,
-      tone: 'neutral',
-      pill: 'arrival',
+      event: 'arrived',
     })
   );
   return (
@@ -100,18 +97,18 @@ function mount(items: readonly SpaceFeedItem[], lastGame: string | null) {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <StaticAppRouterProvider
-          router={{
-            push: () => undefined,
-            replace: () => undefined,
-            back: () => undefined,
-            canGoBack: () => false,
-          }}
-        >
-          <Stopped items={items} lastGame={lastGame} />
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        destination={{
+          push: () => undefined,
+          replace: () => undefined,
+          back: () => undefined,
+          canGoBack: () => false,
+        }}
+      >
+        <Stopped items={items} lastGame={lastGame} />
+      </TaskContext>
     </ClockProvider>
   ));
 }

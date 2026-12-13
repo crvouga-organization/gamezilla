@@ -51,7 +51,12 @@ function Dashboard(props: {
       friendsCount={<StoryFriendsCount count={props.friendCount} />}
       friendsActions={<StoryFriendsActions />}
       friendsPlaying={props.playing ? <StoryFriendsPlaying /> : undefined}
-      matchActivity={<ProfileMatchActivityView {...props.activity} />}
+      matchActivity={
+        <ProfileMatchActivityView
+          state={props.activity.state}
+          onRetry={props.activity.onRetry}
+        />
+      }
       leaderboard={props.leaderboard}
       onChangeAvatar={fn()}
       onEditProfile={fn()}

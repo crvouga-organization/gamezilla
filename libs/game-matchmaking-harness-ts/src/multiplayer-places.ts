@@ -23,6 +23,7 @@ const WAYS: Readonly<Record<MultiplayerSheet, readonly (readonly string[])[]>> =
       ['multiplayer-open-moves'],
       ['multiplayer-all-moves'],
       ['multiplayer-open-commands', 'multiplayer-open-moves'],
+      ['multiplayer-review-last', 'multiplayer-open-moves'],
     ],
   };
 

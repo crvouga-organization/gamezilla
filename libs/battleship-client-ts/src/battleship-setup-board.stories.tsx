@@ -1,5 +1,5 @@
 import { GameSetupPlace } from '@libs/game-session-client-ts/game-frame-table.example';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -17,16 +17,18 @@ const meta = {
   render: (args) => {
     const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
     return (
-      <ScrollView grow paddingX="lg" paddingY="sm">
+      <Region purpose="preparation">
         <BattleshipSetupBoard
-          {...args}
+          side={args.side}
+          locked={args.locked}
+          testId={args.testId}
           setup={fleet()}
           onChange={(value) => {
             setFleet(value);
             args.onChange(value);
           }}
         />
-      </ScrollView>
+      </Region>
     );
   },
   parameters: {
@@ -170,7 +172,13 @@ export const OnTheSetupScreen: Story = {
       <GameSetupPlace
         title="Battleship"
         setupBoard={
-          <BattleshipSetupBoard {...args} setup={fleet()} onChange={setFleet} />
+          <BattleshipSetupBoard
+            side={args.side}
+            locked={args.locked}
+            testId={args.testId}
+            setup={fleet()}
+            onChange={setFleet}
+          />
         }
       />
     );

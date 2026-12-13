@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { createBoardKeyHandler } from '@pkgs/chess-board-root-client-ts/chess-board-keys';
-import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
+import { createBoardKeyHandler } from '@pkgs/chess-board-root-client-ts/testing';
+import type { PointerSession } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 
 function pressOn(square: Square, key: string, cursor: Square) {
   const host = document.createElement('div');

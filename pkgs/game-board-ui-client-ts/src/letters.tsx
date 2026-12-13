@@ -1,0 +1,302 @@
+import { t } from '@lingui/core/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import type { JSX } from '@solidjs/web';
+import { createUniqueId, For, Show } from 'solid-js';
+import { TileRack, type TileRackTile } from './tile-rack';
+import {
+  WordTileBoard,
+  type WordTileBoardCell,
+  type WordTileSquare,
+} from './word-tile-board';
+import {
+  WordTileBlankContext,
+  WordTileLetterChoices,
+  WordTileWorkbench,
+  WordTileWorkspace,
+} from './word-tile-workbench';
+
+export type LetterCell = WordTileBoardCell;
+export type HeldLetter = TileRackTile;
+export type Bonus = WordTileSquare;
+const files = 'abcdefghijklmno'.split('');
+const ranks = files.map((_, i) => String(i + 1));
+export function bonusMark(square: WordTileSquare): string {
+  return { DL: t`2L`, TL: t`3L`, DW: t`2W`, TW: t`3W`, start: '★' }[square];
+}
+
+function startOnly(square: Bonus) {
+  return square === 'start' ? bonusMark(square) : '';
+}
+
+type Base = { cells: readonly LetterCell[]; testId: string };
+
+/** Show the word position and allow changes only for an editing task. */
+export function WordPosition(
+  props: Base &
+    ({ task: 'edit'; change: (id: string) => void } | { task: 'review' })
+) {
+  return (
+    <WordTileBoard
+      readOnly={props.task === 'review'}
+      measure={props.task === 'review' ? 'compact' : 'full'}
+      label={
+        props.task === 'review'
+          ? t`Puzzle board, fifteen columns and fifteen rows`
+          : t`Puzzle board to edit, fifteen columns and fifteen rows`
+      }
+      testId={props.testId}
+      columnLabels={files}
+      rowLabels={ranks}
+      cells={props.cells}
+      squareText={bonusMark}
+      onActivate={props.task === 'edit' ? props.change : undefined}
+    />
+  );
+}
+
+export type LetterRules =
+  | { mode: 'observe' }
+  | { mode: 'exchange'; select: (id: string) => void }
+  | {
+      mode: 'place';
+      select: (id: string) => void;
+      swap: (id: string, other: string) => void;
+      place: (id: string, square: string) => void;
+      move: (source: string, to: string | null) => void;
+      eligible: (id: string) => boolean;
+      choose: (id: string) => void;
+    };
+
+type Turn = {
+  letters: readonly HeldLetter[];
+  rules: LetterRules;
+  controls: { commands: JSX.Element; response: JSX.Element } | null;
+};
+type Play = Base & { points: boolean; bonuses: boolean; finished: boolean } & (
+    | { task: 'puzzle'; turn: Turn; progress: JSX.Element; blank: JSX.Element }
+    | { task: 'match'; turn: Turn | null; scoring: JSX.Element }
+  );
+
+function active(play: Play) {
+  const rules = play.turn?.rules;
+  return rules?.mode === 'place' ? rules : undefined;
+}
+
+function Squares(props: { play: Play; id: string }) {
+  const readOnly = () =>
+    (props.play.turn?.rules.mode ?? 'observe') === 'observe';
+  const placementId = () => (active(props.play) ? props.id : undefined);
+  const board = () => (
+    <WordTileBoard
+      dropBoardId={placementId()}
+      onMoveTile={(source, to) => active(props.play)?.move(source, to)}
+      readOnly={readOnly()}
+      measure="compact"
+      label={
+        props.play.task === 'puzzle'
+          ? t`Puzzle board, fifteen columns and fifteen rows`
+          : t`Word board, fifteen columns and fifteen rows`
+      }
+      testId={props.play.testId}
+      columnLabels={files}
+      rowLabels={ranks}
+      cells={props.play.cells}
+      squareText={props.play.bonuses ? bonusMark : startOnly}
+      showPoints={props.play.points}
+      canActivate={(id) => active(props.play)?.eligible(id) ?? false}
+      onActivate={(id) => active(props.play)?.choose(id)}
+    />
+  );
+  return (
+    <Show when={props.play.task === 'puzzle'} fallback={board()}>
+      <Section purpose="puzzle">{board()}</Section>
+    </Show>
+  );
+}
+
+function Rack(props: { play: Play; id: string }) {
+  const placement = () => {
+    const rules = active(props.play);
+    return rules
+      ? { boardId: props.id, swap: rules.swap, place: rules.place }
+      : undefined;
+  };
+  return (
+    <Show
+      when={props.play.turn}
+      fallback={
+        <Narrative purpose="overview">{t`Racks stay private to their players.`}</Narrative>
+      }
+    >
+      {(turn) => (
+        <TileRack
+          placement={placement()}
+          label={t`Your rack`}
+          testId={`${props.play.testId}-rack`}
+          tiles={turn().letters}
+          showPoints={props.play.points}
+          onActivate={(id) => {
+            const rules = turn().rules;
+            if (rules.mode !== 'observe') rules.select(id);
+          }}
+        />
+      )}
+    </Show>
+  );
+}
+
+function Commands(props: { play: Play; part: 'response' | 'commands' }) {
+  const permitted = () =>
+    props.play.task === 'match'
+      ? props.play.turn?.controls != null
+      : props.part === 'response' || !props.play.finished;
+  const content = () => props.play.turn?.controls?.[props.part];
+  return (
+    <Show when={permitted()}>
+      <Section purpose="playDetails">
+        <Show when={props.play.task === 'match'} fallback={content()}>
+          <WordTileWorkbench>{content()}</WordTileWorkbench>
+        </Show>
+      </Section>
+    </Show>
+  );
+}
+
+function TurnWorkspace(props: { play: Play }) {
+  const id = createUniqueId();
+  return (
+    <WordTileWorkspace
+      notice={props.play.task === 'match' ? props.play.scoring : undefined}
+      finished={props.play.task === 'match' && props.play.finished}
+      board={<Squares play={props.play} id={id} />}
+      rack={
+        <Show
+          when={props.play.task === 'puzzle'}
+          fallback={<Rack play={props.play} id={id} />}
+        >
+          <Show when={!props.play.finished}>
+            <Section purpose="playDetails">
+              <Rack play={props.play} id={id} />
+            </Section>
+          </Show>
+        </Show>
+      }
+      actions={<Commands play={props.play} part="commands" />}
+      feedback={<Commands play={props.play} part="response" />}
+    />
+  );
+}
+
+/** Private letters never enter the observer's model. One placement permission governs taps, drag and keyboard. */
+export function WordPlay(props: Play) {
+  const progress = () => (props.task === 'puzzle' ? props.progress : undefined);
+  const blank = () => (props.task === 'puzzle' ? props.blank : undefined);
+  return (
+    <Show
+      when={props.task === 'puzzle'}
+      fallback={<TurnWorkspace play={props} />}
+    >
+      <Section purpose="puzzleSession">
+        <Section purpose="playDetails">
+          <Section purpose="supplement">{progress()}</Section>
+        </Section>
+        {blank()}
+        <TurnWorkspace play={props} />
+      </Section>
+    </Show>
+  );
+}
+
+/** Communicate whether a proposed word can be played while validation proceeds. */
+export function WordProspect(
+  props:
+    | { state: 'waiting' }
+    | {
+        state: 'prompt' | 'playable' | 'pending';
+        message: string;
+        testId: string;
+      }
+) {
+  const result = () => (props.state === 'waiting' ? undefined : props);
+  return (
+    <Show
+      when={result()}
+      fallback={<Narrative purpose="annotation">{'\u00a0'}</Narrative>}
+    >
+      {(value) => (
+        <Section
+          purpose="unit"
+          dataSet={{ testid: `${value().testId}-preview` }}
+        >
+          <Narrative
+            purpose={value().state === 'playable' ? 'conclusion' : 'objective'}
+            update="event"
+            dataSet={{ testid: `${value().testId}-status` }}
+          >
+            <Show when={value().state === 'prompt'} fallback={value().message}>
+              <Supplement purpose="description">{value().message}</Supplement>
+              {'\u00a0'}
+            </Show>
+          </Narrative>
+        </Section>
+      )}
+    </Show>
+  );
+}
+
+/** The letter a placed blank plays: chosen here, changeable until submitted. */
+export function BlankChoice(props: {
+  testId: string;
+  bonuses: boolean;
+  onChoose: (letter: string) => void;
+  onCancel: () => void;
+  cells: readonly WordTileBoardCell[];
+  index: number;
+  summary: string;
+}): JSX.Element {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+  return (
+    <Surface
+      purpose="decision"
+      visible
+      onClose={props.onCancel}
+      title={t`Choose the letter your blank plays`}
+      name={t`Choose the letter your blank plays`}
+    >
+      <Section purpose="progress">
+        <WordTileBlankContext
+          cells={props.cells}
+          index={props.index}
+          summary={props.summary}
+          squareText={props.bonuses ? bonusMark : startOnly}
+          testId={props.testId}
+        />
+        <WordTileLetterChoices
+          label={t`Choose the letter your blank plays`}
+          onLetter={props.onChoose}
+        >
+          <For each={letters}>
+            {(letter) => (
+              <Action
+                purpose="alternative"
+                label={letter}
+                dataSet={{ testid: `${props.testId}-blank-${letter}` }}
+                run={() => props.onChoose(letter)}
+              />
+            )}
+          </For>
+        </WordTileLetterChoices>
+        <Action
+          purpose="alternative"
+          label={t`Cancel blank placement`}
+          run={props.onCancel}
+        />
+      </Section>
+    </Surface>
+  );
+}

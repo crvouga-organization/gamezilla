@@ -1,11 +1,11 @@
 import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
   Choice,
-  Flag,
+  Membership,
   Selection,
-} from '@pkgs/ui-root-client-ts/semantic-selection';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   formatSnapshotAge,
   formatSnapshotBytes,
@@ -30,7 +30,7 @@ function SnapshotSurfaceExtra(props: {
   readonly onDeleteChecked: () => void;
 }) {
   return (
-    <StackVertical gap="sm">
+    <Section purpose="management">
       <Choice
         purpose="sort"
         accessibleName="Snapshot order"
@@ -41,9 +41,8 @@ function SnapshotSurfaceExtra(props: {
         value={props.sort}
         change={props.onSort}
       />
-      <StackHorizontal align="center" justify="between" gap="xs">
-        <Flag
-          purpose="membership"
+      <Section purpose="pair">
+        <Membership
           label={props.allChecked ? 'Clear' : 'Select all'}
           value={props.allChecked || props.someChecked}
           change={props.onToggleAll}
@@ -60,8 +59,8 @@ function SnapshotSurfaceExtra(props: {
           disabled={props.busy || props.checkedCount === 0}
           run={props.onDeleteChecked}
         />
-      </StackHorizontal>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }
 
@@ -81,6 +80,26 @@ type SnapshotSelectProps = {
   readonly onDeleteChecked: () => void;
 };
 
+function snapshotDetails(props: SnapshotSelectProps, id: string) {
+  const snap = props.snapById.get(id);
+  if (!snap) return undefined;
+  const name = formatSnapshotTitle(snap.createdAtMs);
+  return {
+    name,
+    metadata: formatSnapshotAge(snap.createdAtMs, props.nowMs),
+    quantity:
+      snap.totalBytes === undefined
+        ? undefined
+        : formatSnapshotBytes(snap.totalBytes),
+    warning: snap.compatible ? undefined : 'outdated',
+    membership: {
+      label: 'Select snapshot ' + name,
+      included: props.checkedIds.has(id),
+      change: (next: boolean) => props.onToggleChecked(id, next),
+    },
+  };
+}
+
 export function SnapshotSelect(props: SnapshotSelectProps) {
   const load = useLoadSnapshot(props.list);
   const allChecked = () =>
@@ -89,7 +108,7 @@ export function SnapshotSelect(props: SnapshotSelectProps) {
   const someChecked = () =>
     props.sortedSnaps.some((s) => props.checkedIds.has(s.id));
   return (
-    <StackHorizontal grow={props.compact} align="center">
+    <Section purpose="snapshot" scope={props.compact ? 'task' : 'item'}>
       <Selection
         purpose="resource"
         accessibleName="Snapshot"
@@ -121,27 +140,9 @@ export function SnapshotSelect(props: SnapshotSelectProps) {
           ),
           pending: props.list.busy,
           error: props.list.error,
-          details: (id) => {
-            const snap = props.snapById.get(id);
-            if (!snap) return undefined;
-            const name = formatSnapshotTitle(snap.createdAtMs);
-            return {
-              name,
-              metadata: formatSnapshotAge(snap.createdAtMs, props.nowMs),
-              quantity:
-                snap.totalBytes === undefined
-                  ? undefined
-                  : formatSnapshotBytes(snap.totalBytes),
-              warning: snap.compatible ? undefined : 'outdated',
-              membership: {
-                label: 'Select snapshot ' + name,
-                included: props.checkedIds.has(id),
-                change: (next) => props.onToggleChecked(id, next),
-              },
-            };
-          },
+          details: (id) => snapshotDetails(props, id),
         }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }

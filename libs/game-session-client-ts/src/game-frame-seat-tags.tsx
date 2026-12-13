@@ -1,5 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -20,6 +20,7 @@ export function PlaySeatTags(props: {
       </For>
       <Show when={props.seat.standIn}>
         <Status
+          subject="seat-event"
           meaning="warning"
           label={<Trans>Stand-in bot</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
@@ -27,6 +28,7 @@ export function PlaySeatTags(props: {
       </Show>
       <Show when={props.seat.committed}>
         <Status
+          subject="seat-event"
           meaning="success"
           label={<Trans>Chosen</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-committed` }}
@@ -59,6 +61,7 @@ export function ChipSeatTags(props: {
     >
       <Show when={props.seat.standIn}>
         <Status
+          subject="seat-event"
           meaning="warning"
           label={<Trans>Stand-in bot</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
@@ -76,6 +79,6 @@ export function ChipSeatTags(props: {
  */
 export function OwnSeatMark(): JSX.Element {
   return (
-    <Status subject="identity" meaning="brand" label={<Trans>You</Trans>} />
+    <Status subject="identity" meaning="current" label={<Trans>You</Trans>} />
   );
 }

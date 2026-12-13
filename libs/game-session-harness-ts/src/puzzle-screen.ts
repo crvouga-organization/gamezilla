@@ -229,20 +229,23 @@ export const goBackToGamePuzzles = scenarioAction({
       maxMs: WAIT_MS,
       description: `${actorId} back at the puzzles`,
     });
+    let requested = false;
     const shown = await pollUntil(
       s,
       async () => {
         if (await isPuzzleLimitShown(s, actorId)) return 'notice';
         if (await isPuzzleOfflineNoticeShown(s, actorId)) return 'notice';
         if (await resultShownNow(s, actorId)) return 'board';
-        if (await startOffered(s, actorId)) return 'setup';
-        return (await boardReadyNow(s, actorId)) ? 'board' : null;
+        if (await boardReadyNow(s, actorId)) return 'board';
+        if (!requested && (await startOffered(s, actorId))) {
+          requested = true;
+          await requestPuzzleStart(s, actorId);
+        }
+        return null;
       },
       { maxMs: WAIT_MS, description: 'the puzzles, or why not' }
     );
-    if (shown === 'notice') return;
-    if (shown === 'setup') await startPuzzles(s, actorId);
-    await waitBoardSettled(s, actorId);
+    if (shown === 'board') await waitBoardSettled(s, actorId);
   },
 });
 

@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { renderProofBundleHtml } from '@pkgs/ui-evidence-server-ts/proof';
 import { jsonField, jsonStringArray } from './json-fields';
-import { renderProofBundleHtml } from './proof-bundle-html';
 import {
   assuranceSummary,
   axeSummary,
@@ -26,7 +26,7 @@ const FORMAL_PACKAGES = [
   'pkgs/matchmaking-formal-harness-ts',
   'pkgs/outbox-formal-harness-ts',
 ];
-const INFRA_MAP = 'libs/infra-shared-ts/.cache/infra-map.html';
+const INFRA_MAP = 'libs/infra-report-shared-ts/.cache/infra-map.html';
 const PACKAGE_GRAPH = 'tmp/package-deps-graph.html';
 
 function filesIn(root: string, directory: string): string[] {

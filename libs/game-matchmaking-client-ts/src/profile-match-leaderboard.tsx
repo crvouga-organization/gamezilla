@@ -7,7 +7,7 @@ import { useProfileColumn } from '@libs/profile-client-ts/use-profile-column';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
 import {

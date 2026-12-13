@@ -5,7 +5,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -17,7 +18,7 @@ function renderPills(status: FriendshipStatus, compact: boolean): void {
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <FriendActionPillsForStatus
           status={status}
           mutations={{
@@ -31,7 +32,7 @@ function renderPills(status: FriendshipStatus, compact: boolean): void {
           username={USERNAME}
           compact={compact}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }

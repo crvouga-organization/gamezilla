@@ -8,6 +8,7 @@ import {
   controlPuzzleFileCheck,
   controlPuzzleFileSave,
   forgetPuzzleFileChecks,
+  leavePuzzleLoading,
   reopenPuzzleFileWithCheck,
   saveChosenPuzzleFile,
 } from '@libs/game-session-harness-ts/puzzle-file-actions';
@@ -24,7 +25,7 @@ import {
   inspectPuzzleSource,
   seedSavedPuzzleFile,
 } from '@libs/game-session-harness-ts/puzzle-source-ui';
-import { partition } from '@libs/harness-ts/actions';
+import { partition, restartApp } from '@libs/harness-ts/actions';
 import { Given, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import { SEEN_FILE } from './puzzle-file-world';
@@ -55,8 +56,9 @@ Given('{actor} has seen the saved puzzle file', async (w, actor: Actor) => {
   w.memo.set(SEEN_FILE, (await inspectPuzzleSource(w.s, actor)).filename);
 });
 Given('{actor} has no previous puzzle file check', async (w, actor: Actor) => {
+  await w.s.apply(leavePuzzleLoading, actor);
   await w.s.apply(forgetPuzzleFileChecks, actor);
-  await w.s.apply(reopenPuzzleFileWithCheck, 'hold', actor);
+  await w.s.apply(restartApp, actor);
 });
 Given(
   '{actor} could not check for the saved puzzle file while offline',

@@ -10,7 +10,7 @@ import {
 import { retirePreviousMultiplayer } from './multiplayer-search-recovery';
 import { openMultiplayerFind } from './multiplayer-time-control-gesture';
 import {
-  guidePongJourney,
+  createPongJourneyGuide,
   type PongJourneyStart,
   pongJourneyCourt,
   pongJourneyStart,
@@ -51,16 +51,16 @@ const PONG_GUIDE_ROUNDS = Math.ceil(PONG_TARGET_MS / PONG_GUIDE_ROUND_MS);
 
 async function guidePongRound(
   host: JourneyHost,
-  start: PongJourneyStart,
-  other: PongJourneyStart['side']
+  lead: ReturnType<typeof createPongJourneyGuide>,
+  follow: ReturnType<typeof createPongJourneyGuide>
 ): Promise<boolean> {
   let finished = false;
   await host.act('guidePongBall', async (ui) => {
-    finished = await guidePongJourney(ui, start.side, true, start.courtHeight);
+    finished = await lead(ui);
   });
   if (finished) return true;
   await host.actAsGuest('guidePongBall', async (ui) => {
-    await guidePongJourney(ui, other, false, start.courtHeight);
+    await follow(ui);
   });
   await host.elapse(PONG_GUIDE_ROUND_MS);
   return false;
@@ -71,10 +71,12 @@ export async function playPongJourney(
 ): Promise<PongJourneyStart> {
   const start = await findPong(host);
   const other = start.side === 'white' ? 'black' : 'white';
+  const lead = createPongJourneyGuide(start.court, start.side, start.side);
+  const follow = createPongJourneyGuide(start.court, other, start.side);
   const deadline = (await host.now()) + PONG_TARGET_MS;
   for (let round = 0; round < PONG_GUIDE_ROUNDS; round += 1) {
     if ((await host.now()) >= deadline) break;
-    if (await guidePongRound(host, start, other)) return start;
+    if (await guidePongRound(host, lead, follow)) return start;
   }
   throw new Error('Pong did not reach its target score within 90 seconds');
 }

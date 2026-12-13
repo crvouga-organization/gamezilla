@@ -2,25 +2,41 @@ import { afterEach, expect, test } from 'bun:test';
 import { boardArgs } from '@libs/game-session-client-ts/game-frame-table.example';
 import { PongBoardView } from '@libs/pong-client-ts/pong-board-view';
 import { PongJourney } from '@libs/pong-client-ts/pong-journey.example';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { renderOnDevice } from './render';
 
 afterEach(cleanup);
 
 test('Pong returns the ball, preserves the court offline, restores input and scores', () => {
+  const initialBoard = boardArgs('');
   const view = renderOnDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <PongJourney>
         {(position, simulation) => (
           <PongBoardView
-            {...boardArgs('')}
+            onBrowse={initialBoard.onBrowse}
+            lastAction={initialBoard.lastAction}
+            orientation={initialBoard.orientation}
+            interactive={initialBoard.interactive}
+            sound={initialBoard.sound}
+            syncKey={initialBoard.syncKey}
+            onAction={initialBoard.onAction}
+            testId={initialBoard.testId}
+            setup={initialBoard.setup}
+            hand={initialBoard.hand}
+            committed={initialBoard.committed}
+            commitment={initialBoard.commitment}
+            drawToAnswer={initialBoard.drawToAnswer}
+            arrival={initialBoard.arrival}
+            suggested={initialBoard.suggested}
             position={position()}
             simulation={simulation}
           />
         )}
       </PongJourney>
-    </ThemeProvider>
+    </TaskContext>
   ));
   const court = view.getByRole('application', { name: 'Pong court' });
   const y = () =>

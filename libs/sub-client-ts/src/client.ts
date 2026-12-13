@@ -1,4 +1,3 @@
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 
@@ -13,7 +12,12 @@ export type SubTab = {
   readonly href: string;
   readonly order: number;
   readonly label: () => string;
-  readonly Icon: IconComponent;
+  readonly destination:
+    | 'home'
+    | 'spaces'
+    | 'search'
+    | 'profile'
+    | { readonly inbox: () => () => number };
   readonly testID: string;
   readonly alsoActiveUnder?: readonly string[] | undefined;
   readonly showInSpaceBar?: boolean | undefined;

@@ -1,9 +1,8 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { ProductHarnessPubSubNode } from '@pkgs/harness-console-shared-ts/ports';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import { For, Show } from 'solid-js';
 import { InspectorRow, InspectorSection } from './inspector-row';
@@ -28,16 +27,16 @@ export function ProductHarnessPubSubTopicsPane(props: {
     <Show
       when={stats().length > 0}
       fallback={
-        <StackVertical grow padding="sm">
+        <Section purpose="unavailable">
           <Empty
             scope="section"
             title="No topics"
             body="Subscribed topics across pubsub peers will appear here."
           />
-        </StackVertical>
+        </Section>
       }
     >
-      <ScrollView grow padding="md">
+      <Region purpose="topics">
         <InspectorSection title="Topics">
           <For each={stats()}>
             {(row) => (
@@ -57,7 +56,7 @@ export function ProductHarnessPubSubTopicsPane(props: {
             )}
           </For>
         </InspectorSection>
-      </ScrollView>
+      </Region>
     </Show>
   );
 }

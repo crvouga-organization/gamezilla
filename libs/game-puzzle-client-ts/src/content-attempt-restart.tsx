@@ -4,9 +4,8 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { PlayIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
@@ -111,8 +110,6 @@ export type ContentAttemptRestartTools = ReturnType<
   typeof useContentAttemptRestart
 >;
 
-const RESTART_SHORTCUTS = ['r'] as const;
-
 /**
  * Restart beside undo and redo. A person who closed the confirm while the
  * new attempt was still being saved finds the way into it in Restart's
@@ -130,9 +127,7 @@ export function ContentAttemptRestart(props: {
         <Action
           purpose="alternative"
           label={t`Restart`}
-          icon={RotateCcwIcon}
-          keyHint="R"
-          shortcuts={RESTART_SHORTCUTS}
+          task="restart-attempt"
           disabled={props.disabled}
           run={() => props.tools.ask()}
           dataSet={{ testid: 'content-restart' }}
@@ -142,9 +137,7 @@ export function ContentAttemptRestart(props: {
       <Action
         purpose="alternative"
         label={t`Open restarted attempt`}
-        icon={PlayIcon}
-        keyHint="R"
-        shortcuts={RESTART_SHORTCUTS}
+        task="play-again"
         run={() => props.tools.open()}
         dataSet={{ testid: 'content-open-restart' }}
       />
@@ -160,9 +153,7 @@ export function ContentAttemptReplay(props: {
     <Action
       purpose="alternative"
       label={t`Play again`}
-      icon={RotateCcwIcon}
-      keyHint="R"
-      shortcuts={RESTART_SHORTCUTS}
+      task="restart-attempt"
       disabled={props.tools.replaying()}
       run={() => {
         void props.tools.playAgain();

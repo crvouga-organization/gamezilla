@@ -1,19 +1,28 @@
 import { expect, test } from 'bun:test';
-import { SokobanPlayBoard } from '@libs/sokoban-client-ts/sokoban-play-board';
 import {
   MAXIMUM_BOARD,
   TWO_CRATES,
 } from '@libs/sokoban-client-ts/sokoban-player.example';
+import { useSokobanWords } from '@libs/sokoban-client-ts/use-sokoban-words';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import {
   applySokobanMove,
   initialSokobanPosition,
 } from '@libs/sokoban-shared-ts/sokoban-position';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { WarehouseRun } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
+function start(definition: string) {
+  const decoded = decodeSokobanBoard(definition);
+  if (!decoded.valid) throw new Error('Invalid test board');
+  const layout = decoded.value;
+  const initial = initialSokobanPosition(layout);
+  if (!initial.valid) throw new Error('Invalid test position');
+  return { layout, initial: initial.value };
+}
 // regression: sokoban-walk-revisits-static-terrain
 test.each([
   {
@@ -25,12 +34,8 @@ test.each([
   },
   { width: 1440, height: 900, definition: TWO_CRATES, pushes: 2, worker: 'D4' },
 ])('walking at $width px reads terrain only under moving pieces', (fixture) => {
-  const decoded = decodeSokobanBoard(fixture.definition);
-  if (!decoded.valid) throw new Error('Invalid test board');
-  const layout = decoded.value;
-  const initial = initialSokobanPosition(layout);
-  if (!initial.valid) throw new Error('Invalid test position');
-  const [position, setPosition] = createSignal(initial.value);
+  const { layout, initial } = start(fixture.definition);
+  const [position, setPosition] = createSignal(initial);
   const reads: number[] = [];
   const board = {
     ...layout,
@@ -44,9 +49,11 @@ test.each([
   };
   const view = renderWithI18n(() => (
     <ThemeProvider fixedLayout={fixture}>
-      <SokobanPlayBoard
+      <WarehouseRun
+        active={false}
+        words={useSokobanWords()}
         board={board}
-        position={position()}
+        pieces={position()}
         onDirection={(direction) => {
           const next = applySokobanMove(layout, position(), direction);
           if (!next.valid) throw new Error('Refused regression move');

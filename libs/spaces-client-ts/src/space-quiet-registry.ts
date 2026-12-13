@@ -1,4 +1,4 @@
-import { createBoundedCache } from '@pkgs/ui-root-shared-ts/bounded-cache';
+import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 
 const QUIET_CLIENT_CAPACITY = 512;
 

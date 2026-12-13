@@ -1,9 +1,4 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  DoorOpenIcon,
-  Gamepad2Icon,
-  PowerIcon,
-} from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SpaceStoppedScreenView } from './space-stopped-screen-view';
@@ -79,22 +74,19 @@ export const WithHistory: Story = {
             id: '3:0',
             text: 'The space stopped',
             time: '6:15 AM',
-            icon: PowerIcon,
-            tone: 'warning',
+            event: 'stopped',
           },
           {
             id: '2:0',
             text: 'avery chose Word Tiles',
             time: '6:12 AM',
-            icon: Gamepad2Icon,
-            tone: 'brand',
+            event: 'chose',
           },
           {
             id: '1:0',
             text: 'jordan joined',
             time: '6:10 AM',
-            icon: DoorOpenIcon,
-            tone: 'success',
+            event: 'arrived',
           },
         ],
       },

@@ -5,10 +5,10 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import {
-  AppRouterProvider,
-  useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { NavigationSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { browserHistory, createRouter } from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -18,7 +18,7 @@ function Space(): JSX.Element {
   const [depth, setDepth] = createSignal(2);
   return (
     <SpacesNavProvider>
-      <output>Space screen {depth()}</output>
+      <Observation subject="result">Space screen {depth()}</Observation>
       <Show when={depth() > 0}>
         <DefineBackButton onPress={() => setDepth((d) => d - 1)} />
       </Show>
@@ -35,13 +35,18 @@ test('device Back goes up one screen inside a space and leaves it only from the 
     history,
     routes: [
       { path: '/space/:id', component: Space },
-      { path: '/', component: () => <output>Spaces lobby</output> },
+      {
+        path: '/',
+        component: () => (
+          <Observation subject="result">Spaces lobby</Observation>
+        ),
+      },
     ],
   });
   const rendered = renderWithI18n(() => (
     <Router>
       {(p) => (
-        <AppRouterProvider documentHistory>{p.children}</AppRouterProvider>
+        <NavigationSession history="browser">{p.children}</NavigationSession>
       )}
     </Router>
   ));
@@ -82,10 +87,10 @@ function Lobby(): JSX.Element {
   const router = useRouter();
   return (
     <>
-      <output>Spaces lobby</output>
-      <button type="button" onClick={() => router.push('/space/friday')}>
+      <Observation subject="result">Spaces lobby</Observation>
+      <SampleAction run={() => router.push('/space/friday')}>
         Open space
-      </button>
+      </SampleAction>
     </>
   );
 }
@@ -105,7 +110,7 @@ test('device Back inside a space never lands on the lobby underneath it', async 
   const rendered = renderWithI18n(() => (
     <Router>
       {(p) => (
-        <AppRouterProvider documentHistory>{p.children}</AppRouterProvider>
+        <NavigationSession history="browser">{p.children}</NavigationSession>
       )}
     </Router>
   ));

@@ -1,15 +1,20 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticUserReplayResult } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { DataTable } from '@pkgs/ui-root-client-ts/data-table';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
+import type { Schema } from '@pkgs/ui-records-client-ts/register';
+import { Register } from '@pkgs/ui-records-client-ts/register';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -35,7 +40,7 @@ function OutcomeBadge(props: { decision: ReplayedDecision }): JSX.Element {
   const { t } = useLingui();
   const outcome = () => props.decision.result;
   return (
-    <StackHorizontal gap="xs">
+    <Section purpose="indicator">
       <Show
         when={outcome()}
         fallback={
@@ -54,36 +59,38 @@ function OutcomeBadge(props: { decision: ReplayedDecision }): JSX.Element {
           />
         )}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
-function useDecisionColumns(): () => readonly TableColumn<ReplayedDecision>[] {
+function useDecisionColumns(): () => Schema<ReplayedDecision> {
   const { t } = useLingui();
   const moment = useMomentLabel();
   return () => [
     {
       key: 'when',
-      header: t`Recorded`,
-      primary: true,
+      label: t`Recorded`,
+      meaning: 'identity',
       sortValue: (decision) => Date.parse(decision.createdAt),
-      render: (decision) => moment(decision.createdAt),
+      describe: (decision) => moment(decision.createdAt),
     },
     {
       key: 'outcome',
-      header: t`Outcome`,
-      width: 'min',
-      render: (decision) => <OutcomeBadge decision={decision} />,
+      label: t`Outcome`,
+      meaning: 'status',
+      describe: (decision) => <OutcomeBadge decision={decision} />,
     },
     {
       key: 'version',
-      header: t`Version`,
-      render: (decision) => decision.version ?? t`Unknown`,
+      label: t`Version`,
+      meaning: 'description',
+      describe: (decision) => decision.version ?? t`Unknown`,
     },
     {
       key: 'event',
-      header: t`Event`,
-      render: (decision) => (
+      label: t`Event`,
+      meaning: 'description',
+      describe: (decision) => (
         <Phrase purpose="identifier">{decision.eventId}</Phrase>
       ),
     },
@@ -105,23 +112,25 @@ function ReplayPolicySection(props: ReplayPolicyProps): JSX.Element {
     operation: () => props.onReplay(),
   });
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Decision Policy replay</Trans>}
-      footer={
+      note={
         <Trans>
           Replays recorded choices and random inputs. Application timing and
           external services are not replayed.
         </Trans>
       }
     >
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Recorded decisions</Trans>}
-        caption={
+        description={
           props.result === null
             ? t`Not replayed yet`
             : t`Replayed with the current Decision Policy`
         }
-        trailing={
+        control={
           <Action
             scope="item"
             purpose="alternative"
@@ -130,7 +139,7 @@ function ReplayPolicySection(props: ReplayPolicyProps): JSX.Element {
           />
         }
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -140,14 +149,13 @@ function ReplayedDecisionsTable(
   const { t } = useLingui();
   const columns = useDecisionColumns();
   return (
-    <DataTable
-      caption={t`Replayed decisions`}
-      columns={columns()}
-      rows={props.result?.decisions ?? []}
-      rowKey={(decision) => decision.eventId}
-      defaultSort={{ key: 'when', direction: 'descending' }}
-      loading={false}
-      loadingLabel={t`Replaying decisions…`}
+    <Register
+      label={t`Replayed decisions`}
+      schema={columns()}
+      records={props.result?.decisions ?? []}
+      identify={(decision) => decision.eventId}
+      order={{ key: 'when', direction: 'descending' }}
+      read={{ state: 'ready' }}
       empty={
         props.result === null
           ? {
@@ -164,20 +172,25 @@ function ReplayedDecisionsTable(
   );
 }
 
-function ReplayScreen(props: SyntheticUserReplayScreenViewProps): JSX.Element {
+function ReplayScreen(props: {
+  readonly population: SyntheticUserReplayScreenViewProps;
+}): JSX.Element {
   return (
-    <ContentScreen
-      screenId="synthetic-user-replay"
-      breadcrumbs={syntheticUserCrumbs(props.user, {
+    <Page
+      purpose="history"
+      route="synthetic-user-replay"
+      trail={syntheticUserCrumbs(props.population.user, {
         name: <Trans>Decision replay</Trans>,
       })}
-      width="list"
     >
-      <StackVertical gap="xl">
-        <ReplayPolicySection result={props.result} onReplay={props.onReplay} />
-        <ReplayedDecisionsTable result={props.result} />
-      </StackVertical>
-    </ContentScreen>
+      <Section purpose="directory">
+        <ReplayPolicySection
+          result={props.population.result}
+          onReplay={props.population.onReplay}
+        />
+        <ReplayedDecisionsTable result={props.population.result} />
+      </Section>
+    </Page>
   );
 }
 
@@ -193,7 +206,7 @@ export function SyntheticUserReplayScreenView(
   props: SyntheticUserReplayScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<ReplayScreen {...props} />}>
+    <Show when={props.denial} fallback={<ReplayScreen population={props} />}>
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

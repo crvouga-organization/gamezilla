@@ -7,20 +7,20 @@ import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlin
 import { severedTails } from '@libs/numberlink-shared-ts/numberlink-drawing';
 import {
   applyNumberlinkAction,
+  connectedPairs,
   decodeNumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import type {
   NumberlinkDefinition,
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
+import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, Show } from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
-import { NumberlinkBoard } from './numberlink-board';
 import {
   finishAtEndPreference,
   flashBlockedPreference,
@@ -71,6 +71,7 @@ function Drawing(props: {
     );
   });
   const remote = createRemoteDrawing(props);
+  const state = () => remote()?.state ?? drawing.preview();
   const severed = createMemo(() => {
     if (!showCutPaths()) return undefined;
     const preview = remote();
@@ -79,21 +80,23 @@ function Drawing(props: {
       : severedTails(props.state, preview.state);
   });
   return (
-    <NumberlinkBoard
+    <PathPuzzle
+      task="solve"
       definition={props.definition}
-      state={remote()?.state ?? drawing.preview()}
+      state={state()}
+      joined={connectedPairs(props.definition, state())}
       severed={severed()}
       drawingPair={remote()?.pairId ?? drawing.gesture()?.pairId}
       rejected={flashBlocked() ? drawing.rejected() : undefined}
       disabled={props.disabled}
-      onTraceStart={drawing.begin}
-      onTraceMove={drawing.extend}
-      onTraceEnd={drawing.finish}
-      onTraceCancel={drawing.release}
+      begin={drawing.begin}
+      extend={drawing.extend}
+      finish={drawing.finish}
+      interrupt={drawing.release}
       onActivate={drawing.activate}
-      onNavigate={drawing.extend}
-      traceFocus={drawing.traceFocus}
-      onCellKey={drawing.key}
+      tip={drawing.tip}
+      clear={drawing.clear}
+      cancel={drawing.abandon}
     />
   );
 }
@@ -160,7 +163,12 @@ export function NumberlinkPreview(props: PuzzlePreviewProps): JSX.Element {
       }
     >
       {(board) => (
-        <NumberlinkBoard definition={board()} state={{ paths: [] }} disabled />
+        <PathPuzzle
+          definition={board()}
+          task="inspect"
+          state={{ paths: [] }}
+          joined={[]}
+        />
       )}
     </Show>
   );

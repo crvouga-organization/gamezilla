@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { useRefusedChangeCopy } from './refused-change-copy';

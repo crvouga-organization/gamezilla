@@ -3,7 +3,8 @@ import { AcceptDeclinePills } from '@libs/friends-client-ts/friend-action-pill-b
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -13,7 +14,7 @@ test('a request row answers with Accept and Decline, never Confirm or Delete', (
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <AcceptDeclinePills
           compact
           onAccept={() => Promise.resolve()}
@@ -21,7 +22,7 @@ test('a request row answers with Accept and Decline, never Confirm or Delete', (
           acceptTestID="accept"
           declineTestID="decline"
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   expect(screen.getByTestId('accept').textContent).toContain('Accept');

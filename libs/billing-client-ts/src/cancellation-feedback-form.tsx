@@ -4,17 +4,19 @@ import type {
 } from '@libs/billing-shared-ts/cancellation-feedback';
 import { CANCELLATION_COMMENT_LIMIT } from '@libs/billing-shared-ts/cancellation-feedback';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
 import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
-
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import {
@@ -47,7 +49,7 @@ export function CancellationFeedbackForm(
       setComment(saved.comment);
     }
   );
-  const toast = useToast();
+  const report = useOutcome();
   const failure = useSaveFailureText();
   const save = useSaveFeedbackButton(props, reason, comment, setDirty);
   createEffect(
@@ -55,12 +57,16 @@ export function CancellationFeedbackForm(
     (rejected) => {
       if (!rejected) return;
       untrack(() =>
-        toast.error(failure(), { retry: { onClick: () => void save.run() } })
+        report({
+          result: 'failed',
+          message: failure(),
+          retry: () => void save.run(),
+        })
       );
     }
   );
   return (
-    <Card dataSet={{ testid: 'billing-cancellation-feedback' }}>
+    <Task dataSet={{ testid: 'billing-cancellation-feedback' }}>
       <CancellationFeedbackIntro />
       <CancellationAnswerFields
         reason={reason()}
@@ -82,7 +88,7 @@ export function CancellationFeedbackForm(
         delivery={props.delivery}
         online={props.online}
       />
-    </Card>
+    </Task>
   );
 }
 

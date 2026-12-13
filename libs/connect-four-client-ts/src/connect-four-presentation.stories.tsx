@@ -38,7 +38,12 @@ const meta = {
   component: ConnectFourGameBoard,
   tags: ['autodocs'],
   render: (args, context) =>
-    renderGameTable(connectFourPresentation, TWO_PLAYER_SIDES, args, context),
+    renderGameTable(
+      { gameId: 'connect-four', presentation: connectFourPresentation },
+      TWO_PLAYER_SIDES,
+      merge(boardArgs(''), args),
+      context
+    ),
   parameters: {
     appRouter: true,
     controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
@@ -206,7 +211,7 @@ export const FullBoardDraw: Story = {
 
 const interactiveRender: NonNullable<typeof meta.render> = (args, context) => {
   const [game, setGame] = createSignal(decodeConnectFour(args.position));
-  const board = merge(args, {
+  const board = merge(boardArgs(''), args, {
     get position() {
       return encodeConnectFour(game());
     },
@@ -240,9 +245,14 @@ const interactiveRender: NonNullable<typeof meta.render> = (args, context) => {
           };
     },
   };
-  return renderGameTable(connectFourPresentation, TWO_PLAYER_SIDES, board, {
-    parameters: { ...context.parameters, table },
-  });
+  return renderGameTable(
+    { gameId: 'connect-four', presentation: connectFourPresentation },
+    TWO_PLAYER_SIDES,
+    board,
+    {
+      parameters: { ...context.parameters, table },
+    }
+  );
 };
 
 /** Drop two discs into one column and observe gravity and alternating sides. */

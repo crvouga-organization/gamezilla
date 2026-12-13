@@ -4,10 +4,9 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -23,45 +22,41 @@ function mountAccount(): void {
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <AccountScreenView
-              signedIn
-              canExportData
-              canDeleteAccount
-              methods={{
-                status: 'ready',
-                syncFailed: false,
-                identities: [
-                  {
-                    provider: 'google',
-                    email: 'avery@example.com',
-                    emailVerified: true,
-                    isPrivateEmail: false,
-                    emailForwarding: true,
-                  },
-                ],
-                providers: ['google'],
-              }}
-              removingMethod={null}
-              signingOutEverywhere={false}
-              onOpenDevices={() => undefined}
-              onOpenPrivacy={() => undefined}
-              onOpenDeletion={() => undefined}
-              onSignIn={() => undefined}
-              onSignOut={() => undefined}
-              onConnectMethod={() => Promise.resolve()}
-              onRemoveMethod={() => undefined}
-              onCancelRemoveMethod={() => undefined}
-              onConfirmRemoveMethod={() => Promise.resolve()}
-              onSignOutEverywhere={() => undefined}
-              onCancelSignOutEverywhere={() => undefined}
-              onConfirmSignOutEverywhere={() => Promise.resolve()}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 1440, height: 900 }} destination={router}>
+        <AccountScreenView
+          signedIn
+          canExportData
+          canDeleteAccount
+          methods={{
+            status: 'ready',
+            syncFailed: false,
+            identities: [
+              {
+                provider: 'google',
+                email: 'avery@example.com',
+                emailVerified: true,
+                isPrivateEmail: false,
+                emailForwarding: true,
+              },
+            ],
+            providers: ['google'],
+          }}
+          removingMethod={null}
+          signingOutEverywhere={false}
+          onOpenDevices={() => undefined}
+          onOpenPrivacy={() => undefined}
+          onOpenDeletion={() => undefined}
+          onSignIn={() => undefined}
+          onSignOut={() => undefined}
+          onConnectMethod={() => Promise.resolve()}
+          onRemoveMethod={() => undefined}
+          onCancelRemoveMethod={() => undefined}
+          onConfirmRemoveMethod={() => Promise.resolve()}
+          onSignOutEverywhere={() => undefined}
+          onCancelSignOutEverywhere={() => undefined}
+          onConfirmSignOutEverywhere={() => Promise.resolve()}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

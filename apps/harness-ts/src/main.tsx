@@ -2,7 +2,7 @@
 
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
-import { renderApplication } from '@pkgs/ui-root-client-ts/workspace-entry';
+import { renderApplication } from '@pkgs/ui-shell-client-ts/workspace-entry';
 import './polyfill-entry';
 
 const root = document.getElementById('root');

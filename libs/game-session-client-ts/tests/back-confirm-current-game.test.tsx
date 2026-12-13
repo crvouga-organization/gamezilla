@@ -10,8 +10,9 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush } from 'solid-js';
 
@@ -26,6 +27,7 @@ function mountBack(first: GameSession) {
   const [current, setCurrent] = createSignal(first);
   const sent: GameSessionChoice[] = [];
   const time = createHarnessClock();
+  const exits: boolean[] = [];
   function Back() {
     const choices = useGameSessionChoices({
       myId: () => 'alice',
@@ -45,15 +47,13 @@ function mountBack(first: GameSession) {
       },
     });
     const { confirm, leave } = useLeavePlay(
-      { current, ...choices },
+      { current, myId: () => 'alice', ...choices },
       () => true,
-      () => undefined
+      (personal) => exits.push(personal)
     );
     return (
       <>
-        <button type="button" onClick={leave}>
-          Back
-        </button>
+        <SampleAction run={leave}>Back</SampleAction>
         <FrameConfirmDialog confirm={confirm} onChoose={choices.choose} />
       </>
     );
@@ -61,20 +61,18 @@ function mountBack(first: GameSession) {
 
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <Back />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <Back />
+      </TaskContext>
     </ClockProvider>
   ));
-  return { current, setCurrent, sent };
+  return { current, setCurrent, sent, exits };
 }
 
 test('confirming Back after a new round starts closes the dialog and leaves that round active', async () => {
   const roundA = activeGame('round-a');
   const roundB = activeGame('round-b');
-  const { current, setCurrent, sent } = mountBack(roundA);
+  const { current, setCurrent, sent, exits } = mountBack(roundA);
 
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   expect(screen.getByTestId('game-back-confirm')).toBeDefined();
@@ -86,17 +84,19 @@ test('confirming Back after a new round starts closes the dialog and leaves that
   await waitFor(() => expect(screen.queryAllByRole('dialog').length).toBe(0));
   expect(sent).toEqual([]);
   expect(current()).toBe(roundB);
+  expect(exits).toEqual([]);
 });
 
 test('Keep playing leaves the round active, and a new Back confirmation can resign it', async () => {
   const round = activeGame('round-a');
-  const { current, setCurrent, sent } = mountBack(round);
+  const { current, setCurrent, sent, exits } = mountBack(round);
 
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   fireEvent.click(screen.getByTestId('game-back-stay'));
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(sent).toEqual([]);
   expect(current()).toBe(round);
+  expect(exits).toEqual([]);
 
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   setCurrent({ ...round, revision: 1 });
@@ -108,4 +108,23 @@ test('Keep playing leaves the round active, and a new Back confirmation can resi
     { operation: 'resign', gameId: round.id, revision: 1 },
   ]);
   expect(current().status).toBe('completed');
+  expect(exits).toEqual([true]);
+});
+
+test('resigning with Back against a bot stays in the setup for that game', async () => {
+  const round = newGameSession({
+    id: 'bot-round',
+    creator: 'alice',
+    position: 'initial',
+    mode: 'vs-bot',
+  });
+  const { current, sent, exits } = mountBack({ ...round, status: 'active' });
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  fireEvent.click(screen.getByTestId('game-back-confirm'));
+  await waitFor(() => expect(screen.queryAllByRole('dialog').length).toBe(0));
+  expect(sent).toEqual([
+    { operation: 'resign', gameId: round.id, revision: round.revision },
+  ]);
+  expect(current().status).toBe('completed');
+  expect(exits).toEqual([]);
 });

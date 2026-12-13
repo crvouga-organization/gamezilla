@@ -1,12 +1,11 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { FeedbackIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Diagnostic } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 
@@ -79,7 +78,7 @@ export function LocalDatabaseBootErrorScreenView(
   const { t } = useLingui();
   const [confirmReset, setConfirmReset] = createSignal(false);
   return (
-    <StackVertical grow align="center" justify="center">
+    <Section purpose="recovery">
       <Failure
         scope="page"
         dataSet={{ component: 'LocalDatabaseBootErrorScreen' }}
@@ -98,21 +97,21 @@ export function LocalDatabaseBootErrorScreenView(
             : undefined
         }
         details={
-          <StackVertical gap="md">
-            <StackHorizontal justify="center">
+          <Section purpose="workflow">
+            <Section purpose="prompt">
               <Action
                 purpose="support"
                 label={t`Send feedback`}
-                icon={FeedbackIcon}
+                task="report"
                 run={() => props.onReportBug()}
               />
-            </StackHorizontal>
+            </Section>
             <Show when={props.kind === 'failed'}>
-              <CodeBlock wrap aria-label={t`Error message`}>
+              <Diagnostic context="report" name={t`Error message`}>
                 {props.message}
-              </CodeBlock>
+              </Diagnostic>
             </Show>
-          </StackVertical>
+          </Section>
         }
       />
       <Change
@@ -128,6 +127,6 @@ export function LocalDatabaseBootErrorScreenView(
         successBody={t`Reload the app to continue.`}
         errorTitle={t`Could not reset local data`}
       />
-    </StackVertical>
+    </Section>
   );
 }

@@ -11,3 +11,5 @@ bun install
 bun dev
 bun verify
 ```
+
+Audit UI contracts with `bun libs/tools-harness-ts/scripts/semantic-audit.ts`.

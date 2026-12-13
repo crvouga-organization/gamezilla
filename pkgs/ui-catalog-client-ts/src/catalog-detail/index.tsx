@@ -1,65 +1,94 @@
+import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   CONTENT_EDGE_PADDING_STEP,
   useContentEdgePadding,
 } from '@pkgs/ui-root-client-ts/content-edge-padding';
 import { ScreenLargeTitle } from '@pkgs/ui-root-client-ts/screen-large-title';
+import { useScreenTitleContext } from '@pkgs/ui-root-client-ts/screen-title-context';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import type { ScreenTitleScrollProps } from '@pkgs/ui-root-client-ts/use-screen-title-scroll';
+import { useScreenTitleScroll } from '@pkgs/ui-root-client-ts/use-screen-title-scroll';
 import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import { CatalogDetailNav } from '../catalog-detail-nav/index';
+import { CatalogList } from '../catalog-list/index';
 
-export type CatalogDetailProps = {
-  items: readonly CatalogItem[];
-  currentId: string;
-  /** When provided, renders prev/next as a bottom chrome bar. */
-  onNavigate?: ((id: string) => void) | undefined;
-  children: JSX.Element;
-  /**
-   * When true, bleeds under the screen body horizontal padding so the
-   * scrollbar and bottom nav are flush with the screen edge.
-   */
-  screenBodyBleed?: boolean | undefined;
-  /**
-   * When set, renders {@link ScreenLargeTitle} above children. Pair with the
-   * screen's `largeTitle` + `titleScroll` for TopBar sync.
-   */
-  largeTitleLabel?: JSX.Element | undefined;
-  /** Forwarded to the body scroller for large-title TopBar reveal. */
-  titleScroll?: ScreenTitleScrollProps | undefined;
-  /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
-  dataSet?: ComponentDataSet | undefined;
+export type { CatalogItem };
+
+type Browse = {
+  purpose: 'find';
+  onSelect: (id: string) => void;
+  searchPlaceholder?: LocalizedString | undefined;
 };
+type ReadEntry = {
+  purpose: 'read';
+  currentId: string;
+  onNavigate?: ((id: string) => void) | undefined;
+  title?: string | undefined;
+  children: JSX.Element;
+};
+type Traverse = {
+  purpose: 'traverse';
+  currentId: string;
+  onNavigate: (id: string) => void;
+};
+type Index = { items: readonly CatalogItem[] };
 
-/**
- * `CatalogDetail` -- detail screen chrome for a catalog item.
- *
- * Pins {@link CatalogDetailNav} as a bottom chrome bar when `onNavigate` is
- * provided (outside body content padding when `screenBodyBleed` — cancels
- * {@link ContentEdgePaddingProvider} horizontal inset). Prefer the screen's
- * `footer` slot for app screens that already have a pinned footer shell; pass
- * `onNavigate` here for embeds.
- *
- * Unknown `currentId` renders an {@link EmptyState} fallback.
- */
-export function CatalogDetail(props: CatalogDetailProps): JSX.Element {
+/** Searches grouped entries, displays a selected item or visits its neighbours in reading order. */
+export function Catalog(
+  props: Index & (Browse | ReadEntry | Traverse)
+): JSX.Element {
+  const [query, setQuery] = createSignal('');
+  return (
+    <Switch>
+      <Match when={props.purpose === 'find' && props} keyed>
+        {(index) => (
+          <CatalogList
+            items={index.items}
+            query={query()}
+            search={setQuery}
+            onSelect={index.onSelect}
+            searchPlaceholder={index.searchPlaceholder}
+          />
+        )}
+      </Match>
+      <Match when={props.purpose === 'traverse' && props} keyed>
+        {(route) => (
+          <CatalogDetailNav
+            items={route.items}
+            currentId={route.currentId}
+            onNavigate={route.onNavigate}
+          />
+        )}
+      </Match>
+      <Match when={props.purpose === 'read' && props} keyed>
+        {(selection) => <CatalogEntry selection={selection} />}
+      </Match>
+    </Switch>
+  );
+}
+
+function CatalogEntry(props: { selection: Index & ReadEntry }): JSX.Element {
+  const titleScroll = useScreenTitleContext()
+    ? useScreenTitleScroll()
+    : undefined;
   const { t } = useLingui();
-  const known = () => props.items.some((i) => i.id === props.currentId);
-  const bleed = () => props.screenBodyBleed === true;
+  const known = () =>
+    props.selection.items.some((i) => i.id === props.selection.currentId);
+  const edge = useContentEdgePadding();
+  const bleed = () => edge !== null;
   const notFoundBody = () => {
-    const id = props.currentId;
+    const id = props.selection.currentId;
     return t`No catalog entry for "${id}".`;
   };
 
   return (
     <div
       class="box flex-1 min-h-0"
-      {...dataAttrs({ component: 'CatalogDetail', ...props.dataSet })}
+      {...dataAttrs({ component: 'CatalogDetail' })}
     >
       <Show
         when={known()}
@@ -73,20 +102,20 @@ export function CatalogDetail(props: CatalogDetailProps): JSX.Element {
           paddingBottom="3xl"
           paddingX={bleed() ? undefined : 'lg'}
           paddingTop={
-            !bleed() && props.largeTitleLabel === undefined ? 'lg' : undefined
+            !bleed() && props.selection.title === undefined ? 'lg' : undefined
           }
-          onScroll={props.titleScroll?.onScroll}
+          onScroll={titleScroll?.onScroll}
         >
-          <Show when={props.largeTitleLabel !== undefined}>
-            <ScreenLargeTitle label={props.largeTitleLabel} />
+          <Show when={props.selection.title !== undefined}>
+            <ScreenLargeTitle label={props.selection.title} />
           </Show>
-          {props.children}
+          {props.selection.children}
         </ScrollView>
-        <Show when={props.onNavigate}>
+        <Show when={props.selection.onNavigate}>
           {(onNavigate) => (
             <CatalogDetailBottomBar
-              items={props.items}
-              currentId={props.currentId}
+              items={props.selection.items}
+              currentId={props.selection.currentId}
               onNavigate={onNavigate()}
               screenBodyBleed={bleed()}
             />

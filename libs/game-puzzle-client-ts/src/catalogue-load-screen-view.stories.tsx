@@ -122,7 +122,20 @@ export const OpenSource: Story = {
     const [, updateArgs] = useArgs();
     return (
       <CatalogueLoadScreenView
-        {...args}
+        frame={args.frame}
+        copy={args.copy}
+        stage={args.stage}
+        place={args.place}
+        link={args.link}
+        denial={args.denial}
+        pool={args.pool}
+        job={args.job}
+        source={args.source}
+        onSelectFile={args.onSelectFile}
+        onSave={args.onSave}
+        onRecheck={args.onRecheck}
+        onStart={args.onStart}
+        onStop={args.onStop}
         onOpen={(place) => {
           args.onOpen(place);
           updateArgs({ place });

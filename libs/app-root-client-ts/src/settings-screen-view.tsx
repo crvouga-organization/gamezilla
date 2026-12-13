@@ -1,31 +1,25 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { SoundPreferenceRows } from '@pkgs/design-system-client-ts/sound-controls';
+import { Preferences } from '@pkgs/design-system-client-ts/preferences';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { CoachDownload } from '@pkgs/tts-root-client-ts/coach-download';
 import {
-  ActivityIcon,
-  ChevronRightIcon,
-  CreditCardIcon,
-  FeedbackIcon,
-  InfoIcon,
-  UserIcon,
-  WifiIcon,
-  WifiOffIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Flag } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { CurrentValue } from '@pkgs/ui-root-client-ts/semantic-value';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+  Collection,
+  Entry,
+  EntryOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import {
+  CurrentValue,
+  Setting,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
-  readonly connectivity: StatusDotStatus;
+  readonly connectivity: Availability;
   readonly offline: boolean;
   readonly coach?: CoachDownload | null | undefined;
   readonly repairCoach?: (() => void) | undefined;
@@ -37,149 +31,165 @@ export type SettingsScreenViewProps = {
   readonly onNavigate: (href: Href) => void;
 };
 
-function AccountSection(props: SettingsScreenViewProps): JSX.Element {
+function AccountSection(props: {
+  readonly settings: Pick<
+    SettingsScreenViewProps,
+    'onNavigate' | 'canViewBilling'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection title={t`Your account`} description={t`Sign-in and devices`}>
-      <MenuRow
+    <Collection
+      scope="topic"
+      title={t`Your account`}
+      summary={t`Sign-in and devices`}
+    >
+      <Entry
+        behavior="visit"
         title={t`Account`}
-        caption={t`Sign-in, devices and privacy`}
-        leading={<UserIcon />}
-        iconTone="brand"
+        description={t`Sign-in, devices and privacy`}
+        topic="account"
         href="/more/account"
-        onClick={() => props.onNavigate('/more/account')}
+        run={() => props.settings.onNavigate('/more/account')}
         dataSet={{ testid: 'settings-account' }}
       />
-      <MenuRow
+      <Entry
+        behavior="visit"
         title={t`Billing`}
-        caption={t`Plan and subscription`}
-        leading={<CreditCardIcon />}
-        iconTone="warning"
+        description={t`Plan and subscription`}
+        topic="billing"
         href="/more/billing"
-        disabled={!props.canViewBilling}
-        onClick={() => props.onNavigate('/more/billing')}
+        disabled={!props.settings.canViewBilling}
+        run={() => props.settings.onNavigate('/more/billing')}
         dataSet={{
           testid: Handles.settingsBilling,
-          'billing-available': String(props.canViewBilling),
+          'billing-available': String(props.settings.canViewBilling),
         }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
-function PreferencesSection(props: SettingsScreenViewProps): JSX.Element {
+function PreferencesSection(props: {
+  readonly settings: Pick<SettingsScreenViewProps, 'coach' | 'repairCoach'>;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection title={t`Preferences`} description={t`On this device`}>
-      <ThemePreferenceRow />
-      <SoundPreferenceRows
-        soundDataSet={{ testid: Handles.settingsSound }}
-        switchDataSet={{ testid: Handles.soundEffectsSwitch }}
-        volumeDataSet={{ testid: Handles.settingsVolume }}
-        volumeControlDataSet={{ testid: Handles.settingsVolumeControl }}
-      />
-      <Show when={props.coach}>
+    <Preferences scope="device">
+      <Show when={props.settings.coach}>
         {(progress) => (
-          <MenuRow
+          <Entry
+            behavior="perform"
             title={t`Offline coach audio`}
-            caption={
+            description={
               progress().busy
                 ? t`Checking recordings…`
                 : progress().saved === progress().total
                   ? t`Ready offline. Tap to check again.`
                   : t`Connect and tap to retry missing recordings.`
             }
+            valueKind="progress"
             value={t`${progress().saved} of ${progress().total}`}
             disabled={progress().busy}
-            onClick={() => props.repairCoach?.()}
+            run={() => props.settings.repairCoach?.()}
           />
         )}
       </Show>
-    </MenuSection>
+    </Preferences>
   );
 }
 
-function ConnectionSection(props: SettingsScreenViewProps): JSX.Element {
+function ConnectionSection(props: {
+  readonly settings: Pick<
+    SettingsScreenViewProps,
+    'connectivity' | 'onNavigate' | 'offline' | 'onOfflineChange'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const status = useConnectivityStatusLabel();
   return (
-    <MenuSection title={t`Connection`} description={t`Online play and sync`}>
-      <MenuRow
+    <Collection
+      scope="topic"
+      title={t`Connection`}
+      summary={t`Online play and sync`}
+    >
+      <Entry
+        behavior="visit"
         title={t`Connection status`}
-        caption={t`Sync and diagnostics`}
-        trailing={
+        description={t`Sync and diagnostics`}
+        control={
           <CurrentValue
-            value={status(props.connectivity)}
-            trailing={<ChevronRightIcon size="md" />}
+            value={status(props.settings.connectivity)}
+            trailing={<EntryOperation operation="visit" />}
           />
         }
-        leading={<ActivityIcon />}
-        iconTone="success"
+        topic="connectivity"
         href="/more/troubleshooting"
-        onClick={() => props.onNavigate('/more/troubleshooting')}
+        run={() => props.settings.onNavigate('/more/troubleshooting')}
         dataSet={{ testid: Handles.settingsConnection }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Work offline`}
-        iconTone="info"
-        caption={
-          props.offline
+        description={
+          props.settings.offline
             ? t`Multiplayer is off; changes wait on this device`
             : t`Disconnects multiplayer; changes wait on this device`
         }
-        leading={
-          <Show when={props.offline} fallback={<WifiIcon />}>
-            <WifiOffIcon />
-          </Show>
-        }
-        trailing={
-          <Flag
-            purpose="setting"
-            value={props.offline}
-            change={props.onOfflineChange}
+        topic={props.settings.offline ? 'disconnected' : 'connected'}
+        control={
+          <Setting
+            value={props.settings.offline}
+            change={props.settings.onOfflineChange}
             accessibleName={t`Work offline`}
             dataSet={{ testid: Handles.settingsWorkOfflineSwitch }}
           />
         }
         dataSet={{ testid: Handles.settingsWorkOffline }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
-function HelpSection(props: SettingsScreenViewProps): JSX.Element {
+function HelpSection(props: {
+  readonly settings: Pick<
+    SettingsScreenViewProps,
+    'bugReportsWaiting' | 'onReportBug' | 'version' | 'onNavigate'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const waiting = (): string =>
-    props.bugReportsWaiting === 1
+    props.settings.bugReportsWaiting === 1
       ? t`1 piece of feedback is waiting to be sent`
-      : t`${props.bugReportsWaiting} pieces of feedback are waiting to be sent`;
+      : t`${props.settings.bugReportsWaiting} pieces of feedback are waiting to be sent`;
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={t`Help and about`}
-      description={t`Feedback and app version`}
+      summary={t`Feedback and app version`}
     >
-      <MenuRow
+      <Entry
+        behavior="open"
         title={t`Send feedback`}
-        caption={
-          props.bugReportsWaiting > 0
+        description={
+          props.settings.bugReportsWaiting > 0
             ? waiting()
             : t`A bug, an idea, anything. A screenshot and debug info go with it`
         }
-        leading={<FeedbackIcon />}
-        iconTone="brand"
-        onClick={props.onReportBug}
+        topic="feedback"
+        run={props.settings.onReportBug}
         dataSet={{ testid: Handles.settingsReportBug }}
       />
-      <MenuRow
+      <Entry
+        behavior="visit"
         title={t`About`}
-        value={props.version}
-        leading={<InfoIcon />}
-        iconTone="info"
+        value={props.settings.version}
+        topic="about"
         href="/more/about"
-        onClick={() => props.onNavigate('/more/about')}
+        run={() => props.settings.onNavigate('/more/about')}
         dataSet={{ testid: Handles.settingsAbout }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -188,17 +198,18 @@ export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="more"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="more"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans> },
       ]}
     >
-      <AccountSection {...props} />
-      <PreferencesSection {...props} />
-      <ConnectionSection {...props} />
-      <HelpSection {...props} />
-    </MenuScreen>
+      <AccountSection settings={props} />
+      <PreferencesSection settings={props} />
+      <ConnectionSection settings={props} />
+      <HelpSection settings={props} />
+    </Page>
   );
 }

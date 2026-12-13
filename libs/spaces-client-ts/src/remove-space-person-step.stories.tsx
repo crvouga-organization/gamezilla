@@ -15,7 +15,17 @@ function RemovePersonStory(props: {
 }): JSX.Element {
   return (
     <>
-      <SpaceManagementView {...props.sheet} />
+      <SpaceManagementView
+        page={props.sheet.page}
+        onNavigate={props.sheet.onNavigate}
+        onClose={props.sheet.onClose}
+        people={props.sheet.people}
+        sharing={props.sheet.sharing}
+        presenceOnly={props.sheet.presenceOnly}
+        spaceName={props.sheet.spaceName}
+        onRename={props.sheet.onRename}
+        canManage={props.sheet.canManage}
+      />
       <RemoveSpacePersonStep
         visible
         name={props.name}

@@ -4,11 +4,9 @@ import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import { initialPongState } from '@libs/pong-shared-ts/pong-state';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import {
-  type AppRouter,
-  StaticAppRouterProvider,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderOnDevice } from './render';
@@ -32,7 +30,7 @@ function board(
   );
   const inputs: unknown[] = [];
   const court = () => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <PongBoard
         position={position()}
         orientation="white"
@@ -55,15 +53,15 @@ function board(
           onRelease: () => {},
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   );
   const view = renderOnDevice(() =>
     router === undefined ? (
       court()
     ) : (
-      <StaticAppRouterProvider router={router}>
+      <TaskSession scope="content" destination={router}>
         {court()}
-      </StaticAppRouterProvider>
+      </TaskSession>
     )
   );
   return { ...view, inputs, setPaused, setPosition };

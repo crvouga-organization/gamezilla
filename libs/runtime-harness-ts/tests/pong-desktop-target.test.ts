@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { guidePongJourney } from '@libs/runtime-harness-ts/pong-journey-court';
+import { createPongJourneyGuide } from '@libs/runtime-harness-ts/pong-journey-court';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
@@ -15,12 +15,16 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
     captions: {},
   }).ui;
   const held = new Set<string>();
+  const court = { height:360,radius:5, faces:{left:30,right:510},ball:{x:270,y:180} };
+  const follow = createPongJourneyGuide(court, 'black', 'black');
+  let ballX = 270;
   let ballY = 90;
   const ui: Driver = {
     ...base,
     get: (id) => ({
       ...base.get(id),
       attribute: async (name) => {
+        if (id === `${board}-ball` && name === 'data-ball-x') return String(ballX);
         if (id === status && name === 'data-stage') return 'playing';
         if (id === `${board}-ball` && name === 'data-ball-y')
           return String(ballY);
@@ -35,14 +39,19 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
       },
     }),
   };
-  expect(await guidePongJourney(ui, 'black', true, 360)).toBe(false);
+  expect(await follow(ui)).toBe(false);
   expect([...held]).toEqual(['arrowUp']);
   ballY = 270;
-  await guidePongJourney(ui, 'black', true, 360);
+  await follow(ui);
   expect([...held]).toEqual(['arrowDown']);
   ballY = 180;
-  await guidePongJourney(ui, 'black', true, 360);
+  await follow(ui);
   expect(held.size).toBe(0);
-  await guidePongJourney(ui, 'white', false, 360);
+  ballX = 300;
+  ballY = 173;
+  await follow(ui);
+  expect([...held]).toEqual(['arrowUp']);
+  ballY = 180;
+  await createPongJourneyGuide(court, 'white', 'black')(ui);
   expect([...held]).toEqual(['arrowUp']);
 });

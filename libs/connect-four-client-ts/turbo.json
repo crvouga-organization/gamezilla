@@ -13,7 +13,7 @@
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/turn-game-client-ts#src",
         "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

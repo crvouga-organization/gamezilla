@@ -4,9 +4,11 @@ import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 import { useSpaceRoomSessionId } from './space-room-context';
 
 export type ModeVisit = {
+  readonly openLinked: (game: string, screen: string) => void;
   readonly shows: (id: string, over: boolean) => boolean;
   readonly showsPuzzle: (id: string, over: boolean) => boolean;
   readonly dismiss: (id: string) => void;
+  readonly review: (id: string) => void;
   readonly spent: () => Map<string, number>;
 };
 
@@ -16,9 +18,11 @@ export function useModeVisit(): ModeVisit {
   const space = useSpaceRoomSessionId();
   const key = (): string => space() ?? '';
   return {
+    openLinked: (game, screen) => history.openLinked(key(), game, screen),
     shows: (id, over) => history.shows(key(), id, over),
     showsPuzzle: (id, over) => history.showsPuzzle(key(), id, over),
     dismiss: (id) => history.dismiss(key(), id),
+    review: (id) => history.review(key(), id),
     spent: () => history.spent(key()),
   };
 }
@@ -26,12 +30,15 @@ export function useModeVisit(): ModeVisit {
 export function useShownInMode<T>(
   item: Accessor<T | null>,
   id: (value: T) => string,
-  over: (value: T) => boolean
+  over: (value: T) => boolean,
+  followingResult: (value: T) => boolean
 ): Accessor<T | null> {
   const visit = useModeVisit();
   return createMemo(() => {
     const value = item();
     if (value === null) return null;
-    return visit.shows(id(value), over(value)) ? value : null;
+    const finished = over(value);
+    if (finished && followingResult(value)) return value;
+    return visit.shows(id(value), finished) ? value : null;
   });
 }

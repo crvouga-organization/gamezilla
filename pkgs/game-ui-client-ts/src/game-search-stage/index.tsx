@@ -10,7 +10,7 @@ import { Show } from 'solid-js';
 import { GameTile, type GameTileMotif } from '../game-tile';
 
 export type GameSearchStageProps = {
-  motif: GameTileMotif;
+  motif: GameTileMotif | undefined;
   /** What the search is doing, in a word or two (`Searching…`). */
   title: JSX.Element;
   /** What is being looked for. Announced politely as it changes. */

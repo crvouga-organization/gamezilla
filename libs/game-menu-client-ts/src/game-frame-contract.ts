@@ -1,18 +1,11 @@
 import type { PuzzleContentFrame } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import type {
-  FrameBoardPaint,
   GameFrame,
   GameOptionGroup,
   GamePlayers,
 } from '@pkgs/turn-game-shared-ts/game-frame';
-import {
-  FRAME_BOARD_PAINTS,
-  FRAME_SEAT_LIMIT,
-} from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  GamePositionRules,
-  GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import { FRAME_SEAT_LIMIT } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GamePositionRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_SIDES, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 
 const isSeatCount = (count: unknown): count is number =>
@@ -166,48 +159,6 @@ function assertOptions(
   }
 }
 
-function isBoardPaint(color: unknown): color is FrameBoardPaint {
-  return FRAME_BOARD_PAINTS.some((paint) => paint === color);
-}
-
-type SeatLookFields = { readonly color: unknown; readonly mark: unknown };
-
-function seatLookFields(look: unknown): SeatLookFields {
-  if (typeof look !== 'object' || look === null)
-    return { color: undefined, mark: undefined };
-  return {
-    color: 'color' in look ? look.color : undefined,
-    mark: 'mark' in look ? look.mark : undefined,
-  };
-}
-
-function assertSeatPaint(id: string, side: GameSide, color: unknown): void {
-  if (color !== null && !isSeatCount(color) && !isBoardPaint(color))
-    throw new Error(
-      `${id}: the ${side} seat's color is player1 to player${String(FRAME_SEAT_LIMIT)} or a board paint (${FRAME_BOARD_PAINTS.join(', ')})`
-    );
-}
-
-function seatLookKey(id: string, side: GameSide, look: unknown): string {
-  const fields = seatLookFields(look);
-  const color = fields.color ?? null;
-  const mark = fields.mark ?? null;
-  if (color === null && (typeof mark !== 'string' || mark.trim() === ''))
-    throw new Error(`${id}: the ${side} seat has neither a color nor a mark`);
-  assertSeatPaint(id, side, color);
-  return JSON.stringify([color, mark]);
-}
-
-function assertLooks(
-  id: string,
-  look: (side: GameSide) => unknown,
-  sides: readonly GameSide[]
-): void {
-  const keys = sides.map((side) => seatLookKey(id, side, look(side)));
-  if (new Set(keys).size !== keys.length)
-    throw new Error(`${id}: two seats share one look — give each its own`);
-}
-
 export function assertFrame(
   id: string,
   rules: GamePositionRules,
@@ -220,7 +171,8 @@ export function assertFrame(
   const sides = gameSides(rules);
   assertPlayers(id, frame.players, sides.length);
   assertOptions(id, frame.options, rules);
-  assertLooks(id, frame.seats.look, sides);
+  if ('look' in frame.seats || 'firstTurnSample' in frame)
+    throw new Error(`${id}: seat appearance belongs to the design system`);
 }
 
 export function assertContentFrame(

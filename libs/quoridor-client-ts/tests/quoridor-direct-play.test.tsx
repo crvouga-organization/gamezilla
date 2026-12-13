@@ -9,7 +9,8 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -24,7 +25,7 @@ function mount(mode: Quoridor['mode']) {
   };
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <QuoridorBoard
           position={encodeQuoridor(game())}
           interactive={interactive()}
@@ -38,7 +39,7 @@ function mount(mode: Quoridor['mode']) {
           committed={[]}
           onAction={play}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const square = (id: string) => view.getByTestId('direct-action-' + id);

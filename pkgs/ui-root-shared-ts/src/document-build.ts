@@ -1,0 +1,100 @@
+import { COLOR_PALETTE } from './color-palette.ts';
+import { DISPLAY_FONT_PRELOAD_PATTERN } from './colors-types.ts';
+import {
+  documentThemeBootScript,
+  withDocumentPalette,
+} from './document-palette.ts';
+
+export type OpeningSubject = 'application' | 'installed' | 'site' | 'harness';
+
+const sources = {
+  application: {
+    'browser-opening.html': 'pkgs/ui-shell-client-ts/src/browser-opening.html',
+    'browser-opening.css': 'pkgs/ui-root-client-ts/src/browser-opening.css',
+  },
+  harness: {
+    'opening.html': 'pkgs/ui-shell-client-ts/src/harness-opening.html',
+    'opening.css': 'pkgs/ui-shell-client-ts/src/harness-opening.css',
+  },
+} as const;
+
+function installedDocument(html: string) {
+  return html
+    .replace(
+      /<link[^>]+(?:rel="(?:apple-touch-startup-image|manifest|apple-touch-icon)"|href="\/pwa\/)[^>]*>/g,
+      ''
+    )
+    .replace(
+      'shrink-to-fit=no',
+      'viewport-fit=cover, interactive-widget=resizes-content'
+    );
+}
+
+export function compileOpening(subject: OpeningSubject) {
+  const name = subject === 'installed' ? 'application' : subject;
+  return {
+    warmup: [
+      ...(subject === 'site'
+        ? ['../../pkgs/ui-root-client-ts/src/private-workspace.css']
+        : []),
+      '../../pkgs/tailwind-shared-ts/src/tailwind.css',
+      '../../pkgs/ui-root-client-ts/src/hosts.css',
+    ],
+    scopedName: subject === 'site' ? '_[hash:base64:9]' : null,
+    template: 'pkgs/ui-shell-client-ts/src/' + name + '-document.html',
+    fragments: subject === 'harness' ? sources.harness : sources.application,
+    format: (html: string) =>
+      subject === 'installed' ? installedDocument(html) : html,
+    inlineStyles: (source: string) =>
+      `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
+    preload: subject === 'harness' ? null : DISPLAY_FONT_PRELOAD_PATTERN,
+    recovery:
+      subject === 'application'
+        ? {
+            path: 'pkgs/ui-shell-client-ts/src/unregister.html',
+            file: 'unregister.html',
+          }
+        : null,
+    define: {
+      'import.meta.env.APP_CANVAS_COLOR': JSON.stringify(
+        COLOR_PALETTE.background
+      ),
+    },
+  };
+}
+
+import * as layers from './layers.ts';
+import * as motion from './motion.ts';
+import * as colors from './palette-values.ts';
+import * as scales from './scale.ts';
+import * as sizes from './sizes.ts';
+import * as tones from './tones.ts';
+
+type Table =
+  | string
+  | number
+  | boolean
+  | readonly Table[]
+  | { readonly [key: string]: Table };
+const modules = new Map<string, Readonly<Record<string, Table>>>([
+  ['palette-values.ts', colors],
+  ['scale.ts', scales],
+  ['layers.ts', layers],
+  ['motion.ts', motion],
+  ['sizes.ts', sizes],
+  ['tones.ts', tones],
+]);
+export function compileTokenTables(id: string): string | null {
+  const marker = '/pkgs/ui-root-shared-ts/src/';
+  const index = id.lastIndexOf(marker);
+  if (index === -1) return null;
+  const name = id.slice(index + marker.length);
+  const tables = modules.get(name);
+  if (!tables) return null;
+  return Object.entries(tables)
+    .map(
+      ([key, value]) =>
+        'export const ' + key + '=' + JSON.stringify(value) + ';'
+    )
+    .join('\n');
+}

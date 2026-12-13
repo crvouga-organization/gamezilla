@@ -5,7 +5,7 @@ import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { syntheticPopulationDirectory } from '@libs/synthetic-population-shared-ts/population-queries';
 import type { SyntheticPopulationDirectoryPage } from '@libs/synthetic-population-shared-ts/population-views';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import type { EveryCommand } from './every-synthetic-user-controls';

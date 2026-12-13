@@ -1,26 +1,11 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { withDocumentPalette } from '@pkgs/ui-root-shared-ts/document-palette';
-import { startupShellIssues } from '@pkgs/ui-root-shared-ts/startup-shell-check';
-import { inlineDocumentFragments } from '@pkgs/vite-workspace-resolver-server-ts/inline-document-fragments';
+import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
+import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
-const opening = inlineDocumentFragments(
-  {
-    'opening.css': join(
-      import.meta.dir,
-      '../../../pkgs/ui-root-client-ts/src/harness-opening.css'
-    ),
-    'opening.html': join(
-      import.meta.dir,
-      '../../../pkgs/ui-root-client-ts/src/harness-opening.html'
-    ),
-  },
-  withDocumentPalette
-);
+const opening = openingDocument(join(import.meta.dir, '../../..'), 'harness');
 
 test('the boot screen paints design tokens and the activity indicator', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
-  expect(
-    startupShellIssues(opening.transformIndexHtml.handler(html), 'harness')
-  ).toEqual([]);
+  expect(startupShellIssues(opening.render(html), 'harness')).toEqual([]);
 });

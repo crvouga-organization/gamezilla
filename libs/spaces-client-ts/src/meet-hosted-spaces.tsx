@@ -4,7 +4,10 @@ import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { usePathname, useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import {
+  usePathname,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { useHostingInvite } from './hosting-invite';

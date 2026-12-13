@@ -1,4 +1,4 @@
-import '@pkgs/chess-board-root-client-ts/board-style-preload';
+import '@pkgs/chess-board-root-client-ts/testing/styles';
 import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import { boardSystem } from '@pkgs/chess-board-root-harness-ts/chess-board';
 import { setWorld } from '@pkgs/gherkin-shared-ts/registry';

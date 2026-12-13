@@ -1,14 +1,10 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { PuzzlePacksHomeScreenView } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import {
-  createScrollMemory,
-  ScreenKeyContext,
-  ScrollMemoryContext,
-} from '@pkgs/ui-root-client-ts/scroll';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext, TaskHistory } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
 import {
   OWN,
@@ -18,6 +14,7 @@ import {
   renderWide,
   VIEW,
 } from './content-library-fixtures';
+import { libraryView } from './puzzle-fixture-views';
 
 const observers: {
   callback: (entries: { isIntersecting: boolean }[]) => void;
@@ -300,19 +297,20 @@ test('returning from a pack restores the library scroll for its game and space',
   const [space, setSpace] = createSignal('/space/one');
   const [open, setOpen] = createSignal(false);
   renderWithI18n(() => (
-    <ScrollMemoryContext value={createScrollMemory(24)}>
-      <ScreenKeyContext value={space}>
-        <ThemeProvider fixedLayout={{ width: 414, height: 714 }}>
-          <Show when={!open()} fallback={<p>Pack details</p>}>
-            <PuzzlePacksHomeScreenView
-              {...VIEW}
-              gameId={game()}
-              onOpenEdition={() => setOpen(true)}
-            />
-          </Show>
-        </ThemeProvider>
-      </ScreenKeyContext>
-    </ScrollMemoryContext>
+    <TaskHistory current={space}>
+      <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
+        <Show when={!open()} fallback={<Observation>Pack details</Observation>}>
+          {libraryView(
+            mergeProps(VIEW, {
+              get gameId() {
+                return game();
+              },
+              onOpenEdition: () => setOpen(true),
+            })
+          )}
+        </Show>
+      </TaskContext>
+    </TaskHistory>
   ));
   const library = screen.getByTestId('content-library');
   library.scrollTop = 120;

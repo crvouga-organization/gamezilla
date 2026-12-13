@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import {
   createJSXDecorator,
   type Meta,
@@ -7,9 +7,9 @@ import {
 import { BootLoadingShell } from './boot-loading-shell';
 
 const withViewport = createJSXDecorator((Story) => (
-  <StackVertical minHeight="screen">
+  <ExampleContext subject="launch">
     <Story />
-  </StackVertical>
+  </ExampleContext>
 ));
 
 const meta = {

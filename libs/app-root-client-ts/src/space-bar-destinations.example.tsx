@@ -1,9 +1,5 @@
 import type { ComposedSubClients } from '@libs/sub-client-ts/compose-client';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
-import { NotificationsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import type { JSX } from '@solidjs/web';
 import { SpaceBarDestinations } from './app-bar-host';
 import { AppCompositionProvider } from './app-subs-context';
@@ -13,11 +9,6 @@ function Passthrough(props: { children: JSX.Element }): JSX.Element {
 }
 
 function notificationsClients(unread: number): ComposedSubClients {
-  const Icon = (props: IconProps): JSX.Element => (
-    <BadgedIcon badge={unread}>
-      <NotificationsArt size={props.size} />
-    </BadgedIcon>
-  );
   return {
     subNames: [],
     routes: [],
@@ -27,7 +18,7 @@ function notificationsClients(unread: number): ComposedSubClients {
         href: '/notifications',
         order: 0,
         label: () => 'Notifications',
-        Icon: unread > 0 ? Icon : NotificationsArt,
+        destination: { inbox: () => () => unread },
         testID: 'tab-notifications',
         showInSpaceBar: true,
       },
@@ -70,23 +61,9 @@ export function SpaceBarDestinationsExample(props: {
 }): JSX.Element {
   return (
     <NotificationsComposition unread={0}>
-      <StaticAppRouterProvider
-        router={{
-          push: (href) => props.onNavigate(href),
-          replace: () => undefined,
-          back: () => undefined,
-          canGoBack: () => false,
-        }}
-      >
-        <StackVertical
-          minHeight="screen"
-          paddingX="md"
-          paddingTop="sm"
-          align="end"
-        >
-          <SpaceBarDestinations />
-        </StackVertical>
-      </StaticAppRouterProvider>
+      <ExampleContext subject="destination" navigate={props.onNavigate}>
+        <SpaceBarDestinations />
+      </ExampleContext>
     </NotificationsComposition>
   );
 }

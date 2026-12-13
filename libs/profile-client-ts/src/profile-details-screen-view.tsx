@@ -1,18 +1,22 @@
 import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { CompassIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Related,
+  Section,
+  Task,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -32,7 +36,7 @@ function AddressFieldsGroup(props: {
   const f = () => props.fields;
   return (
     <>
-      <Grid columns={2} gap="sm">
+      <Related relationship="address">
         <Field
           meaning="text"
           label={t`City`}
@@ -49,7 +53,7 @@ function AddressFieldsGroup(props: {
           onEdit={(region) => props.onChange({ region })}
           dataSet={{ testid: 'profile-region-input' }}
         />
-      </Grid>
+      </Related>
       <Field
         meaning="text"
         label={t`Country`}
@@ -70,8 +74,8 @@ function LocationCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Card>
-      <StackVertical gap="md">
+    <Task>
+      <Section purpose="form">
         <Heading purpose="section">
           <Trans>Location</Trans>
         </Heading>
@@ -79,11 +83,11 @@ function LocationCard(props: {
           <Trans>Your coordinates stay private.</Trans>
         </Narrative>
         <AddressFieldsGroup fields={props.fields} onChange={props.onChange} />
-        <StackHorizontal wrap gap="sm" align="center">
+        <Section purpose="identity">
           <Action
             purpose="alternative"
             operation={props.capture}
-            icon={CompassIcon}
+            task="move"
             dataSet={{ testid: 'profile-use-geolocation' }}
           />
           <Show when={props.fields.hasCoords}>
@@ -93,9 +97,9 @@ function LocationCard(props: {
               run={props.onClearGeo}
             />
           </Show>
-        </StackHorizontal>
-      </StackVertical>
-    </Card>
+        </Section>
+      </Section>
+    </Task>
   );
 }
 
@@ -105,8 +109,8 @@ function GamingCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Card>
-      <StackVertical gap="md">
+    <Task>
+      <Section purpose="form">
         <Heading purpose="section">
           <Trans>Gaming & recommendations</Trans>
         </Heading>
@@ -123,8 +127,8 @@ function GamingCard(props: {
             { value: 'learner', label: t`Learner` },
           ]}
         />
-      </StackVertical>
-    </Card>
+      </Section>
+    </Task>
   );
 }
 
@@ -200,15 +204,15 @@ export function ProfileDetailsScreenView(
   const save = useSaveButton(props);
   const d = () => props.draft;
   return (
-    <ContentScreen
-      screenId="profile-details"
-      breadcrumbs={[
+    <Page
+      purpose="profile"
+      route="profile-details"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Location & play style</Trans> },
       ]}
-      width="list"
-      footer={
+      decision={
         <Action
           scope="step"
           operation={save}
@@ -216,7 +220,7 @@ export function ProfileDetailsScreenView(
         />
       }
     >
-      <StackVertical gap="xl">
+      <Section purpose="directory">
         <LocationCard
           fields={toLocationFields(d())}
           onChange={props.onPatch}
@@ -227,7 +231,7 @@ export function ProfileDetailsScreenView(
           playStyle={d().playStyle}
           onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
         />
-      </StackVertical>
-    </ContentScreen>
+      </Section>
+    </Page>
   );
 }

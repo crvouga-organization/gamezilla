@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SyntheticPopulationScreenView } from './synthetic-population-screen-view';
@@ -28,7 +27,7 @@ export const Denied: Story = {
   args: {
     canConfigure: false,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: { testid: 'synthetic-population-denied', reason: 'not_granted' },
     },

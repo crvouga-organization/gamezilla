@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -34,7 +33,7 @@ export const Denied: Story = {
   args: {
     stage: 'denied',
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: {
         testid: 'multiplayer-access-denial',

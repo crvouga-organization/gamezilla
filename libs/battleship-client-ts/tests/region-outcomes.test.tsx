@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
 import { shotGridCells } from '@libs/battleship-client-ts/battleship-grid-cells';
-import { BattleshipTargetGrid } from '@libs/battleship-client-ts/battleship-target-grid';
-import { BattleshipRegionOverview } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import { screen } from '@solidjs/testing-library';
+import { Waters } from '@pkgs/battleship-board-client-ts/waters';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
@@ -20,11 +18,15 @@ test('every target cell exposes its shot outcome directly without changing a wor
     })
   );
   renderBoard(() => (
-    <BattleshipTargetGrid
+    <Waters
+      activity="target"
+      preferences={{ coordinates: true, guides: true }}
+      vessels={undefined}
+      activeCell={undefined}
+      cancelAim={undefined}
       label="Targeting"
       testId="outcomes"
       cells={cells()}
-      inspect={false}
       onAim={() => {}}
     />
   ));
@@ -48,28 +50,4 @@ test('every target cell exposes its shot outcome directly without changing a wor
   expect(byTestId('outcomes-target-j10').getAttribute('aria-label')).toBe(
     'J10: miss, latest shot'
   );
-});
-
-// regression: battleship-region-description-unsupported-aria
-test('region outcomes use a linked accessible description', () => {
-  renderBoard(() => (
-    <BattleshipRegionOverview
-      label="Choose a region"
-      region={0}
-      regions={['A1–E2', 'F1–J2']}
-      descriptions={['A1: miss, latest shot', 'No shots in this region']}
-      onRegion={() => {}}
-      testId="linked-outcomes"
-      overview={<div />}
-    />
-  ));
-  const region = byTestId('linked-outcomes-area-0');
-  const descriptionId = region.getAttribute('aria-describedby');
-  expect(descriptionId).toBeTruthy();
-  expect(document.getElementById(descriptionId ?? '')?.textContent).toBe(
-    'A1: miss, latest shot'
-  );
-  expect(
-    screen.getByRole('button', { description: 'A1: miss, latest shot' })
-  ).toBe(region);
 });

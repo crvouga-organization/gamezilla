@@ -6,7 +6,7 @@ import {
   useSyncEngineInstance,
 } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { usePendingOperation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { CatalogueSourceUpload } from './catalogue-load-client';
 import { catalogueSourceStream } from './catalogue-source-stream';

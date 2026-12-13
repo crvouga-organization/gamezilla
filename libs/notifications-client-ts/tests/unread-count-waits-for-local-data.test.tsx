@@ -8,6 +8,7 @@ import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-s
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -90,7 +91,11 @@ function slowLocalDatabase() {
 
 function Probe() {
   const count = useNotificationsUnreadCount();
-  return <p data-testid="count">{count() === null ? 'unknown' : 'known'}</p>;
+  return (
+    <Observation testId="count">
+      {count() === null ? 'unknown' : 'known'}
+    </Observation>
+  );
 }
 
 test('the unread count is unknown, never zero, until the local inbox answers', async () => {

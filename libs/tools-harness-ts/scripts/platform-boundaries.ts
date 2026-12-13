@@ -304,7 +304,7 @@ const RULES: readonly Rule[] = [
       'the ClipboardPort (`env.clipboard` or `useClipboard` from `@pkgs/device-client-ts/solid`) so multi-actor and headless tests stay isolated',
     owners: [
       ...PLATFORM,
-      'pkgs/assert-crash-browser-client-ts',
+      'pkgs/ui-recovery-client-ts',
       'pkgs/feedback-client-ts',
       'pkgs/harness-console-client-ts',
     ],
@@ -408,7 +408,7 @@ const RULES: readonly Rule[] = [
     id: 'module-scope-cache',
     message: 'keeps a module-scope Map or Set that nothing bounds',
     instead:
-      'a bounded cache (createBoundedCache from @pkgs/ui-root-shared-ts/bounded-cache) or state owned by a component, port or WeakMap',
+      'a bounded cache (createBoundedCache from @pkgs/cache-shared-ts/bounded-cache) or state owned by a component, port or WeakMap',
     owners: [],
     find: moduleScopeCaches,
   },

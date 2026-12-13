@@ -27,7 +27,14 @@ const meta = {
       difficulty=""
       definition={args.definition}
       disabled={args.disabled}
-      stage={<WordTilesPuzzleEditorView {...args} />}
+      stage={
+        <WordTilesPuzzleEditorView
+          definition={args.definition}
+          disabled={args.disabled}
+          onChange={args.onChange}
+          onChooseCopy={args.onChooseCopy}
+        />
+      }
     />
   ),
   tags: ['autodocs'],
@@ -67,7 +74,8 @@ export const BuildRelay: Story = {
     const [definition, setDefinition] = createSignal(args.definition);
     return (
       <WordTilesPuzzleEditorView
-        {...args}
+        disabled={args.disabled}
+        onChooseCopy={args.onChooseCopy}
         definition={definition()}
         onChange={setDefinition}
       />

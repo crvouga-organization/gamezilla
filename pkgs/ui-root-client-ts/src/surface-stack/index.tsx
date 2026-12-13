@@ -1,5 +1,5 @@
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { SURFACE_STACK_BASE } from '@pkgs/ui-root-shared-ts/constants';
+import { SURFACE_STACK_BASE } from '@pkgs/ui-root-shared-ts/layers';
 import type {
   SurfaceStackSnapshot,
   SurfaceStackStore,

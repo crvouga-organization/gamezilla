@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -13,12 +13,7 @@ export function LessonExplanation(props: {
   const { t } = useLingui();
   const detail = () => props.step.explanation?.();
   return (
-    <Surface
-      kind="panel"
-      padding="sm"
-      gap="sm"
-      dataSet={{ testid: 'practice-explanation' }}
-    >
+    <Section purpose="instruction" dataSet={{ testid: 'practice-explanation' }}>
       <Narrative purpose="metadata">
         {props.complete ? t`What you learned` : t`How it works`}
       </Narrative>
@@ -34,6 +29,6 @@ export function LessonExplanation(props: {
           {props.step.success()}
         </Narrative>
       </Show>
-    </Surface>
+    </Section>
   );
 }

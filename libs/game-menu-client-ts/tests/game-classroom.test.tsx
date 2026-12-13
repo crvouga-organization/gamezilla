@@ -12,8 +12,10 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { PracticeSession } from '@pkgs/ui-evidence-client-ts/testing/game';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { createSignal } from 'solid-js';
 
 function createBoard(props: {
@@ -24,27 +26,18 @@ function createBoard(props: {
   readonly onAction: (action: string) => void;
 }) {
   return (
-    <div
-      data-testid="mock-board"
-      data-position={props.position}
-      data-readonly={String(props.readOnly)}
-      data-guide={String(props.showGuide)}
+    <PracticeSession
+      position={props.position}
+      readOnly={props.readOnly}
+      guided={props.showGuide}
     >
-      <button
-        type="button"
-        data-testid="mock-move-good"
-        onClick={() => props.onAction('good')}
-      >
+      <SampleAction testId="mock-move-good" run={() => props.onAction('good')}>
         Good move
-      </button>
-      <button
-        type="button"
-        data-testid="mock-move-bad"
-        onClick={() => props.onAction('bad')}
-      >
+      </SampleAction>
+      <SampleAction testId="mock-move-bad" run={() => props.onAction('bad')}>
         Bad move
-      </button>
-    </div>
+      </SampleAction>
+    </PracticeSession>
   );
 }
 
@@ -100,17 +93,15 @@ function mountSharedClassroom(options: {
   };
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider fixedLayout={{ width: 1280, height: 900 }}>
-        <SurfaceStackProvider>
-          <ClassroomView
-            title="Chess"
-            lesson={LESSON}
-            room={room}
-            cues={options.cues}
-            onCue={options.onCue}
-          />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 1280, height: 900 }}>
+        <ClassroomView
+          title="Chess"
+          lesson={LESSON}
+          room={room}
+          cues={options.cues}
+          onCue={options.onCue}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

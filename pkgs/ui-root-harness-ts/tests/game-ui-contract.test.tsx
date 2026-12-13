@@ -3,7 +3,7 @@ import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render'
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import GameArenaExample from '@pkgs/game-board-ui-client-ts/disc-drop-board/game-arena.example';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { GameCountdown } from '@pkgs/game-ui-client-ts/game-countdown';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
@@ -90,9 +90,10 @@ async function inlineCommandsPreventDoubleSubmission() {
     <ClockProvider clock={clock} timers={timers}>
       <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
         <ToastProvider>
-          <GameActionButton
-            title="Join round"
-            operation={() => {
+          <GameCommand
+            intent="join-seat"
+            label="Join round"
+            run={() => {
               submissions += 1;
               return new Promise<void>((_resolve, refuse) => {
                 reject = refuse;
@@ -139,15 +140,17 @@ async function commandsSaySuccessOnlyWhenAsked() {
     <ClockProvider clock={clock} timers={timers}>
       <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
         <ToastProvider>
-          <GameActionButton
-            title="Move"
-            operation={() => Promise.resolve()}
+          <GameCommand
+            intent="move"
+            label="Move"
+            run={() => Promise.resolve()}
             dataSet={{ testid: 'silent' }}
           />
-          <GameActionButton
-            title="Offer"
-            successLabel="Offer sent"
-            operation={() => Promise.resolve()}
+          <GameCommand
+            intent="offer-draw"
+            label="Offer"
+            acknowledgement="Offer sent"
+            run={() => Promise.resolve()}
             dataSet={{ testid: 'told' }}
           />
         </ToastProvider>

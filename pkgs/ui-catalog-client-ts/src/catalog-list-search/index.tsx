@@ -1,5 +1,5 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
 
 export type CatalogListSearchProps = {

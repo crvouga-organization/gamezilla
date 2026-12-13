@@ -8,8 +8,7 @@ import type {
 } from '@pkgs/chess-board-core-shared-ts/types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
-import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, onSettled, Show } from 'solid-js';
@@ -153,10 +152,6 @@ function PromotionStack(props: PromotionStackProps): JSX.Element {
       onCancel={props.onCancel}
     />
   );
-  const reveal = createScrollTarget();
-  onSettled(() => {
-    reveal.scrollIntoView({ behavior: 'instant' });
-  });
   return (
     <div
       class="box absolute flex-col max-h-full overflow-y-auto rounded-md border border-outline"
@@ -179,7 +174,7 @@ function PromotionStack(props: PromotionStackProps): JSX.Element {
         }
       }}
     >
-      <StackVertical self="stretch" scrollTarget={reveal.target}>
+      <Section purpose="promotion">
         <h3 class="text textBodyBold p-2 bg-surface">
           <Trans>Promote pawn</Trans>
         </h3>
@@ -196,7 +191,7 @@ function PromotionStack(props: PromotionStackProps): JSX.Element {
           )}
         </For>
         <Show when={!props.layout.cancelFirst}>{cancel()}</Show>
-      </StackVertical>
+      </Section>
     </div>
   );
 }

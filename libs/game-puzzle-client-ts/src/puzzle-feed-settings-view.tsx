@@ -1,10 +1,11 @@
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -12,7 +13,10 @@ import {
   PuzzleFeedAdvanceView,
   PuzzleFeedHistoryView,
 } from './puzzle-feed-choice-views';
-import { PuzzleFeedTargetView } from './puzzle-feed-target-view';
+import {
+  FeedTargetSummary,
+  PuzzleFeedTargetView,
+} from './puzzle-feed-target-view';
 import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
@@ -27,13 +31,18 @@ export function PuzzleFeedSettingsView(props: {
   return (
     <Switch>
       <Match when={props.feed.status === 'locked' && props.feed.denial} keyed>
-        {(denial) => <DenialSurfaceView denial={denial} variant="compact" />}
+        {(denial) => (
+          <Section purpose="preference">
+            <FeedTargetSummary rating={props.feed.target} />
+            <Restriction denial={denial} scope="task" />
+          </Section>
+        )}
       </Match>
       <Match when={props.feed.status === 'loading'}>
         <Loading scope="section" />
       </Match>
       <Match when={props.feed.status === 'ready'}>
-        <StackVertical gap="xl">
+        <Section purpose="directory">
           <Narrative purpose="metadata" testId={Handles.chessPuzzleFeedPool}>
             <Trans>
               {props.feed.matched} matching · {props.feed.total} local puzzles
@@ -45,7 +54,7 @@ export function PuzzleFeedSettingsView(props: {
             <PuzzleFeedThemesView feed={props.feed} />
           </Show>
           <PuzzleFeedAdvanceView feed={props.feed} />
-        </StackVertical>
+        </Section>
       </Match>
     </Switch>
   );

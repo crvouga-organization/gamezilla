@@ -1,14 +1,18 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Failure,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -39,20 +43,25 @@ export type ContentEditionScreenViewProps = {
   readonly onReturnToLibrary: () => void;
 };
 
-function OwnerRows(props: ContentEditionScreenViewProps): JSX.Element {
+function OwnerRows(props: {
+  readonly collection: Pick<
+    ContentEditionScreenViewProps,
+    'canEdit' | 'onEditWorkingDraft'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.canEdit}>
-      <MenuSection title={<Trans>Yours</Trans>}>
-        <MenuRow
-          leading={<SquarePenIcon size="md" />}
-          iconTone="brand"
+    <Show when={props.collection.canEdit}>
+      <Collection scope="topic" title={<Trans>Yours</Trans>}>
+        <Entry
+          behavior="open"
+          topic="editDraft"
           title={t`Edit working draft`}
-          caption={t`Published editions stay as they are`}
-          onClick={() => props.onEditWorkingDraft()}
+          description={t`Published editions stay as they are`}
+          run={() => props.collection.onEditWorkingDraft()}
           dataSet={{ testid: 'content-edit-working-draft' }}
         />
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -60,15 +69,17 @@ function OwnerRows(props: ContentEditionScreenViewProps): JSX.Element {
 function WithdrawnNotice(props: { available: boolean }): JSX.Element {
   return (
     <Show when={!props.available}>
-      <Alert
-        severity="neutral"
-        dataSet={{ testid: 'content-edition-withdrawn' }}
-      >
-        <Trans>
-          This publication is withdrawn. You can continue saved attempts from
-          your library.
-        </Trans>
-      </Alert>
+      <Alerts scope="page" lifetime="event">
+        <Alert
+          severity="neutral"
+          dataSet={{ testid: 'content-edition-withdrawn' }}
+        >
+          <Trans>
+            This publication is withdrawn. You can continue saved attempts from
+            your library.
+          </Trans>
+        </Alert>
+      </Alerts>
     </Show>
   );
 }
@@ -84,37 +95,27 @@ function WithdrawnNotice(props: { available: boolean }): JSX.Element {
 export function ContentEditionScreenView(
   props: ContentEditionScreenViewProps
 ): JSX.Element {
-  const { t } = useLingui();
   return (
     <Show
       when={props.edition}
-      fallback={
-        <Failure
-          scope="page"
-          title={t`This edition is not available on this device`}
-          body={t`Return to puzzles, reconnect and open it again. Saved attempts keep their original content.`}
-          secondary={{
-            label: t`Return to puzzles`,
-            onClick: () => props.onReturnToLibrary(),
-          }}
-        />
-      }
+      fallback={<UnavailableEdition onReturn={props.onReturnToLibrary} />}
     >
       {(edition) => (
-        <EmbeddedScreen
-          screenId="puzzle-pack-edition"
-          scrollScope={`puzzle-edition:${edition().id}`}
+        <Activity
+          purpose="task"
+          route="puzzle-pack-edition"
+          title={edition().title}
+          description={
+            edition().kind === 'puzzle'
+              ? edition().difficulty || undefined
+              : edition().description || undefined
+          }
+          recordId={`puzzle-edition:${edition().id}`}
           dataSet={{
             testid: 'content-edition',
             revisionid: edition().id,
             documentid: edition().documentId,
           }}
-          title={edition().title}
-          subtitle={
-            edition().kind === 'puzzle'
-              ? edition().difficulty || undefined
-              : edition().description || undefined
-          }
         >
           <WithdrawnNotice available={props.available} />
           <Show when={edition().kind === 'puzzle' && edition().description}>
@@ -133,11 +134,26 @@ export function ContentEditionScreenView(
               </>
             }
           >
-            {(denial) => <DenialSurfaceView denial={denial()} />}
+            {(denial) => <Restriction denial={denial()} />}
           </Show>
-          <OwnerRows {...props} />
-        </EmbeddedScreen>
+          <OwnerRows collection={props} />
+        </Activity>
       )}
     </Show>
+  );
+}
+
+function UnavailableEdition(props: { onReturn: () => void }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Failure
+      scope="page"
+      title={t`This edition is not available on this device`}
+      body={t`Return to puzzles, reconnect and open it again. Saved attempts keep their original content.`}
+      secondary={{
+        label: t`Return to puzzles`,
+        onClick: () => props.onReturn(),
+      }}
+    />
   );
 }

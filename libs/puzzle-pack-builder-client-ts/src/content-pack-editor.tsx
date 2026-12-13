@@ -6,11 +6,10 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { ContentPackEditorView } from './content-pack-editor-view';
@@ -82,7 +81,7 @@ export function ContentPackEditor(props: PackEditorProps): JSX.Element {
         if (puzzleId !== undefined) tools.execute({ kind: 'add', puzzleId });
       }}
       loadMore={
-        <ContentLoadMore
+        <Continuation
           page={data.pages.published}
           loadedCount={data.pages.published.documents().length}
           label={t`Load more published puzzles`}
@@ -101,12 +100,12 @@ function CreateInPack(props: {
   const game = useContentGame();
   return (
     <Show when={game.client.authoring !== undefined}>
-      <StackVertical gap="sm">
+      <Section purpose="actions">
         <Action
           scope="step"
           purpose="alternative"
           operation={props.tools.create}
-          icon={PlusIcon}
+          task="create"
           dataSet={{ testid: 'content-create-in-pack' }}
           disabled={props.disabled}
         />
@@ -121,7 +120,7 @@ function CreateInPack(props: {
             />
           )}
         </Show>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }

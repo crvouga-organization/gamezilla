@@ -1,5 +1,6 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { launchState, reportLaunch } from '@pkgs/ui-recovery-client-ts/opening';
 
 export const STARTUP_SLOW_MS = 8_000;
 export const STARTUP_AUTO_RELOAD_MS = 20_000;
@@ -19,31 +20,6 @@ export type StartupStallWatch = {
   readonly clearAutoReloadAttempted: () => void;
 };
 
-function openingShell(document: Document): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-startup-shell]');
-}
-
-function offerReload(shell: HTMLElement, reload: () => void): void {
-  if (
-    shell.classList.contains('startup-shell-failed') ||
-    shell.classList.contains('startup-shell-slow')
-  ) {
-    return;
-  }
-  shell.classList.add('startup-shell-slow');
-  shell.setAttribute('aria-label', `${PRODUCT_NAME} is taking longer to open`);
-  const guidance = shell.ownerDocument.createElement('span');
-  guidance.className = 'startup-shell-guidance';
-  guidance.textContent =
-    'Taking longer than usual. Check your connection, or reload to try again. Anything already saved on this device is kept.';
-  const button = shell.ownerDocument.createElement('button');
-  button.type = 'button';
-  button.className = 'startup-shell-reload';
-  button.textContent = 'Reload';
-  button.addEventListener('click', reload);
-  shell.append(guidance, button);
-}
-
 export function watchStartupStall(watch: StartupStallWatch): void {
   const { timers } = watch;
   let slowTimer: unknown;
@@ -58,26 +34,28 @@ export function watchStartupStall(watch: StartupStallWatch): void {
     stopObserving();
   };
 
-  const openedShell = (): HTMLElement | null => {
-    const shell = openingShell(watch.document);
-    if (shell === null) {
-      watch.clearAutoReloadAttempted();
-      settle();
-    }
-    return shell;
+  const stillOpening = (): boolean => {
+    if (launchState(watch.document) !== 'ready') return true;
+    watch.clearAutoReloadAttempted();
+    settle();
+    return false;
   };
 
   const offerRecovery = (): void => {
-    const shell = openedShell();
-    if (shell !== null) offerReload(shell, watch.reload);
+    if (stillOpening())
+      reportLaunch({
+        state: 'delayed',
+        product: PRODUCT_NAME,
+        document: watch.document,
+        reload: watch.reload,
+      });
   };
 
   const reloadStalledStartup = (): void => {
-    const shell = openedShell();
-    if (shell === null) return;
-    offerReload(shell, watch.reload);
+    if (!stillOpening()) return;
+    offerRecovery();
     settle();
-    if (shell.classList.contains('startup-shell-failed')) return;
+    if (launchState(watch.document) === 'failed') return;
     if (watch.autoReloadAttempted()) return;
     watch.markAutoReloadAttempted();
     watch.reload();
@@ -96,6 +74,6 @@ export function watchStartupStall(watch: StartupStallWatch): void {
   waitForProgress();
   ceilingTimer = timers.setTimeout(reloadStalledStartup, STARTUP_CEILING_MS);
   stopObserving = watch.progress.observe(() => {
-    if (openedShell() !== null) waitForProgress();
+    if (stillOpening()) waitForProgress();
   });
 }

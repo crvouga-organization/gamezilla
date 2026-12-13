@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./foundation-secret-names": "./tofu/stacks/foundation/secrets.json",
+    "./deployment-worker-state": "./scripts/worker-state.ts",
     "./*": [
       "./src/*.ts",
       "./src/*.tsx",
@@ -10,7 +12,6 @@
     ]
   },
   "scripts": {
-    "generate:infra-map": "bun run scripts/render-infra-map.ts",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
@@ -20,7 +21,6 @@
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/os-shared-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

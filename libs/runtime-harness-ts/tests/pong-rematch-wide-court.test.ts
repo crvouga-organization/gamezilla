@@ -70,7 +70,7 @@ test('both wide courts reveal the same scoreless rematch with the assigned paddl
       gameId: 'previous-match',
       side: 'black',
       targetScore: 11,
-      courtHeight: 800,
+      court: { height: 800, radius: 10, faces: {left:92,right:1108}, ball:{x:600,y:400} },
       score: { left: 0, right: 0 },
     }
   );

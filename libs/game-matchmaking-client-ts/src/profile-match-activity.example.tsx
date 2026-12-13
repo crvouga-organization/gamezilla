@@ -1,3 +1,4 @@
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import {
   type MatchActivityState,
@@ -14,31 +15,31 @@ export const POPULATED_ACTIVITY: MatchActivityState = {
     recent: [
       {
         game: 'Chess',
-        motif: 'checkered',
+        gameId: games.chess,
         result: 'won',
         started: '2026-11-30T07:00:00Z',
       },
       {
         game: 'Connect Four',
-        motif: 'discs',
+        gameId: games.connectFour,
         result: 'draw',
         started: '2026-11-29T15:00:00Z',
       },
       {
         game: 'Battleship',
-        motif: 'fleet',
+        gameId: games.battleship,
         result: 'lost',
         started: '2026-11-28T13:00:00Z',
       },
       {
         game: 'Chess',
-        motif: 'checkered',
+        gameId: games.chess,
         result: 'lost',
         started: '2026-11-27T07:00:00Z',
       },
       {
         game: 'Connect Four',
-        motif: 'discs',
+        gameId: games.connectFour,
         result: 'won',
         started: '2026-11-26T13:00:00Z',
       },

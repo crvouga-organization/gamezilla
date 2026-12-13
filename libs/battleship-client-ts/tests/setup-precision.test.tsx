@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 
@@ -17,7 +18,7 @@ test('a phone opens on the whole board, as on a wide screen', () => {
   });
   try {
     renderBoard(() => (
-      <SurfaceStackProvider>
+      <TaskSession>
         <BattleshipSetupBoard
           setup=""
           side="white"
@@ -25,7 +26,7 @@ test('a phone opens on the whole board, as on a wide screen', () => {
           testId="setup"
           onChange={() => undefined}
         />
-      </SurfaceStackProvider>
+      </TaskSession>
     ));
     expect(byTestId('setup-grid').closest('[inert]')).toBeNull();
     expect(screen.queryByTestId('setup-cell-j10')).not.toBeNull();

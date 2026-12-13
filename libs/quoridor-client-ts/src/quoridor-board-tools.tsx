@@ -1,32 +1,25 @@
 import { t } from '@lingui/core/macro';
-import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import type { FocusTarget } from '@pkgs/ui-root-client-ts/focus';
 import {
-  ArrowLeftRightIcon,
-  ArrowUpDownIcon,
-  CheckIcon,
-  ChevronsRightIcon,
-  CompassIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  QuoridorInteraction,
+  type Square,
+  squareDescription,
+} from '@pkgs/quoridor-board-client-ts/position';
+import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
+import type {
+  ActionTask,
+  Continuation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { type QuoridorTool, quoridorBoundary } from './quoridor-board-cells';
 
-const TOOL_ICONS: Readonly<Record<string, IconComponent>> = {
-  move: CompassIcon,
-  'wall-h': ArrowLeftRightIcon,
-  'wall-v': ArrowUpDownIcon,
-  skip: ChevronsRightIcon,
-};
-
-function toolIconFor(action: GameFrameAction): IconComponent | undefined {
-  return action.icon !== undefined ? TOOL_ICONS[action.icon] : undefined;
+function taskFor(action: GameFrameAction): ActionTask {
+  if (action.intent === 'pass') return 'skip';
+  if (action.intent === 'take-control') return 'play';
+  return action.intent;
 }
 
 /** The same tools in every host, directly beside the working board. */
@@ -34,50 +27,45 @@ export function QuoridorBoardTools(props: {
   testId: string;
   actions: readonly GameFrameAction[];
   /** Held by whichever tool is pressed, so focus can return to the active tool. */
-  focusTarget?: FocusTarget | undefined;
+  continuation?: Continuation | undefined;
   lead?: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <StackHorizontal
-      gap="xs"
-      wrap
-      align="center"
-      dataSet={{ testid: `${props.testId}-tools`, 'quoridor-tools': 'true' }}
-    >
+    <QuoridorInteraction task="choices" testId={props.testId + '-tools'}>
       {props.lead}
       <For keyed={false} each={props.actions}>
         {(action) => (
           <Action
-            scope={action().emphasis === 'primary' ? 'choice' : 'item'}
-            purpose={
-              action().emphasis === 'primary' ? 'primary' : 'alternative'
-            }
-            label={action().id === 'mode-move' ? t`Move` : action().label}
+            scope={action().intent === 'pass' ? 'choice' : 'item'}
+            purpose={action().intent === 'pass' ? 'primary' : 'alternative'}
+            label={action().intent === 'move' ? t`Move` : action().label}
             name={action().label}
-            icon={toolIconFor(action())}
+            task={taskFor(action())}
             disabled={!action().enabled}
-            selected={action().pressed}
+            selected={action().selected}
             dataSet={{ testid: `${props.testId}-${action().id}` }}
-            focusTarget={action().pressed ? props.focusTarget : undefined}
+            continuation={action().selected ? props.continuation : undefined}
             run={action().run}
           />
         )}
       </For>
-    </StackHorizontal>
+    </QuoridorInteraction>
   );
 }
 
 export function quoridorTargetOptions(
   testId: string,
   tool: QuoridorTool,
-  cells: readonly CellGridCell[]
+  cells: readonly Square[]
 ) {
   return cells
     .filter((cell) => cell.enabled)
     .map((cell) => ({
       value: cell.id,
       label:
-        tool === 'move' ? cell.label : quoridorBoundary(`${cell.id}${tool}`),
+        tool === 'move'
+          ? squareDescription(cell)
+          : quoridorBoundary(`${cell.id}${tool}`),
       searchText: cell.id,
       dataSet: { testid: `${testId}-precise-${cell.id}` },
     }));
@@ -87,18 +75,14 @@ export function quoridorTargetOptions(
 export function QuoridorTargetPicker(props: {
   testId: string;
   tool: QuoridorTool;
-  cells: readonly CellGridCell[];
+  cells: readonly Square[];
   selected: string | null;
   onActivate: (cell: string) => void;
   onClose: () => void;
 }): JSX.Element {
   return (
-    <StackHorizontal
-      gap="xs"
-      align="center"
-      dataSet={{ 'quoridor-coordinates': 'true' }}
-    >
-      <StackVertical grow shrink>
+    <QuoridorInteraction task="target">
+      <Section purpose="field">
         <Selection
           purpose="coordinate"
           accessibleName={
@@ -124,15 +108,12 @@ export function QuoridorTargetPicker(props: {
           options={quoridorTargetOptions(props.testId, props.tool, props.cells)}
           change={props.onActivate}
         />
-      </StackVertical>
-      <Pressable
-        shape="round"
-        padding="md"
-        aria-label={t`Done`}
-        onPress={props.onClose}
-      >
-        <CheckIcon size="md" />
-      </Pressable>
-    </StackHorizontal>
+      </Section>
+      <Activate
+        intent="finish-coordinates"
+        name={t`Done`}
+        run={props.onClose}
+      />
+    </QuoridorInteraction>
   );
 }

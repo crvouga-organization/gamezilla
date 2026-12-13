@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { type JSX, render } from '@solidjs/web';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { render } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { createContext, useContext } from 'solid-js';
 
 const OuterContext = createContext<string>();
@@ -34,7 +36,7 @@ function createComposed() {
 
 function mountTree(element: () => JSX.Element): string {
   const host = document.createElement('div');
-  const dispose = render(element, host);
+  const dispose = render(element, { container: host }).unmount;
   try {
     return host.textContent;
   } finally {
@@ -47,7 +49,7 @@ test('composed Chrome and Session providers preserve outermost-first Solid conte
   function Reader(): JSX.Element {
     const outer = useContext(OuterContext);
     const inner = useContext(InnerContext);
-    return <span>{`${outer}|${inner}`}</span>;
+    return <Observation>{`${outer}|${inner}`}</Observation>;
   }
 
   expect(

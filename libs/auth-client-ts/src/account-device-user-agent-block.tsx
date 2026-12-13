@@ -1,4 +1,4 @@
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

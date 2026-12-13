@@ -4,7 +4,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type Alternative,
   Choice,
-} from '@pkgs/ui-root-client-ts/semantic-selection';
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import {
   NOTIFICATIONS_FILTER_ACTION_REQUIRED,

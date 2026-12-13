@@ -1,3 +1,4 @@
+import { gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -48,7 +49,7 @@ type Story = StoryObj<Args>;
 async function expectTileBoards(canvasElement: HTMLElement): Promise<void> {
   for (const game of SPACE_EXAMPLE_LAUNCHER_GAMES) {
     const tile = canvasElement.querySelector(
-      `[data-component="GameTile"][data-motif="${game.motif}"]`
+      `[data-component="GameTile"][data-motif="${gameMotif(game.key) ?? 'game'}"]`
     );
     await expect(tile).toHaveAttribute('aria-hidden', 'true');
     const board = tile?.querySelector('svg');

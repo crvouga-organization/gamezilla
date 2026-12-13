@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  WordTilesActionRow,
-  type WordTilesRowAction,
-} from '@libs/word-tiles-client-ts/word-tiles-action-row';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  type MoveChoice,
+  MoveChoices,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -12,10 +12,10 @@ afterEach(cleanup);
 test('rarer commands disclose, keep disabled semantics and restore focus without hiding the move', () => {
   const selected: string[] = [];
   const action = (
-    id: string,
+    id: MoveChoice['id'],
     label: string,
-    rest: Partial<WordTilesRowAction> = {}
-  ): WordTilesRowAction => ({
+    rest: Partial<MoveChoice> = {}
+  ): MoveChoice => ({
     id,
     label,
     testId: `tools-${id}`,
@@ -24,17 +24,17 @@ test('rarer commands disclose, keep disabled semantics and restore focus without
     ...rest,
   });
   const view = render(() => (
-    <ThemeProvider>
-      <WordTilesActionRow
+    <TaskContext scope="content">
+      <MoveChoices
         testId="tools"
         actions={[
-          action('submit', 'Play word', { emphasis: 'primary' }),
+          action('submit', 'Play word'),
           action('recall', 'Recall tiles'),
           action('undo', 'Undo', { disabled: true }),
           action('pass', 'Pass'),
         ]}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const more = view.getByTestId('tools-more');
   expect(view.queryByTestId('tools-recall')).toBeNull();

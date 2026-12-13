@@ -3,7 +3,8 @@ import { PuzzleMoveHistory } from '@libs/game-puzzle-client-ts/puzzle-move-histo
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountPlay, VIEW } from './puzzle-play-view-fixture';
 
@@ -37,7 +38,7 @@ test('the move list is named on its own row, over moves that wrap rather than cl
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <PuzzleMoveHistory
           plies={PLIES}
           selectedSolveIdx={3}
@@ -54,7 +55,7 @@ test('the move list is named on its own row, over moves that wrap rather than cl
             moveNumber: () => null,
           }}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const label = screen.getByTestId('chess-puzzle-moves-label');
@@ -83,7 +84,7 @@ test("the puzzle's steps are quiet at the latest move and plated while reviewing
     const time = createHarnessClock();
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <PuzzleMoveHistory
             plies={PLIES}
             selectedSolveIdx={canGoForward ? 2 : 3}
@@ -96,7 +97,7 @@ test("the puzzle's steps are quiet at the latest move and plated while reviewing
               moveNumber: () => null,
             }}
           />
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     const shown = !screen
@@ -113,7 +114,7 @@ function mountLine(awaiting: boolean): void {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
         <PuzzleMoveHistory
           plies={PLIES.slice(0, 1)}
           selectedSolveIdx={2}
@@ -131,7 +132,7 @@ function mountLine(awaiting: boolean): void {
             moveNumber: () => null,
           }}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }

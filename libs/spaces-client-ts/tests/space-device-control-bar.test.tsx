@@ -4,12 +4,10 @@ import { disconnectedGuests } from '@libs/spaces-client-ts/use-space-device-cont
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  SpaceSessionStatusProvider,
-  SpaceShell,
-  useSpaceSessionStatus,
-} from '@pkgs/space-ui-client-ts/space-shell';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { GameVisit, VisitSession } from '@pkgs/space-ui-client-ts/testing';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';
@@ -44,8 +42,8 @@ function renderGuestSession() {
   const [checking, setChecking] = createSignal(false);
   const [following, setFollowing] = createSignal(false);
   renderWithI18n(() => (
-    <ClockProvider {...time}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <SpaceControlSession
           runsRoom={false}
           hostName="Alice"
@@ -55,16 +53,11 @@ function renderGuestSession() {
           hostOffline={hostOffline()}
           onTakeControl={() => {}}
         >
-          <SpaceShell
-            spaceName="Game"
-            onMembers={() => {}}
-            onBack={() => {}}
-            onLeave={() => {}}
-          >
-            <button type="button">Move</button>
-          </SpaceShell>
+          <GameVisit members={() => {}} back={() => {}} leave={() => {}}>
+            <SampleAction>Move</SampleAction>
+          </GameVisit>
         </SpaceControlSession>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const disabled = () => screen.getByText('Move').closest('fieldset')?.disabled;
@@ -100,11 +93,11 @@ test('a board can read the session flags from an effect as control moves', () =>
           session.paused !== true
       );
     });
-    return <p>Court</p>;
+    return <Observation>Court</Observation>;
   }
   renderWithI18n(() => (
-    <ClockProvider {...time}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <SpaceControlSession
           online
           following={following()}
@@ -112,7 +105,7 @@ test('a board can read the session flags from an effect as control moves', () =>
         >
           <Court />
         </SpaceControlSession>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   flush();
@@ -201,8 +194,8 @@ test.each([390, 1440])(
     const [following, setFollowing] = createSignal(true);
     let claims = 0;
     renderWithI18n(() => (
-      <ClockProvider {...time}>
-        <ThemeProvider fixedLayout={{ width, height: 844 }}>
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext scope="content" viewport={{ width, height: 844 }}>
           <SpaceControlSession
             online={online()}
             following={following()}
@@ -210,11 +203,11 @@ test.each([390, 1440])(
               claims++;
             }}
           >
-            <SpaceShell spaceName="Game" onMembers={() => {}} onBack={() => {}}>
-              <button type="button">Move</button>
-            </SpaceShell>
+            <GameVisit members={() => {}} back={() => {}}>
+              <SampleAction>Move</SampleAction>
+            </GameVisit>
           </SpaceControlSession>
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     expect(
@@ -259,15 +252,15 @@ test('mirrored game status remains readable while game buttons are disabled', ()
   const time = createHarnessClock();
   const [following, setFollowing] = createSignal(true);
   renderWithI18n(() => (
-    <ClockProvider {...time}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SpaceSessionStatusProvider readOnly={following()} content={null}>
-          <SpaceShell spaceName="Game" onBack={() => {}}>
-            <p role="status">Alice has three points</p>
-            <button type="button">Make a move</button>
-          </SpaceShell>
-        </SpaceSessionStatusProvider>
-      </ThemeProvider>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <VisitSession access={following() ? 'mirror' : 'active'}>
+          <GameVisit back={() => {}}>
+            <Observation subject="result">Alice has three points</Observation>
+            <SampleAction>Make a move</SampleAction>
+          </GameVisit>
+        </VisitSession>
+      </TaskContext>
     </ClockProvider>
   ));
   expect(screen.getByRole('status').textContent).toBe('Alice has three points');
@@ -290,21 +283,20 @@ test('Back is disabled for a spectator instead of silently doing nothing', () =>
   const [following, setFollowing] = createSignal(true);
   let pressed = 0;
   renderWithI18n(() => (
-    <ClockProvider {...time}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SpaceSessionStatusProvider readOnly={following()} content={null}>
-          <SpaceShell
-            spaceName="Game"
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <VisitSession access={following() ? 'mirror' : 'active'}>
+          <GameVisit
             backLabel="Back to Connect Four"
             backDisabled={following()}
-            onBack={() => {
+            back={() => {
               pressed += 1;
             }}
           >
-            <p>Board</p>
-          </SpaceShell>
-        </SpaceSessionStatusProvider>
-      </ThemeProvider>
+            <Observation>Board</Observation>
+          </GameVisit>
+        </VisitSession>
+      </TaskContext>
     </ClockProvider>
   ));
   const back = () =>
@@ -324,8 +316,8 @@ test('the disconnected-guests notice can be closed, and a paused session keeps i
   const time = createHarnessClock();
   const [hostOffline, setHostOffline] = createSignal(false);
   renderWithI18n(() => (
-    <ClockProvider {...time}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <SpaceControlSession
           runsRoom
           online
@@ -334,11 +326,11 @@ test('the disconnected-guests notice can be closed, and a paused session keeps i
           offlineGuests="AgriculturalYak231"
           onTakeControl={() => {}}
         >
-          <SpaceShell spaceName="Game" onBack={() => {}}>
-            <button type="button">Move</button>
-          </SpaceShell>
+          <GameVisit back={() => {}}>
+            <SampleAction>Move</SampleAction>
+          </GameVisit>
         </SpaceControlSession>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   expect(screen.getByText(/Disconnected: AgriculturalYak231/)).toBeTruthy();
@@ -364,19 +356,19 @@ test.each([
     const time = createHarnessClock();
     const [checking, setChecking] = createSignal(true);
     renderWithI18n(() => (
-      <ClockProvider {...time}>
-        <ThemeProvider fixedLayout={{ width, height: 844 }}>
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext scope="content" viewport={{ width, height: 844 }}>
           <SpaceControlSession
             online={!checking()}
             following={following}
             checking={checking()}
             onTakeControl={() => {}}
           >
-            <SpaceShell spaceName="Game" onBack={() => {}}>
-              <button type="button">Move</button>
-            </SpaceShell>
+            <GameVisit back={() => {}}>
+              <SampleAction>Move</SampleAction>
+            </GameVisit>
           </SpaceControlSession>
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     flush();

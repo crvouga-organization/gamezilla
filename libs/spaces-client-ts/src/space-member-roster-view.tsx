@@ -1,15 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { resolveParticipantColor } from '@pkgs/collab-root-shared-ts/participant-color';
-import type { PresenceRosterRow } from '@pkgs/collab-ui-client-ts/presence-roster-list';
-import { PresenceRosterList } from '@pkgs/collab-ui-client-ts/presence-roster-list';
+import {
+  Presence,
+  type PresenceEntry,
+} from '@pkgs/collab-ui-client-ts/presence';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { HostStatus } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { SessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -28,6 +28,7 @@ export type SpaceMemberRow = SpacePresenceFace & {
 
 export type SpaceMemberRosterViewProps = {
   /** Connected people, in roster order. */
+  readonly participants?: readonly string[] | undefined;
   readonly members: readonly SpaceMemberRow[];
   /** Opens Share, right under the empty list's invitation. */
   readonly onShare?: (() => void) | undefined;
@@ -47,9 +48,9 @@ function SpaceMemberBadges(props: {
       ? props.member.person
       : null;
   return (
-    <StackHorizontal align="center" gap="xs">
+    <Section purpose="attribute">
       <Show when={props.member.isHost}>
-        <HostStatus />
+        <SessionStatus state="host" />
       </Show>
       <Show when={removable()} keyed>
         {(person) => (
@@ -62,7 +63,7 @@ function SpaceMemberBadges(props: {
           />
         )}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -157,12 +158,12 @@ function rosterRow(
   you: string,
   unnamed: string,
   onRemove?: ((person: SpacePerson) => void) | undefined
-): PresenceRosterRow {
+): PresenceEntry {
   const id = member.actor.id;
   return {
     client: member.actor,
     title: (
-      <StackVertical gap="xs" grow>
+      <Section purpose="summary">
         {member.isYou ? (
           you
         ) : member.person === null ? (
@@ -175,14 +176,12 @@ function rosterRow(
           />
         )}
         <MemberPresence member={member} />
-      </StackVertical>
+      </Section>
     ),
-    isYou: member.isYou,
-    isThisTab: member.devices?.here ?? false,
-    offline: member.devices === null,
-    idle: member.idle,
-    badges: <SpaceMemberBadges member={member} onRemove={onRemove} />,
-    dataSet: { testid: Handles.spaceMemberRow(id) },
+    state:
+      member.devices === null ? 'absent' : member.idle ? 'idle' : 'present',
+    details: <SpaceMemberBadges member={member} onRemove={onRemove} />,
+    testId: Handles.spaceMemberRow(id),
   };
 }
 
@@ -207,7 +206,7 @@ export function SpaceMemberRosterView(
         fallback={
           <Empty
             scope="section"
-            icon={FriendsArt}
+            subject="friends"
             title={
               props.onShare ? (
                 <Trans>No one else is here yet</Trans>
@@ -230,13 +229,12 @@ export function SpaceMemberRosterView(
           />
         }
       >
-        <PresenceRosterList
+        <Presence
+          purpose="directory"
           rows={rows()}
-          colorForParticipant={(id) =>
-            (find(id)?.color ?? resolveParticipantColor(id)).css
-          }
-          renderAvatar={(actor, size) => (
-            <SpacePersonAvatar person={personOf(actor)} size={size} />
+          participants={props.participants}
+          portrait={(actor) => (
+            <SpacePersonAvatar person={personOf(actor)} purpose="roster" />
           )}
         />
       </Show>

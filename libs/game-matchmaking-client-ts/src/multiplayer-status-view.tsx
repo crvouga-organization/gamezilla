@@ -1,11 +1,10 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MatchmakingArt } from '@pkgs/ui-root-client-ts/illustration';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Empty,
   type EmptyStateAction,
   Loading,
-} from '@pkgs/ui-root-client-ts/semantic-state';
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
@@ -33,7 +32,7 @@ function DeniedWithWayBack(props: {
     <Empty
       announce
       scope="section"
-      icon={props.denial.icon}
+      subject={props.denial.subject}
       title={props.denial.title}
       body={props.denial.body}
       action={forward() ?? back()}
@@ -59,7 +58,13 @@ export function MultiplayerStatusView(
   }
 ): JSX.Element {
   return (
-    <MultiplayerMenuPlace {...props} title={props.title}>
+    <MultiplayerMenuPlace
+      stage={props.stage}
+      clock={props.clock}
+      target={props.target}
+      notices={props.notices}
+      title={props.title}
+    >
       <Switch>
         <Match when={props.stage === 'denied' ? props.denial : undefined}>
           {(denial) => (
@@ -74,7 +79,7 @@ export function MultiplayerStatusView(
           <Empty
             announce
             scope="section"
-            icon={MatchmakingArt}
+            subject="matchmaking"
             title={<Trans>No game to watch here</Trans>}
             body={
               <Trans>

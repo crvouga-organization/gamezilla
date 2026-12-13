@@ -62,6 +62,9 @@
   }
   .seat[data-player="true"][data-position="left"] .facts,
   .seat[data-player="true"][data-position="right"] .facts {
+    flex-flow: column nowrap;
+    width: 100%;
+    align-items: stretch;
     line-height: calc(var(--ui-leading-xs) - 2 * var(--ui-space-hairline));
   }
   .seat[data-player="true"][data-position="top"],

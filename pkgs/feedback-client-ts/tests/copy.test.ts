@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 import {
   attachmentsText,
   type BugReportNotice,
-  CONTEXT_MENU,
   DEBUG_INFO_NOTE,
   DROP,
   FORM,
@@ -10,6 +9,7 @@ import {
   screenshotsText,
   waitingText,
 } from '@pkgs/feedback-client-ts/copy';
+import { SUBJECT_FEEDBACK } from '@pkgs/feedback-shared-ts/bug-report';
 
 const NOTICES: readonly BugReportNotice[] = [
   'describe',
@@ -28,12 +28,12 @@ const NOTICES: readonly BugReportNotice[] = [
 test('the app offers feedback, never only a bug report', () => {
   expect(FORM.title).toBe('Send feedback');
   expect(FORM.send).toBe('Send feedback');
-  expect(CONTEXT_MENU.reportBug).toBe('Send feedback about this');
+  expect(SUBJECT_FEEDBACK).toBe('Send feedback about this');
   const said = [
     ...Object.values(FORM),
     ...Object.values(DROP),
     DEBUG_INFO_NOTE,
-    CONTEXT_MENU.reportBug,
+    SUBJECT_FEEDBACK,
     ...NOTICES.map(noticeText),
     ...[1, 2].flatMap((count) => [
       waitingText(count),

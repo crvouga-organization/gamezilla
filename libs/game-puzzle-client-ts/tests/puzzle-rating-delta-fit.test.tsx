@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { PuzzleRatingDelta } from '@libs/game-puzzle-client-ts/puzzle-rating-delta';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -9,7 +10,7 @@ afterEach(cleanup);
 // regression: result-rating-row-pushes-puzzle-pill-off-screen
 test('a repeat attempt keeps its rating line shrinkable so the puzzle rating beside it stays on screen', () => {
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 757 }}>
       <PuzzleRatingDelta
         ratingBefore={1560}
         ratingAfter={1560}
@@ -19,7 +20,7 @@ test('a repeat attempt keeps its rating line shrinkable so the puzzle rating bes
         provisional={false}
         failed
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const delta = screen.getByTestId('chess-puzzle-summary-delta');
   expect(delta.textContent).toBe('Unrated · already played');

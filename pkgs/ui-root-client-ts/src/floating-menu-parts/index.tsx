@@ -1,8 +1,8 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Separator } from '@ui-sdk/solid/separator';
-import { Show } from 'solid-js';
+import { dynamicComponent, Show } from 'solid-js';
 import type {
   FloatingMenuHeaderSpec,
   FloatingMenuItemRow,
@@ -114,7 +114,7 @@ export function FloatingMenuItem(props: {
   row: FloatingMenuItemRow;
   onSelect: (row: FloatingMenuItemRow) => void;
 }): JSX.Element {
-  const RowIcon = dynamic(() => props.row.icon);
+  const RowIcon = dynamicComponent(() => props.row.icon);
   return (
     <SdkButton
       role="menuitem"

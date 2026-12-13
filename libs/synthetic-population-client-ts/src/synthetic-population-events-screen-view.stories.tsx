@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { EVENTS } from './synthetic-population.example';
@@ -63,7 +62,7 @@ export const Denied: Story = {
   args: {
     events: undefined,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: { testid: 'synthetic-population-denied', reason: 'not_granted' },
     },

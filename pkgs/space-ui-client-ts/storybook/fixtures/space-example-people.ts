@@ -38,13 +38,11 @@ export function spaceExamplePeople(
 ): readonly SpacePerson[] {
   const viewer = spaceExampleViewerId(options.role);
   const people: SpacePerson[] = [
-    { id: 'bob', kind: 'person', name: 'bob', initials: 'B', tintKey: 'bob' },
+    { id: 'bob', kind: 'person', name: 'bob' },
     {
       id: 'you',
       kind: 'person',
       name: 'ana',
-      initials: 'A',
-      tintKey: 'ana',
       muted: options.muted,
     },
   ];

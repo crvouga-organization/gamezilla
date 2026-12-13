@@ -1,9 +1,12 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
@@ -14,7 +17,7 @@ export function EmailSignInForm(props: {
   form: EmailSignInFormState;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Switch>
         <Match when={props.form.step() === 'address'}>
           <EmailAddressStep form={props.form} />
@@ -23,7 +26,7 @@ export function EmailSignInForm(props: {
           <EmailLinkStep form={props.form} />
         </Match>
       </Switch>
-    </StackVertical>
+    </Section>
   );
 }
 

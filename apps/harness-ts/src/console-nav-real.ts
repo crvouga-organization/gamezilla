@@ -21,8 +21,3 @@ export function subscribeConsoleNavPopState(onPop: () => void): () => void {
   window.addEventListener('popstate', onPop);
   return () => window.removeEventListener('popstate', onPop);
 }
-
-export function releaseConsoleFocus(): void {
-  const active = document.activeElement;
-  if (active instanceof HTMLElement) active.blur();
-}

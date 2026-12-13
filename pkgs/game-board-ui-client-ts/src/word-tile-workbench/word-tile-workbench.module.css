@@ -198,9 +198,7 @@
   );
   --word-tile-fitted-margin: auto;
 }
-.layout[data-fill="true"][data-layout="stacked"]
-  .board
-  [data-testid$="-square-details"] {
+.layout[data-fill="true"][data-layout="stacked"] .board [data-square-details] {
   padding-inline: var(--ui-space-4);
 }
 .layout[data-fill="true"][data-layout="wide"] {

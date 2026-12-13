@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { AppStage } from '@pkgs/ui-devtools-client-ts/app-stage';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal, flush } from 'solid-js';
+import { AppStage } from '../src/app-stage/index';
 import { renderUi } from './render';
 
 function mount(start = 'alice') {

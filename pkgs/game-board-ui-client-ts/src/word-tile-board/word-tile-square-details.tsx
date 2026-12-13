@@ -16,7 +16,11 @@ export function WordTileSquareDetails(props: {
   detail?: string | undefined;
 }): JSX.Element {
   return (
-    <P variant="caption" testId={`${props.testId}-square-details`}>
+    <P
+      variant="caption"
+      dataSet={{ 'square-details': 'true' }}
+      testId={`${props.testId}-square-details`}
+    >
       <Show when={props.detail} fallback={props.label}>
         {(detail) => (
           <>

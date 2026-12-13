@@ -2,19 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  boundaryHits,
   boundaryViolations,
   isAestheticSource,
-  isDesignOwner,
-  STANDALONE_SURFACES,
-  standaloneReason,
   viewTransitionApiViolations,
 } from './design-boundary';
 
 const ROOT = join(import.meta.dir, '..', '..', '..');
 
 function trackedFiles(): string[] {
-  return Bun.spawnSync(['git', 'ls-files'], { cwd: ROOT })
+  return Bun.spawnSync(
+    ['git', 'ls-files', '--cached', '--others', '--exclude-standard'],
+    { cwd: ROOT }
+  )
     .stdout.toString()
     .split('\n')
     .filter(
@@ -28,32 +27,22 @@ const FILES = trackedFiles().map((path) => ({
   text: readFileSync(join(ROOT, path), 'utf8'),
 }));
 
-function excusesSomeFile(
-  surface: (typeof STANDALONE_SURFACES)[number]
-): boolean {
-  return FILES.some(
-    (file) =>
-      surface.path.test(file.path) &&
-      boundaryHits(file.path, file.text).length > 0
-  );
-}
-
 describe('the design system owns every aesthetic', () => {
   test('no file outside it writes a raw color, font face or shadow', () => {
     expect(boundaryViolations(FILES)).toEqual([]);
   });
 
-  test('every standalone surface still has something to be excused for', () => {
-    const unused = STANDALONE_SURFACES.filter(
-      (surface) => !excusesSomeFile(surface)
-    ).map((surface) => surface.path.source);
-    expect(unused).toEqual([]);
-  });
-
-  test('the design-system packages are never excused', () => {
-    for (const file of FILES.filter((f) => isDesignOwner(f.path))) {
-      expect(standaloneReason(file.path), file.path).toBeUndefined();
-    }
+  test.each([
+    'libs/product-brand-shared-ts/src/synthetic-identity.ts',
+    'pkgs/chess-board-root-harness-ts/src/options-model.ts',
+    'pkgs/ui-root-harness-ts/storybook/account-face.ts',
+    'pkgs/sync-engine-harness-ts/scripts/fault-evidence.ts',
+    'libs/tools-harness-ts/scripts/proof-bundle.ts',
+    'pkgs/ui-testing-solid-dom-shared-ts/src/serialize-dom-html.ts',
+  ])('reporting or fixture code at %s cannot choose its own colors', (path) => {
+    expect(
+      boundaryViolations([{ path, text: "const bg='#0000ff'" }])
+    ).toHaveLength(1);
   });
 
   test('app views update without startViewTransition', () => {

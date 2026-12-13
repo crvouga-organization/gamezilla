@@ -1,26 +1,11 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/ui-sound-theme';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
+import { createFeedbackReader } from '@pkgs/design-system-client-ts/feedback-evidence';
 import { actorUi, scenarioAction } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { openSettings } from './shell-actions';
 import { soundSourceKey } from './sound-source';
 
-const ASSET_URLS: Readonly<Record<string, string>> = soundAssetUrls;
-
-function cuesBySource(): ReadonlyMap<string, readonly UiCue[]> {
-  const bySource = new Map<string, UiCue[]>();
-  for (const cue of UI_CUES) {
-    const key = soundSourceKey(ASSET_URLS[UI_SOUND_THEME[cue]] ?? '');
-    bySource.set(key, [...(bySource.get(key) ?? []), cue]);
-  }
-  return bySource;
-}
-
-const CUES_OF_SOURCE = cuesBySource();
-
+const heard = createFeedbackReader(soundSourceKey);
 const soundBoundaries = new WeakMap<object, number>();
 
 function actorHandle(s: ProductHarness, actor: string) {
@@ -52,13 +37,9 @@ export async function soundsPlayedSinceBoundary(
 export async function cuesHeardSinceBoundary(
   s: ProductHarness,
   actor: string
-): Promise<readonly UiCue[]> {
+): Promise<readonly string[]> {
   const played = await soundsPlayedSinceBoundary(s, actor);
-  return played.flatMap((source) =>
-    typeof source === 'string'
-      ? (CUES_OF_SOURCE.get(soundSourceKey(source)) ?? [])
-      : []
-  );
+  return heard(played);
 }
 
 export async function readSoundsOn(s: ProductHarness, actor: string) {

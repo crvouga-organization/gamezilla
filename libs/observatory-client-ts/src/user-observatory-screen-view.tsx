@@ -1,11 +1,13 @@
 import { ADMINISTRATION_PATH } from '@libs/observatory-shared-ts/observatory-routes';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { AutomationArt, StatsArt } from '@pkgs/ui-root-client-ts/illustration';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ObservatoryDenial } from './observatory-denial';
@@ -20,39 +22,42 @@ export type UserObservatoryScreenViewProps = {
   readonly onOpenSyntheticUsers: () => void;
 };
 
-function UserObservatoryLinks(
-  props: UserObservatoryScreenViewProps
-): JSX.Element {
+function UserObservatoryLinks(props: {
+  readonly administration: UserObservatoryScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuScreen
-      screenId="user-observatory"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="user-observatory"
+      trail={[
         { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
         { name: <Trans>User Observatory</Trans> },
       ]}
     >
-      <MenuSection title={<Trans>Using the app</Trans>}>
-        <MenuRow
-          leading={<StatsArt />}
+      <Collection scope="topic" title={<Trans>Using the app</Trans>}>
+        <Entry
+          behavior="open"
+          identity={<Subject subject="stats" />}
           title={t`Online now`}
-          caption={t`Everyone using the app now, people and Synthetic Users, and watching them live`}
-          onClick={() => props.onOpenOnlineNow()}
+          description={t`Everyone using the app now, people and Synthetic Users, and watching them live`}
+          run={() => props.administration.onOpenOnlineNow()}
           dataSet={{ testid: 'observatory-online-now' }}
         />
-      </MenuSection>
-      <Show when={props.canOpenSyntheticUsers}>
-        <MenuSection title={<Trans>Synthetic Population</Trans>}>
-          <MenuRow
-            leading={<AutomationArt />}
+      </Collection>
+      <Show when={props.administration.canOpenSyntheticUsers}>
+        <Collection scope="topic" title={<Trans>Synthetic Population</Trans>}>
+          <Entry
+            behavior="open"
+            identity={<Subject subject="automation" />}
             title={t`Synthetic Population`}
-            caption={t`The Synthetic Users, their workers, events and the desired synthetic population`}
-            onClick={() => props.onOpenSyntheticUsers()}
+            description={t`The Synthetic Users, their workers, events and the desired synthetic population`}
+            run={() => props.administration.onOpenSyntheticUsers()}
             dataSet={{ testid: 'observatory-synthetic-users' }}
           />
-        </MenuSection>
+        </Collection>
       </Show>
-    </MenuScreen>
+    </Page>
   );
 }
 
@@ -67,7 +72,10 @@ export function UserObservatoryScreenView(
   props: UserObservatoryScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<UserObservatoryLinks {...props} />}>
+    <Show
+      when={props.denial}
+      fallback={<UserObservatoryLinks administration={props} />}
+    >
       {(denial) => <ObservatoryDenial denial={denial()} />}
     </Show>
   );

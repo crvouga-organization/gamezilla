@@ -36,6 +36,8 @@ export async function requestPuzzleStart(
       const stage = await ui
         .get(Handles.chessPuzzleSetup)
         .attribute('data-stage');
+      if (stage === 'offline')
+        return (await start.isVisible()) ? 'defer' : 'done';
       if (stage !== null && stage !== 'ready' && stage !== 'loading')
         return 'done';
       return (await start.isVisible()) &&
@@ -47,7 +49,7 @@ export async function requestPuzzleStart(
   );
   if (ready === 'done') return false;
   await start.tap({ timeoutMs: WAIT_MS });
-  return true;
+  return ready === 'ready';
 }
 
 export async function startPuzzles(

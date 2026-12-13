@@ -2,9 +2,10 @@ import { expect, test } from 'bun:test';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
+  FeedbackRecorder,
   type UiCue,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { flush } from 'solid-js';
 import { renderBoard } from './render';
 
@@ -27,7 +28,9 @@ function passingTable(listen: boolean) {
   );
   const view = renderBoard(() =>
     listen ? (
-      <UiCueProvider value={(cue) => heard.push(cue)}>{board()}</UiCueProvider>
+      <FeedbackRecorder record={(cue) => heard.push(cue)}>
+        {board()}
+      </FeedbackRecorder>
     ) : (
       board()
     )

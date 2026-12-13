@@ -1,28 +1,29 @@
-import { type UserWritten } from '@libs/moderation-shared-ts/user-written';
+import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { SquarePenIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SettingsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Layer } from '@pkgs/ui-root-client-ts/layer';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
 
+import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  Stack,
-  StackHorizontal,
-  StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  EditPortrait,
+  Profile,
+} from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Alert,
+  Alerts,
+  Failure,
+  Loading,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -87,7 +88,7 @@ function ProfileName(
   props: Pick<ProfileScreenViewProps, 'status' | 'identity'>
 ): JSX.Element {
   return (
-    <StackVertical minHeight="control" justify="center">
+    <Section purpose="resultNotice">
       <Show
         when={props.status !== 'loading'}
         fallback={<Loading scope="identity" />}
@@ -98,13 +99,13 @@ function ProfileName(
               profileId={identity().profileId}
               username={identity().username}
               isBot={identity().isBot}
-              dataSet={{ testid: Handles.profileDisplayUsername }}
+              testId={Handles.profileDisplayUsername}
               purpose="profile"
             />
           )}
         </Show>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -158,10 +159,6 @@ function StandInNoticeView(props: { readonly alias: string }): JSX.Element {
   );
 }
 
-const EDIT_BADGE_ICON_SIZE = 'sm';
-
-const AVATAR_SIZE = 'xl';
-
 function useJoinedLabel(joinedAt: () => string | null): () => string | null {
   const { i18n } = useLingui();
   return () => {
@@ -182,23 +179,24 @@ function ProfileFriendsFact(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const fact = () => (
-    <StackHorizontal align="center" gap="xs">
+    <Section purpose="attribute">
       <Narrative purpose="annotation">
         <Trans>Friends</Trans>
       </Narrative>
       {props.count}
-    </StackHorizontal>
+    </Section>
   );
   return (
     <Show when={props.onOpenFriends} fallback={fact()}>
       {(open) => (
-        <Pressable
-          onPress={open()}
-          aria-label={t`All friends`}
+        <Activate
+          intent="browse-friends"
+          run={open()}
+          name={t`All friends`}
           testId={Handles.profileFriendsStats}
         >
           {fact()}
-        </Pressable>
+        </Activate>
       )}
     </Show>
   );
@@ -212,13 +210,7 @@ function ProfileFacts(props: {
   const joined = useJoinedLabel(() => props.joinedAt);
   return (
     <Show when={props.friendsCount !== undefined || joined() !== null}>
-      <Stack
-        direction={{ base: 'vertical', md: 'horizontal' }}
-        wrap
-        align="baseline"
-        gap={{ base: 'xs', md: 'md' }}
-        testId={Handles.profileFacts}
-      >
+      <Section purpose="biography" testId={Handles.profileFacts}>
         <Show when={props.friendsCount !== undefined}>
           <ProfileFriendsFact
             count={props.friendsCount}
@@ -232,7 +224,7 @@ function ProfileFacts(props: {
             </Narrative>
           )}
         </Show>
-      </Stack>
+      </Section>
     </Show>
   );
 }
@@ -242,28 +234,19 @@ function ProfileAvatarButton(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <Pressable
-      onPress={() => props.onChangeAvatar()}
-      shape="round"
-      aria-label={t`Change avatar`}
+    <EditPortrait
+      name={t`Change avatar`}
+      onChange={() => props.onChangeAvatar()}
       testId="profile-change-avatar"
     >
-      <StackVertical>
-        <ProfileAvatarFigure>
-          <DeviceAvatar
-            avatarConfig={props.identity?.avatarConfig ?? null}
-            seedFallback={props.identity?.profileId ?? 'pending'}
-            size={AVATAR_SIZE}
-            vividBackdrop={false}
-          />
-        </ProfileAvatarFigure>
-        <Layer inset="parent" align="end" justify="end" passThrough aria-hidden>
-          <Surface kind="frame" padding="xs">
-            <SquarePenIcon size={EDIT_BADGE_ICON_SIZE} />
-          </Surface>
-        </Layer>
-      </StackVertical>
-    </Pressable>
+      <ProfileAvatarFigure>
+        <DeviceAvatar
+          avatarConfig={props.identity?.avatarConfig ?? null}
+          seedFallback={props.identity?.profileId ?? 'pending'}
+          purpose="profile"
+        />
+      </ProfileAvatarFigure>
+    </EditPortrait>
   );
 }
 
@@ -295,7 +278,7 @@ function ProfileIdentityActions(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackHorizontal width="full" wrap gap="sm">
+    <Section purpose="profileActions">
       <Action
         scope="turn"
         purpose="alternative"
@@ -321,7 +304,7 @@ function ProfileIdentityActions(
           dataSet={{ testid: 'profile-share' }}
         />
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -335,27 +318,33 @@ function ProfileRail(
   return (
     <>
       {props.leaderboard}
-      <MenuSection title={<Trans>People and settings</Trans>}>
+      <Collection scope="topic" title={<Trans>People and settings</Trans>}>
         {props.friendsStats}
         {props.friendsActions}
-        <MenuRow
+        <Entry
+          behavior="open"
           title={t`Settings`}
-          caption={t`Account, sound and more`}
-          leading={<SettingsArt />}
-          onClick={props.onOpenSettings}
+          description={t`Account, sound and more`}
+          identity={<Subject subject="settings" />}
+          run={props.onOpenSettings}
         />
-      </MenuSection>
+      </Collection>
     </>
   );
 }
 
-function ProfileScreenRail(props: ProfileScreenViewProps): JSX.Element {
+function ProfileScreenRail(props: {
+  readonly profile: Pick<
+    ProfileScreenViewProps,
+    'leaderboard' | 'friendsStats' | 'friendsActions' | 'onOpenSettings'
+  >;
+}): JSX.Element {
   return (
     <ProfileRail
-      leaderboard={props.leaderboard}
-      friendsStats={props.friendsStats}
-      friendsActions={props.friendsActions}
-      onOpenSettings={props.onOpenSettings}
+      leaderboard={props.profile.leaderboard}
+      friendsStats={props.profile.friendsStats}
+      friendsActions={props.profile.friendsActions}
+      onOpenSettings={props.profile.onOpenSettings}
     />
   );
 }
@@ -373,79 +362,94 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
         <Show
           when={status !== 'loading'}
           fallback={
-            <ContentScreen
-              screenId="profile"
-              breadcrumbs={[{ name: <Trans>Profile</Trans> }]}
-              width="list"
+            <Page
+              purpose="profile"
+              route="profile"
+              trail={[{ name: <Trans>Profile</Trans> }]}
             >
               <Loading scope="section" />
-            </ContentScreen>
+            </Page>
           }
         >
-          <LoadedProfile {...props} />
+          <LoadedProfile profile={props} />
         </Show>
       )}
     </Show>
   );
 }
 
-function LoadedProfile(props: ProfileScreenViewProps): JSX.Element {
+function ProfileDetails(props: {
+  readonly profile: ProfileScreenViewProps;
+}): JSX.Element {
   return (
-    <ProfileScreenLayout
-      screenId="profile"
-      breadcrumbs={[{ name: <Trans>Profile</Trans> }]}
-      avatar={
+    <>
+      {' '}
+      <ProfileNotices
+        status={props.profile.status}
+        standInName={props.profile.standInName}
+        usernameChange={props.profile.usernameChange}
+        notice={props.profile.notice}
+        onRetry={props.profile.onRetry}
+        onChooseUsername={props.profile.onChooseUsername}
+      />
+      <Show when={props.profile.status !== 'loading'}>
+        <ProfileBioMetaView
+          view={props.profile.profileView ?? null}
+          hideFriendsCount={props.profile.friendsCount !== undefined}
+          onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}
+        />
+      </Show>
+    </>
+  );
+}
+
+function LoadedProfile(props: {
+  readonly profile: ProfileScreenViewProps;
+}): JSX.Element {
+  return (
+    <Profile
+      subject="self"
+      route="profile"
+      trail={[{ name: <Trans>Profile</Trans> }]}
+      portrait={
         <ProfileAvatarButton
-          identity={props.identity}
-          onChangeAvatar={props.onChangeAvatar}
+          identity={props.profile.identity}
+          onChangeAvatar={props.profile.onChangeAvatar}
         />
       }
       identity={
         <ProfileIdentityWords
-          status={props.status}
-          identity={props.identity}
-          friendsCount={props.friendsCount}
+          status={props.profile.status}
+          identity={props.profile.identity}
+          friendsCount={props.profile.friendsCount}
           onOpenFriends={
-            props.tabsContent === undefined ? undefined : props.onOpenFriends
+            props.profile.tabsContent === undefined
+              ? undefined
+              : props.profile.onOpenFriends
           }
-          profileView={props.profileView}
+          profileView={props.profile.profileView}
         />
       }
-      identityActions={
+      actions={
         <ProfileIdentityActions
-          onEditProfile={props.onEditProfile}
-          onOpenPrivacy={props.onOpenPrivacy}
-          onShareProfile={props.onShareProfile}
+          onEditProfile={props.profile.onEditProfile}
+          onOpenPrivacy={props.profile.onOpenPrivacy}
+          onShareProfile={props.profile.onShareProfile}
         />
       }
-      identityBanner
-      rail={
-        props.tabsContent === undefined ? (
-          <ProfileScreenRail {...props} />
+      related={
+        props.profile.tabsContent === undefined ? (
+          <ProfileScreenRail profile={props.profile} />
         ) : undefined
       }
     >
-      <ProfileNotices
-        status={props.status}
-        standInName={props.standInName}
-        usernameChange={props.usernameChange}
-        notice={props.notice}
-        onRetry={props.onRetry}
-        onChooseUsername={props.onChooseUsername}
-      />
-      <Show when={props.status !== 'loading'}>
-        <ProfileBioMetaView
-          view={props.profileView ?? null}
-          hideFriendsCount={props.friendsCount !== undefined}
-          onSelectTab={(tab) => props.onSelectTab?.(tab)}
-        />
-      </Show>
-      {props.tabsContent ?? (
+      <ProfileDetails profile={props.profile} />
+      {props.profile.tabsContent ?? (
         <>
-          {props.matchActivity}
-          {props.friendsPlaying}
+          {props.profile.matchActivity}
+          {props.profile.friendsPlaying}
         </>
       )}
-    </ProfileScreenLayout>
+    </Profile>
   );
 }

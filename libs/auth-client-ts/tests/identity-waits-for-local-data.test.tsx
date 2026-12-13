@@ -19,6 +19,7 @@ import type {
   WatchSubscription,
 } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { authClientPortDouble } from './auth-client-port-double';
@@ -76,11 +77,13 @@ function Probe() {
   const email = useSessionAccountEmail();
   return (
     <>
-      <p data-testid="sign-in">
+      <Observation testId="sign-in">
         {signIn() === null ? 'deciding' : String(signIn())}
-      </p>
-      <p data-testid="user-loading">{String(user.isLoading)}</p>
-      <p data-testid="email-loading">{String(email.isLoading())}</p>
+      </Observation>
+      <Observation testId="user-loading">{String(user.isLoading)}</Observation>
+      <Observation testId="email-loading">
+        {String(email.isLoading())}
+      </Observation>
     </>
   );
 }

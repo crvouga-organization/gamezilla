@@ -231,7 +231,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/game-session-client-ts": {
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -293,7 +293,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/light-cycles-client-ts": {
-    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
   "libs/light-cycles-harness-ts": {
@@ -338,7 +337,6 @@
   "libs/observatory-client-ts": {
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/observatory-harness-ts": {
@@ -349,12 +347,10 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/observatory-shared-ts": {
-    "SRP-MOD-EXPORTS": 2,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-EXPORTS": 2
   },
   "libs/permissions-client-ts": {
-    "SRP-PKG-DEPS": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
+    "SRP-PKG-DEPS": 1
   },
   "libs/permissions-harness-ts": {
     "SRP-PKG-DEPS": 1
@@ -365,7 +361,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/pong-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1
   },
   "libs/pong-harness-ts": {
@@ -446,7 +441,7 @@
   },
   "libs/spaces-client-ts": {
     "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 2,
+    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -613,8 +608,7 @@
     "SRP-MOD-EXPORTS": 2,
     "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
-    "SRP-PKG-PREFIX-CLUSTER": 1
+    "SRP-PKG-FILES": 1
   },
   "pkgs/feedback-harness-ts": {
     "SRP-MOD-EXPORTS": 1
@@ -734,9 +728,6 @@
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1
   },
-  "pkgs/sokoban-board-client-ts": {
-    "SRP-PKG-COHESION": 1
-  },
   "pkgs/sounds-client-ts": {
     "SRP-MOD-EXPORTS": 1
   },
@@ -845,7 +836,7 @@
   },
   "pkgs/ui-root-shared-ts": {
     "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1

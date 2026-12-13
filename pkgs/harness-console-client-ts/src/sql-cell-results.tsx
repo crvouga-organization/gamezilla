@@ -1,23 +1,22 @@
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { DataTable } from '@pkgs/ui-devtools-client-ts/data-table';
-import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
-import type { DataTableColumn } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Inspection } from '@pkgs/ui-devtools-client-ts/inspector';
+import { Options } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { writeClipboard } from './copy-to-clipboard';
 import type { SqlStatementResult } from './run-sql-cell';
 import { formatProductHarnessDbCell } from './sql-schema-query';
 
 export function SqlCellResults(props: {
   readonly results: () => readonly SqlStatementResult[];
-  readonly durationMs: () => number;
+  readonly elapsedMs: () => number;
   readonly error: () => string | null;
 }): JSX.Element {
   const [collapsed, setCollapsed] = createSignal(false);
@@ -25,24 +24,23 @@ export function SqlCellResults(props: {
     <Show
       when={props.error() == null}
       fallback={
-        <StackVertical paddingX="sm" paddingBottom="sm">
+        <Section purpose="query">
           <Alert severity="error">{props.error()}</Alert>
-        </StackVertical>
+        </Section>
       }
     >
       <Show when={props.results().length > 0}>
-        <StackVertical gap="xs">
-          <Divider />
+        <Supplementary subject="results">
           <ResultsHeader
             results={props.results}
-            durationMs={props.durationMs}
+            elapsedMs={props.elapsedMs}
             collapsed={collapsed}
             onToggle={() => setCollapsed((v) => !v)}
           />
           <Show when={!collapsed()}>
             <ResultsList results={props.results} />
           </Show>
-        </StackVertical>
+        </Supplementary>
       </Show>
     </Show>
   );
@@ -50,44 +48,43 @@ export function SqlCellResults(props: {
 
 function ResultsHeader(props: {
   readonly results: () => readonly SqlStatementResult[];
-  readonly durationMs: () => number;
+  readonly elapsedMs: () => number;
   readonly collapsed: () => boolean;
   readonly onToggle: () => void;
 }): JSX.Element {
-  const status = () => summarize(props.results(), props.durationMs());
+  const status = () => summarize(props.results(), props.elapsedMs());
   return (
-    <StackHorizontal align="center" gap="xs" paddingX="sm">
-      <StackHorizontal grow>
+    <Section purpose="queryActions">
+      <Section purpose="propertyName">
         <Narrative purpose="measurement">{status()}</Narrative>
-      </StackHorizontal>
-      <OverflowMenuButton
-        size="xs"
-        header={{ title: 'Results' }}
-        aria-label={asLocalized('Result actions')}
+      </Section>
+      <Options
+        scope="notebook"
+        subject="Results"
+        name={asLocalized('Result actions')}
         actions={[
           {
-            id: 'toggle',
+            task: 'toggle',
             label: props.collapsed() ? 'Expand results' : 'Collapse results',
-            onClick: props.onToggle,
-            endsGroup: true,
+            run: props.onToggle,
           },
           {
-            id: 'json',
+            task: 'json',
             label: 'Copy as JSON',
-            onClick: () => {
+            run: () => {
               void writeClipboard(JSON.stringify(props.results(), null, 2));
             },
           },
           {
-            id: 'csv',
+            task: 'csv',
             label: 'Copy as CSV',
-            onClick: () => {
+            run: () => {
               void writeClipboard(resultsToCsv(props.results()));
             },
           },
         ]}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -111,11 +108,11 @@ function StatementResult(props: {
     <Show
       when={props.result.kind === 'rows' ? props.result : null}
       fallback={
-        <StackVertical paddingX="sm" paddingBottom="sm">
+        <Section purpose="query">
           <Narrative purpose="measurement" meaning="success">
             {changesLabel(props.result, props.index)}
           </Narrative>
-        </StackVertical>
+        </Section>
       }
     >
       {(rows) => <RowsResult result={rows()} index={props.index} />}
@@ -127,32 +124,20 @@ function RowsResult(props: {
   readonly result: Extract<SqlStatementResult, { kind: 'rows' }>;
   readonly index: number;
 }): JSX.Element {
-  const columns = createMemo(() => buildColumns(props.result.columns));
-  const loadPage = createMemo(() =>
-    createMemoryPageLoader(() => props.result.rows)
-  );
   return (
-    <StackVertical gap="xs" paddingX="sm" paddingBottom="sm">
+    <Section purpose="queryResult">
       <Narrative purpose="measurement">
         {rowsLabel(props.result, props.index)}
       </Narrative>
-      <Show
-        when={props.result.columns.length > 0}
-        fallback={<Narrative purpose="annotation">{'0 rows'}</Narrative>}
-      >
-        <ScrollView maxHeight="md">
-          <DataTable
-            columns={columns()}
-            loadPage={loadPage()}
-            getRowId={(_row, i) => `${props.index}-${i}`}
-            sourceKey={`${props.index}:${props.result.rows.length}:${props.result.columns.join(',')}`}
-            pageSize={50}
-            emptyTitle="0 rows"
-            density="compact"
-          />
-        </ScrollView>
-      </Show>
-    </StackVertical>
+      <Inspection
+        subject="query"
+        fields={props.result.columns}
+        records={props.result.rows}
+        identify={props.index}
+        describe={formatProductHarnessDbCell}
+        empty="0 rows"
+      />
+    </Section>
   );
 }
 
@@ -170,21 +155,9 @@ function rowsLabel(
   return `#${index + 1} · ${count} row${count === 1 ? '' : 's'}${note}`;
 }
 
-function buildColumns(
-  columns: readonly string[]
-): DataTableColumn<Record<string, unknown>>[] {
-  return columns.map((col) => ({
-    id: col,
-    header: col,
-    width: 120,
-    sortable: true,
-    getValue: (row) => formatProductHarnessDbCell(row[col]),
-  }));
-}
-
 function summarize(
   results: readonly SqlStatementResult[],
-  durationMs: number
+  elapsedMs: number
 ): string {
   let rows = 0;
   let changes = 0;
@@ -196,7 +169,7 @@ function summarize(
   if (rows > 0) parts.push(`${rows} row${rows === 1 ? '' : 's'}`);
   if (changes > 0) parts.push(`${changes} change${changes === 1 ? '' : 's'}`);
   if (parts.length === 0) parts.push('ok');
-  parts.push(`${durationMs} ms`);
+  parts.push(`${elapsedMs} ms`);
   return parts.join(' · ');
 }
 

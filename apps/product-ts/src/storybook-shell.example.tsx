@@ -8,7 +8,6 @@ import {
 } from '@libs/app-root-client-ts/app-status-story.example';
 import { AppTabBarView } from '@libs/app-root-client-ts/app-tab-bar-view';
 import { STORY_APP_TABS } from '@libs/app-root-client-ts/app-tabs-story.example';
-import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
 import { StorySpaceBarDestinations } from '@libs/app-root-client-ts/space-bar-destinations.example';
 import {
   StorySpaceFrame,
@@ -18,15 +17,9 @@ import {
 } from '@libs/spaces-client-ts/space-screen-chrome-story.example';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
 import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
-import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import {
-  AppFrameChromeProvider,
-  useAppFrameLiveSpace,
-  usePublishLiveSpace,
-} from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Application } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
 import { FORCE_REMOUNT } from 'storybook/internal/core-events';
@@ -36,44 +29,13 @@ import { type StoryRoute, storyRoute } from './storybook-route';
 
 const STORY_UNREAD_NOTIFICATIONS = 3;
 
-function GlobalTrailing(props: {
-  readonly cause: ConnectionCause;
-}): JSX.Element {
-  return (
-    <StackHorizontal align="center" gap="sm">
-      <StoryAppStatus cause={props.cause} />
-      <AppHeaderGlobalMenuView
-        identity={STORY_SIGNED_IN_IDENTITY}
-        connectivity={storyConnectivityStatus(props.cause)}
-        onNavigate={fn()}
-      />
-    </StackHorizontal>
-  );
-}
-
-function PublishLiveSpace(props: { readonly pill: JSX.Element }): JSX.Element {
-  usePublishLiveSpace(props.pill);
-  return null;
-}
-
 function MinimizedLobby(props: {
   readonly title: string;
   readonly onOpen: () => void;
 }): JSX.Element {
-  const mode = useLayoutMode();
-  const pill = (placement: 'bar' | 'dock'): JSX.Element => (
-    <LiveSpacePill
-      title={props.title}
-      detail="your turn"
-      label={`Return to ${props.title}, your turn`}
-      placement={placement}
-      testId="space-miniplayer"
-      onOpen={props.onOpen}
-    />
-  );
   return (
-    <StackVertical grow>
-      <StackVertical grow>
+    <Section purpose="workspace">
+      <Section purpose="workspace">
         <SpacesScreenView
           status="ready"
           hostedCount={2}
@@ -81,19 +43,22 @@ function MinimizedLobby(props: {
           onStartSpace={fn(() => Promise.resolve())}
           onOpenSpace={fn()}
         />
-      </StackVertical>
-      <Show
-        when={mode() === 'compact'}
-        fallback={<PublishLiveSpace pill={pill('bar')} />}
-      >
-        <AppTabBarView
-          tabs={STORY_APP_TABS}
-          pathname="/"
-          onSelect={fn()}
-          dock={pill('dock')}
-        />
-      </Show>
-    </StackVertical>
+      </Section>
+      <AppTabBarView
+        tabs={STORY_APP_TABS}
+        pathname="/"
+        onSelect={fn()}
+        ongoing={
+          <Resume
+            title={props.title}
+            detail="your turn"
+            label={`Return to ${props.title}, your turn`}
+            testId="space-miniplayer"
+            open={props.onOpen}
+          />
+        }
+      />
+    </Section>
   );
 }
 
@@ -133,22 +98,19 @@ function RouteBody(props: {
   readonly storyId: string;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const mode = useLayoutMode();
-  const liveSpace = useAppFrameLiveSpace();
   return (
     <Switch
       fallback={
-        <StackVertical grow>
-          <StackVertical grow>{props.children}</StackVertical>
-          <Show when={props.route.tab && mode() === 'compact'}>
+        <Section purpose="workspace">
+          <Section purpose="workspace">{props.children}</Section>
+          <Show when={props.route.tab}>
             <AppTabBarView
               tabs={STORY_APP_TABS}
               pathname={props.route.pathname}
               onSelect={fn()}
-              dock={liveSpace()}
             />
           </Show>
-        </StackVertical>
+        </Section>
       }
     >
       <Match when={props.route.spaceBody === 'shell'}>
@@ -162,36 +124,6 @@ function RouteBody(props: {
       </Match>
       <Match when={props.route.spaceBody === 'story'}>{props.children}</Match>
     </Switch>
-  );
-}
-
-function StoryFrame(props: {
-  readonly viewpoint: StoryViewpoint;
-  readonly story: () => JSX.Element;
-  readonly id: string;
-  readonly route: StoryRoute;
-  readonly admin: boolean;
-}): JSX.Element {
-  const screen = untrack(() => props.story());
-  if (untrack(() => props.admin)) return <AppFrame>{screen}</AppFrame>;
-  return (
-    <AppFrame
-      header={
-        <AppBarView
-          tabs={STORY_APP_TABS}
-          pathname={props.route.pathname}
-          onSelect={fn()}
-        />
-      }
-    >
-      <RouteBody
-        route={props.route}
-        storyId={props.id}
-        viewpoint={props.viewpoint}
-      >
-        {screen}
-      </RouteBody>
-    </AppFrame>
   );
 }
 
@@ -210,31 +142,46 @@ export function StoryProductShell(props: {
   );
   const route = storyRoute(props.id, props.route);
   const viewpoint = () => storyViewpointOf(props.spaceViewpoint);
-  const Frame = () => (
-    <StoryFrame
-      viewpoint={viewpoint()}
-      id={props.id}
-      admin={admin}
-      story={props.story}
-      route={route}
-    />
-  );
+  const Content = () => {
+    const screen = untrack(() => props.story());
+    return (
+      <RouteBody route={route} storyId={props.id} viewpoint={viewpoint()}>
+        {screen}
+      </RouteBody>
+    );
+  };
+  if (admin)
+    return (
+      <Application scope="administration">
+        {untrack(() => props.story())}
+      </Application>
+    );
   return (
-    <AppFrameChromeProvider
-      screenNavigation={!admin}
-      globalStatus={admin ? undefined : <StoryAppStatus cause={cause} />}
-      notifications={
-        admin ? undefined : (
-          <StorySpaceBarDestinations unread={STORY_UNREAD_NOTIFICATIONS} />
-        )
+    <Application
+      status={<StoryAppStatus cause={cause} />}
+      account={
+        <AppHeaderGlobalMenuView
+          identity={STORY_SIGNED_IN_IDENTITY}
+          connectivity={storyConnectivityStatus(cause)}
+          onNavigate={fn()}
+        />
       }
-      globalTrailing={admin ? undefined : <GlobalTrailing cause={cause} />}
+      notifications={
+        <StorySpaceBarDestinations unread={STORY_UNREAD_NOTIFICATIONS} />
+      }
+      navigation={
+        <AppBarView
+          tabs={STORY_APP_TABS}
+          pathname={route.pathname}
+          onSelect={fn()}
+        />
+      }
     >
-      <Show when={route.spaceBody === 'shell'} fallback={<Frame />}>
+      <Show when={route.spaceBody === 'shell'} fallback={<Content />}>
         <StorySpaceSession viewpoint={viewpoint()}>
-          <Frame />
+          <Content />
         </StorySpaceSession>
       </Show>
-    </AppFrameChromeProvider>
+    </Application>
   );
 }

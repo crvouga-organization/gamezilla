@@ -1,27 +1,20 @@
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import {
   ContentKindChip,
   ContentRowCaption,
   ContentStatusChip,
 } from '@libs/puzzle-publication-client-ts/content-chips';
-import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  BooksArt,
-  HistoryArt,
-  PuzzleArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { PreviewCardGrid } from '@pkgs/ui-root-client-ts/preview-card-grid';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Library } from '@pkgs/ui-records-client-ts/library';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import {
   type ContentAttemptList,
   ContentAttemptSection,
 } from './content-library-attempts';
-import { ContentLibraryCard } from './content-library-card';
 import {
   ContentCreateRows,
   ContentPlaytestsRow,
@@ -35,32 +28,22 @@ type View = PuzzlePacksHomeScreenViewProps;
 
 function OwnedCards(props: { view: View }): JSX.Element {
   const { t } = useLingui();
-  const ids = () => props.view.drafts.map((draft) => draft.id);
   return (
-    <PreviewCardGrid title={<Trans>Your drafts and publications</Trans>}>
-      <For each={ids()}>
-        {(id) => {
-          const draft = () =>
-            props.view.drafts.find((entry) => entry.id === id);
-          return (
-            <ContentLibraryCard
-              kind={draft()?.kind ?? 'puzzle'}
-              title={(draft()?.title ?? '') || t`Untitled draft`}
-              preview={draft()?.preview}
-              renderPreview={props.view.renderPreview}
-              caption={
-                <ContentRowCaption>
-                  <ContentStatusChip status={draft()?.status ?? 'draft'} />
-                  <ContentKindChip kind={draft()?.kind ?? 'puzzle'} />
-                </ContentRowCaption>
-              }
-              onOpen={() => props.view.onOpenDraft(id)}
-              testid={`content-draft-${id}`}
-            />
-          );
-        }}
-      </For>
-    </PreviewCardGrid>
+    <Library
+      purpose="creations"
+      title={<Trans>Your drafts and publications</Trans>}
+      items={props.view.drafts}
+      defaultTitle={t`Untitled draft`}
+      renderPreview={props.view.renderPreview}
+      describe={(draft) => (
+        <ContentRowCaption>
+          <ContentStatusChip status={draft.status} />
+          <ContentKindChip kind={draft.kind} />
+        </ContentRowCaption>
+      )}
+      onOpen={(id) => props.view.onOpenDraft(id)}
+      testId={(id) => 'content-draft-' + id}
+    />
   );
 }
 
@@ -74,7 +57,7 @@ function OwnedList(props: { view: View }): JSX.Element {
           <Show when={!props.view.more.owned && !props.view.syncing}>
             <Empty
               scope="page"
-              icon={BooksArt}
+              subject="books"
               title={t`Nothing built yet`}
               body={t`Create a puzzle or a pack above. Drafts stay private until you publish them.`}
             />
@@ -83,7 +66,7 @@ function OwnedList(props: { view: View }): JSX.Element {
       >
         <OwnedCards view={props.view} />
       </Show>
-      <ContentLoadMore
+      <Continuation
         page={{
           hasMore: () => props.view.more.owned,
           more: () => props.view.onMoreOwned(),
@@ -103,16 +86,16 @@ function OwnedList(props: { view: View }): JSX.Element {
  */
 export function ContentCreationsView(props: { view: View }): JSX.Element {
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-library-mine' }}>
+    <Section purpose="chapter" dataSet={{ testid: 'content-library-mine' }}>
       <ContentCreateRows view={props.view} />
       <Show
         when={props.view.personalDenial}
         fallback={<OwnedList view={props.view} />}
       >
-        {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+        {(denial) => <Restriction denial={denial()} scope="task" />}
       </Show>
       <ContentPlaytestsRow view={props.view} />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -125,7 +108,7 @@ function AttemptPage(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" dataSet={{ testid: props.testid }}>
+    <Section purpose="chapter" dataSet={{ testid: props.testid }}>
       <Show
         when={props.attempts.length > 0}
         fallback={
@@ -141,7 +124,7 @@ function AttemptPage(props: {
           onOpenAttempt={props.view.onOpenAttempt}
         />
       </Show>
-      <ContentLoadMore
+      <Continuation
         page={{
           hasMore: () => props.view.more.attempts,
           more: () => props.view.onMoreAttempts(),
@@ -150,7 +133,7 @@ function AttemptPage(props: {
         syncing={props.view.syncing}
         label={t`Loading earlier attempts`}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -172,10 +155,11 @@ function HistoryFigures(props: { view: View }): JSX.Element {
         pack.progress.completed === pack.progress.total
     ).length;
   return (
-    <MetricStrip
-      aria-label={t`Your puzzle figures`}
-      dataSet={{ testid: 'content-history-figures' }}
-      metrics={[
+    <Summary
+      state="ready"
+      label={t`Your puzzle figures`}
+      testId="content-history-figures"
+      figures={[
         {
           label: t`Solved`,
           value: countOf(
@@ -210,7 +194,7 @@ function HistoryFigures(props: { view: View }): JSX.Element {
 export function ContentHistoryView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-library-history' }}>
+    <Section purpose="chapter" dataSet={{ testid: 'content-library-history' }}>
       <HistoryFigures view={props.view} />
       <Show
         when={props.view.attempts.length > 0}
@@ -218,7 +202,7 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
           <Show when={!props.view.more.attempts && !props.view.syncing}>
             <Empty
               scope="page"
-              icon={HistoryArt}
+              subject="history"
               title={t`Nothing played yet`}
               body={t`Puzzles you play wait here at the move you left them, and the ones you solve are kept.`}
             />
@@ -226,27 +210,33 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
         }
       >
         <Show when={attemptsDone(props.view, false).length > 0}>
-          <StackVertical dataSet={{ testid: 'content-library-continue' }}>
+          <Section
+            purpose="unit"
+            dataSet={{ testid: 'content-library-continue' }}
+          >
             <ContentAttemptSection
               list="unfinished"
               attempts={attemptsDone(props.view, false)}
               renderPreview={props.view.renderPreview}
               onOpenAttempt={props.view.onOpenAttempt}
             />
-          </StackVertical>
+          </Section>
         </Show>
         <Show when={attemptsDone(props.view, true).length > 0}>
-          <StackVertical dataSet={{ testid: 'content-library-solved' }}>
+          <Section
+            purpose="unit"
+            dataSet={{ testid: 'content-library-solved' }}
+          >
             <ContentAttemptSection
               list="finished"
               attempts={attemptsDone(props.view, true)}
               renderPreview={props.view.renderPreview}
               onOpenAttempt={props.view.onOpenAttempt}
             />
-          </StackVertical>
+          </Section>
         </Show>
       </Show>
-      <ContentLoadMore
+      <Continuation
         page={{
           hasMore: () => props.view.more.attempts,
           more: () => props.view.onMoreAttempts(),
@@ -255,7 +245,7 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
         syncing={props.view.syncing}
         label={t`Loading earlier attempts`}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -273,7 +263,7 @@ export function ContentLibraryPlaytestsView(props: {
       empty={
         <Empty
           scope="page"
-          icon={PuzzleArt}
+          subject="puzzle"
           title={t`No playtests yet`}
           body={t`Start a playtest from a draft's Publish screen. Practice runs don't count toward your progress.`}
         />

@@ -42,7 +42,10 @@ const meta = {
   },
   render: (args) => (
     <SokobanHistory
-      {...args}
+      definition={args.definition}
+      state={args.state}
+      disabled={args.disabled}
+      onAction={args.onAction}
       puzzle={{
         title: puzzle.title,
         description: puzzle.description,

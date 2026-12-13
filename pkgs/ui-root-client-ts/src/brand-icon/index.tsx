@@ -1,8 +1,9 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { IconSizeToken } from '@pkgs/ui-root-shared-ts/token-names';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
+import { dynamicComponent } from 'solid-js';
 import {
   AppleBrandLogo,
   type BrandIconSvgProps,
@@ -35,7 +36,7 @@ export type BrandIconProps = {
  * ```
  */
 export function BrandIcon(props: BrandIconProps): JSX.Element {
-  const Logo = dynamic(() => BRAND_ICON_REGISTRY[props.name]);
+  const Logo = dynamicComponent(() => BRAND_ICON_REGISTRY[props.name]);
   return (
     <span
       class="box inline-flex items-center justify-center"

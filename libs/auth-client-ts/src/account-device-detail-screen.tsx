@@ -1,5 +1,5 @@
 import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { AccountDeviceDetailScreenView } from './account-device-detail-screen-view';

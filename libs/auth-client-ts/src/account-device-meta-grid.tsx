@@ -1,6 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceMetaPair } from './account-device-meta-pair';
@@ -44,7 +45,7 @@ export function AccountDeviceMetaGrid(
 ): JSX.Element {
   return (
     <>
-      <MenuSection title={<Trans>Device</Trans>}>
+      <Collection scope="topic" title={<Trans>Device</Trans>}>
         <MetaPair
           label={<Trans>Platform</Trans>}
           value={formatPlatform(props.device.platform)}
@@ -62,8 +63,8 @@ export function AccountDeviceMetaGrid(
           value={props.device.deviceModelName ?? EM_DASH}
         />
         <MetaPair label={<Trans>App</Trans>} value={appLabel(props.device)} />
-      </MenuSection>
-      <MenuSection title={<Trans>Activity</Trans>}>
+      </Collection>
+      <Collection scope="topic" title={<Trans>Activity</Trans>}>
         <MetaPair
           label={<Trans>First seen</Trans>}
           value={formatTimestamp(props.device.firstSeenAt)}
@@ -76,7 +77,7 @@ export function AccountDeviceMetaGrid(
           label={<Trans>Created</Trans>}
           value={formatTimestamp(props.device.createdAt)}
         />
-      </MenuSection>
+      </Collection>
     </>
   );
 }

@@ -1,37 +1,41 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import {
+  InvitationHost,
+  InvitationSubject,
+  spaceCardOthers,
+} from '@pkgs/collab-ui-client-ts/space-directory';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
-import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
-import type { SpaceCardData } from './space-card-view';
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
-  SpaceBadgeView,
-  SpaceCardMark,
-  SpaceHostPhrase,
-  spaceCardOthers,
-} from './space-card-view';
+  Identity,
+  People,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Section,
+  Supplementary,
+  Task,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Alert,
+  Alerts,
+  Recovery,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  SessionStatus,
+  Status,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { JSX } from '@solidjs/web';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceJoinFooter, SpaceJoinRecoveryActions } from './space-join-footer';
 import type { SpacePerson } from './space-person-view';
 import { SpacePersonAvatar } from './space-person-view';
-import { SpaceRecoveryState } from './space-recovery-state';
 import { SpacesNeedConnectionNotice } from './spaces-notices';
 
 export type SpaceJoinStatus =
@@ -96,14 +100,11 @@ function JoinGuestsLine(props: {
   };
   return (
     <Narrative purpose="turn" testId="space-join-guests">
-      <NameText name={nameOf(ordered()[0])} />
+      <Identity name={nameOf(ordered()[0])} />
       <Show when={rest() !== ''}> {rest()}</Show>
     </Narrative>
   );
 }
-
-const JOIN_FACE_SIZE = 'md';
-const JOIN_FACES_SHOWN = 5;
 
 function SpaceJoinWhoIsHere(props: {
   readonly people: readonly SpacePerson[];
@@ -114,23 +115,19 @@ function SpaceJoinWhoIsHere(props: {
     return n === 1 ? t`1 person here` : t`${n} people here`;
   };
   return (
-    <StackVertical gap="sm" align="center">
+    <Section purpose="setup">
       <Phrase purpose="label">{count()}</Phrase>
-      <StackVertical gap="sm" align="center">
-        <AvatarGroup
-          size={JOIN_FACE_SIZE}
-          maxVisible={JOIN_FACES_SHOWN}
-          ringColor="surface"
-        >
-          <For keyed={false} each={props.people}>
-            {(person) => (
-              <SpacePersonAvatar person={person()} size={JOIN_FACE_SIZE} />
-            )}
-          </For>
-        </AvatarGroup>
+      <Section purpose="setup">
+        <People
+          audience="space-invitation"
+          people={props.people}
+          member={(person, purpose) => (
+            <SpacePersonAvatar person={person} purpose={purpose} />
+          )}
+        />
         <JoinGuestsLine guests={props.people} />
-      </StackVertical>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }
 
@@ -153,7 +150,14 @@ function SpaceJoinStatusTag(props: {
   return (
     <Switch>
       <Match when={props.host === 'ready'}>
-        <SpaceBadgeView badge={props.space.badge} />
+        <Switch>
+          <Match when={props.space.badge === 'current'}>
+            <SessionStatus state="current" />
+          </Match>
+          <Match when={props.space.badge === 'live'}>
+            <SessionStatus state="live" />
+          </Match>
+        </Switch>
       </Match>
       <Match when={props.host === 'offline'}>
         <Status
@@ -172,13 +176,13 @@ function SpaceJoinInvitation(props: {
 }): JSX.Element {
   const shown = createMemo(() => JSON.stringify([props.space, props.host]));
   return (
-    <Card>
+    <Task>
       <Show when={shown()} keyed>
         {(_shown) => (
           <SpaceJoinInvitationBody space={props.space} host={props.host} />
         )}
       </Show>
-    </Card>
+    </Task>
   );
 }
 
@@ -190,20 +194,20 @@ function SpaceJoinInvitationBody(props: {
     spaceJoinPeopleHere(props.space, props.host);
   return (
     <>
-      <StackVertical gap="lg" align="center" paddingY="md">
-        <SpaceCardMark space={props.space} size="xl" />
-        <StackVertical gap="sm" align="center">
+      <Section purpose="invitation">
+        <InvitationSubject space={props.space} />
+        <Section purpose="setup">
           <Heading purpose="destination">{props.space.title}</Heading>
-          <StackHorizontal align="center" justify="center" gap="xs">
+          <Section purpose="host">
             <Show when={props.space.host} keyed>
-              {(host) => <SpacePersonAvatar person={host} size="xs" />}
+              {(host) => <SpacePersonAvatar person={host} purpose="host" />}
             </Show>
-            <StackVertical shrink>
+            <Section purpose="name">
               <Narrative purpose="summary">
-                <SpaceHostPhrase space={props.space} />
+                <InvitationHost space={props.space} />
               </Narrative>
-            </StackVertical>
-          </StackHorizontal>
+            </Section>
+          </Section>
           <Show when={props.host === 'ready' && props.space.gameTitle}>
             {(game) => (
               <Narrative purpose="annotation">
@@ -211,15 +215,16 @@ function SpaceJoinInvitationBody(props: {
               </Narrative>
             )}
           </Show>
-          <StackHorizontal justify="center">
+          <Section purpose="prompt">
             <SpaceJoinStatusTag space={props.space} host={props.host} />
-          </StackHorizontal>
-        </StackVertical>
+          </Section>
+        </Section>
         <Show when={here().length > 0}>
-          <Divider />
-          <SpaceJoinWhoIsHere people={here()} />
+          <Supplementary subject="participants">
+            <SpaceJoinWhoIsHere people={here()} />
+          </Supplementary>
         </Show>
-      </StackVertical>
+      </Section>
     </>
   );
 }
@@ -233,8 +238,8 @@ function SpaceJoinLiveBody(props: {
     <Show
       when={!props.checkingHost}
       fallback={
-        <SpaceRecoveryState
-          role="status"
+        <Recovery
+          cause="loading"
           title={<Trans>Checking the host’s connection…</Trans>}
           testId={Handles.spaceJoinCheckingHost}
         />
@@ -255,7 +260,6 @@ function SpaceJoinLiveBody(props: {
 type JoinRecoveryCopy = {
   readonly title: string;
   readonly body?: string | undefined;
-  readonly icon?: IconComponent | undefined;
   readonly testId?: string | undefined;
 };
 
@@ -268,50 +272,59 @@ function useJoinRecoveryCopy(): (status: SpaceJoinStatus) => JoinRecoveryCopy {
       return {
         title: t`You can't join this space`,
         body: t`Ask the host to add you or send you the link. If they add you, look under Shared with you in Spaces.`,
-        icon: GamesArt,
         testId: Handles.spaceJoinUnavailable,
       };
     if (status === 'missing')
       return {
         title: t`This space can't be found`,
         body: t`The link may be wrong, or the space may never have existed.`,
-        icon: GamesArt,
         testId: Handles.spaceNotFound,
       };
     return {
       title: t`You're offline`,
       body: t`Joining someone else's space needs a connection. Your own spaces still work offline.`,
-      icon: WifiOffIcon,
       testId: Handles.spacesNeedConnection,
     };
   };
 }
 
-function JoinPromptBody(props: SpaceJoinScreenViewProps): JSX.Element {
+function JoinPromptBody(props: {
+  readonly space: SpaceJoinScreenViewProps;
+}): JSX.Element {
   const recovery = useJoinRecoveryCopy();
   return (
     <Show
-      when={props.status === 'live'}
+      when={props.space.status === 'live'}
       fallback={
-        <Show when={props.status} keyed>
-          {(status) => (
-            <SpaceRecoveryState
-              title={recovery(status).title}
-              body={recovery(status).body}
-              icon={recovery(status).icon}
-              testId={recovery(status).testId}
-              role={status === 'loading' ? 'status' : undefined}
-            >
-              <SpaceJoinRecoveryActions {...props} />
-            </SpaceRecoveryState>
-          )}
+        <Show
+          when={props.space.status === 'live' ? undefined : props.space.status}
+          keyed
+        >
+          {(status) =>
+            status === 'loading' ? (
+              <Recovery
+                cause="loading"
+                title={recovery(status).title}
+                testId={recovery(status).testId}
+              />
+            ) : (
+              <Recovery
+                cause={status}
+                title={recovery(status).title}
+                body={recovery(status).body}
+                testId={recovery(status).testId}
+              >
+                <SpaceJoinRecoveryActions joining={props.space} />
+              </Recovery>
+            )
+          }
         </Show>
       }
     >
       <SpaceJoinLiveBody
-        space={props.space}
-        checkingHost={props.connection === 'loading'}
-        needsConnection={props.needsConnection}
+        space={props.space.space}
+        checkingHost={props.space.connection === 'loading'}
+        needsConnection={props.space.needsConnection}
       />
     </Show>
   );
@@ -342,22 +355,21 @@ export function SpaceJoinScreenView(
 ): JSX.Element {
   const pageTitle = useSpaceJoinPageTitle(props);
   return (
-    <ContentScreen
-      screenId="space-join"
+    <Page
+      purpose={props.status === 'live' ? 'invitation' : 'unavailable'}
+      route="space-join"
       dataSet={{ testid: Handles.spaceJoinPrompt }}
-      breadcrumbs={[
+      trail={[
         { name: <Trans>Spaces</Trans>, href: '/' },
         { name: pageTitle() },
       ]}
-      width={props.status === 'live' ? 'prose' : 'full'}
-      titlePlacement={props.status === 'live' ? 'header' : 'content'}
-      footer={
+      decision={
         props.status === 'live' && props.connection !== 'loading' ? (
-          <SpaceJoinFooter {...props} />
+          <SpaceJoinFooter joining={props} />
         ) : undefined
       }
     >
-      <StackVertical grow gap="md">
+      <Section purpose="process">
         <Alerts scope="page" lifetime="condition">
           <Show when={props.status === 'live' && props.joinPending}>
             <Alert
@@ -382,17 +394,17 @@ export function SpaceJoinScreenView(
         </Alerts>
         <Show
           when={props.status === 'live' && props.connection === 'host-offline'}
-          fallback={<JoinPromptBody {...props} />}
+          fallback={<JoinPromptBody space={props} />}
         >
-          <StackVertical gap="lg">
+          <Section purpose="chapter">
             <Show when={props.space}>
               {(space) => (
                 <SpaceJoinInvitation space={space()} host="offline" />
               )}
             </Show>
-          </StackVertical>
+          </Section>
         </Show>
-      </StackVertical>
-    </ContentScreen>
+      </Section>
+    </Page>
   );
 }

@@ -7,13 +7,10 @@
   ],
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*/index.ts",
-      "./src/*/index.tsx",
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./inspector": "./src/inspector.tsx",
+    "./notebook": "./src/notebook.tsx",
+    "./observation": "./src/observation.tsx",
+    "./testing/examples": "./tests/recorded-sessions.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
@@ -21,12 +18,14 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
   },
   "dependencies": {
-    "@lingui/core": "catalog:",
     "@pkgs/async-root-client-ts": "workspace:*",
+    "@pkgs/i18n-shared-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/ui-devtools-shared-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",

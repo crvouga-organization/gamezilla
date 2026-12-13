@@ -1,7 +1,7 @@
 import { svgToDataUri } from '@pkgs/ui-root-shared-ts/svg-data-uri';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { AvatarFallback, AvatarImage } from '@ui-sdk/solid/avatar';
-import { Match, Show, Switch } from 'solid-js';
+import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import styles from '../avatar/avatar.module.css';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -48,7 +48,7 @@ function glyphSize(size: number): number {
 export function AvatarFace(props: AvatarFaceProps): JSX.Element {
   const icon = (): IconComponent | undefined =>
     props.bot ? AutomationArt : props.icon;
-  const Glyph = dynamic(icon);
+  const Glyph = dynamicComponent(icon);
   const image = (): string | undefined => {
     if (props.bot) return undefined;
     return props.svg === undefined ? props.uri : svgToDataUri(props.svg);

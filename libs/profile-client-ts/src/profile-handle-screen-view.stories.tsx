@@ -1,5 +1,5 @@
 import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileHandleScreenView } from './profile-handle-screen-view';

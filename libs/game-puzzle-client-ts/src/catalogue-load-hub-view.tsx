@@ -1,12 +1,15 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { DatabaseIcon, FileIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -260,7 +263,7 @@ function HubCommand(props: HubCommandProps): JSX.Element {
     props.command.kind === 'start' ? props.command.blocked : null;
   return (
     <>
-      <StackVertical gap="sm">
+      <Section purpose="actions">
         <StartOrStopButton
           start={start}
           command={props.command}
@@ -280,51 +283,55 @@ function HubCommand(props: HubCommandProps): JSX.Element {
           onOpenSource={props.onOpenSource}
           onRecheck={props.onRecheck}
         />
-      </StackVertical>
-      <StackVertical minHeight="control">
+      </Section>
+      <Section purpose="resultNotice">
         <StartNotices
           blocked={blocked()}
           sourceName={props.sourceName}
           checkFailed={props.checkFailed}
         />
-      </StackVertical>
+      </Section>
     </>
   );
 }
 
-function HubRows(
-  props: Pick<
+function HubRows(props: {
+  readonly catalogue: Pick<
     CatalogueLoadHubViewProps,
     'copy' | 'pool' | 'source' | 'onOpenSource'
-  >
-): JSX.Element {
+  >;
+}): JSX.Element {
   const format = useCatalogueFormat();
   return (
-    <MenuSection>
-      <MenuRow
-        leading={<DatabaseIcon size="md" />}
-        iconTone="brand"
+    <Collection scope="topic">
+      <Entry
+        behavior="read"
+        topic="puzzleCatalog"
         title={<Trans>Available puzzles</Trans>}
-        value={props.pool === null ? '—' : format.count(props.pool)}
+        value={
+          props.catalogue.pool === null
+            ? '—'
+            : format.count(props.catalogue.pool)
+        }
         dataSet={{ testid: 'puzzle-load-pool' }}
       />
-      <MenuRow
-        leading={<FileIcon size="md" />}
-        iconTone="info"
-        title={props.copy.sourceName}
-        caption={<SourceValue source={props.source} />}
-        trailing={
-          props.source.status === 'checking' ? (
+      <Entry
+        behavior="open"
+        topic="source"
+        title={props.catalogue.copy.sourceName}
+        description={<SourceValue source={props.catalogue.source} />}
+        control={
+          props.catalogue.source.status === 'checking' ? (
             <Loading scope="operation" announcedByParent />
           ) : undefined
         }
-        onClick={() => props.onOpenSource()}
+        run={() => props.catalogue.onOpenSource()}
         dataSet={{
           testid: 'puzzle-load-source',
-          status: props.source.status,
+          status: props.catalogue.source.status,
         }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -337,19 +344,23 @@ function hubCommand(props: CatalogueLoadHubViewProps): CatalogueLoadCommand {
   });
 }
 
-function HubCommandSlot(props: CatalogueLoadHubViewProps): JSX.Element {
-  const command = createMemo(() => hubCommand(props));
+function HubCommandSlot(props: {
+  readonly catalogue: CatalogueLoadHubViewProps;
+}): JSX.Element {
+  const command = createMemo(() => hubCommand(props.catalogue));
   return (
     <HubCommand
       command={command()}
-      sourceName={props.copy.sourceName}
-      checkFailed={props.source.status === 'check-failed'}
-      lastFailed={props.job?.status === 'failed'}
-      loadedBefore={props.job !== null && props.job.status !== 'adding'}
-      onOpenSource={props.onOpenSource}
-      onRecheck={props.onRecheck}
-      onStart={props.onStart}
-      onAskStop={props.onAskStop}
+      sourceName={props.catalogue.copy.sourceName}
+      checkFailed={props.catalogue.source.status === 'check-failed'}
+      lastFailed={props.catalogue.job?.status === 'failed'}
+      loadedBefore={
+        props.catalogue.job !== null && props.catalogue.job.status !== 'adding'
+      }
+      onOpenSource={props.catalogue.onOpenSource}
+      onRecheck={props.catalogue.onRecheck}
+      onStart={props.catalogue.onStart}
+      onAskStop={props.catalogue.onAskStop}
     />
   );
 }
@@ -377,25 +388,25 @@ export function CatalogueLoadHubView(
       before === true || hubCommand(props).blocked !== 'connecting'
   );
   return (
-    <StackVertical gap="lg" testId="puzzle-load-hub">
+    <Section purpose="chapter" testId="puzzle-load-hub">
       <Show when={opened()} fallback={<HubConnecting />}>
         <Show
           when={props.job}
           fallback={
             <>
-              <HubRows {...props} />
-              <HubCommandSlot {...props} />
+              <HubRows catalogue={props} />
+              <HubCommandSlot catalogue={props} />
             </>
           }
         >
           {(job) => (
             <CatalogueLoadResultView job={job()}>
-              <HubCommandSlot {...props} />
-              <HubRows {...props} />
+              <HubCommandSlot catalogue={props} />
+              <HubRows catalogue={props} />
             </CatalogueLoadResultView>
           )}
         </Show>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

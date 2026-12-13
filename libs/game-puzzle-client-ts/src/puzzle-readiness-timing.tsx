@@ -1,6 +1,7 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { beginExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
@@ -88,9 +89,9 @@ export function PuzzleReadinessProbe(props: {
   return (
     PUZZLE_TEST_ENABLED &&
     props.timing && (
-      <VisuallyHidden testId={PUZZLE_READINESS_PROBE}>
+      <Supplement purpose="diagnostic" testId={PUZZLE_READINESS_PROBE}>
         {JSON.stringify(props.timing.reading())}
-      </VisuallyHidden>
+      </Supplement>
     )
   );
 }

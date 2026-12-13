@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { BattleshipTargetGrid } from '@libs/battleship-client-ts/battleship-target-grid';
+import { Waters } from '@pkgs/battleship-board-client-ts/waters';
 import { fireEvent } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 
@@ -8,14 +8,18 @@ test('default aiming keeps all 100 outcomes directly interactive without spendin
   const aims: string[] = [];
   const cells = Array.from({ length: 100 }, (_, n) => ({
     id: `${String.fromCharCode(97 + (n % 10))}${Math.floor(n / 10) + 1}`,
-    glyph: n === 0 ? '○' : '',
+    report: n === 0 ? ('miss' as const) : ('water' as const),
     label: n === 0 ? 'A1: miss' : 'Untried',
-    tone: 'open' as const,
     enabled: n !== 0,
   }));
   renderBoard(() => {
     return (
-      <BattleshipTargetGrid
+      <Waters
+        activity="target"
+        preferences={{ coordinates: true, guides: true }}
+        vessels={undefined}
+        activeCell={undefined}
+        cancelAim={undefined}
         label="Targeting"
         testId="precise"
         cells={cells}

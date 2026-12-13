@@ -1,9 +1,10 @@
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
-  MenuRow,
-  type MenuRowIconTone,
-} from '@pkgs/ui-root-client-ts/menu-row';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+  Entry,
+  EntryOperation,
+  type EntrySubject,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
@@ -44,10 +45,10 @@ export function FrameChoiceRow(props: {
   readonly title: JSX.Element;
   readonly caption?: JSX.Element | undefined;
   readonly leading?: JSX.Element | undefined;
-  readonly iconTone?: MenuRowIconTone | undefined;
+  readonly subject?: EntrySubject | undefined;
   /** The choice the seat or game holds now. */
   readonly selected?: boolean | undefined;
-  readonly tone?: 'destructive' | undefined;
+  readonly consequence?: 'destructive' | undefined;
   readonly disabled?: boolean | undefined;
   /** The choice opens a next step (a game, a setup): a chevron says so. */
   readonly navigates?: boolean | undefined;
@@ -58,20 +59,20 @@ export function FrameChoiceRow(props: {
   const key = (): string => props.choice ?? props.id;
   const sending = (): boolean => props.choices.pending() === key();
   return (
-    <MenuRow
+    <Entry
+      behavior="choose"
       title={props.title}
-      caption={props.caption}
-      leading={props.leading}
-      iconTone={props.iconTone}
+      description={props.caption}
+      identity={props.leading}
+      subject={props.subject}
       selected={props.selected}
-      tone={props.tone}
-      hideChevron
-      trailing={
+      consequence={props.consequence}
+      control={
         <Show
           when={sending()}
           fallback={
             <Show when={props.navigates === true} fallback={props.mark}>
-              <ChevronRightIcon size="md" />
+              <EntryOperation operation="visit" />
             </Show>
           }
         >
@@ -79,7 +80,7 @@ export function FrameChoiceRow(props: {
         </Show>
       }
       disabled={props.disabled === true || props.choices.pending() !== null}
-      onClick={() => props.choices.choose(key(), props.operation)}
+      run={() => props.choices.choose(key(), props.operation)}
       dataSet={{ testid: props.id }}
     />
   );

@@ -4,8 +4,11 @@ import type {
 } from '@libs/game-puzzle-shared-ts/feed-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
@@ -65,20 +68,20 @@ function ChoiceRows<Key extends string>(props: {
   readonly onChoose: (key: Key) => void;
 }): JSX.Element {
   return (
-    <MenuSection title={props.title}>
+    <Collection scope="topic" title={props.title}>
       <For each={props.choices}>
         {(choice) => (
-          <MenuRow
+          <Entry
+            behavior="choose"
             title={choice.title()}
-            caption={choice.caption()}
+            description={choice.caption()}
             selected={choice.key === props.selected}
-            hideChevron
-            onClick={() => props.onChoose(choice.key)}
+            run={() => props.onChoose(choice.key)}
             dataSet={{ testid: props.testId(choice.key) }}
           />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }
 

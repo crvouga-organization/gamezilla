@@ -7,9 +7,8 @@ import {
   Action,
   type OperationLabels,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
@@ -110,7 +109,7 @@ function OpenPlaytestButton(props: { attemptId: string | null }): JSX.Element {
 export function ContentDraftPlaytest(props: DraftPlaytestProps): JSX.Element {
   const start = usePlaytestStart(props);
   return (
-    <StackVertical gap="sm">
+    <Section purpose="actions">
       <Action
         scope={props.next ? 'workflow' : 'item'}
         purpose={props.next === true ? 'primary' : 'alternative'}
@@ -118,6 +117,6 @@ export function ContentDraftPlaytest(props: DraftPlaytestProps): JSX.Element {
         dataSet={{ testid: 'content-start-playtest' }}
       />
       <OpenPlaytestButton attemptId={props.attemptId} />
-    </StackVertical>
+    </Section>
   );
 }

@@ -100,8 +100,8 @@ export const FRAME_CONFIGURING: Partial<GameSessionScreenViewProps> = {
   status: status({
     lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
     description: 'Ready to start.',
-    emphasis: 'neutral',
-    tone: 'success',
+    actor: 'none',
+    ready: true,
   }),
   setup: setup([HOST_SEAT, FRIEND_SEAT], { options: HOST_CLOCK_ONLY }),
   play: { ...FRAME_NO_PLAY, canCancel: true },
@@ -113,8 +113,8 @@ export const FRAME_BOT_CONFIGURING: Partial<GameSessionScreenViewProps> = {
   status: status({
     lineup: 'Red circle: avery. Yellow diamond: Bot (medium).',
     description: 'Ready to start.',
-    emphasis: 'neutral',
-    tone: 'success',
+    actor: 'none',
+    ready: true,
   }),
   setup: setup([HOST_SEAT, BOT_SEAT], { options: HOST_CLOCK_ONLY }),
 };

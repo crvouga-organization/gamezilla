@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
 
@@ -185,7 +186,7 @@ test('Chess identifies the existing Connect Four search and offers Stop', () => 
       search: {
         players: 2,
         gameName: 'Connect Four',
-        motif: 'discs',
+        gameId: games.connectFour,
         timeControl: '10+5',
         seconds: 3244197,
       },

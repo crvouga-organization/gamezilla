@@ -2,7 +2,6 @@ import { defineSubClient } from '@libs/sub-client-ts/client';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
 
 const SearchScreen = deferredComponent(() => import('./search'));
 
@@ -20,7 +19,7 @@ export const SEARCH_CLIENT = defineSubClient({
       href: '/search',
       order: 1,
       label: searchTabLabel,
-      Icon: SearchArt,
+      destination: 'search',
       testID: Handles.tabSearch,
     },
   ],

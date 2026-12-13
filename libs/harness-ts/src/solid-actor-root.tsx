@@ -2,28 +2,25 @@ import type {
   Client,
   ClientAppProps,
 } from '@libs/app-root-client-ts/create-client';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import {
+  ExternalJourney,
+  SimulatedUser,
+} from '@pkgs/ui-shell-client-ts/external-session';
 import type { MemoryHistoryAdapter } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 import type { HarnessBrowser } from './browser';
 
-import { HarnessBrowserSheet } from './browser-sheet';
-
 export function harnessActorApp(args: {
   readonly live: Client;
   readonly browser: HarnessBrowser;
-  readonly isolateStyles: boolean;
+  readonly environment: 'interactive' | 'simulation';
 }): Component<ClientAppProps> {
   const App = args.live.App;
   return (props) => (
     <>
       <App embedded={props.embedded} history={props.history} />
-      <HarnessBrowserSheet
-        browser={args.browser}
-        isolateStyles={args.isolateStyles}
-      />
+      <ExternalJourney browser={args.browser} environment={args.environment} />
     </>
   );
 }
@@ -35,12 +32,10 @@ export function solidActorRoot(args: {
   readonly viewport: { width: number; height: number };
   readonly shortcutsActive: () => boolean;
 }): () => JSX.Element {
-  const App = harnessActorApp({ ...args, isolateStyles: false });
+  const App = harnessActorApp({ ...args, environment: 'simulation' });
   return () => (
-    <TestViewportProvider value={args.viewport}>
-      <KeyboardShortcutScope active={args.shortcutsActive()}>
-        <App embedded history={args.history} />
-      </KeyboardShortcutScope>
-    </TestViewportProvider>
+    <SimulatedUser device={args.viewport} active={args.shortcutsActive()}>
+      <App embedded history={args.history} />
+    </SimulatedUser>
   );
 }

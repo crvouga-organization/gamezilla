@@ -2,7 +2,7 @@ import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-boa
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import {

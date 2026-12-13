@@ -5,12 +5,11 @@ import type {
 } from '@libs/notifications-shared-ts/notification';
 import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
-import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { VirtualListPanelPlace } from '@pkgs/ui-root-client-ts/virtual-list';
+import { Entries } from '@pkgs/ui-records-client-ts/listing';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { NotificationsEmptyState } from './notifications-empty-state';
@@ -42,29 +41,17 @@ export type ListRow =
       readonly kind: 'item';
       readonly key: string;
       readonly interaction: NotificationSection['items'][number];
-      readonly place: VirtualListPanelPlace;
     }
   | { readonly kind: 'loading'; readonly key: 'loading' };
 
-function itemPlace(index: number, count: number): VirtualListPanelPlace {
-  if (count === 1) return 'only';
-  if (index === 0) return 'first';
-  return index === count - 1 ? 'last' : 'middle';
-}
-
-function rowPlace(row: ListRow): VirtualListPanelPlace {
-  return row.kind === 'item' ? row.place : 'heading';
-}
-
 function pushItems(out: ListRow[], section: NotificationSection): void {
-  section.items.forEach((interaction, index) => {
+  for (const interaction of section.items) {
     out.push({
       kind: 'item',
       key: interaction.id,
       interaction,
-      place: itemPlace(index, section.items.length),
     });
-  });
+  }
 }
 
 export function notificationRows(
@@ -118,21 +105,16 @@ function GroupHeading(props: {
   readonly leading: boolean;
 }): JSX.Element {
   return (
-    <StackHorizontal
-      align="center"
-      gap="sm"
-      paddingTop={props.leading ? 'none' : 'xl'}
-      paddingBottom="sm"
-    >
+    <Section purpose="stepTitle" first={props.leading}>
       <Heading purpose="section">{props.title}</Heading>
       <Show when={props.count}>
         {(count) => (
-          <StackVertical testId="notifications-group-count">
-            <Status subject="count" label={String(count())} meaning="brand" />
-          </StackVertical>
+          <Section purpose="unit" testId="notifications-group-count">
+            <Status subject="count" label={String(count())} meaning="unread" />
+          </Section>
         )}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -142,17 +124,14 @@ function DayHeading(props: {
   readonly nested: boolean;
 }): JSX.Element {
   return (
-    <StackVertical
-      paddingTop={props.leading ? 'none' : 'lg'}
-      paddingBottom="sm"
-    >
+    <Section purpose="groupTitle" first={props.leading}>
       <Show
         when={props.nested}
         fallback={<Heading purpose="group">{props.title}</Heading>}
       >
         <Heading purpose="subgroup">{props.title}</Heading>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -173,9 +152,7 @@ function renderListRow(
   if (row.kind === 'loading') {
     return <Loading scope="item" />;
   }
-  return (
-    <StackVertical paddingX="lg">{renderCard(row.interaction)}</StackVertical>
-  );
+  return <Section purpose="contained">{renderCard(row.interaction)}</Section>;
 }
 
 /** The inbox's day sections, a trailing loader while more load, or its empty state. */
@@ -195,12 +172,12 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
   return (
     <Switch
       fallback={
-        <ScreenBodyVirtualList
+        <Entries
+          purpose="inbox"
           items={rows()}
-          keyExtractor={(row) => row.key}
-          estimateSize={72}
-          renderItem={(row) => renderListRow(row, props.renderCard)}
-          panelGroups={rowPlace}
+          identify={(row) => row.key}
+          describe={(row) => renderListRow(row, props.renderCard)}
+          isRecord={(row) => row.kind === 'item'}
         />
       }
     >
@@ -208,9 +185,9 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
         <Loading scope="page" />
       </Match>
       <Match when={noItems()}>
-        <StackVertical grow>
+        <Section purpose="workspace">
           <NotificationsEmptyState filter={props.filter} />
-        </StackVertical>
+        </Section>
       </Match>
     </Switch>
   );

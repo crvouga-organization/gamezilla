@@ -1,6 +1,6 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 

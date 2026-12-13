@@ -1,12 +1,16 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Restriction,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
 
@@ -35,16 +39,17 @@ export function CatalogueGamesScreenView(
   props: CatalogueGamesScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="catalogue-games"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="catalogue-games"
+      trail={[
         { name: <Trans>Administration</Trans>, href: props.administration },
         { name: <Trans>Puzzle catalogues</Trans> },
       ]}
     >
       <Switch>
         <Match when={props.denial} keyed>
-          {(denial) => <DenialSurfaceView denial={denial} />}
+          {(denial) => <Restriction denial={denial} />}
         </Match>
         <Match when={props.games.length === 0}>
           <Empty
@@ -59,21 +64,22 @@ export function CatalogueGamesScreenView(
           />
         </Match>
         <Match when={props.games.length > 0}>
-          <MenuSection title={<Trans>Choose a game</Trans>}>
+          <Collection scope="topic" title={<Trans>Choose a game</Trans>}>
             <For each={props.games}>
               {(game) => (
-                <MenuRow
-                  leading={<PuzzleArt />}
+                <Entry
+                  behavior="open"
+                  identity={<Subject subject="puzzle" />}
                   title={game.title}
-                  caption={game.caption}
-                  onClick={() => props.onOpen(game.id)}
+                  description={game.caption}
+                  run={() => props.onOpen(game.id)}
                   dataSet={{ testid: `catalogue-game-${game.id}` }}
                 />
               )}
             </For>
-          </MenuSection>
+          </Collection>
         </Match>
       </Switch>
-    </MenuScreen>
+    </Page>
   );
 }

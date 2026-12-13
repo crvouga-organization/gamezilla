@@ -10,7 +10,9 @@ const meta: Meta<Args> = {
   id: 'screens-games-chess-review',
   title: 'Screens/Space/Coach/Game review',
   component: ChessGameBoard,
-  render: (args) => <ChessReviewStory {...args} />,
+  render: (args) => (
+    <ChessReviewStory ply={args.ply} read={args.read} report={args.report} />
+  ),
   tags: ['autodocs', 'viewport-native-height'],
   decorators: [withChessBoardContext, withChessPreferences({})],
   parameters: { appRouter: true },

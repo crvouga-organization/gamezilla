@@ -15,10 +15,9 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -46,35 +45,36 @@ function renderList(): HTMLElement {
   const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <StaticAppRouterProvider router={router}>
-          <TestViewportProvider value={{ width: 390, height: 844 }}>
-            <ModerationProvider rules={shippedModerationRules()}>
-              <FriendsListScreenView
-                status="ready"
-                friends={[HOSTING, IDLE]}
-                friendStatus={(item) =>
-                  item === HOSTING ? (
-                    <FriendLiveSpaceStatusView hosting />
-                  ) : undefined
-                }
-                friendTrailing={(item) =>
-                  item === HOSTING ? (
-                    <FriendLiveSpaceJoinView
-                      action="join"
-                      onPress={() => undefined}
-                      hostAccountId={item.userId}
-                    />
-                  ) : undefined
-                }
-                onOpenFriend={() => undefined}
-                onFindFriends={() => undefined}
-                onRetry={() => undefined}
-              />
-            </ModerationProvider>
-          </TestViewportProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        destination={router}
+        collection={{ width: 390, height: 844 }}
+      >
+        <ModerationProvider rules={shippedModerationRules()}>
+          <FriendsListScreenView
+            status="ready"
+            friends={[HOSTING, IDLE]}
+            friendStatus={(item) =>
+              item === HOSTING ? (
+                <FriendLiveSpaceStatusView hosting />
+              ) : undefined
+            }
+            friendTrailing={(item) =>
+              item === HOSTING ? (
+                <FriendLiveSpaceJoinView
+                  action="join"
+                  onPress={() => undefined}
+                  hostAccountId={item.userId}
+                />
+              ) : undefined
+            }
+            onOpenFriend={() => undefined}
+            onFindFriends={() => undefined}
+            onRetry={() => undefined}
+          />
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return container;

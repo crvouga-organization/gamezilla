@@ -3,7 +3,8 @@ import {
   ACTIVITY_REVOLUTION_MS,
   activityIndicatorMarkup,
 } from './activity-indicator';
-import { COLOR_PALETTES } from './color-palette';
+import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
+import { readColor } from './design-tokens';
 import { COLOR_TOKEN_NAMES, colorValue } from './document-palette';
 
 const COLOR =
@@ -64,4 +65,52 @@ export function startupShellIssues(
   const shellIssues =
     surface === 'product' ? productShellIssues(html) : harnessShellIssues(html);
   return [...shellIssues, ...colorIssues(html)];
+}
+
+export function openingThemeIssues(html: string): string[] {
+  const issues: string[] = [];
+  if (!html.includes('--ui-color-background:var(--ui-color-bg)'))
+    issues.push('opening document has no background binding');
+  for (const scheme of ['dark', 'light'] as const) {
+    if (!html.includes('--ui-color-bg:' + COLOR_PALETTES[scheme].background))
+      issues.push('opening document misses the ' + scheme + ' background');
+  }
+  if (!html.includes(':root[data-theme="light"]'))
+    issues.push('missing light theme');
+  if (!html.includes(activityStep() + ' infinite'))
+    issues.push('opening activity has a different cadence');
+  return issues;
+}
+
+export function matchesLaunchPalette(bindings: unknown): boolean {
+  if (
+    typeof bindings !== 'object' ||
+    !bindings ||
+    Object.keys(bindings).length !== 1
+  )
+    return false;
+  const key = 'import.meta.env.APP_CANVAS_COLOR';
+  return (
+    key in bindings &&
+    bindings[key] === JSON.stringify(COLOR_PALETTE.background)
+  );
+}
+
+type Sample = readonly [path: string, value: object];
+export function changedColors(
+  before: readonly Sample[],
+  after: readonly Sample[]
+): readonly string[] {
+  const issues: string[] = [];
+  if (before.length !== after.length) issues.push('changed number of colors');
+  for (const [index, [path, value]] of before.entries()) {
+    const result = after[index];
+    if (
+      !result ||
+      result[0] !== path ||
+      readColor(value) !== readColor(result[1])
+    )
+      issues.push(path);
+  }
+  return issues;
 }

@@ -2,13 +2,20 @@ import {
   frameActionItems,
   useDeviceBoardProps,
 } from '@libs/game-session-client-ts/game-frame-play';
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
 import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { dynamic, type JSX } from '@solidjs/web';
-import { createEffect, createMemo, onCleanup, Show, untrack } from 'solid-js';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { JSX } from '@solidjs/web';
+import {
+  createEffect,
+  createMemo,
+  dynamicComponent,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 
 /**
  * The matched game's board, tools and optional controls share one session.
@@ -17,19 +24,19 @@ import { createEffect, createMemo, onCleanup, Show, untrack } from 'solid-js';
  * board that could move it.
  */
 export function MultiplayerFrameBoard(props: {
-  presentation: GamePresentation<JSX.Element>;
+  game: GamePresentation<JSX.Element>;
   board: GameFrameBoardProps;
   onLine?: ((line: string | null) => void) | undefined;
 }): JSX.Element {
   const device = useSpaceSessionStatus();
-  const frame = createMemo(() => props.presentation.frame);
+  const frame = createMemo(() => props.game.frame);
   const session = createMemo(() => {
     const current = frame();
     return untrack(() =>
       current.createBoard(
         useDeviceBoardProps(
           props.board,
-          () => !!device?.readOnly && props.presentation.canFlip
+          () => !!device?.readOnly && props.game.canFlip
         )
       )
     );
@@ -43,19 +50,18 @@ export function MultiplayerFrameBoard(props: {
   };
   createEffect(line, tell);
   onCleanup(() => tell(null));
-  const Board = dynamic(() => session().Board);
-  const Controls = dynamic(() => session().controls);
+  const Board = dynamicComponent(() => session().Board);
+  const Controls = dynamicComponent(() => session().controls);
   return (
-    <StackVertical gap="sm">
+    <Section purpose="play">
       <Board />
       <Show when={!device?.readOnly}>
-        <GameActionBar items={actions().leadingBoardActions} />
-        <GameActionBar items={actions().boardActions} />
-        <GameActionBar items={actions().sessionActions} />
+        <TurnActions scope="board" operations={actions().boardActions} />
+        <TurnActions scope="board" operations={actions().sessionActions} />
         <Show when={session().controls}>
           <Controls />
         </Show>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

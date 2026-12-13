@@ -4,8 +4,9 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -14,13 +15,9 @@ afterEach(cleanup);
 function ShareButton(): JSX.Element {
   const share = usePuzzleShare(() => 'puzzle-1');
   return (
-    <button
-      type="button"
-      data-testid="share"
-      onClick={() => share()?.onShare()}
-    >
+    <SampleAction testId="share" run={() => share()?.onShare()}>
       Share puzzle link
-    </button>
+    </SampleAction>
   );
 }
 
@@ -32,13 +29,13 @@ function mount(clipboard: Clipboard): void {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <ClipboardProvider value={clipboard}>
-          <ToastProvider>
+          <TaskSession scope="messages">
             <ShareButton />
-          </ToastProvider>
+          </TaskSession>
         </ClipboardProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }

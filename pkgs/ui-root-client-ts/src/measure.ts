@@ -13,7 +13,9 @@ export type Measure = {
 
 export const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
 
-export function createMeasure(): Measure {
+export function createMeasure(
+  initial: 'immediate' | 'resize' = 'immediate'
+): Measure {
   const source = createElementHandle<'measure'>();
   const [width, setWidth] = createSignal(0);
   const [height, setHeight] = createSignal(0);
@@ -24,7 +26,8 @@ export function createMeasure(): Measure {
       setWidth(Math.floor(rect.width));
       setHeight(Math.floor(rect.height));
     };
-    read();
+    if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
+      read();
     element.addEventListener(ELEMENT_LAYOUT_EVENT, read);
     const stop = observeElementResize(element, read);
     return () => {

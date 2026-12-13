@@ -3,7 +3,7 @@ import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
 import type { Card } from '@libs/hearts-shared-ts/hearts-cards';
 import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
-import { GameTableSeats } from '@pkgs/game-ui-client-ts/game-table-seat';
+import { TableParticipants } from '@pkgs/game-ui-client-ts/participants';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cleanup } from '@solidjs/testing-library';
@@ -71,7 +71,7 @@ test('unknown and whitespace identities retain a meaningful compass fallback', (
 test('the board reads reactive semantic identity rather than the lent JSX', () => {
   const [name, setName] = createSignal<string | null>('Mei Chen');
   renderBoard(() => (
-    <GameTableSeats
+    <TableParticipants
       seat={(side) => ({
         get name() {
           return side === 'red' ? name() : NAMES[gameSideOf(side)];
@@ -92,7 +92,7 @@ test('the board reads reactive semantic identity rather than the lent JSX', () =
         testId="named-hearts"
         onAction={() => undefined}
       />
-    </GameTableSeats>
+    </TableParticipants>
   ));
   expect(byTestId('named-hearts-center').textContent).toBe('Mei Chen to play.');
   setName('Mei Chen updated');

@@ -35,19 +35,26 @@ export function renderWordTilesTable(
         }),
     },
   };
-  return renderGameTable(presentation, seatSides(seats), args, {
-    parameters: {
-      ...context.parameters,
-      table: {
-        ...context.parameters.table,
-        get turn() {
-          const table = decodePosition(args.position);
-          return table === null ? null : seatSides(seats)[table.turn];
-        },
-        get moves() {
-          return args.moves ?? context.parameters.table?.moves;
+  return renderGameTable(
+    { gameId: 'word-tiles', presentation: presentation },
+    seatSides(seats),
+    args,
+    {
+      parameters: {
+        ...context.parameters,
+        table: {
+          ...context.parameters.table,
+          get turn() {
+            const table = decodePosition(args.position);
+            return table === null
+              ? null
+              : (seatSides(seats)[table.turn] ?? null);
+          },
+          get moves() {
+            return args.moves ?? context.parameters.table?.moves;
+          },
         },
       },
-    },
-  });
+    }
+  );
 }

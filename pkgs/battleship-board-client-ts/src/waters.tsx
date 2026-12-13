@@ -1,0 +1,170 @@
+import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
+import {
+  CellGridBoard,
+  CellGridLegend,
+} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { createMemo, Show } from 'solid-js';
+import { BattleshipNavigableGrid } from './navigable-grid';
+import type { ShipDrag } from './navigable-grid/contact';
+import {
+  createWaterRenderer,
+  type PlacementCommand,
+  placementCommand,
+  reportMarks,
+  type Water,
+} from './water-policy';
+
+export {
+  type Boundary,
+  type PlacementCommand,
+  roundInstruction,
+  useShotHistory,
+  type Water,
+} from './water-policy';
+export type Vessel = BattleshipShipOverlayItem;
+const columns = 'ABCDEFGHIJ'.split('');
+const rows = Array.from({ length: 10 }, (_, n) => String(n + 1));
+
+export type Aids = { coordinates: boolean; guides: boolean };
+type Board = {
+  label: string;
+  testId: string;
+  cells: readonly Water[];
+  vessels: readonly Vessel[] | undefined;
+} & (
+  | { activity: 'review'; preferences: Aids }
+  | { activity: 'defend'; preferences: Aids; ownsFleet: boolean }
+  | {
+      activity: 'target';
+      preferences: Aids;
+      activeCell: string | null | undefined;
+      cancelAim: (() => void) | undefined;
+      onAim: ((cell: string) => void) | undefined;
+    }
+  | {
+      activity: 'arrange';
+      status: string | undefined;
+      onPick: ((cell: string) => void) | undefined;
+      pickup: ((cell: string) => ShipDrag | undefined) | undefined;
+      onHold: (cell: string) => boolean;
+      onPreview: (cell: string | null) => void;
+      command: (action: PlacementCommand, cell: string) => boolean;
+    }
+);
+
+function placementKeys(props: Board, key: string, cell: string) {
+  const command = placementCommand(key);
+  return (
+    props.activity === 'arrange' &&
+    command !== undefined &&
+    props.command(command, cell)
+  );
+}
+
+function waterAddress(props: Board, cell: string) {
+  switch (props.activity) {
+    case 'arrange':
+      return props.testId + '-cell-' + cell;
+    case 'review':
+      return props.testId + '-' + cell;
+    case 'target':
+      return props.testId + '-target-' + cell;
+    case 'defend':
+      return props.testId + '-own-' + cell;
+  }
+}
+
+function gridAddress(id: string, activity: Board['activity']) {
+  if (activity === 'target') return id + '-target-grid';
+  if (activity === 'defend') return id + '-own-grid';
+  return id + '-grid';
+}
+
+function feedback(activity: Board['activity']) {
+  if (activity === 'arrange') return 'pick';
+  if (activity === 'defend') return 'none';
+  return undefined;
+}
+
+/** A private fleet, a public shot history, or a player's current placement or aiming task. */
+export function Waters(props: Board) {
+  const render = createWaterRenderer();
+  const cells = createMemo(() => props.cells.map(render));
+  const own = () =>
+    props.activity === 'arrange' ||
+    (props.activity === 'defend' && props.ownsFleet);
+  const placement = () => (props.activity === 'arrange' ? props : undefined);
+  const target = () => (props.activity === 'target' ? props : undefined);
+  const preferences = () =>
+    props.activity === 'arrange' ? undefined : props.preferences;
+  return (
+    <Show
+      when={props.activity !== 'review'}
+      fallback={
+        <CellGridBoard
+          battleshipSurface="target"
+          battleshipShips={props.vessels}
+          fill
+          label={props.label}
+          testId={props.testId}
+          cellTestId={(cell) => waterAddress(props, cell)}
+          columnLabels={columns}
+          rowLabels={rows}
+          coordinates={preferences()?.coordinates}
+          cells={cells()}
+        />
+      }
+    >
+      <BattleshipNavigableGrid
+        fill
+        battleshipSurface={own() ? 'fleet' : 'target'}
+        battleshipShips={props.vessels}
+        label={props.label}
+        testId={gridAddress(props.testId, props.activity)}
+        cellTestId={(cell) => waterAddress(props, cell)}
+        columnLabels={columns}
+        rowLabels={rows}
+        coordinates={preferences()?.coordinates}
+        guides={preferences()?.guides}
+        cells={cells()}
+        activeCell={target()?.activeCell}
+        cancelAim={target()?.cancelAim}
+        pickup={placement()?.pickup}
+        onHold={placement()?.onHold}
+        onPreview={placement()?.onPreview}
+        onCellKey={
+          props.activity === 'arrange'
+            ? (key, cell) => placementKeys(props, key, cell)
+            : undefined
+        }
+        describedBy={placement()?.status}
+        cue={feedback(props.activity)}
+        onActivate={placement()?.onPick ?? target()?.onAim}
+      />
+    </Show>
+  );
+}
+
+export function WatersKey(props: {
+  label: string;
+  testId: string;
+  outcomes: {
+    hit: string;
+    miss: string;
+    sunk: string;
+    ship?: string | undefined;
+  };
+}) {
+  const items = () => {
+    const { ship, miss, hit, sunk } = props.outcomes;
+    const shots = [
+      { ...reportMarks.miss, label: miss },
+      { ...reportMarks.hit, label: hit },
+      { ...reportMarks.sunk, label: sunk },
+    ];
+    return ship ? [{ ...reportMarks.ship, label: ship }, ...shots] : shots;
+  };
+  return (
+    <CellGridLegend label={props.label} items={items()} testId={props.testId} />
+  );
+}

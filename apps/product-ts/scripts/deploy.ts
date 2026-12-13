@@ -8,6 +8,7 @@ import {
   goLiveAppWorker,
   uploadAppWorker,
 } from '@libs/infra-server-ts/worker-deploy';
+import { workerState } from '@libs/infra-shared-ts/deployment-worker-state';
 import {
   assertRoomNamespacePreserved,
   assertWorkerRetirable,
@@ -29,7 +30,6 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { workerState } from '../../../libs/infra-shared-ts/scripts/worker-state';
 import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor } from './dist-commit';
 import { distHeadersFile } from './dist-headers';

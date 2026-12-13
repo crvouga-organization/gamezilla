@@ -68,8 +68,7 @@ export function useSpaceActivityPages(
         id: item.id,
         text: words.text,
         time: formatFeedTime(item.at, locale),
-        icon: words.icon,
-        tone: words.tone,
+        event: words.event,
       });
     }
     return out;

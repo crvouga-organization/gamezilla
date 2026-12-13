@@ -94,17 +94,22 @@ function renderSending(
     },
   });
   const table = context.parameters['table'] ?? {};
-  return renderGameTable(battleshipPresentation, TWO_PLAYER_SIDES, board, {
-    parameters: {
-      ...context.parameters,
-      table: {
-        ...table,
-        get sending() {
-          return sending();
-        },
-      } satisfies GameTableStory,
-    },
-  });
+  return renderGameTable(
+    { gameId: 'battleship', presentation: battleshipPresentation },
+    TWO_PLAYER_SIDES,
+    board,
+    {
+      parameters: {
+        ...context.parameters,
+        table: {
+          ...table,
+          get sending() {
+            return sending();
+          },
+        } satisfies GameTableStory,
+      },
+    }
+  );
 }
 
 const meta = {
@@ -264,24 +269,29 @@ function shotJourney(
           setFired(true);
         },
       });
-      return renderGameTable(battleshipPresentation, TWO_PLAYER_SIDES, board, {
-        parameters: {
-          ...context.parameters,
-          table: {
-            get turn() {
-              return fired() ? 'black' : 'white';
-            },
-            get moves() {
-              return recorded(after(moves()));
-            },
-            get ending() {
-              return fired() && wins
-                ? { winner: 'white' as const, reason: 'fleet sunk' }
-                : undefined;
-            },
-          } satisfies GameTableStory,
-        },
-      });
+      return renderGameTable(
+        { gameId: 'battleship', presentation: battleshipPresentation },
+        TWO_PLAYER_SIDES,
+        board,
+        {
+          parameters: {
+            ...context.parameters,
+            table: {
+              get turn() {
+                return fired() ? 'black' : 'white';
+              },
+              get moves() {
+                return recorded(after(moves()));
+              },
+              get ending() {
+                return fired() && wins
+                  ? { winner: 'white' as const, reason: 'fleet sunk' }
+                  : undefined;
+              },
+            } satisfies GameTableStory,
+          },
+        }
+      );
     },
     play: async ({ canvasElement }) => {
       await assertWholeBoardAim(canvasElement);
@@ -394,18 +404,23 @@ export const Arcade: Story = {
         if (next) setPosition(next.position);
       },
     });
-    return renderGameTable(battleshipPresentation, TWO_PLAYER_SIDES, board, {
-      parameters: {
-        table: {
-          get moves() {
-            return recorded(position());
-          },
-          get turn() {
-            return state().turn;
-          },
-          seatedMoves: false,
-        } satisfies GameTableStory,
-      },
-    });
+    return renderGameTable(
+      { gameId: 'battleship', presentation: battleshipPresentation },
+      TWO_PLAYER_SIDES,
+      board,
+      {
+        parameters: {
+          table: {
+            get moves() {
+              return recorded(position());
+            },
+            get turn() {
+              return state().turn;
+            },
+            seatedMoves: false,
+          } satisfies GameTableStory,
+        },
+      }
+    );
   },
 };

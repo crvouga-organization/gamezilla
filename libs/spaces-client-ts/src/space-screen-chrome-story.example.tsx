@@ -3,12 +3,12 @@ import {
   type SpaceStoryViewpoint,
   spaceStoryViewpoint,
   spaceStoryViewpointId,
-} from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import type {
-  SpaceActivityPill,
   SpacePerson as SpaceShellPerson,
-} from '@pkgs/space-ui-client-ts/space-types';
+  SpaceUpdate,
+} from '@pkgs/space-ui-client-ts/visit';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { fn } from 'storybook/test';
@@ -69,13 +69,13 @@ export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
 type StoryFrameProps = {
   readonly viewpoint?: SpaceStoryViewpoint | undefined;
   readonly controllerAbsent?: boolean | undefined;
-  readonly spaceName?: string;
+  readonly spaceName?: string | undefined;
   readonly title?: string | undefined;
   readonly onMinimize?: (() => void) | undefined;
   readonly people?: readonly SpaceShellPerson[] | undefined;
   readonly hostOffline?: boolean | undefined;
   readonly status?: SpaceDetailStatus | undefined;
-  readonly activity?: SpaceActivityPill | null | undefined;
+  readonly activity?: SpaceUpdate | null | undefined;
   readonly children: JSX.Element;
 };
 
@@ -216,7 +216,18 @@ export function StorySpaceViewpoint(
 ): JSX.Element {
   return (
     <StorySpaceSession viewpoint={props.viewpoint}>
-      <StorySpaceFrame {...props} />
+      <StorySpaceFrame
+        viewpoint={props.viewpoint}
+        controllerAbsent={props.controllerAbsent}
+        spaceName={props.spaceName}
+        title={props.title}
+        onMinimize={props.onMinimize}
+        people={props.people}
+        hostOffline={props.hostOffline}
+        status={props.status}
+        activity={props.activity}
+        children={props.children}
+      />
     </StorySpaceSession>
   );
 }

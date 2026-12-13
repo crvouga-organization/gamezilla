@@ -1,5 +1,5 @@
 import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
+import { ReplayHost } from '@pkgs/game-ui-client-ts/game-screen';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Bar } from '@pkgs/ui-root-client-ts/app-bar';
 import {
@@ -20,38 +20,31 @@ import {
   SettingsIcon,
   UsersIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import {
+  SessionState,
+  type SpaceSessionStatus,
+  useSpaceSessionStatus,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
-  createMemo,
   createSignal,
   Show,
   untrack,
   useContext,
 } from 'solid-js';
-import { spaceDataSet } from '../space-data-set';
 import type { SpacePersonCapability } from '../space-person-actions';
-import type { SpaceActivityPill } from '../space-types';
+import { activityTone, type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
-
-type SpaceSessionStatus = {
-  readonly toolbar?: JSX.Element;
-  readonly following?: boolean;
-  readonly paused?: boolean;
-  readonly content: JSX.Element;
-  readonly readOnly: boolean;
-  readonly liveReadOnly?: boolean;
-  readonly transientNotice?: boolean;
-};
-
-const Context = createContext<SpaceSessionStatus | null>(null);
 
 function createBoardView() {
   const [flipped, setFlipped] = createSignal(false);
@@ -61,11 +54,11 @@ function createBoardView() {
   };
 }
 
-const LiveBoards = createContext<ReturnType<typeof createLiveBoards> | null>(
+const LiveBoards = createContext<ReturnType<typeof createStageClaims> | null>(
   null
 );
 
-function createLiveBoards() {
+function createStageClaims() {
   const [count, setCount] = createSignal(0);
   return {
     active: () => count() > 0,
@@ -76,6 +69,15 @@ function createLiveBoards() {
       };
     },
   };
+}
+
+function useStageBlocked(session: SpaceSessionStatus | null) {
+  const live = useContext(LiveBoards);
+  const replays = useContext(ReplayHost);
+  return () =>
+    session?.readOnly === true &&
+    !replays?.active() &&
+    !(session.liveReadOnly === false && live?.active());
 }
 
 export function useLiveBoardControls(active: () => boolean) {
@@ -136,56 +138,21 @@ export function BoardViewActions(props: {
   );
 }
 
-function createMemoizedSessionStatus(
-  props: SpaceSessionStatus
-): SpaceSessionStatus {
-  const following = createMemo(() => props.following === true);
-  const paused = createMemo(() => props.paused === true);
-  const readOnly = createMemo(() => props.readOnly);
-  const liveReadOnly = createMemo(() => props.liveReadOnly ?? props.readOnly);
-  const transient = createMemo(() => props.transientNotice === true);
-  return {
-    get toolbar() {
-      return props.toolbar;
-    },
-    get content() {
-      return props.content;
-    },
-    get following() {
-      return following();
-    },
-    get paused() {
-      return paused();
-    },
-    get readOnly() {
-      return readOnly();
-    },
-    get liveReadOnly() {
-      return liveReadOnly();
-    },
-    get transientNotice() {
-      return transient();
-    },
-  };
-}
-
 export function SpaceSessionStatusProvider(
   props: SpaceSessionStatus & { readonly children: JSX.Element }
 ): JSX.Element {
   const view = createBoardView();
-  const live = createLiveBoards();
-  const session = createMemoizedSessionStatus(props);
+  const live = createStageClaims();
+  const replays = createStageClaims();
   return (
-    <Context value={session}>
+    <SessionState value={props}>
       <LiveBoards value={live}>
-        <BoardView value={view}>{props.children}</BoardView>
+        <ReplayHost value={replays}>
+          <BoardView value={view}>{props.children}</BoardView>
+        </ReplayHost>
       </LiveBoards>
-    </Context>
+    </SessionState>
   );
-}
-
-export function useSpaceSessionStatus(): SpaceSessionStatus | null {
-  return useContext(Context);
 }
 
 export type SpaceShellTestIds = {
@@ -221,7 +188,7 @@ export type SpaceShellChrome = {
   backDisabled?: boolean | undefined;
   onMembers?: (() => void) | undefined;
   onActivity?: (() => void) | undefined;
-  activity?: SpaceActivityPill | null | undefined;
+  activity?: SpaceUpdate | null | undefined;
   onSettings?: (() => void) | undefined;
   onLeave?: (() => void) | undefined;
   onStop?: (() => void) | undefined;
@@ -272,11 +239,12 @@ export type SpaceShellProps = SpaceShellChrome & {
 export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const mode = useLayoutMode();
   const session = useSpaceSessionStatus();
-  const live = useContext(LiveBoards);
+  const nested = useWithinMain();
+  const blocked = useStageBlocked(session);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
   const lastingNoticeWhenDrawn = untrack(
-    () => session?.readOnly === true && !session.transientNotice
+    () => session?.transientNotice === false
   );
   const atHead = () =>
     !session?.transientNotice &&
@@ -300,23 +268,19 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       <ToastStack dataSet={{ component: 'SpaceNotice' }}>
         {props.notice}
       </ToastStack>
-      <main
+      <div
+        role={nested ? 'region' : 'main'}
+        aria-label={nested ? (props.title ?? props.spaceName) : undefined}
         class={`${styles['stage']} flex-1`}
         data-space-row="stage"
         data-settles="together"
         data-scroll={props.stage ?? 'scroll'}
         {...keyboardScroll()}
       >
-        <fieldset
-          disabled={
-            session?.readOnly &&
-            !(session.liveReadOnly === false && live?.active())
-          }
-          class={styles['controls']}
-        >
+        <fieldset disabled={blocked()} class={styles['controls']}>
           {props.children}
         </fieldset>
-      </main>
+      </div>
       <Show when={session?.readOnly && mode() !== 'wide'}>
         <div class={styles['viewActions']} data-view-actions>
           <GameCommandBar>
@@ -387,7 +351,7 @@ function BarButton(props: BarButtonProps): JSX.Element {
 }
 
 type ActivityFaceProps = {
-  activity: SpaceActivityPill | null | undefined;
+  activity: SpaceUpdate | null | undefined;
   dataSet: ComponentDataSet;
   onPress: () => void;
 };
@@ -417,8 +381,10 @@ function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
     <button
       type="button"
       class={styles['activity']}
-      data-open={props.activity == null ? 'false' : 'true'}
-      data-tone={props.activity?.tone}
+      data-open={String(props.activity != null)}
+      data-tone={
+        props.activity ? activityTone(props.activity.event) : undefined
+      }
       aria-label={name()}
       title={t`Space activity`}
       onClick={() => {
@@ -434,23 +400,22 @@ function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
 }
 
 function ActivityTold(props: {
-  activity: SpaceActivityPill | null | undefined;
+  activity: SpaceUpdate | null | undefined;
 }): JSX.Element {
-  const told = createHeldValue(() => props.activity);
   return (
-    <Show when={told()} keyed>
-      {(activity) => (
+    <DecisionSubject subject={props.activity}>
+      {(activity, current) => (
         <span
           class={styles['activityTold']}
-          data-open={props.activity == null ? 'false' : 'true'}
-          data-tone={activity.tone}
+          data-open={String(current())}
+          data-tone={activityTone(activity.event)}
           aria-hidden="true"
         >
           <ActivityIcon size="lg" color="icon" />
           <span class={styles['activityText']}>{activity.text}</span>
         </span>
       )}
-    </Show>
+    </DecisionSubject>
   );
 }
 

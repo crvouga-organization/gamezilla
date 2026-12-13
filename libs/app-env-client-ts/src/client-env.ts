@@ -8,6 +8,7 @@ import type {
 } from '@libs/sub-shared-ts/sync';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { StoreBillingPort } from '@pkgs/billing-root-shared-ts/store-billing-port';
+import type { FramePort } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { ClipboardPort } from '@pkgs/device-shared-ts/clipboard';
 import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
@@ -21,7 +22,7 @@ import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import type { OpenExternalUrl } from '@pkgs/ui-root-client-ts/external-url';
+import type { OpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { SessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
 import type { ClientPubSubArgs } from './create-client-pubsub';
@@ -43,10 +44,7 @@ export type CreateRoomTransport = (
   args: CreateRoomTransportArgs
 ) => ClientTransport;
 
-export type AnimationFramePort = {
-  readonly request: (callback: (timestampMs: number) => void) => number;
-  readonly cancel: (handle: number) => void;
-};
+export type AnimationFramePort = FramePort;
 
 export type GeolocationCoords = {
   readonly latitude: number;

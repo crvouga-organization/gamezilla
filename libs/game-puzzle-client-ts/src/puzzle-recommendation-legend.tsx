@@ -2,14 +2,10 @@ import type { PuzzleRecommendationEntry } from '@libs/game-puzzle-shared-ts/reco
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
+import { Contributions } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, For, Show } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 function suggestionLabel(entry: PuzzleRecommendationEntry): string {
   return `${entry.from}→${entry.to}`;
@@ -21,52 +17,24 @@ function suggestionLabel(entry: PuzzleRecommendationEntry): string {
  */
 export function PuzzleRecommendationLegend(props: {
   entries: Accessor<readonly PuzzleRecommendationEntry[]>;
-  colorFor: (memberId: string) => string;
   myId: string;
   onClearMine: () => void;
 }): JSX.Element {
   return (
-    <Show when={props.entries().length > 0}>
-      <StackHorizontal
-        align="center"
-        gap="sm"
-        self="stretch"
-        paddingX="md"
-        paddingY="xs"
-        overflow="hidden"
-        testId="chess-puzzle-recommendation-legend"
-      >
-        <Narrative purpose="metadata">
-          <Trans>Suggested</Trans>
-        </Narrative>
-        <For each={props.entries()}>
-          {(entry) => (
-            <StackHorizontal align="center" gap="xs">
-              <StatusDot color={props.colorFor(entry.by)} />
-              <UserUsername
-                profileId={entry.by}
-                withAt={false}
-                purpose="author"
-              />
-              <Narrative purpose="annotation">
-                {suggestionLabel(entry)}
-              </Narrative>
-              <Show when={entry.by === props.myId}>
-                <Pressable
-                  align="center"
-                  justify="center"
-                  shape="round"
-                  aria-label={t`Clear my suggestion`}
-                  testId="chess-puzzle-recommendation-clear"
-                  onPress={props.onClearMine}
-                >
-                  <XIcon size="xs" tone="secondary" />
-                </Pressable>
-              </Show>
-            </StackHorizontal>
-          )}
-        </For>
-      </StackHorizontal>
-    </Show>
+    <Contributions
+      entries={props.entries()}
+      title={<Trans>Suggested</Trans>}
+      viewer={props.myId}
+      author={(entry) => (
+        <UserUsername profileId={entry.by} withAt={false} purpose="author" />
+      )}
+      describe={suggestionLabel}
+      withdraw={{
+        name: t`Clear my suggestion`,
+        run: props.onClearMine,
+        testId: 'chess-puzzle-recommendation-clear',
+      }}
+      testId="chess-puzzle-recommendation-legend"
+    />
   );
 }

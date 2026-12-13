@@ -2,12 +2,15 @@ import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
 import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { byContentId } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
@@ -73,9 +76,10 @@ export function ContentKeptPositions(props: {
   );
   return (
     <Show when={positions().length > 1}>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Saved positions</Trans>}
-        footer={
+        note={
           <Trans>
             Choose a saved position to continue. Your other positions stay kept.
           </Trans>
@@ -83,7 +87,8 @@ export function ContentKeptPositions(props: {
       >
         <For each={positions().map((position) => position.id)}>
           {(id, index) => (
-            <MenuRow
+            <Entry
+              behavior="open"
               title={t`Saved position ${index() + 1}`}
               value={
                 id === props.attempt.current_position_id ? t`Current` : t`Kept`
@@ -91,13 +96,13 @@ export function ContentKeptPositions(props: {
               disabled={
                 props.disabled || id === props.attempt.current_position_id
               }
-              onClick={() => props.onSelect(id)}
+              run={() => props.onSelect(id)}
               dataSet={{ testid: `content-position-${id}` }}
             />
           )}
         </For>
-      </MenuSection>
-      <ContentLoadMore
+      </Collection>
+      <Continuation
         page={data.pages.positions}
         loadedCount={data.pages.positions.limit()}
         label={t`Loading more saved positions`}

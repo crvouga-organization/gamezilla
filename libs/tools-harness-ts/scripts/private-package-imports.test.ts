@@ -23,25 +23,20 @@ const workspace = new Map<string, WorkspaceExports>([
     },
   ],
 ]);
-const legacy = 'tests/old.ts -> pkgs/widget-client-ts/private/helper';
-const apply = (path: string, text: string, entries: readonly string[] = []) =>
-  privatePackageImports({
-    dir,
-    files: [{ path, text }],
-    workspace,
-    legacy: entries,
-  });
+const apply = (path: string, text: string) =>
+  privatePackageImports({ dir, files: [{ path, text }], workspace });
 const access = 'import "../../../pkgs/widget-client-ts/private/helper"';
 
-test('only the exact outstanding fixture access may cross into another package', () => {
-  expect(apply('tests/old.ts', access, [legacy])).toEqual([]);
-  expect(apply('scripts/new.ts', access)).toHaveLength(1);
-  expect(
-    apply('src/new.ts', access, [legacy.replace('tests/old', 'src/new')])
-  ).toHaveLength(2);
-  expect(apply('tests/old.ts', '', [legacy])).toEqual([
-    `remove stale legacy private import: ${legacy}`,
-  ]);
+test('private paths are rejected in fixtures, scripts and production modules', () => {
+  for (const path of [
+    'tests/old.ts',
+    'scripts/new.ts',
+    'src/new.ts',
+    'src/old.example.tsx',
+    'src/old.stories.tsx',
+  ]) {
+    expect(apply(path, access)).toHaveLength(1);
+  }
   expect(apply('src/new.ts', 'import "./sub/../local"')).toEqual([]);
   expect(
     apply(
@@ -95,7 +90,6 @@ test('deployment reaches the worker operation through its package export', () =>
           { exports: { './worker-deploy': './scripts/worker-deploy.ts' } },
         ],
       ]),
-      legacy: [],
     });
   expect(
     check(

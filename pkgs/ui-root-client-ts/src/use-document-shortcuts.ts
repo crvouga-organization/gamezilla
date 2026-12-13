@@ -34,6 +34,14 @@ export function useDocumentShortcuts(options: {
   createEffect(createMemo(active), (isActive) => {
     if (!isActive || typeof document === 'undefined') return undefined;
     const listener = (ev: KeyboardEvent) => {
+      if (
+        ev.target instanceof HTMLElement &&
+        ev.target.matches('[role="region"][tabindex="0"],ol[tabindex="0"]') &&
+        /^(?:Arrow(?:Up|Down|Left|Right)|Page(?:Up|Down)|Home|End)$/.test(
+          ev.key
+        )
+      )
+        return;
       if (options.onKeyDown(toWebKeyboardEventLike(ev)) === true) {
         ev.preventDefault();
       }

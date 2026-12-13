@@ -1,13 +1,12 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-
-import { dynamic, type JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { useContentGame } from './game-context';
 
 export function ContentPreview(props: { definition: string }): JSX.Element {
   const game = useContentGame();
-  const Player = dynamic(() => game.client.Player);
+  const Player = dynamicComponent(() => game.client.Player);
   const initial = createMemo(() => {
     const result = game.content.rules.initial(props.definition);
     return result.accepted ? { state: result.state } : null;

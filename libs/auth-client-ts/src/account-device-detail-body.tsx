@@ -1,6 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ClipboardCopy } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
+
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceActiveSessionLine } from './account-device-active-session-line';
 import { AccountDeviceIdField } from './account-device-id-field';
@@ -21,14 +22,15 @@ export function AccountDeviceDetailBody(
   return (
     <>
       <AccountDeviceMetaGrid device={props.device} />
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Sessions</Trans>}
-        footer={
+        note={
           <AccountDeviceUserAgentBlock userAgent={props.device.userAgent} />
         }
       >
         <AccountDeviceActiveSessionLine device={props.device} />
-      </MenuSection>
+      </Collection>
       <AccountDeviceIdField deviceId={props.device.id} copy={props.copy} />
     </>
   );

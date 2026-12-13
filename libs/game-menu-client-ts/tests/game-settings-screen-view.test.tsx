@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import type { GameSettingsPlace } from '@libs/game-menu-client-ts/game-settings';
 import { GameSettingsScreenView } from '@libs/game-menu-client-ts/game-settings-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 const ROOT: GameSettingsPlace = { screen: 'settings' };
 const DEVELOPER: GameSettingsPlace = { screen: 'settings/developer' };
@@ -12,7 +12,7 @@ function group(
   onOpen: (place: GameSettingsPlace) => void = () => undefined
 ) {
   return renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <GameSettingsScreenView
         place={ROOT}
         title="Settings"
@@ -20,7 +20,7 @@ function group(
         rows={rows}
         onOpen={onOpen}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 

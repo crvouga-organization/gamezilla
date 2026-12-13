@@ -16,37 +16,21 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
-import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
-import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { WordTileWorkspace } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import {
   assignBlank,
   type Candidate,
   candidateProposal,
-  dropTile,
-  moveDraftTile,
   newCandidate,
   pressCell,
-  pressChangesCandidate,
-  pressTile,
-  swapRackTiles,
 } from './word-tiles-candidate';
-import {
-  COLUMN_LABELS,
-  createDraftCells,
-  ROW_LABELS,
-  rackTiles,
-} from './word-tiles-cells';
-import { useWordTilesLook } from './word-tiles-look';
-import { WordTilesBlankChooser, WordTilesInset } from './word-tiles-panels';
+import { createDraftCells, rackTiles } from './word-tiles-cells';
+import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import { previewCandidate } from './word-tiles-preview';
 import { PuzzleBonusContext } from './word-tiles-puzzle-bonus-context';
 import {
@@ -55,6 +39,7 @@ import {
 } from './word-tiles-puzzle-feedback';
 import { WordTilesPuzzleStatus } from './word-tiles-puzzle-status';
 import { RelayStatus } from './word-tiles-relay-status';
+import { letterRules } from './word-tiles-turn';
 
 export function framePosition(puzzle: WordTilesPuzzle): WordTilesPosition {
   return { ...newPosition(2, puzzle.lexicon), board: puzzle.board };
@@ -109,7 +94,7 @@ function createPuzzleFrame(props: PuzzleBoardProps) {
 }
 
 function createPuzzleBoard(props: PuzzleBoardProps) {
-  const look = useWordTilesLook();
+  const recent = lastMove.use();
   const { relay, current } = createPuzzleFrame(props);
   const ids = createMemo(() => rackTileIds(current().rack));
   const hand = () => ids().join(',');
@@ -142,7 +127,7 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   });
   const cells = createDraftCells(shownPosition, candidate, editable, () => {
     const last = relay()?.moves.at(-1);
-    return last && look.showLastMove()
+    return last && recent()
       ? formatAction({ kind: 'place', placed: last.placed, end: null })
       : null;
   });
@@ -174,11 +159,13 @@ function PuzzleBlank(props: {
     'candidate' | 'setCandidate' | 'cells' | 'target' | 'editable'
   >;
 }): JSX.Element {
+  const bonuses = bonusLabels.use();
   return (
     <Show
       when={props.state.editable() && props.state.candidate().blankAt !== null}
     >
-      <WordTilesBlankChooser
+      <BlankChoice
+        bonuses={bonuses()}
         testId="word-tiles-puzzle"
         cells={props.state.cells()}
         index={props.state.candidate().blankAt ?? 0}
@@ -196,38 +183,6 @@ function PuzzleBlank(props: {
   );
 }
 
-function PuzzleRack(props: {
-  state: ReturnType<typeof createPuzzleBoard>;
-  boardId: string;
-}): JSX.Element {
-  const look = useWordTilesLook();
-  return (
-    <TileRack
-      showPoints={look.showPoints()}
-      placement={
-        props.state.editable()
-          ? {
-              boardId: props.boardId,
-              swap: (id, other) =>
-                props.state.setCandidate((c) =>
-                  swapRackTiles(c, Number(id), Number(other))
-                ),
-              place: (id, square) =>
-                props.state.setCandidate((c) => dropTile(c, id, square)),
-            }
-          : undefined
-      }
-      label={t`Your rack`}
-      testId="word-tiles-puzzle-rack"
-      tiles={props.state.tiles()}
-      onActivate={(id) => {
-        if (props.state.editable())
-          props.state.setCandidate((c) => pressTile(c, Number(id)));
-      }}
-    />
-  );
-}
-
 type PuzzleBoardState = ReturnType<typeof createPuzzleBoard>;
 
 function PuzzleActions(props: {
@@ -235,8 +190,8 @@ function PuzzleActions(props: {
   lexicon: LexiconState;
 }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" align="center">
-      <StackVertical grow>
+    <Section purpose="heading">
+      <Section purpose="workspace">
         <Action
           scope="step"
           label={t`Play word`}
@@ -248,8 +203,8 @@ function PuzzleActions(props: {
           dataSet={{ testid: 'word-tiles-puzzle-submit' }}
           run={props.state.submit}
         />
-      </StackVertical>
-    </StackHorizontal>
+      </Section>
+    </Section>
   );
 }
 
@@ -263,7 +218,7 @@ function PuzzleFeedback(props: {
     props.state.candidate().blankAt === null &&
     props.lexicon.status === 'ready';
   return (
-    <StackVertical gap="none">
+    <Section purpose="unit">
       <Show when={ready()}>
         <PuzzlePlacementFeedback
           preview={props.state.preview()}
@@ -280,135 +235,85 @@ function PuzzleFeedback(props: {
               parseCell(cell.id) === props.state.candidate().placed.at(-1)?.cell
           )}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
-function pressChanges(
-  candidate: Candidate,
-  editable: boolean,
-  id: string
-): boolean {
-  const cell = parseCell(id);
-  return editable && cell !== null && pressChangesCandidate(candidate, cell);
-}
-
-type PuzzleSurfaceProps = {
+function TurnProgress(data: {
+  puzzle: PuzzleBoardProps;
   state: PuzzleBoardState;
-  boardId: string;
-  lexicon: LexiconState;
-};
-
-function PuzzleBoardSurface(props: PuzzleSurfaceProps): JSX.Element {
-  const look = useWordTilesLook();
-  const layout = useThemeLayout();
+}) {
   return (
-    <WordTileWorkspace
-      board={
-        <StackVertical
-          paddingX={layout.breakpoint() === 'tablet' ? 'lg' : undefined}
-        >
-          <WordTileBoard
-            dropBoardId={props.state.editable() ? props.boardId : undefined}
-            onMoveTile={(source, to) => {
-              if (props.state.editable())
-                props.state.setCandidate((c) => moveDraftTile(c, source, to));
-            }}
-            readOnly={!props.state.editable()}
-            measure="compact"
-            label={t`Puzzle board, fifteen columns and fifteen rows`}
-            testId="word-tiles-puzzle"
-            columnLabels={COLUMN_LABELS}
-            rowLabels={ROW_LABELS}
-            cells={props.state.cells()}
-            squareText={look.squareText()}
-            showPoints={look.showPoints()}
-            canActivate={(id) =>
-              pressChanges(props.state.candidate(), props.state.editable(), id)
-            }
-            onActivate={(id) => {
-              const cell = parseCell(id);
-              if (props.state.editable() && cell !== null)
-                props.state.setCandidate((c) => pressCell(c, cell));
-            }}
+    <Show
+      when={data.puzzle.puzzle.nextRacks}
+      fallback={
+        <WordTilesPuzzleStatus
+          target={data.state.target()}
+          score={data.state.progress().score}
+          complete={data.state.complete()}
+          disabled={data.puzzle.disabled}
+          lexicon={data.puzzle.lexicon}
+          onReturnToLibrary={data.puzzle.onReturnToLibrary}
+          onRetryLexicon={data.puzzle.onRetryLexicon}
+        />
+      }
+    >
+      <RelayStatus
+        run={data.state.relay()}
+        target={data.state.target()}
+        disabled={data.puzzle.disabled}
+        lexicon={data.puzzle.lexicon}
+        onRetryLexicon={data.puzzle.onRetryLexicon}
+        onReturnToLibrary={data.puzzle.onReturnToLibrary}
+        onUndo={() => data.puzzle.onAction('rewind')}
+      />
+    </Show>
+  );
+}
+function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
+  const state = createPuzzleBoard(props);
+  const points = tilePoints.use();
+  const bonuses = bonusLabels.use();
+  const rules = createMemo(() =>
+    letterRules(state.candidate, state.editable, (change) => {
+      if (state.editable()) state.setCandidate(change);
+    })
+  );
+  const { candidate, setCandidate, target, complete } = state;
+  const { editable, cells } = state;
+  return (
+    <WordPlay
+      task="puzzle"
+      cells={cells()}
+      points={points()}
+      bonuses={bonuses()}
+      finished={state.finished()}
+      testId="word-tiles-puzzle"
+      turn={{
+        get letters() {
+          return state.tiles();
+        },
+        get rules() {
+          return rules();
+        },
+        controls: {
+          get commands() {
+            return <PuzzleActions state={state} lexicon={props.lexicon} />;
+          },
+          get response() {
+            return <PuzzleFeedback state={state} lexicon={props.lexicon} />;
+          },
+        },
+      }}
+      progress={<TurnProgress puzzle={props} state={state} />}
+      blank={
+        <Show when={!complete()}>
+          <PuzzleBlank
+            state={{ candidate, setCandidate, cells, target, editable }}
           />
-        </StackVertical>
-      }
-      feedback={
-        <WordTilesInset>
-          <PuzzleFeedback state={props.state} lexicon={props.lexicon} />
-        </WordTilesInset>
-      }
-      rack={
-        <Show when={!props.state.finished()}>
-          <WordTilesInset>
-            <PuzzleRack state={props.state} boardId={props.boardId} />
-          </WordTilesInset>
-        </Show>
-      }
-      actions={
-        <Show when={!props.state.finished()}>
-          <WordTilesInset>
-            <PuzzleActions state={props.state} lexicon={props.lexicon} />
-          </WordTilesInset>
         </Show>
       }
     />
-  );
-}
-
-function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
-  const mode = useLayoutMode();
-  const state = createPuzzleBoard(props);
-  const boardId = createUniqueId();
-  const { candidate, setCandidate, progress, target, complete } = state;
-  const { editable, cells } = state;
-  return (
-    <StackVertical
-      gap="xs"
-      padding={mode() === 'compact' ? 'none' : 'lg'}
-      width="full"
-      maxWidth={mode() === 'compact' ? undefined : 'prose'}
-    >
-      <WordTilesInset>
-        <StackVertical gap="sm" paddingY="sm">
-          <Show
-            when={props.puzzle.nextRacks}
-            fallback={
-              <WordTilesPuzzleStatus
-                target={target()}
-                score={progress().score}
-                complete={complete()}
-                disabled={props.disabled}
-                lexicon={props.lexicon}
-                onReturnToLibrary={props.onReturnToLibrary}
-                onRetryLexicon={props.onRetryLexicon}
-              />
-            }
-          >
-            <RelayStatus
-              run={state.relay()}
-              target={target()}
-              disabled={props.disabled}
-              lexicon={props.lexicon}
-              onRetryLexicon={props.onRetryLexicon}
-              onReturnToLibrary={props.onReturnToLibrary}
-              onUndo={() => props.onAction('rewind')}
-            />
-          </Show>
-        </StackVertical>
-      </WordTilesInset>
-      <Show when={!complete()}>
-        <PuzzleBlank
-          state={{ candidate, setCandidate, cells, target, editable }}
-        />
-      </Show>
-      <PuzzleBoardSurface
-        state={state}
-        boardId={boardId}
-        lexicon={props.lexicon}
-      />
-    </StackVertical>
   );
 }
 

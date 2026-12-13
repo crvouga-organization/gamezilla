@@ -46,11 +46,8 @@ export function watchStartupStallOnWall(
   });
 }
 
-export function evaluateOpeningStagesOnWall(
-  document: Document,
-  evaluate: (url: string) => Promise<unknown>
-): Promise<void> {
-  return evaluateOpeningStages(document, startupTimers, evaluate);
+export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
+  return evaluateOpeningStages(document, startupTimers);
 }
 
 export function refreshStartupModulesOnWall(document: Document): Promise<void> {

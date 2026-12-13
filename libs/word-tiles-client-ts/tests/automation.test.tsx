@@ -9,8 +9,8 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import {
   createSolidDomDriver,
   type SolidDomDriver,
@@ -34,27 +34,25 @@ function boardDriver(
       createRoot: () => () => (
         <I18nProvider i18n={i18n}>
           <ClockProvider clock={time.clock} timers={time.timers}>
-            <ThemeProvider>
-              <SurfaceStackProvider>
-                <IdProvider createId={() => 'id'} random={() => 0.5}>
-                  <WordTilesBoard
-                    position={encodePosition(
-                      newPosition(2, 'enable1.90ef7a729517')
-                    )}
-                    orientation="white"
-                    interactive
-                    sound={false}
-                    syncKey={0}
-                    hand={hand}
-                    committed={[]}
-                    commitment={null}
-                    setup={null}
-                    testId="board"
-                    onAction={(action) => played.push(action)}
-                  />
-                </IdProvider>
-              </SurfaceStackProvider>
-            </ThemeProvider>
+            <TaskContext>
+              <IdProvider createId={() => 'id'} random={() => 0.5}>
+                <WordTilesBoard
+                  position={encodePosition(
+                    newPosition(2, 'enable1.90ef7a729517')
+                  )}
+                  orientation="white"
+                  interactive
+                  sound={false}
+                  syncKey={0}
+                  hand={hand}
+                  committed={[]}
+                  commitment={null}
+                  setup={null}
+                  testId="board"
+                  onAction={(action) => played.push(action)}
+                />
+              </IdProvider>
+            </TaskContext>
           </ClockProvider>
         </I18nProvider>
       ),

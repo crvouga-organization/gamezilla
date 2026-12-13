@@ -11,7 +11,8 @@ import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { renderInDevice } from './render-in-device';
@@ -34,7 +35,7 @@ function board(sides: readonly GameSide[], initial: LightCyclesState) {
   const [stale, setStale] = createSignal(false);
   const inputs: unknown[] = [];
   const view = renderInDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <LightCyclesBoardView
         position={position()}
         orientation="white"
@@ -57,7 +58,7 @@ function board(sides: readonly GameSide[], initial: LightCyclesState) {
           onRelease: () => {},
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const set = (state: LightCyclesState) => {
     setPosition(trio.encode(state));
@@ -216,7 +217,7 @@ test('a finished game tells its riders it is finished, not that they watch', () 
     (state) => state.phase === 'completed'
   );
   const view = renderInDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <LightCyclesBoardView
         position={trio.encode(finished)}
         orientation="white"
@@ -230,7 +231,7 @@ test('a finished game tells its riders it is finished, not that they watch', () 
         commitment={null}
         onAction={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(view.getByTestId('arena-status').dataset['steering']).toBe('finished');
 });
@@ -254,7 +255,7 @@ function renderOtherDeviceArena(
   simulation: GameSimulationControls
 ) {
   return renderInDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <LightCyclesBoardView
         position={position}
         orientation="white"
@@ -269,7 +270,7 @@ function renderOtherDeviceArena(
         onAction={() => {}}
         simulation={simulation}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 
@@ -315,7 +316,7 @@ test("a person's other device says it does not steer their rider and offers to r
   expect(view.queryByTestId('arena-white-pad-up')).toBeNull();
   const { ride, line } = rideFromThisDevice(position, simulation);
   expect(ride?.id).toBe('ride-here');
-  expect(ride?.placement).toBe('session');
+  expect(ride?.intent).toBe('take-control');
   expect(ride?.label).toBe('Ride from this device');
   expect(claims).toBe(1);
   expect(line).toBe('Round 1 · You ride Comet on another device.');

@@ -250,6 +250,7 @@ function listenDuringTrace(ctx: PointerContext) {
 }
 
 type PathGridSession = {
+  capturedBy: Element | undefined;
   active: number | null;
   previous: Point | null;
   origin: Point | null;
@@ -272,12 +273,13 @@ function cancelTrace(
   ctx: PointerContext,
   reason: PathGridTraceCancellation
 ): void {
-  const { session, props, element } = ctx;
+  const { session, props } = ctx;
   if (session.active === null) return;
   const pointer = session.active;
   session.active = null;
   session.stopListening();
-  releasePointer(element(), pointer);
+  releasePointer(session.capturedBy, pointer);
+  session.capturedBy = undefined;
   props.onTraceCancel?.(reason);
 }
 
@@ -365,6 +367,18 @@ function startingCell(ctx: PointerContext, event: PointerEvent, start: Point) {
   return cellAt(ctx.props, start);
 }
 
+function captureTrace(ctx: PointerContext, event: PointerEvent): void {
+  const { element, session } = ctx;
+  const target =
+    event.target instanceof Element
+      ? event.target.closest('[data-cell]')
+      : null;
+  const owner = target ?? element();
+  session.capturedBy = capturePointer(owner, event.pointerId)
+    ? owner
+    : undefined;
+}
+
 function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   const { props, element, session } = ctx;
   if (
@@ -386,13 +400,13 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.lastCell = cell;
   session.traced = false;
   session.stopListening = listenDuringTrace(ctx);
-  capturePointer(element(), event.pointerId);
+  captureTrace(ctx, event);
   const index = focusStart(element(), cell);
   props.onTraceStart(index);
 }
 
 function endTrace(ctx: PointerContext, event: PointerEvent): void {
-  const { props, element, session } = ctx;
+  const { props, session } = ctx;
   if (session.active !== event.pointerId) return;
   moveTrace(ctx, event);
   const pointer = activePointer(ctx);
@@ -403,7 +417,8 @@ function endTrace(ctx: PointerContext, event: PointerEvent): void {
   }
   session.active = null;
   session.stopListening();
-  releasePointer(element(), pointer);
+  releasePointer(session.capturedBy, pointer);
+  session.capturedBy = undefined;
   if (props.disabled !== true) props.onTraceEnd?.();
 }
 
@@ -416,6 +431,7 @@ export function createPathGridPointer(
     element,
     session: {
       active: null,
+      capturedBy: undefined,
       origin: null,
       previous: null,
       traced: false,

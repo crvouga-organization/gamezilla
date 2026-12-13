@@ -3,10 +3,10 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Change,
   type ChangeProps,
-} from '@pkgs/ui-root-client-ts/semantic-confirmation';
+} from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 
 export type LeaveSpaceConfirmModalProps = {
   visible: boolean;
@@ -110,8 +110,9 @@ export function LeaveSpaceConfirmModal(
     props.onSuccess?.();
   };
   const asHost = () => confirmedAsHost() ?? props.asHost ?? false;
-  const copy = (): LeaveSpaceCopy =>
-    asHost() ? hostEndCopy() : memberLeaveCopy();
+  const copy = createMemo(
+    (): LeaveSpaceCopy => (asHost() ? hostEndCopy() : memberLeaveCopy())
+  );
   return (
     <Change
       consequence={copy().consequence}

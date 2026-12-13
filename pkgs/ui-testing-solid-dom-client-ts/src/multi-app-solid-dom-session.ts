@@ -1,8 +1,12 @@
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-testing-solid-dom-shared-ts/snapshot-frame';
+import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import {
+  mountSolidRoot,
+  multiActorHost,
+  resizeActor,
+  type SolidMount,
+} from '@pkgs/ui-root-client-ts/testing/actors';
 import type { JSX } from '@solidjs/web';
 import type { LayoutProvider } from './dom-layout';
-import type { SolidMount } from './mount-solid-app';
-import { mountSolidRoot } from './mount-solid-app';
 import type { SolidDomRenderedApp } from './renderer-solid-dom';
 import { createDomUser, createSolidDomRenderedApp } from './renderer-solid-dom';
 
@@ -36,8 +40,6 @@ function syncWindowViewport(
     return;
   happyDomOf(view)?.setViewport(size);
 }
-
-export const MULTI_APP_HOST_COMPONENT = 'MultiAppHost';
 
 export type MultiAppSolidDomSessionOptions = {
   readonly document?: Document | undefined;
@@ -88,10 +90,7 @@ class SessionCore {
   ): void {
     this.viewports.set(actorId, size);
     const mount = this.mounts.get(actorId);
-    if (mount !== undefined) {
-      mount.container.style.width = `${size.width}px`;
-      mount.container.style.height = `${size.height}px`;
-    }
+    if (mount !== undefined) resizeActor(mount.container, size);
     if (this.active === actorId) {
       syncWindowViewport(this.document, size);
     }
@@ -197,9 +196,7 @@ class SessionCore {
 
   private ensureHost(): HTMLElement {
     if (this.host !== null) return this.host;
-    const host = this.document.createElement('div');
-    host.setAttribute('data-component', MULTI_APP_HOST_COMPONENT);
-    this.document.body.appendChild(host);
+    const host = multiActorHost(this.document);
     this.host = host;
     return host;
   }
@@ -211,16 +208,7 @@ class SessionCore {
     const parked = this.mounts.get(actorId);
     let container: HTMLElement;
     if (parked === undefined) {
-      const mount = mountSolidRoot(
-        record.component,
-        this.document,
-        host,
-        actorId
-      );
-      if (this.viewports.has(actorId)) {
-        mount.container.style.width = `${viewport.width}px`;
-        mount.container.style.height = `${viewport.height}px`;
-      }
+      const mount = mountSolidRoot(record.component, host, actorId, viewport);
       this.mounts.set(actorId, mount);
       container = mount.container;
     } else {

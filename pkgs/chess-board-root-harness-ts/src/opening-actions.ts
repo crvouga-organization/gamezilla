@@ -1,3 +1,4 @@
+import { focusOtherActivity } from '@pkgs/chess-board-root-client-ts/testing/host';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { Chess } from 'chess.js';
 import type { BoardWorld } from './board-world';
@@ -54,10 +55,7 @@ export const readOpeningBoard = (w: BoardWorld) => {
 export const focusOtherActivityControl = defineAction({
   name: 'focusOtherActivityControl',
   act(w: BoardWorld) {
-    const control = document.createElement('button');
-    control.textContent = 'Other activity';
-    document.body.append(control);
-    control.focus();
+    const control = focusOtherActivity();
     w.otherActivityControl = control;
     w.session.onDispose(() => control.remove());
   },

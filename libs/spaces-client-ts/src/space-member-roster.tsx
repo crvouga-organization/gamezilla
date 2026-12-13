@@ -13,7 +13,6 @@ import { useMemberRole } from './use-member-role';
 import { useOpenSpacePresence } from './use-open-space-presence';
 import { useSpaceCan } from './use-space-can';
 import { useClearSpaceQuiet } from './use-space-device-quiet';
-import { useSpaceParticipantColors } from './use-space-participant-colors';
 import { useSpacePerson } from './use-space-people';
 import {
   SPACE_ROOM_NAME,
@@ -36,7 +35,6 @@ export type SpaceMemberRosterProps = {
 export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
   const myId = useMyId();
   const presence = useOpenSpacePresence(() => props.spaceId);
-  const colors = useSpaceParticipantColors(() => props.spaceId);
   const selfClientId = useSpaceRoomClientId();
   const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
@@ -62,7 +60,6 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
       (): SpaceMemberRow => ({
         actor: { id: person.id, clientId: person.clientId },
         person: shown(),
-        color: colors.colorForParticipant(person.id),
         isYou: person.id === myId(),
         devices: presence.live() ? devices()(person.id) : null,
         idle: presence.idle().has(person.id),
@@ -75,6 +72,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     <SpaceMemberRosterView
       onShare={presence.live() ? props.onShare : undefined}
       onRemove={canManage() ? props.onRemove : undefined}
+      participants={roster().map((member) => member.id)}
       members={members().map((member) => member())}
     />
   );

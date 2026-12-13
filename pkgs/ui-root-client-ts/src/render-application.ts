@@ -1,5 +1,6 @@
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { type JSX, render } from '@solidjs/web';
-import { onCleanup } from 'solid-js';
+import { createContext, onCleanup, useContext } from 'solid-js';
 
 type LoadUiAgent = () => Promise<typeof import('@ui-sdk/solid/agent')>;
 type DeferUiAgent = (load: LoadUiAgent) => { readonly load: LoadUiAgent };
@@ -38,3 +39,15 @@ export function renderApplication(
     return root();
   }, host);
 }
+
+export type Opening = {
+  readonly queryTimers: () => Timers | null;
+  readonly ready: () => undefined | (() => void);
+  readonly quietActivity: () => boolean;
+  readonly afterReveal: (callback: () => void) => void;
+  readonly stage: (run: () => void) => void;
+};
+
+export const OpeningContext = createContext<Opening | null>(null);
+export const useAfterOpeningReveal = () =>
+  useContext(OpeningContext)?.afterReveal ?? null;

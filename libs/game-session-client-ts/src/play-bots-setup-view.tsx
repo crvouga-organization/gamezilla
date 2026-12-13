@@ -1,27 +1,22 @@
 import { t } from '@lingui/core/macro';
 import {
-  type GameChoice,
-  GameChoiceGrid,
-} from '@pkgs/game-ui-client-ts/game-choice-grid';
-import {
-  GameModeCard,
-  GameOpponentCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
+  PlayConditions,
+  PracticeOpponent,
+  SetupDecision,
+} from '@pkgs/game-ui-client-ts/game-subject';
+import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type {
-  BotDifficulty,
-  GameSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {
@@ -31,25 +26,25 @@ import {
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameLobbyPage } from './game-frame-shell';
 import { FrameStartView } from './game-frame-start-line-view';
-import { FrameClockWords } from './game-frame-status-view';
+import { setupTimeControl } from './game-frame-status-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
 type Props = FramePlaceProps & { readonly setup: FrameSetup };
 
-const SEAT_AVATAR_SIZE = 'sm';
-const OPPONENT_AVATAR_SIZE = 'lg';
-
 function SeatFacts(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" align="center" wrap>
-      <GameSeatSwatch look={props.seat.swatch} />
+    <Section purpose="identity">
+      <Side player={props.seat.participant} />
       <Phrase purpose="annotation">{props.seat.sideLabel}</Phrase>
-    </StackHorizontal>
+    </Section>
   );
 }
 
-function SeatName(props: Props & { readonly seat: FrameSetupSeat }) {
+function SeatName(props: {
+  readonly people: Props['people'];
+  readonly seat: FrameSetupSeat;
+}) {
   return (
     <Phrase purpose="citation" testId={`play-bots-${props.seat.side}-person`}>
       <FrameHolderName
@@ -74,35 +69,8 @@ function botLine(level: BotDifficulty | undefined): string {
   }
 }
 
-function strengthChoice(side: GameSide, level: BotDifficulty): GameChoice {
-  const dataSet = { testid: `play-bots-${side}-difficulty-${level}` };
-  switch (level) {
-    case 'easy':
-      return {
-        value: level,
-        title: <Trans>Easy</Trans>,
-        detail: <Trans>Forgiving</Trans>,
-        dataSet,
-      };
-    case 'medium':
-      return {
-        value: level,
-        title: <Trans>Medium</Trans>,
-        detail: <Trans>Balanced</Trans>,
-        dataSet,
-      };
-    case 'hard':
-      return {
-        value: level,
-        title: <Trans>Hard</Trans>,
-        detail: <Trans>Relentless</Trans>,
-        dataSet,
-      };
-  }
-}
-
 function BotOpponent(
-  props: Props & {
+  props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
     readonly speaks: boolean;
   }
@@ -113,60 +81,62 @@ function BotOpponent(
   const level = () =>
     props.seat.holder.kind === 'bot' ? props.seat.holder.level : undefined;
   return (
-    <GameOpponentCard
-      avatar={
+    <PracticeOpponent
+      opponent="player"
+      identity={
         <FrameHolderAvatar
           holder={props.seat.holder}
           plainName={props.seat.plainName}
-          size={OPPONENT_AVATAR_SIZE}
+          purpose="opponent"
           setup
-          people={props.people}
+          people={props.session.people}
         />
       }
-      name={<SeatName {...props} />}
-      caption={<SeatFacts seat={props.seat} />}
-      line={props.speaks ? botLine(level()) : undefined}
-      dataSet={{
-        testid:
-          offered() === null
-            ? `play-bots-${side()}`
-            : `play-bots-${side()}-choices`,
+      name={<SeatName seat={props.seat} people={props.session.people} />}
+      seat={<SeatFacts seat={props.seat} />}
+      message={props.speaks ? botLine(level()) : undefined}
+      id={
+        offered() === null
+          ? `play-bots-${side()}`
+          : `play-bots-${side()}-choices`
+      }
+      strength={{
+        get side() {
+          return side();
+        },
+        get levels() {
+          return levels();
+        },
+        get selected() {
+          return offered()?.difficulty;
+        },
+        choose: (difficulty) => {
+          void props.session
+            .onChoose({ operation: 'difficulty', side: side(), difficulty })
+            .catch(() => undefined);
+        },
       }}
-    >
-      <Show when={levels().length > 1}>
-        <GameChoiceGrid
-          label={<Trans>Strength</Trans>}
-          choices={levels().map((each) => strengthChoice(side(), each))}
-          value={offered()?.difficulty ?? ''}
-          onChange={(value) => {
-            const difficulty = levels().find((each) => each === value);
-            if (difficulty === undefined) return;
-            props
-              .onChoose({ operation: 'difficulty', side: side(), difficulty })
-              .catch(() => undefined);
-          }}
-        />
-      </Show>
-    </GameOpponentCard>
+    />
   );
 }
 
 function PersonSeatRow(
-  props: Props & { readonly seat: FrameSetupSeat }
+  props: { readonly session: Props } & { readonly seat: FrameSetupSeat }
 ): JSX.Element {
   return (
-    <MenuRow
-      leading={
+    <Entry
+      behavior="read"
+      identity={
         <FrameHolderAvatar
           holder={props.seat.holder}
           plainName={props.seat.plainName}
-          size={SEAT_AVATAR_SIZE}
+          purpose="seat"
           setup
-          people={props.people}
+          people={props.session.people}
         />
       }
-      title={<SeatName {...props} />}
-      caption={<SeatFacts seat={props.seat} />}
+      title={<SeatName seat={props.seat} people={props.session.people} />}
+      description={<SeatFacts seat={props.seat} />}
       dataSet={{ testid: `play-bots-${props.seat.side}` }}
     />
   );
@@ -174,18 +144,23 @@ function PersonSeatRow(
 
 const isBot = (seat: FrameSetupSeat): boolean => seat.holder.kind === 'bot';
 
-function BotTable(props: Props): JSX.Element {
-  const bots = () => props.setup.seats.filter(isBot);
-  const people = () => props.setup.seats.filter((seat) => !isBot(seat));
+function BotTable(props: { readonly session: Props }): JSX.Element {
+  const bots = () => props.session.setup.seats.filter(isBot);
+  const people = () => props.session.setup.seats.filter((seat) => !isBot(seat));
   return (
-    <StackVertical gap="lg" testId="play-bots-setup-seats">
+    <Section purpose="chapter" testId="play-bots-setup-seats">
       <For keyed={false} each={bots()}>
         {(seat) => (
-          <BotOpponent {...props} seat={seat()} speaks={bots().length === 1} />
+          <BotOpponent
+            session={props.session}
+            seat={seat()}
+            speaks={bots().length === 1}
+          />
         )}
       </For>
       <Show when={people().length > 0}>
-        <MenuSection
+        <Collection
+          scope="topic"
           title={
             <Show
               when={people().length === 1 && people()[0]?.own === true}
@@ -196,24 +171,24 @@ function BotTable(props: Props): JSX.Element {
           }
         >
           <For keyed={false} each={people()}>
-            {(seat) => <PersonSeatRow {...props} seat={seat()} />}
+            {(seat) => <PersonSeatRow session={props.session} seat={seat()} />}
           </For>
-        </MenuSection>
+        </Collection>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
 function BotAgreed(
-  props: Props & { readonly onArrange: () => void }
+  props: { readonly session: Props } & { readonly onArrange: () => void }
 ): JSX.Element {
   return (
     <>
       <FrameAgreedSections
-        options={props.setup.options}
-        onChoose={props.onChoose}
+        options={props.session.setup.options}
+        onChoose={props.session.onChoose}
       />
-      <PrivateSetupRow {...props} />
+      <PrivateSetupRow session={props.session} onArrange={props.onArrange} />
     </>
   );
 }
@@ -231,36 +206,40 @@ function PrivateSetupStatus(props: {
         when={props.complete}
         fallback={
           <Trans>
-            <VisuallyHidden>Your private setup is </VisuallyHidden>
-            incomplete<VisuallyHidden>.</VisuallyHidden>
+            <Supplement purpose="description">
+              Your private setup is{' '}
+            </Supplement>
+            incomplete<Supplement purpose="description">.</Supplement>
           </Trans>
         }
       >
         <Trans>
-          <VisuallyHidden>Your private setup is </VisuallyHidden>
-          complete<VisuallyHidden>.</VisuallyHidden>
+          <Supplement purpose="description">Your private setup is </Supplement>
+          complete<Supplement purpose="description">.</Supplement>
         </Trans>
       </Show>
     </Phrase>
   );
 }
 
-function PrivateSetupRow(
-  props: Props & { readonly onArrange: () => void }
-): JSX.Element {
+function PrivateSetupRow(props: {
+  readonly session: Pick<Props, 'setup'>;
+  readonly onArrange: () => void;
+}): JSX.Element {
   return (
-    <Show when={props.setup.privateSetup}>
+    <Show when={props.session.setup.privateSetup}>
       {(own) => (
-        <MenuSection>
-          <MenuRow
-            leading={<LockIcon size="md" />}
+        <Collection scope="topic">
+          <Entry
+            behavior="open"
+            topic="privateSetup"
             title={<Trans>Your private setup</Trans>}
-            caption={<Trans>Only you see it</Trans>}
+            description={<Trans>Only you see it</Trans>}
             value={<PrivateSetupStatus complete={own().complete} />}
-            onClick={() => props.onArrange()}
+            run={() => props.onArrange()}
             dataSet={{ testid: 'play-bots-setup-open' }}
           />
-        </MenuSection>
+        </Collection>
       )}
     </Show>
   );
@@ -271,84 +250,80 @@ function aloneWithBots(setup: FrameSetup): boolean {
 }
 
 function BotStartDock(
-  props: Props & { readonly onArrange: () => void }
+  props: {
+    readonly session: Pick<
+      Props,
+      'setup' | 'onChoose' | 'onReady' | 'onStartBots' | 'connection'
+    >;
+  } & { readonly onArrange: () => void }
 ): JSX.Element {
   return (
     <FrameStartView
-      start={props.setup.start}
-      watching={props.setup.start.readiness === null}
-      onChoose={props.onChoose}
-      onReady={props.onReady}
-      onStart={aloneWithBots(props.setup) ? props.onStartBots : undefined}
-      offline={props.connection === 'needed'}
+      start={props.session.setup.start}
+      watching={props.session.setup.start.readiness === null}
+      onChoose={props.session.onChoose}
+      onReady={props.session.onReady}
+      onStart={
+        aloneWithBots(props.session.setup)
+          ? props.session.onStartBots
+          : undefined
+      }
+      offline={props.session.connection === 'needed'}
       onArrange={
-        props.setup.privateSetup === null ? undefined : props.onArrange
+        props.session.setup.privateSetup === null ? undefined : props.onArrange
       }
     />
   );
 }
 
-function BotModeEyebrow(props: Props): JSX.Element {
-  return (
-    <>
-      <Trans>Play against bots</Trans>
-      {'\u00a0· '}
-      <Phrase purpose="citation" testId="play-bots-unrated">
-        <Trans>Unrated</Trans>
-      </Phrase>
-      <Show when={props.setup.options?.clock == null}>
-        {'\u00a0· '}
-        <FrameClockWords
-          minutes={props.status?.minutes ?? 0}
-          increment={props.status?.increment ?? 0}
-        />
-      </Show>
-    </>
-  );
-}
-
-export function PlayBotsSetupPlace(props: Props): JSX.Element {
+export function PlayBotsSetupPlace(props: {
+  readonly session: Props;
+}): JSX.Element {
   const [arranging, setArranging] = createSignal(false);
   return (
     <FrameLobbyPage
-      {...props}
+      status={props.session.status}
+      error={props.session.error}
+      phase={props.session.phase}
+      connection={props.session.connection}
       screenId="vs-bot-setup"
       dock={
         <Show when={!arranging()}>
-          <BotStartDock {...props} onArrange={() => setArranging(true)} />
+          <BotStartDock
+            session={props.session}
+            onArrange={() => setArranging(true)}
+          />
         </Show>
       }
     >
-      <GameModeCard
-        eyebrow={<BotModeEyebrow {...props} />}
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'play-bots-mode' }}
+      <PlayConditions
+        play="bots"
+        phase="setup"
+        name={props.session.title}
+        goal={props.session.goal}
+        clock={setupTimeControl(props.session.setup, props.session.status)}
       />
-      <BotTable {...props} />
-      <BotAgreed {...props} onArrange={() => setArranging(true)} />
-      <Show when={props.play.canCancel}>
-        <GameActions sizing="fill">
-          <Action
-            purpose="request-removal"
-            label={<Trans>Cancel game</Trans>}
-            run={() => props.onConfirm('cancel')}
-            dataSet={{ testid: 'play-bots-cancel' }}
-          />
-        </GameActions>
+      <BotTable session={props.session} />
+      <BotAgreed session={props.session} onArrange={() => setArranging(true)} />
+      <Show when={props.session.play.canCancel}>
+        <SetupDecision
+          task="cancel"
+          against="bots"
+          request={() => props.session.onConfirm('cancel')}
+        />
       </Show>
-      <Show when={props.setup.viewerNotice}>
+      <Show when={props.session.setup.viewerNotice}>
         {(text) => (
           <Narrative purpose="explanation" testId="play-bots-viewer">
             {text()}
           </Narrative>
         )}
       </Show>
-      {props.otherGame}
-      <Show when={props.setup.privateSetup}>
+      {props.session.otherGame}
+      <Show when={props.session.setup.privateSetup}>
         {(own) => (
           <FramePrivateSetupSheet
-            {...props}
+            session={props.session}
             own={own()}
             open={arranging()}
             onClose={() => setArranging(false)}

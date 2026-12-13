@@ -6,7 +6,7 @@ type Source<T> = {
   subscribe(listener: () => void): () => void;
 };
 
-export function useSource<T>(source: Accessor<Source<T>>): Accessor<T> {
+function useSource<T>(source: Accessor<Source<T>>): Accessor<T> {
   const reading = createMemo<Accessor<T>>(() => {
     const current = source();
     const [changes, setChanges] = createSignal(0);

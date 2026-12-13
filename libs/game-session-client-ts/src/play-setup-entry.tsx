@@ -1,14 +1,16 @@
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
-  GameLobbyDock,
-  GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+  PlayConditions,
+  PreparationStep,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -18,17 +20,20 @@ import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
 
-function EntryDock(props: FramePlaceProps): JSX.Element {
+function EntryDock(props: {
+  readonly session: Pick<FramePlaceProps, 'opponents' | 'onChoose' | 'mode'>;
+}): JSX.Element {
   return (
-    <GameLobbyDock
-      status={
+    <PreparationStep
+      task="opening"
+      progress={
         <Narrative
           purpose="instruction"
           update="event"
           testId="play-friend-entry-line"
         >
           <Show
-            when={(props.opponents?.length ?? 0) > 0}
+            when={(props.session.opponents?.length ?? 0) > 0}
             fallback={
               <Trans>
                 Open a table, then people in this space take its seats.
@@ -40,25 +45,30 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
         </Narrative>
       }
     >
-      <GameActionButton
-        variant="solid"
-        size="lg"
-        title={<Trans>Open table</Trans>}
-        operation={() =>
-          props.onChoose({ operation: 'create', mode: props.mode })
+      <GameCommand
+        intent="open-table"
+        label={<Trans>Open table</Trans>}
+        run={() =>
+          props.session.onChoose({
+            operation: 'create',
+            mode: props.session.mode,
+          })
         }
         dataSet={{ testid: 'game-session-create' }}
       />
-    </GameLobbyDock>
+    </PreparationStep>
   );
 }
 
 function Opponents(
-  props: FramePlaceProps & { readonly listed: readonly FrameInvitee[] }
+  props: {
+    readonly session: Pick<FramePlaceProps, 'people' | 'onChallenge'>;
+  } & { readonly listed: readonly FrameInvitee[] }
 ): JSX.Element {
   const choices = createFrameChoices(() => undefined);
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={
         <Show
           when={props.listed.length > 0}
@@ -72,9 +82,10 @@ function Opponents(
       <Show
         when={props.listed.length > 0}
         fallback={
-          <MenuRow
+          <Entry
+            behavior="read"
             title={<Trans>Nobody else is in this space yet</Trans>}
-            caption={<Trans>Open a table, then share the space.</Trans>}
+            description={<Trans>Open a table, then share the space.</Trans>}
             dataSet={{ testid: 'play-friend-nobody' }}
           />
         }
@@ -85,14 +96,14 @@ function Opponents(
               choices={choices}
               id="play-friend-challenge"
               invitee={invitee}
-              people={props.people}
+              people={props.session.people}
               caption={<Trans>Invite to play</Trans>}
-              operation={() => props.onChallenge(invitee.person)}
+              operation={() => props.session.onChallenge(invitee.person)}
             />
           )}
         </For>
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -102,41 +113,38 @@ function Opponents(
  * anyone here may sit at. Opening this screen creates nothing. Someone who
  * may not open a table is told the host does.
  */
-export function PlaySetupEntry(props: FramePlaceProps): JSX.Element {
+export function PlaySetupEntry(props: {
+  readonly session: FramePlaceProps;
+}): JSX.Element {
   return (
     <FrameLobbyPage
-      {...props}
-      screenId={props.mode}
+      status={props.session.status}
+      error={props.session.error}
+      phase={props.session.phase}
+      connection={props.session.connection}
+      screenId={props.session.mode}
       dock={
-        <Show when={props.canCreate}>
-          <EntryDock {...props} />
+        <Show when={props.session.canCreate}>
+          <EntryDock session={props.session} />
         </Show>
       }
     >
       <GameSetupMode />
-      <GameModeCard
-        eyebrow={
-          <>
-            <Trans>Play with friends</Trans>
-            {'\u00a0· '}
-            <Phrase purpose="citation" testId="play-friend-unrated">
-              <Trans>Unrated</Trans>
-            </Phrase>
-          </>
-        }
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'play-friend-mode' }}
+      <PlayConditions
+        play="friends"
+        phase="entry"
+        name={props.session.title}
+        goal={props.session.goal}
       />
-      <Show when={props.canCreate ? props.opponents : null}>
-        {(people) => <Opponents {...props} listed={people()} />}
+      <Show when={props.session.canCreate ? props.session.opponents : null}>
+        {(people) => <Opponents session={props.session} listed={people()} />}
       </Show>
-      <Show when={!props.canCreate}>
+      <Show when={!props.session.canCreate}>
         <Alert severity="neutral">
           <Trans>Waiting for the host to start a game.</Trans>
         </Alert>
       </Show>
-      {props.otherGame}
+      {props.session.otherGame}
     </FrameLobbyPage>
   );
 }

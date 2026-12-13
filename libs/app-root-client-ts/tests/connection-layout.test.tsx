@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
 import { ConnectionScreenView } from '@libs/app-root-client-ts/connection-screen-view';
-import { CurrentValue } from '@pkgs/ui-root-client-ts/semantic-value';
+import { CurrentValue } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';

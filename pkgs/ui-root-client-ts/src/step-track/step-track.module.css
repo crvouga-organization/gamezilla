@@ -62,7 +62,7 @@
 .namedAction {
   display: flex;
   margin-inline-start: calc(-1 * var(--ui-space-3));
-  margin-block: calc((var(--ui-leading-base) - var(--ui-space-8)) / 2);
+  margin-block: calc((var(--ui-leading-base) - var(--ui-control-size-sm)) / 2);
 }
 .note {
   display: flex;

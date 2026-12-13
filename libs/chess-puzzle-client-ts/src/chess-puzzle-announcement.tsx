@@ -8,7 +8,8 @@ import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 
@@ -58,13 +59,8 @@ export function ChessPuzzleAnnouncement(props: {
       .join(' ')
   );
   return (
-    <VisuallyHidden
-      role="status"
-      aria-live="polite"
-      aria-atomic
-      testId={Handles.chessPuzzleAnnouncement}
-    >
+    <Supplement purpose="announcement" testId={Handles.chessPuzzleAnnouncement}>
       {words()}
-    </VisuallyHidden>
+    </Supplement>
   );
 }

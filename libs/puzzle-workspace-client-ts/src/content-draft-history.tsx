@@ -2,9 +2,11 @@ import type { DraftEditDirection } from '@libs/puzzle-draft-client-ts/draft-edit
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import type { DraftEditHistoryTools } from '@libs/puzzle-draft-client-ts/use-draft-edit-history';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { RedoIcon, UndoIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 
@@ -69,21 +71,21 @@ export function ContentDraftHistory(props: HistoryProps): JSX.Element {
   const undo = useDraftEditStep(props, 'undo');
   const redo = useDraftEditStep(props, 'redo');
   return (
-    <StackHorizontal gap="sm" wrap>
+    <Section purpose="commands">
       <Action
         scope="item"
         purpose="support"
         operation={undo}
-        icon={UndoIcon}
+        task="undo"
         dataSet={{ testid: 'content-undo-draft-edit' }}
       />
       <Action
         scope="item"
         purpose="support"
         operation={redo}
-        icon={RedoIcon}
+        task="redo"
         dataSet={{ testid: 'content-redo-draft-edit' }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }

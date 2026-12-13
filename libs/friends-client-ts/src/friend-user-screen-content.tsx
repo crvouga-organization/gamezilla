@@ -5,16 +5,14 @@ import type {
 } from '@libs/friends-shared-ts/friends-types';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ProfileArt } from '@pkgs/ui-root-client-ts/illustration';
+import { Destination } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
   Empty,
   Failure,
   Loading,
-} from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { FriendActionPillsForStatus } from './friend-action-pills-by-status';
@@ -39,7 +37,7 @@ export function FriendUserPlaceholder(props: {
       <Match when={props.presence === 'unreachable'}>
         <Failure
           scope="page"
-          icon={WifiOffIcon}
+          cause="offline"
           title={<Trans>This profile could not be loaded</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
           retry={{ onClick: props.onRetry }}
@@ -51,7 +49,7 @@ export function FriendUserPlaceholder(props: {
       >
         <Empty
           scope="page"
-          icon={ProfileArt}
+          subject="profile"
           title={
             props.presence === 'deleted' ? (
               <Trans>Account deleted</Trans>
@@ -66,9 +64,9 @@ export function FriendUserPlaceholder(props: {
               ) : (
                 <Trans>This profile is no longer available.</Trans>
               )}{' '}
-              <TextLink href="/profile/friends">
+              <Destination purpose="reference" href="/profile/friends">
                 <Trans>Return to Friends</Trans>
-              </TextLink>
+              </Destination>
             </>
           }
           dataSet={{ testid: 'friend-profile-unavailable' }}
@@ -87,7 +85,7 @@ export function FriendUserIdentityActions(props: {
   onChanged: () => void;
 }): JSX.Element {
   return (
-    <StackVertical self="stretch">
+    <Section purpose="operation">
       <FriendActionPillsForStatus
         status={props.status}
         mutations={props.mutations}
@@ -95,6 +93,6 @@ export function FriendUserIdentityActions(props: {
         onChanged={props.onChanged}
         username={storedText(props.profile.username)}
       />
-    </StackVertical>
+    </Section>
   );
 }

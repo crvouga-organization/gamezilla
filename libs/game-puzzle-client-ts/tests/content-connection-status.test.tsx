@@ -10,8 +10,10 @@ import {
   INITIAL_SYNC_STATUS,
   type SyncStatusListener,
 } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -30,9 +32,9 @@ function createDevice() {
     },
     Phone: (props: { readonly children: JSX.Element }): JSX.Element => (
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 757 }}>
           {props.children}
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ),
   };
@@ -130,7 +132,11 @@ test('going offline or hitting a sync error does not show floating banners over 
     <device.Phone>
       <SyncEngineProvider value={stub.engine}>
         <ContentConnectionStatus>
-          <Button title="Undo" dataSet={{ testid: 'content-undo' }} />
+          <Action
+            run={() => {}}
+            label="Undo"
+            dataSet={{ testid: 'content-undo' }}
+          />
         </ContentConnectionStatus>
       </SyncEngineProvider>
     </device.Phone>
@@ -168,15 +174,19 @@ test('connection changes never push or cover the screen with floating notices', 
   const [lastError, setLastError] = createSignal<string | null>(null);
   renderWithI18n(() => (
     <device.Phone>
-      <div data-testid="screen">
+      <Observation testId="screen">
         <ContentConnectionStatusView
           online={online()}
           lastError={lastError()}
           onReconnect={() => {}}
         >
-          <Button title="Undo" dataSet={{ testid: 'content-undo' }} />
+          <Action
+            run={() => {}}
+            label="Undo"
+            dataSet={{ testid: 'content-undo' }}
+          />
         </ContentConnectionStatusView>
-      </div>
+      </Observation>
     </device.Phone>
   ));
   const page = screen.getByTestId('screen');
@@ -207,8 +217,9 @@ test('reconnecting after the first Sokoban puzzle keeps Pack overview in place w
         lastError={null}
         onReconnect={() => setOnline(true)}
       >
-        <Button
-          title="Pack overview"
+        <Action
+          run={() => {}}
+          label="Pack overview"
           dataSet={{ testid: 'content-return-pack' }}
         />
       </ContentConnectionStatusView>

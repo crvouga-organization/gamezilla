@@ -1,6 +1,6 @@
-import { redactDiagnostic } from '@libs/observatory-shared-ts/dom-sanitizer';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { redactDiagnostic } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { recordingDriver } from '@pkgs/ui-testing-root-shared-ts/recording-driver';
 

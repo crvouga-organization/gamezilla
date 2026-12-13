@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
+import { compileTokenTables } from '@pkgs/ui-root-shared-ts/document-build';
 import type { Plugin } from 'vite';
 
 const DESIGN_TOKENS_SUFFIX = '/pkgs/ui-root-shared-ts/src/design-tokens.json';
@@ -90,12 +91,17 @@ export function compactDesignTokensJson(rawJson: string): string {
 }
 
 export function compactDesignTokens(): Plugin {
+  let production = false;
   return {
+    configResolved(config) {
+      production = config.command === 'build' && !config.build.watch;
+    },
     name: 'compact-design-tokens',
     enforce: 'pre',
     load(id) {
       const normalized = id.replaceAll('\\', '/');
-      if (!normalized.endsWith(DESIGN_TOKENS_SUFFIX)) return null;
+      if (!normalized.endsWith(DESIGN_TOKENS_SUFFIX))
+        return production ? compileTokenTables(normalized) : null;
       return compactDesignTokensJson(readFileSync(id, 'utf8'));
     },
   };

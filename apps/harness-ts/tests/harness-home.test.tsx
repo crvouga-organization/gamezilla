@@ -5,10 +5,9 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { HarnessHome } from '@pkgs/harness-console-client-ts/harness-home';
 import { harnessPanels } from '@pkgs/harness-console-shared-ts/harness-windows';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { type JSX, render } from '@solidjs/web';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import { render } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 
 const mounted: { dispose: (() => void) | null } = { dispose: null };
 afterEach(() => {
@@ -22,17 +21,15 @@ function mount(ui: () => JSX.Element): void {
   mounted.dispose = render(
     () => (
       <I18nProvider i18n={setupI18n({ locale: 'en', messages: { en: {} } })}>
-        <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
+        <TaskContext scope="content" viewport={{ width: 1024, height: 768 }}>
           <ClockProvider clock={time.clock} timers={time.timers}>
-            <OverlayPortalProvider>
-              <SurfaceStackProvider>{ui()}</SurfaceStackProvider>
-            </OverlayPortalProvider>
+            <TaskSession scope="workspace">{ui()}</TaskSession>
           </ClockProvider>
-        </ThemeProvider>
+        </TaskContext>
       </I18nProvider>
     ),
-    document.body
-  );
+    { container: document.body }
+  ).unmount;
 }
 
 const rows = (part: string): (string | null)[] =>

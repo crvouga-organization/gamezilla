@@ -1,13 +1,9 @@
-import { Button } from '@pkgs/ui-root-client-ts/button';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  PlayIcon,
-  RedoIcon,
-  RotateCcwIcon,
-  UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -16,24 +12,23 @@ export function StoryStartAttempt(props: {
   disabled?: boolean;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Show when={props.continuing}>
-        <Button
-          title="Continue saved attempt"
-          icon={PlayIcon}
-          size="lg"
-          fullWidth
+        <Action
+          scope="step"
+          run={() => undefined}
+          label="Continue saved attempt"
+          task="play"
         />
       </Show>
-      <Button
-        title="Start a new attempt"
-        intent={props.continuing ? 'neutral' : 'primary'}
-        variant={props.continuing ? 'outline' : 'solid'}
-        size="lg"
-        fullWidth
+      <Action
+        scope="step"
+        run={() => undefined}
+        label="Start a new attempt"
+        purpose={props.continuing ? 'alternative' : 'primary'}
         disabled={props.disabled}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -41,47 +36,54 @@ export function StoryAttemptControls(props: {
   disabled?: boolean;
 }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" wrap shrink>
-      <Button
-        title="Undo"
-        icon={UndoIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+    <Section purpose="commands">
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="undo-move"
+        run={() => undefined}
+        label="Undo"
         disabled={props.disabled}
       />
-      <Button
-        title="Redo"
-        icon={RedoIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="redo-move"
+        run={() => undefined}
+        label="Redo"
         disabled
       />
-      <Button
-        title="Restart"
-        icon={RotateCcwIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="restart-attempt"
+        run={() => undefined}
+        label="Restart"
         disabled={props.disabled}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
 export function StoryKeptPositions(): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title="Saved positions"
-      footer="Choose a saved position to continue. Your other positions stay kept."
+      note="Choose a saved position to continue. Your other positions stay kept."
     >
-      <MenuRow
+      <Entry
+        behavior="choose"
         title="Saved position 1"
         value="Kept"
-        onClick={() => undefined}
+        run={() => undefined}
       />
-      <MenuRow title="Saved position 2" value="Current" disabled />
-    </MenuSection>
+      <Entry
+        behavior="read"
+        title="Saved position 2"
+        value="Current"
+        disabled
+      />
+    </Collection>
   );
 }

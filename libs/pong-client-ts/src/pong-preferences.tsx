@@ -31,18 +31,3 @@ export const courtNames = pong.toggle('court-names', {
   caption: () => t`Say who plays each side beside the score.`,
   default: true,
 });
-
-const REACH: Readonly<Record<string, number>> = {
-  normal: 1,
-  high: 1.3,
-  highest: 1.6,
-};
-
-export function reachedTarget(
-  target: number,
-  sensitivity: string,
-  anchor = 0.5
-): number {
-  const gain = REACH[sensitivity] ?? 1;
-  return Math.max(0, Math.min(1, anchor + (target - anchor) * gain));
-}

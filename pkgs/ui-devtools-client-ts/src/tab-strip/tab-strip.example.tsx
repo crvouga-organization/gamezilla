@@ -1,5 +1,4 @@
-import { TabStrip } from '@pkgs/ui-devtools-client-ts/tab-strip';
-import type { TabStripItem } from '@pkgs/ui-devtools-client-ts/tab-strip-types';
+import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import {
   DatabaseIcon,
   FlaskConicalIcon,
@@ -11,7 +10,8 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import { ExampleRoot } from '../../../ui-root-client-ts/storybook/fixtures/example-root';
+import type { TabStripItem } from '../tab-strip-types';
+import { TabStrip } from './index';
 
 export default function TabStripExample(): JSX.Element {
   return (

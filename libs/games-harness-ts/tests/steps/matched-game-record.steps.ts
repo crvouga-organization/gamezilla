@@ -22,6 +22,7 @@ import {
   nameEveryoneSeesOf,
   standInNameOf,
 } from '@libs/profile-harness-ts/profile-ui-reads';
+import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { gameOf, turnGameOf } from './game-world';
 import { firstMoveOf, pairedAt } from './matched-game';
 import { openOn } from './matched-game-shown.steps';
@@ -35,6 +36,7 @@ async function copy(
   what: MultiplayerCopy
 ) {
   await openOn(w, device);
+  await w.s.apply(controlHere, device);
   await w.s.until((s) => gameRecordOffered(s, device), {
     pred: (offered) => offered.gameRecord && offered.finalPosition,
   });

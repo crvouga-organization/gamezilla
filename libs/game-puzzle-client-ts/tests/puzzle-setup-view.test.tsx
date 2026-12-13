@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
-import { SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { FEED, mountSetup, none } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
@@ -32,12 +32,41 @@ test('offline: says puzzles need a connection', () => {
   );
 });
 
+for (const choice of ['wait', 'cancel', 'leave alone'] as const) {
+  test(`an empty offline feed reconnects after choosing to ${choice}`, () => {
+    const [stage, update] = createSignal<
+      'offline' | 'waiting' | 'loading' | 'ready'
+    >('offline');
+    let starts = 0;
+    mountSetup({
+      get stage() {
+        return stage();
+      },
+      onStart: () => starts++,
+    });
+    if (choice !== 'leave alone') fireEvent.click(start());
+    if (choice === 'cancel')
+      fireEvent.click(screen.getByTestId('chess-puzzle-cancel-start'));
+    for (const phase of [
+      'waiting',
+      'loading',
+      'ready',
+      'loading',
+      'ready',
+    ] as const) {
+      update(phase);
+      flush();
+    }
+    expect(starts).toBe(choice === 'wait' ? 1 : 0);
+  });
+}
+
 test('limited: the denial and what unlocks more', () => {
   let unlocked = 0;
   mountSetup({
     stage: 'limited',
     denial: {
-      icon: SearchIcon,
+      subject: 'search',
       title: "You've hit today's puzzle limit",
       action: { label: 'Sign in', onPress: () => unlocked++ },
       dataSet: { testid: 'chess-puzzle-limit' },
@@ -112,13 +141,14 @@ test('every setting is inline, and each choice is applied as it is made', () => 
   ]);
 });
 
-test('locked: a guest is told how to get an account, with no settings', () => {
+test('a guest sees the feed target and sign-in invitation without editing controls', () => {
   mountSetup({
     feed: {
       ...FEED,
       status: 'locked',
+      target: 1575,
       denial: {
-        icon: SearchIcon,
+        subject: 'search',
         title: 'Sign in to customize your feed',
         action: { label: 'Sign in', onPress: none },
         dataSet: { testid: 'chess-puzzle-feed-locked' },
@@ -128,6 +158,11 @@ test('locked: a guest is told how to get an account, with no settings', () => {
   expect(
     screen.getByTestId('chess-puzzle-feed-locked-action').textContent
   ).toBe('Sign in');
+  expect(screen.getByTestId('chess-puzzle-feed-target').textContent).toContain(
+    '1575'
+  );
+  expect(shown('chess-puzzle-feed-mode-custom')).toBe(false);
+  expect(shown('chess-puzzle-feed-offset-increase')).toBe(false);
   expect(shown('chess-puzzle-feed-pool')).toBe(false);
   expect(shown('chess-puzzle-start')).toBe(true);
 });

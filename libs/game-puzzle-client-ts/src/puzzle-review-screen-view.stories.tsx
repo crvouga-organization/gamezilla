@@ -28,16 +28,19 @@ function renderAt(
   const cursor = Number(context.parameters['reviewCursor'] ?? 6);
   return (
     <PuzzleReviewScreenView
-      {...args}
+      status={args.status}
+      outcome={args.outcome}
+      puzzleRating={args.puzzleRating}
+      nested={args.nested}
+      onBackToLog={args.onBackToLog}
       board={
         <StoryReviewBoard
           plies={STORY_PLIES}
           selectedSolveIdx={cursor}
-          board={(size) => (
+          board={() => (
             <StoryPuzzleBoard
               position={POSITIONS[cursor] ?? STORY_LINE.mate}
               testId="chess-puzzle-review-board"
-              size={size}
             />
           )}
         />

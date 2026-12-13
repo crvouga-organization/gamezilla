@@ -6,9 +6,9 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, createMemo, untrack } from 'solid-js';
+import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
 import {
   type GameSettings,
   type GameSettingsNode,
@@ -80,8 +80,8 @@ function GameSettingsGroup(props: {
   );
   const subtitle = (): (() => JSX.Element) | undefined =>
     props.node.opens.subtitle;
-  const Title = dynamic(() => props.node.row?.title ?? SettingsTitle);
-  const Subtitle = dynamic(subtitle);
+  const Title = dynamicComponent(() => props.node.row?.title ?? SettingsTitle);
+  const Subtitle = dynamicComponent(subtitle);
   return (
     <GameSettingsScreenView
       place={props.node.place}

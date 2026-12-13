@@ -1,8 +1,15 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -58,8 +65,8 @@ export function MultiplayerNotices(props: {
   /** A search is running: a refusal then is about stopping it. */
   readonly searching?: boolean | undefined;
   /**
-   * A game in play: no connection is said on its status line instead (a
-   * search says it in its own card).
+   * Players have a turn status that reports lost connections. Spectators
+   * have no turn, so they still need the connection notice.
    */
   readonly playing?: boolean | undefined;
   /**
@@ -73,6 +80,7 @@ export function MultiplayerNotices(props: {
    */
   readonly inGame?: boolean | undefined;
 }): JSX.Element {
+  const session = useSpaceSessionStatus();
   const alerts = (): JSX.Element => (
     <>
       <Show when={props.error}>
@@ -83,7 +91,7 @@ export function MultiplayerNotices(props: {
       <Show
         when={
           !props.online &&
-          props.playing !== true &&
+          (props.playing !== true || session?.readOnly === true) &&
           props.searching !== true &&
           props.docked !== true
         }
@@ -95,7 +103,7 @@ export function MultiplayerNotices(props: {
   return (
     <>
       <Show when={props.docked === true ? undefined : props.denial}>
-        {(denied) => <DenialSurfaceView denial={denied()} />}
+        {(denied) => <Restriction denial={denied()} />}
       </Show>
       <Show
         when={props.inGame === true}

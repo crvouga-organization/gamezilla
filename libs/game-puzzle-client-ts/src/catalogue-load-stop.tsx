@@ -1,5 +1,5 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';

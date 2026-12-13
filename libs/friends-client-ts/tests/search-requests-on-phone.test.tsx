@@ -3,10 +3,10 @@ import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -28,28 +28,29 @@ function renderSearch(
   const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={size}>
-        <StaticAppRouterProvider router={router}>
-          <TestViewportProvider value={size}>
-            <SearchScreenView
-              query={query}
-              recentQueries={[]}
-              search={{
-                searching: false,
-                needsConnection: false,
-                failed: false,
-                results: [],
-              }}
-              renderUserRow={() => null}
-              aside={<span data-testid="requests-column">column</span>}
-              requests={<span data-testid="requests-entry">entry</span>}
-              onQueryChange={() => undefined}
-              onSelectRecent={() => undefined}
-              onClearRecent={() => undefined}
-            />
-          </TestViewportProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={size}
+        destination={router}
+        collection={size}
+      >
+        <SearchScreenView
+          query={query}
+          recentQueries={[]}
+          search={{
+            searching: false,
+            needsConnection: false,
+            failed: false,
+            results: [],
+          }}
+          renderUserRow={() => null}
+          aside={<Observation testId="requests-column">column</Observation>}
+          requests={<Observation testId="requests-entry">entry</Observation>}
+          onQueryChange={() => undefined}
+          onSelectRecent={() => undefined}
+          onClearRecent={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   return container;

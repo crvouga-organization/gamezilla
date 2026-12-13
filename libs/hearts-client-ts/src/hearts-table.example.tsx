@@ -30,14 +30,19 @@ export function renderHeartsTable(
   context: Parameters<typeof renderGameTable>[3]
 ): JSX.Element {
   const shown = heartsTableStory(
-    context.parameters['table'] ?? {},
+    context.parameters.table ?? {},
     () => args.position
   );
-  return renderGameTable(heartsPresentation, GAME_SIDES, args, {
-    ...context,
-    parameters: {
-      ...context.parameters,
-      table: shown,
-    },
-  });
+  return renderGameTable(
+    { gameId: 'hearts', presentation: heartsPresentation },
+    GAME_SIDES,
+    args,
+    {
+      ...context,
+      parameters: {
+        ...context.parameters,
+        table: shown,
+      },
+    }
+  );
 }

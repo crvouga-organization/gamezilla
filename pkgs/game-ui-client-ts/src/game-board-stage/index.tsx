@@ -1,8 +1,10 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
@@ -70,14 +72,13 @@ function createBoardFit(
   const [content, setContent] = createSignal<HTMLDivElement>();
   const square = (): boolean => fit() === 'square' && !preview();
   const limit = createViewportSquareFit(root, square, surface, content);
-  const room = createStageRoomFit(root, surface, () =>
-    workspace() ? undefined : content()
+  const [narrowed, setNarrowed] = createSignal(false);
+  const room = createStageRoomFit(
+    root,
+    surface,
+    createMemo(() => (workspace() ? undefined : content())),
+    setNarrowed
   );
-  const narrowed = (): boolean => {
-    const roomLimit = room();
-    const box = surface();
-    return roomLimit !== undefined && !!box && roomLimit < box.clientWidth - 1;
-  };
   return { setRoot, setSurface, setContent, limit, room, narrowed };
 }
 
@@ -114,9 +115,7 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
     >
       {props.information}
       <Show when={players.present()}>
-        <div class={componentStyles['players']} data-game-players="">
-          {players.content()}
-        </div>
+        <PlayerRegion>{players.content()}</PlayerRegion>
       </Show>
       <BoardRegion
         surface={setSurface}
@@ -137,6 +136,23 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
           {props.previewLabel}
         </p>
       </Show>
+    </div>
+  );
+}
+
+function PlayerRegion(props: { children: JSX.Element }) {
+  const { t } = useLingui();
+  const scroll = createScrollStop();
+  return (
+    <div
+      class={componentStyles['players']}
+      data-game-players=""
+      role="region"
+      aria-label={t`Players`}
+      ref={scroll.ref}
+      tabindex={scroll.tabIndex()}
+    >
+      {props.children}
     </div>
   );
 }
@@ -180,4 +196,19 @@ function BoardRegion(props: {
       </Show>
     </div>
   );
+}
+
+export function playfieldPlan(
+  kind:
+    | 'square-grid'
+    | 'card-table'
+    | 'board-and-rack'
+    | 'board-and-reserves'
+    | 'puzzle'
+    | undefined
+) {
+  return {
+    fit: kind === 'square-grid' ? ('square' as const) : undefined,
+    workspace: kind !== undefined && kind !== 'square-grid',
+  };
 }

@@ -1,13 +1,14 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CopyToClipboardField } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import {
-  MenuSection,
-  MenuSectionContent,
-} from '@pkgs/ui-root-client-ts/menu-section';
+  Collection,
+  CollectionContext,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -36,16 +37,16 @@ function FullCommitField(props: {
   return (
     <Show when={props.provenance}>
       {(p) => (
-        <MenuSectionContent>
-          <CopyToClipboardField
+        <CollectionContext>
+          <Transfer
+            purpose="revision"
             label={<Trans>Full commit</Trans>}
-            helperText={t`Tap to copy`}
             value={p().fullHash}
             copy={props.copy}
-            selectable
+            explanation={t`Tap to copy`}
             dataSet={{ testid: 'about-full-commit' }}
           />
-        </MenuSectionContent>
+        </CollectionContext>
       )}
     </Show>
   );
@@ -56,30 +57,35 @@ function BuildSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Build</Trans>}
       dataSet={{ testid: 'about-build' }}
     >
       <Show
         when={props.provenance}
-        fallback={<MenuRow title={t`Commit`} value={t`Unavailable`} />}
+        fallback={
+          <Entry behavior="read" title={t`Commit`} value={t`Unavailable`} />
+        }
       >
         {(p) => (
           <>
-            <MenuRow
+            <Entry
+              behavior="read"
               title={t`Commit`}
               value={p().shortHash}
               dataSet={{ testid: 'about-commit' }}
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={t`Committed`}
               value={p().committedAt}
-              valueLines={2}
+              valueKind="timestamp"
             />
           </>
         )}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -94,49 +100,54 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
     props.buildMode === 'development' ? t`Development` : t`Production`;
 
   return (
-    <MenuScreen
-      screenId="about"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="about"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>About</Trans> },
       ]}
     >
-      <MenuSection title={<Trans>App</Trans>}>
-        <MenuRow title={t`Name`} value={PRODUCT_NAME} />
-        <MenuRow
+      <Collection scope="topic" title={<Trans>App</Trans>}>
+        <Entry behavior="read" title={t`Name`} value={PRODUCT_NAME} />
+        <Entry
+          behavior="read"
           title={t`Version`}
           value={props.version}
           dataSet={{ testid: Handles.aboutVersion }}
         />
-        <MenuRow title={t`Platform`} value="web" />
-        <MenuRow title={t`Build mode`} value={buildMode()} />
-      </MenuSection>
+        <Entry behavior="read" title={t`Platform`} value="web" />
+        <Entry behavior="read" title={t`Build mode`} value={buildMode()} />
+      </Collection>
 
-      <MenuSection title={<Trans>Legal</Trans>}>
-        <MenuRow
+      <Collection scope="topic" title={<Trans>Legal</Trans>}>
+        <Entry
+          behavior="visit"
           title={t`Privacy Policy`}
           href="/privacy"
           dataSet={{ testid: 'about-privacy' }}
         />
-        <MenuRow
+        <Entry
+          behavior="visit"
           title={t`Terms of Service`}
           href="/terms"
           dataSet={{ testid: 'about-terms' }}
         />
-      </MenuSection>
+      </Collection>
 
       <BuildSection provenance={props.provenance} />
       <FullCommitField provenance={props.provenance} copy={props.copy} />
 
-      <MenuSection title={<Trans>Security</Trans>}>
-        <MenuRow
+      <Collection scope="topic" title={<Trans>Security</Trans>}>
+        <Entry
+          behavior="visit"
           title={t`Report a security problem`}
-          caption={props.securityContact}
+          description={props.securityContact}
           href={`mailto:${props.securityContact}`}
           dataSet={{ testid: Handles.aboutSecurityContact }}
         />
-      </MenuSection>
-    </MenuScreen>
+      </Collection>
+    </Page>
   );
 }

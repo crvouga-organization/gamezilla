@@ -17,10 +17,10 @@ import {
 import { ChevronRightIcon, CopyIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TreeGroup, TreeItem, TreeItemLabel } from '@ui-sdk/solid/tree';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, dynamicComponent, For, Show } from 'solid-js';
 import styles from '../json-view/json-view.module.css';
 
 const INDENT_PX = 14;
@@ -183,7 +183,7 @@ function NodeChildren(props: {
   renderNode: JsonViewNodeRenderer;
 }): JSX.Element {
   const entries = createMemo(() => entriesOf(props.value, props.kind));
-  const ChildNode = dynamic(() => props.renderNode);
+  const ChildNode = dynamicComponent(() => props.renderNode);
   return (
     <>
       <For each={entries()}>

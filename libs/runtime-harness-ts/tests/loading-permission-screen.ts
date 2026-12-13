@@ -130,7 +130,7 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
       if (id === 'multiplayer-dismiss') return;
       expect(options?.visibleOr).toEqual([
         'game-result-close',
-        Handles.navBack,
+        'multiplayer-game',
       ]);
       expect(state.hub || !state.ongoing).toBe(true);
     },

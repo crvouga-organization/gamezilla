@@ -1,6 +1,6 @@
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
+import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
 import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -8,21 +8,20 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
-import { spaceDataSet } from '../space-data-set';
 import type {
   SpaceGameSeat,
   SpacePerson,
   SpacePersonData,
   SpacePhase,
 } from '../space-types';
+import { spaceDataSet, useSpacePersonWords } from '../space-types';
 import styles from './space-people-row.module.css';
 import { SpacePersonBadges } from './space-person-badges';
-import { useSpacePersonWords } from './space-person-words';
 
 export {
   type SpacePersonWords,
   useSpacePersonWords,
-} from './space-person-words';
+} from '../space-types';
 
 export type SpacePersonCellProps = {
   person: SpacePerson;
@@ -53,8 +52,12 @@ function CellAvatar(props: {
       kind={kind()}
       size="lg"
       you={props.person.you}
-      initials={props.person.initials}
-      tintKey={props.person.tintKey}
+      initials={
+        props.person.kind === 'person'
+          ? avatarInitials(props.person.name) || undefined
+          : undefined
+      }
+      tintKey={props.person.kind === 'person' ? props.person.id : undefined}
       uri={props.person.uri}
       svg={props.person.svg}
       seatColor={props.phase === 'inGame' ? props.seat?.color : undefined}

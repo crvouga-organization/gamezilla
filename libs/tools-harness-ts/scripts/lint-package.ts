@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { evaluatePackageSrp } from '@libs/srp-lint-harness-ts/evaluate';
 import { WORKSPACE_SRP_RATCHET } from '@libs/srp-lint-harness-ts/ratchet';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { macrosOutsideCatalog } from '../catalog/lingui-scope';
 import {
   ALLOWED_MARKDOWN_BYTES,
   byteBudgetErrors,
@@ -26,7 +27,6 @@ import {
   DATA_TRANSPORT_PACKAGES,
 } from './data-transport-owners';
 import { isSourceOf } from './languages';
-import { macrosOutsideCatalog } from './lingui-scope';
 import {
   listFiles,
   REPO_ROOT,
@@ -70,7 +70,11 @@ import {
 } from './p10-config-policy';
 import { p10Violations } from './p10-lint';
 import { packageBoundaryViolations } from './package-boundaries';
-import { contractViolations } from './semantic-boundary';
+import {
+  contractViolations,
+  sourcePackage,
+  UI_ASSET,
+} from './semantic-boundary';
 import { spawnedCliViolations } from './spawned-clis';
 import { swiftFormatOk } from './swift-format';
 import {
@@ -274,7 +278,7 @@ function sourceRules(input: PackageInput): boolean[] {
     wordsOk(pkg, files ?? []),
     clean(
       pkg,
-      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to libs/tools-harness-ts/scripts/lingui-scope.ts",
+      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to libs/tools-harness-ts/catalog/lingui-scope.ts",
       macrosOutsideCatalog(
         sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
       )
@@ -375,7 +379,7 @@ async function lintPackage(pkg: string): Promise<boolean> {
   const sources = modules.filter(({ path }) => /\.tsx?$/.test(path));
   const stylesheets = readSources(
     pkg,
-    pkgFiles.filter((path) => /\.css$/.test(path))
+    pkgFiles.filter((path) => UI_ASSET.test(path))
   );
   const input: PackageInput = {
     pkg,
@@ -426,6 +430,18 @@ function rootToolchainOk(files: readonly string[]): boolean {
 
 const BIOME_ROOT_FILE = /\.(?:[cm]?[jt]sx?|jsonc?|css|grit|html)$/;
 
+function rootContractsOk(files: readonly string[]): boolean {
+  const modules = readSources(
+    '.',
+    files.filter((path) => /\.[cm]?[jt]sx?$/.test(path) || UI_ASSET.test(path))
+  );
+  return clean(
+    '(root)',
+    'Use semantic contracts',
+    contractViolations('', modules)
+  );
+}
+
 function lintRoot(): Promise<boolean> {
   const all = listFiles([]);
   if (all === null) return Promise.resolve(false);
@@ -443,6 +459,7 @@ function lintRoot(): Promise<boolean> {
   const tasks = readTurboTasks(REPO_ROOT);
   const rules = [
     namingOk(files),
+    rootContractsOk(all.filter((path) => !sourcePackage(path))),
     unstructuredTextOk('(root)', files, true),
     wordsOk('(root)', files),
     rootToolchainOk(files),

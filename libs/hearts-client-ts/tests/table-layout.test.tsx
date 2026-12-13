@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
-import { deck, suits } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import { expectMatchingPlayingCards } from '@pkgs/game-ui-client-ts/testing';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 import { byTestId, renderBoard } from './render';
 
 afterEach(cleanup);
@@ -15,20 +15,39 @@ afterEach(cleanup);
 const HAND = '2C3C4C5C6C2H3H4H5H6H7H8H9H';
 
 function board(overrides: Partial<GameBoardProps> = {}) {
+  const initialState: GameBoardProps = {
+    position: heartsRules.initial(),
+    orientation: 'white',
+    interactive: true,
+    sound: false,
+    syncKey: 0,
+    setup: null,
+    hand: HAND,
+    committed: [],
+    commitment: null,
+    testId: 'hearts',
+    onAction: () => undefined,
+  };
+  const state = mergeProps(initialState, overrides);
   return renderBoard(() => (
     <HeartsBoard
-      position={heartsRules.initial()}
-      orientation="white"
-      interactive
-      sound={false}
-      syncKey={0}
-      setup={null}
-      hand={HAND}
-      committed={[]}
-      commitment={null}
-      testId="hearts"
-      onAction={() => undefined}
-      {...overrides}
+      onBrowse={state.onBrowse}
+      simulation={state.simulation}
+      position={state.position}
+      lastAction={state.lastAction}
+      orientation={state.orientation}
+      interactive={state.interactive}
+      sound={state.sound}
+      syncKey={state.syncKey}
+      onAction={state.onAction}
+      testId={state.testId}
+      setup={state.setup}
+      hand={state.hand}
+      committed={state.committed}
+      commitment={state.commitment}
+      drawToAnswer={state.drawToAnswer}
+      arrival={state.arrival}
+      suggested={state.suggested}
     />
   ));
 }
@@ -188,20 +207,5 @@ test('the pass-three-cards story stops before passing; another story sends the p
 test('the table and cards tile print the same deck on the same felt', () => {
   board({ hand: '2C3DQS5H' });
   const table = byTestId('hearts');
-  const tile = renderBoard(() => <GameTile motif="cards" />).container;
-  for (const [role, color] of Object.entries(deck)) {
-    expect(table.style.getPropertyValue('--deck-' + role)).toBe(color);
-  }
-  for (const color of [deck.felt, deck.rail, deck.paper]) {
-    expect(tile.querySelector(`rect[fill="${color}"]`)).not.toBeNull();
-  }
-  for (const [name, suit] of Object.entries(suits)) {
-    const path = table.querySelector(`button[data-suit="${name}"] path`);
-    expect(path?.getAttribute('d')).toBe(suit.path);
-    expect(path?.getAttribute('fill')).toBe(suit.ink);
-    if (name === 'hearts' || name === 'spades') {
-      const miniature = tile.querySelector(`path[d="${suit.path}"]`);
-      expect(miniature?.parentElement?.getAttribute('fill')).toBe(suit.ink);
-    }
-  }
+  expectMatchingPlayingCards(table, renderBoard);
 });

@@ -3,13 +3,13 @@ import { placeText } from '@libs/moderation-shared-ts/display';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { CompassIcon, LockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -24,7 +24,7 @@ function PlayStyleBadge(props: { readonly playStyle: PlayStyle }): JSX.Element {
     if (props.playStyle === 'learner') return t`Learner`;
     return t`Casual`;
   };
-  return <Status label={label()} meaning="brand" />;
+  return <Status label={label()} meaning="preference" />;
 }
 
 function hasTags(view: UserProfileViewResult): boolean {
@@ -44,12 +44,16 @@ function ProfileTags(props: {
   const location = () =>
     placeText(moderation(), props.view.locationLabel, props.view.userId);
   return (
-    <StackHorizontal wrap gap="xs" align="center">
+    <Section purpose="attributes">
       <Show when={props.view.isPrivateAccount}>
-        <Status label={t`Private account`} meaning="neutral" icon={LockIcon} />
+        <Status
+          label={t`Private account`}
+          meaning="neutral"
+          signal="restricted"
+        />
       </Show>
       <Show when={location()}>
-        {(loc) => <Status label={loc()} meaning="neutral" icon={CompassIcon} />}
+        {(loc) => <Status label={loc()} meaning="neutral" signal="exploring" />}
       </Show>
       <Show when={props.view.distanceKm !== null}>
         <Status
@@ -60,7 +64,7 @@ function ProfileTags(props: {
       <Show when={props.view.playStyle}>
         {(playStyle) => <PlayStyleBadge playStyle={playStyle()} />}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -69,7 +73,7 @@ function ProfileAbout(props: {
 }): JSX.Element {
   return (
     <Show when={hasTags(props.view) || props.view.mutualFriendsCount > 0}>
-      <StackVertical gap="sm">
+      <Section purpose="progress">
         <Show when={hasTags(props.view)}>
           <ProfileTags view={props.view} />
         </Show>
@@ -82,7 +86,7 @@ function ProfileAbout(props: {
             />
           </Narrative>
         </Show>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -93,14 +97,14 @@ function StatTile(props: {
   readonly onPress: () => void;
 }): JSX.Element {
   return (
-    <Pressable shape="card" onPress={props.onPress}>
-      <Surface kind="panel" paddingX="md" paddingY="md" width="full">
+    <Activate intent="inspect-statistic" run={props.onPress}>
+      <Section purpose="fact">
         <Narrative purpose="byline" meaning="inactive">
           {props.label}
         </Narrative>
         <Phrase purpose="statistic">{props.value}</Phrase>
-      </Surface>
-    </Pressable>
+      </Section>
+    </Activate>
   );
 }
 
@@ -131,7 +135,7 @@ function ProfileStatTiles(props: {
         winRate() !== null
       }
     >
-      <Grid columns={3} gap="sm">
+      <Related relationship="statistics">
         <Show when={friends() !== null}>
           <StatTile
             label={<Trans>Friends</Trans>}
@@ -160,7 +164,7 @@ function ProfileStatTiles(props: {
             onPress={() => props.onSelectTab?.('stats')}
           />
         </Show>
-      </Grid>
+      </Related>
     </Show>
   );
 }
@@ -177,14 +181,14 @@ export function ProfileBioMetaView(props: {
   return (
     <Show when={props.view}>
       {(view) => (
-        <StackVertical gap="lg">
+        <Section purpose="chapter">
           <ProfileAbout view={view()} />
           <ProfileStatTiles
             view={view()}
             hideFriendsCount={props.hideFriendsCount}
             onSelectTab={props.onSelectTab}
           />
-        </StackVertical>
+        </Section>
       )}
     </Show>
   );

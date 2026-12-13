@@ -16,12 +16,12 @@
     "test": "bun test tests/"
   },
   "dependencies": {
-    "@libs/product-identity-shared-ts": "workspace:*"
+    "@libs/product-identity-shared-ts": "workspace:*",
+    "@pkgs/ui-evidence-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@libs/product-identity": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

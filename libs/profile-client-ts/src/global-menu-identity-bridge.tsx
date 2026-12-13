@@ -47,11 +47,11 @@ function PublishIdentity(props: {
       if (!known) return;
       publish({
         ...identity,
-        avatar: (size) => (
+        avatar: (purpose) => (
           <DeviceAvatar
             avatarConfig={avatarConfig()}
             seedFallback={props.profileId ?? 'guest'}
-            size={size}
+            purpose={purpose}
           />
         ),
       });

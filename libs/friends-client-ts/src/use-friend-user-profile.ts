@@ -10,7 +10,7 @@ import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 
 export function readRouteParam(value: string | string[] | undefined): string {

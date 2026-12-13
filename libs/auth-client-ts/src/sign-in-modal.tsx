@@ -2,9 +2,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -121,7 +120,7 @@ function useSignedInToast(args: {
   finish: () => void;
 }): void {
   const { t } = useLingui();
-  const toast = useToast();
+  const report = useOutcome();
   const message = (
     <Phrase purpose="citation" testId={Handles.authSignInOutcome}>
       {t`Signed in`}
@@ -133,7 +132,11 @@ function useSignedInToast(args: {
     if (phase !== 'success' || told) return;
     told = true;
     untrack(() => {
-      toast.success(message, { dataSet: { testid: Handles.authSignedInDone } });
+      report({
+        result: 'completed',
+        message,
+        testId: Handles.authSignedInDone,
+      });
       args.finish();
     });
   });

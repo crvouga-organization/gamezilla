@@ -1,4 +1,3 @@
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { STORY_FEED, STORY_FEED_CONFIG } from './puzzle-screen-story.example';
@@ -42,7 +41,7 @@ export const RatedLimitDenied: Story = {
     stage: 'limited',
     allowanceLabel: '0 rated puzzles remaining today',
     denial: {
-      icon: ClockIcon,
+      subject: 'quota',
       title: "You've hit today's puzzle limit",
       body: 'Resets in 5 hours.',
       action: { label: 'See plans', onPress: fn() },

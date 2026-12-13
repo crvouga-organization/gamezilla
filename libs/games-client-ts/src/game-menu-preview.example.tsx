@@ -18,13 +18,6 @@ export const argTypesEnhancers: Preview['argTypesEnhancers'] = [
   },
 ];
 
-export const argsEnhancers: Preview['argsEnhancers'] = [
-  ({ argTypes, parameters }) =>
-    parameters['catalogLesson'] && argTypes['gameId']
-      ? { gameId: 'quoridor' }
-      : {},
-];
-
 export const loaders: Loader[] = [
   async ({ parameters }) => {
     if (!parameters['catalogLesson']) return {};

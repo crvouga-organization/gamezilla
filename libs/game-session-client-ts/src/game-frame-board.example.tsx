@@ -1,28 +1,31 @@
-import { GameMotifContext } from '@pkgs/game-ui-client-ts/game-motif';
+import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
-import { createSignal, omit, untrack } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { recordReviewing } from './game-frame-moves-view';
 import { record, WON_LINE, WON_MOVES } from './game-frame-story.example';
 import type { FrameTable } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { SessionScreenView } from './session-screen-view';
 
-export type FrameStoryView = (props: GameSessionScreenViewProps) => JSX.Element;
+type Opponent = 'vs-human' | 'vs-bot';
 
-export function FrameStory(
-  props: GameSessionScreenViewProps & {
-    readonly board?: JSX.Element;
-    readonly setupBoard?: JSX.Element;
-    readonly view?: FrameStoryView | undefined;
-  }
-): JSX.Element {
-  const rest = omit(props, 'view');
-  const View = untrack(() => props.view ?? PlayFriendScreenView);
+export function FrameStory(props: {
+  readonly session: GameSessionScreenViewProps;
+  readonly mode?: Opponent | undefined;
+  readonly stage?: Partial<GameSessionScreenViewProps>;
+  readonly changes?: Partial<GameSessionScreenViewProps>;
+}): JSX.Element {
+  const session = merge(
+    () => props.session,
+    () => props.stage ?? {},
+    () => props.changes ?? {}
+  );
   return (
-    <GameMotifContext value={() => 'discs'}>
-      <View {...rest} />
-    </GameMotifContext>
+    <GameSubject gameId={games.connectFour}>
+      <SessionScreenView session={session} mode={props.mode ?? 'vs-human'} />
+    </GameSubject>
   );
 }
 
@@ -51,26 +54,23 @@ function boardInteractive(args: GameSessionScreenViewProps): boolean {
   );
 }
 
-function boardPrompt(args: GameSessionScreenViewProps): string | undefined {
-  if (args.table.near?.choosing === true) return '';
-  return args.play.canAnswerDraw
-    ? 'Drop a disc to decline and play on'
-    : undefined;
-}
-
-export function onBoard(moves: readonly number[], view?: FrameStoryView) {
+export function onBoard(moves: readonly number[], mode?: Opponent) {
   return (args: GameSessionScreenViewProps) => (
     <FrameStory
-      {...args}
-      view={view}
-      board={
-        <ConnectFourStoryBoard
-          moves={moves}
-          interactive={boardInteractive(args)}
-          winning={moves === WON_MOVES ? WON_LINE : undefined}
-          prompt={boardPrompt(args)}
-        />
-      }
+      session={args}
+      mode={mode}
+      changes={{
+        get board() {
+          return (
+            <ConnectFourStoryBoard
+              moves={moves}
+              interactive={boardInteractive(args) && !args.table.near?.choosing}
+              winning={moves === WON_MOVES ? WON_LINE : undefined}
+              drawOffered={args.play.canAnswerDraw}
+            />
+          );
+        },
+      }}
     />
   );
 }
@@ -98,7 +98,7 @@ function reviewedStatus(
   return {
     ...args.status,
     description: ownTurn ? 'Red circle to move.' : 'Yellow diamond to move.',
-    emphasis: ownTurn ? 'yours' : 'neutral',
+    actor: ownTurn ? 'viewer' : 'none',
   };
 }
 
@@ -118,29 +118,41 @@ export function onReview(all: readonly number[]) {
     const ownTurn = (): boolean => drops().length % 2 === 0;
     return (
       <FrameStory
-        {...args}
-        record={reviewedRecord(args, drops(), ply())}
-        status={reviewedStatus(args, ownTurn())}
-        table={reviewedTable(args.table, ownTurn())}
-        onSeek={(next) => {
-          args.onSeek(next);
-          if (next >= 0 && next <= drops().length) setPly(next);
+        session={args}
+        changes={{
+          get record() {
+            return reviewedRecord(args, drops(), ply());
+          },
+          get status() {
+            return reviewedStatus(args, ownTurn());
+          },
+          get table() {
+            return reviewedTable(args.table, ownTurn());
+          },
+          onSeek: (next) => {
+            args.onSeek(next);
+            if (next >= 0 && next <= drops().length) setPly(next);
+          },
+          get onReturnLive() {
+            return () => {
+              args.onReturnLive();
+              setPly(drops().length);
+            };
+          },
+          get board() {
+            return (
+              <ConnectFourStoryBoard
+                moves={drops().slice(0, ply())}
+                interactive={args.phase === 'active' && live() && ownTurn()}
+                onDrop={(column) => {
+                  const played = [...drops(), column];
+                  setDrops(played);
+                  setPly(played.length);
+                }}
+              />
+            );
+          },
         }}
-        onReturnLive={() => {
-          args.onReturnLive();
-          setPly(drops().length);
-        }}
-        board={
-          <ConnectFourStoryBoard
-            moves={drops().slice(0, ply())}
-            interactive={args.phase === 'active' && live() && ownTurn()}
-            onDrop={(column) => {
-              const played = [...drops(), column];
-              setDrops(played);
-              setPly(played.length);
-            }}
-          />
-        }
       />
     );
   };

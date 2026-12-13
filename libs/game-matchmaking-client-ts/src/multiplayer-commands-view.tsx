@@ -1,20 +1,14 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  ArrowLeftRightIcon,
-  FlagIcon,
-  Gamepad2Icon,
-  ListIcon,
-  RefreshCwIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type {
@@ -47,87 +41,101 @@ function useSending(onAccepted: () => void) {
 }
 
 function LeaveRows(
-  props: CommandsProps & { readonly busy: boolean }
+  props: {
+    readonly match: Pick<CommandsProps, 'game' | 'offline' | 'commands'>;
+  } & { readonly busy: boolean }
 ): JSX.Element {
   return (
-    <Show when={props.game.leave}>
+    <Show when={props.match.game.leave}>
       {(leave) => (
-        <MenuSection>
+        <Collection scope="topic">
           <Show
             when={leave() === 'resign'}
             fallback={
-              <MenuRow
-                leading={<XIcon size="md" />}
+              <Entry
+                behavior="perform"
+                topic="abortMatch"
                 title={
                   <Trans>
-                    Abort<VisuallyHidden> the multiplayer game</VisuallyHidden>
+                    Abort
+                    <Supplement purpose="description">
+                      {' '}
+                      the multiplayer game
+                    </Supplement>
                   </Trans>
                 }
-                caption={<Trans>No result and no rating change.</Trans>}
-                tone="destructive"
-                hideChevron
-                disabled={props.busy || props.offline === true}
-                onClick={() => props.commands.ask('abort')}
+                description={<Trans>No result and no rating change.</Trans>}
+                consequence="destructive"
+                disabled={props.busy || props.match.offline === true}
+                run={() => props.match.commands.ask('abort')}
                 dataSet={{ testid: 'multiplayer-abort' }}
               />
             }
           >
-            <MenuRow
-              leading={<FlagIcon size="md" />}
+            <Entry
+              behavior="perform"
+              topic="resign"
               title={
                 <Trans>
-                  Resign<VisuallyHidden> multiplayer game</VisuallyHidden>
+                  Resign
+                  <Supplement purpose="description">
+                    {' '}
+                    multiplayer game
+                  </Supplement>
                 </Trans>
               }
-              caption={<Trans>Ends the game now.</Trans>}
-              tone="destructive"
-              hideChevron
-              disabled={props.busy || props.offline === true}
-              onClick={() => props.commands.ask('resign')}
+              description={<Trans>Ends the game now.</Trans>}
+              consequence="destructive"
+              disabled={props.busy || props.match.offline === true}
+              run={() => props.match.commands.ask('resign')}
               dataSet={{ testid: 'multiplayer-resign' }}
             />
           </Show>
-        </MenuSection>
+        </Collection>
       )}
     </Show>
   );
 }
 
 function BoardRows(
-  props: CommandsProps & { readonly busy: boolean }
+  props: {
+    readonly match: Pick<
+      CommandsProps,
+      'game' | 'commands' | 'onClose' | 'stage' | 'onMoves'
+    >;
+  } & { readonly busy: boolean }
 ): JSX.Element {
   return (
     <>
-      <Show when={props.game.flip}>
+      <Show when={props.match.game.flip}>
         {(flip) => (
-          <MenuRow
-            leading={<RefreshCwIcon size="md" />}
-            iconTone="info"
+          <Entry
+            behavior="perform"
+            topic="changeSides"
             title={<Trans>Flip board</Trans>}
             value={
               <Show when={flip().flipped} fallback={<Trans>Your side</Trans>}>
                 <Trans>Other side</Trans>
               </Show>
             }
-            hideChevron
             disabled={props.busy}
-            onClick={() => {
-              props.commands.flip();
-              props.onClose();
+            run={() => {
+              props.match.commands.flip();
+              props.match.onClose();
             }}
             dataSet={{ testid: 'multiplayer-flip-board' }}
           />
         )}
       </Show>
-      <Show when={props.stage === 'playing' && props.game.moves}>
+      <Show when={props.match.stage === 'playing' && props.match.game.moves}>
         {(moves) => (
-          <MenuRow
-            leading={<ListIcon size="md" />}
-            iconTone="info"
+          <Entry
+            behavior="open"
+            topic="moveHistory"
             title={<Trans>Review moves</Trans>}
             value={moves().moves.length}
             disabled={props.busy}
-            onClick={() => props.onMoves()}
+            run={() => props.match.onMoves()}
             dataSet={{ testid: 'multiplayer-open-moves' }}
           />
         )}
@@ -137,38 +145,40 @@ function BoardRows(
 }
 
 function DrawRows(
-  props: CommandsProps & { readonly draw: ReturnType<typeof useSending> }
+  props: {
+    readonly match: Pick<CommandsProps, 'game' | 'offline' | 'commands'>;
+  } & { readonly draw: ReturnType<typeof useSending> }
 ): JSX.Element {
   return (
     <>
-      <Show when={props.game.draw === 'offer'}>
-        <MenuRow
-          leading={<ArrowLeftRightIcon size="md" />}
-          iconTone="success"
+      <Show when={props.match.game.draw === 'offer'}>
+        <Entry
+          behavior="perform"
+          topic="draw"
           title={
             <Trans>
-              Offer a<VisuallyHidden> multiplayer</VisuallyHidden> draw
+              Offer a<Supplement purpose="description"> multiplayer</Supplement>{' '}
+              draw
             </Trans>
           }
-          trailing={
+          control={
             props.draw.sending() ? (
               <Loading scope="operation" label={t`Sending`} />
             ) : undefined
           }
-          hideChevron
-          disabled={props.draw.sending() || props.offline === true}
-          onClick={() => props.draw.send(props.commands.offerDraw)}
+          disabled={props.draw.sending() || props.match.offline === true}
+          run={() => props.draw.send(props.match.commands.offerDraw)}
           dataSet={{ testid: 'multiplayer-offer-draw' }}
         />
       </Show>
-      <Show when={props.game.draw === 'offered'}>
-        <MenuRow
-          leading={<ArrowLeftRightIcon size="md" />}
-          iconTone="success"
+      <Show when={props.match.game.draw === 'offered'}>
+        <Entry
+          behavior="read"
+          topic="draw"
           title={<Trans>Draw offered</Trans>}
-          caption={
+          description={
             <Show
-              when={props.game.drawVotes}
+              when={props.match.game.drawVotes}
               fallback={<Trans>Waiting for your opponent to answer.</Trans>}
             >
               {(votes) => (
@@ -178,7 +188,6 @@ function DrawRows(
               )}
             </Show>
           }
-          hideChevron
           disabled
           dataSet={{ testid: 'multiplayer-draw-offered-row' }}
         />
@@ -206,7 +215,7 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
       closeDataSet={{ testid: 'multiplayer-commands-close' }}
       dataSet={{ screen: 'matchmaking-stage-menu' }}
     >
-      <StackVertical gap="md">
+      <Section purpose="workflow">
         <Show
           when={
             props.game.draw === 'offer' ||
@@ -215,26 +224,26 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
             reviewable()
           }
         >
-          <MenuSection>
-            <DrawRows {...props} draw={draw} />
-            <BoardRows {...props} busy={draw.sending()} />
-          </MenuSection>
+          <Collection scope="topic">
+            <DrawRows match={props} draw={draw} />
+            <BoardRows match={props} busy={draw.sending()} />
+          </Collection>
         </Show>
         <Show when={props.game.leave !== null}>
-          <MenuSection>
-            <MenuRow
-              leading={<Gamepad2Icon size="md" />}
-              iconTone="brand"
+          <Collection scope="topic">
+            <Entry
+              behavior="open"
+              topic="gameChoices"
               title={<Trans>Game choices</Trans>}
-              caption={<Trans>Keep this game to return to later.</Trans>}
+              description={<Trans>Keep this game to return to later.</Trans>}
               disabled={draw.sending()}
-              onClick={props.onBrowse}
+              run={props.onBrowse}
               dataSet={{ testid: 'multiplayer-browse-games' }}
             />
-          </MenuSection>
+          </Collection>
         </Show>
-        <LeaveRows {...props} busy={draw.sending()} />
-      </StackVertical>
+        <LeaveRows match={props} busy={draw.sending()} />
+      </Section>
     </Surface>
   );
 }

@@ -3,11 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./gestures": "./src/gestures.ts",
-    "./piece": "./src/piece.tsx",
-    "./relay": "./src/relay.tsx",
-    "./view-tools": "./src/view-tools.tsx",
-    "./workshop": "./src/workshop.tsx"
+    "./warehouse": "./src/warehouse.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
@@ -16,6 +13,9 @@
   "dependencies": {
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
+    "@pkgs/lingui-solid-client-ts": "workspace:*",
+    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

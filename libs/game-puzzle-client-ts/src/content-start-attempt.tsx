@@ -7,13 +7,12 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
   Action,
   type OperationLabels,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
@@ -104,7 +103,7 @@ function ContinueAttemptButton(props: {
         <Action
           scope="step"
           label={t`Continue saved attempt`}
-          icon={PlayIcon}
+          task="play"
           run={() => game.open({ kind: 'attempt', attemptId: id() })}
           dataSet={{ testid: 'content-continue-attempt' }}
         />
@@ -132,7 +131,7 @@ export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
       when={decision().allowed}
       fallback={<DenialSurface decision={decision()} />}
     >
-      <StackVertical gap="md">
+      <Section purpose="workflow">
         <ContinueAttemptButton attemptId={selected()} />
         <Action
           scope="step"
@@ -140,7 +139,7 @@ export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
           operation={start}
           dataSet={{ testid: 'content-start-attempt' }}
         />
-      </StackVertical>
+      </Section>
     </Show>
   );
 }

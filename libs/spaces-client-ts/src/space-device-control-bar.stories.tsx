@@ -1,74 +1,20 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/fixtures/space-story-globals';
-import {
-  type SpaceStoryViewpoint,
-  spaceStoryViewpointOf,
-  spaceStoryViewpointWith,
-} from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
-import type { SpaceActivityPill } from '@pkgs/space-ui-client-ts/space-types';
-import { advanceStoryTime } from '@pkgs/ui-root-client-ts/story-time';
+import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
+import { spaceStoryViewpointOf } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createEffect, createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  SpaceControlSession,
-  SpaceDeviceControlBar,
-} from './space-device-control-bar';
+import { type SessionArgs, SessionStory } from './session-story.example';
+import { SpaceControlSession } from './space-device-control-bar';
 import { SpaceHomeScreenView } from './space-home-screen-view';
-import {
-  StorySpaceFrame,
-  StorySpaceViewpoint,
-  storyViewerPeople,
-} from './space-screen-chrome-story.example';
-import { AVERY, GAMES, MORGAN } from './spaces-story.example';
+import { StorySpaceViewpoint } from './space-screen-chrome-story.example';
+import { GAMES, MORGAN } from './spaces-story.example';
 
-type SessionArgs = Parameters<typeof SpaceDeviceControlBar>[0];
-
-function sessionViewpoint(
-  args: SessionArgs & { readonly singleDevice?: boolean }
-): SpaceStoryViewpoint {
-  return spaceStoryViewpointWith(args.runsRoom === true ? 'host' : 'guest', {
-    following: args.following,
-    online: args.online,
-    hostOffline: !!args.hostOffline,
-    multipleDevices: !args.singleDevice && !args.controllerAbsent,
-  });
-}
-
-function SessionStory(
-  args: SessionArgs & {
-    readonly activity?: SpaceActivityPill;
-    readonly singleDevice?: boolean;
-  }
-) {
-  const viewpoint = () => sessionViewpoint(args);
-  const people = () =>
-    storyViewerPeople(viewpoint()).filter((person) => {
-      if (!args.online || args.hostOffline)
-        return viewpoint().seat === 'host' && person.host;
-      return !args.offlineGuests?.includes(person.name);
-    });
-  return (
-    <SpaceControlSession {...args} hostName={AVERY.name}>
-      <StorySpaceFrame
-        viewpoint={viewpoint()}
-        people={people()}
-        activity={args.activity}
-        controllerAbsent={args.controllerAbsent}
-      >
-        <SpaceHomeScreenView
-          games={GAMES}
-          can={viewpoint().can}
-          onSelectGame={() => undefined}
-        />
-      </StorySpaceFrame>
-    </SpaceControlSession>
-  );
-}
-
-function TransitionStory(
-  props: SessionArgs & { readonly event: 'return' | 'handoff' }
-) {
+function TransitionStory(props: {
+  session: SessionArgs;
+  readonly event: 'return' | 'handoff';
+}) {
   const timers = useTimers();
   const [changed, setChanged] = createSignal(false);
   createEffect(
@@ -80,7 +26,7 @@ function TransitionStory(
   );
   return (
     <SessionStory
-      {...props}
+      session={props.session}
       following={props.event === 'handoff' && changed()}
       hostOffline={props.event === 'return' && !changed()}
     />
@@ -90,12 +36,18 @@ function TransitionStory(
 const meta = {
   id: 'screens-space-device-control',
   title: 'Screens/Space/Space home/Several devices',
-  component: SpaceDeviceControlBar,
+  component: SpaceControlSession,
   tags: ['autodocs'],
   parameters: { appRouter: true },
-  args: { runsRoom: true, following: true, online: true, onTakeControl: fn() },
-  render: (args) => <SessionStory {...args} />,
-} satisfies Meta<typeof SpaceDeviceControlBar>;
+  args: {
+    runsRoom: true,
+    following: true,
+    online: true,
+    onTakeControl: fn(),
+    children: null,
+  },
+  render: (args) => <SessionStory session={args} />,
+} satisfies Meta<typeof SpaceControlSession>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -107,7 +59,7 @@ export const InControl: Story = { args: { following: false } };
 
 export const HostOneDevice: Story = {
   args: { following: false },
-  render: (args) => <SessionStory {...args} singleDevice />,
+  render: (args) => <SessionStory session={args} singleDevice />,
 };
 export const ControllerDisconnected: Story = {
   args: { controllerAbsent: true },
@@ -150,7 +102,7 @@ export const OtherGuestDisconnected: Story = {
 
 export const HostReturns: Story = {
   args: { runsRoom: false },
-  render: (args) => <TransitionStory {...args} event="return" />,
+  render: (args) => <TransitionStory session={args} event="return" />,
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
@@ -167,7 +119,7 @@ export const HostReturns: Story = {
 };
 
 export const ControlMovedElsewhere: Story = {
-  render: (args) => <TransitionStory {...args} event="handoff" />,
+  render: (args) => <TransitionStory session={args} event="handoff" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -189,8 +141,8 @@ export const GuestReturns: Story = {
   args: { following: false },
   render: (args) => (
     <SessionStory
-      {...args}
-      activity={{ id: 'back', text: 'morgan is back', tone: 'arrival' }}
+      session={args}
+      activity={{ id: 'back', text: 'morgan is back', event: 'back' }}
     />
   ),
 };
@@ -210,7 +162,7 @@ export const TakeControl: Story = {
     const [following, setFollowing] = createSignal(true);
     return (
       <SessionStory
-        {...args}
+        session={args}
         following={following()}
         onTakeControl={() => {
           args.onTakeControl();

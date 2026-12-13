@@ -86,8 +86,11 @@ export function createViewportSquareFit(
       const view = stage?.ownerDocument.defaultView;
       if (!stage || !view) return undefined;
       const read = () => {
-        const rect = stage.getBoundingClientRect();
-        if (view.innerWidth < BREAKPOINT_MIN_TABLET || rect.width <= 0) {
+        const rect =
+          view.innerWidth < BREAKPOINT_MIN_TABLET
+            ? null
+            : stage.getBoundingClientRect();
+        if (rect === null || rect.width <= 0) {
           setLimit(undefined);
           return undefined;
         }

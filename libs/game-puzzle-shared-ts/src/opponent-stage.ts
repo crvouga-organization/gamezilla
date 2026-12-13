@@ -18,7 +18,7 @@ function positionAtSolveIdx(
 export const PUZZLE_OPENING_PREVIEW_MS = 500;
 export const PUZZLE_REPLY_PREVIEW_MS = 400;
 export const PUZZLE_SOLUTION_STEP_MS = 600;
-export const PUZZLE_PIECE_MOVE_MS = 150;
+export const PUZZLE_REPLY_WINDOW_MS = 150;
 export const PUZZLE_OPPONENT_UNLOCK_BUFFER_MS = 80;
 
 export type OpponentStageFrame = {

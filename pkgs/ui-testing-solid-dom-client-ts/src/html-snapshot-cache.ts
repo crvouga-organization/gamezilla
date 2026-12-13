@@ -1,4 +1,4 @@
-import type { SerializeDomHtmlOptions } from '@pkgs/ui-testing-solid-dom-shared-ts/serialize-dom-html';
+import type { SerializeDomHtmlOptions } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 
 export function createHtmlSnapshotCache(
   document: Document,

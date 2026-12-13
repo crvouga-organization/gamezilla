@@ -1,4 +1,3 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 
 export type DataTableOrderDir = 'asc' | 'desc';
@@ -57,9 +56,6 @@ export type DataTableProps<T> = {
   readonly onSelectedKeysChange?:
     | ((keys: readonly string[]) => void)
     | undefined;
-  readonly class?: string | undefined;
-  readonly style?: JSX.CSSProperties | string | undefined;
-  readonly dataSet?: ComponentDataSet | undefined;
 };
 
 export type DataTablePageCacheEntry<T> =

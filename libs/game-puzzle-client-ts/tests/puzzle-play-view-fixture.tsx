@@ -8,7 +8,9 @@ import { PuzzleStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-stage-
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { mergeProps } from '@solidjs/web';
 
 export const none = (): void => undefined;
 
@@ -34,7 +36,7 @@ const PLIES = [
 ];
 
 export const VIEW: PuzzleStageScreenViewProps = {
-  boardSizing: 'width',
+  supportsMoveBrowsing: true,
   statusKind: 'started',
   solverSide: 'White',
   coach: { message: 'Something on the board is undefended.' },
@@ -72,7 +74,7 @@ export const VIEW: PuzzleStageScreenViewProps = {
     themes: ['mate'],
   },
   share: { onShare: none },
-  board: () => <p data-testid="board">board</p>,
+  board: () => <Observation testId="board">board</Observation>,
 };
 
 export const SOLVED: Partial<PuzzleStageScreenViewProps> = {
@@ -117,9 +119,9 @@ export const SETUP: PuzzleSetupViewProps = {
 function mount(view: () => ReturnType<typeof PuzzleSetupView>, width: number) {
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider fixedLayout={{ width, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width, height: 844 }}>
         {view()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }
@@ -128,13 +130,62 @@ export function mountPlay(
   overrides: Partial<PuzzleStageScreenViewProps> = {},
   width = 390
 ): void {
-  mount(() => <PuzzleStageScreenView {...VIEW} {...overrides} />, width);
+  const state = mergeProps(VIEW, overrides);
+  mount(
+    () => (
+      <PuzzleStageScreenView
+        supportsMoveBrowsing={state.supportsMoveBrowsing}
+        statusKind={state.statusKind}
+        solverSide={state.solverSide}
+        correct={state.correct}
+        coach={state.coach}
+        coachResolving={state.coachResolving}
+        speaker={state.speaker}
+        elapsedMs={state.elapsedMs}
+        spectator={state.spectator}
+        allowanceLabel={state.allowanceLabel}
+        ratingChange={state.ratingChange}
+        legend={state.legend}
+        board={state.board}
+        line={state.line}
+        status={state.status}
+        hintStage={state.hintStage}
+        canGoForward={state.canGoForward}
+        onHint={state.onHint}
+        onSolution={state.onSolution}
+        onRetry={state.onRetry}
+        onSkip={state.onSkip}
+        onNext={state.onNext}
+        themeLabel={state.themeLabel}
+        result={state.result}
+        share={state.share}
+        probe={state.probe}
+        overlay={state.overlay}
+      />
+    ),
+    width
+  );
 }
 
 export function mountSetup(
   overrides: Partial<PuzzleSetupViewProps> = {}
 ): void {
-  mount(() => <PuzzleSetupView {...SETUP} {...overrides} />, 390);
+  const state = mergeProps(SETUP, overrides);
+  mount(
+    () => (
+      <PuzzleSetupView
+        stage={state.stage}
+        feed={state.feed}
+        allowanceLabel={state.allowanceLabel}
+        denial={state.denial}
+        onStart={state.onStart}
+        onIncludeAllPuzzles={state.onIncludeAllPuzzles}
+        notices={state.notices}
+        probe={state.probe}
+      />
+    ),
+    390
+  );
 }
 
 export function shownIds(): readonly string[] {

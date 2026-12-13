@@ -1,13 +1,13 @@
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { Gamepad2Icon } from '@pkgs/ui-root-client-ts/icons';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 
 export function GameAreaExample(props: {
   readonly title: string;
 }): JSX.Element {
   return (
-    <EmptyState
-      icon={Gamepad2Icon}
+    <Empty
+      subject="games"
+      scope="section"
       title={props.title}
       body="The chosen game's own screen renders here."
     />

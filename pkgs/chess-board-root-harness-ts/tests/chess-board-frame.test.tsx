@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ChessBoardFrame } from '@pkgs/chess-board-root-client-ts/chess-board-frame';
+import { ChessBoardFrame } from '@pkgs/chess-board-root-client-ts/testing';
 
 const SRC = join(import.meta.dirname, '../../chess-board-root-client-ts/src');
 const UI_SOURCE_ROOTS = [

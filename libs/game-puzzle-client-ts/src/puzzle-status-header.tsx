@@ -1,11 +1,14 @@
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { PuzzleStatusIcon } from './puzzle-status-icons';
 
 function statusLabel(kind: PuzzleStatusKind): JSX.Element | null {
   switch (kind) {
@@ -92,18 +95,10 @@ export function PuzzleStatusHeader(
   props: PuzzleStatusHeaderProps
 ): JSX.Element {
   return (
-    <StackHorizontal
-      align="center"
-      justify="between"
-      wrap
-      gap="sm"
-      self="stretch"
-      paddingBottom="xs"
-      testId="chess-puzzle-status-row"
-    >
-      <StackHorizontal align="center" gap="sm" shrink>
+    <Section purpose="scoreboard" testId="chess-puzzle-status-row">
+      <Section purpose="score">
         <Show when={!props.solutionShown}>
-          <PuzzleStatusIcon kind={shownKind(props)} />
+          <Signal event="attempt" attempt={shownKind(props)} />
         </Show>
         <Narrative
           purpose="attempt"
@@ -138,10 +133,8 @@ export function PuzzleStatusHeader(
             )}
           </Show>
         </Narrative>
-      </StackHorizontal>
-      <StackHorizontal align="center" gap="sm">
-        {props.trailing}
-      </StackHorizontal>
-    </StackHorizontal>
+      </Section>
+      <Section purpose="heading">{props.trailing}</Section>
+    </Section>
   );
 }

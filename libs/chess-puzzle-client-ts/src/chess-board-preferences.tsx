@@ -4,8 +4,6 @@ import type { Accessor } from 'solid-js';
 
 const chess = gamePreferences('chess');
 
-export const FAST_SLIDE_MS = 80;
-
 export const chessCoordinates = chess.toggle('coordinates', {
   title: () => t`Show coordinates`,
   caption: () => t`Letters and numbers that name the squares.`,
@@ -66,48 +64,3 @@ export const CLASSROOM_LOOK: ChessBoardLook = {
   autoQueen: () => chessAutoQueen.default,
   animation: () => chessAnimation.default,
 };
-
-export type ChessStaging = {
-  readonly animated: boolean;
-  readonly moveMs: number | null | undefined;
-};
-
-export type ChessSlide = {
-  readonly animations: boolean;
-  readonly durationMs: number | undefined;
-};
-
-export function chessSlide(speed: string, staged: ChessStaging): ChessSlide {
-  if (speed === 'off') return { animations: false, durationMs: undefined };
-  const own = staged.moveMs ?? undefined;
-  if (speed === 'fast')
-    return {
-      animations: staged.animated,
-      durationMs: Math.min(own ?? FAST_SLIDE_MS, FAST_SLIDE_MS),
-    };
-  return { animations: staged.animated, durationMs: own };
-}
-
-export type ChessBoardLookProps = {
-  readonly showCoordinates: boolean;
-  readonly highlightLastMove: boolean;
-  readonly highlightLegalMoves: boolean;
-  readonly autoPromoteQueen: boolean;
-  readonly animations: boolean;
-  readonly animationDurationMs: number | undefined;
-};
-
-export function chessBoardLookProps(
-  look: ChessBoardLook,
-  staged: ChessStaging
-): ChessBoardLookProps {
-  const slide = chessSlide(look.animation(), staged);
-  return {
-    showCoordinates: look.coordinates(),
-    highlightLastMove: look.lastMove(),
-    highlightLegalMoves: look.legalMoves(),
-    autoPromoteQueen: look.autoQueen(),
-    animations: slide.animations,
-    animationDurationMs: slide.durationMs,
-  };
-}

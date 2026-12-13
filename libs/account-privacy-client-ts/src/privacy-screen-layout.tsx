@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -10,14 +11,15 @@ export function PrivacyScreenLayout(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <ContentScreen
-      screenId="account-privacy"
-      breadcrumbs={[
+    <Page
+      purpose="document"
+      route="account-privacy"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Account privacy</Trans> },
       ]}
     >
       {props.children}
-    </ContentScreen>
+    </Page>
   );
 }

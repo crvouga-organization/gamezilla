@@ -7,13 +7,12 @@ import { useFirstSyncError } from '@libs/profile-client-ts/use-first-sync-error'
 import { FriendLiveSpaceJoin } from '@libs/spaces-client-ts/friend-live-space';
 import { useLiveSpacesByPerson } from '@libs/spaces-client-ts/use-live-spaces-by-person';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
+import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendRequestsAside } from './friend-requests-aside';
 import { FriendRequestsEntry } from './friend-requests-entry';
-import { FriendRowDisclosure } from './friend-user-row';
 import { FriendsListScreenView } from './friends-list-screen-view';
 import {
   FriendRoomStatusView,
@@ -87,7 +86,7 @@ function FriendsListContainer(): JSX.Element {
       friendTrailing={(friend) => (
         <FriendLiveSpaceJoin
           hostAccountId={friend.userId}
-          fallback={<FriendRowDisclosure />}
+          fallback={<EntryOperation operation="visit" />}
         />
       )}
       onOpenFriend={navigation.onOpenFriend}
@@ -104,7 +103,7 @@ export function FriendsListScreen(): JSX.Element {
   return (
     <DecisionGate
       decision={decision()}
-      icon={FriendsArt}
+      subject="friends"
       denied={(denial) => (
         <FriendsListScreenView
           status="ready"

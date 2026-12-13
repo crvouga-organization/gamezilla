@@ -1,6 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 
@@ -25,9 +25,9 @@ function AccountRouteLoading(props: AccountRouteLoadingProps): JSX.Element {
         ];
   };
   return (
-    <CollectionScreen screenId={props.screenId} breadcrumbs={trail()}>
+    <Directory route={props.screenId} trail={trail()}>
       <Loading scope="page" />
-    </CollectionScreen>
+    </Directory>
   );
 }
 

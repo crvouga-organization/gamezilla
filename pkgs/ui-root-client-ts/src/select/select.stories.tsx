@@ -1,6 +1,6 @@
 import type { SelectOption } from '@pkgs/ui-root-shared-ts/select-types';
 import { useArgs } from 'storybook/preview-api';
-import { expect, fn, mocked, userEvent, within } from 'storybook/test';
+import { expect, fn, mocked, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { Select } from './index';
 import Example from './select.example';
@@ -100,7 +100,7 @@ export const Choose: StoryObj<typeof meta> = {
       await userEvent.click(
         within(dialog).getByRole('option', { name: 'Cherry' })
       );
-      await expect(trigger).toHaveTextContent('Cherry');
+      await waitFor(() => expect(trigger).toHaveTextContent('Cherry'));
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await expect(args.onValueChange).toHaveBeenCalledTimes(1);
       await expect(args.onValueChange).toHaveBeenCalledWith('cherry');

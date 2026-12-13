@@ -7,16 +7,16 @@ import {
   GATES,
   gateExit,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
+import type { LightCyclesHeading } from '@libs/light-cycles-shared-ts/light-cycles-heading';
 import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
-import type {
-  TrailCrash,
-  TrailHeading,
-  TrailOverlay,
-  TrailRider,
-  TrailRiderIndex,
-} from '@pkgs/game-board-ui-client-ts/trail-arena';
+
+type RoundReport = {
+  readonly title: string;
+  readonly detail?: string | undefined;
+};
+
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
@@ -36,61 +36,23 @@ export function riderName(seat: GameSide): string {
   return LIGHT_CYCLES_RIDERS[seat].name;
 }
 
-function riderIndex(index: number): TrailRiderIndex {
-  if (index === 0 || index === 1 || index === 2 || index === 3) return index;
-  throw new RangeError(
-    `A Light Cycles arena shows up to four riders, got index ${index}`
-  );
-}
-
-export function trailRiders(
-  state: LightCyclesState,
-  controlled: readonly GameSide[],
-  turnPreview = true
-): readonly TrailRider[] {
-  return state.riders.map((rider, index) => ({
-    index: riderIndex(index),
-    x: rider.x,
-    y: rider.y,
-    heading: rider.heading,
-    next: turnPreview ? (rider.turns[0] ?? rider.heading) : rider.heading,
-    alive: rider.alive,
-    mark: LIGHT_CYCLES_RIDERS[rider.seat].mark,
-    controlSlot:
-      rider.seat === controlled[0]
-        ? 0
-        : rider.seat === controlled[1]
-          ? 1
-          : null,
-    label: LIGHT_CYCLES_RIDERS[rider.seat].name,
-  }));
-}
-
-export function trailCrashes(state: LightCyclesState): readonly TrailCrash[] {
-  return state.crashes.map((crash) => ({
-    index: riderIndex(state.seats.indexOf(crash.seat)),
-    x: crash.x,
-    y: crash.y,
-  }));
-}
-
-function directionText(heading: TrailHeading): string {
+function directionText(heading: LightCyclesHeading): string {
   return { up: t`up`, right: t`right`, down: t`down`, left: t`left` }[heading];
 }
 
-const STEP: Readonly<Record<TrailHeading, readonly [number, number]>> = {
+const STEP: Readonly<Record<LightCyclesHeading, readonly [number, number]>> = {
   up: [0, -1],
   right: [1, 0],
   down: [0, 1],
   left: [-1, 0],
 };
-const LEFT_OF: Readonly<Record<TrailHeading, TrailHeading>> = {
+const LEFT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   up: 'left',
   right: 'up',
   down: 'right',
   left: 'down',
 };
-const RIGHT_OF: Readonly<Record<TrailHeading, TrailHeading>> = {
+const RIGHT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   up: 'right',
   right: 'down',
   down: 'left',
@@ -125,7 +87,7 @@ export function clearCells(
   state: LightCyclesState,
   x: number,
   y: number,
-  heading: TrailHeading
+  heading: LightCyclesHeading
 ): number {
   const [dx, dy] = STEP[heading];
   const longest = Math.max(state.width, state.height);
@@ -141,7 +103,7 @@ function roomText(
   state: LightCyclesState,
   x: number,
   y: number,
-  heading: TrailHeading
+  heading: LightCyclesHeading
 ) {
   const ahead = clearCells(state, x, y, heading);
   const left = clearCells(state, x, y, LEFT_OF[heading]);
@@ -198,16 +160,14 @@ export function nextRoundSeconds(state: LightCyclesState): number {
   return Math.max(1, Math.ceil(ticks / config.tickRate));
 }
 
-export function awayOverlay(): TrailOverlay {
+export function awayReport(): RoundReport {
   return {
     title: t`Reconnecting`,
     detail: t`Steering is unavailable until the arena syncs.`,
   };
 }
 
-export function arenaOverlay(
-  state: LightCyclesState
-): TrailOverlay | undefined {
+export function roundReport(state: LightCyclesState): RoundReport | undefined {
   if (state.phase === 'countdown')
     return {
       title: String(
@@ -332,7 +292,7 @@ export function steeringLine(
 ): string | null {
   if (state.phase === 'completed') return null;
   if (state.phase === 'round-over') {
-    const result = arenaOverlay(state);
+    const result = roundReport(state);
     return result === undefined
       ? null
       : [result.title, result.detail].filter(Boolean).join(' ');

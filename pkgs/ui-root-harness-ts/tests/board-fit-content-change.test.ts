@@ -4,7 +4,7 @@ import { createStageRoomFit } from '@pkgs/game-ui-client-ts/game-board-stage/roo
 import { createRoot, flush } from 'solid-js';
 
 // regression: board-fit-rigid-after-content-change
-test('a board can fit again after its guidance grows at a narrowed width', () => {
+test('a board can fit again after its guidance grows at a narrowed width', async () => {
   const cell = document.createElement('div');
   const stage = document.createElement('div');
   const region = document.createElement('div');
@@ -37,6 +37,7 @@ test('a board can fit again after its guidance grows at a narrowed width', () =>
   }));
   try {
     flush();
+    await Promise.resolve();
     const first = owned.fit();
     expect(first).toBeDefined();
     stage.style.setProperty('--game-board-room', `${first}px`);

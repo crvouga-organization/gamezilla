@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  createPolicedCuePort,
-  UI_SOUND_THEME,
-} from '@pkgs/design-system-client-ts/ui-sound-theme';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { isSoundId } from '@pkgs/sounds-shared-ts/sound-id';
 import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
@@ -15,6 +11,7 @@ import {
   quietMsAfter,
   TICK_QUIET_MS,
 } from '@pkgs/ui-root-client-ts/ui-cue-policy';
+import { createPolicedCuePort, UI_SOUND_THEME } from '../src/ui-sound-theme';
 
 function playedThrough() {
   const { clock } = createHarnessClock();

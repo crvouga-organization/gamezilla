@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AdminDashboardScreenView } from './admin-dashboard-screen-view';
@@ -29,7 +28,7 @@ export const Dashboard: Story = {};
 export const Denied: Story = {
   args: {
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: { testid: 'administration-denied', reason: 'not_granted' },
     },

@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { useOnlineNow } from '@libs/observatory-client-ts/use-online-now';
 import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
 import type { SyncState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { availableAnswer, scriptedEngine } from './observatory-engine-double';
 
@@ -28,17 +29,17 @@ function listed(sync: SyncState) {
 function Probe(props: { readonly filter: 'everyone' | 'people' }) {
   const list = useOnlineNow(() => props.filter);
   return (
-    <div>
-      <p data-testid="names">
+    <Observation>
+      <Observation testId="names">
         {list
           .entries()
           ?.map((entry) => entry.username)
           .join(',') ?? 'unknown'}
-      </p>
-      <p data-testid="loading">{String(list.loading())}</p>
-      <p data-testid="failed">{String(list.failed())}</p>
-      <button type="button" data-testid="retry" onClick={() => list.retry()} />
-    </div>
+      </Observation>
+      <Observation testId="loading">{String(list.loading())}</Observation>
+      <Observation testId="failed">{String(list.failed())}</Observation>
+      <SampleAction testId="retry" run={() => list.retry()} />
+    </Observation>
   );
 }
 

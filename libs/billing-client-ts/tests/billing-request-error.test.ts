@@ -15,10 +15,10 @@ import {
   openBillingPortal,
   startCheckout,
 } from '@libs/billing-shared-ts/billing-operations';
+import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import type { OperationWatch } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import { createBoundedCache } from '@pkgs/ui-root-shared-ts/bounded-cache';
 
 describe('billing operation failures', () => {
   // regression: billing-checkout-failure-generic-copy

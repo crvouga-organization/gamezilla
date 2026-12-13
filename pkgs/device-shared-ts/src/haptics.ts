@@ -15,6 +15,17 @@ export type RecordingHaptics = HapticsPort & {
   readonly clear: () => void;
 };
 
+export function isRecordingHaptics(
+  port: HapticsPort
+): port is RecordingHaptics {
+  return (
+    'calls' in port &&
+    Array.isArray(port.calls) &&
+    'clear' in port &&
+    typeof port.clear === 'function'
+  );
+}
+
 export function recordHaptics(inner: HapticsPort): RecordingHaptics {
   const calls: HapticKind[] = [];
   return {

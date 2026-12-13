@@ -15,9 +15,9 @@ import {
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
@@ -34,7 +34,7 @@ import { useCanLeadSpacePuzzle } from './use-puzzle-space-role';
 
 type PuzzleReviewBodyProps = {
   puzzleId: string;
-  cursor: PuzzleReviewCursor;
+  reviewCursor: PuzzleReviewCursor;
   /** The host already scrolls and pads the page (the personal stats route). */
   nested?: boolean;
   onBackToLog: () => void;
@@ -94,7 +94,7 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
               <PuzzleReviewBoard
                 fen={entity.fen}
                 moves={entity.movesStr}
-                cursor={props.cursor}
+                reviewCursor={props.reviewCursor}
               />
             </>
           }
@@ -119,7 +119,7 @@ export function PuzzleReviewScreen(): JSX.Element {
   const puzzleId = useSpaceRoomSelector(
     PuzzleReviewAttr.selectedReviewPuzzleId.from
   );
-  const cursor: PuzzleReviewCursor = {
+  const reviewCursor: PuzzleReviewCursor = {
     solveIdx: useSpaceRoomSelector(
       PuzzleReviewAttr.selectedReviewSolveIdx.from
     ),
@@ -134,7 +134,7 @@ export function PuzzleReviewScreen(): JSX.Element {
   };
 
   return (
-    <StackVertical grow self="stretch" overflow="hidden">
+    <Section purpose="timeline">
       <DefineBackButton onPress={backToStats} label={t`Puzzle stats`} />
       <DefineSpaceTitle title={t`Puzzle review`} />
       <Show
@@ -151,11 +151,11 @@ export function PuzzleReviewScreen(): JSX.Element {
         {(id) => (
           <PuzzleReviewBody
             puzzleId={id}
-            cursor={cursor}
+            reviewCursor={reviewCursor}
             onBackToLog={backToStats}
           />
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

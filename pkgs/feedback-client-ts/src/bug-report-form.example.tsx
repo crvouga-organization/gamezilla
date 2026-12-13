@@ -38,7 +38,19 @@ export function EditableBugReport(props: BugReportFormViewProps) {
   );
   return (
     <BugReportFormView
-      {...props}
+      screenshots={props.screenshots}
+      attachments={props.attachments}
+      adding={props.adding}
+      compressing={props.compressing}
+      phase={props.phase}
+      notice={props.notice}
+      waiting={props.waiting}
+      onAddFiles={props.onAddFiles}
+      onRemoveScreenshot={props.onRemoveScreenshot}
+      onRemoveAttachment={props.onRemoveAttachment}
+      onSend={props.onSend}
+      onDiscard={props.onDiscard}
+      onClose={props.onClose}
       description={description()}
       onDescribe={(value) => {
         setDescription(value);

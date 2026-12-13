@@ -4,7 +4,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type Operation,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
 
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
