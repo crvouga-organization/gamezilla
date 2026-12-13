@@ -2,17 +2,19 @@ import {
   asArray,
   type Ctx,
   columnRef,
-  hasLimit,
   isNode,
   isNullish,
   isStar,
   type Node,
   type Rel,
-  selectItemName,
-  singleTable,
-  sourceColumnName,
 } from './sql-analyze-nodes';
 import { WALK_LIMIT, WALK_LIMIT_DETAIL } from './sql-analyze-report';
+import {
+  hasLimit,
+  selectItemName,
+  sourceColumnName,
+} from './sql-analyze-select';
+import { singleTable } from './sql-analyze-tables';
 import { walkNodes } from './sql-analyze-walk';
 
 export { checkGroup } from './sql-analyze-group';

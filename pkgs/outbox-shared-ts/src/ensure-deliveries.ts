@@ -135,7 +135,7 @@ export function expectedCountCase(
   )} ELSE 0 END`;
 }
 
-export async function findMissingDeliveries(
+async function findMissingDeliveries(
   db: SqlTx,
   deps: ReconcileScope,
   limit = DELIVERIES_PER_CONSUMER_PER_PASS * deps.registry.all().length
@@ -183,7 +183,7 @@ export async function hasMissingDeliveries(
   return (await findMissingDeliveries(db, deps, 1)).length > 0;
 }
 
-export async function insertDeliveries(
+async function insertDeliveries(
   tx: SqlTx,
   deps: Pick<DrainOutboxDeps, 'clock' | 'createId'>,
   candidates: readonly DeliveryCandidate[]

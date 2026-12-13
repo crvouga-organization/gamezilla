@@ -29,7 +29,9 @@ export async function hasDueOutboxWork(
     args.causationIds?.length === 0
   )
     return false;
-  const consumerIds: readonly string[] = consumers.map((consumer) => consumer.id);
+  const consumerIds: readonly string[] = consumers.map(
+    (consumer) => consumer.id
+  );
   const eventIds: readonly string[] = args.eventIds ?? [];
   const causationIds: readonly string[] = args.causationIds ?? [];
   const sinceIso = new Date(

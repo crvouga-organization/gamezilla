@@ -207,9 +207,7 @@ async function booleansAndJsonHashAsStored() {
   await db.run(
     sql`INSERT INTO profiles (id, is_anon, avatar_config, deleted_at) VALUES (${PROFILE_ID}, ${1}, ${JSON.stringify(AVATAR)}, ${null})`
   );
-  await db.run(
-    sql`CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT)`
-  );
+  await db.run(sql`CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT)`);
   await db.run(
     sql`INSERT INTO settings (id, value) VALUES (${'enabled'}, ${1}), (${'grace_ms'}, ${GRACE_MS})`
   );

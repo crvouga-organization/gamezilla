@@ -8,16 +8,12 @@ import {
 import {
   asArray,
   type Ctx,
-  directKeys,
   fromItems,
   identOf,
   isNode,
   type Node,
-  projection,
   type Rel,
   type Scope,
-  sameKey,
-  selectAliases,
 } from './sql-analyze-nodes';
 import { makeSelect, makeWalk, stepWalk } from './sql-analyze-query-expr';
 import type {
@@ -41,6 +37,12 @@ import type {
 } from './sql-analyze-query-work';
 import { syncRelation } from './sql-analyze-rel';
 import { WALK_LIMIT, WALK_LIMIT_DETAIL } from './sql-analyze-report';
+import {
+  directKeys,
+  projection,
+  sameKey,
+  selectAliases,
+} from './sql-analyze-select';
 
 function run(root: Work, ctx: Ctx): void {
   const stack: Work[] = [root];

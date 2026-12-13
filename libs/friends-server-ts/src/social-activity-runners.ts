@@ -204,6 +204,13 @@ function feedCoreSql(
     SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined`;
 }
 
+function matchActivityRows() {
+  return sql`UNION ALL
+    SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
+      outcome, white_id, black_id, red_id, blue_id
+    FROM match_activity`;
+}
+
 function activityFeedSql(userId: string, flags: ActivityFlags) {
   const lessons = userLessonsSql(userId);
   const puzzles = userPuzzlesSql(userId);
@@ -225,10 +232,7 @@ function activityFeedSql(userId: string, flags: ActivityFlags) {
       SELECT 'puzzle', src, id, created_at, NULL, NULL, game_id, NULL, title,
         NULL, NULL, NULL, NULL, NULL
       FROM puzzle_activity
-      UNION ALL
-      SELECT 'match', 'match', id, created_at, NULL, NULL, NULL, NULL, NULL,
-        outcome, white_id, black_id, red_id, blue_id
-      FROM match_activity
+      ${matchActivityRows()}
     `;
   }
   return sql`
@@ -344,6 +348,37 @@ function friendRelation(raw: unknown): UserFriendEntry['relation'] {
   return 'none';
 }
 
+function viewerFriendExists(viewerId: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM friends_friendships AS vf
+    WHERE vf.deleted_at IS NULL
+      AND (
+        (vf.user_low = ${viewerId} AND vf.user_high = tf.fid)
+        OR (vf.user_high = ${viewerId} AND vf.user_low = tf.fid)
+      )
+  )`;
+}
+
+function outgoingRequestExists(viewerId: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM friends_requests AS outgoing
+    WHERE outgoing.from_user_id = ${viewerId}
+      AND outgoing.to_user_id = tf.fid
+      AND outgoing.status = 'pending'
+      AND outgoing.deleted_at IS NULL
+  )`;
+}
+
+function incomingRequestExists(viewerId: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM friends_requests AS incoming
+    WHERE incoming.to_user_id = ${viewerId}
+      AND incoming.from_user_id = tf.fid
+      AND incoming.status = 'pending'
+      AND incoming.deleted_at IS NULL
+  )`;
+}
+
 function friendListSql(userId: string, viewerId: string) {
   return sql`
     WITH target_friends AS (
@@ -358,28 +393,9 @@ function friendListSql(userId: string, viewerId: string) {
     SELECT tf.fid, p.username, p.avatar_config,
       CASE
         WHEN tf.fid = ${viewerId} THEN 'self'
-        WHEN EXISTS (
-          SELECT 1 FROM friends_friendships AS vf
-          WHERE vf.deleted_at IS NULL
-            AND (
-              (vf.user_low = ${viewerId} AND vf.user_high = tf.fid)
-              OR (vf.user_high = ${viewerId} AND vf.user_low = tf.fid)
-            )
-        ) THEN 'friend'
-        WHEN EXISTS (
-          SELECT 1 FROM friends_requests AS outgoing
-          WHERE outgoing.from_user_id = ${viewerId}
-            AND outgoing.to_user_id = tf.fid
-            AND outgoing.status = 'pending'
-            AND outgoing.deleted_at IS NULL
-        ) THEN 'outgoing'
-        WHEN EXISTS (
-          SELECT 1 FROM friends_requests AS incoming
-          WHERE incoming.to_user_id = ${viewerId}
-            AND incoming.from_user_id = tf.fid
-            AND incoming.status = 'pending'
-            AND incoming.deleted_at IS NULL
-        ) THEN 'incoming'
+        WHEN ${viewerFriendExists(viewerId)} THEN 'friend'
+        WHEN ${outgoingRequestExists(viewerId)} THEN 'outgoing'
+        WHEN ${incomingRequestExists(viewerId)} THEN 'incoming'
         ELSE 'none'
       END AS relation
     FROM target_friends AS tf

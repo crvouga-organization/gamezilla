@@ -9,12 +9,15 @@ export async function storedRows(
   tables: readonly TableDef[]
 ): Promise<string> {
   const out: Record<string, unknown> = {};
-  const entries = await mapSqlPerTable(uniqueTables(tables), async ({ name }) => {
-    const rows = await db.query(
-      sql<Record<string, unknown>>`SELECT * FROM ${ident(name)} ORDER BY id`
-    );
-    return [name, rows] as const;
-  });
+  const entries = await mapSqlPerTable(
+    uniqueTables(tables),
+    async ({ name }) => {
+      const rows = await db.query(
+        sql<Record<string, unknown>>`SELECT * FROM ${ident(name)} ORDER BY id`
+      );
+      return [name, rows] as const;
+    }
+  );
   for (const [name, rows] of entries) out[name] = rows;
   return JSON.stringify(out);
 }

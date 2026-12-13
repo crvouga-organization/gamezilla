@@ -138,6 +138,38 @@ const PRIVACY_COLUMNS = sql`
   ps.presence_visibility, ps.friend_requests_policy, ps.space_invites_policy
 `;
 
+function blockedExists(viewerId: string, targetId: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM friends_blocks
+    WHERE deleted_at IS NULL
+      AND (
+        (blocker_id = ${viewerId} AND blocked_id = ${targetId})
+        OR (blocker_id = ${targetId} AND blocked_id = ${viewerId})
+      )
+  )`;
+}
+
+function friendPairExists(low: string, high: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM friends_friendships
+    WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
+  )`;
+}
+
+function friendInCommonExists(viewerId: string, targetId: string) {
+  return sql`EXISTS (
+    SELECT 1
+    FROM friends_friendships AS viewer
+    INNER JOIN friends_friendships AS target
+      ON (CASE WHEN viewer.user_low = ${viewerId} THEN viewer.user_high ELSE viewer.user_low END)
+       = (CASE WHEN target.user_low = ${targetId} THEN target.user_high ELSE target.user_low END)
+    WHERE viewer.deleted_at IS NULL
+      AND target.deleted_at IS NULL
+      AND (viewer.user_low = ${viewerId} OR viewer.user_high = ${viewerId})
+      AND (target.user_low = ${targetId} OR target.user_high = ${targetId})
+  )`;
+}
+
 function combinedFactsSql(viewerId: string, targetId: string): Sql<Row> {
   const [low, high] = pairOf(viewerId, targetId);
   return sql<Row>`
@@ -152,29 +184,9 @@ function combinedFactsSql(viewerId: string, targetId: string): Sql<Row> {
       )
     )
     SELECT
-      EXISTS (
-        SELECT 1 FROM friends_blocks
-        WHERE deleted_at IS NULL
-          AND (
-            (blocker_id = ${viewerId} AND blocked_id = ${targetId})
-            OR (blocker_id = ${targetId} AND blocked_id = ${viewerId})
-          )
-      ) AS is_blocked,
-      EXISTS (
-        SELECT 1 FROM friends_friendships
-        WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
-      ) AS is_friend,
-      EXISTS (
-        SELECT 1
-        FROM friends_friendships AS viewer
-        INNER JOIN friends_friendships AS target
-          ON (CASE WHEN viewer.user_low = ${viewerId} THEN viewer.user_high ELSE viewer.user_low END)
-           = (CASE WHEN target.user_low = ${targetId} THEN target.user_high ELSE target.user_low END)
-        WHERE viewer.deleted_at IS NULL
-          AND target.deleted_at IS NULL
-          AND (viewer.user_low = ${viewerId} OR viewer.user_high = ${viewerId})
-          AND (target.user_low = ${targetId} OR target.user_high = ${targetId})
-      ) AS has_friend_in_common,
+      ${blockedExists(viewerId, targetId)} AS is_blocked,
+      ${friendPairExists(low, high)} AS is_friend,
+      ${friendInCommonExists(viewerId, targetId)} AS has_friend_in_common,
       ${PRIVACY_COLUMNS}
     FROM anchor
     LEFT JOIN profile_privacy_settings AS ps

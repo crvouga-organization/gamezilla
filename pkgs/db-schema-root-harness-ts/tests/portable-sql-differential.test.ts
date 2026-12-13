@@ -3,10 +3,15 @@ import { describe, expect, test } from 'bun:test';
 import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
+function columnV(row: unknown): unknown {
+  if (row === null || typeof row !== 'object') return null;
+  if (!('v' in row)) return null;
+  return row.v;
+}
+
 function sqliteValue(sqlText: string): unknown {
   const db = new Database(':memory:');
-  const row = db.query(sqlText).get() as { v: unknown } | null;
-  return row?.v ?? null;
+  return columnV(db.query(sqlText).get());
 }
 
 async function postgresValue(sqlText: string): Promise<unknown> {

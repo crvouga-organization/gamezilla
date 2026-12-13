@@ -69,17 +69,6 @@ export type EvalScope = {
 export const SQL_SPEC = '@pkgs/sql-root-shared-ts/sql';
 export const SQL_FILE = 'pkgs/sql-root-shared-ts/src/sql.ts';
 
-export const SQL_REHYDRATE = new Set([
-  SQL_FILE,
-  'libs/app-root-shared-ts/src/wrap-sql-client.ts',
-  'libs/app-root-shared-ts/src/test-local-sql.ts',
-  'pkgs/sync-engine-client-ts/src/local-scope-hash.ts',
-  'pkgs/sync-engine-shared-ts/src/managed-columns.ts',
-  'pkgs/sql-client-sqlite-web-shared-ts/src/sql-wire.ts',
-  'pkgs/sql-client-sqlite-web-client-ts/src/sql-host-entry.ts',
-  'pkgs/sql-root-harness-ts/tests/sql.test.ts',
-]);
-
 export const DRIVERS = new Set([
   'bun:sqlite',
   'better-sqlite3',
@@ -100,26 +89,5 @@ export const LIST_FAN_LIMIT = 16;
 export const STEP_LIMIT = 100_000;
 export const STEP_LIMIT_DETAIL =
   'This statement exceeded the analyzer walk limit. Fix: simplify the statement so the checker can finish.';
-
-export const SQL_KINDS = new Set<string>([
-  'sql',
-  'ident',
-  'idents',
-  'raw',
-  'unsafe',
-  'join',
-  'bulk',
-  'empty',
-]);
-
-export const SQL_BUILDERS = new Set([
-  'sql',
-  'join',
-  'bulk',
-  'raw',
-  'unsafe',
-  'ident',
-  'idents',
-]);
 
 export const EMPTY_LOOPS: ReadonlyMap<string, readonly string[]> = new Map();

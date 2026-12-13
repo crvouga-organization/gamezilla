@@ -2,13 +2,10 @@ import ts from 'typescript';
 import { evalExpr } from './sql-resolve-eval';
 import type { Session } from './sql-resolve-session';
 import { childNodes, makeIssue } from './sql-resolve-session';
+import { isPrimitiveArrayType } from './sql-resolve-shape';
 import type { Binding } from './sql-resolve-types';
 import { STEP_LIMIT, STEP_LIMIT_DETAIL } from './sql-resolve-types';
-import {
-  isPrimitiveArrayType,
-  loopValues,
-  storedBinding,
-} from './sql-resolve-value';
+import { loopValues, storedBinding } from './sql-resolve-value';
 import {
   bindFileImports,
   reportRawImports,

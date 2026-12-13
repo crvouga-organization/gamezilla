@@ -29,7 +29,9 @@ describe('a healthy database', () => {
         return tx.query(READ_ALL);
       })
     ).toHaveLength(3);
-    const prepared = client.prepare(sql<Row>`SELECT k, v FROM client_kv WHERE k = ?`);
+    const prepared = client.prepare(
+      sql<Row>`SELECT k, v FROM client_kv WHERE k = ?`
+    );
     expect(await prepared.query(['b'])).toEqual([{ k: 'b', v: 'two' }]);
     expect(client.failedOver()).toBe(false);
     expect(failovers).toEqual([]);
@@ -109,7 +111,9 @@ function registerFaultRecoveryTests(): void {
 
   test('prepared statements move to the fresh database', async () => {
     const { client, faulty } = await world();
-    const byKey = client.prepare(sql<Row>`SELECT k, v FROM client_kv WHERE k = ?`);
+    const byKey = client.prepare(
+      sql<Row>`SELECT k, v FROM client_kv WHERE k = ?`
+    );
     expect(await byKey.query(['a'])).toEqual([{ k: 'a', v: 'stored' }]);
     faulty.breakWith(STORAGE_FAULTS.io);
     expect(await byKey.query(['a'])).toEqual([]);

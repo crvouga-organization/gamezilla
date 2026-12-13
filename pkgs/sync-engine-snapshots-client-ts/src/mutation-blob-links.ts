@@ -40,14 +40,17 @@ export async function linkMutationBlobs(
         BLOB_REFUSAL_MESSAGES.blob_missing
       );
   }
-  const rows = refs.map((ref) => [
-    `${request.mutationId}:${ref.id}`,
-    request.mutationId,
-    ref.id,
-    at,
-    at,
-    null,
-  ] as const);
+  const rows = refs.map(
+    (ref) =>
+      [
+        `${request.mutationId}:${ref.id}`,
+        request.mutationId,
+        ref.id,
+        at,
+        at,
+        null,
+      ] as const
+  );
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`
       INSERT INTO sync_engine_staged_mutation_blobs (

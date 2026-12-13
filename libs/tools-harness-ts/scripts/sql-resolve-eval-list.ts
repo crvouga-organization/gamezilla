@@ -11,19 +11,19 @@ import type {
   RowJob,
 } from './sql-resolve-job';
 import { evalJob, freshBox, freshParts } from './sql-resolve-job';
-import { unwrap } from './sql-resolve-session';
-import type { EvalScope } from './sql-resolve-types';
 import {
   asPieces,
   combineParts,
   fanOverflow,
   glueBad,
   isParts,
-  literalValues,
   mapCallback,
   opaqueList,
   piecesFromResolved,
-} from './sql-resolve-value';
+} from './sql-resolve-parts';
+import { unwrap } from './sql-resolve-session';
+import type { EvalScope } from './sql-resolve-types';
+import { literalValues } from './sql-resolve-value';
 
 const GLUE = [
   { index: 1, fallback: ',' },

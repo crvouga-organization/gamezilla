@@ -60,7 +60,10 @@ export async function accountsOfIdentities(
   return rows.map((row) => row.id);
 }
 
-function matchedIds(rows: readonly DirectoryRow[], name: string): readonly string[] {
+function matchedIds(
+  rows: readonly DirectoryRow[],
+  name: string
+): readonly string[] {
   const matched: string[] = [];
   for (const row of rows) {
     if (typeof row.name !== 'string') continue;
@@ -71,7 +74,10 @@ function matchedIds(rows: readonly DirectoryRow[], name: string): readonly strin
   return matched;
 }
 
-async function userIdsByName(db: DirectoryDb, name: string): Promise<readonly string[]> {
+async function userIdsByName(
+  db: DirectoryDb,
+  name: string
+): Promise<readonly string[]> {
   const rows = await db.query(sql<DirectoryRow>`
     SELECT id, name
     FROM idp_users

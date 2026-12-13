@@ -35,9 +35,7 @@ const notes = defineQuery({
 async function snapshotOf(rows: number) {
   const db = SqlClientImplMockingbirdSqlite.open();
   await db.connect();
-  await db.run(
-    sql`CREATE TABLE notes (id TEXT PRIMARY KEY, deleted_at TEXT)`
-  );
+  await db.run(sql`CREATE TABLE notes (id TEXT PRIMARY KEY, deleted_at TEXT)`);
   for (let i = 1; i <= rows; i += 1)
     await db.run(
       sql`INSERT INTO notes (id, deleted_at) VALUES (${`n${i}`}, ${null})`

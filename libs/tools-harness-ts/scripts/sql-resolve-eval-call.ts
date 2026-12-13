@@ -15,16 +15,11 @@ import type {
   MapRepJob,
 } from './sql-resolve-job';
 import { evalJob, freshBox } from './sql-resolve-job';
+import { mapCallback } from './sql-resolve-parts';
 import type { Session } from './sql-resolve-session';
+import { callbackBuildsSql, definedTable } from './sql-resolve-shape';
 import type { EvalScope, Resolved } from './sql-resolve-types';
-import {
-  callbackBuildsSql,
-  definedTable,
-  literalValues,
-  loopValues,
-  mapCallback,
-  tagKind,
-} from './sql-resolve-value';
+import { literalValues, loopValues, tagKind } from './sql-resolve-value';
 
 export { queueCallback };
 

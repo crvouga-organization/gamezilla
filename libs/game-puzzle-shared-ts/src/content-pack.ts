@@ -134,14 +134,17 @@ export async function writePackReferences(
 ): Promise<void> {
   const pack = decodePackDefinition(definition);
   if (pack === null) throw new Error('A validated pack must be readable');
-  const rows = pack.items.map((item, position) => [
-    `${doc.working_draft_id}:${position}`,
-    doc.owner_id,
-    doc.working_draft_id,
-    item.puzzleId,
-    item.revisionId,
-    position,
-  ] as const);
+  const rows = pack.items.map(
+    (item, position) =>
+      [
+        `${doc.working_draft_id}:${position}`,
+        doc.owner_id,
+        doc.working_draft_id,
+        item.puzzleId,
+        item.revisionId,
+        position,
+      ] as const
+  );
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`
       INSERT INTO puzzle_content_pack_items

@@ -17,7 +17,10 @@ import {
   type CatalogueLoadCounts,
   loadCataloguePart,
 } from './catalogue-load-batch';
-import { type CatalogueLoadJob, lockCatalogueLoad } from './catalogue-load-lock';
+import {
+  type CatalogueLoadJob,
+  lockCatalogueLoad,
+} from './catalogue-load-lock';
 
 function failure(id: string, error: string, nowIso: string) {
   return sql`UPDATE chess_puzzle_load SET status = 'failed', error = ${error},

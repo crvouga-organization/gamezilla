@@ -72,9 +72,7 @@ async function recommendedIds(db: SqlClient): Promise<readonly string[]> {
     {
       db: {
         query: (statement) =>
-          db.query(
-            retypeSql<Record<string, unknown>>(statement)
-          ),
+          db.query(retypeSql<Record<string, unknown>>(statement)),
       },
       env: {
         actorId: VIEWER,

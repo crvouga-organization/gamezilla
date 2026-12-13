@@ -3,16 +3,18 @@ import {
   type Ctx,
   isNode,
   isStar,
-  itemAlias,
-  lowerKeys,
   type Node,
   type Rel,
+} from './sql-analyze-nodes';
+import { selectItemName } from './sql-analyze-select';
+import {
+  itemAlias,
+  lowerKeys,
   retiredNames,
-  selectItemName,
   tableColumns,
   tableName,
   unionTables,
-} from './sql-analyze-nodes';
+} from './sql-analyze-tables';
 import type { SqlTable } from './sql-catalog';
 
 export type SyncRel =

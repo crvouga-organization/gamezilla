@@ -1,13 +1,13 @@
 import ts from 'typescript';
 import { isFixtureSqlPath } from './sql-boundary';
 import { evalExpr, evalSqlTemplate } from './sql-resolve-eval';
+import { SQL_REHYDRATE } from './sql-resolve-kinds';
 import type { Session } from './sql-resolve-session';
 import { makeIssue } from './sql-resolve-session';
 import type { Binding, Kind } from './sql-resolve-types';
 import {
   EMPTY_LOOPS,
   EXEC_METHODS,
-  SQL_REHYDRATE,
   STATEMENT,
   STEP_LIMIT,
 } from './sql-resolve-types';

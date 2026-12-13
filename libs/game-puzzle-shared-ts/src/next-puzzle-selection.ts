@@ -277,6 +277,22 @@ export type BuildExhaustedPuzzleCandidatesArgs = {
   readonly currentPuzzleId: string | null;
 };
 
+function lastInteractionAt(ownerId: string) {
+  return sql`(
+    SELECT MAX("at")
+    FROM chess_puzzle_interactions
+    WHERE owner_id = ${ownerId} AND puzzle_id = chess_puzzles.id
+  )`;
+}
+
+function lastInteractionOrder(ownerId: string) {
+  return sql`(
+    SELECT MAX(activity_order)
+    FROM chess_puzzle_interactions
+    WHERE owner_id = ${ownerId} AND puzzle_id = chess_puzzles.id
+  )`;
+}
+
 export function buildExhaustedPuzzleCandidatesSql(
   args: BuildExhaustedPuzzleCandidatesArgs
 ): Sql<PuzzleExhaustedCandidateRow> {
@@ -285,16 +301,8 @@ export function buildExhaustedPuzzleCandidatesSql(
     SELECT
       chess_puzzles.id,
       chess_puzzles.rating,
-      (
-        SELECT MAX("at")
-        FROM chess_puzzle_interactions
-        WHERE owner_id = ${args.ownerId} AND puzzle_id = chess_puzzles.id
-      ) AS last_at,
-      (
-        SELECT MAX(activity_order)
-        FROM chess_puzzle_interactions
-        WHERE owner_id = ${args.ownerId} AND puzzle_id = chess_puzzles.id
-      ) AS last_order
+      ${lastInteractionAt(args.ownerId)} AS last_at,
+      ${lastInteractionOrder(args.ownerId)} AS last_order
     FROM chess_puzzles
     WHERE chess_puzzles.deleted_at IS NULL
       AND ${puzzleNamespaceCondition(args.namespace)}

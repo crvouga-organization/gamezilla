@@ -81,7 +81,9 @@ async function applyOp(client: SqlClient, op: Op): Promise<unknown> {
       );
       return null;
     case 'insertNew':
-      await client.run(sql`INSERT INTO client_kv (k, v) VALUES (${op.k}, ${op.v})`);
+      await client.run(
+        sql`INSERT INTO client_kv (k, v) VALUES (${op.k}, ${op.v})`
+      );
       return null;
     case 'get': {
       const rows = await client.query(

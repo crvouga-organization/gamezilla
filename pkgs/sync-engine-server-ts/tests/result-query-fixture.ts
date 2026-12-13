@@ -20,12 +20,8 @@ export async function openGamesDb(): Promise<SqlClient> {
   await db.run(
     sql`CREATE TABLE games (id TEXT PRIMARY KEY, owner_id TEXT, score INTEGER, deleted_at TEXT)`
   );
-  await db.run(
-    sql`CREATE TABLE users (id TEXT PRIMARY KEY, deleted_at TEXT)`
-  );
-  await db.run(
-    sql`CREATE TABLE bans (id TEXT PRIMARY KEY, deleted_at TEXT)`
-  );
+  await db.run(sql`CREATE TABLE users (id TEXT PRIMARY KEY, deleted_at TEXT)`);
+  await db.run(sql`CREATE TABLE bans (id TEXT PRIMARY KEY, deleted_at TEXT)`);
   return db;
 }
 

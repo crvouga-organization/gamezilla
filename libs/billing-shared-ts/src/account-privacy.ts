@@ -6,7 +6,82 @@ import {
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { CustomerLinks } from './customer-links';
+
+type OpenSubscription = {
+  readonly provider: string;
+  readonly provider_subscription_id: string;
+};
+
+type ClosurePlan = {
+  readonly row: OpenSubscription;
+  readonly customerId: string | null;
+};
+
+async function markFeedbackDeleted(ctx: MutationCtx): Promise<void> {
+  const deletedAt = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
+  await ctx.tx.run(
+    sql`UPDATE billing_cancellation_feedback SET deleted_at = ${deletedAt} WHERE account_id = ${ctx.env.actorId}`
+  );
+}
+
+function openSubscriptions(ctx: MutationCtx) {
+  return ctx.tx.query(
+    sql<OpenSubscription>`SELECT provider, provider_subscription_id FROM billing_subscriptions WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL`
+  );
+}
+
+async function customersFor(
+  ctx: MutationCtx,
+  rows: readonly OpenSubscription[]
+): Promise<Map<string, string | null>> {
+  const customers = new Map<string, string | null>();
+  const links = new CustomerLinks(ctx.tx);
+  for (const provider of new Set(rows.map((row) => row.provider))) {
+    customers.set(provider, await links.customerOf(ctx.env.actorId, provider));
+  }
+  return customers;
+}
+
+function closurePlans(
+  rows: readonly OpenSubscription[],
+  customers: ReadonlyMap<string, string | null>
+): ClosurePlan[] {
+  return rows.map((row) => ({
+    row,
+    customerId: customers.get(row.provider) ?? null,
+  }));
+}
+
+async function insertClosures(
+  ctx: MutationCtx,
+  plans: readonly ClosurePlan[],
+  confirmedAt: string
+): Promise<void> {
+  await runSqlChunks(plans, 50, async (chunk) => {
+    await ctx.tx.run(
+      sql`INSERT INTO billing_account_closures (id, account_id, provider, subscription_id, customer_id, confirmed_at, cancellation_status) VALUES ${bulk(
+        chunk.map((entry) => [
+          `${entry.row.provider}:${entry.row.provider_subscription_id}`,
+          ctx.env.actorId,
+          entry.row.provider,
+          entry.row.provider_subscription_id,
+          entry.customerId,
+          confirmedAt,
+          'pending',
+        ])
+      )} ON CONFLICT (provider, subscription_id) DO NOTHING`
+    );
+  });
+}
+
+async function endSubscriptions(ctx: MutationCtx): Promise<void> {
+  const deletedAt = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
+  await ctx.tx.run(
+    sql`UPDATE billing_subscriptions SET deleted_at = ${deletedAt}, status = ${'ended'}, current_period_end = ${null}, cancel_at_period_end = ${true} WHERE account_id = ${ctx.env.actorId}`
+  );
+}
 
 type CloseAccount = {
   readonly accountId: string;
@@ -26,6 +101,23 @@ export const closeAccountMembership = createMessageNamespace(
     ) &&
     (typeof value['customerId'] === 'string' || value['customerId'] === null)
 );
+
+async function sendClosureMessages(
+  ctx: MutationCtx,
+  plans: readonly ClosurePlan[]
+): Promise<void> {
+  for (const { row, customerId } of plans) {
+    await new Outbox(ctx).send({
+      id: ctx.env.createId(),
+      message: closeAccountMembership({
+        accountId: ctx.env.actorId,
+        provider: row.provider,
+        subscriptionId: row.provider_subscription_id,
+        customerId,
+      }),
+    });
+  }
+}
 
 export const BILLING_PRIVACY: AccountPrivacyContribution = {
   name: 'payments and membership',
@@ -47,69 +139,13 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     ),
   }),
   withdraw: async (ctx) => {
-    await ctx.tx.run(
-      sql`UPDATE billing_cancellation_feedback SET deleted_at = ${(ctx.env.serverNow ?? ctx.env.now)().toISOString()} WHERE account_id = ${ctx.env.actorId}`
-    );
-    const rows = await ctx.tx.query(
-      sql<{
-        provider: string;
-        provider_subscription_id: string;
-      }>`SELECT provider, provider_subscription_id FROM billing_subscriptions WHERE account_id = ${ctx.env.actorId} AND deleted_at IS NULL`
-    );
+    await markFeedbackDeleted(ctx);
+    const rows = await openSubscriptions(ctx);
     const confirmedAt = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
-    const customerByProvider = new Map<string, string | null>();
-    const links = new CustomerLinks(ctx.tx);
-    for (const provider of new Set(rows.map((row) => row.provider))) {
-      customerByProvider.set(
-        provider,
-        await links.customerOf(ctx.env.actorId, provider)
-      );
-    }
-    const closureRows = rows.map((row) => {
-      const customerId = customerByProvider.get(row.provider) ?? null;
-      return {
-        row,
-        customerId,
-        values: [
-          `${row.provider}:${row.provider_subscription_id}`,
-          ctx.env.actorId,
-          row.provider,
-          row.provider_subscription_id,
-          customerId,
-          confirmedAt,
-          'pending',
-        ] as const,
-      };
-    });
-    await runSqlChunks(closureRows, 50, async (chunk) => {
-      await ctx.tx.run(
-        sql`INSERT INTO billing_account_closures (id, account_id, provider, subscription_id, customer_id, confirmed_at, cancellation_status) VALUES ${bulk(
-          chunk.map((entry) => [
-            `${entry.row.provider}:${entry.row.provider_subscription_id}`,
-            ctx.env.actorId,
-            entry.row.provider,
-            entry.row.provider_subscription_id,
-            entry.customerId,
-            confirmedAt,
-            'pending',
-          ])
-        )} ON CONFLICT (provider, subscription_id) DO NOTHING`
-      );
-    });
-    for (const { row, customerId } of closureRows) {
-      await new Outbox(ctx).send({
-        id: ctx.env.createId(),
-        message: closeAccountMembership({
-          accountId: ctx.env.actorId,
-          provider: row.provider,
-          subscriptionId: row.provider_subscription_id,
-          customerId,
-        }),
-      });
-    }
-    await ctx.tx.run(
-      sql`UPDATE billing_subscriptions SET deleted_at = ${(ctx.env.serverNow ?? ctx.env.now)().toISOString()}, status = ${'ended'}, current_period_end = ${null}, cancel_at_period_end = ${true} WHERE account_id = ${ctx.env.actorId}`
-    );
+    const plans = closurePlans(rows, await customersFor(ctx, rows));
+    await insertClosures(ctx, plans, confirmedAt);
+    await sendClosureMessages(ctx, plans);
+    await endSubscriptions(ctx);
   },
   erase: async ({ tx, env }) => {
     await tx.run(

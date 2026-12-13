@@ -56,9 +56,7 @@ test("a person's space members are read in one pass over the memberships", async
       {
         db: {
           query: (query: Sql<unknown>) =>
-            client.query(
-              retypeSql<Record<string, unknown>>(query)
-            ),
+            client.query(retypeSql<Record<string, unknown>>(query)),
         },
         env: {
           actorId: 'm7',

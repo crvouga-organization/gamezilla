@@ -48,9 +48,7 @@ function completionEnv(actorId: string, now: () => Date) {
 function lessonDb(handle: CompletionStore) {
   return {
     query: (statement: Sql<unknown>) =>
-      handle.sqlClient.query(
-        retypeSql<Record<string, unknown>>(statement)
-      ),
+      handle.sqlClient.query(retypeSql<Record<string, unknown>>(statement)),
   };
 }
 

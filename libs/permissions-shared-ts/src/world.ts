@@ -63,19 +63,22 @@ async function insertMemberships(
 ): Promise<void> {
   const accountId = identityFor(args.person).accountId;
   const rows = membershipRowsFor(args.person, args.nowMs);
-  const values = rows.map((row, index) => [
-    `membership-${String(index)}`,
-    accountId,
-    'conformance',
-    `subscription-${String(index)}`,
-    'subscription_monthly',
-    row.status,
-    row.current_period_end,
-    row.cancel_at_period_end,
-    SEEDED_AT,
-    SEEDED_AT,
-    null,
-  ] as const);
+  const values = rows.map(
+    (row, index) =>
+      [
+        `membership-${String(index)}`,
+        accountId,
+        'conformance',
+        `subscription-${String(index)}`,
+        'subscription_monthly',
+        row.status,
+        row.current_period_end,
+        row.cancel_at_period_end,
+        SEEDED_AT,
+        SEEDED_AT,
+        null,
+      ] as const
+  );
   await runSqlChunks(values, 50, async (chunk) => {
     await db.run(sql`
       INSERT INTO billing_subscriptions (
@@ -143,4 +146,3 @@ export function mutationEnvFor(person: Person, nowMs: number): MutationEnv {
     contentRules: shippedModerationRules().at(nowMs),
   };
 }
-
