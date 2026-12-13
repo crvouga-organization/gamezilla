@@ -18,6 +18,7 @@ import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 const hooks = join(import.meta.dirname, '../workspace');
 const DEV = 'bun run --silent dev -- --web-port 5800 --keep-data';
 const INSTALL = 'bun install --frozen-lockfile';
+const REUSE = 'bun apps/product-ts/scripts/dev-reuse.ts';
 const STOP = 'bun libs/tools-harness-ts/scripts/kill-dev-stack.ts';
 
 const checkouts: string[] = [];
@@ -40,6 +41,7 @@ function writeFakeTools(dir: string): void {
       'else\n' +
       '  printf "bun %s\\n" "$*" >> "$WORKSPACE_RUN_TEST_CALLS"\n' +
       'fi\n' +
+      'if [ "$1" = "apps/product-ts/scripts/dev-reuse.ts" ]; then exit "${WORKSPACE_RUN_TEST_REUSE:-1}"; fi\n' +
       'if [ "$*" = "run setup:full" ] && [ "${WORKSPACE_RUN_TEST_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
       'if [ "$1" = "install" ]; then\n' +
       '  echo "bun: resolving packages" >&2\n' +
@@ -130,6 +132,7 @@ function checkout(prefix = 'workspace-run-') {
   return {
     dir,
     run: script('run.sh'),
+    restart: script('run.sh', ['--restart']),
     setup: script('setup.sh'),
     bootstrap: script('bootstrap.sh'),
     prepare: script('prepare.sh'),
@@ -222,14 +225,20 @@ test('workspace installs again when a dependency patch changes', () => {
 });
 
 // regression: workspace-run-reuse-silent
-test('every Start stack replaces this checkout’s stack before choosing ports', () => {
-  const { run } = checkout();
+test('reopening a healthy stack preserves logs and restart bypasses reuse', () => {
+  const { dir, run, restart } = checkout();
+  const healthy = { WORKSPACE_RUN_TEST_REUSE: '0' };
   run();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const result = run();
-    expect(result.status).toBe(0);
-    expect(result.calls).toEqual([STOP, DEV]);
-  }
+  expect(run(healthy).calls).toEqual([STOP, DEV]);
+  const log = join(dir, '.cache/localhost-stack/dev.log');
+  writeFileSync(log, 'existing output\n');
+  writeFileSync(join(dir, '.cache/localhost-stack/dev.json'), '{}');
+  expect(run(healthy).calls).toEqual([REUSE]);
+  expect(readFileSync(log, 'utf8')).toContain('existing output');
+  expect(restart().calls).toEqual([STOP, DEV]);
+  expect(run().calls).toEqual([REUSE, STOP, DEV]);
+  writeFileSync(join(dir, 'bun.lock'), 'changed');
+  expect(run(healthy).calls).toEqual([INSTALL, STOP, DEV]);
 });
 
 // regression: workspace-run-stale-install
