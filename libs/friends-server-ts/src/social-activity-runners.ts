@@ -132,17 +132,32 @@ function feedUserJoined(userId: string) {
   )`;
 }
 
+function friendLowArm(userId: string) {
+  return sql`
+    SELECT id, created_at, user_high AS friend_id
+    FROM friends_friendships
+    WHERE user_low = ${userId} AND deleted_at IS NULL
+  `;
+}
+
+function friendHighArm(userId: string) {
+  return sql`
+    SELECT id, created_at, user_low AS friend_id
+    FROM friends_friendships
+    WHERE user_high = ${userId} AND deleted_at IS NULL
+  `;
+}
+
 function feedFriendActivity(userId: string) {
-  return sql`, recent_friend_rows AS (
-    SELECT f.id, f.created_at,
-      CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END AS friend_id,
-      p.username AS friend_username
-    FROM friends_friendships AS f
-    LEFT JOIN profile AS p
-      ON p.id = CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END
-    WHERE (f.user_low = ${userId} OR f.user_high = ${userId})
-      AND f.deleted_at IS NULL
-    ORDER BY f.created_at DESC, f.id ASC, p.id ASC
+  return sql`, friend_edges AS (
+    ${friendLowArm(userId)}
+    UNION ALL
+    ${friendHighArm(userId)}
+  ), recent_friend_rows AS (
+    SELECT e.id, e.created_at, e.friend_id, p.username AS friend_username
+    FROM friend_edges AS e
+    LEFT JOIN profile AS p ON p.id = e.friend_id
+    ORDER BY e.created_at DESC, e.id ASC, e.friend_id ASC, p.id ASC
     LIMIT 8
   )`;
 }
@@ -348,67 +363,116 @@ function friendRelation(raw: unknown): UserFriendEntry['relation'] {
   return 'none';
 }
 
-function viewerFriendExists(viewerId: string) {
-  return sql`EXISTS (
-    SELECT 1 FROM friends_friendships AS vf
-    WHERE vf.deleted_at IS NULL
-      AND (
-        (vf.user_low = ${viewerId} AND vf.user_high = tf.fid)
-        OR (vf.user_high = ${viewerId} AND vf.user_low = tf.fid)
-      )
-  )`;
+function targetLow(userId: string) {
+  return sql`
+    SELECT id, user_high AS fid
+    FROM friends_friendships
+    WHERE user_low = ${userId} AND deleted_at IS NULL
+  `;
 }
 
-function outgoingRequestExists(viewerId: string) {
-  return sql`EXISTS (
-    SELECT 1 FROM friends_requests AS outgoing
-    WHERE outgoing.from_user_id = ${viewerId}
-      AND outgoing.to_user_id = tf.fid
-      AND outgoing.status = 'pending'
-      AND outgoing.deleted_at IS NULL
-  )`;
+function targetHigh(userId: string) {
+  return sql`
+    SELECT id, user_low AS fid
+    FROM friends_friendships
+    WHERE user_high = ${userId} AND deleted_at IS NULL
+  `;
 }
 
-function incomingRequestExists(viewerId: string) {
-  return sql`EXISTS (
-    SELECT 1 FROM friends_requests AS incoming
-    WHERE incoming.to_user_id = ${viewerId}
-      AND incoming.from_user_id = tf.fid
-      AND incoming.status = 'pending'
-      AND incoming.deleted_at IS NULL
-  )`;
+function viewerLow(viewerId: string) {
+  return sql`
+    SELECT user_high AS fid
+    FROM friends_friendships
+    WHERE user_low = ${viewerId} AND deleted_at IS NULL
+    GROUP BY user_high
+  `;
+}
+
+function viewerHigh(viewerId: string) {
+  return sql`
+    SELECT user_low AS fid
+    FROM friends_friendships
+    WHERE user_high = ${viewerId} AND deleted_at IS NULL
+    GROUP BY user_low
+  `;
+}
+
+function outgoingIds(viewerId: string) {
+  return sql`
+    SELECT to_user_id AS fid
+    FROM friends_requests
+    WHERE from_user_id = ${viewerId}
+      AND status = 'pending'
+      AND deleted_at IS NULL
+    GROUP BY to_user_id
+  `;
+}
+
+function incomingIds(viewerId: string) {
+  return sql`
+    SELECT from_user_id AS fid
+    FROM friends_requests
+    WHERE to_user_id = ${viewerId}
+      AND status = 'pending'
+      AND deleted_at IS NULL
+    GROUP BY from_user_id
+  `;
+}
+
+function blockedOut(viewerId: string) {
+  return sql`
+    SELECT blocked_id AS fid
+    FROM friends_blocks
+    WHERE blocker_id = ${viewerId} AND deleted_at IS NULL
+    GROUP BY blocked_id
+  `;
+}
+
+function blockedIn(viewerId: string) {
+  return sql`
+    SELECT blocker_id AS fid
+    FROM friends_blocks
+    WHERE blocked_id = ${viewerId} AND deleted_at IS NULL
+    GROUP BY blocker_id
+  `;
 }
 
 function friendListSql(userId: string, viewerId: string) {
   return sql`
-    WITH target_friends AS (
-      SELECT id, user_high AS fid
-      FROM friends_friendships
-      WHERE user_low = ${userId} AND deleted_at IS NULL
-      UNION ALL
-      SELECT id, user_low AS fid
-      FROM friends_friendships
-      WHERE user_high = ${userId} AND deleted_at IS NULL
-    )
+    WITH target_low AS (${targetLow(userId)}),
+      target_high AS (${targetHigh(userId)}),
+      target_friends AS (
+        SELECT id, fid FROM target_low
+        UNION ALL
+        SELECT id, fid FROM target_high
+      ),
+      viewer_low AS (${viewerLow(viewerId)}),
+      viewer_high AS (${viewerHigh(viewerId)}),
+      outgoing AS (${outgoingIds(viewerId)}),
+      incoming AS (${incomingIds(viewerId)}),
+      blocked_out AS (${blockedOut(viewerId)}),
+      blocked_in AS (${blockedIn(viewerId)})
     SELECT tf.fid, p.username, p.avatar_config,
       CASE
         WHEN tf.fid = ${viewerId} THEN 'self'
-        WHEN ${viewerFriendExists(viewerId)} THEN 'friend'
-        WHEN ${outgoingRequestExists(viewerId)} THEN 'outgoing'
-        WHEN ${incomingRequestExists(viewerId)} THEN 'incoming'
+        WHEN vl.fid IS NOT NULL THEN 'friend'
+        WHEN vh.fid IS NOT NULL THEN 'friend'
+        WHEN og.fid IS NOT NULL THEN 'outgoing'
+        WHEN ic.fid IS NOT NULL THEN 'incoming'
         ELSE 'none'
       END AS relation
     FROM target_friends AS tf
     INNER JOIN profile AS p ON p.id = tf.fid AND p.deleted_at IS NULL
-    WHERE NOT EXISTS (
-      SELECT 1 FROM friends_blocks AS bu
-      WHERE bu.deleted_at IS NULL
-        AND (
-          (bu.blocker_id = ${viewerId} AND bu.blocked_id = p.id)
-          OR (bu.blocked_id = ${viewerId} AND bu.blocker_id = p.id)
-        )
-    )
-    ORDER BY p.username_norm ASC, p.id ASC, tf.id ASC
+    LEFT JOIN viewer_low AS vl ON vl.fid = tf.fid
+    LEFT JOIN viewer_high AS vh ON vh.fid = tf.fid
+    LEFT JOIN outgoing AS og ON og.fid = tf.fid
+    LEFT JOIN incoming AS ic ON ic.fid = tf.fid
+    LEFT JOIN blocked_out AS bo ON bo.fid = p.id
+    LEFT JOIN blocked_in AS bi ON bi.fid = p.id
+    WHERE bo.fid IS NULL AND bi.fid IS NULL
+    ORDER BY p.username_norm ASC, p.id ASC, tf.id ASC,
+      vl.fid ASC, vh.fid ASC, og.fid ASC, ic.fid ASC,
+      bo.fid ASC, bi.fid ASC
     LIMIT ${USER_FRIENDS_LIST_LIMIT}
   `;
 }
