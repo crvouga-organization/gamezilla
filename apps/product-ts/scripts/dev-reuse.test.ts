@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { matchesLaunch } from './dev-reuse';
+import { matchesLaunch } from './dev-reuse-health';
 import { DEVELOPMENT_PLAN as plan } from './development-readiness-fixture';
 
 test('reuse requires the default stack and respects explicit ports', () => {
