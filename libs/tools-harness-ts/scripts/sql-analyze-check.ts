@@ -336,6 +336,7 @@ function reportUnion(
   ctx: Ctx
 ): void {
   if (pair.op === 'union') {
+    if (differentColumns(select.where, pair.right.where)) return;
     reportSameUnion(pair.table, select, relations, ctx);
     return;
   }
@@ -407,6 +408,12 @@ function sameNames(
 
 type Pred = { column: string; kind: 'eq' | 'null' | 'not-null'; value: string };
 
+function differentColumns(left: unknown, right: unknown): boolean {
+  const a = lonePredicate(left);
+  const b = lonePredicate(right);
+  return a !== null && b !== null && a.column !== b.column;
+}
+
 function disjoint(left: unknown, right: unknown): boolean {
   const a = lonePredicate(left);
   const b = lonePredicate(right);
@@ -455,13 +462,20 @@ function equalityPred(
 ): Pred | null {
   if (operator !== '=') return null;
   if (!eqLiteral(sides.right)) return null;
-  return { column: sides.column, kind: 'eq', value: String(sides.right.value) };
+  return { column: sides.column, kind: 'eq', value: boundValue(sides.right) };
 }
 
 function eqLiteral(node: Node): boolean {
+  if (node.type === 'var' && node.prefix === '$') return true;
   return (
     node.type === 'single_quote_string' ||
     node.type === 'number' ||
     node.type === 'bool'
   );
+}
+
+function boundValue(node: Node): string {
+  if (node.type === 'var' && node.prefix === '$')
+    return `$${String(node.name)}`;
+  return String(node.value);
 }

@@ -9,7 +9,11 @@ export const friendships = defineQuery({
       WITH friendship_rows AS (
         SELECT id, user_low, user_high, created_at, source_request_id, deleted_at
         FROM friends_friendships
-        WHERE user_low = ${actor} OR user_high = ${actor}
+        WHERE user_low = ${actor}
+        UNION
+        SELECT id, user_low, user_high, created_at, source_request_id, deleted_at
+        FROM friends_friendships
+        WHERE user_high = ${actor}
       ), peer_ids AS (
         SELECT user_high AS id
         FROM friendship_rows

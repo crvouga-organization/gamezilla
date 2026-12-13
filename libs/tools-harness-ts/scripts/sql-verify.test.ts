@@ -275,6 +275,7 @@ test('raw drop, dynamic ident, null comparison, unordered limit, and union are r
       export const ordered = sql\`SELECT id FROM books ORDER BY id LIMIT 10\`;
       export const pinned = sql\`SELECT id FROM books WHERE id = \${'b'} LIMIT 1\`;
       export const united = sql\`SELECT id FROM books WHERE title = \${'a'} UNION SELECT id FROM books WHERE title = \${'b'}\`;
+      export const crossed = sql\`SELECT id FROM books WHERE title = \${'a'} UNION SELECT id FROM books WHERE pages = \${2}\`;
       export const titled = sql\`SELECT title FROM books WHERE id = \${'a'} UNION SELECT title FROM books WHERE id = \${'b'}\`;
       export const aliased = sql\`SELECT title AS id FROM books WHERE pages = \${1} UNION SELECT title AS id FROM books WHERE pages = \${2}\`;
       export const chained = sql\`SELECT id FROM books WHERE title = \${'a'} UNION SELECT id FROM books WHERE title = \${'b'} UNION SELECT id FROM books WHERE title = \${'c'} UNION SELECT id FROM books WHERE title = \${'d'}\`;
