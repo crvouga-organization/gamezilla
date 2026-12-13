@@ -1,0 +1,4 @@
+{
+  "summary": "Before the first tap after a cold load, the space bar's sync spinner wrote \"Waiting for the space to sync…\" out as text, which drew over the Settings, People, Activity and Minimize buttons on a phone (issue 2327). The bar's sync indicator is now always the dial, held still while activity is quiet.",
+  "regressionTest": "libs/spaces-client-ts/tests/space-device-control-bar.test.tsx"
+}
