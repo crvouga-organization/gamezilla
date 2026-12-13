@@ -9,7 +9,7 @@ import {
   GamePlayerChip,
   GamePlayerRail,
 } from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
+import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import {
   GameTurnPill,
@@ -20,7 +20,6 @@ import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
@@ -37,6 +36,7 @@ import type {
   MultiplayerMovesShown,
 } from './multiplayer-game-view';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
+import { SetupReadiness } from './multiplayer-seat';
 
 const resolved = () => fn(() => Promise.resolve());
 
@@ -137,11 +137,17 @@ export function StoryAvatar(props: {
 }
 
 function StoryOpponentSeat(props: {
+  readonly setupWaiting?: boolean | undefined;
   readonly active?: boolean | undefined;
 }): JSX.Element {
   return (
     <GamePlayerChip
       name="Bob (1487)"
+      tags={
+        <Show when={props.setupWaiting !== undefined}>
+          <SetupReadiness side="black" ready={false} />
+        </Show>
+      }
       avatar={<StoryAvatar who="bob" size={GAME_PLAYER_CHIP_AVATAR_SIZE} />}
       swatch={{ color: 'disc-two', mark: '◆' }}
       swatchLabel="Yellow"
@@ -154,6 +160,7 @@ function StoryOpponentSeat(props: {
 }
 
 function StoryOwnSeat(props: {
+  readonly setupWaiting?: boolean | undefined;
   readonly ownName?: string | undefined;
   readonly watching?: boolean | undefined;
   readonly offline?: boolean | undefined;
@@ -182,9 +189,14 @@ function StoryOwnSeat(props: {
         </Show>
       }
       tags={
-        <Show when={props.offline === true}>
-          <Badge intent="warning" label="Offline" />
-        </Show>
+        <>
+          <Show when={props.setupWaiting !== undefined}>
+            <SetupReadiness side="white" ready={props.setupWaiting === true} />
+          </Show>
+          <Show when={props.offline === true}>
+            <Badge intent="warning" label="Offline" />
+          </Show>
+        </>
       }
       active={live()}
       trailing={
@@ -204,6 +216,7 @@ export function StoryStage(props: {
   readonly onDrop?: ((column: number) => void) | undefined;
   readonly shown?: number | undefined;
   readonly active: boolean;
+  readonly setupWaiting?: boolean | undefined;
   readonly ownName?: string | undefined;
   readonly watching?: boolean | undefined;
   readonly offline?: boolean | undefined;
@@ -225,7 +238,10 @@ export function StoryStage(props: {
       players={
         <GamePlayerRail aria-label="Players">
           <StoryOwnSeat {...props} active={props.active && !props.theirTurn} />
-          <StoryOpponentSeat active={props.theirTurn} />
+          <StoryOpponentSeat
+            active={props.theirTurn}
+            setupWaiting={props.setupWaiting}
+          />
         </GamePlayerRail>
       }
     >
@@ -316,32 +332,29 @@ export function storyArgs(): MatchmakingScreenViewProps {
   };
 }
 
-function StorySetup(props: {
+function storySetup(props: {
   readonly status: string;
   readonly choosing?: boolean | undefined;
-}): JSX.Element {
-  return (
-    <GameSection
-      title="Private setups"
-      description="Each side chooses a private setup before the first move."
-    >
-      <Show when={props.choosing === true}>
-        <GameActions>
-          <Button title="Random setup" variant="outline" intent="neutral" />
-          <Button title="Choose this setup" disabled />
-        </GameActions>
-      </Show>
-      <P variant="bodyBold" role="status">
-        {props.status}
-      </P>
-      <StackHorizontal wrap align="center" gap="sm">
-        <Badge intent="neutral" label="First side" />
-        <Badge intent="neutral" label="Getting ready" />
-        <Badge intent="neutral" label="Second side" />
-        <Badge intent="success" label="Ready" />
-      </StackHorizontal>
-    </GameSection>
-  );
+}): MatchmakingScreenViewProps['setup'] {
+  return {
+    get actions() {
+      return (
+        <Show when={props.choosing === true}>
+          <GameActions>
+            <Button title="Random setup" variant="outline" intent="neutral" />
+            <Button title="Choose this setup" disabled />
+          </GameActions>
+        </Show>
+      );
+    },
+    get status() {
+      return (
+        <P variant="caption" role="status">
+          {props.status}
+        </P>
+      );
+    },
+  };
 }
 
 export function StoryPlaces(props: MatchmakingScreenViewProps): JSX.Element {
@@ -404,6 +417,7 @@ export function renderStory(slots: StorySlots = {}) {
         board={(stage) => (
           <StoryStage
             shown={slots.shown}
+            setupWaiting={slots.setup ? !slots.setup.choosing : undefined}
             ownName={slots.ownName}
             watching={slots.watching}
             offline={slots.offline}
@@ -422,11 +436,7 @@ export function renderStory(slots: StorySlots = {}) {
           )
         }
         result={slots.result}
-        setup={
-          slots.setup === undefined ? undefined : (
-            <StorySetup {...slots.setup} />
-          )
-        }
+        setup={slots.setup === undefined ? undefined : storySetup(slots.setup)}
       />
     </GameMotifContext>
   );

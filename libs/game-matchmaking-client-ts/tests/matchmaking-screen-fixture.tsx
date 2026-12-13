@@ -125,7 +125,7 @@ function Screen(props: {
         </GameBoardStage>
       )}
       status={<p data-testid="slot-status">status</p>}
-      setup={<p data-testid="slot-setup">setup</p>}
+      setup={{ board: <p data-testid="slot-setup">setup</p> }}
     />
   );
 }

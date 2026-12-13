@@ -435,7 +435,11 @@ export function FrameMovesPlace(
         }
         status={<ReviewingLine record={props.record} />}
         statusSpokenOnly={gameOver(props.phase) && props.coachReview != null}
-        coach={<MovesCoach {...props} />}
+        coach={
+          <Show when={props.mode === 'vs-bot' || gameOver(props.phase)}>
+            <MovesCoach {...props} />
+          </Show>
+        }
         primaryAction={
           <Button
             title={

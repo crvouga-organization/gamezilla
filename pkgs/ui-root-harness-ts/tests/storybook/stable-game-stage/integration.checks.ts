@@ -24,6 +24,43 @@ async function visibleBoxes(nodes: Locator) {
   return boxes.flatMap((box) => (box && box.height > 0 ? [box] : []));
 }
 
+async function expectFullWidth(page: Page, drawing: Locator) {
+  const viewport = page.viewportSize();
+  if (!viewport || viewport.width > 879 || viewport.width >= viewport.height)
+    return;
+  const box = await rect(drawing);
+  expect(box.x).toBeCloseTo(0, 0);
+  expect(box.width).toBeCloseTo(viewport.width, 0);
+}
+
+async function dialogueLayout(page: Page) {
+  const stage = page.locator('[data-game-fixed]');
+  return {
+    coach: await rect(stage.locator('[data-game-slot="coach"]')),
+    bubble: await rect(stage.locator('[data-component="SpeechBubble"]')),
+    words: await rect(stage.locator('[data-speech-room]')),
+    board: await rect(stage.locator('[data-game-board-content]')),
+    actions: await rect(stage.locator('[data-game-slot="controls"]')),
+  };
+}
+
+async function checkExpansion(
+  page: Page,
+  before: Awaited<ReturnType<typeof dialogueLayout>>
+) {
+  const expand = page.getByRole('button', {
+    name: 'Show the whole message',
+  });
+  if (page.viewportSize()?.width === 390) await expect(expand).toBeVisible();
+  if (await expand.isVisible()) {
+    await expand.click();
+    await expect(
+      page.getByRole('button', { name: 'Show less of the message' })
+    ).toBeVisible();
+    expect(await dialogueLayout(page)).toEqual(before);
+  }
+}
+
 async function frame(page: Page) {
   const surface = page.locator('[data-game-board]');
   const board = await rect(surface);
@@ -35,6 +72,8 @@ async function frame(page: Page) {
       ])
     )
     .toEqual([0, 0]);
+  await expectFullWidth(page, surface);
+  await expectFullWidth(page, surface.locator('[data-game-board-content]'));
   const host = await rect(page.locator('[data-game-column]'));
   const actions = await rect(page.locator('[data-game-slot="controls"]'));
   const besideBoard = (box: { x: number }) =>
@@ -155,7 +194,10 @@ const consumers = [
   'screens-games-pong-stage--rally',
   'screens-games-light-cycles-stage--riding',
   'screens-game-sessions-stage--long-record',
+  'screens-game-sessions-stage--four-seats',
+  'screens-game-sessions-stage--review-moves',
   'screens-game-sessions-result--you-win',
+  'screens-matchmaking-private-setup--choosing',
   'screens-matchmaking-private-setup--waiting',
   'screens-matchmaking-stage--matched',
   'screens-matchmaking-result--after-the-game',
@@ -175,6 +217,14 @@ for (const viewport of [
       test(story, async ({ page }, info) => {
         await open(page, story);
         await frame(page);
+        if (story.includes('chess-board') || story.includes('quoridor-'))
+          await expectFullWidth(page, page.getByTestId('game-session-board'));
+        if (!story.includes('history-replay'))
+          await expect(
+            page.locator(
+              '[data-game-slot="coach"], [data-component="CoachLine"]'
+            )
+          ).toHaveCount(0);
         if (viewport.width === 390) {
           const path = info.outputPath(story + '.png');
           await page.screenshot({ path });
@@ -245,24 +295,44 @@ for (const [width, height] of [
     test('the puzzle result keeps the exact solving board', async ({
       page,
     }) => {
-      let before: Awaited<ReturnType<typeof rect>> | undefined;
+      await open(page, 'screens-puzzles-stage--solving');
+      const drawing = page.locator('[data-component="PuzzleBoard"]');
+      const box = await rect(drawing);
+      const before = await dialogueLayout(page);
+      await verifyPlayArea(page);
       for (const story of [
-        'screens-puzzles-stage--solving',
+        'screens-puzzles-stage--coach-thinking',
+        'screens-puzzles-stage--long-coach-line',
         'screens-puzzles-result--solved',
       ]) {
         await open(page, story);
-        const box = await rect(page.locator('[data-component="PuzzleBoard"]'));
+        await expectFullWidth(page, drawing);
         await verifyPlayArea(page);
-        if (before) expect(box).toEqual(before);
-        before = box;
+        expect(await rect(drawing)).toEqual(box);
+        expect(await dialogueLayout(page)).toEqual(before);
+        if (story.endsWith('long-coach-line')) {
+          await checkExpansion(page, before);
+        }
       }
+    });
+    test('bot dialogue keeps the board and message in place', async ({
+      page,
+    }) => {
+      await open(page, 'screens-game-sessions-stage--bot-game-your-turn');
+      const before = await dialogueLayout(page);
+      await open(page, 'screens-game-sessions-stage--bot-thinking');
+      expect(await dialogueLayout(page)).toEqual(before);
+      await expectFullWidth(page, page.getByTestId('game-session-board'));
     });
     test('a hint cannot resize or hide a lesson board', async ({ page }) => {
       await open(page, 'screens-game-home-how-to-play--skill-check');
       const drawing = page.locator('[data-game-surface]').first();
       const before = await rect(drawing);
       await verifyPlayArea(page);
+      await expectFullWidth(page, drawing);
+      const layout = await dialogueLayout(page);
       await page.getByTestId('practice-hint').click();
+      expect(await dialogueLayout(page)).toEqual(layout);
       await verifyPlayArea(page);
       expect(await rect(drawing)).toEqual(before);
     });
@@ -271,6 +341,7 @@ for (const [width, height] of [
       const drawing = page.getByTestId('relay-board');
       const before = await rect(drawing);
       await verifyPlayArea(page);
+      await expectFullWidth(page, drawing);
       await page.getByTestId('room-puzzle-seat').click();
       await expect(page.getByText('You · Mover 2')).toBeVisible();
       expect(await rect(drawing)).toEqual(before);
@@ -307,6 +378,31 @@ async function verifyPlayArea(page: Page) {
   ).toEqual([0, 0, 0]);
 }
 
+test('shared board geometry keeps coordinate tools below a full width board', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await open(page, 'screens-games-quoridor-hill--opening');
+    const drawing = page.getByTestId('game-session-board');
+    const board = await rect(drawing);
+    await expectFullWidth(page, drawing);
+    await page.getByRole('button', { name: 'Coordinates' }).press('Enter');
+    const picker = page.getByTestId('game-session-board-precise-target');
+    await expect(picker).toBeVisible();
+    expect(await rect(drawing)).toEqual(board);
+    const tool = await rect(picker);
+    expect(tool.y).toBeGreaterThanOrEqual(board.y + board.height);
+    expect(tool.y + tool.height).toBeLessThanOrEqual(viewport.height);
+    await page.getByRole('button', { name: 'Done' }).click();
+    expect(await rect(drawing)).toEqual(board);
+  }
+});
+
 test('a second client takes the free mover without disturbing the first', async ({
   page,
 }) => {
@@ -314,4 +410,5 @@ test('a second client takes the free mover without disturbing the first', async 
   await expect(page.getByText('You · Mover 1 · Partner joined')).toBeVisible();
   await expect(page.getByText('You · Mover 2 · Partner joined')).toBeVisible();
   await expect(page.getByTestId('room-puzzle-seat')).toHaveCount(0);
+  await expect(page.locator('[data-game-slot="coach"]')).toHaveCount(0);
 });

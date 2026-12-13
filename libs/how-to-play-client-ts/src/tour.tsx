@@ -20,7 +20,6 @@ import {
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import {
@@ -188,7 +187,6 @@ function LessonCoach(
   }
 ): JSX.Element {
   const { t } = useLingui();
-  const layout = useLayoutMode();
   const message = () => {
     const pos = props.position;
     const count = props.attempt.moves.length;
@@ -220,7 +218,7 @@ function LessonCoach(
   return (
     <SpeakingAvatar
       numberOfLines={3}
-      fixedHeight={layout() === 'compact'}
+      fixedHeight
       message={message()}
       contextKey={`${props.attempt.run}-${props.attempt.moves.length}-${props.attempt.retries}-${props.attempt.hint ? 1 : 0}`}
       speaker={props.speaker}
