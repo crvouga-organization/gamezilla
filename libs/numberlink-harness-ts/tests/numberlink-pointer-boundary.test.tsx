@@ -9,7 +9,12 @@ import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-sta
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { fireEvent } from '@solidjs/testing-library';
 import { isNumberlinkAction } from '../src/numberlink-fixtures';
-import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
+import {
+  playerFixture,
+  pointerOn,
+  renderNumberlink,
+  stubBoardGeometry,
+} from './numberlink-client-fixture';
 
 function savedPairIds(definition: string, state: string): string[] {
   const board = decodeNumberlinkDefinition(definition);
@@ -59,16 +64,46 @@ test('a stationary tap inside a path cuts it back to that cell', () => {
   }
 });
 
-test('releasing beyond the matching endpoint cancels the stroke', () => {
+test('releasing beyond the matching endpoint saves the completed stroke', () => {
   const f = playerFixture();
   try {
     f.pointer('pointerdown', 0);
     for (const cell of [1, 2, 5]) f.pointer('pointermove', cell);
     f.pointer('pointerup', 5);
-    expect(f.actions).toEqual([]);
-    expect(savedPairIds(f.definition, f.state())).toEqual([]);
+    expect(f.actions).toHaveLength(1);
+    expect(savedPairIds(f.definition, f.state())).toEqual(['pair-1']);
   } finally {
     f.view.unmount();
+  }
+});
+
+test('releasing past the next number off the right edge saves the match', () => {
+  const actions: string[] = [];
+  const view = renderNumberlink(() => (
+    <NumberlinkPlayer
+      definition="NL1:A1AB/CD2/1C2/D2B"
+      state='{"paths":[]}'
+      disabled={false}
+      onAction={(action) => actions.push(action)}
+    />
+  ));
+  try {
+    const board = view.getByRole('group', { name: 'Numberlink board' });
+    stubBoardGeometry(board, 200);
+    const pointer = pointerOn(board);
+    // Cover both a visible match and a fast release that skips over it.
+    for (const samples of [[75, 125, 900], []]) {
+      pointer('pointerdown', 25, 25);
+      for (const x of samples) pointer('pointermove', x, 25);
+      expect(actions).toHaveLength(0);
+      pointer('pointerup', 900, 25);
+      expect(actions.map((action) => JSON.parse(action))).toEqual([
+        { pairId: 'A', cells: [0, 1, 2].map((x) => ({ x, y: 0 })) },
+      ]);
+      actions.length = 0;
+    }
+  } finally {
+    view.unmount();
   }
 });
 
@@ -193,32 +228,10 @@ test('cutting the middle of a pipe keeps the part still attached to its start', 
   ));
   try {
     const board = view.getByRole('group', { name: 'Numberlink board' });
-    board.getBoundingClientRect = () => ({
-      x: 0,
-      y: 0,
-      left: 0,
-      top: 0,
-      right: 250,
-      bottom: 250,
-      width: 250,
-      height: 250,
-      toJSON: () => ({}),
-    });
-    board.setPointerCapture = () => {};
-    board.releasePointerCapture = () => {};
+    stubBoardGeometry(board, 250);
+    const pointerAt = pointerOn(board);
     const pointer = (type: string, index: number) =>
-      fireEvent(
-        board,
-        new PointerEvent(type, {
-          clientX: (index % 5) * 50 + 25,
-          clientY: Math.floor(index / 5) * 50 + 25,
-          pointerId: 1,
-          button: 0,
-          isPrimary: true,
-          bubbles: true,
-          cancelable: true,
-        })
-      );
+      pointerAt(type, (index % 5) * 50 + 25, Math.floor(index / 5) * 50 + 25);
     for (const index of [5, 6, 7, 8])
       pointer(index === 5 ? 'pointerdown' : 'pointermove', index);
     expect(

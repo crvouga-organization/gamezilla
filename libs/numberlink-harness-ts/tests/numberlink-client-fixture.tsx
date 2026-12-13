@@ -62,7 +62,7 @@ export function stubBoardGeometry(board: HTMLElement, size: number) {
   board.releasePointerCapture = () => {};
 }
 
-function pointerOn(board: HTMLElement) {
+export function pointerOn(board: HTMLElement) {
   return (type: string, x: number, y: number) =>
     fireEvent(
       board,
