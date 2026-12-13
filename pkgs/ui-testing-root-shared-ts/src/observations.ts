@@ -4,7 +4,7 @@ import type { Action, PropertyDef } from '@pkgs/harness-root-shared-ts/effect';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Driver } from './driver';
 import type { Inventory, InventoryItem } from './inventory';
-import { EMPTY_INVENTORY, hasInventory } from './inventory';
+import { EMPTY_INVENTORY, hasErrorTexts, hasInventory } from './inventory';
 
 export type Actor<S> = (s: S) => Driver | null;
 
@@ -26,7 +26,9 @@ export async function errors<S>(
   s: S,
   actor: Actor<S>
 ): Promise<readonly string[]> {
-  return [...(await inventory(s, actor)).errors];
+  const driver = actor(s);
+  if (driver !== null && hasErrorTexts(driver)) return driver.errorTexts();
+  return [...(await readInventory(driver)).errors];
 }
 
 export function tap<S>(actor: Actor<S>): Action<S, [InventoryItem]> {

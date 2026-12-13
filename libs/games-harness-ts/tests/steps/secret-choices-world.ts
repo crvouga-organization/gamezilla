@@ -13,6 +13,7 @@ import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-set
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { restoreActorConnection } from '@libs/harness-ts/actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from '../present-value';
@@ -193,6 +194,16 @@ export async function backOnline(
     maxMs: SHOWN_WITHIN_MS,
   });
   await rememberGameSession(w);
+}
+
+export async function seesPlayWaiting(
+  w: HarnessWorld,
+  actor: string
+): Promise<void> {
+  await w.s.until((s) => deviceControlStatus(s, actor), {
+    pred: (status) => status === 'offline',
+    maxMs: SHOWN_WITHIN_MS,
+  });
 }
 
 export async function gameShownToOthers(
