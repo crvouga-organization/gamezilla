@@ -8,6 +8,7 @@ on:
       - 'apps/product-client-ts/src/wall-capacitor.ts'
       - 'apps/product-client-ts/src/load-platform-ports.ts'
       - 'pkgs/device-capacitor-client-ts/**'
+      - 'pkgs/db-schema-sqlite-shared-ts/src/catalog.ts'
       - 'apps/product-client-ts/src/mobile-links.ts'
       - 'apps/product-client-ts/scripts/mobile-html.mts'
       - 'apps/product-client-ts/vite.config.mts'

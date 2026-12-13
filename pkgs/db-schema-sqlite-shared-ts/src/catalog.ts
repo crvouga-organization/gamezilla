@@ -12,7 +12,7 @@ import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
 type BatchedColumnRow = {
   readonly table_name: string;
-  readonly table_sql: string | null;
+  readonly is_strict: number;
   readonly name: string;
   readonly type: string;
   readonly is_notnull: number;
@@ -26,10 +26,10 @@ type BatchedIndexRow = {
 };
 
 const ALL_COLUMNS_SQL = raw<BatchedColumnRow>(
-  `SELECT m.name AS table_name, m.sql AS table_sql, ti.name, ti.type, ti."notnull" AS is_notnull, ti.pk
-   FROM sqlite_master AS m
-   JOIN pragma_table_info(m.name) AS ti
-   WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
+  `SELECT m.name AS table_name, m.strict AS is_strict, ti.name, ti.type, ti."notnull" AS is_notnull, ti.pk
+   FROM pragma_table_list AS m
+   JOIN pragma_table_info(m.name, m.schema) AS ti
+   WHERE m.schema = 'main' AND m.type != 'view' AND m.name NOT LIKE 'sqlite_%'
    ORDER BY m.name, ti.cid`
 );
 
@@ -42,12 +42,9 @@ const ALL_INDEXES_SQL = raw<BatchedIndexRow>(
    ORDER BY m.name, il.name, ii.seqno`
 );
 
-const STRICT_TABLE = /\bSTRICT\b/i;
-
 function toIntrospectedColumn(row: BatchedColumnRow): IntrospectedColumn {
   const physical = normalizeSqliteType(row.type) ?? row.type.toUpperCase();
-  const strictPrimaryKey =
-    row.pk > 0 && row.table_sql !== null && STRICT_TABLE.test(row.table_sql);
+  const strictPrimaryKey = row.pk > 0 && row.is_strict === 1;
   return {
     name: row.name,
     type: physical,
