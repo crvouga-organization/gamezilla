@@ -6,7 +6,7 @@ import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/ra
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import fc from 'fast-check';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
@@ -42,12 +42,16 @@ async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
   if (rows.length > 0)
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, white_id, black_id, red_id, blue_id, outcome, deleted_at)
-      VALUES ${join(
-        rows.map(
-          (row, index) => sql`(${`history-${index}`},
-          ${row.people[0]}, ${row.people[1]}, ${row.people[2] ?? null}, ${row.people[3] ?? null},
-          ${row.outcome}, ${row.deleted ? 'deleted-fixture' : null})`
-        )
+      VALUES ${bulk(
+        rows.map((row, index) => [
+          `history-${index}`,
+          row.people[0],
+          row.people[1],
+          row.people[2] ?? null,
+          row.people[3] ?? null,
+          row.outcome,
+          row.deleted ? 'deleted-fixture' : null,
+        ])
       )}`);
   const games = new MultiplayerGameRepository(db);
   const owners = ['dave', 'bob', 'nobody', 'alice', 'carol', 'dave'];

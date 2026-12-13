@@ -26,7 +26,7 @@ export function activePartitionsQuery(
     SELECT partition_signature, group_size
       FROM matchmaking_active_partitions
      WHERE deleted_at IS NULL
-     ORDER BY first_seen_at
+     ORDER BY first_seen_at, id ASC
      LIMIT ${maxPartitions}`;
 }
 
@@ -57,7 +57,7 @@ export function deleteWaitingIdsQuery(args: {
     UPDATE matchmaking_waiting
        SET deleted_at = ${args.nowIso}, ended_at = ${args.nowMs},
            updated_at = ${args.nowIso}
-     WHERE id IN (${join(args.ids)})
+     WHERE id IN (${join(args.ids.map((id) => id))})
        AND deleted_at IS NULL RETURNING id`;
 }
 

@@ -134,19 +134,24 @@ export async function writePackReferences(
 ): Promise<void> {
   const pack = decodePackDefinition(definition);
   if (pack === null) throw new Error('A validated pack must be readable');
-  const rows = pack.items.map((item, position) => [
-    `${doc.working_draft_id}:${position}`,
-    doc.owner_id,
-    doc.working_draft_id,
-    item.puzzleId,
-    item.revisionId,
-    position,
-  ]);
+  const rows = pack.items.map(
+    (item, position) =>
+      [
+        `${doc.working_draft_id}:${position}`,
+        doc.owner_id,
+        doc.working_draft_id,
+        item.puzzleId,
+        item.revisionId,
+        position,
+      ] as const
+  );
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`
       INSERT INTO puzzle_content_pack_items
         (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position)
-      VALUES ${bulk(chunk)}
+      VALUES ${bulk(
+        chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5]])
+      )}
       ON CONFLICT (id) DO UPDATE SET
         puzzle_id = excluded.puzzle_id,
         puzzle_revision_id = excluded.puzzle_revision_id,

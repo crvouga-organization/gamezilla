@@ -24,10 +24,10 @@ async function cachePackWithoutPuzzleDocument(fixture: ContentFixture) {
     sql`UPDATE puzzle_content_pack_items SET deleted_at = ${'2026-11-01T03:41:00.000Z'}`
   );
   await fixture.db.run(
-    sql`DELETE FROM puzzle_content_publications WHERE id = ${'valley'}`
+    sql`DELETE FROM puzzle_content_publications WHERE puzzle_content_publications.id = ${'valley'}`
   );
   await fixture.db.run(
-    sql`DELETE FROM puzzle_content_documents WHERE id = ${'valley'}`
+    sql`DELETE FROM puzzle_content_documents WHERE puzzle_content_documents.id = ${'valley'}`
   );
 }
 

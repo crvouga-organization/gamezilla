@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
@@ -88,22 +87,6 @@ export function admitCataloguePuzzle(
   return { ok: true, row };
 }
 
-function values(rows: readonly CatalogueRow[]) {
-  return rows.map((row) => [
-    row.id,
-    row.fen,
-    row.moves,
-    row.rating,
-    row.rating_deviation,
-    row.popularity,
-    row.nb_plays,
-    row.themes,
-    row.game_url,
-    row.opening_tags,
-    row.position_key,
-  ]);
-}
-
 export async function upsertCatalogueRows(
   tx: Pick<SqlTx, 'run'>,
   rows: readonly CatalogueRow[]
@@ -112,7 +95,21 @@ export async function upsertCatalogueRows(
   await tx.run(sql`
     INSERT INTO chess_puzzles (id, fen, moves, rating, rating_deviation, popularity,
       nb_plays, themes, game_url, opening_tags, position_key)
-    VALUES ${bulk(values(rows))}
+    VALUES ${bulk(
+      rows.map((row) => [
+        row.id,
+        row.fen,
+        row.moves,
+        row.rating,
+        row.rating_deviation,
+        row.popularity,
+        row.nb_plays,
+        row.themes,
+        row.game_url,
+        row.opening_tags,
+        row.position_key,
+      ])
+    )}
     ON CONFLICT (id) DO UPDATE SET fen = excluded.fen, moves = excluded.moves,
       rating = excluded.rating, rating_deviation = excluded.rating_deviation,
       popularity = excluded.popularity, nb_plays = excluded.nb_plays, themes = excluded.themes,
@@ -143,12 +140,23 @@ export async function insertNewCatalogueRows(
       position_key
     )
     VALUES ${bulk(
-      rows.map((row) => {
-        const [id, ...rest] = present(values([row])[0], 'values([row])[0]');
-        return [id, at, at, ...rest];
-      })
+      rows.map((row) => [
+        row.id,
+        at,
+        at,
+        row.fen,
+        row.moves,
+        row.rating,
+        row.rating_deviation,
+        row.popularity,
+        row.nb_plays,
+        row.themes,
+        row.game_url,
+        row.opening_tags,
+        row.position_key,
+      ])
     )}
-    ON CONFLICT DO NOTHING
+    ON CONFLICT (position_key) DO NOTHING
   `);
   return result.changes;
 }

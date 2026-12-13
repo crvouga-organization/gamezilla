@@ -3,7 +3,7 @@ import {
   type SyntheticPopulationConfig,
   syntheticPopulationConfigSchema,
 } from '@libs/synthetic-population-shared-ts/config';
-import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import {
   activityCountRowSchema,
@@ -26,8 +26,26 @@ import { isoAt, jsonValue } from './records';
 
 const EPOCH_ISO = '1970-01-01T00:00:00.000Z';
 
-export const USER_COLUMNS =
-  'id, account_id, username, region, paused, worker_id, generation, lease_until, activity, checkpoint, application_version, last_action, last_error, inspection_requested_at, inspection, personality, created_at, updated_at';
+export const USER_COLUMNS = [
+  'id',
+  'account_id',
+  'username',
+  'region',
+  'paused',
+  'worker_id',
+  'generation',
+  'lease_until',
+  'activity',
+  'checkpoint',
+  'application_version',
+  'last_action',
+  'last_error',
+  'inspection_requested_at',
+  'inspection',
+  'personality',
+  'created_at',
+  'updated_at',
+] as const;
 
 export type { PopulationReadDb } from './population-rows';
 export type PopulationReadPorts = Pick<SyntheticPopulationPorts, 'clock'>;
@@ -56,7 +74,7 @@ export class SyntheticPopulationReads {
   async users(): Promise<UserRecord[]> {
     return selectRows(
       this.reader,
-      sql<QueryRow>`SELECT ${raw(USER_COLUMNS)} FROM population_users WHERE deleted_at IS NULL ORDER BY username LIMIT 1000`,
+      sql<QueryRow>`SELECT ${idents(USER_COLUMNS)} FROM population_users WHERE deleted_at IS NULL ORDER BY username, id LIMIT 1000`,
       userRowSchema
     );
   }
@@ -64,7 +82,7 @@ export class SyntheticPopulationReads {
   async user(id: string): Promise<UserRecord | null> {
     const rows = await selectRows(
       this.reader,
-      sql<QueryRow>`SELECT ${raw(USER_COLUMNS)} FROM population_users WHERE id = ${id} AND deleted_at IS NULL`,
+      sql<QueryRow>`SELECT ${idents(USER_COLUMNS)} FROM population_users WHERE id = ${id} AND deleted_at IS NULL`,
       userRowSchema
     );
     return rows[0] ?? null;
@@ -102,7 +120,7 @@ export class SyntheticPopulationReads {
   async workers(): Promise<WorkerRecord[]> {
     return selectRows(
       this.reader,
-      sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC LIMIT 1000`,
+      sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC, id ASC LIMIT 1000`,
       workerRowSchema
     );
   }
@@ -118,7 +136,7 @@ export class SyntheticPopulationReads {
   async eventRecorded(correlationId: string, name: string): Promise<boolean> {
     const rows = await selectRows(
       this.reader,
-      sql<QueryRow>`SELECT id FROM population_events WHERE correlation_id = ${correlationId} AND event = ${name} AND deleted_at IS NULL LIMIT 1`,
+      sql<QueryRow>`SELECT id FROM population_events WHERE correlation_id = ${correlationId} AND event = ${name} AND deleted_at IS NULL ORDER BY id ASC LIMIT 1`,
       idRowSchema
     );
     return rows.length > 0;

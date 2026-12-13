@@ -132,7 +132,7 @@ function countExtraSubscriptions(): {
   let peak = 0;
   return {
     inspect: (query) => {
-      if (!query.sql.includes('SELECT e.id AS event_id')) return;
+      if (!query.sql.includes('SELECT pending.id AS event_id')) return;
       const extras = query.values.filter(
         (value) => typeof value === 'string' && value.startsWith('extra-')
       ).length;

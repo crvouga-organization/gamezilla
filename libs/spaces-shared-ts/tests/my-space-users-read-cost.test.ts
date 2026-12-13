@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 import { mySpaceUsers } from '@libs/spaces-shared-ts/my-space-users-query';
 import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const SPACES = 30;
 const MEMBERS_PER_SPACE = 3;
 const ROWS = SPACES * MEMBERS_PER_SPACE;
 
-function countingDatabase(): {
+async function countingDatabase(): Promise<{
   readonly client: SqlClientImplMockingbirdPostgres;
   readonly reads: () => number;
-} {
+}> {
   const client = SqlClientImplMockingbirdPostgres.open({
     seed: 1,
     installSqliteCompat: false,
@@ -26,38 +26,37 @@ function countingDatabase(): {
       return true;
     },
   });
-  db.exec(
-    'CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text)'
+  await client.run(
+    sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text)`
   );
-  db.exec(
-    'CREATE TABLE spaces_users_rows (id text PRIMARY KEY, space_id text, user_id text, created_at text, created_by_account_id text, joined boolean, participation_revision integer, deleted_at text)'
+  await client.run(
+    sql`CREATE TABLE spaces_users_rows (id text PRIMARY KEY, space_id text, user_id text, created_at text, created_by_account_id text, joined boolean, participation_revision integer, deleted_at text)`
   );
-  db.exec(
-    'CREATE VIEW spaces_users AS SELECT * FROM spaces_users_rows WHERE counted_read(id)'
+  await client.run(
+    sql`CREATE VIEW spaces_users AS SELECT * FROM spaces_users_rows WHERE counted_read(id)`
   );
   for (let space = 0; space < SPACES; space++) {
-    db.exec(
-      `INSERT INTO spaces VALUES ('s${space}', 'm${space}', 'a${space}')`
+    await client.run(
+      sql`INSERT INTO spaces VALUES (${`s${space}`}, ${`m${space}`}, ${`a${space}`})`
     );
-    for (let seat = 0; seat < MEMBERS_PER_SPACE; seat++)
-      db.exec(
-        `INSERT INTO spaces_users_rows VALUES ('su${space}-${seat}', 's${space}', 'm${(space + seat) % SPACES}', '', NULL, true, 0, NULL)`
+    for (let seat = 0; seat < MEMBERS_PER_SPACE; seat++) {
+      await client.run(
+        sql`INSERT INTO spaces_users_rows VALUES (${`su${space}-${seat}`}, ${`s${space}`}, ${`m${(space + seat) % SPACES}`}, ${''}, ${null}, ${true}, ${0}, ${null})`
       );
+    }
   }
   return { client, reads: () => reads };
 }
 
 // regression: my-space-users-scope-cost-grows-with-every-space
 test("a person's space members are read in one pass over the memberships", async () => {
-  const { client, reads } = countingDatabase();
+  const { client, reads } = await countingDatabase();
   try {
     const result = await mySpaceUsers.run(
       {
         db: {
           query: (query: Sql<unknown>) =>
-            client.query(
-              new Sql<Record<string, unknown>>(query.strings, query.values)
-            ),
+            client.query(retypeSql<Record<string, unknown>>(query)),
         },
         env: {
           actorId: 'm7',

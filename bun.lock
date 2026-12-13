@@ -4665,6 +4665,7 @@
         "@solidjs/web": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
+        "node-sql-parser": "catalog:",
         "postcss": "8.5.31",
         "resolve-pkg-maps": "catalog:",
         "sharp": "0.35.5",

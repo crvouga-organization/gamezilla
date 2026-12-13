@@ -56,10 +56,12 @@ export async function deleteBlobRecords(
   blobId: string
 ): Promise<void> {
   await db.run(
-    sql`DELETE FROM sync_engine_blob_chunks WHERE blob_id = ${blobId}`
+    sql`DELETE FROM sync_engine_blob_chunks WHERE sync_engine_blob_chunks.blob_id = ${blobId}`
   );
   await db.run(
-    sql`DELETE FROM sync_engine_blob_refs WHERE blob_id = ${blobId}`
+    sql`DELETE FROM sync_engine_blob_refs WHERE sync_engine_blob_refs.blob_id = ${blobId}`
   );
-  await db.run(sql`DELETE FROM sync_engine_blobs WHERE blob_id = ${blobId}`);
+  await db.run(
+    sql`DELETE FROM sync_engine_blobs WHERE sync_engine_blobs.blob_id = ${blobId}`
+  );
 }

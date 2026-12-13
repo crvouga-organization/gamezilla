@@ -199,6 +199,7 @@ function candidatePoolCtes(viewerId: string) {
         AND NOT EXISTS (
           SELECT 1 FROM excluded_users AS eu WHERE eu.user_id = p.id
         )
+      ORDER BY p.id, ps.id
       LIMIT 60
     )
   `;
@@ -206,22 +207,23 @@ function candidatePoolCtes(viewerId: string) {
 
 function candidateSignalCtes(viewerId: string) {
   return sql`
+    mutual_edges AS (
+      SELECT f.user_high AS candidate_id
+      FROM friends_friendships AS f
+      INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_low
+      INNER JOIN candidate_profiles AS cp ON cp.id = f.user_high
+      WHERE f.deleted_at IS NULL
+      UNION ALL
+      SELECT f.user_low AS candidate_id
+      FROM friends_friendships AS f
+      INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_high
+      INNER JOIN candidate_profiles AS cp ON cp.id = f.user_low
+      WHERE f.deleted_at IS NULL
+    ),
     mutual_counts AS (
-      SELECT candidate_id, COUNT(*) AS mutual_count
-      FROM (
-        SELECT f.user_high AS candidate_id
-        FROM friends_friendships AS f
-        INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_low
-        INNER JOIN candidate_profiles AS cp ON cp.id = f.user_high
-        WHERE f.deleted_at IS NULL
-        UNION ALL
-        SELECT f.user_low AS candidate_id
-        FROM friends_friendships AS f
-        INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_high
-        INNER JOIN candidate_profiles AS cp ON cp.id = f.user_low
-        WHERE f.deleted_at IS NULL
-      ) AS fof
-      GROUP BY candidate_id
+      SELECT mutual_edges.candidate_id, COUNT(*) AS mutual_count
+      FROM mutual_edges
+      GROUP BY mutual_edges.candidate_id
     ),
     shared_space_counts AS (
       SELECT su2.user_id AS candidate_id, COUNT(*) AS shared_spaces
@@ -245,17 +247,21 @@ function sharedMatchCtes(viewerId: string) {
       UNION
       SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE deleted_at IS NULL AND blue_id = ${viewerId}
     ),
+    viewer_players AS (
+      SELECT white_id AS user_id FROM viewer_games
+      UNION ALL
+      SELECT black_id AS user_id FROM viewer_games
+      UNION ALL
+      SELECT red_id AS user_id FROM viewer_games
+      UNION ALL
+      SELECT blue_id AS user_id FROM viewer_games
+    ),
     shared_match_counts AS (
-      SELECT participants.user_id AS candidate_id, COUNT(*) AS shared_matches
-      FROM (
-        SELECT white_id AS user_id FROM viewer_games
-        UNION ALL SELECT black_id FROM viewer_games
-        UNION ALL SELECT red_id FROM viewer_games
-        UNION ALL SELECT blue_id FROM viewer_games
-      ) AS participants
-      WHERE participants.user_id <> ''
-        AND participants.user_id IN (SELECT id FROM candidate_profiles)
-      GROUP BY participants.user_id
+      SELECT viewer_players.user_id AS candidate_id, COUNT(*) AS shared_matches
+      FROM viewer_players
+      WHERE viewer_players.user_id <> ''
+        AND viewer_players.user_id IN (SELECT id FROM candidate_profiles)
+      GROUP BY viewer_players.user_id
     )
   `;
 }
@@ -265,16 +271,17 @@ function queryCandidates(
   viewerId: string,
   includeSharedMatches: boolean
 ) {
-  const matchCtes = includeSharedMatches
-    ? sharedMatchCtes(viewerId)
-    : sql`shared_match_counts AS (
-        SELECT id AS candidate_id, 0 AS shared_matches
-        FROM candidate_profiles WHERE FALSE
-      )`;
   return db.query(sql`
     WITH ${candidatePoolCtes(viewerId)},
     ${candidateSignalCtes(viewerId)},
-    ${matchCtes}
+    ${
+      includeSharedMatches
+        ? sharedMatchCtes(viewerId)
+        : sql`shared_match_counts AS (
+            SELECT id AS candidate_id, 0 AS shared_matches
+            FROM candidate_profiles WHERE FALSE
+          )`
+    }
     SELECT
       cp.id, cp.username, cp.avatar_config,
       d.city, d.region, d.country,

@@ -153,7 +153,7 @@ function spaceCandidatesCtes(viewerId: string) {
         AND NOT EXISTS (
           SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_id
         )
-      ORDER BY s.updated_at DESC
+      ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
       LIMIT 40
     ),
     space_stats AS (

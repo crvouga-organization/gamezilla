@@ -71,7 +71,7 @@ export async function evictRetainedResults(
   if (evicted.length === 0) return evicted;
   await tx.run(sql`
     DELETE FROM sync_engine_query_snapshots
-    WHERE scope_hash IN (${join(evicted.map((scope) => sql`${scope}`))})
+    WHERE sync_engine_query_snapshots.scope_hash IN (${join(evicted.map((scope) => sql`${scope}`))})
   `);
   return evicted;
 }

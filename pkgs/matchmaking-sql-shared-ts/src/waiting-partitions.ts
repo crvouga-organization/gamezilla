@@ -5,7 +5,8 @@ export async function waitingPartitions(
   tx: SqlTx,
   groupSize: number | readonly number[]
 ): Promise<ReadonlySet<string>> {
-  const sizes = typeof groupSize === 'number' ? [groupSize] : groupSize;
+  const sizes: readonly number[] =
+    typeof groupSize === 'number' ? [groupSize] : groupSize;
   if (sizes.length === 0) return new Set();
   const rows = await tx.query(sql<{ partition_signature: string }>`
     SELECT DISTINCT w.partition_signature

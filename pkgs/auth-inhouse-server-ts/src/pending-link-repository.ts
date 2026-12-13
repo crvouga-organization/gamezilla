@@ -119,6 +119,8 @@ export class PendingLinkRepository {
   }
 
   async consume(id: string): Promise<void> {
-    await this.db.run(sql`DELETE FROM idp_pending_links WHERE id = ${id}`);
+    await this.db.run(
+      sql`DELETE FROM idp_pending_links WHERE idp_pending_links.id = ${id}`
+    );
   }
 }

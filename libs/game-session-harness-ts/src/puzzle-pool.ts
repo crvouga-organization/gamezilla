@@ -57,14 +57,14 @@ export const writeKnownPuzzlePool = scenarioAction({
         await db.run(sql`
           UPDATE chess_puzzles
           SET deleted_at = NULL, updated_at = ${at}
-          WHERE id IN (${join(chunk)})
+          WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
         `);
       });
       await runSqlChunks(dropIds, 200, async (chunk) => {
         await db.run(sql`
           UPDATE chess_puzzles
           SET deleted_at = ${at}, updated_at = ${at}
-          WHERE id IN (${join(chunk)})
+          WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
         `);
       });
     });
