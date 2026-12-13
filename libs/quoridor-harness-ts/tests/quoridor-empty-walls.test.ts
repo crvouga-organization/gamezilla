@@ -22,4 +22,4 @@ test('seed 1 explains an exhausted wall inventory and refuses d4h without changi
   expect(after.wallStatus).toContain('no walls left');
   expect(after.current).toEqual(before.current);
   expect(after.game).toEqual(before.game);
-}, 60_000);
+});

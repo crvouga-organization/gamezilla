@@ -29,6 +29,7 @@ import {
   secretChoiceOf,
   seesChosen,
   seesOwnSecretChoice,
+  seesPlayWaiting,
   seesSameSecretChoice,
   sideShown,
 } from './secret-choices-world';
@@ -92,11 +93,11 @@ Given(
   }
 );
 Given(
-  '{actor} is back online after his/her offline secret choice was refused',
+  '{actor} is back online after trying a secret choice offline',
   async (w, actor: string) => {
     await cutConnection(w, actor);
     await makeOwnSecretChoice(w, actor);
-    await toldOf(w, actor, 'connection needed');
+    await seesPlayWaiting(w, actor);
     await backOnline(w, actor);
   }
 );
@@ -131,6 +132,10 @@ When(
   }
 );
 
+Then(
+  "{actor}'s device shows play is waiting for a connection",
+  async (w, actor: string) => seesPlayWaiting(w, actor)
+);
 Then('{actor} sees his/her own secret choice', async (w, actor: string) =>
   seesOwnSecretChoice(w, actor)
 );

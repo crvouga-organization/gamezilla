@@ -206,6 +206,7 @@
 .coords {
   font-family: var(--ui-font-sans);
   font-weight: var(--ui-font-weight-semibold);
+  text-rendering: geometricPrecision;
 }
 
 .coords text[data-ink="on-light"] {
