@@ -16,6 +16,7 @@ const FUNCTIONS = new Set([
   'lower',
   'upper',
   'length',
+  'octet_length',
   'char_length',
   'substr',
   'substring',

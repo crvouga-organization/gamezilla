@@ -60,6 +60,7 @@ async function seedPuzzle(
   const rated = await c.db.query(sql<{ readonly id: string }>`
     SELECT id FROM chess_puzzle_rating_events
     WHERE owner_id = ${c.env.actorId} AND puzzle_id = ${record.id}
+    ORDER BY id
     LIMIT 1
   `);
   if (rated.length > 0) return;

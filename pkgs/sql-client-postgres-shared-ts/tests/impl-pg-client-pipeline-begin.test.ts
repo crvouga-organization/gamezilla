@@ -70,7 +70,7 @@ test('SqlClientImplPgClient pipelines BEGIN with the first transaction query whe
 test('SqlClientImplPgClient rolls back cleanly when a pipelined transaction body throws', async () => {
   const tracker = createWaveTrackingPgClient({
     pipeline: true,
-    failOn: 'SELECT fail',
+    failOn: "SELECT 'fail'",
   });
   const db = new SqlClientImplPgClient(
     tracker.client,
@@ -80,13 +80,13 @@ test('SqlClientImplPgClient rolls back cleanly when a pipelined transaction body
 
   await expect(
     db.transaction(async (tx) => {
-      await tx.query(sql<{ n: number }>`SELECT fail`);
+      await tx.query(sql<{ n: number }>`SELECT 'fail'`);
     })
-  ).rejects.toThrow('boom:SELECT fail');
+  ).rejects.toThrow("boom:SELECT 'fail'");
 
   expect(tracker.executed).toEqual([
     'BEGIN ISOLATION LEVEL SERIALIZABLE',
-    'SELECT fail',
+    "SELECT 'fail'",
     'ROLLBACK',
   ]);
 });

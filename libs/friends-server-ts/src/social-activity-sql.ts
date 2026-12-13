@@ -31,16 +31,19 @@ export function emptyItem(
 }
 
 function friendActivity(userId: string): Sql<unknown> {
-  return sql`, recent_friend_rows AS (
-    SELECT f.id, f.created_at,
-      CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END AS friend_id,
-      p.username AS friend_username
-    FROM friends_friendships AS f
-    LEFT JOIN profile AS p
-      ON p.id = CASE WHEN f.user_low = ${userId} THEN f.user_high ELSE f.user_low END
-    WHERE (f.user_low = ${userId} OR f.user_high = ${userId})
-      AND f.deleted_at IS NULL
-    ORDER BY f.created_at DESC, f.id ASC, p.id ASC
+  return sql`, recent_friendships AS (
+    SELECT id, created_at, user_high AS friend_id
+    FROM friends_friendships
+    WHERE user_low = ${userId} AND deleted_at IS NULL
+    UNION ALL
+    SELECT id, created_at, user_low AS friend_id
+    FROM friends_friendships
+    WHERE user_high = ${userId} AND deleted_at IS NULL
+  ), recent_friend_rows AS (
+    SELECT rf.id, rf.created_at, rf.friend_id, p.username AS friend_username
+    FROM recent_friendships AS rf
+    LEFT JOIN profile AS p ON p.id = rf.friend_id
+    ORDER BY rf.created_at DESC, rf.id ASC, rf.friend_id ASC
     LIMIT 8
   )`;
 }

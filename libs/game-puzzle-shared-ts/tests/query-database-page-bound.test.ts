@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import { PLATFORM_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import { seedLargeAttemptCatalogue } from './attempt-query-fixture';
 import {
   contentQueryId,
   contentQueryRunner,
-  insertRows,
+  insertPublications,
+  insertRevisions,
   seedLargeContentCatalogue,
   withContentQueryFixture,
 } from './content-query-fixture';
@@ -45,21 +45,23 @@ test('puzzleContentPlatformPacks lists no more packs than a library holds, howev
     const ids = Array.from({ length: PLATFORM_PACK_LIMIT + 8 }, (_, index) =>
       contentQueryId(index)
     );
-    await insertRows(
+    await insertPublications(
       fixture,
-      sql`INSERT INTO puzzle_content_publications (id, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, created_at, updated_at, deleted_at)`,
-      ids.map(
-        (id) =>
-          sql`(${id}, ${'bundled'}, ${'pile'}, ${'pack'}, ${`${id}-edition`}, ${1}, ${'published'}, ${stamp}, ${stamp}, ${stamp}, ${null})`
-      )
+      ids.map((id) => ({
+        id,
+        ownerId: 'bundled',
+        kind: 'pack',
+        publishedAt: stamp,
+      }))
     );
-    await insertRows(
+    await insertRevisions(
       fixture,
-      sql`INSERT INTO puzzle_content_revisions (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version, created_at, updated_at, deleted_at)`,
-      ids.map(
-        (id) =>
-          sql`(${`${id}-edition`}, ${id}, ${'bundled'}, ${'pile'}, ${'pack'}, ${1}, ${id}, ${''}, ${''}, ${'{"items":[]}'}, ${1}, ${stamp}, ${stamp}, ${null})`
-      )
+      ids.map((id) => ({
+        documentId: id,
+        ownerId: 'bundled',
+        kind: 'pack',
+        definition: '{"items":[]}',
+      }))
     );
     const { run, reads } = contentQueryRunner(fixture);
     const result = await run('puzzleContentPlatformPacks', { gameId: 'pile' });

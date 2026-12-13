@@ -32,8 +32,8 @@ export function useIsFriendOfHostLocal(
     const viewer = readId(viewerAccountId) ?? '';
     const hostAccount = readId(hostAccountId) ?? '';
     const hostMember = readId(hostMemberId) ?? '';
-    return sql<{ readonly id: string }>`
-      SELECT id
+    return sql<{ readonly hit: number }>`
+      SELECT 1 AS hit
       FROM friends_friendships
       WHERE ${enabled()}
         AND deleted_at IS NULL

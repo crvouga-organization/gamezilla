@@ -139,6 +139,7 @@ export async function findMissingDeliveries(
                 AND d.deleted_at IS NULL
                 AND (${matchingConsumerPredicate(deps.registry, types)})
            ) < ${expectedCountCase(deps.registry, types)}
+         ORDER BY e.created_at, e.id
          LIMIT ${limit}
       ) e
       LEFT JOIN outbox_deliveries d

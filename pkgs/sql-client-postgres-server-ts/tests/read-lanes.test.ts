@@ -184,7 +184,9 @@ test('an opened Postgres client spreads a read batch over its own sessions', asy
   try {
     const rows = await Promise.all(
       Array.from({ length: 16 }, () =>
-        sqlClient.query(sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`)
+        sqlClient.query(
+          sql<{ pid: number }>(['SELECT pg_backend_pid() AS pid'])
+        )
       )
     );
     expect(new Set(rows.map((row) => Number(row[0]?.pid))).size).toBe(4);

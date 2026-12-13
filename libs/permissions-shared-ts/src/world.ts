@@ -129,4 +129,3 @@ export function mutationEnvFor(person: Person, nowMs: number): MutationEnv {
     contentRules: shippedModerationRules().at(nowMs),
   };
 }
-

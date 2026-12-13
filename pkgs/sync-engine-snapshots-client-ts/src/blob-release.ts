@@ -55,6 +55,7 @@ export async function collectOrphanBlobs(
         SELECT 1 FROM sync_engine_staged_mutation_blobs l
         WHERE l.blob_id = b.blob_id
       )
+    ORDER BY b.blob_id
     LIMIT 50
   `);
   if (orphans.length === 0) return;

@@ -111,8 +111,8 @@ async function isAccountDeletedRequest(
   assertDeviceId(deviceId);
   const deleted = await sql.query(
     querySql<{
-      id: string;
-    }>`SELECT u.id FROM auth_account_devices d JOIN auth_users u ON u.id = d.user_id WHERE d.device_id = ${deviceId} AND u.deleted_at IS NOT NULL LIMIT 1`
+      hit: number;
+    }>`SELECT 1 AS hit FROM auth_account_devices d JOIN auth_users u ON u.id = d.user_id WHERE d.device_id = ${deviceId} AND u.deleted_at IS NOT NULL LIMIT 1`
   );
   return deleted.length > 0;
 }

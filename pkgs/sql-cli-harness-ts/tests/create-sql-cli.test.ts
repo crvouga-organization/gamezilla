@@ -95,8 +95,10 @@ async function summaryReturnsRowCounts({ evaluate }: SqlCli): Promise<void> {
   ]);
 }
 
-async function selectReturnsRowsViaTemplate({ sql }: SqlCli): Promise<void> {
-  const result = await sql`SELECT name FROM users`;
+async function selectReturnsRowsViaTemplate({
+  sql: cliSql,
+}: SqlCli): Promise<void> {
+  const result = await cliSql`SELECT name FROM users`;
   expect(result.kind).toBe('rows');
   if (result.kind !== 'rows') return;
   expect(result.rows).toEqual([{ name: 'alice' }]);
@@ -111,8 +113,10 @@ async function insertReturnsRunResult({ evaluate }: SqlCli): Promise<void> {
   expect(result.result.changes).toBe(1);
 }
 
-async function taggedTemplatePreservesDt({ sql }: SqlCli): Promise<void> {
-  const result = await sql`\dt`;
+async function taggedTemplatePreservesDt({
+  sql: cliSql,
+}: SqlCli): Promise<void> {
+  const result = await cliSql`\dt`;
   expect(result.kind).toBe('rows');
 }
 

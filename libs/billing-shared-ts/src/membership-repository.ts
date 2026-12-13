@@ -18,7 +18,7 @@ export class MembershipRepository {
       FROM billing_subscriptions
       WHERE account_id = ${accountId}
         AND deleted_at IS NULL
-      ORDER BY updated_at DESC
+      ORDER BY updated_at DESC, id
       LIMIT 50
     `);
     return governingRow(rows);

@@ -95,3 +95,32 @@ test('an absent fragment is accepted only where a null check excludes it', () =>
     'sql-opaque-fragment'
   );
 });
+
+test('only DO UPDATE needs a conflict target', () => {
+  const insert = (tail: string) =>
+    `export const q = sql\`INSERT INTO books (id, title) VALUES ('a', 'b') ON CONFLICT ${tail}\`;\n`;
+  expect(rules(insert('DO NOTHING'))).toEqual([]);
+  expect(rules(insert("DO UPDATE SET title = 'c'"))).toContain(
+    'sql-unsupported'
+  );
+});
+
+test('octet_length is portable and unknown functions are not', () => {
+  const call = (name: string) =>
+    `export const q = sql\`SELECT ${name}(title) AS n FROM books\`;\n`;
+  expect(rules(call('octet_length'))).toEqual([]);
+  expect(rules(call('bit_length'))).toEqual(['sql-unknown-function']);
+});
+
+test('managed columns may be read from an interpolated source', () => {
+  const wrap = (column: string) =>
+    `export function q(inner: Sql<unknown>) {\n  return sql\`SELECT ${column} FROM (\${inner}) AS wrapped\`;\n}\n`;
+  expect(rules(wrap('deleted_at'))).toEqual([]);
+  expect(rules(wrap('title'))).toEqual(['sql-unproven-column']);
+});
+
+test('sql() called as a function is for fixtures only', () => {
+  const call = `export const q = sql(['SELECT id FROM books']);\n`;
+  expect(rules(call)).toEqual(['sql-constructor']);
+  expect(rules(call, FIXTURE)).toEqual([]);
+});

@@ -47,7 +47,7 @@ export async function settleClosedCustomer(
     sql<{
       account_id: string;
       confirmed_at: string;
-    }>`SELECT account_id, confirmed_at FROM billing_account_closures WHERE provider = ${args.provider.provider} AND customer_id = ${args.customerId} LIMIT 1`
+    }>`SELECT account_id, confirmed_at FROM billing_account_closures WHERE provider = ${args.provider.provider} AND customer_id = ${args.customerId} ORDER BY confirmed_at, id LIMIT 1`
   );
   const closure = closures[0];
   if (closure === undefined) return false;

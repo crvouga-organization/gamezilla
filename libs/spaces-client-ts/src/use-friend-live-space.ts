@@ -40,7 +40,7 @@ export function useFriendLiveSpace(
             WHERE user_id = ${id} AND deleted_at IS NULL AND joined = ${true}
           )
         )
-      ORDER BY created_at DESC
+      ORDER BY created_at DESC, id DESC
       LIMIT 1
     `;
   });

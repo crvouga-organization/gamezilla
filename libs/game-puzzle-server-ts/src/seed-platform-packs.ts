@@ -13,7 +13,7 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
@@ -53,10 +53,19 @@ type Stored = {
   readonly publication_count: number;
 };
 
+type PackItemRow = readonly [
+  id: string,
+  ownerId: string,
+  packRevisionId: string,
+  puzzleId: string,
+  puzzleRevisionId: string | null,
+  position: number,
+];
+
 type Plan = {
   readonly documents: readonly (readonly [ContentDocument, number])[];
   readonly revisions: readonly ContentRevision[];
-  readonly items: readonly (readonly RawValue[])[];
+  readonly items: readonly PackItemRow[];
   readonly packs: number;
   readonly puzzles: number;
   readonly replaced: number;
@@ -65,7 +74,7 @@ type Plan = {
 type PlanBuilder = {
   documents: (readonly [ContentDocument, number])[];
   revisions: ContentRevision[];
-  items: (readonly RawValue[])[];
+  items: PackItemRow[];
   packs: number;
   puzzles: number;
   replaced: number;
@@ -95,7 +104,7 @@ function packOrder(set: PlatformPackSet): Map<string, number> {
 function packItems(
   document: ContentDocument,
   revision: ContentRevision
-): (readonly RawValue[])[] {
+): PackItemRow[] {
   return (decodePackDefinition(revision.definition)?.items ?? []).map(
     (item, position) => [
       `${revision.id}:${position}`,
@@ -316,7 +325,7 @@ function publicationInsert(
           updated_at = excluded.updated_at`;
 }
 
-function packItemInsert(rows: readonly (readonly RawValue[])[], at: string) {
+function packItemInsert(rows: readonly PackItemRow[], at: string) {
   return sql`INSERT INTO puzzle_content_pack_items
         (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position, created_at, updated_at, deleted_at)
         VALUES ${bulk(rows.map((row) => [...row, at, at, null]))}

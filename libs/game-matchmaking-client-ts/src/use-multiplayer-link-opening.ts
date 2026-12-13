@@ -31,7 +31,7 @@ export function useHostedSpaceId(myId: Accessor<string>): {
       SELECT id FROM spaces
       WHERE (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL
         AND (host_account_id = ${myId()} OR host_member_id = ${myId()})
-      ORDER BY created_at DESC
+      ORDER BY created_at DESC, id DESC
       LIMIT 1
     `
   );

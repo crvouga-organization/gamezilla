@@ -52,7 +52,7 @@ describe('result query enforcement serves computed values', () => {
   });
 
   test('an uninferable statement needs declared sources', () => {
-    const odd = sql`WITH RECURSIVE broken AS (`;
+    const odd = sql(['WITH RECURSIVE broken AS (']);
     expect(() => enforceResultSql(odd, 'odd', [])).toThrow();
   });
 

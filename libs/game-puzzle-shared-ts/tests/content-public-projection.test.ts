@@ -4,11 +4,18 @@ import { puzzleContentDocumentsById } from '@libs/game-puzzle-shared-ts/content-
 import { puzzleContentPublished } from '@libs/game-puzzle-shared-ts/content-queries';
 import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import {
+  puzzleContentDocuments,
+  puzzleContentDrafts,
+  puzzleContentPublications,
+  puzzleContentRevisions,
+} from '@libs/game-puzzle-shared-ts/content-tables';
+import {
   CONTENT_TOPIC_MAP,
   puzzleContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
 import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
+import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import {
   topicMapCtxFromEnv,
@@ -71,6 +78,40 @@ test.each(['discovery', 'edition', 'pack picker'] as const)(
     });
   }
 );
+
+test('documents by id carries every declared column of each content table', async () => {
+  await withContentFixture(async (fixture) => {
+    await createContentFixture(fixture, { id: 'river', title: 'River' });
+    await publishContentFixture(fixture, 'river');
+    const result = await puzzleContentDocumentsById.run(
+      {
+        db: {
+          query: (query: Sql<unknown>) => fixture.db.query(rowQuery(query)),
+        },
+        env: fixture.env,
+      },
+      { ids: ['river'] }
+    );
+    for (const table of [
+      puzzleContentDocuments,
+      puzzleContentPublications,
+      puzzleContentDrafts,
+      puzzleContentRevisions,
+    ]) {
+      const rows = result[table.name] ?? [];
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows)
+        expect(
+          Object.entries(row).flatMap(([name, value]) =>
+            value === undefined ? [] : [name]
+          )
+        ).toEqual([
+          ...MANAGED_IMPLICIT_COLUMN_NAMES,
+          ...Object.keys(table._slice.columns),
+        ]);
+    }
+  });
+});
 
 test('editing published content wakes its author, while publication wakes discovery', async () => {
   // regression: private-puzzle-draft-head-in-public-snapshot

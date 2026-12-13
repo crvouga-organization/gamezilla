@@ -171,7 +171,7 @@ export async function membershipRow(
     SELECT status, price_key, current_period_end, cancel_at_period_end
     FROM billing_subscriptions
     WHERE deleted_at IS NULL
-    ORDER BY updated_at DESC
+    ORDER BY updated_at DESC, id
     LIMIT 1`);
   return normalizeRow(rows[0]);
 }
@@ -201,7 +201,7 @@ export async function serverMembershipRow(
     SELECT status, price_key, current_period_end, cancel_at_period_end
     FROM billing_subscriptions
     WHERE account_id = ${accountId} AND deleted_at IS NULL
-    ORDER BY updated_at DESC
+    ORDER BY updated_at DESC, id
     LIMIT 1`);
   return normalizeRow(rows[0]);
 }

@@ -28,6 +28,7 @@ export class UserBlockRepository {
           (blocker_id = ${userA} AND blocked_id = ${userB})
           OR (blocker_id = ${userB} AND blocked_id = ${userA})
         )
+      ORDER BY CASE WHEN blocker_id = ${userA} THEN 0 ELSE 1 END, id
       LIMIT 1
     `);
     const row = rows[0];

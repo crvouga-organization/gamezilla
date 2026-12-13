@@ -83,8 +83,8 @@ function useRejectedCreateIds(): Read<ReadonlySet<string>> {
 function useFlaggedHosted(): Read<boolean> {
   const myId = useMyId();
   const query = createQuery(
-    () => sql<IdRow>`
-    SELECT id FROM spaces
+    () => sql<{ readonly hit: number }>`
+    SELECT 1 AS hit FROM spaces
     WHERE hosting_limit_reached = ${true}
       AND (stopped_at IS NULL AND ended_at IS NULL)
       AND deleted_at IS NULL

@@ -188,7 +188,7 @@ export class ExternalAccountRepository {
         ${args.externalId},
         ${metadataJson}
       )
-      ON CONFLICT (provider, external_id) DO NOTHING
+      ON CONFLICT DO NOTHING
     `);
   }
 

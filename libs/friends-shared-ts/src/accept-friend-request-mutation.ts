@@ -44,8 +44,8 @@ async function blockedEitherDirection(
   userA: string,
   userB: string
 ): Promise<boolean> {
-  const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT id FROM friends_blocks
+  const rows = await tx.query(sql<{ readonly hit: number }>`
+    SELECT 1 AS hit FROM friends_blocks
     WHERE deleted_at IS NULL
       AND (
         (blocker_id = ${userA} AND blocked_id = ${userB})

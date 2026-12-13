@@ -149,7 +149,7 @@ async function querySubscriptionRows(
           FROM billing_subscriptions
           WHERE account_id = ${accountId}
             AND deleted_at IS NULL
-          ORDER BY updated_at DESC NULLS LAST
+          ORDER BY updated_at DESC NULLS LAST, id
           LIMIT 50
         `)
   );

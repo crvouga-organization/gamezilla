@@ -64,12 +64,11 @@ export async function upsertSnapshot(
   if (updated.changes > 0) return;
   await tx.run(sql`
     INSERT INTO sync_engine_query_snapshots (
-      rowid, id, scope_hash, query_name, kind, state, value, hash, checkpoint,
+      id, scope_hash, query_name, kind, state, value, hash, checkpoint,
       sources, period, bytes, retention, validated_at, source_as_of,
       last_read_at, created_at, updated_at, deleted_at
     )
     VALUES (
-      (SELECT COALESCE(MAX(rowid), 0) + 1 FROM sync_engine_query_snapshots),
       ${row.scope_hash}, ${row.scope_hash}, ${row.query_name}, ${row.kind},
       ${row.state}, ${row.value}, ${row.hash}, ${row.checkpoint},
       ${row.sources}, ${row.period}, ${row.bytes}, ${row.retention},

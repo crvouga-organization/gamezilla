@@ -398,37 +398,46 @@ async function readStatementRows(db: DbHygieneSql): Promise<{
 
 function readIndexRows(db: DbHygieneSql): Promise<IndexHygieneRow[]> {
   return db.query(sql<IndexHygieneRow>`
-    WITH index_cols AS (
-      SELECT ix.indexrelid,
-        jsonb_agg(
-          jsonb_build_object(
-            'column', pg_get_indexdef(ix.indexrelid, k.ord::int, true),
-            'options', ix.indoption[k.ord::int - 1],
-            'opclass', ix.indclass[k.ord::int - 1]::text,
-            'collation', ix.indcollation[k.ord::int - 1]::text
-          ) ORDER BY k.ord
-        ) FILTER (WHERE k.ord <= ix.indnkeyatts) AS keys,
-        jsonb_agg(
-          pg_get_indexdef(ix.indexrelid, k.ord::int, true) ORDER BY k.ord
-        ) FILTER (WHERE k.ord > ix.indnkeyatts) AS included_columns
+    WITH index_parts AS (
+      SELECT ix.indexrelid, ord AS position, ix.indnkeyatts AS key_count,
+        pg_get_indexdef(ix.indexrelid, ord, true) AS definition,
+        jsonb_build_object(
+          'column', pg_get_indexdef(ix.indexrelid, ord, true),
+          'options', NULLIF(split_part(ix.indoption::text, ' ', ord), '')::int,
+          'opclass', split_part(ix.indclass::text, ' ', ord),
+          'collation', split_part(ix.indcollation::text, ' ', ord)
+        ) AS key_part
       FROM pg_index ix
-      CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
-      GROUP BY ix.indexrelid
+      CROSS JOIN LATERAL generate_series(1, ix.indnatts) AS ord
+    ),
+    key_cols AS (
+      SELECT indexrelid, array_agg(key_part ORDER BY position) AS keys
+      FROM index_parts
+      WHERE position <= key_count
+      GROUP BY indexrelid
+    ),
+    included_cols AS (
+      SELECT indexrelid,
+        array_agg(definition ORDER BY position) AS included_columns
+      FROM index_parts
+      WHERE position > key_count
+      GROUP BY indexrelid
     )
     SELECT t.relname AS table_name, i.relname AS index_name,
       ix.indisprimary AS is_primary, ix.indisunique AS is_unique,
       ix.indisvalid AS is_valid,
       pg_get_expr(ix.indpred, ix.indrelid) AS predicate,
       am.amname AS access_method,
-      COALESCE(ic.keys, '[]'::jsonb) AS keys,
-      COALESCE(ic.included_columns, '[]'::jsonb) AS included_columns,
+      COALESCE(to_jsonb(kc.keys), '[]'::jsonb) AS keys,
+      COALESCE(to_jsonb(ic.included_columns), '[]'::jsonb) AS included_columns,
       obj_description(i.oid, 'pg_class') AS index_comment
     FROM pg_index ix
     JOIN pg_class t ON t.oid = ix.indrelid
     JOIN pg_class i ON i.oid = ix.indexrelid
     JOIN pg_am am ON am.oid = i.relam
     JOIN pg_namespace n ON n.oid = t.relnamespace
-    LEFT JOIN index_cols ic ON ic.indexrelid = ix.indexrelid
+    LEFT JOIN key_cols kc ON kc.indexrelid = ix.indexrelid
+    LEFT JOIN included_cols ic ON ic.indexrelid = ix.indexrelid
     WHERE n.nspname = current_schema() AND t.relkind IN ('r', 'p')
     ORDER BY t.relname, i.relname
   `);

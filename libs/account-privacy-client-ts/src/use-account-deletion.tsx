@@ -20,7 +20,7 @@ export function useAccountDeletion() {
       sql<{
         erase_by: string;
         cancellation_status: string | null;
-      }>`SELECT erase_by, cancellation_status FROM profile_deletion_receipts ORDER BY confirmed_at DESC LIMIT 1`
+      }>`SELECT erase_by, cancellation_status FROM profile_deletion_receipts ORDER BY confirmed_at DESC, id DESC LIMIT 1`
   );
   const receipt = createMemo(() => rows()[0]?.erase_by ?? null);
   const [confirming, setConfirming] = createSignal(false);

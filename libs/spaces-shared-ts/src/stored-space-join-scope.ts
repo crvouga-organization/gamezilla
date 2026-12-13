@@ -18,8 +18,8 @@ async function areFriends(
   if (args.viewerMemberId.length === 0) {
     return false;
   }
-  const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT id
+  const rows = await tx.query(sql<{ readonly hit: number }>`
+    SELECT 1 AS hit
     FROM friends_friendships
     WHERE deleted_at IS NULL
       AND (

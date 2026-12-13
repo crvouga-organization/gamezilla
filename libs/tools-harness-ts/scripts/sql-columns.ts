@@ -65,8 +65,21 @@ function checkStar(ref: ColumnReference, scope: Scope, ctx: Ctx): void {
   );
 }
 
-function tolerated(status: Status, scope: Scope, ctx: Ctx): boolean {
+const MANAGED = new Set(['id', 'created_at', 'updated_at', 'deleted_at']);
+
+function fromInterpolated(name: string, scope: Scope): boolean {
+  const [only, ...rest] = scope.local;
+  return rest.length === 0 && only?.interpolated === true && MANAGED.has(name);
+}
+
+function tolerated(
+  status: Status,
+  name: string,
+  scope: Scope,
+  ctx: Ctx
+): boolean {
   if (status === 'unproven' && ctx.engine) return true;
+  if (status === 'unproven' && fromInterpolated(name, scope)) return true;
   if (status !== 'unproven' && status !== 'missing') return false;
   if (!ctx.fixture) return false;
   return scope.local
@@ -87,7 +100,7 @@ export function resolveColumn(
     ref.table === null
       ? resolveUnqualified(ref.name, scope)
       : lookupQualified(ref.name, ref.table, [...scope.local, ...scope.outer]);
-  if (status === 'ok' || tolerated(status, scope, ctx)) return;
+  if (status === 'ok' || tolerated(status, ref.name, scope, ctx)) return;
   ctx.report.add(...PROBLEMS[status](ref));
 }
 

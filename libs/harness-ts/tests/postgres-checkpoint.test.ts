@@ -71,13 +71,12 @@ test('a Postgres checkpoint loads a canonical JSON array as JSON', async () => {
     await sqlDataCheckpoint(db).importBytes(
       new TextEncoder().encode(JSON.stringify(dump))
     );
-    const rows = await db.query(
+    const [row] = await db.query(
       sql<{
-        first_choice: string;
-        second_choice: string;
-      }>`SELECT choices->>0 AS first_choice, choices->>1 AS second_choice FROM checkpoint_choices`
+        stored: string;
+      }>`SELECT CAST(choices AS TEXT) AS stored FROM checkpoint_choices`
     );
-    expect(rows).toEqual([{ first_choice: 'e2e4', second_choice: 'e7e5' }]);
+    expect(JSON.parse(present(row, 'row').stored)).toEqual(['e2e4', 'e7e5']);
   } finally {
     await server.disconnect();
   }

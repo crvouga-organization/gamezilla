@@ -29,6 +29,7 @@ export type Rel = {
   readonly retired: ReadonlySet<string>;
   readonly uniqueKeys: Keys;
   readonly single: boolean;
+  readonly interpolated?: boolean;
 };
 
 export type CteShape = {
@@ -90,10 +91,18 @@ function catalogRel(alias: string, table: SqlTable): Rel {
   };
 }
 
+function isBound(item: Node): boolean {
+  const source = item['expr'];
+  if (!isNode(source)) return false;
+  const [only, ...rest] = asArray(source['expr']);
+  return rest.length === 0 && isNode(only) && only['type'] === 'var';
+}
+
 export function tableRel(item: Node, ctx: Ctx): Rel {
   const alias = aliasOf(item);
   const table = tableName(item);
-  if (table === null) return emptyRel(alias ?? 'source');
+  if (table === null)
+    return { ...emptyRel(alias ?? 'source'), interpolated: isBound(item) };
   const cte = ctx.ctes.get(table);
   if (cte !== undefined) return { ...emptyRel(alias ?? table), ...cte };
   const known = ctx.catalog.get(table);

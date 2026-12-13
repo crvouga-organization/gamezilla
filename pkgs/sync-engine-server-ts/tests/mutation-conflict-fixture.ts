@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
@@ -27,7 +28,25 @@ const UPLOAD = {
   ],
 };
 
-const SYNC_TABLE_NAMES = Object.keys(syncEngineServerSchema._declared.tables);
+const SYNC_TABLE_NAMES = [
+  'sync_engine_blob_chunks',
+  'sync_engine_blob_refs',
+  'sync_engine_blobs',
+  'sync_engine_external_events',
+  'sync_engine_mutations_applied',
+  'sync_engine_observability_events',
+  'sync_engine_operation_steps',
+  'sync_engine_operations',
+  'sync_engine_receipt_checks',
+  'sync_engine_topic_seq',
+  'sync_engine_write_rejections',
+] as const;
+
+assert.equals(
+  SYNC_TABLE_NAMES.join(),
+  Object.keys(syncEngineServerSchema._declared.tables).sort().join(),
+  'conflict fixture reset must cover every server sync table'
+);
 
 async function clearSyncTables(db: SqlClient): Promise<void> {
   await db.transaction(async (tx) => {

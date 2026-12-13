@@ -122,7 +122,7 @@ function useSeatRows(myId: Accessor<string>) {
       WHERE c.owner_id = ${myId()} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
         AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
-      ORDER BY c.updated_at DESC
+      ORDER BY c.updated_at DESC, c.id DESC
       LIMIT 1`
   );
   return seats;

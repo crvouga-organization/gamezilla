@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
@@ -143,10 +142,21 @@ export async function insertNewCatalogueRows(
       position_key
     )
     VALUES ${bulk(
-      rows.map((row) => {
-        const [id, ...rest] = present(values([row])[0], 'values([row])[0]');
-        return [id, at, at, ...rest];
-      })
+      rows.map((row) => [
+        row.id,
+        at,
+        at,
+        row.fen,
+        row.moves,
+        row.rating,
+        row.rating_deviation,
+        row.popularity,
+        row.nb_plays,
+        row.themes,
+        row.game_url,
+        row.opening_tags,
+        row.position_key,
+      ])
     )}
     ON CONFLICT DO NOTHING
   `);

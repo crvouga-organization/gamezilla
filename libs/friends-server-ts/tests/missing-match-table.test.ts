@@ -13,7 +13,7 @@ import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import {
   type ComputedResult,
@@ -51,7 +51,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return new Sql<Record<string, unknown>>(statement.strings, statement.values);
+  return sql<Record<string, unknown>>`${statement}`;
 }
 
 function ctx(db: SqlClient, actorId: string): QueryCtx {
@@ -110,13 +110,12 @@ test('a missing match relation is recognized and other errors are not', () => {
 });
 
 test('rowsOrEmpty rethrows an error that is not a missing relation', async () => {
-  const db = await openConformanceDb([...FRIENDS_TABLES]);
+  const failing: QueryCtx['db'] = {
+    query: () => Promise.reject(new Error('database disk image is malformed')),
+  };
   await expect(
-    rowsOrEmpty(
-      ctx(db, 'alice').db,
-      sql`SELECT * FROM friends_friendships WHERE`
-    )
-  ).rejects.toThrow();
+    rowsOrEmpty(failing, sql`SELECT id FROM friends_friendships`)
+  ).rejects.toThrow('database disk image is malformed');
 });
 
 test('a profile view still fails when the friends table is missing', async () => {

@@ -23,7 +23,7 @@ export async function describeCommandWait(
       SELECT m.id, m.created_at, m.deleted_at, r.code FROM sync_engine_mutations m
       LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = m.id AND r.deleted_at IS NULL
       WHERE m.name = ${command.name} AND json_extract(m.args, '$.requestId') = ${requestId}
-      ORDER BY m.seq DESC LIMIT 1`);
+      ORDER BY m.seq DESC, m.id DESC, r.id DESC LIMIT 1`);
     if (choice === undefined) return `${request} (no matching device mutation)`;
     observed = `${request} mutation=${choice.id} queue=${choice.deleted_at === null ? 'pending' : 'retired'} deviceRejection=${choice.code ?? 'none'}`;
     const [verdict] = await server.query(sql<{
@@ -32,7 +32,8 @@ export async function describeCommandWait(
     }>`
       SELECT a.status, r.code FROM sync_engine_mutations_applied a
       LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = a.mutation_id
-      WHERE a.mutation_id = ${choice.id} LIMIT 1`);
+      WHERE a.mutation_id = ${choice.id}
+      ORDER BY a.mutation_id, r.id DESC LIMIT 1`);
     return `${observed} server=${verdict?.status ?? 'unrecorded'} serverRejection=${verdict?.code ?? 'none'} queuedAt=${choice.created_at} retiredAt=${choice.deleted_at ?? 'none'}`;
   } catch (error) {
     return `${observed} (diagnostic read failed: ${String(error)})`;

@@ -5,7 +5,7 @@ import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { ComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
 import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
@@ -48,7 +48,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return new Sql<Record<string, unknown>>(statement.strings, statement.values);
+  return sql<Record<string, unknown>>`${statement}`;
 }
 
 function ctxFor(db: SqlClient, actorId: string): QueryCtx {

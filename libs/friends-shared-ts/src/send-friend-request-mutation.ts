@@ -54,8 +54,8 @@ async function hasPendingRequest(
   fromUserId: string,
   toUserId: string
 ): Promise<boolean> {
-  const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT id FROM friends_requests
+  const rows = await tx.query(sql<{ readonly hit: number }>`
+    SELECT 1 AS hit FROM friends_requests
     WHERE from_user_id = ${fromUserId}
       AND to_user_id = ${toUserId}
       AND status = 'pending'
@@ -76,7 +76,7 @@ async function latestDeclinedRequest(
     WHERE from_user_id = ${fromUserId}
       AND to_user_id = ${toUserId}
       AND status = 'declined'
-    ORDER BY updated_at DESC LIMIT 1
+    ORDER BY updated_at DESC, id DESC LIMIT 1
   `);
   return rows[0];
 }

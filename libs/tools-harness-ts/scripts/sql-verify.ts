@@ -118,6 +118,8 @@ const SQL_SNIPPETS = [
   'ident(',
   'idents(',
   'new Sql',
+  'sql(',
+  'sql<',
   'bun:sqlite',
   'better-sqlite3',
   "from 'pg'",

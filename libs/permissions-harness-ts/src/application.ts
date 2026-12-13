@@ -29,8 +29,10 @@ import {
   HOSTING_LIMIT_REASONS,
   tableAnswer,
 } from '@libs/permissions-shared-ts/reasons';
-import { resolveResourceRoles } from '@libs/permissions-shared-ts/resource-roles';
-import { resolveSpaceRoles } from '@libs/permissions-shared-ts/space-roles';
+import {
+  resolveResourceRoles,
+  resolveSpaceRoles,
+} from '@libs/permissions-shared-ts/resource-roles';
 import type { AppPolicy } from '@libs/permissions-shared-ts/world';
 import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
 import {

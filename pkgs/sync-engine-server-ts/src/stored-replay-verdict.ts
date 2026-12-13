@@ -20,6 +20,7 @@ export async function storedReplayVerdict(
     FROM sync_engine_mutations_applied a
     LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = a.mutation_id
     WHERE a.id = ${mutationAppliedId(mutationId)}
+    ORDER BY r.id
     LIMIT 1
   `);
   return replayOutcomeOfStoredRow(rows[0]);

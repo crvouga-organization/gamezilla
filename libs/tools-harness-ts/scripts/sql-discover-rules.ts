@@ -135,6 +135,18 @@ function unsafeMethod(node: ts.CallExpression): SqlIssue[] {
   ];
 }
 
+function plainTagCall(node: ts.CallExpression, scope: Scope): SqlIssue[] {
+  if (builtinOf(node.expression, scope.env) !== 'sql') return [];
+  if (isFixtureSqlPath(scope.path) || SQL_REHYDRATE.has(scope.path)) return [];
+  return [
+    issueAt(node, {
+      rule: 'sql-constructor',
+      detail:
+        'calls sql() as a function, which skips analysis. Write a sql tagged template.',
+    }),
+  ];
+}
+
 export function callIssues(node: ts.Node, scope: Scope): SqlIssue[] {
   if (
     ts.isNewExpression(node) &&
@@ -151,6 +163,7 @@ export function callIssues(node: ts.Node, scope: Scope): SqlIssue[] {
     ];
   if (!ts.isCallExpression(node) || scope.engine) return [];
   return [
+    ...plainTagCall(node, scope),
     ...stringExecution(node, scope),
     ...unsafeMethod(node),
     ...engineOnlyCall(node, scope),

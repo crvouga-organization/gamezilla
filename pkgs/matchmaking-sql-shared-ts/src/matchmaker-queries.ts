@@ -26,7 +26,7 @@ export function activePartitionsQuery(
     SELECT partition_signature, group_size
       FROM matchmaking_active_partitions
      WHERE deleted_at IS NULL
-     ORDER BY first_seen_at
+     ORDER BY first_seen_at, id
      LIMIT ${maxPartitions}`;
 }
 

@@ -91,12 +91,6 @@ function pairOf(a: string, b: string): readonly [string, string] {
   return a < b ? [a, b] : [b, a];
 }
 
-type PersonFacts = {
-  readonly blocked: SqlFragment;
-  readonly friend: SqlFragment;
-  readonly friendInCommon: SqlFragment;
-};
-
 function friendIdsOf(userId: string): SqlFragment {
   return sql`
     SELECT user_high AS fid FROM friends_friendships
@@ -107,29 +101,33 @@ function friendIdsOf(userId: string): SqlFragment {
   `;
 }
 
-function personFactsOf(viewerId: string, targetId: string): PersonFacts {
+function blockedFact(viewerId: string, targetId: string): SqlFragment {
+  return sql`
+    SELECT 1 AS hit FROM friends_blocks
+    WHERE deleted_at IS NULL AND blocker_id = ${viewerId} AND blocked_id = ${targetId}
+    UNION ALL
+    SELECT 1 AS hit FROM friends_blocks
+    WHERE deleted_at IS NULL AND blocker_id = ${targetId} AND blocked_id = ${viewerId}
+    LIMIT 1
+  `;
+}
+
+function friendFact(viewerId: string, targetId: string): SqlFragment {
   const [low, high] = pairOf(viewerId, targetId);
-  return {
-    blocked: sql`
-      SELECT 1 AS hit FROM friends_blocks
-      WHERE deleted_at IS NULL AND blocker_id = ${viewerId} AND blocked_id = ${targetId}
-      UNION ALL
-      SELECT 1 AS hit FROM friends_blocks
-      WHERE deleted_at IS NULL AND blocker_id = ${targetId} AND blocked_id = ${viewerId}
-      LIMIT 1
-    `,
-    friend: sql`
-      SELECT 1 AS hit FROM friends_friendships
-      WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
-      LIMIT 1
-    `,
-    friendInCommon: sql`
-      SELECT 1 AS hit FROM (${friendIdsOf(viewerId)}) AS viewer_friends
-      INNER JOIN (${friendIdsOf(targetId)}) AS target_friends
-        ON target_friends.fid = viewer_friends.fid
-      LIMIT 1
-    `,
-  };
+  return sql`
+    SELECT 1 AS hit FROM friends_friendships
+    WHERE user_low = ${low} AND user_high = ${high} AND deleted_at IS NULL
+    LIMIT 1
+  `;
+}
+
+function friendInCommonFact(viewerId: string, targetId: string): SqlFragment {
+  return sql`
+    SELECT 1 AS hit FROM (${friendIdsOf(viewerId)}) AS viewer_friends
+    INNER JOIN (${friendIdsOf(targetId)}) AS target_friends
+      ON target_friends.fid = viewer_friends.fid
+    LIMIT 1
+  `;
 }
 
 const PRIVACY_COLUMNS = sql`
@@ -148,20 +146,19 @@ function privacyFrom(targetId: string): SqlFragment {
 
 async function readCombinedFacts(
   db: AccessReader,
-  facts: PersonFacts,
+  viewerId: string,
   targetId: string
 ): Promise<Row> {
   const rows = await db.query(sql<Row>`
-    WITH blocked_fact AS (${facts.blocked}),
-      friend_fact AS (${facts.friend}),
-      common_fact AS (${facts.friendInCommon})
+    WITH blocked_fact AS (${blockedFact(viewerId, targetId)}),
+      friend_fact AS (${friendFact(viewerId, targetId)}),
+      common_fact AS (${friendInCommonFact(viewerId, targetId)})
     SELECT blocked_fact.hit AS is_blocked, friend_fact.hit AS is_friend,
       common_fact.hit AS has_friend_in_common, ${PRIVACY_COLUMNS}
     ${privacyFrom(targetId)}
     LEFT JOIN blocked_fact ON 1 = 1
     LEFT JOIN friend_fact ON 1 = 1
     LEFT JOIN common_fact ON 1 = 1
-    LIMIT 1
   `);
   return rows[0] ?? {};
 }
@@ -176,13 +173,13 @@ async function factOrFalse(
 
 async function readSeparateFacts(
   db: AccessReader,
-  facts: PersonFacts,
+  viewerId: string,
   targetId: string
 ): Promise<Row> {
   const [blocked, friend, friendInCommon, privacy] = await Promise.all([
-    factOrFalse(db, facts.blocked),
-    factOrFalse(db, facts.friend),
-    factOrFalse(db, facts.friendInCommon),
+    factOrFalse(db, blockedFact(viewerId, targetId)),
+    factOrFalse(db, friendFact(viewerId, targetId)),
+    factOrFalse(db, friendInCommonFact(viewerId, targetId)),
     rowsOrEmpty(
       db,
       sql<Row>`SELECT ${PRIVACY_COLUMNS} ${privacyFrom(targetId)} LIMIT 1`
@@ -198,14 +195,14 @@ async function readSeparateFacts(
 
 async function readFacts(
   db: AccessReader,
-  facts: PersonFacts,
+  viewerId: string,
   targetId: string
 ): Promise<Row> {
   try {
-    return await readCombinedFacts(db, facts, targetId);
+    return await readCombinedFacts(db, viewerId, targetId);
   } catch (error) {
     if (!MISSING_RELATION.test(String(error))) throw error;
-    return readSeparateFacts(db, facts, targetId);
+    return readSeparateFacts(db, viewerId, targetId);
   }
 }
 
@@ -219,11 +216,7 @@ export async function readPersonScope(
   db: AccessReader,
   args: { readonly viewerId: string; readonly targetId: string }
 ): Promise<PersonScope> {
-  const row = await readFacts(
-    db,
-    personFactsOf(args.viewerId, args.targetId),
-    args.targetId
-  );
+  const row = await readFacts(db, args.viewerId, args.targetId);
   return {
     relation: relationFrom(row, args.viewerId === args.targetId),
     friendInCommon: flagOf(row['has_friend_in_common']),

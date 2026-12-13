@@ -17,7 +17,10 @@ import {
   type CatalogueLoadCounts,
   loadCataloguePart,
 } from './catalogue-load-batch';
-import { type CatalogueLoadJob, lockCatalogueLoad } from './catalogue-load-lock';
+import {
+  type CatalogueLoadJob,
+  lockCatalogueLoad,
+} from './catalogue-load-lock';
 
 function failure(id: string, error: string, nowIso: string) {
   return sql`UPDATE chess_puzzle_load SET status = 'failed', error = ${error},
@@ -41,7 +44,7 @@ async function readPartOutsideTx(
   },
   payload: { readonly uploadId: string; readonly part: number }
 ): Promise<PreparedCataloguePart> {
-  const rows = await ctx.db.query(sql<LoadJob>`
+  const rows = await ctx.db.query(sql<CatalogueLoadJob>`
     SELECT id, requested_by, object_key, total_chunks, completed_chunks FROM chess_puzzle_load
     WHERE source_etag = ${payload.uploadId} AND status = 'adding' AND deleted_at IS NULL
   `);

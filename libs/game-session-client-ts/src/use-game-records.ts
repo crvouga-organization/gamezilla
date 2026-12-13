@@ -72,7 +72,7 @@ export function useGameRecords(gameId: () => string) {
   const matches = createQuery(
     () => sql<FinishedMatch>`SELECT * FROM chess_multiplayer_games
     WHERE (white_id = ${myId()} OR black_id = ${myId()} OR red_id = ${myId()} OR blue_id = ${myId()}) AND deleted_at IS NULL
-    ORDER BY created_at DESC LIMIT 100`
+    ORDER BY created_at DESC, id DESC LIMIT 100`
   );
   const records = createMemo(() => {
     const gameRules = rules.byId(gameId());

@@ -5,7 +5,7 @@ import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { assertPgSessionSchema } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
 
 // regression: mockingbird-postgres-index-validity
 // regression: mockingbird-postgres-regnamespace-equality
@@ -37,11 +37,18 @@ test('the application schema reconciles twice over the Mockingbird wire server',
     };
     await reconcilePostgres(args);
     await reconcilePostgres(args);
-    expect(
-      await sqlClient.query(
-        raw<{ schema: string }>(`SELECT current_schema() AS schema`)
-      )
-    ).toEqual([{ schema: 'public' }]);
+    const seen: unknown[] = [];
+    await assertPgSessionSchema(
+      {
+        query: async (text) => {
+          const result = await pool.query(text);
+          seen.push(...result.rows);
+          return result;
+        },
+      },
+      dbScope
+    );
+    expect(seen).toEqual([{ current_schema: 'public' }]);
   } catch (error) {
     throw new Error(JSON.stringify(failures), { cause: error });
   } finally {

@@ -1,4 +1,3 @@
-import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
 import {
   buildPuzzleCandidatesSql,
@@ -9,7 +8,9 @@ import {
   pickPuzzleIdFromPool,
   selectPuzzleCandidates,
 } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { sqliteBindings } from './query-rows';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 
 describe('buildPuzzleCandidatesSql', () => {
   test('rating band bounds are present in SQL', () => {
@@ -52,23 +53,27 @@ describe('buildPuzzleCandidatesSql', () => {
   });
 });
 
-const failedPuzzleCatalog = `
-  CREATE TABLE chess_puzzles (
+async function seedFailedPuzzleCatalog(db: SqlClient): Promise<void> {
+  await db.run(sql`CREATE TABLE chess_puzzles (
     id TEXT PRIMARY KEY, rating INTEGER, popularity INTEGER,
     nb_plays INTEGER, themes TEXT, deleted_at TEXT
-  );
-  CREATE TABLE chess_puzzle_interactions (
+  )`);
+  await db.run(sql`CREATE TABLE chess_puzzle_interactions (
     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, puzzle_id TEXT NOT NULL,
     kind TEXT NOT NULL, activity_order INTEGER NOT NULL, at TEXT NOT NULL
-  );
-  INSERT INTO chess_puzzles VALUES
+  )`);
+  await db.run(sql`INSERT INTO chess_puzzles
+    (id, rating, popularity, nb_plays, themes, deleted_at)
+    VALUES
     ('abandoned-only', 1500, 90, 300, '[]', NULL),
     ('failed-only', 1500, 90, 300, '[]', NULL),
     ('failed-then-solved', 1500, 90, 300, '[]', NULL),
     ('failed-then-solved-by-time', 1500, 90, 300, '[]', NULL),
     ('solved-then-failed', 1500, 90, 300, '[]', NULL),
-    ('started-only', 1500, 90, 300, '[]', NULL);
-  INSERT INTO chess_puzzle_interactions VALUES
+    ('started-only', 1500, 90, 300, '[]', NULL)`);
+  await db.run(sql`INSERT INTO chess_puzzle_interactions
+    (id, owner_id, puzzle_id, kind, activity_order, "at")
+    VALUES
     ('01', 'alice', 'failed-then-solved', 'solved', 2, '2026-01-01'),
     ('02', 'alice', 'failed-then-solved', 'failed', 1, '2026-01-02'),
     ('03', 'alice', 'failed-then-solved-by-time', 'solved', 0, '2026-01-02'),
@@ -79,8 +84,8 @@ const failedPuzzleCatalog = `
     ('08', 'alice', 'started-only', 'started', 1, '2026-01-01'),
     ('09', 'alice', 'failed-only', 'failed', 1, '2026-01-01'),
     ('10', 'alice', 'failed-then-solved-by-time', 'started', 0, '2025-12-31'),
-    ('11', 'bob', 'failed-then-solved', 'solved', 0, '2026-01-01');
-`;
+    ('11', 'bob', 'failed-then-solved', 'solved', 0, '2026-01-01')`);
+}
 
 describe('buildPuzzleCandidatesSql history filters', () => {
   test('seen requires prior interaction', () => {
@@ -100,9 +105,9 @@ describe('buildPuzzleCandidatesSql history filters', () => {
     expect(normalized).not.toContain('NOT IN');
   });
 
-  test('failed serves puzzles whose first outcome for the owner was failed', () => {
-    using db = new Database(':memory:');
-    db.run(failedPuzzleCatalog);
+  test('failed serves puzzles whose first outcome for the owner was failed', async () => {
+    const db = SqlClientImplBunSqlite.openMemory();
+    await seedFailedPuzzleCatalog(db);
     const query = buildPuzzleCandidatesSql({
       namespace: '',
       rating: 1500,
@@ -112,9 +117,7 @@ describe('buildPuzzleCandidatesSql history filters', () => {
       themes: [],
       currentPuzzleId: null,
     });
-    const rows = db
-      .query<{ id: string }, (string | number | null)[]>(query.sql)
-      .all(...sqliteBindings(query.values));
+    const rows = await db.query(query);
     expect(rows.map((row) => row.id)).toEqual([
       'failed-only',
       'failed-then-solved',

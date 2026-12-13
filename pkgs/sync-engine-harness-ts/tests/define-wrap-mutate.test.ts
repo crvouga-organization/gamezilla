@@ -113,9 +113,25 @@ async function nondeterministicSqlWritesNothing() {
   const env = testEnv();
   const wrapped = wrapMutationDb(db, env);
   const minted = [
-    sql`UPDATE notes SET title = ${'t'}, updated_at = CURRENT_TIMESTAMP WHERE id = ${'n1'}`,
-    sql`UPDATE notes SET title = ${'t'}, updated_at = datetime('now', '+1 day') WHERE id = ${'n1'}`,
-    sql`SELECT now()`,
+    sql(
+      [
+        'UPDATE notes SET title = ',
+        ', updated_at = CURRENT_TIMESTAMP WHERE id = ',
+        '',
+      ],
+      't',
+      'n1'
+    ),
+    sql(
+      [
+        'UPDATE notes SET title = ',
+        ", updated_at = datetime('now', '+1 day') WHERE id = ",
+        '',
+      ],
+      't',
+      'n1'
+    ),
+    sql(['SELECT now()']),
   ];
   for (const query of minted)
     await expect(wrapped.tx.run(query)).rejects.toMatchObject({

@@ -71,6 +71,7 @@ export function mutationSettlementQuery(mutationId: string) {
     FROM (SELECT ${mutationId} AS id) AS choice
     LEFT JOIN sync_engine_mutations m ON m.id = choice.id
     LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = choice.id AND r.deleted_at IS NULL
+    ORDER BY r.id
     LIMIT 1
   `;
 }

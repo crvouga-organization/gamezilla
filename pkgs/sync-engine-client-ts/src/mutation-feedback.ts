@@ -11,7 +11,8 @@ export function watchMutationFeedback(
   mutationName: string,
   scope: MutationFeedbackScope = {}
 ): WatchSubscription<readonly MutationFeedback[]> {
-  const fields = Object.entries(scope).map(([key, value]) => {
+  const fields = Object.entries(scope).map((entry) => {
+    const [key, value] = entry;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key))
       throw new Error('Mutation feedback scope must name an argument field');
     return sql`json_extract(args, ${`$.${key}`}) = ${value}`;
@@ -27,7 +28,7 @@ export function watchMutationFeedback(
       FROM sync_engine_mutations
       WHERE client_id = ${clientId} AND name = ${mutationName}
         AND ${matches}
-      ORDER BY seq DESC
+      ORDER BY seq DESC, id DESC
       LIMIT 1
     ) AS m
     LEFT JOIN sync_engine_write_rejections AS r

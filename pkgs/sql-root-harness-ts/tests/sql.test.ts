@@ -7,7 +7,6 @@ import sql, {
   ident,
   join,
   raw,
-  Sql,
   unsafe,
 } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -111,11 +110,11 @@ function defineSqlChildStatements(): void {
 
 function defineSqlConstructionErrors(): void {
   it('should throw in constructor with no strings', () => {
-    expect(() => new Sql([], [])).toThrow('Sql: expected at least 1 string');
+    expect(() => sql([])).toThrow('Sql: expected at least 1 string');
   });
 
   it('should throw when values is less than expected', () => {
-    expect(() => new Sql(['', ''], [])).toThrow(
+    expect(() => sql(['', ''])).toThrow(
       'Sql: expected 2 strings to have 1 values'
     );
   });

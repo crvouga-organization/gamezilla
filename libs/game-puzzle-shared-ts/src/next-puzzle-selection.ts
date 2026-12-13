@@ -1,5 +1,5 @@
 import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 
 import type { PuzzleFeedHistoryFilter } from './feed-config';
 import { PUZZLE_RATING_BAND_SIZE } from './feed-config';
@@ -57,11 +57,13 @@ export type BuildPuzzleFilterArgs = {
   readonly currentPuzzleId: string | null;
 };
 
+const UNFILTERED = sql<void>`1 = 1`;
+
 function buildHistoryCondition(
   ownerId: string,
   historyFilter: PuzzleFeedHistoryFilter
-): SqlFragment | null {
-  if (ownerId.length === 0 || historyFilter === 'any') return null;
+): SqlFragment {
+  if (ownerId.length === 0 || historyFilter === 'any') return UNFILTERED;
   if (historyFilter === 'neverSeen') {
     return sql<void>`
       id NOT IN (
@@ -113,48 +115,44 @@ function buildHistoryCondition(
   `;
 }
 
-function buildThemeCondition(themes: readonly string[]): SqlFragment | null {
-  if (themes.length === 0) return null;
+function buildThemeCondition(themes: readonly string[]): SqlFragment {
+  if (themes.length === 0) return UNFILTERED;
   const matches = themes.map(
     (theme) => sql<void>`instr(themes, ${`"${theme}"`}) > 0`
   );
   return sql<void>`(${join(matches, ' OR ')})`;
 }
 
-function qualityConditions(): SqlFragment[] {
-  return [
-    sql<void>`popularity >= ${PUZZLE_MIN_POPULARITY}`,
-    sql<void>`nb_plays >= ${PUZZLE_MIN_PLAYS}`,
-  ];
+function qualityCondition(): SqlFragment {
+  return sql<void>`popularity >= ${PUZZLE_MIN_POPULARITY}
+    AND nb_plays >= ${PUZZLE_MIN_PLAYS}`;
 }
 
-export function buildPuzzleFilterConditions(
-  args: BuildPuzzleFilterArgs
-): SqlFragment[] {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-    ...qualityConditions(),
-  ];
-  if (args.halfWindow !== null) {
-    conditions.push(
-      sql<void>`rating >= ${Math.max(0, args.rating - args.halfWindow)}`,
-      sql<void>`rating <= ${args.rating + args.halfWindow}`
-    );
-  }
-  const history = buildHistoryCondition(args.ownerId, args.historyFilter);
-  if (history !== null) conditions.push(history);
-  const themes = buildThemeCondition(args.themes);
-  if (themes !== null) conditions.push(themes);
-  if (args.currentPuzzleId !== null && args.currentPuzzleId.length > 0) {
-    conditions.push(sql<void>`id != ${args.currentPuzzleId}`);
-  }
-  return conditions;
+function ratingBandCondition(
+  rating: number,
+  halfWindow: number | null
+): SqlFragment {
+  if (halfWindow === null) return UNFILTERED;
+  return sql<void>`rating >= ${Math.max(0, rating - halfWindow)}
+    AND rating <= ${rating + halfWindow}`;
 }
 
-function whereFromConditions(conditions: SqlFragment[]): SqlFragment {
-  if (conditions.length === 0) return empty;
-  return sql<void>`WHERE ${join(conditions, ' AND ')}`;
+function otherPuzzleCondition(currentPuzzleId: string | null): SqlFragment {
+  if (currentPuzzleId === null || currentPuzzleId.length === 0)
+    return UNFILTERED;
+  return sql<void>`id != ${currentPuzzleId}`;
+}
+
+function buildPuzzleFilter(args: BuildPuzzleFilterArgs): SqlFragment {
+  return sql<void>`
+    deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      AND ${qualityCondition()}
+      AND ${ratingBandCondition(args.rating, args.halfWindow)}
+      AND ${buildHistoryCondition(args.ownerId, args.historyFilter)}
+      AND ${buildThemeCondition(args.themes)}
+      AND ${otherPuzzleCondition(args.currentPuzzleId)}
+  `;
 }
 
 const CANDIDATE_ORDER = sql<void>`ORDER BY popularity DESC, nb_plays DESC, id ASC`;
@@ -178,12 +176,12 @@ export function buildPuzzleCandidatesSql(
   args: BuildPuzzleCandidatesSqlArgs
 ): Sql<PuzzleCandidateRow> {
   const pickOffset = args.pickOffset ?? 0;
-  const whereClause = whereFromConditions(buildPuzzleFilterConditions(args));
+  const filter = buildPuzzleFilter(args);
   if (args.halfWindow === null) {
     return sql<PuzzleCandidateRow>`
       SELECT id, rating
       FROM chess_puzzles
-      ${whereClause}
+      WHERE ${filter}
       ORDER BY ABS(rating - ${args.rating}) ASC, popularity DESC,
         nb_plays DESC, id ASC
       LIMIT ${PUZZLE_CANDIDATE_LIMIT}
@@ -192,7 +190,7 @@ export function buildPuzzleCandidatesSql(
   return sql<PuzzleCandidateRow>`
     SELECT id, rating
     FROM chess_puzzles
-    ${whereClause}
+    WHERE ${filter}
     ${CANDIDATE_ORDER}
     LIMIT ${PUZZLE_CANDIDATE_LIMIT}
     OFFSET ${pickOffset}
@@ -213,21 +211,15 @@ export type BuildExhaustedPuzzleCandidatesArgs = {
 export function buildExhaustedPuzzleCandidatesSql(
   args: BuildExhaustedPuzzleCandidatesArgs
 ): Sql<PuzzleExhaustedCandidateRow> {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-    ...qualityConditions(),
-  ];
-  const themes = buildThemeCondition(args.themes);
-  if (themes !== null) conditions.push(themes);
-  if (args.currentPuzzleId !== null && args.currentPuzzleId.length > 0) {
-    conditions.push(sql<void>`id != ${args.currentPuzzleId}`);
-  }
   return sql<PuzzleExhaustedCandidateRow>`
     WITH eligible AS (
       SELECT id, rating
       FROM chess_puzzles
-      ${whereFromConditions(conditions)}
+      WHERE deleted_at IS NULL
+        AND ${puzzleNamespaceCondition(args.namespace)}
+        AND ${qualityCondition()}
+        AND ${buildThemeCondition(args.themes)}
+        AND ${otherPuzzleCondition(args.currentPuzzleId)}
     ),
     played AS (
       SELECT
@@ -255,11 +247,10 @@ export type PuzzleCountRow = { readonly value: number };
 export function buildPuzzleMatchedCountSql(
   args: BuildPuzzleFilterArgs
 ): Sql<PuzzleCountRow> {
-  const whereClause = whereFromConditions(buildPuzzleFilterConditions(args));
   return sql<PuzzleCountRow>`
     SELECT COUNT(*) AS value
     FROM chess_puzzles
-    ${whereClause}
+    WHERE ${buildPuzzleFilter(args)}
   `;
 }
 
@@ -279,20 +270,12 @@ export function buildPuzzleBandCountSql(args: {
   readonly rating: number;
   readonly halfWindow: number | null;
 }): Sql<PuzzleCountRow> {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-  ];
-  if (args.halfWindow !== null) {
-    conditions.push(
-      sql<void>`rating >= ${Math.max(0, args.rating - args.halfWindow)}`,
-      sql<void>`rating <= ${args.rating + args.halfWindow}`
-    );
-  }
   return sql<PuzzleCountRow>`
     SELECT COUNT(*) AS value
     FROM chess_puzzles
-    ${whereFromConditions(conditions)}
+    WHERE deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      AND ${ratingBandCondition(args.rating, args.halfWindow)}
   `;
 }
 

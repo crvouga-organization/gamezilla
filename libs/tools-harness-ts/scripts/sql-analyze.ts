@@ -55,10 +55,10 @@ function dialectBans(sql: string, ctx: Ctx): void {
       `${ban.kind} is not in the shared SQLite and Postgres subset. Fix: use the portable spelling, or move this statement into an engine-boundary file.`
     );
   }
-  if (/\bon\s+conflict\s+do\b/i.test(sql) && !/\bon\s+conflict\s*\(/i.test(sql))
+  if (/\bon\s+conflict\s+do\s+update\b/i.test(sql))
     ctx.report.add(
       'sql-unsupported',
-      'ON CONFLICT without a column list infers a different target on SQLite and Postgres. Fix: write ON CONFLICT (id) or the real unique columns.'
+      'ON CONFLICT DO UPDATE without a column list is rejected by Postgres. Fix: write ON CONFLICT (id) or the real unique columns.'
     );
 }
 

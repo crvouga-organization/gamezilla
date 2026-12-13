@@ -9,7 +9,7 @@ import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
 import {
   matchRoomAdmits,
   spaceRoomAdmits,
-} from '@libs/permissions-shared-ts/space-roles';
+} from '@libs/permissions-shared-ts/resource-roles';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';

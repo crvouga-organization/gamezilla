@@ -199,6 +199,7 @@ function candidatePoolCtes(viewerId: string) {
         AND NOT EXISTS (
           SELECT 1 FROM excluded_users AS eu WHERE eu.user_id = p.id
         )
+      ORDER BY p.id
       LIMIT 60
     )
   `;

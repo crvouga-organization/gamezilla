@@ -10,9 +10,10 @@ import {
   type AppLimit,
   type AppPolicyKey,
   type AppRole,
+  PERMISSION,
   ROLE,
+  type SpacePresenceRole,
 } from './permission-catalog';
-import { resolveSpaceRoles } from './space-roles';
 
 export const PROFILE_SECTIONS = [
   'profile',
@@ -24,6 +25,25 @@ export const PROFILE_SECTIONS = [
 ] as const;
 
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+
+export function resolveSpaceRoles(
+  role: SpacePresenceRole | null
+): readonly AppRole[] {
+  if (role === 'host') return [ROLE.spaceHost];
+  if (role === 'guest') return [ROLE.spaceMember];
+  return [];
+}
+
+export function spaceRoomAdmits(grants: readonly string[]): boolean {
+  return (
+    grants.includes(PERMISSION.spacesParticipate) ||
+    grants.includes(PERMISSION.spacesJoin)
+  );
+}
+
+export function matchRoomAdmits(grants: readonly string[]): boolean {
+  return grants.includes(PERMISSION.gameMultiplayerWatch);
+}
 
 function heldBy(actorId: string, id: string | undefined): boolean {
   return actorId.length > 0 && id === actorId;

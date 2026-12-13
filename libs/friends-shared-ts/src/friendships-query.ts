@@ -7,21 +7,19 @@ export const friendships = defineQuery({
     const actor = ctx.env.actorId;
     const rows = await ctx.db.query(sql`
       WITH friendship_rows AS (
-        SELECT id, user_low, user_high, created_at, source_request_id, deleted_at
+        SELECT id, user_low, user_high, created_at, source_request_id, deleted_at,
+          user_high AS peer_id
         FROM friends_friendships
         WHERE user_low = ${actor}
         UNION
-        SELECT id, user_low, user_high, created_at, source_request_id, deleted_at
+        SELECT id, user_low, user_high, created_at, source_request_id, deleted_at,
+          user_low AS peer_id
         FROM friends_friendships
         WHERE user_high = ${actor}
       ), peer_ids AS (
-        SELECT user_high AS id
+        SELECT DISTINCT peer_id AS id
         FROM friendship_rows
-        WHERE user_low = ${actor} AND user_high <> '' AND user_high <> ${actor}
-        UNION
-        SELECT user_low AS id
-        FROM friendship_rows
-        WHERE user_high = ${actor} AND user_low <> '' AND user_low <> ${actor}
+        WHERE peer_id <> '' AND peer_id <> ${actor}
       ), peer_profiles AS (
         SELECT p.id, p.created_at, p.username, p.username_norm, p.avatar_config,
           p.username_changed_at, p.account_kind, p.deleted_at

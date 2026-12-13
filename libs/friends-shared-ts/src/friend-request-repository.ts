@@ -81,6 +81,7 @@ export class FriendRequestRepository {
       WHERE from_user_id = ${fromUserId}
         AND to_user_id = ${toUserId}
         AND status = 'pending'
+      ORDER BY id
       LIMIT 1
     `);
     const row = rows[0];
@@ -120,7 +121,7 @@ export class FriendRequestRepository {
       WHERE from_user_id = ${fromUserId}
         AND to_user_id = ${toUserId}
         AND status = 'declined'
-      ORDER BY updated_at DESC
+      ORDER BY updated_at DESC, id DESC
       LIMIT 1
     `);
     const row = rows[0];
