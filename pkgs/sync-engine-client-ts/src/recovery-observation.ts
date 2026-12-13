@@ -205,12 +205,12 @@ function recoveryState(scopes: readonly string[]): Recovery {
 
 function readBacklogRows(db: SqlClient, clientId: string) {
   return db.query(sql<{ id: string; bytes: number }>`
-    SELECT id, 6 * (LENGTH(CAST(args AS BLOB)) + LENGTH(CAST(name AS BLOB))
-      + LENGTH(CAST(id AS BLOB)) + LENGTH(CAST(client_id AS BLOB)))
+    SELECT id, 6 * (LENGTH(CAST(args AS TEXT)) + LENGTH(CAST(name AS TEXT))
+      + LENGTH(CAST(id AS TEXT)) + LENGTH(CAST(client_id AS TEXT)))
       + 1024 AS bytes
     FROM sync_engine_mutations
     WHERE deleted_at IS NULL AND client_id = ${clientId}
-    ORDER BY seq ASC LIMIT 101
+    ORDER BY seq ASC, id ASC LIMIT 101
   `);
 }
 

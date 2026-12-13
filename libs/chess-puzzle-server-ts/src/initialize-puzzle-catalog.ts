@@ -47,7 +47,7 @@ export class InitializePuzzleCatalog {
 
   async #loadOnce(): Promise<PuzzleIngestSummary | null> {
     const [activeOrDeletedPuzzle] = await this.db.query(sql<{ id: string }>`
-      SELECT id FROM chess_puzzles LIMIT 1
+      SELECT id FROM chess_puzzles ORDER BY id ASC LIMIT 1
     `);
     if (activeOrDeletedPuzzle !== undefined) return null;
 

@@ -89,6 +89,7 @@ function useFlaggedHosted(): Read<boolean> {
       AND (stopped_at IS NULL AND ended_at IS NULL)
       AND deleted_at IS NULL
       AND (host_member_id = ${myId()} OR host_account_id = ${myId()})
+    ORDER BY id ASC
     LIMIT 1
   `
   );

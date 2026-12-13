@@ -159,7 +159,7 @@ export async function describeMatchedGame(
       FROM chess_multiplayer_games AS g
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       WHERE p.owner_id = ${owner} AND g.deleted_at IS NULL
-      ORDER BY g.clock_at_ms DESC LIMIT 1
+      ORDER BY g.clock_at_ms DESC, g.id ASC, p.id ASC LIMIT 1
     `);
     if (game === undefined) return `${screen}; no matched game on the server`;
     const since =

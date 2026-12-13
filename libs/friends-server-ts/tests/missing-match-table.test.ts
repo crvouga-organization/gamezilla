@@ -13,7 +13,7 @@ import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import {
   type ComputedResult,
@@ -51,7 +51,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return new Sql<Record<string, unknown>>(statement.strings, statement.values);
+  return retypeSql<Record<string, unknown>>(statement);
 }
 
 function ctx(db: SqlClient, actorId: string): QueryCtx {
@@ -114,7 +114,7 @@ test('rowsOrEmpty rethrows an error that is not a missing relation', async () =>
   await expect(
     rowsOrEmpty(
       ctx(db, 'alice').db,
-      sql`SELECT * FROM friends_friendships WHERE`
+      sql(['SELECT * FROM friends_friendships WHERE'])
     )
   ).rejects.toThrow();
 });

@@ -280,7 +280,7 @@ async function recordOutcome(
   }
   await tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
-      id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, at, activity_order
+      id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
     ) VALUES (
       ${id}, ${args.ownerId}, ${args.puzzleId}, ${puzzleRating},
       ${args.outcome}, ${args.solveIdx}, ${at}, ${await nextPuzzleInteractionActivity(tx, args.ownerId)}
@@ -298,7 +298,7 @@ async function insertRatingEvent(
     INSERT INTO chess_puzzle_rating_events (
       id, owner_id, puzzle_id, puzzle_rating, outcome, score_permille,
       rating_before, rating_after, rating_deviation_before,
-      rating_deviation_after, volatility_micros_after, at
+      rating_deviation_after, volatility_micros_after, "at"
     )
     VALUES (
       ${puzzleRatingEventId(args.ownerId, args.puzzleId)},

@@ -271,7 +271,7 @@ async function seedPoolCutoff(db: SqlClient): Promise<void> {
   ];
   await db.run(sql`
     INSERT INTO chess_puzzles (id, rating, popularity, nb_plays)
-    VALUES ${bulk([...ranked, ...unranked])}
+    VALUES ${bulk([...ranked, ...unranked].map((row) => [row[0], row[1], row[2], row[3]]))}
   `);
 }
 
@@ -354,7 +354,7 @@ async function seedProgressLine(
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`${OWNER}|${puzzleId}|moved|${String(index)}`}, ${OWNER},
         ${puzzleId}, ${1500}, ${'moved'}, ${index * 2 + 1}, ${uci},

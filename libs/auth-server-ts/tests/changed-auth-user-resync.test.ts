@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { ChangedAuthUserResync } from '@libs/auth-server-ts/changed-auth-user-resync';
 import { ownAccountDevices } from '@libs/auth-shared-ts/own-account-devices-query';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import {
   authServerListing,
@@ -13,7 +13,7 @@ import {
 } from './changed-auth-user-fixture';
 
 function rowQuery(query: Sql<unknown>): Sql<QueryRow> {
-  return new Sql<QueryRow>([...query.strings], [...query.values]);
+  return retypeSql<QueryRow>(query);
 }
 
 describe('a device signed out of an account is signed into it nowhere', () => {

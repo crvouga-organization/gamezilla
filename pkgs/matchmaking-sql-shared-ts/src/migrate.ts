@@ -153,7 +153,7 @@ async function recordSchemaFingerprint(
   if (currentFp === fp) return;
   if (currentFp !== null) {
     const active = await sqlClient.query(sql<{ id: string }>`
-      SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL LIMIT 1`);
+      SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL ORDER BY id ASC LIMIT 1`);
     if (active.length > 0) throw new MatchmakingSchemaDriftError(fp, currentFp);
   }
   await upsertSchemaFingerprint(sqlClient, fp, nowMs);

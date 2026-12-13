@@ -44,6 +44,7 @@ export async function accountIdOf(
     WHERE a.provider = 'idp'
       AND u.email = ${actorEmail(s, actorId)}
       AND a.deleted_at IS NULL
+    ORDER BY a.id ASC, u.id ASC
     LIMIT 1`);
   return rows[0]?.user_id ?? null;
 }
@@ -99,7 +100,7 @@ export async function localAccountIdOf(
   const rows = await local.query(sql<{ readonly user_id: string }>`
     SELECT user_id FROM auth_external_accounts
     WHERE provider = 'idp' AND deleted_at IS NULL
-    ORDER BY updated_at DESC
+    ORDER BY updated_at DESC, id ASC
     LIMIT 1`);
   return rows[0]?.user_id ?? null;
 }
@@ -125,6 +126,7 @@ export async function signedInAccountOf(
     WHERE se.token_hash = ${hashAuthSecret(HARNESS_AUTH_SECRET, token)}
       AND a.provider = 'idp'
       AND a.deleted_at IS NULL
+    ORDER BY se.id ASC, a.id ASC
     LIMIT 1`);
   const row = rows[0];
   if (row === undefined) return null;

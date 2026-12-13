@@ -7,11 +7,8 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
-import sql, { bulk, raw } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  mapSqlPerTable,
-  runSqlChunks,
-} from '@pkgs/sql-root-shared-ts/sql-batches';
+import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { CaseInput, Person } from './people';
 import {
@@ -66,26 +63,43 @@ async function insertMemberships(
 ): Promise<void> {
   const accountId = identityFor(args.person).accountId;
   const rows = membershipRowsFor(args.person, args.nowMs);
-  const values = rows.map((row, index) => [
-    `membership-${String(index)}`,
-    accountId,
-    'conformance',
-    `subscription-${String(index)}`,
-    'subscription_monthly',
-    row.status,
-    row.current_period_end,
-    row.cancel_at_period_end,
-    SEEDED_AT,
-    SEEDED_AT,
-    null,
-  ]);
+  const values = rows.map(
+    (row, index) =>
+      [
+        `membership-${String(index)}`,
+        accountId,
+        'conformance',
+        `subscription-${String(index)}`,
+        'subscription_monthly',
+        row.status,
+        row.current_period_end,
+        row.cancel_at_period_end,
+        SEEDED_AT,
+        SEEDED_AT,
+        null,
+      ] as const
+  );
   await runSqlChunks(values, 50, async (chunk) => {
     await db.run(sql`
       INSERT INTO billing_subscriptions (
         id, account_id, provider, provider_subscription_id, price_key,
         status, current_period_end, cancel_at_period_end,
         created_at, updated_at, deleted_at
-      ) VALUES ${bulk(chunk)}
+      ) VALUES ${bulk(
+        chunk.map((row) => [
+          row[0],
+          row[1],
+          row[2],
+          row[3],
+          row[4],
+          row[5],
+          row[6],
+          row[7],
+          row[8],
+          row[9],
+          row[10],
+        ])
+      )}
     `);
   });
 }
@@ -131,25 +145,4 @@ export function mutationEnvFor(person: Person, nowMs: number): MutationEnv {
     createId: mintConformanceId,
     contentRules: shippedModerationRules().at(nowMs),
   };
-}
-
-export async function storedRows(
-  db: SqlClient,
-  tables: readonly TableDef[]
-): Promise<string> {
-  const out: Record<string, unknown> = {};
-  const entries = await mapSqlPerTable(
-    uniqueTables(tables),
-    async ({ name }) =>
-      [
-        name,
-        await db.query(
-          sql<
-            Record<string, unknown>
-          >`SELECT * FROM ${raw(`"${name}"`)} ORDER BY id`
-        ),
-      ] as const
-  );
-  for (const [name, rows] of entries) out[name] = rows;
-  return JSON.stringify(out);
 }

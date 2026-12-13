@@ -41,12 +41,14 @@ async function seedCutoff(db: SqlClient): Promise<void> {
     (_, index) => [`dated-${String(index).padStart(4, '0')}`, OWNER, SEEN_AT]
   );
   await db.run(sql`
-    INSERT INTO chess_puzzle_rating_events (id, owner_id, at)
-    VALUES ${bulk([
-      ...dated,
-      ['missing-at-a', OWNER, null],
-      ['missing-at-b', OWNER, null],
-    ])}
+    INSERT INTO chess_puzzle_rating_events (id, owner_id, "at")
+    VALUES ${bulk(
+      [
+        ...dated,
+        ['missing-at-a', OWNER, null],
+        ['missing-at-b', OWNER, null],
+      ].map((row) => [row[0], row[1], row[2]])
+    )}
   `);
 }
 

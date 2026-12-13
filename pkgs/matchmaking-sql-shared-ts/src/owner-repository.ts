@@ -42,7 +42,7 @@ export async function lockOwners(
   owners: readonly string[],
   iso: string
 ): Promise<void> {
-  const unique = [...new Set(owners)].sort();
+  const unique: readonly string[] = [...new Set(owners)].sort();
   if (unique.length === 0) return;
   if (unique.length === 1) {
     await lockOwner(tx, present(unique[0], 'unique[0]'), iso);
@@ -51,14 +51,15 @@ export async function lockOwners(
   const existing = await tx.query(sql<{ readonly id: string }>`
     SELECT id FROM matchmaking_owners WHERE id IN (${join(unique)})`);
   const found = new Set(existing.map((row) => row.id));
-  const missing = unique.filter((id) => !found.has(id));
+  const missing: readonly string[] = unique.filter((id) => !found.has(id));
   if (missing.length === 0) return;
-  const values = missing.map(
-    (id) => sql`(${id}, ${null}, ${true}, ${iso}, ${iso}, ${null})`
-  );
   await tx.query(sql<{ readonly id: string }>`
     INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
-    VALUES ${join(values)}
+    VALUES ${join(
+      missing.map(
+        (id) => sql`(${id}, ${null}, ${true}, ${iso}, ${iso}, ${null})`
+      )
+    )}
     ON CONFLICT (id) DO NOTHING
     RETURNING id`);
 }
@@ -154,7 +155,7 @@ export async function changeAvailabilities(
     readonly nowMs: number;
   }
 ): Promise<void> {
-  const owners = [...new Set(args.ownerIds)].sort();
+  const owners: readonly string[] = [...new Set(args.ownerIds)].sort();
   if (owners.length === 0) return;
   const iso = new Date(args.nowMs).toISOString();
   await lockOwners(tx, owners, iso);
