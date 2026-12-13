@@ -255,7 +255,7 @@
       "cache": false
     },
     "dev": {
-      "dependsOn": ["dev:prepare", "//#task:i18n:compile"],
+      "dependsOn": ["dev:prepare"],
       "with": [
         "dev:postgres",
         "dev:s3",
