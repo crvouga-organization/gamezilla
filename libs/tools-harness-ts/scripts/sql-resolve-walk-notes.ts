@@ -62,6 +62,20 @@ export function noteTail(frame: WalkFrame, session: Session): void {
   noteConstructor(frame, session);
   noteTemplate(frame, session);
   noteRawCall(frame, session);
+  noteSqlCall(frame, session);
+}
+
+function noteSqlCall(frame: WalkFrame, session: Session): void {
+  if (!ts.isCallExpression(frame.node)) return;
+  if (tagKind(frame.node.expression, frame.env) !== 'sql') return;
+  if (isFixtureSqlPath(frame.path)) return;
+  session.issues.push(
+    makeIssue(
+      { path: frame.path, source: frame.source, node: frame.node },
+      'sql-call',
+      'calls sql() instead of a tagged template. Use the sql tag so the statement is checked.'
+    )
+  );
 }
 
 function noteConstructor(frame: WalkFrame, session: Session): void {

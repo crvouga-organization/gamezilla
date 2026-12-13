@@ -235,6 +235,17 @@ test('a re-export of the sql tag is still checked', () => {
   expect(found.join('\n')).toContain('sql-unknown-column');
 });
 
+test('a sql() call is rejected outside fixtures and allowed in a test probe', () => {
+  const text = `${SQL_IMPORT}declare const name: string;\nexport const q = sql(['SELECT id FROM books WHERE ' + name]);\n`;
+  expect(rules(text)).toContain('sql-call');
+  expect(
+    rules(text, catalog(), 'libs/example-shared-ts/tests/probe.test.ts')
+  ).not.toContain('sql-call');
+  expect(
+    rules(`${SQL_IMPORT}export const q = sql\`SELECT id FROM books\`;\n`)
+  ).not.toContain('sql-call');
+});
+
 test('string execution and raw execution are rejected outside the engine boundary', () => {
   const found = rules(
     `${SQL_IMPORT}declare const db: { query: (value: unknown) => void; run: (value: unknown) => void };\ndb.query('SELECT id FROM books');\ndb.run(raw('SELECT id FROM books'));\n`
