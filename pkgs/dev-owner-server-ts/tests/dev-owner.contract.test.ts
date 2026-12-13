@@ -26,6 +26,38 @@ async function until(check: () => boolean) {
 }
 const rootDir = () => realpathSync(mkdtempSync(join(tmpdir(), 'dev-owner-')));
 
+test('startup cleanup preserves an independent verifier using a checkout path', async () => {
+  const root = rootDir();
+  const verifier = spawn(
+    'node',
+    ['-e', 'process.stdin.resume()', join(root, 'model.cfg')],
+    {
+      env: { ...process.env, DEV_OWNER_ROOT: '', DEV_OWNER_BOOT: '' },
+      stdio: ['pipe', 'ignore', 'ignore'],
+    }
+  );
+  const exited = new Promise((resolve) => verifier.once('exit', resolve));
+  try {
+    await new Promise<void>((resolve, reject) => {
+      verifier.once('spawn', resolve);
+      verifier.once('error', reject);
+    });
+    expect(
+      processSnapshot().some(
+        (row) => row.pid === verifier.pid && row.command.includes(root)
+      )
+    ).toBe(true);
+    await gcDevOwner(root);
+    expect(processSnapshot().some((row) => row.pid === verifier.pid)).toBe(
+      true
+    );
+  } finally {
+    verifier.stdin.end();
+    if (verifier.pid !== undefined) await exited;
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
 // regression: dev-owner-orphan-sessions
 test('gc reaps SIGTERM-resistant child and grandchild sessions after SIGKILL, preserving checkout B', async () => {
   const a = rootDir();

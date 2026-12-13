@@ -167,6 +167,10 @@ jobs:
         with:
           tools: bun node conftest opentofu
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - name: Compare SQL emulators with disposable PostgreSQL
+        if: matrix.shard == 1
+        timeout-minutes: 2
+        run: bash pkgs/sql-client-contract-harness-ts/verify-postgres.sh
       - name: verify-nightly:random
         timeout-minutes: 40
         env:

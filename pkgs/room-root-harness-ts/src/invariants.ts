@@ -2,17 +2,19 @@ import type { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/
 import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
 import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
 import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import { canonicalRoomJson } from '@pkgs/room-root-shared-ts/hash-room-state';
 import type { TigerInvariant } from '@pkgs/room-root-shared-ts/tiger-invariants';
 import type {
+  LogEntry,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import { foldServerDomainState, serverDomainHash } from './wait-for-idle';
+import { foldLog } from './wait-for-idle';
 
 export type RoomInvariantViolation = {
-  readonly invariant: TigerInvariant | string;
+  readonly invariant: TigerInvariant;
   readonly detail: string;
 };
 
@@ -26,43 +28,38 @@ export type RoomClientInvariantSlot = {
   readonly crashed: boolean;
 };
 
-export async function checkLogSeqContiguity(
-  storage: InMemoryRoomStorage,
-  topic: string
-): Promise<RoomInvariantViolation | null> {
-  const entries = await storage.loadEventsAfter(topic, 0);
-  let expect = 1;
-  for (const e of entries) {
-    if (e.seq !== expect) {
+function checkLog(entries: readonly LogEntry[]): RoomInvariantViolation | null {
+  let expected = 1;
+  for (const entry of entries) {
+    if (entry.seq !== expected)
       return {
         invariant: 'log-seq-contiguity',
-        detail: `expect ${String(expect)} got ${String(e.seq)}`,
+        detail: `expect ${expected} got ${entry.seq}`,
       };
-    }
-    expect += 1;
+    expected += 1;
   }
   return null;
 }
 
-export async function checkCommandIdDedupStable(
+function checkDedup(
   storage: InMemoryRoomStorage,
-  topic: string
-): Promise<RoomInvariantViolation | null> {
-  const snap = storage.exportTopic(topic);
-  if (snap === null || snap.dedup === undefined) return null;
-  const bySeq = new Map(
-    (await storage.loadEventsAfter(topic, 0)).map((e) => [e.seq, e])
-  );
-  for (const [commandId, outcome] of Object.entries(snap.dedup)) {
+  topic: string,
+  entries: readonly LogEntry[]
+): RoomInvariantViolation | null {
+  const dedup = storage.exportTopic(topic)?.dedup;
+  if (!dedup) return null;
+  for (const [commandId, outcome] of Object.entries(dedup)) {
     if (outcome.kind !== 'committed') continue;
     for (const entry of outcome.entries) {
-      const live = bySeq.get(entry.seq);
-      if (live === undefined) {
+      const live = entries[entry.seq - 1];
+      if (
+        !live ||
+        (live !== entry && canonicalRoomJson(live) !== canonicalRoomJson(entry))
+      )
         return {
           invariant: 'command-id-dedup-stable',
-          detail: `commandId=${commandId} seq=${String(entry.seq)} missing from log`,
+          detail: `commandId=${commandId} seq=${entry.seq} ${live ? 'differs from' : 'missing from'} log`,
         };
-      }
     }
   }
   return null;
@@ -101,11 +98,11 @@ export async function checkRoomInvariants<
   readonly seed: bigint;
   readonly clients?: readonly RoomClientInvariantSlot[];
 }): Promise<RoomInvariantViolation | null> {
-  void args.seed;
-  const contig = await checkLogSeqContiguity(args.storage, args.topic);
+  const entries = await args.storage.loadEventsAfter(args.topic, 0);
+  const contig = checkLog(entries);
   if (contig !== null) return contig;
 
-  const dedup = await checkCommandIdDedupStable(args.storage, args.topic);
+  const dedup = checkDedup(args.storage, args.topic, entries);
   if (dedup !== null) return dedup;
 
   if (args.clients !== undefined) {
@@ -114,11 +111,7 @@ export async function checkRoomInvariants<
   }
 
   try {
-    const logHash = await serverDomainHash({
-      module: args.module,
-      storage: args.storage,
-      topic: args.topic,
-    });
+    const logHash = args.module.hash(foldLog(args.module, entries));
     const liveHash = args.module.hash(args.server.getCommittedState());
     if (liveHash !== logHash) {
       return {
@@ -126,11 +119,6 @@ export async function checkRoomInvariants<
         detail: `live=${liveHash} log=${logHash}`,
       };
     }
-    await foldServerDomainState({
-      module: args.module,
-      storage: args.storage,
-      topic: args.topic,
-    });
   } catch (err) {
     return {
       invariant: 'live-vs-log',

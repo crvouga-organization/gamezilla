@@ -7,7 +7,7 @@ import {
 } from '@pkgs/sync-engine-harness-ts/long-offline-model';
 import {
   divergentNodes,
-  runOnlineReference,
+  onlineConformance,
 } from '@pkgs/sync-engine-harness-ts/offline-convergence-model';
 import fc from 'fast-check';
 
@@ -18,6 +18,8 @@ const arbDevicesAndCommands = fc
   );
 
 const PROFILES: readonly FaultProfileName[] = ['reliable', 'hostile'];
+
+const verifyOnline = onlineConformance();
 
 for (const profile of PROFILES) {
   test(`devices away for days to years under a ${profile} network lose nothing and end where always-online devices end`, async () => {
@@ -34,13 +36,9 @@ for (const profile of PROFILES) {
             commands,
           });
           expect(outcome.violations).toEqual([]);
-          const reference = await runOnlineReference({
-            seed,
-            devices,
-            writes,
-          });
-          expect(reference.violations).toEqual([]);
-          expect(divergentNodes(outcome, reference)).toEqual([]);
+          const workload = { seed, devices, writes };
+          await verifyOnline(workload);
+          expect(divergentNodes(outcome, workload)).toEqual([]);
         }
       )
     );

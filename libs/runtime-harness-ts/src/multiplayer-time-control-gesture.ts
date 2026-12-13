@@ -5,7 +5,7 @@ import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 export async function openMultiplayerFind(ui: Driver): Promise<void> {
   await ui.get('multiplayer-find').wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
-    visibleOr: ['game-result-close', Handles.navBack],
+    visibleOr: ['game-result-close', 'multiplayer-game'],
   });
   if (await ui.get('multiplayer-find').isVisible()) return;
   if (await ui.get('game-result-close').isVisible())

@@ -6,15 +6,15 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { dropTables } from './drop-tables';
-import { ALWAYS_FACTORIES, openBackend } from './registry';
+import { closeSample } from './for-each-backend';
+import { CONTRACT_FACTORIES } from './registry';
 import { assertWireSafeRows, assertWireSafeRunResult } from './wire-safety';
 
 describe('int8 rows are wire-safe numbers', () => {
   // regression: sql-int8-rows-bigint
   test('int8 / INTEGER / COUNT(*) never surface as bigint', async () => {
-    for (const factory of ALWAYS_FACTORIES) {
-      const backend = await openBackend(factory);
+    for (const factory of CONTRACT_FACTORIES) {
+      const backend = await factory.open();
       const table = `int8_pin_${backend.kind.replace(/-/g, '_')}`;
       try {
         const schema = registerTables([
@@ -52,7 +52,7 @@ describe('int8 rows are wire-safe numbers', () => {
           raw(`SELECT COUNT(*) AS n FROM ${table}`)
         );
         assertWireSafeRows(counts, `${backend.name}:count`);
-        expect(Number(counts[0]?.n)).toBe(1);
+        expect(counts[0]?.n).toBe(1);
         expect(typeof counts[0]?.n).not.toBe('bigint');
 
         if (backend.dialect === 'postgres') {
@@ -64,8 +64,7 @@ describe('int8 rows are wire-safe numbers', () => {
           expect(typeof cast[0]?.n).toBe('number');
         }
       } finally {
-        await dropTables(backend.client, [table], backend.dialect);
-        await backend.close();
+        await closeSample(backend, [table]);
       }
     }
   }, 120_000);

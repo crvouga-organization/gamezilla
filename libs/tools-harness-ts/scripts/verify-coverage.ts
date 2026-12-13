@@ -8,7 +8,7 @@ import { testConcurrency } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import {
   batchArguments,
-  missingTestPackages,
+  missingTestResults,
   testBatches,
 } from './bun-test-batches';
 import type { CoverageThreshold } from './coverage-thresholds';
@@ -172,9 +172,10 @@ function checkBatchReports(
 ): string[] {
   if (!existsSync(join(coverageDir, 'lcov.info')))
     throw new Error('Missing shared coverage report in ' + coverageDir);
-  return missingTestPackages(
+  return missingTestResults(
     batch,
-    existsSync(report) ? readFileSync(report, 'utf8') : ''
+    existsSync(report) ? readFileSync(report, 'utf8') : '',
+    REPO_ROOT
   );
 }
 

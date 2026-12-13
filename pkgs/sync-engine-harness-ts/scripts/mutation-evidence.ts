@@ -1,23 +1,21 @@
-// @io-wall-ok filesystem process
+import {
+  type Mutant,
+  runMutations,
+} from '@pkgs/property-shared-ts/mutation-runner';
 
-import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-type Mutant = {
-  readonly id: string;
-  readonly file: string;
-  readonly find: string;
-  readonly replace: string;
-  readonly test: string;
-};
-
-const REPO = join(import.meta.dirname, '../../..');
-const PACKAGE = join(REPO, 'pkgs/sync-engine-harness-ts');
-
-const MUTANTS: readonly Mutant[] = [
+export const MUTANTS: readonly Mutant[] = [
+  {
+    id: 'checkpoint-monotonic-production-ids',
+    evidence: /checkpoint-monotonic-per-scope/,
+    file: 'pkgs/sync-engine-harness-ts/src/invariant-tracker.ts',
+    find: 'if (checkpoint === null || checkpoint.length === 0) continue;',
+    replace:
+      'if (checkpoint === null || checkpoint.length === 0 || isLegacyWallClockCheckpoint(checkpoint)) continue;',
+    test: 'tests/checkpoint-monotonic-scope.test.ts',
+  },
   {
     id: 'expired-credentials-wipe-queue',
+    evidence: /identity database wipe failed Cannot use a closed database/,
     file: 'pkgs/sync-engine-client-ts/src/create-local-sync-engine.ts',
     find: '  if (state.options.isAuthRevoked(error)) {\n    state.revokePromise',
     replace:
@@ -26,13 +24,23 @@ const MUTANTS: readonly Mutant[] = [
   },
   {
     id: 'duplicate-mutation-applied-again',
+    evidence: /applied [2-9]\d* times:/,
     file: 'pkgs/sync-engine-server-ts/src/replay-mutation.ts',
     find: 'return claimed.length > 0;',
     replace: 'return claimed.length >= 0;',
     test: 'tests/long-offline.property.test.ts',
   },
   {
-    id: 'offline-app-keeps-polling',
+    id: 'offline-refresh-never-settles',
+    evidence: /expect\(settled\)\.toBe\(true\)/,
+    file: 'pkgs/sync-engine-client-ts/src/subscription-runtime.ts',
+    find: 'return this.running && visible && this.foregrounded && online;',
+    replace: 'return this.running && visible && this.foregrounded;',
+    test: 'tests/offline-quiet.test.ts',
+  },
+  {
+    id: 'offline-retry-sends-queries',
+    evidence: /expect\(queriesSent\)\.toBe\(1\)/,
     file: 'pkgs/sync-engine-client-ts/src/subscription-runtime.ts',
     find: 'if (!this.lifecycle.isOnline()) return;',
     replace: '',
@@ -40,50 +48,15 @@ const MUTANTS: readonly Mutant[] = [
   },
 ];
 
-function bunTest(testFile: string): number | null {
-  return spawnSync(
-    process.execPath,
-    [
-      'test',
-      '--tsconfig-override',
-      '../../tsconfig.json',
-      '--conditions=browser',
-      '--conditions=development',
-      '--preload',
-      '@pkgs/bun-test-solid-client-ts/preload',
-      testFile,
-    ],
-    { cwd: PACKAGE, timeout: 600_000, stdio: 'ignore' }
-  ).status;
-}
-
-function survivors(): string[] {
-  const survived: string[] = [];
-  for (const mutant of MUTANTS) {
-    const path = join(REPO, mutant.file);
-    const original = readFileSync(path, 'utf8');
-    if (!original.includes(mutant.find)) {
-      survived.push(`${mutant.id}: the mutation site moved; update the script`);
-      continue;
-    }
-    try {
-      writeFileSync(path, original.replace(mutant.find, mutant.replace));
-      if (bunTest(mutant.test) === 0) {
-        survived.push(`${mutant.id}: ${mutant.test} still passes`);
-      }
-    } finally {
-      writeFileSync(path, original);
-    }
-  }
-  return survived;
-}
-
-const survived = survivors();
-for (const mutant of MUTANTS) {
-  const alive = survived.some((line) => line.startsWith(`${mutant.id}:`));
-  process.stdout.write(`${alive ? 'SURVIVED' : 'killed  '} ${mutant.id}\n`);
-}
-if (survived.length > 0) {
-  console.error(survived.join('\n'));
-  process.exitCode = 1;
-}
+runMutations({
+  entry: import.meta,
+  mutants: MUTANTS,
+  flags: [
+    '--tsconfig-override',
+    '../../tsconfig.json',
+    '--conditions=browser',
+    '--conditions=development',
+    '--preload',
+    '@pkgs/bun-test-solid-client-ts/preload',
+  ],
+});

@@ -53,9 +53,10 @@ function checkMonotonicAdvance(args: {
 }
 
 export async function checkPushSeqMonotonicPerTopic(
-  db: SqlClient
+  db: SqlClient,
+  owner: SqlClient = db
 ): Promise<InvariantViolation | null> {
-  const state = trackerFor(db);
+  const state = trackerFor(owner);
   const rows = await db.query(sql<{
     topic: string;
     last_push_seq: string;
@@ -70,9 +71,7 @@ export async function checkPushSeqMonotonicPerTopic(
         detail: `legacy push seq topic=${row.topic}`,
       };
     }
-    try {
-      BigInt(row.last_push_seq);
-    } catch {
+    if (!/^\d+$/.test(row.last_push_seq)) {
       return {
         invariant: 'push-seq-monotonic-per-topic',
         detail: `invalid push seq topic=${row.topic}`,
@@ -91,9 +90,10 @@ export async function checkPushSeqMonotonicPerTopic(
 }
 
 export async function checkCheckpointMonotonicPerScope(
-  db: SqlClient
+  db: SqlClient,
+  owner: SqlClient = db
 ): Promise<InvariantViolation | null> {
-  const state = trackerFor(db);
+  const state = trackerFor(owner);
   const rows = await db.query(sql<{
     scope_hash: string;
     last_checkpoint: string | null;

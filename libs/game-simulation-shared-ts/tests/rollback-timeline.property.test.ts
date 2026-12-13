@@ -3,6 +3,7 @@ import {
   type RollbackOptions,
   RollbackTimeline,
 } from '@libs/game-simulation-shared-ts/rollback-timeline';
+import { SimulationCommandOutbox } from '@libs/game-simulation-shared-ts/simulation-command-outbox';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type {
   SimulationInput,
@@ -15,7 +16,7 @@ const OPTIONS: RollbackOptions = {
   tickRate: 60,
   seed: 'rollback',
   maxRollbackTicks: 12,
-  maxPendingInputs: 64,
+  maxPendingInputs: 3,
 };
 
 const step: SimulationStep<number, number> = (state, inputs, context) => {
@@ -80,51 +81,83 @@ type Operation = typeof operation extends fc.Arbitrary<infer T> ? T : never;
 
 type Model = {
   readonly timeline: RollbackTimeline<number, number>;
+  base: number;
+  head: number;
   readonly accepted: Map<string, SimulationInput<number>>;
 };
 
-function rebase(model: Model, tick: number): void {
-  const states = replay(model.accepted, tick);
-  const acknowledged: Record<string, number> = {};
+function settled(model: Model): Record<string, number> {
+  const result: Record<string, number> = {};
   for (const input of model.accepted.values())
-    if (input.tick <= tick)
-      acknowledged[input.playerId] = Math.max(
-        acknowledged[input.playerId] ?? 0,
+    if (input.tick <= model.base)
+      result[input.playerId] = Math.max(
+        result[input.playerId] ?? 0,
         input.sequence
       );
-  model.timeline.rebase({ tick, state: states[tick] ?? 0, acknowledged });
-  const kept = new Set(
-    model.timeline
-      .pending()
-      .map((input) => `${input.playerId}:${input.sequence}`)
-  );
+  return result;
+}
+
+function pending(model: Model) {
+  return [...model.accepted.values()].filter((i) => i.tick > model.base);
+}
+
+function rebase(model: Model, tick: number): void {
+  const states = replay(model.accepted, tick);
+  model.base = tick;
+  model.head = tick;
+  const acknowledged = settled(model);
   for (const [key, input] of model.accepted)
-    if (input.tick > tick && !kept.has(key)) model.accepted.delete(key);
+    if (
+      input.tick > tick &&
+      input.sequence <= (acknowledged[input.playerId] ?? 0)
+    )
+      model.accepted.delete(key);
+  model.timeline.rebase({ tick, state: states[tick] ?? 0, acknowledged });
+}
+
+function admission(model: Model, input: SimulationInput<number>, key: string) {
+  if (input.tick < 1) return 'invalid';
+  if (
+    input.tick <= model.base ||
+    input.sequence <= (settled(model)[input.playerId] ?? 0)
+  )
+    return 'confirmed';
+  if (input.tick - model.base > OPTIONS.maxRollbackTicks)
+    return 'beyond-window';
+  const old = model.accepted.get(key);
+  if (old) return old.tick === input.tick ? 'unchanged' : 'moved';
+  return pending(model).length === OPTIONS.maxPendingInputs
+    ? 'full'
+    : 'inserted';
 }
 
 function apply(model: Model, op: Operation): void {
-  const { timeline, accepted } = model;
+  const { timeline, accepted, base, head } = model;
   if (op.kind === 'advance') {
-    timeline.advanceTo(timeline.presentTick() + op.by);
+    model.head = Math.min(head + op.by, base + OPTIONS.maxRollbackTicks);
+    expect(timeline.advanceTo(head + op.by)).toBe(model.head);
     return;
   }
   if (op.kind === 'confirm') {
-    timeline.confirm(timeline.confirmedTick() + op.by);
+    expect(timeline.confirm(base + op.by)).toBe(op.by > 0);
+    model.base += op.by;
+    model.head = Math.max(head, model.base);
     return;
   }
   if (op.kind === 'rebase') {
-    rebase(model, timeline.confirmedTick() + op.by);
+    rebase(model, base + op.by);
     return;
   }
   const input = {
     playerId: op.playerId,
     sequence: op.sequence,
-    tick: timeline.confirmedTick() + op.offset,
+    tick: base + op.offset,
     value: op.value,
   };
-  const result = timeline.insert(input);
-  if (result === 'inserted' || result === 'moved')
-    accepted.set(`${op.playerId}:${op.sequence}`, input);
+  const key = op.playerId + ':' + String(op.sequence);
+  const expected = admission(model, input, key);
+  expect(timeline.insert(input)).toBe(expected);
+  if (expected === 'inserted' || expected === 'moved') accepted.set(key, input);
 }
 
 test('rolled-back present always equals replaying every accepted input from the start', () => {
@@ -133,12 +166,18 @@ test('rolled-back present always equals replaying every accepted input from the 
     fc.property(fc.array(operation, { maxLength: 80 }), (operations) => {
       const model: Model = {
         timeline: new RollbackTimeline({ tick: 0, state: 0 }, step, OPTIONS),
+        base: 0,
+        head: 0,
         accepted: new Map(),
       };
       for (const op of operations) {
         apply(model, op);
         const { timeline } = model;
-        const states = replay(model.accepted, timeline.presentTick());
+        expect(timeline.confirmedTick()).toBe(model.base);
+        expect(timeline.presentTick()).toBe(model.head);
+        expect(timeline.pendingCount()).toBe(pending(model).length);
+        expect(timeline.acknowledgments()).toEqual(settled(model));
+        const states = replay(model.accepted, model.head);
         expect(timeline.present()).toBe(states[timeline.presentTick()] ?? -1);
         expect(timeline.confirmed()).toBe(
           states[timeline.confirmedTick()] ?? -1
@@ -170,4 +209,34 @@ test('prediction never runs further ahead of confirmation than the window', () =
   ).toBe('beyond-window');
   expect(timeline.confirm(14)).toBe(true);
   expect(timeline.advanceTo(1000)).toBe(14 + OPTIONS.maxRollbackTicks);
+});
+
+test('a remote acknowledgment cannot overflow a live seat or consume capacity', () => {
+  const outbox = new SimulationCommandOutbox(2);
+  expect(outbox.next('white', 0)).toBe(1);
+  expect(outbox.next('white', Number.MAX_SAFE_INTEGER)).toBeNull();
+  expect(outbox.next('white', 0)).toBe(2);
+  expect(outbox.next('white', 0)).toBeNull();
+  expect(outbox.next('black', 0)).toBe(1);
+  outbox.acknowledge({ white: 1 }, undefined);
+  outbox.acknowledge({ white: 0 }, undefined);
+  expect(outbox.outstanding()).toBe(2);
+  expect(outbox.next('white', 0)).toBe(3);
+  outbox.acknowledge({}, 2);
+  expect(outbox.outstanding()).toBe(0);
+  expect(outbox.next('white', undefined)).toBe(4);
+});
+
+test('the final representable simulation tick can be advanced and committed once', () => {
+  const tick = Number.MAX_SAFE_INTEGER;
+  const timeline = new RollbackTimeline(
+    { tick: tick - 2, state: 0 },
+    (n) => n + 1,
+    OPTIONS
+  );
+  expect(timeline.advanceTo(tick)).toBe(tick);
+  expect(timeline.present()).toBe(2);
+  expect(timeline.confirm(tick)).toBe(true);
+  expect(timeline.advanceTo(tick)).toBe(tick);
+  expect(timeline.confirmed()).toBe(2);
 });

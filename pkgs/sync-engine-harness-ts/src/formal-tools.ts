@@ -1,14 +1,62 @@
 // @io-wall-ok process filesystem environment timers
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { delimiter, join } from 'node:path';
+
+import { z } from 'zod';
 
 const FORMAL_DIR = join(import.meta.dirname, '../formal');
 const LEAN_DIR = join(FORMAL_DIR, 'lean');
 const TLA_DIR = join(FORMAL_DIR, 'tla');
 const CACHE_DIR = join(import.meta.dirname, '../.cache/tlc');
+
+const tlcCheck = z
+  .object({
+    id: z.string().min(1),
+    config: z.string().min(1),
+    kind: z.enum(['safety', 'liveness', 'mutant']),
+    properties: z.array(z.string()).optional(),
+    violates: z.string().trim().min(1).optional(),
+    violationMessage: z.string().trim().min(1).optional(),
+    expect: z.enum(['pass', 'violation']),
+  })
+  .refine(
+    (check) =>
+      check.expect === 'pass' ||
+      (check.violates !== undefined && check.violationMessage !== undefined),
+    'Expected violations require a property and a diagnostic'
+  );
+
+const tlcManifest = z.object({
+  checks: z.array(tlcCheck).min(1),
+  nightly: z.array(tlcCheck).min(1),
+});
+
+export function readTlcManifest() {
+  return tlcManifest.parse(
+    JSON.parse(readFileSync(join(TLA_DIR, 'manifest.json'), 'utf8'))
+  );
+}
+
+export function tlcPassed(
+  check: z.output<typeof tlcCheck>,
+  run: TlcRun
+): boolean {
+  if (run.config !== check.config || run.exitCode === null) return false;
+  if (check.expect === 'pass')
+    return (
+      run.exitCode === 0 &&
+      (run.distinctStates ?? 0) > 1 &&
+      run.output.includes('Model checking completed. No error has been found.')
+    );
+  return (
+    run.exitCode !== 0 &&
+    !!check.violationMessage &&
+    run.output.includes(check.violationMessage)
+  );
+}
 
 const LEAN_VERSION = '4.36.0';
 const LEAN_BUILD_TIMEOUT_MS = 180_000;
@@ -250,7 +298,7 @@ export async function runTlcPool(
 ): Promise<readonly (TlcRun | { readonly error: string })[]> {
   const results: (TlcRun | { readonly error: string })[] = [];
   const queue = configs.map((config, index) => ({ config, index }));
-  const lanes = Math.max(1, availableParallelism() - 1);
+  const lanes = Math.min(queue.length, Math.max(1, availableParallelism() - 1));
   await Promise.all(
     Array.from({ length: lanes }, async () => {
       for (let pulled = 0; pulled < configs.length; pulled++) {

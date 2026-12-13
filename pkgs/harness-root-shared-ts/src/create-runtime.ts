@@ -37,9 +37,46 @@ function makeRuntime<Q extends Ports>(
     ): Runtime<Q & R> {
       return makeRuntime<Q & R>(async (seed) => {
         const session = await open(seed);
-        const added = await extra(session);
-        return withExtraPorts(session, added);
+        return initializeSession(session, async () =>
+          withExtraPorts(session, await extra(session))
+        );
       }, hostCaps);
     },
   };
+}
+
+export async function initializeSession<T>(
+  session: Session,
+  start: () => Promise<T>
+): Promise<T> {
+  try {
+    return await start();
+  } catch (error) {
+    try {
+      await session.dispose();
+    } catch (cleanup) {
+      throw new AggregateError(
+        [error, cleanup],
+        'Session initialization and cleanup failed',
+        { cause: error }
+      );
+    }
+    throw error;
+  }
+}
+
+export async function disposeHooks(
+  hooks: readonly (() => void | Promise<void>)[]
+): Promise<void> {
+  const errors: unknown[] = [];
+  for (const hook of hooks) {
+    try {
+      await hook();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1)
+    throw new AggregateError(errors, 'Session cleanup failed');
 }

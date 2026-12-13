@@ -1,39 +1,19 @@
-import { expect, mock, test } from 'bun:test';
-import type { AuthBridgeRefreshDeps } from '@libs/auth-client-ts/auth-bridge-refresh';
+import { expect, test } from 'bun:test';
+import {
+  AuthBridgeRefresh,
+  type AuthBridgeRefreshDeps,
+} from '@libs/auth-client-ts/auth-bridge-refresh';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SIGNED_OUT_NOTICE_KEY,
 } from '@libs/auth-shared-ts/auth-storage-keys';
+import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
 import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
+import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-
-await mock.module('./collect-device-snapshot', () => ({
-  collectDeviceSnapshot: () => ({}),
-}));
-
-const { AuthBridgeRefresh } = await import(
-  '@libs/auth-client-ts/auth-bridge-refresh'
-);
-const { SessionCapabilityStore } = await import(
-  '@libs/auth-shared-ts/session-capability'
-);
-
-class InMemorySecureStorage implements SecureStorage {
-  private readonly map = new Map<string, string>();
-  async getItem(key: string): Promise<string | null> {
-    return this.map.get(key) ?? null;
-  }
-  async setItem(key: string, value: string): Promise<void> {
-    this.map.set(key, value);
-  }
-  async deleteItem(key: string): Promise<void> {
-    this.map.delete(key);
-  }
-}
 
 const syncTimers: Timers = {
   setTimeout: (fn) => {
@@ -82,7 +62,7 @@ function makeDeps(
 
 test('AuthBridgeRefresh unauthorized recovery: 401 refresh clears dead token and binds anon account id', async () => {
   const calls: string[] = [];
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const deps = makeDeps(store, async (input) => {
     const url = String(input);
     calls.push(url);
@@ -120,7 +100,7 @@ test('AuthBridgeRefresh unauthorized recovery: 401 refresh clears dead token and
 
 test('AuthBridgeRefresh unauthorized recovery: non-auth refresh failure keeps local token and skips anon ensure', async () => {
   const calls: string[] = [];
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const deps = makeDeps(store, async (input) => {
     const url = String(input);
     calls.push(url);
@@ -150,7 +130,7 @@ test('AuthBridgeRefresh unauthorized recovery: non-auth refresh failure keeps lo
 
 // regression: auth-refresh-boot-unavailable-logged-as-error
 test('AuthBridgeRefresh unavailable connection: a refresh while the connection is unavailable is deferred, not an error', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const deps = makeDeps(store, async () => {
     throw new HttpNetworkError('The connection is currently unavailable.');
   });
@@ -178,7 +158,7 @@ test('AuthBridgeRefresh unavailable connection: a refresh while the connection i
 
 // regression: saved-session-refresh-dropped-at-boot
 test('AuthBridgeRefresh unavailable connection: a lapsed saved session is dropped once the connection comes up after boot', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
   await new SessionCapabilityStore(store).write({
     token: 'lapsed-session',
@@ -238,7 +218,7 @@ test('AuthBridgeRefresh unavailable connection: a lapsed saved session is droppe
 
 // regression: sign-in-refresh-race
 test('AuthBridgeRefresh new sign-in: a new sign-in is not the session until its account is bound', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
   let answer: (res: Response) => void = () => undefined;
   const deps = makeDeps(store, async (input) => {
@@ -270,7 +250,7 @@ test('AuthBridgeRefresh new sign-in: a new sign-in is not the session until its 
 });
 
 test('AuthBridgeRefresh new sign-in: a sign-out while the account gets ready drops the sign-in', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
   let answer: (res: Response) => void = () => undefined;
   const deps = makeDeps(store, async (input) => {
@@ -302,7 +282,7 @@ test('AuthBridgeRefresh new sign-in: a sign-out while the account gets ready dro
 });
 
 test('AuthBridgeRefresh new sign-in: a newer sign-in during the refresh wins', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const answers: ((res: Response) => void)[] = [];
   const deps = makeDeps(store, async (input) => {
     const url = String(input);
@@ -337,7 +317,7 @@ test('AuthBridgeRefresh new sign-in: a newer sign-in during the refresh wins', a
 });
 
 test('AuthBridgeRefresh new sign-in: a lost connection holds the sign-in until it is back', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   let online = false;
   let attempts = 0;
   const reconnect: { resume: (() => void) | null } = { resume: null };
@@ -377,7 +357,7 @@ test('AuthBridgeRefresh new sign-in: a lost connection holds the sign-in until i
 });
 
 test('AuthBridgeRefresh local-first account bind: network failure still binds a minted local account id', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const deps = makeDeps(store, async () => {
     throw new Error('Failed to fetch');
   });
@@ -388,7 +368,7 @@ test('AuthBridgeRefresh local-first account bind: network failure still binds a 
 });
 
 test('AuthBridgeRefresh local-first account bind: existing local id is kept when ensure returns a different user', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
   const deps = makeDeps(store, async (input) => {
     const url = String(input);
@@ -408,7 +388,7 @@ test('AuthBridgeRefresh local-first account bind: existing local id is kept when
 });
 
 test('AuthBridgeRefresh local-first account bind: first bind adopts server id when ensure returns a different user', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   const deps = makeDeps(store, async (input) => {
     const url = String(input);
     if (url.includes('/identity/anon/ensure')) {
@@ -427,7 +407,7 @@ test('AuthBridgeRefresh local-first account bind: first bind adopts server id wh
 });
 
 test('AuthBridgeRefresh waits for origin availability: network failure retries after availability, not after 3 delays', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   let available = false;
   let release: () => void = () => undefined;
   let gate = new Promise<void>((resolve) => {

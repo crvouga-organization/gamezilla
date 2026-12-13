@@ -10,7 +10,14 @@ import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/ro
 import type { RoomArgs } from './args';
 import { createRoomHarnessRuntime } from './create-room-harness';
 import type { RoomHarness } from './harness';
-import { invariants, staysInSync } from './observations';
+import {
+  connected,
+  crashedIds,
+  heldClients,
+  invariants,
+  serverCrashed,
+  staysInSync,
+} from './observations';
 import {
   domainAction,
   LIBRARY_ACTIONS,
@@ -80,11 +87,18 @@ export const ROOM_LIBRARY_PROPERTIES: readonly CatalogProperty<RoomHarness>[] =
   [invariants, staysInSync];
 
 export function roomSystemCatalog(app: RoomApp): {
+  readonly observe: (s: RoomHarness) => Record<string, unknown>;
   readonly runtimes: readonly [typeof ROOM_VIRTUAL_RUNTIME];
   readonly actions: CatalogAction<RoomHarness>[];
   readonly properties: readonly CatalogProperty<RoomHarness>[];
 } {
   return {
+    observe: (s) => ({
+      connected: connected(s),
+      crashed: crashedIds(s),
+      held: heldClients(s),
+      serverDown: serverCrashed(s),
+    }),
     runtimes: [ROOM_VIRTUAL_RUNTIME],
     actions: roomLibraryActions(app),
     properties: ROOM_LIBRARY_PROPERTIES,

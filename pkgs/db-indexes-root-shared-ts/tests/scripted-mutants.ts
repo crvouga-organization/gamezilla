@@ -1,62 +1,34 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { isOwnedName } from '@pkgs/db-indexes-root-shared-ts/naming';
+import {
+  type Mutant,
+  runMutations,
+} from '@pkgs/property-shared-ts/mutation-runner';
 
-type PlanAction = {
-  readonly kind: string;
-  readonly name: string;
-};
+const plan = 'pkgs/db-indexes-root-shared-ts/src/plan.ts';
+const mutants: readonly Mutant[] = [
+  {
+    id: 'unique-imposter',
+    file: plan,
+    find: 'if (ix.isUnique || ix.isPrimary) names.add(ix.name);',
+    replace: 'if (ix.isPrimary) names.add(ix.name);',
+    test: 'tests/bug-unique-imposter.test.ts',
+    evidence: /\(fail\).*planIndexes skips unique owned-named imposter/,
+  },
+  {
+    id: 'ignore-usage-during-retirement',
+    file: plan,
+    find: "if (row.scans > recorded) return 'used';",
+    replace: "if (row.scans > recorded) return 'unchanged';",
+    test: 'tests/index-used-during-retirement.test.ts',
+    evidence: /\(fail\).*a use observed while retiring cancels the drop/,
+  },
+  {
+    id: 'ignore-stats-reset',
+    file: plan,
+    find: 'recorded === null || (meta.usageEpoch ?? null) !== row.epoch',
+    replace: 'recorded === null',
+    test: 'tests/stats-reset-retirement.test.ts',
+    evidence: /\(fail\).*a reset that returns the counter to its baseline/,
+  },
+];
 
-function checkI1(actions: readonly PlanAction[]): boolean {
-  for (const a of actions) {
-    if (!isOwnedName(a.name)) return false;
-    if (a.name.startsWith('ix_') || a.name.startsWith('ux_')) return false;
-  }
-  return true;
-}
-
-function checkI3(args: {
-  readonly elapsed: number;
-  readonly windowMs: number;
-  readonly usageUnchanged: boolean;
-}): boolean {
-  return args.elapsed >= args.windowMs && args.usageUnchanged;
-}
-
-function mutantI1Disabled(_actions: readonly PlanAction[]): boolean {
-  return true;
-}
-
-function mutantI3Disabled(_args: {
-  readonly elapsed: number;
-  readonly windowMs: number;
-  readonly usageUnchanged: boolean;
-}): boolean {
-  return true;
-}
-
-function expectMutantKilled(
-  label: string,
-  mutantPasses: boolean,
-  oracleFails: boolean
-): void {
-  if (!(mutantPasses && oracleFails)) {
-    throw new Error(`mutant ${label} was NOT killed — suite gap`);
-  }
-}
-
-const badActions: PlanAction[] = [{ kind: 'drop', name: 'ix_notes_user_id' }];
-const goodOwned = 'autoidx_notes_abcd1234';
-
-assert.ok(
-  checkI1([{ kind: 'create', name: goodOwned }]),
-  'oracle accepts owned'
-);
-
-expectMutantKilled('I1', mutantI1Disabled(badActions), !checkI1(badActions));
-
-const i3Args = {
-  elapsed: 100,
-  windowMs: 1000,
-  usageUnchanged: false,
-};
-expectMutantKilled('I3', mutantI3Disabled(i3Args), !checkI3(i3Args));
+runMutations({ entry: import.meta, mutants });

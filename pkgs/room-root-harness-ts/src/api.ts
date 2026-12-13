@@ -67,6 +67,7 @@ export type RoomHarnessRuntime<
   readonly serverHash: () => Promise<string>;
   readonly recoverAll: () => Promise<void>;
   readonly drain: () => Promise<void>;
+  readonly converged: () => Promise<boolean>;
   readonly checkInvariants: () => Promise<RoomInvariantViolation | null>;
   readonly armCrashAt: (clientId: string, event: RoomCrashEvent) => void;
   readonly clearEdgeFaults: () => void;

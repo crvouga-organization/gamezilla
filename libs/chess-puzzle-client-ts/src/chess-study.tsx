@@ -59,6 +59,7 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
   return (
     <ChessBoard
       {...chessBoardLookProps(look, { animated: true, moveMs: null })}
+      sound={undefined}
       autoPromoteQueen={false}
       fen={s.fen()}
       fenSyncKey={s.revision()}
@@ -66,7 +67,6 @@ function StudyBoard(props: { state: StudyState }): JSX.Element {
       interactive={s.interactive()}
       onBrowse={s.waiting() ? undefined : s.browse}
       premoves={false}
-      sound={undefined}
       endSound={false}
       enableUserArrows={!s.practice}
       arrows={arrows()}
