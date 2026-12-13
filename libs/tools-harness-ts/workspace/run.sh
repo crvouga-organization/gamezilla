@@ -30,7 +30,7 @@ exec 2>>"$WORKSPACE_LAUNCH_LOG"
   prep_start_ms="$(workspace_now_ms)"
   workspace_prepare_launch
   prep_end_ms="$(workspace_now_ms)"
-  export WORKSPACE_PREP_MS="$((prep_end_ms - prep_start_ms))"
+  export WORKSPACE_PREP_MS="$((prep_end_ms - prep_start_ms - WORKSPACE_INSTALL_MS))"
   echo "==> stopping any stack this checkout already runs"
   stop_start_ms="$(workspace_now_ms)"
   bun libs/tools-harness-ts/scripts/kill-dev-stack.ts

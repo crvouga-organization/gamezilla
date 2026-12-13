@@ -1,0 +1,12 @@
+diff --git a/install.js b/install.js
+--- a/install.js
++++ b/install.js
+@@ -1,5 +1,8 @@
+ 'use strict'
+ 
++// Localhost defers release-video assets to full setup or first capture.
++if (process.env.WORKSPACE_RUNTIME_INSTALL === '1') process.exit(0)
++
+ var fs = require("fs");
+ var os = require("os");
+ const {encode: encodeQuery} = require('querystring')

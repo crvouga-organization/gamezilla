@@ -40,6 +40,7 @@ function writeFakeTools(dir: string): void {
       'else\n' +
       '  printf "bun %s\\n" "$*" >> "$WORKSPACE_RUN_TEST_CALLS"\n' +
       'fi\n' +
+      'if [ "$*" = "run setup:full" ] && [ "${WORKSPACE_RUN_TEST_GENERATE:-ok}" = fail ]; then exit 1; fi\n' +
       'if [ "$1" = "install" ]; then\n' +
       '  echo "bun: resolving packages" >&2\n' +
       '  [ "${WORKSPACE_RUN_TEST_INSTALL:-ok}" != "fail" ] || exit 1\n' +
@@ -209,6 +210,17 @@ test('run prepares a cold checkout and preserves the caller UI on warm launches'
   ]);
 });
 
+test('workspace installs again when a dependency patch changes', () => {
+  const { dir, run } = checkout();
+  mkdirSync(join(dir, 'patches'));
+  const patch = join(dir, 'patches/example.patch');
+  writeFileSync(patch, 'first');
+  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(run().calls).toEqual([STOP, DEV]);
+  writeFileSync(patch, 'second');
+  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+});
+
 // regression: workspace-run-reuse-silent
 test('every Start stack replaces this checkout’s stack before choosing ports', () => {
   const { run } = checkout();
@@ -230,9 +242,21 @@ test('setup is repeatable and restores missing or changed dependencies', () => {
     '{"name":"changed"}'
   );
   expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(setup().calls).toEqual(['bun run setup:full']);
   expect(setup().calls).toEqual([]);
   removeTree(join(dir, 'node_modules'), { whenLocked: 'leave' });
   expect(setup().calls).toEqual([INSTALL]);
+});
+
+test('full setup retries deferred generation without reinstalling or delaying localhost', () => {
+  const { run, setup, step } = checkout();
+  expect(run().calls).toEqual([INSTALL, STOP, DEV]);
+  expect(step('install')().calls).toEqual([]);
+  expect(setup({ WORKSPACE_RUN_TEST_GENERATE: 'fail' }).status).toBe(1);
+  expect(run().calls).toEqual([STOP, DEV]);
+  expect(setup().calls).toEqual(['bun run setup:full']);
+  expect(setup().calls).toEqual([]);
+  expect(run().calls).toEqual([STOP, DEV]);
 });
 
 // regression: workspace-run-missing-system-tools

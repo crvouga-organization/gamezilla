@@ -1,0 +1,34 @@
+diff --git a/src/index.js b/src/index.js
+index 0edfd6c73c52e233e430290a8221bdc9248dead3..42ffcd1184047f06ac85608d66e619485f552048 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -50,6 +50,10 @@ export async function crawlFrameworkPkgs(options) {
+   /** @type {string[]} */
+   let ssrExternal = []
+ 
++  // Share in-flight I/O across workspace paths, but preserve every dependency
++  // chain for deep optimizeDeps entries. A new crawl sees manifest changes.
++  const resolutions = new Map()
++  const manifests = new Map()
+   await crawl(pkgJsonPath, pkgJson)
+ 
+   // respect vite user config
+@@ -156,9 +160,16 @@ export async function crawlFrameworkPkgs(options) {
+     })
+ 
+     const promises = deps.map(async (dep) => {
+-      const depPkgJsonPath = await _findDepPkgJsonPath(dep, pkgJsonPath, !!options.workspaceRoot)
++      const key = pkgJsonPath + '\0' + dep
++      if (!resolutions.has(key)) {
++        resolutions.set(key, _findDepPkgJsonPath(dep, pkgJsonPath, !!options.workspaceRoot))
++      }
++      const depPkgJsonPath = await resolutions.get(key)
+       if (!depPkgJsonPath) return
+-      const depPkgJson = await readJson(depPkgJsonPath).catch(() => {})
++      if (!manifests.has(depPkgJsonPath)) {
++        manifests.set(depPkgJsonPath, readJson(depPkgJsonPath).catch(() => {}))
++      }
++      const depPkgJson = await manifests.get(depPkgJsonPath)
+       if (!depPkgJson) return
+ 
+       // fast path if this dep is already a framework dep based on the filter condition above
