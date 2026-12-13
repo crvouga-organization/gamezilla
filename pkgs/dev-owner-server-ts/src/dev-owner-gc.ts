@@ -150,7 +150,7 @@ function selectOwned(
   const selected = candidates({
     root,
     rows,
-    ledger: ownerProcessRecords(root),
+    ledger: ownerProcessRecords(root, rows),
     excluded,
     live,
     intentional,

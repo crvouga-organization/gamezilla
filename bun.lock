@@ -8685,6 +8685,9 @@
   "trustedDependencies": [
     "ffmpeg-static",
   ],
+  "patchedDependencies": {
+    "vitefu@1.1.3": "patches/vitefu@1.1.3.patch",
+  },
   "overrides": {
     "adm-zip": "^0.6.1",
     "browserslist": "4.28.8",
