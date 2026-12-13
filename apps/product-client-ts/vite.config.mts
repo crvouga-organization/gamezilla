@@ -136,7 +136,6 @@ export default defineConfig(({ mode }) => {
     mode === 'mobile' ? mobileBootEntries : []
   );
   if (mode === 'mobile') {
-    // Fetch native ports and the local app model while the WebView starts main.
     plugins.push(
       ...mobileBootEntries.map(preloadDynamicEntry),
       mobileHtml(process.env['VITE_API_URL'])

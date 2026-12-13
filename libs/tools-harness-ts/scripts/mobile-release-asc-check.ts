@@ -1,56 +1,168 @@
-// @io-wall-ok filesystem network clock
-import { sign } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+// @io-wall-ok network clock
+import { createPrivateKey, sign } from 'node:crypto';
 
-function countAppsData(raw: unknown): number {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return 0;
-  const data = new Map(Object.entries(raw)).get('data');
-  return Array.isArray(data) ? data.length : 0;
-}
+type Resource = {
+  readonly id: string;
+  readonly attributes: Record<string, unknown>;
+};
 
-export async function verifyAppStoreConnectKey(params: {
-  readonly keyId: string;
-  readonly issuerId: string;
-  readonly p8Path: string;
-  readonly bundleId: string;
-}): Promise<{ readonly ok: boolean; readonly message: string }> {
-  const key = readFileSync(params.p8Path);
-  const encode = (data: unknown) =>
-    Buffer.from(JSON.stringify(data)).toString('base64url');
-  const now = Math.floor(Date.now() / 1000);
-  const payload = `${encode({ alg: 'ES256', kid: params.keyId, typ: 'JWT' })}.${encode(
-    {
-      iss: params.issuerId,
-      iat: now,
-      exp: now + 300,
-      aud: 'appstoreconnect-v1',
-    }
-  )}`;
-  const sig = sign('sha256', Buffer.from(payload), {
-    key,
-    dsaEncoding: 'ieee-p1363',
-  }).toString('base64url');
-  const url = new URL('https://api.appstoreconnect.apple.com/v1/apps');
-  url.searchParams.set('filter[bundleId]', params.bundleId);
-  const response = await fetch(url, {
-    redirect: 'error',
-    headers: { Authorization: `Bearer ${payload}.${sig}` },
-  });
-  if (!response.ok) {
-    return {
-      ok: false,
-      message: `App Store Connect API returned HTTP ${response.status} (check Key ID, Issuer ID, and .p8 file).`,
-    };
-  }
-  const count = countAppsData(await response.json());
-  if (count !== 1) {
-    return {
-      ok: false,
-      message: `Authenticated with App Store Connect, but found ${count} apps for bundle ID ${params.bundleId} (expected 1). Create the app record in App Store Connect first.`,
-    };
+function resource(value: unknown): Resource {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('id' in value) ||
+    typeof value.id !== 'string' ||
+    !value.id ||
+    !('attributes' in value) ||
+    !value.attributes ||
+    typeof value.attributes !== 'object'
+  ) {
+    throw new Error('Unexpected App Store Connect resource');
   }
   return {
-    ok: true,
-    message: `Verified App Store Connect API key and app record for ${params.bundleId}.`,
+    id: value.id,
+    attributes: Object.fromEntries(Object.entries(value.attributes)),
   };
+}
+
+export function appleClient(
+  keyId: string,
+  issuerId: string,
+  pem: Buffer,
+  request = fetch
+) {
+  const key = createPrivateKey(pem);
+  if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') {
+    throw new Error('Expected an App Store Connect ES256 .p8 key');
+  }
+  const encode = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url');
+  async function call(path: string, data?: object): Promise<unknown> {
+    const now = Math.floor(Date.now() / 1000);
+    const payload =
+      encode({ alg: 'ES256', kid: keyId, typ: 'JWT' }) +
+      '.' +
+      encode({
+        iss: issuerId,
+        iat: now,
+        exp: now + 300,
+        aud: 'appstoreconnect-v1',
+      });
+    const signature = sign('sha256', Buffer.from(payload), {
+      key,
+      dsaEncoding: 'ieee-p1363',
+    });
+    const response = await request(
+      'https://api.appstoreconnect.apple.com/v1/' + path,
+      {
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000),
+        headers: {
+          Authorization:
+            'Bearer ' + payload + '.' + signature.toString('base64url'),
+          'Content-Type': 'application/json',
+        },
+        ...(data ? { method: 'POST', body: JSON.stringify({ data }) } : {}),
+      }
+    );
+    if (!response.ok) {
+      const hint =
+        response.status === 401
+          ? 'Check the Key ID, Issuer ID, .p8 and system clock.'
+          : response.status === 403
+            ? 'Check team key permissions and Apple agreements.'
+            : 'Check the Apple portal before retrying. No existing certificate was revoked.';
+      throw new Error(
+        `Apple ${path.split('?')[0]} returned HTTP ${response.status}. ${hint}`
+      );
+    }
+    const body: unknown = await response.json();
+    if (!body || typeof body !== 'object' || !('data' in body))
+      throw new Error('Invalid Apple response');
+    return body.data;
+  }
+  return {
+    async list(path: string) {
+      const rows = await call(path);
+      if (!Array.isArray(rows))
+        throw new Error('Expected an Apple resource list');
+      return rows.map(resource);
+    },
+    async create(type: string, attributes: object, relationships?: object) {
+      return resource(await call(type, { type, attributes, relationships }));
+    },
+  };
+}
+
+export type AppleClient = ReturnType<typeof appleClient>;
+
+export async function findApp(apple: AppleClient, bundleId: string) {
+  const apps = await apple.list(
+    'apps?filter[bundleId]=' + encodeURIComponent(bundleId)
+  );
+  if (!apps.length) return undefined;
+  if (apps.length !== 1 || apps[0]?.attributes['bundleId'] !== bundleId) {
+    throw new Error('Unexpected Apple app for this bundle ID');
+  }
+  return apps[0];
+}
+
+export async function configureIdentifier(
+  apple: AppleClient,
+  bundleId: string,
+  name: string,
+  confirm: (question: string) => Promise<boolean>
+) {
+  const ids = await apple.list(
+    'bundleIds?filter[identifier]=' + encodeURIComponent(bundleId)
+  );
+  let identifier = ids.find(
+    (item) => item.attributes['identifier'] === bundleId
+  );
+  if (!identifier) {
+    if (
+      !(await confirm(`Register ${bundleId} for ${name} on this Apple team?`))
+    ) {
+      throw new Error(
+        'Register the identifier at https://developer.apple.com/account/resources/identifiers/list and rerun.'
+      );
+    }
+    identifier = await apple.create('bundleIds', {
+      identifier: bundleId,
+      name,
+      platform: 'IOS',
+    });
+  }
+  const capabilities = await apple.list(
+    'bundleIds/' +
+      encodeURIComponent(identifier.id) +
+      '/bundleIdCapabilities?limit=200'
+  );
+  const missing = ['ASSOCIATED_DOMAINS', 'IN_APP_PURCHASE'].filter(
+    (capability) =>
+      !capabilities.some(
+        (item) => item.attributes['capabilityType'] === capability
+      )
+  );
+  if (
+    missing.length &&
+    !(await confirm(
+      'Enable ' + missing.join(' and ') + ' on ' + bundleId + '?'
+    ))
+  ) {
+    throw new Error(
+      'Enable the capabilities in Apple Developer before continuing.'
+    );
+  }
+  for (const capabilityType of missing) {
+    await apple.create(
+      'bundleIdCapabilities',
+      { capabilityType },
+      { bundleId: { data: { type: 'bundleIds', id: identifier.id } } }
+    );
+  }
+  const prefix = identifier.attributes['seedId'];
+  if (typeof prefix !== 'string' || !/^[A-Z0-9]{10}$/.test(prefix))
+    throw new Error('Apple did not return a valid App ID prefix.');
+  return prefix;
 }

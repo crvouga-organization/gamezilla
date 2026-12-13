@@ -7,18 +7,24 @@ import {
   MOBILE_VALIDATORS,
   type ParsedMobileIdentity,
   parseMobileIdentityJson,
-  updateIdentityAppleBundleId,
 } from './mobile-release-config';
-import { ghClient, prompter } from './mobile-release-setup-io';
+import {
+  ghClient,
+  line,
+  prompter,
+  runExec,
+  runInteractive,
+} from './mobile-release-setup-io';
 import {
   stepAndroidKeystore,
-  stepAppleTestFlight,
   stepGcpPlayPublisherIaC,
 } from './mobile-release-setup-steps';
 import {
   readMobileReadinessSnapshot,
   readRawProductIdentity,
+  resolveGitHubRepo,
 } from './mobile-release-status';
+import { stepAppleTestFlight } from './mobile-release-testflight';
 
 type SetupScope = {
   readonly ios: boolean;
@@ -28,6 +34,12 @@ type SetupScope = {
 
 function parseScope(argv: readonly string[]): SetupScope {
   const flags = new Set(argv);
+  for (const flag of flags) {
+    if (!['--ios', '--android', '--links'].includes(flag))
+      throw new Error(
+        'Unknown option ' + flag + '. Run bun run mobile:setup --help.'
+      );
+  }
   const explicit =
     flags.has('--ios') || flags.has('--android') || flags.has('--links');
   if (!explicit) return { ios: true, android: true, links: true };
@@ -36,18 +48,6 @@ function parseScope(argv: readonly string[]): SetupScope {
     android: flags.has('--android'),
     links: flags.has('--links'),
   };
-}
-
-function printAppleBundleGuide(identity: ParsedMobileIdentity): void {
-  process.stdout.write(
-    `Current Apple Bundle ID "${identity.appleBundleId}" is a local placeholder.\n` +
-      'Register your App ID in Apple Developer Portal (make sure you are signed into the right Apple Developer team):\n' +
-      '  Identifiers:         https://developer.apple.com/account/resources/identifiers/list\n' +
-      '  Steps:               Click (+) -> App IDs -> App -> enter Explicit Bundle ID\n' +
-      `  Enable capabilities: Associated Domains (applinks:www.${identity.domain}) and In-App Purchase\n` +
-      'Create the matching app record in App Store Connect:\n' +
-      '  https://appstoreconnect.apple.com/apps\n\n'
-  );
 }
 
 async function stepIdentityAndEnvironments(
@@ -60,23 +60,7 @@ async function stepIdentityAndEnvironments(
       'PRODUCT_IDENTITY_JSON repo variable is missing. Configure product identity first.'
     );
   }
-  let identity = parseMobileIdentityJson(raw);
-  if (MOBILE_VALIDATORS.appleBundleId(identity.appleBundleId) !== null) {
-    printAppleBundleGuide(identity);
-    const nextBundleId = await prompter.validated(
-      'Enter your registered Apple Bundle ID',
-      MOBILE_VALIDATORS.appleBundleId,
-      `app.${identity.namespace}.mobile`
-    );
-    const updatedJson = updateIdentityAppleBundleId(raw, nextBundleId);
-    ghClient.setRepoVar(repo, 'PRODUCT_IDENTITY_JSON', updatedJson);
-    identity = parseMobileIdentityJson(updatedJson);
-    process.stdout.write(
-      `[OK] Updated PRODUCT_IDENTITY_JSON appleBundleId -> ${identity.appleBundleId}\n`
-    );
-  } else {
-    process.stdout.write(`[OK] Apple Bundle ID: ${identity.appleBundleId}\n`);
-  }
+  const identity = parseMobileIdentityJson(raw);
   process.stdout.write(
     `[OK] Android Package ID: ${identity.androidPackageId}\n`
   );
@@ -130,19 +114,41 @@ async function stepDeepLinks(repo: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  if (process.argv.includes('--help')) {
+    line(
+      'bun run mobile:setup --ios   Configure TestFlight and optionally start a main build.\nRequires Bun, gh, OpenSSL and Apple Developer access. Use --android or --links for other platforms. With no flags, configure all platforms.'
+    );
+    return;
+  }
   if (!process.stdin.isTTY) {
     throw new Error('mobile:setup must be run in an interactive terminal.');
   }
   const scope = parseScope(process.argv.slice(2));
-  const { repo } = readMobileReadinessSnapshot();
+  if (!Bun.which('gh'))
+    throw new Error('Install GitHub CLI from https://cli.github.com/');
+  if (
+    !runExec(['gh', 'auth', 'status', '--active', '--hostname', 'github.com'])
+      .ok &&
+    !runInteractive([
+      'gh',
+      'auth',
+      'login',
+      '--hostname',
+      'github.com',
+      '--web',
+    ])
+  )
+    throw new Error('GitHub sign-in failed.');
+  const repo = resolveGitHubRepo();
   process.stdout.write(`Mobile Release Setup Wizard (${repo})\n`);
-  const identity = await stepIdentityAndEnvironments(repo);
   if (scope.android) {
+    const identity = await stepIdentityAndEnvironments(repo);
     await stepAndroidKeystore(repo, identity);
     await stepGcpPlayPublisherIaC(repo, identity);
   }
   if (scope.ios) {
-    await stepAppleTestFlight(repo, identity);
+    await stepAppleTestFlight(repo);
+    if (!scope.android && !scope.links) return;
   }
   if (scope.links) {
     await stepDeepLinks(repo);
