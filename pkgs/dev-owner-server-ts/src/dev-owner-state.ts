@@ -218,7 +218,6 @@ export function ownerProcessRecords(
   root: string,
   rows?: readonly OwnedProcess[]
 ) {
-  // PID files accumulate across boots. Only current PIDs can match a snapshot.
   const names = rows && new Set(rows.map((row) => `pid-${row.pid}.json`));
   return ownerRecords(root, 'pid-', isOwnedProcess, names);
 }

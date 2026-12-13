@@ -32,8 +32,6 @@ workspace_install_is_current() {
 workspace_install_locked() {
   if workspace_install_is_current; then
     workspace_needs_full_generation || return 0
-    # A localhost install already linked all dependencies. Complete the
-    # encoder and remaining generators under the same lock without reinstalling.
     TURBO_UI=false bun run setup:full || return 1
     rm -f "$WORKSPACE_RUNTIME_MARKER"
     return 0

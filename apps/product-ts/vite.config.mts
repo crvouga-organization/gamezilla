@@ -100,18 +100,21 @@ function devServer() {
     port: DEV_PORT,
     strictPort: true,
     watch: workspaceWatchOptions(),
-    warmup: {
-      clientFiles: [
-        './src/root.ts',
-        './src/main.tsx',
-        './src/styles.css',
-        '../../pkgs/feedback-client-ts/src/wall.ts',
-        '../../pkgs/tailwind-shared-ts/src/tailwind.css',
-        '../../pkgs/ui-root-client-ts/src/hosts.css',
-        '../../libs/runtime-shared-ts/src/app-subs.ts',
-        '../../libs/spaces-client-ts/src/spaces-screen.tsx',
-      ],
-    },
+    warmup:
+      process.env['LOCALHOST_STACK'] === '1'
+        ? { clientFiles: ['./src/root.ts', './src/styles.css'] }
+        : {
+            clientFiles: [
+              './src/root.ts',
+              './src/main.tsx',
+              './src/styles.css',
+              '../../pkgs/feedback-client-ts/src/wall.ts',
+              '../../pkgs/tailwind-shared-ts/src/tailwind.css',
+              '../../pkgs/ui-root-client-ts/src/hosts.css',
+              '../../libs/runtime-shared-ts/src/app-subs.ts',
+              '../../libs/spaces-client-ts/src/spaces-screen.tsx',
+            ],
+          },
     ...(FROZEN ? { hmr: false, watch: null } : {}),
   };
 }
