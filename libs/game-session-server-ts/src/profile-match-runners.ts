@@ -51,7 +51,7 @@ const FINISHED = sql`outcome IN ('white', 'black', 'red', 'blue', 'draw') AND de
 
 function userFinishedGamesCte(viewer: string) {
   return sql`
-    WITH user_games AS (
+    user_games AS (
       SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE white_id = ${viewer} AND ${FINISHED}
@@ -80,7 +80,7 @@ const matchRecordRunner = implementQuery(matchRecord, {
       drawn: number | string | null;
       won: number | string | null;
     }>`
-      ${userFinishedGamesCte(userId)}
+      WITH ${userFinishedGamesCte(userId)}
       SELECT
         COUNT(*) AS finished,
         SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END) AS drawn,
@@ -105,7 +105,7 @@ function activityRunner(rules: TurnGames) {
     authorize: authorizeMatches,
     async run({ db }, { userId }) {
       const rows = await db.query(sql`
-        ${userFinishedGamesCte(userId)}
+        WITH ${userFinishedGamesCte(userId)}
         SELECT id, fen, time_control, outcome, created_at,
           white_id, black_id, red_id, blue_id
         FROM user_games
@@ -134,7 +134,7 @@ function leaderboardRunner(rules: TurnGames) {
     authorize: authorizeStats,
     async run({ db }, { userId }) {
       const rows = await db.query(sql`
-        ${userFinishedGamesCte(userId)}
+        WITH ${userFinishedGamesCte(userId)}
         SELECT fen, time_control, outcome, white_id, black_id, red_id, blue_id
         FROM user_games
       `);

@@ -1,9 +1,9 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
+import { retypeSql, type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 export function rowQuery(query: Sql<unknown>): Sql<QueryRow> {
-  return new Sql<QueryRow>([...query.strings], [...query.values]);
+  return retypeSql<QueryRow>(query);
 }
 
 export function rowsOf(

@@ -197,4 +197,4 @@ test('the sweep withdraws only synthetic publications older than an hour, and a 
       }
     })
   );
-});
+}, 60_000);

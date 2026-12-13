@@ -28,7 +28,9 @@ function vendorPort(erasableTables?: readonly string[]): AuthServerPort {
     verifySessionToken: () => Promise.resolve(null),
     getUser: () => Promise.resolve(null),
     deleteUser: async (externalUserId, tx) => {
-      await tx.run(sql`DELETE FROM vendor_users WHERE id = ${externalUserId}`);
+      await tx.run(
+        sql`DELETE FROM vendor_users WHERE vendor_users.id = ${externalUserId}`
+      );
     },
   };
 }

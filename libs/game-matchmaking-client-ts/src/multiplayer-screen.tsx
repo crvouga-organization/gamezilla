@@ -27,7 +27,11 @@ import {
 } from './matchmaking-screen-view';
 import { MultiplayerBoard, MultiplayerGameStatus } from './multiplayer-board';
 import { multiplayerResultShown } from './multiplayer-outcome';
-import { MultiplayerPrivateSetupPanel } from './multiplayer-private-setup';
+import {
+  MultiplayerSetupActions,
+  MultiplayerSetupBoard,
+  SetupStatusLine,
+} from './multiplayer-private-setup';
 import { useMultiplayerRatings } from './multiplayer-ratings';
 import { searchYou } from './multiplayer-search-you';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
@@ -295,22 +299,35 @@ function useLeavePlay(
   };
 }
 
-function MatchSetup(props: {
-  readonly data: ScreenProps['data'];
-  readonly screen: ReturnType<typeof useMultiplayerScreen>;
-  readonly controls: ScreenProps['controls'];
-}): JSX.Element {
-  return (
-    <Show when={props.data.game()}>
-      {(game) => (
-        <MultiplayerPrivateSetupPanel
-          game={game()}
-          setup={props.screen.setup}
-          onChoose={props.controls.chooseSetup}
+function setupSlots(
+  data: ScreenProps['data'],
+  setup: ReturnType<typeof useMultiplayerPrivateSetup>,
+  controls: ScreenProps['controls']
+): MatchmakingScreenViewProps['setup'] {
+  return {
+    get board() {
+      return (
+        <Show when={data.game()}>
+          {(game) => <MultiplayerSetupBoard game={game()} setup={setup} />}
+        </Show>
+      );
+    },
+    get actions() {
+      return (
+        <MultiplayerSetupActions
+          setup={setup}
+          onChoose={controls.chooseSetup}
         />
-      )}
-    </Show>
-  );
+      );
+    },
+    get status() {
+      return (
+        <Show when={data.game()}>
+          {(game) => <SetupStatusLine game={game()} setup={setup} />}
+        </Show>
+      );
+    },
+  };
 }
 
 function MatchBoardSlot(
@@ -399,7 +416,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         manyPlayers={screen.confirm.manyPlayers()}
         onConfirm={screen.confirm.run}
         onCloseConfirm={screen.confirm.close}
-        setup={<MatchSetup data={data} screen={screen} controls={controls} />}
+        setup={setupSlots(data, screen.setup, controls)}
         board={(slots) => (
           <MatchBoardSlot {...props} screen={screen} slots={slots} />
         )}

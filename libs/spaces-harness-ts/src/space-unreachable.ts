@@ -18,10 +18,12 @@ export const forgetSpace = scenarioAction({
     const spaceId = spaceIdOf(link);
     const db = s.harness.serverSql.sqlClient;
     await db.run(
-      sql`DELETE FROM spaces_open_sessions WHERE space_id = ${spaceId}`
+      sql`DELETE FROM spaces_open_sessions WHERE spaces_open_sessions.space_id = ${spaceId}`
     );
-    await db.run(sql`DELETE FROM spaces_users WHERE space_id = ${spaceId}`);
-    await db.run(sql`DELETE FROM spaces WHERE id = ${spaceId}`);
+    await db.run(
+      sql`DELETE FROM spaces_users WHERE spaces_users.space_id = ${spaceId}`
+    );
+    await db.run(sql`DELETE FROM spaces WHERE spaces.id = ${spaceId}`);
   },
 });
 

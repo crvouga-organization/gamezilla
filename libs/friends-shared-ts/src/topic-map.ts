@@ -38,7 +38,9 @@ async function profileFriendTopicsByRow(
 ): Promise<readonly (readonly string[])[]> {
   if (db === undefined || rows.length === 0) return rows.map(() => []);
   const rowIds = rows.map((row) => profileIdOf(row, ctx));
-  const ids = [...new Set(rowIds.filter((id) => id.length > 0))];
+  const ids: readonly string[] = [
+    ...new Set(rowIds.filter((id) => id.length > 0)),
+  ];
   if (ids.length === 0) return rows.map(() => []);
   const pairs = await db.query(sql<FriendshipPair>`
     SELECT user_low, user_high

@@ -44,20 +44,15 @@ async function latestOpponent(
     created_at: string;
     id: string;
   }>`
-    SELECT white_id, black_id, created_at, id FROM (
-      SELECT white_id, black_id, created_at, id
+    WITH games AS (
+      SELECT id, white_id, black_id, created_at
       FROM chess_multiplayer_games
-      WHERE white_id = ${person} AND deleted_at IS NULL
-      ORDER BY created_at DESC, id DESC LIMIT 1
+      WHERE (white_id = ${person} OR black_id = ${person}) AND deleted_at IS NULL
     )
-    UNION ALL
-    SELECT white_id, black_id, created_at, id FROM (
-      SELECT white_id, black_id, created_at, id
-      FROM chess_multiplayer_games
-      WHERE black_id = ${person} AND deleted_at IS NULL
-      ORDER BY created_at DESC, id DESC LIMIT 1
-    )
-    ORDER BY created_at DESC, id DESC LIMIT 1
+    SELECT white_id, black_id, created_at, id
+    FROM games
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1
   `);
   const game = rows[0];
   if (game === undefined) return null;

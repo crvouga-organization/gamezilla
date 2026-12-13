@@ -138,6 +138,9 @@ function mutationsDomainDeps(deps: CreateSyncAppDeps) {
     ...(deps.onCommittedMutations === undefined
       ? {}
       : { onCommittedMutations: deps.onCommittedMutations }),
+    ...(deps.settleCommitted === undefined
+      ? {}
+      : { settleCommitted: deps.settleCommitted }),
     ...(deps.onCommitted === undefined
       ? {}
       : { onCommitted: deps.onCommitted }),

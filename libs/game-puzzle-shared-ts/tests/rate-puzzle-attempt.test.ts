@@ -76,7 +76,7 @@ async function seedPlayerMoves(db: SqlClient, puzzleId: string): Promise<void> {
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`${OWNER}|${puzzleId}|moved|${String(index)}`}, ${OWNER},
         ${puzzleId}, ${0}, ${'moved'}, ${index * 2 + 1}, ${uci},
@@ -177,7 +177,7 @@ function readEvents(db: SqlClient) {
     SELECT puzzle_id, outcome, rating_before, rating_after
     FROM chess_puzzle_rating_events
     WHERE owner_id = ${OWNER}
-    ORDER BY at ASC, puzzle_id ASC
+    ORDER BY "at" ASC, puzzle_id ASC
   `);
 }
 
@@ -428,7 +428,7 @@ describe('catalogue line, not a claimed line', () => {
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`${OWNER}|p1|moved|wrong`}, ${OWNER}, ${'p1'}, ${0}, ${'moved'},
         ${1}, ${'a2a3'}, ${SEEDED_AT}, ${1}, ${SEEDED_AT}, ${SEEDED_AT}
@@ -555,7 +555,7 @@ test('solver-only catalogues require every move including the first', async () =
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         'first', 'user_1', 'pile/solo', 1500, 'moved', 0, 'e2e4',
         '2024-01-01', 0, '2024-01-01', '2024-01-01'

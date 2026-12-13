@@ -78,7 +78,7 @@ describe('rating a solve the room accepts', () => {
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         'won', ${OWNER}, ${PUZZLE}, 1500, 'moved', 1, 'take2',
         ${AT}, 1, ${AT}, ${AT}

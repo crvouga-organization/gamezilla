@@ -11,3 +11,5 @@ bun install
 bun dev
 bun verify
 ```
+
+For guided TestFlight setup, run `bun run mobile:setup --ios`.

@@ -30,7 +30,7 @@ async function referenced(
   blobId: string
 ): Promise<boolean> {
   const [row] = await db.query(sql<{ blob_id: string }>`
-    SELECT blob_id FROM sync_engine_blob_refs WHERE blob_id = ${blobId} LIMIT 1
+    SELECT blob_id FROM sync_engine_blob_refs WHERE blob_id = ${blobId} ORDER BY id ASC LIMIT 1
   `);
   return row !== undefined;
 }
@@ -64,7 +64,7 @@ export async function claimBlobRefs(
     await tx.run(sql`
       INSERT INTO sync_engine_blob_refs (
         id, blob_id, mutation_id, created_at, updated_at, deleted_at
-      ) VALUES ${bulk(chunk)}
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5]]))}
       ON CONFLICT (blob_id, mutation_id) DO NOTHING
     `);
   });

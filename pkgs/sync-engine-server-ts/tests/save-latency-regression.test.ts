@@ -73,7 +73,7 @@ function countingTopicMap() {
         await db?.query(
           sql<{
             readonly id: string;
-          }>`SELECT id FROM sync_engine_topic_seq LIMIT 1`
+          }>`SELECT id FROM sync_engine_topic_seq ORDER BY id ASC LIMIT 1`
         );
         return rows.map((row) => [`user:${String(row['white_id'])}`]);
       },
@@ -85,7 +85,7 @@ function countingTopicMap() {
         await db?.query(
           sql<{
             readonly id: string;
-          }>`SELECT id FROM sync_engine_topic_seq LIMIT 1`
+          }>`SELECT id FROM sync_engine_topic_seq ORDER BY id ASC LIMIT 1`
         );
         return rows.map((row) => [`user:${String(row['owner_id'])}`]);
       },

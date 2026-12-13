@@ -201,3 +201,5 @@ export function StoryPackAttempt(props: {
     </>
   );
 }
+
+export { RoomPuzzleStage } from './room-puzzle-pack';

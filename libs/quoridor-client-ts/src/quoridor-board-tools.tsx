@@ -100,7 +100,7 @@ export function QuoridorTargetPicker(props: {
     <StackHorizontal
       gap="xs"
       align="center"
-      dataSet={{ 'quoridor-coordinates': 'true' }}
+      dataSet={{ 'quoridor-coordinates': 'true', 'board-input': '' }}
     >
       <StackVertical grow shrink>
         <Select

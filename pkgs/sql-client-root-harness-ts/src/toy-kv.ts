@@ -55,7 +55,7 @@ export async function writeToyRow(
   key: string,
   value: string
 ): Promise<void> {
-  await client.run(sql`DELETE FROM toy_kv WHERE k = ${key}`);
+  await client.run(sql`DELETE FROM toy_kv WHERE toy_kv.k = ${key}`);
   await client.run(
     sql`INSERT INTO toy_kv (id, k, v) VALUES (${key}, ${key}, ${value})`
   );

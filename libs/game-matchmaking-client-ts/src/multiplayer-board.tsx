@@ -14,8 +14,9 @@ import { GamePlayerRail } from '@pkgs/game-ui-client-ts/game-player-rail';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { JSX } from '@solidjs/web';
-import { createEffect, For } from 'solid-js';
+import { createEffect, For, Show } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { MultiplayerSeat } from './multiplayer-seat';
@@ -188,6 +189,7 @@ function useStageBoardProps(
 }
 
 function BoardStage(props: StageProps): JSX.Element {
+  const preparation = createScreenSlot(() => props.preparation);
   const shown = () =>
     props.simulation.position() ?? props.view.earlier()?.fen ?? props.game.fen;
   const nearSide = (): MultiplayerSide =>
@@ -215,12 +217,18 @@ function BoardStage(props: StageProps): JSX.Element {
         />
       }
     >
-      {props.preparation}
-      <MultiplayerFrameBoard
-        presentation={presentation()}
-        board={board}
-        onLine={props.onBoardLine}
-      />
+      <Show
+        when={preparation.present()}
+        fallback={
+          <MultiplayerFrameBoard
+            presentation={presentation()}
+            board={board}
+            onLine={props.onBoardLine}
+          />
+        }
+      >
+        {preparation.content()}
+      </Show>
     </GameBoardStage>
   );
 }

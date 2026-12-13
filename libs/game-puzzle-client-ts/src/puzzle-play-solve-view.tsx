@@ -1,12 +1,12 @@
 import { PUZZLE_NAV_INTENT } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { MoveStrip, MoveStripSlot } from '@pkgs/game-ui-client-ts/move-strip';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ChevronsRightIcon, ShareIcon } from '@pkgs/ui-root-client-ts/icons';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -75,9 +75,9 @@ export function PuzzleShareButton(
 export function PuzzleLineSteps(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
+  const rail = createRailCommands();
   return (
-    <Show when={mode() === 'compact' && props.line.plies.length > 0}>
+    <Show when={!rail.inline() && props.line.plies.length > 0}>
       <PuzzleMoveNavCommands nav={props.line.nav} />
     </Show>
   );
@@ -91,9 +91,8 @@ export function PuzzleLineSteps(
 export function PuzzleSolveActions(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
-  const mode = useLayoutMode();
   return (
-    <StackVertical paddingX={mode() === 'wide' ? 'lg' : 'none'} gap="sm">
+    <StackVertical gap="sm">
       <PuzzleActionBar
         status={props.status}
         hintStage={props.hintStage}

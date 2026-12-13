@@ -147,7 +147,7 @@ async function writeEarlierStarts(
       INSERT INTO permissions_quota_ledger (
         id, owner_id, quota, idempotency_key, amount, consumed_at,
         policy_version, created_at, updated_at, deleted_at
-      ) VALUES ${bulk(chunk)}
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9]]))}
     `);
   });
 }

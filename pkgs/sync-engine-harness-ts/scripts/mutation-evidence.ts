@@ -34,8 +34,8 @@ export const MUTANTS: readonly Mutant[] = [
     id: 'offline-refresh-never-settles',
     evidence: /expect\(settled\)\.toBe\(true\)/,
     file: 'pkgs/sync-engine-client-ts/src/subscription-runtime.ts',
-    find: 'return this.running && visible && this.foregrounded && online;',
-    replace: 'return this.running && visible && this.foregrounded;',
+    find: 'if (!this.lifecycle.isOnline()) return;',
+    replace: '',
     test: 'tests/offline-quiet.test.ts',
   },
 ];

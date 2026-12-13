@@ -1,7 +1,4 @@
-import {
-  EmbeddedScreen,
-  type EmbeddedScreenProps,
-} from '@pkgs/ui-root-client-ts/embedded-screen';
+import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -11,10 +8,23 @@ import { Show } from 'solid-js';
 import styles from '../game-ui.module.css';
 import componentStyles from './game-screen.module.css';
 
+/** Gives a board workspace a full-width container for responsive controls. */
+export function GameColumn(props: { children: JSX.Element }): JSX.Element {
+  return (
+    <div
+      class={`${styles['column']} ${componentStyles['column']}`}
+      data-game-column
+      {...dataAttrs({ component: 'GameColumn' })}
+    >
+      {props.children}
+    </div>
+  );
+}
+
 export type GameScreenProps = {
   screenId: string;
+  headingComponent?: string;
   title: JSX.Element;
-  compactInset?: EmbeddedScreenProps['compactInset'];
   subtitle?: JSX.Element | undefined;
   /**
    * The game's facts on the title's own line, after it (`Unrated`, the
@@ -46,16 +56,13 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     <EmbeddedScreen
       screenId={props.screenId}
       width="full"
-      compactInset={props.compactInset}
-      dataSet={{ ...props.dataSet, component: 'GameScreen' }}
+      fill
+      compactInset="narrow"
+      dataSet={{ component: 'GameScreen', ...props.dataSet }}
     >
-      <div
-        class={`${styles['column']} ${componentStyles['column']}`}
-        data-game-column
-        {...dataAttrs({ component: 'GameColumn' })}
-      >
+      <GameColumn>
         <Show
-          when={facts.present()}
+          when={facts.present() || props.headingComponent !== undefined}
           fallback={
             <ScreenIntro
               title={props.title}
@@ -67,8 +74,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           <div
             class={componentStyles['heading']}
             data-game-heading
+            data-component={props.headingComponent ?? 'GameHeading'}
             data-keep-title={String(props.keepTitle === true)}
-            {...dataAttrs({ component: 'GameHeading' })}
           >
             <div
               class={componentStyles['headingTitle']}
@@ -84,7 +91,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           </div>
         </Show>
         {props.children}
-      </div>
+      </GameColumn>
     </EmbeddedScreen>
   );
 }

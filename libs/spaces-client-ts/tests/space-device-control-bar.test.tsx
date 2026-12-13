@@ -9,12 +9,16 @@ import {
   SpaceShell,
   useSpaceSessionStatus,
 } from '@pkgs/space-ui-client-ts/space-shell';
+import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
+
+const syncSpinner = () =>
+  screen.queryByRole('status', { name: /Waiting for the space to sync/ });
 
 test('only a missing last connection counts, and a missing host invalidates the roster', () => {
   const host = { id: 'host', clientId: 'phone' };
@@ -74,7 +78,7 @@ test('sync checks leave the stage in place and an offline host gets reserved roo
     document.querySelector('[data-component="ToastStackReserve"]');
   setChecking(true);
   flush();
-  expect(screen.getByText(/Waiting for the space to sync/)).toBeTruthy();
+  expect(syncSpinner()).toBeTruthy();
   expect(reserved()).toBeNull();
   setChecking(false);
   setHostOffline(true);
@@ -348,3 +352,78 @@ test('the disconnected-guests notice can be closed, and a paused session keeps i
   fireEvent.click(screen.getByTestId('toast-dismiss'));
   expect(screen.queryByText(/Disconnected: AgriculturalYak231/)).toBeNull();
 });
+
+// regression: space-sync-wait-shown-as-toast
+test.each([
+  [390, false],
+  [390, true],
+  [1440, false],
+  [1440, true],
+])(
+  'waiting for the space to sync is a spinner in the bar, never a toast, at %ipx (following %p)',
+  (width, following) => {
+    const time = createHarnessClock();
+    const [checking, setChecking] = createSignal(true);
+    renderWithI18n(() => (
+      <ClockProvider {...time}>
+        <ThemeProvider fixedLayout={{ width, height: 844 }}>
+          <SpaceControlSession
+            online={!checking()}
+            following={following}
+            checking={checking()}
+            onTakeControl={() => {}}
+          >
+            <SpaceShell spaceName="Game" onBack={() => {}}>
+              <button type="button">Move</button>
+            </SpaceShell>
+          </SpaceControlSession>
+        </ThemeProvider>
+      </ClockProvider>
+    ));
+    flush();
+    const toast = () =>
+      document.querySelector('[data-component="SpaceSessionNotice"]');
+    expect(syncSpinner()?.closest('header')).toBeTruthy();
+    expect(toast()).toBeNull();
+    expect(screen.queryByText('Offline')).toBeNull();
+    setChecking(false);
+    flush();
+    expect(syncSpinner()).toBeNull();
+  }
+);
+
+// regression: space-sync-wait-drawn-over-bar
+test.each([
+  [414, false],
+  [414, true],
+  [1440, false],
+  [1440, true],
+])(
+  'before the first tap, a sync puts a dial in the bar and no words, at %ipx (following %p)',
+  (width, following) => {
+    const time = createHarnessClock();
+    renderWithI18n(() => (
+      <ClockProvider {...time}>
+        <ThemeProvider fixedLayout={{ width, height: 714 }}>
+          <SpinnerProvider quietActivity={() => true}>
+            <SpaceControlSession
+              online={false}
+              following={following}
+              checking
+              onTakeControl={() => {}}
+            >
+              <SpaceShell spaceName="Game" onBack={() => {}}>
+                <button type="button">Move</button>
+              </SpaceShell>
+            </SpaceControlSession>
+          </SpinnerProvider>
+        </ThemeProvider>
+      </ClockProvider>
+    ));
+    flush();
+    expect(
+      screen.getByTestId('space-device-control-status').textContent
+    ).not.toContain('Waiting for the space to sync');
+    expect(syncSpinner()?.querySelector('svg')).toBeTruthy();
+  }
+);

@@ -15,7 +15,7 @@ import { PuzzleFeedThemesView } from './puzzle-feed-themes-view';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
 /**
- * What the feed serves, every setting inline and saved as it changes, and
+ * What the feed serves, each setting saved as it changes, and
  * how many puzzles fit. Customizing is for accounts; a guest is told how
  * to get one instead.
  */
@@ -31,7 +31,7 @@ export function PuzzleFeedSettingsView(props: {
         <LoadingState variant="compact" />
       </Match>
       <Match when={props.feed.status === 'ready'}>
-        <StackVertical gap="xl">
+        <StackVertical gap="lg">
           <P
             variant="caption"
             tone="secondary"

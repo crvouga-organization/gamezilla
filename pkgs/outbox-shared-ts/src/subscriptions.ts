@@ -43,25 +43,21 @@ export async function syncOutboxSubscriptions(
     ).map((row) => [row.id, row.type])
   );
   const { retired, changed } = planSubscriptionSync(wanted, current);
+  const retiredIds: readonly string[] = retired;
   if (retired.length === 0 && changed.length === 0) return;
   const nowIso = new Date(deps.clock.now()).toISOString();
   await retryConflictingTransaction(db, async (tx) => {
     if (retired.length > 0)
       await tx.run(
-        sql`DELETE FROM outbox_subscriptions WHERE id IN (${join(retired)})`
+        sql`DELETE FROM outbox_subscriptions WHERE outbox_subscriptions.id IN (${join(retiredIds)})`
       );
     await runSqlChunks(changed, 150, async (chunk) => {
-      const values = chunk.map(([id, type]) => [
-        id,
-        type,
-        nowIso,
-        nowIso,
-        null,
-      ]);
       await tx.run(sql`
         INSERT INTO outbox_subscriptions (
           id, type, created_at, updated_at, deleted_at
-        ) VALUES ${bulk(values)}
+        ) VALUES ${bulk(
+          chunk.map(([id, type]) => [id, type, nowIso, nowIso, null])
+        )}
         ON CONFLICT (id) DO UPDATE
            SET type = excluded.type,
                updated_at = excluded.updated_at

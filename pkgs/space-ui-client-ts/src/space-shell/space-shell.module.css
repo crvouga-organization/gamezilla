@@ -103,25 +103,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.shell[data-layout="wide"]:has(
-    :is([data-game-fixed], [data-component="PuzzleScreen"])
-  )
-  .spaceBarWhere {
-  position: static;
-  width: auto;
-  height: auto;
-  padding-inline: var(--ui-space-sm);
-  clip-path: none;
-}
-.shell[data-layout="wide"]:has(
-    :is([data-game-fixed], [data-component="PuzzleScreen"])
-  )
-  .spaceBarWhere
-  > *
-  + * {
-  display: none;
-}
-
 .spaceBarTools {
   display: flex;
   align-items: center;

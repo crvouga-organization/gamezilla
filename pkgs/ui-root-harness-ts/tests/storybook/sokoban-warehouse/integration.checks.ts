@@ -22,9 +22,8 @@ test('storybook integration: co-op workshop ignores interrupted touches and pain
   page,
 }) => {
   await openSokoban(page, 'relay--together');
-  await page.getByRole('button', { name: 'Take robot 1' }).tap();
-  await page.getByText(/Choose a shift/).tap();
-  await page.getByText('Build from this shift').tap();
+  await page.getByTestId('room-puzzles').tap();
+  await page.getByText('Edit a copy').tap();
   const draft = page.getByTestId('relay-draft');
   await interruptDraftTouches(page);
   await expect(page.getByRole('button', { name: 'Undo edit' })).toBeDisabled();
@@ -36,31 +35,36 @@ test('storybook integration: co-op workshop ignores interrupted touches and pain
     page.getByRole('button', { name: 'Save and play' })
   ).toBeEnabled();
   await page.getByRole('button', { name: 'Save and play' }).tap();
-  await expect(page.getByText('Custom shift')).toBeVisible();
+  await expect(page.getByText('Custom puzzle')).toBeVisible();
   await expect(draft).toHaveCount(0);
   await page.getByRole('button', { name: 'C2 Floor' }).tap();
   await page.getByRole('button', { name: 'D2 Floor Crate' }).tap();
   await expect(page.getByText(/2 moves/)).toBeVisible();
   await page.getByRole('button', { name: 'Restart', exact: true }).tap();
   await expect(page.getByText(/0 moves/)).toBeVisible();
+  await page.getByTestId('room-puzzles').tap();
   await page.getByRole('button', { name: 'Leave seat' }).tap();
   await expect(
     page.getByRole('button', { name: 'Take robot 1' })
   ).toBeVisible();
-  await expect(page.getByText(/Choose a shift/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Switch mover' })).toHaveCount(
+    0
+  );
 });
 
 test('storybook integration: read-only co-op cannot claim robots or edit the live board', async ({
   page,
 }) => {
   await openSokoban(page, 'relay--together&args=disabled:true');
-  await expect(page.getByText('Watching the shift')).toBeVisible();
+  await expect(page.getByText('Watching')).toBeVisible();
   const board = page.getByTestId('relay-board');
   await expect(board).toHaveAttribute('aria-disabled', 'true');
   await board.tap({ force: true });
   await page.keyboard.press('ArrowRight');
   await expect(board.getByRole('button')).toHaveCount(0);
-  await expect(page.getByText(/Choose a shift/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Switch mover' })).toHaveCount(
+    0
+  );
   await expect(page.getByText(/0 moves/)).toBeVisible();
 });
 

@@ -7,7 +7,7 @@ import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import {
   type ComputedResult,
@@ -92,7 +92,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return new Sql<Record<string, unknown>>(statement.strings, statement.values);
+  return retypeSql<Record<string, unknown>>(statement);
 }
 
 function ctx(db: SqlClient, actorId: string): QueryCtx {
@@ -146,11 +146,11 @@ async function seedSoloActivities(db: SqlClient): Promise<void> {
     VALUES ('comp-1', 'alice', 'doc-1', 'rev-1', '2026-10-03T00:00:00.000Z', '2026-10-03T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO chess_puzzle_rating_events (id, owner_id, puzzle_id, puzzle_rating, outcome, at, created_at, updated_at, deleted_at)
+    INSERT INTO chess_puzzle_rating_events (id, owner_id, puzzle_id, puzzle_rating, outcome, "at", created_at, updated_at, deleted_at)
     VALUES ('cp-solved', 'alice', 'puz-1', 1450, 'solved', '2026-10-04T00:00:00.000Z', '2026-10-04T00:00:00.000Z', '2026-10-04T00:00:00.000Z', NULL)
   `);
   await db.run(sql`
-    INSERT INTO chess_puzzle_rating_events (id, owner_id, puzzle_id, puzzle_rating, outcome, at, created_at, updated_at, deleted_at)
+    INSERT INTO chess_puzzle_rating_events (id, owner_id, puzzle_id, puzzle_rating, outcome, "at", created_at, updated_at, deleted_at)
     VALUES ('cp-failed', 'alice', 'puz-2', 1500, 'failed', '2026-10-04T01:00:00.000Z', '2026-10-04T01:00:00.000Z', '2026-10-04T01:00:00.000Z', NULL)
   `);
   await db.run(sql`

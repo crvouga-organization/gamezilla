@@ -9,7 +9,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/match-room';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { actorLocalSql, playerIdOf } from '@libs/harness-ts/identity';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import { multiplayerBoardShown } from './multiplayer-board';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 
@@ -40,12 +40,12 @@ async function topicSequences(s: ProductHarness, actor: string) {
   const space = await multiplayerSpaceId(s, actor);
   const topics = [`user:${owner}`, `room:${space}`];
   const local = await db.query(sql<{ topic: string; last_push_seq: string }>`
-    SELECT topic, last_push_seq FROM sync_engine_push_applied WHERE topic IN (${join(topics)})`);
+    SELECT topic, last_push_seq FROM sync_engine_push_applied WHERE topic IN (${topics[0]}, ${topics[1]})`);
   const allocated = await s.harness.serverSql.sqlClient.query(sql<{
     topic: string;
     n: number;
   }>`
-    SELECT topic, n FROM sync_engine_topic_seq WHERE topic IN (${join(topics)})`);
+    SELECT topic, n FROM sync_engine_topic_seq WHERE topic IN (${topics[0]}, ${topics[1]})`);
   return topics
     .map((topic) => {
       const received = local.find((row) => row.topic === topic)?.last_push_seq;

@@ -8,6 +8,7 @@ import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
 import {
+  createRailCommands,
   FixedGameSession,
   StageDetails,
 } from '@pkgs/game-ui-client-ts/game-session-layout';
@@ -39,7 +40,6 @@ import type {
   FramePlayProps,
 } from './game-session-screen-view';
 import { ReplayPrompt } from './session-coach';
-import { createRailCommands } from './use-rail-commands';
 
 export type FrameReviewHandlers = {
   readonly onSeek: (ply: number) => void;
@@ -423,7 +423,6 @@ export function FrameMovesPlace(
     <GameScreen
       screenId="game-session-stage-moves"
       title={<Trans>Moves</Trans>}
-      compactInset={props.table.compactInset}
     >
       <FixedGameSession
         dataSet={{
@@ -436,7 +435,11 @@ export function FrameMovesPlace(
         }
         status={<ReviewingLine record={props.record} />}
         statusSpokenOnly={gameOver(props.phase) && props.coachReview != null}
-        coach={<MovesCoach {...props} />}
+        coach={
+          <Show when={props.mode === 'vs-bot' || gameOver(props.phase)}>
+            <MovesCoach {...props} />
+          </Show>
+        }
         primaryAction={
           <Button
             title={

@@ -103,7 +103,7 @@ export const illegalHardDeleteNote = defineMutation({
   name: 'illegalHardDeleteNote',
   args: z.object({ id: z.string() }),
   async run({ tx }, { id }) {
-    await tx.run(sql`DELETE FROM notes WHERE id = ${id}`);
+    await tx.run(sql`DELETE FROM notes WHERE notes.id = ${id}`);
   },
 });
 

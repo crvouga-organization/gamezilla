@@ -25,7 +25,7 @@ export class MultiplayerRatingRepository {
     ownerIds: readonly string[],
     speed: MultiplayerRatingPool
   ): Promise<ReadonlyMap<string, MultiplayerRating>> {
-    const owners = [...new Set(ownerIds)];
+    const owners: readonly string[] = [...new Set(ownerIds)];
     if (owners.length === 0) return new Map();
     const rows = await this.tx.query(sql<
       RatingRow & { owner_id: string }

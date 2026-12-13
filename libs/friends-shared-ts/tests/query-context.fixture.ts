@@ -1,9 +1,9 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return new Sql<Record<string, unknown>>(statement.strings, statement.values);
+  return retypeSql<Record<string, unknown>>(statement);
 }
 
 export function queryCtxOver(db: SqlClient, env: QueryCtx['env']): QueryCtx {
