@@ -12,7 +12,8 @@ import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 beforeAll(async () => {
   await preloadSpaceCards();
@@ -58,4 +59,36 @@ test('even groups pair every card, and every space wears its own mark', () => {
   expect(
     container.querySelectorAll('[data-component="MonogramTile"]').length
   ).toBe(LOBBY_SPACES.length);
+});
+
+test('a live space update or a new active badge keeps existing cards mounted', () => {
+  const [spaces, setSpaces] = createSignal<readonly SpaceCardData[]>([
+    HOSTED_SPACE,
+  ]);
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <SpacesLobbyView
+        status="ready"
+        hostedCount={1}
+        spaces={spaces()}
+        showDiscover
+        onOpenSpace={() => undefined}
+      />
+    </TaskContext>
+  ));
+  const id = Handles.spaceLobbyCard(HOSTED_SPACE.spaceId);
+  const card = screen.getByTestId(id);
+  const tab = screen.getByRole('tab', { name: /Active/ });
+  expect(tab.textContent).toContain('1');
+  setSpaces([{ ...HOSTED_SPACE, title: 'Afternoon games' }]);
+  flush();
+  expect(screen.getByTestId(id)).toBe(card);
+  expect(card.textContent).toContain('Afternoon games');
+  setSpaces([HOSTED_SPACE, FRIEND_SPACE]);
+  flush();
+  expect(screen.getByTestId(id)).toBe(card);
+  expect(tab.textContent).toContain('2');
+  expect(
+    screen.getByTestId(Handles.spaceLobbyCard(FRIEND_SPACE.spaceId))
+  ).toBeTruthy();
 });

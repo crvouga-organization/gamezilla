@@ -154,23 +154,23 @@ function TabsTabItem<V extends string>(props: {
 }
 
 function TabsPanelItem<V extends string>(props: {
-  item: TabItem<V>;
+  value: V;
   selectedValue: V | undefined;
   keepMounted: boolean;
   render: ((value: V) => JSX.Element) | undefined;
 }): JSX.Element {
-  const isSelected = (): boolean => props.item.value === props.selectedValue;
+  const isSelected = (): boolean => props.value === props.selectedValue;
   const visited = createMemo<boolean>((was) => was === true || isSelected());
   return (
     <TabsPanel
       keepMounted
-      value={props.item.value}
+      value={props.value}
       class="box [&[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2"
       data-component={componentId('TabPanel')}
       tabindex={0}
     >
       <Show when={isSelected() || (props.keepMounted && visited())}>
-        {props.render?.(props.item.value)}
+        {props.render?.(props.value)}
       </Show>
     </TabsPanel>
   );
@@ -257,10 +257,10 @@ export function Tabs<V extends string = string>(
           )}
         </For>
       </TabsList>
-      <For each={props.items} keyed={(item) => item.value}>
-        {(item) => (
+      <For each={props.items.map((item) => item.value)}>
+        {(value) => (
           <TabsPanelItem
-            item={item()}
+            value={value}
             selectedValue={selected()}
             keepMounted={props.keepMounted === true}
             render={props.children}

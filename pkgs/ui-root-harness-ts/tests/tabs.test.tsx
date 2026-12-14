@@ -163,6 +163,33 @@ function registerTabs10Part5(): void {
 }
 
 describe('Tabs', () => {
+  test('changing tab metadata preserves each visited panel and its controls', () => {
+    const [items, setItems] = createSignal(ITEMS);
+    const [value, setValue] = createSignal('games');
+    renderUi(() => (
+      <Tabs aria-label="Profile" items={items()} value={value()} keepMounted>
+        {(current) => <input aria-label={current} />}
+      </Tabs>
+    ));
+    const games = screen.getByLabelText('games');
+    setValue('friends');
+    flush();
+    const friends = screen.getByLabelText('friends');
+    setItems([
+      { value: 'friends', label: 'Friends', badge: 3 },
+      { value: 'games', label: 'Played', disabled: true },
+    ]);
+    flush();
+    const tab = screen.getByRole('tab', { name: /Friends/ });
+    expect(tab.textContent).toBe('Friends3');
+    expect(tab.getAttribute('aria-controls')).toBe(
+      screen.getByRole('tabpanel').id
+    );
+    expect(screen.getByRole('tab', { name: 'Played' })).toBeDisabled();
+    expect(screen.getByLabelText('games')).toBe(games);
+    expect(screen.getByLabelText('friends')).toBe(friends);
+  });
+
   registerTabs10Part1();
   registerTabs10Part2();
   registerTabs10Part3();

@@ -68,6 +68,40 @@ test('the host can use a shortcut before the game grid and artwork paint', () =>
 test('a late host role cannot pull the entire game grid into the first paint', () =>
   checkShortcutPaint(false));
 
+test('after room navigation paints, all games work before their artwork mounts', () => {
+  const { clock, timers } = createHarnessClock();
+  const waiting = new Set<(time: number) => void>();
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => waiting.add(callback).size,
+    cancel: () => waiting.clear(),
+  };
+  const choose = mock();
+  const { container } = renderUi(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <SpaceLauncher
+        controlsPainted
+        can={HOST_CAN}
+        hostName="bob"
+        present={1}
+        games={[
+          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+        ]}
+        onChoose={choose}
+      />
+    </ClockProvider>
+  ));
+  const game = screen.getByRole('button', { name: /Chess/ });
+  expect(container.querySelector('[data-component="GameTile"]')).toBeNull();
+  fireEvent.click(game);
+  expect(choose).toHaveBeenCalledWith('chess');
+  for (const paint of waiting) paint(clock.now());
+  clock.advance(0);
+  flush();
+  expect(screen.getByRole('button', { name: /Chess/ })).toBe(game);
+  expect(game.querySelector('[data-component="GameTile"]')).not.toBeNull();
+});
+
 function hoistedAWatchingGuestSeesOnePlayerIn() {
   renderUi(() => (
     <SpaceLauncher
