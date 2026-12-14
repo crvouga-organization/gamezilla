@@ -211,6 +211,21 @@ test('release data is published by one serialized job that every shipping job wa
   );
 });
 
+// regression: coach-audio-backfill-spent-the-release-budget
+test('coach audio is generated off the release path and stops inside the budget', () => {
+  const generating = Object.entries(deploy.jobs).filter(([, entry]) =>
+    entry.steps.some((s) => s.run?.includes('coach:generate'))
+  );
+  expect(generating.map(([id]) => id)).toEqual(['release-coach-audio']);
+  for (const [id, entry] of Object.entries(deploy.jobs)) {
+    expect([entry.needs ?? []].flat(), id).not.toContain('release-coach-audio');
+  }
+  const command = generating[0]?.[1].steps.find((s) =>
+    s.run?.includes('coach:generate')
+  )?.run;
+  expect(command).toContain('--stop-at="$(( RELEASE_DEADLINE - 30 ))"');
+});
+
 test('the promotion reads the committed cron schedule through its sparse checkout', () => {
   const promote = present(
     deploy.jobs['release-promote'],
@@ -258,6 +273,7 @@ test('automated release jobs enforce factory-paused while rollback and recovery 
     'release-data',
     'release-promote',
     'release-promote-migration',
+    'release-coach-audio',
     'release-indexes',
   ]) {
     const entry = present(deploy.jobs[id], id);
