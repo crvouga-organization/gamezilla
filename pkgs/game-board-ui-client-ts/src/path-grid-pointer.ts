@@ -26,7 +26,10 @@ export type PathGridLine = {
   readonly ghost?: boolean | undefined;
 };
 
-export type PathGridTraceCancellation = 'interrupted' | 'stationary';
+export type PathGridTraceCancellation =
+  | 'interrupted'
+  | 'stationary'
+  | 'pointer-lost';
 
 export type PathGridRejection = {
   readonly cell: number;
@@ -54,7 +57,9 @@ export type PathGridBoardProps = {
   readonly onNavigate?: ((index: number) => void) | undefined;
   readonly onCellKey?: ((key: string, index: number) => boolean) | undefined;
   readonly onTraceStart?: ((index: number) => void) | undefined;
-  readonly onTraceMove?: ((index: number) => void) | undefined;
+  readonly onTraceMove?:
+    | ((index: number, outside?: boolean) => void)
+    | undefined;
   readonly onTraceEnd?: (() => void) | undefined;
   readonly onTraceCancel?:
     | ((reason: PathGridTraceCancellation) => void)
@@ -162,19 +167,22 @@ function rawGridPoint(
   };
 }
 
+function insideGrid(point: Point, grid: Grid): boolean {
+  return (
+    point.x >= 0 &&
+    point.y >= 0 &&
+    point.x < grid.columns &&
+    point.y < grid.rows
+  );
+}
+
 function gridPoint(
   event: PointerEvent,
   box: DOMRect | undefined,
   grid: Grid
 ): Point | null {
   const point = rawGridPoint(event, box, grid);
-  if (point === null) return null;
-  return point.x >= 0 &&
-    point.y >= 0 &&
-    point.x < grid.columns &&
-    point.y < grid.rows
-    ? point
-    : null;
+  return point && insideGrid(point, grid) ? point : null;
 }
 
 function coalescedSamples(
@@ -232,20 +240,21 @@ function listenDuringTrace(ctx: PointerContext) {
       interrupt();
   };
   const release = (event: PointerEvent) => endTrace(ctx, event);
+  const losePointer = () => cancelTrace(ctx, 'pointer-lost');
   const lost = (event: PointerEvent) => {
-    if (event.pointerId === ctx.session.active) interrupt();
+    if (event.pointerId === ctx.session.active) losePointer();
   };
   doc.addEventListener('keydown', escape, true);
   doc.addEventListener('pointerdown', second, true);
   doc.addEventListener('pointerup', release);
   doc.addEventListener('pointercancel', lost);
-  doc.defaultView?.addEventListener('blur', interrupt);
+  doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
     doc.removeEventListener('keydown', escape, true);
     doc.removeEventListener('pointerdown', second, true);
     doc.removeEventListener('pointerup', release);
     doc.removeEventListener('pointercancel', lost);
-    doc.defaultView?.removeEventListener('blur', interrupt);
+    doc.defaultView?.removeEventListener('blur', losePointer);
   };
 }
 
@@ -315,13 +324,14 @@ function traceSample(
   if (raw === null || previous === null) return;
   if (samePoint(raw, previous)) return;
   updateTap(ctx, sample, raw);
+  const outside = !insideGrid(raw, props);
   if (props.terrain?.hex) {
     const next = pathGridClamp(raw, props);
     session.previous = next;
     for (const cell of hexSegment(props, previous, next, session.lastCell)) {
       session.lastCell = cell;
       session.traced = true;
-      props.onTraceMove?.(cell);
+      props.onTraceMove?.(cell, outside);
     }
     return;
   }
@@ -340,7 +350,7 @@ function traceSample(
     return;
   for (const cell of pathGridSegment(previous, next, props)) {
     session.traced = true;
-    props.onTraceMove?.(cell);
+    props.onTraceMove?.(cell, outside);
   }
 }
 
@@ -446,7 +456,7 @@ export function createPathGridPointer(
     up: (event: PointerEvent): void => endTrace(ctx, event),
     lost(event: PointerEvent): void {
       if (ctx.session.active === event.pointerId)
-        cancelTrace(ctx, 'interrupted');
+        cancelTrace(ctx, 'pointer-lost');
     },
   };
 }
