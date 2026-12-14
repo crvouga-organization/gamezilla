@@ -1,7 +1,10 @@
 import type { SealedPlan } from '@pkgs/db-schema-root-shared-ts/operations';
 import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
 import { assertSealedPlan } from '@pkgs/db-schema-root-shared-ts/sealed-plan';
-import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
+import type {
+  IntrospectedCatalog,
+  Schema,
+} from '@pkgs/db-schema-root-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import { readSqliteCatalog } from './catalog';
@@ -39,6 +42,37 @@ function isClientOperation(
   );
 }
 
+function reconcileFromCatalog(
+  tx: SqlClient,
+  schema: Schema,
+  catalog: IntrospectedCatalog
+): Promise<void> {
+  const plan = planClient(schema._declared, catalog);
+  if (!plan.ok) {
+    const detail = plan.drift.map((d) => `${d.path}: ${d.message}`).join('\n');
+    throw new Error(`db-schema sqlite reconcile drift:\n${detail}`);
+  }
+  return executeSqlitePlan(tx, plan.plan);
+}
+
+export async function installEmptySqliteSchemas(
+  client: SqlClient,
+  schemas: readonly Schema[]
+): Promise<boolean> {
+  const names = schemas.flatMap((schema) =>
+    Object.keys(schema._declared.tables)
+  );
+  if (new Set(names).size !== names.length) return false;
+  return client.transaction(async (tx) => {
+    const catalog = await readSqliteCatalog(tx);
+    if (catalog.allTableNames.size > 0) return false;
+    for (const schema of schemas) {
+      await reconcileFromCatalog(tx, schema, catalog);
+    }
+    return true;
+  });
+}
+
 export function sqlite(schema: Schema, client: SqlClient): SqliteDriver {
   return {
     async reconcile(): Promise<void> {
@@ -48,14 +82,7 @@ export function sqlite(schema: Schema, client: SqlClient): SqliteDriver {
           tx,
           new Set(Object.keys(declared.tables))
         );
-        const plan = planClient(declared, catalog);
-        if (!plan.ok) {
-          const detail = plan.drift
-            .map((d) => `${d.path}: ${d.message}`)
-            .join('\n');
-          throw new Error(`db-schema sqlite reconcile drift:\n${detail}`);
-        }
-        await executeSqlitePlan(tx, plan.plan);
+        await reconcileFromCatalog(tx, schema, catalog);
       });
     },
   };

@@ -281,7 +281,7 @@ class LeaderTransportImpl implements LeaderTransport {
     try {
       return await this.requestOnce(op, payload, opts);
     } catch (error: unknown) {
-      if (generation !== this.generation) throw error;
+      if (generation !== this.generation || op === 'txRunBatch') throw error;
       if (
         !isLeaderLostError(error) &&
         !(error instanceof Error && error.name === 'RpcTimeoutError')

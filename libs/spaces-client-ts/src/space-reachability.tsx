@@ -148,6 +148,21 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   };
 }
 
+function UnreachableSpace(props: {
+  readonly spaceId: string;
+  readonly onRetry: () => void;
+}): JSX.Element {
+  const leave = useReturn('/');
+  const title = useSpaceDisplayTitle(() => props.spaceId);
+  return (
+    <SpaceUnreachableScreenView
+      title={title()}
+      onRetry={props.onRetry}
+      onBackToSpaces={leave}
+    />
+  );
+}
+
 /**
  * The space, or — when it can't be reached — word of that with Try again
  * and the way back to Spaces, so nobody waits on a space without end.
@@ -157,15 +172,9 @@ export function ReachableSpace(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const reach = useSpaceReach(() => props.spaceId);
-  const leave = useReturn('/');
-  const title = useSpaceDisplayTitle(() => props.spaceId);
   return (
     <Show when={reach.unreachable()} fallback={props.children}>
-      <SpaceUnreachableScreenView
-        title={title()}
-        onRetry={reach.tryAgain}
-        onBackToSpaces={leave}
-      />
+      <UnreachableSpace spaceId={props.spaceId} onRetry={reach.tryAgain} />
     </Show>
   );
 }

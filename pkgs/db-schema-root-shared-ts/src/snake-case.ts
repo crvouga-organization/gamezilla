@@ -1,3 +1,5 @@
+import type { SchemaIdent } from './types';
+
 type LowercaseLetter =
   | 'a'
   | 'b'
@@ -71,7 +73,7 @@ export type AssertSnakeCase<S extends string> = S extends `${infer H}${infer R}`
 export type IsSnakeCase<S extends string> =
   AssertSnakeCase<S> extends S ? true : false;
 
-const SNAKE_CASE_RE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
+const ASCII_SNAKE_CASE_RE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 export const MAX_IDENT_BYTES = 63;
 const encoder = new TextEncoder();
 
@@ -178,7 +180,7 @@ export function isReservedSchemaKeyword(value: string): boolean {
 }
 
 export function isSnakeCase(value: string): boolean {
-  return SNAKE_CASE_RE.test(value) && !isReservedSchemaKeyword(value);
+  return ASCII_SNAKE_CASE_RE.test(value) && !isReservedSchemaKeyword(value);
 }
 
 export function identByteLength(value: string): number {
@@ -188,8 +190,8 @@ export function identByteLength(value: string): number {
 export function assertSnakeCaseIdent(
   value: string,
   path: string
-): asserts value is string {
-  if (!SNAKE_CASE_RE.test(value)) {
+): asserts value is SchemaIdent {
+  if (!ASCII_SNAKE_CASE_RE.test(value)) {
     throw new Error(
       `${path}: identifier '${value}' must be snake_case (lowercase letter start; lowercase/digits/underscore; no leading/trailing '_'; no '__')`
     );
@@ -199,7 +201,7 @@ export function assertSnakeCaseIdent(
       `${path}: identifier '${value}' is a reserved SQL keyword and cannot be used`
     );
   }
-  if (identByteLength(value) > MAX_IDENT_BYTES) {
+  if (value.length > MAX_IDENT_BYTES) {
     throw new Error(
       `${path}: identifier '${value}' exceeds ${MAX_IDENT_BYTES}-byte limit`
     );

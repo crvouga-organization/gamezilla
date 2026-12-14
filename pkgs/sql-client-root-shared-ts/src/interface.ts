@@ -25,6 +25,8 @@ export interface SqlClient {
 
   run(query: Sql<unknown>): Promise<RunResult>;
 
+  runBatch?(statements: readonly Sql<unknown>[]): Promise<void>;
+
   transaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
     mode?: SqlTransactionMode
@@ -35,7 +37,7 @@ export interface SqlClient {
   ): PreparedStatement<T>;
 }
 
-export type SqlTx = Pick<SqlClient, 'query' | 'run'>;
+export type SqlTx = Pick<SqlClient, 'query' | 'run' | 'runBatch'>;
 
 export interface PostgresSqlClient extends SqlClient {
   readonly dbScope: PostgresDbScope;

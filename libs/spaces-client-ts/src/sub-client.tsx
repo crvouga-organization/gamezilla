@@ -40,16 +40,10 @@ function prefetchSpaceConfirmationModals(): Promise<void> {
 
 function createSpaceScreen(registry: GameRegistrySource) {
   return deferredComponent(async () => {
-    const tasks: readonly Promise<unknown>[] = isDeferredGameRegistry(registry)
-      ? [
-          registry.load(),
-          prefetchSpaceConfirmationModals().catch(() => undefined),
-        ]
-      : [prefetchSpaceConfirmationModals().catch(() => undefined)];
     const [loaded] = await Promise.all([
       SPACE_SCREEN.load(),
       preloadSpaceRoomComposer(),
-      ...tasks,
+      isDeferredGameRegistry(registry) ? registry.load() : undefined,
     ]);
     return loaded;
   });
@@ -97,7 +91,6 @@ export function createSpacesClient(options: {
         SpaceScreen.preload(),
         prefetchSpaceConfirmationModals(),
         prefetchHostingInviteModal(),
-        ...(isDeferredGameRegistry(registry) ? [registry.load()] : []),
       ]).then(() => undefined),
   });
 }

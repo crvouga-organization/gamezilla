@@ -153,11 +153,7 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
-  const gamesReady = useStageReady(
-    untrack(() => copy.showActions() && (props.quickActions?.length ?? 0) > 0)
-      ? 'after-controls'
-      : 'immediate'
-  );
+  const gamesReady = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
       <SpaceLauncherActionSection

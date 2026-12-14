@@ -12,6 +12,7 @@ import {
   readSqliteTableNames,
   sliceSqliteCatalog,
 } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
+import { installEmptySqliteSchemas } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
@@ -164,7 +165,7 @@ async function ensureDomainTables(
   }
 }
 
-async function createCurrentSchema(
+async function reconcileExistingSchema(
   db: SqlClient,
   schema: LocalDomainSchema,
   tables: ReadonlySet<string>
@@ -178,6 +179,21 @@ async function createCurrentSchema(
     throw new Error(`ensureFrameworkSchema: ${detail}`, { cause: error });
   }
   await ensureDomainTables(db, schema);
+}
+
+async function createCurrentSchema(
+  db: SqlClient,
+  schema: LocalDomainSchema,
+  tables: ReadonlySet<string>
+): Promise<void> {
+  const installed =
+    tables.size === 0 &&
+    (await installEmptySqliteSchemas(db, [
+      syncEngineLocalSchema,
+      outboxSchema,
+      schema.domainSchema,
+    ]));
+  if (!installed) await reconcileExistingSchema(db, schema, tables);
   invalidateTableColumnsCache(db);
   invalidateOptimisticPeerCache(db);
 }

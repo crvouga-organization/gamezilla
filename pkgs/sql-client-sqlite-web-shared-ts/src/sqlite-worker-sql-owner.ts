@@ -85,6 +85,7 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
     }
     return createSqliteWorkerSqlClient({
       rpc: live.rpc,
+      supportsRunBatch: this.openInfo.supportsRunBatch === true,
       onDisconnect: () =>
         this.live === live ? this.close() : Promise.resolve(),
     });
