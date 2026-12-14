@@ -52,7 +52,7 @@ app.get('/google-target', (c) => {
   c.header('Cache-Control', 'no-store');
   return c.json(target.position);
 });
-app.get('/api/health', (c) => c.json({ ok: true }));
+app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route(
   '/api',
   createAuthApp({
