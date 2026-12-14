@@ -24,7 +24,7 @@ const google = simulatedGoogle({
 const [scheme, cert, key] = process.argv.slice(2);
 if (!scheme || !cert || !key)
   throw new Error('Expected scheme and simulator TLS files');
-const session = { id: 0, exchanged: false, verified: false };
+const session = { id: 0, exchanged: false, verified: false, accountId: '' };
 const app = new Hono();
 app.use(
   '*',
@@ -69,19 +69,26 @@ app.route(
     http: { fetch: (input, init) => google(new Request(input, init)) },
   })
 );
+app.post('/api/identity/anon/ensure', async (c) => {
+  const { userId } = await c.req.json<{ userId?: string }>();
+  if (typeof userId !== 'string' || !userId) return c.body(null, 400);
+  session.accountId = userId;
+  return c.json({ userId, isAnon: true });
+});
+app.post('/api/identity/refresh', async (c) => {
+  const authorization = c.req.header('authorization');
+  if (!authorization || !session.exchanged) return c.body(null, 401);
+  const check = await app.request(origin + '/api/auth/session', {
+    headers: { authorization },
+  });
+  if (!check.ok || !(await check.text()).includes(ALICE_EMAIL))
+    return c.body(null, 401);
+  session.verified = true;
+  return c.json({
+    accountId: session.accountId || '00000000-0000-4000-8000-000000000041',
+  });
+});
 app.all('*', (c) => google(c.req.raw));
-async function observeSession(request: Request, response: Response) {
-  const body = await response.clone().text();
-  if (request.method === 'POST' && body.includes(ALICE_EMAIL))
-    session.exchanged = true;
-  if (
-    session.exchanged &&
-    request.method === 'GET' &&
-    request.headers.has('authorization') &&
-    body.includes(ALICE_EMAIL)
-  )
-    session.verified = true;
-}
 Bun.serve({
   hostname: '127.0.0.1',
   port: 18443,
@@ -98,12 +105,18 @@ Bun.serve({
     if (
       path === '/api/auth/session' &&
       response.ok &&
-      request.method !== 'OPTIONS'
+      request.method === 'POST'
     ) {
-      await observeSession(request, response);
+      session.exchanged = (await response.clone().text()).includes(ALICE_EMAIL);
     }
     if (
-      ['/api/health', '/o/oauth2/v2/auth', '/interaction'].includes(path) ||
+      [
+        '/api/health',
+        '/api/identity/refresh',
+        '/api/identity/anon/ensure',
+        '/o/oauth2/v2/auth',
+        '/interaction',
+      ].includes(path) ||
       path.startsWith('/api/auth/')
     )
       process.stdout.write(
