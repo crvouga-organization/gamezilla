@@ -62,7 +62,7 @@ test('one claim, session cookie, origin and rotating form token guard every oper
     expect(await (await get()).text()).not.toContain('private-secret');
     const last = await csrf();
     expect((await post(last)).status).toBe(303);
-    expect((await post(last)).status).toBe(409);
+    expect((await post(last)).status).toBe(303);
     expect(calls).toBe(3);
     expect(await (await get()).text()).toContain('Done');
     expect(await app.finished).toBe(0);
@@ -74,7 +74,9 @@ test('one claim, session cookie, origin and rotating form token guard every oper
 test('concurrent submissions cannot duplicate an operation', async () => {
   const started = Promise.withResolvers<void>();
   const proceed = Promise.withResolvers<void>();
-  const { app, csrf, post } = await open(async () => {
+  let calls = 0;
+  const { app, csrf, post, get } = await open(async () => {
+    calls++;
     started.resolve();
     await proceed.promise;
     return { html: 'ok' };
@@ -83,9 +85,14 @@ test('concurrent submissions cannot duplicate an operation', async () => {
     const key = await csrf();
     const pending = post(key);
     await started.promise;
-    expect((await post(key)).status).toBe(409);
-    proceed.resolve();
     expect((await pending).status).toBe(303);
+    expect((await post(key)).status).toBe(303);
+    const progress = await get();
+    expect(progress.headers.get('refresh')).toContain('1; url=/s/');
+    expect(await progress.text()).toContain('In progress');
+    expect(calls).toBe(1);
+    proceed.resolve();
+    expect(await (await get()).text()).toContain('ok');
   } finally {
     proceed.resolve();
     app.close(1);
@@ -156,30 +163,53 @@ test('download is session protected, single use and closes the listener', async 
   }
 });
 
-test('hot updates keep the listener and session, clear inputs and reject stale actions', async () => {
+test('hot updates preserve a selected tool and its form through submission', async () => {
+  let active = true;
   let calls = 0;
-  const { app, csrf, post, get } = await open(async () => ({
-    html: 'old state',
-  }));
+  const app = startSetup({
+    title: 'Original',
+    port: 0,
+    get active() {
+      return active;
+    },
+    view: () => 'original form',
+    async submit() {
+      calls++;
+      return { html: 'Apple accepted the key' };
+    },
+  });
   try {
-    await post(await csrf());
-    const stale = await csrf();
+    const entry = await fetch(app.url, { redirect: 'manual' });
+    const cookie = entry.headers.get('set-cookie')?.split(';')[0] ?? '';
+    const origin = new URL(app.url).origin;
+    const url = origin + entry.headers.get('location');
+    const read = async () => (await fetch(url, { headers: { cookie } })).text();
+    const data = new FormData();
+    data.set(
+      '_csrf',
+      (await read()).match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? ''
+    );
     app.reload({
-      title: '<Title>',
-      view: () => 'updated form',
+      title: 'Updated',
+      view: () => 'new menu',
       async submit() {
-        calls++;
-        return { html: 'new action' };
+        throw new Error('wrong handler');
       },
     });
-    expect((await post(stale)).status).toBe(303);
-    expect((await post(stale)).status).toBe(403);
-    expect(calls).toBe(0);
-    const page = await (await get()).text();
-    expect(page).toContain('updated form');
-    expect(page).not.toContain('old state');
-    expect((await post(await csrf())).status).toBe(303);
+    expect(await read()).toContain('original form');
+    const send = () =>
+      fetch(url, {
+        method: 'POST',
+        body: data,
+        headers: { cookie, origin },
+        redirect: 'manual',
+      });
+    expect((await send()).status).toBe(303);
+    expect(await read()).toContain('Apple accepted the key');
+    expect((await send()).status).toBe(403);
     expect(calls).toBe(1);
+    active = false;
+    expect(await read()).toContain('new menu');
   } finally {
     app.close(0);
   }

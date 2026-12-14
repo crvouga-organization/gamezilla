@@ -1,10 +1,16 @@
 import { expect, test } from 'bun:test';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';
+import { checkBundle, review } from './mobile-release-setup-steps';
 import { androidTool } from './mobile-setup/android';
 import { checkGoogleProject } from './mobile-setup/google-project';
 import { linksTool } from './mobile-setup/links';
+import { loadProgress, saveProgress } from './mobile-setup/progress';
 import { agentRequest } from './tool-agent';
 
 function form(values: Record<string, string>) {
@@ -83,6 +89,13 @@ test('mobile forms reject missing credentials and invalid projects before extern
   await ios.submit(selected);
   expect(ios.view()).toContain('name="issuer"');
   expect(ios.view()).not.toContain('name="team"');
+  expect(ios.view()).toContain(
+    '<dt>Name</dt><dd><code>&lt;Example&gt; CI</code>'
+  );
+  expect(ios.view()).toContain('<dt>Access</dt>');
+  expect(ios.view()).toContain('<code>AB12345678</code>');
+  expect(ios.view()).not.toContain('<Example>');
+
   await ios.submit(form({ changeTeam: 'yes' }));
   expect(ios.view()).toContain('name="team"');
   await ios.submit(selected);
@@ -158,4 +171,177 @@ test('Android verifies the project identity and rejects expired access without e
     check(Response.json({ projectId: 'other', state: 'ACTIVE' }))
   ).rejects.toThrow('requested active project');
   await check(Response.json({ projectId: 'example-app', state: 'ACTIVE' }));
+});
+
+test('TestFlight resumes after restart without saving credentials or trusting past approval', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'ios-progress-'));
+  try {
+    const p = { ...(await fixture().connect()), vault, prepareVault() {} };
+    const connect = async () => p;
+    const ios = iosTool(connect);
+    await ios.submit(form({ scope: 'ios' }));
+    const selected = { team: 'AB12345678', bundle: 'app.example.mobile' };
+    await ios.submit(
+      form({ ...selected, verified: 'yes', pem: 'private-key' })
+    );
+    expect(loadProgress(p)?.team).toBe(selected.team);
+    const checkpoint = {
+      ...selected,
+      issuer: '12345678-1234-1234-1234-123456789abc',
+      step: 'App record found',
+      pem: 'private-key',
+      password: 'private-password',
+    };
+    saveProgress(p, checkpoint);
+    expect(loadProgress({ ...p, repo: 'other/app' })).toBeUndefined();
+    const resumed = iosTool(connect);
+    await resumed.submit(form({ scope: 'ios' }));
+    expect(resumed.view()).toContain(checkpoint.issuer);
+    expect(resumed.view()).toContain('App record found');
+    expect(resumed.view()).toContain('name="pem"');
+    expect(resumed.view()).not.toContain('name="verified"');
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+    await resumed.submit(form({ changeTeam: 'yes' }));
+    expect(loadProgress(p)).toBeUndefined();
+    expect(resumed.view()).toContain('name="team"');
+  } finally {
+    await removeTree(vault);
+  }
+});
+
+test('bundle inspection reports missing capabilities without creating Apple resources', async () => {
+  const p = await fixture().connect();
+  const bundle = 'app.example.mobile';
+  const team = 'AB12345678';
+  const apple = {
+    async list(path: string) {
+      if (path.startsWith('bundleIds?'))
+        return [{ id: '1', attributes: { identifier: bundle, seedId: team } }];
+      return [{ id: '2', attributes: { capabilityType: 'IN_APP_PURCHASE' } }];
+    },
+    async create(): Promise<never> {
+      throw new Error('unexpected write');
+    },
+    async addTester() {
+      throw new Error('unexpected invite');
+    },
+  };
+  const t = {
+    apple,
+    team,
+    bundle,
+    owner: 'owner@example.test',
+    issuer: '',
+    pem: Buffer.alloc(0),
+    keyId: '',
+    evidence: '',
+  };
+  const check = await checkBundle(t);
+  expect(check).toEqual({ prefix: team, missing: ['Associated Domains'] });
+  const html = review(p, t, check);
+  expect(html).toContain('enable only Associated Domains');
+  expect(html).toContain(
+    '<dt>Description</dt><dd><code>&lt;Example&gt;</code>'
+  );
+  expect(html).toContain('Explicit');
+  expect(html).toContain('Check Apple again without making changes');
+  await expect(checkBundle({ ...t, bundle: 'unexpected.app' })).rejects.toThrow(
+    'different'
+  );
+  const empty = await checkBundle({
+    ...t,
+    apple: { ...apple, list: async () => [] },
+  });
+  expect(empty.prefix).toBe('');
+  expect(review(p, t, { prefix: team, missing: [] })).toContain(
+    'Continue to app record'
+  );
+});
+
+test('pausing and retrying restores fields per task and repo without credentials or consent', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'mobile-drafts-'));
+  try {
+    const { connect, writes } = fixture();
+    const p = { ...(await connect()), vault, prepareVault() {} };
+    const open = async (tool: ReturnType<typeof linksTool>) => {
+      await tool.submit(form({ github: 'private-github' }));
+      return tool;
+    };
+    const android = await open(androidTool(async () => p));
+    android.pause?.(
+      form({
+        project: 'draft-project',
+        key: 'generate',
+        google: 'private-google',
+        password: 'private-password',
+        replace: 'on',
+        build: 'on',
+      })
+    );
+    const restored = await open(androidTool(async () => p));
+    expect(restored.view()).toContain('value="draft-project"');
+    expect(restored.view()).toContain('value="generate" selected');
+    expect(restored.view()).not.toContain(' checked');
+    const links = await open(linksTool(async () => p));
+    const fingerprint = Array(32).fill('AA').join(':');
+    await expect(links.submit(form({ fingerprint }))).rejects.toThrow(
+      'Confirm'
+    );
+    expect(links.view()).toContain(fingerprint);
+    const other = await open(
+      linksTool(async () => ({ ...p, repo: 'other/example' }))
+    );
+    expect(other.view()).not.toContain(fingerprint);
+    const resume = await open(linksTool(async () => p));
+    expect(resume.view()).toContain(fingerprint);
+    expect(resume.view()).not.toContain('draft-project');
+    expect(writes).toHaveLength(0);
+    await resume.submit(form({ fingerprint, save: 'on' }));
+    expect(writes).toHaveLength(1);
+    expect((await open(linksTool(async () => p))).view()).not.toContain(
+      fingerprint
+    );
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+  } finally {
+    await removeTree(vault);
+  }
+});
+
+test('TestFlight saves partial steps before validation and rechecks identity after reconnect', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'ios-drafts-'));
+  try {
+    const p = { ...(await fixture().connect()), vault, prepareVault() {} };
+    const open = async () => {
+      const tool = iosTool(async () => p);
+      await tool.submit(form({ scope: 'ios' }));
+      return tool;
+    };
+    const tool = await open();
+    tool.pause?.(form({ team: 'AB12345678', bundle: 'app.example.other' }));
+    const next = await open();
+    expect(next.view()).toContain('value="AB12345678"');
+    expect(next.view()).toContain('value="app.example.other"');
+    await next.submit(
+      form({ team: 'AB12345678', bundle: 'app.example.other' })
+    );
+    const issuer = '12345678-1234-4123-8123-123456789abc';
+    await expect(
+      next.submit(form({ issuer, keyId: 'ABC1234567', pem: 'private-pem' }))
+    ).rejects.toThrow();
+    const retry = await open();
+    expect(retry.view()).toContain(issuer);
+    expect(retry.view()).toContain('ABC1234567');
+    expect(retry.view()).toContain('name="pem"');
+    await retry.submit(form({ changeTeam: 'yes' }));
+    expect((await open()).view()).not.toContain('value="AB12345678"');
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+  } finally {
+    await removeTree(vault);
+  }
 });
