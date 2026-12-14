@@ -8,10 +8,28 @@ test('the first install shares one transaction across all three schemas', async 
   const db = SqlClientImplBunSqlite.openMemory();
   try {
     const transactions = spyOn(db, 'transaction');
-    await migrateLocalSchema(db, exampleLocalSchema);
+    const replay = await migrateLocalSchema(db, exampleLocalSchema);
+    expect(replay).toBe(false);
     expect(transactions).toHaveBeenCalledTimes(1);
     await migrateLocalSchema(db, exampleLocalSchema);
     expect(transactions).toHaveBeenCalledTimes(1);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a replay marker written during the first install is honored', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  try {
+    const replay = await migrateLocalSchema(db, exampleLocalSchema, {
+      onLocalMigratePhase: async (phase) => {
+        if (phase !== 'done') return;
+        await db.run(sql`INSERT INTO sync_engine_mutations
+          (id, name, args, client_id, seq, cache_replay_required)
+          VALUES ('m1', 'setNote', '{}', 'device', 1, 1)`);
+      },
+    });
+    expect(replay).toBe(true);
   } finally {
     await db.disconnect();
   }

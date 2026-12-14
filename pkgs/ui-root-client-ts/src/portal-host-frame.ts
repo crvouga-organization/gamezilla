@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { observeElementResize } from './observe-element-resize';
 
 export type PortalHostFrame = {
@@ -54,15 +54,17 @@ export function measureHostFrame(el: Element): PortalHostFrame {
 export function createHostFrame(
   host: Accessor<HTMLElement | undefined>
 ): Accessor<PortalHostFrame> {
-  const [frame, setFrame] = createSignal<PortalHostFrame>(
-    ZERO_PORTAL_HOST_FRAME,
-    { equals: portalHostFramesEqual }
+  const observe = createMemo(
+    () => {
+      const el = host();
+      if (el === undefined) return undefined;
+      const [frame, setFrame] = createSignal(measureHostFrame(el), {
+        equals: portalHostFramesEqual,
+      });
+      onCleanup(observeElementResize(el, () => setFrame(measureHostFrame(el))));
+      return frame;
+    },
+    { lazy: true }
   );
-  createEffect(host, (el) => {
-    if (el === undefined) return undefined;
-    const measure = () => setFrame(measureHostFrame(el));
-    measure();
-    return observeElementResize(el, measure);
-  });
-  return frame;
+  return () => observe()?.() ?? ZERO_PORTAL_HOST_FRAME;
 }

@@ -20,7 +20,7 @@ import {
   ObservedRecords,
 } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
-import { createSignal, flush, Loading } from 'solid-js';
+import { createSignal, flush, Loading, Show } from 'solid-js';
 import { unusedSyncEngine } from './unused-sync-engine';
 
 type Row = { id: string };
@@ -89,6 +89,7 @@ function createFakeEngine() {
   return {
     engine,
     watches,
+    statusListeners,
     setOnline(next: boolean) {
       online = next;
       for (const listener of statusListeners) listener(status());
@@ -118,6 +119,11 @@ function Status() {
       {api.paintReady() ? 'paint' : 'hold'}
     </Observation>
   );
+}
+
+function PaintOnly() {
+  const { paintReady } = useSyncEngine();
+  return <Observation>{paintReady() ? 'ready' : 'waiting'}</Observation>;
 }
 
 function renderStatusWithoutProvider(): void {
@@ -178,6 +184,40 @@ describe('@pkgs/sync-engine/solid', () => {
       'useSyncEngine: provider missing'
     );
   });
+});
+
+test('status readers share one listener across nested paint gates', () => {
+  const fake = createFakeEngine();
+  const [shown, setShown] = createSignal(false);
+  const view = render(() => (
+    <SyncEngineProvider value={fake.engine}>
+      <PaintOnly />
+      <Show when={shown()}>
+        <Status />
+        <SyncEnginePaintGateProvider ready={() => false}>
+          <Status />
+        </SyncEnginePaintGateProvider>
+      </Show>
+    </SyncEngineProvider>
+  ));
+  expect(fake.statusListeners.size).toBe(0);
+  setShown(true);
+  flush();
+  expect(fake.statusListeners.size).toBe(1);
+  fake.setOnline(false);
+  flush();
+  expect(view.container.textContent).toContain('offline/paint');
+  expect(view.container.textContent).toContain('offline/hold');
+  setShown(false);
+  flush();
+  expect(fake.statusListeners.size).toBe(0);
+  fake.setOnline(true);
+  setShown(true);
+  flush();
+  expect(view.container.textContent).toContain('online/paint');
+  expect(fake.statusListeners.size).toBe(1);
+  view.unmount();
+  expect(fake.statusListeners.size).toBe(0);
 });
 
 // regression: profile-reopen-local-read-shift

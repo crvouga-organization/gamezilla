@@ -3,22 +3,22 @@ import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component'
 import { SpaceVisit } from '@pkgs/space-ui-client-ts/visit';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show, Loading as Suspense } from 'solid-js';
+import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
 export function SpaceScreenFrame(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const chrome = useSpaceScreenChrome();
-  const spinner = (
-    <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />
+  const spinner = createMemo(
+    () => <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />,
+    { lazy: true }
   );
-  const StageLoading = () => spinner;
   return (
     <SpaceVisit visit={chrome} notice={<SpaceScreenNotice />}>
       <DeferredFallback value={null}>
-        <Suspense fallback={<StageLoading />}>
-          <Show when={chrome.status === 'ready'} fallback={<StageLoading />}>
+        <Suspense fallback={spinner()}>
+          <Show when={chrome.status === 'ready'} fallback={spinner()}>
             {props.children}
           </Show>
         </Suspense>
