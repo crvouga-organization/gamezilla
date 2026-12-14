@@ -13,6 +13,7 @@ export type Page = {
   download?: Blob;
 };
 export type Tool = {
+  readonly active?: boolean;
   title: string;
   view: () => string;
   submit: (data: FormData) => Promise<Page>;

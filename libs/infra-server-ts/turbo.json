@@ -9,7 +9,8 @@
         "@libs/product-identity-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
-        "@pkgs/fs-server-ts#src"
+        "@pkgs/fs-server-ts#src",
+        "@pkgs/os-server-ts#src"
       ]
     },
     "apply:foundation": {

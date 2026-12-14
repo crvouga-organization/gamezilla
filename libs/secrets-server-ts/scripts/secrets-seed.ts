@@ -130,23 +130,23 @@ export async function seedTool(env: string) {
     } as const,
     title: 'GitHub secrets and variables',
     view: () =>
-      '<p>' +
-      escape(GITHUB_REPOSITORY) +
-      ' · ' +
-      escape(args.env.githubEnvironment) +
-      '. Shared values go to production or the repository. Blank fields are skipped. Submitted values replace remote entries.</p>' +
+      `<dl><dt>Repository</dt><dd><code>${escape(GITHUB_REPOSITORY)}</code></dd><dt>Environment</dt><dd><code>${escape(args.env.githubEnvironment)}</code></dd></dl>
+      <p>Click a field name to select it for copying. Paste only the values you want to replace. Blank fields are skipped. Shared values go to production or the repository.</p>` +
       targets
         .filter((s) => !completed.has(s.name))
         .map(
           (s) =>
-            '<label>' +
+            '<p><code>' +
             escape(s.name) +
+            '</code>' +
             (s.managedBy ? ' (normally managed by infrastructure)' : '') +
-            '<input type="password" name="' +
+            '<input type="password" aria-label="' +
+            escape(s.name) +
+            '" name="' +
             escape(s.name) +
             '" autocomplete="new-password"><small>' +
             escape(s.hint) +
-            '</small></label>'
+            '</small></p>'
         )
         .join('') +
       (targets.length

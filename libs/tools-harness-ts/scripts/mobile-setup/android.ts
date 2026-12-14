@@ -28,10 +28,13 @@ export function androidForm(p: Project) {
     '<details><summary>Reuse or replace an existing key</summary><label>Keystore password if the backup has no saved password<input type="password" name="password"></label>' +
     '<label><input type="checkbox" name="replace">Replace existing GitHub upload credentials</label></details><h3>2. Prepare the release</h3>' +
     '<label><input type="checkbox" name="build">Build and sign the first release bundle using the selected key</label>' +
-    '<details><summary>Optional · Automate future Google Play uploads</summary><p><a target="_blank" href="https://console.cloud.google.com/projectcreate">Create a dedicated Google Cloud project</a> or copy its ID from <a target="_blank" href="https://console.cloud.google.com/cloud-resource-manager">Manage resources</a>. Use host Application Default Credentials or a short-lived Google OAuth access token.</p>' +
+    `<details><summary>Optional · Automate future Google Play uploads</summary>
+    <p>For a first bundle you can skip this section. To automate uploads, open <a target="_blank" href="https://console.cloud.google.com/projectcreate">New Project</a>. Click a value to select it, then copy and paste.</p>
+    <dl><dt>Project name</dt><dd><code>${escape(p.identity.brandName)} Play</code></dd><dt>Suggested ID</dt><dd><code>${escape(p.identity.namespace)}-mobile-play</code></dd></dl>
+    <p>Copy the actual <strong>Project ID</strong> from <a target="_blank" href="https://console.cloud.google.com/cloud-resource-manager">Manage resources</a>. If you created it there, leave “Create this project” unchecked.</p>` +
     '<label>Project ID<input name="project" pattern="[a-z][a-z0-9\\x2d]{4,28}[a-z0-9]" title="Use 6 to 30 lowercase letters, digits or hyphens. Start with a letter and end with a letter or digit." value="' +
     escape(p.identity.namespace) +
-    '-mobile-play"></label><label>Google access token<input name="google" type="password"></label>' +
+    '-mobile-play"></label><label>Google access token<small>Leave blank to use Application Default Credentials on this host. Otherwise paste a short-lived OAuth token.</small><input name="google" type="password"></label>' +
     '<label><input type="checkbox" name="create">Create this project using gcloud</label>' +
     '<label><input type="checkbox" name="apply">Apply the Play Publisher OpenTofu configuration to this project, including workload identity and GitHub variables for internal and production releases</label></details>'
   );
@@ -207,9 +210,9 @@ export async function android(p: Project, data: FormData) {
     escape(p.identity.androidPackageId) +
     '.</p>' +
     (email
-      ? '<p>Invite ' +
+      ? '<p>In Google Play Console → Users and permissions, invite <code>' +
         escape(email) +
-        ' under Users and permissions with release access to testing tracks.</p>'
+        '</code> with release access to testing tracks.</p>'
       : '') +
     (file
       ? '<p>Download the bundle below. In Play Console, choose the app and go to Test and release → Testing → Internal testing → Create new release. <a target="_blank" href="https://support.google.com/googleplay/android-developer/answer/9859348">Google’s release instructions</a>.</p>'

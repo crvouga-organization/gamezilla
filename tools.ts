@@ -36,6 +36,64 @@ const groups: Record<string, readonly Entry[]> = {
           await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
         ).linksTool(),
     ],
+    [
+      'mobile:status',
+      'Release readiness',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).mobileReadiness(),
+    ],
+  ],
+  Operations: [
+    [
+      'obs',
+      'Explore traces',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tool-traces')
+        ).observationTool(),
+    ],
+    [
+      'alerts',
+      'Open alerts',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/alerts')
+        ).default(),
+    ],
+    [
+      'health',
+      'Production diagnostics',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).productionDiagnostics(),
+    ],
+    [
+      'inspect',
+      'Inspect storage',
+      async () =>
+        (
+          await import('./libs/infra-server-ts/scripts/inspect')
+        ).inspectionTool(),
+    ],
+    [
+      'feedback',
+      'Bug reports',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/feedback')
+        ).default(),
+    ],
+    [
+      'billing:feedback',
+      'Cancellation feedback',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/billing')
+        ).default(),
+    ],
   ],
   Development: [
     [
@@ -59,6 +117,98 @@ const groups: Record<string, readonly Entry[]> = {
         (
           await import('./libs/tools-harness-ts/scripts/open-actions')
         ).default(),
+    ],
+    [
+      'git:hygiene',
+      'Branch review',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).branchReview(),
+    ],
+    [
+      'cache:explain',
+      'Cache impact',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/cache')).default(),
+    ],
+  ],
+  'Evidence and architecture': [
+    [
+      'infra:map',
+      'Infrastructure map',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).infrastructureMap(),
+    ],
+    [
+      'deps:unused',
+      'Unused dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).unusedDependencies(),
+    ],
+    [
+      'verify:coverage',
+      'Test coverage',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).testCoverage(),
+    ],
+    [
+      'deps:cycles',
+      'Runtime cycles',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).runtimeCycles(),
+    ],
+    [
+      'deps:graph',
+      'Package dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/dependencies')
+        ).default(),
+    ],
+    [
+      'ci:stats',
+      'CI statistics',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/stats')).default(),
+    ],
+    [
+      'proof',
+      'Verification evidence',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).verificationEvidence(),
+    ],
+    [
+      'conformance',
+      'Conformance',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).conformance(),
+    ],
+    [
+      'p10:coverage',
+      'Engineering rules',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).engineeringRules(),
+    ],
+    [
+      'cloc',
+      'Lines of code',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/lines')).default(),
     ],
   ],
   'Access and secrets': [
@@ -130,10 +280,20 @@ function menu() {
 export function dashboard(): Tool {
   let active: Tool | undefined;
   return {
-    title: 'Workspace tools',
-    view: () =>
-      active ? '<h2>' + escape(active.title) + '</h2>' + active.view() : menu(),
+    get title() {
+      return active?.title ?? 'Workspace tools';
+    },
+    get active() {
+      return Boolean(active);
+    },
+    view: () => (active ? active.view() : menu()),
     async submit(data) {
+      if (data.has('_menu')) {
+        active = undefined;
+        return {
+          html: '<p role="status">Returned to Tools. Previous inputs were cleared.</p>',
+        };
+      }
       if (active) return active.submit(data);
       active = await selectTool(field(data, 'tool'));
       return { html: '' };
