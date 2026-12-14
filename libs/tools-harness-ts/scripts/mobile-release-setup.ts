@@ -19,6 +19,9 @@ import {
 import {
   inspectTeam,
   iosForm,
+  keyForm,
+  personalTeam,
+  recordForm,
   register,
   release,
   releaseForm,
@@ -27,9 +30,9 @@ import {
 import { confirmed, connected, save } from './mobile-setup/connection';
 
 const build =
-  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><label><input type="checkbox" name="both">Allow Play internal distribution too if main does not support iOS-only builds</label>';
+  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><details><summary>Older workflows only</summary><label><input type="checkbox" name="both">Allow Android distribution too if main cannot build iOS alone</label></details>';
 const install =
-  '<p>After processing, check <a href="https://appstoreconnect.apple.com/apps">Apps → TestFlight → Internal Testing</a>. Enable automatic distribution or add the build. Invite your account, then accept the invitation in <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a> and tap Install.</p>';
+  '<h3>Install on your iPhone</h3><ol><li>Wait for the Mobile workflow to finish and for Apple to process the build.</li><li>Under TestFlight → Internal Testing, make sure your group has the build and your email. <a target="_blank" href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/">How to add a build and testers</a></li><li>Install <a target="_blank" href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a>. Open the invitation on your phone, accept it and tap Install.</li></ol>';
 
 async function complete(
   p: Project,
@@ -64,7 +67,9 @@ async function complete(
       '<a href="https://github.com/' +
       escape(p.repo) +
       '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
-      install,
+      (data.has('build') && !failed
+        ? install
+        : '<p>Check the workflow before starting a new build.</p>'),
   };
 }
 
@@ -96,7 +101,7 @@ export function iosTool(connect = project) {
       if (scope === 'reuse')
         return {
           view: () =>
-            '<label>Personal <a target="_blank" href="https://developer.apple.com/account/">Team ID</a><input name="team" required></label>' +
+            personalTeam +
             build +
             '<button>Verify settings and continue</button>',
           submit: (data) => existing(p, data),
@@ -109,37 +114,85 @@ export function iosTool(connect = project) {
     {
       ...iosAgent(connect),
       options:
-        '<label>Operation<select name="scope"><option value="ios">Set up TestFlight</option><option value="reuse">Use saved TestFlight credentials</option></select></label>',
+        '<fieldset><legend>What do you need?</legend><label><input type="radio" name="scope" value="ios" checked>Set up TestFlight for the first time or change signing</label><label><input type="radio" name="scope" value="reuse">Start another build with saved credentials</label></fieldset>',
     }
   );
 }
+function teamSelection(data: FormData) {
+  const next = { team: field(data, 'team'), bundle: field(data, 'bundle') };
+  const problem =
+    validate.appleTeamId(next.team) ?? validate.appleBundleId(next.bundle);
+  if (problem) throw new SetupError(problem);
+  return next;
+}
+
 function enrollment(p: Project) {
   let team: Awaited<ReturnType<typeof inspectTeam>> | undefined;
+  let selection: { team: string; bundle: string } | undefined;
   let prefix = '';
   let id = '';
   function view() {
-    if (!team) return iosForm(p);
+    if (!selection) return iosForm(p);
+    if (!team) return keyForm(p, selection.team);
     if (!prefix) return review(team);
+    if (!id) return recordForm(p, team);
     return releaseForm(p, team, id) + build + save;
   }
   async function submit(data: FormData) {
+    if (!prefix && data.has('changeTeam')) {
+      selection = undefined;
+      team = undefined;
+      return { html: '' };
+    }
+    if (!selection) {
+      selection = teamSelection(data);
+      return { html: '' };
+    }
     if (!team) {
+      data.set('team', selection.team);
+      data.set('bundle', selection.bundle);
       team = await inspectTeam(p, data);
       return { html: '' };
     }
     if (!prefix) {
       if (!data.has('verified'))
         throw new SetupError('Verify the account before registration.');
-      const registered = await register(p, team);
+      prefix = await register(p, team);
       id = (await findApp(team.apple, team.bundle))?.id ?? '';
-      prefix = registered;
       return { html: '' };
     }
-    confirmed(data);
+    if (!id) {
+      id = await requireApp(team);
+      return { html: '' };
+    }
+    confirmSigning(data);
     return complete(p, await release(p, team, prefix, data), data);
   }
 
   return { view, submit };
+}
+
+async function requireApp(team: Awaited<ReturnType<typeof inspectTeam>>) {
+  const app = await findApp(team.apple, team.bundle);
+  if (!app)
+    throw new SetupError(
+      'Apple has not returned this app yet. Check the team and bundle ID, then try again.'
+    );
+  return app.id;
+}
+
+function confirmSigning(data: FormData) {
+  confirmed(data);
+  const sign = field(data, 'sign');
+  if (!['generate', 'reuse', 'upload'].includes(sign))
+    throw new SetupError('Choose a signing method.');
+  const cert = data.get('cert');
+  if (sign === 'upload' && !data.get('password'))
+    throw new SetupError('Enter the password for your .p12 certificate.');
+  if (sign === 'upload' && (!(cert instanceof Blob) || !cert.size))
+    throw new SetupError(
+      'Open the .p12 section and choose your certificate file.'
+    );
 }
 
 function iosAgent(connect: typeof project) {
@@ -194,11 +247,8 @@ async function runIos(connect: typeof project, data: FormData) {
     throw new SetupError(
       'Confirm the expected personal account holder using scope review.'
     );
-  const sign = field(data, 'sign');
-  if (!sign || (sign === 'upload' && !data.has('cert')))
-    throw new SetupError(
-      'Choose signing and supply the certificate for upload.'
-    );
+  data.set('save', 'on');
+  confirmSigning(data);
   const prefix = await register(p, t);
   if (!(await findApp(t.apple, t.bundle)))
     throw new SetupError(

@@ -361,9 +361,10 @@ ${postgresViewsSql(alias)}`;
 export function renderInitSql(input: {
   readonly postgresEnvs: readonly SecretsEnvName[];
   readonly s3Stores: readonly WiredS3[];
+  readonly headless: boolean;
 }): { readonly sql: string; readonly queries: readonly HelperQuery[] } {
   const sections = [
-    'INSTALL httpfs; INSTALL postgres;',
+    'INSTALL httpfs; INSTALL postgres; INSTALL ui;',
     'LOAD httpfs; LOAD postgres;',
   ];
 
@@ -380,5 +381,6 @@ export function renderInitSql(input: {
     s3Stores: input.s3Stores,
   });
   sections.push('', renderHelperInserts(queries));
+  if (input.headless) sections.push('', 'CALL start_ui_server();');
   return { sql: `${sections.join('\n')}\n`, queries };
 }

@@ -1,5 +1,6 @@
 // @io-wall-ok network clock timers
 import { createPrivateKey, sign, X509Certificate } from 'node:crypto';
+import { SetupError } from '@pkgs/os-server-ts/tool-form';
 
 type Resource = {
   readonly id: string;
@@ -49,16 +50,28 @@ function bearerToken(
   return 'Bearer ' + payload + '.' + signature.toString('base64url');
 }
 
+function teamKey(pem: Buffer) {
+  let key: ReturnType<typeof createPrivateKey>;
+  try {
+    key = createPrivateKey(pem);
+  } catch {
+    throw new SetupError(
+      'Cannot read the private key. Select the original AuthKey .p8 file downloaded from Team Keys.'
+    );
+  }
+  if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') {
+    throw new SetupError('Expected an App Store Connect ES256 .p8 key');
+  }
+  return key;
+}
+
 export function appleClient(
   keyId: string,
   issuerId: string,
   pem: Buffer,
   request = fetch
 ) {
-  const key = createPrivateKey(pem);
-  if (key.asymmetricKeyDetails?.namedCurve !== 'prime256v1') {
-    throw new Error('Expected an App Store Connect ES256 .p8 key');
-  }
+  const key = teamKey(pem);
   async function call(path: string, data?: object): Promise<unknown> {
     const response = await request(
       'https://api.appstoreconnect.apple.com/v1/' + path,
@@ -79,8 +92,8 @@ export function appleClient(
           : response.status === 403
             ? 'Check team key permissions and Apple agreements.'
             : 'Check the Apple portal before retrying. No existing certificate was revoked.';
-      throw new Error(
-        `Apple ${path.split('?')[0]} returned HTTP ${response.status}. ${hint}`
+      throw new SetupError(
+        `App Store Connect returned HTTP ${response.status}. ${hint}`
       );
     }
     if (response.status === 204) return;
@@ -124,7 +137,7 @@ export async function confirmAppleTeam(
       throw new Error('Apple did not return certificate content.');
     const cert = new X509Certificate(Buffer.from(content, 'base64'));
     if (cert.subject.match(/^OU=([A-Z0-9]{10})$/m)?.[1] !== teamId)
-      throw new Error(
+      throw new SetupError(
         'API key certificate does not match the selected Team ID. Check the team in both Apple portals.'
       );
   }

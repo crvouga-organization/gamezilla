@@ -6,6 +6,6 @@
 
 Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-Select **Tools** in T3 Code (runs `bun run tools`). Open its private
-link on your Mac via Tailscale. Choose TestFlight for iOS releases.
+T3 Code → **Localhost** → **Tools** → TestFlight via Tailscale.
+Refresh after edits. Tools reloads and clears inputs.
 Agents use `bun run tools --help` for JSON.

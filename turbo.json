@@ -170,7 +170,6 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-runners.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-shapes.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-source-rules.ts",
-        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/terminal-input.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-syntax.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-game-rules.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-manifest.ts",

@@ -16,19 +16,20 @@ import {
   protect,
 } from '../mobile-release-setup-io';
 import { confirmed, connected, save } from './connection';
+import { checkGoogleProject } from './google-project';
 
 const client = join(import.meta.dirname, '../../../../apps/product-client-ts');
 export function androidForm(p: Project) {
   return (
-    '<p>Android package <code>' +
+    '<h3>1. Choose an upload key</h3><p>Android package <code>' +
     escape(p.identity.androidPackageId) +
-    '</code>. Signing files stay in the private signing directory on the host.</p>' +
+    '</code>. For a first release, create a new key. For later releases, reuse the backup on this host.</p>' +
     '<label>Upload key<select name="key"><option value="">Keep existing GitHub settings</option><option value="generate">Create a new upload key</option><option value="reuse">Reuse host backup</option></select></label>' +
-    '<label>Existing keystore password if no saved password<input type="password" name="password"></label>' +
-    '<label><input type="checkbox" name="replace">Replace existing GitHub upload credentials</label>' +
+    '<details><summary>Reuse or replace an existing key</summary><label>Keystore password if the backup has no saved password<input type="password" name="password"></label>' +
+    '<label><input type="checkbox" name="replace">Replace existing GitHub upload credentials</label></details><h3>2. Prepare the release</h3>' +
     '<label><input type="checkbox" name="build">Build and sign the first release bundle using the selected key</label>' +
-    '<details open><summary>Google Play publisher</summary><p><a target="_blank" href="https://console.cloud.google.com/projectcreate">Create a dedicated Google Cloud project</a>. Use host Application Default Credentials or a short-lived Google OAuth access token.</p>' +
-    '<label>Project ID<input name="project" value="' +
+    '<details><summary>Optional · Automate future Google Play uploads</summary><p><a target="_blank" href="https://console.cloud.google.com/projectcreate">Create a dedicated Google Cloud project</a> or copy its ID from <a target="_blank" href="https://console.cloud.google.com/cloud-resource-manager">Manage resources</a>. Use host Application Default Credentials or a short-lived Google OAuth access token.</p>' +
+    '<label>Project ID<input name="project" pattern="[a-z][a-z0-9\\x2d]{4,28}[a-z0-9]" title="Use 6 to 30 lowercase letters, digits or hyphens. Start with a letter and end with a letter or digit." value="' +
     escape(p.identity.namespace) +
     '-mobile-play"></label><label>Google access token<input name="google" type="password"></label>' +
     '<label><input type="checkbox" name="create">Create this project using gcloud</label>' +
@@ -172,28 +173,37 @@ async function publisher(p: Project, data: FormData) {
 
 function validateAndroid(data: FormData) {
   const apply = data.has('apply');
-  if (data.has('create') && !apply)
+  const key = field(data, 'key');
+  if ((key || data.has('build')) && !['generate', 'reuse'].includes(key))
+    throw new SetupError('Select an upload key to build.');
+  if (!apply && (field(data, 'google') || data.has('create')))
     throw new SetupError(
-      'Select the publisher configuration before project creation.'
+      'Select the Play Publisher configuration to create a project or use a Google token.'
     );
-  if (apply && validate.gcpProjectId(field(data, 'project')))
-    throw new SetupError('Invalid project ID.');
-  if (!apply && !field(data, 'key'))
+  if (!apply && !key)
     throw new SetupError('Choose a signing or publishing operation.');
   return apply;
 }
+async function validatePublisher(data: FormData) {
+  const id = field(data, 'project');
+  if (validate.gcpProjectId(id))
+    throw new SetupError(
+      'Invalid project ID. Use 6 to 30 lowercase letters, digits or hyphens. Start with a letter and end with a letter or digit.'
+    );
+  const token = field(data, 'google');
+  if (token && !data.has('create')) await checkGoogleProject(id, token);
+}
+
 export async function android(p: Project, data: FormData) {
   const apply = validateAndroid(data);
+  if (apply) await validatePublisher(data);
   await protect(p, internal, data.has('protect'));
   if (apply) await protect(p, spec.envs.production, data.has('protect'));
-  const key =
-    field(data, 'key') || data.has('build')
-      ? await uploadKey(p, data)
-      : undefined;
+  const key = field(data, 'key') ? await uploadKey(p, data) : undefined;
   const file = key && data.has('build') ? await bundle(p, key) : undefined;
   const email = apply ? await publisher(p, data) : '';
   const html =
-    '<p>Android configuration saved. Open <a href="https://play.google.com/console" target="_blank">Play Console</a> for ' +
+    '<p>Android configuration saved for ' +
     escape(p.identity.androidPackageId) +
     '.</p>' +
     (email
@@ -202,7 +212,7 @@ export async function android(p: Project, data: FormData) {
         ' under Users and permissions with release access to testing tracks.</p>'
       : '') +
     (file
-      ? '<p>Upload the signed bundle under Testing → Internal testing → Create release.</p>'
+      ? '<p>Download the bundle below. In Play Console, choose the app and go to Test and release → Testing → Internal testing → Create new release. <a target="_blank" href="https://support.google.com/googleplay/android-developer/answer/9859348">Google’s release instructions</a>.</p>'
       : '');
   return {
     done: true,

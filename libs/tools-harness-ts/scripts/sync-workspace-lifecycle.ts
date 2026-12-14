@@ -36,10 +36,7 @@ export const ORCHESTRATORS: Orchestrator[] = [
     render: (commands) => ({
       $schema: 'https://t3.codes/schema/t3.json',
       defaultThreadEnvMode: 'worktree',
-      scripts: [
-        { name: 'Localhost', command: commands.run, icon: 'play' },
-        { name: 'Tools', command: 'bun run tools', icon: 'configure' },
-      ],
+      scripts: [{ name: 'Localhost', command: commands.run, icon: 'play' }],
     }),
   },
   {

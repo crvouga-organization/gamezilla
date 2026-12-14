@@ -3,6 +3,7 @@ import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';
 import { androidTool } from './mobile-setup/android';
+import { checkGoogleProject } from './mobile-setup/google-project';
 import { linksTool } from './mobile-setup/links';
 import { agentRequest } from './tool-agent';
 
@@ -75,6 +76,16 @@ test('mobile forms reject missing credentials and invalid projects before extern
   const ios = iosTool(connect);
   await ios.submit(form({ scope: 'ios' }));
   expect(ios.view()).toContain('app.example.mobile');
+  expect(ios.view()).toContain('#MembershipDetailsCard');
+  expect(ios.view()).not.toContain('name="issuer"');
+  await expect(ios.submit(form({ team: 'bad' }))).rejects.toThrow('Team ID');
+  const selected = form({ team: 'AB12345678', bundle: 'app.example.mobile' });
+  await ios.submit(selected);
+  expect(ios.view()).toContain('name="issuer"');
+  expect(ios.view()).not.toContain('name="team"');
+  await ios.submit(form({ changeTeam: 'yes' }));
+  expect(ios.view()).toContain('name="team"');
+  await ios.submit(selected);
   expect(ios.view()).toContain(
     'https://appstoreconnect.apple.com/access/integrations/api'
   );
@@ -108,4 +119,43 @@ test('headless app links share the production write and validation', async () =>
   expect(writes).toEqual([
     ['PLAY_APP_SIGNING_CERTIFICATES', fingerprint, 'production'],
   ]);
+});
+
+test('invalid signing inputs stop before network access and never echo key material', async () => {
+  const { connect } = fixture();
+  const ios = iosTool(connect);
+  await ios.submit(form({ scope: 'ios' }));
+  await ios.submit(form({ team: 'AB12345678', bundle: 'app.example.mobile' }));
+  const key = form({ issuer: '12345678-1234-1234-1234-123456789abc' });
+  key.set('pem', new Blob(['secret material']), 'AuthKey_AB12345678.p8');
+  await expect(ios.submit(key)).rejects.toThrow('Cannot read the private key');
+  expect(ios.view()).not.toContain('secret material');
+  const android = androidTool(connect);
+  await android.submit(form({ scope: 'android' }));
+  await expect(
+    android.submit(
+      form({ save: 'yes', build: 'yes', apply: 'yes', project: 'example-app' })
+    )
+  ).rejects.toThrow('Select an upload key');
+});
+
+test('Android verifies the project identity and rejects expired access without exposing provider errors', async () => {
+  const check = (response: Response) =>
+    checkGoogleProject('example-app', 'private', async (url, options) => {
+      expect(url).toBe(
+        'https://cloudresourcemanager.googleapis.com/v3/projects/example-app'
+      );
+      expect(options.redirect).toBe('error');
+      expect(new Headers(options.headers).get('Authorization')).toBe(
+        'Bearer private'
+      );
+      return response;
+    });
+  await expect(check(new Response('private', { status: 401 }))).rejects.toThrow(
+    'Google rejected'
+  );
+  await expect(
+    check(Response.json({ projectId: 'other', state: 'ACTIVE' }))
+  ).rejects.toThrow('requested active project');
+  await check(Response.json({ projectId: 'example-app', state: 'ACTIVE' }));
 });

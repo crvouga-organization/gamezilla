@@ -29,10 +29,6 @@ export const STANDALONE_SURFACES: readonly StandaloneSurface[] = [
     why: 'the page a DOM snapshot is drawn onto in tests',
   },
   {
-    path: /^pkgs\/os-server-ts\/src\/pico\.ts$/,
-    why: 'vendored Pico CSS for the setup forms a local script serves before the app is built',
-  },
-  {
     path: /^pkgs\/colors-shared-ts\/src\//,
     why: 'the color-math library that tokens and contrast checks are computed with',
   },

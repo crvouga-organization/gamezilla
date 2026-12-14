@@ -14,25 +14,40 @@ import {
 } from './mobile-release-config';
 import { internal, type Project, protect } from './mobile-release-setup-io';
 import { backup, signing } from './mobile-release-signing';
-import { inviteInternalTester } from './mobile-release-testflight';
+import { prepareTester } from './mobile-release-testflight';
+
+export const personalTeam = `
+  <p>Open <a target="_blank" href="https://developer.apple.com/account#MembershipDetailsCard">Apple Developer → Membership details</a>. In the top right, select your own name. Scroll to <strong>Membership details</strong> and copy <strong>Team ID</strong>.</p>
+  <label>Personal Team ID<input name="team" required pattern="[A-Z0-9]{10}" title="Enter exactly 10 uppercase letters or digits" placeholder="AB12345678" autocapitalize="characters" spellcheck="false"><small>Use exactly 10 uppercase letters or digits.</small></label>
+  <details><summary>Membership still pending?</summary><p>Wait for Apple to activate your membership. If you already paid, avoid buying again. <a target="_blank" href="https://developer.apple.com/contact/topic/SC1101/subtopic/30006/solution/CONTACT.EML.GEN/details">Contact Apple about program enrollment</a>.</p></details>`;
 
 export function iosForm(p: Project) {
   const identity = p.identity;
   const bundle = validate.appleBundleId(identity.appleBundleId)
     ? 'app.' + identity.namespace + '.mobile'
     : identity.appleBundleId;
-  return (
-    '<p>Choose your personal team in <a target="_blank" href="https://developer.apple.com/account/">Developer membership details</a> and <a target="_blank" href="https://appstoreconnect.apple.com/">App Store Connect</a>. If pending, avoid buying again. <a target="_blank" href="https://developer.apple.com/contact/">Enrollment support</a></p>' +
-    '<label>Team ID<input name="team" pattern="[A-Z0-9]{10}" required></label>' +
-    '<label>Bundle ID<input name="bundle" required value="' +
-    escape(bundle) +
-    '"></label>' +
-    '<p>In <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Integrations → Team Keys</a>, request access if necessary. Reuse a dedicated key or generate <strong>' +
-    escape(identity.brandName) +
-    ' CI</strong> with Admin access. This covers the entire selected team. Download the private key once.</p>' +
-    '<label>Issuer ID<input name="issuer" required></label><label>Key ID (inferred from AuthKey filename if blank)<input name="keyId"></label>' +
-    '<label>Apple team key<input type="file" name="pem" accept=".p8" required></label><button>Check team and app</button>'
-  );
+  return `<h3>1. Find your personal team</h3>${personalTeam}
+    <details><summary>Bundle ID · <code>${escape(bundle)}</code></summary>
+    <p>Keep this value for a new app. For an existing app, match its entry in <a target="_blank" href="https://developer.apple.com/account/resources/identifiers/list/bundleId">Bundle IDs</a>.</p>
+    <label>Bundle ID<input name="bundle" pattern="[A-Za-z][A-Za-z0-9\\x2d]*(?:[.][A-Za-z0-9\\x2d]+)+" title="Use a reverse domain such as app.example.mobile" required value="${escape(bundle)}"></label></details>
+    <button>Continue to Team Keys</button>`;
+}
+
+export function keyForm(p: Project, team: string) {
+  return `<h3>2. Connect App Store Connect</h3>
+    <p>Team <code>${escape(team)}</code></p>
+    <ol>
+      <li>Open <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Users and Access → Integrations → App Store Connect API</a>. Check that your personal account is selected here too.</li>
+      <li>Choose <strong>Team Keys</strong>. If you see <strong>Request Access</strong>, submit the request and wait for approval.</li>
+      <li>Use a team key whose private file you have. Otherwise click <strong>Generate API Key</strong> or <strong>+</strong>. Name it <code>${escape(p.identity.brandName)} CI</code>, select <strong>Admin</strong> and click <strong>Generate</strong>. This grants access to every app on the selected team.</li>
+      <li>Click <strong>Download API Key</strong> beside the new key. Apple offers this download once. Keep the original filename.</li>
+    </ol>
+    <label>Issuer ID<input name="issuer" required pattern="[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
+    <small>Copy the UUID above the list on the <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Team Keys page</a>. It is different from the 10-character Team ID.</small>
+    <label>Private key file (.p8)<input type="file" name="pem" accept=".p8" required></label>
+    <details><summary>Renamed the file?</summary><label>Key ID<input name="keyId" pattern="[A-Z0-9]{6,20}" title="Use 6 to 20 uppercase letters or digits" spellcheck="false"></label><small>Copy Key ID from the same key’s row. Leave blank for AuthKey_XXXXXXXXXX.p8.</small></details>
+    <p>This check reads the account holder and existing apps. You will review them before any changes.</p>
+    <button>Check team and app</button> <button name="changeTeam" value="yes" formnovalidate>Change team</button>`;
 }
 
 async function upload(data: FormData, name: string) {
@@ -52,6 +67,10 @@ export async function inspectTeam(p: Project, data: FormData) {
       'users?filter[roles]=ACCOUNT_HOLDER&fields[users]=username'
     );
     const owner = owners[0]?.attributes['username'];
+    if (typeof owner !== 'string' || !owner)
+      throw new SetupError(
+        'Apple did not return the account holder. Check your personal Team Key permissions under Users and Access.'
+      );
     let evidence = '';
     await confirmAppleTeam(apple, team, async (note) => {
       evidence = note;
@@ -75,7 +94,7 @@ export async function inspectTeam(p: Project, data: FormData) {
       bundle,
       pem: file.bytes,
       evidence,
-      owner: typeof owner === 'string' ? owner : '',
+      owner,
     };
   } catch (error) {
     if (error instanceof SetupError) throw error;
@@ -88,7 +107,7 @@ export async function inspectTeam(p: Project, data: FormData) {
 type Team = Awaited<ReturnType<typeof inspectTeam>>;
 export function review(t: Team) {
   return (
-    '<h2>Confirm Apple team</h2><p>Account holder ' +
+    '<h3>3. Confirm Apple team</h3><p>Account holder ' +
     escape(t.owner) +
     ' · ' +
     escape(t.team) +
@@ -97,8 +116,8 @@ export function review(t: Team) {
     '</p>' +
     '<p>Register <strong>' +
     escape(t.bundle) +
-    '</strong> if missing and enable Associated Domains and In-App Purchase. Check <a href="https://developer.apple.com/account/resources/identifiers/list" target="_blank">Identifiers</a>.</p>' +
-    '<label><input type="checkbox" name="verified" required>I verified this team owns the app.</label><button>Configure identifier</button>'
+    '</strong> if missing and enable Associated Domains and In-App Purchase. Review <a href="https://developer.apple.com/account/resources/identifiers/list/bundleId" target="_blank">registered bundle IDs</a>.</p>' +
+    '<label><input type="checkbox" name="verified" required>I checked that this is my personal team and the bundle ID is correct.</label><button>Register or update this bundle ID</button><button name="changeTeam" value="yes" formnovalidate>Change team</button>'
   );
 }
 export async function register(p: Project, t: Team) {
@@ -110,43 +129,39 @@ export async function register(p: Project, t: Team) {
   );
 }
 
-export function releaseForm(p: Project, t: Team, appId: string) {
-  const name = escape(p.identity.brandName);
+export function recordForm(p: Project, t: Team) {
   const bundle = escape(t.bundle);
+  return `<h3>4. Create the app record</h3>
+    <p>The bundle ID is registered. Apple still needs an app record before a build can be uploaded.</p>
+    <ol><li>Open <a target="_blank" href="https://appstoreconnect.apple.com/apps">Apps in App Store Connect</a> under your personal account. Choose <strong>+ → New App</strong>.</li>
+    <li>Select <strong>iOS</strong>, choose the primary language and enter these values.
+    <dl><dt>Name</dt><dd><code>${escape(p.identity.brandName)}</code></dd><dt>Bundle ID</dt><dd><code>${bundle}</code></dd><dt>SKU</dt><dd><code>${bundle}.ios</code></dd></dl></li>
+    <li>Click <strong>Create</strong> and return here. If creation is blocked, check <a target="_blank" href="https://appstoreconnect.apple.com/business">Business → Agreements</a> or <a target="_blank" href="https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/">Apple’s app record instructions</a>.</li></ol>
+    <button>Check for the new app</button>`;
+}
+
+export function releaseForm(p: Project, t: Team, appId: string) {
   const saved = existsSync(backup(p, t.team) + '.p12');
-  const record = appId
-    ? '<p><a href="https://appstoreconnect.apple.com/apps/' +
-      encodeURIComponent(appId) +
-      '/testflight/ios" target="_blank">View TestFlight</a></p>'
-    : '<p>In <a href="https://appstoreconnect.apple.com/apps" target="_blank">Apps → + → New App</a>, select iOS, choose your primary language and click Create. Check <a href="https://appstoreconnect.apple.com/business" target="_blank">agreements</a> if unavailable.</p>' +
-      '<dl><dt>Name</dt><dd>' +
-      name +
-      '</dd><dt>Bundle ID</dt><dd>' +
-      bundle +
-      '</dd><dt>SKU</dt><dd>' +
-      bundle +
-      '.ios</dd></dl>';
-  return (
-    record +
-    '<label>Internal group<input name="group" value="Internal" maxlength="64"></label>' +
-    '<label>Tester email<input type="email" name="email" value="' +
-    escape(t.owner) +
-    '"></label>' +
-    '<label><input type="checkbox" name="invite">Create the internal group with automatic distribution if missing and invite this account</label>' +
-    '<p><a target="_blank" href="https://developer.apple.com/account/resources/certificates/list">Distribution certificates</a>. New signing files stay in a private host directory.</p>' +
-    '<label>Signing<select name="sign">' +
-    (saved ? '<option value="reuse">Reuse saved certificate</option>' : '') +
-    '<option value="upload">Upload .p12 below</option><option value="generate">Issue a new Apple Distribution certificate</option></select></label>' +
-    '<label>Existing certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label>' +
-    '<p>Save or replace ' +
-    spec.iosSecrets.join(', ') +
-    ' in GitHub Secrets, ' +
-    spec.iosVars.join(', ') +
-    ' in mobile-internal variables, the production app prefix and the repository bundle ID.</p>'
-  );
+  return `<h3>Sign and distribute</h3>
+    <p>Found <a href="https://appstoreconnect.apple.com/apps/${encodeURIComponent(appId)}/testflight/ios" target="_blank">${escape(p.identity.brandName)} in TestFlight</a> · <code>${escape(t.bundle)}</code></p>
+    <h4>Signing certificate</h4>
+    <p>${saved ? 'This host has a signing backup for your team.' : 'For your first build, choose a new distribution certificate. The signing files stay in a private folder on this host.'} <a target="_blank" href="https://developer.apple.com/account/resources/certificates/list">Review Apple certificates</a>.</p>
+    <label>Signing method<select name="sign" required>
+    ${saved ? '<option value="reuse">Reuse the saved certificate</option>' : '<option value="" selected>Choose a signing method</option>'}
+    <option value="generate">Issue a new Apple Distribution certificate</option><option value="upload">Use an existing .p12 file</option></select></label>
+    <details><summary>Only for an existing .p12 file</summary>
+    <label>Certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label></details>
+    <h4>Internal testing</h4>
+    <label><input type="checkbox" name="invite">Invite me to test on my iPhone</label>
+    <details><summary>Tester · ${escape(t.owner) || 'Enter your email'} · Internal</summary>
+    <p>Use an email listed in <a target="_blank" href="https://appstoreconnect.apple.com/access/users">Users and Access</a>. A new group gets automatic distribution.</p>
+    <label>Tester email<input type="email" name="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]+" title="Enter a full email address listed in Users and Access" value="${escape(t.owner)}"></label>
+    <label>Internal group<input name="group" value="Internal" maxlength="64"></label></details>
+    <details><summary>What gets saved to GitHub?</summary><p>Replace ${spec.iosSecrets.join(', ')} and ${spec.iosVars.join(', ')} in mobile-internal, the production app prefix and the repository bundle ID.</p></details>`;
 }
 
 async function tester(t: Team, id: string, data: FormData) {
+  if (!data.has('invite')) return async () => '';
   const email = field(data, 'email');
   const name = field(data, 'group');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || name.length > 64)
@@ -156,14 +171,22 @@ async function tester(t: Team, id: string, data: FormData) {
   const groups = await t.apple.list(
     'apps/' + encodeURIComponent(id) + '/betaGroups?limit=200'
   );
-  const group =
-    groups.find((g) => g.attributes['name'] === name) ??
-    (await t.apple.create(
-      'betaGroups',
-      { name, isInternalGroup: true, hasAccessToAllBuilds: true },
-      { app: { data: { type: 'apps', id } } }
-    ));
-  return inviteInternalTester(t.apple, group, email, async () => true);
+  const existing = groups.find((g) => g.attributes['name'] === name);
+  if (existing && existing.attributes['isInternalGroup'] !== true)
+    throw new SetupError(
+      'This name belongs to an external testing group. Choose an internal group.'
+    );
+  const invite = await prepareTester(t.apple, email);
+  return async () => {
+    const group =
+      existing ??
+      (await t.apple.create(
+        'betaGroups',
+        { name, isInternalGroup: true, hasAccessToAllBuilds: true },
+        { app: { data: { type: 'apps', id } } }
+      ));
+    return invite(group, async () => true);
+  };
 }
 
 export async function release(
@@ -174,25 +197,14 @@ export async function release(
 ) {
   if ((await p.variable('PRODUCT_IDENTITY_JSON')) !== p.raw)
     throw new SetupError('Repository identity changed. Restart to review it.');
-  await protect(p, internal, data.has('protect'));
   const app = await findApp(t.apple, t.bundle);
   if (!app)
     throw new SetupError(
       'Create the iOS app with the indicated bundle ID, then submit again.'
     );
-  const invitation = await invite(t, app.id, data);
-  const source = field(data, 'sign');
-  const cert = await signing(
-    p,
-    t.apple,
-    t.team,
-    source === 'generate' || source === 'reuse'
-      ? source
-      : {
-          bytes: (await upload(data, 'cert')).bytes,
-          password: String(data.get('password') ?? ''),
-        }
-  );
+  const invite = await tester(t, app.id, data);
+  const cert = await prepareSigning(p, t, data);
+  const invitation = await invite();
   await p.secrets({ ...cert, ASC_KEY_P8_B64: t.pem.toString('base64') });
   for (const [name, value] of Object.entries({
     APPLE_TEAM_ID: t.team,
@@ -229,28 +241,32 @@ async function keyInput(data: FormData) {
     file.name.match(/^AuthKey_([A-Z0-9]+)\.p8$/)?.[1] ||
     '';
   const bundle = field(data, 'bundle');
-  if (
-    validate.appleBundleId(bundle) ||
-    validate.appleTeamId(team) ||
-    validate.ascIssuerId(issuer) ||
-    validate.ascKeyId(keyId)
-  )
+  const problem =
+    validate.appleTeamId(team) ??
+    validate.appleBundleId(bundle) ??
+    validate.ascIssuerId(issuer);
+  if (problem) throw new SetupError(problem);
+  if (validate.ascKeyId(keyId))
     throw new SetupError(
-      'Check the bundle ID, 10-character Team ID, issuer UUID and Apple Key ID.'
+      'Open “Renamed the file?” and copy Key ID from your team key row. Select the .p8 file again.'
     );
   return { team, issuer, file, keyId, bundle };
 }
 
-async function invite(t: Team, id: string, data: FormData) {
-  let invitation = '';
-  if (data.has('invite')) {
-    try {
-      invitation = await tester(t, id, data);
-    } catch {
-      throw new SetupError(
-        'Check internal group and tester access, or deselect invitation and add the tester manually in TestFlight.'
-      );
-    }
-  }
-  return invitation;
+async function prepareSigning(p: Project, t: Team, data: FormData) {
+  const source = field(data, 'sign');
+  if (source === 'generate') await protect(p, internal, data.has('protect'));
+  const cert = await signing(
+    p,
+    t.apple,
+    t.team,
+    source === 'generate' || source === 'reuse'
+      ? source
+      : {
+          bytes: (await upload(data, 'cert')).bytes,
+          password: String(data.get('password') ?? ''),
+        }
+  );
+  if (source !== 'generate') await protect(p, internal, data.has('protect'));
+  return cert;
 }

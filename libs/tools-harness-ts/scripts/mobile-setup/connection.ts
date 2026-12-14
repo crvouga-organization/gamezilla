@@ -9,7 +9,7 @@ import {
 } from '@pkgs/os-server-ts/tool-form';
 import { type Project, project } from '../mobile-release-setup-io';
 export const save =
-  '<label><input type="checkbox" name="protect">Create missing main-only mobile environments</label><label><input type="checkbox" name="save" required>Apply these changes, including replacing the indicated GitHub settings</label><button>Apply configuration</button>';
+  '<h4>Save to GitHub</h4><label><input type="checkbox" name="protect">For first-time setup, create any missing mobile environments and restrict deployments to main</label><label><input type="checkbox" name="save" required>Apply these changes, including replacing the indicated GitHub settings</label><button>Apply configuration</button>';
 
 export function connected(
   title: string,
@@ -37,7 +37,7 @@ export function connected(
       active
         ? heading + active.view()
         : options +
-          '<p>Use the host GitHub CLI account or a temporary <a href="https://github.com/settings/tokens" target="_blank">GitHub token</a> with repository, environment and Actions access.</p><label>Optional GitHub token<input name="github" type="password"></label><button>Check repository</button>',
+          '<p>Continue with the GitHub account on this machine. This step only checks the repository.</p><details><summary>Use a different GitHub account</summary><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Create a fine-grained token</a> for this repository with access to Actions, environments, secrets and variables.</p><label>Temporary GitHub token<input name="github" type="password" autocomplete="off"></label></details><button>Check repository and continue</button>',
     async submit(data: FormData): Promise<Page> {
       if (active) return active.submit(data);
       const p = await connect(field(data, 'github'));
@@ -47,7 +47,7 @@ export function connected(
         escape(p.identity.brandName) +
         ' · <a target="_blank" href="https://github.com/' +
         escape(p.repo) +
-        '/settings/environments">' +
+        '">' +
         escape(p.repo) +
         '</a></p>';
 

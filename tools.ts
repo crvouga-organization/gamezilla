@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// @io-wall-ok process
+// @io-wall-ok process environment
 import {
   type AgentTool,
   escape,
@@ -36,64 +36,6 @@ const groups: Record<string, readonly Entry[]> = {
           await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
         ).linksTool(),
     ],
-    [
-      'mobile:status',
-      'Release readiness',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/mobile')
-        ).default(),
-    ],
-  ],
-  Operations: [
-    [
-      'obs',
-      'Explore traces',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tool-traces')
-        ).observationTool(),
-    ],
-    [
-      'alerts',
-      'Open alerts',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/alerts')
-        ).default(),
-    ],
-    [
-      'health',
-      'Production diagnostics',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/health')
-        ).default(),
-    ],
-    [
-      'inspect',
-      'Inspect storage',
-      async () =>
-        (
-          await import('./libs/infra-server-ts/scripts/inspect')
-        ).inspectionTool(),
-    ],
-    [
-      'feedback',
-      'Bug reports',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/feedback')
-        ).default(),
-    ],
-    [
-      'billing:feedback',
-      'Cancellation feedback',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/billing')
-        ).default(),
-    ],
   ],
   Development: [
     [
@@ -117,92 +59,6 @@ const groups: Record<string, readonly Entry[]> = {
         (
           await import('./libs/tools-harness-ts/scripts/open-actions')
         ).default(),
-    ],
-    [
-      'git:hygiene',
-      'Branch review',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/branches')
-        ).default(),
-    ],
-    [
-      'cache:explain',
-      'Cache impact',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/cache')).default(),
-    ],
-  ],
-  'Evidence and architecture': [
-    [
-      'infra:map',
-      'Infrastructure map',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/infra')).default(),
-    ],
-    [
-      'deps:unused',
-      'Unused dependencies',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/unused')
-        ).default(),
-    ],
-    [
-      'verify:coverage',
-      'Test coverage',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/tests')).default(),
-    ],
-    [
-      'deps:cycles',
-      'Runtime cycles',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/cycles')
-        ).default(),
-    ],
-    [
-      'deps:graph',
-      'Package dependencies',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/dependencies')
-        ).default(),
-    ],
-    [
-      'ci:stats',
-      'CI statistics',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/stats')).default(),
-    ],
-    [
-      'proof',
-      'Verification evidence',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/proof')).default(),
-    ],
-    [
-      'conformance',
-      'Conformance',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/conformance')
-        ).default(),
-    ],
-    [
-      'p10:coverage',
-      'Engineering rules',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/coverage')
-        ).default(),
-    ],
-    [
-      'cloc',
-      'Lines of code',
-      async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/lines')).default(),
     ],
   ],
   'Access and secrets': [
@@ -255,18 +111,18 @@ function menu() {
         ([group, entries]) =>
           '<section><h2>' +
           escape(group) +
-          '</h2>' +
+          '</h2><ul>' +
           entries
             .map(
               ([id, label]) =>
-                '<button class="outline" name="tool" value="' +
+                '<li><button name="tool" value="' +
                 escape(id) +
                 '">' +
                 escape(label) +
-                '</button>'
+                '</button></li>'
             )
-            .join(' ') +
-          '</section>'
+            .join('') +
+          '</ul></section>'
       )
       .join('')
   );
@@ -303,6 +159,18 @@ if (import.meta.main) {
     process.exitCode = result.ok ? 0 : 1;
   } else {
     const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
-    await serveSetup(dashboard());
+    if (process.env['WORKSPACE_LAUNCH_LOG']) {
+      void serveSetup(dashboard(), true).then(
+        (finished) => {
+          if (finished) process.exit(process.exitCode ?? 0);
+        },
+        () => {
+          process.stderr.write(
+            'Tools could not start. Check the Tailscale connection and port.\n'
+          );
+          process.exit(1);
+        }
+      );
+    } else await serveSetup(dashboard());
   }
 }
