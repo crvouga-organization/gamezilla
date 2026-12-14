@@ -449,11 +449,8 @@ function rootContractsOk(files: readonly string[]): boolean {
     '.',
     files.filter((path) => /\.[cm]?[jt]sx?$/.test(path) || UI_ASSET.test(path))
   );
-  return clean(
-    '(root)',
-    'Use semantic contracts',
-    contractViolations('', modules)
-  );
+  const issues = contractViolations('', modules);
+  return clean('(root)', 'Use semantic contracts', issues);
 }
 
 function inputViolations(pkg: string, files: readonly string[]) {
