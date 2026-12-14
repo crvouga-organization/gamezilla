@@ -165,6 +165,9 @@ export function preloadOpening(document: Document, name = 'opening-stages') {
     document.head.append(link);
   }
   return urls.map((stage) =>
-    stage.map((url) => ({ url, evaluate: () => import(url) }))
+    stage.map((url) => ({
+      url,
+      evaluate: () => import(/* @vite-ignore */ url),
+    }))
   );
 }

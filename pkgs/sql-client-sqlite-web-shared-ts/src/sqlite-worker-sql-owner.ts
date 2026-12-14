@@ -110,7 +110,9 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
         }),
       ]);
     } catch (error: unknown) {
-      recordCleanupFailure(this.logger, 'worker close', error);
+      // Page release can terminate a worker while its close RPC is pending.
+      if (!live.terminated)
+        recordCleanupFailure(this.logger, 'worker close', error);
     }
     this.timers.clearTimeout(timeout);
     this.closing.delete(live);
