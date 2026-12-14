@@ -21,7 +21,7 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function createTestTabs() {
+function createTestTabs(preloadSearch?: () => Promise<unknown>) {
   let homeMounts = 0;
   let searchMounts = 0;
 
@@ -44,7 +44,11 @@ function createTestTabs() {
     name: 'test-tabs',
     routes: [
       { path: '/', tab: true, component: HomeTab },
-      { path: '/search', tab: true, component: SearchTab },
+      {
+        path: '/search',
+        tab: true,
+        component: Object.assign(SearchTab, { preload: preloadSearch }),
+      },
       {
         path: '/stack',
         component: () => <Observation testId="stack">Stack</Observation>,
@@ -60,8 +64,9 @@ function createTestTabs() {
 function mountKeepAliveTabs(options?: {
   readonly persistent?: boolean;
   readonly prewarmReady?: () => boolean;
+  readonly preloadSearch?: () => Promise<unknown>;
 }) {
-  const { clients, mounts } = createTestTabs();
+  const { clients, mounts } = createTestTabs(options?.preloadSearch);
   const harness = createHarnessClock();
   const history = memoryHistory();
   const Router = createRouter({
@@ -181,4 +186,53 @@ test('PersistentTabDeck idle-prewarms tabs and keeps them alive across stack rou
   expect(
     document.querySelector('[data-testid="home-counter"]')?.textContent
   ).toBe('Home:1');
+});
+
+test('leaving the tabs cancels an in-flight background mount and returning resumes it', async () => {
+  const loading = Promise.withResolvers<void>();
+  let attempts = 0;
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => {
+      attempts++;
+      return loading.promise;
+    },
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  expect(attempts).toBe(1);
+  expect(app.mounts()).toEqual({ home: 1, search: 0 });
+  app.open('/stack');
+  await waitFor(() => expect(paneActive('__tabs__')).toBe('false'));
+  loading.resolve();
+  await loading.promise;
+  app.advance(1000);
+  flush();
+  expect(app.mounts()).toEqual({ home: 1, search: 0 });
+  expect(attempts).toBe(1);
+  app.open('/');
+  await waitFor(() => expect(paneActive('__tabs__')).toBe('true'));
+  app.advance(200);
+  await waitFor(() => expect(app.mounts()).toEqual({ home: 1, search: 1 }));
+});
+
+test('selecting a tab can mount it immediately while background loading is pending', async () => {
+  const loading = Promise.withResolvers<void>();
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => loading.promise,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  expect(app.mounts().search).toBe(0);
+  app.open('/search');
+  await waitFor(() => expect(paneActive('/search')).toBe('true'));
+  loading.resolve();
+  await loading.promise;
+  flush();
+  expect(app.mounts()).toEqual({ home: 1, search: 1 });
 });
