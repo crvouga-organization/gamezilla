@@ -229,7 +229,10 @@ function useContentStart(input: {
 
 /** One shared content experience for both independent and turn-based games. */
 export function ContentExperience(props: ContentExperienceProps): JSX.Element {
-  const content = useContentLibrary(() => props.gameId);
+  const content = useContentLibrary(
+    () => props.gameId,
+    () => props.content
+  );
   const play = useContentAttempts(() => props.gameId);
   const nav = useContentNavigation(
     () => props.gameId,
@@ -294,6 +297,7 @@ function useRoomNavigation(
 ) {
   const identity = useMyId();
   const inSpace = useHasSpaceRoomSession();
+  const engine = useSyncEngine();
   const room = createMemo(() =>
     inSpace && props.section === 'play'
       ? props.client.useRoomPack?.(identity)
@@ -319,5 +323,10 @@ function useRoomNavigation(
     setVisiting(false);
     if (active.seat >= 0 && !active.disabled) active.leave();
   };
-  return { room, current, openRoom, back };
+  return {
+    room: () => (engine.status().online ? room() : undefined),
+    current,
+    openRoom,
+    back,
+  };
 }

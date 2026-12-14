@@ -19,7 +19,12 @@ export function distHeadersFile(files: readonly string[]): string {
   for (const file of files) {
     const slash = file.indexOf('/');
     if (slash === -1) {
-      if (!isDocument(file) && file !== '_headers' && file !== 'sw.js')
+      if (
+        !isDocument(file) &&
+        file !== '_headers' &&
+        file !== 'sw.js' &&
+        file !== 'offline-play.js'
+      )
         plainFiles.push(file);
       continue;
     }

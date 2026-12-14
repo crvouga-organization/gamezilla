@@ -1,7 +1,10 @@
 // @io-wall-ok clock network
 
 import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
-import { BrowserOpening } from '@libs/app-root-client-ts/browser-opening';
+import {
+  BrowserOpening,
+  useBrowserOpening,
+} from '@libs/app-root-client-ts/browser-opening';
 import {
   createClient,
   deferredModule,
@@ -11,6 +14,7 @@ import {
   wallWebAnimationFramePort,
 } from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
+import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
   APP_SUB_CLIENTS,
@@ -66,6 +70,13 @@ window.addEventListener('pagehide', () => {
   void client.close();
 });
 
+function AppBoot() {
+  const opening = useBrowserOpening();
+  if (import.meta.env.PROD && import.meta.env.MODE !== 'mobile')
+    opening?.afterReveal(() => prepareOfflinePlay(offline));
+  return <client.App />;
+}
+
 root.replaceChildren();
 const dispose = renderApplication(
   () => (
@@ -74,7 +85,7 @@ const dispose = renderApplication(
       timers={wallTimers}
       frames={wallWebAnimationFramePort()}
     >
-      <client.App />
+      <AppBoot />
     </BrowserOpening>
   ),
   root,

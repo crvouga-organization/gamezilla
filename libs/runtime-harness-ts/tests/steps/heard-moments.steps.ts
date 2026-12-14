@@ -101,20 +101,12 @@ Then(
   }
 );
 
-Then('{actor} hears the connection is missing', async (w, actor: Actor) => {
-  await hearsWithin(w, actor, 'connection-lost');
-});
-
 Then(
   '{actor} does not hear the connection is missing',
   async (w, actor: Actor) => {
     await staysUnheard(w, actor, 'connection-lost');
   }
 );
-
-Then('{actor} hears the connection is back', async (w, actor: Actor) => {
-  await hearsWithin(w, actor, 'connection-restored');
-});
 
 Then(
   '{actor} does not hear the connection is back',

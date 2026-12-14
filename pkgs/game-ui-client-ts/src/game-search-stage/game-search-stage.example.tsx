@@ -42,7 +42,7 @@ export default function GameSearchStageExample(
         <GameModeCard eyebrow="Ranked match · Rated" title="Connect Four" />
         <GameSearchStage
           motif="discs"
-          title={props.offline ? "You're offline" : 'Searching…'}
+          title={props.offline ? 'Search paused' : 'Searching…'}
           description={
             props.offline
               ? 'Your search is still open. Reconnect to see its progress or stop it.'

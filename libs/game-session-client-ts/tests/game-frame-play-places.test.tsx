@@ -33,7 +33,7 @@ test('White can see their turn in an offline local game against a bot', () => {
   expect(screen.getByTestId('game-session-status').textContent).toContain(
     'Your turn.'
   );
-  expect(screen.getByText(/Your local game can continue/)).toBeDefined();
+  expect(screen.queryByText(/offline|connection|can continue/i)).toBeNull();
   expect(shown('game-session-connection-needed')).toBe(false);
 });
 

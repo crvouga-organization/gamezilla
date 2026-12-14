@@ -15,6 +15,7 @@ import {
   wallWebAnimationFramePort,
 } from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
+import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
   APP_SUB_CLIENTS,
@@ -63,6 +64,8 @@ const client = createClient(env, {
 
 function AppBoot(): JSX.Element {
   const opening = useBrowserOpening();
+  if (import.meta.env.PROD)
+    opening?.afterReveal(() => prepareOfflinePlay(offline));
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
     env,

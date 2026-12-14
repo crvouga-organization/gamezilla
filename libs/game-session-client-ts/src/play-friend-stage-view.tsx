@@ -260,11 +260,6 @@ function WatchingBoardLine(props: {
 function StageStatusLine(props: Props): JSX.Element {
   return (
     <>
-      <Show when={props.connection === 'offline-local'}>
-        <P variant="caption" tone="default" role="status">
-          <Trans>You're offline. Your local game can continue.</Trans>
-        </P>
-      </Show>
       <Show
         when={props.phase === 'active' && props.viewerSide === null}
         fallback={

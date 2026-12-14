@@ -85,7 +85,7 @@ export const CaptureFailed: Story = {
   args: {
     snapshot: null,
     onInspect: fn(async () => {
-      throw new Error('You are offline. Reconnect and try again.');
+      throw new Error('Connect to run this operation.');
     }),
   },
   play: async ({ canvasElement }) => {

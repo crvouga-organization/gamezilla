@@ -19,7 +19,7 @@ function SavedResultsLine(props: {
     <Text variant="caption" tone="secondary" testId="profile-saved-results">
       <Switch>
         <Match when={props.notice.kind === 'offline'}>
-          <Trans>Offline. Showing results saved {date()}.</Trans>
+          <Trans>Showing results saved {date()}.</Trans>
         </Match>
         <Match when={props.notice.kind === 'failed'}>
           <Trans>Couldn’t refresh. Showing results saved {date()}.</Trans>

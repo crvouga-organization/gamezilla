@@ -9,6 +9,7 @@ import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/com
 import { designSystemViteSetup } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
+import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
 import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
@@ -61,6 +62,7 @@ function devPlugins(): PluginOption[] {
     ...designSystem.plugins,
     brandHtmlPlugin(),
     artifactProtection(),
+    offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),

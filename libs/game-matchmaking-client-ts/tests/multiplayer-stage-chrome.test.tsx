@@ -104,7 +104,7 @@ test('offline, the search holds still: a still mark, its words, and Stop held ba
   expect(
     container.querySelector('[data-component="GameSearchStage"] h2')
       ?.textContent
-  ).toBe("You're offline");
+  ).toBe('Search paused');
   expect(screen.getByTestId('multiplayer-waiting-offline')).toBeTruthy();
   expect(screen.getByTestId('multiplayer-stop').hasAttribute('disabled')).toBe(
     true

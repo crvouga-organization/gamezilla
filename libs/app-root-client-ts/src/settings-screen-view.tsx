@@ -8,6 +8,7 @@ import {
   CreditCardIcon,
   FeedbackIcon,
   InfoIcon,
+  SmartphoneIcon,
   UserIcon,
   WifiIcon,
   WifiOffIcon,
@@ -28,6 +29,7 @@ import { ConnectionValue } from './connection-value';
 export type SettingsScreenViewProps = {
   readonly connectivity: StatusDotStatus;
   readonly offline: boolean;
+  readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
   readonly coach?: CoachDownload | null | undefined;
   readonly repairCoach?: (() => void) | undefined;
   readonly canViewBilling: boolean;
@@ -120,13 +122,26 @@ function ConnectionSection(props: SettingsScreenViewProps): JSX.Element {
         onClick={() => props.onNavigate('/more/troubleshooting')}
         dataSet={{ testid: Handles.settingsConnection }}
       />
+      <Show when={props.offlinePlay}>
+        <MenuRow
+          title={t`Games on this device`}
+          leading={<SmartphoneIcon />}
+          caption={
+            props.offlinePlay === 'ready'
+              ? t`Ready to play. Your bots and starter puzzles are saved here.`
+              : props.offlinePlay === 'preparing'
+                ? t`Saving games on this device. Keep this tab open until ready.`
+                : t`Games haven’t been saved for reopening. Reopen online with browser storage enabled to try again.`
+          }
+        />
+      </Show>
       <MenuRow
         title={t`Work offline`}
         iconTone="info"
         caption={
           props.offline
-            ? t`Multiplayer is off; changes wait on this device`
-            : t`Disconnects multiplayer; changes wait on this device`
+            ? t`Sync and multiplayer are paused`
+            : t`Pause sync and multiplayer on this device`
         }
         leading={
           <Show when={props.offline} fallback={<WifiIcon />}>

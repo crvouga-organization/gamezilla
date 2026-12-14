@@ -53,10 +53,11 @@ function useControlChange(props: DeviceControlProps) {
   createEffect(
     () => ({
       following: props.following,
+      runsRoom: props.runsRoom,
       checking: props.checking,
       offline: !props.online || props.hostOffline,
     }),
-    ({ following, checking, offline }) => {
+    ({ following, checking, offline, runsRoom }) => {
       setMessage('');
       if (checking) return;
       if (offline) {
@@ -69,7 +70,8 @@ function useControlChange(props: DeviceControlProps) {
             ? t`Control moved to another device.`
             : t`Control moved here.`
         );
-      } else if (disconnected) setMessage(t`Reconnected to the space.`);
+      } else if (disconnected && !runsRoom)
+        setMessage(t`Reconnected to the space.`);
       previous = following;
       disconnected = false;
       const timer = timers.setTimeout(() => setMessage(''), 5000);
@@ -98,16 +100,14 @@ function useControlCopy(props: DeviceControlProps) {
   const title = () => {
     if (props.following) return t`Spectating`;
     if (props.hostOffline) return t`Paused`;
-    if (disconnected(props)) return t`Offline`;
+    if (disconnected(props) && !localHost(props)) return t`Offline`;
     return '';
   };
   const detail = () => {
     if (props.hostOffline) return t`${host()} is offline`;
     if (!props.online) {
       if (props.following) return t`Reconnect to use this device.`;
-      return props.runsRoom === true
-        ? t`Solo play only while offline.`
-        : t`Play paused until you reconnect.`;
+      return props.runsRoom === true ? '' : t`Play paused until you reconnect.`;
     }
     if (props.following && props.failed)
       return t`Couldn’t switch devices. Try again.`;
@@ -118,6 +118,10 @@ function useControlCopy(props: DeviceControlProps) {
   return { title, role, detail };
 }
 
+function localHost(props: DeviceControlProps): boolean {
+  return props.runsRoom === true && !props.online && !spaceReadOnly(props);
+}
+
 function DeviceNotice(props: DeviceControlProps): JSX.Element {
   const copy = useControlCopy(props);
   const change = useControlChange(props);
@@ -126,7 +130,11 @@ function DeviceNotice(props: DeviceControlProps): JSX.Element {
   const explained = (): boolean =>
     !!(copy.detail() || change() || props.offlineGuests);
   return (
-    <Show when={!syncing(props) && (statusHere() || explained())}>
+    <Show
+      when={
+        !localHost(props) && !syncing(props) && (statusHere() || explained())
+      }
+    >
       <StackVertical gap="sm" paddingX="md" paddingY="sm" justify="center">
         <Show when={statusHere()}>
           <DeviceControlStatus {...props} />

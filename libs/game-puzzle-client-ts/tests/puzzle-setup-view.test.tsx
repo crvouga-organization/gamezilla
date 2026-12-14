@@ -25,10 +25,10 @@ test('loading: Start waits for a puzzle to be picked', () => {
   expect(start().hasAttribute('disabled')).toBe(true);
 });
 
-test('offline: says puzzles need a connection', () => {
+test('an empty rated feed explains the first download', () => {
   mountSetup({ stage: 'offline' });
   expect(screen.getByTestId('chess-puzzle-offline').textContent).toContain(
-    "You're offline"
+    'No saved puzzles in this feed'
   );
 });
 
