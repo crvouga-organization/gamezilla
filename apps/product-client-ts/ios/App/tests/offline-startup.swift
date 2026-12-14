@@ -63,20 +63,42 @@ final class GoogleSignInTests: XCTestCase {
         google.tap()
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow"])
-        for owner in [springboard, app] {
-            let accept = owner.alerts.buttons.matching(prompt).firstMatch
-            if accept.waitForExistence(timeout: 4) {
-                accept.tap()
-                break
+        let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow", "Continue to Sign In"])
+        let browser = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        let auth = XCUIApplication(bundleIdentifier: "com.apple.AuthenticationServicesUI")
+        let owners = [springboard, app, auth, browser]
+        let alice = NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
+        var accepted = false
+        let deadline = ProcessInfo.processInfo.systemUptime + 35
+        var chooser: XCUIApplication?
+        repeat {
+            for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
+                if !accepted {
+                    let accept = owner.buttons.matching(prompt).firstMatch
+                    if accept.exists && accept.isHittable {
+                        accept.tap()
+                        accepted = true
+                    }
+                }
+                let account = owner.descendants(matching: .any).matching(alice).firstMatch
+                if account.exists && account.isHittable {
+                    account.tap()
+                    chooser = owner
+                    break
+                }
             }
+        } while chooser == nil && ProcessInfo.processInfo.systemUptime < deadline
+        guard let chooser else {
+            for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
+                let labels = owner.buttons.allElementsBoundByIndex.map { $0.label }.filter {
+                    !$0.contains("/") && !$0.contains("?") && $0.count < 60
+                }
+                print("Sign-in buttons in \(owner.label): \(labels)")
+            }
+            XCTFail("Google emulator chooser missing. Accepted iOS prompt: \(accepted)")
+            return
         }
-        let account = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
-        ).firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 20), "Google emulator account chooser did not appear")
-        account.tap()
-        let consent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Allow &'")).firstMatch
+        let consent = chooser.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Allow &'")).firstMatch
         XCTAssertTrue(consent.waitForExistence(timeout: 15), "Google emulator did not request consent")
         consent.tap()
         let inbox = web.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'all caught up'")).firstMatch

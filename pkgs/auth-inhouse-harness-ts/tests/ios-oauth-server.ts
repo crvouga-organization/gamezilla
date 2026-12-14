@@ -80,7 +80,10 @@ Bun.serve({
     ) {
       await observeSession(request, response);
     }
-    if (path.startsWith('/api/auth/'))
+    if (
+      ['/api/health', '/o/oauth2/v2/auth', '/interaction'].includes(path) ||
+      path.startsWith('/api/auth/')
+    )
       process.stdout.write(
         [request.method, path, response.status].join(' ') + '\n'
       );

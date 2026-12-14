@@ -2,6 +2,12 @@
 bundle=$(awk '/^PRODUCT_BUNDLE_IDENTIFIER = / {print $3}' Mobile.xcconfig)
 scheme=$(awk '/^MOBILE_AUTH_SCHEME = / {print $3}' Mobile.xcconfig)
 container=$(xcrun simctl get_app_container "$device" "$bundle" data)
+installed=$(xcrun simctl get_app_container "$device" "$bundle" app)
+api=$(plutil -extract MobileAPIHost raw "$installed/Info.plist")
+if [[ "$api" != "127.0.0.1:18443" ]]; then
+  echo "::error::Installed app does not target the OAuth emulator"
+  exit 1
+fi
 seeded=false
 for db in "$container/Library/Application Support/sqlite/"*.sqlite3; do
   if [[ -f "$db" && -n "$(sqlite3 "$db" "SELECT name FROM sqlite_master WHERE name='client_config'")" ]]; then
