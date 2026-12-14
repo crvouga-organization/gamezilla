@@ -26,7 +26,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { ProfileAvatarFigure } from './profile-avatar-figure';
 import { ProfileBioMetaView } from './profile-bio-meta-view';
@@ -380,6 +380,8 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
 
 function ProfileDetails(props: {
   readonly profile: ProfileScreenViewProps;
+  readonly hasTabs: boolean;
+  readonly hasFriendsCount: boolean;
 }): JSX.Element {
   return (
     <>
@@ -394,9 +396,9 @@ function ProfileDetails(props: {
       />
       <Show when={props.profile.status !== 'loading'}>
         <ProfileBioMetaView
-          reserveStats={props.profile.tabsContent !== undefined}
+          reserveStats={props.hasTabs}
           view={props.profile.profileView ?? null}
-          hideFriendsCount={props.profile.friendsCount !== undefined}
+          hideFriendsCount={props.hasFriendsCount}
           onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}
         />
       </Show>
@@ -407,6 +409,8 @@ function ProfileDetails(props: {
 function LoadedProfile(props: {
   readonly profile: ProfileScreenViewProps;
 }): JSX.Element {
+  const tabs = createMemo(() => props.profile.tabsContent);
+  const friendsCount = createMemo(() => props.profile.friendsCount);
   return (
     <Profile
       subject="self"
@@ -422,11 +426,9 @@ function LoadedProfile(props: {
         <ProfileIdentityWords
           status={props.profile.status}
           identity={props.profile.identity}
-          friendsCount={props.profile.friendsCount}
+          friendsCount={friendsCount()}
           onOpenFriends={
-            props.profile.tabsContent === undefined
-              ? undefined
-              : props.profile.onOpenFriends
+            tabs() === undefined ? undefined : props.profile.onOpenFriends
           }
           profileView={props.profile.profileView}
         />
@@ -439,13 +441,17 @@ function LoadedProfile(props: {
         />
       }
       related={
-        props.profile.tabsContent === undefined ? (
+        tabs() === undefined ? (
           <ProfileScreenRail profile={props.profile} />
         ) : undefined
       }
     >
-      <ProfileDetails profile={props.profile} />
-      {props.profile.tabsContent ?? (
+      <ProfileDetails
+        profile={props.profile}
+        hasTabs={tabs() !== undefined}
+        hasFriendsCount={friendsCount() !== undefined}
+      />
+      {tabs() ?? (
         <>
           {props.profile.matchActivity}
           {props.profile.friendsPlaying}

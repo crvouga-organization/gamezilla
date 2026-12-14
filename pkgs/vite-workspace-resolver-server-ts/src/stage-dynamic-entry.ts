@@ -182,14 +182,13 @@ export function stageDynamicEntry(
       handler(html, ctx) {
         const bundle = ctx.bundle;
         if (bundle === undefined) return [];
-        const opening = dynamicEntryStages({ bundle, entry });
-        if (opening.length === 0) return [];
         const stages = dynamicEntryStages({ bundle, entry, boot });
+        if (stages.length === 0) return [];
         const tags = openingPreloads({
           bundle,
           entries: [entry, ...boot],
           html,
-          stages: opening,
+          stages,
           base,
         });
         const urls = (files: readonly string[]): string =>

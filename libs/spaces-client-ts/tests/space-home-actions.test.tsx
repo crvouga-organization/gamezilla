@@ -289,9 +289,10 @@ function createSpaceRouter(browse: StoredBrowse) {
   });
 }
 
-function createHostEngine(): SyncEngine {
+function createHostEngine(onWatch?: (sql: string) => void): SyncEngine {
   return syncEngineDouble({
     watch: watchRows((query) => {
+      onWatch?.(query.sql);
       const rows = /\bFROM\s+spaces\b/.test(query.sql)
         ? [
             {
@@ -400,12 +401,13 @@ function SpaceActionsTestTree(props: {
 async function mountMenu(args: {
   readonly kv: KvImplInMemory;
   readonly synced?: boolean;
+  readonly onWatch?: (sql: string) => void;
 }) {
   const time = createHarnessClock();
   const room = await openHostSpaceRoom(
     args.synced === undefined ? {} : { synced: args.synced }
   );
-  const engine = createHostEngine();
+  const engine = createHostEngine(args.onWatch);
   const store = new SecureStorageStore({
     getItem: () => Promise.resolve(USER_ID),
     setItem: () => Promise.resolve(),
@@ -436,6 +438,17 @@ async function mountMenu(args: {
 
   return { ...mounted, room };
 }
+
+test('the game chooser shares one policy observation across role checks', async () => {
+  const policy = mock();
+  await mountMenu({
+    kv: new KvImplInMemory(),
+    onWatch: (sql) => {
+      if (/FROM\s+client_config\b/.test(sql)) policy();
+    },
+  });
+  expect(policy).toHaveBeenCalledTimes(1);
+});
 
 test('space home shows one Quick action per game and launches it directly', async () => {
   const kv = new KvImplInMemory();

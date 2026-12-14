@@ -85,9 +85,21 @@ function pageHasBeenActivated(): boolean {
 function wallWebAudioPort(
   fetch: WebAudioPlaybackOptions['fetch']
 ): AudioPlaybackPort {
+  const playback = createWebAudioPlaybackPort({ fetch, now: wallClock.now });
   return {
-    ...createWebAudioPlaybackPort({ fetch, now: wallClock.now }),
+    ...playback,
     canPlayCues: pageHasBeenActivated,
+    prepareForInteraction: () => {
+      if (typeof globalThis.requestIdleCallback !== 'function') return;
+      globalThis.requestIdleCallback(() => {
+        if (pageHasBeenActivated()) return;
+        try {
+          playback.prepareContext();
+        } catch {
+          return;
+        }
+      });
+    },
   };
 }
 

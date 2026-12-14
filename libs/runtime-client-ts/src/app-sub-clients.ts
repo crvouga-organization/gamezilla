@@ -1,6 +1,9 @@
 import { ACCOUNT_PRIVACY_CLIENT } from '@libs/account-privacy-client-ts/sub-client';
 import { deferredModule } from '@libs/app-root-client-ts/create-client';
-import { evaluateStagedModulesOnWall } from '@libs/app-root-client-ts/wall-startup';
+import {
+  evaluateStagedModulesOnWall,
+  preloadStagedModulesOnWall,
+} from '@libs/app-root-client-ts/wall-startup';
 import { BILLING_CLIENT } from '@libs/billing-client-ts/sub-client';
 import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
 import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
@@ -22,7 +25,11 @@ import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
-import { GAME_PLUGIN_STAGE } from './game-chunks';
+import { GAME_PLUGIN_STAGE, NAVIGATION_STAGE } from './game-chunks';
+
+export function preloadNavigation(): void {
+  preloadStagedModulesOnWall(NAVIGATION_STAGE);
+}
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
 

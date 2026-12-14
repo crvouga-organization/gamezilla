@@ -12,6 +12,7 @@ function searchTabLabel(): string {
 
 export const SEARCH_CLIENT = defineSubClient({
   name: 'search',
+  prefetch: SearchScreen.preload,
   routes: [{ path: '/search', tab: true, component: SearchScreen }],
   tabs: [
     {

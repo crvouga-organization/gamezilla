@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
@@ -64,6 +64,28 @@ function keyboardOn(): string {
   if (active === null || active === document.body) return 'nothing';
   return `${active.tagName.toLowerCase()} ${active.textContent}`;
 }
+
+test('moving to a title skips the focus walk and returning needs only one', async () => {
+  const go = mount();
+  focus('A2');
+  const query = spyOn(Element.prototype, 'querySelectorAll');
+  const walks = () =>
+    query.mock.calls.filter(([selector]) => selector === '*').length;
+  try {
+    await go('b');
+    expect(keyboardOn()).toBe('h1 Screen b');
+    expect(walks()).toBe(0);
+    await go('a');
+    expect(keyboardOn()).toBe('button A2');
+    expect(walks()).toBe(1);
+    await go('b');
+    await go('a');
+    expect(keyboardOn()).toBe('button A2');
+    expect(walks()).toBe(2);
+  } finally {
+    query.mockRestore();
+  }
+});
 
 describe('screen focus', () => {
   test('the first screen leaves the keyboard alone', () => {
