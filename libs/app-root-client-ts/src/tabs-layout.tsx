@@ -70,25 +70,6 @@ function useTabDeckPerfAssertions(args: {
   );
 }
 
-function scrollActiveTabToTop(): void {
-  if (typeof document === 'undefined') return;
-  const panes = document.querySelectorAll<HTMLElement>(
-    '[data-tab-active="true"]'
-  );
-  for (const pane of panes) {
-    if (pane.dataset['tabPane'] === '__tabs__') continue;
-    const scrollers = pane.querySelectorAll<HTMLElement>(
-      '.scroll, [data-component="VirtualList"]'
-    );
-    for (const scroller of scrollers) {
-      if (scroller.scrollTop <= 0) continue;
-      if (typeof scroller.scrollTo === 'function')
-        scroller.scrollTo({ top: 0, behavior: 'smooth' });
-      else scroller.scrollTop = 0;
-    }
-  }
-}
-
 function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   const pathname = usePathname();
   const router = useRouter();
@@ -106,7 +87,6 @@ function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
       ongoing={docks()}
       onSelect={(tab) => {
         if (pathname() !== tab.href) router.push(tab.href);
-        else scrollActiveTabToTop();
       }}
     />
   );

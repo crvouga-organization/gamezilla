@@ -19,6 +19,7 @@ import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import { bugReportEndpoint } from '@pkgs/feedback-client-ts/sender';
 import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
 import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
+import { revealNativeSplash } from './load-platform-ports';
 
 if (location.protocol !== 'capacitor:') {
   warmLocalDatabase();
@@ -28,21 +29,6 @@ const STARTUP_RECOVERY_KEY = technicalKey('dev-startup-recovery', ':');
 const STARTUP_STALL_RELOAD_KEY = technicalKey('startup-stall-reload', ':');
 const offline = wallOfflineNetworkController();
 const startupHttp = createWallOfflineHttp(offline, { fetch: globalHttpFetch });
-
-function revealNativeSplash(): void {
-  const cap: unknown = Reflect.get(globalThis, 'Capacitor');
-  if (typeof cap !== 'object' || cap === null) return;
-  const plugins: unknown = Reflect.get(cap, 'Plugins');
-  if (typeof plugins !== 'object' || plugins === null) return;
-  const chrome: unknown = Reflect.get(plugins, 'SystemChrome');
-  if (typeof chrome !== 'object' || chrome === null) return;
-  const reveal: unknown = Reflect.get(chrome, 'revealApp');
-  if (typeof reveal === 'function') {
-    void Promise.resolve(Reflect.apply(reveal, chrome, [])).catch(
-      () => undefined
-    );
-  }
-}
 
 function reloadWithCurrentModules(): void {
   void refreshStartupModulesOnWall(document).then(() => location.reload());

@@ -15,6 +15,7 @@ import { FriendRequestsAside } from './friend-requests-aside';
 import { FriendRequestsEntry } from './friend-requests-entry';
 import { FriendsListScreenView } from './friends-list-screen-view';
 import {
+  type FriendInRoom,
   FriendRoomStatusView,
   liveFriendsFirst,
   roomsByFriend,
@@ -42,9 +43,7 @@ function useFriendsListNavigation() {
 }
 
 function FriendLiveStatusCell(props: {
-  readonly live: ReturnType<typeof roomsByFriend> extends Map<string, infer V>
-    ? V | undefined
-    : never;
+  readonly live: FriendInRoom | undefined;
 }): JSX.Element | null {
   return (
     <Show when={props.live}>
@@ -56,9 +55,7 @@ function FriendLiveStatusCell(props: {
 }
 
 function FriendLiveTrailing(props: {
-  readonly live: ReturnType<typeof roomsByFriend> extends Map<string, infer V>
-    ? V | undefined
-    : never;
+  readonly live: FriendInRoom | undefined;
   readonly friendUserId: string;
 }): JSX.Element {
   return (

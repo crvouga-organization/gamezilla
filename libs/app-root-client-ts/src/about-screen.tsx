@@ -1,4 +1,4 @@
-// @io-wall-ok build
+// @io-wall-ok build dynamic
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import {
   APP_VERSION,

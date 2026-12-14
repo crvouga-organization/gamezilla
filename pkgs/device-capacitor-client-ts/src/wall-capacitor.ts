@@ -48,6 +48,32 @@ function applySystemBars(
     .catch(() => undefined);
 }
 
+function createCapacitorHaptics() {
+  return {
+    selection: () => {
+      void Haptics.selectionChanged().catch(() => undefined);
+    },
+    impact: () => {
+      void Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+    },
+    warning: () => {
+      void Haptics.notification({ type: NotificationType.Warning }).catch(
+        () => undefined
+      );
+    },
+    success: () => {
+      void Haptics.notification({ type: NotificationType.Success }).catch(
+        () => undefined
+      );
+    },
+    error: () => {
+      void Haptics.notification({ type: NotificationType.Error }).catch(
+        () => undefined
+      );
+    },
+  };
+}
+
 async function createCapacitorDevice(
   start: (send: typeof applySystemBars) => void
 ) {
@@ -85,31 +111,7 @@ async function createCapacitorDevice(
   return {
     lifecycle: status.lifecycle,
     network,
-    haptics: {
-      selection: () => {
-        void Haptics.selectionChanged().catch(() => undefined);
-      },
-      impact: () => {
-        void Haptics.impact({ style: ImpactStyle.Light }).catch(
-          () => undefined
-        );
-      },
-      warning: () => {
-        void Haptics.notification({ type: NotificationType.Warning }).catch(
-          () => undefined
-        );
-      },
-      success: () => {
-        void Haptics.notification({ type: NotificationType.Success }).catch(
-          () => undefined
-        );
-      },
-      error: () => {
-        void Haptics.notification({ type: NotificationType.Error }).catch(
-          () => undefined
-        );
-      },
-    },
+    haptics: createCapacitorHaptics(),
   };
 }
 

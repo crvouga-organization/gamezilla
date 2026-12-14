@@ -131,6 +131,7 @@ function SearchNeedsConnection(props: {
 function SearchResultsBody(
   props: SearchResultsProps & { readonly searching?: boolean }
 ): JSX.Element {
+  const { t } = useLingui();
   return (
     <>
       <Show when={props.search.needsConnection}>
@@ -145,7 +146,7 @@ function SearchResultsBody(
       <Show when={props.searching}>
         <Loading
           scope="operation"
-          caption={<Trans>Searching…</Trans>}
+          label={t`Searching…`}
           dataSet={{ testid: Handles.searchLoading }}
         />
       </Show>
