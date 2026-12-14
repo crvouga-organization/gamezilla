@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isRowRecords } from '@pkgs/sync-engine-client-ts/shared-watch-registry';
+import {
+  createSharedWatchRegistry,
+  isRowRecords,
+} from '@pkgs/sync-engine-client-ts/shared-watch-registry';
 import {
   createSqlWatch,
   WATCH_RETRY_FIRST_MS,
@@ -241,4 +244,73 @@ test('SQLite handoff retries canceled reads and still reports query failures', a
     watch.close();
     console.warn = warn;
   }
+});
+
+test('SQL watches preserve deep equality for nested columns and reordered keys, and detect scalar changes', async () => {
+  const bus = createTableChangeBus();
+  let row: Record<string, unknown> = { id: 'a', value: { count: 1 }, score: 0 };
+  const watch = createSqlWatch({
+    db: {
+      query: async <T extends Record<string, unknown>>() => answered<T>([row]),
+    },
+    bus,
+    query: sql<Record<string, unknown>>`SELECT id, value, score FROM people`,
+    timers: createHarnessClock().timers,
+  });
+  try {
+    await settle();
+    const first = watch.getSnapshot();
+    row = { score: 0, value: { count: 1 }, id: 'a' };
+    bus.emit(['people']);
+    await settle();
+    expect(watch.getSnapshot()).toBe(first);
+    row = { id: 'a', value: { count: 1 }, score: 0 };
+    bus.emit(['people']);
+    await settle();
+    expect(watch.getSnapshot()).toBe(first);
+    row = { id: 'a', value: { count: 2 }, score: 0 };
+    bus.emit(['people']);
+    await settle();
+    expect(watch.getSnapshot()[0]).toBe(row);
+    row = { ...row, score: -0 };
+    bus.emit(['people']);
+    await settle();
+    expect(watch.getSnapshot()[0]).toBe(row);
+  } finally {
+    watch.close();
+  }
+});
+
+test('snapshot and hydration reads validate each published row array only once', () => {
+  let visits = 0;
+  const snapshot = Array.from({ length: 2000 }, (_, i) => ({ id: String(i) }));
+  function countedRows() {
+    return new Proxy(snapshot, {
+      get(target, key, receiver) {
+        if (key === '0') visits++;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+  }
+  let rows = countedRows();
+  let hydrated = false;
+  const registry = createSharedWatchRegistry(() => ({
+    getSnapshot: () => rows,
+    getHydrated: () => hydrated,
+    subscribe: () => () => {},
+    close: () => {},
+  }));
+  const sub = registry.watch(sql<{ id: string }>`SELECT id FROM notes`);
+  const stop = sub.subscribe(() => {});
+  expect(sub.getHydrated()).toBe(false);
+  hydrated = true;
+  for (let i = 0; i < 100; i++) {
+    expect(sub.getHydrated()).toBe(true);
+    expect(sub.getSnapshot()).toBe(rows);
+  }
+  expect(visits).toBe(1);
+  rows = countedRows();
+  expect(sub.getSnapshot()).toBe(rows);
+  expect(visits).toBe(2);
+  stop();
 });

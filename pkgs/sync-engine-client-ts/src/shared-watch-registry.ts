@@ -88,10 +88,12 @@ function createWatchSubscription<T extends Record<string, unknown>>(
     const entry = entries.get(key);
     if (entry === undefined) return;
     const snapshot = entry.handle.getSnapshot();
-    if (!isRowRecords<T>(snapshot)) {
-      throw new TypeError(`watch snapshot for ${key} holds a non-row value`);
+    if (snapshot !== cachedSnapshot) {
+      if (!isRowRecords<T>(snapshot)) {
+        throw new TypeError(`watch snapshot for ${key} holds a non-row value`);
+      }
+      cachedSnapshot = snapshot;
     }
-    cachedSnapshot = snapshot;
     cachedHydrated = entry.handle.getHydrated();
   };
 

@@ -22,12 +22,9 @@ import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
+import { GAME_PLUGIN_STAGE } from './game-chunks';
 
-const GAME_PLUGINS = deferredModule(() =>
-  evaluateStagedModulesOnWall('game-plugins')
-    .then(() => import('./game-plugins-bundle'))
-    .then((bundle) => bundle.loadGamePlugins())
-);
+const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
 
 const loadedListeners: (() => void)[] = [];
 
@@ -41,6 +38,7 @@ export function onAppGamePluginsLoaded(listener: () => void): () => void {
 }
 
 const GAME_REGISTRY = createDeferredGameRegistry(async () => {
+  await evaluateStagedModulesOnWall(GAME_PLUGIN_STAGE);
   const loaded = await GAME_PLUGINS.load();
   for (const listener of [...loadedListeners]) listener();
   return {

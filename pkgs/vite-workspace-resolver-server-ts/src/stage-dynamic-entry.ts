@@ -111,16 +111,24 @@ export function deferredEntryStages(args: {
     staticClosure(args.bundle, entryChunkNames(args.bundle, args.entries))
   ).filter((name) => !evaluated.has(name));
   const groups: string[][] = [];
+  const styles = new Set<string>();
   let filled = STAGE_GROUP_CHARS;
   for (const name of pending) {
     const chunk = args.bundle[name];
-    const size = chunk?.type === 'chunk' ? (chunk.code?.length ?? 0) : 0;
+    if (chunk?.type !== 'chunk') continue;
+    const size = chunk.code?.length ?? 0;
+    const files = [name];
+    for (const path of chunk.viteMetadata?.importedCss ?? []) {
+      if (styles.has(path)) continue;
+      styles.add(path);
+      files.push(path);
+    }
     const group = groups.at(-1);
     if (group === undefined || filled + size > STAGE_GROUP_CHARS) {
-      groups.push([name]);
+      groups.push(files);
       filled = size;
     } else {
-      group.push(name);
+      group.push(...files);
       filled += size;
     }
   }

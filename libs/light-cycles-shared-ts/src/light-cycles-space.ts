@@ -14,8 +14,19 @@ import {
 
 type Arena = Pick<
   LightCyclesState,
-  'trails' | 'width' | 'height' | 'circuit' | 'gates'
+  'trails' | 'width' | 'height' | 'circuit' | 'gates' | 'round'
 >;
+
+type SearchBuffers = {
+  readonly owners: Uint8Array;
+  readonly frontier: Uint16Array;
+  readonly edges: Uint16Array;
+};
+
+export type SpaceRules = {
+  readonly reach: number;
+  readonly contest: boolean;
+};
 
 export function openCellIndex(arena: Arena, cell: LightCyclesCell) {
   if (cell.x < 0 || cell.y < 0) return null;
@@ -25,100 +36,106 @@ export function openCellIndex(arena: Arena, cell: LightCyclesCell) {
   return arena.trails[index] === EMPTY_CELL ? index : null;
 }
 
-export function reachableSpace(
-  arena: Arena,
-  start: LightCyclesCell,
-  limit: number
-): number {
-  const first = openCellIndex(arena, start);
-  if (first === null) return 0;
-  const seen = new Set<number>([first]);
-  const frontier: LightCyclesCell[] = [start];
-  for (let next = 0; next < frontier.length && seen.size < limit; next++) {
-    const cell = present(frontier[next], 'frontier[next]');
+function neighbours(arena: Arena) {
+  const size = arena.width * arena.height;
+  const clear = { ...arena, trails: EMPTY_CELL.repeat(size) };
+  const edges = new Uint16Array(size * LIGHT_CYCLES_HEADINGS.length);
+  let edge = 0;
+  for (let index = 0; index < size; index++) {
+    const cell = { x: index % arena.width, y: Math.floor(index / arena.width) };
     for (const heading of LIGHT_CYCLES_HEADINGS) {
-      const neighbour = gateExit(arena, stepCell(cell, heading));
-      const index = openCellIndex(arena, neighbour);
-      if (index === null || seen.has(index) || seen.size >= limit) continue;
-      seen.add(index);
-      frontier.push(neighbour);
+      const target = gateExit(clear, stepCell(cell, heading));
+      edges[edge++] = openCellIndex(clear, target) ?? index;
     }
   }
-  return seen.size;
+  return edges;
 }
 
-export function contestableCells(
+const RIVAL = 1;
+const MINE = 2;
+
+function seedRivals(
   state: LightCyclesState,
-  rider: LightCyclesRider
-): ReadonlySet<number> {
-  const cells = new Set<number>();
+  rider: LightCyclesRider,
+  owners: Uint8Array,
+  frontier: Uint16Array
+) {
+  let count = 0;
   for (const other of state.riders) {
     if (!other.alive || other.seat === rider.seat) continue;
     for (const heading of legalHeadings(other.heading)) {
-      const index = openCellIndex(
-        state,
-        gateExit(state, stepCell(other, heading))
-      );
-      if (index !== null) cells.add(index);
+      const target = gateExit(state, stepCell(other, heading));
+      const index = openCellIndex(state, target);
+      if (index === null || owners[index] === RIVAL) continue;
+      owners[index] = RIVAL;
+      frontier[count++] = index;
     }
   }
-  return cells;
+  return count;
 }
 
-export function stepDistances(
-  arena: Arena,
-  sources: readonly LightCyclesCell[]
-): Int32Array {
-  const distances = new Int32Array(arena.width * arena.height).fill(-1);
-  const frontier: LightCyclesCell[] = [];
-  for (const source of sources) {
-    const index = openCellIndex(arena, source);
-    if (index === null || distances[index] !== -1) continue;
-    distances[index] = 0;
-    frontier.push(source);
-  }
-  for (let next = 0; next < frontier.length; next++) {
-    const cell = present(frontier[next], 'frontier[next]');
-    const distance = present(
-      distances[cell.y * arena.width + cell.x],
-      'distances[cell]'
-    );
-    for (const heading of LIGHT_CYCLES_HEADINGS) {
-      const neighbour = gateExit(arena, stepCell(cell, heading));
-      const index = openCellIndex(arena, neighbour);
-      if (index === null || distances[index] !== -1) continue;
-      distances[index] = distance + 1;
-      frontier.push(neighbour);
-    }
-  }
-  return distances;
-}
-
-export function rivalNextCells(
-  state: LightCyclesState,
-  rider: LightCyclesRider
-): readonly LightCyclesCell[] {
-  return state.riders
-    .filter((other) => other.alive && other.seat !== rider.seat)
-    .flatMap((other) =>
-      legalHeadings(other.heading).map((heading) =>
-        gateExit(state, stepCell(other, heading))
-      )
-    );
-}
-
-export function ownedSpace(
-  arena: Arena,
-  start: LightCyclesCell,
-  rivals: Int32Array,
+function ownedSpace(
+  trails: string,
+  buffers: SearchBuffers,
+  count: number,
   limit: number
-): number {
-  const mine = stepDistances(arena, [start]);
-  let owned = 0;
-  for (let index = 0; index < mine.length && owned < limit; index++) {
-    const distance = present(mine[index], 'mine[index]');
-    const rival = present(rivals[index], 'rivals[index]');
-    if (distance !== -1 && (rival === -1 || distance < rival)) owned++;
+) {
+  const { edges, owners, frontier } = buffers;
+  let owned = 1;
+  let lastMine = count - 1;
+  const degree = LIGHT_CYCLES_HEADINGS.length;
+  for (let next = 0; next <= lastMine && owned < limit; next++) {
+    const cell = present(frontier[next], 'queued cell');
+    const owner = present(owners[cell], 'cell owner');
+    for (let edge = cell * degree; edge < (cell + 1) * degree; edge++) {
+      const index = present(edges[edge], 'neighbour');
+      if (owners[index] !== 0 || trails[index] !== EMPTY_CELL) continue;
+      owners[index] = owner;
+      frontier[count++] = index;
+      if (owner === MINE) {
+        owned++;
+        lastMine = count - 1;
+      }
+    }
   }
-  return owned;
+  return Math.min(owned, limit);
+}
+
+function createSearch(arena: Arena) {
+  const owners = new Uint8Array(arena.width * arena.height);
+  const frontier = new Uint16Array(owners.length);
+  const buffers = { edges: neighbours(arena), owners, frontier };
+  return (
+    state: LightCyclesState,
+    rider: LightCyclesRider,
+    target: LightCyclesCell,
+    rules: SpaceRules
+  ) => {
+    const first = openCellIndex(state, target);
+    if (first === null) return -1;
+    owners.fill(0);
+    const rivals = rules.contest
+      ? seedRivals(state, rider, owners, frontier)
+      : 0;
+    if (owners[first] === RIVAL) return 0;
+    owners[first] = MINE;
+    frontier[rivals] = first;
+    return ownedSpace(state.trails, buffers, rivals + 1, rules.reach);
+  };
+}
+
+export type SpaceSearch = ReturnType<typeof createSearch>;
+
+export function createSpaceSearch(): SpaceSearch {
+  const searches = new Map<string, SpaceSearch>();
+  return (state, rider, target, rules) => {
+    const layout = courseLayout(state)?.name;
+    const key = `${state.width}/${state.height}/${state.gates}/${layout}`;
+    let search = searches.get(key);
+    if (search === undefined) {
+      search = createSearch(state);
+      searches.set(key, search);
+    }
+    return search(state, rider, target, rules);
+  };
 }

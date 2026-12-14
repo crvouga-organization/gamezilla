@@ -2,7 +2,10 @@
 import { join } from 'node:path';
 import { withSimulationBots } from '@libs/game-simulation-shared-ts/simulation-bots';
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
-import { LIGHT_CYCLES_QUAD_SIMULATION } from '@libs/light-cycles-harness-ts/light-cycles-quad';
+import {
+  LIGHT_CYCLES_QUAD_CODEC,
+  LIGHT_CYCLES_QUAD_SIMULATION,
+} from '@libs/light-cycles-harness-ts/light-cycles-quad';
 import {
   LIGHT_CYCLES_PROFILE_WORKLOAD,
   lightCyclesRoomProfile,
@@ -10,6 +13,7 @@ import {
   readLightCyclesRoomProfile,
   sampleLightCyclesRoom,
 } from '@libs/light-cycles-harness-ts/light-cycles-room-profile';
+import { LIGHT_CYCLES_CONFIG } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
@@ -58,11 +62,41 @@ function botTicks() {
   };
 }
 
-function codecRoundTrip() {
-  const state = botArena().snapshot().state;
+function botMovementTicks() {
+  const engine = botArena();
+  const { movementTicks } = LIGHT_CYCLES_CONFIG;
+  const moves = Array.from({ length: 32 }, () => {
+    engine.advanceTicks(movementTicks - 1);
+    const snapshot = engine.snapshot();
+    const state = LIGHT_CYCLES_QUAD_CODEC.decode(
+      simulation.codec.encode(snapshot.state)
+    );
+    if (
+      state?.phase !== 'running' ||
+      (state.phaseTick + 1) % movementTicks !== 0 ||
+      state.riders.some((rider) => !rider.alive)
+    )
+      throw new Error('Expected a four-rider movement tick');
+    engine.advanceTicks(1);
+    return snapshot;
+  });
+  let index = 0;
   return () => {
-    const encoded = simulation.codec.encode(state);
-    if (simulation.codec.decode(encoded) === null)
+    engine.restore(present(moves[index], 'movement snapshot'));
+    engine.advanceTicks(1);
+    index = (index + 1) % moves.length;
+  };
+}
+
+function uncachedCodecRoundTrip() {
+  const codec = LIGHT_CYCLES_QUAD_CODEC;
+  const state = present(
+    codec.decode(simulation.codec.encode(botArena().current())),
+    'profile state'
+  );
+  return () => {
+    const encoded = codec.encode(state);
+    if (codec.decode(encoded) === null)
       throw new Error('Profile arena did not round-trip');
   };
 }
@@ -151,7 +185,16 @@ const report = {
       botTicks(),
       16
     ),
-    measure('Quad arena encode + decode', codecRoundTrip(), 16),
+    measure(
+      'restore + Quad movement tick with four live hard bots',
+      botMovementTicks(),
+      1
+    ),
+    measure(
+      'uncached Quad arena encode + decode',
+      uncachedCodecRoundTrip(),
+      16
+    ),
   ],
   rooms,
 };
