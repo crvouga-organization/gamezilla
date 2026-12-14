@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import type { DeliveryWorkflow } from '@libs/infra-shared-ts/infra-delivery';
 import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
 import type { InfraModel } from '@libs/infra-shared-ts/infra-model-types';
-import type { SystemOverview } from '@libs/infra-shared-ts/infra-system';
-import { systemOverview } from '@libs/infra-shared-ts/infra-system';
 import type { WorkerApp } from '@libs/infra-shared-ts/infra-worker-app';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
+import type { SystemOverview } from '../src/infra-system';
+import { systemOverview } from '../src/infra-system';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 export const WORKFLOW_DIR = join(ROOT, '.github/workflows');

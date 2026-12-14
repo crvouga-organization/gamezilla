@@ -2735,14 +2735,18 @@
       "name": "@libs/infra-report-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/infra-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@libs/product-identity-shared-ts": "workspace:*",
+        "@pkgs/os-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
         "typescript": "catalog:",
+        "zod": "catalog:",
       },
     },
     "libs/infra-server-ts": {
@@ -2770,12 +2774,10 @@
       "name": "@libs/infra-shared-ts",
       "version": "0.0.0",
       "dependencies": {
-        "@libs/infra-report-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
-        "@pkgs/os-shared-ts": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
