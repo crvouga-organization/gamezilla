@@ -38,6 +38,8 @@ export function renderToolDocument(request: {
   const { title, message, operation, session } = request;
   const csrf = session?.csrf ?? '';
   const action = session?.action ?? '';
+  if (action !== '' && !/^\/s\/[0-9a-f]{24}$/.test(action))
+    throw new Error('Invalid setup session path');
   const html =
     render(message) + (operation === undefined ? '' : render(operation));
   const heading = escape(title);

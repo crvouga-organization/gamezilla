@@ -154,3 +154,16 @@ test('completed tools never reinterpret untrusted results as markup', () => {
     expect(html).toContain('&lt;script&gt;');
   }
 });
+
+test.each(['https://example.org', '//example.org', '/s/../external'])(
+  'an invalid submission path is rejected for %s',
+  (action) => {
+    expect(() =>
+      renderToolDocument({
+        title: 'Setup',
+        message: 'Choose',
+        session: { csrf: 'proof', action },
+      })
+    ).toThrow('Invalid setup session path');
+  }
+);

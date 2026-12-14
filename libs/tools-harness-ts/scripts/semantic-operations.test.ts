@@ -261,3 +261,24 @@ test('only the public operation document compiler can be used', () => {
     )
   ).not.toHaveLength(0);
 });
+
+test('developer commands cannot publish presentation code', () => {
+  const files = [
+    {
+      path: 'scripts/setup.ts',
+      text: "export const config='<form><input name=password></form>'",
+    },
+  ];
+  expect(
+    contractViolations('libs/development-harness-ts', files)
+  ).not.toHaveLength(0);
+});
+test('reading a snapshot with a regular expression does not render markup', () => {
+  expect(errors("const name=new RegExp('<p>(.*?)</p>')")).toEqual([]);
+});
+
+test('server test documents cannot reach application code', () => {
+  const load =
+    "import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal'";
+  expect(errors(load)).not.toHaveLength(0);
+});
