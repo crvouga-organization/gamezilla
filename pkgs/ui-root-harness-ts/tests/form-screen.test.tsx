@@ -40,8 +40,10 @@ test('translated actions retain their provider while saving, retrying and cancel
   ));
   await user.click(view.getByRole('button', { name: 'Save' }));
   expect(saves).toBe(1);
-  expect(screen.getByTestId('toast').textContent).toContain("Couldn't save");
-  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save");
+  expect(screen.queryByTestId('toast')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.queryByRole('alert')).toBeNull();
   expect(saves).toBe(2);
   expect(screen.getByTestId('toast').textContent).toBe('Saved');
   await user.click(view.getByRole('button', { name: 'Cancel' }));
@@ -74,10 +76,11 @@ test('Enter submits a valid editor and preserves the draft after a failed save a
   const input = view.getByRole<HTMLInputElement>('textbox');
   await user.type(input, 'Robin{Enter}');
   expect(attempts).toBe(1);
-  expect(screen.getByTestId('toast').textContent).toContain("Couldn't save");
+  expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save");
+  expect(screen.queryByTestId('toast')).toBeNull();
   expect(input.value).toBe('Robin');
-  expect(screen.queryAllByRole('button', { name: 'Try again' }).length).toBe(1);
-  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.queryByRole('alert')).toBeNull();
   expect(attempts).toBe(2);
   expect(screen.getByTestId('toast').textContent).toBe('Saved');
   expect(view.queryAllByRole('button', { name: 'Saved' }).length).toBe(0);
@@ -149,4 +152,62 @@ test('a short desktop editor keeps its field and save actions at the reading mea
         .maxWidth
     ).toBe(SCREEN_MAX_WIDTH.prose);
   }
+});
+
+test('a queued change with field feedback never announces a successful save', async () => {
+  const user = userEvent.setup();
+  const [error, setError] = createSignal<string | undefined>();
+  renderUi(() => (
+    <FormScreen
+      screenId="queued"
+      breadcrumbs={[{ name: 'Account' }]}
+      submit={{
+        label: 'Save',
+        successLabel: 'Saved',
+        operation: async () => 'handled' as const,
+      }}
+    >
+      <TextInput
+        label="Username"
+        value="avery"
+        onChangeText={() => undefined}
+        error={error()}
+      />
+    </FormScreen>
+  ));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.queryByTestId('toast')).toBeNull();
+  setError('Username is taken.');
+  flush();
+  expect(screen.getByRole('alert')).toHaveTextContent('Username is taken.');
+  expect(screen.getByRole('textbox')).toHaveValue('avery');
+  expect(screen.queryByTestId('toast')).toBeNull();
+});
+
+test('a failed second save clears the previous confirmation', async () => {
+  const user = userEvent.setup();
+  let attempts = 0;
+  renderUi(() => (
+    <FormScreen
+      screenId="repeat-save"
+      breadcrumbs={[{ name: 'Editor' }]}
+      submit={{
+        label: 'Save',
+        successLabel: 'Saved',
+        errorLabel: 'Save failed',
+        operation: async () => {
+          attempts += 1;
+          if (attempts === 2) throw new Error('offline');
+        },
+      }}
+    >
+      <input aria-label="Name" />
+    </FormScreen>
+  ));
+  const save = screen.getByRole('button', { name: 'Save' });
+  await user.click(save);
+  expect(screen.getByTestId('toast')).toHaveTextContent('Saved');
+  await user.click(save);
+  expect(screen.queryByTestId('toast')).toBeNull();
+  expect(screen.getByRole('alert')).toHaveTextContent('Save failed');
 });

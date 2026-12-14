@@ -92,7 +92,10 @@ export function Textarea(props: TextareaProps): JSX.Element {
   useValidationCue(() => field === null && props.invalid === true);
   const describedBy = (): string | undefined => {
     const ids = spaced([
-      props['aria-describedby'] ?? field?.describedBy,
+      props['aria-describedby'],
+      field?.describedBy !== props['aria-describedby']
+        ? field?.describedBy
+        : undefined,
       counted() ? countId : undefined,
     ]);
     return ids === '' ? undefined : ids;

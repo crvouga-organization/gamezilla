@@ -9,7 +9,7 @@ import { Input } from '@ui-sdk/solid/input';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { bindElementTargets } from '../element-targets';
 import type { FocusTarget } from '../focus';
-import { useFormField } from '../form-field/index';
+import { useFormField, ValidationMessage } from '../form-field/index';
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
 
@@ -34,6 +34,7 @@ export type TextInputProps = Omit<
   label?: JSX.Element | undefined;
   /** Error message shown below the input. */
   error?: LocalizedString | undefined;
+  errorTestId?: string | undefined;
   /**
    * Error styling and `aria-invalid` without a message of its own — for a
    * field whose error is announced elsewhere (a form-level alert it points at
@@ -63,6 +64,8 @@ export type TextInputProps = Omit<
 };
 
 function FieldFooter(props: {
+  id: string;
+  testId: string | undefined;
   error: LocalizedString | undefined;
   helperText: LocalizedString | undefined;
 }): JSX.Element {
@@ -71,13 +74,17 @@ function FieldFooter(props: {
       when={props.error}
       fallback={
         <Show when={props.helperText}>
-          {(text) => <p class="text textCaption">{text()}</p>}
+          {(text) => (
+            <p id={props.id} class="text textCaption text-text-secondary">
+              {text()}
+            </p>
+          )}
         </Show>
       }
     >
       {(error) => (
-        <p class="text textCaption text-destructive" role="alert">
-          {error()}
+        <p id={props.id} data-testid={props.testId} role="alert">
+          <ValidationMessage>{error()}</ValidationMessage>
         </p>
       )}
     </Show>
@@ -87,6 +94,8 @@ function FieldFooter(props: {
 const OWN_KEYS = [
   'label',
   'error',
+  'errorTestId',
+  'aria-describedby',
   'invalid',
   'helperText',
   'startAdornment',
@@ -181,14 +190,24 @@ function StartAdornment(props: { children: JSX.Element }): JSX.Element {
  */
 export function TextInput(props: TextInputProps): JSX.Element {
   const labelId = `field-label-${createUniqueId()}`;
+  const footerId = `field-feedback-${createUniqueId()}`;
   const rest = omit(props, ...OWN_KEYS);
   const targets = bindElementTargets(props);
   const hasAdornment = () =>
     props.startAdornment !== undefined && props.startAdornment !== null;
   const field = useFormField();
+  const describedBy = () =>
+    spaced([
+      props.error || props.helperText ? footerId : undefined,
+      typeof props['aria-describedby'] === 'string'
+        ? props['aria-describedby']
+        : undefined,
+      field?.describedBy !== props['aria-describedby']
+        ? field?.describedBy
+        : undefined,
+    ]) || undefined;
   useValidationCue(
-    () =>
-      field === null && (props.error !== undefined || props.invalid === true)
+    () => field === null && (Boolean(props.error) || props.invalid === true)
   );
   return (
     <div
@@ -208,10 +227,16 @@ export function TextInput(props: TextInputProps): JSX.Element {
         <Field
           input={props}
           targets={targets}
-          hasError={props.error !== undefined || props.invalid === true}
+          hasError={
+            Boolean(props.error) ||
+            props.invalid === true ||
+            field?.invalid === true
+          }
           hasAdornment={hasAdornment()}
           rest={{
             ...rest,
+            id: props.id ?? field?.id,
+            'aria-describedby': describedBy(),
             'aria-labelledby':
               rest['aria-labelledby'] ??
               (props.label !== undefined ? labelId : undefined),
@@ -221,7 +246,12 @@ export function TextInput(props: TextInputProps): JSX.Element {
           <StartAdornment>{props.startAdornment}</StartAdornment>
         </Show>
       </div>
-      <FieldFooter error={props.error} helperText={props.helperText} />
+      <FieldFooter
+        id={footerId}
+        testId={props.errorTestId}
+        error={props.error}
+        helperText={props.helperText}
+      />
     </div>
   );
 }
