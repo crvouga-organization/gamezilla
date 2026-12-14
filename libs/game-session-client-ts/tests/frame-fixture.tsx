@@ -223,6 +223,8 @@ export function FrameScenario(input: {
       onReviewing={state().onReviewing}
       title={state().title}
       goal={state().goal}
+      onShare={state().onShare}
+      entry={state().entry}
       ruleReminder={state().ruleReminder}
       otherGame={state().otherGame}
       denial={state().denial}

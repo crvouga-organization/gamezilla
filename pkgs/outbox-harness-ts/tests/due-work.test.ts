@@ -80,7 +80,7 @@ test('unmaterialized due work is not hidden behind the materialization cap', asy
     h.register(['ping-worker']);
     for (let n = 0; n < 201; n++)
       await h.append({ id: `future-${n}`, at: 1000 });
-    await h.append({ id: 'due' });
+    await h.append({ id: 'zz-due' });
     expect(await hasDueOutboxWork(h.deps)).toBe(true);
     expect((await drainOutbox(h.deps)).processed).toBe(0);
     expect(await hasDueOutboxWork(h.deps)).toBe(true);

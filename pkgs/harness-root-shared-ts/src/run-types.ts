@@ -18,6 +18,8 @@ export type RandomActionsOptions<S> = {
 };
 
 export type RandomActionsReport = {
+  readonly seed: number | string | bigint;
+  readonly runtime: string;
   readonly count: number;
   readonly steps: readonly Step[];
   readonly transitions: readonly Transition[];
@@ -65,6 +67,7 @@ export type Run<S> = {
 };
 
 export type RunInternal<S> = {
+  readonly seed: number | string | bigint;
   readonly surface: S;
   readonly session: Session;
   readonly system: System<S, unknown>;

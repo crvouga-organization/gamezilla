@@ -69,8 +69,6 @@ function sttyOk(args: readonly string[]): string {
   return result.out;
 }
 
-const discardTTYInput = (): void => {};
-
 export type TtyHold = {
   release(): void;
 };
@@ -79,21 +77,14 @@ export function holdTTY(): TtyHold {
   if (process.stdin.isTTY !== true) return { release() {} };
   const saved = sttyOk(['-g']);
   sttyOk(['-echo', '-icanon']);
+  process.stdin.resume();
   let released = false;
   const release = (): void => {
     if (released) return;
     released = true;
-    process.stdin.off('data', discardTTYInput);
     process.stdin.pause();
     if (stty([saved]).code !== 0) stty(['sane']);
   };
-  try {
-    process.stdin.on('data', discardTTYInput);
-    process.stdin.resume();
-  } catch (error) {
-    release();
-    throw error;
-  }
   return { release };
 }
 

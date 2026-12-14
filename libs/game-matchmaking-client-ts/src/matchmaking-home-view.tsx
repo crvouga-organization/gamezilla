@@ -1,9 +1,7 @@
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import {
-  PlayConditions,
-  PreparationStep,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {

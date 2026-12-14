@@ -11,35 +11,37 @@ export function sharedLiveSpaceIdsSql(args: {
   readonly memberId: string;
   readonly deviceId: string;
 }): Sql<LiveSpaceIdRow> {
-  const friendIds = friendIdsForMemberSql(args.memberId);
   return sql<LiveSpaceIdRow>`
-    SELECT id, CASE WHEN
-      COALESCE(NULLIF(host_member_id, ''), NULLIF(host_account_id, '')) = ${args.memberId}
-      OR (NULLIF(host_member_id, '') IS NULL AND NULLIF(host_account_id, '') IS NULL
-          AND NULLIF(host_id, '') = ${args.deviceId})
+    WITH friends AS (
+      ${friendIdsForMemberSql(args.memberId)}
+    )
+    SELECT spaces.id, CASE WHEN
+      COALESCE(NULLIF(spaces.host_member_id, ''), NULLIF(spaces.host_account_id, '')) = ${args.memberId}
+      OR (NULLIF(spaces.host_member_id, '') IS NULL AND NULLIF(spaces.host_account_id, '') IS NULL
+          AND NULLIF(spaces.host_id, '') = ${args.deviceId})
       THEN 1 ELSE 0 END AS hosted_by_viewer
     FROM spaces
-    WHERE (stopped_at IS NULL AND ended_at IS NULL)
-      AND deleted_at IS NULL
+    WHERE (spaces.stopped_at IS NULL AND spaces.ended_at IS NULL)
+      AND spaces.deleted_at IS NULL
       AND (
-        host_member_id = ${args.memberId}
-        OR host_account_id = ${args.memberId}
-        OR id IN (
-          SELECT space_id
+        spaces.host_member_id = ${args.memberId}
+        OR spaces.host_account_id = ${args.memberId}
+        OR spaces.id IN (
+          SELECT spaces_users.space_id
           FROM spaces_users
-          WHERE user_id = ${args.memberId} AND deleted_at IS NULL
+          WHERE spaces_users.user_id = ${args.memberId} AND spaces_users.deleted_at IS NULL
         )
-        OR host_account_id IN (SELECT friend_id FROM (${friendIds}))
-        OR host_member_id IN (SELECT friend_id FROM (${friendIds}))
-        OR id IN (
-          SELECT space_id
+        OR spaces.host_account_id IN (SELECT friends.friend_id FROM friends)
+        OR spaces.host_member_id IN (SELECT friends.friend_id FROM friends)
+        OR spaces.id IN (
+          SELECT spaces_users.space_id
           FROM spaces_users
-          WHERE deleted_at IS NULL
-            AND joined = ${true}
-            AND user_id IN (SELECT friend_id FROM (${friendIds}))
+          WHERE spaces_users.deleted_at IS NULL
+            AND spaces_users.joined = ${true}
+            AND spaces_users.user_id IN (SELECT friends.friend_id FROM friends)
         )
       )
-    ORDER BY created_at DESC, id
+    ORDER BY spaces.created_at DESC, spaces.id
   `;
 }
 

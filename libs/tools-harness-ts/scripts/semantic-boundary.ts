@@ -7,6 +7,7 @@ import {
 } from './semantic-operations';
 import {
   appearanceAttribute,
+  authoredMarkup,
   constantText,
   inspectObservation,
   platformAccess,
@@ -20,7 +21,7 @@ import {
 import { walkSyntaxTree } from './source-imports';
 
 const SEMANTIC =
-  /^@pkgs\/(?:game-sensory-client-ts\/(?:feedback|live-position)|space-ui-client-ts\/visit|ui-root-shared-ts\/document-build|ui-evidence-shared-ts\/identity-sample|device-capacitor-client-ts\/wall-capacitor|sokoban-board-client-ts\/warehouse|battleship-board-client-ts\/(?:waters|encounter|deployment)|hearts-board-client-ts\/deal|quoridor-board-client-ts\/position|chess-board-root-client-ts\/(?:position|match)|ui-catalog-client-ts\/catalog|ui-devtools-client-ts\/(?:inspector|notebook|observation)|ui-records-client-ts\/(?:authoring|history|library|listing|register|summary)|design-system-client-ts\/(?:application-host|preferences|feedback-evidence|design-system-commands)|collab-ui-client-ts\/(?:presence|session-control|space-directory)|game-board-ui-client-ts\/(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)|game-ui-client-ts\/(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)|game-coach-client-ts\/(?:analysis|puzzle-tasks|guidance|review)|ui-recovery-client-ts\/(?:recovery|opening)|ui-shell-client-ts\/(?:opening|evidence|evidence-draft|external-session|browser-entry|notification-session|subject|tasks|workspace-entry)|ui-semantic-client-ts\/semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface))$/;
+  /^@pkgs\/(?:game-sensory-client-ts\/(?:feedback|live-position)|space-ui-client-ts\/visit|ui-root-shared-ts\/document-build|ui-tools-server-ts\/(?:setup|documents)|ui-evidence-shared-ts\/(?:identity-sample|documents)|device-capacitor-client-ts\/wall-capacitor|sokoban-board-client-ts\/warehouse|battleship-board-client-ts\/(?:waters|encounter|deployment)|hearts-board-client-ts\/deal|quoridor-board-client-ts\/position|chess-board-root-client-ts\/(?:position|match)|ui-catalog-client-ts\/catalog|ui-devtools-client-ts\/(?:inspector|notebook|observation)|ui-records-client-ts\/(?:authoring|history|library|listing|register|summary)|design-system-client-ts\/(?:application-host|preferences|feedback-evidence|design-system-commands)|collab-ui-client-ts\/(?:presence|session-control|space-directory)|game-board-ui-client-ts\/(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)|game-ui-client-ts\/(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)|game-coach-client-ts\/(?:analysis|puzzle-tasks|guidance|review)|ui-recovery-client-ts\/(?:recovery|opening)|ui-shell-client-ts\/(?:opening|evidence|evidence-draft|external-session|browser-entry|notification-session|subject|tasks|workspace-entry)|ui-semantic-client-ts\/semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface))$/;
 const ENTRY = /^@pkgs\/ui-shell-client-ts\/report-entry$/;
 const RENDER_PACKAGES = new Set([
   ...Array.from(DESIGN_SYSTEM_PACKAGES, (path) =>
@@ -191,7 +192,7 @@ function inspectReference(node: ts.Node, report: Report): void {
   const access = inspectExampleAccess(node, name, ref.text);
   if (access === 'invalid') return report(ref, 'indirect-contract', name);
   if (access === 'fixture') return;
-  if (/^@pkgs\/[^/]+-(?:client|shared)-ts\/testing(?:\/|$)/.test(name))
+  if (/^@pkgs\/[^/]+-(?:client|shared|server)-ts\/testing(?:\/|$)/.test(name))
     return report(ref, 'test-infrastructure', name);
   inspectModule(node, ref, name, report);
 }
@@ -270,6 +271,7 @@ function inspectElement(
 }
 
 function inspectProperty(node: ts.Node, report: Report): void {
+  if (authoredMarkup(node)) report(node, 'authored-markup', 'HTML content');
   const key = propertyKey(node);
   platformAccess(node, key, report);
   if (key && RENDER_API.test(key)) {
@@ -413,7 +415,26 @@ export function forbiddenFixtureAccess(finding: Finding) {
   );
 }
 
+export function toolScript(path: string) {
+  return (
+    testDriver(path) &&
+    path.includes('/scripts/') &&
+    SOURCE.test(path) &&
+    !/(?:\.test\.|\/tests\/)/.test(path)
+  );
+}
 export function semanticFindings(file: DesignSource): Finding[] {
+  if (toolScript(file.path))
+    return inspectSemanticSource(file).filter(
+      (f) =>
+        f.kind === 'authored-markup' ||
+        f.kind === 'intrinsic' ||
+        f.kind === 'stylesheet-import' ||
+        f.kind === 'ui-library' ||
+        f.kind === 'styling' ||
+        f.kind === 'presentation'
+    );
+
   if (applicationSource(file.path)) return inspectSemanticSource(file);
   if (!fixtureSource(file.path)) return [];
   return inspectSemanticSource(file).filter(forbiddenFixtureAccess);
@@ -469,7 +490,7 @@ export function inspectSemanticSource(file: DesignSource): Finding[] {
 const CONTRACT_ISSUE =
   /^(?:intrinsic|styling|ui-library|stylesheet-import|private-module|indirect-renderer|forwarding|contract-spread|contract-appearance|contract-assertion|contract-suppression|indirect-contract)$/;
 const RENDER_ISSUE =
-  /^(?:render-write|render-factory|markup|stylesheet|style-literal)$/;
+  /^(?:render-write|render-factory|authored-markup|markup|stylesheet|style-literal)$/;
 
 function restrictedModule(finding: Finding) {
   if (finding.kind === 'test-infrastructure')

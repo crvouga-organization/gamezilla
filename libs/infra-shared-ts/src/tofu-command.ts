@@ -256,7 +256,7 @@ export function missingSecretsMessage(
 ): string {
   const hint = missing.some((name) => name.startsWith('TOFU_STATE_ACCESS'))
     ? 'run `bun run infra:bootstrap` first'
-    : 'bun run secrets:seed';
+    : 'bun run tools';
   return `missing secrets for the ${stack} stack: ${missing.join(', ')} (${hint})`;
 }
 

@@ -370,6 +370,7 @@ export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
   'pkgs/ui-root-shared-ts',
   'pkgs/ui-evidence-client-ts',
   'pkgs/ui-evidence-server-ts',
+  'pkgs/ui-tools-server-ts',
   'pkgs/ui-evidence-shared-ts',
   'pkgs/colors-shared-ts',
   'pkgs/ui-root-client-ts',

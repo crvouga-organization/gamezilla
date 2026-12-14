@@ -33,6 +33,11 @@ export type SpinnerProps = {
    * busy-ness (`aria-busy` buttons) so the spinner does not pollute the name.
    */
   decorative?: boolean | undefined;
+  /**
+   * While activity is quiet, hold the dial still instead of writing the label
+   * out. For a slot with no room for words, such as a bar.
+   */
+  dialOnly?: boolean | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -53,11 +58,11 @@ function colorClass(color: SpinnerColor): string {
   return color === 'current' ? '' : toneClass(color);
 }
 
-function SpinnerPetals(): JSX.Element {
+function SpinnerPetals(props: { still: boolean }): JSX.Element {
   const delay = useSharedSpinnerDelay();
   return (
     <svg
-      class={`${styles['petals']} size-full`}
+      class={props.still ? 'size-full' : `${styles['petals']} size-full`}
       viewBox={ACTIVITY_VIEWBOX}
       fill="currentColor"
       aria-hidden="true"
@@ -114,6 +119,8 @@ function spinnerAccessibility(
  *   surrounding text color (inside a filled button).
  * - `label`: the accessible name ("Loading…" when unset). `decorative`
  *   hides it from assistive tech where the host already says it is busy.
+ * - `dialOnly`: never write the label out. Quiet activity (before the first
+ *   interaction after a cold load) otherwise shows it as text.
  *
  * A standalone spinner stays invisible until it has outlasted the reveal
  * delay (`loadingReveal`), so a wait the device answers at once never
@@ -135,7 +142,7 @@ export function Spinner(props: SpinnerProps): JSX.Element {
   const label = (): string => props.label ?? t`Loading…`;
   return (
     <Show
-      when={!quiet}
+      when={!quiet || props.dialOnly === true}
       fallback={
         <Show when={props.decorative !== true}>
           <span role="status" class="text textCaption">
@@ -158,13 +165,14 @@ export function Spinner(props: SpinnerProps): JSX.Element {
         data-activity-indicator=""
         {...spinnerAccessibility(props.decorative === true, label())}
       >
-        <SpinnerPetals />
+        <SpinnerPetals still={quiet} />
       </span>
     </Show>
   );
 }
 
 const activityScale = {
+  sync: 'sm',
   operation: 'sm',
   identity: 'md',
   preview: 'lg',
@@ -177,6 +185,7 @@ export function PendingActivity(
   return (
     <Spinner
       size={activityScale[props.scope]}
+      dialOnly={props.scope === 'sync'}
       label={props.label}
       decorative={props.decorative}
       dataSet={props.dataSet}

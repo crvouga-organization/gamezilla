@@ -4,7 +4,7 @@ import type {
   SqlClient,
   SqlTx,
 } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
 
 export type ClaimRow = {
   readonly id: string;
@@ -32,8 +32,11 @@ export async function leaseDueDeliveries(
   tx: SqlTx,
   scope: ClaimScope
 ): Promise<readonly ClaimRow[]> {
-  const { clock, limit, consumerIds, eventIds, causationIds } = scope;
-  if (consumerIds.length === 0 || eventIds?.length === 0) return [];
+  const { clock, limit } = scope;
+  const consumerIds: readonly string[] = scope.consumerIds;
+  const eventIds: readonly string[] = scope.eventIds ?? [];
+  const causationIds: readonly string[] = scope.causationIds ?? [];
+  if (consumerIds.length === 0 || scope.eventIds?.length === 0) return [];
   const now = clock.now();
   const nowIso = new Date(now).toISOString();
   const claimedUntil = new Date(now + OUTBOX_DELIVERY_LEASE_MS).toISOString();
@@ -49,8 +52,8 @@ export async function leaseDueDeliveries(
             AND available_at <= ${nowIso}
             AND ${unleased(nowIso)}
             AND consumer_id IN (${join(consumerIds)})
-            ${eventIds === undefined ? sql`` : sql`AND event_id IN (${join(eventIds)})`}
-            ${causationIds === undefined ? sql`` : sql`AND event_id IN (SELECT id FROM outbox_events WHERE causation_id IN (${join(causationIds)}))`}
+            ${scope.eventIds === undefined ? empty : sql`AND event_id IN (${join(eventIds)})`}
+            ${scope.causationIds === undefined ? empty : sql`AND event_id IN (SELECT id FROM outbox_events WHERE causation_id IN (${join(causationIds)}))`}
           ORDER BY available_at ASC, id ASC
           LIMIT ${limit}
        )
@@ -71,10 +74,11 @@ export async function releaseLeases(
   claims: readonly ClaimRow[]
 ): Promise<void> {
   if (claims.length === 0) return;
+  const claimIds: readonly string[] = claims.map((claim) => claim.id);
   await db.run(sql`
     UPDATE outbox_deliveries
        SET claimed_until = ${null}
-     WHERE id IN (${join(claims.map((claim) => claim.id))})
+     WHERE id IN (${join(claimIds)})
        AND claimed_until = ${present(claims[0], 'claims[0]').claimed_until}
        AND processed_at IS NULL
   `);

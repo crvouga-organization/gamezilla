@@ -11,6 +11,7 @@ export const SPACES_SUB = defineSub({
   tables: SPACES_TABLES,
   topicMap: SPACES_TOPIC_MAP,
   foreignTopics: SPACES_FOREIGN_TOPICS,
+  readsForeign: ['friends_friendships'],
   sessionQueries: ['openSpaceSessions', 'mySpaces', 'mySpaceUsers'],
   queries: SPACE_QUERIES,
   mutations: async () => SPACE_MUTATIONS,

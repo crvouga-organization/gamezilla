@@ -2,6 +2,7 @@ import type { Plugin } from 'vite';
 import { walkDepthFirst } from './depth-first.ts';
 import {
   dynamicEntryPreloadTags,
+  findEntryChunk,
   type PreloadChunk,
 } from './preload-dynamic-entry.ts';
 
@@ -45,30 +46,85 @@ function dependenciesFirst(
   return ordered;
 }
 
+function evaluatedAtStartup(
+  bundle: Readonly<Record<string, BundleOutput>>
+): string[] {
+  return staticClosure(
+    bundle,
+    Object.entries(bundle).flatMap(([name, output]) =>
+      output.type === 'chunk' && output.isEntry ? [name] : []
+    )
+  );
+}
+
+function entryChunkNames(
+  bundle: Readonly<Record<string, BundleOutput>>,
+  entries: readonly string[]
+): string[] {
+  return entries.flatMap((entry) => {
+    const chunk = findEntryChunk(bundle, entry);
+    return chunk === undefined ? [] : [chunk.fileName];
+  });
+}
+
 export function dynamicEntryStages(args: {
   readonly bundle: Readonly<Record<string, BundleOutput>>;
   readonly entry: string;
+  readonly boot?: readonly string[];
 }): string[] {
-  const chunks = Object.entries(args.bundle).flatMap(([name, output]) =>
-    output.type === 'chunk' ? [{ name, output }] : []
-  );
-  const root = chunks.find(
-    ({ output }) =>
+  const root = Object.entries(args.bundle).find(
+    ([, output]) =>
+      output.type === 'chunk' &&
       output.isDynamicEntry &&
       output.facadeModuleId?.endsWith(args.entry) === true
-  );
+  )?.[0];
   if (root === undefined) return [];
-  const evaluated = new Set(
-    staticClosure(
+  const evaluated = new Set(evaluatedAtStartup(args.bundle));
+  evaluated.add(root);
+  const stagesOf = (roots: readonly string[]): string[] => {
+    const stages = dependenciesFirst(
       args.bundle,
-      chunks.filter(({ output }) => output.isEntry).map(({ name }) => name)
-    )
-  );
-  evaluated.add(root.name);
-  return dependenciesFirst(
+      staticClosure(args.bundle, roots)
+    ).filter((name) => !evaluated.has(name));
+    for (const name of stages) evaluated.add(name);
+    return stages;
+  };
+  return [
+    ...stagesOf([root]),
+    ...stagesOf(entryChunkNames(args.bundle, args.boot ?? [])),
+  ];
+}
+
+const STAGE_GROUP_CHARS = 96_000;
+
+export function deferredEntryStages(args: {
+  readonly bundle: Readonly<Record<string, BundleOutput>>;
+  readonly entries: readonly string[];
+  readonly after: readonly string[];
+}): string[][] {
+  const evaluated = new Set([
+    ...evaluatedAtStartup(args.bundle),
+    ...args.after,
+  ]);
+  const pending = dependenciesFirst(
     args.bundle,
-    staticClosure(args.bundle, [root.name])
+    staticClosure(args.bundle, entryChunkNames(args.bundle, args.entries))
   ).filter((name) => !evaluated.has(name));
+  const groups: string[][] = [];
+  let filled = STAGE_GROUP_CHARS;
+  for (const name of pending) {
+    const chunk = args.bundle[name];
+    const size = chunk?.type === 'chunk' ? (chunk.code?.length ?? 0) : 0;
+    const group = groups.at(-1);
+    if (group === undefined || filled + size > STAGE_GROUP_CHARS) {
+      groups.push([name]);
+      filled = size;
+    } else {
+      group.push(name);
+      filled += size;
+    }
+  }
+  return groups;
 }
 
 export function openingPreloads(args: {
@@ -93,9 +149,18 @@ export function openingPreloads(args: {
   );
 }
 
+function stageTag(name: string, content: string) {
+  return {
+    tag: 'meta',
+    attrs: { name, content },
+    injectTo: 'head' as const,
+  };
+}
+
 export function stageDynamicEntry(
   entry: string,
-  boot: readonly string[] = []
+  boot: readonly string[] = [],
+  deferred: Readonly<Record<string, readonly string[]>> = {}
 ): Plugin {
   let base = '/';
   return {
@@ -107,26 +172,34 @@ export function stageDynamicEntry(
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        if (ctx.bundle === undefined) return [];
-        const stages = dynamicEntryStages({ bundle: ctx.bundle, entry });
-        if (stages.length === 0) return [];
+        const bundle = ctx.bundle;
+        if (bundle === undefined) return [];
+        const opening = dynamicEntryStages({ bundle, entry });
+        if (opening.length === 0) return [];
+        const stages = dynamicEntryStages({ bundle, entry, boot });
         const tags = openingPreloads({
-          bundle: ctx.bundle,
+          bundle,
           entries: [entry, ...boot],
           html,
-          stages,
+          stages: opening,
           base,
         });
+        const urls = (files: readonly string[]): string =>
+          files.map((file) => `${base}${file}`).join(',');
         return [
           ...tags,
-          {
-            tag: 'meta',
-            attrs: {
-              name: 'opening-stages',
-              content: stages.map((file) => `${base}${file}`).join(' '),
-            },
-            injectTo: 'head',
-          },
+          stageTag(
+            'opening-stages',
+            stages.map((file) => `${base}${file}`).join(' ')
+          ),
+          ...Object.entries(deferred).map(([name, entries]) =>
+            stageTag(
+              `staged:${name}`,
+              deferredEntryStages({ bundle, entries, after: stages })
+                .map(urls)
+                .join(' ')
+            )
+          ),
         ];
       },
     },

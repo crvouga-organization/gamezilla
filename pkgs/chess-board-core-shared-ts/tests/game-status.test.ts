@@ -30,16 +30,15 @@ describe('ChessGame status', () => {
           const game = new ChessGame(START);
           const ref = new Chess(START);
           for (const pick of picks) {
-            const moves = ref.moves({ verbose: true });
-            if (moves.length === 0) break;
-            const m = moves[pick % moves.length];
-            if (m === undefined) break;
+            const moves = ref.moves();
+            const san = moves[pick % moves.length];
+            if (san === undefined) break;
+            const m = ref.move(san);
             const result = game.tryMove({
               from: m.from,
               to: m.to,
               ...(isPromotion(m.promotion) ? { promotion: m.promotion } : {}),
             });
-            ref.move(m);
             const s = game.getSnapshot();
             expect(s.fen).toBe(ref.fen());
             expect({

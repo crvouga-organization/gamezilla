@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -73,11 +73,17 @@ type Entry = {
   user: { login: string };
   state: 'open' | 'closed';
   created_at: string;
+  assignees: string[] | undefined;
 };
 
 type IssueQuery = { state?: string; labels?: string; creator?: string };
 
-type NewEntry = { title: string; body: string; labels: string[] };
+type NewEntry = {
+  title: string;
+  body: string;
+  labels: string[];
+  assignees?: string[];
+};
 
 function matches(issue: Entry, query: IssueQuery): boolean {
   return (
@@ -99,6 +105,7 @@ function issueOf(number: number, entry: NewEntry, createdAt: string): Entry {
     user: { login: 'github-actions[bot]' },
     state: 'open',
     created_at: createdAt,
+    assignees: entry.assignees,
   };
 }
 
@@ -144,7 +151,7 @@ function labelMethods(issues: Entry[]) {
   };
 }
 
-function reporter() {
+function reporter(owner = 'owner') {
   const issues: Entry[] = [];
   const comments: { issue_number: number; body: string }[] = [];
   const context = runContext();
@@ -199,7 +206,7 @@ function reporter() {
     comments,
     context,
     seed,
-    run: () => execute(github, context, { env: { CI_TRIAGE_OWNER: 'owner' } }),
+    run: () => execute(github, context, { env: { CI_TRIAGE_OWNER: owner } }),
   };
 }
 
@@ -329,4 +336,30 @@ test('suppresses Release and Infra failure issues while manual factory-paused is
     'Software factory control',
     'Verify Nightly is failing on main',
   ]);
+});
+
+// regression: failure-issues-assigned-to-organization
+test('no workflow falls back to the repository owner, which can be an organization GitHub cannot assign', () => {
+  const directory = new URL('../../../.github/workflows/', import.meta.url);
+  const owners = readdirSync(directory).flatMap((name) =>
+    [
+      ...readFileSync(new URL(name, directory), 'utf8').matchAll(
+        /\b(?:CI_TRIAGE_OWNER|NIGHTLY_OWNER): (.+)/g
+      ),
+    ].map((found) => `${name}: ${found[1]}`)
+  );
+  expect(owners.length).toBeGreaterThan(0);
+  expect(
+    owners.filter((owner) => !owner.endsWith(': ${{ vars.CI_TRIAGE_OWNER }}'))
+  ).toEqual([]);
+});
+
+test('a failure issue names an assignee only when a triage owner is configured', async () => {
+  const unassigned = reporter('');
+  await unassigned.run();
+  expect(unassigned.issues).toHaveLength(1);
+  expect(unassigned.issues[0]?.assignees).toBeUndefined();
+  const assigned = reporter('maintainer');
+  await assigned.run();
+  expect(assigned.issues[0]?.assignees).toEqual(['maintainer']);
 });

@@ -4,20 +4,13 @@ import { Show } from 'solid-js';
 import { PlayedMoves, PuzzleMoveHistory } from './puzzle-move-history';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 
-import { puzzleShowsResult } from './puzzle-status-line';
-
 export function PuzzleLineMoves(props: {
   readonly attempt: PuzzleStageScreenViewProps;
 }): JSX.Element {
   return (
     <PuzzleRecord
-      completedLine={
-        <Show
-          when={
-            puzzleShowsResult(props.attempt) &&
-            props.attempt.line.plies.length > 0
-          }
-        >
+      playedLine={
+        <Show when={props.attempt.line.plies.length > 0}>
           <PlayedMoves line={props.attempt.line} />
         </Show>
       }

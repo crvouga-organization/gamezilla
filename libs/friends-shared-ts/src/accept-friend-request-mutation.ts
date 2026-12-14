@@ -51,6 +51,7 @@ async function blockedEitherDirection(
         (blocker_id = ${userA} AND blocked_id = ${userB})
         OR (blocker_id = ${userB} AND blocked_id = ${userA})
       )
+    ORDER BY id ASC
     LIMIT 1
   `);
   return rows.length > 0;

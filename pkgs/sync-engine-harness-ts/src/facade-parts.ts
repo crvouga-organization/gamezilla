@@ -30,7 +30,7 @@ export async function checkClientSeqs(
   for (const c of clients.values()) {
     let seq: InvariantViolation | null;
     try {
-      seq = await c.db.transaction((tx) => checkClientFrameworkInvariants(tx));
+      seq = await checkClientFrameworkInvariants(c.db);
     } catch (error) {
       if (isClosedDatabaseError(error)) continue;
       if (error instanceof HarnessProcessDied) continue;

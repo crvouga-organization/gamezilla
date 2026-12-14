@@ -5,7 +5,7 @@ import {
   type SecretsEnv,
   secretsEnv,
 } from '@libs/infra-shared-ts/envs';
-import { ok, warn } from '@libs/secrets-server-ts/fmt';
+import { GITHUB_REPOSITORY } from '@libs/infra-shared-ts/global';
 import { SECRETS } from '@libs/secrets-server-ts/registry';
 import {
   exportSecretsMapLive,
@@ -17,6 +17,7 @@ import {
   isSharedSecret,
   SHARED_SECRETS_ENV,
 } from '@libs/secrets-shared-ts/shared-secrets';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 
 type SeedArgs = {
   readonly env: SecretsEnv;
@@ -61,127 +62,108 @@ function selectSecrets(
   );
 }
 
-async function readPipedValue(): Promise<string> {
-  return (await Bun.stdin.text()).trim();
+export async function seed(
+  args: SeedArgs,
+  values: FormData,
+  completed = new Set<string>()
+) {
+  const stored = new Map(await exportSecretsMapLive(args.env.env));
+  const targets = selectSecrets(args, stored).filter(
+    (s) =>
+      !completed.has(s.name) &&
+      (args.force || !stored.get(s.name)?.trim()) &&
+      field(values, s.name)
+  );
+  if (!targets.length)
+    throw new SetupError(
+      'Enter a missing value or choose Cancel. Use --force for existing values.'
+    );
+  for (const s of targets) stored.set(s.name, field(values, s.name));
+  for (const s of targets) {
+    const error = await validateSecretOrError(s, {
+      env: args.env,
+      secretValue: field(values, s.name),
+      secrets: stored,
+    });
+    if (error !== null)
+      throw new SetupError(
+        'Check ' + s.name + ' and related fields. Nothing was written.'
+      );
+  }
+  for (const s of targets) {
+    try {
+      await setSecretIn(
+        isSharedSecret(s.name) ? SHARED_SECRETS_ENV : args.env.env,
+        s.name,
+        field(values, s.name),
+        field(values, '_token')
+      );
+      completed.add(s.name);
+    } catch {
+      throw new SetupError(
+        'Could not write ' +
+          s.name +
+          '. Verify GitHub access. Already saved fields are omitted.'
+      );
+    }
+  }
 }
 
-type HiddenLineOutcome =
-  | { readonly kind: 'submitted'; readonly value: string }
-  | { readonly kind: 'aborted' };
-
-function createHiddenLineReader(
-  settle: (outcome: HiddenLineOutcome) => void
-): (chunk: string) => void {
-  let value = '';
-  return (chunk: string): void => {
-    for (const ch of chunk) {
-      if (ch === '\u0003') {
-        settle({ kind: 'aborted' });
-        return;
-      }
-      if (ch === '\r' || ch === '\n') {
-        settle({ kind: 'submitted', value: value.trim() });
-        return;
-      }
-      if (ch === '\u007f') value = value.slice(0, -1);
-      else value += ch;
-    }
+export async function seedTool(env: string) {
+  const args = parseArgs(['--env', env]);
+  const stored = await exportSecretsMapLive(args.env.env);
+  const targets = selectSecrets(args, stored).filter(
+    (s) => args.force || !stored.get(s.name)?.trim()
+  );
+  const completed = new Set<string>();
+  return {
+    agent: {
+      inputs: {
+        _token: 'string',
+        ...Object.fromEntries(targets.map((s) => [s.name, 'string' as const])),
+      },
+      notes: 'Supply missing values. _token overrides GitHub authentication.',
+      writes:
+        'Save ' +
+        args.env.githubEnvironment +
+        ' values. Shared entries may target production or the repository.',
+    } as const,
+    title: 'GitHub secrets and variables',
+    view: () =>
+      ({
+        task: 'configure-secrets',
+        repo: GITHUB_REPOSITORY,
+        environment: args.env.githubEnvironment,
+        entries: targets
+          .filter((s) => !completed.has(s.name))
+          .map((s) => ({
+            name: s.name,
+            hint: s.hint,
+            managed: Boolean(s.managedBy),
+          })),
+        requested: targets.length > 0,
+      }) as const,
+    async submit(data: FormData) {
+      if (targets.length) await seed(args, data, completed);
+      return {
+        done: true,
+        data: { saved: [...completed] },
+        content: 'Saved ' + completed.size + ' values.',
+      };
+    },
   };
 }
+if (import.meta.main) {
+  const argv = process.argv.slice(2);
+  if (!argv.includes('--stdin'))
+    throw new SetupError('Automation requires --stdin and one name.');
+  const args = parseArgs(argv.filter((a) => a !== '--stdin'));
 
-function restoreHiddenInput(stdin: NodeJS.ReadStream): void {
-  stdin.setRawMode(false);
-  stdin.pause();
-  process.stdout.write('\n');
+  if (process.stdin.isTTY)
+    throw new SetupError('Pipe machine input to --stdin.');
+  if (args.names.length !== 1)
+    throw new SetupError('Use --stdin with one name.');
+  const form = new FormData();
+  form.set(args.names[0] ?? '', await Bun.stdin.text());
+  await seed(args, form);
 }
-
-function readHiddenLine(label: string): Promise<string> {
-  process.stdout.write(label);
-  const stdin = process.stdin;
-  stdin.setRawMode(true);
-  stdin.resume();
-  stdin.setEncoding('utf8');
-  return new Promise((resolve, reject) => {
-    const onData = createHiddenLineReader((outcome) => {
-      stdin.off('data', onData);
-      restoreHiddenInput(stdin);
-      if (outcome.kind === 'aborted') reject(new Error('aborted'));
-      else resolve(outcome.value);
-    });
-    stdin.on('data', onData);
-  });
-}
-
-async function seedOne(
-  secret: Secret,
-  args: SeedArgs,
-  stored: Map<string, string>
-): Promise<boolean> {
-  const present = (stored.get(secret.name) ?? '').trim().length > 0;
-  if (present && !args.force) {
-    ok(
-      secret.name,
-      `already set in ${args.env.env} (use --force to overwrite)`
-    );
-    return true;
-  }
-  if (secret.managedBy !== null) {
-    warn(
-      secret.name,
-      'normally written by @libs/infra#apply:foundation (OpenTofu)'
-    );
-  }
-  const interactive = process.stdin.isTTY === true;
-  if (interactive) {
-    process.stdout.write(
-      `\n${secret.name} (${args.env.env})\n${secret.hint}\n`
-    );
-  }
-  const value = interactive
-    ? await readHiddenLine(`${secret.name} (empty to skip): `)
-    : await readPipedValue();
-  if (value.length === 0) {
-    warn(secret.name, 'skipped');
-    return true;
-  }
-  const err = await validateSecretOrError(secret, {
-    env: args.env,
-    secretValue: value,
-    secrets: stored,
-  });
-  if (err !== null) {
-    console.error(`${secret.name}: ${err} — not written`);
-    return false;
-  }
-  const target = isSharedSecret(secret.name)
-    ? SHARED_SECRETS_ENV
-    : args.env.env;
-  await setSecretIn(target, secret.name, value);
-  stored.set(secret.name, value);
-  ok(secret.name, `written to secrets env ${target}`);
-  return true;
-}
-
-async function main(): Promise<number> {
-  const args = parseArgs(process.argv.slice(2));
-  const stored = new Map(await exportSecretsMapLive(args.env.env));
-  const targets = selectSecrets(args, stored);
-  if (targets.length === 0) {
-    ok('secrets:seed', `no missing manual secrets in ${args.env.env}`);
-    return 0;
-  }
-  if (process.stdin.isTTY !== true && targets.length !== 1) {
-    console.error('secrets:seed: piped stdin seeds exactly one named secret');
-    return 2;
-  }
-  let failed = 0;
-  for (const secret of targets) {
-    if (!(await seedOne(secret, args, stored))) failed++;
-  }
-  if (failed === 0) {
-    process.stdout.write('GitHub Secrets and Variables updated.\n');
-  }
-  return failed === 0 ? 0 : 1;
-}
-
-process.exit(await main());

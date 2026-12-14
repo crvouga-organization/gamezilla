@@ -241,3 +241,44 @@ test('an action may report domain state and a stable identifier', () => {
     errors(action + 'const control = <Save dataSet={{testid, reason: code}}/>')
   ).toEqual([]);
 });
+
+test.each([
+  "'<button>Run</button>'",
+  "'<fo' + 'rm action=/>'",
+  '`<label>Source`',
+])('application markup is rejected in %s', (text) => {
+  expect(errors('const prompt=' + text)).not.toHaveLength(0);
+});
+test('only the public operation document compiler can be used', () => {
+  expect(
+    errors(
+      "import {renderToolDocument} from '@pkgs/ui-tools-server-ts/setup'; renderToolDocument(request)"
+    )
+  ).toEqual([]);
+  expect(
+    errors(
+      "import {render} from '@pkgs/ui-tools-server-ts/src/render'; render(task)"
+    )
+  ).not.toHaveLength(0);
+});
+
+test('developer commands cannot publish presentation code', () => {
+  const files = [
+    {
+      path: 'scripts/setup.ts',
+      text: "export const config='<form><input name=password></form>'",
+    },
+  ];
+  expect(
+    contractViolations('libs/development-harness-ts', files)
+  ).not.toHaveLength(0);
+});
+test('reading a snapshot with a regular expression does not render markup', () => {
+  expect(errors("const name=new RegExp('<p>(.*?)</p>')")).toEqual([]);
+});
+
+test('server test documents cannot reach application code', () => {
+  const load =
+    "import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal'";
+  expect(errors(load)).not.toHaveLength(0);
+});

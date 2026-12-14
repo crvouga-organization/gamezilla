@@ -81,7 +81,12 @@ export function StoryReviewBoard(props: {
     <StudyPosition
       ready={false}
       supportsMoveBrowsing
-      onNavigate={noop}
+      scope="review"
+      navigation={{
+        canGoBack: props.selectedSolveIdx > 0,
+        canGoForward: props.selectedSolveIdx < props.plies.length,
+        onNavigate: noop,
+      }}
       testId={Handles.chessPuzzleBoardFrame}
       moves={
         <PuzzleMoveHistory

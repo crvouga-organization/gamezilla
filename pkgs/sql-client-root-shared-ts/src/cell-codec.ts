@@ -67,7 +67,14 @@ function expandRecord(
   store(out);
   const entries: [string, unknown][] = Object.entries(input);
   for (const [key, entry] of entries) {
-    out[key] = null;
+    if (key === '__proto__')
+      Object.defineProperty(out, key, {
+        value: null,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    else out[key] = null;
     pending.push({
       input: entry,
       store: (encoded) => {

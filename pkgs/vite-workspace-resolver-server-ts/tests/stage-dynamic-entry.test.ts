@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { PreloadChunk } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
 import {
+  deferredEntryStages,
   dynamicEntryStages,
   openingPreloads,
 } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
@@ -76,4 +77,36 @@ test('preloads the boot groups and styles once without duplicating staged script
     '/app/main.css',
     '/app/sync.js',
   ]);
+});
+
+test('stages the boot entries after the entry, and leaves a later load grouped by size', () => {
+  const big = 'x'.repeat(90_000);
+  const build = {
+    ...bundle,
+    'boot.js': chunk('boot.js', {
+      moduleIds: ['/repo/runtime/boot.ts'],
+      imports: ['packages.js'],
+    }),
+    'rules.js': chunk('rules.js', { code: big }),
+    'art.js': chunk('art.js', { code: 'art' }),
+    'games.js': chunk('games.js', {
+      facadeModuleId: '/repo/runtime/games.ts',
+      isDynamicEntry: true,
+      imports: ['rules.js', 'art.js', 'boot.js'],
+      code: big,
+    }),
+  };
+  const stages = dynamicEntryStages({
+    bundle: build,
+    entry: '/src/main.tsx',
+    boot: ['/runtime/boot.ts'],
+  });
+  expect(stages).toEqual(['vendor.js', 'packages.js', 'opening.js', 'boot.js']);
+  expect(
+    deferredEntryStages({
+      bundle: build,
+      entries: ['/runtime/games.ts'],
+      after: stages,
+    })
+  ).toEqual([['art.js', 'rules.js'], ['games.js']]);
 });

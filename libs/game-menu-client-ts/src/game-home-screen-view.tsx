@@ -2,6 +2,7 @@ import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { t } from '@lingui/core/macro';
 import type { CoachSpeaker } from '@pkgs/game-coach-client-ts/guidance';
 import {
   type GameMenuChoice,
@@ -30,7 +31,6 @@ const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
   [SHARED_GAME_SCREEN.puzzlePacksHome]: 'puzzles',
   [SHARED_GAME_SCREEN.puzzleBuildHome]: 'buildPuzzle',
   [SHARED_GAME_SCREEN.puzzleHistoryHome]: 'history',
-  [SHARED_GAME_SCREEN.cooperative]: 'sharedPlay',
   [SHARED_GAME_SCREEN.vsHuman]: 'sharedPlay',
   [SHARED_GAME_SCREEN.vsBot]: 'practiceBot',
   [SHARED_GAME_SCREEN.matchmakingHome]: 'matchmaking',
@@ -56,7 +56,7 @@ export type GameHomeScreenViewProps = {
   readonly progress?: ClassroomProgress | undefined;
   /** The template screens the game offers, in the one order every game shares. */
   readonly choices: readonly GameMenuChoiceView[];
-  readonly onChoose: (screen: string) => void;
+  readonly onChoose: (screen: string, settings?: boolean) => void;
   /** The small screen this device shows: the choices, or how to play. */
   readonly place: GameMenuPlace;
   readonly onOpen: (place: GameMenuPlace) => void;
@@ -80,9 +80,17 @@ function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
-    ...props.game.choices.map((choice) =>
-      menuChoice(choice, () => props.game.onChoose(choice.screen))
-    ),
+    ...props.game.choices.map((choice) => ({
+      ...menuChoice(choice, () => props.game.onChoose(choice.screen)),
+      settings:
+        choice.screen === SHARED_GAME_SCREEN.puzzlesHome
+          ? {
+              label: t`Puzzle settings`,
+              testid: Handles.gameChoice('puzzle-settings'),
+              open: () => props.game.onChoose(choice.screen, true),
+            }
+          : undefined,
+    })),
     ...(props.game.Study
       ? [
           menuChoice(

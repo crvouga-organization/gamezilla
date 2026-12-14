@@ -32,11 +32,17 @@ import {
 import { useNextPuzzleId } from './use-next-puzzle-id';
 import { isFinishedPuzzleStatus } from './use-puzzle-player-handlers';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
+import {
+  type SetAsideControls,
+  type SetAsidePuzzle,
+  setAsideControls,
+  useSetAside,
+} from './use-puzzle-set-aside';
 import { useIsPuzzleDriver } from './use-puzzle-space-role';
 import type { RatedStartGate } from './use-rated-start-gate';
 import { useRatedStartGate } from './use-rated-start-gate';
 
-export type PuzzlePlacement = {
+export type PuzzlePlacement = SetAsideControls & {
   activePuzzleId: Accessor<string | null>;
   attemptSeed: Accessor<number>;
   readyGeneration: Accessor<number>;
@@ -225,6 +231,55 @@ function createPlacementBoard(
   };
 }
 
+function createPlacementControls(
+  args: PuzzlePlacementInput,
+  state: {
+    readonly aside: SetAsidePuzzle;
+    readonly board: PlacementBoard;
+    readonly activePuzzleId: Accessor<string | null>;
+    readonly attemptSeed: Accessor<number>;
+    readonly setActivePuzzleId: Setter<string | null>;
+    readonly setLinked: Setter<string | null>;
+    readonly setAttemptSeed: Setter<number>;
+  }
+): SetAsideControls &
+  Pick<PuzzlePlacement, 'onRequestNext' | 'stop' | 'requestLinked'> {
+  const { aside, activePuzzleId, setActivePuzzleId, setAttemptSeed } = state;
+  const takeOffBoard = (): void => {
+    const seed = untrack(state.attemptSeed) + 1;
+    state.board.placedAttemptRef.current = seed;
+    setAttemptSeed(seed);
+    setActivePuzzleId(null);
+  };
+  const requestLinked = createLinkedPuzzleRequest({
+    activePuzzleId,
+    roomPuzzleId: args.roomPuzzleId,
+    setActivePuzzleId,
+    setLinked: state.setLinked,
+    setAttemptSeed,
+    clearRoomPuzzle: args.clearRoomPuzzle,
+  });
+  return {
+    onRequestNext: () => {
+      aside.set(null);
+      setAttemptSeed((s) => s + 1);
+    },
+    stop: () => {
+      aside.set(null);
+      takeOffBoard();
+    },
+    ...setAsideControls(aside, {
+      activePuzzleId,
+      roomPuzzleId: args.roomPuzzleId,
+      takeOffBoard,
+    }),
+    requestLinked: (puzzleId, over) => {
+      aside.set(null);
+      requestLinked(puzzleId, over);
+    },
+  };
+}
+
 function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
   const [activePuzzleId, setActivePuzzleId] = createSignal<string | null>(null);
   const [linked, setLinked] = createSignal<string | null>(null);
@@ -239,6 +294,7 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     poolReady: args.poolReady,
   });
 
+  const aside = useSetAside(args.roomPuzzleId);
   const board = createPlacementBoard(args, {
     alreadyRated,
     attemptSeed,
@@ -250,7 +306,7 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     setStartNonce,
   });
   usePlacementCycle(
-    args,
+    { ...args, roomPuzzleId: aside.offeredRoomPuzzleId },
     { activePuzzleId, attemptSeed, next, linked, ratingsLoading },
     board
   );
@@ -260,20 +316,14 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     attemptSeed,
     readyGeneration,
     startNonce,
-    onRequestNext: () => setAttemptSeed((s) => s + 1),
-    stop: () => {
-      const seed = untrack(attemptSeed) + 1;
-      board.placedAttemptRef.current = seed;
-      setAttemptSeed(seed);
-      setActivePuzzleId(null);
-    },
-    requestLinked: createLinkedPuzzleRequest({
+    ...createPlacementControls(args, {
+      aside,
+      board,
       activePuzzleId,
-      roomPuzzleId: args.roomPuzzleId,
+      attemptSeed,
       setActivePuzzleId,
       setLinked,
       setAttemptSeed,
-      clearRoomPuzzle: args.clearRoomPuzzle,
     }),
     linkedDenied,
     next,

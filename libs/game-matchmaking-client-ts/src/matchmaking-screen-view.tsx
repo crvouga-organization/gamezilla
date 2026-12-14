@@ -84,7 +84,13 @@ export type MatchmakingScreenViewProps = {
   /** The one line that says where the matched game stands. */
   readonly status?: JSX.Element;
   /** The person's own private setup for the matched game. */
-  readonly setup?: JSX.Element;
+  readonly setup?:
+    | {
+        readonly board?: JSX.Element;
+        readonly status?: JSX.Element;
+        readonly actions?: JSX.Element;
+      }
+    | undefined;
   /** How the matched game ended, for the result card. */
   readonly result?: MultiplayerResultShown | undefined;
   /** The confirmation open now, if any. */
@@ -321,6 +327,7 @@ function PlayPlace(
   return (
     <>
       <MatchmakingStageView
+        goal={props.match.goal}
         menuOpen={sheet() === 'commands'}
         movesOpen={sheet() === 'moves'}
         onBrowse={props.match.onLeave}

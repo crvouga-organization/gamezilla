@@ -130,6 +130,7 @@ export class IdpRepository {
       WHERE s.token_hash = ${tokenHash}
         AND s.deleted_at IS NULL
         AND u.deleted_at IS NULL
+      ORDER BY s.id
       LIMIT 1
     `);
     const row = rows[0];
@@ -159,13 +160,13 @@ export class IdpRepository {
 
   private async deleteSessionByHash(tokenHash: string): Promise<void> {
     await this.db.run(sql`
-      DELETE FROM idp_sessions WHERE token_hash = ${tokenHash}
+      DELETE FROM idp_sessions WHERE idp_sessions.token_hash = ${tokenHash}
     `);
   }
 
   async deleteSessionsForUser(userId: string): Promise<void> {
     await this.db.run(sql`
-      DELETE FROM idp_sessions WHERE user_id = ${userId}
+      DELETE FROM idp_sessions WHERE idp_sessions.user_id = ${userId}
     `);
   }
 
@@ -216,7 +217,9 @@ export class IdpRepository {
   }
 
   async deleteOauthState(id: string): Promise<void> {
-    await this.db.run(sql`DELETE FROM idp_oauth_states WHERE id = ${id}`);
+    await this.db.run(
+      sql`DELETE FROM idp_oauth_states WHERE idp_oauth_states.id = ${id}`
+    );
   }
 
   async claimOauthState(id: string): Promise<boolean> {
@@ -321,7 +324,9 @@ export class IdpRepository {
     `);
     const row = rows[0];
     if (row === undefined) return null;
-    await this.db.run(sql`DELETE FROM idp_link_tickets WHERE id = ${row.id}`);
+    await this.db.run(
+      sql`DELETE FROM idp_link_tickets WHERE idp_link_tickets.id = ${row.id}`
+    );
     const nowMs = this.clock.now();
     const sessionLive =
       row.session_expires_at !== null && isLive(row.session_expires_at, nowMs);

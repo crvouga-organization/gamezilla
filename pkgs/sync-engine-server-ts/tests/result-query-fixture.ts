@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
-import sql, { unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
@@ -18,16 +18,10 @@ export async function openGamesDb(): Promise<SqlClient> {
   const db = SqlClientImplMockingbirdSqlite.open();
   await db.connect();
   await db.run(
-    unsafe(
-      'CREATE TABLE games (id TEXT PRIMARY KEY, owner_id TEXT, score INTEGER, deleted_at TEXT)'
-    )
+    sql`CREATE TABLE games (id TEXT PRIMARY KEY, owner_id TEXT, score INTEGER, deleted_at TEXT)`
   );
-  await db.run(
-    unsafe('CREATE TABLE users (id TEXT PRIMARY KEY, deleted_at TEXT)')
-  );
-  await db.run(
-    unsafe('CREATE TABLE bans (id TEXT PRIMARY KEY, deleted_at TEXT)')
-  );
+  await db.run(sql`CREATE TABLE users (id TEXT PRIMARY KEY, deleted_at TEXT)`);
+  await db.run(sql`CREATE TABLE bans (id TEXT PRIMARY KEY, deleted_at TEXT)`);
   return db;
 }
 

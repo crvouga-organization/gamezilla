@@ -1,6 +1,8 @@
-import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
+import {
+  GameCommandBar,
+  useCommandSpace,
+} from '@pkgs/game-ui-client-ts/game-action-bar';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
@@ -34,9 +36,9 @@ type Attempt = PuzzleActionBarModel &
 function RecordNavigation(
   props: Pick<RecordActions, 'navigation'>
 ): JSX.Element {
-  const mode = useLayoutMode();
+  const space = useCommandSpace();
   return (
-    <Show when={mode() === 'compact' && props.navigation}>
+    <Show when={!space.separated() && props.navigation}>
       {(nav) => <ReviewDecisions nav={nav()} />}
     </Show>
   );
@@ -44,11 +46,11 @@ function RecordNavigation(
 
 export function PuzzleRecord(props: {
   moves: JSX.Element;
-  completedLine: JSX.Element;
+  playedLine: JSX.Element;
 }): JSX.Element {
-  const mode = useLayoutMode();
+  const space = useCommandSpace();
   return (
-    <Show when={mode() === 'wide'} fallback={props.completedLine}>
+    <Show when={space.separated()} fallback={props.playedLine}>
       {props.moves}
     </Show>
   );

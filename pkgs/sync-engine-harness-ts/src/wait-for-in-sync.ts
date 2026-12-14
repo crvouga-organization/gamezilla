@@ -79,28 +79,18 @@ export async function recoverAllImpl(ctx: RecoverAllCtx): Promise<void> {
 export async function checkDomainInSync(
   ctx: DomainInSyncCtx
 ): Promise<InvariantViolation | null> {
-  let domain: InvariantViolation | null;
-  try {
-    domain = await ctx.domain.checkAllInSync({
-      clients: await openClientSnapshots(ctx.clients),
-      serverDb: ctx.server.db,
-    });
-  } catch (error) {
-    if (isClosedDatabaseError(error)) {
-      return {
-        invariant: 'convergence',
-        detail: 'closed database during domain check',
-      };
-    }
-    throw error;
-  }
+  const domain = await checkDomainOnly(ctx);
   if (domain !== null) return domain;
   for (const client of ctx.clients.values()) {
     let post: InvariantViolation | null;
     try {
       post = await checkPostInSyncInvariants(client.db);
     } catch (error) {
-      if (isClosedDatabaseError(error)) continue;
+      if (isClosedDatabaseError(error))
+        return {
+          invariant: 'convergence',
+          detail: 'closed client ' + client.id,
+        };
       throw error;
     }
     if (post !== null) {
@@ -114,11 +104,17 @@ export async function checkDomainInSync(
 }
 
 async function checkDomainOnly(
-  ctx: DrainUntilConvergedCtx
+  ctx: DomainInSyncCtx
 ): Promise<InvariantViolation | null> {
   try {
+    const clients = await openClientSnapshots(ctx.clients);
+    if (clients.length !== ctx.clients.size)
+      return {
+        invariant: 'convergence',
+        detail: 'closed database during domain check',
+      };
     return await ctx.domain.checkAllInSync({
-      clients: await openClientSnapshots(ctx.clients),
+      clients,
       serverDb: ctx.server.db,
     });
   } catch (error) {
@@ -144,7 +140,7 @@ async function settleOnce(
 ): Promise<InvariantViolation | null> {
   nudgeClients(ctx.clients);
   await drainScheduler(ctx);
-  let domain = await checkDomainOnly(ctx);
+  const domain = await checkDomainOnly(ctx);
   if (domain !== null) return domain;
   const nowIso = new Date(ctx.now()).toISOString();
   for (const client of ctx.clients.values()) {
@@ -153,29 +149,16 @@ async function settleOnce(
         await reconcileOptimisticPeerMarkers(tx, nowIso);
       });
     } catch (error) {
-      if (isClosedDatabaseError(error)) continue;
+      if (isClosedDatabaseError(error))
+        return {
+          invariant: 'convergence',
+          detail: 'closed client ' + client.id,
+        };
       throw error;
-    }
-  }
-  domain = await checkDomainOnly(ctx);
-  if (domain !== null) return domain;
-  for (const client of ctx.clients.values()) {
-    let post: InvariantViolation | null;
-    try {
-      post = await checkPostInSyncInvariants(client.db);
-    } catch (error) {
-      if (isClosedDatabaseError(error)) continue;
-      throw error;
-    }
-    if (post !== null) {
-      return {
-        invariant: 'convergence',
-        detail: `${post.invariant}: ${post.detail}`,
-      };
     }
   }
   await drainScheduler(ctx);
-  return checkDomainOnly(ctx);
+  return checkDomainInSync(ctx);
 }
 
 export async function drainUntilInSyncImpl(

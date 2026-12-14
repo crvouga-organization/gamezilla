@@ -103,14 +103,19 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   );
   await page.mouse.down();
   await expect(page.getByTestId('route-1')).toContainText('6→8');
-  const detail = await page.getByTestId('practice-explanation').boundingBox();
+  const explanation = page.getByTestId('practice-explanation');
+  await expect(explanation).toHaveCount(0);
+  const comparison = await page.getByTestId('route-1').boundingBox();
   const controls = await page
     .locator('[data-game-slot="controls"]')
     .boundingBox();
-  if (!detail || !controls) throw new Error('Expected both lesson panels');
-  expect(detail.y + detail.height).toBeLessThanOrEqual(controls.y);
+  if (!comparison || !controls) throw new Error('Expected both lesson panels');
+  expect(comparison.x + comparison.width).toBeLessThanOrEqual(controls.x);
   await page.mouse.up();
   await expect(page.getByTestId('practice-next')).toBeEnabled();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByTestId('practice-details').click();
+  await expect(explanation).toBeInViewport({ ratio: 1 });
 });
 
 test.describe('touch wall release', () => {

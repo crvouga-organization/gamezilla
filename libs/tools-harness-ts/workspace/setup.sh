@@ -10,7 +10,12 @@ if ! workspace_system "${1:-all}"; then
 fi
 "$(dirname "${BASH_SOURCE[0]}")/git-config.sh"
 workspace_warn_unmerged
-if ! workspace_install_is_current; then
+if [ "${1:-all}" = runtime ]; then
+  export WORKSPACE_RUNTIME_INSTALL=1
+else
+  export WORKSPACE_RUNTIME_INSTALL=0
+fi
+if ! workspace_install_is_current || workspace_needs_full_generation; then
   workspace_install
 fi
 echo "==> setup complete; run ./libs/tools-harness-ts/workspace/run.sh"

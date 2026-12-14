@@ -151,7 +151,7 @@ function Screen(props: {
         </Playfield>
       )}
       status={<Observation testId="slot-status">status</Observation>}
-      setup={<Observation testId="slot-setup">setup</Observation>}
+      setup={{ board: <Observation testId="slot-setup">setup</Observation> }}
     />
   );
 }

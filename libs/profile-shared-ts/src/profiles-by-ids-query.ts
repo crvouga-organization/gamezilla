@@ -10,6 +10,7 @@ export const profilesByIds = defineQuery({
   sampleParams: { ids: ['id_x'] },
   limit: 200,
   async run(ctx, { ids }) {
+    const profileIds: readonly string[] = ids;
     const rows = await ctx.db.query(sql`
       SELECT id, created_at, updated_at,
         CASE WHEN deleted_at IS NULL THEN username ELSE '' END AS username,
@@ -18,7 +19,7 @@ export const profilesByIds = defineQuery({
         CASE WHEN deleted_at IS NULL THEN account_kind ELSE NULL END AS account_kind,
         username_changed_at, deleted_at
       FROM profile
-      WHERE id IN (${join(ids)})
+      WHERE id IN (${join(profileIds)})
       ORDER BY id
 `);
     return { profile: rows };

@@ -56,6 +56,7 @@ export function exampleApp(
 ): System<ExampleApp> {
   return defineSystem({
     name: 'example-app',
+    observe: (s: ExampleApp) => ({ n: s.n, values: { ...s.values } }),
     create: (): ExampleApp => ({ n: 0, values: {} }),
     runtimes: [
       defineRuntime({

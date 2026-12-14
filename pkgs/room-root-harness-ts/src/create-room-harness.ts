@@ -34,6 +34,7 @@ import { MILD_ROOM_FAULTS, wrapRoomNetwork } from './network';
 import { SerialQueue } from './serial-queue';
 import type { RoomHarnessClientSlot } from './wait-for-idle';
 import {
+  checkRoomConverged,
   drainRoomHarness,
   foldServerDomainState,
   recoverAllRoom,
@@ -407,6 +408,14 @@ function domainQueriesOf<
         storage: k.storage,
         topic: k.topic,
       }),
+    converged: () =>
+      checkRoomConverged({
+        module: k.module,
+        storage: k.storage,
+        topic: k.topic,
+        getServer: () => k.server,
+        clients: k.slots,
+      }),
     checkInvariants: async () => {
       for (const slot of k.slots.values()) {
         if (slot.room !== null) await slot.room.persistence.flush();
@@ -478,18 +487,6 @@ export async function createRoomHarnessRuntime<
     domainQueries: domainQueriesOf(k),
     drainCtx: makeDrainCtx(k),
   });
-  bindKitDispose(args.session, kit);
+  args.session.onDispose(kit.dispose);
   return kit;
-}
-
-function bindKitDispose(
-  session: Session,
-  kit: { dispose: () => Promise<void> }
-): void {
-  const orig = session.dispose.bind(session);
-  const bag: { dispose: () => Promise<void> } = session;
-  bag.dispose = async () => {
-    await kit.dispose();
-    await orig();
-  };
 }

@@ -21,10 +21,10 @@ export class SqlClientImplBunPostgres implements PostgresSqlClient {
   ) {
     const sql =
       typeof connection === 'string' || connection instanceof URL
-        ? new SQL(
-            sanitizePostgresUrlForBunSql(connection),
-            startupOptions(connection, dbScope)
-          )
+        ? new SQL(sanitizePostgresUrlForBunSql(connection), {
+            bigint: true,
+            ...startupOptions(connection, dbScope),
+          })
         : connection;
     const pinSearchPathEachQuery =
       dbScope.schema !== 'public' ||

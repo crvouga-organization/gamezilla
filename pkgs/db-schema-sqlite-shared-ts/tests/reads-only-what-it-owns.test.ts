@@ -4,6 +4,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -118,4 +119,27 @@ describe('declared-only reconcile reads only what it owns', () => {
     expect(rows(db, 'notes')).toEqual([]);
     expect(rows(db, 'notes_tags')).toEqual([]);
   });
+});
+
+test('catalog reads table strictness without transferring DDL for each column', async () => {
+  const { db, client } = openSqlite();
+  try {
+    db.run(
+      "CREATE TABLE loose (id TEXT PRIMARY KEY, body TEXT DEFAULT 'STRICT')"
+    );
+    db.run('CREATE TABLE typed (id TEXT PRIMARY KEY, body TEXT) STRICT');
+    db.run('CREATE VIEW preview AS SELECT * FROM typed');
+    db.run('CREATE TEMP TABLE scratch (id TEXT)');
+    const catalog = await readSqliteCatalog(client);
+    expect([...catalog.allTableNames]).toEqual(['loose', 'typed']);
+    expect(catalog.tables.get('loose')?.columns[0]?.nullable).toBe(true);
+    expect(catalog.tables.get('typed')?.columns[0]?.nullable).toBe(false);
+    const columns = client.calls[0];
+    if (!columns) throw new Error('Expected a catalog query');
+    expect(JSON.stringify(db.query(columns.sql).all())).not.toContain(
+      'CREATE TABLE'
+    );
+  } finally {
+    db.close();
+  }
 });

@@ -61,28 +61,29 @@ async function upsertActivePayments(
   const { nowMs, active } = input;
   if (active.length === 0) return;
   const now = new Date(nowMs).toISOString();
-  const recordedRows = await querySqlChunks(active, 50, (chunk) => {
-    const rows = chunk.map((item) => [
-      item.id,
-      now,
-      now,
-      accountId,
-      provider,
-      item.payment.id,
-      new Date(item.payment.paidAtMs).toISOString(),
-      item.payment.amountMinor,
-      item.payment.currency,
-      item.payment.refundedMinor,
-      item.eraseBy,
-    ]);
-    return tx.query(sql<{ id: string }>`
+  const recordedRows = await querySqlChunks(active, 50, (chunk) =>
+    tx.query(sql<{ id: string }>`
       INSERT INTO billing_payment_evidence (id, created_at, updated_at, account_id, provider, payment_id, paid_at, amount_minor, currency, refunded_minor, erase_by)
-      VALUES ${bulk(rows)}
+      VALUES ${bulk(
+        chunk.map((item) => [
+          item.id,
+          now,
+          now,
+          accountId,
+          provider,
+          item.payment.id,
+          new Date(item.payment.paidAtMs).toISOString(),
+          item.payment.amountMinor,
+          item.payment.currency,
+          item.payment.refundedMinor,
+          item.eraseBy,
+        ])
+      )}
       ON CONFLICT (id) DO UPDATE SET refunded_minor = excluded.refunded_minor, updated_at = excluded.updated_at
       WHERE billing_payment_evidence.deleted_at IS NULL
       RETURNING id
-    `);
-  });
+    `)
+  );
   const recordedIds = new Set(recordedRows.map((row) => row.id));
   for (const item of active) {
     if (!recordedIds.has(item.id)) continue;

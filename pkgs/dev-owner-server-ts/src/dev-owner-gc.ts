@@ -55,6 +55,7 @@ function belongsToRoot(
   record: OwnedProcess | undefined
 ): boolean {
   const legacy =
+    (context.intentional || row.ppid === 1) &&
     row.command.includes(`${context.root}/`) &&
     LEGACY_PROCESS_COMMAND.test(row.command);
   return row.root === context.root || record?.root === context.root || legacy;
@@ -149,7 +150,7 @@ function selectOwned(
   const selected = candidates({
     root,
     rows,
-    ledger: ownerProcessRecords(root),
+    ledger: ownerProcessRecords(root, rows),
     excluded,
     live,
     intentional,

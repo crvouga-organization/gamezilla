@@ -419,7 +419,15 @@ export function FrameMovesPlace(
         turnExplained={
           gameOver(props.session.phase) && props.session.coachReview != null
         }
-        coach={<MovesCoach session={props.session} />}
+        coach={
+          <Show
+            when={
+              props.session.mode === 'vs-bot' || gameOver(props.session.phase)
+            }
+          >
+            <MovesCoach session={props.session} />
+          </Show>
+        }
         next={
           <ReturnFromReview
             phase={props.session.phase}

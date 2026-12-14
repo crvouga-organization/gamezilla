@@ -1,5 +1,6 @@
 import { createMemo } from 'solid-js';
 import { type GameChoice, GameChoiceGrid } from './game-choice-grid';
+import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export { Replay, ReviewMoves } from './game-move-steps/index';
@@ -63,12 +64,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { GameCommand } from './game-command/index';
-import {
-  GameLobbyDock,
-  GameLobbyScreen,
-  GameModeCard,
-  GameOpponentCard,
-} from './game-lobby/index';
+import { GameModeCard, GameOpponentCard } from './game-lobby/index';
 import { GameActions } from './game-section/index';
 
 type Op = () => void;
@@ -281,49 +277,6 @@ export function PlayConditions(
   );
 }
 
-type PreparationRequest =
-  | { activity: 'table'; id: string }
-  | { activity: 'matchmaking'; stage: string };
-/** Group the requirements for starting play with the next available action. */
-export function Preparation(
-  props: PreparationRequest & { next?: JSX.Element; children: JSX.Element }
-): JSX.Element {
-  return (
-    <GameLobbyScreen
-      screenId={
-        props.activity === 'table' ? props.id : `matchmaking-${props.stage}`
-      }
-      dataSet={
-        props.activity === 'matchmaking'
-          ? { testid: 'multiplayer-screen', stage: props.stage }
-          : undefined
-      }
-      dock={props.next}
-    >
-      {props.children}
-    </GameLobbyScreen>
-  );
-}
-type Step =
-  | {
-      task: 'placement' | 'opening' | 'start' | 'search';
-      progress: JSX.Element;
-    }
-  | { task: 'return' | 'stop-search' | 'practice' };
-/** Explain one requirement in the preparation sequence. */
-export function PreparationStep(
-  props: Step & { children: JSX.Element }
-): JSX.Element {
-  return (
-    <GameLobbyDock
-      status={'progress' in props ? props.progress : undefined}
-      statusLines={props.task === 'placement' ? 1 : 2}
-    >
-      {props.children}
-    </GameLobbyDock>
-  );
-}
-
 type BotDifficulty = 'easy' | 'medium' | 'hard';
 type Strength = {
   side: string;
@@ -412,7 +365,7 @@ export function PracticeOpponent(props: Rival): JSX.Element {
         props.opponent === 'player'
           ? props.message
           : props.quickStart
-            ? t`Ready when you are. Start the game and we play.`
+            ? t`Ready when you are!`
             : t`Set up your side first, then we play.`
       }
       dataSet={{
@@ -423,5 +376,30 @@ export function PracticeOpponent(props: Rival): JSX.Element {
         {(player) => <OpponentStrength strength={player().strength} />}
       </Show>
     </GameOpponentCard>
+  );
+}
+
+/** The agreed settings and the operation that edits them before play begins. */
+export function MatchSettings(props: {
+  clock?: Clock | undefined;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameSetupDetails
+      testId="game-session-options"
+      title={<Trans>Game settings</Trans>}
+      value={
+        <Show when={props.clock}>
+          {(clock) => (
+            <ClockTerms
+              minutes={clock().minutes}
+              increment={clock().increment}
+            />
+          )}
+        </Show>
+      }
+    >
+      {props.children}
+    </GameSetupDetails>
   );
 }

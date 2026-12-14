@@ -109,27 +109,28 @@ test.each(['result', 'setup', 'result dialog'])(
     const { ui, taps } = loadingScreen();
     const get = ui.get.bind(ui);
     let ready = false;
+    function destinationId(): string {
+      if (destination === 'setup' || taps.includes(Handles.navBack))
+        return 'multiplayer-find';
+      if (
+        destination === 'result dialog' &&
+        !taps.includes('game-result-close')
+      )
+        return 'game-result-close';
+      return 'multiplayer-game';
+    }
     ui.get = (id) => {
       const node = get(id);
       return {
         ...node,
         isVisible: async () =>
-          ready &&
-          id ===
-            (destination === 'setup' || taps.includes(Handles.navBack)
-              ? 'multiplayer-find'
-              : destination === 'result dialog' &&
-                  !taps.includes('game-result-close')
-                ? 'game-result-close'
-                : Handles.navBack),
+          id === Handles.navBack || (ready && id === destinationId()),
         wait: async (state, options) => {
-          expect(id).toBe('multiplayer-find');
           expect(state).toBe('visible');
-          expect(options?.visibleOr).toEqual([
-            'game-result-close',
-            'multiplayer-game',
-          ]);
+          const candidates = [id, ...(options?.visibleOr ?? [])];
+          if (candidates.includes(Handles.navBack)) return;
           ready = true;
+          expect(candidates).toContain(destinationId());
         },
       };
     };

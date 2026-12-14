@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { launchState, reportLaunch } from '@pkgs/ui-recovery-client-ts/opening';
 

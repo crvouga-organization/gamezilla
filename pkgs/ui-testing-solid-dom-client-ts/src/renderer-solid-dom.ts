@@ -48,7 +48,7 @@ function findTextField(
   if (own !== null) return own;
   const nested = element.querySelector('input, textarea');
   if (nested !== null && isTextField(nested)) return nested;
-  throw new Error('solid-dom: no <input> / <textarea> under matched element');
+  throw new Error('solid-dom: no text field under matched element');
 }
 
 const SCROLL_HOST_COMPONENT = /(Scroll|ScrollView|VirtualList)$/;

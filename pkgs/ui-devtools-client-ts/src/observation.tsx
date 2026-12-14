@@ -12,6 +12,14 @@ import { sanitizeDomSnapshot } from '@pkgs/ui-testing-root-shared-ts/dom-sanitiz
 import type { JSX } from '@solidjs/web';
 import { Show, untrack } from 'solid-js';
 
+export function captureScreen(
+  source: Document | Element,
+  secrets: readonly string[]
+): string {
+  const { html } = sanitizeDomSnapshot(source, secrets, 'screen');
+  if ('documentElement' in source || source.tagName === 'BODY') return html;
+  return ('<body>' + html + '</body>').slice(0, 400_000);
+}
 type LiveFrame = { capturedAtMs: number; html: string };
 export function useScreenReport(
   secrets: () => readonly string[]
@@ -21,9 +29,7 @@ export function useScreenReport(
     untrack(() => {
       const source =
         host() ?? (typeof document === 'undefined' ? undefined : document);
-      return source === undefined
-        ? null
-        : sanitizeDomSnapshot(source, secrets(), 'screen').html;
+      return source === undefined ? null : captureScreen(source, secrets());
     });
 }
 function LiveIndicator(props: { frame: LiveFrame }): JSX.Element {

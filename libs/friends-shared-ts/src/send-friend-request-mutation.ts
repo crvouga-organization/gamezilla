@@ -60,6 +60,7 @@ async function hasPendingRequest(
       AND to_user_id = ${toUserId}
       AND status = 'pending'
       AND deleted_at IS NULL
+    ORDER BY id ASC
     LIMIT 1
   `);
   return rows.length > 0;
@@ -76,7 +77,7 @@ async function latestDeclinedRequest(
     WHERE from_user_id = ${fromUserId}
       AND to_user_id = ${toUserId}
       AND status = 'declined'
-    ORDER BY updated_at DESC LIMIT 1
+    ORDER BY updated_at DESC, id ASC LIMIT 1
   `);
   return rows[0];
 }

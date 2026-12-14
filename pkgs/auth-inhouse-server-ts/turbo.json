@@ -13,6 +13,7 @@
         "@pkgs/notification-adapter-shared-ts#src",
         "@pkgs/sql-client-root-shared-ts#src",
         "@pkgs/sql-root-shared-ts#src",
+        "@pkgs/ui-tools-server-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]
     }

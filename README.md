@@ -4,12 +4,10 @@
 > rights reserved. See [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
 > [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
 
-Executable product specifications live in `specs/`. Commands live in `package.json`, `turbo.json`, and `mise.toml`.
+Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-```sh
-bun install
-bun dev
-bun verify
-```
+T3 Code → **Localhost** → **Tools** → TestFlight via Tailscale.
+Refresh after edits. Tools reloads and clears inputs.
+Agents use `bun run tools --help` for JSON.
 
 Audit UI contracts with `bun libs/tools-harness-ts/scripts/semantic-audit.ts`.

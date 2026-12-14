@@ -445,3 +445,27 @@ const interruptions = {
 function sessionInterruption(cause: keyof typeof interruptions) {
   return interruptions[cause];
 }
+
+import type { Component } from 'solid-js';
+export type RoomPuzzlePack = {
+  readonly title: string;
+  readonly description: string;
+  readonly items: readonly { id: number; title: string; hint: string }[];
+  readonly selected: number;
+  readonly solved: readonly number[];
+  readonly complete: boolean;
+  readonly status: string;
+  readonly disabled: boolean;
+  readonly occupied: boolean;
+  readonly seat: number;
+  readonly vacant: number;
+  readonly canUndo: boolean;
+  readonly canRestart: boolean;
+  readonly Board: Component;
+  readonly Editor?: Component<{ close: () => void }>;
+  readonly select: (id: number) => void;
+  readonly take: () => void;
+  readonly leave: () => void;
+  readonly undo: () => void;
+  readonly restart: () => void;
+};

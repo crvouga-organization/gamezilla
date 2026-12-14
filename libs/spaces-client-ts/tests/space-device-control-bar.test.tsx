@@ -7,7 +7,10 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { GameVisit, VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import {
+  LaunchContext,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';
@@ -380,5 +383,41 @@ test.each([
     setChecking(false);
     flush();
     expect(syncSpinner()).toBeNull();
+  }
+);
+
+// regression: space-sync-wait-drawn-over-bar
+test.each([
+  [414, false],
+  [414, true],
+  [1440, false],
+  [1440, true],
+])(
+  'before the first tap, a sync puts a dial in the bar and no words, at %ipx (following %p)',
+  (width, following) => {
+    const time = createHarnessClock();
+    renderWithI18n(() => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext scope="content" viewport={{ width, height: 714 }}>
+          <LaunchContext opening={() => true}>
+            <SpaceControlSession
+              online={false}
+              following={following}
+              checking
+              onTakeControl={() => {}}
+            >
+              <GameVisit back={() => {}}>
+                <SampleAction>Move</SampleAction>
+              </GameVisit>
+            </SpaceControlSession>
+          </LaunchContext>
+        </TaskContext>
+      </ClockProvider>
+    ));
+    flush();
+    expect(
+      screen.getByTestId('space-device-control-status').textContent
+    ).not.toContain('Waiting for the space to sync');
+    expect(syncSpinner()?.querySelector('svg')).toBeTruthy();
   }
 );

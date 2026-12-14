@@ -122,7 +122,7 @@ function useSeatRows(myId: Accessor<string>) {
       WHERE c.owner_id = ${myId()} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
         AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
-      ORDER BY c.updated_at DESC
+      ORDER BY c.updated_at DESC, c.id ASC, s.id ASC
       LIMIT 1`
   );
   return seats;
@@ -135,6 +135,7 @@ function useMatchedRows(myId: Accessor<string>) {
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       WHERE p.owner_id = ${myId()} AND p.deleted_at IS NULL
         AND g.deleted_at IS NULL AND g.outcome = ${'ongoing'}
+      ORDER BY g.id ASC, p.id ASC
       LIMIT 1`
   );
   return matched;

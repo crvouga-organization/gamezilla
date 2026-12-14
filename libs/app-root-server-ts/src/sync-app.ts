@@ -144,6 +144,13 @@ function committedMutationsDrain(
   };
 }
 
+function settleAfterResponse(followOn: () => Promise<void>): Promise<void> {
+  const afterResponse = apiRequestAsyncLocalStorage.getStore()?.afterResponse;
+  if (afterResponse === undefined) return followOn();
+  afterResponse(followOn);
+  return Promise.resolve();
+}
+
 type SyncEngineRequestSettings = Omit<
   CreateSyncAppDeps,
   'executors' | 'composed' | 'onOperationsAccepted' | 'onCommittedMutations'
@@ -211,5 +218,6 @@ export async function createSyncApp(deps: SyncAppDeps) {
         deps
       ),
     onCommittedMutations: committedMutationsDrain(deps, nextCheckpoint),
+    settleCommitted: settleAfterResponse,
   });
 }

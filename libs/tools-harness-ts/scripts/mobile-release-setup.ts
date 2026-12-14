@@ -1,168 +1,242 @@
-#!/usr/bin/env bun
-// @io-wall-ok process
+import { field, type Page, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { findApp } from './mobile-release-asc-check';
 import {
-  evaluateMobileReadiness,
-  formatReadinessReport,
-  MOBILE_RELEASE_SPEC,
-  MOBILE_VALIDATORS,
-  type ParsedMobileIdentity,
-  parseMobileIdentityJson,
-  updateIdentityAppleBundleId,
+  MOBILE_RELEASE_SPEC as spec,
+  MOBILE_VALIDATORS as validate,
 } from './mobile-release-config';
-import { ghClient, prompter } from './mobile-release-setup-io';
 import {
-  stepAndroidKeystore,
-  stepAppleTestFlight,
-  stepGcpPlayPublisherIaC,
+  dispatch,
+  internal,
+  type Project,
+  project,
+  protect,
+} from './mobile-release-setup-io';
+import {
+  inspectTeam,
+  iosForm,
+  keyForm,
+  recordForm,
+  register,
+  release,
+  releaseForm,
+  review,
 } from './mobile-release-setup-steps';
-import {
-  readMobileReadinessSnapshot,
-  readRawProductIdentity,
-} from './mobile-release-status';
+import { confirmed, connected } from './mobile-setup/connection';
 
-type SetupScope = {
-  readonly ios: boolean;
-  readonly android: boolean;
-  readonly links: boolean;
-};
-
-function parseScope(argv: readonly string[]): SetupScope {
-  const flags = new Set(argv);
-  const explicit =
-    flags.has('--ios') || flags.has('--android') || flags.has('--links');
-  if (!explicit) return { ios: true, android: true, links: true };
+async function complete(
+  p: Project,
+  signing: Awaited<ReturnType<typeof release>> | { source: 'existing' },
+  data: FormData
+): Promise<Page> {
+  let failed = false;
+  if (data.has('build')) {
+    try {
+      await dispatch(p, data.has('both'));
+    } catch {
+      failed = true;
+    }
+  }
   return {
-    ios: flags.has('--ios'),
-    android: flags.has('--android'),
-    links: flags.has('--links'),
+    done: true,
+    failed,
+    data: {
+      repo: p.repo,
+      build: failed
+        ? 'unconfirmed'
+        : data.has('build')
+          ? 'requested'
+          : 'skipped',
+      actions: 'https://github.com/' + p.repo + '/actions/workflows/mobile.yml',
+    },
+    content: {
+      task: 'distribution',
+      repo: p.repo,
+      signing,
+      result: failed
+        ? 'unconfirmed'
+        : data.has('build')
+          ? 'requested'
+          : 'skipped',
+    },
   };
 }
 
-function printAppleBundleGuide(identity: ParsedMobileIdentity): void {
-  process.stdout.write(
-    `Current Apple Bundle ID "${identity.appleBundleId}" is a local placeholder.\n` +
-      'Register your App ID in Apple Developer Portal (make sure you are signed into the right Apple Developer team):\n' +
-      '  Identifiers:         https://developer.apple.com/account/resources/identifiers/list\n' +
-      '  Steps:               Click (+) -> App IDs -> App -> enter Explicit Bundle ID\n' +
-      `  Enable capabilities: Associated Domains (applinks:www.${identity.domain}) and In-App Purchase\n` +
-      'Create the matching app record in App Store Connect:\n' +
-      '  https://appstoreconnect.apple.com/apps\n\n'
-  );
+async function existing(p: Project, data: FormData) {
+  await protect(p, internal, false);
+  const team = field(data, 'team');
+  if (
+    validate.appleTeamId(team) ||
+    (await p.variable('APPLE_TEAM_ID', internal)) !== team ||
+    validate.appleBundleId(p.identity.appleBundleId)
+  )
+    throw new SetupError(
+      'Check team and bundle ID. Restart with iOS setup for missing credentials.'
+    );
+  const names = await p.secretNames();
+  if (!spec.iosSecrets.every((name) => names.includes(name)))
+    throw new SetupError('Run iOS setup to save the missing signing secrets.');
+  for (const name of spec.iosVars)
+    if (!(await p.variable(name, internal)))
+      throw new SetupError('Missing ' + name);
+  return complete(p, { source: 'existing' }, data);
 }
 
-async function stepIdentityAndEnvironments(
-  repo: string
-): Promise<ParsedMobileIdentity> {
-  process.stdout.write('\n=== 1. Product Identity & GitHub Environments ===\n');
-  const raw = readRawProductIdentity(repo);
-  if (raw === null) {
-    throw new Error(
-      'PRODUCT_IDENTITY_JSON repo variable is missing. Configure product identity first.'
-    );
-  }
-  let identity = parseMobileIdentityJson(raw);
-  if (MOBILE_VALIDATORS.appleBundleId(identity.appleBundleId) !== null) {
-    printAppleBundleGuide(identity);
-    const nextBundleId = await prompter.validated(
-      'Enter your registered Apple Bundle ID',
-      MOBILE_VALIDATORS.appleBundleId,
-      `app.${identity.namespace}.mobile`
-    );
-    const updatedJson = updateIdentityAppleBundleId(raw, nextBundleId);
-    ghClient.setRepoVar(repo, 'PRODUCT_IDENTITY_JSON', updatedJson);
-    identity = parseMobileIdentityJson(updatedJson);
-    process.stdout.write(
-      `[OK] Updated PRODUCT_IDENTITY_JSON appleBundleId -> ${identity.appleBundleId}\n`
-    );
-  } else {
-    process.stdout.write(`[OK] Apple Bundle ID: ${identity.appleBundleId}\n`);
-  }
-  process.stdout.write(
-    `[OK] Android Package ID: ${identity.androidPackageId}\n`
-  );
-  for (const envName of [
-    MOBILE_RELEASE_SPEC.envs.internal,
-    MOBILE_RELEASE_SPEC.envs.production,
-  ]) {
-    ghClient.ensureMainOnlyEnv(repo, envName);
-    process.stdout.write(
-      `[OK] GitHub environment "${envName}" locked to main branch\n`
-    );
-  }
-  process.stdout.write(
-    `     Environments: https://github.com/${repo}/settings/environments\n`
-  );
-  return identity;
-}
-
-async function stepDeepLinks(repo: string): Promise<void> {
-  process.stdout.write('\n=== 5. Universal Links / App Links (Optional) ===\n');
-  const { snapshot } = readMobileReadinessSnapshot(repo);
-  if (snapshot.production.variables.has('PLAY_APP_SIGNING_CERTIFICATES')) {
-    process.stdout.write(
-      '[OK] PLAY_APP_SIGNING_CERTIFICATES is already set.\n'
-    );
-    return;
-  }
-  process.stdout.write(
-    'Find your Play App Signing SHA-256 fingerprint in Google Play Console:\n' +
-      '  https://play.google.com/console\n' +
-      '  (Select app -> Test and release / Setup -> App integrity -> App signing)\n'
-  );
-  const setPlayFp = await prompter.confirm(
-    'Set PLAY_APP_SIGNING_CERTIFICATES now?',
-    false
-  );
-  if (!setPlayFp) return;
-  const fp = await prompter.validated(
-    'SHA-256 certificate fingerprint(s) (comma-separated if multiple)',
-    MOBILE_VALIDATORS.sha256Fingerprint
-  );
-  ghClient.setEnvVar(
-    repo,
-    MOBILE_RELEASE_SPEC.envs.webProduction,
-    'PLAY_APP_SIGNING_CERTIFICATES',
-    fp
-  );
-  process.stdout.write(
-    `[OK] Set PLAY_APP_SIGNING_CERTIFICATES in ${MOBILE_RELEASE_SPEC.envs.webProduction}\n`
+export function iosTool(connect = project) {
+  return connected(
+    'TestFlight',
+    (p, initial) => {
+      const scope = field(initial, 'scope');
+      if (scope === 'reuse')
+        return {
+          view: () => ({ task: 'reuse-signing' }),
+          submit: (data) => existing(p, data),
+        };
+      if (scope !== 'ios')
+        throw new SetupError('Select a TestFlight operation.');
+      return enrollment(p);
+    },
+    connect,
+    {
+      ...iosAgent(connect),
+      testFlight: true,
+    }
   );
 }
-
-async function main(): Promise<void> {
-  if (!process.stdin.isTTY) {
-    throw new Error('mobile:setup must be run in an interactive terminal.');
-  }
-  const scope = parseScope(process.argv.slice(2));
-  const { repo } = readMobileReadinessSnapshot();
-  process.stdout.write(`Mobile Release Setup Wizard (${repo})\n`);
-  const identity = await stepIdentityAndEnvironments(repo);
-  if (scope.android) {
-    await stepAndroidKeystore(repo, identity);
-    await stepGcpPlayPublisherIaC(repo, identity);
-  }
-  if (scope.ios) {
-    await stepAppleTestFlight(repo, identity);
-  }
-  if (scope.links) {
-    await stepDeepLinks(repo);
-  }
-  process.stdout.write('\n=== Final Readiness Summary ===\n');
-  const finalState = readMobileReadinessSnapshot(repo);
-  const report = evaluateMobileReadiness(finalState.snapshot);
-  process.stdout.write(`${formatReadinessReport(report)}\n\n`);
-  process.stdout.write(
-    `GitHub Environments: https://github.com/${repo}/settings/environments\n` +
-      `Mobile Workflow:     https://github.com/${repo}/actions/workflows/mobile.yml\n`
-  );
-  if (report.iosReady || report.androidReady) {
-    process.stdout.write(
-      'Next step: merge PR into main (or run `gh workflow run mobile.yml --ref main`) to deploy to internal testing.\n'
-    );
-  }
+function teamSelection(data: FormData) {
+  const next = { team: field(data, 'team'), bundle: field(data, 'bundle') };
+  const problem =
+    validate.appleTeamId(next.team) ?? validate.appleBundleId(next.bundle);
+  if (problem) throw new SetupError(problem);
+  return next;
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+function enrollment(p: Project) {
+  let team: Awaited<ReturnType<typeof inspectTeam>> | undefined;
+  let selection: { team: string; bundle: string } | undefined;
+  let prefix = '';
+  let id = '';
+  function view() {
+    if (!selection) return iosForm(p);
+    if (!team) return keyForm(p, selection.team);
+    if (!prefix) return review(team);
+    if (!id) return recordForm(p, team);
+    return releaseForm(p, team, id);
+  }
+  async function submit(data: FormData) {
+    if (!prefix && data.has('changeTeam')) {
+      selection = undefined;
+      team = undefined;
+      return { content: '' };
+    }
+    if (!selection) {
+      selection = teamSelection(data);
+      return { content: '' };
+    }
+    if (!team) {
+      data.set('team', selection.team);
+      data.set('bundle', selection.bundle);
+      team = await inspectTeam(p, data);
+      return { content: '' };
+    }
+    if (!prefix) {
+      if (!data.has('verified'))
+        throw new SetupError('Verify the account before registration.');
+      prefix = await register(p, team);
+      id = (await findApp(team.apple, team.bundle))?.id ?? '';
+      return { content: '' };
+    }
+    if (!id) {
+      id = await requireApp(team);
+      return { content: '' };
+    }
+    confirmSigning(data);
+    return complete(p, await release(p, team, prefix, data), data);
+  }
+
+  return { view, submit };
+}
+
+async function requireApp(team: Awaited<ReturnType<typeof inspectTeam>>) {
+  const app = await findApp(team.apple, team.bundle);
+  if (!app)
+    throw new SetupError(
+      'Apple has not returned this app yet. Check the team and bundle ID, then try again.'
+    );
+  return app.id;
+}
+
+function confirmSigning(data: FormData) {
+  confirmed(data);
+  const sign = field(data, 'sign');
+  if (!['generate', 'reuse', 'upload'].includes(sign))
+    throw new SetupError('Choose a signing method.');
+  const cert = data.get('cert');
+  if (sign === 'upload' && !data.get('password'))
+    throw new SetupError('Enter the password for your .p12 certificate.');
+  if (sign === 'upload' && (!(cert instanceof Blob) || !cert.size))
+    throw new SetupError(
+      'Open the .p12 section and choose your certificate file.'
+    );
+}
+
+function iosAgent(connect: typeof project) {
+  return {
+    inputs: {
+      scope: ['review', 'reuse', 'ios'],
+      team: 'string',
+      issuer: 'string',
+      keyId: 'string',
+      bundle: 'string',
+      pem: 'file',
+      owner: 'string',
+      sign: ['generate', 'upload', 'reuse'],
+      cert: 'file',
+      password: 'string',
+      protect: 'boolean',
+      invite: 'boolean',
+      group: 'string',
+      email: 'string',
+      build: 'boolean',
+      both: 'boolean',
+    },
+    required: ['scope', 'team'],
+    writes:
+      'ios registers the identifier and configures signing and GitHub. build requests TestFlight. both allows Play fallback.',
+    notes:
+      'reuse checks saved credentials with team. review checks team, issuer, bundle and pem (.p8 path, keyId inferred from AuthKey filename). ios also requires expected personal owner email and sign. upload needs cert (.p12 path) and password. invite requires email and group. protect creates missing environments.',
+    execute: (data: FormData) => runIos(connect, data),
+  } as const;
+}
+async function runIos(connect: typeof project, data: FormData) {
+  const scope = field(data, 'scope');
+  const p = await connect(field(data, 'github'));
+  if (scope === 'reuse') return existing(p, data);
+  const t = await inspectTeam(p, data);
+  if (scope === 'review')
+    return {
+      done: true,
+      content: '',
+      data: {
+        team: t.team,
+        owner: t.owner,
+        evidence: t.evidence,
+        bundle: t.bundle,
+      },
+    };
+  if (
+    scope !== 'ios' ||
+    !t.owner ||
+    field(data, 'owner').toLowerCase() !== t.owner.toLowerCase()
+  )
+    throw new SetupError(
+      'Confirm the expected personal account holder using scope review.'
+    );
+  data.set('save', 'on');
+  confirmSigning(data);
+  const prefix = await register(p, t);
+  if (!(await findApp(t.apple, t.bundle)))
+    throw new SetupError(
+      'Identifier registered. Create the iOS app in https://appstoreconnect.apple.com/apps with this bundle ID before retrying.'
+    );
+  return complete(p, await release(p, t, prefix, data), data);
+}

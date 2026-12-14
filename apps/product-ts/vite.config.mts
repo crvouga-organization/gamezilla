@@ -57,12 +57,21 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', bootEntries),
+    stageDynamicEntry('/src/main.tsx', bootEntries, {
+      'game-plugins': [
+        '/runtime-client-ts/src/game-plugins-bundle.ts',
+        '/games-client-ts/src/game-plugins.client.ts',
+      ],
+    }),
     openingChunks({
       bootEntries,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: [
+        {
+          name: 'opening-zod',
+          match: (id) => id.includes('/node_modules/zod/'),
+        },
         {
           name: 'opening-vendor',
           match: (id) => id.includes('/node_modules/'),
@@ -93,16 +102,19 @@ function devServer() {
     port: DEV_PORT,
     strictPort: true,
     watch: workspaceWatchOptions(),
-    warmup: {
-      clientFiles: [
-        './src/root.ts',
-        './src/main.tsx',
-        '../../pkgs/feedback-client-ts/src/wall.ts',
-        ...designSystem.warmup,
-        '../../libs/runtime-shared-ts/src/app-subs.ts',
-        '../../libs/spaces-client-ts/src/spaces-screen.tsx',
-      ],
-    },
+    warmup:
+      process.env['LOCALHOST_STACK'] === '1'
+        ? { clientFiles: ['./src/root.ts'] }
+        : {
+            clientFiles: [
+              './src/root.ts',
+              './src/main.tsx',
+              '../../pkgs/feedback-client-ts/src/wall.ts',
+              ...designSystem.warmup,
+              '../../libs/runtime-shared-ts/src/app-subs.ts',
+              '../../libs/spaces-client-ts/src/spaces-screen.tsx',
+            ],
+          },
     ...(FROZEN ? { hmr: false, watch: null } : {}),
   };
 }

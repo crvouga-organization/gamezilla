@@ -79,7 +79,6 @@ for (const browsing of [true, false]) {
     test(`${String(browsing)} ${task} schedules corrections without displacing the result`, () => {
       expect(puzzlePlan({ supportsMoveBrowsing: browsing, task })).toEqual({
         measure: browsing ? 'width' : 'fit',
-        persistent: task !== 'result',
         reveal: task === 'correction',
       });
     });

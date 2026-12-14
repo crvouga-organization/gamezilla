@@ -137,10 +137,14 @@ export async function claimDueOperations(
           lease_until = ${iso(claim.nowMs + claim.leaseMs)},
           attempts = attempts + 1, updated_at = ${nowIso}
       WHERE id IN (
-        SELECT o.id FROM sync_engine_operations o
-        WHERE o.deleted_at IS NULL
-          AND ${eligible(nowIso)}
-          AND ${notBehindEarlierOperation()}
+        WITH due AS (
+          SELECT o.id, o.serial_key, o.accepted_at
+          FROM sync_engine_operations o
+          WHERE o.deleted_at IS NULL
+            AND ${eligible(nowIso)}
+        )
+        SELECT o.id FROM due o
+        WHERE ${notBehindEarlierOperation()}
         ORDER BY o.accepted_at ASC, o.id ASC
         LIMIT ${claim.limit}
       )
@@ -185,10 +189,10 @@ export async function finishOperation(
   finish: OperationFinish
 ): Promise<boolean> {
   const nowIso = iso(fence.nowMs);
-  const patch = finishPatch(finish, nowIso);
   const rows = await db.query(sql<{ id: string }>`
     UPDATE sync_engine_operations
-    SET ${patch}, lease_owner = ${null}, lease_until = ${null}, updated_at = ${nowIso}
+    SET ${finishPatch(finish, nowIso)}, lease_owner = ${null},
+        lease_until = ${null}, updated_at = ${nowIso}
     WHERE mutation_id = ${fence.mutationId}
       AND lease_owner = ${fence.token}
       AND status = ${'running'}
@@ -302,8 +306,9 @@ export async function clearStartedStep(
 ): Promise<void> {
   await db.run(sql`
     DELETE FROM sync_engine_operation_steps
-    WHERE mutation_id = ${mutationId} AND step_key = ${stepKey}
-      AND status = ${'started'}
+    WHERE sync_engine_operation_steps.mutation_id = ${mutationId}
+      AND sync_engine_operation_steps.step_key = ${stepKey}
+      AND sync_engine_operation_steps.status = ${'started'}
   `);
 }
 
@@ -325,11 +330,11 @@ export async function pruneOperations(
   nowMs: number
 ): Promise<void> {
   const cutoff = iso(nowMs - olderThanMs);
-  const settled = sql`status IN (${'succeeded'}, ${'rejected'}, ${'needs_action'})
-    AND completed_at < ${cutoff}`;
+  const settled = sql`sync_engine_operations.status IN (${'succeeded'}, ${'rejected'}, ${'needs_action'})
+    AND sync_engine_operations.completed_at < ${cutoff}`;
   await db.run(sql`
     DELETE FROM sync_engine_operation_steps
-    WHERE mutation_id IN (
+    WHERE sync_engine_operation_steps.mutation_id IN (
       SELECT mutation_id FROM sync_engine_operations WHERE ${settled}
     )
   `);

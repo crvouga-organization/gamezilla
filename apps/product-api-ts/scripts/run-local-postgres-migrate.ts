@@ -27,6 +27,7 @@ export async function runLocalMigrate(
       logger,
       dbScope,
       clock: wallClock,
+      reuseRecentIndexReconcile: true,
       createId: () => crypto.randomUUID(),
     });
   } finally {

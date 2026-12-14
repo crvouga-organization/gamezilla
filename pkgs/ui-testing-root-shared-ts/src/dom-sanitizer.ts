@@ -147,10 +147,7 @@ export function sanitizeDomSnapshot(
   sanitizeAttributes(root, mode, redact);
   redactTextNodes(root, redact);
   const limit = mode === 'screen' ? 400_000 : 200_000;
-  const html =
-    mode === 'screen' && root.tagName !== 'BODY'
-      ? `<body>${root.outerHTML}</body>`
-      : root.outerHTML;
+  const html = root.outerHTML;
   return {
     html: html.slice(0, limit),
     controls: controls.slice(0, 200),

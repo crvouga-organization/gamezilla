@@ -2,15 +2,20 @@ import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { canonicalizeRows, stableJson } from './canonical-dump';
 import { forEachBackendSample } from './for-each-backend';
 import {
   arbRowForTable,
+  boundRowValues,
   type RowValues,
+  renderCount,
   renderCreateTable,
   renderInsert,
   renderSelectAll,
+  renderSoftDelete,
+  renderUpdate,
 } from './program';
-import { ALWAYS_FACTORIES } from './registry';
+import { CONTRACT_FACTORIES } from './registry';
 import {
   arbLogicalSchema,
   type LogicalSchema,
@@ -22,52 +27,97 @@ const arbSchemaWithRows = () =>
   arbLogicalSchema().chain((schema) => {
     const table = present(schema.tables[0], 'schema.tables[0]');
     return fc
-      .tuple(arbRowForTable(table), arbRowForTable(table))
-      .map(([keep, rolled]) => ({ schema, table, keep, rolled }));
+      .uniqueArray(arbRowForTable(table), {
+        minLength: 3,
+        maxLength: 3,
+        selector: (row) => row['id'],
+      })
+      .map(([keep, rolled, update]) => ({
+        schema,
+        table,
+        keep: present(keep, 'initial row'),
+        update: present(update, 'patch'),
+        rolled: present(rolled, 'second row'),
+      }));
   });
 
 type TxnCase = {
   readonly schema: LogicalSchema;
   readonly table: LogicalTable;
   readonly keep: RowValues;
+  readonly update: RowValues;
   readonly rolled: RowValues;
 };
+
+function expected(table: LogicalTable, rows: RowValues[]): string {
+  return stableJson(
+    canonicalizeRows(
+      rows.map((row) => boundRowValues(table, row)),
+      table.columns
+    )
+  );
+}
 
 async function checkRollbackAndCommit({
   schema,
   table,
   keep,
+  update,
   rolled,
 }: TxnCase): Promise<void> {
-  await forEachBackendSample(ALWAYS_FACTORIES, schema, async (backend) => {
+  await forEachBackendSample(CONTRACT_FACTORIES, schema, async (backend) => {
     await backend.client.run(renderCreateTable(backend.dialect, table));
     await backend.client.run(renderInsert(table, keep));
-    try {
-      await backend.client.transaction(async (tx) => {
+    const prepared = backend.client.prepare(renderSelectAll(table));
+    const rollback = new Error('rollback');
+    await expect(
+      backend.client.transaction(async (tx) => {
         await tx.run(renderInsert(table, rolled));
-        throw new Error('rollback');
-      });
-    } catch (err: unknown) {
-      if (!(err instanceof Error) || err.message !== 'rollback') {
-        throw err;
-      }
-    }
-    const afterRollback = await backend.client.query(renderSelectAll(table));
+        throw rollback;
+      })
+    ).rejects.toBe(rollback);
+    const afterRollback = await prepared.query();
     assertWireSafeRows(afterRollback, `${backend.name}:rollback`);
-    expect(afterRollback.length).toBe(1);
-    expect(String(afterRollback[0]?.['id'])).toBe(String(keep['id']));
+    expect(stableJson(canonicalizeRows(afterRollback, table.columns))).toBe(
+      expected(table, [keep])
+    );
 
     await backend.client.transaction(async (tx) => {
       await tx.run(renderInsert(table, rolled));
     });
-    const afterCommit = await backend.client.query(renderSelectAll(table));
+    const afterCommit = await prepared.query();
     assertWireSafeRows(afterCommit, `${backend.name}:commit`);
-    expect(afterCommit.length).toBe(2);
+    const ordered = [keep, rolled].sort((a, b) =>
+      String(a['id']) < String(b['id']) ? -1 : 1
+    );
+    expect(stableJson(canonicalizeRows(afterCommit, table.columns))).toBe(
+      expected(table, ordered)
+    );
+    const { id: _id, ...patch } = update;
+    const deletedAt = '2020-06-01T00:00:00.000Z';
+    await backend.client.run(renderUpdate(table, String(keep['id']), patch));
+    await backend.client.run(
+      renderSoftDelete(table, String(rolled['id']), deletedAt)
+    );
+    const final = await prepared.query();
+    assertWireSafeRows(final, backend.name);
+    const columns = [
+      ...table.columns,
+      { name: 'deleted_at', type: 'timestamp' as const },
+    ];
+    const model = ordered.map((row) => ({
+      ...boundRowValues(table, row === keep ? { ...keep, ...patch } : rolled),
+      deleted_at: row === keep ? null : deletedAt,
+    }));
+    expect(stableJson(canonicalizeRows(final, columns)), backend.name).toBe(
+      stableJson(canonicalizeRows(model, columns))
+    );
+    expect((await backend.client.query(renderCount(table)))[0]?.n).toBe(2);
   });
 }
 
 describe('txn.pbt', () => {
-  test('rollback restores prior dump; commit is visible', async () => {
+  test('prepared reads see rollback, commit, targeted update and soft deletion', async () => {
     await assertProperty(
       'transaction rollback/commit',
       fc.asyncProperty(arbSchemaWithRows(), checkRollbackAndCommit),

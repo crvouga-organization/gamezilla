@@ -1,3 +1,4 @@
+// @io-wall-ok filesystem
 import { parseJunit } from '@libs/harness-ts/junit-cases';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
@@ -73,14 +74,32 @@ export function batchArguments(
   return [...args, ...batch.map((item) => './' + item.directory + '/tests/')];
 }
 
-export function missingTestPackages(
+const testFiles = new Bun.Glob(
+  'tests/**/*.{test,spec}.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'
+);
+
+export function missingTestResults(
   batch: readonly TestPackage[],
-  xml: string
+  xml: string,
+  root: string
 ): string[] {
-  const seen = new Set(
-    parseJunit(xml).map(
-      (item) => slashPath(item.file).replace(/^\.\//, '').split('/tests/')[0]
-    )
-  );
-  return batch.map((item) => item.directory).filter((dir) => !seen.has(dir));
+  const passed = new Set<string>();
+  for (const item of parseJunit(xml)) {
+    if (item.status !== 'passed')
+      throw new Error(
+        'Unexpected ' + item.status + ' test ' + item.file + ' ' + item.name
+      );
+    passed.add(slashPath(item.file).replace(/^\.\//, ''));
+  }
+  const missing: string[] = [];
+  for (const { directory } of batch) {
+    let found = false;
+    for (const file of testFiles.scanSync({ cwd: root + '/' + directory })) {
+      found = true;
+      const path = directory + '/' + slashPath(file);
+      if (!passed.has(path)) missing.push(path);
+    }
+    if (!found) missing.push(directory);
+  }
+  return missing.sort();
 }

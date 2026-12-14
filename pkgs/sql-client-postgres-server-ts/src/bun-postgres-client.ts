@@ -1,6 +1,9 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { postgresTransactionClause } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
-import { bigintToJsonSafe } from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
+import {
+  bigintToJsonSafe,
+  normalizePgInt8Rows,
+} from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
 import { sqlBundledWithSearchPath } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
 import type {
   PreparedStatement,
@@ -49,7 +52,7 @@ async function withBunSearchPathPin<T>(
   });
 }
 
-async function bunQueryRows<T>(
+async function bunQueryRows<T extends Record<string, unknown>>(
   conn: BunSql,
   pgSql: string,
   pgParams: unknown[]
@@ -59,7 +62,7 @@ async function bunQueryRows<T>(
     result,
     'Postgres query must return array of rows; driver contract violation'
   );
-  return result;
+  return normalizePgInt8Rows(result);
 }
 
 async function bunRunStatement(

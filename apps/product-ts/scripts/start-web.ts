@@ -93,6 +93,7 @@ export async function startWeb(args: {
   const env = {
     ...localProcessEnv(process.env),
     LOCALHOST_STACK: '1',
+    NODE_COMPILE_CACHE: join(REPO_ROOT, '.cache/vite-node-compile'),
     VITE_PORT: new URL(args.origin).port,
     VITE_API_URL: args.apiOrigin,
     VITE_LOCAL_PREVIEW_API_ORIGIN: args.apiOrigin,

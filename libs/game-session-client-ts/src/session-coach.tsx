@@ -18,11 +18,14 @@ export function SessionCoach(props: {
   >;
 }): JSX.Element {
   const guidance = () => {
-    if (props.session.play.canAnswerDraw)
-      return t`Accept the draw to end the game, or decline to keep playing.`;
+    if (props.session.mode !== 'vs-bot') return undefined;
     if (props.session.record?.moves.length && props.session.ruleReminder)
       return props.session.ruleReminder;
-    return props.session.goal;
+    return (
+      props.session.goal ||
+      props.session.ruleReminder ||
+      t`Select a move to see it on the board.`
+    );
   };
   return (
     <Show
@@ -37,11 +40,7 @@ export function SessionCoach(props: {
             <Guidance
               purpose="goal"
               message={message()}
-              boardProvidesGoal={
-                props.session.playfield !== undefined &&
-                props.session.playfield !== 'square-grid' &&
-                !props.session.play.canAnswerDraw
-              }
+              boardProvidesGoal={false}
             />
           )}
         </Show>

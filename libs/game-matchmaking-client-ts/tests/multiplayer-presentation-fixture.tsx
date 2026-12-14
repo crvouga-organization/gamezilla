@@ -63,19 +63,27 @@ const unused = (member: string) => (): never => {
   throw new Error(`The matchmaking fixture does not use ${member}`);
 };
 
+const profileTables = new Map<string, Database>();
+
 function profileTable(profiles: Profiles): Database {
+  const entries = Object.entries(profiles).filter(
+    ([, username]) => username !== undefined
+  );
+  const key = JSON.stringify(entries);
+  const built = profileTables.get(key);
+  if (built) return built;
   const db = new Database(':memory:');
   db.run(
     'CREATE TABLE profile (id TEXT PRIMARY KEY, username TEXT, deleted_at TEXT)'
   );
-  for (const [id, username] of Object.entries(profiles)) {
-    if (username === undefined) continue;
+  for (const [id, username] of entries) {
     db.run('INSERT INTO profile (id, username, deleted_at) VALUES (?, ?, ?)', [
       id,
       username ?? '',
       username === null ? DELETED_AT : null,
     ]);
   }
+  profileTables.set(key, db);
   return db;
 }
 
@@ -85,16 +93,11 @@ function profileRows<T extends Record<string, unknown>>(
 ): readonly T[] {
   const [id] = query.values;
   if (typeof id !== 'string') return [];
-  const db = profileTable(profiles);
-  try {
-    return db
-      .query<T, [string]>(
-        'SELECT id, username, deleted_at FROM profile WHERE id = ?'
-      )
-      .all(id);
-  } finally {
-    db.close();
-  }
+  return profileTable(profiles)
+    .query<T, [string]>(
+      'SELECT id, username, deleted_at FROM profile WHERE id = ?'
+    )
+    .all(id);
 }
 
 const engine = (profiles: Profiles): SyncEngine => ({

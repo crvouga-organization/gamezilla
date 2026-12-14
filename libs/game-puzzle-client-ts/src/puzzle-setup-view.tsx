@@ -1,6 +1,10 @@
 import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
 import { puzzleFeedHasNarrowingFilters } from '@libs/game-puzzle-shared-ts/feed-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import {
+  Preparation,
+  PreparationStep,
+} from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
@@ -8,7 +12,6 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
@@ -193,10 +196,15 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
     >
       {props.probe}
       {props.notices}
-      <Activity
-        purpose="task"
-        route="puzzle-setup"
-        title={<Trans>Puzzles</Trans>}
+      <Preparation
+        activity="puzzle"
+        next={
+          <Show when={props.stage !== 'waiting'}>
+            <PreparationStep task="practice">
+              <StartButton setup={props} intent={intent} />
+            </PreparationStep>
+          </Show>
+        }
       >
         <Show
           when={props.stage !== 'waiting'}
@@ -212,11 +220,11 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
         >
           <Section purpose="directory">
             <StatusState setup={props} />
-            <StartButton setup={props} intent={intent} />
+
             <PuzzleFeedSettingsView feed={props.feed} />
           </Section>
         </Show>
-      </Activity>
+      </Preparation>
     </Section>
   );
 }

@@ -25,7 +25,7 @@ test('transaction and prepared rows decode safe bigint strings without changing 
     attempts: number;
     large: string;
     label: string;
-  }>`SELECT attempts, large, label FROM outbox_deliveries`;
+  }>`SELECT attempts, event_id, last_error FROM outbox_deliveries`;
   for (const rows of [
     pgQueryRows(result),
     await client.query(query),

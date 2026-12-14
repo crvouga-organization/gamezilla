@@ -20,6 +20,7 @@ import {
   Status,
   Supplement,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
@@ -136,51 +137,72 @@ function seatOpens(seat: FrameSetupSeat): boolean {
   );
 }
 
+function SeatIdentity(props: {
+  seat: FrameSetupSeat;
+  session: Props;
+}): JSX.Element {
+  const side = () => props.seat.side;
+  return (
+    <Section purpose="seat">
+      <Phrase purpose="participant" testId={`game-session-${side()}-person`}>
+        <FrameHolderName
+          holder={props.seat.holder}
+          plainName={props.seat.plainName}
+          people={props.session.people}
+        />
+      </Phrase>
+      <Section purpose="heading">
+        <SeatTags seat={props.seat} />
+      </Section>
+    </Section>
+  );
+}
 function SeatRow(
-  props: { readonly session: Pick<Props, 'people'> } & {
+  props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
     readonly versus: boolean;
   }
 ): JSX.Element {
+  const [open, setOpen] = createSignal(false);
   const side = () => props.seat.side;
   return (
-    <Entry
-      behavior="read"
-      identity={
-        <FrameHolderAvatar
-          holder={props.seat.holder}
-          plainName={props.seat.plainName}
-          purpose="opponent"
-          setup
-          people={props.session.people}
+    <>
+      <Entry
+        behavior="open"
+        run={seatOpens(props.seat) ? () => setOpen(true) : undefined}
+        identity={
+          <FrameHolderAvatar
+            holder={props.seat.holder}
+            plainName={props.seat.plainName}
+            purpose="opponent"
+            setup
+            people={props.session.people}
+          />
+        }
+        title={<SeatIdentity seat={props.seat} session={props.session} />}
+        description={<SeatFacts seat={props.seat} versus={props.versus} />}
+        value={<SeatState seat={props.seat} />}
+        valueKind="pending"
+        dataSet={{
+          testid: seatOpens(props.seat)
+            ? `game-session-${side()}-choices`
+            : `game-session-${side()}`,
+        }}
+      />
+      <Surface
+        purpose="setup"
+        visible={open() && seatOpens(props.seat)}
+        closeDataSet={{ testid: 'game-session-seat-close' }}
+        title={props.seat.sideLabel}
+        onClose={() => setOpen(false)}
+      >
+        <FrameSeatSection
+          session={props.session}
+          seat={props.seat}
+          onClose={() => setOpen(false)}
         />
-      }
-      title={
-        <Section purpose="seat">
-          <Phrase
-            purpose="participant"
-            testId={`game-session-${side()}-person`}
-          >
-            <FrameHolderName
-              holder={props.seat.holder}
-              plainName={props.seat.plainName}
-              people={props.session.people}
-            />
-          </Phrase>
-          <Section purpose="heading">
-            <SeatTags seat={props.seat} />
-          </Section>
-        </Section>
-      }
-      description={<SeatFacts seat={props.seat} versus={props.versus} />}
-      value={<SeatState seat={props.seat} />}
-      valueKind="pending"
-      dataSet={{
-        testid: seatOpens(props.seat)
-          ? `game-session-${side()}-choices`
-          : `game-session-${side()}`,
-      }}
-    />
+      </Surface>
+    </>
   );
 }
 
@@ -408,9 +430,6 @@ function FriendAgreed(
 ): JSX.Element {
   return (
     <>
-      <For each={props.session.setup.seats.filter(seatOpens)}>
-        {(seat) => <FrameSeatSection session={props.session} seat={seat} />}
-      </For>
       <FrameAgreedSections
         options={props.session.setup.options}
         onChoose={props.session.onChoose}

@@ -8,6 +8,7 @@ import {
   RoomEventWithheld,
 } from '@pkgs/room-root-shared-ts/private-events';
 import type {
+  LogEntry,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
@@ -67,8 +68,18 @@ export async function foldServerDomainState<
   readonly storage: InMemoryRoomStorage;
   readonly topic: string;
 }): Promise<S> {
-  const folding = eraseEventTypes(args.module);
-  const entries = await args.storage.loadEventsAfter(args.topic, 0);
+  return foldLog(
+    args.module,
+    await args.storage.loadEventsAfter(args.topic, 0)
+  );
+}
+
+export function foldLog<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(module: RoomModule<S, C, E, string>, entries: readonly LogEntry[]): S {
+  const folding = eraseEventTypes(module);
   let state = folding.initial();
   for (const e of entries) {
     state = folding.reduce(state, e.event);
@@ -255,7 +266,12 @@ export async function checkRoomConverged<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
->(ctx: ConvergeCtx<S, C, E>): Promise<boolean> {
+>(
+  ctx: Pick<
+    ConvergeCtx<S, C, E>,
+    'module' | 'storage' | 'topic' | 'getServer' | 'clients'
+  >
+): Promise<boolean> {
   const serverHash = await serverDomainHash({
     module: ctx.module,
     storage: ctx.storage,

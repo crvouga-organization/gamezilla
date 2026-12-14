@@ -14,14 +14,18 @@ export type Captured = {
 export function runTool(
   command: string,
   args: readonly string[],
-  options: { readonly cwd: string; readonly env?: NodeJS.ProcessEnv }
+  options: {
+    readonly cwd: string;
+    readonly env?: NodeJS.ProcessEnv;
+    readonly timeoutMs?: number;
+  }
 ): Captured {
   const result = spawnSync(command, [...args], {
     cwd: options.cwd,
     env: options.env ?? process.env,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
-    timeout: RUN_TIMEOUT_MS,
+    timeout: options.timeoutMs ?? RUN_TIMEOUT_MS,
     killSignal: 'SIGKILL',
     maxBuffer: 64 * 1024 * 1024,
   });

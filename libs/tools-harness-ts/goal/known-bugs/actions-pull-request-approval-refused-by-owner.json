@@ -1,0 +1,4 @@
+{
+  "summary": "Infra failed on main with PUT actions/permissions/workflow: 409. The repository policy declared can_approve_pull_request_reviews = true, which the owning organization refuses to enable, so every apply stopped at the repository policy and skipped the production foundation. No workflow holds pull-requests: write, so the policy now declares the setting false.",
+  "regressionTest": "libs/infra-server-ts/tests/repository-policy.test.ts"
+}

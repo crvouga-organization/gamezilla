@@ -6,6 +6,13 @@ export const mySpaceUsers = defineQuery({
   async run(ctx) {
     const actor = ctx.env.actorId;
     const rows = await ctx.db.query(sql`
+      WITH mine AS (
+        SELECT s.id AS space_id FROM spaces AS s WHERE s.host_member_id = ${actor}
+        UNION
+        SELECT s.id AS space_id FROM spaces AS s WHERE s.host_account_id = ${actor}
+        UNION
+        SELECT member.space_id FROM spaces_users AS member WHERE member.user_id = ${actor}
+      )
       SELECT
         su.id,
         su.space_id,
@@ -15,13 +22,7 @@ export const mySpaceUsers = defineQuery({
         su.joined,
         su.participation_revision,
         su.deleted_at
-      FROM (
-        SELECT id AS space_id FROM spaces WHERE host_member_id = ${actor}
-        UNION
-        SELECT id AS space_id FROM spaces WHERE host_account_id = ${actor}
-        UNION
-        SELECT space_id FROM spaces_users WHERE user_id = ${actor}
-      ) AS mine
+      FROM mine
       JOIN spaces_users AS su ON su.space_id = mine.space_id
       ORDER BY su.id
 `);

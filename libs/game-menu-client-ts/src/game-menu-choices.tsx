@@ -1,4 +1,3 @@
-import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { FindOpponentOffer } from '@libs/game-matchmaking-client-ts/find-opponent-offer';
 import MultiplayerScreen from '@libs/game-matchmaking-client-ts/multiplayer-screen';
 import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places';
@@ -52,28 +51,17 @@ function historyHub(game: GameClient, offers: Offers): boolean {
 export function sharedScreens(
   game: GameClient,
   offers: Offers,
-  navigation: VisitedGameScreen
+  navigation: VisitedGameScreen,
+  takePuzzleStart: () => boolean = () => false
 ): readonly SharedScreen[] {
   const back = navigation.showChoices;
-  const Cooperative = game.cooperative;
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
   return [
     ...playScreens(game, offers, navigation),
-    ...(Cooperative
-      ? [
-          {
-            screen: SHARED_GAME_SCREEN.cooperative,
-            Screen: () => {
-              const id = useMyId();
-              return <Cooperative identity={id()} />;
-            },
-          },
-        ]
-      : []),
     ...contentSharedScreens(game, offers, navigation),
     ...(game.puzzles === undefined
       ? []
-      : puzzleScreens(historyHub(game, offers), toHub)),
+      : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
     ...historyScreens(game, offers, navigation),
     ...settingsScreen(game, back),
     ...classroomScreen(game, navigation),
@@ -106,7 +94,7 @@ function playScreens(
   const back = navigation.showChoices;
   const id = game.shared.id;
   const history = offers('history')
-    ? () => navigation.showHistory(gameHistoryScreen(historyHub(game, offers)))
+    ? () => navigation.showOwn(gameHistoryScreen(historyHub(game, offers)))
     : undefined;
   return [
     ...(offers('matchmaking') ? [matchmakingScreen(game, navigation)] : []),
@@ -282,9 +270,16 @@ function settingsScreen(
   ];
 }
 
-function puzzleScreens(hub: boolean, toHub: () => void): SharedScreen[] {
+function puzzleScreens(
+  hub: boolean,
+  toHub: () => void,
+  takeStart: () => boolean
+): SharedScreen[] {
   return [
-    { screen: SHARED_GAME_SCREEN.puzzlesHome, Screen: PuzzlePlayScreen },
+    {
+      screen: SHARED_GAME_SCREEN.puzzlesHome,
+      Screen: () => <PuzzlePlayScreen takeStart={takeStart} />,
+    },
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
       Screen: () =>
@@ -406,15 +401,6 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
             caption: () => <Trans>Make your own puzzles and packs</Trans>,
           },
         ]),
-    ...(game.cooperative
-      ? [
-          {
-            screen: SHARED_GAME_SCREEN.cooperative,
-            title: () => <Trans>Play together</Trans>,
-            caption: () => <Trans>Solve co-op puzzles in this space</Trans>,
-          },
-        ]
-      : []),
     ...(game.puzzles === undefined
       ? []
       : [

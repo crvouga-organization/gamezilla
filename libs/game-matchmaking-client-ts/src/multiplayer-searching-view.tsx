@@ -1,7 +1,5 @@
-import {
-  PlayConditions,
-  PreparationStep,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import type { JSX } from '@solidjs/web';
 import {
   MultiplayerLobbyPlace,

@@ -36,6 +36,11 @@
     border-radius: 0;
     border-inline: 0;
   }
+  .root [data-component="GameDisclosureTrigger"] {
+    width: calc(100% - var(--ui-space-2));
+    margin-inline: var(--ui-space-1);
+    padding-inline: var(--ui-space-1);
+  }
 }
 .seat {
   display: flex;

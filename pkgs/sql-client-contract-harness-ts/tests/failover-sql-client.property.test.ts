@@ -77,27 +77,29 @@ async function applyOp(client: SqlClient, op: Op): Promise<unknown> {
   switch (op.kind) {
     case 'set':
       await client.run(
-        sql`INSERT INTO kv (k, v) VALUES (${op.k}, ${op.v}) ON CONFLICT (k) DO UPDATE SET v = excluded.v`
+        sql`INSERT INTO client_kv (k, v) VALUES (${op.k}, ${op.v}) ON CONFLICT (k) DO UPDATE SET v = excluded.v`
       );
       return null;
     case 'insertNew':
-      await client.run(sql`INSERT INTO kv (k, v) VALUES (${op.k}, ${op.v})`);
+      await client.run(
+        sql`INSERT INTO client_kv (k, v) VALUES (${op.k}, ${op.v})`
+      );
       return null;
     case 'get': {
       const rows = await client.query(
-        sql<{ v: string }>`SELECT v FROM kv WHERE k = ${op.k}`
+        sql<{ v: string }>`SELECT v FROM client_kv WHERE k = ${op.k}`
       );
       return rows[0]?.v ?? null;
     }
     case 'all':
       return client.query(
-        sql<{ k: string; v: string }>`SELECT k, v FROM kv ORDER BY k`
+        sql<{ k: string; v: string }>`SELECT k, v FROM client_kv ORDER BY k`
       );
     case 'tx':
       return client.transaction(async (tx) => {
         for (const entry of op.entries) {
           await tx.run(
-            sql`INSERT INTO kv (k, v) VALUES (${entry.k}, ${entry.v}) ON CONFLICT (k) DO UPDATE SET v = excluded.v`
+            sql`INSERT INTO client_kv (k, v) VALUES (${entry.k}, ${entry.v}) ON CONFLICT (k) DO UPDATE SET v = excluded.v`
           );
         }
         if (op.refuse) throw REFUSAL;
@@ -168,7 +170,7 @@ async function openBare(): Promise<SqlClient> {
 }
 
 async function createKv(client: SqlClient): Promise<void> {
-  await client.run(sql`CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)`);
+  await client.run(sql`CREATE TABLE client_kv (k TEXT PRIMARY KEY, v TEXT)`);
 }
 
 function faultyMockingbird(): FaultInjectingSqlClient {
@@ -243,7 +245,7 @@ async function replayScenario(scenario: Scenario): Promise<void> {
   expect(run.counts.failovers).toBe(failoverCount);
   expect(run.counts.fallbacks).toBe(failoverCount);
   const finalRows = await run.client.query(
-    sql<{ k: string; v: string }>`SELECT k, v FROM kv ORDER BY k`
+    sql<{ k: string; v: string }>`SELECT k, v FROM client_kv ORDER BY k`
   );
   expect(finalRows).toEqual(sortedRows(model.store));
 

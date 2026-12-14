@@ -130,6 +130,10 @@ export function readDomInventory(document: Document): Inventory {
   };
 }
 
+export function readDomErrors(document: Document): readonly string[] {
+  return errorsOf(document, visibilityOf(document));
+}
+
 const INVENTORY_HELPERS = [
   ancestry,
   hidesOwn,

@@ -20,7 +20,10 @@ export type CommittedMutationListener = (
   batch: CommittedMutations
 ) => Promise<void>;
 
+export type SettleCommitted = (followOn: () => Promise<void>) => Promise<void>;
+
 export type MutationLifecycle = {
+  readonly settleCommitted?: SettleCommitted;
   readonly wrapMutationTx?: MutationTxWrapper;
   readonly onCommittedMutations?: CommittedMutationListener;
 };

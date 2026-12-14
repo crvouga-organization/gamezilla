@@ -1,47 +1,21 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok process
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { TlcRun } from '@pkgs/sync-engine-harness-ts/formal-tools';
-import { runTlcPool } from '@pkgs/sync-engine-harness-ts/formal-tools';
-import { z } from 'zod';
-
-const NightlyCheckSchema = z.object({
-  id: z.string(),
-  config: z.string(),
-  expect: z.enum(['pass', 'violation']),
-  violationMessage: z.string().optional(),
-});
-
-const NightlyManifestSchema = z.object({
-  nightly: z.array(NightlyCheckSchema),
-});
-
-type NightlyCheck = z.output<typeof NightlyCheckSchema>;
+import {
+  readTlcManifest,
+  runTlcPool,
+  tlcPassed,
+} from '@pkgs/sync-engine-harness-ts/formal-tools';
 
 const NIGHTLY_LIMITS = { heapMb: 3072, timeoutMs: 25 * 60_000 };
 
-function nightlyPassed(check: NightlyCheck, run: TlcRun | undefined): boolean {
-  if (run === undefined) return false;
-  if (check.expect === 'pass') return run.exitCode === 0;
-  return (
-    run.exitCode !== 0 && run.output.includes(check.violationMessage ?? '')
-  );
-}
-
 async function runNightlyChecks(): Promise<boolean> {
-  const manifest = NightlyManifestSchema.parse(
-    JSON.parse(
-      readFileSync(
-        join(import.meta.dirname, '../formal/tla/manifest.json'),
-        'utf8'
-      )
-    )
-  );
+  const manifest = readTlcManifest();
   const only = process.argv[2];
   const checks = manifest.nightly.filter(
     (check) => only === undefined || check.id === only
   );
+  if (!checks.length)
+    throw new Error('No nightly TLC check matched ' + String(only));
   const results = await runTlcPool(
     checks.map((check) => check.config),
     NIGHTLY_LIMITS
@@ -53,7 +27,7 @@ async function runNightlyChecks(): Promise<boolean> {
       throw new Error(`no TLC result for nightly check ${check.id}`);
     }
     const run = 'error' in result ? undefined : result;
-    const passed = nightlyPassed(check, run);
+    const passed = run !== undefined && tlcPassed(check, run);
     process.stdout.write(
       `${passed ? 'ok    ' : 'FAILED'} ${check.id} (${check.config}): ${String(run?.distinctStates ?? 'no run')} distinct states\n`
     );

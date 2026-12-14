@@ -37,7 +37,7 @@ export async function pruneBlobs(deps: PruneBlobsDeps): Promise<number> {
           )
       )
     )
-    ORDER BY b.expires_at ASC
+    ORDER BY b.expires_at ASC, b.id ASC
     LIMIT ${PRUNE_BLOB_BATCH}
   `);
   let pruned = 0;

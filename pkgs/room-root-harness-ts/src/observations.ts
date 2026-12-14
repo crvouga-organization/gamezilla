@@ -134,9 +134,7 @@ export async function invariantViolations(s: RoomHarness): Promise<string[]> {
 }
 
 export async function inSync(s: RoomHarness): Promise<boolean> {
-  const h = await serverHash(s);
-  const hashes = clientHash(s);
-  return connected(s).every((id) => hashes[id] === h);
+  return !serverCrashed(s) && s.kit.converged();
 }
 
 export const invariants = defineProperty({

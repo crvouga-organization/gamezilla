@@ -6,11 +6,10 @@ import {
   bootMonitors,
   checkpoint,
   disposeMonitors,
-  observeRead,
   resumeMonitors,
 } from './checkpoint';
+import { initializeSession } from './create-runtime';
 import type { CatalogAction, Read } from './effect';
-import { popMemoFrame, pushMemoFrame } from './memo';
 import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
@@ -61,6 +60,7 @@ async function runCheckpoint<S>(
 ): Promise<void> {
   internal.step += 1;
   const result = await checkpoint({
+    observe: internal.system.observe,
     actionName,
     applyArgs,
     act,
@@ -76,9 +76,15 @@ async function runCheckpoint<S>(
 }
 
 function boundedPollCount(durationMs: number, stepMs: number): number {
-  if (!(stepMs > 0) || !Number.isFinite(durationMs)) {
+  if (
+    !(stepMs > 0) ||
+    !Number.isFinite(stepMs) ||
+    !Number.isFinite(durationMs) ||
+    durationMs < 0 ||
+    !Number.isSafeInteger(2 * Math.ceil(durationMs / stepMs) + 2)
+  ) {
     throw new RangeError(
-      `poll needs a positive stepMs and a finite duration; got stepMs ${String(stepMs)} and duration ${String(durationMs)}`
+      `poll needs a positive stepMs and a bounded nonnegative duration; got stepMs ${String(stepMs)} and duration ${String(durationMs)}`
     );
   }
   return Math.max(0, Math.ceil(durationMs / stepMs));
@@ -163,13 +169,8 @@ async function applyAction<S>(
   applyArgs: readonly unknown[]
 ): Promise<void> {
   const resolved = resolveApplyArgs(action, applyArgs);
-  pushMemoFrame();
-  let enabled: boolean;
-  try {
-    enabled = await action.enabled(internal.surface);
-  } finally {
-    popMemoFrame();
-  }
+  const enabled = await action.enabled(internal.surface);
+
   if (!enabled) throw new ActionNotEnabled(action.name);
 
   await runCheckpoint(internal, action.name, resolved, (surf, ...a) =>
@@ -197,6 +198,7 @@ async function disposeRun<S>(
 }
 
 type RunParts<S> = {
+  readonly seed: OpenRunRequest['seed'];
   readonly surface: S;
   readonly session: Session;
   readonly system: System<S, unknown>;
@@ -208,6 +210,7 @@ type RunParts<S> = {
 
 function createRunInternal<S>(parts: RunParts<S>): RunInternal<S> {
   return {
+    seed: parts.seed,
     surface: parts.surface,
     session: parts.session,
     system: parts.system,
@@ -232,12 +235,7 @@ function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
   const s: Run<S> = {
     apply: (action, ...applyArgs) => applyAction(internal, action, applyArgs),
     async read(readFn, ...readArgs) {
-      pushMemoFrame();
-      try {
-        return await observeRead(readFn, internal.surface, readArgs);
-      } finally {
-        popMemoFrame();
-      }
+      return readFn(internal.surface, ...readArgs);
     },
     async assert(p) {
       await assertProperty(p, internal.surface, internal.step);
@@ -271,28 +269,24 @@ export async function openRun<S>(
 ): Promise<RunHandle<S>> {
   const resolved = await resolveRuntime(system, request.runtime);
   const session = await resolved.runtime.open(request.seed);
-  const systemArgs = mergeArgs(system.args, request.args);
-  const surface: S = await system.create(session, systemArgs);
+  return initializeSession(session, async () => {
+    const systemArgs = mergeArgs(system.args, request.args);
+    const surface: S = await system.create(session, systemArgs);
 
-  const registry = getSystemRegistry(system);
-  pushMemoFrame();
-  let monitors: MonitorState<S>[];
-  try {
-    monitors = await bootMonitors(registry.properties, surface);
+    const registry = getSystemRegistry(system);
+    const monitors = await bootMonitors(registry.properties, surface);
     const v0 = await resumeMonitors(monitors, surface, 0);
     if (v0.length > 0) throw present(v0[0], 'v0[0]');
-  } finally {
-    popMemoFrame();
-  }
-
-  return buildRun({
-    surface,
-    session,
-    system,
-    systemArgs,
-    runtimeName: resolved.name,
-    monitors,
-    actionRng: session.ports.rng.fork('actions'),
+    return buildRun({
+      seed: request.seed,
+      surface,
+      session,
+      system,
+      systemArgs,
+      runtimeName: resolved.name,
+      monitors,
+      actionRng: session.ports.rng.fork('actions'),
+    });
   });
 }
 

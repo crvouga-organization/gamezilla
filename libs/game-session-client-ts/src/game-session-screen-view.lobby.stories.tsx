@@ -332,7 +332,10 @@ export const LongContent: Story = {
 /** A seat's choices sit on the lobby itself, inviting a person among them. */
 export const OpenSeat: Story = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByTestId('game-session-black-choices')
+    );
     await expect(
       (await canvas.findAllByTestId('game-session-black-invitable'))[0]
     ).toBeVisible();

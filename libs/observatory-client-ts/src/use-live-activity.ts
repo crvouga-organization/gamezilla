@@ -45,13 +45,13 @@ export function useLiveActivity(): Accessor<LiveHeartbeat | null> {
   const gameName = useGameName();
   const { rows: searchingRows, isLoading: searchingLoading } = createQuery(
     () => sql<ControlRow>`SELECT time_control FROM chess_opponent_searches
-      WHERE owner_id = ${myId()} AND standing = ${'waiting'} AND deleted_at IS NULL LIMIT 1`
+      WHERE owner_id = ${myId()} AND standing = ${'waiting'} AND deleted_at IS NULL ORDER BY id ASC LIMIT 1`
   );
   const { rows: playingRows, isLoading: playingLoading } = createQuery(
     () => sql<ControlRow>`SELECT g.time_control FROM chess_multiplayer_games AS g
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       WHERE p.owner_id = ${myId()} AND p.deleted_at IS NULL AND g.deleted_at IS NULL
-        AND g.outcome = ${'ongoing'} LIMIT 1`
+        AND g.outcome = ${'ongoing'} ORDER BY g.id ASC, p.id ASC LIMIT 1`
   );
   return createMemo(
     () => {

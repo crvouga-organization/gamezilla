@@ -50,6 +50,15 @@ export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
   return evaluateOpeningStages(document, startupTimers);
 }
 
+export function evaluateStagedModulesOnWall(name: string): Promise<void> {
+  return evaluateOpeningStages(
+    document,
+    startupTimers,
+    undefined,
+    `staged:${name}`
+  ).catch(() => undefined);
+}
+
 export function refreshStartupModulesOnWall(document: Document): Promise<void> {
   return refreshStartupModulesFromOrigin(document, startupTimers);
 }

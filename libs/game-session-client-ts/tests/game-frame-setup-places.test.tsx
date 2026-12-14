@@ -72,7 +72,7 @@ function theLobbyPart2(): void {
 }
 
 function theLobbyPart3(): void {
-  test('a seat the viewer may change shows its choices on the lobby; one they may not only reads', () => {
+  test('a seat the viewer may change opens its choices from the lobby; one they may not only reads', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -90,6 +90,8 @@ function theLobbyPart3(): void {
     expect(shown('game-session-white-choices')).toBe(false);
     expect(screen.getByTestId('game-session-white').tagName).not.toBe('BUTTON');
     expect(shown('game-session-white-take')).toBe(false);
+    expect(shown('game-session-black-take')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
     expect(shown('game-session-black-take')).toBe(true);
   });
 }
@@ -120,7 +122,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('what is agreed sits on the lobby itself; only the private setup opens a sheet', () => {
+  test('the settings and the private setup each open from the lobby', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -146,8 +148,11 @@ function theLobbyPart5(): void {
         }),
       })
     );
+    expect(shown('game-session-setup-options')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-options'));
     expect(shown('game-session-setup-options')).toBe(true);
     expect(shown('game-session-minutes')).toBe(true);
+    fireEvent.click(screen.getByTestId('game-session-options-close'));
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
       'Your private setup is incomplete.'
     );
@@ -178,6 +183,7 @@ function theLobbyPart6(): void {
         }),
       })
     );
+    fireEvent.click(screen.getByTestId('game-session-options'));
     const minutes = present(
       screen
         .getByTestId('game-session-minutes')
@@ -311,6 +317,7 @@ function aSeatPart1(): void {
   // regression: setup-change-player-vague
   test('names every choice the host has, the holder it has marked', () => {
     mountFrame(() => setupProps());
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
     const text = (id: string) => screen.getByTestId(id).textContent ?? '';
     expect(screen.queryByTestId('game-session-black-bot')).toBeNull();
     expect(screen.queryByTestId('custom-black-difficulty-medium')).toBeNull();
@@ -336,6 +343,7 @@ function aSeatPart2(): void {
         },
       })
     );
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     expect(chosen).toEqual([{ operation: 'open', side: 'black' }]);
     expect(screen.getByTestId('game-session-black-take')).toBeDisabled();
@@ -344,7 +352,7 @@ function aSeatPart2(): void {
     accept();
     await Promise.resolve();
     await Promise.resolve();
-    expect(screen.getByTestId('game-session-black-take')).not.toBeDisabled();
+    expect(screen.queryByTestId('game-session-black-take')).toBeNull();
   });
 }
 
@@ -356,6 +364,7 @@ function aSeatPart3(): void {
         onChoose: () => Promise.reject(new Error('refused')),
       })
     );
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
     fireEvent.click(screen.getByTestId('game-session-black-open'));
     await Promise.resolve();
     await Promise.resolve();
@@ -376,6 +385,7 @@ function aSeatPart4(): void {
         },
       })
     );
+    fireEvent.click(screen.getByTestId('game-session-black-choices'));
     expect(screen.getByTestId('game-session-black-seated')).toBeDisabled();
     fireEvent.click(screen.getByTestId('game-session-black-invitable'));
     expect(chosen).toEqual([

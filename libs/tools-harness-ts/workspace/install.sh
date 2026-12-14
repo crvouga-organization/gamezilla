@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 WORKSPACE_INSTALL_STAMP="node_modules/.workspace-install-fingerprint"
 
+WORKSPACE_RUNTIME_MARKER="node_modules/.workspace-runtime-only"
+
+workspace_needs_full_generation() {
+  [ "${WORKSPACE_RUNTIME_INSTALL:-0}" != 1 ] && [ -f "$WORKSPACE_RUNTIME_MARKER" ]
+}
+
 workspace_install_fingerprint() {
   local manifests
   manifests="$(
     shopt -s nullglob
-    set -- package.json apps/*/package.json libs/*/package.json pkgs/*/package.json
+    set -- package.json apps/*/package.json libs/*/package.json pkgs/*/package.json patches/*.patch
     [ "$#" -gt 0 ] && printf '%s\n' "$@" | LC_ALL=C sort || true
   )"
   {
@@ -23,14 +29,26 @@ workspace_install_is_current() {
     [ "$(cat "$WORKSPACE_INSTALL_STAMP")" = "$(workspace_install_fingerprint)" ]
 }
 
+workspace_bun_install() {
+  local flags=(--frozen-lockfile)
+  [ "${WORKSPACE_RUNTIME_INSTALL:-0}" != 1 ] || flags+=(--ignore-scripts)
+  TURBO_UI=false bun install "${flags[@]}" 2>&1 | tee "$1" >>"${WORKSPACE_LAUNCH_LOG:-/dev/null}"
+}
+
 workspace_install_locked() {
-  workspace_install_is_current && return 0
+  if workspace_install_is_current; then
+    workspace_needs_full_generation || return 0
+    TURBO_UI=false bun run ffmpeg:install || return 1
+    TURBO_UI=false bun run generate || return 1
+    rm -f "$WORKSPACE_RUNTIME_MARKER"
+    return 0
+  fi
   local log backup dir
   rm -f "$WORKSPACE_INSTALL_STAMP"
   mkdir -p .cache || return 1
   log="$(mktemp .cache/workspace-install.XXXXXX)" || return 1
   echo "==> bun install --frozen-lockfile"
-  if ! TURBO_UI=false bun install --frozen-lockfile 2>&1 | tee "$log" >>"${WORKSPACE_LAUNCH_LOG:-/dev/null}"; then
+  if ! workspace_bun_install "$log"; then
     if ! grep -Eq '^EEXIST: (File exists: failed to (symlink dependencies|link package)|failed to link binaries)' "$log"; then
       if [ -z "${WORKSPACE_LAUNCH_LOG:-}" ]; then cat "$log" >&2; fi
       rm -f "$log"
@@ -51,7 +69,7 @@ workspace_install_locked() {
       mkdir -p "$backup/$(dirname "$dir")" || return 1
       mv "$dir" "$backup/$dir" || return 1
     done
-    if ! TURBO_UI=false bun install --frozen-lockfile 2>&1 | tee "$log" >>"${WORKSPACE_LAUNCH_LOG:-/dev/null}"; then
+    if ! workspace_bun_install "$log"; then
       if [ -z "${WORKSPACE_LAUNCH_LOG:-}" ]; then cat "$log" >&2; fi
       echo "!!! previous dependency links saved in $backup" >&2
       return 1
@@ -60,6 +78,12 @@ workspace_install_locked() {
   fi
   rm -f "$log"
   mkdir -p "$(dirname "$WORKSPACE_INSTALL_STAMP")"
+  if [ "${WORKSPACE_RUNTIME_INSTALL:-0}" = 1 ]; then
+    TURBO_UI=false bun run generate:runtime || return 1
+    touch "$WORKSPACE_RUNTIME_MARKER"
+  else
+    rm -f "$WORKSPACE_RUNTIME_MARKER"
+  fi
   workspace_install_fingerprint >"$WORKSPACE_INSTALL_STAMP"
 }
 
@@ -99,7 +123,7 @@ workspace_now_ms() {
 }
 
 workspace_prepare_launch() {
-  export WORKSPACE_INSTALL_MS="${WORKSPACE_INSTALL_MS:-0}"
+  export WORKSPACE_INSTALL_MS=0
   if ! workspace_install_is_current || ! workspace_activate_tools quiet; then
     local install_start_ms install_end_ms
     install_start_ms="$(workspace_now_ms)"

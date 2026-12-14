@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createLiveReport } from '@libs/observatory-client-ts/live-report-client';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { sanitizeDomSnapshot } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
+import { captureScreen } from '@pkgs/ui-devtools-client-ts/observation';
 
 function screenOf(document: Document) {
   document.body.innerHTML = `
@@ -32,7 +32,7 @@ async function capturedFrame(root: Element, secrets: readonly string[]) {
       return Response.json({ kept: true });
     },
     headers: () => ({ 'content-type': 'application/json' }),
-    screen: () => sanitizeDomSnapshot(root, secrets, 'screen').html,
+    screen: () => captureScreen(root, secrets),
   });
   expect(await report.frame(1_000)).toBe(true);
   return frameBody(sent[0]);

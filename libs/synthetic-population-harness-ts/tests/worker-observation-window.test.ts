@@ -20,7 +20,7 @@ test('the worker endpoints record every five-second beat through fifteen minutes
             const [latest] = await s.harness.serverSql.sqlClient.query(
               sql<{
                 at: string | Date;
-              }>`SELECT MAX(heartbeat_at) AS at FROM population_workers WHERE deleted_at IS NULL`
+              }>`SELECT MAX(heartbeat_at) AS "at" FROM population_workers WHERE deleted_at IS NULL`
             );
             expect(new Date(present(latest, 'latest').at).getTime()).toBe(now);
           }

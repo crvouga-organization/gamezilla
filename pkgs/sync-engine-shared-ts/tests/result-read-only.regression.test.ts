@@ -33,7 +33,7 @@ test('an application mutation cannot write an authoritative query-result snapsho
   const writes = [
     sql`INSERT INTO sync_engine_query_snapshots (id, scope_hash, value) VALUES (${'s'}, ${'s'}, ${'{"won":99}'})`,
     sql`UPDATE sync_engine_query_snapshots SET value = ${'{"won":99}'} WHERE scope_hash = ${'s'}`,
-    sql`DELETE FROM sync_engine_query_snapshots WHERE scope_hash = ${'s'}`,
+    sql`DELETE FROM sync_engine_query_snapshots WHERE sync_engine_query_snapshots.scope_hash = ${'s'}`,
   ];
   for (const write of writes) {
     await expect(db.tx.run(write)).rejects.toThrow();

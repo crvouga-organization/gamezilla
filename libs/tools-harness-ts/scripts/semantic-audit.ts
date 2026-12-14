@@ -8,7 +8,9 @@ import {
   forbiddenFixtureAccess,
   inspectSemanticSource,
   isViolation,
+  semanticFindings,
   sourcePackage,
+  toolScript,
   UI_ASSET,
 } from './semantic-boundary';
 
@@ -16,7 +18,8 @@ type Scope = 'production' | 'fixtures' | 'examples' | 'support';
 
 function selected(path: string, scope: Scope) {
   if (scope === 'fixtures') return fixtureSource(path);
-  if (scope === 'production') return applicationSource(path);
+  if (scope === 'production')
+    return applicationSource(path) || toolScript(path);
   const pkg = path.split('/').slice(0, 2).join('/');
   if (
     DESIGN_SYSTEM_PACKAGES.has(pkg) ||
@@ -34,7 +37,9 @@ export function semanticAudit(scope: Scope = 'production', inventory = false) {
   const paths = listFiles([]);
   if (!paths) throw new Error('Cannot enumerate workspace source');
   const files = paths.filter((path) => selected(path, scope)).sort();
-  const observations = readSources('.', files).flatMap(inspectSemanticSource);
+  const observations = readSources('.', files).flatMap(
+    scope === 'production' ? semanticFindings : inspectSemanticSource
+  );
   const issues = observations.filter(
     scope === 'fixtures' ? forbiddenFixtureAccess : isViolation
   );

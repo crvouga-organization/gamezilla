@@ -93,7 +93,7 @@ test('wide: the game heads its menu and all destinations are peers', () => {
   expect(view.getByRole('heading', { level: 1 }).textContent).toBe(
     'Connect Four'
   );
-  expect(view.queryByText('Drop discs and line up four')).toBeNull();
+  expect(view.getAllByText('Drop discs and line up four')).toHaveLength(1);
   const play = view.getByTestId('choice-play');
   expect(play.getAttribute('data-emphasis')).toBeNull();
   expect(play.getAttribute('data-component')).toBe('GameMenuChoice');
@@ -126,8 +126,8 @@ test('wide: history has the same card style as play', () => {
   expect(tile).toContain('background: var(--ui-color-surface);');
   expect(tile).toContain('solid var(--ui-color-border);');
   expect(tile).toContain('border-radius: var(--ui-radius-control);');
-  expect(tile).toContain('padding: var(--ui-space-3) var(--ui-space-6);');
-  expect(tile).toContain('min-height: 64px;');
+  expect(tile).toContain('padding: var(--ui-space-2) var(--ui-space-4);');
+  expect(tile).toContain('min-height: 3.5rem;');
   expect(CSS).not.toContain('[data-emphasis');
   view.unmount();
 });
@@ -168,7 +168,7 @@ test('phone: the same choices in equal rows', () => {
   expect(view.getByTestId('choice-play').getAttribute('data-component')).toBe(
     'GameMenuChoice'
   );
-  expect(view.queryByText('Drop discs and line up four')).toBeNull();
+  expect(view.getAllByText('Drop discs and line up four')).toHaveLength(1);
   view.unmount();
 });
 
@@ -193,7 +193,7 @@ test('every destination has equal emphasis, on every size', () => {
     for (const id of ['choice-play', 'choice-find', 'choice-history']) {
       const artwork = view.getByTestId(id).firstElementChild;
       expect(artwork?.tagName).toBe('IMG');
-      expect(artwork).toHaveAttribute('width', '48');
+      expect(artwork).toHaveAttribute('width', '32');
       expect(artwork).toHaveAttribute('alt', '');
     }
     view.unmount();

@@ -160,10 +160,9 @@ async function raisePushApplied(
 
   const inserted = await db.run(sql`
     INSERT INTO sync_engine_push_applied (
-      rowid, id, topic, last_push_seq, created_at, updated_at, deleted_at
+      id, topic, last_push_seq, created_at, updated_at, deleted_at
     )
     VALUES (
-      (SELECT COALESCE(MAX(rowid), 0) + 1 FROM sync_engine_push_applied),
       ${id},
       ${topic},
       ${pushSeq},

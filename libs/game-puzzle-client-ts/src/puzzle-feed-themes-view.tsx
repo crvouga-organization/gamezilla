@@ -1,9 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
+import { PuzzleThemes } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Subset } from '@pkgs/ui-semantic-client-ts/semantic-selection';
@@ -40,16 +39,6 @@ function mergeChosen(
   const hidden = args.chosen.filter((theme) => !args.shown.includes(theme));
   const next = new Set([...hidden, ...args.shownChosen]);
   return themes.choices.filter((theme) => next.has(theme));
-}
-
-function ChosenCount(props: { readonly count: number }): JSX.Element {
-  return (
-    <Narrative purpose="metadata">
-      <Show when={props.count > 0} fallback={<Trans>Any theme</Trans>}>
-        <Trans>{props.count} chosen</Trans>
-      </Show>
-    </Narrative>
-  );
 }
 
 function ThemeOptions(props: {
@@ -107,7 +96,7 @@ export function PuzzleFeedThemesView(props: {
       themes().choices.includes(theme)
     );
   return (
-    <Collection scope="topic" title={<Trans>Themes</Trans>}>
+    <PuzzleThemes selected={chosen().length}>
       <Section purpose="topics">
         <Field
           meaning="search"
@@ -117,7 +106,7 @@ export function PuzzleFeedThemesView(props: {
           accessibleName={t`Search themes…`}
           dataSet={{ testid: Handles.chessPuzzleFeedThemeSearch }}
         />
-        <ChosenCount count={chosen().length} />
+
         <ThemeOptions
           feed={props.feed}
           themes={themes}
@@ -125,6 +114,6 @@ export function PuzzleFeedThemesView(props: {
           chosen={chosen}
         />
       </Section>
-    </Collection>
+    </PuzzleThemes>
   );
 }

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./documents": "./src/documents.ts",
     "./identity-sample": "./src/identity-sample.ts",
     "./testing/snapshot": "./src/snapshot.ts"
   },

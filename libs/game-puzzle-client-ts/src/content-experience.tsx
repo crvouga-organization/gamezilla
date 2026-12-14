@@ -1,3 +1,4 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   CONTENT_PLACES,
   type ContentSection,
@@ -15,10 +16,12 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
@@ -27,7 +30,14 @@ import { useConfirmNavigation } from '@pkgs/ui-semantic-client-ts/semantic-actio
 import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
@@ -38,12 +48,17 @@ import {
   contentSubscriptionPlan,
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
+import type { RoomPuzzlePack } from './puzzle-content-client';
 import { useContentAttempts } from './use-content-attempts';
 import { useContentLibrary } from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
 
-function ContentScreen(props: { subject: ContentSubject }): JSX.Element {
+function ContentScreen(props: {
+  subject: ContentSubject;
+  room: RoomPuzzlePack | undefined;
+  onRoom: () => void;
+}): JSX.Element {
   const builder = () =>
     props.subject.kind === 'builder' ? props.subject : null;
   const edition = () =>
@@ -51,7 +66,11 @@ function ContentScreen(props: { subject: ContentSubject }): JSX.Element {
   const attempt = () =>
     props.subject.kind === 'attempt' ? props.subject : null;
   return (
-    <Switch fallback={<ContentLibraryScreen />}>
+    <Switch
+      fallback={
+        <ContentLibraryScreen room={props.room} onRoom={props.onRoom} />
+      }
+    >
       <Match when={builder()?.documentId} keyed>
         {(id) => <ContentAuthorScreen documentId={id} />}
       </Match>
@@ -226,6 +245,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     subject: nav.subject,
   });
   const game = contentGameValue(props, nav);
+  const { room, current, openRoom, back } = useRoomNavigation(props, nav);
   return (
     <ContentGameProvider value={game}>
       <ContentLibraryProvider
@@ -239,19 +259,65 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
       >
         <ContentPlaceProvider value={{ place: nav.place, open: nav.openPlace }}>
           <ContentBack
-            onPress={nav.back}
-            atLibrary={nav.subject().kind === 'library'}
+            onPress={back}
+            atLibrary={!current() && nav.subject().kind === 'library'}
           />
           <ContentConnectionStatus>
             <Show
               when={started() && !content.isLoading() && !play.isLoading()}
               fallback={<Loading scope="page" />}
             >
-              <ContentScreen subject={nav.subject()} />
+              <Show
+                when={current()}
+                keyed
+                fallback={
+                  <ContentScreen
+                    room={room()}
+                    onRoom={openRoom}
+                    subject={nav.subject()}
+                  />
+                }
+              >
+                {(pack) => <RoomPuzzleStage pack={pack} />}
+              </Show>
             </Show>
           </ContentConnectionStatus>
         </ContentPlaceProvider>
       </ContentLibraryProvider>
     </ContentGameProvider>
   );
+}
+
+function useRoomNavigation(
+  props: ContentExperienceProps,
+  nav: ContentNavigation
+) {
+  const identity = useMyId();
+  const inSpace = useHasSpaceRoomSession();
+  const room = createMemo(() =>
+    inSpace && props.section === 'play'
+      ? props.client.useRoomPack?.(identity)
+      : undefined
+  );
+  const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
+  const current = () =>
+    nav.subject().kind === 'library' && (visiting() ?? room()?.occupied)
+      ? room()
+      : undefined;
+  const openRoom = () => {
+    const active = room();
+    if (!active) return;
+    setVisiting(true);
+    if (active.seat < 0 && !active.disabled) active.take();
+  };
+  const back = () => {
+    const active = current();
+    if (!active) {
+      nav.back();
+      return;
+    }
+    setVisiting(false);
+    if (active.seat >= 0 && !active.disabled) active.leave();
+  };
+  return { room, current, openRoom, back };
 }

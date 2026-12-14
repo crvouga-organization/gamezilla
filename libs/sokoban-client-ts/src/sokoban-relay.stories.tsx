@@ -9,33 +9,11 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import type { RelayProps } from './sokoban-relay-board';
-import { RelayView } from './sokoban-relay-screen';
+import { RelayView } from './sokoban-relay.example';
+import { RelayBoard, type RelayProps } from './sokoban-relay-board';
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
-  const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
-  const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
-  let serial = 0;
-  let state = host.initial;
-  const players = [room(), room()].map((device) => {
-    const [snapshot, setSnapshot] = createSignal(device.initial);
-    return { device, snapshot, setSnapshot };
-  });
-  function send(identity: string, action: RelayAction, revision: number) {
-    const result = host.decide(
-      state,
-      host.envelope(identity, ChangeRelay({ action, revision }), ++serial),
-      identity
-    );
-    if (!result.ok) return;
-    for (const event of result.events) {
-      state = host.reduce(state, event);
-      for (const player of players)
-        player.setSnapshot((old) =>
-          player.device.reduce(old, structuredClone(event))
-        );
-    }
-  }
+  const { players, send } = createClients(() => props.pair);
   function viewer(i: number, identity: string) {
     const player = players[i];
     if (!player) return null;
@@ -56,6 +34,7 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
       </Section>
     );
   }
+
   const clients = () => (
     <>
       {viewer(0, 'alex')}
@@ -68,32 +47,85 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
 const meta = {
   id: 'screens-games-sokoban-relay',
   title: 'Screens/Space/Boards/Sokoban/Relay',
-  component: RelayView,
+  component: RelayBoard,
   parameters: {
     appRouter: true,
-    controls: { exclude: ['identity', 'run', 'send'] },
+    controls: { exclude: ['identity', 'onBlocked', 'run', 'send'] },
   },
   args: {
     run: roomRelay({}),
     identity: 'alex',
     send: fn(),
+    onBlocked: fn(),
     repeat: true,
     tap: true,
     disabled: false,
   },
   render: (args) => <RelayExample controls={args} pair={false} />,
-} satisfies Meta<typeof RelayView>;
+} satisfies Meta<typeof RelayBoard>;
 export default meta;
 export const Together: StoryObj<typeof meta> = {};
 export const TwoClients: StoryObj<typeof meta> = {
   render: (args) => <RelayExample controls={args} pair />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    canvas.getAllByRole('button', { name: 'Take robot 1' })[0]?.focus();
+    canvas.getAllByRole('button', { name: 'Join' })[0]?.focus();
     await userEvent.keyboard('{Enter}');
-    canvas.getAllByRole('button', { name: 'Take robot 2' })[1]?.focus();
+    await userEvent.click(canvas.getByRole('button', { name: 'Switch mover' }));
+    await expect(canvas.getByText('You · Mover 2')).toBeVisible();
+    canvas.getByRole('button', { name: 'Join' }).focus();
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByText('Partner · Robot 1')).toBeVisible();
-    await expect(canvas.getByText('Partner · Robot 2')).toBeVisible();
+    await expect(
+      canvas.getByText('You · Mover 1 · Partner joined')
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('You · Mover 2 · Partner joined')
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Switch mover' })
+    ).toBeNull();
   },
 };
+
+function createClients(pair: () => boolean) {
+  const room = () => gameRoomFixture(sokobanGameShared, ['alex', 'bea']);
+  const host = gameRoomFixture(sokobanGameShared, ['alex', 'bea'], true);
+  let serial = 0;
+  let state = host.initial;
+  const initial = pair()
+    ? null
+    : host.decide(
+        state,
+        host.envelope(
+          'alex',
+          ChangeRelay({ action: { type: 'join', seat: 0 }, revision: 0 }),
+          ++serial
+        ),
+        'alex'
+      );
+  const opening = initial?.ok ? initial.events : [];
+  for (const event of opening) state = host.reduce(state, event);
+  const players = [room(), room()].map((device) => {
+    let seated = device.initial;
+    for (const event of opening)
+      seated = device.reduce(seated, structuredClone(event));
+    const [snapshot, setSnapshot] = createSignal(seated);
+    return { device, snapshot, setSnapshot };
+  });
+  function send(identity: string, action: RelayAction, revision: number) {
+    const result = host.decide(
+      state,
+      host.envelope(identity, ChangeRelay({ action, revision }), ++serial),
+      identity
+    );
+    if (!result.ok) return;
+    for (const event of result.events) {
+      state = host.reduce(state, event);
+      for (const player of players)
+        player.setSnapshot((old) =>
+          player.device.reduce(old, structuredClone(event))
+        );
+    }
+  }
+  return { players, send };
+}

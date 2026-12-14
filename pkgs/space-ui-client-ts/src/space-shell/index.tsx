@@ -171,7 +171,7 @@ export type SpaceShellChrome = {
   /** The space's name: the title of a screen that names nothing itself. */
   spaceName: string;
   /**
-   * What this screen is, in row 1: `Choose game`, `Chess`, `Game history`.
+   * Accessible context for the current screen: `Choose game`, `Chess`, `Game history`.
    * It changes with the screen; the space's name stands in when unset.
    */
   title?: string | undefined;
@@ -551,11 +551,8 @@ function Where(props: SpaceBarProps): JSX.Element {
  * space is open (the two never stack, so the board keeps its height): back
  * and its notifications bell (an invitation is never invisible mid-game),
  * the app's status after them so its reserved slot never opens a gap between
- * the two, then People, Settings, Minimize and Stop (or Leave). Flat, as every
- * bar is. Over a game on a wide screen it carries the game's name, so the
- * board and its sidebar are the only thing under it; elsewhere the stage
- * says what the space is showing, and the name stays for assistive
- * technology.
+ * the two, then People, Settings, Minimize and Stop (or Leave). The current destination is kept for
+ * assistive technology without moving any controls as screens change.
  */
 export function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();

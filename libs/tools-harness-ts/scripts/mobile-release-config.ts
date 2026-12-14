@@ -267,7 +267,7 @@ function addEnvironmentChecks(
     status: prod.exists && prod.mainOnlyPolicy ? 'ok' : 'warn',
     detail: prod.exists
       ? 'Ready for manual Play production promotion'
-      : 'Not created yet (created on merge via bootstrap OpenTofu or mobile:setup)',
+      : 'Not created yet (created on merge via bootstrap OpenTofu or Tools)',
   });
   return internalOk;
 }
@@ -377,10 +377,10 @@ export function formatReadinessReport(report: ReadinessReport): string {
   );
   lines.push('');
   lines.push(
-    `TestFlight Internal ready:    ${report.iosReady ? 'YES' : 'NO (run bun run mobile:setup --ios)'}`
+    `TestFlight Internal ready:    ${report.iosReady ? 'YES' : 'NO (Tools → TestFlight)'}`
   );
   lines.push(
-    `Play Internal Testing ready:  ${report.androidReady ? 'YES' : 'NO (run bun run mobile:setup --android)'}`
+    `Play Internal Testing ready:  ${report.androidReady ? 'YES' : 'NO (Tools → Android and Play)'}`
   );
   return lines.join('\n');
 }

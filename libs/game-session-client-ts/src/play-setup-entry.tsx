@@ -1,27 +1,34 @@
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import {
-  PlayConditions,
-  PreparationStep,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
-
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { createFrameChoices } from './game-frame-choice';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
+import type { FriendSettings } from './use-game-session-choices';
 
+const clocks = [
+  { key: 'none', minutes: 0, increment: 0 },
+  { key: '3+2', minutes: 3, increment: 2 },
+  { key: '5+0', minutes: 5, increment: 0 },
+  { key: '10+0', minutes: 10, increment: 0 },
+];
 function EntryDock(props: {
-  readonly session: Pick<FramePlaceProps, 'opponents' | 'onChoose' | 'mode'>;
+  readonly session: Pick<FramePlaceProps, 'opponents' | 'onChallenge'>;
+  readonly settings: FriendSettings;
 }): JSX.Element {
   return (
     <PreparationStep
@@ -47,13 +54,14 @@ function EntryDock(props: {
     >
       <GameCommand
         intent="open-table"
-        label={<Trans>Open table</Trans>}
-        run={() =>
-          props.session.onChoose({
-            operation: 'create',
-            mode: props.session.mode,
-          })
+        label={
+          props.settings.local ? (
+            <Trans>Start game</Trans>
+          ) : (
+            <Trans>Play in this space</Trans>
+          )
         }
+        run={() => props.session.onChallenge(undefined, props.settings)}
         dataSet={{ testid: 'game-session-create' }}
       />
     </PreparationStep>
@@ -62,7 +70,11 @@ function EntryDock(props: {
 
 function Opponents(
   props: {
-    readonly session: Pick<FramePlaceProps, 'people' | 'onChallenge'>;
+    readonly session: Pick<
+      FramePlaceProps,
+      'people' | 'onChallenge' | 'onShare'
+    >;
+    readonly settings: FriendSettings;
   } & { readonly listed: readonly FrameInvitee[] }
 ): JSX.Element {
   const choices = createFrameChoices(() => undefined);
@@ -83,9 +95,10 @@ function Opponents(
         when={props.listed.length > 0}
         fallback={
           <Entry
-            behavior="read"
-            title={<Trans>Nobody else is in this space yet</Trans>}
-            description={<Trans>Open a table, then share the space.</Trans>}
+            behavior="open"
+            run={props.session.onShare}
+            title={<Trans>Invite a friend</Trans>}
+            description={<Trans>Share this space so a friend can join.</Trans>}
             dataSet={{ testid: 'play-friend-nobody' }}
           />
         }
@@ -98,7 +111,9 @@ function Opponents(
               invitee={invitee}
               people={props.session.people}
               caption={<Trans>Invite to play</Trans>}
-              operation={() => props.session.onChallenge(invitee.person)}
+              operation={() =>
+                props.session.onChallenge(invitee.person, props.settings)
+              }
             />
           )}
         </For>
@@ -107,6 +122,58 @@ function Opponents(
   );
 }
 
+function EntryPreferences(props: {
+  session: FramePlaceProps;
+  where: string;
+  time: string;
+  setWhere: (key: string) => void;
+  setTime: (key: string) => void;
+}): JSX.Element {
+  return (
+    <>
+      {' '}
+      <Show when={props.session.canCreate && props.session.entry?.local}>
+        <Choice
+          purpose="mode"
+          label={<Trans>Play on</Trans>}
+          value={props.where}
+          change={props.setWhere}
+          options={[
+            { key: 'space', label: t`Separate devices` },
+            { key: 'local', label: t`One device` },
+          ]}
+        />
+      </Show>
+      <Show when={props.session.canCreate && props.session.entry?.clock}>
+        <Choice
+          purpose="mode"
+          label={<Trans>Time control</Trans>}
+          value={props.time}
+          change={props.setTime}
+          options={clocks.map(({ key, minutes }) => ({
+            key,
+            label: minutes === 0 ? t`Untimed` : key,
+          }))}
+        />
+      </Show>
+    </>
+  );
+}
+function useFriendSettings(props: { readonly session: FramePlaceProps }) {
+  const [where, setWhere] = createSignal('space');
+  const [time, setTime] = createSignal('none');
+  const settings = (): FriendSettings => {
+    const selection = props.session.entry?.clock
+      ? clocks.find((item) => item.key === time())
+      : undefined;
+    return {
+      local: props.session.entry?.local === true && where() === 'local',
+      minutes: selection?.minutes ?? 0,
+      increment: selection?.increment ?? 0,
+    };
+  };
+  return { where, time, setWhere, setTime, settings };
+}
 /**
  * Play a Friend before any game: what the game is, then the people in the
  * space, each one press from a game with them, and Open table for a table
@@ -116,6 +183,7 @@ function Opponents(
 export function PlaySetupEntry(props: {
   readonly session: FramePlaceProps;
 }): JSX.Element {
+  const { where, time, setWhere, setTime, settings } = useFriendSettings(props);
   return (
     <FrameLobbyPage
       status={props.session.status}
@@ -125,7 +193,7 @@ export function PlaySetupEntry(props: {
       screenId={props.session.mode}
       dock={
         <Show when={props.session.canCreate}>
-          <EntryDock session={props.session} />
+          <EntryDock session={props.session} settings={settings()} />
         </Show>
       }
     >
@@ -136,8 +204,27 @@ export function PlaySetupEntry(props: {
         name={props.session.title}
         goal={props.session.goal}
       />
-      <Show when={props.session.canCreate ? props.session.opponents : null}>
-        {(people) => <Opponents session={props.session} listed={people()} />}
+      <EntryPreferences
+        session={props.session}
+        where={where()}
+        time={time()}
+        setWhere={setWhere}
+        setTime={setTime}
+      />
+      <Show
+        when={
+          props.session.canCreate && !settings().local
+            ? props.session.opponents
+            : null
+        }
+      >
+        {(people) => (
+          <Opponents
+            settings={settings()}
+            session={props.session}
+            listed={people()}
+          />
+        )}
       </Show>
       <Show when={!props.session.canCreate}>
         <Alert severity="neutral">

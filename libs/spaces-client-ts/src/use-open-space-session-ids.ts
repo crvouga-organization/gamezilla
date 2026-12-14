@@ -68,6 +68,7 @@ export function useIsSpaceOpenLocally(
             AND o.device_id = ${localDeviceId()} AND o.deleted_at IS NULL
             AND u.deleted_at IS NULL AND u.joined = ${true}
             AND o.participation_revision = u.participation_revision
+          ORDER BY o.id ASC, u.id ASC
           LIMIT 1
         `
       : sql<SessionIdRow>`
@@ -100,6 +101,7 @@ export function useSpaceOpenSession(spaceId: string | Accessor<string>): {
             AND o.device_id = ${localDeviceId()} AND o.deleted_at IS NULL
             AND u.deleted_at IS NULL AND u.joined = ${true}
             AND o.participation_revision = u.participation_revision
+          ORDER BY o.id ASC, u.id ASC
           LIMIT 1
         `
         : sql<SessionRow>`

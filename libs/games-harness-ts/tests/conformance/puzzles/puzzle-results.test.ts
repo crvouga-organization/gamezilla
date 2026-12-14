@@ -60,6 +60,7 @@ async function seedPuzzle(
   const rated = await c.db.query(sql<{ readonly id: string }>`
     SELECT id FROM chess_puzzle_rating_events
     WHERE owner_id = ${c.env.actorId} AND puzzle_id = ${record.id}
+    ORDER BY id ASC
     LIMIT 1
   `);
   if (rated.length > 0) return;
@@ -70,7 +71,7 @@ async function seedPuzzle(
     await c.db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`${c.env.actorId}|${record.id}|moved|${String(index)}`},
         ${c.env.actorId}, ${record.id}, ${record.rating}, ${'moved'},

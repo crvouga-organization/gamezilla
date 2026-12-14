@@ -72,6 +72,7 @@ const RESERVED_IDENT = new Set([
   'group',
   'having',
   'id',
+  'deleted_at',
   'in',
   'index',
   'initially',

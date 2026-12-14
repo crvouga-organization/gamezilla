@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   batchArguments,
-  missingTestPackages,
+  missingTestResults,
   type TestPackage,
   testBatches,
 } from './bun-test-batches';
@@ -123,7 +123,7 @@ async function runBatch(
     throw new Error(
       'Unit tests failed for ' + batch.map((item) => item.directory).join(', ')
     );
-  const missing = missingTestPackages(batch, readFileSync(report, 'utf8'));
+  const missing = missingTestResults(batch, readFileSync(report, 'utf8'), ROOT);
   if (missing.length)
     throw new Error('No test results for ' + missing.join(', '));
 }

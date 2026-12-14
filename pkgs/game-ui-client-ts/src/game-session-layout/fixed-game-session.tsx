@@ -55,6 +55,8 @@ export type FixedGameSessionProps = {
   readonly coach?: JSX.Element;
   readonly history?: JSX.Element;
   readonly allMoves?: GameSessionAllMoves | undefined;
+  /** A complete GameCommandBar for features with grouped actions. */
+  readonly commandBar?: JSX.Element;
   readonly primaryAction?: JSX.Element;
   readonly actions?: JSX.Element;
   readonly notices?: JSX.Element;
@@ -145,7 +147,7 @@ function StageCoach(props: { readonly children?: JSX.Element }): JSX.Element {
   return (
     <Show when={coach.present()}>
       <div
-        class={railStyles['coach']}
+        class={styles['coach']}
         data-game-slot="coach"
         data-component="GameStageCoach"
       >
@@ -199,6 +201,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
 }
 
 type StageControlsProps = {
+  readonly commandBar?: JSX.Element;
   readonly open: boolean;
   readonly primary: ReturnType<typeof createScreenSlot>;
   readonly actions: JSX.Element;
@@ -215,13 +218,15 @@ function StageControls(props: StageControlsProps): JSX.Element {
       aria-hidden={props.open ? 'true' : undefined}
     >
       <Show when={!props.open}>
-        <GameCommandBar
-          primary={
-            props.primary.present() ? props.primary.content() : undefined
-          }
-        >
-          <GameActions>{props.actions}</GameActions>
-        </GameCommandBar>
+        {props.commandBar ?? (
+          <GameCommandBar
+            primary={
+              props.primary.present() ? props.primary.content() : undefined
+            }
+          >
+            <GameActions>{props.actions}</GameActions>
+          </GameCommandBar>
+        )}
       </Show>
     </div>
   );
@@ -308,6 +313,7 @@ function SessionContent(content: {
       <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
         open={dialog.open()}
+        commandBar={props.commandBar}
         primary={primary}
         actions={actions()}
       />
@@ -354,6 +360,7 @@ export function StageDetails(props: {
         onClick={() => setOpen(true)}
       />
       <ResponsiveSurface
+        closeDataSet={{ testid: `${props.testId}-close` }}
         visible={open()}
         title={props.label}
         onClose={() => setOpen(false)}

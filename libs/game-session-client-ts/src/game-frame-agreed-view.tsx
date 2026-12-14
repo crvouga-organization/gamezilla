@@ -1,7 +1,8 @@
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { GameCommand, GameRule } from '@pkgs/game-ui-client-ts/game-command';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import {
-  PreparationStep,
+  MatchSettings,
   SetupDecision,
 } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -211,18 +212,23 @@ export function FrameAgreedSections(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <>
-      <Show when={props.options?.clock}>
-        {(clock) => (
-          <FrameClockSection clock={clock()} onChoose={props.onChoose} />
-        )}
-      </Show>
-      <Show when={hasRules(props.options) ? props.options : null}>
-        {(options) => (
-          <FrameOptionsSection options={options()} onChoose={props.onChoose} />
-        )}
-      </Show>
-    </>
+    <Show when={props.options?.clock || hasRules(props.options)}>
+      <MatchSettings clock={props.options?.clock ?? undefined}>
+        <Show when={props.options?.clock}>
+          {(clock) => (
+            <FrameClockSection clock={clock()} onChoose={props.onChoose} />
+          )}
+        </Show>
+        <Show when={hasRules(props.options) ? props.options : null}>
+          {(options) => (
+            <FrameOptionsSection
+              options={options()}
+              onChoose={props.onChoose}
+            />
+          )}
+        </Show>
+      </MatchSettings>
+    </Show>
   );
 }
 

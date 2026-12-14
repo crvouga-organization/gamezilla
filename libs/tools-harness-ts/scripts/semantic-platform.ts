@@ -342,3 +342,35 @@ export function inspectObservation(
       );
   }
 }
+
+const markup =
+  /<(?:!doctype\s+html|\/?(?:html|body|style|h[1-6]|article|div|p|a|b|br|form|input|label|table|tr|td|fieldset|button|section|details|select|option|textarea|small|img|pre|main|aside|nav|ul|li|ol|canvas|svg|strong|span|dialog|video|audio|iframe|header|footer))(?=[\s/>])/i;
+function regexInput(node: ts.Node) {
+  const parent = ts.isTemplateSpan(node.parent)
+    ? node.parent.parent.parent
+    : ts.isTemplateHead(node)
+      ? node.parent.parent
+      : node.parent;
+  return (
+    ts.isNewExpression(parent) &&
+    ts.isIdentifier(parent.expression) &&
+    parent.expression.text === 'RegExp'
+  );
+}
+export function authoredMarkup(node: ts.Node) {
+  if (!node.parent) return false;
+  if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+    if (regexInput(node)) return false;
+    return (
+      markup.test(node.text) || /<(?:path|summary)\s[^>]*>/i.test(node.text)
+    );
+  }
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.PlusToken
+  ) {
+    const text = constantText(node);
+    return !!text && markup.test(text);
+  }
+  return false;
+}
