@@ -68,7 +68,7 @@ export function DiagnosticsSection(
             value={row.value}
             topic={row.topic}
             href={row.href}
-            run={() => props.onNavigate(row.href)}
+            navigate={props.onNavigate}
             dataSet={{ testid: row.testid }}
           />
         )}

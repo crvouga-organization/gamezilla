@@ -169,7 +169,7 @@ function SeatRow(
     <>
       <Entry
         behavior="open"
-        run={seatOpens(props.seat) ? () => setOpen(true) : undefined}
+        whenAvailable={seatOpens(props.seat) ? () => setOpen(true) : undefined}
         identity={
           <FrameHolderAvatar
             holder={props.seat.holder}

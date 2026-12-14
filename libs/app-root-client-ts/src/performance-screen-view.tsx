@@ -3,9 +3,9 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
   Entry,
+  PreferenceToggle,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -89,19 +89,13 @@ export function PerformanceSettingsScreenView(
           </Trans>
         }
       >
-        <Entry
-          behavior="read"
+        <PreferenceToggle
           title={t`Performance monitor`}
           description={props.enabled ? t`On` : t`Off`}
           topic="monitor"
-          control={
-            <Setting
-              value={props.enabled}
-              change={props.onEnabledChange}
-              accessibleName={t`Performance monitor`}
-              dataSet={{ testid: 'perf-hud-switch' }}
-            />
-          }
+          value={props.enabled}
+          change={props.onEnabledChange}
+          switchDataSet={{ testid: 'perf-hud-switch' }}
         />
       </Collection>
       <Show when={props.enabled}>

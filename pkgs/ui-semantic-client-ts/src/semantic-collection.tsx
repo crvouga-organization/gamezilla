@@ -106,16 +106,32 @@ export function Collection(props: CollectionProps): JSX.Element {
 }
 
 type Activation =
-  | { behavior: 'read'; run?: never; href?: never; expanded?: never }
-  | {
-      behavior: 'visit';
-      href: string;
-      run?: (() => void) | undefined;
-      expanded?: never;
-    }
+  | (Visit & { whenAvailable?: never })
+  | (LocalActivation & { navigate?: never; whenAvailable?: never })
   | {
       behavior: 'open' | 'perform' | 'choose';
-      run: (() => void) | undefined;
+      /** Render a read-only record while the domain capability is absent. */
+      whenAvailable: (() => void) | undefined;
+      run?: never;
+      navigate?: never;
+      href?: never;
+      expanded?: never;
+    };
+
+type Visit = {
+  behavior: 'visit';
+  href: string;
+  /** Omit for native links. The router receives the same URL as the anchor. */
+  navigate?: (href: string) => void;
+  run?: never;
+  expanded?: never;
+};
+
+type LocalActivation =
+  | { behavior: 'read'; run?: never; href?: never; expanded?: never }
+  | {
+      behavior: 'open' | 'perform' | 'choose';
+      run: () => void;
       href?: never;
       expanded?: never;
     }
@@ -191,7 +207,7 @@ const topics = {
 
 type EntryIdentity =
   | {
-      topic: keyof typeof topics;
+      topic: keyof typeof topics | undefined;
       identity?: never;
       subject?: never;
     }
@@ -219,11 +235,17 @@ type EntryProps = Common &
 
 /** Describe a record's content and what activating it does. Independent actions stay outside the primary target. */
 export function Entry(props: EntryProps): JSX.Element {
+  const activate = () => {
+    if (props.behavior !== 'visit') return props.run ?? props.whenAvailable;
+    const navigate = props.navigate;
+    const href = props.href;
+    return navigate && (() => navigate(href));
+  };
   const topic = () =>
     props.topic === undefined ? undefined : topics[props.topic];
   const plan = () =>
     entryPolicy(
-      props.behavior,
+      props.behavior !== 'visit' && !activate() ? 'read' : props.behavior,
       topic()?.[1] ?? props.subject ?? 'general',
       props.consequence
     );
@@ -263,11 +285,43 @@ export function Entry(props: EntryProps): JSX.Element {
       selected={props.selected}
       current={props.current}
       href={props.href}
-      onClick={props.run}
+      onClick={activate()}
       disabled={props.disabled}
       trailing={props.control}
       accessory={props.secondaryAction}
       aria-label={props.name}
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+/** A boolean preference has one visible title and one identically named switch. */
+export function PreferenceToggle(
+  props: Common & {
+    title: LocalizedString;
+    description?: JSX.Element;
+    topic?: keyof typeof topics;
+    value: boolean;
+    change: (next: boolean) => void;
+    disabled?: boolean | undefined;
+    switchDataSet?: Tracking;
+  }
+): JSX.Element {
+  return (
+    <Entry
+      behavior="read"
+      title={props.title}
+      description={props.description}
+      topic={props.topic}
+      control={
+        <Setting
+          value={props.value}
+          change={props.change}
+          disabled={props.disabled}
+          accessibleName={props.title}
+          dataSet={props.switchDataSet}
+        />
+      }
       dataSet={props.dataSet}
     />
   );
@@ -313,7 +367,7 @@ import {
   optionPolicy,
   optionsPolicy,
 } from './action-policy';
-import { Indicator } from './semantic-status';
+import { Indicator, Setting } from './semantic-status';
 
 export type { Option };
 
