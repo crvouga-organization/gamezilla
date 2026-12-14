@@ -20,7 +20,7 @@ function billing(form: FormData) {
 }
 export default report(
   'Cancellation feedback',
-  '<p>Uses the database configured on this host. Up to 100 results.</p><label>From UTC<input name="from" type="datetime-local" required></label><label>Until UTC<input name="until" type="datetime-local" required></label><label>Optional previous page cursor<input name="cursor"></label>',
+  '<p>Uses the database configured on this host. Up to 100 results.</p><label>From UTC<input name="from" type="datetime-local" required></label><label>Until UTC<input name="until" type="datetime-local" required></label><label>Optional previous page cursor<input name="cursor" pattern="[a-zA-Z0-9_\\x2d]{1,100}" title="Use up to 100 letters, digits, underscores or hyphens"></label>',
   billing,
   {
     agent: {

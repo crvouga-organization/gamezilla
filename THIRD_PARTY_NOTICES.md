@@ -12,7 +12,6 @@ The product's own code is proprietary ([`LICENSE`](LICENSE)). Third-party materi
 | [DeepMind Boxoban levels](https://github.com/google-deepmind/boxoban-levels) (`78011d8c86ad423bfb2e1005012393b4c3c24409`) | Apache-2.0 — [`libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt`](libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt). Credit: Guez et al., *An investigation of Model-free planning: boxoban levels*, 2018 |
 | [Tsunagi Numberlink levels](https://github.com/johnmorrisdotca/tsunagi) (`dce56fa4e72ce006d2e259d1a5db7d51dce8b7ca`) | MIT — Copyright (c) 2026 John Morris (full notice below) |
 | ENABLE word list (`enable1.txt`, ENABLE2K by Alan Beale & M. Cooper) | Public domain |
-| Pico CSS classless 2.1.1 (layout transitions disabled) | MIT — [Pico license](pkgs/os-server-ts/vendor/LICENSE) |
 | Sharp, FFmpeg (`ffmpeg-static`), npm dependencies | Upstream licenses ship in `node_modules` |
 | Infrastructure-map logos | CC0 / CC BY 4.0 — credited in `libs/infra-shared-ts/src/infra-render.ts` |
 

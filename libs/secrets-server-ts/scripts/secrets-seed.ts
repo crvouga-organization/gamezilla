@@ -150,7 +150,7 @@ export async function seedTool(env: string) {
         )
         .join('') +
       (targets.length
-        ? '<label>Optional <a target="_blank" href="https://github.com/settings/tokens">GitHub token</a> if the host is signed out<input type="password" name="_token"></label><button>Save supplied values</button>'
+        ? '<label>Optional <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">GitHub token</a> if the host is signed out<input type="password" name="_token"></label><button>Save supplied values</button>'
         : '<p>No missing fields.</p><button>Finish</button>'),
     async submit(data: FormData) {
       if (targets.length) await seed(args, data, completed);

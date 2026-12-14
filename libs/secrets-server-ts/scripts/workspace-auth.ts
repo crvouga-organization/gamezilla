@@ -1,11 +1,36 @@
 #!/usr/bin/env bun
-// @io-wall-ok process environment
+// @io-wall-ok process environment timers
+import { cliHttp } from '@libs/secrets-shared-ts/cli-io';
+import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { command } from '@pkgs/os-server-ts/setup-command';
 import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 
 import { storeCacheToken } from './cache-token-file';
 export async function configureAccess(github: string, cache: string) {
-  if (github)
+  if (cache) {
+    const response = await cliHttp
+      .fetch(TURBO_API + '/v8/artifacts/status?slug=' + TURBO_TEAM, {
+        headers: { Authorization: 'Bearer ' + cache },
+        redirect: 'error',
+        signal: AbortSignal.timeout(10000),
+      })
+      .catch(() => null);
+    if (!response?.ok)
+      throw new SetupError(
+        'Cannot verify remote cache access. Check your connection and Vercel token for ' +
+          TURBO_TEAM +
+          '.'
+      );
+  }
+  if (github) {
+    await command(
+      ['gh', 'api', 'user', '--hostname', 'github.com', '--silent'],
+      {
+        env: { GH_TOKEN: github },
+        failure:
+          'GitHub could not verify the token. Check the token and your connection.',
+      }
+    );
     await command(
       [
         'gh',
@@ -22,6 +47,7 @@ export async function configureAccess(github: string, cache: string) {
         failure: 'GitHub rejected the token. Check its permissions.',
       }
     );
+  }
   await command(
     ['gh', 'auth', 'status', '--active', '--hostname', 'github.com'],
     { failure: 'Provide a valid GitHub token or configure GH_TOKEN.' }
@@ -36,7 +62,10 @@ export function workspaceTool() {
     } as const,
     title: 'Workspace access',
     view: () =>
-      '<p>Use existing host credentials or save replacements on this host. GitHub CLI can fall back to a local file if no keychain is available. Turborepo stores its token in a local config file.</p><label><a href="https://github.com/settings/tokens/new" target="_blank">GitHub token</a> with repo, read:org and gist access<input name="github" type="password"></label><label>Optional <a href="https://vercel.com/account/tokens" target="_blank">Vercel remote cache token</a><input type="password" name="cache"></label><button>Configure access</button>',
+      `<h3>1. Check GitHub access</h3><p>Leave this blank to use your existing login. To switch accounts, <a href="https://github.com/settings/tokens/new?description=Workspace&amp;scopes=repo,read:org,gist" target="_blank">create a GitHub token</a> with repo, read:org and gist access. Choose an expiration and copy the token here.</p>
+      <label>GitHub token<input name="github" type="password"></label><small>GitHub CLI may store the token in a local file if the keychain is unavailable.</small>
+      <h3>2. Connect remote caching (optional)</h3><p>Open <a href="https://vercel.com/account/tokens" target="_blank">Vercel Access Tokens</a>, create a token for your team and copy it here. Turborepo saves it in a local config file.</p>
+      <label>Vercel token<input type="password" name="cache"></label><button>Configure access</button>`,
     async submit(form: FormData) {
       await configureAccess(
         field(form, 'github'),

@@ -13,7 +13,7 @@ function feedback(data: FormData) {
 }
 export default report(
   'Bug reports',
-  '<label>Report ID<input name="id" placeholder="Leave blank to list reports"></label>',
+  '<label>Report ID<input name="id" pattern="[a-zA-Z0-9\\x2d]{1,100}" title="Use up to 100 letters, digits or hyphens" placeholder="Leave blank to list reports"></label>',
   feedback,
   { agent: { inputs: { id: 'string' }, notes: 'Omit id to list reports.' } }
 );

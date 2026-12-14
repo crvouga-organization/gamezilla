@@ -1,5 +1,4 @@
 // @io-wall-ok network timers
-import css from './pico';
 import { reportSetup, setupPort } from './setup-command';
 import { session, token } from './setup-session';
 import { escape, SetupError, type Tool } from './tool-form';
@@ -21,35 +20,55 @@ const headers = {
     "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
+const styles = `
+  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; --error: light-dark(firebrick, salmon) }
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 52rem; padding: 1rem; overflow-wrap: anywhere }
+  h1, h2, h3, h4 { line-height: 1.2; margin: 1.25em 0 .5em }
+  section ul { list-style: none; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) }
+  section button { width: 100%; height: 100%; margin: 0; text-align: start }
+  label, details, fieldset { display: block; margin-block: 1rem }
+  fieldset { min-width: 0 }
+  button, input, select, textarea { font: inherit; max-width: 100%; padding: .6rem; border: 1px solid GrayText; border-radius: .35rem }
+  input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea { display: block; width: 100%; margin-top: .25rem }
+  input:is([type=checkbox], [type=radio]) { margin-inline: 0 .5rem }
+  button, summary { cursor: pointer; font-weight: 600 }
+  button { margin: .25rem .25rem .25rem 0; padding-inline: 1rem }
+  button:not([name]) { color: Canvas; background: CanvasText }
+  button:hover, summary:hover { text-decoration: underline }
+  :focus-visible { outline: 2px solid LinkText; outline-offset: 2px }
+  :is(input, select, textarea):is(:user-invalid, :focus:invalid) { outline: 2px solid var(--error) }
+  [role=alert], input:focus:invalid + small { color: var(--error); font-weight: bold }
+  [role=alert] { border-inline-start: .25rem solid; padding-inline: 1rem }
+  pre { overflow: auto; padding: .75rem; background: ButtonFace; color: ButtonText }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed }
+  th, td { padding: .5rem; text-align: start; vertical-align: top; border-bottom: 1px solid GrayText }
+`;
+
 function document(title: string, html: string, csrf: string, action = '') {
-  const control = '<input type="hidden" name="_csrf" value="' + csrf + '">';
-  const form =
-    '<form method="post" action="' +
-    action +
-    '" autocomplete="off" enctype="multipart/form-data">' +
-    control;
+  const heading = escape(title);
+  const form = `<form method="post" action="${escape(action)}" autocomplete="off" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="${escape(csrf)}">`;
   const content = csrf
-    ? form +
-      html +
-      '</form>' +
-      form +
-      '<button class="secondary" name="_cancel" value="yes">Cancel</button></form>'
+    ? `${form}${html}</form>${form}<button name="_cancel" value="yes">Cancel</button></form>`
     : html;
   return new Response(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-      escape(title) +
-      '</title><style>' +
-      css +
-      '</style></head><body><main><h1>' +
-      escape(title) +
-      '</h1>' +
-      content +
-      '</main></body></html>',
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${heading}</title><style>${styles}</style></head>
+    <body><main><h1>${heading}</h1>${content}</main></body></html>`,
     { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } }
   );
 }
 
-const reject = (status: number) => new Response(null, { status, headers });
+function reject(
+  status: number,
+  message = 'This Tools session is unavailable. Start Localhost again and open the new Tools link.'
+) {
+  return new Response(message, {
+    status,
+    headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
 type Session = ReturnType<typeof session>;
 const redirect = (s: Session) =>
   new Response(null, {
@@ -58,25 +77,21 @@ const redirect = (s: Session) =>
   });
 type Finish = (code: number, delay: number) => void;
 
-function claim({ s, options, remote }: Context) {
-  s.claimed = true;
-  const res = remote
-    ? document(options.title, options.view(), s.csrf, s.path)
-    : redirect(s);
+function setSessionCookie(s: Session, res: Response, secure: boolean) {
   res.headers.set(
     'Set-Cookie',
-    s.cookie +
+    (s.claimed ? s.cookie : 'setup=probe') +
       '; HttpOnly; SameSite=Lax; Path=' +
       s.path +
       '; Max-Age=' +
       Math.ceil(s.ttl / 1000) +
-      (remote ? '; Secure' : '')
+      (secure ? '; Secure' : '')
   );
   return res;
 }
 
 function resultPage({ s, options, finish }: Context, direct = false) {
-  if (s.busy) return reject(409);
+  if (s.busy && !direct) return reject(409);
   if (s.outcome === undefined)
     return document(options.title, s.message + options.view(), s.csrf);
   if (s.download)
@@ -96,12 +111,9 @@ function resultPage({ s, options, finish }: Context, direct = false) {
   return document(options.title, s.message, '');
 }
 
-async function apply(
-  s: Session,
-  data: FormData,
-  options: Options,
-  finish: Finish
-) {
+async function apply(ctx: Context, data: FormData) {
+  if (ctx.refresh()) return;
+  const { s, options, finish } = ctx;
   s.csrf = token();
   if (data.has('_cancel')) {
     s.message = '<p>Cancelled. No further actions will run.</p>';
@@ -127,25 +139,34 @@ type Context = {
   s: Session;
   options: Options;
   finish: Finish;
+  refresh: () => boolean;
 };
 async function submit(
   ctx: Context,
   request: Request,
   listener: Bun.Server<undefined>
 ) {
-  const { s, options, finish } = ctx;
-  if (s.busy || !acceptsSubmission(s)) return reject(409);
+  const { s, finish } = ctx;
+  if (!acceptsSubmission(s)) return reject(409);
   const invalid = validatePost(request, origin(listener.url, ctx.remote));
   if (invalid) return invalid;
   s.busy = true;
   try {
     const data = await request.formData().catch(() => null);
-    if (!data || data.get('_csrf') !== s.csrf) return reject(403);
+    if (!data)
+      return reject(
+        400,
+        'Could not read the form. Check file sizes and try again.'
+      );
+    if (data.get('_csrf') !== s.csrf) return staleForm(ctx, request);
     if (s.expired()) return reject(410);
     if (s.download)
       return data.has('_download') ? download(s, finish) : reject(409);
+    const first = !s.claimed;
+    s.claimed = true;
     listener.timeout(request, 0);
-    await apply(s, data, options, finish);
+    await apply(ctx, data);
+    if (first) return firstResponse(ctx, request);
   } finally {
     s.busy = false;
   }
@@ -179,11 +200,15 @@ function route(
 ) {
   const { s } = ctx;
   const url = new URL(request.url);
-  if (!validToolRequest(request, listener.url, ctx.remote)) return reject(403);
+  if (!validToolRequest(request, listener.url, ctx.remote))
+    return reject(
+      403,
+      'Use the exact Localhost link and the Tailscale account that owns this machine.'
+    );
   if (s.expired()) return reject(410);
-  if (!s.claimed && url.pathname === s.entry && request.method === 'GET')
-    return claim(ctx);
-  const canSubmit = ctx.remote && s.claimed && request.method === 'POST';
+  if (url.pathname === s.entry && request.method === 'GET')
+    return openLink(ctx);
+  const canSubmit = ctx.remote && request.method === 'POST';
   if (!canSubmit && !s.authorized(request.headers.get('cookie')))
     return reject(404);
   return authorized(ctx, request, listener);
@@ -202,6 +227,7 @@ function authorized(
   if (path !== s.path) return reject(404);
   if (request.method === 'POST') return submit(ctx, request, listener);
   if (request.method !== 'GET') return reject(405);
+  if (!s.busy) ctx.refresh();
   return resultPage(ctx);
 }
 
@@ -217,6 +243,23 @@ export function startSetup(options: Options, remote?: Tailnet) {
     clearTimeout(timer);
     timer = setTimeout(() => close(code), delay);
   }
+  const ctx: Context = {
+    s,
+    options,
+    finish,
+    remote,
+    refresh() {
+      if (!pending || s.outcome !== undefined) return false;
+      ctx.options = pending;
+      pending = undefined;
+      s.csrf = token();
+      s.message =
+        '<p role="status">Tools updated. Choose a tool again. Previous inputs were cleared.</p>';
+      return true;
+    },
+  };
+  let handle = route;
+  let pending: Options | undefined;
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: options.port ?? setupPort(),
@@ -224,20 +267,42 @@ export function startSetup(options: Options, remote?: Tailnet) {
     maxRequestBodySize: 2 * 1024 * 1024,
     error: () => reject(500),
     fetch(request, listener): Response | Promise<Response> {
-      return route({ s, options, finish, remote }, request, listener);
+      return handle(ctx, request, listener);
     },
   });
   let timer = setTimeout(() => close(1), s.ttl);
   return {
     url: origin(server.url, remote) + s.entry,
     finished: finished.promise,
+    reload(next: Options, handler = route) {
+      pending = next;
+      handle = handler;
+    },
     close,
   };
 }
 
-export async function serveSetup(options: Options) {
+declare global {
+  var reloadWorkspaceTools: ReturnType<typeof startSetup>['reload'] | undefined;
+}
+
+export async function serveSetup(options: Options, hot = false) {
+  if (hot && globalThis.reloadWorkspaceTools) {
+    globalThis.reloadWorkspaceTools(options, route);
+    return false;
+  }
   const remote = await toolRemote();
   const app = startSetup(options, remote);
+  if (hot) globalThis.reloadWorkspaceTools = app.reload;
+  try {
+    await publish(app, remote);
+    return true;
+  } finally {
+    if (hot) globalThis.reloadWorkspaceTools = undefined;
+  }
+}
+
+async function publish(app: ReturnType<typeof startSetup>, remote?: Tailnet) {
   if (!remote) return reportSetup(app.url, app.finished);
   try {
     const proxy = await serveTailnet(new URL(app.url).port);
@@ -277,7 +342,11 @@ function download(s: Session, finish: Finish) {
 }
 
 function validatePost(request: Request, expected: string) {
-  if (request.headers.get('origin') !== expected) return reject(403);
+  if (request.headers.get('origin') !== expected)
+    return reject(
+      403,
+      'The browser did not send the expected origin. Open the Tools link directly in a new tab and submit from there.'
+    );
   if (
     !/^multipart\/form-data;/i.test(request.headers.get('content-type') ?? '')
   )
@@ -286,5 +355,35 @@ function validatePost(request: Request, expected: string) {
 }
 
 function acceptsSubmission(s: Session) {
-  return s.outcome === undefined || !!s.download;
+  return !s.busy && (s.outcome === undefined || !!s.download);
+}
+
+function openLink(ctx: Context) {
+  const { s, remote } = ctx;
+  if (s.claimed || s.busy) return reject(404);
+  ctx.refresh();
+  if (remote)
+    return setSessionCookie(
+      s,
+      document(ctx.options.title, ctx.options.view(), s.csrf, s.path),
+      true
+    );
+  s.claimed = true;
+  return setSessionCookie(s, redirect(s), false);
+}
+
+function firstResponse(ctx: Context, request: Request) {
+  const cookies = request.headers.get('cookie')?.split(/;\s*/);
+  const response = cookies?.includes('setup=probe')
+    ? redirect(ctx.s)
+    : resultPage(ctx, true);
+  return setSessionCookie(ctx.s, response, true);
+}
+
+function staleForm({ s, remote }: Context, request: Request) {
+  if (remote && s.authorized(request.headers.get('cookie'))) return redirect(s);
+  return reject(
+    403,
+    'This form is out of date. No action was repeated. Continue in the tab where you selected a tool, or relaunch Localhost for a new session.'
+  );
 }

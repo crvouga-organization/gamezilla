@@ -91,19 +91,11 @@ test('private links render immediately and work with cookies blocked', async () 
     remote
   );
   try {
-    const target = new URL(app.url);
-    const localOrigin = 'http://127.0.0.1:' + target.port;
-    const headers = {
-      host: target.host,
-      'tailscale-user-login': remote.login,
-      'x-forwarded-proto': 'https',
-    };
-    const open = () =>
-      fetch(localOrigin + target.pathname, { headers, redirect: 'manual' });
+    const { target, localOrigin, headers, open } = remoteClient(app.url);
     const first = await open();
     expect(first.status).toBe(200);
-    expect(first.headers.get('set-cookie')).toContain('Secure');
-    expect((await open()).status).toBe(404);
+    expect(first.headers.get('set-cookie')).toContain('setup=probe;');
+    expect((await open()).status).toBe(200);
     const html = await first.text();
     expect(html).toContain('Workspace tools');
     const path = html.match(/action="(\/s\/[a-f0-9]+)"/)?.[1] ?? '';
@@ -122,7 +114,10 @@ test('private links render immediately and work with cookies blocked', async () 
     expect((await fetch(url, { headers })).status).toBe(404);
     expect((await post('invalid')).status).toBe(403);
     expect((await post(key(html), 'https://other.invalid')).status).toBe(403);
-    const next = await (await post(key(html))).text();
+    const claimed = await post(key(html));
+    expect(claimed.headers.get('set-cookie')).toContain('Secure');
+    expect((await open()).status).toBe(404);
+    const next = await claimed.text();
     expect(next).toContain('Continue');
     expect((await post(key(html))).status).toBe(403);
     const ready = await (await post(key(next))).text();
@@ -137,3 +132,69 @@ test('private links render immediately and work with cookies blocked', async () 
 
 const key = (page: string) =>
   page.match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? '';
+
+function remoteClient(url: string) {
+  const target = new URL(url);
+  const localOrigin = 'http://127.0.0.1:' + target.port;
+  const headers = {
+    host: target.host,
+    'tailscale-user-login': remote.login,
+    'x-forwarded-proto': 'https',
+  };
+  const open = () =>
+    fetch(localOrigin + target.pathname, { headers, redirect: 'manual' });
+  return { target, localOrigin, headers, open };
+}
+
+test('remote Chrome redirects after selection and stale submissions cannot execute twice', async () => {
+  let calls = 0;
+  const app = startSetup(
+    {
+      title: 'Tools',
+      port: 0,
+      view: () => '<button>Choose</button>',
+      async submit() {
+        calls++;
+        return { html: 'Selected' };
+      },
+    },
+    remote
+  );
+  try {
+    const { target, localOrigin, headers, open } = remoteClient(app.url);
+    const entry = await open();
+    const html = await entry.text();
+    const path = html.match(/action="(\/s\/[a-f0-9]+)"/)?.[1] ?? '';
+    const url = localOrigin + path;
+    const post = (cookie: string, origin = target.origin) => {
+      const body = new FormData();
+      body.set('_csrf', key(html));
+      return fetch(url, {
+        method: 'POST',
+        body,
+        headers: { ...headers, origin, cookie },
+        redirect: 'manual',
+      });
+    };
+    const probe = entry.headers.get('set-cookie')?.split(';')[0] ?? '';
+    const first = await post(probe);
+    expect(first.status).toBe(303);
+    expect(first.headers.get('location')).toBe(path);
+    const cookie = first.headers.get('set-cookie')?.split(';')[0] ?? '';
+    expect(cookie).not.toEqual(probe);
+    expect(
+      (await fetch(url, { headers: { ...headers, cookie: probe } })).status
+    ).toBe(404);
+    expect((await post(cookie, 'https://other.invalid')).status).toBe(403);
+    expect((await post(cookie)).status).toBe(303);
+    const stale = await post(probe);
+    expect(stale.status).toBe(403);
+    expect(await stale.text()).toContain('out of date');
+    expect(
+      await (await fetch(url, { headers: { ...headers, cookie } })).text()
+    ).toContain('Selected');
+    expect(calls).toBe(1);
+  } finally {
+    app.close(1);
+  }
+});

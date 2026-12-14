@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// @io-wall-ok process
+// @io-wall-ok process environment
 import {
   type AgentTool,
   escape,
@@ -255,18 +255,18 @@ function menu() {
         ([group, entries]) =>
           '<section><h2>' +
           escape(group) +
-          '</h2>' +
+          '</h2><ul>' +
           entries
             .map(
               ([id, label]) =>
-                '<button class="outline" name="tool" value="' +
+                '<li><button name="tool" value="' +
                 escape(id) +
                 '">' +
                 escape(label) +
-                '</button>'
+                '</button></li>'
             )
-            .join(' ') +
-          '</section>'
+            .join('') +
+          '</ul></section>'
       )
       .join('')
   );
@@ -303,6 +303,18 @@ if (import.meta.main) {
     process.exitCode = result.ok ? 0 : 1;
   } else {
     const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
-    await serveSetup(dashboard());
+    if (process.env['WORKSPACE_LAUNCH_LOG']) {
+      void serveSetup(dashboard(), true).then(
+        (finished) => {
+          if (finished) process.exit(process.exitCode ?? 0);
+        },
+        () => {
+          process.stderr.write(
+            'Tools could not start. Check the Tailscale connection and port.\n'
+          );
+          process.exit(1);
+        }
+      );
+    } else await serveSetup(dashboard());
   }
 }

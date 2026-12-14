@@ -155,3 +155,32 @@ test('download is session protected, single use and closes the listener', async 
     app.close(1);
   }
 });
+
+test('hot updates keep the listener and session, clear inputs and reject stale actions', async () => {
+  let calls = 0;
+  const { app, csrf, post, get } = await open(async () => ({
+    html: 'old state',
+  }));
+  try {
+    await post(await csrf());
+    const stale = await csrf();
+    app.reload({
+      title: '<Title>',
+      view: () => 'updated form',
+      async submit() {
+        calls++;
+        return { html: 'new action' };
+      },
+    });
+    expect((await post(stale)).status).toBe(303);
+    expect((await post(stale)).status).toBe(403);
+    expect(calls).toBe(0);
+    const page = await (await get()).text();
+    expect(page).toContain('updated form');
+    expect(page).not.toContain('old state');
+    expect((await post(await csrf())).status).toBe(303);
+    expect(calls).toBe(1);
+  } finally {
+    app.close(0);
+  }
+});

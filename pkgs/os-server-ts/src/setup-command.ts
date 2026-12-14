@@ -7,7 +7,9 @@ export function setupPort() {
   return port;
 }
 export async function reportSetup(url: string, finished: Promise<number>) {
-  process.stdout.write(url + '\n');
+  process.stdout.write(
+    (process.env['WORKSPACE_LAUNCH_LOG'] ? 'Tools: ' : '') + url + '\n'
+  );
   process.exitCode = await finished;
 }
 

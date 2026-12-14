@@ -82,7 +82,7 @@ export function observationTool() {
     view: () =>
       '<label>Query<select name="operation">' +
       operations.map((op) => '<option>' + op + '</option>').join('') +
-      '</select></label><label>Identifier, search term, person, test or service<input name="identifier" maxlength="160"></label><label>Span ID or comparison trace ID<input name="second"></label><label>Time for person or user<input name="time" placeholder="7pm MST"></label><label>Optional time window<input name="duration" placeholder="30m"></label><label><input type="checkbox" name="errors">Only errors for latest activity</label><label><input type="checkbox" name="prod">Use production traces</label><p>Platform queries always use the configured Cloudflare account.</p><button>Search</button>',
+      '</select></label><label>Identifier, search term, person, test or service<input name="identifier" maxlength="160"></label><label>Span ID or comparison trace ID<input name="second"></label><label>Time for person or user<input name="time" placeholder="7pm MST"></label><label>Optional time window<input name="duration" pattern="[1-9][0-9]{0,3}[smhd]" title="Use 1 to 9999 followed by s, m, h or d" placeholder="30m"></label><label><input type="checkbox" name="errors">Only errors for latest activity</label><label><input type="checkbox" name="prod">Use production traces</label><p>Platform queries always use the configured Cloudflare account.</p><button>Search</button>',
     async submit(data: FormData) {
       const result = await command(
         [
