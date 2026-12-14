@@ -27,7 +27,7 @@ function fixture() {
       if (form.has('token')) throw new Error('private');
       return {
         done: true,
-        html: 'private',
+        content: 'private',
         data: { count: form.getAll('ids').length },
         failed: form.has('accepted'),
       };

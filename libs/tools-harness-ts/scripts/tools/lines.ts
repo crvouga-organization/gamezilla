@@ -4,8 +4,7 @@ import { reportPage } from '../tool-output';
 export default () => ({
   agent: { inputs: {} },
   title: 'Lines of code',
-  view: () =>
-    '<p>Count lines by language with cloc, or physical lines by extension when cloc is unavailable.</p><button>Count lines</button>',
+  view: () => ({ task: 'count-lines' }) as const,
   async submit() {
     if (Bun.which('cloc'))
       return reportPage(
@@ -26,9 +25,7 @@ export default () => ({
     );
     return {
       ...page,
-      html:
-        '<p>Physical lines by extension, including blanks and comments.</p>' +
-        page.html,
+      content: { task: 'line-totals', text: page.content.text } as const,
     };
   },
 });

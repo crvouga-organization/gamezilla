@@ -11,7 +11,7 @@ import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
 import { TURBO_TEAM, TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { storeCacheToken } from './cache-token-file';
 
 const name = NAMESPACE + ' turbo remote cache (' + TURBO_TEAM + ')';
@@ -87,13 +87,7 @@ export function rotationTool() {
     } as const,
     title: 'Remote cache token',
     view: () =>
-      `<h3>1. Choose one way to update the token</h3>
-      <label><input type="checkbox" name="rotate">Create and rotate automatically</label>
-      <p>This uses the host’s Vercel CLI. After saving, it revokes older tokens named <code>${escape(name)}</code>.</p>
-      <label>Or paste a Vercel token<small>Open <a href="https://vercel.com/account/tokens" target="_blank">Access Tokens</a>. Choose scope <code>${escape(TURBO_TEAM)}</code>, set an expiration and copy the new token.</small><input type="password" name="token"></label>
-      <h3>2. Save to GitHub</h3>
-      <label>GitHub token (optional)<small>Leave blank if this host is signed in. Otherwise use a <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">token with secret write access</a>.</small><input type="password" name="github"></label>
-      <label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>`,
+      ({ task: 'rotate-token', team: TURBO_TEAM, token: name }) as const,
     async submit(form: FormData) {
       const token = field(form, 'token');
       if (Boolean(token) === form.has('rotate'))
@@ -107,7 +101,7 @@ export function rotationTool() {
         done: true,
         failed: result.failed,
         data: { message: result.message },
-        html: '<p>' + escape(result.message) + '</p>',
+        content: result.message,
       };
     },
   };

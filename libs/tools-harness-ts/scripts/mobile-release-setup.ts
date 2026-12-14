@@ -1,9 +1,4 @@
-import {
-  escape,
-  field,
-  type Page,
-  SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+import { field, type Page, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { findApp } from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC as spec,
@@ -21,39 +16,30 @@ import {
   inspectTeam,
   iosForm,
   keyForm,
-  personalTeam,
   recordForm,
   register,
   release,
   releaseForm,
   review,
 } from './mobile-release-setup-steps';
-import { confirmed, connected, save } from './mobile-setup/connection';
+import { confirmed, connected } from './mobile-setup/connection';
 import {
   type Draft,
   loadProgress,
   saveProgress,
 } from './mobile-setup/progress';
 
-const build =
-  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><details><summary>Older workflows only</summary><label><input type="checkbox" name="both">Allow Android distribution too if main cannot build iOS alone</label></details>';
-const install =
-  '<h3>Install on your iPhone</h3><ol><li>Wait for the Mobile workflow to finish and for Apple to process the build.</li><li>Under TestFlight → Internal Testing, make sure your group has the build and your email. <a target="_blank" href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/">How to add a build and testers</a></li><li>Install <a target="_blank" href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a>. Open the invitation on your phone, accept it and tap Install.</li></ol>';
-
 async function complete(
   p: Project,
-  html: string,
+  signing: Awaited<ReturnType<typeof release>> | { source: 'existing' },
   data: FormData
 ): Promise<Page> {
   let failed = false;
   if (data.has('build')) {
     try {
       await dispatch(p, data.has('both'));
-      html += '<p>Build requested.</p>';
     } catch {
       failed = true;
-      html +=
-        '<p>Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.</p>';
     }
   }
   return {
@@ -68,14 +54,16 @@ async function complete(
           : 'skipped',
       actions: 'https://github.com/' + p.repo + '/actions/workflows/mobile.yml',
     },
-    html:
-      html +
-      '<a href="https://github.com/' +
-      escape(p.repo) +
-      '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
-      (data.has('build') && !failed
-        ? install
-        : '<p>Check the workflow before starting a new build.</p>'),
+    content: {
+      task: 'distribution',
+      repo: p.repo,
+      signing,
+      result: failed
+        ? 'unconfirmed'
+        : data.has('build')
+          ? 'requested'
+          : 'skipped',
+    },
   };
 }
 
@@ -96,7 +84,7 @@ async function existing(p: Project, data: FormData) {
   for (const name of spec.iosVars)
     if (!(await p.variable(name, internal)))
       throw new SetupError('Missing ' + name);
-  return complete(p, '<p>Saved signing settings found.</p>', data);
+  return complete(p, { source: 'existing' }, data);
 }
 
 export function iosTool(connect = project) {
@@ -106,10 +94,7 @@ export function iosTool(connect = project) {
       const scope = field(initial, 'scope');
       if (scope === 'reuse')
         return {
-          view: () =>
-            personalTeam(draft.team) +
-            build +
-            '<button>Verify settings and continue</button>',
+          view: () => ({ task: 'reuse-signing', team: draft.team ?? '' }),
           submit: (data) => existing(p, data),
         };
       if (scope !== 'ios')
@@ -120,8 +105,6 @@ export function iosTool(connect = project) {
     {
       task: 'ios',
       ...iosAgent(connect),
-      options:
-        '<fieldset><legend>What do you need?</legend><label><input type="radio" name="scope" value="ios" checked>Set up TestFlight, resume saved progress or change signing</label><label><input type="radio" name="scope" value="reuse">Start another build with saved credentials</label></fieldset>',
     }
   );
 }
@@ -144,7 +127,7 @@ type Enrollment = {
 };
 
 const notice = (message: string) => ({
-  html: '<p role="status">' + escape(message) + '</p>',
+  content: { task: 'notice', message } as const,
 });
 
 function enrollment(p: Project, draft: Draft) {
@@ -178,13 +161,14 @@ function enrollment(p: Project, draft: Draft) {
         return notice('App found. Choose how to sign your build.');
       }
       confirmSigning(data);
-      const html = await release(p, state.team, state.prefix, data);
-      const result = await complete(p, html, data);
+      const signing = await release(p, state.team, state.prefix, data);
+      const result = await complete(p, signing, data);
       try {
         saveProgress(p);
       } catch {
-        result.html +=
-          '<p role="alert">Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.</p>';
+        result.warnings = [
+          'Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.',
+        ];
       }
       return result;
     },
@@ -200,28 +184,18 @@ function checkpoint(p: Project, state: Enrollment, step: string) {
 
 function enrollmentView(p: Project, state: Enrollment, draft: Draft) {
   const { team, saved, prefix, status, id } = state;
-  const step = [saved, team, prefix, id].filter(Boolean).length + 1;
-  const meter = `<small>Step ${step} of 5</small><progress aria-label="TestFlight setup" value="${step}" max="5"></progress>`;
-  if (!saved) return meter + iosForm(p, draft);
-  const progress =
-    meter +
-    `<p><strong>Saved on this host</strong> · ${escape(saved.step)} · <code>${escape(saved.bundle)}</code></p>`;
-  if (!team || !status)
-    return (
-      progress +
-      keyForm(p, saved.team, draft.issuer ?? saved.issuer, draft.keyId)
-    );
-  if (!prefix) return progress + review(p, team, status);
-  const next = id
-    ? releaseForm(p, team, id, draft) + build + save
-    : recordForm(p, team);
-  return (
-    progress +
-    next +
-    '<button name="changeTeam" value="yes" formnovalidate>Change team and clear saved progress</button>'
-  );
+  if (!saved) return iosForm(p, draft);
+  const checkpoint = { step: saved.step, bundle: saved.bundle };
+  const request =
+    !team || !status
+      ? keyForm(p, saved.team, draft.issuer ?? saved.issuer, draft.keyId)
+      : !prefix
+        ? review(p, team, status)
+        : id
+          ? releaseForm(p, team, id, draft)
+          : recordForm(p, team);
+  return { ...request, checkpoint };
 }
-
 async function connectTeam(
   p: Project,
   state: Enrollment,
@@ -357,7 +331,7 @@ async function runIos(connect: typeof project, data: FormData) {
   if (scope === 'review')
     return {
       done: true,
-      html: '',
+      content: '',
       data: {
         team: t.team,
         owner: t.owner,

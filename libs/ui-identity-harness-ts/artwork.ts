@@ -1,3 +1,4 @@
+import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
 import { renderBrandMark } from '@libs/product-brand-shared-ts/brand-mark';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
@@ -64,4 +65,11 @@ export async function renderBrandImage(
   return artifact.path.endsWith('.ico')
     ? iconContainer(png, artifact.width)
     : png;
+}
+
+export function identityDocuments(identity: ProductIdentity) {
+  return BRAND_ARTIFACTS.map((artifact) => ({
+    path: artifact.path,
+    text: artifact.render(identity, COLOR_PALETTE.background),
+  }));
 }

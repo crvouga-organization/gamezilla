@@ -14,15 +14,9 @@ function dependencies(form: FormData) {
     ...(scope === 'src' ? [] : ['--' + scope]),
   ];
 }
-export default report(
-  'Package dependencies',
-  packageField() +
-    '<label>Scope<select name="scope"><option value="src">Source imports</option><option value="declared">Declared dependencies</option><option value="all">All imports</option></select></label><p>Leave the package blank for a workspace summary.</p>',
-  dependencies,
-  {
-    agent: {
-      inputs: { pkg: 'string', scope: ['src', 'declared', 'all'] },
-      notes: 'Default src. Omit pkg for a summary.',
-    },
-  }
-);
+export default report('Package dependencies', packageField(), dependencies, {
+  agent: {
+    inputs: { pkg: 'string', scope: ['src', 'declared', 'all'] },
+    notes: 'Default src. Omit pkg for a summary.',
+  },
+});

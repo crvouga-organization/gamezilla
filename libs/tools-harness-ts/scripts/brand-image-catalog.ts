@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { BrandImageArtifact } from './brand-image-artifacts';
+import type { BrandImageArtifact } from '@libs/ui-identity-harness-ts/artwork';
 import {
   isBoolean,
   isSafeInteger,

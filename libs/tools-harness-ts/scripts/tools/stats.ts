@@ -15,7 +15,7 @@ function stats(form: FormData) {
 }
 export default report(
   'CI statistics',
-  '<label>Days<input type="number" min="1" max="30" name="days" value="7" required></label><label><input type="checkbox" name="online">Include GitHub history using API quota</label>',
+  { task: 'report', subject: 'stats' },
   stats,
   {
     agent: {

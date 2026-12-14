@@ -2,7 +2,7 @@ import ts from 'typescript';
 
 const OPERATIONS = new Set(
   [
-    'compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCoachCue useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useDestinations useReturn changeDestination useActivityNavigation useContinuation',
+    'renderAuthorizationReturn issueEvidence identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCoachCue useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useDestinations useReturn changeDestination useActivityNavigation useContinuation',
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
@@ -102,4 +102,28 @@ function exampleImport(node: ts.ImportDeclaration) {
   return bindings && !clause?.name && ts.isNamedImports(bindings)
     ? 'fixture'
     : 'invalid';
+}
+
+export function toolContract(node: ts.Node, name: string) {
+  const bindings =
+    ts.isImportDeclaration(node) && node.importClause?.namedBindings;
+  if (!bindings || !ts.isNamedImports(bindings)) return false;
+  if (
+    /^@(?:libs\/ui-identity-harness-ts\/artwork|pkgs\/ui-evidence-server-ts\/(?:proof|comparison|graph|faults|capture))$/.test(
+      name
+    )
+  )
+    return true;
+  return (
+    bindings.elements.length > 0 &&
+    bindings.elements.every((field) => {
+      const key = (field.propertyName ?? field.name).text;
+      if (name === '@pkgs/ui-root-shared-ts/shadows')
+        return key === 'pairingAllowed';
+      return (
+        name === '@pkgs/ui-root-shared-ts/component-id' &&
+        (key === 'OBSERVATION_FIELDS' || key === 'OBSERVATION_SUBJECTS')
+      );
+    })
+  );
 }

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { renderReport } from './tool-output';
+import { renderToolDocument } from '@pkgs/ui-tools-server-ts/setup';
+import { reportPage } from './tool-output';
 import { traceArgs } from './tool-traces';
 import billing from './tools/billing';
 import dependencies from './tools/dependencies';
@@ -14,13 +15,16 @@ function data(args: Record<string, string>) {
 
 test('reports use native forms and prevent markup and credential disclosure', () => {
   for (const create of [feedback, stats, dependencies, billing]) {
-    const html = create().view();
+    const html = renderToolDocument({ title: '', message: create().view() });
     expect(html).toContain('<button');
     expect(html).not.toContain('<script');
   }
-  const html = renderReport(
-    '<img> token=private https://user:private@example.test "password":"private"'
-  );
+  const html = renderToolDocument({
+    title: '',
+    message: reportPage(
+      '<img> token=private https://user:private@example.test "password":"private"'
+    ).content,
+  });
   expect(html).not.toContain('private');
   expect(html).toContain('&lt;img&gt;');
 });

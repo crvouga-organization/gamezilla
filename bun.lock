@@ -4659,6 +4659,7 @@
         "@libs/secrets-server-ts": "workspace:*",
         "@libs/secrets-shared-ts": "workspace:*",
         "@libs/srp-lint-harness-ts": "workspace:*",
+        "@libs/ui-identity-harness-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/conformance-server-ts": "workspace:*",
         "@pkgs/conformance-shared-ts": "workspace:*",
@@ -4681,6 +4682,7 @@
         "@pkgs/ui-evidence-server-ts": "workspace:*",
         "@pkgs/ui-root-shared-ts": "workspace:*",
         "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
+        "@pkgs/ui-tools-server-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -4691,6 +4693,19 @@
         "typescript": "catalog:",
         "wrangler": "catalog:",
         "yaml": "2.9.1",
+      },
+    },
+    "libs/ui-identity-harness-ts": {
+      "name": "@libs/ui-identity-harness-ts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@libs/product-brand-shared-ts": "workspace:*",
+        "@libs/product-identity-shared-ts": "workspace:*",
+        "@pkgs/ui-root-shared-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "sharp": "0.35.5",
+        "typescript": "catalog:",
       },
     },
     "libs/user-search-client-ts": {
@@ -7046,6 +7061,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/os-shared-ts": "workspace:*",
+        "@pkgs/ui-tools-server-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -8658,6 +8674,15 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-tools-server-ts": {
+      "name": "@pkgs/ui-tools-server-ts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/uuid-client-ts": {
       "name": "@pkgs/uuid-client-ts",
       "version": "0.0.0",
@@ -9562,6 +9587,8 @@
 
     "@libs/tools-harness-ts": ["@libs/tools-harness-ts@workspace:libs/tools-harness-ts"],
 
+    "@libs/ui-identity-harness-ts": ["@libs/ui-identity-harness-ts@workspace:libs/ui-identity-harness-ts"],
+
     "@libs/user-search-client-ts": ["@libs/user-search-client-ts@workspace:libs/user-search-client-ts"],
 
     "@libs/user-search-shared-ts": ["@libs/user-search-shared-ts@workspace:libs/user-search-shared-ts"],
@@ -10263,6 +10290,8 @@
     "@pkgs/ui-testing-solid-dom-client-ts": ["@pkgs/ui-testing-solid-dom-client-ts@workspace:pkgs/ui-testing-solid-dom-client-ts"],
 
     "@pkgs/ui-testing-solid-dom-shared-ts": ["@pkgs/ui-testing-solid-dom-shared-ts@workspace:pkgs/ui-testing-solid-dom-shared-ts"],
+
+    "@pkgs/ui-tools-server-ts": ["@pkgs/ui-tools-server-ts@workspace:pkgs/ui-tools-server-ts"],
 
     "@pkgs/uuid-client-ts": ["@pkgs/uuid-client-ts@workspace:pkgs/uuid-client-ts"],
 

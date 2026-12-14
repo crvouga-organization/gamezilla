@@ -3,6 +3,10 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  renderToolDocument,
+  type ToolDocument,
+} from '@pkgs/ui-tools-server-ts/setup';
 import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';
@@ -13,6 +17,8 @@ import { linksTool } from './mobile-setup/links';
 import { loadProgress, saveProgress } from './mobile-setup/progress';
 import { agentRequest } from './tool-agent';
 
+const show = (message: ToolDocument) =>
+  renderToolDocument({ title: '', message });
 function form(values: Record<string, string>) {
   const data = new FormData();
   for (const [name, value] of Object.entries(values)) data.set(name, value);
@@ -59,10 +65,10 @@ function fixture() {
 test('app links require explicit approval and a valid fingerprint before writing', async () => {
   const { writes, connect } = fixture();
   const app = linksTool(connect);
-  expect(app.view()).not.toContain('TestFlight');
+  expect(show(app.view())).not.toContain('TestFlight');
   await app.submit(form({ scope: 'links', github: 'private-value' }));
-  expect(app.view()).toContain('&lt;Example&gt;');
-  expect(app.view()).not.toContain('private-value');
+  expect(show(app.view())).toContain('&lt;Example&gt;');
+  expect(show(app.view())).not.toContain('private-value');
   const fingerprint = Array(32).fill('AB').join(':');
   await expect(app.submit(form({ fingerprint }))).rejects.toThrow('Confirm');
   await expect(
@@ -81,25 +87,25 @@ test('mobile forms reject missing credentials and invalid projects before extern
   const { writes, connect } = fixture();
   const ios = iosTool(connect);
   await ios.submit(form({ scope: 'ios' }));
-  expect(ios.view()).toContain('app.example.mobile');
-  expect(ios.view()).toContain('#MembershipDetailsCard');
-  expect(ios.view()).not.toContain('name="issuer"');
+  expect(show(ios.view())).toContain('app.example.mobile');
+  expect(show(ios.view())).toContain('#MembershipDetailsCard');
+  expect(show(ios.view())).not.toContain('name="issuer"');
   await expect(ios.submit(form({ team: 'bad' }))).rejects.toThrow('Team ID');
   const selected = form({ team: 'AB12345678', bundle: 'app.example.mobile' });
   await ios.submit(selected);
-  expect(ios.view()).toContain('name="issuer"');
-  expect(ios.view()).not.toContain('name="team"');
-  expect(ios.view()).toContain(
+  expect(show(ios.view())).toContain('name="issuer"');
+  expect(show(ios.view())).not.toContain('name="team"');
+  expect(show(ios.view())).toContain(
     '<dt>Name</dt><dd><code>&lt;Example&gt; CI</code>'
   );
-  expect(ios.view()).toContain('<dt>Access</dt>');
-  expect(ios.view()).toContain('<code>AB12345678</code>');
-  expect(ios.view()).not.toContain('<Example>');
+  expect(show(ios.view())).toContain('<dt>Access</dt>');
+  expect(show(ios.view())).toContain('<code>AB12345678</code>');
+  expect(show(ios.view())).not.toContain('<Example>');
 
   await ios.submit(form({ changeTeam: 'yes' }));
-  expect(ios.view()).toContain('name="team"');
+  expect(show(ios.view())).toContain('name="team"');
   await ios.submit(selected);
-  expect(ios.view()).toContain(
+  expect(show(ios.view())).toContain(
     'https://appstoreconnect.apple.com/access/integrations/api'
   );
   await expect(ios.submit(form({}))).rejects.toThrow('key or certificate');
@@ -142,7 +148,7 @@ test('invalid signing inputs stop before network access and never echo key mater
   const key = form({ issuer: '12345678-1234-1234-1234-123456789abc' });
   key.set('pem', new Blob(['secret material']), 'AuthKey_AB12345678.p8');
   await expect(ios.submit(key)).rejects.toThrow('Cannot read the private key');
-  expect(ios.view()).not.toContain('secret material');
+  expect(show(ios.view())).not.toContain('secret material');
   const android = androidTool(connect);
   await android.submit(form({ scope: 'android' }));
   await expect(
@@ -196,16 +202,16 @@ test('TestFlight resumes after restart without saving credentials or trusting pa
     expect(loadProgress({ ...p, repo: 'other/app' })).toBeUndefined();
     const resumed = iosTool(connect);
     await resumed.submit(form({ scope: 'ios' }));
-    expect(resumed.view()).toContain(checkpoint.issuer);
-    expect(resumed.view()).toContain('App record found');
-    expect(resumed.view()).toContain('name="pem"');
-    expect(resumed.view()).not.toContain('name="verified"');
+    expect(show(resumed.view())).toContain(checkpoint.issuer);
+    expect(show(resumed.view())).toContain('App record found');
+    expect(show(resumed.view())).toContain('name="pem"');
+    expect(show(resumed.view())).not.toContain('name="verified"');
     expect(
       readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
     ).toBeFalse();
     await resumed.submit(form({ changeTeam: 'yes' }));
     expect(loadProgress(p)).toBeUndefined();
-    expect(resumed.view()).toContain('name="team"');
+    expect(show(resumed.view())).toContain('name="team"');
   } finally {
     await removeTree(vault);
   }
@@ -240,7 +246,7 @@ test('bundle inspection reports missing capabilities without creating Apple reso
   };
   const check = await checkBundle(t);
   expect(check).toEqual({ prefix: team, missing: ['Associated Domains'] });
-  const html = review(p, t, check);
+  const html = show(review(p, t, check));
   expect(html).toContain('enable only Associated Domains');
   expect(html).toContain(
     '<dt>Description</dt><dd><code>&lt;Example&gt;</code>'
@@ -255,7 +261,7 @@ test('bundle inspection reports missing capabilities without creating Apple reso
     apple: { ...apple, list: async () => [] },
   });
   expect(empty.prefix).toBe('');
-  expect(review(p, t, { prefix: team, missing: [] })).toContain(
+  expect(show(review(p, t, { prefix: team, missing: [] }))).toContain(
     'Continue to app record'
   );
 });
@@ -281,26 +287,26 @@ test('pausing and retrying restores fields per task and repo without credentials
       })
     );
     const restored = await open(androidTool(async () => p));
-    expect(restored.view()).toContain('value="draft-project"');
-    expect(restored.view()).toContain('value="generate" selected');
-    expect(restored.view()).not.toContain(' checked');
+    expect(show(restored.view())).toContain('value="draft-project"');
+    expect(show(restored.view())).toContain('value="generate" selected');
+    expect(show(restored.view())).not.toContain(' checked');
     const links = await open(linksTool(async () => p));
     const fingerprint = Array(32).fill('AA').join(':');
     await expect(links.submit(form({ fingerprint }))).rejects.toThrow(
       'Confirm'
     );
-    expect(links.view()).toContain(fingerprint);
+    expect(show(links.view())).toContain(fingerprint);
     const other = await open(
       linksTool(async () => ({ ...p, repo: 'other/example' }))
     );
-    expect(other.view()).not.toContain(fingerprint);
+    expect(show(other.view())).not.toContain(fingerprint);
     const resume = await open(linksTool(async () => p));
-    expect(resume.view()).toContain(fingerprint);
-    expect(resume.view()).not.toContain('draft-project');
+    expect(show(resume.view())).toContain(fingerprint);
+    expect(show(resume.view())).not.toContain('draft-project');
     expect(writes).toHaveLength(0);
     await resume.submit(form({ fingerprint, save: 'on' }));
     expect(writes).toHaveLength(1);
-    expect((await open(linksTool(async () => p))).view()).not.toContain(
+    expect(show((await open(linksTool(async () => p))).view())).not.toContain(
       fingerprint
     );
     expect(
@@ -323,8 +329,8 @@ test('TestFlight saves partial steps before validation and rechecks identity aft
     const tool = await open();
     tool.pause?.(form({ team: 'AB12345678', bundle: 'app.example.other' }));
     const next = await open();
-    expect(next.view()).toContain('value="AB12345678"');
-    expect(next.view()).toContain('value="app.example.other"');
+    expect(show(next.view())).toContain('value="AB12345678"');
+    expect(show(next.view())).toContain('value="app.example.other"');
     await next.submit(
       form({ team: 'AB12345678', bundle: 'app.example.other' })
     );
@@ -333,11 +339,11 @@ test('TestFlight saves partial steps before validation and rechecks identity aft
       next.submit(form({ issuer, keyId: 'ABC1234567', pem: 'private-pem' }))
     ).rejects.toThrow();
     const retry = await open();
-    expect(retry.view()).toContain(issuer);
-    expect(retry.view()).toContain('ABC1234567');
-    expect(retry.view()).toContain('name="pem"');
+    expect(show(retry.view())).toContain(issuer);
+    expect(show(retry.view())).toContain('ABC1234567');
+    expect(show(retry.view())).toContain('name="pem"');
     await retry.submit(form({ changeTeam: 'yes' }));
-    expect((await open()).view()).not.toContain('value="AB12345678"');
+    expect(show((await open()).view())).not.toContain('value="AB12345678"');
     expect(
       readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
     ).toBeFalse();

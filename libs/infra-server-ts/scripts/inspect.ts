@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ENV_FILES } from '@libs/infra-shared-ts/envs';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import type {
   EnvBundle,
   PgVars,
@@ -167,29 +167,17 @@ export function inspectionTool() {
     title: 'Inspect storage',
     view() {
       const rows = reports();
-      if (!rows.length)
-        return '<p>No connections available. Configure DATABASE_URL or S3 credentials on the host.</p>';
-      return (
-        '<label>Read-only report<select name="report">' +
-        rows
-          .map(
-            (q) =>
-              '<option value="' +
-              escape(q.name) +
-              '">' +
-              escape(q.description) +
-              '</option>'
-          )
-          .join('') +
-        '</select></label><button>Run report</button>'
-      );
+      return {
+        task: 'inspection',
+        reports: rows.map(({ name, description }) => ({ name, description })),
+      } as const;
     },
     async submit(data: FormData) {
       const report = await inspectReport(field(data, 'report'));
       return {
         done: true,
         data: report,
-        html: '<pre>' + escape(report) + '</pre>',
+        content: { task: 'result', text: report } as const,
       };
     },
   };

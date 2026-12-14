@@ -8,11 +8,11 @@ import {
 } from '@libs/product-brand-shared-ts/brand-mark';
 import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 import fc from 'fast-check';
 import sharp from 'sharp';
-import { renderBrandImage } from './brand-image-artifacts';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
 import { readTurboTasks } from './turbo-config';
 

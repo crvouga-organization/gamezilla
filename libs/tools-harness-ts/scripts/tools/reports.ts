@@ -2,7 +2,7 @@ import { artifact, report } from '../tool-reports';
 
 export const mobileReadiness = report(
   'Mobile readiness',
-  '<p>Check signing configuration and protected environments with the host GitHub account.</p>',
+  'Check signing configuration and protected environments with the host GitHub account.',
   () => [
     'bun',
     'libs/tools-harness-ts/scripts/mobile-release-status.ts',
@@ -13,7 +13,7 @@ export const mobileReadiness = report(
 
 export const productionDiagnostics = report(
   'Production diagnostics',
-  '<p>Read production observability data using the configured host credentials.</p>',
+  'Read production observability data using the configured host credentials.',
   () => [
     'bun',
     'libs/secrets-server-ts/scripts/obs.ts',
@@ -24,7 +24,7 @@ export const productionDiagnostics = report(
 
 export const infrastructureMap = report(
   'Infrastructure map',
-  '<p>Review delivery workflows, services and infrastructure connections.</p>',
+  'Review delivery workflows, services and infrastructure connections.',
   () => [
     'bun',
     'libs/infra-report-shared-ts/scripts/render-infra-map.ts',
@@ -46,33 +46,33 @@ export const testCoverage = artifact(
 
 export const runtimeCycles = report(
   'Runtime cycles',
-  '<p>Check the runtime import graph for cycles.</p>',
+  'Check the runtime import graph for cycles.',
   () => ['bun', 'libs/tools-harness-ts/scripts/verify-runtime-cycles.ts']
 );
 
 export const verificationEvidence = report(
   'Verification evidence',
-  '<p>Collect current evidence against origin/main.</p>',
+  'Collect current evidence against origin/main.',
   () => ['bun', 'libs/tools-harness-ts/scripts/proof-bundle.ts'],
   { file: '.cache/proof/manifest.json' }
 );
 
 export const conformance = report(
   'Conformance',
-  '<p>Compare existing evidence with current specifications.</p>',
+  'Compare existing evidence with current specifications.',
   () => ['bun', 'libs/tools-harness-ts/scripts/conformance-report.ts'],
   { reportExit: true }
 );
 
 export const engineeringRules = report(
   'Engineering rules',
-  '<p>Measure repository rule coverage.</p>',
+  'Measure repository rule coverage.',
   () => ['bun', 'libs/tools-harness-ts/scripts/p10-coverage.ts', '--measure']
 );
 
 export const branchReview = report(
   'Branch review',
-  '<p>Fetch and prune remote tracking references, then preview local cleanup. No local branches are deleted.</p>',
+  'Fetch and prune remote tracking references, then preview local cleanup. No local branches are deleted.',
   () => ['bun', 'libs/tools-harness-ts/scripts/git-hygiene.ts'],
   {
     agent: {

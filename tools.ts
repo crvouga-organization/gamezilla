@@ -3,7 +3,6 @@
 // @io-wall-ok process environment
 import {
   type AgentTool,
-  escape,
   field,
   SetupError,
   type Tool,
@@ -15,25 +14,25 @@ const mobile: readonly Entry[] = [
     'ios',
     'TestFlight',
     async () =>
-      (
-        await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
-      ).iosTool(),
+      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        'ios'
+      ),
   ],
   [
     'android',
     'Android and Play',
     async () =>
-      (
-        await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
-      ).androidTool(),
+      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        'android'
+      ),
   ],
   [
     'links',
     'App links',
     async () =>
-      (
-        await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
-      ).linksTool(),
+      (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+        'links'
+      ),
   ],
 ];
 const groups: Record<string, readonly Entry[]> = {
@@ -43,9 +42,9 @@ const groups: Record<string, readonly Entry[]> = {
       'mobile:status',
       'Release readiness',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).mobileReadiness(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'mobile:status'
+        ),
     ],
   ],
   Operations: [
@@ -53,25 +52,25 @@ const groups: Record<string, readonly Entry[]> = {
       'obs',
       'Explore traces',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tool-traces')
-        ).observationTool(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'obs'
+        ),
     ],
     [
       'alerts',
       'Open alerts',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/alerts')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'alerts'
+        ),
     ],
     [
       'health',
       'Production diagnostics',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).productionDiagnostics(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'health'
+        ),
     ],
     [
       'inspect',
@@ -85,17 +84,17 @@ const groups: Record<string, readonly Entry[]> = {
       'feedback',
       'Bug reports',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/feedback')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'feedback'
+        ),
     ],
     [
       'billing:feedback',
       'Cancellation feedback',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/billing')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'billing:feedback'
+        ),
     ],
   ],
   Development: [
@@ -117,23 +116,25 @@ const groups: Record<string, readonly Entry[]> = {
       'gh',
       'GitHub Actions',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/open-actions')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'gh'
+        ),
     ],
     [
       'git:hygiene',
       'Branch review',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).branchReview(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'git:hygiene'
+        ),
     ],
     [
       'cache:explain',
       'Cache impact',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/cache')).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'cache:explain'
+        ),
     ],
   ],
   'Evidence and architecture': [
@@ -141,77 +142,81 @@ const groups: Record<string, readonly Entry[]> = {
       'infra:map',
       'Infrastructure map',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).infrastructureMap(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'infra:map'
+        ),
     ],
     [
       'deps:unused',
       'Unused dependencies',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).unusedDependencies(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'deps:unused'
+        ),
     ],
     [
       'verify:coverage',
       'Test coverage',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).testCoverage(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'verify:coverage'
+        ),
     ],
     [
       'deps:cycles',
       'Runtime cycles',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).runtimeCycles(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'deps:cycles'
+        ),
     ],
     [
       'deps:graph',
       'Package dependencies',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/dependencies')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'deps:graph'
+        ),
     ],
     [
       'ci:stats',
       'CI statistics',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/stats')).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'ci:stats'
+        ),
     ],
     [
       'proof',
       'Verification evidence',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).verificationEvidence(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'proof'
+        ),
     ],
     [
       'conformance',
       'Conformance',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).conformance(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'conformance'
+        ),
     ],
     [
       'p10:coverage',
       'Engineering rules',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/tools/reports')
-        ).engineeringRules(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'p10:coverage'
+        ),
     ],
     [
       'cloc',
       'Lines of code',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/lines')).default(),
+        (await import('./libs/tools-harness-ts/operations')).startWorkspaceTool(
+          'cloc'
+        ),
     ],
   ],
   'Access and secrets': [
@@ -262,13 +267,15 @@ const descriptions: Record<string, string> = {
   links: 'Connect your production website to a published Android app.',
 };
 function menu(paused: Map<string, Tool>) {
-  const choices = mobile.map(
-    ([id, title]) =>
-      `<li><button name="tool" value="${escape(id)}" aria-label="${escape(title)}"><strong>${escape(title)}</strong>${paused.has(id) ? ' · Resume' : ''}<small>${escape(descriptions[id] ?? '')}</small></button></li>`
-  );
-  return `<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p>
-    <ul>${choices.join('')}</ul></section>
-    <small>Finishing a task or cancelling closes this private session. Saved drafts remain on this host.</small>`;
+  return {
+    task: 'release-directory',
+    choices: mobile.map(([id, title]) => ({
+      id,
+      title,
+      paused: paused.has(id),
+      description: descriptions[id] ?? '',
+    })),
+  } as const;
 }
 export function dashboard(): Tool {
   const paused = new Map<string, Tool>();
@@ -286,7 +293,11 @@ export function dashboard(): Tool {
         active.pause?.(data);
         active = undefined;
         return {
-          html: '<p role="status">Paused. Choose Resume to continue. No release changes were requested.</p>',
+          content: {
+            task: 'notice',
+            message:
+              'Paused. Choose Resume to continue. No release changes were requested.',
+          },
         };
       }
       if (active) return active.submit(data);
@@ -295,7 +306,7 @@ export function dashboard(): Tool {
       if (!entry) throw new SetupError('Choose a mobile release task.');
       active = paused.get(id) ?? (await entry[2]());
       paused.set(id, active);
-      return { html: '' };
+      return { content: '' };
     },
   };
 }
@@ -307,9 +318,7 @@ export function listTools() {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
-    const { agentRequest } = await import(
-      './libs/tools-harness-ts/scripts/tool-agent'
-    );
+    const { agentRequest } = await import('./libs/tools-harness-ts/operations');
     const result = await agentRequest(args, {
       list: listTools,
       select: selectTool,

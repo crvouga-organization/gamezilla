@@ -79,10 +79,7 @@ export function observationTool() {
         'Use identifier for searches, traces, people and services. span and diff require second. person requires time. Example duration 30m. platform uses Cloudflare.',
     } as const,
     title: 'Explore traces',
-    view: () =>
-      '<p>For recent activity, keep <strong>last</strong> and click Search. For a specific event, choose a query and fill in the matching fields.</p><label>Query<select name="operation">' +
-      operations.map((op) => '<option>' + op + '</option>').join('') +
-      '</select></label><label>Identifier, search term, person, test or service<input name="identifier" maxlength="160"></label><label>Span ID or comparison trace ID<small>Only for span or diff. Enter the first trace ID above.</small><input name="second"></label><label>Time for person or user<small>Required for person. Example <code>7pm MST</code></small><input name="time" placeholder="7pm MST"></label><label>Optional time window<small>Examples <code>30m</code> or <code>1h</code></small><input name="duration" pattern="[1-9][0-9]{0,3}[smhd]" title="Use 1 to 9999 followed by s, m, h or d" placeholder="30m"></label><label><input type="checkbox" name="errors">Only errors for latest activity</label><label><input type="checkbox" name="prod">Use production traces</label><p>Platform queries always use the configured Cloudflare account.</p><button>Search</button>',
+    view: () => ({ task: 'trace', operations }) as const,
     async submit(data: FormData) {
       const result = await command(
         [
