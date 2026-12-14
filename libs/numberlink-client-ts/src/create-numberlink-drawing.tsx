@@ -18,7 +18,7 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
-import type { PathGridTraceCancellation } from '@pkgs/game-board-ui-client-ts/path-grid-board';
+import type { PathInterruption } from '@pkgs/game-board-ui-client-ts/paths';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -241,7 +241,7 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
     extend: commands.extend,
     finish: commands.finish,
     cancel: commands.cancel,
-    release: (reason: PathGridTraceCancellation): void => {
+    release: (reason: PathInterruption): void => {
       const action = drawing.current();
       if (reason === 'stationary') commands.tap();
       else if (
