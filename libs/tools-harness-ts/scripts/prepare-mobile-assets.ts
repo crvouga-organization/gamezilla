@@ -71,6 +71,7 @@ if (!/^[1-9]\d*$/.test(build) || Number(build) > 2100000000)
 const settings = {
   MOBILE_DISPLAY_NAME: PRODUCT.brand.name,
   MOBILE_API_HOST: 'api.' + PRODUCT.brand.domain,
+  MOBILE_AUTH_SCHEME: PRODUCT.external.deepLinkScheme,
   MOBILE_WEB_HOST: 'www.' + PRODUCT.brand.domain,
   PRODUCT_BUNDLE_IDENTIFIER: PRODUCT.external.appleBundleId,
   MARKETING_VERSION: pkg.version,

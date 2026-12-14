@@ -3,9 +3,7 @@ import Capacitor
 
 public final class ProductBridgeViewController: CAPBridgeViewController {
     public override func capacitorDidLoad() {
-        if #available(iOS 17.4, *) {
-            bridge?.registerPluginInstance(AuthSessionPlugin())
-        }
+        bridge?.registerPluginInstance(AuthSessionPlugin())
         bridge?.registerPluginInstance(StoreBillingPlugin())
         bridge?.registerPluginInstance(NativeSqlitePlugin())
     }
