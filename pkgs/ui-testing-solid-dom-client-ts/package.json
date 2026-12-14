@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/ui-evidence-shared-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-evidence-shared-ts": "workspace:*",
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@pkgs/ui-testing-solid-dom-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",

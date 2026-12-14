@@ -2,10 +2,6 @@
   "name": "@apps/product-client-ts",
   "version": "1.0.0",
   "private": true,
-  "exports": {
-    "./package.json": "./package.json",
-    "./static-web-server": "./scripts/static-web-server.ts"
-  },
   "scripts": {
     "build": "vite build",
     "dev": "bun run scripts/dev.ts",
@@ -78,5 +74,9 @@
   },
   "category": "client",
   "gameRegistry": true,
-  "language": "typescript"
+  "language": "typescript",
+  "exports": {
+    "./package.json": "./package.json",
+    "./static-web-server": "./scripts/static-web-server.ts"
+  }
 }

@@ -13,13 +13,13 @@
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
-  "dependencies": {
-    "@pkgs/moderation-shared-ts": "workspace:*"
-  },
   "devDependencies": {
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   },
   "category": "isomorphic",
-  "language": "typescript"
+  "language": "typescript",
+  "dependencies": {
+    "@pkgs/moderation-shared-ts": "workspace:*"
+  }
 }
