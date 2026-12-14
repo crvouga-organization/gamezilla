@@ -17,6 +17,7 @@ function notificationsTabLabel(): string {
 
 export const NOTIFICATIONS_CLIENT = defineSubClient({
   name: 'notifications',
+  prefetch: NotificationsScreen.preload,
   routes: [
     {
       path: '/notifications',

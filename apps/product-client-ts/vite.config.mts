@@ -3,7 +3,9 @@ import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import {
   CLIENT_BOOT_ENTRIES,
-  DEFERRED_PLAY_ENTRIES,
+  CLIENT_OPENING_GROUPS,
+  DEFERRED_SCREEN_ENTRIES,
+  CLIENT_STAGES,
 } from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
@@ -22,8 +24,8 @@ import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
-import { preloadDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
+import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -59,11 +61,12 @@ function productPlugins(
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    preloadDynamicEntry('/src/main.tsx'),
+    stageDynamicEntry('/src/main.tsx', bootEntries, CLIENT_STAGES),
     openingChunks({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
-      bootEntries: [...bootEntries, ...DEFERRED_PLAY_ENTRIES],
+      openingGroups: CLIENT_OPENING_GROUPS,
+      bootEntries: [...bootEntries, ...DEFERRED_SCREEN_ENTRIES],
     }),
     sqliteWebAssets({
       repoRoot,
@@ -136,10 +139,7 @@ export default defineConfig(({ mode }) => {
   if (mode !== 'mobile')
     plugins.push(offlinePlay(resolve(clientDir, 'public')));
   if (mode === 'mobile') {
-    plugins.push(
-      ...mobileBootEntries.map(preloadDynamicEntry),
-      mobileHtml(process.env['VITE_API_URL'])
-    );
+    plugins.push(mobileHtml(process.env['VITE_API_URL']));
   }
   return {
     root: clientDir,

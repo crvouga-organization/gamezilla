@@ -49,6 +49,20 @@ test('stages nothing when the build has no such dynamic entry', () => {
   expect(dynamicEntryStages({ bundle, entry: '/src/absent.tsx' })).toEqual([]);
 });
 
+test('preloads the actual import even if its implementation appears first', () => {
+  const entry = '/src/search.tsx';
+  const build = {
+    'search.js': chunk('search.js', { moduleIds: [entry] }),
+    'entry.js': chunk('entry.js', {
+      isDynamicEntry: true,
+      facadeModuleId: entry,
+      imports: ['search.js'],
+    }),
+  };
+  expect(deferredEntryStages({ bundle: build, entries: [entry], after: [] }))
+    .toEqual([['search.js', 'entry.js']]);
+});
+
 test('preloads the boot groups and styles once without duplicating staged scripts', () => {
   const build = {
     ...bundle,

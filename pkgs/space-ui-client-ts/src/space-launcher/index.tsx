@@ -153,9 +153,15 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
+  const gamesReady = useStageReady(
+    untrack(() => copy.showActions() && (props.quickActions?.length ?? 0) > 0)
+      ? 'after-controls'
+      : 'immediate'
+  );
   const Actions = () => (
     <Show when={copy.showActions()}>
       <SpaceLauncherActionSection
+        artwork={gamesReady()}
         title={copy.quickActions()}
         actions={props.quickActions ?? []}
         onAction={props.onAction}
@@ -184,16 +190,19 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         </p>
       </section>
       <Actions />
-      <SpaceLauncherGamesSection
-        launcher={props}
-        label={copy.section()}
-        foot={copy.foot()}
-      />
+      <Show when={gamesReady()}>
+        <SpaceLauncherGamesSection
+          launcher={props}
+          label={copy.section()}
+          foot={copy.foot()}
+        />
+      </Show>
     </div>
   );
 }
 
 function ActionCard(props: {
+  readonly artwork: boolean;
   readonly action: SpaceLauncherAction;
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
 }): JSX.Element {
@@ -211,7 +220,9 @@ function ActionCard(props: {
       }}
     >
       <span class={styles['actionArt']}>
-        <GameTile motif={gameMotif(props.action.gameKey)} size="md" />
+        <Show when={props.artwork}>
+          <GameTile motif={gameMotif(props.action.gameKey)} size="cover" />
+        </Show>
       </span>
       <span class={styles['actionWords']}>
         <span class={`text textBodyBold ${styles['actionTitle']}`}>
@@ -233,6 +244,7 @@ function ActionCard(props: {
 }
 
 function SpaceLauncherActionSection(props: {
+  readonly artwork: boolean;
   readonly title: string;
   readonly actions: readonly SpaceLauncherAction[];
   readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
@@ -251,7 +263,11 @@ function SpaceLauncherActionSection(props: {
         <div class={styles['actionsGrid']}>
           <For each={props.actions}>
             {(action) => (
-              <ActionCard action={action} onAction={props.onAction} />
+              <ActionCard
+                action={action}
+                artwork={props.artwork}
+                onAction={props.onAction}
+              />
             )}
           </For>
         </div>

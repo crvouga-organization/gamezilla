@@ -150,15 +150,32 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-export function preloadOpening(document: Document, name = 'opening-stages') {
+export function preloadOpening(
+  document: Document,
+  name = 'opening-stages',
+  priority: 'low' | 'auto' = 'auto'
+) {
   const urls =
     document
       .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
       ?.content.split(' ')
       .filter(Boolean)
       .map((stage) => stage.split(',')) ?? [];
+  if (urls.length === 0) return [];
+  const existing = new Map(
+    [...document.head.querySelectorAll<HTMLLinkElement>(
+      'link[rel="modulepreload"],link[rel="preload"][as="style"]'
+    )].map((link) => [link.getAttribute('href'), link])
+  );
   for (const url of urls.flat()) {
+    const previous = existing.get(url);
+    if (previous) {
+      if (priority === 'auto' && previous.fetchPriority === 'low')
+        previous.fetchPriority = 'auto';
+      continue;
+    }
     const link = document.createElement('link');
+    link.fetchPriority = priority;
     if (url.endsWith('.css')) {
       link.rel = 'preload';
       link.as = 'style';

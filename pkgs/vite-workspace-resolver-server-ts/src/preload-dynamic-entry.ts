@@ -42,14 +42,16 @@ export function findEntryChunk(
   bundle: Readonly<Record<string, BundleOutput>>,
   entry: string
 ): PreloadChunk | undefined {
-  return Object.values(bundle).find(
-    (output): output is PreloadChunk =>
-      isChunk(output) &&
-      ((output.isDynamicEntry &&
-        output.facadeModuleId?.endsWith(entry) === true) ||
-        (output.facadeModuleId === null &&
-          output.moduleIds?.some((id) => id.endsWith(entry)) === true))
-  );
+  let implementation: PreloadChunk | undefined;
+  for (const output of Object.values(bundle)) {
+    if (!isChunk(output)) continue;
+    if (output.isDynamicEntry && output.facadeModuleId?.endsWith(entry))
+      return output;
+    if (output.facadeModuleId === null &&
+        output.moduleIds?.some((id) => id.endsWith(entry)))
+      implementation ??= output;
+  }
+  return implementation;
 }
 
 export function dynamicEntryPreloadTags(args: {

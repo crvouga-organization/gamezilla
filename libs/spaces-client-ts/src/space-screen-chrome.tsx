@@ -46,11 +46,11 @@ import {
 } from './spaces-nav-context';
 import { useIdleMemberIds } from './use-idle-members';
 import { useSpaceUpdate } from './use-space-activity-pill';
-import { useSpaceCan } from './use-space-can';
-import { useSpaceDisplayTitle } from './use-space-display-title';
+import { useSpaceAccess } from './use-space-can';
+import { useSpaceIdentity } from './use-space-display-title';
 import { useSpaceFeed } from './use-space-feed';
 import { useSpaceFeedWords } from './use-space-feed-words';
-import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
+import type { SpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePerson } from './use-space-people';
 
 export type SpaceDetailStatus = 'loading' | 'ready';
@@ -87,10 +87,9 @@ const SpaceScreenChromeContext = createContext<SpaceScreenChromeValue | null>(
 const SpaceLiveNoticeContext = createContext(false);
 
 function usePeople(
-  spaceId: Accessor<string>
+  host: Accessor<SpaceHostMembershipDisplay | null>
 ): Accessor<readonly SpaceShellPerson[]> {
   const faces = useSpacePresenceFaces();
-  const host = useSpaceHostMembershipDisplay(spaceId);
   const myId = useMyId();
   const idle = useIdleMemberIds();
   const art = new Map<string, string>();
@@ -192,18 +191,19 @@ export type SpaceScreenChromeProviderProps = {
 function useSpaceChromeSources() {
   const sessionUi = useSpaceSessionUi();
   const spaceId = (): string => sessionUi.spaceId;
-  const title = useSpaceDisplayTitle(spaceId);
-  const canStop = useSpaceCan(spaceId, PERMISSION.spacesStop);
-  const canManage = useSpaceCan(spaceId, PERMISSION.spacesManageMembers);
-  const host = useSpaceHostMembershipDisplay(spaceId);
+  const { title, host } = useSpaceIdentity(spaceId);
+  const { can } = useSpaceAccess(spaceId);
+  const canStop = can(PERMISSION.spacesStop);
+  const canManage = can(PERMISSION.spacesManageMembers);
+  const canRename = can(PERMISSION.spacesRename);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
-  const people = useLazy(() => usePeople(spaceId));
+  const people = useLazy(() => usePeople(host));
   const back = useBack(title);
   const screenTitle = useSpacesNavTitle();
   const place = useSpacesNavPlace();
   const overlays = useSpaceOverlays();
-  const canLeave = useSpaceCan(spaceId, PERMISSION.spacesLeave);
-  const runsRoom = useSpaceCan(spaceId, PERMISSION.spacesRunRoom);
+  const canLeave = can(PERMISSION.spacesLeave);
+  const runsRoom = can(PERMISSION.spacesRunRoom);
   const items = useSpaceFeed();
   const describe = useSpaceFeedWords(items);
   const activity = useSpaceUpdate({ items, describe });
@@ -215,6 +215,7 @@ function useSpaceChromeSources() {
     title,
     canStop,
     canManage,
+    canRename,
     hostPerson,
     people,
     back,
@@ -326,6 +327,7 @@ export function SpaceScreenChromeProvider(
             spaceId={sources.spaceId()}
             spaceName={sources.title()}
             canManage={sources.canManage()}
+            canRename={sources.canRename()}
             overlays={sources.overlays}
             feed={sources.feed}
           />

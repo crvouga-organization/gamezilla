@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import {
   CLIENT_BOOT_ENTRIES,
-  DEFERRED_PLAY_ENTRIES,
-  GAME_PLUGIN_ENTRIES,
-  GAME_PLUGIN_STAGE,
+  CLIENT_OPENING_GROUPS,
+  DEFERRED_SCREEN_ENTRIES,
+  CLIENT_STAGES,
 } from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
@@ -61,31 +61,12 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', CLIENT_BOOT_ENTRIES, {
-      [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
-    }),
+    stageDynamicEntry('/src/main.tsx', CLIENT_BOOT_ENTRIES, CLIENT_STAGES),
     openingChunks({
-      bootEntries: [...CLIENT_BOOT_ENTRIES, ...DEFERRED_PLAY_ENTRIES],
+      bootEntries: [...CLIENT_BOOT_ENTRIES, ...DEFERRED_SCREEN_ENTRIES],
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
-      openingGroups: [
-        {
-          name: 'opening-zod',
-          match: (id) => id.includes('/node_modules/zod/'),
-        },
-        {
-          name: 'opening-vendor',
-          match: (id) => id.includes('/node_modules/'),
-        },
-        {
-          name: 'opening-pkgs-shared',
-          match: (id) => id.includes('/pkgs/') && id.includes('-shared-ts/'),
-        },
-        {
-          name: 'opening-pkgs',
-          match: (id) => id.includes('/pkgs/'),
-        },
-      ],
+      openingGroups: CLIENT_OPENING_GROUPS,
     }),
     sqliteWebAssets({
       repoRoot,
