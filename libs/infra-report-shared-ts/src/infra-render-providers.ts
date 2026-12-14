@@ -1,7 +1,10 @@
-import { logoTile } from '@libs/infra-report-shared-ts/infra-render-logo';
-import { esc, plural } from '@libs/infra-report-shared-ts/infra-render-text';
-import type { Link } from './infra-kinds';
-import type { InfraModel, ProviderUse } from './infra-model-types';
+import type { Link } from '@libs/infra-shared-ts/infra-kinds';
+import type {
+  InfraModel,
+  ProviderUse,
+} from '@libs/infra-shared-ts/infra-model-types';
+import { logoTile } from './infra-render-logo';
+import { esc, plural } from './infra-render-text';
 
 type Facts = {
   readonly title: string;

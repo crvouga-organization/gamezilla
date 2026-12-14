@@ -1,18 +1,19 @@
-import {
-  moduleAnchor,
-  stackAnchor,
-} from '@libs/infra-report-shared-ts/infra-render-text';
-import { compareText } from './hcl-value';
-import type { DeliveryAction, DeliveryWorkflow, Verb } from './infra-delivery';
-import { deliveryActions } from './infra-delivery';
+import { compareText } from '@libs/infra-shared-ts/hcl-value';
+import type {
+  DeliveryAction,
+  DeliveryWorkflow,
+  Verb,
+} from '@libs/infra-shared-ts/infra-delivery';
+import { deliveryActions } from '@libs/infra-shared-ts/infra-delivery';
 import type {
   EnvModel,
   InfraModel,
   NodeModel,
   StackModel,
-} from './infra-model-types';
+} from '@libs/infra-shared-ts/infra-model-types';
+import type { WorkerApp } from '@libs/infra-shared-ts/infra-worker-app';
 import { nodeLabel } from './infra-render-cards';
-import type { WorkerApp } from './infra-worker-app';
+import { moduleAnchor, stackAnchor } from './infra-render-text';
 
 export type SystemRow = {
   readonly logo: string;
