@@ -10,32 +10,35 @@ import {
 } from './pkgs/os-server-ts/src/tool-form';
 
 type Entry = readonly [string, string, () => Promise<AgentTool>];
+const mobile: readonly Entry[] = [
+  [
+    'ios',
+    'TestFlight',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
+      ).iosTool(),
+  ],
+  [
+    'android',
+    'Android and Play',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
+      ).androidTool(),
+  ],
+  [
+    'links',
+    'App links',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
+      ).linksTool(),
+  ],
+];
 const groups: Record<string, readonly Entry[]> = {
   'Mobile releases': [
-    [
-      'ios',
-      'TestFlight',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
-        ).iosTool(),
-    ],
-    [
-      'android',
-      'Android and Play',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
-        ).androidTool(),
-    ],
-    [
-      'links',
-      'App links',
-      async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
-        ).linksTool(),
-    ],
+    ...mobile,
     [
       'mobile:status',
       'Release readiness',
@@ -253,31 +256,22 @@ export async function selectTool(id: string) {
   if (!entry) throw new SetupError('Choose a listed tool.');
   return entry[2]();
 }
-function menu() {
-  return (
-    '<p>Choose one tool. This private session closes when you finish or cancel.</p>' +
-    Object.entries(groups)
-      .map(
-        ([group, entries]) =>
-          '<section><h2>' +
-          escape(group) +
-          '</h2><ul>' +
-          entries
-            .map(
-              ([id, label]) =>
-                '<li><button name="tool" value="' +
-                escape(id) +
-                '">' +
-                escape(label) +
-                '</button></li>'
-            )
-            .join('') +
-          '</ul></section>'
-      )
-      .join('')
+const descriptions: Record<string, string> = {
+  ios: 'Set up signing, invite testers or start an iPhone build.',
+  android: 'Prepare an upload key and a signed Android bundle.',
+  links: 'Connect your production website to a published Android app.',
+};
+function menu(paused: Map<string, Tool>) {
+  const choices = mobile.map(
+    ([id, title]) =>
+      `<li><button name="tool" value="${escape(id)}" aria-label="${escape(title)}"><strong>${escape(title)}</strong>${paused.has(id) ? ' · Resume' : ''}<small>${escape(descriptions[id] ?? '')}</small></button></li>`
   );
+  return `<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p>
+    <ul>${choices.join('')}</ul></section>
+    <small>Finishing a task or cancelling closes this private session. Saved drafts remain on this host.</small>`;
 }
 export function dashboard(): Tool {
+  const paused = new Map<string, Tool>();
   let active: Tool | undefined;
   return {
     get title() {
@@ -286,16 +280,21 @@ export function dashboard(): Tool {
     get active() {
       return Boolean(active);
     },
-    view: () => (active ? active.view() : menu()),
+    view: () => (active ? active.view() : menu(paused)),
     async submit(data) {
-      if (data.has('_menu')) {
+      if (active && data.has('_menu')) {
+        active.pause?.(data);
         active = undefined;
         return {
-          html: '<p role="status">Returned to Tools. Previous inputs were cleared.</p>',
+          html: '<p role="status">Paused. Choose Resume to continue. No release changes were requested.</p>',
         };
       }
       if (active) return active.submit(data);
-      active = await selectTool(field(data, 'tool'));
+      const id = field(data, 'tool');
+      const entry = mobile.find(([key]) => key === id);
+      if (!entry) throw new SetupError('Choose a mobile release task.');
+      active = paused.get(id) ?? (await entry[2]());
+      paused.set(id, active);
       return { html: '' };
     },
   };

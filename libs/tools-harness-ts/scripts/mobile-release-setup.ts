@@ -29,7 +29,11 @@ import {
   review,
 } from './mobile-release-setup-steps';
 import { confirmed, connected, save } from './mobile-setup/connection';
-import { loadProgress, saveProgress } from './mobile-setup/progress';
+import {
+  type Draft,
+  loadProgress,
+  saveProgress,
+} from './mobile-setup/progress';
 
 const build =
   '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><details><summary>Older workflows only</summary><label><input type="checkbox" name="both">Allow Android distribution too if main cannot build iOS alone</label></details>';
@@ -98,22 +102,23 @@ async function existing(p: Project, data: FormData) {
 export function iosTool(connect = project) {
   return connected(
     'TestFlight',
-    (p, initial) => {
+    (p, draft, initial) => {
       const scope = field(initial, 'scope');
       if (scope === 'reuse')
         return {
           view: () =>
-            personalTeam +
+            personalTeam(draft.team) +
             build +
             '<button>Verify settings and continue</button>',
           submit: (data) => existing(p, data),
         };
       if (scope !== 'ios')
         throw new SetupError('Select a TestFlight operation.');
-      return enrollment(p);
+      return enrollment(p, draft);
     },
     connect,
     {
+      task: 'ios',
       ...iosAgent(connect),
       options:
         '<fieldset><legend>What do you need?</legend><label><input type="radio" name="scope" value="ios" checked>Set up TestFlight, resume saved progress or change signing</label><label><input type="radio" name="scope" value="reuse">Start another build with saved credentials</label></fieldset>',
@@ -142,10 +147,10 @@ const notice = (message: string) => ({
   html: '<p role="status">' + escape(message) + '</p>',
 });
 
-function enrollment(p: Project) {
+function enrollment(p: Project, draft: Draft) {
   const state: Enrollment = { saved: loadProgress(p), prefix: '', id: '' };
   return {
-    view: () => enrollmentView(p, state),
+    view: () => enrollmentView(p, state, draft),
     async submit(data: FormData) {
       if (data.has('changeTeam')) {
         saveProgress(p);
@@ -193,18 +198,22 @@ function checkpoint(p: Project, state: Enrollment, step: string) {
   state.saved = saved;
 }
 
-function enrollmentView(p: Project, state: Enrollment) {
+function enrollmentView(p: Project, state: Enrollment, draft: Draft) {
   const { team, saved, prefix, status, id } = state;
-  if (!saved)
+  const step = [saved, team, prefix, id].filter(Boolean).length + 1;
+  const meter = `<small>Step ${step} of 5</small><progress aria-label="TestFlight setup" value="${step}" max="5"></progress>`;
+  if (!saved) return meter + iosForm(p, draft);
+  const progress =
+    meter +
+    `<p><strong>Saved on this host</strong> · ${escape(saved.step)} · <code>${escape(saved.bundle)}</code></p>`;
+  if (!team || !status)
     return (
-      iosForm(p) +
-      '<small>Tools saves your team, bundle ID, issuer ID and last step on this host. It never saves your .p8 in the checkpoint.</small>'
+      progress +
+      keyForm(p, saved.team, draft.issuer ?? saved.issuer, draft.keyId)
     );
-  const progress = `<p><strong>Saved on this host</strong> · ${escape(saved.step)} · <code>${escape(saved.bundle)}</code></p>`;
-  if (!team || !status) return progress + keyForm(p, saved.team, saved.issuer);
   if (!prefix) return progress + review(p, team, status);
   const next = id
-    ? releaseForm(p, team, id) + build + save
+    ? releaseForm(p, team, id, draft) + build + save
     : recordForm(p, team);
   return (
     progress +
@@ -332,6 +341,7 @@ function iosAgent(connect: typeof project) {
       both: 'boolean',
     },
     required: ['scope', 'team'],
+    readOnlyScope: 'review',
     writes:
       'ios registers the identifier and configures signing and GitHub. build requests TestFlight. both allows Play fallback.',
     notes:
@@ -353,6 +363,7 @@ async function runIos(connect: typeof project, data: FormData) {
         owner: t.owner,
         evidence: t.evidence,
         bundle: t.bundle,
+        registration: await checkBundle(t),
       },
     };
   if (
@@ -366,7 +377,7 @@ async function runIos(connect: typeof project, data: FormData) {
   data.set('save', 'on');
   confirmSigning(data);
   const prefix = await register(p, t);
-  if (!(await findApp(t.apple, t.bundle)))
+  if (!(await matchingApp(p, t)))
     throw new SetupError(
       'Identifier registered. Create the iOS app in https://appstoreconnect.apple.com/apps with this bundle ID before retrying.'
     );
