@@ -43,8 +43,8 @@ const groups: Record<string, readonly Entry[]> = {
       'Release readiness',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/mobile')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).mobileReadiness(),
     ],
   ],
   Operations: [
@@ -69,8 +69,8 @@ const groups: Record<string, readonly Entry[]> = {
       'Production diagnostics',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/health')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).productionDiagnostics(),
     ],
     [
       'inspect',
@@ -125,8 +125,8 @@ const groups: Record<string, readonly Entry[]> = {
       'Branch review',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/branches')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).branchReview(),
     ],
     [
       'cache:explain',
@@ -140,29 +140,33 @@ const groups: Record<string, readonly Entry[]> = {
       'infra:map',
       'Infrastructure map',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/infra')).default(),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).infrastructureMap(),
     ],
     [
       'deps:unused',
       'Unused dependencies',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/unused')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).unusedDependencies(),
     ],
     [
       'verify:coverage',
       'Test coverage',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/tests')).default(),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).testCoverage(),
     ],
     [
       'deps:cycles',
       'Runtime cycles',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/cycles')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).runtimeCycles(),
     ],
     [
       'deps:graph',
@@ -182,23 +186,25 @@ const groups: Record<string, readonly Entry[]> = {
       'proof',
       'Verification evidence',
       async () =>
-        (await import('./libs/tools-harness-ts/scripts/tools/proof')).default(),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).verificationEvidence(),
     ],
     [
       'conformance',
       'Conformance',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/conformance')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).conformance(),
     ],
     [
       'p10:coverage',
       'Engineering rules',
       async () =>
         (
-          await import('./libs/tools-harness-ts/scripts/tools/coverage')
-        ).default(),
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).engineeringRules(),
     ],
     [
       'cloc',
