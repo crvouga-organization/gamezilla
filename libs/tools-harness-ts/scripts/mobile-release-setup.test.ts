@@ -1,10 +1,16 @@
 import { expect, test } from 'bun:test';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';
+import { checkBundle, review } from './mobile-release-setup-steps';
 import { androidTool } from './mobile-setup/android';
 import { checkGoogleProject } from './mobile-setup/google-project';
 import { linksTool } from './mobile-setup/links';
+import { loadProgress, saveProgress } from './mobile-setup/progress';
 import { agentRequest } from './tool-agent';
 
 function form(values: Record<string, string>) {
@@ -165,4 +171,91 @@ test('Android verifies the project identity and rejects expired access without e
     check(Response.json({ projectId: 'other', state: 'ACTIVE' }))
   ).rejects.toThrow('requested active project');
   await check(Response.json({ projectId: 'example-app', state: 'ACTIVE' }));
+});
+
+test('TestFlight resumes after restart without saving credentials or trusting past approval', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'ios-progress-'));
+  try {
+    const p = { ...(await fixture().connect()), vault, prepareVault() {} };
+    const connect = async () => p;
+    const ios = iosTool(connect);
+    await ios.submit(form({ scope: 'ios' }));
+    const selected = { team: 'AB12345678', bundle: 'app.example.mobile' };
+    await ios.submit(
+      form({ ...selected, verified: 'yes', pem: 'private-key' })
+    );
+    expect(loadProgress(p)?.team).toBe(selected.team);
+    const checkpoint = {
+      ...selected,
+      issuer: '12345678-1234-1234-1234-123456789abc',
+      step: 'App record found',
+      pem: 'private-key',
+      password: 'private-password',
+    };
+    saveProgress(p, checkpoint);
+    expect(loadProgress({ ...p, repo: 'other/app' })).toBeUndefined();
+    const resumed = iosTool(connect);
+    await resumed.submit(form({ scope: 'ios' }));
+    expect(resumed.view()).toContain(checkpoint.issuer);
+    expect(resumed.view()).toContain('App record found');
+    expect(resumed.view()).toContain('name="pem"');
+    expect(resumed.view()).not.toContain('name="verified"');
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+    await resumed.submit(form({ changeTeam: 'yes' }));
+    expect(loadProgress(p)).toBeUndefined();
+    expect(resumed.view()).toContain('name="team"');
+  } finally {
+    await removeTree(vault);
+  }
+});
+
+test('bundle inspection reports missing capabilities without creating Apple resources', async () => {
+  const p = await fixture().connect();
+  const bundle = 'app.example.mobile';
+  const team = 'AB12345678';
+  const apple = {
+    async list(path: string) {
+      if (path.startsWith('bundleIds?'))
+        return [{ id: '1', attributes: { identifier: bundle, seedId: team } }];
+      return [{ id: '2', attributes: { capabilityType: 'IN_APP_PURCHASE' } }];
+    },
+    async create(): Promise<never> {
+      throw new Error('unexpected write');
+    },
+    async addTester() {
+      throw new Error('unexpected invite');
+    },
+  };
+  const t = {
+    apple,
+    team,
+    bundle,
+    owner: 'owner@example.test',
+    issuer: '',
+    pem: Buffer.alloc(0),
+    keyId: '',
+    evidence: '',
+  };
+  const check = await checkBundle(t);
+  expect(check).toEqual({ prefix: team, missing: ['Associated Domains'] });
+  const html = review(p, t, check);
+  expect(html).toContain('enable only Associated Domains');
+  expect(html).toContain(
+    '<dt>Description</dt><dd><code>&lt;Example&gt;</code>'
+  );
+  expect(html).toContain('Explicit');
+  expect(html).toContain('Check Apple again without making changes');
+  await expect(checkBundle({ ...t, bundle: 'unexpected.app' })).rejects.toThrow(
+    'different'
+  );
+  const empty = await checkBundle({
+    ...t,
+    apple: { ...apple, list: async () => [] },
+  });
+  expect(empty.prefix).toBe('');
+  expect(review(p, t, { prefix: team, missing: [] })).toContain(
+    'Continue to app record'
+  );
 });
