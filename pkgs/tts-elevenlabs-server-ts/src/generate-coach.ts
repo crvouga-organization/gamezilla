@@ -12,7 +12,8 @@ import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
 export async function generateCoach(
   store: ObjectStore,
   apiKey: () => string,
-  fetch: ElevenLabsTtsProviderOptions['fetch']
+  fetch: ElevenLabsTtsProviderOptions['fetch'],
+  shouldStop: () => boolean = () => false
 ) {
   const objectStore = store.withPrefix(ObjectStorePrefix.ttsAudio);
   const provider: TtsProvider = {
@@ -22,9 +23,11 @@ export async function generateCoach(
   };
   const lines = coachRecordings();
   let generated = 0;
+  let checked = 0;
   const remaining = lines.values();
   async function generateNext() {
     for (const text of remaining) {
+      if (shouldStop()) return;
       const result = await synthesizeWithCache(
         { objectStore, provider },
         {
@@ -33,9 +36,10 @@ export async function generateCoach(
           format: 'mp3',
         }
       );
+      checked++;
       if (!result.cached) generated++;
     }
   }
   await Promise.all([generateNext(), generateNext()]);
-  return { generated, total: lines.size };
+  return { generated, deferred: lines.size - checked, total: lines.size };
 }

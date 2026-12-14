@@ -36,6 +36,7 @@ function releaseKeepsNewestPendingCommit(): void {
     'release-promote',
     'release-promote-migration',
     'release-data',
+    'release-coach-audio',
     'release-indexes',
     'release-recover',
     'deploy-rollback',
