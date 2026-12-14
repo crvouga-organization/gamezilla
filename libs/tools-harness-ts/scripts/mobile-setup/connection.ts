@@ -1,25 +1,21 @@
 import {
   type AgentSpec,
   type AgentTool,
-  escape,
   field,
+  type LocalOperation,
   type Page,
   SetupError,
-  type Tool,
 } from '@pkgs/os-server-ts/tool-form';
 import { type Project, project } from '../mobile-release-setup-io';
-export const save =
-  '<h4>Save to GitHub</h4><label><input type="checkbox" name="protect">For first-time setup, create any missing mobile environments and restrict deployments to main</label><label><input type="checkbox" name="save" required>Apply these changes, including replacing the indicated GitHub settings</label><button>Apply configuration</button>';
-
 export function connected(
   title: string,
-  workflow: (p: Project, data: FormData) => Pick<Tool, 'view' | 'submit'>,
+  workflow: (p: Project, data: FormData) => LocalOperation,
   connect = project,
-  config: AgentSpec & { options?: string }
+  config: AgentSpec & { testFlight?: true }
 ): AgentTool {
-  const { options = '', ...agent } = config;
-  let active: Pick<Tool, 'view' | 'submit'> | undefined;
-  let heading = '';
+  const { testFlight, ...agent } = config;
+  let active: LocalOperation | undefined;
+  let context = { repo: '', brand: '' };
   return {
     title,
     agent: {
@@ -35,23 +31,19 @@ export function connected(
     },
     view: () =>
       active
-        ? heading + active.view()
-        : options +
-          '<p>Continue with the GitHub account on this machine. This step only checks the repository.</p><details><summary>Use a different GitHub account</summary><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Create a fine-grained token</a> for this repository with access to Actions, environments, secrets and variables.</p><label>Temporary GitHub token<input name="github" type="password" autocomplete="off"></label></details><button>Check repository and continue</button>',
+        ? {
+            task: 'repository',
+            repo: context.repo,
+            brand: context.brand,
+            operation: active.view(),
+          }
+        : { task: 'connect-repository', testFlight: testFlight === true },
     async submit(data: FormData): Promise<Page> {
       if (active) return active.submit(data);
       const p = await connect(field(data, 'github'));
       active = workflow(p, data);
-      heading =
-        '<p>' +
-        escape(p.identity.brandName) +
-        ' · <a target="_blank" href="https://github.com/' +
-        escape(p.repo) +
-        '">' +
-        escape(p.repo) +
-        '</a></p>';
-
-      return { html: '' };
+      context = { brand: p.identity.brandName, repo: p.repo };
+      return { content: '' };
     },
   };
 }

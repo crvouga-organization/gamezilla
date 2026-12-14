@@ -17,7 +17,7 @@ import {
   isSharedSecret,
   SHARED_SECRETS_ENV,
 } from '@libs/secrets-shared-ts/shared-secrets';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 
 type SeedArgs = {
   readonly env: SecretsEnv;
@@ -130,34 +130,25 @@ export async function seedTool(env: string) {
     } as const,
     title: 'GitHub secrets and variables',
     view: () =>
-      '<p>' +
-      escape(GITHUB_REPOSITORY) +
-      ' · ' +
-      escape(args.env.githubEnvironment) +
-      '. Shared values go to production or the repository. Blank fields are skipped. Submitted values replace remote entries.</p>' +
-      targets
-        .filter((s) => !completed.has(s.name))
-        .map(
-          (s) =>
-            '<label>' +
-            escape(s.name) +
-            (s.managedBy ? ' (normally managed by infrastructure)' : '') +
-            '<input type="password" name="' +
-            escape(s.name) +
-            '" autocomplete="new-password"><small>' +
-            escape(s.hint) +
-            '</small></label>'
-        )
-        .join('') +
-      (targets.length
-        ? '<label>Optional <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">GitHub token</a> if the host is signed out<input type="password" name="_token"></label><button>Save supplied values</button>'
-        : '<p>No missing fields.</p><button>Finish</button>'),
+      ({
+        task: 'configure-secrets',
+        repo: GITHUB_REPOSITORY,
+        environment: args.env.githubEnvironment,
+        entries: targets
+          .filter((s) => !completed.has(s.name))
+          .map((s) => ({
+            name: s.name,
+            hint: s.hint,
+            managed: Boolean(s.managedBy),
+          })),
+        requested: targets.length > 0,
+      }) as const,
     async submit(data: FormData) {
       if (targets.length) await seed(args, data, completed);
       return {
         done: true,
         data: { saved: [...completed] },
-        html: '<p>Saved ' + completed.size + ' values.</p>',
+        content: 'Saved ' + completed.size + ' values.',
       };
     },
   };

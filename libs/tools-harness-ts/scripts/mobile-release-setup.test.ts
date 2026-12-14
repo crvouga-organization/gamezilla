@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { renderToolDocument } from '@pkgs/ui-tools-server-ts/setup';
 import { parseMobileIdentityJson } from './mobile-release-config';
 import { iosTool } from './mobile-release-setup';
 import type { Project } from './mobile-release-setup-io';
@@ -53,10 +54,16 @@ function fixture() {
 test('app links require explicit approval and a valid fingerprint before writing', async () => {
   const { writes, connect } = fixture();
   const app = linksTool(connect);
-  expect(app.view()).not.toContain('TestFlight');
+  expect(
+    renderToolDocument({ title: app.title, message: app.view() })
+  ).not.toContain('TestFlight');
   await app.submit(form({ scope: 'links', github: 'private-value' }));
-  expect(app.view()).toContain('&lt;Example&gt;');
-  expect(app.view()).not.toContain('private-value');
+  expect(
+    renderToolDocument({ title: app.title, message: app.view() })
+  ).toContain('&lt;Example&gt;');
+  expect(
+    renderToolDocument({ title: app.title, message: app.view() })
+  ).not.toContain('private-value');
   const fingerprint = Array(32).fill('AB').join(':');
   await expect(app.submit(form({ fingerprint }))).rejects.toThrow('Confirm');
   await expect(
@@ -75,20 +82,32 @@ test('mobile forms reject missing credentials and invalid projects before extern
   const { writes, connect } = fixture();
   const ios = iosTool(connect);
   await ios.submit(form({ scope: 'ios' }));
-  expect(ios.view()).toContain('app.example.mobile');
-  expect(ios.view()).toContain('#MembershipDetailsCard');
-  expect(ios.view()).not.toContain('name="issuer"');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).toContain('app.example.mobile');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).toContain('#MembershipDetailsCard');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).not.toContain('name="issuer"');
   await expect(ios.submit(form({ team: 'bad' }))).rejects.toThrow('Team ID');
   const selected = form({ team: 'AB12345678', bundle: 'app.example.mobile' });
   await ios.submit(selected);
-  expect(ios.view()).toContain('name="issuer"');
-  expect(ios.view()).not.toContain('name="team"');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).toContain('name="issuer"');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).not.toContain('name="team"');
   await ios.submit(form({ changeTeam: 'yes' }));
-  expect(ios.view()).toContain('name="team"');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).toContain('name="team"');
   await ios.submit(selected);
-  expect(ios.view()).toContain(
-    'https://appstoreconnect.apple.com/access/integrations/api'
-  );
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).toContain('https://appstoreconnect.apple.com/access/integrations/api');
   await expect(ios.submit(form({}))).rejects.toThrow('key or certificate');
   const android = androidTool(connect);
   await android.submit(form({ scope: 'android' }));
@@ -129,7 +148,9 @@ test('invalid signing inputs stop before network access and never echo key mater
   const key = form({ issuer: '12345678-1234-1234-1234-123456789abc' });
   key.set('pem', new Blob(['secret material']), 'AuthKey_AB12345678.p8');
   await expect(ios.submit(key)).rejects.toThrow('Cannot read the private key');
-  expect(ios.view()).not.toContain('secret material');
+  expect(
+    renderToolDocument({ title: ios.title, message: ios.view() })
+  ).not.toContain('secret material');
   const android = androidTool(connect);
   await android.submit(form({ scope: 'android' }));
   await expect(

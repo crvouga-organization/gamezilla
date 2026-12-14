@@ -4681,6 +4681,7 @@
         "@pkgs/ui-evidence-server-ts": "workspace:*",
         "@pkgs/ui-root-shared-ts": "workspace:*",
         "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
+        "@pkgs/ui-tools-server-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -7046,6 +7047,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/os-shared-ts": "workspace:*",
+        "@pkgs/ui-tools-server-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -8658,6 +8660,15 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-tools-server-ts": {
+      "name": "@pkgs/ui-tools-server-ts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/uuid-client-ts": {
       "name": "@pkgs/uuid-client-ts",
       "version": "0.0.0",
@@ -10263,6 +10274,8 @@
     "@pkgs/ui-testing-solid-dom-client-ts": ["@pkgs/ui-testing-solid-dom-client-ts@workspace:pkgs/ui-testing-solid-dom-client-ts"],
 
     "@pkgs/ui-testing-solid-dom-shared-ts": ["@pkgs/ui-testing-solid-dom-shared-ts@workspace:pkgs/ui-testing-solid-dom-shared-ts"],
+
+    "@pkgs/ui-tools-server-ts": ["@pkgs/ui-tools-server-ts@workspace:pkgs/ui-tools-server-ts"],
 
     "@pkgs/uuid-client-ts": ["@pkgs/uuid-client-ts@workspace:pkgs/uuid-client-ts"],
 

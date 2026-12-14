@@ -80,12 +80,12 @@ test('private links render immediately and work with cookies blocked', async () 
     {
       port: 0,
       title: 'Workspace tools',
-      view: () => '<button>Run</button>',
+      view: () => ({ task: 'execute', label: 'Run' }),
       async submit() {
         calls++;
         return calls === 1
-          ? { html: 'Continue' }
-          : { done: true, html: 'Ready', download: new Blob(['ok']) };
+          ? { content: 'Continue' }
+          : { done: true, content: 'Ready', download: new Blob(['ok']) };
       },
     },
     remote
@@ -152,10 +152,10 @@ test('remote Chrome redirects after selection and stale submissions cannot execu
     {
       title: 'Tools',
       port: 0,
-      view: () => '<button>Choose</button>',
+      view: () => ({ task: 'execute', label: 'Choose' }),
       async submit() {
         calls++;
-        return { html: 'Selected' };
+        return { content: 'Selected' };
       },
     },
     remote

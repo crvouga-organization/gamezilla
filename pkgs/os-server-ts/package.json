@@ -15,7 +15,8 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/os-shared-ts": "workspace:*"
+    "@pkgs/os-shared-ts": "workspace:*",
+    "@pkgs/ui-tools-server-ts": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

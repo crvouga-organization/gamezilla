@@ -1,20 +1,24 @@
+import type {
+  ToolContent,
+  ToolDocument,
+  ToolView,
+} from '@pkgs/ui-tools-server-ts/setup';
 export class SetupError extends Error {}
-export const escape = (value: string) => Bun.escapeHTML(value);
 export const field = (form: FormData, key: string) => {
   const value = form.get(key);
   return typeof value === 'string' ? value.trim() : '';
 };
 
 export type Page = {
-  html: string;
+  content: ToolContent;
   data?: unknown;
   done?: boolean;
   failed?: boolean;
   download?: Blob;
 };
-export type Tool = {
+export type Tool<V extends ToolDocument = ToolDocument> = {
   title: string;
-  view: () => string;
+  view: () => V;
   submit: (data: FormData) => Promise<Page>;
 };
 
@@ -28,4 +32,5 @@ export type AgentSpec = {
   notes?: string;
   execute?: (data: FormData) => Promise<Page>;
 };
-export type AgentTool = Tool & { agent: AgentSpec };
+export type LocalOperation = Pick<Tool<ToolContent>, 'view' | 'submit'>;
+export type AgentTool = Tool<ToolView> & { agent: AgentSpec };

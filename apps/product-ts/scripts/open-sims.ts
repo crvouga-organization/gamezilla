@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { registerDevSimulator } from '@pkgs/dev-owner-server-ts/dev-owner-resources';
 // @io-wall-ok process platform filesystem
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { SetupError } from '@pkgs/os-server-ts/tool-form';
 import { SIM_SPEC } from './sim-spec';
 import { readDeviceList } from './simctl';
 
@@ -55,23 +55,13 @@ export function simulatorsTool() {
       writes: 'Open iOS simulators on this Mac.',
     } as const,
     title: 'Open iOS simulators',
-    view: () =>
-      '<p>Open on the Mac running this command.</p>' +
-      SIM_SPEC.map(
-        (s) =>
-          '<label><input type="checkbox" name="device" value="' +
-          s.id +
-          '">' +
-          escape(s.name) +
-          '</label>'
-      ).join('') +
-      '<button>Open selected simulators</button>',
+    view: () => ({ task: 'simulators', devices: SIM_SPEC }) as const,
     async submit(data: FormData) {
       const opened = await openDevices(data.getAll('device').map(String));
       return {
         done: true,
         data: { opened },
-        html: '<p>Opened ' + escape(opened) + '</p>',
+        content: 'Opened ' + opened,
       };
     },
   };

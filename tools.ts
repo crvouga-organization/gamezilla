@@ -3,7 +3,6 @@
 // @io-wall-ok process environment
 import {
   type AgentTool,
-  escape,
   field,
   SetupError,
   type Tool,
@@ -16,25 +15,25 @@ const groups: Record<string, readonly Entry[]> = {
       'ios',
       'TestFlight',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
-        ).iosTool(),
+        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
+          'ios'
+        ),
     ],
     [
       'android',
       'Android and Play',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
-        ).androidTool(),
+        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
+          'android'
+        ),
     ],
     [
       'links',
       'App links',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
-        ).linksTool(),
+        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
+          'links'
+        ),
     ],
   ],
   Development: [
@@ -56,9 +55,9 @@ const groups: Record<string, readonly Entry[]> = {
       'gh',
       'GitHub Actions',
       async () =>
-        (
-          await import('./libs/tools-harness-ts/scripts/open-actions')
-        ).default(),
+        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
+          'gh'
+        ),
     ],
   ],
   'Access and secrets': [
@@ -104,39 +103,26 @@ export async function selectTool(id: string) {
   return entry[2]();
 }
 function menu() {
-  return (
-    '<p>Choose one tool. This private session closes when you finish or cancel.</p>' +
-    Object.entries(groups)
-      .map(
-        ([group, entries]) =>
-          '<section><h2>' +
-          escape(group) +
-          '</h2><ul>' +
-          entries
-            .map(
-              ([id, label]) =>
-                '<li><button name="tool" value="' +
-                escape(id) +
-                '">' +
-                escape(label) +
-                '</button></li>'
-            )
-            .join('') +
-          '</ul></section>'
-      )
-      .join('')
-  );
+  return {
+    task: 'directory',
+    groups: Object.entries(groups).map(([name, entries]) => ({
+      name,
+      choices: entries.map(([id, label]) => ({ id, label })),
+    })),
+  } as const;
 }
 export function dashboard(): Tool {
-  let active: Tool | undefined;
+  let active: AgentTool | undefined;
   return {
     title: 'Workspace tools',
     view: () =>
-      active ? '<h2>' + escape(active.title) + '</h2>' + active.view() : menu(),
+      active
+        ? { task: 'operation', title: active.title, body: active.view() }
+        : menu(),
     async submit(data) {
       if (active) return active.submit(data);
       active = await selectTool(field(data, 'tool'));
-      return { html: '' };
+      return { content: '' };
     },
   };
 }
@@ -148,9 +134,7 @@ export function listTools() {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
-    const { agentRequest } = await import(
-      './libs/tools-harness-ts/scripts/tool-agent'
-    );
+    const { agentRequest } = await import('./libs/tools-harness-ts/operations');
     const result = await agentRequest(args, {
       list: listTools,
       select: selectTool,

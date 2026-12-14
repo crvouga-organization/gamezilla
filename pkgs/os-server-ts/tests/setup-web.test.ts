@@ -6,7 +6,7 @@ import { type Page, SetupError } from '../src/tool-form';
 async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
   const app = startSetup({
     title: '<Title>',
-    view: () => '<button>Submit</button>',
+    view: () => ({ task: 'execute', label: 'Submit' }),
     submit,
     now,
     port: 0,
@@ -45,7 +45,7 @@ test('one claim, session cookie, origin and rotating form token guard every oper
     calls++;
     if (calls === 1) throw new SetupError('Check <input>');
     if (calls === 2) throw new Error('private-secret');
-    return { html: 'Done', done: true };
+    return { content: 'Done', done: true };
   });
   try {
     expect((await fetch(app.url)).status).toBe(404);
@@ -77,7 +77,7 @@ test('concurrent submissions cannot duplicate an operation', async () => {
   const { app, csrf, post } = await open(async () => {
     started.resolve();
     await proceed.promise;
-    return { html: 'ok' };
+    return { content: 'ok' };
   });
   try {
     const key = await csrf();
@@ -96,7 +96,7 @@ test('cancellation delivers the final page and exits without executing', async (
   let ran = false;
   const { app, get, post, csrf, origin } = await open(async () => {
     ran = true;
-    return { html: '' };
+    return { content: '' };
   });
   await post(await csrf(), origin, true);
   expect(await (await get()).text()).toContain('Cancelled');
@@ -127,7 +127,7 @@ test('expiration automatically closes the listener', async () => {
     port: 0,
     ttl: 10,
     view: () => '',
-    submit: async () => ({ html: '' }),
+    submit: async () => ({ content: '' }),
   });
   expect(await app.finished).toBe(1);
 });
@@ -135,7 +135,7 @@ test('expiration automatically closes the listener', async () => {
 test('download is session protected, single use and closes the listener', async () => {
   const { app, url, csrf, get, post, cookie } = await open(async () => ({
     done: true,
-    html: 'Ready',
+    content: 'Ready',
     download: new Blob(['bundle']),
   }));
   try {
@@ -159,7 +159,7 @@ test('download is session protected, single use and closes the listener', async 
 test('hot updates keep the listener and session, clear inputs and reject stale actions', async () => {
   let calls = 0;
   const { app, csrf, post, get } = await open(async () => ({
-    html: 'old state',
+    content: 'old state',
   }));
   try {
     await post(await csrf());
@@ -169,7 +169,7 @@ test('hot updates keep the listener and session, clear inputs and reject stale a
       view: () => 'updated form',
       async submit() {
         calls++;
-        return { html: 'new action' };
+        return { content: 'new action' };
       },
     });
     expect((await post(stale)).status).toBe(303);

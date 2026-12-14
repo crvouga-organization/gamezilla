@@ -1,9 +1,4 @@
-import {
-  escape,
-  field,
-  type Page,
-  SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+import { field, type Page, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { findApp } from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC as spec,
@@ -20,34 +15,25 @@ import {
   inspectTeam,
   iosForm,
   keyForm,
-  personalTeam,
   recordForm,
   register,
   release,
   releaseForm,
   review,
 } from './mobile-release-setup-steps';
-import { confirmed, connected, save } from './mobile-setup/connection';
-
-const build =
-  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><details><summary>Older workflows only</summary><label><input type="checkbox" name="both">Allow Android distribution too if main cannot build iOS alone</label></details>';
-const install =
-  '<h3>Install on your iPhone</h3><ol><li>Wait for the Mobile workflow to finish and for Apple to process the build.</li><li>Under TestFlight → Internal Testing, make sure your group has the build and your email. <a target="_blank" href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/">How to add a build and testers</a></li><li>Install <a target="_blank" href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a>. Open the invitation on your phone, accept it and tap Install.</li></ol>';
+import { confirmed, connected } from './mobile-setup/connection';
 
 async function complete(
   p: Project,
-  html: string,
+  signing: Awaited<ReturnType<typeof release>> | { source: 'existing' },
   data: FormData
 ): Promise<Page> {
   let failed = false;
   if (data.has('build')) {
     try {
       await dispatch(p, data.has('both'));
-      html += '<p>Build requested.</p>';
     } catch {
       failed = true;
-      html +=
-        '<p>Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.</p>';
     }
   }
   return {
@@ -62,14 +48,16 @@ async function complete(
           : 'skipped',
       actions: 'https://github.com/' + p.repo + '/actions/workflows/mobile.yml',
     },
-    html:
-      html +
-      '<a href="https://github.com/' +
-      escape(p.repo) +
-      '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
-      (data.has('build') && !failed
-        ? install
-        : '<p>Check the workflow before starting a new build.</p>'),
+    content: {
+      task: 'distribution',
+      repo: p.repo,
+      signing,
+      result: failed
+        ? 'unconfirmed'
+        : data.has('build')
+          ? 'requested'
+          : 'skipped',
+    },
   };
 }
 
@@ -90,7 +78,7 @@ async function existing(p: Project, data: FormData) {
   for (const name of spec.iosVars)
     if (!(await p.variable(name, internal)))
       throw new SetupError('Missing ' + name);
-  return complete(p, '<p>Saved signing settings found.</p>', data);
+  return complete(p, { source: 'existing' }, data);
 }
 
 export function iosTool(connect = project) {
@@ -100,10 +88,7 @@ export function iosTool(connect = project) {
       const scope = field(initial, 'scope');
       if (scope === 'reuse')
         return {
-          view: () =>
-            personalTeam +
-            build +
-            '<button>Verify settings and continue</button>',
+          view: () => ({ task: 'reuse-signing' }),
           submit: (data) => existing(p, data),
         };
       if (scope !== 'ios')
@@ -113,8 +98,7 @@ export function iosTool(connect = project) {
     connect,
     {
       ...iosAgent(connect),
-      options:
-        '<fieldset><legend>What do you need?</legend><label><input type="radio" name="scope" value="ios" checked>Set up TestFlight for the first time or change signing</label><label><input type="radio" name="scope" value="reuse">Start another build with saved credentials</label></fieldset>',
+      testFlight: true,
     }
   );
 }
@@ -136,34 +120,34 @@ function enrollment(p: Project) {
     if (!team) return keyForm(p, selection.team);
     if (!prefix) return review(team);
     if (!id) return recordForm(p, team);
-    return releaseForm(p, team, id) + build + save;
+    return releaseForm(p, team, id);
   }
   async function submit(data: FormData) {
     if (!prefix && data.has('changeTeam')) {
       selection = undefined;
       team = undefined;
-      return { html: '' };
+      return { content: '' };
     }
     if (!selection) {
       selection = teamSelection(data);
-      return { html: '' };
+      return { content: '' };
     }
     if (!team) {
       data.set('team', selection.team);
       data.set('bundle', selection.bundle);
       team = await inspectTeam(p, data);
-      return { html: '' };
+      return { content: '' };
     }
     if (!prefix) {
       if (!data.has('verified'))
         throw new SetupError('Verify the account before registration.');
       prefix = await register(p, team);
       id = (await findApp(team.apple, team.bundle))?.id ?? '';
-      return { html: '' };
+      return { content: '' };
     }
     if (!id) {
       id = await requireApp(team);
-      return { html: '' };
+      return { content: '' };
     }
     confirmSigning(data);
     return complete(p, await release(p, team, prefix, data), data);
@@ -231,7 +215,7 @@ async function runIos(connect: typeof project, data: FormData) {
   if (scope === 'review')
     return {
       done: true,
-      html: '',
+      content: '',
       data: {
         team: t.team,
         owner: t.owner,

@@ -61,11 +61,7 @@ export function workspaceTool() {
       writes: 'Configure GitHub and remote cache credentials on this host.',
     } as const,
     title: 'Workspace access',
-    view: () =>
-      `<h3>1. Check GitHub access</h3><p>Leave this blank to use your existing login. To switch accounts, <a href="https://github.com/settings/tokens/new?description=Workspace&amp;scopes=repo,read:org,gist" target="_blank">create a GitHub token</a> with repo, read:org and gist access. Choose an expiration and copy the token here.</p>
-      <label>GitHub token<input name="github" type="password"></label><small>GitHub CLI may store the token in a local file if the keychain is unavailable.</small>
-      <h3>2. Connect remote caching (optional)</h3><p>Open <a href="https://vercel.com/account/tokens" target="_blank">Vercel Access Tokens</a>, create a token for your team and copy it here. Turborepo saves it in a local config file.</p>
-      <label>Vercel token<input type="password" name="cache"></label><button>Configure access</button>`,
+    view: () => ({ task: 'workspace-access' }) as const,
     async submit(form: FormData) {
       await configureAccess(
         field(form, 'github'),
@@ -74,7 +70,7 @@ export function workspaceTool() {
       return {
         done: true,
         data: { configured: true },
-        html: '<p>Workspace access configured.</p>',
+        content: 'Workspace access configured.',
       };
     },
   };

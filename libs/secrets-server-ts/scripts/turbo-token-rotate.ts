@@ -11,7 +11,7 @@ import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
 import { TURBO_TEAM, TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { storeCacheToken } from './cache-token-file';
 
 const name = NAMESPACE + ' turbo remote cache (' + TURBO_TEAM + ')';
@@ -87,11 +87,7 @@ export function rotationTool() {
     } as const,
     title: 'Remote cache token',
     view: () =>
-      '<p>Save a token for ' +
-      escape(TURBO_TEAM) +
-      ' in GitHub. Automatic rotation uses the host Vercel CLI and revokes older tokens named ' +
-      escape(name) +
-      ' after saving.</p><label><a href="https://vercel.com/account/tokens" target="_blank">Existing Vercel token</a><input type="password" name="token"></label><label><input type="checkbox" name="rotate">Create and rotate automatically instead</label><label>Optional GitHub token when signed out<input type="password" name="github"></label><label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>',
+      ({ task: 'rotate-token', team: TURBO_TEAM, token: name }) as const,
     async submit(form: FormData) {
       const token = field(form, 'token');
       if (Boolean(token) === form.has('rotate'))
@@ -105,7 +101,7 @@ export function rotationTool() {
         done: true,
         failed: result.failed,
         data: { message: result.message },
-        html: '<p>' + escape(result.message) + '</p>',
+        content: result.message,
       };
     },
   };
