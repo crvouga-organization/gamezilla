@@ -1,10 +1,9 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
-import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack } from 'solid-js';
+import { Show } from 'solid-js';
 import { SpaceShellClaimFrame, useClaimSpaceShell } from './private-ownership';
 import {
   SpaceLauncher,
@@ -33,17 +32,8 @@ type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
 type Room = { visit: Visit; notice: JSX.Element };
 
 /** Scope room navigation and participation to the current visit. */
-export function SpaceVisit(
-  props: Room & {
-    ready: boolean;
-    fallback: JSX.Element;
-    children: JSX.Element;
-  }
-) {
+export function SpaceVisit(props: Room & { children: JSX.Element }) {
   useActivityNavigation();
-  const controlsReady = useStageReady(
-    untrack(() => props.ready) ? 'immediate' : 'after-controls'
-  );
   return (
     <SpaceShellClaimFrame
       shell={(Content) => (
@@ -69,9 +59,7 @@ export function SpaceVisit(
         </SpaceShell>
       )}
     >
-      <Show when={controlsReady() && props.ready} fallback={props.fallback}>
-        {props.children}
-      </Show>
+      {props.children}
     </SpaceShellClaimFrame>
   );
 }

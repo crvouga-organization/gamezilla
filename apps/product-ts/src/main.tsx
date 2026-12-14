@@ -61,6 +61,7 @@ const client = createClient(env, {
 
 function AppBoot(): JSX.Element {
   const opening = useBrowserOpening();
+  opening?.afterReveal(preloadNavigation);
   opening?.afterReveal(() => env.audio.prepareForInteraction?.());
   prepareOfflinePlay(opening, offline, env.network);
   bootBrowserObservability({
@@ -104,4 +105,3 @@ function renderAppBoot(root: HTMLElement): void {
 }
 
 renderAppBoot(root);
-preloadNavigation();

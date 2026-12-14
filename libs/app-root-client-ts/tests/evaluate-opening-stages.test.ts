@@ -53,10 +53,9 @@ test('a document that names no chunks has nothing to evaluate', async () => {
 
 test('navigation can share downloads with the opening without evaluating them early', async () => {
   const page = documentNaming('/search.js,/search.css');
-  preloadOpening(page, 'opening-stages', 'low');
+  preloadOpening(page);
   const links = page.head.querySelectorAll('link');
   expect(links.length).toBe(2);
-  expect(links[0]?.fetchPriority).toBe('low');
   const evaluated: string[] = [];
   const time = createHarnessClock();
   const done = evaluateOpeningStages(page, time.timers, async (url) => {
@@ -67,7 +66,7 @@ test('navigation can share downloads with the opening without evaluating them ea
   await done;
   expect(evaluated).toEqual(['/search.js']);
   expect(page.head.querySelectorAll('link').length).toBe(2);
-  expect(links[0]?.fetchPriority).toBe('auto');
+  expect(page.head.querySelector('link')).toBe(links.item(0));
 });
 
 test('a task scheduler can yield between imports without nesting timers', async () => {

@@ -24,6 +24,7 @@ import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
+import { preloadDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
 import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
@@ -62,6 +63,7 @@ function productPlugins(
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
     stageDynamicEntry('/src/main.tsx', bootEntries, CLIENT_STAGES),
+    preloadDynamicEntry('/src/main.tsx'),
     openingChunks({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',

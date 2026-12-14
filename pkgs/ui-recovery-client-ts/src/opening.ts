@@ -150,11 +150,7 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-export function preloadOpening(
-  document: Document,
-  name = 'opening-stages',
-  priority: 'low' | 'auto' = 'auto'
-) {
+export function preloadOpening(document: Document, name = 'opening-stages') {
   const urls =
     document
       .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
@@ -162,22 +158,17 @@ export function preloadOpening(
       .filter(Boolean)
       .map((stage) => stage.split(',')) ?? [];
   if (urls.length === 0) return [];
-  const existing = new Map(
+  const existing = new Set(
     [
       ...document.head.querySelectorAll<HTMLLinkElement>(
         'link[rel="modulepreload"],link[rel="preload"][as="style"]'
       ),
-    ].map((link) => [link.getAttribute('href'), link])
+    ].map((link) => link.getAttribute('href'))
   );
   for (const url of urls.flat()) {
-    const previous = existing.get(url);
-    if (previous) {
-      if (priority === 'auto' && previous.fetchPriority === 'low')
-        previous.fetchPriority = 'auto';
-      continue;
-    }
+    if (existing.has(url)) continue;
+    existing.add(url);
     const link = document.createElement('link');
-    link.fetchPriority = priority;
     if (url.endsWith('.css')) {
       link.rel = 'preload';
       link.as = 'style';

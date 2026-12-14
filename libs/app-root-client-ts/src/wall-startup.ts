@@ -57,7 +57,7 @@ export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
 }
 
 export function preloadStagedModulesOnWall(name: string): void {
-  preloadOpening(document, `staged:${name}`, 'low');
+  preloadOpening(document, `staged:${name}`);
 }
 
 export function evaluateStagedModulesOnWall(name: string): Promise<void> {

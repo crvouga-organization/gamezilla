@@ -65,6 +65,7 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 function AppBoot() {
   const opening = useBrowserOpening();
+  opening?.afterReveal(preloadNavigation);
   opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
     if (opening) opening.afterReveal(platform.notifyAppReady);
@@ -96,5 +97,4 @@ const dispose = renderApplication(
   root,
   deferredModule
 );
-preloadNavigation();
 if (import.meta.hot) import.meta.hot.dispose(dispose);
