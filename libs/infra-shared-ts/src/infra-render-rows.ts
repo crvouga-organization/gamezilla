@@ -1,7 +1,11 @@
+import { logoTile } from '@libs/infra-report-shared-ts/infra-render-logo';
+import {
+  esc,
+  plural,
+  resourceAnchor,
+} from '@libs/infra-report-shared-ts/infra-render-text';
 import type { Link } from './infra-kinds';
 import type { NodeModel, StackModel } from './infra-model-types';
-import { logoTile } from './infra-render-logo';
-import { esc, plural, resourceAnchor } from './infra-render-text';
 
 const INLINE_LIMIT = 6;
 

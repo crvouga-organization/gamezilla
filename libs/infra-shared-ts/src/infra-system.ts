@@ -1,3 +1,7 @@
+import {
+  moduleAnchor,
+  stackAnchor,
+} from '@libs/infra-report-shared-ts/infra-render-text';
 import { compareText } from './hcl-value';
 import type { DeliveryAction, DeliveryWorkflow, Verb } from './infra-delivery';
 import { deliveryActions } from './infra-delivery';
@@ -8,7 +12,6 @@ import type {
   StackModel,
 } from './infra-model-types';
 import { nodeLabel } from './infra-render-cards';
-import { moduleAnchor, stackAnchor } from './infra-render-text';
 import type { WorkerApp } from './infra-worker-app';
 
 export type SystemRow = {

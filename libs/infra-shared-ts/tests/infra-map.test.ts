@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { LOGOS } from '@libs/infra-report-shared-ts/infra-logos';
 import { drainWorklist } from '@libs/infra-shared-ts/bounded-worklist';
-import { LOGOS } from '@libs/infra-shared-ts/infra-logos';
 import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
 import type {
   InfraModel,

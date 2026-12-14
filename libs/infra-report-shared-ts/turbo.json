@@ -1,0 +1,16 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": ["@pkgs/assert-root-shared-ts#src"]
+    },
+    "test": {
+      "dependsOn": ["^src"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    }
+  }
+}

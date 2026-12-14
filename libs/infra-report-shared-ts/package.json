@@ -1,0 +1,29 @@
+{
+  "name": "@libs/infra-report-shared-ts",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./infra-layout": "./src/infra-layout.ts",
+    "./infra-render-graph": "./src/infra-render-graph.ts",
+    "./infra-render-logo": "./src/infra-render-logo.ts",
+    "./infra-render-text": "./src/infra-render-text.ts",
+    "./infra-logos": "./src/infra-logos.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "@pkgs/property-shared-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}
