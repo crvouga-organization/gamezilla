@@ -30,6 +30,19 @@ test('iOS bundle includes PrivacyInfo.xcprivacy and export compliance exemption'
   expect(infoPlist).toContain('<false/>');
 });
 
+test('iOS displays only the launch canvas until SwiftUI draws the current icon', () => {
+  const app = 'apps/product-client-ts/ios/App/App';
+  const plist = readText(app + '/Info.plist');
+  expect(plist).toMatch(
+    /<key>UILaunchScreen<\/key>\s*<dict>\s*<key>UIColorName<\/key>\s*<string>LaunchCanvas<\/string>\s*<\/dict>/
+  );
+  expect(plist).not.toContain('UILaunchStoryboardName');
+  expect(readText(app + '.xcodeproj/project.pbxproj')).not.toContain(
+    'LaunchScreen.storyboard'
+  );
+  expect(readText(app + '/App.swift')).toContain('Image("Splash")');
+});
+
 test('Android manifest and Capacitor config enforce secure local-only WebView', () => {
   const manifest = readText(
     'apps/product-client-ts/android/app/src/main/AndroidManifest.xml'
