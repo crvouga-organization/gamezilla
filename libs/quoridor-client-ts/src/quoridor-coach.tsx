@@ -19,8 +19,11 @@ function race(
   start: number
 ): GameCoachTip {
   const seat = game.turn;
+  const own = quoridorDistance(game, seat);
   const jump = moves.find(
-    (cell) => !quoridorConnected(game.walls, start, cell)
+    (cell) =>
+      !quoridorConnected(game.walls, start, cell) &&
+      quoridorDistance(game, seat, cell) < own
   );
   if (jump !== undefined) {
     const landing = quoridorCellName(jump);
@@ -30,7 +33,6 @@ function race(
       message: t`You can jump to ${landing}. Does that shorten your route?`,
     };
   }
-  const own = quoridorDistance(game, seat);
   const rival = Math.min(
     ...game.pawns.map((_, i) =>
       i === seat ? Infinity : quoridorDistance(game, i)

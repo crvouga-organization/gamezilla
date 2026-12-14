@@ -7,6 +7,7 @@ test('compare routes, notice legal jumps and respect walls behind a pawn', () =>
   expect(white('')?.topic).toBe('pathRace');
   expect(white('d1,e8')?.topic).toBe('pathWalls');
   const approach = 'e2,e8,e3,e7,e4,e6,e5,';
+  expect(white(approach + 'e4')?.topic).toBe('pathWalls');
   expect(white(approach + 'd1v')?.message).toContain('e7');
   expect(white(approach + 'd6h')?.message).toContain('d6');
 });
