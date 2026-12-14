@@ -56,6 +56,14 @@ export function findEntryChunk(
   return implementation;
 }
 
+export function modulePreloadTag(href: string): HtmlTagDescriptor {
+  return {
+    tag: 'link',
+    attrs: { rel: 'modulepreload', crossorigin: true, href },
+    injectTo: 'head',
+  };
+}
+
 export function dynamicEntryPreloadTags(args: {
   readonly bundle: Readonly<Record<string, BundleOutput>>;
   readonly entry: string;
@@ -68,15 +76,7 @@ export function dynamicEntryPreloadTags(args: {
     chunks.flatMap((chunk) => [...(chunk.viteMetadata?.importedCss ?? [])])
   );
   return [
-    ...chunks.map((chunk) => ({
-      tag: 'link',
-      attrs: {
-        rel: 'modulepreload',
-        crossorigin: true,
-        href: `${args.base}${chunk.fileName}`,
-      },
-      injectTo: 'head' as const,
-    })),
+    ...chunks.map((chunk) => modulePreloadTag(args.base + chunk.fileName)),
     ...[...styles].map((file) => ({
       tag: 'link',
       attrs: {

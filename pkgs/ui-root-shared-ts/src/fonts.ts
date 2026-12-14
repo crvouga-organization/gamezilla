@@ -23,11 +23,11 @@ type OpeningFonts = Pick<FontFaceSet, 'load' | 'ready'> & {
 };
 
 function openingFontSpecs(): readonly string[] {
+  const [body] = fonts.sans.split(',', 1);
+  const [display] = fonts.display.split(',', 1);
   return [
-    ...Object.values(fontWeight).map(
-      (weight) => `${weight} 16px ${fonts.sans}`
-    ),
-    `${fontWeight.semibold} 16px ${fonts.display}`,
+    ...Object.values(fontWeight).map((weight) => `${weight} 16px ${body}`),
+    `${fontWeight.semibold} 16px ${display}`,
   ];
 }
 
@@ -54,9 +54,11 @@ export function finishOpeningAfterFonts<Handle>(options: {
     options.finish();
     return undefined;
   }
-  let cancelled = false;
+  let settled = false;
   const finish = (): void => {
-    if (!cancelled) options.finish();
+    if (settled) return;
+    settled = true;
+    options.finish();
   };
   const requested = specs.map((spec) => faces.load(spec));
   const giveUp = options.timers.setTimeout(finish, OPENING_FONT_WAIT_MS);
@@ -69,7 +71,7 @@ export function finishOpeningAfterFonts<Handle>(options: {
     finishAndStopWaiting
   );
   return () => {
-    cancelled = true;
+    settled = true;
     options.timers.clearTimeout(giveUp);
   };
 }
