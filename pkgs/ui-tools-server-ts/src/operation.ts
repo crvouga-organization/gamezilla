@@ -93,6 +93,8 @@ export type ToolContent =
       keyId?: string;
       checkpoint?: { step: string; bundle: string };
       task: 'check-credentials';
+      attachment?: { name: string; revision: string };
+      uploadError?: string;
       team: string;
       brand: string;
     }
@@ -118,6 +120,8 @@ export type ToolContent =
       group?: string;
       checkpoint?: { step: string; bundle: string };
       task: 'sign';
+      attachment?: { name: string; revision: string };
+      uploadError?: string;
       brand: string;
       bundle: string;
       appId: string;
