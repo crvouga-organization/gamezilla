@@ -19,7 +19,7 @@ export type Page = {
 };
 export type Tool<V extends ToolDocument = ToolDocument> = {
   readonly active?: boolean;
-  pause?: (data: FormData) => void;
+  pause?: (data: FormData) => void | Promise<void>;
   title: string;
   view: () => V;
   submit: (data: FormData) => Promise<Page>;
@@ -36,5 +36,8 @@ export type AgentSpec = {
   notes?: string;
   execute?: (data: FormData) => Promise<Page>;
 };
-export type LocalOperation = Pick<Tool<ToolContent>, 'view' | 'submit'>;
+export type LocalOperation = Pick<
+  Tool<ToolContent>,
+  'view' | 'submit' | 'pause'
+>;
 export type AgentTool = Tool<ToolView> & { agent: AgentSpec };

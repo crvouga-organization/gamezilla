@@ -28,7 +28,10 @@ function start(
   );
   const form = workflow(p, draft.values, initial);
   return {
-    pause: draft.save,
+    pause(data: FormData) {
+      draft.save(data);
+      return form.pause?.(data);
+    },
     restored: Object.keys(draft.values).length > 0,
     view: () =>
       ({
@@ -74,7 +77,7 @@ export function connected(
         : { task: 'connect-repository', testFlight: task === 'ios' },
     async submit(data: FormData): Promise<Page> {
       if (active && data.has('_disconnect')) {
-        active.pause(data);
+        await active.pause(data);
         active = undefined;
         return {
           content: {

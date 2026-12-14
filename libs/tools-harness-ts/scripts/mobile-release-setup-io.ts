@@ -182,17 +182,14 @@ export async function dispatch(p: Project, allowBoth: boolean) {
     throw new SetupError(
       'The main branch still runs both mobile jobs. Allow both or merge the TestFlight-only workflow first.'
     );
-  await p.gh(
-    [
-      'workflow',
-      'run',
-      'mobile.yml',
-      '--repo',
-      p.repo,
-      '--ref',
-      'main',
-      '--json',
-    ],
-    only ? '{"testflight_only":true}' : '{}'
-  );
+  await p.gh([
+    'workflow',
+    'run',
+    'mobile.yml',
+    '--repo',
+    p.repo,
+    '--ref',
+    'main',
+    ...(only ? ['-f', 'testflight_only=true'] : []),
+  ]);
 }
