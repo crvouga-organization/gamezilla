@@ -22,6 +22,11 @@ import {
   releaseForm,
   review,
 } from './mobile-release-setup-steps';
+import {
+  attachmentInfo,
+  clearUploads,
+  updateAttachment,
+} from './mobile-setup/attachment';
 import { confirmed, connected } from './mobile-setup/connection';
 import {
   type Draft,
@@ -132,10 +137,25 @@ const notice = (message: string) => ({
 
 function enrollment(p: Project, draft: Draft) {
   const state: Enrollment = { saved: loadProgress(p), prefix: '', id: '' };
+  function attachment() {
+    if (!state.saved || (state.team && !state.id)) return;
+    const step = state.id ? ('sign' as const) : ('key' as const);
+    return { ...state.saved, step };
+  }
+  async function pause(data: FormData) {
+    const file = attachment();
+    if (file) await updateAttachment(p, file, data);
+  }
   return {
-    view: () => enrollmentView(p, state, draft),
+    pause,
+    view: () => {
+      const file = attachment();
+      const view = enrollmentView(p, state, draft);
+      return file ? { ...view, ...attachmentInfo(p, file) } : view;
+    },
     async submit(data: FormData) {
       if (data.has('changeTeam')) {
+        if (state.saved) clearUploads(p, { ...state.saved, step: 'key' });
         saveProgress(p);
         state.saved = state.team = state.status = undefined;
         state.prefix = state.id = '';
@@ -153,6 +173,9 @@ function enrollment(p: Project, draft: Draft) {
         state.saved = saved;
         return notice('Team ID format checked. Next, connect your Apple key.');
       }
+      await pause(data);
+      if (data.has('_removeFile'))
+        return notice('File removed from this host.');
       if (!state.team) return connectTeam(p, state, data, state.saved);
       if (!state.prefix) return verifyRegistration(p, state, data, state.team);
       if (!state.id) {
@@ -163,16 +186,21 @@ function enrollment(p: Project, draft: Draft) {
       confirmSigning(data);
       const signing = await release(p, state.team, state.prefix, data);
       const result = await complete(p, signing, data);
-      try {
-        saveProgress(p);
-      } catch {
-        result.warnings = [
-          'Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.',
-        ];
-      }
+      clearCompleted(p, state.saved, result);
       return result;
     },
   };
+}
+
+function clearCompleted(p: Project, saved: Progress, result: Page) {
+  try {
+    clearUploads(p, { ...saved, step: 'sign' });
+    saveProgress(p);
+  } catch {
+    result.warnings = [
+      'Signing settings were saved. Check folder permissions and remove the remaining draft on this host.',
+    ];
+  }
 }
 
 function checkpoint(p: Project, state: Enrollment, step: string) {

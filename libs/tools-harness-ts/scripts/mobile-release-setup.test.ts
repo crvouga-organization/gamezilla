@@ -276,7 +276,7 @@ test('pausing and retrying restores fields per task and repo without credentials
       return tool;
     };
     const android = await open(androidTool(async () => p));
-    android.pause?.(
+    await android.pause?.(
       form({
         project: 'draft-project',
         key: 'generate',
@@ -327,7 +327,9 @@ test('TestFlight saves partial steps before validation and rechecks identity aft
       return tool;
     };
     const tool = await open();
-    tool.pause?.(form({ team: 'AB12345678', bundle: 'app.example.other' }));
+    await tool.pause?.(
+      form({ team: 'AB12345678', bundle: 'app.example.other' })
+    );
     const next = await open();
     expect(show(next.view())).toContain('value="AB12345678"');
     expect(show(next.view())).toContain('value="app.example.other"');
@@ -347,6 +349,37 @@ test('TestFlight saves partial steps before validation and rechecks identity aft
     expect(
       readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
     ).toBeFalse();
+  } finally {
+    await removeTree(vault);
+  }
+});
+
+test('paused Apple uploads survive reconnects until explicitly removed', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'ios-resume-'));
+  try {
+    const p = { ...(await fixture().connect()), vault, prepareVault() {} };
+    const open = async () => {
+      const tool = iosTool(async () => p);
+      await tool.submit(form({ scope: 'ios' }));
+      return tool;
+    };
+    const first = await open();
+    await first.submit(
+      form({ team: 'AB12345678', bundle: 'app.example.other' })
+    );
+    const data = new FormData();
+    data.set('pem', new File(['private-value'], 'AuthKey_ABC1234567.p8'));
+    await first.pause?.(data);
+    const restored = await open();
+    const html = show(restored.view());
+    expect(html).toContain('AuthKey_ABC1234567.p8');
+    expect(html).not.toContain('private-value');
+    expect(html).toContain('name="_attachment"');
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-value')
+    ).toBeFalse();
+    await restored.submit(form({ _removeFile: 'yes' }));
+    expect(show((await open()).view())).not.toContain('name="_attachment"');
   } finally {
     await removeTree(vault);
   }
