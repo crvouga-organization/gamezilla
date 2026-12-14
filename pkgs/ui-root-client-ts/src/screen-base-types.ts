@@ -31,6 +31,7 @@ export type ScreenBaseAction = {
   icon?: IconComponent | undefined;
   endsGroup?: boolean | undefined;
   trailing?: JSX.Element | undefined;
+  cue?: UiCue | undefined;
   overflow?: ActionBarOverflowPolicy | undefined;
   dataSet?: ComponentDataSet | undefined;
 };

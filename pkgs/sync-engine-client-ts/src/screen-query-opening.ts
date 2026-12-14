@@ -37,7 +37,7 @@ export function observeQueryRead(
   const opening = createMemo(() => {
     if (!timers || answered()) return true;
     return new Promise<boolean>((resolve) => {
-      const timeout = timers.setTimeout(() => finish?.(), 400);
+      const timeout = timers.setTimeout(() => finish?.(), 750);
       finish = () => {
         timers.clearTimeout(timeout);
         finish = undefined;

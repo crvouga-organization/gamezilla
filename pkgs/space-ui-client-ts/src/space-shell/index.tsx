@@ -21,7 +21,10 @@ import {
   UsersIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  type UiCueChoice,
+  useUiCue,
+} from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -303,6 +306,7 @@ type BarButtonProps = {
   shortLabel: string;
   icon: IconComponent;
   destructive?: boolean;
+  cue?: UiCueChoice | undefined;
   disabled?: boolean | undefined;
   testId?: string | undefined;
   onPress: (() => void) | undefined;
@@ -322,6 +326,10 @@ function BarButton(props: BarButtonProps): JSX.Element {
               size="lg"
               tooltip="default"
               tooltipPlacement="left"
+              cue={
+                props.cue ??
+                (props.destructive ? 'press-destructive' : 'press-secondary')
+              }
               onClick={press}
               disabled={props.disabled}
               dataSet={dataSet()}
@@ -340,6 +348,7 @@ function BarButton(props: BarButtonProps): JSX.Element {
             icon={props.icon}
             intent={props.destructive ? 'danger' : 'neutral'}
             variant={props.destructive ? 'outline' : 'solid'}
+            cue={props.cue}
             onClick={press}
             disabled={props.disabled}
             dataSet={dataSet()}
@@ -388,7 +397,7 @@ function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
       aria-label={name()}
       title={t`Space activity`}
       onClick={() => {
-        cue('press');
+        cue('press-secondary');
         props.onPress();
       }}
       {...dataAttrs({ component: 'SpaceActivityButton', ...props.dataSet })}
@@ -569,6 +578,7 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
         <div class={styles['spaceBarContext']}>
           <BarButton
             action="back"
+            cue="back"
             label={props.backLabel ?? t`Back to spaces`}
             shortLabel={t`Back`}
             icon={ChevronLeftIcon}

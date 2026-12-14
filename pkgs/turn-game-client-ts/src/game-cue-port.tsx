@@ -10,12 +10,15 @@ import {
   useContext,
 } from 'solid-js';
 
+export { countdownCue } from './game-cue-moments';
+
 export type GameCuePort = {
   readonly play: (cue: GameCue) => void;
+  readonly feel?: (cue: GameCue) => void;
   readonly ambience?: (theme: GameAmbienceTheme) => () => void;
 };
 
-const SILENT: GameCuePort = { play: () => undefined };
+const SILENT: GameCuePort = { play: () => undefined, feel: () => undefined };
 
 const Context = createContext<GameCuePort>(SILENT);
 

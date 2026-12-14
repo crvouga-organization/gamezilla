@@ -128,7 +128,10 @@ function SearchNeedsConnection(props: {
   );
 }
 
-function SearchResultsBody(props: SearchResultsProps): JSX.Element {
+function SearchResultsBody(
+  props: SearchResultsProps & { readonly searching?: boolean }
+): JSX.Element {
+  const { t } = useLingui();
   return (
     <>
       <Show when={props.search.needsConnection}>
@@ -139,6 +142,13 @@ function SearchResultsBody(props: SearchResultsProps): JSX.Element {
         >
           <Trans>Showing saved results. Connect to search everyone.</Trans>
         </Alert>
+      </Show>
+      <Show when={props.searching}>
+        <Loading
+          scope="operation"
+          label={t`Searching…`}
+          dataSet={{ testid: Handles.searchLoading }}
+        />
       </Show>
       <Suspense fallback={<Loading scope="page" />}>
         <SearchResultsList
@@ -153,6 +163,7 @@ function SearchResultsBody(props: SearchResultsProps): JSX.Element {
 
 function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
   const { t } = useLingui();
+  const hasResults = () => props.search.results.length > 0;
   const phase = () =>
     searchResultPhase({
       searching: props.search.searching,
@@ -163,6 +174,14 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
     <Switch>
       <Match when={phase() === 'needs-connection'}>
         <SearchNeedsConnection failed={props.search.failed} />
+      </Match>
+      <Match when={phase() === 'searching' && hasResults()}>
+        <SearchResultsBody
+          query={props.query}
+          search={props.search}
+          renderUserRow={props.renderUserRow}
+          searching
+        />
       </Match>
       <Match when={phase() === 'searching'}>
         <Loading
@@ -284,6 +303,7 @@ function SearchIdle(
  */
 export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
+  void SearchResultsList.preload();
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
 

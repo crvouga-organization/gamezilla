@@ -136,10 +136,39 @@ function SheetGrabHandle(): JSX.Element {
   );
 }
 
+function StaticSurfaceContent(props: {
+  surface: ResponsiveSurfaceProps;
+  showGrabHandle: boolean;
+  isBottomSheet: boolean;
+  header: JSX.Element;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.showGrabHandle}>
+        <SheetGrabHandle />
+      </Show>
+      {props.header}
+      <SurfaceBody
+        bodyHeight={props.surface.bodyHeight}
+        fill={
+          props.surface.bodyHeight !== undefined ||
+          props.surface.scroll === false
+        }
+      >
+        {props.surface.children}
+      </SurfaceBody>
+      <Show when={props.isBottomSheet}>
+        <div class="box shrink-0 safeBottom" aria-hidden="true" />
+      </Show>
+    </>
+  );
+}
+
 function SurfaceContent(props: {
   surface: ResponsiveSurfaceProps;
   scroll: boolean;
   showGrabHandle: boolean;
+  isBottomSheet: boolean;
 }): JSX.Element {
   const header = (): JSX.Element => (
     <ResponsiveSurfaceHeader
@@ -153,21 +182,12 @@ function SurfaceContent(props: {
     <Show
       when={props.scroll}
       fallback={
-        <>
-          <Show when={props.showGrabHandle}>
-            <SheetGrabHandle />
-          </Show>
-          {header()}
-          <SurfaceBody
-            bodyHeight={props.surface.bodyHeight}
-            fill={
-              props.surface.bodyHeight !== undefined ||
-              props.surface.scroll === false
-            }
-          >
-            {props.surface.children}
-          </SurfaceBody>
-        </>
+        <StaticSurfaceContent
+          surface={props.surface}
+          showGrabHandle={props.showGrabHandle}
+          isBottomSheet={props.isBottomSheet}
+          header={header()}
+        />
       }
     >
       <div
@@ -186,6 +206,9 @@ function SurfaceContent(props: {
         paddingBottom="lg"
       >
         {props.surface.children}
+        <Show when={props.isBottomSheet}>
+          <div class="box shrink-0 safeBottom" aria-hidden="true" />
+        </Show>
       </ScrollView>
     </Show>
   );
@@ -195,6 +218,7 @@ function SurfaceChrome(props: {
   surface: ResponsiveSurfaceProps;
   maxHeight: number | undefined;
   showGrabHandle: boolean;
+  isBottomSheet: boolean;
 }): JSX.Element {
   const scroll = (): boolean => surfaceScrolls(props.surface);
   const shellStyle = (): JSX.CSSProperties =>
@@ -224,6 +248,7 @@ function SurfaceChrome(props: {
             surface={props.surface}
             scroll={scroll()}
             showGrabHandle={props.showGrabHandle}
+            isBottomSheet={props.isBottomSheet}
           />
         </div>
       </OnColorReset>
@@ -270,6 +295,7 @@ function SurfaceDialog(
               closable() &&
               props.dismissOnBackdrop !== false
             }
+            isBottomSheet={props.edge === 'bottom'}
           />
         </ModalContent>
       </ModalBackdrop>

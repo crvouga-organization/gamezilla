@@ -170,6 +170,7 @@ export function DataTablePager(props: {
               intent="neutral"
               variant="outline"
               size="sm"
+              cue="page-back"
               disabled={props.disabled || paging().onPrevious === undefined}
               onClick={() => paging().onPrevious?.()}
             />
@@ -178,6 +179,7 @@ export function DataTablePager(props: {
               intent="neutral"
               variant="outline"
               size="sm"
+              cue="page-forward"
               disabled={props.disabled || paging().onNext === undefined}
               onClick={() => paging().onNext?.()}
             />

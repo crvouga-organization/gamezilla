@@ -177,6 +177,7 @@ export function FormActionsFooterView(
               title={cancel().label}
               intent="neutral"
               variant="outline"
+              cue="cancel"
               onClick={() => cancel().onClick()}
               disabled={cancel().disabled ?? false}
               flex={compact() ? undefined : 1}

@@ -18,6 +18,7 @@ import { useAppFrameDockedPill } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
+import { useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
 
 export type ToastPlacement =
@@ -248,6 +249,7 @@ function useToastSwipe(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims },
   dismissFallback: () => void
 ) {
+  const cue = useUiCue();
   return useSwipeDismiss({
     directions: () =>
       props.placement === 'top'
@@ -257,6 +259,7 @@ function useToastSwipe(
     fadeElement: true,
     config: { fallbackSpanPx: 160, minDismissPx: 56 },
     onDismiss: () => {
+      cue('cancel');
       if (props.ownDismissal.claimed()) props.ownDismissal.dismissAll();
       else dismissFallback();
     },
@@ -308,6 +311,7 @@ function SwipeItem(props: {
       <Show when={props.closable}>
         <span class={styles['close']}>
           <CloseIconButton
+            cue="cancel"
             onClick={() => props.onDismiss()}
             dataSet={{ testid: 'toast-dismiss' }}
           />

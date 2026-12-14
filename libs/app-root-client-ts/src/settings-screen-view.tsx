@@ -112,8 +112,8 @@ function SavedGames(
           props.offlinePlay === 'ready'
             ? t`Ready to play. Your bots and starter puzzles are saved here.`
             : props.offlinePlay === 'preparing'
-              ? t`Saving games on this device. Keep this tab open until ready.`
-              : t`Games haven’t been saved for reopening. Reopen online with browser storage enabled to try again.`
+              ? t`Saving games on this device. Keep the app open until ready.`
+              : t`Games haven’t been saved for reopening. Reopen online with local storage available to try again.`
         }
       />
     </Show>

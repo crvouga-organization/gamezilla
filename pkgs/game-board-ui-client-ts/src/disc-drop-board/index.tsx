@@ -59,6 +59,8 @@ export type DiscDropBoardProps = {
     full: boolean
   ) => string;
   readonly onDrop: (column: number) => void;
+  readonly onAim?: ((column: number) => void) | undefined;
+  readonly onRefuseDrop?: ((column: number) => void) | undefined;
 };
 /**
  * A flat rack of columns a disc drops down. Each column is one native,
@@ -143,7 +145,7 @@ function DiscColumns(props: {
     <RackViewport
       board={props.board}
       enabled={!props.thumbnail && props.board.interactive}
-      preview={props.input.setPreview}
+      preview={props.input.aimPreview}
       commit={props.input.drop}
     >
       <Show when={props.board.winning.length >= 4}>
@@ -160,7 +162,8 @@ function DiscColumns(props: {
             column={column}
             thumbnail={props.thumbnail}
             target={props.input.target()}
-            preview={props.input.setPreview}
+            preview={props.input.hoverPreview}
+            drop={props.input.drop}
             focus={props.input.focus}
             navigate={props.input.navigate}
             tabStop={props.input.tabStop() === column}
@@ -211,11 +214,32 @@ function focusColumn(root: HTMLDivElement | undefined, column: number): void {
   root?.querySelector<HTMLButtonElement>(`[data-column="${column}"]`)?.focus();
 }
 
+function createBoardPreview(props: DiscDropBoardProps) {
+  const [preview, setPreview] = createSignal<number | null>(null);
+  const hoverPreview = (column: number | null): void => {
+    setPreview(column);
+  };
+  const aimPreview = (column: number | null): void => {
+    const previous = preview();
+    setPreview(column);
+    if (
+      column !== previous &&
+      props.interactive &&
+      column !== null &&
+      column >= 0 &&
+      landing(props, column) !== null
+    )
+      props.onAim?.(column);
+  };
+  return { preview, setPreview, hoverPreview, aimPreview };
+}
+
 function createBoardInput(
   props: DiscDropBoardProps,
   root: () => HTMLDivElement | undefined
 ) {
-  const [preview, setPreview] = createSignal<number | null>(null);
+  const { preview, setPreview, hoverPreview, aimPreview } =
+    createBoardPreview(props);
   const keys = createColumnFocus(() => setPreview(null));
   const { focused, focus } = keys;
   const columns = createMemo(() =>
@@ -245,9 +269,12 @@ function createBoardInput(
   };
   return {
     drop(column: number) {
+      if (!props.interactive) return;
       if (landing(props, column) !== null) props.onDrop(column);
+      else props.onRefuseDrop?.(column);
     },
-    setPreview,
+    hoverPreview,
+    aimPreview,
     ...keys,
     columns,
     target,
@@ -354,6 +381,7 @@ type ColumnProps = {
   tabStop: boolean;
   target: number | null;
   preview: (column: number | null) => void;
+  drop: (column: number) => void;
   focus: (column: number | null, fromKeyboard?: boolean) => void;
   navigate: (event: KeyboardEvent, column: number) => void;
 };
@@ -429,10 +457,7 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
       }
       onBlur={() => props.focus(null)}
       onKeyDown={(event) => props.navigate(event, props.column)}
-      onClick={() => {
-        if (props.board.interactive && !full())
-          props.board.onDrop(props.column);
-      }}
+      onClick={() => props.drop(props.column)}
     >
       <ColumnFill
         board={props.board}

@@ -20,6 +20,11 @@ export function ActionBarIconButton(
   const disabled = (): boolean =>
     props.item.disabled === true || props.item.loading === true;
   const Glyph = dynamicComponent(() => props.item.icon);
+  const itemCue = () =>
+    props.item.cue ??
+    (props.item.tone === 'destructive'
+      ? 'press-destructive'
+      : 'press-secondary');
 
   const onClick = (): void => {
     if (disabled()) return;
@@ -42,6 +47,7 @@ export function ActionBarIconButton(
         <IconButton
           size={iconButtonPixels(props.buttonSize)}
           label={props.item.label}
+          cue={itemCue()}
           onClick={onClick}
           tooltip="hover"
           disabled={disabled()}
@@ -57,6 +63,7 @@ export function ActionBarIconButton(
         buttonSize={props.buttonSize}
         slotWidth={props.slotWidth}
         disabled={disabled()}
+        cue={itemCue()}
         onClick={onClick}
         dataSet={props.item.dataSet}
       >

@@ -53,6 +53,30 @@ function hint(meaning: FieldMeaning): JSX.Element {
   return undefined;
 }
 
+const FIELD_AUTOCOMPLETE: Readonly<
+  Partial<Record<FieldMeaning, 'email' | 'username' | 'off'>>
+> = {
+  email: 'email',
+  username: 'username',
+  link: 'off',
+};
+
+function fieldEnterKeyHint(
+  meaning: FieldMeaning,
+  hasSubmit: boolean
+): 'search' | 'go' | undefined {
+  if (meaning === 'search') return 'search';
+  return hasSubmit ? 'go' : undefined;
+}
+
+function fieldAutocapitalize(
+  exact: boolean,
+  meaning: FieldMeaning
+): 'none' | 'words' | undefined {
+  if (exact) return 'none';
+  return meaning === 'proper-name' ? 'words' : undefined;
+}
+
 /** Collect one named value. Its meaning determines keyboard, spelling and completion behavior. */
 export function Field(props: FieldProps): JSX.Element {
   const active = useScreenActive();
@@ -61,22 +85,14 @@ export function Field(props: FieldProps): JSX.Element {
     <TextInput
       type={plan().input}
       inputmode={plan().numeric ? 'numeric' : undefined}
+      enterkeyhint={fieldEnterKeyHint(
+        props.meaning,
+        props.onSubmit !== undefined
+      )}
       grow={plan().grouped}
-      autocomplete={
-        props.meaning === 'email'
-          ? 'email'
-          : props.meaning === 'link'
-            ? 'off'
-            : undefined
-      }
+      autocomplete={FIELD_AUTOCOMPLETE[props.meaning]}
       autocorrect={plan().exact ? 'off' : undefined}
-      autocapitalize={
-        plan().exact
-          ? 'none'
-          : props.meaning === 'proper-name'
-            ? 'words'
-            : undefined
-      }
+      autocapitalize={fieldAutocapitalize(plan().exact, props.meaning)}
       startAdornment={hint(props.meaning)}
       name={props.name}
       label={props.label}

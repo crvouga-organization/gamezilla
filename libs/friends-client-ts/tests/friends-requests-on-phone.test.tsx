@@ -32,7 +32,7 @@ function renderFriends(size: { width: number; height: number }): HTMLElement {
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext scope="content" viewport={size} destination={router}>
         <ModerationProvider rules={shippedModerationRules()}>
-          <TaskSession scope="content" collection={size}>
+          <TaskSession collection={size}>
             <FriendsListScreenView
               status="ready"
               friends={[

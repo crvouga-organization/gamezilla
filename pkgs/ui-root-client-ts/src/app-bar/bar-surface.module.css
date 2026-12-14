@@ -1,3 +1,15 @@
+.topBar {
+  background-color: var(--ui-color-bg);
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-easing-standard),
+    border-color var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+.topBar[data-scrolled="true"] {
+  background-color: var(--ui-color-surface-elevated);
+  box-shadow: var(--ui-elev-bar);
+}
+
 .bar {
   position: relative;
   display: flex;
@@ -284,9 +296,16 @@
   gap: var(--ui-space-sm);
   flex: none;
   contain: layout style;
-  padding-top: var(--ui-space-sm);
+  padding-top: var(--ui-space-xs);
   padding-inline: var(--ui-space-sm);
-  margin-bottom: var(--ui-space-sm);
+  padding-bottom: max(var(--ui-space-sm), env(safe-area-inset-bottom, 0px));
+  margin-bottom: 0;
+  border-top: 1px solid var(--ui-color-border);
+  background-color: var(--ui-color-surface-elevated);
+}
+
+[data-component="BottomTabBarItem"]:active .tabBarIndicator {
+  transform: var(--ui-motion-nudge);
 }
 
 .tabBarItems {

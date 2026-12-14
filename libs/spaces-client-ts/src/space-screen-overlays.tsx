@@ -98,9 +98,10 @@ export function SpaceScreenOverlays(
   );
   return (
     <>
-      <Show when={renameSpaceId() === null && page()}>
+      <Show when={page()}>
         {(current) => (
           <SpaceManagement
+            visible={renameSpaceId() === null}
             spaceId={props.spaceId}
             spaceName={props.spaceName}
             page={current()}

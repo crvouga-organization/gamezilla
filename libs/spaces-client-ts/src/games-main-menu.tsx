@@ -7,11 +7,14 @@ import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/so
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Failure,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import {
@@ -76,9 +79,11 @@ function gameModes(
 
 function HostChoosesNotice(): JSX.Element {
   return (
-    <Phrase purpose="annotation" testId={Handles.spaceHostChoosesGame}>
-      <Trans>The host picks the game for this space.</Trans>
-    </Phrase>
+    <Alerts scope="page" lifetime="event">
+      <Alert severity="info" dataSet={{ testid: Handles.spaceHostChoosesGame }}>
+        <Trans>The host picks the game for this space.</Trans>
+      </Alert>
+    </Alerts>
   );
 }
 

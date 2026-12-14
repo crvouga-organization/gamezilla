@@ -7,7 +7,7 @@ import {
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Directory, Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
@@ -134,17 +134,13 @@ export function AccountDevicesScreenView(
   props: AccountDevicesScreenViewProps
 ): JSX.Element {
   return (
-    <Show
-      when={props.status === 'ready' && props.devices.length > 0}
-      fallback={
-        <Directory route="account-devices" trail={DEVICES_TRAIL()}>
-          <DevicesPlaceholder account={props} />
-        </Directory>
-      }
-    >
-      <Page purpose="settings" route="account-devices" trail={DEVICES_TRAIL()}>
+    <Page purpose="settings" route="account-devices" trail={DEVICES_TRAIL()}>
+      <Show
+        when={props.status === 'ready' && props.devices.length > 0}
+        fallback={<DevicesPlaceholder account={props} />}
+      >
         <AccountDevicesList account={props} />
-      </Page>
-    </Show>
+      </Show>
+    </Page>
   );
 }

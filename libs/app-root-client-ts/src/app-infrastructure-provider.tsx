@@ -3,7 +3,6 @@ import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-conte
 import {
   AppLifecycleProvider,
   ClipboardProvider,
-  HapticsProvider,
 } from '@pkgs/device-client-ts/solid';
 import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
 import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
@@ -27,11 +26,9 @@ export function AppInfrastructureProvider(props: {
           <ConfigServiceProvider value={{ getApiUrl: () => env.serverUrl }}>
             <OriginAvailabilityProvider value={originAvailabilityFor(env)}>
               <ClipboardProvider value={env.clipboard}>
-                <HapticsProvider value={env.haptics}>
-                  <AppLifecycleProvider value={env.lifecycle}>
-                    {props.children}
-                  </AppLifecycleProvider>
-                </HapticsProvider>
+                <AppLifecycleProvider value={env.lifecycle}>
+                  {props.children}
+                </AppLifecycleProvider>
               </ClipboardProvider>
             </OriginAvailabilityProvider>
           </ConfigServiceProvider>

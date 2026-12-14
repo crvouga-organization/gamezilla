@@ -65,8 +65,17 @@ function useShareUserLink(userId: () => string) {
   const report = useOutcome();
   const { t } = useLingui();
   return () => {
+    const path = `/profile/user/${userId()}`;
+    if (env?.shareLink) {
+      void env
+        .shareLink(path)
+        .catch(() =>
+          report({ result: 'failed', message: t`Couldn't copy the link` })
+        );
+      return;
+    }
     const origin = env?.origin() ?? '';
-    const url = `${origin}/profile/user/${userId()}`;
+    const url = `${origin}${path}`;
     void (env?.clipboard.writeText(url) ?? Promise.resolve()).then(
       () => report({ result: 'completed', message: t`Link copied` }),
       () => report({ result: 'failed', message: t`Couldn't copy the link` })

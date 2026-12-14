@@ -61,6 +61,7 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
           interaction={props.interaction}
           actions={props.actions}
           showInlineActions={false}
+          testID={sourceTestId()}
           onPress={onCardPress}
         />
       </Match>

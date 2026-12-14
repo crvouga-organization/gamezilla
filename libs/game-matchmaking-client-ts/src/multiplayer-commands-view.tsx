@@ -26,6 +26,7 @@ type CommandsProps = MultiplayerPlaceFrame & {
   readonly onBrowse: () => void;
   /** No connection: draw, resign and abort stay held back. */
   readonly offline?: boolean | undefined;
+  readonly visible?: boolean | undefined;
 };
 
 function useSending(onAccepted: () => void) {
@@ -209,7 +210,7 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
   return (
     <Surface
       purpose="commands"
-      visible
+      visible={props.visible ?? true}
       onClose={() => props.onClose()}
       title={<Trans>Game menu</Trans>}
       closeDataSet={{ testid: 'multiplayer-commands-close' }}

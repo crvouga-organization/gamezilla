@@ -21,6 +21,7 @@ function useGamePicture(game: () => string | null | undefined) {
     );
   });
   return {
+    loading: (): boolean => pictures() === undefined,
     motif: (): GameTileMotif | undefined => pictures()?.gameMotif(game() ?? ''),
     Tile: dynamicComponent(() => pictures()?.GameTile),
   };
@@ -63,7 +64,17 @@ export function GameReference(props: {
 }): JSX.Element {
   const picture = useGamePicture(() => props.gameId);
   return (
-    <Show when={picture.motif()}>
+    <Show
+      when={picture.motif()}
+      fallback={
+        <Show when={props.gameId && picture.loading()}>
+          <span
+            class="inline-block shrink-0 w-10 h-10 rounded-lg bg-surface-muted"
+            aria-hidden="true"
+          />
+        </Show>
+      }
+    >
       {(known) => <picture.Tile motif={known()} />}
     </Show>
   );

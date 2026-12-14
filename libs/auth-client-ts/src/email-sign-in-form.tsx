@@ -39,6 +39,9 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         label={t`Email address`}
         value={props.form.address()}
         onEdit={props.form.setAddress}
+        onSubmit={() => {
+          void props.form.request.run();
+        }}
         dataSet={{ testid: Handles.authEmailAddress }}
       />
       <Action

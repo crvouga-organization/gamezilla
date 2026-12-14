@@ -15,6 +15,11 @@
   color: var(--ui-color-text);
   text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.trigger:active {
+  background: var(--ui-color-interactive-press);
 }
 .trigger:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);

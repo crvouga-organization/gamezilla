@@ -1,4 +1,5 @@
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, createSignal } from 'solid-js';
 
 export type ContentAttemptHint = {
@@ -17,6 +18,7 @@ export function useContentAttemptHint(args: {
   };
   readonly play: (action: string) => void;
 }): ContentAttemptHint | undefined {
+  const cues = useGameCuePort();
   const game = useContentGame();
   const hint = game.content.hint;
   const state = () => args.standing.progress()?.state;
@@ -36,9 +38,11 @@ export function useContentAttemptHint(args: {
       if (current === undefined) return;
       const action = hint(args.definition(), current);
       if (action === null) {
+        cues.play('refused');
         setStuckAt(current);
         return;
       }
+      cues.play('puzzle-hint');
       args.play(action);
     },
   };

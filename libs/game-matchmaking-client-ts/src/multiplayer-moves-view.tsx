@@ -206,6 +206,7 @@ export function MultiplayerMovesView(props: {
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
   readonly onClose: () => void;
+  readonly visible?: boolean | undefined;
 }): JSX.Element {
   const close = (): void => {
     props.commands.returnToCurrent();
@@ -214,7 +215,7 @@ export function MultiplayerMovesView(props: {
   return (
     <Surface
       purpose="history"
-      visible
+      visible={props.visible ?? true}
       onClose={close}
       title={<Trans>Moves</Trans>}
       closeDataSet={{ testid: 'multiplayer-moves-close' }}

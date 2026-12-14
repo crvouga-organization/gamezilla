@@ -1,9 +1,6 @@
-import { useSignInModal } from '@libs/auth-client-ts/auth-modals-context';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
-
-import { unlockCtaLabel, unlockCtaRoute } from './unlock-copy';
-import { usePermissions } from './use-permissions';
+import { unlockCtaLabel } from './unlock-copy';
+import { useUnlockRun, useUnlockTarget } from './unlock-run';
 
 export type Unlock = {
   readonly label: (decision: Decision) => string | undefined;
@@ -11,22 +8,10 @@ export type Unlock = {
 };
 
 export function useUnlock(): Unlock {
-  const permissions = usePermissions();
-  const signIn = useSignInModal();
-  const router = useRouter();
-  const target = (decision: Decision): string | undefined =>
-    permissions.unlock(decision)?.ctaTarget;
+  const target = useUnlockTarget();
+  const run = useUnlockRun();
   return {
     label: (decision) => unlockCtaLabel(target(decision)),
-    run: (decision) => {
-      const cta = target(decision);
-      if (cta === undefined) return;
-      if (cta === 'signup') {
-        signIn.open();
-        return;
-      }
-      const route = unlockCtaRoute(cta);
-      if (route !== undefined) router.push(route);
-    },
+    run,
   };
 }

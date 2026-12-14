@@ -19,6 +19,7 @@ import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import { bugReportEndpoint } from '@pkgs/feedback-client-ts/sender';
 import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
 import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
+import { revealNativeSplash } from './load-platform-ports';
 
 if (location.protocol !== 'capacitor:') {
   warmLocalDatabase();
@@ -47,7 +48,8 @@ function startApplication(): Promise<void> {
     clearRecoveryAttempted: () =>
       sessionStorage.removeItem(STARTUP_RECOVERY_KEY),
     reload: () => location.reload(),
-    showFailure: (error) =>
+    showFailure: (error) => {
+      revealNativeSplash();
       showBrowserStartupFailure({
         document,
         reload: reloadWithCurrentModules,
@@ -57,7 +59,8 @@ function startApplication(): Promise<void> {
           wallCreateId
         ),
         ...(import.meta.env.DEV ? { error } : {}),
-      }),
+      });
+    },
   });
 }
 

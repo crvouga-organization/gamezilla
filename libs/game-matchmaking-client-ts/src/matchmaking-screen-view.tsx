@@ -266,29 +266,27 @@ function GameSheets(props: {
   readonly onSheet: (sheet: Sheet) => void;
 }): JSX.Element {
   return (
-    <Switch>
-      <Match when={props.sheet === 'commands'}>
-        <MultiplayerCommandsView
-          stage={props.match.stage}
-          clock={props.match.game?.timeControl}
-          target={props.match.game?.target}
-          notices={<MatchNotices match={props.match} />}
-          game={props.game}
-          commands={props.match.commands}
-          onMoves={() => props.onSheet('moves')}
-          onClose={() => props.onSheet(null)}
-          onBrowse={props.match.onLeave}
-          offline={!props.match.online}
-        />
-      </Match>
-      <Match when={props.sheet === 'moves'}>
-        <MultiplayerMovesView
-          game={props.game}
-          commands={props.match.commands}
-          onClose={() => props.onSheet(null)}
-        />
-      </Match>
-    </Switch>
+    <>
+      <MultiplayerCommandsView
+        visible={props.sheet === 'commands'}
+        stage={props.match.stage}
+        clock={props.match.game?.timeControl}
+        target={props.match.game?.target}
+        notices={<MatchNotices match={props.match} />}
+        game={props.game}
+        commands={props.match.commands}
+        onMoves={() => props.onSheet('moves')}
+        onClose={() => props.onSheet(null)}
+        onBrowse={props.match.onLeave}
+        offline={!props.match.online}
+      />
+      <MultiplayerMovesView
+        visible={props.sheet === 'moves'}
+        game={props.game}
+        commands={props.match.commands}
+        onClose={() => props.onSheet(null)}
+      />
+    </>
   );
 }
 

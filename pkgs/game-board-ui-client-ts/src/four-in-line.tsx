@@ -24,6 +24,8 @@ type TurnProps = {
       };
   preferences: { lastDisc: boolean; followDrops: boolean };
   suggested?: string | null | undefined;
+  onAim?: ((column: number) => void) | undefined;
+  onRefuseDrop?: ((column: number) => void) | undefined;
   testId: string;
 };
 function boardPrompt(
@@ -85,12 +87,13 @@ function columnLabelText(
   return t`Column ${column + 1}, ${occupied} of 6 occupied`;
 }
 
-function createColumnChoice(
-  position: () => string,
-  confirming: () => boolean,
-  interactive: () => boolean,
-  onDrop: (column: number) => void
-) {
+function createColumnChoice(args: {
+  readonly position: () => string;
+  readonly confirming: () => boolean;
+  readonly interactive: () => boolean;
+  readonly onDrop: (column: number) => void;
+  readonly onChoose?: ((column: number) => void) | undefined;
+}) {
   const [pick, setPick] = createSignal<{
     position: string;
     column: number;
@@ -98,19 +101,20 @@ function createColumnChoice(
   const chosen = (): number | null => {
     const held = pick();
     return held !== null &&
-      held.position === position() &&
-      confirming() &&
-      interactive()
+      held.position === args.position() &&
+      args.confirming() &&
+      args.interactive()
       ? held.column
       : null;
   };
   const drop = (column: number): void => {
-    if (confirming() && chosen() !== column) {
-      setPick({ position: position(), column });
+    if (args.confirming() && chosen() !== column) {
+      setPick({ position: args.position(), column });
+      args.onChoose?.(column);
       return;
     }
     setPick(null);
-    onDrop(column);
+    args.onDrop(column);
   };
   return { chosen, drop };
 }
@@ -120,14 +124,15 @@ function createTurn(props: TurnProps) {
   const game = () => props.game;
   const playable = () =>
     props.control.kind !== 'observe' && game().result === 0;
-  const choice = createColumnChoice(
-    () => props.revision,
+  const choice = createColumnChoice({
+    position: () => props.revision,
     confirming,
-    playable,
-    (column) => {
+    interactive: playable,
+    onDrop: (column) => {
       if (props.control.kind !== 'observe') props.control.commit(column);
-    }
-  );
+    },
+    onChoose: (column) => props.onAim?.(column),
+  });
   const action = (column: number) => {
     if (choice.chosen() === column) return 'confirm';
     if (!playable()) return null;
@@ -181,6 +186,8 @@ export function FourInLine(props: TurnProps): JSX.Element {
         cellLabelText(game(), column, row, disc)
       }
       columnLabel={view.columnLabel}
+      onAim={props.onAim}
+      onRefuseDrop={props.onRefuseDrop}
       onDrop={choice.drop}
     />
   );

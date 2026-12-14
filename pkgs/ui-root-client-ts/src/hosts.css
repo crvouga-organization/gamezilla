@@ -399,6 +399,14 @@
     scrollbar-gutter: auto;
   }
 
+  @media (pointer: coarse) {
+    .scroll,
+    .surfaceScrollShell .scroll,
+    .surfaceScrollShell > [data-component="ResponsiveSurfaceHeaderPad"] {
+      scrollbar-gutter: auto;
+    }
+  }
+
   .scrollHorizontal {
     scrollbar-gutter: auto;
     overflow-x: auto;
@@ -530,28 +538,6 @@
   .surfaceScrollShell > [data-component="ResponsiveSurfaceHeaderPad"] {
     overflow: hidden;
     scrollbar-gutter: stable both-edges;
-  }
-
-  .sheetGrabHandle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: var(--ui-space-2);
-    padding-bottom: var(--ui-space-1);
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .sheetGrabHandle:active {
-    cursor: grabbing;
-  }
-
-  .sheetGrabBar {
-    width: 36px;
-    height: 4px;
-    border-radius: var(--ui-radius-full);
-    background: var(--ui-color-outline);
-    opacity: var(--ui-opacity-muted);
   }
 
   .safeTop {

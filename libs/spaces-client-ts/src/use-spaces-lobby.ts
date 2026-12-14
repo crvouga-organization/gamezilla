@@ -1,5 +1,12 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { type Accessor, createMemo, mapArray } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  mapArray,
+} from 'solid-js';
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 import { useJoinableLiveSpaceIds } from './use-joinable-live-space-ids';
@@ -24,6 +31,7 @@ function sortCurrentSpacesFirst(
 }
 
 export function useSpacesLobby(): SpacesLobbyRead {
+  const memberId = useMyId();
   const hosted = useHostedSpaceCount();
   const joinable = useJoinableLiveSpaceIds();
   const open = useOpenSpaceSessionIds();
@@ -33,19 +41,30 @@ export function useSpacesLobby(): SpacesLobbyRead {
   const cards = mapArray(orderedIds, (spaceId) =>
     useSpaceCardData(() => spaceId)
   );
+  const [settledMember, setSettledMember] = createSignal<string | null>(null);
+  const baseReady = (): boolean =>
+    memberId().length > 0 &&
+    !hosted.isLoading() &&
+    !joinable.isLoading() &&
+    !open.isLoading();
+  const readyNow = (): boolean =>
+    baseReady() && !cards().some((card) => card().loading);
+  createEffect(
+    () => ({ ready: readyNow(), member: memberId() }),
+    ({ ready, member }) => {
+      if (ready && member.length > 0) setSettledMember(member);
+    }
+  );
   return {
     status: () =>
-      hosted.isLoading() ||
-      joinable.isLoading() ||
-      open.isLoading() ||
-      cards().some((card) => card().loading)
-        ? 'loading'
-        : 'ready',
+      readyNow() || (baseReady() && settledMember() === memberId())
+        ? 'ready'
+        : 'loading',
     hostedCount: hosted.count,
     spaces: createMemo(() =>
       cards()
         .map((card) => card())
-        .filter((card) => !card.stopped)
+        .filter((card) => !card.loading && !card.stopped)
         .map((card) => {
           const hostedByViewer = joinable.hostedIds().has(card.spaceId);
           return {
