@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { GameMenuScreen } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import { fireEvent } from '@solidjs/testing-library';
 
 function threeChoices(width: number) {
@@ -193,7 +194,8 @@ test('every destination has equal emphasis, on every size', () => {
     for (const id of ['choice-play', 'choice-find', 'choice-history']) {
       const artwork = view.getByTestId(id).firstElementChild;
       expect(artwork?.tagName).toBe('IMG');
-      expect(artwork).toHaveAttribute('width', '32');
+      expect(artwork).toHaveAttribute('width', String(iconSize['2xl']));
+      expect(artwork).toHaveAttribute('height', String(iconSize['2xl']));
       expect(artwork).toHaveAttribute('alt', '');
     }
     view.unmount();
