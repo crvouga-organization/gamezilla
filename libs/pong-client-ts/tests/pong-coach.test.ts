@@ -15,6 +15,13 @@ test('Pong reads the lead from our paddle and checks the scoring variant for mat
   const ahead = pongPositionCodec.encode(score(1, 0));
   expect(pongCoachTip(ahead, 'white')?.topic).toBe('paddleAhead');
   expect(pongCoachTip(ahead, 'black')?.topic).toBe('paddleBehind');
+  const comeback = pongPositionCodec.encode({
+    ...score(2, 1),
+    servingToward: 'left',
+    targetScore: 5,
+  });
+  expect(pongCoachTip(comeback, 'black')?.message).toContain('closed the gap');
+  expect(pongCoachTip(comeback, 'white')?.message).toContain('still have');
   expect(
     pongCoachTip(pongPositionCodec.encode(score(2, 2)), 'white')?.topic
   ).toBe('paddleMatch');

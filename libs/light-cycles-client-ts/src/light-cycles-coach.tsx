@@ -5,12 +5,16 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { decodeLightCycles } from './light-cycles-decode';
 
 function escapePlan(state: LightCyclesState): string {
+  if (state.crashes.length)
+    return t`Riders are out but their trails stay. Keep an exit open.`;
   if (state.gates)
     return t`Marked gates lead across the arena. Check the other end before entering.`;
   if (state.circuit)
     return t`Scout a route around the barriers. Look for a second exit.`;
-  if (state.crashes.length)
-    return t`Riders are out but their trails stay. Keep an exit open.`;
+  if (state.seats.length > 2)
+    return t`Watch all ${state.seats.length} trails. Leave a side lane open if the center gets crowded.`;
+  if (state.round > 1 && state.round % 2 === 0)
+    return t`Try a wider first turn. Save space to double back if your rival cuts across.`;
   return t`Leave room to turn twice. Even your own trail can close the way out.`;
 }
 

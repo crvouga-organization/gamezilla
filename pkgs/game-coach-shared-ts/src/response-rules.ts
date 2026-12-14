@@ -27,7 +27,8 @@ function rule(
 ): ResponseRule<ResponseGroup> {
   const direct = group === 'ending' || group === 'solve' || group === 'hint';
   const urgent = group === 'tactic' || group === 'retry';
-  const interval = direct ? 0 : urgent || group === 'start' ? 1200 : 4200;
+  const responsive = urgent || group === 'start' || group === 'review';
+  const interval = direct ? 0 : responsive ? 1200 : 4200;
   return {
     response,
     group: response,
@@ -49,6 +50,43 @@ function topics(
   );
 }
 
+const reflections = {
+  discCenter: 'reviewCenter',
+  discWin: 'reviewFour',
+  discBlock: 'reviewBlock',
+  discSupport: 'reviewBuild',
+  discFork: 'reviewFork',
+  fleetSearch: 'reviewFleet',
+  fleetSunk: 'reviewFleet',
+  fleetLine: 'reviewHits',
+  fleetHit: 'reviewHits',
+  heartsPass: 'reviewSuits',
+  heartsLead: 'reviewSuits',
+  heartsFollow: 'reviewTrick',
+  heartsRisk: 'reviewTrick',
+  heartsBroken: 'reviewSuits',
+  pathRace: 'reviewRoute',
+  pathJump: 'reviewRoute',
+  pathWin: 'reviewRoute',
+  pathWalls: 'reviewWall',
+  pathBlock: 'reviewWall',
+  wordStart: 'reviewWords',
+  wordCross: 'reviewWords',
+  wordStall: 'reviewWords',
+  wordBonus: 'reviewWords',
+  wordBag: 'reviewRack',
+  paddleCenter: 'reviewPaddle',
+  paddleRally: 'reviewPaddle',
+  paddleAhead: 'reviewPaddle',
+  paddleBehind: 'reviewPaddle',
+  paddleMatch: 'reviewPaddle',
+  cycleSpace: 'reviewTrail',
+  cycleTurn: 'reviewTrail',
+  cycleTrail: 'reviewTrail',
+  cycleClash: 'reviewTrail',
+  cycleRound: 'reviewTrail',
+} satisfies Record<keyof typeof tableScript, ResponseGroup>;
+
 function isTableTopic(topic: string): topic is keyof typeof tableScript {
   return Object.hasOwn(tableScript, topic);
 }
@@ -62,6 +100,8 @@ const boardRules = Object.keys(tableScript)
 
 export const responseRules = [
   ...boardRules,
+  ...topics('boardReviewed', 'review', reflections),
+  rule('review', 'review', { concept: 'replayStep' }),
   rule('botIdle', 'idle', { concept: 'botIdle' }),
   rule('hint', 'hint', { concept: 'hint' }),
   rule('showMove', 'hint', { concept: 'hint', revealed: true }),
@@ -84,6 +124,11 @@ export const responseRules = [
     'word-accepted': 'wordPlayed',
   }),
   rule('wrong', 'retry', { concept: 'puzzleWrong' }),
+  ...topics('puzzleWrong', 'retry', {
+    'knight fork': 'allowFork',
+    'hanging piece': 'hanging',
+    check: 'evadeCheck',
+  }),
   rule('mateChance', 'retry', { concept: 'puzzleWrong', topic: 'missed mate' }),
   rule('puzzleRetry', 'start', { concept: 'puzzleRetry' }),
   rule('puzzleHint', 'hint', { concept: 'puzzleHint' }),
@@ -108,6 +153,7 @@ export const responseRules = [
   rule('lessonIdle', 'idle', { concept: 'lessonIdle' }),
   rule('wrong', 'retry', { concept: 'lessonAttempt', firstMiss: false }),
   rule('reviewStart', 'start', { concept: 'reviewStarted' }),
+  rule('report', 'start', { concept: 'reviewReport' }),
   rule('reviewEnd', 'review', { concept: 'reviewEnded' }),
   rule('reviewBetter', 'hint', { concept: 'reviewBetter' }),
   ...topics('movePlayed', 'praise', {
@@ -222,6 +268,11 @@ export const responseRules = [
   rule('reviewOpponent', 'review', {
     concept: 'moveReviewed',
     perspective: 'opponent',
+  }),
+  rule('reviewLoose', 'review', {
+    concept: 'moveReviewed',
+    perspective: 'opponent',
+    loosePiece: true,
   }),
   rule('reviewStrong', 'review', {
     concept: 'moveReviewed',

@@ -1,7 +1,9 @@
 import {
+  COLUMNS,
   type ConnectFour,
   decodeConnectFour,
   dropDisc,
+  landingCell,
   legalColumns,
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
@@ -14,18 +16,23 @@ import {
 
 function opportunities(game: ConnectFour): GameCoachTip {
   let risky: number | undefined;
+  let threat: number | undefined;
   for (const column of legalColumns(game)) {
     const next = dropDisc(game, column);
     if (!next) continue;
     if (winningDrops(next).length > 0) {
       risky ??= column + 1;
-    } else if (winningDrops(next, game.turn).length >= 2) {
+      continue;
+    }
+    const wins = winningDrops(next, game.turn);
+    if (wins.length >= 2) {
       return {
         topic: 'discFork',
         mood: 'delighted',
         message: t`One drop sets up two wins. Can you find both landing spots?`,
       };
     }
+    threat ??= wins[0];
   }
   if (risky !== undefined)
     return {
@@ -33,12 +40,31 @@ function opportunities(game: ConnectFour): GameCoachTip {
       mood: 'concerned',
       message: t`A disc in column ${risky} lets them win on top of it.`,
     };
-  if (game.moves.length < 4)
+  if (threat !== undefined) {
+    const target = threat + 1;
+    return {
+      topic: 'discSupport',
+      mood: 'curious',
+      message: t`Which drop would force them to defend column ${target} next?`,
+    };
+  }
+  return building(game);
+}
+
+function building(game: ConnectFour): GameCoachTip {
+  const center = Math.floor(COLUMNS / 2);
+  const landing = landingCell(game, center);
+  if (landing !== null) {
+    const row = Math.floor(landing / COLUMNS) + 1;
     return {
       topic: 'discCenter',
       mood: 'curious',
-      message: t`The middle column touches every horizontal four. Can you build from it?`,
+      message:
+        landing === center
+          ? t`The middle column touches every horizontal four. Can you build from it?`
+          : t`A center drop reaches row ${row} from the bottom. Trace both diagonals through it.`,
     };
+  }
   return {
     topic: 'discSupport',
     mood: 'thinking',

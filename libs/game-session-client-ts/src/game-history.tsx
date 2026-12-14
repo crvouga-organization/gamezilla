@@ -186,6 +186,12 @@ function useRecordReview(props: RecordReviewProps) {
   const players = createMemo((): readonly GameReplayPlayer[] =>
     reviewPlayers(props.record, game(), myId())
   );
+  const scored = createMemo(() =>
+    props.record.participants.some(
+      ({ side }) =>
+        game().frame.seats.stat(props.record.position, side) !== null
+    )
+  );
   const replay = createMemo(() => replayMoves(props.record));
   const coach = useRecordCoach(() => props.record, {
     game,
@@ -201,6 +207,7 @@ function useRecordReview(props: RecordReviewProps) {
     side,
     position,
     players,
+    scored,
     replay,
     coach,
   };
@@ -218,6 +225,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
           <GameReplayScreenView
             onStudy={r.game().Study ? () => r.setStudying(true) : undefined}
             players={r.players()}
+            scored={r.scored()}
             outcome={recordOutcome(props.record, r.myId())}
             endedAt={props.record.endedAt}
             ply={r.ply()}

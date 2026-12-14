@@ -46,6 +46,7 @@ export function PracticeSecondaryActions(props: {
           scope="choice"
           purpose="alternative"
           label={t`Syllabus`}
+          task="list"
           dataSet={{ testid: 'practice-syllabus' }}
           run={props.onLeave}
         />
@@ -53,7 +54,7 @@ export function PracticeSecondaryActions(props: {
       <Action
         scope="choice"
         purpose="alternative"
-        label={t`Restart lesson`}
+        label={props.complete ? t`Restart` : t`Restart lesson`}
         task="restart"
         dataSet={{ testid: 'practice-retry' }}
         run={props.onRetry}

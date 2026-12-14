@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { frameProps, mountFrame, record } from './frame-fixture';
+import { frameProps, mountFrame, playSeat, record } from './frame-fixture';
 
 afterEach(cleanup);
 
@@ -15,6 +15,34 @@ const coach = {
   onHint: () => undefined,
 };
 const line = () => screen.getByTestId('coach-line').textContent;
+
+test('an unscored bot duel gives the player row back to the board at both widths', () => {
+  const bot = playSeat('black', 'Bot', { holder: { kind: 'bot' } });
+  const near = playSeat('white', 'avery', { deciding: true });
+  const table = { shape: 'strip', near, others: [bot] } as const;
+  for (const width of [390, 1440] as const) {
+    mountFrame(() => frameProps({ ...game, table }), width, 'vs-bot');
+    expect(document.querySelector('[data-game-players]')).toBeNull();
+    expect(line()).toContain(game.ruleReminder);
+    expect(screen.getByTestId('story-board')).toBeInTheDocument();
+    cleanup();
+  }
+});
+
+test('a zero score, a running clock, and a second bot all keep the player row', () => {
+  const bot = playSeat('black', 'Bot', { holder: { kind: 'bot' } });
+  for (const others of [
+    [{ ...bot, stat: { label: 'Points', value: '0' } }],
+    [{ ...bot, clock: { value: '5:00', active: true } }],
+    [bot, { ...bot, plainName: 'Another bot' }],
+  ]) {
+    const near = playSeat('white', 'avery');
+    const table = { shape: 'strip', near, others } as const;
+    mountFrame(() => frameProps({ ...game, table }), 390, 'vs-bot');
+    expect(document.querySelector('[data-game-players]')).toBeInTheDocument();
+    cleanup();
+  }
+});
 
 test('a new mode can coach without analysis or a move record', () => {
   mountFrame(() => frameProps({ ...game, record: null }), 390, 'vs-bot');

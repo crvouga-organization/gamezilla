@@ -49,6 +49,7 @@ export type GameReplayMove = {
 };
 
 export type GameReplayScreenViewProps = {
+  readonly scored?: boolean | undefined;
   readonly boardTip?: GameCoachTip | null | undefined;
   readonly onStudy?: (() => void) | undefined;
   /** Everyone who played, in seat order. */
@@ -266,11 +267,20 @@ function ReplayPlayers(props: {
     ...props.replay.players.filter((player) => !player.you),
   ]);
   return (
-    <Players scope="history">
-      <For each={shown()}>
-        {(player) => <ReplaySeat replay={props.replay} player={player} />}
-      </For>
-    </Players>
+    <Show
+      when={
+        props.replay.scored ||
+        shown().length !== 2 ||
+        !shown()[0]?.you ||
+        !shown()[1]?.bot
+      }
+    >
+      <Players scope="history">
+        <For each={shown()}>
+          {(player) => <ReplaySeat replay={props.replay} player={player} />}
+        </For>
+      </Players>
+    </Show>
   );
 }
 

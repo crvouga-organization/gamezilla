@@ -18,3 +18,10 @@ test('a playable fork and a drop that supports an opposing win get different tip
     'column 4'
   );
 });
+
+test('distinguish a safe forcing move from an early central stack', () => {
+  expect(connectFourCoachTip('c4:1:33', 'white')?.message).toContain('row 3');
+  expect(connectFourCoachTip('c4:1:0605', 'white')?.message).toContain(
+    'defend column 1'
+  );
+});

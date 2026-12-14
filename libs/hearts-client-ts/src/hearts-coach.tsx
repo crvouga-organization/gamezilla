@@ -2,31 +2,68 @@ import {
   type Card,
   cardLabel,
   cardPoints,
+  RANKS,
   rankOf,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
   decodeHearts,
   type HeartsPosition,
+  passDirection,
+  seatAfter,
   seatOfSide,
+  sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
-import {
-  currentTrick,
-  heartsBroken,
-  seatToPlay,
-} from '@libs/hearts-shared-ts/hearts-tricks';
+import { currentTrick, seatToPlay } from '@libs/hearts-shared-ts/hearts-tricks';
 import { plural, t } from '@lingui/core/macro';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { suitName } from './hearts-copy';
+import { heartsSeatName, suitName } from './hearts-copy';
+
+function passing(game: HeartsPosition): string {
+  switch (passDirection(game.deal)) {
+    case 'right':
+      return t`Passing right. Which high cards would leave you stuck taking tricks?`;
+    case 'across':
+      return t`Passing across. Keep a low card in each long suit for a safe exit.`;
+    default:
+      return t`Passing left. Can you pass away a whole suit?`;
+  }
+}
+
+function showedVoid(game: HeartsPosition): GameCoachTip | null {
+  const trick = currentTrick(game);
+  const lead = trick?.cards[0];
+  if (!trick || !lead) return null;
+  const suit = suitOf(lead);
+  const offSuit = trick.cards.findIndex((card) => suitOf(card) !== suit);
+  if (offSuit < 0) return null;
+  const player = heartsSeatName(sideOfSeat(seatAfter(trick.leader, offSuit)));
+  const name = suitName(suit);
+  return {
+    topic: trick.cards.some((card) => suitOf(card) === 'H')
+      ? 'heartsBroken'
+      : 'heartsLead',
+    mood: 'curious',
+    message: t`${player} is out of ${name}. Lead that suit and they can discard anything.`,
+  };
+}
 
 function leading(game: HeartsPosition): GameCoachTip {
-  if (heartsBroken(game))
+  const clue = showedVoid(game);
+  if (clue) return clue;
+  const played = game.plays.filter((card) => suitOf(card) === 'H').length;
+  if (played > 0 && played < RANKS.length) {
+    const left = plural(RANKS.length - played, {
+      one: '# heart',
+      other: '# hearts',
+    });
     return {
       topic: 'heartsBroken',
       mood: 'curious',
-      message: t`Hearts are open. Would a low heart leave someone else taking the trick?`,
+      message: t`${left} left in play. Who might still have a low one?`,
     };
+  }
   return {
     topic: 'heartsLead',
     mood: 'thinking',
@@ -85,7 +122,7 @@ export function heartsCoachTip(
     return {
       topic: 'heartsPass',
       mood: 'thinking',
-      message: t`Can you pass away a whole suit? That gives you options later.`,
+      message: passing(game),
     };
   if (seatToPlay(game) !== seatOfSide(viewer)) return null;
   const cards = currentTrick(game)?.cards ?? [];

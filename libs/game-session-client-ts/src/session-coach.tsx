@@ -104,14 +104,14 @@ export function ReplayPrompt(props: {
           scope: 'review',
           key: [props.ply, props.total, props.tip?.topic].join(':'),
           query: props.tip
-            ? { concept: 'board', topic: props.tip.topic, reviewing: true }
+            ? { concept: 'boardReviewed', topic: props.tip.topic }
             : {
                 concept:
                   props.ply === 0
                     ? 'reviewStarted'
                     : props.ply === props.total
                       ? 'reviewEnded'
-                      : 'moveReviewed',
+                      : 'replayStep',
               },
         }}
       />

@@ -162,7 +162,7 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
         prompt={{
           scope: 'review',
           key: `${props.analysis.review.id}:report`,
-          query: { concept: 'reviewStarted' },
+          query: { concept: 'reviewReport' },
         }}
       />
       <MoveAnalysis

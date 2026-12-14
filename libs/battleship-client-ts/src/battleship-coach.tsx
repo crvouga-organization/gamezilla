@@ -43,9 +43,13 @@ function investigate(intel: ShotIntel): GameCoachTip | null {
 function search(intel: ShotIntel): string {
   if (intel.targeted.size === 0)
     return t`Try a checkerboard search. Every ship crosses both colors.`;
-  if (intel.targeted.size % 3 !== 0) {
+  if (intel.unresolved.length || intel.targeted.size % 3 === 1) {
     const shortest = Math.min(...intel.afloat.map((ship) => ship.length));
     return t`The shortest ship left needs ${shortest} squares in a row. Skip smaller gaps.`;
+  }
+  if (intel.targeted.size % 3 === 2) {
+    const longest = Math.max(...intel.afloat.map((ship) => ship.length));
+    return t`Look for a stretch of ${longest} open squares. Could the longest ship still fit there?`;
   }
   let best = 0;
   let at = '';

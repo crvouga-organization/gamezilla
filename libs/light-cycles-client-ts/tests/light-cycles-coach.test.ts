@@ -31,4 +31,5 @@ test('personalize crash advice, credit the survivor, and reset on the next count
   expect(lightCyclesCoachTip(position, 'blue')?.topic).toBe('cycleRound');
   const next = codec.encode(startNextLightCyclesRound(over, game));
   expect(lightCyclesCoachTip(next, 'blue')?.topic).toBe('cycleSpace');
+  expect(lightCyclesCoachTip(next, 'blue')?.message).toContain('4 trails');
 });

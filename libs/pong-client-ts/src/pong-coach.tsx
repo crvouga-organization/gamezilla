@@ -61,22 +61,34 @@ function rallyTip(state: PongState, own: PongSide): GameCoachTip {
             ? t`Watch the curve. A moving paddle adds spin.`
             : t`The ball is faster now. Move as soon as you see the angle.`,
     };
+  return scoreboardTip(state, own);
+}
+
+function scoreboardTip(state: PongState, own: PongSide): GameCoachTip {
   const advantage = state.score[own] - state.score[otherPongSide(own)];
+  const wonLastPoint = state.servingToward !== own;
   if (advantage > 0)
     return {
       topic: 'paddleAhead',
       mood: 'pleased',
-      message: t`You're ahead. A hit near the paddle's edge sends a sharper angle.`,
+      message: wonLastPoint
+        ? t`You're ahead. A hit near the paddle's edge sends a sharper angle.`
+        : t`You still have the lead. Settle back in the middle for the next return.`,
     };
   if (advantage < 0)
     return {
       topic: 'paddleBehind',
       mood: 'kind',
-      message: t`Watch the rebound. Aim to meet the ball near the middle of your paddle.`,
+      message: wonLastPoint
+        ? t`You closed the gap. Get back to center after each return.`
+        : t`Watch the rebound. Aim to meet the ball near the middle of your paddle.`,
     };
   return {
     topic: 'paddleCenter',
     mood: 'calm',
-    message: t`Recover to the middle so you can cover either corner.`,
+    message:
+      state.feedback.points === 0
+        ? t`Recover to the middle so you can cover either corner.`
+        : t`All square. Track the first bounce before committing to a corner.`,
   };
 }

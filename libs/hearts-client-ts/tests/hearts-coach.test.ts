@@ -27,3 +27,16 @@ test('use the winning suit and the actual points at stake under each scoring var
     '6♣ is taking 27 points'
   );
 });
+
+test('infer a void from a public discard and count only hearts already played', () => {
+  const prefix = 'hearts:1:play:0,0,0,0:0:2C3C4C5C6C2H7C8C';
+  expect(heartsCoachTip(prefix + ':-', 'red')?.message).toContain(
+    'South is out of clubs'
+  );
+  expect(heartsCoachTip(prefix + '3H4H5H6H:-', 'black')?.message).toContain(
+    '8 hearts left'
+  );
+  expect(
+    heartsCoachTip('hearts:2:pass:0,0,0,0:-::-', 'white')?.message
+  ).toContain('Passing right');
+});

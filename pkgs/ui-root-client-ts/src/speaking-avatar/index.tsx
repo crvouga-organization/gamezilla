@@ -1,6 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { duration } from '@pkgs/ui-root-shared-ts/motion';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
@@ -30,17 +31,10 @@ import { SpeechBubble } from '../speech-bubble/index';
 import { Switch } from '../switch/index';
 import { P } from '../text/index';
 import { useOptionalReducedMotion } from '../theme-context/index';
-import { articulateLine, reactToLine } from './coach-motion';
 
 export { useCoachMuted } from '../coach-voice';
 
 import styles from './coach-face.module.css';
-
-export type {
-  SpeakingAvatarSpeaker,
-  SpeakingAvatarSpeech,
-  SpeakingAvatarSpeechArgs,
-} from '../coach-voice';
 
 export type CoachMood =
   | 'calm'
@@ -52,6 +46,68 @@ export type CoachMood =
   | 'surprised'
   | 'concerned'
   | 'alarmed';
+
+const SETTLED = { transform: 'none', easing: 'ease-in-out' };
+const REACTIONS = {
+  calm: ['translateY(5%) scaleY(.94)', 'translateY(-2%)'],
+  kind: ['rotate(-6deg) translateY(3%)', 'rotate(2deg)'],
+  curious: ['translate(3%, -4%) rotate(8deg)', 'rotate(6deg)'],
+  thinking: ['rotate(-6deg) translateY(-2%)', 'rotate(-4deg)'],
+  pleased: [
+    'translateY(5%) scaleY(.92)',
+    'translateY(-8%) rotate(-4deg)',
+    'translateY(2%)',
+  ],
+  delighted: [
+    'scale(1.06, .88)',
+    'translateY(-12%) rotate(-8deg)',
+    'scale(1.04, .94)',
+    'translateY(-6%) rotate(5deg)',
+  ],
+  surprised: ['translateY(-8%) scale(1.08)', 'translateY(3%) scale(.98)'],
+  concerned: ['rotate(-7deg)', 'rotate(4deg)', 'rotate(-3deg)'],
+  alarmed: [
+    'translate(-5%, -6%) rotate(-8deg)',
+    'rotate(4deg)',
+    'rotate(-2deg)',
+  ],
+} satisfies Record<CoachMood, string[]>;
+
+function reactionFrames(mood: CoachMood) {
+  const gestures = REACTIONS[mood].map((transform) => ({
+    ...SETTLED,
+    transform,
+  }));
+  return [SETTLED, ...gestures, SETTLED];
+}
+
+const CLOSED = '1 .28';
+const ROUND = '.66 1.35';
+const WIDE = '1.09 .93';
+const OPEN = '.96 1.34';
+
+function vowelAndPauseFrames(text: string) {
+  const shapes = [CLOSED];
+  for (const [beat] of text.toLowerCase().matchAll(/[aeiouy]+|[,.!?]+/g)) {
+    if (/^[,.!?]/.test(beat)) shapes.push(CLOSED);
+    else if (/^[ou]/.test(beat)) shapes.push(ROUND, CLOSED);
+    else if (/^[ei]/.test(beat)) shapes.push(WIDE, CLOSED);
+    else shapes.push(OPEN, CLOSED);
+  }
+  return shapes.map((scale) => ({ scale }));
+}
+
+export type {
+  SpeakingAvatarSpeaker,
+  SpeakingAvatarSpeech,
+  SpeakingAvatarSpeechArgs,
+} from '../coach-voice';
+
+function animatePart(element: HTMLElement, frames: Keyframe[], length: number) {
+  const motion = element.animate(frames, length);
+  void motion.finished.catch(() => undefined);
+  return () => motion.cancel();
+}
 
 type CoachFaceProps = {
   readonly size: number;
@@ -85,7 +141,10 @@ function useCoachMotion(props: CoachFaceProps) {
       if (!element || !words || hushed || words === before?.words)
         return undefined;
       if (before?.words) setNods((count) => count + 1);
-      return reduced ? undefined : reactToLine(element, mood);
+      if (reduced) return undefined;
+      const length =
+        mood === 'delighted' ? duration.celebrate : duration.wobble;
+      return animatePart(element, reactionFrames(mood), length);
     }
   );
   createEffect(
@@ -95,8 +154,15 @@ function useCoachMotion(props: CoachFaceProps) {
       length: props.durationMs,
     }),
     ({ element, line, length }) => {
-      if (!element || !line) return undefined;
-      return articulateLine(element, line, length);
+      if (
+        !element ||
+        !line ||
+        !length ||
+        !Number.isFinite(length) ||
+        length <= 0
+      )
+        return undefined;
+      return animatePart(element, vowelAndPauseFrames(line), length);
     }
   );
   return { nods, reduced, setFace, setMouth };

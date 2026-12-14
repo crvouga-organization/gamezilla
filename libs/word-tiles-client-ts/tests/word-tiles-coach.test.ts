@@ -43,4 +43,8 @@ test('notice an opening to cross two words with one letter', () => {
   const tip = wordTilesCoachTip(position, 'white');
   expect(tip?.topic).toBe('wordCross');
   expect(tip?.message).toContain('h9');
+  cells[CENTER_CELL + 1 + 2 * BOARD_SIZE] = 'P';
+  const next = encodePosition({ ...game, board: cells.join('') });
+  expect(wordTilesCoachTip(next, 'white')?.topic).toBe('wordBonus');
+  expect(wordTilesCoachTip(position, 'white')).toEqual(tip);
 });

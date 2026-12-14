@@ -5,6 +5,7 @@ import {
   neighbours,
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import {
+  boardTileCount,
   decodePosition,
   EMPTY_BOARD,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
@@ -13,21 +14,34 @@ import { t } from '@lingui/core/macro';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
-function crossingSquare(board: string): number | undefined {
+function crossingSquares(board: string): number[] {
+  const cells: number[] = [];
   const occupied = (at: number) => (board[at] ?? '.') !== '.';
   for (let cell = 0; cell < board.length; cell++) {
     if (occupied(cell)) continue;
     if (!occupied(cell - BOARD_SIZE) && !occupied(cell + BOARD_SIZE)) continue;
     const column = cell % BOARD_SIZE;
-    if (column > 0 && occupied(cell - 1)) return cell;
-    if (column < BOARD_SIZE - 1 && occupied(cell + 1)) return cell;
+    if (
+      (column > 0 && occupied(cell - 1)) ||
+      (column < BOARD_SIZE - 1 && occupied(cell + 1))
+    )
+      cells.push(cell);
   }
-  return undefined;
+  return cells;
 }
 
-function placementTip(board: string): GameCoachTip {
-  const crossing = crossingSquare(board);
-  if (crossing !== undefined) {
+function placementTip(board: string, scoreless: number): GameCoachTip {
+  const progress = boardTileCount(board) + scoreless;
+  const crossings = crossingSquares(board);
+  const bonuses = [...BONUS_SQUARES].filter(
+    ([cell]) =>
+      board[cell] === '.' && neighbours(cell).some((i) => board[i] !== '.')
+  );
+  const index =
+    crossings.length && bonuses.length ? Math.floor(progress / 2) : progress;
+  const crossing = crossings[index % Math.max(1, crossings.length)];
+  const bonusSquare = bonuses[index % Math.max(1, bonuses.length)];
+  if (crossing !== undefined && (!bonusSquare || progress % 2 === 0)) {
     const square = cellName(crossing);
     return {
       topic: 'wordCross',
@@ -35,9 +49,8 @@ function placementTip(board: string): GameCoachTip {
       message: t`Can one letter at ${square} make words both across and down?`,
     };
   }
-  for (const [cell, bonus] of BONUS_SQUARES) {
-    if (board[cell] !== '.' || !neighbours(cell).some((i) => board[i] !== '.'))
-      continue;
+  if (bonusSquare) {
+    const [cell, bonus] = bonusSquare;
     const square = cellName(cell);
     return {
       topic: 'wordBonus',
@@ -87,5 +100,5 @@ export function wordTilesCoachTip(
           ? t`The bag is empty. Tiles left on your rack can cost you points.`
           : t`Too few tiles to exchange. Which awkward letters can you use now?`,
     };
-  return placementTip(game.board);
+  return placementTip(game.board, game.scoreless);
 }

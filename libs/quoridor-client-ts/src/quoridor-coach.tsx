@@ -41,7 +41,7 @@ function race(
       topic: 'pathWalls',
       mood: 'thinking',
       message: moves.length
-        ? t`A rival has a shorter walk. Can a wall add two steps without slowing you?`
+        ? t`Your route takes ${own} steps before jumps. A rival needs ${rival}. Can a wall slow them more than you?`
         : t`No pawn move is open. Check which wall helps you most.`,
     };
   return {

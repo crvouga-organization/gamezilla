@@ -24,6 +24,7 @@ export function reviewQuery(
     concept: 'moveReviewed',
     perspective: viewer ? (player ? 'player' : 'opponent') : 'spectator',
     mistake: isRegretted(verdict.grade),
+    loosePiece: verdict.remarks.some((r) => r.topic === 'gift piece'),
     missedMate: verdict.remarks.some((r) => r.topic === 'slip missed mate'),
     missedCapture: verdict.remarks.some((r) => r.topic === 'slip free piece'),
   } as const;
@@ -36,7 +37,8 @@ export function currentReviewQuery(
 ) {
   if (!review || game !== review.id) return null;
   const verdict = review.verdicts[ply - 1];
-  if (!verdict || verdict.ply !== ply || !isNotable(verdict.grade)) return null;
+  if (!verdict || verdict.ply !== ply) return null;
+  if (!isNotable(verdict.grade) && verdict.grade !== 'best') return null;
   return reviewQuery(verdict, review.sides);
 }
 

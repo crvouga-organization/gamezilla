@@ -91,15 +91,15 @@ function lostStory({ high, accuracy }: Shape): Story {
     return {
       mood: 'kind',
       lines: [
-        t`You played well. They were just a little sharper.`,
-        t`A close one, with a lot of good moves in it.`,
+        t`You made accurate moves. Which one would you play again?`,
+        t`There was good play here. Let's look at the key moves.`,
       ],
     };
   return {
     mood: 'kind',
     lines: [
       t`Tough game. There's one thing worth taking from it.`,
-      t`They had the better of that one. Let's see where it turned.`,
+      t`Let's find one move you could improve next time.`,
     ],
   };
 }
