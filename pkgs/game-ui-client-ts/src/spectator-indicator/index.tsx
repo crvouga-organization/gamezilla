@@ -27,6 +27,7 @@ export function SpectatorIndicator(props: {
         <div
           class="box flex-row items-center gap-1 rounded-full px-2 h-6 bg-surface-muted"
           aria-label={t`Spectating; controls are disabled`}
+          data-spectating=""
           data-testid="spectator-indicator"
         >
           <EyeIcon size="sm" tone="secondary" />
