@@ -63,6 +63,8 @@ export function AvatarFace(props: AvatarFaceProps): JSX.Element {
             alt=""
             width={props.size}
             height={props.size}
+            loading="eager"
+            decoding={props.svg === undefined ? undefined : 'sync'}
             draggable={props.svg === undefined ? undefined : 'false'}
           />
         )}

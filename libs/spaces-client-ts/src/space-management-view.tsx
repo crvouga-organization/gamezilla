@@ -15,6 +15,7 @@ import { Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
 
 export type SpaceManagementViewProps = {
+  readonly visible?: boolean | undefined;
   readonly page: SpaceManagementPage;
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
@@ -108,7 +109,7 @@ export function SpaceManagementView(
   return (
     <Surface
       purpose={settings() ? 'settings' : 'activity'}
-      visible
+      visible={props.visible ?? true}
       title={settings() ? t`Space settings` : t`People in this space`}
       onClose={() => props.onClose()}
       closeDataSet={{
@@ -126,6 +127,7 @@ export function SpaceManagementView(
           topics={tabs()}
           current={props.page.tab}
           choose={navigateTab}
+          keepMounted
         >
           {(tab) => (
             <ManagementTabBody

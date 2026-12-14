@@ -357,23 +357,19 @@ function ProfileScreenRail(props: {
  */
 export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
   return (
-    <Show when={props.status} keyed>
-      {(status) => (
-        <Show
-          when={status !== 'loading'}
-          fallback={
-            <Page
-              purpose="profile"
-              route="profile"
-              trail={[{ name: <Trans>Profile</Trans> }]}
-            >
-              <Loading scope="section" />
-            </Page>
-          }
+    <Show
+      when={props.status !== 'loading'}
+      fallback={
+        <Page
+          purpose="profile"
+          route="profile"
+          trail={[{ name: <Trans>Profile</Trans> }]}
         >
-          <LoadedProfile profile={props} />
-        </Show>
-      )}
+          <Loading scope="section" />
+        </Page>
+      }
+    >
+      <LoadedProfile profile={props} />
     </Show>
   );
 }
@@ -385,7 +381,6 @@ function ProfileDetails(props: {
 }): JSX.Element {
   return (
     <>
-      {' '}
       <ProfileNotices
         status={props.profile.status}
         standInName={props.profile.standInName}

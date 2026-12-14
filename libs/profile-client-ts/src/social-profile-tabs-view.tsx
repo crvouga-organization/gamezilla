@@ -350,6 +350,7 @@ export function SocialProfileTabsView(
         current={props.activeTab}
         choose={(next) => props.onTabChange(next)}
         topics={items()}
+        keepMounted
         testId="profile-tabs"
       >
         {(tab) => (

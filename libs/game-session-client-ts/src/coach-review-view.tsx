@@ -187,11 +187,8 @@ function CoachReviewReport(
       dataSet={{ component: 'CoachReviewReport', testid: REPORT_TEST_ID }}
     >
       <Section purpose="chapter">
-        <Show
-          when={reviewRead(props.review)}
-          fallback={<ReportWords analysis={props} />}
-        >
-          <ReportWords analysis={props} />
+        <ReportWords analysis={props} />
+        <Show when={reviewRead(props.review)}>
           <Action
             label={<Trans>Start review</Trans>}
             task="play"

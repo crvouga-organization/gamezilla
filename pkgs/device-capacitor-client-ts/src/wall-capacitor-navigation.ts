@@ -133,14 +133,14 @@ export async function capacitorNavigation(policy: LinkPolicy) {
       presentRoute(route);
     }
   };
-  await Promise.all([
+  const [, , , launch] = await Promise.all([
     App.addListener('appUrlOpen', onLink),
     App.addListener('backButton', ({ canGoBack }) =>
       handleBackButton(canGoBack)
     ),
     Browser.addListener('browserFinished', () => finish({ type: 'cancel' })),
+    App.getLaunchUrl(),
   ]);
-  const launch = await App.getLaunchUrl();
   if (launch && !state.received) onLink(launch);
   return {
     callbackUrl: policy.callbackUrl,

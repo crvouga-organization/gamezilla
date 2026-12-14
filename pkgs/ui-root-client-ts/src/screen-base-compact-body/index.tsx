@@ -78,11 +78,12 @@ function PinnedFooter(props: {
 
 function FloatingActionHost(props: {
   extraBottomInset: number;
+  safeBottom: boolean;
   children: JSX.Element;
 }): JSX.Element {
   return (
     <div
-      class="box absolute right-4 z-10"
+      class={['box absolute right-4 z-10', { safeBottom: props.safeBottom }]}
       style={{
         bottom: `${FLOATING_ACTION_MARGIN}px`,
         translate: `0 ${-props.extraBottomInset}px`,
@@ -191,7 +192,13 @@ export function ScreenBaseCompactBody(
       </Show>
       <Show when={primaryActionVisible(props.primary) ? props.primary : null}>
         {(primary) => (
-          <FloatingActionHost extraBottomInset={props.primaryActionBottomInset}>
+          <FloatingActionHost
+            extraBottomInset={props.primaryActionBottomInset}
+            safeBottom={bodyNeedsSafeBottom({
+              hasFooter: footer.present(),
+              hasBottomBar: bottomBar.present(),
+            })}
+          >
             <ScreenBasePrimaryFab render={primary()} />
           </FloatingActionHost>
         )}

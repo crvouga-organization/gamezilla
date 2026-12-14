@@ -40,7 +40,7 @@ export function NotificationsFilterBar(
   ];
   return (
     <Choice
-      purpose="category-filter"
+      purpose="result-filter"
       accessibleName={t`Filter notifications`}
       options={options()}
       value={props.filter}

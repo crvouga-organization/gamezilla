@@ -24,8 +24,17 @@ function useProfileShare(userId: () => string) {
   return () => {
     const id = userId();
     if (id.length === 0) return;
+    const path = `/profile/user/${id}`;
+    if (env?.shareLink) {
+      void env
+        .shareLink(path)
+        .catch(() =>
+          report({ result: 'failed', message: t`Couldn't copy the link` })
+        );
+      return;
+    }
     const origin = env?.origin() ?? '';
-    const url = `${origin}/profile/user/${id}`;
+    const url = `${origin}${path}`;
     void (env?.clipboard.writeText(url) ?? Promise.resolve()).then(
       () => report({ result: 'completed', message: t`Link copied` }),
       () => report({ result: 'failed', message: t`Couldn't copy the link` })
@@ -38,12 +47,9 @@ function useOwnProfileView(userId: () => string, enabled: boolean) {
   const viewRegion = createMemo(() =>
     viewQuery !== null ? queryRegion(viewQuery(), (val) => val) : null
   );
-  return {
-    reading: () => viewRegion()?.kind === 'reading',
-    values: () => {
-      const region = viewRegion();
-      return region?.kind === 'ready' ? region.values : null;
-    },
+  return () => {
+    const region = viewRegion();
+    return region?.kind === 'ready' ? region.values : null;
   };
 }
 
@@ -59,14 +65,11 @@ export function ProfileScreen(): JSX.Element {
   const share = useProfileShare(myId);
   const socialEnabled = slots.socialEnabled === true;
   const userId = () => profileId() ?? '';
-  const view = useOwnProfileView(userId, socialEnabled);
+  const profileView = useOwnProfileView(userId, socialEnabled);
   const activityFeed = socialEnabled ? useUserActivityFeed(userId) : undefined;
-  const profileView = view.values;
-  const shownStatus = () =>
-    status() === 'ready' && view.reading() ? 'loading' : status();
   return (
     <ProfileScreenView
-      status={shownStatus()}
+      status={status()}
       identity={identity()}
       standInName={standInName()}
       usernameChange={usernameChange()}

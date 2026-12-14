@@ -22,12 +22,12 @@ export function SpacePersonAvatar(props: {
   readonly purpose: PortraitPurpose;
 }): JSX.Element {
   return (
-    <Show when={props.person} keyed>
+    <Show when={props.person}>
       {(person) => (
         <DeviceAvatar
-          avatarConfig={parseAvatarConfig(person.avatarConfig)}
-          seedFallback={person.id}
-          name={person.name}
+          avatarConfig={parseAvatarConfig(person().avatarConfig)}
+          seedFallback={person().id}
+          name={person().name}
           purpose={props.purpose}
         />
       )}
@@ -42,12 +42,12 @@ export function SpacePersonName(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.person} keyed>
+    <Show when={props.person}>
       {(person) => (
         <Identity
-          name={person.name.trim() === '' ? t`Guest` : person.name}
+          name={person().name.trim() === '' ? t`Guest` : person().name}
           purpose={props.purpose}
-          automationId={person.bot ? person.id : undefined}
+          automationId={person().bot ? person().id : undefined}
           testId={props.testId}
         />
       )}

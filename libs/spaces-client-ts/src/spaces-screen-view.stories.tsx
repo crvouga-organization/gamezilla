@@ -116,8 +116,8 @@ export const HostingSeveral: Story = {
 };
 
 /**
- * Stopped spaces are never deleted: the host finds them under "Stopped
- * spaces", folded away until asked for. Opening the section lists them.
+ * Stopped spaces are never deleted: the host switches to the "Stopped" tab
+ * to review them on demand.
  */
 export const WithStoppedSpaces: Story = {
   render: (args) => (
@@ -130,17 +130,18 @@ export const WithStoppedSpaces: Story = {
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
       cardActions={args.cardActions}
+      stoppedCount={STOPPED_SPACES.length}
       stopped={<StoppedSpacesView spaces={STOPPED_SPACES} onOpenSpace={fn()} />}
     />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const section = await canvas.findByRole('button', {
-      name: 'Stopped spaces (2)',
+    const tab = await canvas.findByRole('tab', {
+      name: /Stopped/,
     });
-    await expect(section).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(section);
-    await expect(section).toHaveAttribute('aria-expanded', 'true');
+    await expect(tab).toHaveAttribute('aria-selected', 'false');
+    await userEvent.click(tab);
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(await canvas.findByText('Chess with Robin')).toBeVisible();
   },
 };

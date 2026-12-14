@@ -31,7 +31,7 @@ import {
   Status,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceJoinFooter, SpaceJoinRecoveryActions } from './space-join-footer';
 import type { SpacePerson } from './space-person-view';
@@ -174,14 +174,9 @@ function SpaceJoinInvitation(props: {
   readonly space: SpaceCardData;
   readonly host: SpaceJoinHost;
 }): JSX.Element {
-  const shown = createMemo(() => JSON.stringify([props.space, props.host]));
   return (
     <Task>
-      <Show when={shown()} keyed>
-        {(_shown) => (
-          <SpaceJoinInvitationBody space={props.space} host={props.host} />
-        )}
-      </Show>
+      <SpaceJoinInvitationBody space={props.space} host={props.host} />
     </Task>
   );
 }
@@ -199,8 +194,8 @@ function SpaceJoinInvitationBody(props: {
         <Section purpose="setup">
           <Heading purpose="destination">{props.space.title}</Heading>
           <Section purpose="host">
-            <Show when={props.space.host} keyed>
-              {(host) => <SpacePersonAvatar person={host} purpose="host" />}
+            <Show when={props.space.host}>
+              {(host) => <SpacePersonAvatar person={host()} purpose="host" />}
             </Show>
             <Section purpose="name">
               <Narrative purpose="summary">

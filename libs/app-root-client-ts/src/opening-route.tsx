@@ -8,12 +8,19 @@ import type { JSX } from '@solidjs/web';
 import { type Component, createComponent } from 'solid-js';
 
 const settledOpeningPaths = new Set([
+  '/',
+  '/search',
+  '/notifications',
   '/more',
   '/more/sound',
   '/more/server-status',
   '/more/sync',
   '/more/troubleshooting',
   '/profile',
+  '/profile/friends',
+  '/profile/details',
+  '/profile/account',
+  '/profile/billing',
   '/profile/privacy',
   '/profile/privacy/export/:accountId',
   '/space/:id',

@@ -73,12 +73,15 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         ).first else {
             throw NativeSqliteError.sqlite("Application Support directory unavailable")
         }
-        let dir = base.appendingPathComponent("sqlite", isDirectory: true)
+        var dir = base.appendingPathComponent("sqlite", isDirectory: true)
         try FileManager.default.createDirectory(
             at: dir,
             withIntermediateDirectories: true,
             attributes: nil
         )
+        var resourceValues = URLResourceValues()
+        resourceValues.isExcludedFromBackup = true
+        try? dir.setResourceValues(resourceValues)
         return dir.appendingPathComponent("\(dbName).sqlite3")
     }
 

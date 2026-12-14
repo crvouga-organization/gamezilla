@@ -400,9 +400,7 @@ export function ContentAuthorScreenView(
         )}
       </Match>
       <Match when={props.status === 'ready'}>
-        <Show when={props.place.screen} keyed>
-          {(screen) => <AuthorShell draft={props} screen={screen} />}
-        </Show>
+        <AuthorShell draft={props} screen={props.place.screen} />
         {props.confirms}
       </Match>
       <Match when={props.status === 'gone' || props.status === 'missing'}>

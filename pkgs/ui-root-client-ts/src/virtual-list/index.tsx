@@ -2,9 +2,17 @@ import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
 import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  For,
+  Show,
+  untrack,
+} from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { spaced } from '../layout-classes';
+import { useScreenActive } from '../screen-focus/index';
 import type { ScrollFrameProps } from '../scroll-frame';
 import { scrollFlush, scrollFrameClass, scrollHandlers } from '../scroll-frame';
 import { useTestViewport } from '../test-viewport/index';
@@ -22,7 +30,7 @@ export type VirtualListProps<ItemT> = ScrollFrameProps & {
   renderItem: (item: ItemT, index: number) => JSX.Element;
   /** Estimated row height in px. Defaults to 56. */
   estimateSize?: number | ((index: number) => number) | undefined;
-  /** Rows rendered outside the viewport on each side. Defaults to 4. */
+  /** Rows rendered outside the viewport on each side. Defaults to 8. */
   overscan?: number | undefined;
   /** Gap between rows in px. */
   gap?: number | undefined;
@@ -105,26 +113,29 @@ function VirtualRow<ItemT>(props: {
   const data = createMemo(() => props.rows.items[index]);
   return (
     <Show when={data()} keyed>
-      {(row) => (
-        <div
-          role="listitem"
-          class={rowPanel(props.rows, row, index).class}
-          data-panel-place={rowPanel(props.rows, row, index).place}
-          data-index={index}
-          ref={(el) =>
-            queueMicrotask(() => props.rows.virtualizer.measureElement(el))
-          }
-          style={{
-            position: 'absolute',
-            top: '0',
-            left: '0',
-            width: '100%',
-            transform: `translateY(${props.item.start - (props.rows.origin?.() ?? 0)}px)`,
-          }}
-        >
-          {props.rows.renderItem(row, index)}
-        </div>
-      )}
+      {(row) => {
+        const panel = createMemo(() => rowPanel(props.rows, row, index));
+        return (
+          <div
+            role="listitem"
+            class={panel().class}
+            data-panel-place={panel().place}
+            data-index={index}
+            ref={(el) =>
+              queueMicrotask(() => props.rows.virtualizer.measureElement(el))
+            }
+            style={{
+              position: 'absolute',
+              top: '0',
+              left: '0',
+              width: '100%',
+              transform: `translateY(${props.item.start - (props.rows.origin?.() ?? 0)}px)`,
+            }}
+          >
+            {props.rows.renderItem(row, index)}
+          </div>
+        );
+      }}
     </Show>
   );
 }
@@ -174,7 +185,7 @@ function createVirtualizer<ItemT>(
     const sized = local.estimateSize;
     return {
       count: items.length,
-      overscan: local.overscan ?? 4,
+      overscan: local.overscan ?? 8,
       gap: local.gap ?? 0,
       getScrollElement,
       estimateSize: (index: number): number =>
@@ -203,6 +214,50 @@ function fixedScrollerStyle(
   return fixedHeight === undefined ? undefined : { height: `${fixedHeight}px` };
 }
 
+function useActiveScrollRestore(
+  active: Accessor<boolean>,
+  getScroller: () => HTMLDivElement | undefined
+): () => void {
+  let lastTop = 0;
+  createEffect(active, (isActive) => {
+    const scroller = getScroller();
+    if (isActive && scroller !== undefined && lastTop > 0) {
+      scroller.scrollTop = lastTop;
+    }
+  });
+  return () => {
+    const scroller = getScroller();
+    if (active() && scroller !== undefined) {
+      lastTop = scroller.scrollTop;
+    }
+  };
+}
+
+function VirtualListContent<ItemT>(props: {
+  contentClass: string | undefined;
+  virtualizer: ListVirtualizer;
+  list: VirtualListProps<ItemT>;
+}): JSX.Element {
+  return (
+    <div
+      class={spaced(['scrollContent', props.contentClass])}
+      data-component="VirtualListContent"
+    >
+      {props.list.header}
+      <Show when={props.list.items.length > 0} fallback={props.list.empty}>
+        <VirtualRows
+          virtualizer={props.virtualizer}
+          items={props.list.items}
+          renderItem={props.list.renderItem}
+          panel={props.list.panel === true}
+          panelGroups={props.list.panelGroups}
+        />
+      </Show>
+      {props.list.footer}
+    </div>
+  );
+}
+
 /**
  * `VirtualList` -- windowed vertical list over `@tanstack/virtual-core`.
  *
@@ -215,7 +270,9 @@ export function VirtualList<ItemT>(
   props: VirtualListProps<ItemT>
 ): JSX.Element {
   const edge = useContentEdgePadding();
+  const active = useScreenActive();
   let scroller: HTMLDivElement | undefined;
+  const recordScroll = useActiveScrollRestore(active, () => scroller);
   const testViewport = useTestViewport();
   const virtualizer = createVirtualizer(
     props,
@@ -241,23 +298,16 @@ export function VirtualList<ItemT>(
       aria-multiselectable={ariaBoolean(props['aria-multiselectable'])}
       tabindex={props.tabIndex}
       {...scrollHandlers(props)}
+      onScroll={(event) => {
+        recordScroll();
+        props.onScroll?.(event);
+      }}
     >
-      <div
-        class={spaced(['scrollContent', flush().contentClass])}
-        data-component="VirtualListContent"
-      >
-        {props.header}
-        <Show when={props.items.length > 0} fallback={props.empty}>
-          <VirtualRows
-            virtualizer={virtualizer}
-            items={props.items}
-            renderItem={props.renderItem}
-            panel={props.panel === true}
-            panelGroups={props.panelGroups}
-          />
-        </Show>
-        {props.footer}
-      </div>
+      <VirtualListContent
+        contentClass={flush().contentClass}
+        virtualizer={virtualizer}
+        list={props}
+      />
     </div>
   );
 

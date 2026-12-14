@@ -26,22 +26,28 @@ import { createCapacitorSqlClientFactory } from './wall-capacitor-sqlite';
 import { nativeStorage } from './wall-capacitor-storage';
 
 type SystemChromePlugin = {
-  setBackgroundColor(options: { readonly color: string }): Promise<void>;
+  setBackgroundColor(options: {
+    readonly color: string;
+    readonly preference?: 'light' | 'dark' | 'system';
+  }): Promise<void>;
+  revealApp?(): Promise<void>;
 };
 
 const SystemChrome = registerPlugin<SystemChromePlugin>('SystemChrome');
 
-function applySystemBars(scheme: 'light' | 'dark', background: string): void {
-  const isAndroid = Capacitor.getPlatform() === 'android';
+function applySystemBars(
+  scheme: 'light' | 'dark',
+  background: string,
+  preference?: 'light' | 'dark' | 'system'
+): void {
   const style =
     scheme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark;
   void SystemBars.setStyle({ style })
     .then(() =>
-      isAndroid
-        ? SystemChrome.setBackgroundColor({
-            color: background,
-          })
-        : undefined
+      SystemChrome.setBackgroundColor({
+        color: background,
+        ...(preference === undefined ? {} : { preference }),
+      })
     )
     .catch(() => undefined);
 }
@@ -104,8 +110,6 @@ async function createCapacitorDevice(
       receivedForeground = true;
       status.setForeground(isActive);
     }),
-  ]);
-  await Promise.all([
     Network.getStatus().then((value) => {
       if (!receivedNetwork) setNetwork(value);
     }),
@@ -130,9 +134,15 @@ export async function createCapacitorPlatform(
   ]);
   const storeBilling = createCapacitorStoreBilling();
   const createSqlClient = createCapacitorSqlClientFactory();
+  const revealApp = (): void => {
+    if (Capacitor.getPlatform() === 'ios') {
+      void SystemChrome.revealApp?.().catch(() => undefined);
+    }
+  };
   return {
     ...device,
     ...navigation,
+    revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
     ...(createSqlClient !== undefined ? { createSqlClient } : {}),
