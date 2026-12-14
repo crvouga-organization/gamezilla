@@ -18,7 +18,6 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
-import type { PathGridTraceCancellation } from '@pkgs/game-board-ui-client-ts/path-grid-board';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -148,10 +147,10 @@ function createDrawingStroke(
     const definition = ports.definition();
     const at = cellAt(index, definition.width);
     const place = reachedEndPlace(definition, current, at);
-    // A clamped edge cell can lie behind the tip even as the pointer moves away.
+    const clampedCellMayTrailTip = outside && place !== 'open';
     if (
       place === 'beyond' ||
-      (outside && place !== 'open') ||
+      clampedCellMayTrailTip ||
       (overshot && place === 'stroke')
     ) {
       overshot = true;
@@ -242,7 +241,7 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
     extend: commands.extend,
     finish: commands.finish,
     cancel: commands.cancel,
-    release: (reason: PathGridTraceCancellation): void => {
+    release: (reason: 'stationary' | 'interrupted' | 'pointer-lost'): void => {
       const action = drawing.current();
       if (reason === 'stationary') commands.tap();
       else if (

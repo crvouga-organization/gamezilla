@@ -129,15 +129,15 @@ test.each(['pointerup', 'lostpointercapture', 'pointercancel', 'blur'])(
       pointer('pointermove', 125, 175);
       pointer('pointermove', 175, 175);
       pointer('pointermove', 175, 230);
+      const belowPreviousSegment = [125, 300] as const;
       if (end === 'blur') {
         const WindowEvent = eventConstructor(window);
         window.dispatchEvent(new WindowEvent('blur'));
       } else {
-        // A release below the previous segment must not retract the match.
-        pointer(end, 125, 300);
+        pointer(end, ...belowPreviousSegment);
       }
       expect(actions).toHaveLength(1);
-      pointer('pointerup', 125, 300);
+      pointer('pointerup', ...belowPreviousSegment);
       expect(actions.map((action) => JSON.parse(action))).toEqual([
         {
           pairId: 'D',
