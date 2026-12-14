@@ -1,9 +1,7 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import {
-  HapticsPreferenceProvider,
   HapticsProvider,
   useOptionalHaptics,
-  useOptionalHapticsPreference,
 } from '@pkgs/device-client-ts/solid';
 import {
   createGatedHaptics,
@@ -27,6 +25,10 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import {
+  HapticsPreferenceProvider,
+  useOptionalHapticsPreference,
+} from './haptics-preference';
 import { createPolicedCuePort } from './ui-sound-theme';
 
 export type DesignSystemProviderProps = ThemeProviderProps & {

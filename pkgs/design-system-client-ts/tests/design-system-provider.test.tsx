@@ -2,10 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import {
-  useHapticsControlState,
-  useOptionalHaptics,
-} from '@pkgs/device-client-ts/solid';
+import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
@@ -24,6 +21,7 @@ import { flush } from 'solid-js';
 import { usePreferenceTasks } from '../src/design-system-commands';
 import { DesignSystemProvider } from '../src/design-system-provider';
 import { HapticsPreferenceRow } from '../src/haptics-controls';
+import { useHapticsControlState } from '../src/haptics-preference';
 import { SoundPreferenceRows } from '../src/sound-controls';
 import { UI_SOUND_THEME } from '../src/ui-sound-theme';
 

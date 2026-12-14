@@ -16,244 +16,239 @@
     }
   },
   "hubs": {
-    "@libs/app-config-client-ts": 64,
-    "@libs/app-config-shared-ts": 110,
-    "@libs/app-env-client-ts": 62,
-    "@libs/app-root-shared-ts": 74,
-    "@libs/auth-client-ts": 65,
-    "@libs/auth-shared-ts": 114,
-    "@libs/friends-shared-ts": 70,
-    "@libs/game-matchmaking-search-shared-ts": 74,
-    "@libs/game-matchmaking-shared-ts": 66,
-    "@libs/game-puzzle-shared-ts": 63,
-    "@libs/game-session-shared-ts": 56,
+    "@libs/app-config-client-ts": 69,
+    "@libs/app-config-shared-ts": 116,
+    "@libs/app-env-client-ts": 66,
+    "@libs/app-root-shared-ts": 78,
+    "@libs/auth-client-ts": 70,
+    "@libs/auth-shared-ts": 120,
+    "@libs/friends-shared-ts": 79,
+    "@libs/game-matchmaking-search-shared-ts": 75,
+    "@libs/game-matchmaking-shared-ts": 74,
+    "@libs/game-puzzle-shared-ts": 70,
+    "@libs/game-session-shared-ts": 58,
     "@libs/game-simulation-protocol-shared-ts": 84,
-    "@libs/game-simulation-shared-ts": 57,
-    "@libs/moderation-client-ts": 67,
-    "@libs/moderation-shared-ts": 116,
-    "@libs/notifications-shared-ts": 73,
-    "@libs/observability-shared-ts": 117,
-    "@libs/permissions-client-ts": 63,
-    "@libs/permissions-shared-ts": 102,
-    "@libs/product-identity": 134,
-    "@libs/product-identity-shared-ts": 133,
+    "@libs/game-simulation-shared-ts": 60,
+    "@libs/moderation-client-ts": 72,
+    "@libs/moderation-shared-ts": 122,
+    "@libs/notifications-shared-ts": 81,
+    "@libs/observability-shared-ts": 123,
+    "@libs/permissions-client-ts": 68,
+    "@libs/permissions-shared-ts": 108,
+    "@libs/product-identity": 142,
+    "@libs/product-identity-shared-ts": 141,
     "@libs/profile-client-ts": 57,
-    "@libs/profile-shared-ts": 87,
+    "@libs/profile-shared-ts": 97,
     "@libs/spaces-device-shared-ts": 83,
-    "@libs/spaces-shared-ts": 75,
+    "@libs/spaces-shared-ts": 82,
     "@libs/sub-client-ts": 63,
-    "@libs/sub-shared-ts": 121,
-    "@libs/synthetic-population-shared-ts": 116,
-    "@libs/test-ids-shared-ts": 68,
+    "@libs/sub-shared-ts": 127,
+    "@libs/synthetic-population-shared-ts": 122,
+    "@libs/test-ids-shared-ts": 73,
     "@libs/user-search-client-ts": 51,
-    "@libs/user-search-shared-ts": 79,
-    "@pkgs/a11y-shared-ts": 86,
-    "@pkgs/assert-root-shared-ts": 269,
-    "@pkgs/async-local-shared-ts": 168,
-    "@pkgs/async-root-client-ts": 65,
-    "@pkgs/async-root-shared-ts": 117,
-    "@pkgs/attribute-shared-ts": 162,
-    "@pkgs/auth-inhouse-shared-ts": 79,
-    "@pkgs/auth-root-client-ts": 69,
-    "@pkgs/auth-root-shared-ts": 128,
-    "@pkgs/billing-root-shared-ts": 114,
-    "@pkgs/bun-test-solid-client-ts": 106,
-    "@pkgs/cache-shared-ts": 96,
-    "@pkgs/clock-client-ts": 88,
-    "@pkgs/clock-shared-ts": 248,
-    "@pkgs/colors-shared-ts": 89,
-    "@pkgs/db-indexes-root-shared-ts": 139,
-    "@pkgs/db-schema-postgres-shared-ts": 169,
-    "@pkgs/db-schema-root-shared-ts": 209,
-    "@pkgs/db-schema-sqlite-shared-ts": 205,
+    "@libs/user-search-shared-ts": 86,
+    "@pkgs/a11y-shared-ts": 97,
+    "@pkgs/assert-root-shared-ts": 293,
+    "@pkgs/async-local-shared-ts": 172,
+    "@pkgs/async-root-client-ts": 74,
+    "@pkgs/async-root-shared-ts": 120,
+    "@pkgs/attribute-shared-ts": 169,
+    "@pkgs/auth-inhouse-shared-ts": 83,
+    "@pkgs/auth-root-client-ts": 74,
+    "@pkgs/auth-root-shared-ts": 135,
+    "@pkgs/billing-root-shared-ts": 123,
+    "@pkgs/bun-test-solid-client-ts": 119,
+    "@pkgs/cache-shared-ts": 97,
+    "@pkgs/clock-client-ts": 99,
+    "@pkgs/clock-shared-ts": 261,
+    "@pkgs/colors-shared-ts": 100,
+    "@pkgs/db-indexes-root-shared-ts": 148,
+    "@pkgs/db-schema-postgres-shared-ts": 177,
+    "@pkgs/db-schema-root-shared-ts": 220,
+    "@pkgs/db-schema-sqlite-shared-ts": 214,
     "@pkgs/design-system-client-ts": 56,
-    "@pkgs/device-client-ts": 68,
-    "@pkgs/device-shared-ts": 82,
+    "@pkgs/device-client-ts": 73,
+    "@pkgs/device-shared-ts": 88,
     "@pkgs/dialogue-root-shared-ts": 51,
-    "@pkgs/dmn-shared-ts": 104,
-    "@pkgs/equal-shared-ts": 83,
-    "@pkgs/feedback-shared-ts": 72,
-    "@pkgs/fs-server-ts": 58,
+    "@pkgs/dmn-shared-ts": 110,
+    "@pkgs/equal-shared-ts": 88,
+    "@pkgs/feedback-shared-ts": 79,
+    "@pkgs/fs-server-ts": 57,
     "@pkgs/game-coach-shared-ts": 50,
-    "@pkgs/game-ui-client-ts": 55,
-    "@pkgs/git-shared-ts": 75,
-    "@pkgs/glicko2-shared-ts": 67,
-    "@pkgs/harness-root-shared-ts": 100,
-    "@pkgs/http-client-client-ts": 68,
-    "@pkgs/http-client-shared-ts": 166,
-    "@pkgs/i18n-shared-ts": 121,
-    "@pkgs/intl-format-client-ts": 92,
-    "@pkgs/keyword-shared-ts": 204,
-    "@pkgs/kv-root-client-ts": 87,
-    "@pkgs/kv-root-shared-ts": 121,
+    "@pkgs/game-ui-client-ts": 60,
+    "@pkgs/git-shared-ts": 79,
+    "@pkgs/glicko2-shared-ts": 75,
+    "@pkgs/harness-root-shared-ts": 102,
+    "@pkgs/http-client-client-ts": 73,
+    "@pkgs/http-client-shared-ts": 170,
+    "@pkgs/i18n-shared-ts": 135,
+    "@pkgs/intl-format-client-ts": 96,
+    "@pkgs/keyword-shared-ts": 214,
+    "@pkgs/kv-root-client-ts": 98,
+    "@pkgs/kv-root-shared-ts": 125,
     "@pkgs/layout-stability-shared-ts": 70,
-    "@pkgs/lingui-solid-client-ts": 116,
-    "@pkgs/logger-client-ts": 66,
-    "@pkgs/logger-shared-ts": 246,
-    "@pkgs/matchmaking-root-shared-ts": 85,
-    "@pkgs/matchmaking-sql-shared-ts": 82,
-    "@pkgs/message-shared-ts": 164,
-    "@pkgs/moderation-shared-ts": 117,
-    "@pkgs/object-store-node-fs-server-ts": 52,
-    "@pkgs/object-store-node-fs-shared-ts": 53,
-    "@pkgs/object-store-root-client-ts": 52,
-    "@pkgs/object-store-root-shared-ts": 178,
-    "@pkgs/observability-root-client-ts": 64,
-    "@pkgs/observability-root-server-ts": 51,
-    "@pkgs/observability-root-shared-ts": 150,
-    "@pkgs/observability-runtime-shared-ts": 81,
-    "@pkgs/os-shared-ts": 87,
-    "@pkgs/outbox-shared-ts": 152,
-    "@pkgs/permissions-shared-ts": 103,
-    "@pkgs/postgres-sqlite-compat-shared-ts": 106,
-    "@pkgs/property-shared-ts": 122,
-    "@pkgs/pubsub-root-shared-ts": 232,
-    "@pkgs/pubsub-websocket-shared-ts": 74,
+    "@pkgs/lingui-solid-client-ts": 130,
+    "@pkgs/logger-client-ts": 71,
+    "@pkgs/logger-shared-ts": 258,
+    "@pkgs/matchmaking-root-shared-ts": 93,
+    "@pkgs/matchmaking-sql-shared-ts": 91,
+    "@pkgs/message-shared-ts": 175,
+    "@pkgs/moderation-shared-ts": 124,
+    "@pkgs/object-store-root-shared-ts": 180,
+    "@pkgs/observability-root-client-ts": 68,
+    "@pkgs/observability-root-server-ts": 50,
+    "@pkgs/observability-root-shared-ts": 157,
+    "@pkgs/observability-runtime-shared-ts": 85,
+    "@pkgs/os-shared-ts": 84,
+    "@pkgs/outbox-shared-ts": 160,
+    "@pkgs/permissions-shared-ts": 109,
+    "@pkgs/postgres-sqlite-compat-shared-ts": 113,
+    "@pkgs/property-shared-ts": 129,
+    "@pkgs/pubsub-root-shared-ts": 242,
+    "@pkgs/pubsub-websocket-shared-ts": 78,
     "@pkgs/room-adapter-web-shared-ts": 51,
-    "@pkgs/room-root-client-ts": 53,
-    "@pkgs/room-root-shared-ts": 146,
-    "@pkgs/secret-store-shared-ts": 121,
-    "@pkgs/secret-string-shared-ts": 123,
-    "@pkgs/secrets-config-shared-ts": 52,
-    "@pkgs/secure-storage-root-client-ts": 66,
-    "@pkgs/secure-storage-root-shared-ts": 117,
-    "@pkgs/solid-context-client-ts": 105,
-    "@pkgs/sounds-client-ts": 60,
-    "@pkgs/sounds-shared-ts": 71,
-    "@pkgs/space-ui-client-ts": 51,
+    "@pkgs/room-root-client-ts": 54,
+    "@pkgs/room-root-shared-ts": 156,
+    "@pkgs/secret-store-shared-ts": 119,
+    "@pkgs/secret-string-shared-ts": 121,
+    "@pkgs/secure-storage-root-client-ts": 71,
+    "@pkgs/secure-storage-root-shared-ts": 124,
+    "@pkgs/solid-context-client-ts": 116,
+    "@pkgs/sounds-client-ts": 61,
+    "@pkgs/sounds-shared-ts": 74,
+    "@pkgs/space-ui-client-ts": 52,
     "@pkgs/sql-client-postgres-server-ts": 61,
-    "@pkgs/sql-client-postgres-shared-ts": 94,
-    "@pkgs/sql-client-root-shared-ts": 227,
-    "@pkgs/sql-client-sqlite-root-server-ts": 56,
-    "@pkgs/sql-client-sqlite-root-shared-ts": 131,
-    "@pkgs/sql-client-sqlite-web-client-ts": 65,
-    "@pkgs/sql-client-sqlite-web-shared-ts": 66,
-    "@pkgs/sql-root-shared-ts": 231,
-    "@pkgs/sync-engine-client-ts": 69,
-    "@pkgs/sync-engine-results-shared-ts": 124,
-    "@pkgs/sync-engine-server-ts": 53,
-    "@pkgs/sync-engine-shared-ts": 133,
-    "@pkgs/sync-engine-snapshots-client-ts": 70,
-    "@pkgs/tts-root-client-ts": 51,
-    "@pkgs/tts-root-shared-ts": 79,
-    "@pkgs/turn-game-client-ts": 51,
-    "@pkgs/turn-game-shared-ts": 137,
-    "@pkgs/ui-records-client-ts": 62,
-    "@pkgs/ui-root-client-ts": 84,
-    "@pkgs/ui-root-shared-ts": 88,
-    "@pkgs/ui-semantic-client-ts": 80,
+    "@pkgs/sql-client-postgres-shared-ts": 99,
+    "@pkgs/sql-client-root-shared-ts": 237,
+    "@pkgs/sql-client-sqlite-root-server-ts": 59,
+    "@pkgs/sql-client-sqlite-root-shared-ts": 138,
+    "@pkgs/sql-client-sqlite-web-client-ts": 69,
+    "@pkgs/sql-client-sqlite-web-shared-ts": 70,
+    "@pkgs/sql-root-shared-ts": 240,
+    "@pkgs/sync-engine-client-ts": 74,
+    "@pkgs/sync-engine-results-shared-ts": 132,
+    "@pkgs/sync-engine-server-ts": 52,
+    "@pkgs/sync-engine-shared-ts": 141,
+    "@pkgs/sync-engine-snapshots-client-ts": 75,
+    "@pkgs/tts-root-shared-ts": 65,
+    "@pkgs/turn-game-client-ts": 60,
+    "@pkgs/turn-game-shared-ts": 151,
+    "@pkgs/ui-records-client-ts": 66,
+    "@pkgs/ui-root-client-ts": 95,
+    "@pkgs/ui-root-shared-ts": 99,
+    "@pkgs/ui-semantic-client-ts": 91,
     "@pkgs/ui-testing-root-shared-ts": 86,
-    "@pkgs/uuid-client-ts": 68,
-    "@pkgs/uuid-shared-ts": 196,
-    "@pkgs/word-filter-shared-ts": 117
+    "@pkgs/uuid-client-ts": 73,
+    "@pkgs/uuid-shared-ts": 212,
+    "@pkgs/word-filter-shared-ts": 123
   },
   "grandfathered": {
     "size": {
       "@libs/auth-client-ts": {
-        "files": 76,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 76
       },
       "@libs/auth-shared-ts": {
-        "files": 52,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 52
       },
       "@libs/game-puzzle-shared-ts": {
-        "files": 109,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 109
       },
       "@libs/game-session-shared-ts": {
-        "files": 71,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 71
       },
       "@libs/infra-shared-ts": {
-        "files": 62,
-        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)"
+        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)",
+        "files": 62
       },
       "@libs/permissions-shared-ts": {
-        "files": 38,
-        "reason": "predates the cache-hygiene gate; it crossed the 100-package line when the User Observatory added its own server, client and harness packages, all of which decide access through it. `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; it crossed the 100-package line when the User Observatory added its own server, client and harness packages, all of which decide access through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 38
       },
       "@pkgs/game-ui-client-ts": {
-        "files": 74,
-        "reason": "split out of @pkgs/ui-root-client-ts, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents"
+        "reason": "split out of @pkgs/ui-root-client-ts, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents",
+        "files": 74
       },
       "@pkgs/harness-root-shared-ts": {
-        "files": 46,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 46
       },
       "@pkgs/observability-root-shared-ts": {
-        "files": 60,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 60
       },
       "@pkgs/sync-engine-shared-ts": {
-        "files": 45,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 45
       },
       "@pkgs/ui-root-client-ts": {
-        "files": 330,
-        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split"
+        "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 330
       }
     },
     "cohesion": {
       "@libs/app-root-shared-ts": {
-        "light": 13,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 13
       },
       "@libs/infra-shared-ts": {
-        "light": 58,
-        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)"
+        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)",
+        "light": 58
       },
       "@libs/observability-shared-ts": {
-        "light": 17,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 17
       },
       "@libs/synthetic-population-shared-ts": {
-        "light": 13,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 13
       },
       "@pkgs/bun-test-solid-client-ts": {
-        "light": 8,
-        "reason": "consumed through `--preload` in its dependents' test scripts, which import analysis cannot see; its dependents rerun on any edit by design"
+        "reason": "consumed through `--preload` in its dependents' test scripts, which import analysis cannot see; its dependents rerun on any edit by design",
+        "light": 8
       },
       "@pkgs/db-indexes-root-shared-ts": {
-        "light": 17,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 17
       },
       "@pkgs/dmn-shared-ts": {
-        "light": 12,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 12
       },
       "@pkgs/feedback-client-ts": {
-        "light": 27,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 27
       },
       "@pkgs/harness-console-client-ts": {
-        "light": 28,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 28
       },
       "@pkgs/observability-root-shared-ts": {
-        "light": 36,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 36
       },
       "@pkgs/openslo-shared-ts": {
-        "light": 17,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 17
       },
       "@pkgs/secret-store-shared-ts": {
-        "light": 8,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 8
       },
       "@pkgs/space-ui-client-ts": {
-        "light": 13,
-        "reason": "split out of @pkgs/ui-root-client-ts; its only dependent is @libs/spaces-client-ts, which already reruns 48 packages, so its templates cannot rerun fewer"
+        "reason": "split out of @pkgs/ui-root-client-ts; its only dependent is @libs/spaces-client-ts, which already reruns 48 packages, so its templates cannot rerun fewer",
+        "light": 13
       },
       "@pkgs/sql-client-root-shared-ts": {
-        "light": 14,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 14
       },
       "@pkgs/ui-devtools-client-ts": {
-        "light": 14,
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)"
+        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
+        "light": 14
       }
     }
   },
@@ -311,6 +306,11 @@
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
     }
   },
-  "globalDependencies": ["tsconfig.base.json", "mise.toml"],
-  "globalEnv": ["VERIFY_TIME_LIMITS"]
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "mise.toml"
+  ],
+  "globalEnv": [
+    "VERIFY_TIME_LIMITS"
+  ]
 }

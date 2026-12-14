@@ -1,4 +1,3 @@
-import { useHapticsControlState } from '@pkgs/device-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { MonitorIcon, MoonIcon, SunIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
@@ -6,6 +5,7 @@ import { useThemePreference } from '@pkgs/ui-root-client-ts/theme-context';
 import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
+import { useHapticsControlState } from '../haptics-preference';
 import { useSoundsControlState } from '../private-sounds';
 
 function useThemeMenuAction(): Accessor<Option> {

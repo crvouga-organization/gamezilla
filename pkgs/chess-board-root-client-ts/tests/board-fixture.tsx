@@ -9,14 +9,16 @@ import type { BoardMotionEnvironment } from '@pkgs/chess-board-root-shared-ts/bo
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
-import { GameSensoryProvider } from '@pkgs/game-sensory-client-ts/testing';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
   AudioPlayerStatus,
 } from '@pkgs/sounds-shared-ts/ports';
+import {
+  type GameCuePort,
+  GameCueProvider,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { type Accessor, createSignal, flush } from 'solid-js';
 import { BoardMotionProvider } from '../src/board-motion-context';
@@ -87,13 +89,14 @@ export function centerOf(square: Square): { x: number; y: number } {
 }
 
 type Harness = ReturnType<typeof createHarnessClock>;
+type EmittedCue = Parameters<GameCuePort['play']>[0];
 
 function renderBoard(args: {
   readonly props: Partial<ChessBoardProps>;
   readonly harness: Harness;
   readonly orientation: Accessor<'white' | 'black'>;
   readonly moves: string[];
-  readonly haptics: ReturnType<typeof createRecordingHaptics>;
+  readonly cues: EmittedCue[];
 }) {
   const { clock, timers } = args.harness;
   return renderWithI18n(() => (
@@ -101,7 +104,16 @@ function renderBoard(args: {
       <ThemeProvider>
         <AudioPlaybackProvider value={noopAudio()}>
           <BoardMotionProvider value={staticMotion()}>
-            <GameSensoryProvider haptics={args.haptics}>
+            <GameCueProvider
+              value={{
+                play: (cue) => {
+                  args.cues.push(cue);
+                },
+                feel: (cue) => {
+                  args.cues.push(cue);
+                },
+              }}
+            >
               <ChessBoard
                 {...args.props}
                 size={BOARD_PX}
@@ -109,7 +121,7 @@ function renderBoard(args: {
                 dataSet={{ testid: TEST_ID }}
                 onMove={(m) => args.moves.push(`${m.from}${m.to}`)}
               />
-            </GameSensoryProvider>
+            </GameCueProvider>
           </BoardMotionProvider>
         </AudioPlaybackProvider>
       </ThemeProvider>
@@ -181,8 +193,8 @@ export function mountBoard(props: Partial<ChessBoardProps> = {}) {
     props.orientation ?? 'white'
   );
   const moves: string[] = [];
-  const haptics = createRecordingHaptics();
-  const result = renderBoard({ props, harness, orientation, moves, haptics });
+  const cues: EmittedCue[] = [];
+  const result = renderBoard({ props, harness, orientation, moves, cues });
   const host = result.container.querySelector<HTMLElement>(
     `[data-testid="${TEST_ID}"]`
   );
@@ -195,7 +207,7 @@ export function mountBoard(props: Partial<ChessBoardProps> = {}) {
     container: result.container,
     clock: harness.clock,
     moves,
-    haptics,
+    cues,
     setOrientation(next: 'white' | 'black'): void {
       setOrientation(next);
       flush();

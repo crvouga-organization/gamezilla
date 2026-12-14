@@ -1,10 +1,10 @@
-import { useHapticsControlState } from '@pkgs/device-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { SmartphoneIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
+import { useHapticsControlState } from './haptics-preference';
 
 export type HapticsPreferenceRowProps = {
   /** Optional `data-*` attributes on the haptic feedback toggle row. */
