@@ -71,6 +71,10 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 function AppBoot() {
   const opening = useBrowserOpening();
+  if (platform) {
+    if (opening) opening.afterReveal(platform.notifyAppReady);
+    else platform.notifyAppReady();
+  }
   prepareOfflinePlay(opening, offline, clientEnv.network);
   return <client.App />;
 }

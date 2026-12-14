@@ -33,6 +33,7 @@ import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor } from './dist-commit';
 import { distHeadersFile } from './dist-headers';
+import { buildMobileUpdate } from './mobile-update';
 import { retainReleaseAssets } from './retain-release-assets';
 
 const productDir = join(import.meta.dirname, '..');
@@ -165,6 +166,11 @@ if (phase === 'upload') {
   const upload = await (async () => {
     try {
       await checkBuiltWeb(commitHash);
+      await buildMobileUpdate(
+        productDir,
+        commitHash,
+        'https://' + env.hosts.api
+      );
       const assets = await retainedAssetStore(
         process.env,
         createGlobalHttpClient()

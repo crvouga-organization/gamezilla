@@ -172,6 +172,7 @@
         "@capacitor/ios": "9.1.0",
         "@capacitor/network": "9.0.2",
         "@capacitor/share": "9.0.2",
+        "@capgo/capacitor-updater": "9.1.2",
         "@libs/app-root-client-ts": "workspace:*",
         "@libs/product-brand-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
@@ -9210,6 +9211,8 @@
     "@capacitor/network": ["@capacitor/network@9.0.2", "", { "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-BEox9y702NcYx5CmOcoVnAI5BYAhf8tAL7fGmg3dkk4avUh3en97cTPgRsHBPy7IlJPJCrT1u+yVttaNBR0OGw=="],
 
     "@capacitor/share": ["@capacitor/share@9.0.2", "", { "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-xWbMyQNSSXX+FXGjJJoYClf86xFlVDjl40A6ucjJmK8h55eFwYA7DobuENOO2EGPYQwEHmPoMa/GFT1DlutAwg=="],
+
+    "@capgo/capacitor-updater": ["@capgo/capacitor-updater@9.1.2", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-eNf+GmRl39g3U9n1PTZ4F2ienwVtuOhQWMMOngBIf+k48D8RujYig1Lfqrl+XzcErEFmD8IczE3PxCUTp3ctCA=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.0", "", {}, "sha512-jxQYkj8dSIzc0cD6cMMNdOc1UVjqSqu8BZdor5s8cGjW2I8BjODt/kWPVdY+u9zj3ms75Q5qaZgnxUad83+eAg=="],
 

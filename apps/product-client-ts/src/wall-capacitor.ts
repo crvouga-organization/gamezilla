@@ -1,10 +1,13 @@
+import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import type { PlatformPorts } from '@libs/app-root-client-ts/wall-client-env';
 import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { createCapacitorPlatform } from '@pkgs/device-capacitor-client-ts/wall-capacitor';
 import { createMobilePlatform } from '@pkgs/ui-shell-client-ts/browser-entry';
 import { localLink } from './mobile-links';
 
-export async function createPlatformPorts(): Promise<PlatformPorts> {
+export async function createPlatformPorts(): Promise<
+  PlatformPorts & { notifyAppReady: () => void }
+> {
   const origin = webOrigin();
   const platform = await createMobilePlatform(createCapacitorPlatform, {
     callbackUrl: origin + '/sso-callback',
@@ -13,5 +16,8 @@ export async function createPlatformPorts(): Promise<PlatformPorts> {
   return {
     ...platform,
     hostedBillingAvailable: false,
+    notifyAppReady: () => {
+      void CapacitorUpdater.notifyAppReady();
+    },
   };
 }

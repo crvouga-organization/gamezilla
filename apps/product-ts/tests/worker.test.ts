@@ -417,3 +417,35 @@ test('a bug report sent to the Worker is a labelled GitHub issue with its screen
     await s3.stop();
   }
 });
+
+test('the updater POST reads only the matching native version without forwarding device data', async () => {
+  const env: AppWorkerEnv = {
+    ASSETS: {
+      fetch: async (request) => {
+        expect(request.url).toBe(WEB_APP + '/mobile-update/1.0.0.json');
+        expect(request.method).toBe('GET');
+        expect(request.body).toBeNull();
+        expect(request.headers.has('cookie')).toBe(false);
+        return Response.json({ version: '1.0.0+abc' });
+      },
+    },
+  };
+  const response = await worker.fetch(
+    new Request(WEB_APP + '/api/mobile-update/1.0.0', {
+      method: 'POST',
+      headers: { cookie: 'test=1' },
+      body: '{}',
+    }),
+    env,
+    context
+  );
+  expect(await response.json()).toEqual({ version: '1.0.0+abc' });
+  const { env: other, requested } = missingAssetBinding();
+  const missing = await worker.fetch(
+    new Request(WEB_APP + '/api/mobile-update/0.9.0', { method: 'POST' }),
+    other,
+    context
+  );
+  expect(missing.status).toBe(404);
+  expect(requested).toEqual(['/mobile-update/0.9.0.json']);
+});

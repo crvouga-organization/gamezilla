@@ -17,6 +17,7 @@ let package = Package(
         .package(name: "CapacitorHaptics", path: "../../../../../node_modules/.bun/@capacitor+haptics@9.0.0+cd3b4ff926ffd1db/node_modules/@capacitor/haptics"),
         .package(name: "CapacitorNetwork", path: "../../../../../node_modules/.bun/@capacitor+network@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/network"),
         .package(name: "CapacitorShare", path: "../../../../../node_modules/.bun/@capacitor+share@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/share"),
+        .package(name: "CapgoCapacitorUpdater", path: "../../../../../node_modules/.bun/@capgo+capacitor-updater@9.1.2+cd3b4ff926ffd1db/node_modules/@capgo/capacitor-updater"),
         .package(name: "CapacitorSecureStoragePlugin", path: "../../../../../node_modules/.bun/capacitor-secure-storage-plugin@0.15.0+cd3b4ff926ffd1db/node_modules/capacitor-secure-storage-plugin")
     ],
     targets: [
@@ -29,6 +30,7 @@ let package = Package(
                 .product(name: "CapacitorHaptics", package: "CapacitorHaptics"),
                 .product(name: "CapacitorNetwork", package: "CapacitorNetwork"),
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
+                .product(name: "CapgoCapacitorUpdater", package: "CapgoCapacitorUpdater"),
                 .product(name: "CapacitorSecureStoragePlugin", package: "CapacitorSecureStoragePlugin")
             ]
         )
