@@ -46,6 +46,9 @@ const IDLE_SNAPSHOT: TtsPlayerSnapshot = {
 type OpenRecording = () => Promise<TtsSynthesizeResponse>;
 
 type TtsRuntime = {
+  readonly localRecordings: (
+    signal: AbortSignal
+  ) => Promise<ReadonlySet<string> | undefined>;
   readonly preloadRecording: (args: RecordingRequest) => Promise<OpenRecording>;
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
   readonly player: TtsPlayerController;
@@ -84,6 +87,7 @@ async function buildTtsRuntime(options: {
   });
   const player = playerMod.createTtsPlayerController({ audio: options.audio });
   return {
+    localRecordings: (signal) => client.localRecordings(signal),
     preloadRecording: (args) => client.preloadRecording(args),
     loadRecording: (args) => client.loadRecording(args),
     player,

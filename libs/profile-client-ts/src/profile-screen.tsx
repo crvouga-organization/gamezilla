@@ -14,7 +14,7 @@ import {
   SocialProfileTabs,
 } from './social-profile-tabs-view';
 import { useOwnProfile } from './use-own-profile';
-import { useUserProfileView } from './use-social-profile';
+import { useUserActivityFeed, useUserProfileView } from './use-social-profile';
 import { useUsernameChange } from './use-username-change';
 
 function useProfileShare(userId: () => string) {
@@ -52,13 +52,16 @@ export function ProfileScreen(): JSX.Element {
   const slots = useProfileScreenSlots();
   const router = useRouter();
   const engine = useSyncEngine();
-  const { status, identity, standInName } = useOwnProfile();
+  const { profileId, status, identity, standInName } = useOwnProfile();
   const usernameChange = useUsernameChange();
   const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
   const myId = () => identity()?.profileId ?? '';
   const share = useProfileShare(myId);
   const socialEnabled = slots.socialEnabled === true;
-  const view = useOwnProfileView(myId, socialEnabled);
+  // The default tab and the profile details only need the ID, not the profile row.
+  const userId = () => profileId() ?? '';
+  const view = useOwnProfileView(userId, socialEnabled);
+  const activityFeed = socialEnabled ? useUserActivityFeed(userId) : undefined;
   const profileView = view.values;
   const shownStatus = () =>
     status() === 'ready' && view.reading() ? 'loading' : status();
@@ -84,6 +87,7 @@ export function ProfileScreen(): JSX.Element {
         socialEnabled && myId().length > 0 ? (
           <SocialProfileTabs
             userId={myId()}
+            activityFeed={activityFeed}
             isOwnProfile
             activeTab={activeTab()}
             onTabChange={setActiveTab}

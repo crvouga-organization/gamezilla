@@ -441,6 +441,7 @@ function LoadedProfile(props: ProfileScreenViewProps): JSX.Element {
       />
       <Show when={props.status !== 'loading'}>
         <ProfileBioMetaView
+          reserveStats={props.tabsContent !== undefined}
           view={props.profileView ?? null}
           hideFriendsCount={props.friendsCount !== undefined}
           onSelectTab={(tab) => props.onSelectTab?.(tab)}

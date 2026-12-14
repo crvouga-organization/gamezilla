@@ -107,10 +107,14 @@ function devPlugins(): PluginOption[] {
 }
 
 function devServer() {
+  const target = process.env['LOCAL_API_PROXY'];
   return {
     port: DEV_PORT,
     strictPort: true,
     watch: workspaceWatchOptions(),
+    ...(target
+      ? { proxy: { '/api/': { target, ws: true, changeOrigin: true } } }
+      : {}),
     warmup:
       process.env['LOCALHOST_STACK'] === '1'
         ? { clientFiles: ['./src/root.ts', './src/styles.css'] }

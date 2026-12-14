@@ -90,12 +90,15 @@ export async function startWeb(args: {
 }): Promise<ChildProcess> {
   const useNode = existsSync(PRODUCT_VITE_BIN);
   const cwd = useNode ? join(REPO_ROOT, 'apps/product-ts') : REPO_ROOT;
+  const proxyApi = args.instanceId === 'dev' && !args.frozen;
   const env = {
     ...localProcessEnv(process.env),
     LOCALHOST_STACK: '1',
     NODE_COMPILE_CACHE: join(REPO_ROOT, '.cache/vite-node-compile'),
     VITE_PORT: new URL(args.origin).port,
-    VITE_API_URL: args.apiOrigin,
+    // A forwarded localhost browser can only reach the web port.
+    VITE_API_URL: proxyApi ? '' : args.apiOrigin,
+    LOCAL_API_PROXY: proxyApi ? args.apiOrigin : '',
     VITE_LOCAL_PREVIEW_API_ORIGIN: args.apiOrigin,
     ...(args.frozen ? { PRODUCT_DEV_FROZEN: '1' } : {}),
     ...(args.testHooks ? { VITE_TEST_HOOKS: '1' } : {}),

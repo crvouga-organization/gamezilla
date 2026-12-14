@@ -42,6 +42,28 @@ async function probe(url: string, signal: AbortSignal): Promise<boolean> {
   return response.ok;
 }
 
+// A missing proxy can return Vite's HTML fallback with HTTP 200.
+export async function apiHealthy(
+  origin: string,
+  signal: AbortSignal
+): Promise<boolean> {
+  const response = await fetch(`${origin}/api/health`, {
+    signal,
+    redirect: 'error',
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    return false;
+  }
+  const body: unknown = await response.json().catch(() => null);
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'status' in body &&
+    body.status === 'ok'
+  );
+}
+
 export async function healthyStack(
   root: string,
   webPort: string | undefined,
@@ -82,15 +104,22 @@ export async function healthyStack(
   )
     return false;
 
-  const signal = AbortSignal.timeout(650);
-  const healthy = await Promise.all([
-    probe(`${manifest.webOrigin}/`, signal),
-    probe(`${storyOrigin}/`, signal),
-    probe(`${manifest.apiOrigin}/api/health`, signal),
-    ...plan.ports.apiNodes.map((port) =>
-      probe(`${origin(port)}/api/health`, signal)
-    ),
-  ]);
-  if (!healthy.every(Boolean)) return false;
+  // Give a busy stack a second chance before stopping all its services.
+  async function check(timeoutMs: number) {
+    const signal = AbortSignal.timeout(timeoutMs);
+    const healthy = await Promise.all([
+      probe(`${manifest.webOrigin}/`, signal),
+      probe(`${storyOrigin}/`, signal),
+      apiHealthy(manifest.webOrigin, signal),
+      apiHealthy(manifest.apiOrigin, signal),
+      ...plan.ports.apiNodes.map((port) => apiHealthy(origin(port), signal)),
+    ]);
+    return healthy.every(Boolean);
+  }
+  if (
+    !(await check(650).catch(() => false)) &&
+    !(await check(2500).catch(() => false))
+  )
+    return false;
   return { webOrigin: manifest.webOrigin, storyOrigin };
 }

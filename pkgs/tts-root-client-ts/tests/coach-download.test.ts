@@ -64,3 +64,26 @@ test('interrupted coach download reopens locally and repairs only missing cues o
   second.download.dispose();
   second.client.dispose();
 });
+
+test('an empty local store needs one index request and no missing audio requests', async () => {
+  const calls: string[] = [];
+  const client = new TtsClient({
+    apiUrl: 'http://localhost:5276',
+    objectStore: new ObjectStoreImplInMemory(),
+    fetch: async (url) => {
+      calls.push(String(url));
+      return Response.json([]);
+    },
+  });
+  const download = createCoachDownload(
+    async () => client,
+    () => undefined
+  );
+  await download.refresh(false);
+  expect(calls).toEqual([]);
+  await download.refresh(true);
+  expect(calls).toEqual(['http://localhost:5276/api/tts/recordings']);
+  expect(download.ready.size).toBe(0);
+  download.dispose();
+  client.dispose();
+});

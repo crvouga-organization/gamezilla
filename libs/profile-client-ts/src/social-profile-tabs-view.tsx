@@ -170,27 +170,23 @@ function StatsSummary(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.view}>
-      {(view) => (
-        <MetricStrip
-          aria-label={t`Match stats`}
-          metrics={[
-            {
-              label: <Trans>Matches</Trans>,
-              value: String(view().matchesCount ?? 0),
-            },
-            {
-              label: <Trans>Wins</Trans>,
-              value: String(view().winsCount ?? 0),
-            },
-            {
-              label: <Trans>Win rate</Trans>,
-              value: profileWinRate(view()) ?? NO_MATCHES_YET,
-            },
-          ]}
-        />
-      )}
-    </Show>
+    <MetricStrip
+      aria-label={t`Match stats`}
+      metrics={[
+        {
+          label: <Trans>Matches</Trans>,
+          value: String(props.view?.matchesCount ?? NO_MATCHES_YET),
+        },
+        {
+          label: <Trans>Wins</Trans>,
+          value: String(props.view?.winsCount ?? NO_MATCHES_YET),
+        },
+        {
+          label: <Trans>Win rate</Trans>,
+          value: profileWinRate(props.view) ?? NO_MATCHES_YET,
+        },
+      ]}
+    />
   );
 }
 
@@ -251,11 +247,14 @@ function StatsTabContent(props: {
   );
 }
 
+type ActivityFeed = ReturnType<typeof useUserActivityFeed>;
+
 function ActivityTabContent(props: {
+  readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
 }): JSX.Element {
-  const feed = useUserActivityFeed(() => props.userId);
+  const feed = props.activityFeed ?? useUserActivityFeed(() => props.userId);
   const slots = useProfileScreenSlots();
   const feedRegion = createMemo(() => queryRegion(feed(), (val) => val));
   const feedData = () => {
@@ -366,6 +365,7 @@ export function SocialProfileTabsView(
 
 /** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
 export function SocialProfileTabs(props: {
+  readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
   readonly activeTab: ProfileTabKey;
@@ -383,6 +383,7 @@ export function SocialProfileTabs(props: {
       profileView={props.profileView}
       activity={
         <ActivityTabContent
+          activityFeed={props.activityFeed}
           userId={props.userId}
           isOwnProfile={props.isOwnProfile}
         />

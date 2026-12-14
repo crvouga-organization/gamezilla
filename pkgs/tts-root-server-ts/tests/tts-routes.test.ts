@@ -23,3 +23,20 @@ test('only immutable generated coach MP3s are served', async () => {
   expect(res.headers.get('Content-Length')).toBe('1');
   expect(await res.text()).toBe('*');
 });
+
+test('only local stacks list generated recording files', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const file = 'b'.repeat(32) + '.mp3';
+  const path = '/tts/recordings';
+  expect((await createCoachAudioApp(store).request(path)).status).toBe(404);
+  const app = createCoachAudioApp(store, true);
+  expect(await (await app.request(path)).json()).toEqual([]);
+  for (const key of [file, 'other.mp3', '../private']) {
+    await store.put(
+      'shared/tts-audio/elevenlabs/' + key,
+      new Uint8Array([1]),
+      'audio/mpeg'
+    );
+  }
+  expect(await (await app.request(path)).json()).toEqual([file]);
+});

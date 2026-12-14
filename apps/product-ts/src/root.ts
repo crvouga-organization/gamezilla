@@ -49,7 +49,10 @@ function reloadWithCurrentModules(): void {
 function startApplication(): Promise<void> {
   return startBrowserApplication({
     load: async () => {
-      await evaluateOpeningStagesOnWall(document, (url) => import(url));
+      await evaluateOpeningStagesOnWall(
+        document,
+        (url) => import(/* @vite-ignore */ url)
+      );
       await import('./main');
     },
     refreshAssets: () => refreshStartupModulesOnWall(document),
