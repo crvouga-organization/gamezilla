@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { evaluateOpeningStages } from '@libs/app-root-client-ts/evaluate-opening-stages';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { preloadOpening } from '@pkgs/ui-recovery-client-ts/opening';
 
 async function drain(): Promise<void> {
   for (let step = 0; step < 4; step++) await Promise.resolve();
@@ -48,6 +49,41 @@ test('a document that names no chunks has nothing to evaluate', async () => {
   );
   expect(evaluated).toEqual([]);
   expect(page.querySelector('link')).toBeNull();
+});
+
+test('navigation can share downloads with the opening without evaluating them early', async () => {
+  const page = documentNaming('/search.js,/search.css');
+  preloadOpening(page, 'opening-stages', 'low');
+  const links = page.head.querySelectorAll('link');
+  expect(links.length).toBe(2);
+  expect(links[0]?.fetchPriority).toBe('low');
+  const evaluated: string[] = [];
+  const time = createHarnessClock();
+  const done = evaluateOpeningStages(page, time.timers, async (url) => {
+    evaluated.push(url);
+  });
+  await drain();
+  time.clock.advance(0);
+  await done;
+  expect(evaluated).toEqual(['/search.js']);
+  expect(page.head.querySelectorAll('link').length).toBe(2);
+  expect(links[0]?.fetchPriority).toBe('auto');
+});
+
+test('a task scheduler can yield between imports without nesting timers', async () => {
+  const page = documentNaming('/vendor.js /opening.js');
+  const order: string[] = [];
+  await evaluateOpeningStages(
+    page,
+    createHarnessClock().timers,
+    async (url) => order.push(url),
+    {
+      yieldTask: async () => {
+        order.push('yield');
+      },
+    }
+  );
+  expect(order).toEqual(['/vendor.js', 'yield', '/opening.js', 'yield']);
 });
 
 test('chunks named together for a later load share a task', async () => {

@@ -415,6 +415,20 @@ test('an effect whose bytes are not audio stays silent without an unhandled reje
 });
 
 describe('web audio context', () => {
+  test('idle preparation stays silent and a gesture resumes a suspended context', () => {
+    const fake = fakeEngine();
+    fake.state.context = 'suspended';
+    const gestures = new EventTarget();
+    const port = createWebAudioPlaybackPort({ ...fake.options, gestures });
+    port.prepareContext();
+    fake.release();
+    expect(fake.state.context).toBe('suspended');
+    gestures.dispatchEvent(new Event('keydown'));
+    fake.release();
+    expect(fake.state.context).toBe('running');
+    expect(fake.started()).toEqual([]);
+  });
+
   test('is opened by the first gesture, not by the first cue', () => {
     const original = Object.getOwnPropertyDescriptor(
       globalThis,

@@ -1,18 +1,52 @@
+export const CLIENT_OPENING_GROUPS = [
+  {
+    name: 'opening-zod',
+    match: (id: string) => id.includes('/node_modules/zod/'),
+  },
+  {
+    name: 'opening-vendor',
+    match: (id: string) => id.includes('/node_modules/'),
+  },
+  {
+    name: 'opening-pkgs-shared',
+    match: (id: string) => id.includes('/pkgs/') && id.includes('-shared-ts/'),
+  },
+  {
+    name: 'opening-pkgs',
+    match: (id: string) => id.includes('/pkgs/'),
+  },
+] as const;
+
 export const CLIENT_BOOT_ENTRIES = [
   '/runtime-shared-ts/src/app-subs-boot.ts',
   '/app-env-client-ts/src/create-local-sync-engine.ts',
+  '/sync-engine-shared-ts/src/write-capture.ts',
 ] as const;
 
 export const GAME_PLUGIN_STAGE = 'game-plugins';
 export const GAME_PLUGIN_ENTRIES = [
   '/runtime-client-ts/src/game-plugins-bundle.ts',
 ] as const;
+export const NAVIGATION_STAGE = 'navigation';
 
-export const DEFERRED_PLAY_ENTRIES = [
-  '/spaces-client-ts/src/reconcile-stopped-open-sessions.tsx',
-  '/profile-client-ts/src/ensure-profile.ts',
-  '/game-catalog-shared-ts/src/turn-games.ts',
+const NAVIGATION_ENTRIES = [
   '/spaces-client-ts/src/space.tsx',
   ...GAME_PLUGIN_ENTRIES,
   '/runtime-shared-ts/src/app-subs-mutations.ts',
+  '/search-client-ts/src/search.tsx',
+  '/notifications-client-ts/src/notifications.tsx',
+  '/profile-client-ts/src/profile-screen.tsx',
+] as const;
+
+export const CLIENT_STAGES = {
+  [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
+  [NAVIGATION_STAGE]: NAVIGATION_ENTRIES,
+};
+
+export const DEFERRED_SCREEN_ENTRIES = [
+  '/spaces-client-ts/src/reconcile-stopped-open-sessions.tsx',
+  '/profile-client-ts/src/ensure-profile.ts',
+  '/game-catalog-shared-ts/src/turn-games.ts',
+  ...NAVIGATION_ENTRIES,
+  '/profile-client-ts/src/profile-edit.tsx',
 ] as const;

@@ -7,6 +7,7 @@ import {
   pendingInteractionRequestTraceparent,
   runInInteractionRequestContext,
 } from '@pkgs/sync-engine-shared-ts/interaction-correlation';
+import { preloadOpening } from '@pkgs/ui-recovery-client-ts/opening';
 import { evaluateOpeningStages } from './evaluate-opening-stages';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineHttp } from './offline-network-http';
@@ -47,16 +48,22 @@ export function watchStartupStallOnWall(
 }
 
 export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
-  return evaluateOpeningStages(document, startupTimers);
+  const scheduler = globalThis.scheduler;
+  if (typeof scheduler === 'undefined' || typeof scheduler.yield !== 'function')
+    return evaluateOpeningStages(document, startupTimers);
+  return evaluateOpeningStages(document, startupTimers, undefined, {
+    yieldTask: () => scheduler.yield(),
+  });
+}
+
+export function preloadStagedModulesOnWall(name: string): void {
+  preloadOpening(document, `staged:${name}`, 'low');
 }
 
 export function evaluateStagedModulesOnWall(name: string): Promise<void> {
-  return evaluateOpeningStages(
-    document,
-    startupTimers,
-    undefined,
-    `staged:${name}`
-  ).catch(() => undefined);
+  return evaluateOpeningStages(document, startupTimers, undefined, {
+    name: `staged:${name}`,
+  }).catch(() => undefined);
 }
 
 export function refreshStartupModulesOnWall(document: Document): Promise<void> {
