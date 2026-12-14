@@ -2,6 +2,7 @@
 import css from './pico';
 import { reportSetup, SetupError, setupPort } from './setup-command';
 import { session, token } from './setup-session';
+import { type Tailnet, toolRemote, serveTailnet } from './tool-tailnet';
 
 export { SetupError } from './setup-command';
 export const escape = (value: string) => Bun.escapeHTML(value);
@@ -70,7 +71,7 @@ const redirect = (s: Session) =>
   });
 type Finish = (code: number, delay: number) => void;
 
-function claim(s: Session) {
+function claim(s: Session, secure: boolean) {
   s.claimed = true;
   const res = redirect(s);
   res.headers.set(
@@ -79,7 +80,8 @@ function claim(s: Session) {
       '; HttpOnly; SameSite=Lax; Path=' +
       s.path +
       '; Max-Age=' +
-      Math.ceil(s.ttl / 1000)
+      Math.ceil(s.ttl / 1000) +
+      (secure ? '; Secure' : '')
   );
   return res;
 }
@@ -127,7 +129,12 @@ async function apply(
   }
 }
 
-type Context = { s: Session; options: Options; finish: Finish };
+type Context = {
+  remote: Tailnet | undefined;
+  s: Session;
+  options: Options;
+  finish: Finish;
+};
 async function submit(
   ctx: Context,
   request: Request,
@@ -135,7 +142,8 @@ async function submit(
 ) {
   const { s, options, finish } = ctx;
   if (s.busy || s.outcome !== undefined) return reject(409);
-  if (request.headers.get('origin') !== listener.url.origin) return reject(403);
+  if (request.headers.get('origin') !== origin(listener.url, ctx.remote))
+    return reject(403);
   if (
     !/^multipart\/form-data;/i.test(request.headers.get('content-type') ?? '')
   )
@@ -153,6 +161,24 @@ async function submit(
   }
 }
 
+function origin(url: URL, remote?: Tailnet) {
+  return remote ? 'https://' + remote.host + ':' + url.port : url.origin;
+}
+export function validToolRequest(
+  request: Request,
+  local: URL,
+  remote?: Tailnet
+) {
+  const url = new URL(request.url);
+  const host = remote ? remote.host + ':' + local.port : local.host;
+  if (url.host !== host || request.headers.get('host') !== host || url.search)
+    return false;
+  if (!remote) return url.origin === local.origin;
+  return (
+    request.headers.get('x-forwarded-proto') === 'https' &&
+    request.headers.get('tailscale-user-login') === remote.login
+  );
+}
 function route(
   ctx: Context,
   request: Request,
@@ -160,15 +186,10 @@ function route(
 ) {
   const { s } = ctx;
   const url = new URL(request.url);
-  if (
-    request.headers.get('host') !== listener.url.host ||
-    url.origin !== listener.url.origin ||
-    url.search
-  )
-    return reject(403);
+  if (!validToolRequest(request, listener.url, ctx.remote)) return reject(403);
   if (s.expired()) return reject(410);
   if (!s.claimed && url.pathname === s.entry && request.method === 'GET')
-    return claim(s);
+    return claim(s, !!ctx.remote);
   if (!s.authorized(request.headers.get('cookie'))) return reject(404);
   return authorized(ctx, request, listener);
 }
@@ -198,7 +219,7 @@ function authorized(
   return resultPage(s, options, finish);
 }
 
-export function startSetup(options: Options) {
+export function startSetup(options: Options, remote?: Tailnet) {
   const s = session(options.ttl, options.now);
   const finished = Promise.withResolvers<number>();
   function close(code: number) {
@@ -217,18 +238,40 @@ export function startSetup(options: Options) {
     maxRequestBodySize: 2 * 1024 * 1024,
     error: () => reject(500),
     fetch(request, listener): Response | Promise<Response> {
-      return route({ s, options, finish }, request, listener);
+      return route({ s, options, finish, remote }, request, listener);
     },
   });
   let timer = setTimeout(() => close(1), s.ttl);
   return {
-    url: server.url.origin + s.entry,
+    url: origin(server.url, remote) + s.entry,
     finished: finished.promise,
     close,
   };
 }
 
 export async function serveSetup(options: Options) {
-  const app = startSetup(options);
-  await reportSetup(app.url, app.finished);
+  const remote = await toolRemote();
+  const app = startSetup(options, remote);
+  if (!remote) return reportSetup(app.url, app.finished);
+  try {
+    const proxy = await serveTailnet(new URL(app.url).port);
+    try {
+      const check = await fetch(new URL('/', app.url), {
+        redirect: 'error',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (check.status !== 404)
+        throw new SetupError(
+          'Check the Tailscale HTTPS identity on this device.'
+        );
+      await reportSetup(
+        app.url,
+        Promise.race([app.finished, proxy.exited.then(() => 1)])
+      );
+    } finally {
+      await proxy.stop();
+    }
+  } finally {
+    app.close(1);
+  }
 }
