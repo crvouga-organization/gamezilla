@@ -284,7 +284,9 @@
   gap: var(--ui-space-sm);
   flex: none;
   contain: layout style;
-  padding: var(--ui-space-sm) var(--ui-space-sm) var(--ui-space-sm);
+  padding-top: var(--ui-space-sm);
+  padding-inline: var(--ui-space-sm);
+  margin-bottom: var(--ui-space-sm);
 }
 
 .tabBarItems {

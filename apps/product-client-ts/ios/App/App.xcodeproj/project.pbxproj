@@ -31,6 +31,7 @@
 		B34A00000000000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		B34A00000000000000000005 /* store-billing-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000004 /* store-billing-plugin.swift */; };
 		B34A00000000000000000007 /* native-sqlite-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000006 /* native-sqlite-plugin.swift */; };
+		B34A00000000000000000009 /* auth-session-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000008 /* auth-session-plugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +50,7 @@
 		B34A00000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B34A00000000000000000004 /* store-billing-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "store-billing-plugin.swift"; sourceTree = "<group>"; };
 		B34A00000000000000000006 /* native-sqlite-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "native-sqlite-plugin.swift"; sourceTree = "<group>"; };
+		B34A00000000000000000008 /* auth-session-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "auth-session-plugin.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -91,6 +93,7 @@
 				9575E848302683D5004C1ED7 /* SceneDelegate.swift */,
 				B34A00000000000000000004 /* store-billing-plugin.swift */,
 				B34A00000000000000000006 /* native-sqlite-plugin.swift */,
+				B34A00000000000000000008 /* auth-session-plugin.swift */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
@@ -189,6 +192,7 @@
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				B34A00000000000000000005 /* store-billing-plugin.swift in Sources */,
 				B34A00000000000000000007 /* native-sqlite-plugin.swift in Sources */,
+				B34A00000000000000000009 /* auth-session-plugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

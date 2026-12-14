@@ -18,6 +18,9 @@ final class OfflineStartupTests: XCTestCase {
         XCTAssertLessThan(coldAfterLaunch, 20, app.debugDescription)
         let empty = app.webViews.staticTexts["No spaces yet"].firstMatch
         XCTAssertTrue(empty.waitForExistence(timeout: 10), app.debugDescription)
+        let tab = app.webViews.descendants(matching: .any)["Notifications"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertGreaterThan(app.frame.maxY - tab.frame.maxY, 20, "Tabs must clear the home indicator")
         create.tap()
         let detail = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Back'")).firstMatch
         XCTAssertTrue(detail.waitForExistence(timeout: 15), app.debugDescription)

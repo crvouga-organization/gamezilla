@@ -1,5 +1,6 @@
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import type {
   OpenAuthSession,
@@ -66,15 +67,35 @@ function createShareLink(policy: LinkPolicy) {
   };
 }
 
-function createAuthSessionOpener(
+type AuthSession = {
+  open(options: { url: string }): Promise<OpenAuthSessionResult>;
+};
+
+const authSession = registerPlugin<AuthSession>('AuthSession');
+
+export function createAuthSessionOpener(
   policy: LinkPolicy,
-  state: { pending: ((result: OpenAuthSessionResult) => void) | undefined }
+  state: { pending: ((result: OpenAuthSessionResult) => void) | undefined },
+  native?: AuthSession
 ): OpenAuthSession {
   return (url, callback) => {
     if (callback !== policy.callbackUrl) {
       throw new Error('Unexpected authentication callback');
     }
     if (state.pending) return Promise.resolve({ type: 'locked' });
+    if (native) {
+      if (new URL(url).searchParams.get('callbackUrl') !== callback)
+        throw new Error('Unexpected authentication destination');
+      return native.open({ url }).then((result) => {
+        if (result.type !== 'success') return result;
+        if (!result.url || policy.route(result.url) === null)
+          throw new Error('Untrusted authentication response');
+        const parsed = new URL(result.url);
+        if (parsed.origin + parsed.pathname !== callback)
+          throw new Error('Unexpected authentication response');
+        return result;
+      });
+    }
     return new Promise((resolve, reject) => {
       state.pending = resolve;
       void openExternalUrl(url).catch((error: unknown) => {
@@ -123,7 +144,11 @@ export async function capacitorNavigation(policy: LinkPolicy) {
   if (launch && !state.received) onLink(launch);
   return {
     callbackUrl: policy.callbackUrl,
-    openAuthSession: createAuthSessionOpener(policy, state),
+    openAuthSession: createAuthSessionOpener(
+      policy,
+      state,
+      Capacitor.isPluginAvailable('AuthSession') ? authSession : undefined
+    ),
     openExternalUrl,
     shareLink: createShareLink(policy),
   };
