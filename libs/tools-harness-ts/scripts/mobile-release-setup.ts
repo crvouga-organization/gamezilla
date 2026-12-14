@@ -142,28 +142,38 @@ function enrollment(p: Project) {
     if (!prefix && data.has('changeTeam')) {
       selection = undefined;
       team = undefined;
-      return { html: '' };
+      return {
+        html: '<p role="status">Apple credentials cleared. Choose your personal team.</p>',
+      };
     }
     if (!selection) {
       selection = teamSelection(data);
-      return { html: '' };
+      return {
+        html: '<p role="status">Team ID format checked. Next, connect your Apple key.</p>',
+      };
     }
     if (!team) {
       data.set('team', selection.team);
       data.set('bundle', selection.bundle);
       team = await inspectTeam(p, data);
-      return { html: '' };
+      return {
+        html: '<p role="status">Apple accepted the key. Review the account below before making changes.</p>',
+      };
     }
     if (!prefix) {
       if (!data.has('verified'))
         throw new SetupError('Verify the account before registration.');
       prefix = await register(p, team);
       id = (await findApp(team.apple, team.bundle))?.id ?? '';
-      return { html: '' };
+      return {
+        html: '<p role="status">Bundle ID registered. Check the app record below.</p>',
+      };
     }
     if (!id) {
       id = await requireApp(team);
-      return { html: '' };
+      return {
+        html: '<p role="status">App found. Choose how to sign your build.</p>',
+      };
     }
     confirmSigning(data);
     return complete(p, await release(p, team, prefix, data), data);

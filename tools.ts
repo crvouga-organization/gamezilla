@@ -274,10 +274,20 @@ function menu() {
 export function dashboard(): Tool {
   let active: Tool | undefined;
   return {
-    title: 'Workspace tools',
-    view: () =>
-      active ? '<h2>' + escape(active.title) + '</h2>' + active.view() : menu(),
+    get title() {
+      return active?.title ?? 'Workspace tools';
+    },
+    get active() {
+      return Boolean(active);
+    },
+    view: () => (active ? active.view() : menu()),
     async submit(data) {
+      if (data.has('_menu')) {
+        active = undefined;
+        return {
+          html: '<p role="status">Returned to Tools. Previous inputs were cleared.</p>',
+        };
+      }
       if (active) return active.submit(data);
       active = await selectTool(field(data, 'tool'));
       return { html: '' };

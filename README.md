@@ -7,5 +7,5 @@
 Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
 T3 Code → **Localhost** → **Tools** → TestFlight via Tailscale.
-Refresh after edits. Tools reloads and clears inputs.
+Edits load at the menu. Active forms keep their inputs.
 Agents use `bun run tools --help` for JSON.
