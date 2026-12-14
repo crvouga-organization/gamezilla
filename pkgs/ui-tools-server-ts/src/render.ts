@@ -98,7 +98,7 @@ function operation(data: ToolView): string {
     escape(data.repo) +
     '</a></p>' +
     taskBody(data.operation) +
-    '<p><small>Continue or save to keep setup fields on this host. Drafts exclude credentials, files and approvals. After restarting, reconnect and reattach private files.</small></p><button name="_disconnect" value="yes" formnovalidate>Change connection</button>'
+    '<p><small>Continue or save to keep setup fields on this host. Apple signing files are encrypted on this host. Passwords, tokens and approvals are never saved.</small></p><button name="_disconnect" value="yes" formnovalidate>Change connection</button>'
   );
 }
 function taskBody(data: ToolContent): string {

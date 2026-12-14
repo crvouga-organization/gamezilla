@@ -20,6 +20,15 @@ function identifyTeam(data: Request<'identify-team'>) {
     <button>Continue to Team Keys</button>`;
 }
 
+function savedUpload(data: Request<'check-credentials' | 'sign'>) {
+  if (data.uploadError)
+    return '<p role="alert">' + escape(data.uploadError) + '</p>';
+  if (!data.attachment) return '';
+  return `<p>Saved on this host · <code>${escape(data.attachment.name)}</code>
+    <input type="hidden" name="_attachment" value="${escape(data.attachment.revision)}">
+    <button name="_removeFile" value="yes" formnovalidate>Remove file</button></p>`;
+}
+
 function checkCredentials(data: Request<'check-credentials'>) {
   const { team, issuer = '', keyId = '' } = data;
 
@@ -31,10 +40,10 @@ function checkCredentials(data: Request<'check-credentials'>) {
     <dt>Access</dt><dd>Choose <strong>Admin</strong> · covers every app on this team</dd></dl>
     <small>Click the name once, then press ⌘C or Ctrl+C.</small>
     <p>Click <strong>Generate</strong>, then <strong>Download API Key</strong>. Keep the original filename. Apple allows one download.</p></details>
-    <h4>${issuer ? 'Resume with your original .p8 file' : 'Back here'}</h4>
+    <h4>Apple credentials</h4>
     <label>Issuer ID<small>Copy <strong>Issuer ID</strong> above the <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Team Keys list</a>. It has five groups separated by hyphens.</small>
     <input name="issuer" value="${escape(issuer)}" required pattern="[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
-    <label>Private key file (.p8)<small>Choose AuthKey_XXXXXXXXXX.p8 from Downloads. The filename supplies the Key ID.</small><input type="file" name="pem" accept=".p8" required></label>
+    ${savedUpload(data)}<label>Private key file (.p8)<small>Choose AuthKey_XXXXXXXXXX.p8 from Downloads. The filename supplies the Key ID.</small><input type="file" name="pem" accept=".p8" ${data.attachment ? '' : 'required'}></label>
     <details ${keyId ? 'open' : ''}><summary>Renamed the file?</summary><label>Key ID<small>Copy the Key ID from that key’s row in Apple.</small><input name="keyId" value="${escape(keyId)}" pattern="[A-Z0-9]{6,20}" title="Use 6 to 20 uppercase letters or digits" spellcheck="false"></label></details>
     <p>Next, review the account holder and apps. This check makes no changes.</p>
     <button>Check team and app</button> <button name="changeTeam" value="yes" formnovalidate>Change team and clear saved progress</button>`;
@@ -96,7 +105,7 @@ function sign(t: Request<'sign'>) {
     ${saved ? '<option value="reuse">Reuse the saved certificate</option>' : '<option value="">Choose a signing method</option>'}
     <option value="generate" ${saved ? 'disabled' : draft.sign === 'generate' ? 'selected' : ''}>Issue a new Apple Distribution certificate</option><option value="upload" ${draft.sign === 'upload' ? 'selected' : ''}>Use an existing .p12 file</option></select></label>
     <details ${draft.sign === 'upload' ? 'open' : ''}><summary>Only for an existing .p12 file</summary>
-    <label>Certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label></details>
+    ${savedUpload(t)}<label>Certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label></details>
     ${internalTesting(t.owner, draft.group)}
     <details><summary>What gets saved to GitHub?</summary><p>Replace ${escape(t.secrets.join(', '))} and ${escape(t.variables.join(', '))} in mobile-internal, the production app prefix and the repository bundle ID.</p></details>`;
 }
