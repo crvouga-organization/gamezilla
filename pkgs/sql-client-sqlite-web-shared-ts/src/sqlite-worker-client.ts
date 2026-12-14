@@ -98,10 +98,13 @@ async function requestRows<T extends Record<string, unknown>>(
   return parseRowList<T>(await rpc.request('query', wire));
 }
 
-export function createSqliteWorkerSqlClient(args: {
+type WorkerClientOptions = {
   readonly rpc: SqliteWorkerRpc;
   readonly onDisconnect: () => Promise<void>;
-}): SqliteWorkerSqlClient {
+  readonly supportsRunBatch?: boolean;
+};
+
+function workerConnection(args: WorkerClientOptions): SqliteWorkerSqlClient {
   const { rpc } = args;
   const client: SqliteWorkerSqlClient = {
     connect: () => Promise.resolve(),
@@ -141,9 +144,27 @@ export function createSqliteWorkerSqlClient(args: {
       await rpc.request('importBytes', { bytes });
     },
   };
+  if (args.supportsRunBatch) {
+    client.runBatch = async (statements) => {
+      await rpc.request('runBatch', {
+        statements: statements.map(serializeSql),
+      });
+    };
+  }
+  return client;
+}
+
+export function createSqliteWorkerSqlClient(
+  args: WorkerClientOptions
+): SqliteWorkerSqlClient {
+  const client = workerConnection(args);
   const enqueue = createTransactionChain();
+  const { runBatch } = client;
   return {
     ...createSerializedSqliteClient(client, enqueue),
+    ...(runBatch && {
+      runBatch: (statements) => enqueue(() => runBatch(statements)),
+    }),
     exportDatabaseBytesAsync: () =>
       enqueue(() => client.exportDatabaseBytesAsync()),
     importDatabaseBytesAsync: (bytes) =>

@@ -1,4 +1,5 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import type {
   SqliteWorkerOp,
   SqliteWorkerOpenResult,
@@ -9,7 +10,7 @@ import type {
 } from './protocol';
 import { isSqliteWorkerRequest } from './protocol';
 import { serializeError } from './rpc';
-import { sqlFromWire } from './sql-wire';
+import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
 
 export type SqliteWorkerDatabase = SqlClient & {
   exportDatabaseBytes: () => Uint8Array;
@@ -52,7 +53,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     await this.closeDb();
     const opened = await this.backend.open(dbName);
     this.opened = opened;
-    return { persistent: opened.persistent, vfs: opened.vfs };
+    return {
+      persistent: opened.persistent,
+      vfs: opened.vfs,
+      supportsRunBatch: true,
+    };
   }
 
   private async closeDb(): Promise<void> {
@@ -88,6 +93,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
         return this.requireDb().query(sqlFromWire(request.args));
       case 'run':
         return this.requireDb().run(sqlFromWire(request.args));
+      case 'runBatch':
+        await runSqlStatements(
+          this.requireDb(),
+          sqlBatchFromWire(request.args.statements)
+        );
+        return null;
       case 'exportBytes':
         return this.requireDb().exportDatabaseBytes();
       case 'importBytes':
