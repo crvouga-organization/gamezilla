@@ -55,12 +55,17 @@ final class AuthReturnTests: XCTestCase {
         let flow = try XCTUnwrap(start(raw))
         let items = try XCTUnwrap(URLComponents(url: flow.launch, resolvingAgainstBaseURL: false)?.queryItems)
         let callback = try XCTUnwrap(items.first(where: { $0.name == "callbackUrl" })?.value)
-        XCTAssertEqual(callback, "example:///sso-callback/" + nonce.uuidString)
+        XCTAssertEqual(callback, "example://sso-callback/" + nonce.uuidString)
         XCTAssertEqual(items.first(where: { $0.name == "linkTicket" })?.value, "abc=")
         for query in ["?code=one%2Btime", "?error=cancelled"] {
             XCTAssertEqual(flow.response(try XCTUnwrap(URL(string: callback + query))), web + query)
         }
-        for url in [web, callback + "old?code=old", "example://other/sso-callback?code=wrong", callback + "?code=x#other"] {
+        let normalized = "EXAMPLE://SSO-CALLBACK/" + nonce.uuidString + "?code=a%2Bb#"
+        XCTAssertEqual(flow.response(try XCTUnwrap(URL(string: normalized))), web + "?code=a%2Bb")
+        for url in [web, callback + "old?code=old", callback + "?code=x#other", callback,
+                    "example://other/" + nonce.uuidString + "?code=wrong",
+                    "example://user@sso-callback/" + nonce.uuidString + "?code=wrong",
+                    "example://sso-callback:80/" + nonce.uuidString + "?code=wrong"] {
             XCTAssertNil(flow.response(try XCTUnwrap(URL(string: url))))
         }
         XCTAssertNil(start(raw + "&callbackUrl=other"))
