@@ -5,8 +5,6 @@ import {
 import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 
-// Old repository variables may still carry artwork. Resolve it before validation
-// so a new release and its deployment check always use the same revision.
 export function resolveIdentity(input: unknown): ProductIdentity {
   if (
     typeof input !== 'object' ||

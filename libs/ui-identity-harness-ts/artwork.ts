@@ -34,7 +34,6 @@ function iconContainer(png: Buffer, size: number): Buffer {
 }
 
 function iconLayer(artifact: BrandImageArtifact) {
-  // The Android launch mask clips a 288 dp drawable to a 192 dp circle.
   if (artifact.androidSplash) return { svg: APP_ICON_SVG, scale: 0.4 };
   if (artifact.splash)
     return { svg: APP_ICON_SVG, scale: LAUNCH_ICON_PERCENT / 100 };
