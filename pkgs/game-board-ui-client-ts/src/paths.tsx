@@ -10,6 +10,8 @@ import {
 } from './path-grid-board';
 import type { PathTerrain } from './path-grid-board/geometry';
 
+export type PathInterruption = PathGridTraceCancellation;
+
 type Cell = { readonly x: number; readonly y: number };
 type CellLink = readonly [Cell, Cell];
 type PathNetwork = {
@@ -33,9 +35,9 @@ type Trace = {
   disabled: boolean;
   onActivate: (index: number) => void;
   begin: (index: number) => void;
-  extend: (index: number) => void;
+  extend: (index: number, outside?: boolean) => void;
   finish: () => void;
-  interrupt: (reason: PathGridTraceCancellation) => void;
+  interrupt: (reason: PathInterruption) => void;
 };
 type Solution = Trace & {
   task: 'solve';
