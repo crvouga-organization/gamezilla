@@ -2,6 +2,7 @@ import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscrip
 import {
   type Accessor,
   createContext,
+  createMemo,
   type ParentProps,
   untrack,
   useContext,
@@ -10,13 +11,21 @@ import {
 import type { SyncEngine } from './sync-engine-port';
 import type { SyncEngineStatus } from './sync-status';
 
-const EngineContext = createContext<SyncEngine | null>(null);
+type EngineBinding = {
+  readonly engine: SyncEngine;
+  readonly api: SyncEngineApi;
+};
+
+const EngineContext = createContext<EngineBinding | null>(null);
 
 const PaintGateContext = createContext<Accessor<boolean>>(() => true);
 
 export function SyncEngineProvider(props: ParentProps<{ value: SyncEngine }>) {
   const engine = untrack(() => props.value);
-  return <EngineContext value={engine}>{props.children}</EngineContext>;
+  const api = bindEngine(engine, useContext(PaintGateContext));
+  return (
+    <EngineContext value={{ engine, api }}>{props.children}</EngineContext>
+  );
 }
 
 export function SyncEnginePaintGateProvider(
@@ -26,14 +35,18 @@ export function SyncEnginePaintGateProvider(
   return <PaintGateContext value={ready}>{props.children}</PaintGateContext>;
 }
 
-export function useSyncEngineInstance(): SyncEngine {
-  const engine = useContext(EngineContext);
-  if (engine === null) {
+function useEngineBinding(): EngineBinding {
+  const binding = useContext(EngineContext);
+  if (binding === null) {
     throw new Error(
       'useSyncEngine: provider missing — mount inside SyncEngineProvider'
     );
   }
-  return engine;
+  return binding;
+}
+
+export function useSyncEngineInstance(): SyncEngine {
+  return useEngineBinding().engine;
 }
 
 export type SyncEngineApi = Omit<SyncEngine, 'status'> & {
@@ -43,9 +56,21 @@ export type SyncEngineApi = Omit<SyncEngine, 'status'> & {
 };
 
 export function useSyncEngine(): SyncEngineApi {
-  const engine = useSyncEngineInstance();
-  const status = createSubscriptionSignal(engine.status);
+  const { api } = useEngineBinding();
   const paintReady = useContext(PaintGateContext);
+  return api.paintReady === paintReady ? api : { ...api, paintReady };
+}
+
+function bindEngine(
+  engine: SyncEngine,
+  paintReady: Accessor<boolean>
+): SyncEngineApi {
+  const statusSignal = createMemo(
+    () => createSubscriptionSignal(engine.status),
+    {
+      lazy: true,
+    }
+  );
   return {
     db: engine.db,
     watch: engine.watch.bind(engine),
@@ -71,7 +96,7 @@ export function useSyncEngine(): SyncEngineApi {
     notifyLocalMutation: engine.notifyLocalMutation,
     registerMutationDrain: engine.registerMutationDrain,
     ensurePush: engine.ensurePush,
-    status,
+    status: () => statusSignal()(),
     getStatus: () => engine.status.getSnapshot(),
     paintReady,
   };

@@ -1,12 +1,15 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
-export async function applySqliteSessionPragmas(
-  client: Pick<SqlClient, 'run'>
+export function applySqliteSessionPragmas(
+  client: Pick<SqlClient, 'run' | 'runBatch'>
 ): Promise<void> {
-  await client.run(raw('PRAGMA foreign_keys = ON'));
-  await client.run(raw('PRAGMA busy_timeout = 5000'));
-  await client.run(raw('PRAGMA temp_store = MEMORY'));
+  return runSqlStatements(client, [
+    raw('PRAGMA foreign_keys = ON'),
+    raw('PRAGMA busy_timeout = 5000'),
+    raw('PRAGMA temp_store = MEMORY'),
+  ]);
 }
 
 export async function applySqliteConnectionPragmas(

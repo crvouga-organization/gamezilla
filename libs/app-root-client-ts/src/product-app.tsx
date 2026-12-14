@@ -159,22 +159,24 @@ function ProductAppBody(props: {
             >
               <AppProvidersSession>
                 <Loading fallback={<BootLoadingShell />}>
-                  <OpeningContent>
-                    <PrefetchAfterOpening
-                      installPerfAssertions={props.host.installPerfAssertions}
-                      onOpened={props.onOpened}
-                      onPrefetched={() => setPrefetched(true)}
-                    />
-                    <DeferredFallback value={() => <BootLoadingShell />}>
-                      <PersistentTabDeck
-                        prewarmReady={() =>
-                          prefetched() && props.host.prewarmTabs
-                        }
-                      >
-                        {props.children}
-                      </PersistentTabDeck>
-                    </DeferredFallback>
-                  </OpeningContent>
+                  <OpeningStage>
+                    <OpeningContent>
+                      <PrefetchAfterOpening
+                        installPerfAssertions={props.host.installPerfAssertions}
+                        onOpened={props.onOpened}
+                        onPrefetched={() => setPrefetched(true)}
+                      />
+                      <DeferredFallback value={() => <BootLoadingShell />}>
+                        <PersistentTabDeck
+                          prewarmReady={() =>
+                            prefetched() && props.host.prewarmTabs
+                          }
+                        >
+                          {props.children}
+                        </PersistentTabDeck>
+                      </DeferredFallback>
+                    </OpeningContent>
+                  </OpeningStage>
                 </Loading>
               </AppProvidersSession>
             </Application>

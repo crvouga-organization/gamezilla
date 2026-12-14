@@ -1,7 +1,11 @@
-import { useClientConfig } from '@libs/app-config-client-ts/use-client-config';
-import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import {
+  ClientConfigContext,
+  useClientConfig,
+} from '@libs/app-config-client-ts/use-client-config';
+import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo } from 'solid-js';
+import { AppSignInCapabilities } from './app-sign-in-capabilities';
 
 /**
  * Live push needs the synced live-update URL, which a fresh install / account DB
@@ -10,14 +14,20 @@ import { createEffect, createMemo } from 'solid-js';
 export function AppClientConfig(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
-  const engine = useSyncEngine();
-  const { config } = useClientConfig();
-  const pubsubUrl = createMemo(() => config().pubsub_url?.trim() ?? '');
+  const engine = useSyncEngineInstance();
+  const clientConfig = useClientConfig();
+  const pubsubUrl = createMemo(
+    () => clientConfig.config().pubsub_url?.trim() ?? ''
+  );
   createEffect(
     () => pubsubUrl().length > 0,
     (hydrated) => {
       if (hydrated) engine.ensurePush();
     }
   );
-  return <>{props.children}</>;
+  return (
+    <ClientConfigContext value={{ engine, state: clientConfig }}>
+      <AppSignInCapabilities>{props.children}</AppSignInCapabilities>
+    </ClientConfigContext>
+  );
 }
