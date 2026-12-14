@@ -5,13 +5,6 @@ import { localConsumers, outboxCausation } from './causation';
 
 import type { OutboxSendCtx, OutboxSendInput } from './types';
 
-function subscriptions(tx: SqlTx, type: string) {
-  const local = localConsumers(tx, type);
-  if (!local.length) return sql`outbox_subscriptions`;
-  const rows = local.map((id) => sql`SELECT ${id} AS id, ${type} AS type`);
-  return sql`(SELECT id, type FROM outbox_subscriptions UNION ${join(rows, ' UNION ')})`;
-}
-
 export class Outbox {
   constructor(private readonly ctx: OutboxSendCtx) {}
 
@@ -21,6 +14,15 @@ export class Outbox {
     const nowIso = (this.ctx.env.serverNow ?? this.ctx.env.now)().toISOString();
     const payloadJson = JSON.stringify(input.message.payload);
     const availableIso = input.availableAt?.toISOString() ?? nowIso;
+    const type = input.message.type;
+    const prefix = `${input.id.length}:${input.id}:`;
+    const local = localConsumers(this.ctx.tx, type).map(
+      (id) => sql`
+        SELECT ${prefix + id}, e.id, ${id}, 0,
+               COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
+          FROM outbox_events e
+         WHERE e.id = ${input.id} AND e.type = ${type}`
+    );
     await Promise.all([
       this.ctx.tx.run(sql`
         INSERT INTO outbox_events (
@@ -42,11 +44,12 @@ export class Outbox {
         INSERT INTO outbox_deliveries (
           id, event_id, consumer_id, attempts, available_at, created_at, updated_at
         )
-        SELECT ${`${input.id.length}:${input.id}:`} || s.id, e.id, s.id, 0,
+        SELECT ${prefix} || s.id, e.id, s.id, 0,
                COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
           FROM outbox_events e
-          JOIN ${subscriptions(this.ctx.tx, input.message.type)} s ON s.type = e.type
+          JOIN outbox_subscriptions s ON s.type = e.type
          WHERE e.id = ${input.id}
+        ${local.length ? sql`UNION ALL ${join(local, ' UNION ALL ')}` : sql``}
         ON CONFLICT (event_id, consumer_id) DO NOTHING
       `),
     ]);

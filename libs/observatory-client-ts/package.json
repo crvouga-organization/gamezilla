@@ -42,7 +42,6 @@
     "@pkgs/ui-devtools-client-ts": "workspace:*",
     "@pkgs/ui-records-client-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:"
