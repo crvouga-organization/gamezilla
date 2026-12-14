@@ -111,6 +111,27 @@ export function FormActionsFooter(props: FormActionsFooterProps): JSX.Element {
   );
 }
 
+function FormSaveError(props: {
+  submit: FormSubmitAction;
+  mutation: UseMutationButtonResult;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={
+        props.mutation.phase() === 'error' &&
+        !(props.mutation.error() instanceof MutationOutcomeUnknownError)
+      }
+    >
+      <div role="alert">
+        <ValidationMessage>
+          {props.submit.errorLabel ?? t`Couldn't save`}
+        </ValidationMessage>
+      </div>
+    </Show>
+  );
+}
+
 /** Controlled footer: native forms submit through their owning form event. */
 export function FormActionsFooterView(
   props: FormActionsFooterProps & {
@@ -118,23 +139,11 @@ export function FormActionsFooterView(
     submitMode: 'form' | 'command';
   }
 ): JSX.Element {
-  const { t } = useLingui();
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';
   return (
     <div class="box gap-2">
-      <Show
-        when={
-          props.mutation.phase() === 'error' &&
-          !(props.mutation.error() instanceof MutationOutcomeUnknownError)
-        }
-      >
-        <div role="alert">
-          <ValidationMessage>
-            {props.submit.errorLabel ?? t`Couldn't save`}
-          </ValidationMessage>
-        </div>
-      </Show>
+      <FormSaveError submit={props.submit} mutation={props.mutation} />
       <div
         class={[
           'box gap-2',

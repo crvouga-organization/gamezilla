@@ -60,6 +60,13 @@ export function useFormField(): FormFieldControl | null {
   return useContext(FormFieldContext);
 }
 
+export function fieldDescription(
+  ...ids: readonly (string | false | undefined)[]
+): string | undefined {
+  const descriptions = ids.filter((id): id is string => typeof id === 'string');
+  return spaced([...new Set(descriptions)]) || undefined;
+}
+
 function hasText(text: string | undefined): text is string {
   return text !== undefined && text !== '';
 }

@@ -12,8 +12,7 @@ export function useUsernameChange(
   return createMemo((): UsernameChange | null => {
     const current = feedback();
     const id = submittedId?.();
-    if (id !== undefined && (id === null || current?.mutationId !== id))
-      return null;
+    if (id !== undefined && current?.mutationId !== id) return null;
     if (current?.status === 'confirmed' && id !== undefined)
       return { status: 'confirmed' };
     if (current?.status === 'pending') {

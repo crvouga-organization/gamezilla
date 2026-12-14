@@ -9,7 +9,11 @@ import { Input } from '@ui-sdk/solid/input';
 import { createUniqueId, omit, Show } from 'solid-js';
 import { bindElementTargets } from '../element-targets';
 import type { FocusTarget } from '../focus';
-import { useFormField, ValidationMessage } from '../form-field/index';
+import {
+  fieldDescription,
+  useFormField,
+  ValidationMessage,
+} from '../form-field/index';
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
 
@@ -196,19 +200,14 @@ export function TextInput(props: TextInputProps): JSX.Element {
   const hasAdornment = () =>
     props.startAdornment !== undefined && props.startAdornment !== null;
   const field = useFormField();
+  const invalid = () => Boolean(props.error) || props.invalid === true;
   const describedBy = () =>
-    spaced([
+    fieldDescription(
       props.error || props.helperText ? footerId : undefined,
-      typeof props['aria-describedby'] === 'string'
-        ? props['aria-describedby']
-        : undefined,
-      field?.describedBy !== props['aria-describedby']
-        ? field?.describedBy
-        : undefined,
-    ]) || undefined;
-  useValidationCue(
-    () => field === null && (Boolean(props.error) || props.invalid === true)
-  );
+      props['aria-describedby'],
+      field?.describedBy
+    );
+  useValidationCue(() => field === null && invalid());
   return (
     <div
       class={spaced([
@@ -227,11 +226,7 @@ export function TextInput(props: TextInputProps): JSX.Element {
         <Field
           input={props}
           targets={targets}
-          hasError={
-            Boolean(props.error) ||
-            props.invalid === true ||
-            field?.invalid === true
-          }
+          hasError={invalid() || field?.invalid === true}
           hasAdornment={hasAdornment()}
           rest={{
             ...rest,
