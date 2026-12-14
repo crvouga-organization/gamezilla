@@ -6,6 +6,6 @@
 
 Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-T3 Code → **Localhost** → **Tools** → TestFlight via Tailscale.
-Refresh after edits. Tools reloads and clears inputs.
-Agents use `bun run tools --help` for JSON.
+Agent JSON commands · `bun run tools --help`.
+T3 Code → **Localhost** → **Tools** for mobile releases. Save
+to pause. Reconnect after a restart to restore fields.
