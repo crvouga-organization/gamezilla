@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { renderProofBundleHtml } from '@pkgs/ui-evidence-server-ts/proof';
 import { jsonField, jsonStringArray } from './json-fields';
-import { renderProofBundleHtml } from './proof-bundle-html';
 import {
   assuranceSummary,
   axeSummary,

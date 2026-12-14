@@ -2731,6 +2731,20 @@
         "typescript": "catalog:",
       },
     },
+    "libs/infra-report-shared-ts": {
+      "name": "@libs/infra-report-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/property-shared-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/infra-server-ts": {
       "name": "@libs/infra-server-ts",
       "version": "0.0.0",
@@ -2756,6 +2770,7 @@
       "name": "@libs/infra-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/infra-report-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
@@ -4660,6 +4675,7 @@
         "@pkgs/quint-server-ts": "workspace:*",
         "@pkgs/quint-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
+        "@pkgs/ui-evidence-server-ts": "workspace:*",
         "@pkgs/ui-root-shared-ts": "workspace:*",
         "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
         "@solidjs/web": "catalog:",
@@ -8406,6 +8422,19 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-evidence-server-ts": {
+      "name": "@pkgs/ui-evidence-server-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "sharp": "0.35.5",
+      },
+      "devDependencies": {
+        "@playwright/test": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/ui-root-client-ts": {
       "name": "@pkgs/ui-root-client-ts",
       "version": "0.0.0",
@@ -9384,6 +9413,8 @@
 
     "@libs/how-to-play-client-ts": ["@libs/how-to-play-client-ts@workspace:libs/how-to-play-client-ts"],
 
+    "@libs/infra-report-shared-ts": ["@libs/infra-report-shared-ts@workspace:libs/infra-report-shared-ts"],
+
     "@libs/infra-server-ts": ["@libs/infra-server-ts@workspace:libs/infra-server-ts"],
 
     "@libs/infra-shared-ts": ["@libs/infra-shared-ts@workspace:libs/infra-shared-ts"],
@@ -10207,6 +10238,8 @@
     "@pkgs/ui-devtools-client-ts": ["@pkgs/ui-devtools-client-ts@workspace:pkgs/ui-devtools-client-ts"],
 
     "@pkgs/ui-devtools-shared-ts": ["@pkgs/ui-devtools-shared-ts@workspace:pkgs/ui-devtools-shared-ts"],
+
+    "@pkgs/ui-evidence-server-ts": ["@pkgs/ui-evidence-server-ts@workspace:pkgs/ui-evidence-server-ts"],
 
     "@pkgs/ui-root-client-ts": ["@pkgs/ui-root-client-ts@workspace:pkgs/ui-root-client-ts"],
 

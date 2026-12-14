@@ -16,6 +16,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@libs/infra-report-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

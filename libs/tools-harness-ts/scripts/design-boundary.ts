@@ -4,7 +4,8 @@ export type StandaloneSurface = {
 };
 
 export const DESIGN_OWNERS: readonly RegExp[] = [
-  /^pkgs\/(?:ui-root-client|design-system-client|game-sensory-client|game-ui-client|game-board-ui-client|space-ui-client|ui-root-shared)-ts\//,
+  /^libs\/infra-report-shared-ts\//,
+  /^pkgs\/(?:ui-evidence-server|ui-root-client|design-system-client|game-sensory-client|game-ui-client|game-board-ui-client|space-ui-client|ui-root-shared)-ts\//,
 ];
 
 export const STANDALONE_SURFACES: readonly StandaloneSurface[] = [
@@ -15,10 +16,6 @@ export const STANDALONE_SURFACES: readonly StandaloneSurface[] = [
   {
     path: /^libs\/infra-shared-ts\/src\/infra-render-style(?:-system)?\.ts$/,
     why: 'standalone HTML reports for operators, outside the app',
-  },
-  {
-    path: /^libs\/infra-shared-ts\/src\/infra-logos\.ts$/,
-    why: 'third-party brand marks keep their own colors',
   },
   {
     path: /^libs\/product-brand-shared-ts\/src\/synthetic-identity\.ts$/,
