@@ -15,11 +15,13 @@ export function mobileAssociations(
   if (applePrefix) {
     if (!/^[A-Z0-9]{10}$/.test(applePrefix))
       throw new Error('Invalid Apple App ID prefix');
+    const appIDs = [applePrefix + '.' + identity.external.appleBundleId];
     documents['apple-app-site-association'] = {
+      webcredentials: { apps: appIDs },
       applinks: {
         details: [
           {
-            appIDs: [applePrefix + '.' + identity.external.appleBundleId],
+            appIDs,
             components: [{ '/': '/sso-callback' }, { '/': '/chess/puzzle/*' }],
           },
         ],

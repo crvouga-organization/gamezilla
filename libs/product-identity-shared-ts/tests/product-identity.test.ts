@@ -7,6 +7,7 @@ import {
   productIdentitySchema,
 } from '@libs/product-identity-shared-ts/product-identity';
 import { z } from 'zod';
+import { mobileAssociations } from '../src/mobile-identity';
 
 type JsonSchema = {
   type?: string | undefined;
@@ -130,4 +131,21 @@ test('logo whitespace acceptance still rejects content outside the SVG document'
       parseProductIdentity({ ...PRODUCT, brand: { ...PRODUCT.brand, markSvg } })
     ).toThrow('brand.markSvg');
   }
+});
+
+test('HTTPS sign-in and universal links identify the same iOS app', () => {
+  const appIDs = ['AB12345678.' + PRODUCT.external.appleBundleId];
+  expect(
+    mobileAssociations(PRODUCT, 'AB12345678')['apple-app-site-association']
+  ).toMatchObject({
+    webcredentials: { apps: appIDs },
+    applinks: {
+      details: [
+        {
+          appIDs,
+          components: [{ '/': '/sso-callback' }, { '/': '/chess/puzzle/*' }],
+        },
+      ],
+    },
+  });
 });
