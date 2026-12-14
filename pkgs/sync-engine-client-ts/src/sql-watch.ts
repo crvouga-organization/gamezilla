@@ -93,6 +93,30 @@ function scheduleRetry<T extends Record<string, unknown>>(
   }, delay);
 }
 
+function sameRow(
+  previous: Record<string, unknown>,
+  next: Record<string, unknown>
+): boolean {
+  if (previous === next) return true;
+  if (
+    Object.getPrototypeOf(previous) !== Object.prototype ||
+    Object.getPrototypeOf(next) !== Object.prototype
+  )
+    return isEqual(previous, next);
+  const keys = Object.keys(previous);
+  const nextKeys = Object.keys(next);
+  if (keys.length !== nextKeys.length) return false;
+  for (const [i, key] of keys.entries()) {
+    if (key !== nextKeys[i]) return isEqual(previous, next);
+    const left = previous[key];
+    const right = next[key];
+    if (Object.is(left, right)) continue;
+    if (typeof left !== 'object' || typeof right !== 'object') return false;
+    return isEqual(previous, next);
+  }
+  return true;
+}
+
 function publishRows<T extends Record<string, unknown>>(
   watch: WatchState<T>,
   next: readonly T[]
@@ -100,7 +124,7 @@ function publishRows<T extends Record<string, unknown>>(
   let changed = !watch.hydrated || watch.snapshot.length !== next.length;
   const shared = next.map((row, index) => {
     const previous = watch.snapshot[index];
-    if (previous !== undefined && isEqual(previous, row)) return previous;
+    if (previous !== undefined && sameRow(previous, row)) return previous;
     changed = true;
     return row;
   });

@@ -1,5 +1,6 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 
 import type {
   QueryContract,
@@ -11,6 +12,8 @@ import {
   parseStoredSources,
   presentEntitySnapshotScopes,
   readSnapshotRow,
+  SNAPSHOT_COLUMNS,
+  type SnapshotRow,
   storedResultIsIntact,
 } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
 import { computeLocalScopeHash } from './local-scope-hash';
@@ -24,14 +27,16 @@ export type ScopeCacheEntry = {
   };
 };
 
+type ScopeBasis = {
+  readonly last_checkpoint: string | null;
+  readonly last_hash: string | null;
+};
+
 export async function loadScopeBasis(
   db: SqlClient,
   scope: string
-): Promise<{ last_checkpoint: string | null; last_hash: string | null }> {
-  const rows = await db.query(sql<{
-    last_checkpoint: string | null;
-    last_hash: string | null;
-  }>`
+): Promise<ScopeBasis> {
+  const rows = await db.query(sql<ScopeBasis>`
     SELECT last_checkpoint, last_hash
     FROM sync_engine_scope_meta
     WHERE scope_hash = ${scope}
@@ -55,7 +60,10 @@ export async function resultRequestBasis(
   db: SqlClient,
   scope: string
 ): Promise<ResultRequestBasis> {
-  const row = await readSnapshotRow(db, scope);
+  return resultBasis(await readSnapshotRow(db, scope));
+}
+
+function resultBasis(row: SnapshotRow | null): ResultRequestBasis {
   if (row === null || row.kind !== 'result' || !storedResultIsIntact(row))
     return { sources: [] };
   return {
@@ -63,6 +71,46 @@ export async function resultRequestBasis(
     ...(row.hash === null ? {} : { lastHash: row.hash }),
     ...(row.checkpoint === null ? {} : { checkpoint: row.checkpoint }),
   };
+}
+
+type SweepBases = {
+  readonly entities: ReadonlyMap<string, ScopeBasis>;
+  readonly results: ReadonlyMap<string, ResultRequestBasis>;
+};
+
+const SCOPE_METADATA_PER_READ = 900;
+const RESULT_SNAPSHOTS_PER_READ = 8;
+
+export async function loadSweepBases(
+  db: SqlClient,
+  active: readonly ScopeCacheEntry[],
+  registry: QueryRegistry | undefined
+): Promise<SweepBases> {
+  const entityScopes: string[] = [];
+  const resultScopes: string[] = [];
+  for (const entry of active) {
+    const query = registry?.[entry.spec.name];
+    if (query !== undefined && isResultQuery(query))
+      resultScopes.push(entry.scope);
+    else entityScopes.push(entry.scope);
+  }
+  const entities = new Map<string, ScopeBasis>();
+  const results = new Map<string, ResultRequestBasis>();
+  await runSqlChunks(entityScopes, SCOPE_METADATA_PER_READ, async (chunk) => {
+    const rows = await db.query(sql<ScopeBasis & { scope_hash: string }>`
+      SELECT scope_hash, last_checkpoint, last_hash FROM sync_engine_scope_meta
+      WHERE scope_hash IN (${join(chunk)}) AND deleted_at IS NULL
+    `);
+    for (const row of rows) entities.set(row.scope_hash, row);
+  });
+  await runSqlChunks(resultScopes, RESULT_SNAPSHOTS_PER_READ, async (chunk) => {
+    const rows = await db.query(sql<SnapshotRow>`
+      SELECT ${SNAPSHOT_COLUMNS} FROM sync_engine_query_snapshots
+      WHERE scope_hash IN (${join(chunk)}) AND deleted_at IS NULL
+    `);
+    for (const row of rows) results.set(row.scope_hash, resultBasis(row));
+  });
+  return { entities, results };
 }
 
 async function scopeHashStillHolds(args: {
@@ -85,28 +133,45 @@ async function scopeHashStillHolds(args: {
   return localHash === args.lastHash;
 }
 
-export async function requestCacheKeys(args: {
+type CacheKeyOptions = {
   readonly db: SqlClient;
   readonly entry: ScopeCacheEntry;
   readonly queryRegistry: QueryRegistry | undefined;
   readonly getMergeDeps: () => MergeApplierDeps;
   readonly scopeClean: boolean;
+  readonly bases?: SweepBases | undefined;
   readonly recordSources?: (scope: string, sources: readonly string[]) => void;
   readonly onHashVerified?: (scope: string) => void;
-}): Promise<{ readonly lastHash?: string; readonly checkpoint?: string }> {
+};
+
+type CacheKeys = { readonly lastHash?: string; readonly checkpoint?: string };
+
+function resultCacheKeys(
+  args: CacheKeyOptions,
+  basis: ResultRequestBasis | undefined
+): CacheKeys {
+  if (basis === undefined) return {};
+  const { sources, ...keys } = basis;
+  if (sources.length > 0) args.recordSources?.(args.entry.scope, sources);
+  return keys;
+}
+
+export async function requestCacheKeys(
+  args: CacheKeyOptions
+): Promise<CacheKeys> {
   const declared = args.queryRegistry?.[args.entry.spec.name];
   if (declared !== undefined && isResultQuery(declared)) {
-    const basis = await resultRequestBasis(args.db, args.entry.scope);
-    if (basis.sources.length > 0)
-      args.recordSources?.(args.entry.scope, basis.sources);
-    return {
-      ...(basis.lastHash === undefined ? {} : { lastHash: basis.lastHash }),
-      ...(basis.checkpoint === undefined
-        ? {}
-        : { checkpoint: basis.checkpoint }),
-    };
+    const basis =
+      args.bases === undefined
+        ? await resultRequestBasis(args.db, args.entry.scope)
+        : args.bases.results.get(args.entry.scope);
+    return resultCacheKeys(args, basis);
   }
-  const basis = await loadScopeBasis(args.db, args.entry.scope);
+  const basis =
+    args.bases === undefined
+      ? await loadScopeBasis(args.db, args.entry.scope)
+      : args.bases.entities.get(args.entry.scope);
+  if (basis === undefined) return {};
   const checkpoint =
     basis.last_checkpoint !== null ? { checkpoint: basis.last_checkpoint } : {};
   if (basis.last_hash === null) return checkpoint;
