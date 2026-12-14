@@ -60,7 +60,7 @@ function settingsView(onSave: () => Promise<void>): () => JSX.Element {
   );
 }
 
-test('a refused save is a toast with Try again; the Save button never changes its face', async () => {
+test('a refused save stays inline until the user retries with Save', async () => {
   let saves = 0;
   mount(
     settingsView(() => {
@@ -75,15 +75,17 @@ test('a refused save is a toast with Try again; the Save button never changes it
   await settle();
 
   expect(saves).toBe(1);
-  expect(screen.getByTestId('toast').textContent).toContain(
+  expect(screen.queryByTestId('toast')).toBeNull();
+  expect(screen.getByRole('alert').textContent).toContain(
     "Couldn't save population settings"
   );
   expect(save.textContent).toBe('Save synthetic population');
 
-  fireEvent.click(screen.getByTestId('toast-retry'));
+  fireEvent.click(save);
   await settle();
 
   expect(saves).toBe(2);
+  expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByTestId('toast').textContent).toBe(
     'Population settings saved'
   );

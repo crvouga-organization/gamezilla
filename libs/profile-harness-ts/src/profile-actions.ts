@@ -67,7 +67,7 @@ export const setUsername = scenarioAction({
     await input.clear();
     await input.input(username);
     await ui.get(Handles.profileUsernameSave).tap();
-    await ui.get(TOAST).expect.text('Saved');
+    await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
     await ui.get(Handles.profileUsernameCancel).tap();
     await ui.get(Handles.profileEditUsername).expect.visible();
     await ui.get(Handles.navBack).tap();
@@ -185,8 +185,14 @@ export const submitUsername = scenarioAction({
     await pollUntil(
       s,
       async () => {
-        const toast = ui.get(TOAST);
-        return (await toast.isVisible()) ? ((await toast.text()) ?? '') : null;
+        for (const handle of [
+          Handles.profileUsernameRefusal,
+          Handles.profileUsernamePending,
+          Handles.profileUsernameSaved,
+        ]) {
+          if (await ui.get(handle).isVisible()) return true;
+        }
+        return null;
       },
       { maxMs: SAVE_WAIT_MS, description: 'username save settled' }
     );

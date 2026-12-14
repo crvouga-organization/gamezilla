@@ -71,7 +71,7 @@ export async function configureUsername(
   await input.clear();
   await input.input(username);
   await driver.get(Handles.profileUsernameSave).tap();
-  await driver.get('toast').expect.text('Saved');
+  await driver.get(Handles.profileUsernameSaved).expect.text('Saved');
   await driver.get(Handles.profileUsernameCancel).tap();
 }
 function avatarChoice(avatar: string): {

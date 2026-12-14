@@ -15,7 +15,7 @@ export type MutationStateTransition = {
 
 export type MutationCompletion =
   | Promise<void>
-  | Promise<'declined' | undefined>;
+  | Promise<'declined' | 'handled' | undefined>;
 
 export type UseMutationLifecycleParams = {
   operation: (allowDeparture: () => void) => MutationCompletion;
@@ -146,11 +146,11 @@ class MutationObservation {
     return error instanceof Error ? error : new Error(String(error));
   }
 
-  private settle(result: 'success' | 'declined' | Error): void {
+  private settle(result: 'success' | 'declined' | 'handled' | Error): void {
     this.pending = false;
     if (!this.disposed) {
       if (result instanceof Error) this.publish('error', result);
-      else this.publish(result === 'declined' ? 'idle' : 'success', null);
+      else this.publish(result === 'success' ? 'success' : 'idle', null);
     }
     this.finishObservation();
   }

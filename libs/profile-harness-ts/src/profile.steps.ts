@@ -99,10 +99,12 @@ async function takeUsername(
   username: string
 ): Promise<void> {
   await tryUsername(w, actor, username);
-  const face = await w.s.read(readUsernameSaveFace, actor);
-  if (face !== 'Saved') {
-    throw new Error(`${actor} could not take @${username}: ${face}`);
-  }
+  await w.s.until((harness) => readUsernameSaveFace(harness, actor), {
+    pred: (face) =>
+      face === 'Saved' ||
+      face ===
+        'Your username change will be shared when the connection returns.',
+  });
   await w.s.apply(leaveUsernameEditor, actor);
 }
 

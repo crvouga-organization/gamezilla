@@ -3,8 +3,25 @@ import type { JSX } from '@solidjs/web';
 import { Field, FieldError } from '@ui-sdk/solid/field';
 import { createContext, createUniqueId, Show, useContext } from 'solid-js';
 import { FieldLabel } from '../field-label/index';
+import { CircleAlertIcon } from '../icons';
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
+
+/** Shared visual treatment inside the field or form's live region. */
+export function ValidationMessage(props: {
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <span class="flex items-start gap-2">
+      <span class="flex h-5 shrink-0 items-center" aria-hidden="true">
+        <CircleAlertIcon size="sm" tone="destructive" />
+      </span>
+      <span class="text textCaption text-destructive min-w-0 break-words">
+        {props.children}
+      </span>
+    </span>
+  );
+}
 
 export type FormFieldControl = {
   readonly id: string;
@@ -41,6 +58,13 @@ const FormFieldContext = createContext<FormFieldControl | null>(null);
 
 export function useFormField(): FormFieldControl | null {
   return useContext(FormFieldContext);
+}
+
+export function fieldDescription(
+  ...ids: readonly (string | false | undefined)[]
+): string | undefined {
+  const descriptions = ids.filter((id): id is string => typeof id === 'string');
+  return spaced([...new Set(descriptions)]) || undefined;
 }
 
 function hasText(text: string | undefined): text is string {
@@ -132,12 +156,8 @@ export function FormField(props: FormFieldProps): JSX.Element {
       </Show>
       <Show when={props.error} keyed>
         {(error) => (
-          <FieldError
-            class="text textCaption text-destructive"
-            id={`${control.id}-error`}
-            role="alert"
-          >
-            {error}
+          <FieldError id={`${control.id}-error`} role="alert">
+            <ValidationMessage>{error}</ValidationMessage>
           </FieldError>
         )}
       </Show>

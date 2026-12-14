@@ -157,3 +157,36 @@ describe('Textarea auto-grow', () => {
     expect(area.style.height).toMatch(/px$/);
   });
 });
+
+test('inline validation preserves external rules and clears when corrected', () => {
+  const [error, setError] = createSignal<string | undefined>();
+  const [name, setName] = createSignal('avery');
+  renderUi(() => (
+    <>
+      <TextInput
+        label="Username"
+        value={name()}
+        onChangeText={(next) => {
+          setName(next);
+          setError(undefined);
+        }}
+        aria-describedby="rules"
+        helperText="Public name."
+        error={error()}
+      />
+      <p id="rules">Letters only.</p>
+    </>
+  ));
+  const input = screen.getByRole('textbox', { name: 'Username' });
+  expect(input).toHaveAccessibleDescription('Public name. Letters only.');
+  setError('Taken.');
+  flush();
+  expect(screen.getByRole('alert')).toHaveTextContent('Taken.');
+  expect(input).toHaveAccessibleDescription('Taken. Letters only.');
+  expect(input).toHaveAttribute('aria-invalid', 'true');
+  fireEvent.input(input, { target: { value: 'robin' } });
+  flush();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(input).not.toHaveAttribute('aria-invalid');
+  expect(input).toHaveAccessibleDescription('Public name. Letters only.');
+});

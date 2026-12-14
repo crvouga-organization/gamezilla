@@ -70,8 +70,7 @@ export const Saving: Story = {
 };
 
 /**
- * The server refused the save: a toast says so and offers Try again, and the
- * work is kept.
+ * The save error stays beside the actions and the draft is kept.
  */
 export const SaveFailed: Story = {
   args: {
@@ -86,11 +85,9 @@ export const SaveFailed: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', SAVE));
     await expect(args.onSave).toHaveBeenCalledTimes(1);
-    const page = within(canvasElement.ownerDocument.body);
-    await expect(await page.findByTestId('toast')).toHaveTextContent(
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
       "Couldn't save population settings"
     );
-    await expect(page.getByTestId('toast-retry')).toBeVisible();
     await expect(canvas.getByRole('button', SAVE)).toBeEnabled();
   },
 };

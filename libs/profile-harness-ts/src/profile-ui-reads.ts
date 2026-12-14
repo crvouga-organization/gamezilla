@@ -101,13 +101,10 @@ export async function readUsernameSaveFace(
   try {
     await bringToFront(s, actorId);
     const ui = await actorUi(s, actorId);
-    const toast = ui.get(TOAST);
-    if (await toast.isVisible()) {
-      const told = ((await toast.text()) ?? '')
-        .replace(/Try again$/, '')
-        .trim();
-      if (told.length > 0) return told;
-    }
+    const saved = ui.get(Handles.profileUsernameSaved);
+    if (await saved.isVisible()) return saved.text();
+    const pending = ui.get(Handles.profileUsernamePending);
+    if (await pending.isVisible()) return pending.text();
     const save = ui.get(Handles.profileUsernameSave);
     const face = (await save.isVisible())
       ? (await save.text())?.trim()
@@ -132,7 +129,9 @@ export async function readUsernameSharedRefusalFace(
       'Username is taken',
       'That username is not allowed',
       'Username was changed recently',
-    ].find((label) => text?.includes(label)) ?? null
+    ].find((label) => text?.includes(label)) ??
+    text?.trim() ??
+    null
   );
 }
 

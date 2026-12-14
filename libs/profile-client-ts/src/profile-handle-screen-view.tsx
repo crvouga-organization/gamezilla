@@ -29,7 +29,7 @@ export type ProfileHandleScreenViewProps = {
   /** The last username change, while it is shared or after it was refused. */
   readonly usernameChange: UsernameChange | null;
   readonly onValueChange: (value: string) => void;
-  /** Saves the draft; rejects when the change is refused. */
+  /** Queues the draft. Validation and sync outcomes arrive through the props. */
   readonly onSave: () => Promise<void>;
   readonly onCancel: () => void;
 };
@@ -37,6 +37,7 @@ export type ProfileHandleScreenViewProps = {
 function useUsernameHints(props: ProfileHandleScreenViewProps) {
   const { t } = useLingui();
   const moderation = useModeration();
+  const errorText = useUsernameErrorText();
   const helperText = createMemo(() => {
     const alias = props.standInName;
     if (alias === null) return undefined;
@@ -46,8 +47,14 @@ function useUsernameHints(props: ProfileHandleScreenViewProps) {
     if (
       moderation().checkWrite('username', props.value.trim().toLowerCase())
         .allowed
-    )
-      return undefined;
+    ) {
+      const refusal =
+        props.saveError ??
+        (props.usernameChange?.status === 'rejected'
+          ? props.usernameChange
+          : null);
+      return refusal ? errorText(refusal) : undefined;
+    }
     const alias = props.standInName;
     return alias === null
       ? t`That username is not allowed`
@@ -77,6 +84,7 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
           describedBy={rulesId}
           value={props.value}
           onEdit={(value) => props.onValueChange(value)}
+          errorTestId={Handles.profileUsernameRefusal}
           error={props.hints.error()}
           help={props.hints.helperText()}
           placeholder={t`your_handle`}
@@ -108,7 +116,6 @@ export function ProfileHandleScreenView(
 ): JSX.Element {
   const hints = useUsernameHints(props);
   const { t } = useLingui();
-  const errorText = useUsernameErrorText();
   return (
     <Edit
       subject="username"
@@ -126,13 +133,13 @@ export function ProfileHandleScreenView(
       save={{
         label: <Trans>Save</Trans>,
         pending: <Trans>Saving…</Trans>,
-        success: t`Saved`,
-        get failure() {
-          return errorText(props.saveError);
+        failure: t`Couldn't save`,
+        async run() {
+          await props.onSave();
+          return 'handled' as const;
         },
-        run: () => props.onSave(),
         get allowed() {
-          return props.canSave;
+          return props.canSave && props.usernameChange?.status !== 'pending';
         },
         dataSet: { testid: Handles.profileUsernameSave },
       }}
