@@ -10,7 +10,7 @@ import {
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
 
 export type MultiplayerSearchView = {
@@ -150,15 +150,10 @@ function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
-  const shown = createMemo(() => ({ seconds: props.search.seconds }));
   return (
-    <Show when={shown()} keyed>
-      {({ seconds }) => (
-        <Phrase purpose="citation">
-          <ElapsedWords seconds={seconds} offline={props.offline} />
-        </Phrase>
-      )}
-    </Show>
+    <Phrase purpose="citation">
+      <ElapsedWords seconds={props.search.seconds} offline={props.offline} />
+    </Phrase>
   );
 }
 
@@ -211,18 +206,14 @@ function WaitingRange(props: {
 }): JSX.Element {
   return (
     <Phrase purpose="citation" testId="multiplayer-waiting-range">
-      <Show when={props.range} keyed>
-        {(range) => (
-          <Phrase purpose="citation">
-            <Show
-              when={range.widest}
-              fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
-            >
-              <Trans>Widest rating range (±{range.maxRadius})</Trans>
-            </Show>
-          </Phrase>
-        )}
-      </Show>
+      <Phrase purpose="citation">
+        <Show
+          when={props.range.widest}
+          fallback={<Trans>Matching within ±{props.range.radius} rating</Trans>}
+        >
+          <Trans>Widest rating range (±{props.range.maxRadius})</Trans>
+        </Show>
+      </Phrase>
     </Phrase>
   );
 }

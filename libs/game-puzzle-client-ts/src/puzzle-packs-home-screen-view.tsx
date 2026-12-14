@@ -221,25 +221,21 @@ export function PuzzlePacksHomeScreenView(
   const subtitle = usePlaceSubtitle(props);
   return (
     <Show when={props.status === 'ready'} fallback={<Loading scope="page" />}>
-      <Show when={props.place.screen} keyed>
-        {(screen) => (
-          <Activity
-            purpose={screen === 'packs' ? 'catalogue' : 'records'}
-            route={`puzzle-packs-home-${screen}`}
-            title={title()}
-            description={subtitle()}
-            recordId={
-              props.gameId === undefined
-                ? undefined
-                : `puzzle-library:${props.gameId}:${screen}`
-            }
-            dataSet={{ testid: 'content-library', place: screen }}
-          >
-            <LibraryNotices collection={props} />
-            <LibraryPlace collection={props} />
-          </Activity>
-        )}
-      </Show>
+      <Activity
+        purpose={props.place.screen === 'packs' ? 'catalogue' : 'records'}
+        route={`puzzle-packs-home-${props.place.screen}`}
+        title={title()}
+        description={subtitle()}
+        recordId={
+          props.gameId === undefined
+            ? undefined
+            : `puzzle-library:${props.gameId}:${props.place.screen}`
+        }
+        dataSet={{ testid: 'content-library', place: props.place.screen }}
+      >
+        <LibraryNotices collection={props} />
+        <LibraryPlace collection={props} />
+      </Activity>
     </Show>
   );
 }

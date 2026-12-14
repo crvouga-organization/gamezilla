@@ -81,18 +81,25 @@ function renderNonBlocking(
   props: Record<string, unknown>,
   fallback: () => JSX.Element
 ): JSX.Element {
-  const [state, setState] = createSignal<LoadState>({ kind: 'loading' });
-  void cache.ensureLoaded().then(
-    () => {
-      const component = cache.getResolved();
-      if (component !== undefined) {
-        setState({ kind: 'ready', component });
-      }
-    },
-    (error: unknown) => {
-      setState({ kind: 'error', error });
-    }
+  const initial = cache.getResolved();
+  const [state, setState] = createSignal<LoadState>(
+    initial !== undefined
+      ? { kind: 'ready', component: initial }
+      : { kind: 'loading' }
   );
+  if (initial === undefined) {
+    void cache.ensureLoaded().then(
+      () => {
+        const component = cache.getResolved();
+        if (component !== undefined) {
+          setState({ kind: 'ready', component });
+        }
+      },
+      (error: unknown) => {
+        setState({ kind: 'error', error });
+      }
+    );
+  }
   return Show<AnyComponent, (component: AnyComponent) => JSX.Element>({
     keyed: true,
     get when() {

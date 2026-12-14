@@ -237,6 +237,44 @@ import { List } from '@pkgs/ui-root-client-ts/list';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { createSignal } from 'solid-js';
 import { Region } from './semantic-section';
+import { Surface } from './semantic-surface';
+
+function OngoingBarPopover(props: {
+  title: string;
+  label: string;
+  placement: 'bar' | 'dock';
+  testId?: string | undefined;
+  name: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  return (
+    <Popover
+      label={props.name}
+      size="lg"
+      placement="bottom-end"
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      trigger={(trigger) => (
+        <LiveSpacePill
+          title={props.title}
+          label={props.label}
+          placement={props.placement}
+          testId={props.testId}
+          aria-expanded={trigger['aria-expanded']}
+          aria-haspopup={trigger['aria-haspopup']}
+          aria-controls={trigger['aria-controls']}
+          onOpen={trigger.onPress}
+        />
+      )}
+    >
+      <Region purpose="switcher">
+        <List>{props.choices(() => props.onOpenChange(false))}</List>
+      </Region>
+    </Popover>
+  );
+}
 
 export function Ongoing(props: {
   title: string;
@@ -249,65 +287,49 @@ export function Ongoing(props: {
   return (
     <LiveActivityHost
       control={(placement) => (
-        <Popover
-          label={props.name}
-          size="lg"
-          placement={placement === 'bar' ? 'bottom-end' : 'top-end'}
-          open={open()}
-          onOpenChange={setOpen}
-          trigger={(trigger) => (
+        <Show
+          when={placement === 'dock'}
+          fallback={
+            <OngoingBarPopover
+              title={props.title}
+              label={props.label}
+              placement={placement}
+              testId={props.testId}
+              name={props.name}
+              open={open()}
+              onOpenChange={setOpen}
+              choices={props.choices}
+            />
+          }
+        >
+          <>
             <LiveSpacePill
               title={props.title}
               label={props.label}
               placement={placement}
               testId={props.testId}
-              aria-expanded={trigger['aria-expanded']}
-              aria-haspopup={trigger['aria-haspopup']}
-              aria-controls={trigger['aria-controls']}
-              onOpen={trigger.onPress}
+              aria-expanded={open()}
+              aria-haspopup="dialog"
+              onOpen={() => setOpen(true)}
             />
-          )}
-        >
-          <Region purpose="switcher">
-            <List>{props.choices(() => setOpen(false))}</List>
-          </Region>
-        </Popover>
+            <Surface
+              purpose="activity"
+              visible={open()}
+              title={props.name}
+              onClose={() => setOpen(false)}
+            >
+              <Region purpose="switcher">
+                <List>{props.choices(() => setOpen(false))}</List>
+              </Region>
+            </Surface>
+          </>
+        </Show>
       )}
     />
   );
 }
 
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-
-export type Topic<K extends string> = {
-  readonly value: K;
-  readonly label: string;
-};
-type TopicsProps<K extends string> = {
-  readonly purpose: 'filter' | 'destinations';
-  readonly label: string;
-  readonly topics: readonly Topic<K>[];
-  readonly current: K;
-  readonly choose: (value: K) => void;
-  readonly testId?: string;
-  readonly children: (value: K) => JSX.Element;
-};
-
-/** Mutually exclusive views with a shared selection and accessible keyboard navigation. */
-export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
-  return (
-    <Tabs<K>
-      aria-label={props.label}
-      variant={props.purpose === 'filter' ? 'pill' : 'underline'}
-      items={props.topics}
-      value={props.current}
-      onValueChange={props.choose}
-      testId={props.testId}
-    >
-      {props.children}
-    </Tabs>
-  );
-}
+export { type Topic, Topics } from './semantic-section';
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 

@@ -10,7 +10,7 @@ import {
   TabsPanel,
   TabsTab,
 } from '@ui-sdk/solid/tabs';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { Badge } from '../badge/index';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';
@@ -160,6 +160,7 @@ function TabsPanelItem<V extends string>(props: {
   render: ((value: V) => JSX.Element) | undefined;
 }): JSX.Element {
   const isSelected = (): boolean => props.item.value === props.selectedValue;
+  const visited = createMemo<boolean>((was) => was === true || isSelected());
   return (
     <TabsPanel
       keepMounted
@@ -168,7 +169,7 @@ function TabsPanelItem<V extends string>(props: {
       data-component={componentId('TabPanel')}
       tabindex={0}
     >
-      <Show when={props.keepMounted || isSelected()}>
+      <Show when={isSelected() || (props.keepMounted && visited())}>
         {props.render?.(props.item.value)}
       </Show>
     </TabsPanel>

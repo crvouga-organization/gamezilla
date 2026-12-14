@@ -215,23 +215,23 @@ function observeDocumentScheme(
   return scheme;
 }
 
-function mirrorDocumentTheme(scheme: ColorScheme): () => void {
+function mirrorDocumentTheme(
+  scheme: ColorScheme,
+  preference: ThemePreference
+): () => void {
   const root = document.documentElement;
   const previousTheme = root.getAttribute('data-theme');
+  const previousPref = root.getAttribute('data-theme-preference');
   const meta = document.querySelector('meta[name="theme-color"]');
   const previousColor = meta?.getAttribute('content') ?? null;
   root.setAttribute('data-theme', scheme);
-  const bg =
-    typeof getComputedStyle === 'function'
-      ? getComputedStyle(root).getPropertyValue('--ui-color-bg').trim()
-      : '';
-  meta?.setAttribute(
-    'content',
-    bg.length > 0 ? bg : DOCUMENT_BACKGROUND_COLORS[scheme]
-  );
+  root.setAttribute('data-theme-preference', preference);
+  meta?.setAttribute('content', DOCUMENT_BACKGROUND_COLORS[scheme]);
   return () => {
     if (previousTheme === null) root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', previousTheme);
+    if (previousPref === null) root.removeAttribute('data-theme-preference');
+    else root.setAttribute('data-theme-preference', previousPref);
     if (meta !== null) {
       if (previousColor === null) meta.removeAttribute('content');
       else meta.setAttribute('content', previousColor);
@@ -284,12 +284,9 @@ function pageLayout(): ThemeLayout {
 
 function createHostLayout(
   host: () => HTMLElement | undefined,
-  fixed: ThemeLayout | undefined,
-  isRoot: boolean
+  fixed: ThemeLayout | undefined
 ): Accessor<ThemeLayout> {
-  const [layout, setLayout] = createSignal<ThemeLayout>(
-    fixed ?? (isRoot ? pageLayout() : { width: 0, height: 0 })
-  );
+  const [layout, setLayout] = createSignal<ThemeLayout>(fixed ?? pageLayout());
   if (fixed !== undefined || typeof ResizeObserver === 'undefined') {
     return layout;
   }
@@ -311,13 +308,19 @@ function createHostLayout(
 function useDocumentThemeSync(
   isRoot: boolean,
   manage: Accessor<boolean>,
-  colorScheme: Accessor<ColorScheme>
+  colorScheme: Accessor<ColorScheme>,
+  preference: Accessor<ThemePreference>
 ): void {
   if (!isRoot) return;
   createEffect(
     () =>
-      typeof document === 'undefined' || !manage() ? undefined : colorScheme(),
-    (scheme) => (scheme === undefined ? undefined : mirrorDocumentTheme(scheme))
+      typeof document === 'undefined' || !manage()
+        ? undefined
+        : { scheme: colorScheme(), preference: preference() },
+    (next) =>
+      next === undefined
+        ? undefined
+        : mirrorDocumentTheme(next.scheme, next.preference)
   );
 }
 
@@ -377,7 +380,8 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
   useDocumentThemeSync(
     isRoot,
     () => props.manageDocumentTheme !== false,
-    colorScheme
+    colorScheme,
+    preferenceValue.preference
   );
 
   const tokens: ThemeTokens = {
@@ -387,7 +391,7 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
     fonts,
   };
   const [host, setHost] = createSignal<HTMLElement>();
-  const layout = createHostLayout(host, fixed.layout, isRoot);
+  const layout = createHostLayout(host, fixed.layout);
   const breakpoint = createMemo(() => getBreakpoint(layout().width));
 
   return (

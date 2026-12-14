@@ -22,6 +22,7 @@ function mount(spaces: typeof STOPPED_SPACES, stopped: typeof STOPPED_SPACES) {
         status="ready"
         hostedCount={spaces.length}
         spaces={spaces}
+        stoppedCount={stopped.length}
         stopped={
           <StoppedSpacesView spaces={stopped} onOpenSpace={() => undefined} />
         }
@@ -31,14 +32,14 @@ function mount(spaces: typeof STOPPED_SPACES, stopped: typeof STOPPED_SPACES) {
   ));
 }
 
-test('stopped spaces sit in a collapsed section that opens on press', () => {
+test('stopped spaces sit under the Stopped filter tab and open on selection', () => {
   mount([HOSTED_SPACE], STOPPED_SPACES);
-  const section = screen.getByTestId(Handles.spacesStopped);
-  const toggle = screen.getByRole('button', { name: 'Stopped spaces (2)' });
-  expect(section).not.toBeNull();
-  expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.click(toggle);
-  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  const tab = screen.getByRole('tab', { name: /Stopped/ });
+  expect(tab.getAttribute('aria-selected')).toBe('false');
+  expect(screen.queryByTestId(Handles.spacesStopped)).toBeNull();
+  fireEvent.click(tab);
+  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(screen.getByTestId(Handles.spacesStopped)).not.toBeNull();
   for (const space of STOPPED_SPACES) {
     expect(
       screen.getByTestId(Handles.spaceLobbyCard(space.spaceId))
@@ -46,15 +47,14 @@ test('stopped spaces sit in a collapsed section that opens on press', () => {
   }
 });
 
-test('with no stopped spaces there is no section', () => {
+test('with no stopped spaces there is no stopped section or tab', () => {
   mount([HOSTED_SPACE], []);
   expect(screen.queryByTestId(Handles.spacesStopped)).toBeNull();
+  expect(screen.queryByRole('tab', { name: /Stopped/ })).toBeNull();
 });
 
-test('stopped spaces are listed even when nothing is live', () => {
+test('stopped spaces are offered even when nothing is live', () => {
   mount([], STOPPED_SPACES);
   expect(screen.getByText('No spaces yet')).not.toBeNull();
-  expect(
-    screen.getByRole('button', { name: 'Stopped spaces (2)' })
-  ).not.toBeNull();
+  expect(screen.getByRole('tab', { name: /Stopped/ })).not.toBeNull();
 });

@@ -4,27 +4,22 @@ import type {
   NotificationSection,
 } from '@libs/notifications-shared-ts/notification';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Alerts,
-  Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show, Loading as Suspense } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { InboxChoiceFailure } from './inbox-choice-failure';
 import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
 
-const NotificationsList = deferredComponent(
-  () => import('./notifications-list'),
-  'NotificationsList'
-);
+import { NotificationsList } from './notifications-list';
 
 export type NotificationsScreenViewProps = {
   /** The inbox under the current filter, grouped by day. */
@@ -83,6 +78,7 @@ function InboxView(props: {
       route="notifications"
       trail={[{ name: t`Notifications` }]}
       actions={actions()}
+      actionsMayChange
       tools={
         <>
           <Alerts scope="page" lifetime="event">
@@ -97,14 +93,12 @@ function InboxView(props: {
         </>
       }
     >
-      <Suspense fallback={<Loading scope="section" />}>
-        <NotificationsList
-          sections={props.notification.sections}
-          isLoading={props.notification.isLoading}
-          filter={props.notification.filter}
-          renderCard={props.notification.renderCard}
-        />
-      </Suspense>
+      <NotificationsList
+        sections={props.notification.sections}
+        isLoading={props.notification.isLoading}
+        filter={props.notification.filter}
+        renderCard={props.notification.renderCard}
+      />
     </Directory>
   );
 }

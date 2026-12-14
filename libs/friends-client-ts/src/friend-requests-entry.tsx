@@ -5,6 +5,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {
@@ -29,26 +30,32 @@ export function FriendRequestsEntryView(props: {
   /** One asker's row. */
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
+  const [open, setOpen] = createSignal(false);
   const count = (): number => props.incomingIds.length;
   return (
     <Show when={count() > 0} fallback={<NoFriendRequests />}>
       <Collection scope="sequence">
         <Entry
-          behavior="disclose"
+          behavior="open"
           title={<Trans>Friend requests</Trans>}
           value={
             <Status subject="count" label={String(count())} meaning="unread" />
           }
-          expanded={expanded()}
-          run={() => setExpanded((now) => !now)}
+          run={() => setOpen(true)}
         />
-        <Show when={expanded()}>
+      </Collection>
+      <Surface
+        purpose="details"
+        visible={open()}
+        onClose={() => setOpen(false)}
+        title={<Trans>Friend requests</Trans>}
+      >
+        <Collection scope="sequence">
           <For each={props.incomingIds.slice(0, REQUESTS_SHOWN)}>
             {(userId) => props.request(userId)}
           </For>
-        </Show>
-      </Collection>
+        </Collection>
+      </Surface>
     </Show>
   );
 }

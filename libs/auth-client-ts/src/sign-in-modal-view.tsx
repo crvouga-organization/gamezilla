@@ -37,53 +37,51 @@ export type SignInModalViewProps = {
   readonly onContinueWithEmail: () => void;
 };
 
-const FACES = ['idle', 'loading', 'error'] as const;
+type SignInFace = 'idle' | 'loading' | 'error';
 
 /**
- * The sign-in dialog, presentational: one surface per phase (choose a
- * method, signing in, failed or connect-your-accounts). `SignInModal` runs
- * the sign-in lifecycle and the email surface around it.
+ * The sign-in dialog, presentational: one surface whose content follows the
+ * active phase (choose a method, signing in, failed or connect-your-accounts).
+ * `SignInModal` runs the sign-in lifecycle and the email surface around it.
  */
 export function SignInModalView(props: SignInModalViewProps): JSX.Element {
   const { t } = useLingui();
+  const face = (): SignInFace =>
+    props.phase === 'success' ? 'idle' : props.phase;
   return (
-    <>
-      {FACES.map((face) => (
-        <Surface
-          step={{ initial: face === 'idle', active: props.visible }}
-          purpose="decision"
-          visible={props.visible && props.phase === face}
-          onClose={props.onDismiss}
-          title={t`Sign in`}
-          closeDataSet={{ testid: Handles.authModalClose }}
-          dataSet={{ phase: face }}
-        >
-          <SignInPhaseContent
-            face={face}
-            error={() => props.error}
-            onClose={props.onClose}
-            onRetry={props.onRetry}
-            onProveLink={props.onProveLink}
-            onSeparate={props.onSeparate}
+    <Surface
+      step={{ initial: face() === 'idle', active: props.visible }}
+      purpose="decision"
+      visible={props.visible && props.phase !== 'success'}
+      onClose={props.onDismiss}
+      title={t`Sign in`}
+      closeDataSet={{ testid: Handles.authModalClose }}
+      dataSet={{ phase: props.phase }}
+    >
+      <SignInPhaseContent
+        face={face()}
+        error={() => props.error}
+        onClose={props.onClose}
+        onRetry={props.onRetry}
+        onProveLink={props.onProveLink}
+        onSeparate={props.onSeparate}
+        onContinueWithEmail={props.onContinueWithEmail}
+        idleBody={
+          <SignInModalBody
+            methodsLoading={props.methodsLoading}
+            providers={props.providers}
+            signInUnavailableReason={props.signInUnavailableReason}
             onContinueWithEmail={props.onContinueWithEmail}
-            idleBody={
-              <SignInModalBody
-                methodsLoading={props.methodsLoading}
-                providers={props.providers}
-                signInUnavailableReason={props.signInUnavailableReason}
-                onContinueWithEmail={props.onContinueWithEmail}
-                onPress={props.onSignIn}
-              />
-            }
+            onPress={props.onSignIn}
           />
-        </Surface>
-      ))}
-    </>
+        }
+      />
+    </Surface>
   );
 }
 
 function SignInPhaseContent(props: {
-  face: (typeof FACES)[number];
+  face: SignInFace;
   error: () => Error | null;
   onClose: () => void;
   onRetry: () => void;

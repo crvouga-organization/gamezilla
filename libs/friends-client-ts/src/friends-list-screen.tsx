@@ -4,7 +4,7 @@ import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useFirstSyncError } from '@libs/profile-client-ts/use-first-sync-error';
-import { FriendLiveSpaceJoin } from '@libs/spaces-client-ts/friend-live-space';
+import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
 import { useLiveSpacesByPerson } from '@libs/spaces-client-ts/use-live-spaces-by-person';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
@@ -15,6 +15,7 @@ import { FriendRequestsAside } from './friend-requests-aside';
 import { FriendRequestsEntry } from './friend-requests-entry';
 import { FriendsListScreenView } from './friends-list-screen-view';
 import {
+  type FriendInRoom,
   FriendRoomStatusView,
   liveFriendsFirst,
   roomsByFriend,
@@ -41,6 +42,35 @@ function useFriendsListNavigation() {
   };
 }
 
+function FriendLiveStatusCell(props: {
+  readonly live: FriendInRoom | undefined;
+}): JSX.Element | null {
+  return (
+    <Show when={props.live}>
+      {(entry) => (
+        <FriendRoomStatusView room={entry().room} hosting={entry().hosting} />
+      )}
+    </Show>
+  );
+}
+
+function FriendLiveTrailing(props: {
+  readonly live: FriendInRoom | undefined;
+  readonly friendUserId: string;
+}): JSX.Element {
+  return (
+    <Show when={props.live} fallback={<EntryOperation operation="visit" />}>
+      {(entry) => (
+        <FriendLiveSpaceJoinView
+          action={entry().room.action}
+          onPress={entry().room.onJoin}
+          hostAccountId={props.friendUserId}
+        />
+      )}
+    </Show>
+  );
+}
+
 function FriendsListContainer(): JSX.Element {
   const engine = useSyncEngine();
   const firstSyncError = useFirstSyncError();
@@ -61,9 +91,6 @@ function FriendsListContainer(): JSX.Element {
   const waiting = createMemo(
     () => requests.incoming().length > 0 || requests.outgoing().length > 0
   );
-  const aside = createMemo(() =>
-    waiting() ? <FriendRequestsAside /> : undefined
-  );
   const status = () => {
     if (friendsState.isLoading() || live.isLoading()) return 'loading';
     return firstSyncError() ? 'failed' : 'ready';
@@ -73,20 +100,16 @@ function FriendsListContainer(): JSX.Element {
       status={status()}
       friends={ordered()}
       notice={<FriendsRefusedChangeNotice />}
-      aside={aside()}
+      aside={waiting() ? <FriendRequestsAside /> : undefined}
       requests={<FriendRequestsEntry />}
       friendStatus={(friend) => (
-        <Show when={roomOf().get(friend.userId)}>
-          {(live) => (
-            <FriendRoomStatusView room={live().room} hosting={live().hosting} />
-          )}
-        </Show>
+        <FriendLiveStatusCell live={roomOf().get(friend.userId)} />
       )}
       playing={(friend) => live.byPerson().has(friend.userId)}
       friendTrailing={(friend) => (
-        <FriendLiveSpaceJoin
-          hostAccountId={friend.userId}
-          fallback={<EntryOperation operation="visit" />}
+        <FriendLiveTrailing
+          live={roomOf().get(friend.userId)}
+          friendUserId={friend.userId}
         />
       )}
       onOpenFriend={navigation.onOpenFriend}

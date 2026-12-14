@@ -172,7 +172,7 @@ function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
       success: t`Coordinates captured privately for nearby recommendations.`,
       get error() {
         return props.geolocationSupported
-          ? t`Could not access your location. Check browser permissions.`
+          ? t`Could not access your location. Check location permissions.`
           : t`Geolocation is not supported on this device.`;
       },
     },

@@ -2,6 +2,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { children, Show } from 'solid-js';
+import styles from '../app-bar/bar-surface.module.css';
 
 export type TopBarCenterAlign = 'start' | 'center' | 'end';
 export type TopBarCenterPosition = 'absolute' | 'flex';
@@ -105,12 +106,14 @@ export function TopBar(props: TopBarProps): JSX.Element {
     <header
       class={[
         'box shrink-0 border-b',
+        styles['topBar'],
         {
           safeTop: props.safeAreaTop !== false,
           'border-border': props.divider !== false,
           'border-transparent': props.divider === false,
         },
       ]}
+      data-scrolled={props.divider !== false ? 'true' : 'false'}
       {...dataAttrs({
         component: 'TopBar',
         divider: props.divider === false ? 'none' : 'hairline',

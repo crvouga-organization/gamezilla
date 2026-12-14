@@ -1,4 +1,4 @@
-// @io-wall-ok build
+// @io-wall-ok build dynamic
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import {
   APP_VERSION,
@@ -27,6 +27,17 @@ function useCommitProvenance(): Accessor<CommitProvenance | null> {
   });
 }
 
+function detectRuntimePlatform(): string {
+  const cap: unknown = Reflect.get(globalThis, 'Capacitor');
+  if (typeof cap !== 'object' || cap === null) return 'web';
+  const getPlatform: unknown = Reflect.get(cap, 'getPlatform');
+  if (typeof getPlatform !== 'function') return 'web';
+  const platform: unknown = Reflect.apply(getPlatform, cap, []);
+  if (platform === 'ios') return 'iOS';
+  if (platform === 'android') return 'Android';
+  return 'web';
+}
+
 /** `/more/about`: wires `AboutScreenView` to the build-time metadata. */
 export function AboutScreen(): JSX.Element {
   const provenance = useCommitProvenance();
@@ -34,6 +45,7 @@ export function AboutScreen(): JSX.Element {
   return (
     <AboutScreenView
       version={APP_VERSION}
+      platform={detectRuntimePlatform()}
       buildMode={import.meta.env.DEV ? 'development' : 'production'}
       provenance={provenance()}
       securityContact={SECURITY_CONTACT}

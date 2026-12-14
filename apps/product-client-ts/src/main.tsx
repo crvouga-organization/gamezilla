@@ -58,9 +58,11 @@ const client = createClient(clientEnv, {
   offlineController: offline,
 });
 
-window.addEventListener('pagehide', () => {
-  void client.close();
-});
+if (!platform) {
+  window.addEventListener('pagehide', () => {
+    void client.close();
+  });
+}
 
 root.replaceChildren();
 function AppBoot() {
@@ -68,8 +70,12 @@ function AppBoot() {
   opening?.afterReveal(preloadNavigation);
   opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
-    if (opening) opening.afterReveal(platform.notifyAppReady);
-    else platform.notifyAppReady();
+    const reveal = () => {
+      platform.notifyAppReady();
+      platform.revealApp();
+    };
+    if (opening) opening.afterReveal(reveal);
+    else reveal();
   }
   prepareOfflinePlay(opening, offline, clientEnv.network);
   bootBrowserObservability({

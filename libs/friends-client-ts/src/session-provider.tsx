@@ -71,8 +71,14 @@ const SEARCH_SLOTS = {
     <SearchFriendResultRow user={user} query={query} />
   ),
   aside: () => <FriendRequestsAside />,
-  requests: () => <FriendRequestsEntry />,
-  suggestions: () => <RecommendedFriendsSection />,
+  requests: () => {
+    void SearchFriendResultRow.preload();
+    return <FriendRequestsEntry />;
+  },
+  suggestions: () => {
+    void SearchFriendResultRow.preload();
+    return <RecommendedFriendsSection />;
+  },
 };
 
 export default function FriendsSession(props: {

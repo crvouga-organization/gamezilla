@@ -106,6 +106,26 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
   );
 }
 
+function scrollActiveTabPaneToTop(): void {
+  if (typeof document === 'undefined') return;
+  const panes = document.querySelectorAll<HTMLElement>(
+    '[data-tab-active="true"]'
+  );
+  for (const pane of panes) {
+    if (pane.dataset['tabPane'] === '__tabs__') continue;
+    const scrollers = pane.querySelectorAll<HTMLElement>(
+      '.scroll, [data-component="VirtualList"]'
+    );
+    for (const scroller of scrollers) {
+      if (scroller.scrollTop <= 0) continue;
+      const host: { scrollTo?: HTMLElement['scrollTo'] } = scroller;
+      if (host.scrollTo !== undefined)
+        scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      else scroller.scrollTop = 0;
+    }
+  }
+}
+
 function BottomTabBarLink(props: {
   item: BottomTabBarItem;
   href: string;
@@ -113,7 +133,8 @@ function BottomTabBarLink(props: {
   const cue = useUiCue();
   const onClick = (event: MouseEvent): void => {
     if (isModifiedClick(event)) return;
-    if (!props.item.current) cue('tab');
+    if (props.item.current) scrollActiveTabPaneToTop();
+    else cue('tab');
     const press = props.item.onPress;
     if (press === undefined) return;
     event.preventDefault();
@@ -143,7 +164,8 @@ function BottomTabBarButton(props: { item: BottomTabBarItem }): JSX.Element {
       aria-label={props.item.label}
       aria-current={props.item.current ? 'page' : undefined}
       onClick={() => {
-        if (!props.item.current) cue('tab');
+        if (props.item.current) scrollActiveTabPaneToTop();
+        else cue('tab');
         props.item.onPress?.();
       }}
     >
