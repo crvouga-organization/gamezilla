@@ -40,3 +40,12 @@ follows these rules will not be pursued.
 ## Supported versions
 
 Only the current production deployment, built from `main`, is supported.
+
+## Temporary tool links
+
+Treat links as passwords. Open once within 30 minutes. T3 worktrees with
+Tailscale Serve on 443 use temporary owner-only HTTPS on another port.
+Linux can use noninteractive sudo for Serve. Never publish the port.
+Use `TOOLS_REMOTE=local` for loopback. For SSH, set `SETUP_PORT=8765`
+and forward `ssh -L 8765:127.0.0.1:8765 host`. Automation can use --apply,
+--stdin, SQL -c or simulator IDs. Cancellation leaves completed writes.

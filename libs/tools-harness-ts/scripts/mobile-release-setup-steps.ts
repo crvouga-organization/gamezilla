@@ -1,284 +1,272 @@
-// @io-wall-ok filesystem process
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// @io-wall-ok filesystem
+import { existsSync } from 'node:fs';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
-  MOBILE_RELEASE_SPEC,
-  MOBILE_VALIDATORS,
-  type ParsedMobileIdentity,
+  appleClient,
+  configureIdentifier,
+  confirmAppleTeam,
+  findApp,
+} from './mobile-release-asc-check';
+import {
+  MOBILE_RELEASE_SPEC as spec,
+  updateIdentityAppleBundleId,
+  MOBILE_VALIDATORS as validate,
 } from './mobile-release-config';
-import {
-  generateStrongPassword,
-  ghClient,
-  prompter,
-  runExec,
-  runInteractive,
-  signingVaultDir,
-} from './mobile-release-setup-io';
-import { readMobileReadinessSnapshot } from './mobile-release-status';
+import { internal, type Project, protect } from './mobile-release-setup-io';
+import { backup, signing } from './mobile-release-signing';
+import { prepareTester } from './mobile-release-testflight';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
-const PLAY_TOFU_DIR = join(
-  REPO_ROOT,
-  'apps/product-client-ts/infra/play-publisher'
-);
-const CLIENT_DIR = join(REPO_ROOT, 'apps/product-client-ts');
-const INTERNAL_ENV = MOBILE_RELEASE_SPEC.envs.internal;
+export const personalTeam = `
+  <p>Open <a target="_blank" href="https://developer.apple.com/account#MembershipDetailsCard">Apple Developer → Membership details</a>. In the top right, select your own name. Scroll to <strong>Membership details</strong> and copy <strong>Team ID</strong>.</p>
+  <label>Personal Team ID<input name="team" required pattern="[A-Z0-9]{10}" title="Enter exactly 10 uppercase letters or digits" placeholder="AB12345678" autocapitalize="characters" spellcheck="false"><small>Use exactly 10 uppercase letters or digits.</small></label>
+  <details><summary>Membership still pending?</summary><p>Wait for Apple to activate your membership. If you already paid, avoid buying again. <a target="_blank" href="https://developer.apple.com/contact/topic/SC1101/subtopic/30006/solution/CONTACT.EML.GEN/details">Contact Apple about program enrollment</a>.</p></details>`;
 
-function createUploadKeystore(
-  identity: ParsedMobileIdentity,
-  vault: string,
-  keystorePath: string,
-  alias: string
-): string {
-  const password = generateStrongPassword();
-  const gen = runExec(
-    [
-      'keytool',
-      '-genkeypair',
-      '-noprompt',
-      '-keystore',
-      keystorePath,
-      '-alias',
-      alias,
-      '-keyalg',
-      'RSA',
-      '-keysize',
-      '2048',
-      '-validity',
-      '10000',
-      '-dname',
-      `CN=${identity.brandName} Upload, O=${identity.brandName}`,
-      '-storepass:env',
-      'STORE_PASS',
-      '-keypass:env',
-      'KEY_PASS',
-    ],
-    { env: { STORE_PASS: password, KEY_PASS: password } }
-  );
-  if (!gen.ok) throw new Error(`keytool failed: ${gen.stderr}`);
-  chmodSync(keystorePath, 0o600);
-  const passFile = join(vault, 'android-upload.password.txt');
-  writeFileSync(passFile, `${password}\n`, { mode: 0o600 });
-  process.stdout.write(
-    `[OK] Generated dedicated upload keystore: ${keystorePath}\n` +
-      `     Password saved (0600) at: ${passFile}\n`
-  );
-  return password;
+export function iosForm(p: Project) {
+  const identity = p.identity;
+  const bundle = validate.appleBundleId(identity.appleBundleId)
+    ? 'app.' + identity.namespace + '.mobile'
+    : identity.appleBundleId;
+  return `<h3>1. Find your personal team</h3>${personalTeam}
+    <details><summary>Bundle ID · <code>${escape(bundle)}</code></summary>
+    <p>Keep this value for a new app. For an existing app, match its entry in <a target="_blank" href="https://developer.apple.com/account/resources/identifiers/list/bundleId">Bundle IDs</a>.</p>
+    <label>Bundle ID<input name="bundle" pattern="[A-Za-z][A-Za-z0-9\\x2d]*(?:[.][A-Za-z0-9\\x2d]+)+" title="Use a reverse domain such as app.example.mobile" required value="${escape(bundle)}"></label></details>
+    <button>Continue to Team Keys</button>`;
 }
 
-async function maybeBuildBootstrapAab(params: {
-  readonly identity: ParsedMobileIdentity;
-  readonly keystorePath: string;
-  readonly alias: string;
-  readonly password: string;
-}): Promise<void> {
-  const buildNow = await prompter.confirm(
-    'Build & sign the one-time bootstrap Release .aab now for manual first upload in Play Console?',
-    true
-  );
-  if (!buildNow) return;
-  const apiUrl = `https://api.${params.identity.domain}`;
-  process.stdout.write(`Building mobile bundle against ${apiUrl}...\n`);
-  if (
-    !runInteractive(['bun', 'run', 'mobile:sync'], {
-      cwd: CLIENT_DIR,
-      env: { VITE_API_URL: apiUrl, MOBILE_BUILD_NUMBER: '1' },
-    })
-  ) {
-    throw new Error('mobile:sync failed');
-  }
-  const androidDir = join(CLIENT_DIR, 'android');
-  if (
-    !runInteractive(['./gradlew', ':app:bundleRelease', '--console=plain'], {
-      cwd: androidDir,
-      env: { MOBILE_BUILD_NUMBER: '1' },
-    })
-  ) {
-    throw new Error('Gradle :app:bundleRelease failed');
-  }
-  const aabPath = join(
-    androidDir,
-    'app/build/outputs/bundle/release/app-release.aab'
-  );
-  const signed = runExec(
-    [
-      'jarsigner',
-      '-keystore',
-      params.keystorePath,
-      '-storepass:env',
-      'STORE_PASSWORD',
-      '-keypass:env',
-      'KEY_PASSWORD',
-      aabPath,
-      params.alias,
-    ],
-    { env: { STORE_PASSWORD: params.password, KEY_PASSWORD: params.password } }
-  );
-  if (!signed.ok) throw new Error(`jarsigner failed: ${signed.stderr}`);
-  process.stdout.write(
-    `[OK] Signed first Release AAB ready to upload manually in Play Console:\n` +
-      `  File:         ${aabPath}\n` +
-      '  Play Console: https://play.google.com/console\n' +
-      `  Steps:        Create app (${params.identity.androidPackageId}) -> Testing -> Internal testing -> Create new release\n`
-  );
+export function keyForm(p: Project, team: string) {
+  return `<h3>2. Connect App Store Connect</h3>
+    <p>Team <code>${escape(team)}</code></p>
+    <ol>
+      <li>Open <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Users and Access → Integrations → App Store Connect API</a>. Check that your personal account is selected here too.</li>
+      <li>Choose <strong>Team Keys</strong>. If you see <strong>Request Access</strong>, submit the request and wait for approval.</li>
+      <li>Use a team key whose private file you have. Otherwise click <strong>Generate API Key</strong> or <strong>+</strong>. Name it <code>${escape(p.identity.brandName)} CI</code>, select <strong>Admin</strong> and click <strong>Generate</strong>. This grants access to every app on the selected team.</li>
+      <li>Click <strong>Download API Key</strong> beside the new key. Apple offers this download once. Keep the original filename.</li>
+    </ol>
+    <label>Issuer ID<input name="issuer" required pattern="[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
+    <small>Copy the UUID above the list on the <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Team Keys page</a>. It is different from the 10-character Team ID.</small>
+    <label>Private key file (.p8)<input type="file" name="pem" accept=".p8" required></label>
+    <details><summary>Renamed the file?</summary><label>Key ID<input name="keyId" pattern="[A-Z0-9]{6,20}" title="Use 6 to 20 uppercase letters or digits" spellcheck="false"></label><small>Copy Key ID from the same key’s row. Leave blank for AuthKey_XXXXXXXXXX.p8.</small></details>
+    <p>This check reads the account holder and existing apps. You will review them before any changes.</p>
+    <button>Check team and app</button> <button name="changeTeam" value="yes" formnovalidate>Change team</button>`;
 }
 
-export async function stepAndroidKeystore(
-  repo: string,
-  identity: ParsedMobileIdentity
-): Promise<void> {
-  process.stdout.write('\n=== 2. Android Upload Keystore (Automated) ===\n');
-  const { snapshot } = readMobileReadinessSnapshot(repo);
-  const hasKeystore =
-    snapshot.mobileInternal.secrets.has('ANDROID_UPLOAD_STORE_B64') &&
-    snapshot.mobileInternal.variables.has('ANDROID_KEY_ALIAS');
-  if (
-    hasKeystore &&
-    !(await prompter.confirm(
-      'Android upload keystore secrets are already set in mobile-internal. Regenerate?',
-      false
-    ))
-  ) {
-    return;
-  }
-  const vault = signingVaultDir(identity.namespace);
-  const keystorePath = join(vault, 'android-upload.jks');
-  const alias = 'upload';
-  let password = '';
-  if (
-    existsSync(keystorePath) &&
-    (await prompter.confirm(
-      `Found existing keystore at ${keystorePath}. Reuse it?`,
-      true
-    ))
-  ) {
-    password = await prompter.readHidden('Enter existing keystore password: ');
-  }
-  if (password.length === 0) {
-    password = createUploadKeystore(identity, vault, keystorePath, alias);
-  }
-  const b64 = readFileSync(keystorePath).toString('base64');
-  ghClient.setEnvVar(repo, INTERNAL_ENV, 'ANDROID_KEY_ALIAS', alias);
-  ghClient.setEnvSecret(repo, INTERNAL_ENV, 'ANDROID_UPLOAD_STORE_B64', b64);
-  ghClient.setEnvSecret(repo, INTERNAL_ENV, 'ANDROID_STORE_PASSWORD', password);
-  ghClient.setEnvSecret(repo, INTERNAL_ENV, 'ANDROID_KEY_PASSWORD', password);
-  process.stdout.write(
-    `[OK] Uploaded Android keystore & credentials to GitHub ${INTERNAL_ENV}\n`
-  );
-  await maybeBuildBootstrapAab({ identity, keystorePath, alias, password });
-}
-
-async function ensureGcpReady(projectId: string): Promise<void> {
-  const adcCheck = runExec([
-    'gcloud',
-    'auth',
-    'application-default',
-    'print-access-token',
-  ]);
-  if (!adcCheck.ok) {
-    process.stdout.write(
-      'Google Cloud Application Default Credentials not active. Launching login...\n'
+async function upload(data: FormData, name: string) {
+  const file = data.get(name);
+  if (!file || typeof file === 'string' || !file.size || file.size > 262144)
+    throw new SetupError(
+      'Choose a nonempty key or certificate file under 256 KiB.'
     );
-    if (!runInteractive(['gcloud', 'auth', 'application-default', 'login'])) {
-      throw new Error('gcloud auth application-default login failed');
-    }
-  }
-  if (runExec(['gcloud', 'projects', 'describe', projectId]).ok) return;
-  const create = await prompter.confirm(
-    `GCP project "${projectId}" was not found (or not accessible). Create it now with gcloud?`,
-    true
-  );
-  if (!create) {
-    throw new Error(`Create or grant access to GCP project "${projectId}".`);
-  }
-  if (!runInteractive(['gcloud', 'projects', 'create', projectId])) {
-    throw new Error(`gcloud projects create ${projectId} failed`);
+  return { bytes: Buffer.from(await file.arrayBuffer()), name: file.name };
+}
+
+export async function inspectTeam(p: Project, data: FormData) {
+  const { team, issuer, file, keyId, bundle } = await keyInput(data);
+  try {
+    const apple = appleClient(keyId, issuer, file.bytes);
+    const owners = await apple.list(
+      'users?filter[roles]=ACCOUNT_HOLDER&fields[users]=username'
+    );
+    const owner = owners[0]?.attributes['username'];
+    if (typeof owner !== 'string' || !owner)
+      throw new SetupError(
+        'Apple did not return the account holder. Check your personal Team Key permissions under Users and Access.'
+      );
+    let evidence = '';
+    await confirmAppleTeam(apple, team, async (note) => {
+      evidence = note;
+      return true;
+    });
+    const matches = await apple.list(
+      'apps?filter[name]=' + encodeURIComponent(p.identity.brandName)
+    );
+    const existing = matches.find(
+      (row) => row.attributes['name'] === p.identity.brandName
+    )?.attributes['bundleId'];
+    if (existing && existing !== bundle)
+      throw new SetupError(
+        'An app with this name exists. Check its bundle ID in App Store Connect.'
+      );
+    return {
+      apple,
+      team,
+      issuer,
+      keyId,
+      bundle,
+      pem: file.bytes,
+      evidence,
+      owner,
+    };
+  } catch (error) {
+    if (error instanceof SetupError) throw error;
+    throw new SetupError(
+      'Could not verify this team. Check Team ID, signing certificate ownership, key permissions, issuer and .p8 in the personal account.'
+    );
   }
 }
 
-function applyPlayPublisherTofu(
-  identity: ParsedMobileIdentity,
-  gcpProjectId: string
-): string {
-  const ghTokenRes = runExec(['gh', 'auth', 'token']);
-  if (!ghTokenRes.ok || ghTokenRes.stdout.length === 0) {
-    throw new Error('Unable to read GitHub token from `gh auth token`.');
-  }
-  const statePath = join(
-    signingVaultDir(identity.namespace),
-    'play-publisher.tfstate'
+type Team = Awaited<ReturnType<typeof inspectTeam>>;
+export function review(t: Team) {
+  return (
+    '<h3>3. Confirm Apple team</h3><p>Account holder ' +
+    escape(t.owner) +
+    ' · ' +
+    escape(t.team) +
+    '</p><p>' +
+    escape(t.evidence) +
+    '</p>' +
+    '<p>Register <strong>' +
+    escape(t.bundle) +
+    '</strong> if missing and enable Associated Domains and In-App Purchase. Review <a href="https://developer.apple.com/account/resources/identifiers/list/bundleId" target="_blank">registered bundle IDs</a>.</p>' +
+    '<label><input type="checkbox" name="verified" required>I checked that this is my personal team and the bundle ID is correct.</label><button>Register or update this bundle ID</button><button name="changeTeam" value="yes" formnovalidate>Change team</button>'
   );
-  const tofuEnv = {
-    GITHUB_TOKEN: ghTokenRes.stdout,
-    TF_IN_AUTOMATION: '1',
-    TF_VAR_gcp_project_id: gcpProjectId,
-    TF_VAR_github_owner: identity.githubOwner,
-    TF_VAR_github_repo: identity.githubRepo,
-    TF_VAR_service_account_id: `${identity.namespace}-play-publisher`,
+}
+export async function register(p: Project, t: Team) {
+  return configureIdentifier(
+    t.apple,
+    t.bundle,
+    p.identity.brandName,
+    async () => true
+  );
+}
+
+export function recordForm(p: Project, t: Team) {
+  const bundle = escape(t.bundle);
+  return `<h3>4. Create the app record</h3>
+    <p>The bundle ID is registered. Apple still needs an app record before a build can be uploaded.</p>
+    <ol><li>Open <a target="_blank" href="https://appstoreconnect.apple.com/apps">Apps in App Store Connect</a> under your personal account. Choose <strong>+ → New App</strong>.</li>
+    <li>Select <strong>iOS</strong>, choose the primary language and enter these values.
+    <dl><dt>Name</dt><dd><code>${escape(p.identity.brandName)}</code></dd><dt>Bundle ID</dt><dd><code>${bundle}</code></dd><dt>SKU</dt><dd><code>${bundle}.ios</code></dd></dl></li>
+    <li>Click <strong>Create</strong> and return here. If creation is blocked, check <a target="_blank" href="https://appstoreconnect.apple.com/business">Business → Agreements</a> or <a target="_blank" href="https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/">Apple’s app record instructions</a>.</li></ol>
+    <button>Check for the new app</button>`;
+}
+
+export function releaseForm(p: Project, t: Team, appId: string) {
+  const saved = existsSync(backup(p, t.team) + '.p12');
+  return `<h3>Sign and distribute</h3>
+    <p>Found <a href="https://appstoreconnect.apple.com/apps/${encodeURIComponent(appId)}/testflight/ios" target="_blank">${escape(p.identity.brandName)} in TestFlight</a> · <code>${escape(t.bundle)}</code></p>
+    <h4>Signing certificate</h4>
+    <p>${saved ? 'This host has a signing backup for your team.' : 'For your first build, choose a new distribution certificate. The signing files stay in a private folder on this host.'} <a target="_blank" href="https://developer.apple.com/account/resources/certificates/list">Review Apple certificates</a>.</p>
+    <label>Signing method<select name="sign" required>
+    ${saved ? '<option value="reuse">Reuse the saved certificate</option>' : '<option value="" selected>Choose a signing method</option>'}
+    <option value="generate">Issue a new Apple Distribution certificate</option><option value="upload">Use an existing .p12 file</option></select></label>
+    <details><summary>Only for an existing .p12 file</summary>
+    <label>Certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label></details>
+    <h4>Internal testing</h4>
+    <label><input type="checkbox" name="invite">Invite me to test on my iPhone</label>
+    <details><summary>Tester · ${escape(t.owner) || 'Enter your email'} · Internal</summary>
+    <p>Use an email listed in <a target="_blank" href="https://appstoreconnect.apple.com/access/users">Users and Access</a>. A new group gets automatic distribution.</p>
+    <label>Tester email<input type="email" name="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]+" title="Enter a full email address listed in Users and Access" value="${escape(t.owner)}"></label>
+    <label>Internal group<input name="group" value="Internal" maxlength="64"></label></details>
+    <details><summary>What gets saved to GitHub?</summary><p>Replace ${spec.iosSecrets.join(', ')} and ${spec.iosVars.join(', ')} in mobile-internal, the production app prefix and the repository bundle ID.</p></details>`;
+}
+
+async function tester(t: Team, id: string, data: FormData) {
+  if (!data.has('invite')) return async () => '';
+  const email = field(data, 'email');
+  const name = field(data, 'group');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || name.length > 64)
+    throw new SetupError(
+      'Enter the internal group and an existing App Store Connect user email.'
+    );
+  const groups = await t.apple.list(
+    'apps/' + encodeURIComponent(id) + '/betaGroups?limit=200'
+  );
+  const existing = groups.find((g) => g.attributes['name'] === name);
+  if (existing && existing.attributes['isInternalGroup'] !== true)
+    throw new SetupError(
+      'This name belongs to an external testing group. Choose an internal group.'
+    );
+  const invite = await prepareTester(t.apple, email);
+  return async () => {
+    const group =
+      existing ??
+      (await t.apple.create(
+        'betaGroups',
+        { name, isInternalGroup: true, hasAccessToAllBuilds: true },
+        { app: { data: { type: 'apps', id } } }
+      ));
+    return invite(group, async () => true);
   };
-  const initOk = runInteractive(
-    ['tofu', `-chdir=${PLAY_TOFU_DIR}`, 'init', '-lockfile=readonly'],
-    { env: tofuEnv }
-  );
-  const applyOk =
-    initOk &&
-    runInteractive(
-      ['tofu', `-chdir=${PLAY_TOFU_DIR}`, 'apply', `-state=${statePath}`],
-      { env: tofuEnv }
-    );
-  if (!applyOk) throw new Error('OpenTofu play-publisher init/apply failed');
-  const saOut = runExec(
-    [
-      'tofu',
-      `-chdir=${PLAY_TOFU_DIR}`,
-      'output',
-      `-state=${statePath}`,
-      '-raw',
-      'play_publisher_service_account',
-    ],
-    { env: tofuEnv }
-  );
-  return saOut.stdout;
 }
 
-export async function stepGcpPlayPublisherIaC(
-  repo: string,
-  identity: ParsedMobileIdentity
-): Promise<void> {
-  process.stdout.write(
-    '\n=== 3. Google Play Publisher GCP WIF (OpenTofu IaC) ===\n'
-  );
-  const { snapshot } = readMobileReadinessSnapshot(repo);
-  const alreadySet =
-    snapshot.mobileInternal.variables.has('PLAY_WORKLOAD_IDENTITY_PROVIDER') &&
-    snapshot.mobileInternal.variables.has('PLAY_PUBLISHER_SERVICE_ACCOUNT');
-  if (
-    alreadySet &&
-    !(await prompter.confirm(
-      'Play Publisher WIF variables are already set in mobile-internal. Re-apply OpenTofu?',
-      false
-    ))
-  ) {
-    return;
+export async function release(
+  p: Project,
+  t: Team,
+  prefix: string,
+  data: FormData
+) {
+  if ((await p.variable('PRODUCT_IDENTITY_JSON')) !== p.raw)
+    throw new SetupError('Repository identity changed. Restart to review it.');
+  const app = await findApp(t.apple, t.bundle);
+  if (!app)
+    throw new SetupError(
+      'Create the iOS app with the indicated bundle ID, then submit again.'
+    );
+  const invite = await tester(t, app.id, data);
+  const cert = await prepareSigning(p, t, data);
+  const invitation = await invite();
+  await p.secrets({ ...cert, ASC_KEY_P8_B64: t.pem.toString('base64') });
+  for (const [name, value] of Object.entries({
+    APPLE_TEAM_ID: t.team,
+    ASC_KEY_ID: t.keyId,
+    ASC_ISSUER_ID: t.issuer,
+  }))
+    await p.save(name, value, internal);
+  await p.save('APPLE_APP_ID_PREFIX', prefix, spec.envs.webProduction);
+  if (p.identity.appleBundleId !== t.bundle) {
+    if ((await p.variable('PRODUCT_IDENTITY_JSON')) !== p.raw)
+      throw new SetupError(
+        'Repository identity changed. Check saved signing settings before restarting.'
+      );
+    await p.save(
+      'PRODUCT_IDENTITY_JSON',
+      updateIdentityAppleBundleId(p.raw, t.bundle)
+    );
   }
-  process.stdout.write(
-    'Google Cloud Console (create or view your dedicated project):\n' +
-      '  Create project: https://console.cloud.google.com/projectcreate\n' +
-      '  All projects:   https://console.cloud.google.com/cloud-resource-manager\n\n'
+  return (
+    '<p>Signing configuration verified. ' +
+    escape(invitation) +
+    '</p><p><a href="https://appstoreconnect.apple.com/apps/' +
+    encodeURIComponent(app.id) +
+    '/testflight/ios">Open TestFlight builds</a></p>'
   );
-  const gcpProjectId = await prompter.validated(
-    `Enter dedicated GCP project ID for ${identity.brandName} (do NOT reuse any other app's project)`,
-    MOBILE_VALIDATORS.gcpProjectId,
-    `${identity.namespace}-mobile-play`
+}
+
+async function keyInput(data: FormData) {
+  const team = field(data, 'team');
+  const issuer = field(data, 'issuer');
+  const file = await upload(data, 'pem');
+  const keyId =
+    field(data, 'keyId') ||
+    file.name.match(/^AuthKey_([A-Z0-9]+)\.p8$/)?.[1] ||
+    '';
+  const bundle = field(data, 'bundle');
+  const problem =
+    validate.appleTeamId(team) ??
+    validate.appleBundleId(bundle) ??
+    validate.ascIssuerId(issuer);
+  if (problem) throw new SetupError(problem);
+  if (validate.ascKeyId(keyId))
+    throw new SetupError(
+      'Open “Renamed the file?” and copy Key ID from your team key row. Select the .p8 file again.'
+    );
+  return { team, issuer, file, keyId, bundle };
+}
+
+async function prepareSigning(p: Project, t: Team, data: FormData) {
+  const source = field(data, 'sign');
+  if (source === 'generate') await protect(p, internal, data.has('protect'));
+  const cert = await signing(
+    p,
+    t.apple,
+    t.team,
+    source === 'generate' || source === 'reuse'
+      ? source
+      : {
+          bytes: (await upload(data, 'cert')).bytes,
+          password: String(data.get('password') ?? ''),
+        }
   );
-  await ensureGcpReady(gcpProjectId);
-  const serviceAccount = applyPlayPublisherTofu(identity, gcpProjectId);
-  process.stdout.write(
-    '\n[MANUAL STEP — Google Play Console]\n' +
-      '  Play Console:    https://play.google.com/console\n' +
-      '  1. Left menu  -> Users and permissions -> Invite new users\n' +
-      `  2. Email:        ${serviceAccount}\n` +
-      `  3. App access -> ${identity.androidPackageId} -> Release to testing tracks -> Invite user\n` +
-      '  4. Testing    -> Internal testing -> upload your first signed .aab manually once\n'
-  );
+  if (source !== 'generate') await protect(p, internal, data.has('protect'));
+  return cert;
 }

@@ -3,40 +3,9 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 . "$(dirname "${BASH_SOURCE[0]}")/install.sh"
 
-"$WORKSPACE_PATH/libs/tools-harness-ts/workspace/setup.sh"
-workspace_activate_tools
-
-failed=()
-
-if gh auth status >/dev/null 2>&1; then
-  echo "==> GitHub: signed in"
-else
-  echo "==> GitHub: signing in"
-  gh auth login --hostname github.com --git-protocol https --web || failed+=(GitHub)
-fi
-
-turbo_config="${XDG_CONFIG_HOME:-$HOME/.config}/turborepo/config.json"
-if [ -f "$turbo_config" ] && grep -q '"token"' "$turbo_config"; then
-  echo "==> Turborepo remote cache: signed in"
-elif [ -n "${TURBO_TOKEN:-}" ]; then
-  TURBO_CONFIG_PATH="$turbo_config" bun -e '
-    const fs = require("node:fs");
-    const path = require("node:path");
-    const file = process.env.TURBO_CONFIG_PATH;
-    const token = process.env.TURBO_TOKEN;
-    if (!token) process.exit(1);
-    const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ ...config, token }, null, 2) + "\n", { mode: 0o600 });
-  ' </dev/null
-  echo "==> Turborepo remote cache: signed in"
-else
-  echo "==> Turborepo remote cache: optional (run 'turbo login' or export TURBO_TOKEN to enable)"
-fi
-
-if [ "${#failed[@]}" -gt 0 ]; then
-  printf '!!! bootstrap incomplete; failed step: %s\n' "${failed[*]}" >&2
-  echo '!!! resolve the error above and run ./libs/tools-harness-ts/workspace/bootstrap.sh in a terminal' >&2
+if ! "$WORKSPACE_PATH/libs/tools-harness-ts/workspace/setup.sh" </dev/null >/dev/null 2>&1; then
+  echo "Workspace setup failed. Run mise run setup for diagnostics." >&2
   exit 1
 fi
-echo "==> bootstrap complete; use Localhost to run the app and Storybook"
+workspace_activate_tools
+exec bun "$WORKSPACE_PATH/libs/secrets-server-ts/scripts/workspace-auth.ts" --apply

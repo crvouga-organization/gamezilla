@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.paths.json",
   "include": [
+    "tools.ts",
     "pkgs/ts-reset-shared-ts/src/index.ts",
     "apps/product-api-ts/src/**/*.ts",
     "apps/product-api-ts/src/**/*.d.ts",
