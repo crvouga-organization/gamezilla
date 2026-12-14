@@ -1,103 +1,76 @@
 #!/usr/bin/env bun
-
-// @io-wall-ok process platform
-
-import {
-  cancel,
-  intro,
-  isCancel,
-  multiselect,
-  note,
-  outro,
-  spinner,
-} from '@clack/prompts';
-import {
-  bootSimIfNeeded,
-  openSimulatorApp,
-  resolveProjectSim,
-} from './sim-runtime';
-import type { SimSpecId } from './sim-spec';
+import { realpathSync } from 'node:fs';
+import { join } from 'node:path';
+import { registerDevSimulator } from '@pkgs/dev-owner-server-ts/dev-owner-resources';
+// @io-wall-ok process platform filesystem
+import { command } from '@pkgs/os-server-ts/setup-command';
+import { escape, SetupError, serveSetup } from '@pkgs/os-server-ts/setup-web';
 import { SIM_SPEC } from './sim-spec';
-import { findDeviceByName } from './simctl';
+import { readDeviceList } from './simctl';
 
-const LOG_PREFIX = '[sims:open]';
-
-function simDisplayTitle(id: SimSpecId): string {
-  if (id === 'iphone') return 'iPhone';
-  if (id === 'ipad') return 'iPad';
-  return id;
-}
-
-function deviceHint(name: string): { hint: string; disabled: boolean } {
-  const device = findDeviceByName(name);
-  if (device === undefined) {
-    return {
-      hint: 'missing — run bun run sims:setup',
-      disabled: true,
-    };
-  }
-  return { hint: device.state, disabled: false };
-}
-
-async function main(): Promise<void> {
-  if (process.platform !== 'darwin') {
-    process.stderr.write(
-      `${LOG_PREFIX} iOS Simulator open requires macOS with Xcode.\n`
-    );
-    process.exit(1);
-  }
-
-  intro('Open project simulators');
-
-  const options = SIM_SPEC.map((entry) => {
-    const { hint, disabled } = deviceHint(entry.name);
-    return {
-      value: entry.id,
-      label: `${simDisplayTitle(entry.id)}  ${entry.name}`,
-      hint,
-      disabled,
-    };
+export async function openDevices(ids: string[]) {
+  const specs = SIM_SPEC.filter((spec) => ids.includes(spec.id));
+  if (!specs.length || specs.length !== ids.length)
+    throw new SetupError('Select one or more listed simulators.');
+  if (process.platform !== 'darwin')
+    throw new SetupError('Start this command on a Mac with Xcode installed.');
+  const raw = await command(
+    ['xcrun', 'simctl', 'list', 'devices', 'available', '--json'],
+    { failure: 'Install Xcode and select its developer directory.' }
+  );
+  const devices = readDeviceList(JSON.parse(raw));
+  const selected = specs.map((spec) => {
+    const device = Object.values(devices)
+      .flat()
+      .find((row) => row.name === spec.name);
+    if (!device || !/^[a-f0-9-]{36}$/i.test(device.udid))
+      throw new SetupError(
+        'Create ' + spec.name + ' in Xcode Devices and Simulators first.'
+      );
+    return device;
   });
-
-  const selectable = options.filter((row) => !row.disabled);
-  if (selectable.length === 0) {
-    note(
-      'No project simulators found.\nRun `bun run sims:setup` first, then try again.',
-      'Missing simulators'
+  for (const device of selected) {
+    if (device.state === 'Booted') continue;
+    registerDevSimulator(
+      realpathSync(join(import.meta.dirname, '../../..')),
+      device.udid
     );
-    process.exit(1);
-  }
-
-  const selected = await multiselect({
-    message: 'Which simulators should open?',
-    options,
-    required: true,
-  });
-
-  if (isCancel(selected)) {
-    cancel('Cancelled.');
-    process.exit(0);
-  }
-
-  const ids = selected;
-  const boot = spinner();
-  boot.start(`Opening ${String(ids.length)} simulator(s)…`);
-
-  for (const id of ids) {
-    const { udid, name } = resolveProjectSim(id);
-    bootSimIfNeeded(udid, name, (message) => {
-      boot.message(message);
+    await command(['xcrun', 'simctl', 'boot', device.udid], {
+      failure:
+        'Could not boot ' + device.name + '. Check the installed iOS runtime.',
     });
   }
-
-  openSimulatorApp();
-  boot.stop(`Opened ${ids.map(simDisplayTitle).join(', ')}`);
-
-  outro('Simulator.app is ready.');
+  await command(['open', '-a', 'Simulator'], {
+    failure: 'Check the Mac has a desktop session with Simulator installed.',
+  });
+  return selected.map((row) => row.name).join(', ');
 }
 
-main().catch((err: unknown) => {
-  const message = err instanceof Error ? err.message : String(err);
-  process.stderr.write(`${LOG_PREFIX} ${message}\n`);
-  process.exit(1);
-});
+if (import.meta.main) {
+  const args = process.argv.slice(2).filter((arg) => arg !== '--');
+  if (args.length) await openDevices(args);
+  else
+    await serveSetup({
+      title: 'Open iOS simulators',
+      view: () =>
+        '<p>Open on the Mac running this command.</p>' +
+        SIM_SPEC.map(
+          (s) =>
+            '<label><input type="checkbox" name="device" value="' +
+            s.id +
+            '">' +
+            escape(s.name) +
+            '</label>'
+        ).join('') +
+        '<button>Open selected simulators</button>',
+      async submit(data) {
+        return {
+          done: true,
+          html:
+            '<p>Opened ' +
+            escape(await openDevices(data.getAll('device').map(String))) +
+            '</p>',
+        };
+      },
+    });
+}

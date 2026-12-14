@@ -1,178 +1,199 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 import {
-  evaluateMobileReadiness,
-  formatReadinessReport,
-  MOBILE_RELEASE_SPEC,
-  MOBILE_VALIDATORS,
-  type ParsedMobileIdentity,
-  parseMobileIdentityJson,
+  escape,
+  field,
+  type Page,
+  SetupError,
+  serveSetup,
+} from '@pkgs/os-server-ts/setup-web';
+import { findApp } from './mobile-release-asc-check';
+import {
+  MOBILE_RELEASE_SPEC as spec,
+  MOBILE_VALIDATORS as validate,
 } from './mobile-release-config';
+import { android, androidForm } from './mobile-setup/android';
 import {
-  ghClient,
-  line,
-  prompter,
-  runExec,
-  runInteractive,
-} from './mobile-release-setup-io';
+  dispatch,
+  internal,
+  type Project,
+  project,
+  protect,
+} from './mobile-setup/github';
 import {
-  stepAndroidKeystore,
-  stepGcpPlayPublisherIaC,
-} from './mobile-release-setup-steps';
-import {
-  readMobileReadinessSnapshot,
-  readRawProductIdentity,
-  resolveGitHubRepo,
-} from './mobile-release-status';
-import { stepAppleTestFlight } from './mobile-release-testflight';
+  inspectTeam,
+  iosForm,
+  register,
+  release,
+  releaseForm,
+  review,
+} from './mobile-setup/ios';
 
-type SetupScope = {
-  readonly ios: boolean;
-  readonly android: boolean;
-  readonly links: boolean;
-};
+const scopes = ['ios', 'android', 'links'];
+const save =
+  '<label><input type="checkbox" name="protect">Create missing main-only mobile environments</label><label><input type="checkbox" name="save" required>Apply these changes, including replacing the indicated GitHub settings</label><button>Apply configuration</button>';
+const build =
+  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><label><input type="checkbox" name="both">Allow Play internal distribution too if main does not support iOS-only builds</label>';
+const install =
+  '<p>After processing, check <a href="https://appstoreconnect.apple.com/apps">Apps → TestFlight → Internal Testing</a>. Enable automatic distribution or add the build. Invite your account, then accept the invitation in <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a> and tap Install.</p>';
 
-function parseScope(argv: readonly string[]): SetupScope {
-  const flags = new Set(argv);
-  for (const flag of flags) {
-    if (!['--ios', '--android', '--links'].includes(flag))
-      throw new Error(
-        'Unknown option ' + flag + '. Run bun run mobile:setup --help.'
-      );
+async function complete(
+  p: Project,
+  html: string,
+  data: FormData
+): Promise<Page> {
+  let failed = false;
+  if (data.has('build')) {
+    try {
+      await dispatch(p, data.has('both'));
+      html += '<p>Build requested.</p>';
+    } catch {
+      failed = true;
+      html +=
+        '<p>Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.</p>';
+    }
   }
-  const explicit =
-    flags.has('--ios') || flags.has('--android') || flags.has('--links');
-  if (!explicit) return { ios: true, android: true, links: true };
   return {
-    ios: flags.has('--ios'),
-    android: flags.has('--android'),
-    links: flags.has('--links'),
+    done: true,
+    failed,
+    html:
+      html +
+      '<a href="https://github.com/' +
+      escape(p.repo) +
+      '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
+      install,
   };
 }
 
-async function stepIdentityAndEnvironments(
-  repo: string
-): Promise<ParsedMobileIdentity> {
-  process.stdout.write('\n=== 1. Product Identity & GitHub Environments ===\n');
-  const raw = readRawProductIdentity(repo);
-  if (raw === null) {
-    throw new Error(
-      'PRODUCT_IDENTITY_JSON repo variable is missing. Configure product identity first.'
-    );
-  }
-  const identity = parseMobileIdentityJson(raw);
-  process.stdout.write(
-    `[OK] Android Package ID: ${identity.androidPackageId}\n`
-  );
-  for (const envName of [
-    MOBILE_RELEASE_SPEC.envs.internal,
-    MOBILE_RELEASE_SPEC.envs.production,
-  ]) {
-    ghClient.ensureMainOnlyEnv(repo, envName);
-    process.stdout.write(
-      `[OK] GitHub environment "${envName}" locked to main branch\n`
-    );
-  }
-  process.stdout.write(
-    `     Environments: https://github.com/${repo}/settings/environments\n`
-  );
-  return identity;
-}
-
-async function stepDeepLinks(repo: string): Promise<void> {
-  process.stdout.write('\n=== 5. Universal Links / App Links (Optional) ===\n');
-  const { snapshot } = readMobileReadinessSnapshot(repo);
-  if (snapshot.production.variables.has('PLAY_APP_SIGNING_CERTIFICATES')) {
-    process.stdout.write(
-      '[OK] PLAY_APP_SIGNING_CERTIFICATES is already set.\n'
-    );
-    return;
-  }
-  process.stdout.write(
-    'Find your Play App Signing SHA-256 fingerprint in Google Play Console:\n' +
-      '  https://play.google.com/console\n' +
-      '  (Select app -> Test and release / Setup -> App integrity -> App signing)\n'
-  );
-  const setPlayFp = await prompter.confirm(
-    'Set PLAY_APP_SIGNING_CERTIFICATES now?',
-    false
-  );
-  if (!setPlayFp) return;
-  const fp = await prompter.validated(
-    'SHA-256 certificate fingerprint(s) (comma-separated if multiple)',
-    MOBILE_VALIDATORS.sha256Fingerprint
-  );
-  ghClient.setEnvVar(
-    repo,
-    MOBILE_RELEASE_SPEC.envs.webProduction,
-    'PLAY_APP_SIGNING_CERTIFICATES',
-    fp
-  );
-  process.stdout.write(
-    `[OK] Set PLAY_APP_SIGNING_CERTIFICATES in ${MOBILE_RELEASE_SPEC.envs.webProduction}\n`
-  );
-}
-
-function ensureGitHubLogin() {
-  if (!Bun.which('gh'))
-    throw new Error('Install GitHub CLI from https://cli.github.com/');
+async function existing(p: Project, data: FormData) {
+  await protect(p, internal, false);
+  const team = field(data, 'team');
   if (
-    !runExec(['gh', 'auth', 'status', '--active', '--hostname', 'github.com'])
-      .ok &&
-    !runInteractive([
-      'gh',
-      'auth',
-      'login',
-      '--hostname',
-      'github.com',
-      '--web',
-    ])
+    validate.appleTeamId(team) ||
+    (await p.variable('APPLE_TEAM_ID', internal)) !== team ||
+    validate.appleBundleId(p.identity.appleBundleId)
   )
-    throw new Error('GitHub sign-in failed.');
+    throw new SetupError(
+      'Check team and bundle ID. Restart with iOS setup for missing credentials.'
+    );
+  const names = await p.secretNames();
+  if (!spec.iosSecrets.every((name) => names.includes(name)))
+    throw new SetupError('Run iOS setup to save the missing signing secrets.');
+  for (const name of spec.iosVars)
+    if (!(await p.variable(name, internal)))
+      throw new SetupError('Missing ' + name);
+  return complete(p, '<p>Saved signing settings found.</p>', data);
 }
 
-async function main(): Promise<void> {
-  if (process.argv.includes('--help')) {
-    line(
-      'bun run mobile:setup --ios   Configure TestFlight and optionally start a main build.\nRequires Bun, gh, OpenSSL and Apple Developer access. Use --android or --links for other platforms. With no flags, configure all platforms.'
-    );
-    return;
-  }
-  if (!process.stdin.isTTY) {
-    throw new Error('mobile:setup must be run in an interactive terminal.');
-  }
-  const scope = parseScope(process.argv.slice(2));
-  ensureGitHubLogin();
-  const repo = resolveGitHubRepo();
-  process.stdout.write(`Mobile Release Setup Wizard (${repo})\n`);
-  if (scope.android) {
-    const identity = await stepIdentityAndEnvironments(repo);
-    await stepAndroidKeystore(repo, identity);
-    await stepGcpPlayPublisherIaC(repo, identity);
-  }
-  if (scope.ios) {
-    await stepAppleTestFlight(repo);
-    if (!scope.android && !scope.links) return;
-  }
-  if (scope.links) {
-    await stepDeepLinks(repo);
-  }
-  process.stdout.write('\n=== Final Readiness Summary ===\n');
-  const finalState = readMobileReadinessSnapshot(repo);
-  const report = evaluateMobileReadiness(finalState.snapshot);
-  process.stdout.write(`${formatReadinessReport(report)}\n\n`);
-  process.stdout.write(
-    `GitHub Environments: https://github.com/${repo}/settings/environments\n` +
-      `Mobile Workflow:     https://github.com/${repo}/actions/workflows/mobile.yml\n`
+function connection(allowed: string[]) {
+  const labels: Record<string, string> = {
+    ios: 'Set up TestFlight',
+    reuse: 'Use saved TestFlight credentials',
+    android: 'Android and Google Play',
+    links: 'App links',
+  };
+  const choices = allowed.includes('ios') ? [...allowed, 'reuse'] : allowed;
+  return (
+    '<label>Operation<select name="scope">' +
+    choices
+      .map((s) => '<option value="' + s + '">' + labels[s] + '</option>')
+      .join('') +
+    '</select></label>' +
+    '<p>Use the host GitHub CLI account or a temporary <a href="https://github.com/settings/tokens" target="_blank">GitHub token</a> with repository, environment and Actions access.</p><label>Optional GitHub token<input name="github" type="password"></label><button>Check repository</button>'
   );
-  if (report.iosReady || report.androidReady) {
+}
+
+function settings(p: Project, scope: string) {
+  const heading =
+    '<p>' +
+    escape(p.identity.brandName) +
+    ' · <a target="_blank" href="https://github.com/' +
+    escape(p.repo) +
+    '/settings/environments">' +
+    escape(p.repo) +
+    '</a></p>';
+  if (scope === 'ios') return heading + iosForm(p);
+  if (scope === 'reuse')
+    return (
+      heading +
+      '<label>Personal <a target="_blank" href="https://developer.apple.com/account/">Team ID</a><input name="team" required></label>' +
+      build +
+      '<button>Verify settings and continue</button>'
+    );
+  if (scope === 'android') return heading + androidForm(p) + save;
+  return (
+    heading +
+    '<p>In <a href="https://play.google.com/console" target="_blank">Play Console → App integrity</a> find the app signing SHA-256 fingerprints.</p><label>Comma-separated fingerprints<input name="fingerprint" required></label><p>Update PLAY_APP_SIGNING_CERTIFICATES in production.</p>' +
+    save
+  );
+}
+
+async function fingerprints(p: Project, data: FormData) {
+  const fp = field(data, 'fingerprint');
+  if (validate.sha256Fingerprint(fp))
+    throw new SetupError(
+      'Expected 32 colon-separated hex bytes per fingerprint.'
+    );
+  await p.save('PLAY_APP_SIGNING_CERTIFICATES', fp, spec.envs.webProduction);
+  return { done: true, html: '<p>Production app links updated.</p>' };
+}
+
+export function mobileSetup(allowed: string[], connect = project) {
+  let current: Project | undefined;
+  let scope = '';
+  let team: Awaited<ReturnType<typeof inspectTeam>> | undefined;
+  let prefix = '';
+  let id = '';
+  function view() {
+    if (!current) return connection(allowed);
+    if (!team) return settings(current, scope);
+    if (!prefix) return review(team);
+    return releaseForm(current, team, id) + build + save;
+  }
+  async function setupTeam(p: Project, data: FormData) {
+    if (!team) {
+      team = await inspectTeam(p, data);
+      return { html: '' };
+    }
+    if (!prefix) {
+      if (!data.has('verified'))
+        throw new SetupError('Verify the account before registration.');
+      const registered = await register(p, team);
+      id = (await findApp(team.apple, team.bundle))?.id ?? '';
+      prefix = registered;
+      return { html: '' };
+    }
+    if (!data.has('save')) throw new SetupError('Confirm the GitHub changes.');
+    return complete(p, await release(p, team, prefix, data), data);
+  }
+  async function submit(data: FormData): Promise<Page> {
+    if (!current) {
+      scope = field(data, 'scope');
+      if (!allowed.includes(scope === 'reuse' ? 'ios' : scope))
+        throw new SetupError('Select an available operation.');
+      current = await connect(field(data, 'github'));
+      return { html: '' };
+    }
+    const p = current;
+    if (scope === 'reuse') return existing(p, data);
+    if (scope === 'ios') return setupTeam(p, data);
+    if (!data.has('save')) throw new SetupError('Confirm the GitHub changes.');
+    return scope === 'android' ? android(p, data) : fingerprints(p, data);
+  }
+  return { title: 'Mobile release', view, submit };
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2).filter((a) => a !== '--');
+  if (args.includes('--help'))
     process.stdout.write(
-      'Next step: merge PR into main (or run `gh workflow run mobile.yml --ref main`) to deploy to internal testing.\n'
+      'bun run mobile:setup [--ios | --android | --links]\n'
+    );
+  else {
+    if (args.some((a) => !scopes.some((s) => a === '--' + s)))
+      throw new SetupError('Use --ios, --android or --links.');
+    await serveSetup(
+      mobileSetup(args.length ? args.map((a) => a.slice(2)) : scopes)
     );
   }
 }
-
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});

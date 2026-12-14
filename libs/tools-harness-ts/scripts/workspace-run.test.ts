@@ -438,7 +438,7 @@ test('bootstrap configures the cache without preparing product branding', () => 
     XDG_CONFIG_HOME: join(dir, 'config'),
   });
   expect(result.status, result.stderr).toBe(0);
-  expect(result.calls.join(' ')).toContain('bun -e');
+  expect(result.calls.join(' ')).toContain('workspace-auth.ts');
   expect(result.calls.join(' ')).not.toContain('identity:configure');
 });
 

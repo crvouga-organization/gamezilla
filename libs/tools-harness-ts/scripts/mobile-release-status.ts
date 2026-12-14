@@ -40,7 +40,7 @@ export function resolveGitHubRepo(): string {
   ]);
   if (!res.ok || res.stdout.length === 0) {
     throw new Error(
-      'Unable to determine GitHub repository. Run `gh auth login` first.'
+      'Unable to determine GitHub repository. Use bun run workspace:auth or supply GH_TOKEN.'
     );
   }
   return res.stdout;

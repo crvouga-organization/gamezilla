@@ -1,5 +1,5 @@
 // @io-wall-ok network clock timers
-import { createPrivateKey, sign } from 'node:crypto';
+import { createPrivateKey, sign, X509Certificate } from 'node:crypto';
 
 type Resource = {
   readonly id: string;
@@ -83,6 +83,7 @@ export function appleClient(
         `Apple ${path.split('?')[0]} returned HTTP ${response.status}. ${hint}`
       );
     }
+    if (response.status === 204) return;
     const body: unknown = await response.json();
     if (!body || typeof body !== 'object' || !('data' in body))
       throw new Error('Invalid Apple response');
@@ -95,6 +96,14 @@ export function appleClient(
         throw new Error('Expected an Apple resource list');
       return rows.map(resource);
     },
+    async addTester(groupId: string, testerId: string) {
+      await call(
+        'betaGroups/' +
+          encodeURIComponent(groupId) +
+          '/relationships/betaTesters',
+        [{ type: 'betaTesters', id: testerId }]
+      );
+    },
     async create(type: string, attributes: object, relationships?: object) {
       return resource(await call(type, { type, attributes, relationships }));
     },
@@ -102,6 +111,38 @@ export function appleClient(
 }
 
 export type AppleClient = ReturnType<typeof appleClient>;
+
+export async function confirmAppleTeam(
+  apple: AppleClient,
+  teamId: string,
+  approve: (question: string) => Promise<boolean>
+) {
+  const [certificate] = await apple.list('certificates?limit=1');
+  if (certificate) {
+    const content = certificate.attributes['certificateContent'];
+    if (typeof content !== 'string')
+      throw new Error('Apple did not return certificate content.');
+    const cert = new X509Certificate(Buffer.from(content, 'base64'));
+    if (cert.subject.match(/^OU=([A-Z0-9]{10})$/m)?.[1] !== teamId)
+      throw new Error(
+        'API key certificate does not match the selected Team ID. Check the team in both Apple portals.'
+      );
+  }
+  const apps = await apple.list('apps?limit=5&fields[apps]=bundleId');
+  const sample = apps.map((app) => app.attributes['bundleId']).join(', ');
+  const evidence = certificate
+    ? 'Certificate matches Team ID ' + teamId + '.'
+    : 'No certificate yet. Cannot independently verify Team ID ' + teamId + '.';
+  if (
+    !(await approve(
+      evidence +
+        ' ' +
+        (sample ? 'Visible apps include ' + sample + '.' : 'No apps visible.') +
+        ' Confirm the key belongs to the intended team?'
+    ))
+  )
+    throw new Error('Stopped before making Apple changes.');
+}
 
 export async function findApp(apple: AppleClient, bundleId: string) {
   const apps = await apple.list(
@@ -118,7 +159,7 @@ export async function configureIdentifier(
   apple: AppleClient,
   bundleId: string,
   name: string,
-  confirm: (question: string) => Promise<boolean>
+  approve: (question: string) => Promise<boolean>
 ) {
   const ids = await apple.list(
     'bundleIds?filter[identifier]=' + encodeURIComponent(bundleId)
@@ -128,7 +169,7 @@ export async function configureIdentifier(
   );
   if (!identifier) {
     if (
-      !(await confirm(`Register ${bundleId} for ${name} on this Apple team?`))
+      !(await approve(`Register ${bundleId} for ${name} on this Apple team?`))
     ) {
       throw new Error(
         'Register the identifier at https://developer.apple.com/account/resources/identifiers/list and rerun.'
@@ -153,7 +194,7 @@ export async function configureIdentifier(
   );
   if (
     missing.length &&
-    !(await confirm(
+    !(await approve(
       'Enable ' + missing.join(' and ') + ' on ' + bundleId + '?'
     ))
   ) {

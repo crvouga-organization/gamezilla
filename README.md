@@ -4,12 +4,9 @@
 > rights reserved. See [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
 > [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
 
-Executable product specifications live in `specs/`. Commands live in `package.json`, `turbo.json`, and `mise.toml`.
 
-```sh
-bun install
-bun dev
-bun verify
-```
+Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-For guided TestFlight setup, run `bun run mobile:setup --ios`.
+Open the private link from `bun run mobile:setup --ios`.
+For remote use, forward the same loopback port over SSH
+(`ssh -L 8765:127.0.0.1:8765 host`) and set `SETUP_PORT=8765`.

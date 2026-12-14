@@ -7,14 +7,14 @@ export type TurboTask = {
 export type TurboTasks = Readonly<Record<string, TurboTask>>;
 
 export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
-  'mobile:setup':
-    'interactive terminal setup wizard for TestFlight and Play Internal Testing',
+  'mobile:setup': 'ephemeral mobile release web form',
+  'workspace:auth': 'workspace access web form or environment-based setup',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',
-  psql: 'an interactive SQL prompt',
-  'secrets:seed': 'reads each secret from the terminal, or from a pipe',
-  'secrets:turbo-token': 'ends in `turbo login`, which needs the terminal',
-  'sims:open': 'an interactive simulator picker',
+  psql: 'local SQL web form or direct query',
+  'secrets:seed': 'private web form or explicit stdin',
+  'secrets:turbo-token': 'remote cache web form or direct rotation',
+  'sims:open': 'simulator web form or explicit device ids',
 };
 
 export const TURBO_ENTRY_PROGRAMS = [
