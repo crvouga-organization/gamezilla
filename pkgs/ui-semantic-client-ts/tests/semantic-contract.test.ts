@@ -234,3 +234,22 @@ test('the task owns the accelerator, repeat behavior and accessible description'
   expect(operationKeys('constructor')).toBeUndefined();
   expect(operationKeys(undefined)).toBeUndefined();
 });
+
+test('entry activation excludes ambiguous navigation and missing handlers', () => {
+  type Row = Parameters<typeof Entry>[0];
+  type Named = { title: string };
+  type Visit = Named & { behavior: 'visit'; href: string };
+  type Open = Named & { behavior: 'open' };
+  const checks: [
+    Rejected<Visit & { run: () => void }, Row>,
+    Rejected<Named & { behavior: 'visit' }, Row>,
+    Rejected<
+      Named & { behavior: 'read'; navigate: (href: string) => void },
+      Row
+    >,
+    Rejected<Open & { run: undefined }, Row>,
+    Rejected<Open & { run: () => void; whenAvailable: () => void }, Row>,
+    Rejected<Named & { behavior: 'disclose'; run: () => void }, Row>,
+  ] = [true, true, true, true, true, true];
+  expect(checks.every(Boolean)).toBe(true);
+});

@@ -259,3 +259,36 @@ test('storybook integration: notebook suggestions keep focus and the keyboard ca
   await expect(editor).not.toBeFocused();
   await expect(editor).toHaveValue('sel');
 });
+
+for (const [width, height, theme] of [
+  [320, 640, 'light'],
+  [844, 390, 'dark'],
+  [1440, 900, 'light'],
+] as const) {
+  test(`storybook integration: settings destinations and preference controls at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      `/iframe.html?id=screens-settings-index--default&viewMode=story&globals=theme:${theme}`
+    );
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true'
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const account = page.getByRole('link', { name: /^Account\b/ });
+    await expect(account).toHaveAttribute('href', '/more/account');
+    await account.focus();
+    await expect(account).toBeFocused();
+    await settleMotion(page);
+    await expectUsableGeometry(page);
+    const toggle = page.getByRole('switch', { name: 'Work offline' });
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.click({ trial: true });
+    await toggle.focus();
+    await expect(toggle).toBeFocused();
+    await settleMotion(page);
+    await expectUsableGeometry(page);
+  });
+}

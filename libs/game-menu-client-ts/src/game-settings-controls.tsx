@@ -1,8 +1,10 @@
-import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Entry,
+  PreferenceToggle,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, untrack } from 'solid-js';
@@ -22,18 +24,12 @@ type RowProps<Preference extends GamePreference> = {
 function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
   const [value, setValue] = untrack(() => usePreferenceState(props.preference));
   return (
-    <Entry
-      behavior="read"
+    <PreferenceToggle
       title={props.preference.title()}
       description={props.preference.caption?.()}
-      control={
-        <Setting
-          value={value() === true}
-          change={setValue}
-          accessibleName={props.preference.title()}
-          dataSet={{ testid: `${props.testId}-switch` }}
-        />
-      }
+      value={value() === true}
+      change={setValue}
+      switchDataSet={{ testid: `${props.testId}-switch` }}
       dataSet={{ testid: props.testId }}
     />
   );
