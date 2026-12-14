@@ -3,7 +3,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-
 import { generateMobileArtwork } from './mobile-artwork';
 
 const client = resolve(import.meta.dirname, '../../../apps/product-client-ts');

@@ -76,3 +76,20 @@ test('external configuration can come from the repository without overriding inj
   expect(() => configuredIdentity('{broken', repository)).toThrow('valid JSON');
   expect(reads).toBe(1);
 });
+
+test('configured builds reconcile legacy artwork without changing product registrations', () => {
+  const desired = verificationIdentity();
+  const legacy = {
+    ...desired,
+    brand: {
+      ...desired.brand,
+      markSvg: '<svg></svg>',
+      backgroundColor: '#ffffff',
+    },
+  };
+  const raw = JSON.stringify(legacy);
+  expect(configuredIdentity(undefined, () => raw)).toEqual(desired);
+  expect(identityInput(JSON.stringify(fixtureInput))).toEqual(desired);
+  expect(() => requireConfiguredIdentity(raw, desired)).not.toThrow();
+  expect(() => requireConfiguredIdentity(raw, legacy)).toThrow('differs');
+});

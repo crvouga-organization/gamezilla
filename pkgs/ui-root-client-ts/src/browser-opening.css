@@ -38,8 +38,8 @@ html {
 
 .startup-shell-logo {
   display: grid;
-  height: 96px;
-  width: 96px;
+  height: var(--ui-launch-size);
+  width: var(--ui-launch-size);
 }
 
 .startup-shell-logo svg {
@@ -47,10 +47,13 @@ html {
   width: 100%;
 }
 
-.startup-shell-name {
-  font-size: var(--ui-font-size-xl);
-  font-weight: var(--ui-font-weight-bold);
-  margin: 0;
+.startup-shell:not(.startup-shell-slow):not(.startup-shell-failed) {
+  background: var(--ui-launch-canvas);
+  padding: 0;
+}
+
+.startup-shell:not(.startup-shell-slow) .activity-socket {
+  position: absolute;
 }
 
 .startup-shell .activity-socket {

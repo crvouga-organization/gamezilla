@@ -1,4 +1,7 @@
-import { identityInput, resolveIdentity } from '@libs/product-brand-shared-ts/identity-input';
+import {
+  identityInput,
+  resolveIdentity,
+} from '@libs/product-brand-shared-ts/identity-input';
 import fixture from '@libs/product-identity/fixtures/verification-identity.json' with {
   type: 'json',
 };

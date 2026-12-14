@@ -8,7 +8,6 @@ import {
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
-
 import { generateMobileArtwork } from './mobile-artwork';
 
 const ROOT = join(import.meta.dirname, '../../..');

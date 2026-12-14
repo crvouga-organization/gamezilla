@@ -2,7 +2,6 @@ import {
   type ProductIdentity,
   parseProductIdentity,
 } from '@libs/product-identity-shared-ts/identity-schema';
-
 import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 
@@ -10,9 +9,14 @@ import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 // so a new release and its deployment check always use the same revision.
 export function resolveIdentity(input: unknown): ProductIdentity {
   if (
-    typeof input !== 'object' || !input || !('brand' in input) ||
-    typeof input.brand !== 'object' || !input.brand || Array.isArray(input.brand)
-  ) return parseProductIdentity(input);
+    typeof input !== 'object' ||
+    !input ||
+    !('brand' in input) ||
+    typeof input.brand !== 'object' ||
+    !input.brand ||
+    Array.isArray(input.brand)
+  )
+    return parseProductIdentity(input);
   return parseProductIdentity({
     ...input,
     brand: {

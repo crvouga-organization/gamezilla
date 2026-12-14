@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+import { LAUNCH_ICON_PERCENT } from '@pkgs/ui-root-shared-ts/app-icon';
+import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
 import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
@@ -28,12 +30,10 @@ test('the opening document is one fixed overlay the app replaces in one frame, a
   expect(shell).not.toBeNull();
   expect([...(shell?.children ?? [])].map((child) => child.className)).toEqual([
     'startup-shell-logo',
-    'startup-shell-name',
     'activity-socket',
   ]);
-  expect(shell?.querySelector('h1.startup-shell-name')?.textContent).toBe(
-    '%BRAND_NAME%'
-  );
+  expect(shell?.getAttribute('aria-label')).toBe('Opening %BRAND_NAME%');
+  expect(shell?.querySelector('h1')).toBeNull();
   expect(shell?.querySelector('.startup-shell-logo')?.textContent).toBe(
     '%BRAND_MARK%'
   );
@@ -45,6 +45,12 @@ test('the opening document is one fixed overlay the app replaces in one frame, a
     '[data-startup-shell] ~ #root {\n  visibility: hidden;'
   );
   expect(doc.head.textContent).toContain('.startup-shell {');
+  expect(doc.head.textContent).toContain(
+    `--ui-launch-canvas:${COLOR_PALETTE.background}`
+  );
+  expect(doc.head.textContent).toContain(
+    `--ui-launch-size:${LAUNCH_ICON_PERCENT}vmin`
+  );
   expect(doc.head.textContent).toMatch(
     /\.startup-shell \{[^}]*position: fixed;/
   );

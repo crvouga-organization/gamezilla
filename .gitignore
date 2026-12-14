@@ -178,3 +178,6 @@ apps/product-client-swift/src/assets.xcassets/table-*.colorset/Contents.json
 /libs/product-identity/product-identity.json
 
 /apps/product-client-ts/dist-mobile/
+/apps/product-client-swift/src/assets.xcassets/Splash.imageset/
+/apps/product-client-swift/src/assets.xcassets/LaunchCanvas.colorset/Contents.json
+/apps/product-client-ts/ios/App/App/Assets.xcassets/LaunchCanvas.colorset/Contents.json
