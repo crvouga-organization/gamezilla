@@ -2,8 +2,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renderBrandImage } from './brand-image-artifacts';
 
 const client = resolve(import.meta.dirname, '../../../apps/product-client-ts');
 const bundle = resolve(client, 'dist-mobile');

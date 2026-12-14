@@ -4,6 +4,7 @@ import {
   exampleSource,
   inspectExampleAccess,
   isContractReference,
+  toolContract,
 } from './semantic-operations';
 import {
   appearanceAttribute,
@@ -194,6 +195,8 @@ function inspectReference(node: ts.Node, report: Report): void {
   if (access === 'fixture') return;
   if (/^@pkgs\/[^/]+-(?:client|shared|server)-ts\/testing(?:\/|$)/.test(name))
     return report(ref, 'test-infrastructure', name);
+  if (toolScript(node.getSourceFile().fileName) && toolContract(node, ref.text))
+    return;
   inspectModule(node, ref, name, report);
 }
 
@@ -427,6 +430,7 @@ export function semanticFindings(file: DesignSource): Finding[] {
   if (toolScript(file.path))
     return inspectSemanticSource(file).filter(
       (f) =>
+        f.kind === 'private-module' ||
         f.kind === 'authored-markup' ||
         f.kind === 'intrinsic' ||
         f.kind === 'stylesheet-import' ||

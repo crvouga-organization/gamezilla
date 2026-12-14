@@ -282,3 +282,23 @@ test('server test documents cannot reach application code', () => {
     "import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal'";
   expect(errors(load)).not.toHaveLength(0);
 });
+
+test.each([
+  "import { Button } from '@pkgs/ui-root-client-ts/button'",
+  "import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette'",
+  "import { SURFACE_ROLES } from '@pkgs/ui-root-shared-ts/shadows'",
+  "export * from '@libs/ui-identity-harness-ts/artwork'",
+  "import('@pkgs/ui-evidence-server-ts/proof')",
+])('task scripts cannot bypass design system exports with %s', (text) => {
+  const files = [{ path: 'scripts/setup.ts', text }];
+  expect(
+    contractViolations('libs/development-harness-ts', files)
+  ).not.toHaveLength(0);
+});
+test('application code cannot import tooling artwork', () => {
+  expect(
+    errors(
+      "import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork'"
+    )
+  ).not.toHaveLength(0);
+});
