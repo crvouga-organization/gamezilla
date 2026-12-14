@@ -1,37 +1,19 @@
 import { useHaptics } from '@pkgs/device-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import type { Accessor } from 'solid-js';
 import type { PuzzleFeedback } from './puzzle-client';
 
-export function usePuzzleFeedback(
-  puzzleId?: Accessor<string>,
-  canCoach?: Accessor<boolean>,
-  sequence?: Accessor<boolean>
-): PuzzleFeedback {
-  const say = useCoachCue(puzzleId);
+export function usePuzzleFeedback(): PuzzleFeedback {
   const haptics = useHaptics();
   const cues = useGameCuePort();
-  let missed: string | undefined;
   return {
     onCorrectMove: () => {
       cues.play('puzzle-correct');
     },
     onWrongMove: () => {
-      missed = puzzleId?.();
       cues.play('puzzle-wrong');
       haptics.error();
     },
     onSolved: () => {
-      const id = puzzleId?.();
-      if (id && canCoach?.()) {
-        say({
-          concept: 'puzzleSolved',
-          retried: missed === id,
-          multipleMoves: sequence?.() ?? false,
-        });
-      }
-      missed = undefined;
       cues.play('puzzle-solved');
       haptics.success();
     },

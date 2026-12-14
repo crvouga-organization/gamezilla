@@ -48,7 +48,7 @@ function giftRemark(fact: MoveFact): CoachRemark | null {
           t`Check each capture. What would they take back?`,
         ],
         {
-          minimumTurns: fact.piece === 'p' ? 4 : 2,
+          minimumTurns: fact.piece === 'p' ? 1 : 0,
           repeatLines: [
             t`Look once more for a piece you can win.`,
             t`Which of their pieces has the least support?`,

@@ -95,6 +95,9 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
   const [blocked, setBlocked] = createSignal(-1);
   const progress = useProgress(props, blocked);
   return {
+    get activity() {
+      return progress.activity;
+    },
     get title() {
       return progress.title;
     },
@@ -203,6 +206,11 @@ function useProgress(props: RelayProps, blocked: () => number) {
   const rows = createMemo(() => relayRows(props.run).join('\n'));
   const depot = createMemo(() => readDepot(rows().split('\n')));
   const count = () => delivered(depot(), frame());
+  const milestone = () => {
+    const before = props.run.history.at(-1);
+    if (!before || before.pushes === frame().pushes) return undefined;
+    return count() > delivered(depot(), before) ? 'crate-home' : 'push';
+  };
   const items = createMemo(() => [
     ...titles().map(([title, hint], id) => ({ id, title, hint })),
     ...(props.run.custom
@@ -210,6 +218,13 @@ function useProgress(props: RelayProps, blocked: () => number) {
       : []),
   ]);
   return {
+    get activity() {
+      return {
+        moves: frame().moves,
+        milestone: milestone(),
+        blocked: blocked() === props.run.revision,
+      };
+    },
     get title() {
       return t`Twin lanes`;
     },

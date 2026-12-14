@@ -1,3 +1,4 @@
+import type { CoachPrompt } from '@pkgs/ui-root-client-ts/coach-voice';
 import {
   type CoachMood,
   SpeakingAvatar,
@@ -17,10 +18,10 @@ import { instructionPlan } from './coaching-policy';
 export type { CoachLineMove as AssessedMove };
 export type Commentary = Pick<
   CoachLineProps,
-  'message' | 'contextKey' | 'move' | 'mood' | 'thinking' | 'hushed'
+  'prompt' | 'message' | 'contextKey' | 'move' | 'mood' | 'thinking' | 'hushed'
 >;
 
-export type { CoachMood, SpeakingAvatarSpeaker as CoachSpeaker };
+export type { CoachMood, CoachPrompt, SpeakingAvatarSpeaker as CoachSpeaker };
 
 type Observation = {
   readonly observation: string;
@@ -29,7 +30,7 @@ type Observation = {
 };
 type Prompt = Pick<
   SpeakingAvatarProps,
-  'message' | 'speaker' | 'mood' | 'contextKey'
+  'prompt' | 'message' | 'speaker' | 'mood' | 'contextKey'
 > & { subject: JSX.Element };
 type Instruction =
   | (Prompt & { purpose: 'lesson' })
@@ -48,6 +49,7 @@ function InstructionPrompt(props: { instruction: Instruction }): JSX.Element {
       : undefined;
   return (
     <SpeakingAvatar
+      prompt={props.instruction.prompt}
       numberOfLines={plan().lines}
       fixedHeight={plan().reserve}
       mood={props.instruction.mood}
@@ -72,28 +74,32 @@ function InstructionPrompt(props: { instruction: Instruction }): JSX.Element {
   );
 }
 
-type Reminder =
-  | { purpose: 'goal'; message: string; boardProvidesGoal: boolean }
-  | { purpose: 'question' | 'outcome'; message: string };
-type CommentaryRequest =
-  | { purpose: 'move'; commentary: Commentary }
-  | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
-      purpose: 'assessment';
-    })
-  | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
-      purpose: 'summary';
-      settled: boolean;
-    })
-  | (Pick<
-      Commentary,
-      'message' | 'contextKey' | 'mood' | 'thinking' | 'move'
-    > & { purpose: 'analysis' });
+type WithPrompt = { readonly prompt?: CoachPrompt | undefined };
+type Reminder = WithPrompt & { mood?: CoachMood | undefined } & (
+    | { purpose: 'goal'; message: string; boardProvidesGoal: boolean }
+    | { purpose: 'question' | 'outcome'; message: string }
+  );
+type CommentaryRequest = WithPrompt &
+  (
+    | { purpose: 'move'; commentary: Commentary }
+    | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
+        purpose: 'assessment';
+      })
+    | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
+        purpose: 'summary';
+        settled: boolean;
+      })
+    | (Pick<
+        Commentary,
+        'message' | 'contextKey' | 'mood' | 'thinking' | 'move'
+      > & { purpose: 'analysis' })
+  );
 
 type GuidanceProps =
   | Instruction
   | Reminder
   | CommentaryRequest
-  | { purpose: 'completion'; message: string };
+  | (WithPrompt & { purpose: 'completion'; message: string });
 
 function ReminderPrompt(props: { reminder: Reminder }): JSX.Element {
   const mode = useLayoutMode();
@@ -103,7 +109,9 @@ function ReminderPrompt(props: { reminder: Reminder }): JSX.Element {
   return (
     <Show when={!supplied() || mode() === 'wide'}>
       <CoachLine
-        hushed
+        hushed={!props.reminder.prompt}
+        prompt={props.reminder.prompt}
+        mood={props.reminder.mood}
         message={props.reminder.message}
         about={goal() ? 'game' : undefined}
         numberOfLines={props.reminder.purpose === 'outcome' ? 1 : 2}
@@ -124,6 +132,7 @@ function Assessment(props: { assessment: CommentaryRequest }): JSX.Element {
     props.assessment.purpose === 'assessment';
   return (
     <CoachLine
+      prompt={line().prompt ?? props.assessment.prompt}
       message={line().message}
       contextKey={line().contextKey}
       thinking={line().thinking}
@@ -161,7 +170,12 @@ export function Guidance(props: GuidanceProps): JSX.Element {
     <Switch>
       <Match when={props.purpose === 'completion' && props}>
         {(done) => (
-          <SpeakingAvatar message={done().message} mood="pleased" hushed />
+          <SpeakingAvatar
+            prompt={done().prompt}
+            message={done().message}
+            mood="pleased"
+            hushed={!done().prompt}
+          />
         )}
       </Match>
       <Match

@@ -119,7 +119,7 @@ type Weighed = {
   readonly before: Reading;
   readonly after: Reading;
   readonly lastLost: number;
-  readonly lastTo: string;
+  readonly previous: ChessReviewMove | undefined;
   readonly book: boolean;
   readonly opening: string | null;
 };
@@ -154,7 +154,9 @@ function* weigh(reader: ChessReader, weighed: Weighed): Slices<Judgement> {
     playedBest,
     sacrifice: sacrificedPiece(move.before, move.uci) !== null,
     recapture:
-      move.san.includes('x') && weighed.lastTo === move.uci.slice(2, 4),
+      move.san.includes('x') &&
+      weighed.previous?.san.includes('x') === true &&
+      weighed.previous.uci.slice(2, 4) === move.uci.slice(2, 4),
   };
 }
 
@@ -205,7 +207,6 @@ export class ChessGameReviewer {
   private index = 0;
   private before: Reading | null = null;
   private lastLost = 0;
-  private lastTo = '';
   private thought: Slices<ChessVerdict | null> | null = null;
   private ready: { readonly verdict: ChessVerdict | null } | null = null;
   private onBook = true;
@@ -262,7 +263,7 @@ export class ChessGameReviewer {
       before,
       after,
       lastLost: this.lastLost,
-      lastTo: this.lastTo,
+      previous: this.moves[this.index - 1],
       book: this.onBook,
       opening: this.onBook ? openingName(this.labels) : null,
     };
@@ -270,7 +271,6 @@ export class ChessGameReviewer {
     this.index += 1;
     this.before = after;
     this.lastLost = judgement.lost;
-    this.lastTo = move.uci.slice(2, 4);
     return verdictOf(judgement, weighed);
   }
 }

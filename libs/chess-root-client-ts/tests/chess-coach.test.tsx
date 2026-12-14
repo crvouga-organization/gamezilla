@@ -136,6 +136,19 @@ describe('the chess coach on a finished game', () => {
     expect(['pleased', 'delighted']).toContain(mood);
     expect(message).not.toContain('Next time: keep an escape square');
   });
+
+  test('resigning with the better moves does not credit the opponent with sharper play', () => {
+    const verdicts = reviewed(['e2e4', 'b7b5', 'f1b5', 'c8b7'], 'white');
+    for (const id of ['a', 'b']) {
+      const { message } = chessCoach.recap({
+        id,
+        viewer: 'white',
+        outcome: 'lost',
+        verdicts,
+      });
+      expect(message).toMatch(/accurate moves|good play/);
+    }
+  });
 });
 
 describe('the chess coach on a position', () => {

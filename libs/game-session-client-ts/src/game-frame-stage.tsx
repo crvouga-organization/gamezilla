@@ -27,6 +27,32 @@ function stageTable(props: Props): FrameTable {
   };
 }
 
+function carriesGameInfo(seat: FramePlaySeat): boolean {
+  return (
+    seat.stat !== null ||
+    seat.clock !== null ||
+    seat.state !== null ||
+    seat.facts.length > 0 ||
+    seat.standIn ||
+    seat.reclaim ||
+    seat.committed
+  );
+}
+
+function showPlayers(session: FramePlaceProps): boolean {
+  const { near, others } = session.table;
+  const opponent = others[0];
+  if (session.mode !== 'vs-bot' || others.length !== 1 || !near || !opponent)
+    return true;
+  return (
+    near.side !== session.viewerSide ||
+    near.holder.kind !== 'person' ||
+    opponent.holder.kind !== 'bot' ||
+    carriesGameInfo(near) ||
+    carriesGameInfo(opponent)
+  );
+}
+
 function FrameBoard(props: Props): JSX.Element {
   return (
     <Show
@@ -70,12 +96,14 @@ export function FrameStage(props: Props): JSX.Element {
       field={props.session.playfield}
       state={props.session.boardState}
       players={
-        <FramePlayersView
-          table={stageTable(props)}
-          people={props.session.people}
-          onChoose={props.session.onChoose}
-          viewerSide={props.session.viewerSide}
-        />
+        <Show when={showPlayers(props.session)}>
+          <FramePlayersView
+            table={stageTable(props)}
+            people={props.session.people}
+            onChoose={props.session.onChoose}
+            viewerSide={props.session.viewerSide}
+          />
+        </Show>
       }
       feedback={
         <Show when={props.view === 'stage' ? props.session.error : ''}>

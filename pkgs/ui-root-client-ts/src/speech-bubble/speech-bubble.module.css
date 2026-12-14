@@ -1,0 +1,19 @@
+.room {
+  container: speech-room / inline-size;
+}
+
+.caption {
+  color: var(--ui-color-tint);
+  font-weight: var(--ui-font-weight-bold);
+}
+
+.detail {
+  color: var(--ui-color-text-secondary);
+}
+
+@container speech-room (width < 20rem) {
+  .caption,
+  .detail {
+    font-size: var(--ui-text-caption-size);
+  }
+}
