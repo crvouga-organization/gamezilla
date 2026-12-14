@@ -9,31 +9,92 @@ import {
 } from './pkgs/os-server-ts/src/tool-form';
 
 type Entry = readonly [string, string, () => Promise<AgentTool>];
+const mobile: readonly Entry[] = [
+  [
+    'ios',
+    'TestFlight',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
+      ).iosTool(),
+  ],
+  [
+    'android',
+    'Android and Play',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
+      ).androidTool(),
+  ],
+  [
+    'links',
+    'App links',
+    async () =>
+      (
+        await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
+      ).linksTool(),
+  ],
+];
 const groups: Record<string, readonly Entry[]> = {
   'Mobile releases': [
+    ...mobile,
     [
-      'ios',
-      'TestFlight',
+      'mobile:status',
+      'Release readiness',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
-          'ios'
-        ),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).mobileReadiness(),
+    ],
+  ],
+  Operations: [
+    [
+      'obs',
+      'Explore traces',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tool-traces')
+        ).observationTool(),
     ],
     [
-      'android',
-      'Android and Play',
+      'alerts',
+      'Open alerts',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
-          'android'
-        ),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/alerts')
+        ).default(),
     ],
     [
-      'links',
-      'App links',
+      'health',
+      'Production diagnostics',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
-          'links'
-        ),
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).productionDiagnostics(),
+    ],
+    [
+      'inspect',
+      'Inspect storage',
+      async () =>
+        (
+          await import('./libs/infra-server-ts/scripts/inspect')
+        ).inspectionTool(),
+    ],
+    [
+      'feedback',
+      'Bug reports',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/feedback')
+        ).default(),
+    ],
+    [
+      'billing:feedback',
+      'Cancellation feedback',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/billing')
+        ).default(),
     ],
   ],
   Development: [
@@ -55,9 +116,101 @@ const groups: Record<string, readonly Entry[]> = {
       'gh',
       'GitHub Actions',
       async () =>
-        (await import('./libs/tools-harness-ts/operations')).startReleaseTool(
-          'gh'
-        ),
+        (
+          await import('./libs/tools-harness-ts/scripts/open-actions')
+        ).default(),
+    ],
+    [
+      'git:hygiene',
+      'Branch review',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).branchReview(),
+    ],
+    [
+      'cache:explain',
+      'Cache impact',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/cache')).default(),
+    ],
+  ],
+  'Evidence and architecture': [
+    [
+      'infra:map',
+      'Infrastructure map',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).infrastructureMap(),
+    ],
+    [
+      'deps:unused',
+      'Unused dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).unusedDependencies(),
+    ],
+    [
+      'verify:coverage',
+      'Test coverage',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).testCoverage(),
+    ],
+    [
+      'deps:cycles',
+      'Runtime cycles',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).runtimeCycles(),
+    ],
+    [
+      'deps:graph',
+      'Package dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/dependencies')
+        ).default(),
+    ],
+    [
+      'ci:stats',
+      'CI statistics',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/stats')).default(),
+    ],
+    [
+      'proof',
+      'Verification evidence',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).verificationEvidence(),
+    ],
+    [
+      'conformance',
+      'Conformance',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).conformance(),
+    ],
+    [
+      'p10:coverage',
+      'Engineering rules',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/reports')
+        ).engineeringRules(),
+    ],
+    [
+      'cloc',
+      'Lines of code',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/lines')).default(),
     ],
   ],
   'Access and secrets': [
@@ -102,26 +255,51 @@ export async function selectTool(id: string) {
   if (!entry) throw new SetupError('Choose a listed tool.');
   return entry[2]();
 }
-function menu() {
+const descriptions: Record<string, string> = {
+  ios: 'Set up signing, invite testers or start an iPhone build.',
+  android: 'Prepare an upload key and a signed Android bundle.',
+  links: 'Connect your production website to a published Android app.',
+};
+function menu(paused: Map<string, Tool>) {
   return {
-    task: 'directory',
-    groups: Object.entries(groups).map(([name, entries]) => ({
-      name,
-      choices: entries.map(([id, label]) => ({ id, label })),
+    task: 'release-directory',
+    choices: mobile.map(([id, title]) => ({
+      id,
+      title,
+      paused: paused.has(id),
+      description: descriptions[id] ?? '',
     })),
   } as const;
 }
 export function dashboard(): Tool {
-  let active: AgentTool | undefined;
+  const paused = new Map<string, Tool>();
+  let active: Tool | undefined;
   return {
-    title: 'Workspace tools',
-    view: () =>
-      active
-        ? { task: 'operation', title: active.title, body: active.view() }
-        : menu(),
+    get title() {
+      return active?.title ?? 'Workspace tools';
+    },
+    get active() {
+      return Boolean(active);
+    },
+    view: () => (active ? active.view() : menu(paused)),
     async submit(data) {
+      if (active && data.has('_menu')) {
+        active.pause?.(data);
+        active = undefined;
+        return {
+          content: {
+            task: 'notice',
+            message:
+              'Paused. Choose Resume to continue. No release changes were requested.',
+          },
+        };
+      }
       if (active) return active.submit(data);
-      active = await selectTool(field(data, 'tool'));
+      const id = field(data, 'tool');
+      const entry = mobile.find(([key]) => key === id);
+      if (!entry) throw new SetupError('Choose a mobile release task.');
+      active = paused.get(id) ?? (await entry[2]());
+      paused.set(id, active);
       return { content: '' };
     },
   };
@@ -134,7 +312,9 @@ export function listTools() {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
-    const { agentRequest } = await import('./libs/tools-harness-ts/operations');
+    const { agentRequest } = await import(
+      './libs/tools-harness-ts/scripts/tool-agent'
+    );
     const result = await agentRequest(args, {
       list: listTools,
       select: selectTool,

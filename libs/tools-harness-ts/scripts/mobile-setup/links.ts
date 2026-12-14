@@ -8,10 +8,11 @@ import { confirmed, connected } from './connection';
 export function linksTool(connect = project) {
   return connected(
     'App links',
-    (p) => ({
+    (p, draft) => ({
       view: () => ({
         task: 'app-links',
         packageId: p.identity.androidPackageId,
+        fingerprint: draft.fingerprint ?? '',
       }),
       async submit(data) {
         confirmed(data);
@@ -20,6 +21,9 @@ export function linksTool(connect = project) {
     }),
     connect,
     {
+      task: 'links',
+      execute: async (data) =>
+        fingerprints(await connect(field(data, 'github')), data),
       inputs: { fingerprint: 'string' },
       required: ['fingerprint'],
       writes: 'Replace production Play signing fingerprints.',

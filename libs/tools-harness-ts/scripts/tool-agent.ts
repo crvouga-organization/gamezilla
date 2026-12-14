@@ -133,9 +133,8 @@ export async function agentRequest(
           requiresApply: Boolean(spec.writes),
         },
       };
-    if (spec.writes && !req.apply)
-      throw new SetupError('Requires --apply. ' + spec.writes);
     const form = inputs(spec, req.stdin ? await read() : {});
+    authorize(spec, form, req.apply);
     return await run(execute ?? tool.submit, form);
   } catch (error) {
     return {
@@ -146,6 +145,12 @@ export async function agentRequest(
           : 'Operation failed. Check host configuration and permissions.',
     };
   }
+}
+
+function authorize(spec: AgentSpec, form: FormData, apply: boolean) {
+  if (apply || !spec.writes) return;
+  if (spec.readOnlyScope && form.get('scope') === spec.readOnlyScope) return;
+  throw new SetupError('Requires --apply. ' + spec.writes);
 }
 
 async function run(execute: AgentTool['submit'], form: FormData) {

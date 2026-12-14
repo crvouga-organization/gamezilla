@@ -11,12 +11,15 @@ export const field = (form: FormData, key: string) => {
 
 export type Page = {
   content: ToolContent;
+  warnings?: string[];
   data?: unknown;
   done?: boolean;
   failed?: boolean;
   download?: Blob;
 };
 export type Tool<V extends ToolDocument = ToolDocument> = {
+  readonly active?: boolean;
+  pause?: (data: FormData) => void;
   title: string;
   view: () => V;
   submit: (data: FormData) => Promise<Page>;
@@ -29,6 +32,7 @@ export type AgentSpec = {
   >;
   required?: readonly string[];
   writes?: string;
+  readOnlyScope?: string;
   notes?: string;
   execute?: (data: FormData) => Promise<Page>;
 };

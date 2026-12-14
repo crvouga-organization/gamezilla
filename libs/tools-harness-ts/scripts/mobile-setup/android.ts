@@ -17,8 +17,21 @@ import {
 } from '../mobile-release-setup-io';
 import { confirmed, connected } from './connection';
 import { checkGoogleProject } from './google-project';
+import type { Draft } from './progress';
 
 const client = join(import.meta.dirname, '../../../../apps/product-client-ts');
+export function androidForm(p: Project, draft: Draft = {}) {
+  const backup = existsSync(join(p.vault, 'android-upload.jks'));
+  return {
+    task: 'android',
+    brand: p.identity.brandName,
+    namespace: p.identity.namespace,
+    packageId: p.identity.androidPackageId,
+    backup,
+    key: draft.key ?? '',
+    project: draft.project ?? '',
+  } as const;
+}
 async function uploadKey(p: Project, data: FormData) {
   const key = field(data, 'key');
   if (!['generate', 'reuse'].includes(key))
@@ -242,12 +255,8 @@ async function generate(p: Project, path: string, passFile: string) {
 export function androidTool(connect = project) {
   return connected(
     'Android and Play',
-    (p) => ({
-      view: () => ({
-        task: 'android',
-        packageId: p.identity.androidPackageId,
-        namespace: p.identity.namespace,
-      }),
+    (p, draft) => ({
+      view: () => androidForm(p, draft),
       async submit(data) {
         confirmed(data);
         return android(p, data);
@@ -255,6 +264,9 @@ export function androidTool(connect = project) {
     }),
     connect,
     {
+      task: 'android',
+      execute: async (data) =>
+        android(await connect(field(data, 'github')), data),
       inputs: {
         key: ['generate', 'reuse'],
         password: 'string',

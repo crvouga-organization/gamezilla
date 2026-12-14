@@ -24,16 +24,20 @@ const styles = `
   :is(input, select, textarea):is(:user-invalid, :focus:invalid) { outline: 2px solid var(--error) }
   [role=alert], input:focus:invalid + small { color: var(--error); font-weight: bold }
   [role=alert] { border-inline-start: .25rem solid; padding-inline: 1rem }
+  progress {display:block;max-width:100%} section button small{display:block} button[name="_menu"]{background:ButtonFace;color:ButtonText} input[type="file"]{min-width:0}
   pre { overflow: auto; padding: .75rem; background: ButtonFace; color: ButtonText }
   table { width: 100%; border-collapse: collapse; table-layout: fixed }
   th, td { padding: .5rem; text-align: start; vertical-align: top; border-bottom: 1px solid GrayText }
 `;
 
 export function renderToolDocument(request: {
+  repeated?: boolean;
   title: string;
   message: ToolDocument;
   operation?: ToolDocument | undefined;
-  session?: { csrf: string; action?: string } | undefined;
+  session?:
+    | { csrf: string; action?: string; resumable?: boolean | undefined }
+    | undefined;
 }): string {
   const { title, message, operation, session } = request;
   const csrf = session?.csrf ?? '';
@@ -41,7 +45,14 @@ export function renderToolDocument(request: {
   if (action !== '' && !/^\/s\/[0-9a-f]{24}$/.test(action))
     throw new Error('Invalid setup session path');
   const html =
-    render(message) + (operation === undefined ? '' : render(operation));
+    (request.repeated
+      ? '<p role="status">This form was already submitted or changed. No action was repeated. The latest result is below.</p>'
+      : '') +
+    render(message) +
+    (operation === undefined ? '' : render(operation)) +
+    (session?.resumable
+      ? '<button name="_menu" value="yes" formnovalidate>Save and return to Tools</button>'
+      : '');
   const heading = escape(title);
   const form = `<form method="post" action="${escape(action)}" autocomplete="off" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="${escape(csrf)}">`;
   const content = csrf

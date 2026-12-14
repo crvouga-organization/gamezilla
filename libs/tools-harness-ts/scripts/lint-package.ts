@@ -79,6 +79,7 @@ import {
   taskCachingViolations,
 } from './task-runner-policy';
 import { tcProject, tcScopeViolations } from './tc-scope';
+import { terminalViolations } from './terminal-input';
 import { testScriptViolations } from './test-scripts';
 import { rootToolchainViolations } from './toolchain-policy';
 import { readTurboTasks } from './turbo-config';
@@ -270,6 +271,12 @@ function sourceRules(input: PackageInput): boolean[] {
   return [
     files !== null && namingOk(files),
     files !== null && unstructuredTextOk(pkg, files, false),
+    clean(pkg, 'Browser-only human input', [
+      ...modules.flatMap((file) =>
+        terminalViolations(pkg + '/' + file.path, file.text)
+      ),
+      ...inputViolations(pkg, pkgFiles),
+    ]),
     danglingDocsOk(pkg, pkgFiles, modules),
     wordsOk(pkg, files ?? []),
     clean(
@@ -422,6 +429,19 @@ function rootToolchainOk(files: readonly string[]): boolean {
 
 const BIOME_ROOT_FILE = /\.(?:[cm]?[jt]sx?|jsonc?|css|grit|html)$/;
 
+function inputViolations(pkg: string, files: readonly string[]) {
+  const relevant = files.filter(
+    (path) =>
+      /package\.json$|\.(sh|bash|ps1|py|ya?ml)$|^mise-tasks\/|^mise\.toml$/.test(
+        path
+      ) ||
+      (!pkg && /\.[cm]?[jt]sx?$/.test(path))
+  );
+  return readSources(pkg, relevant).flatMap((file) =>
+    terminalViolations(file.path, file.text)
+  );
+}
+
 function lintRoot(): Promise<boolean> {
   const all = listFiles([]);
   if (all === null) return Promise.resolve(false);
@@ -438,6 +458,7 @@ function lintRoot(): Promise<boolean> {
   const scripts = readChecked('package.json', isPackageManifest).scripts ?? {};
   const tasks = readTurboTasks(REPO_ROOT);
   const rules = [
+    clean('(root)', 'Browser-only human input', inputViolations('', files)),
     namingOk(files),
     unstructuredTextOk('(root)', files, true),
     wordsOk('(root)', files),

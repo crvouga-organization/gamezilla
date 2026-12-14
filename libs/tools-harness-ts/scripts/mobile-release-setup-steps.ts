@@ -15,19 +15,31 @@ import {
 import { internal, type Project, protect } from './mobile-release-setup-io';
 import { backup, signing } from './mobile-release-signing';
 import { prepareTester } from './mobile-release-testflight';
+import type { Draft } from './mobile-setup/progress';
 
-export function iosForm(p: Project) {
+export function iosForm(p: Project, draft: Draft = {}) {
   const identity = p.identity;
-  const bundle = validate.appleBundleId(identity.appleBundleId)
-    ? 'app.' + identity.namespace + '.mobile'
-    : identity.appleBundleId;
-  return { task: 'identify-team', bundle } as const;
+  const bundle =
+    draft.bundle ??
+    (validate.appleBundleId(identity.appleBundleId)
+      ? 'app.' + identity.namespace + '.mobile'
+      : identity.appleBundleId);
+  return {
+    task: 'identify-team',
+    bundle,
+    team: draft.team ?? '',
+    invalidBundle: Boolean(
+      draft.bundle && validate.appleBundleId(draft.bundle)
+    ),
+  } as const;
 }
-export function keyForm(p: Project, team: string) {
+export function keyForm(p: Project, team: string, issuer = '', keyId = '') {
   return {
     task: 'check-credentials',
-    team,
     brand: p.identity.brandName,
+    team,
+    issuer,
+    keyId,
   } as const;
 }
 async function upload(data: FormData, name: string) {
@@ -85,13 +97,48 @@ export async function inspectTeam(p: Project, data: FormData) {
 }
 
 type Team = Awaited<ReturnType<typeof inspectTeam>>;
-export function review(t: Team) {
+export async function checkBundle(t: Pick<Team, 'apple' | 'bundle'>) {
+  const rows = await t.apple.list(
+    'bundleIds?filter[identifier]=' + encodeURIComponent(t.bundle)
+  );
+  const match = rows[0];
+  if (!match) return { prefix: '', missing: [] };
+  if (
+    rows.length !== 1 ||
+    match.attributes['identifier'] !== t.bundle ||
+    match.attributes['platform'] === 'MAC_OS'
+  )
+    throw new SetupError(
+      'Apple returned a different or incompatible identifier. Check the explicit iOS Bundle ID and team.'
+    );
+  const prefix = match.attributes['seedId'];
+  if (typeof prefix !== 'string' || validate.appleTeamId(prefix))
+    throw new SetupError(
+      'Apple has not returned a valid App ID prefix. Check the registered identifier in Apple Developer.'
+    );
+  const enabled = await t.apple.list(
+    'bundleIds/' +
+      encodeURIComponent(match.id) +
+      '/bundleIdCapabilities?limit=200'
+  );
+  const has = (type: string) =>
+    enabled.some((row) => row.attributes['capabilityType'] === type);
+  const missing = [];
+  if (!has('ASSOCIATED_DOMAINS')) missing.push('Associated Domains');
+  if (!has('IN_APP_PURCHASE')) missing.push('In-App Purchase');
+  return { prefix, missing };
+}
+type BundleCheck = Awaited<ReturnType<typeof checkBundle>>;
+export function review(p: Project, t: Team, status: BundleCheck) {
   return {
     task: 'confirm-registration',
     owner: t.owner,
     team: t.team,
     evidence: t.evidence,
     bundle: t.bundle,
+    brand: p.identity.brandName,
+    registered: !!status.prefix,
+    missing: status.missing,
   } as const;
 }
 export async function register(p: Project, t: Team) {
@@ -110,10 +157,17 @@ export function recordForm(p: Project, t: Team) {
     bundle: t.bundle,
   } as const;
 }
-export function releaseForm(p: Project, t: Team, appId: string) {
+export function releaseForm(
+  p: Project,
+  t: Team,
+  appId: string,
+  draft: Draft = {}
+) {
   const saved = existsSync(backup(p, t.team) + '.p12');
   return {
     task: 'sign',
+    sign: draft.sign ?? '',
+    group: draft.group ?? 'Internal',
     saved,
     brand: p.identity.brandName,
     appId,
@@ -161,6 +215,8 @@ export async function release(
   if ((await p.variable('PRODUCT_IDENTITY_JSON')) !== p.raw)
     throw new SetupError('Repository identity changed. Restart to review it.');
   const app = await findApp(t.apple, t.bundle);
+  if (app && app.attributes['name'] !== p.identity.brandName)
+    throw new SetupError('Check the app name and bundle ID before signing.');
   if (!app)
     throw new SetupError(
       'Create the iOS app with the indicated bundle ID, then submit again.'

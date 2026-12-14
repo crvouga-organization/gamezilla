@@ -6,44 +6,99 @@ import {
   type Page,
   SetupError,
 } from '@pkgs/os-server-ts/tool-form';
-import { type Project, project } from '../mobile-release-setup-io';
+import type { Project, project } from '../mobile-release-setup-io';
+import { type Draft, drafts } from './progress';
+
+type Config = AgentSpec & {
+  task: 'ios' | 'android' | 'links';
+
+  execute: (data: FormData) => Promise<Page>;
+};
+type Workflow = (p: Project, draft: Draft, data: FormData) => LocalOperation;
+
+function start(
+  p: Project,
+  task: Config['task'],
+  workflow: Workflow,
+  initial: FormData
+) {
+  const draft = drafts(
+    p,
+    task === 'ios' && field(initial, 'scope') === 'reuse' ? 'reuse' : task
+  );
+  const form = workflow(p, draft.values, initial);
+  return {
+    pause: draft.save,
+    restored: Object.keys(draft.values).length > 0,
+    view: () =>
+      ({
+        task: 'repository',
+        brand: p.identity.brandName,
+        repo: p.repo,
+        operation: form.view(),
+      }) as const,
+    async submit(data: FormData) {
+      if (data.has('changeTeam')) draft.clear();
+      else draft.save(data);
+      const result = await form.submit(data);
+      if (result.done && !result.failed) {
+        try {
+          draft.clear();
+        } catch {
+          result.warnings = [
+            ...(result.warnings ?? []),
+            'Changes applied. Could not clear the local draft. Check folder permissions before starting again.',
+          ];
+        }
+      }
+      return result;
+    },
+  };
+}
+
 export function connected(
   title: string,
-  workflow: (p: Project, data: FormData) => LocalOperation,
-  connect = project,
-  config: AgentSpec & { testFlight?: true }
+  workflow: Workflow,
+  connect: typeof project,
+  config: Config
 ): AgentTool {
-  const { testFlight, ...agent } = config;
-  let active: LocalOperation | undefined;
-  let context = { repo: '', brand: '' };
+  const { task, ...agent } = config;
+  let active: ReturnType<typeof start> | undefined;
   return {
     title,
-    agent: {
-      ...agent,
-      inputs: { github: 'string', ...agent.inputs },
-      execute:
-        agent.execute ??
-        (async (data) => {
-          const p = await connect(field(data, 'github'));
-          data.set('save', 'on');
-          return workflow(p, data).submit(data);
-        }),
-    },
+    agent: { ...agent, inputs: { github: 'string', ...agent.inputs } },
+    pause: (data) => active?.pause(data),
     view: () =>
       active
-        ? {
-            task: 'repository',
-            repo: context.repo,
-            brand: context.brand,
-            operation: active.view(),
-          }
-        : { task: 'connect-repository', testFlight: testFlight === true },
+        ? active.view()
+        : { task: 'connect-repository', testFlight: task === 'ios' },
     async submit(data: FormData): Promise<Page> {
+      if (active && data.has('_disconnect')) {
+        active.pause(data);
+        active = undefined;
+        return {
+          content: {
+            task: 'notice',
+            message:
+              'Disconnected. Your draft is saved. Choose an account to continue.',
+          },
+        };
+      }
       if (active) return active.submit(data);
       const p = await connect(field(data, 'github'));
-      active = workflow(p, data);
-      context = { brand: p.identity.brandName, repo: p.repo };
-      return { content: '' };
+      active = start(p, task, workflow, data);
+      return {
+        content: active.restored
+          ? {
+              task: 'notice',
+              message:
+                'Draft restored. Check the repository and review the saved values before continuing.',
+            }
+          : {
+              task: 'notice',
+              message: 'Connected to GitHub. Confirm the repository below.',
+            },
+      };
     },
   };
 }
