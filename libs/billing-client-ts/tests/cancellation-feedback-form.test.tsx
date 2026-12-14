@@ -4,8 +4,8 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -22,18 +22,16 @@ test('a refused saved answer remains editable with retry and no success claim', 
   render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={clock.clock} timers={clock.timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-          <ToastProvider>
-            <CancellationFeedbackForm
-              saved={{ reason: 'price', comment: 'Too expensive this month.' }}
-              online
-              delivery={delivery()}
-              onSave={async (answer) => {
-                answers.push(answer);
-              }}
-            />
-          </ToastProvider>
-        </ThemeProvider>
+        <TaskContext scope="messages" viewport={{ width: 390, height: 844 }}>
+          <CancellationFeedbackForm
+            saved={{ reason: 'price', comment: 'Too expensive this month.' }}
+            online
+            delivery={delivery()}
+            onSave={async (answer) => {
+              answers.push(answer);
+            }}
+          />
+        </TaskContext>
       </ClockProvider>
     </I18nProvider>
   ));

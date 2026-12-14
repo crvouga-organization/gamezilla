@@ -1,20 +1,13 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import {
-  CompassIcon,
-  EyeIcon,
-  Gamepad2Icon,
-  LayoutGridIcon,
-  PaintbrushIcon,
-  SettingsIcon,
-  SlidersHorizontalIcon,
-  SquareStackIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { dynamic, type JSX } from '@solidjs/web';
+  Collection,
+  Entry,
+  settingTopic,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { GameSettingsPlace } from './game-settings';
 
@@ -43,25 +36,6 @@ export type GameSettingsScreenViewProps = {
   readonly onOpen: (place: GameSettingsPlace) => void;
 };
 
-const GROUP_ICONS: Readonly<Record<string, IconComponent>> = {
-  aiming: CompassIcon,
-  board: LayoutGridIcon,
-  court: LayoutGridIcon,
-  appearance: PaintbrushIcon,
-  controls: SlidersHorizontalIcon,
-  steering: SlidersHorizontalIcon,
-  view: EyeIcon,
-  table: SquareStackIcon,
-  hand: SquareStackIcon,
-  gameplay: Gamepad2Icon,
-  moves: Gamepad2Icon,
-};
-
-function GroupIcon(props: { readonly key: string }): JSX.Element {
-  const Glyph = dynamic(() => GROUP_ICONS[props.key] ?? SettingsIcon);
-  return <Glyph size="md" />;
-}
-
 /**
  * One group of a game's settings, presentational: a hub of the rows the
  * game declared as data, each leading onward to a nested group.
@@ -73,22 +47,23 @@ export function GameSettingsScreenView(
   props: GameSettingsScreenViewProps
 ): JSX.Element {
   return (
-    <EmbeddedScreen
-      screenId="game-settings"
+    <Activity
+      purpose="task"
+      route="game-settings"
       title={props.title}
-      subtitle={props.subtitle}
+      description={props.subtitle}
       dataSet={{ testid: 'game-settings', place: props.place.screen }}
     >
       <Show
         when={props.controls === undefined}
-        fallback={<MenuSection>{props.controls}</MenuSection>}
+        fallback={<Collection scope="topic">{props.controls}</Collection>}
       >
         <Show
           when={props.rows.length > 0}
           fallback={
-            <EmptyState
-              variant="compact"
-              role="status"
+            <Empty
+              announce
+              scope="section"
               title={<Trans>Nothing to open here</Trans>}
               body={
                 <Trans>
@@ -100,22 +75,22 @@ export function GameSettingsScreenView(
             />
           }
         >
-          <MenuSection>
+          <Collection scope="topic">
             <For each={props.rows}>
               {(row) => (
-                <MenuRow
-                  leading={<GroupIcon key={row.key} />}
-                  iconTone="brand"
+                <Entry
+                  behavior="open"
+                  topic={settingTopic(row.key)}
                   title={row.title}
-                  caption={row.caption}
-                  onClick={() => props.onOpen(row.opens)}
+                  description={row.caption}
+                  run={() => props.onOpen(row.opens)}
                   dataSet={{ testid: row.testId }}
                 />
               )}
             </For>
-          </MenuSection>
+          </Collection>
         </Show>
       </Show>
-    </EmbeddedScreen>
+    </Activity>
   );
 }

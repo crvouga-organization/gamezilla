@@ -25,8 +25,8 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 
@@ -73,24 +73,22 @@ async function board(
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={saved(preferences)}>
         <IdProvider createId={() => 'id'} random={() => 0.5}>
-          <ThemeProvider>
-            <SurfaceStackProvider>
-              <WordTilesBoard
-                position={position}
-                orientation="white"
-                interactive
-                sound={false}
-                syncKey={0}
-                testId="wt"
-                setup={null}
-                hand={RACK}
-                committed={[]}
-                commitment={null}
-                lastAction="play:g8C.h8A.i8T"
-                onAction={(action) => actions.push(action)}
-              />
-            </SurfaceStackProvider>
-          </ThemeProvider>
+          <TaskContext>
+            <WordTilesBoard
+              position={position}
+              orientation="white"
+              interactive
+              sound={false}
+              syncKey={0}
+              testId="wt"
+              setup={null}
+              hand={RACK}
+              committed={[]}
+              commitment={null}
+              lastAction="play:g8C.h8A.i8T"
+              onAction={(action) => actions.push(action)}
+            />
+          </TaskContext>
         </IdProvider>
       </KvProvider>
     </ClockProvider>

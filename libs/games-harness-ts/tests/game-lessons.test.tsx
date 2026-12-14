@@ -85,7 +85,6 @@ function LessonMenu(props: {
                         props.game.presentation?.cues
                       }
                       title={props.game.title}
-                      tile={props.game.motif}
                       subtitle={props.game.caption}
                       choices={[]}
                       onChoose={() => {

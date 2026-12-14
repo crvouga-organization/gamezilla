@@ -1,5 +1,4 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAuthorScreenView } from './content-author-screen-view';
@@ -98,7 +97,7 @@ export const PublishDenied: Story = {
     renderAuthorStory(args, {
       publication: {
         publishDenial: {
-          icon: KeyRoundIcon,
+          subject: 'permission',
           title: 'Publishing needs a verified account',
           body: 'Verify your account once, then publish from here.',
           action: { label: 'Verify account', onPress: fn() },

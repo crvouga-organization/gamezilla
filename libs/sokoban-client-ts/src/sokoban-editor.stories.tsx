@@ -20,7 +20,14 @@ function renderInBuilder(
       definition={args.definition}
       disabled={args.disabled}
       undoable={undoable}
-      stage={<SokobanEditor {...args} onChange={onChange} />}
+      stage={
+        <SokobanEditor
+          definition={args.definition}
+          disabled={args.disabled}
+          onChooseCopy={args.onChooseCopy}
+          onChange={onChange}
+        />
+      }
     />
   );
 }

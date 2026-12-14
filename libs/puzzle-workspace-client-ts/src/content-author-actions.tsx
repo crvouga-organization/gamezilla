@@ -1,11 +1,10 @@
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
 import { publicationCopyLabel } from '@libs/puzzle-publication-client-ts/content-publication-copy-view';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CopyIcon, EyeIcon, SendIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { ContentAuthorScreenViewProps } from './content-author-screen-view';
@@ -39,15 +38,11 @@ function NextButton(props: {
   testid: string;
   onPress: () => void;
 }): JSX.Element {
-  const mode = useLayoutMode();
   return (
-    <Button
-      title={props.title}
-      intent="primary"
-      variant="solid"
-      size={mode() === 'compact' ? 'lg' : 'sm'}
-      fullWidth={mode() === 'compact'}
-      onClick={() => props.onPress()}
+    <Action
+      scope="workflow"
+      label={props.title}
+      run={() => props.onPress()}
       dataSet={{ testid: props.testid }}
     />
   );
@@ -62,14 +57,12 @@ function PublishNext(props: {
     <Show
       when={props.quiet !== true}
       fallback={
-        <Button
-          title={props.title}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
-          icon={SendIcon}
-          onClick={() => props.view.onOpen({ screen: 'publish' })}
+        <Action
+          scope="workflow"
+          purpose="alternative"
+          label={props.title}
+          task="send"
+          run={() => props.view.onOpen({ screen: 'publish' })}
           dataSet={{ testid: 'content-open-publish' }}
         />
       }
@@ -165,41 +158,35 @@ export function ContentAuthorActions(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const standing = useStandingValue();
   return (
-    <StackVertical gap="sm">
-      <StackHorizontal gap="sm" wrap>
-        <Button
-          title={t`Preview`}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
-          icon={EyeIcon}
+    <Section purpose="actions">
+      <Section purpose="commands">
+        <Action
+          scope="workflow"
+          purpose="alternative"
+          label={t`Preview`}
+          task="reveal"
           disabled={props.view.disabled || props.view.previewable === false}
-          onClick={() =>
-            props.view.onOpen({ screen: 'preview', puzzleId: null })
-          }
+          run={() => props.view.onOpen({ screen: 'preview', puzzleId: null })}
           dataSet={{ testid: 'content-preview' }}
         />
-        <Button
-          title={t`Copies (${props.view.copies ?? 0})`}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex="content"
-          icon={CopyIcon}
-          onClick={() => props.view.onOpen({ screen: 'copies' })}
+        <Action
+          scope="workflow"
+          purpose="alternative"
+          label={t`Copies (${props.view.copies ?? 0})`}
+          task="copy"
+          run={() => props.view.onOpen({ screen: 'copies' })}
           dataSet={{ testid: 'content-open-copies' }}
         />
         <Show when={leadsElsewhere(props.view)}>
           <PublishNext view={props.view} title={t`Publish`} quiet />
         </Show>
         <NextStep view={props.view} />
-      </StackHorizontal>
-      <Text variant="caption" tone="secondary" testId="content-author-standing">
+      </Section>
+      <Phrase purpose="metadata" testId="content-author-standing">
         {props.view.refused === true
           ? t`Did not go ahead. Correct the draft, then publish again.`
           : standing(props.view.standing)}
-      </Text>
-    </StackVertical>
+      </Phrase>
+    </Section>
   );
 }

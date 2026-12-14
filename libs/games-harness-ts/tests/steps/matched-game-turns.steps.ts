@@ -13,6 +13,7 @@ import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponen
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
 import {
   refusedGameSessionMove,
   refusedGameSessionMoveReason,
@@ -39,6 +40,7 @@ async function otherDeviceWithGame(w: HarnessWorld, person: string) {
 
 async function movesSeen(w: HarnessWorld, device: string, count: number) {
   await w.s.apply(openFindingAnOpponent, device, gameOf(w).shared.id);
+  await w.s.apply(controlHere, device);
   await w.s.until((s) => shownMoveCount(s, device), {
     pred: (shown) => shown === count,
   });
@@ -71,7 +73,8 @@ When(
     if (different === undefined)
       throw new Error(`${gameOf(w).label} offers one first move only`);
     const device = await otherDeviceWithGame(w, actor);
-    await move(w, device, different, 0);
+    await w.s.apply(openFindingAnOpponent, device, gameOf(w).shared.id);
+    expect((await move(w, device, different, 0)).result.ok).toBe(false);
   }
 );
 When('{actor} makes a move the game refuses', async (w, actor: string) => {

@@ -119,6 +119,8 @@ function readBrowserOrigin(): string | undefined {
 export function wallWebAnimationFramePort(): AnimationFramePort {
   const fallback = createTimerAnimationFramePort(wallClock, wallTimers);
   return {
+    synchronizedWithPaint:
+      typeof globalThis.requestAnimationFrame === 'function',
     request: (callback) => {
       if (typeof globalThis.requestAnimationFrame === 'function') {
         return globalThis.requestAnimationFrame(callback);

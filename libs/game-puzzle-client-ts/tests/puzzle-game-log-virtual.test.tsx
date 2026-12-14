@@ -3,8 +3,8 @@ import { PuzzleGameLog } from '@libs/game-puzzle-client-ts/puzzle-game-log';
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -37,11 +37,13 @@ function plays(count: number): readonly PuzzleGameLogEntry[] {
 test('a log of thousands of plays draws only the rows near the viewport', () => {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <TestViewportProvider value={{ width: 390, height: 844 }}>
-          <PuzzleGameLog entries={plays(5_000)} onSelectEntry={none} />
-        </TestViewportProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        collection={{ width: 390, height: 844 }}
+      >
+        <PuzzleGameLog entries={plays(5_000)} onSelectEntry={none} />
+      </TaskContext>
     </ClockProvider>
   ));
 

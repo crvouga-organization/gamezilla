@@ -3,7 +3,7 @@ import type { BoardOrientation } from '@pkgs/chess-board-core-shared-ts/types';
 import type {
   AnimateTransform,
   BoardMotionEnvironment,
-} from '@pkgs/chess-board-root-shared-ts/board-motion';
+} from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { type Accessor, createSignal, untrack } from 'solid-js';
 

@@ -1,5 +1,5 @@
 import type { NetworkState } from '@pkgs/device-shared-ts/network-state';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 import { useNetworkStatePort } from './device-ports-context';
@@ -25,7 +25,7 @@ export function createNetworkOnline(): Accessor<boolean> {
 
 export type Connectivity = {
   readonly online: Accessor<boolean>;
-  readonly status: Accessor<StatusDotStatus>;
+  readonly status: Accessor<Availability>;
   readonly syncError: Accessor<boolean>;
 };
 
@@ -37,7 +37,7 @@ export function createConnectivity(): Connectivity {
     const error = syncStatus().lastError;
     return error !== null && error.length > 0;
   };
-  const status = (): StatusDotStatus => {
+  const status = (): Availability => {
     const sync = syncStatus();
     return resolveConnectivityStatus({
       browserOnline: online(),

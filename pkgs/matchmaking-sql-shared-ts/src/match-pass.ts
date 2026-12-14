@@ -15,7 +15,6 @@ import {
   deleteWaitingIdsQuery,
   insertMatchedRowsQuery,
 } from './matchmaker-queries';
-import { lockOwners } from './owner-repository';
 import { lockPartition } from './partition-lock';
 import { matchmakingTransaction, StaleMatchCandidates } from './transaction';
 import { parseFormulaWires, parseMetadataRecord } from './wire-values';
@@ -140,12 +139,8 @@ export async function formMatches(
     nowMs: args.nowMs,
   });
   const candidates = await waitingRows(tx, args);
-  await lockOwners(
-    tx,
-    candidates.map((r) => r.owner_id),
-    new Date(args.nowMs).toISOString()
-  );
-  const snapshot = (await waitingRows(tx, args)).map(toWaitingSnapshot);
+  if (candidates.length < args.groupSize) return 0;
+  const snapshot = candidates.map(toWaitingSnapshot);
   const restricted = await restrictedPairs(
     tx,
     args,

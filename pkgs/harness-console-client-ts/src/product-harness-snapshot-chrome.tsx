@@ -1,14 +1,8 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import {
-  RotateCcwIcon,
-  SaveIcon,
-  SearchIcon,
-  Trash2Icon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
+import { Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { useFindTask } from '@pkgs/ui-shell-client-ts/tasks';
 import { SnapshotChromeModals } from './product-harness-snapshot-modals';
 import { SnapshotSelect } from './product-harness-snapshot-select';
 import {
@@ -18,8 +12,6 @@ import {
 } from './use-product-harness-snapshots';
 import { useSnapshotChromeState } from './use-snapshot-chrome-state';
 
-const ICON_SIZE = 'sm';
-const GLYPH_SIZE = 'sm';
 type SnapshotListApi = ReturnType<typeof useProductHarnessSnapshots>;
 function SnapshotChromeActions(props: {
   readonly list: SnapshotListApi;
@@ -34,42 +26,34 @@ function SnapshotChromeActions(props: {
   const load = useLoadSnapshot(props.list);
   return (
     <>
-      <IconButton
+      <Command
+        intent="save-snapshot"
         label="Save snapshot"
-        size={ICON_SIZE}
         disabled={props.list.busy}
-        onClick={save}
-      >
-        <SaveIcon size={GLYPH_SIZE} />
-      </IconButton>
-      <IconButton
+        run={save}
+      />
+      <Command
+        intent="reload-snapshot"
         label="Reload current snapshot"
-        size={ICON_SIZE}
         disabled={props.list.busy || !props.hasCompatibleSelection}
-        onClick={() => {
+        run={() => {
           if (props.selectedId === null) return;
           load(props.selectedId);
         }}
-      >
-        <RotateCcwIcon size={GLYPH_SIZE} />
-      </IconButton>
+      />
       {props.hasIncompatible ? (
-        <IconButton
+        <Command
+          intent="purge-snapshots"
           label="Purge incompatible snapshots"
-          size={ICON_SIZE}
           disabled={props.list.busy}
-          onClick={props.onPurge}
-        >
-          <Trash2Icon size={GLYPH_SIZE} />
-        </IconButton>
+          run={props.onPurge}
+        />
       ) : null}
-      <IconButton
+      <Command
+        intent="find-command"
         label="Open command palette"
-        size={ICON_SIZE}
-        onClick={props.openPalette}
-      >
-        <SearchIcon size={GLYPH_SIZE} />
-      </IconButton>
+        run={props.openPalette}
+      />
     </>
   );
 }
@@ -80,7 +64,7 @@ export function ProductHarnessSnapshotSurface(props: {
 }) {
   const list = useProductHarnessSnapshots(() => props.session);
   const state = useSnapshotChromeState(list);
-  const palette = useCommandPalette();
+  const findTask = useFindTask();
   const nowMs = () => {
     list.snaps;
     list.busy;
@@ -95,7 +79,7 @@ export function ProductHarnessSnapshotSurface(props: {
         }}
         list={list}
         state={state}
-        palette={palette}
+        findTask={findTask}
         nowMs={nowMs}
       />
       <SnapshotChromeModals state={state} />
@@ -107,19 +91,19 @@ function CompactSnapshotSurface(props: {
   readonly setOpen: (value: boolean) => void;
   readonly list: SnapshotListApi;
   readonly state: ReturnType<typeof useSnapshotChromeState>;
-  readonly palette: ReturnType<typeof useCommandPalette>;
+  readonly findTask: () => void;
   readonly nowMs: () => number;
 }) {
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="commands"
       visible={props.open()}
       onClose={() => props.setOpen(false)}
       title="Snapshots"
-      label="Harness snapshots"
-      size="small"
-      stackId="product-harness-snapshot-controls"
+      name="Harness snapshots"
+      taskId="product-harness-snapshot-controls"
     >
-      <StackVertical gap="lg">
+      <Section purpose="chapter">
         <SnapshotSelect
           list={props.list}
           sortedSnaps={props.state.sortedSnaps}
@@ -137,7 +121,7 @@ function CompactSnapshotSurface(props: {
             props.state.setPendingDeleteIds([...props.state.checkedIds])
           }
         />
-        <StackHorizontal align="center" gap="xs">
+        <Section purpose="attribute">
           <SnapshotChromeActions
             list={props.list}
             hasCompatibleSelection={props.state.hasCompatibleSelection}
@@ -145,10 +129,10 @@ function CompactSnapshotSurface(props: {
             hasIncompatible={props.state.hasIncompatible}
             onSaved={props.state.setSelectedId}
             onPurge={() => props.state.setPurgeOpen(true)}
-            openPalette={props.palette.open}
+            openPalette={props.findTask}
           />
-        </StackHorizontal>
-      </StackVertical>
-    </ResponsiveSurface>
+        </Section>
+      </Section>
+    </Surface>
   );
 }

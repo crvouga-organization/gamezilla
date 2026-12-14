@@ -1252,8 +1252,6 @@
     {
       "path": "./libs/tools-harness-ts/biome-plugins/import-no-ui-framework.grit",
       "includes": [
-        "**/libs/chess-puzzle-shared-ts/src/cell-feedback.ts",
-        "**/libs/game-puzzle-shared-ts/src/action-bar-plan.ts",
         "**/libs/game-puzzle-shared-ts/src/completion.ts",
         "**/libs/game-puzzle-shared-ts/src/hint-stage.ts",
         "**/libs/game-puzzle-shared-ts/src/move-history.ts",
@@ -1268,8 +1266,6 @@
         "**/libs/game-puzzle-shared-ts/src/solve-projection.ts",
         "**/libs/game-puzzle-shared-ts/src/solve-status.ts",
         "**/libs/game-puzzle-shared-ts/src/status-kind.ts",
-        "**/pkgs/assert-crash-browser-shared-ts/src/**/*.{ts,tsx}",
-        "**/pkgs/assert-crash-browser-client-ts/src/**/*.{ts,tsx}",
         "**/pkgs/assert-root-shared-ts/src/**/*.{ts,tsx}",
         "**/pkgs/assert-root-shared-ts/tests/**/*.{ts,tsx}",
         "**/pkgs/async-local-shared-ts/src/**/*.{ts,tsx}",

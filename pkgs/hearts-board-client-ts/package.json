@@ -6,13 +6,15 @@
     "**/*.css"
   ],
   "exports": {
-    "./input": "./src/input.ts"
+    "./deal": "./src/deal.tsx"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
+    "@pkgs/game-board-ui-client-ts": "workspace:*",
+    "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

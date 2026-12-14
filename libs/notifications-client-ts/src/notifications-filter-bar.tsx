@@ -1,8 +1,10 @@
 import type { NotificationFilter } from '@libs/notifications-shared-ts/notification';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ChipGroupOption } from '@pkgs/ui-root-client-ts/chip-group';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
+import {
+  type Alternative,
+  Choice,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import {
   NOTIFICATIONS_FILTER_ACTION_REQUIRED,
@@ -19,7 +21,7 @@ export function NotificationsFilterBar(
   props: NotificationsFilterBarProps
 ): JSX.Element {
   const { t } = useLingui();
-  const options = (): readonly ChipGroupOption<NotificationFilter>[] => [
+  const options = (): readonly Alternative<NotificationFilter>[] => [
     {
       key: NOTIFICATIONS_FILTER_ALL,
       label: t`All`,
@@ -37,10 +39,12 @@ export function NotificationsFilterBar(
     },
   ];
   return (
-    <ChipGroup
+    <Choice
+      purpose="category-filter"
+      accessibleName={t`Filter notifications`}
       options={options()}
-      selected={props.filter}
-      onSelect={props.onFilterChange}
+      value={props.filter}
+      change={props.onFilterChange}
     />
   );
 }

@@ -9,6 +9,7 @@ export { resolveMutationSurfaceClose } from '../mutation-step/index';
 
 export type MutationModalProps = MutationStepProps & {
   visible: boolean;
+  form?: boolean;
   /** Stable surface-stack id; keeps this dialog above remounting underlays. */
   stackId?: string | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
@@ -71,7 +72,7 @@ export function MutationModal(props: MutationModalProps): JSX.Element {
             title={step.title(face)}
             presentation="modal"
             size="small"
-            inset={!('children' in props)}
+            inset={!(props.form ?? 'children' in props)}
             stackId={
               props.stackId === undefined
                 ? undefined

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { multiplayerResultTone } from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
+import { matchVerdict } from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
 import { timeControlWords } from '@libs/game-matchmaking-client-ts/time-control-name';
 import type { MultiplayerOutcome } from '@libs/game-matchmaking-shared-ts/game-state';
 import { TIME_CONTROLS } from '@libs/game-matchmaking-shared-ts/time-control';
@@ -14,33 +14,33 @@ const outcome = fc.constantFrom<MultiplayerOutcome>(
   ...SIDES
 );
 
-describe('the tone of the result card', () => {
+describe('the match verdict', () => {
   test('a watcher and a game without a result are never told they won or lost', () => {
     assertProperty(
-      'neutral tone',
+      'watchers and unfinished games',
       fc.property(outcome, fc.constantFrom(...SIDES), (ended, side) => {
-        expect(multiplayerResultTone({ outcome: ended }, null)).toBe('neutral');
-        if (ended === 'ongoing' || ended === 'aborted')
-          expect(multiplayerResultTone({ outcome: ended }, side)).toBe(
-            'neutral'
-          );
+        const view = matchVerdict({ outcome: ended }, null);
+        if (ended === 'ongoing' || ended === 'aborted') {
+          const expected = ended === 'aborted' ? 'aborted' : 'pending';
+          expect(view).toBe(expected);
+          expect(matchVerdict({ outcome: ended }, side)).toBe(expected);
+        } else
+          expect(view).toBe(ended === 'draw' ? 'observedDraw' : 'observed');
       })
     );
   });
 
   test('a side won exactly when the game names it, lost when it names another, and drew a draw', () => {
     assertProperty(
-      'tone by outcome',
+      'verdict by outcome',
       fc.property(
         fc.constantFrom(...SIDES),
         fc.constantFrom(...SIDES),
         (winner, side) => {
-          expect(multiplayerResultTone({ outcome: winner }, side)).toBe(
+          expect(matchVerdict({ outcome: winner }, side)).toBe(
             winner === side ? 'won' : 'lost'
           );
-          expect(multiplayerResultTone({ outcome: 'draw' }, side)).toBe(
-            'drawn'
-          );
+          expect(matchVerdict({ outcome: 'draw' }, side)).toBe('drawn');
         }
       )
     );

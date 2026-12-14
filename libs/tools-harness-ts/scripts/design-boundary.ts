@@ -1,45 +1,6 @@
-export type StandaloneSurface = {
-  readonly path: RegExp;
-  readonly why: string;
-};
+import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
 
-export const DESIGN_OWNERS: readonly RegExp[] = [
-  /^libs\/infra-report-shared-ts\//,
-  /^pkgs\/(?:ui-evidence-server|ui-root-client|design-system-client|game-sensory-client|game-ui-client|game-board-ui-client|space-ui-client|ui-root-shared)-ts\//,
-];
-
-export const STANDALONE_SURFACES: readonly StandaloneSurface[] = [
-  {
-    path: /^pkgs\/assert-crash-browser-shared-ts\/src\/crash-handler-browser-styles\.ts$/,
-    why: 'the fatal-error overlay renders when the app and its stylesheets failed to load, so it carries its own look',
-  },
-  {
-    path: /^libs\/product-brand-shared-ts\/src\/synthetic-identity\.ts$/,
-    why: 'artwork for synthetic test identities',
-  },
-  {
-    path: /^pkgs\/ui-testing-solid-dom-shared-ts\/src\/serialize-dom-html\.ts$/,
-    why: 'the page a DOM snapshot is drawn onto in tests',
-  },
-  {
-    path: /^pkgs\/colors-shared-ts\/src\//,
-    why: 'the color-math library that tokens and contrast checks are computed with',
-  },
-  {
-    path: /^pkgs\/chess-board-root-harness-ts\/src\//,
-    why: 'the colors an activity may choose, as the board-options spec states them',
-  },
-  {
-    path: /^pkgs\/ui-root-harness-ts\/(?:scripts|storybook)\//,
-    why: 'Storybook and evidence tooling',
-  },
-  {
-    path: /^(?:libs\/tools-harness-ts\/scripts|pkgs\/sync-engine-harness-ts\/scripts|\.agents)\//,
-    why: 'developer tooling output',
-  },
-];
-
-const SOURCE = /\.(?:tsx?|css|html|svg|mjs|js)$/;
+const SOURCE = /\.(?:[cm]?[jt]sx?|css|html|svg)$/;
 const NOT_SOURCE =
   /(?:^|\/)(?:tests?|node_modules|\.cache|dist|generated)\/|\.(?:test|spec)\.|\.d\.ts$|^(?:docs|specs)\//;
 
@@ -52,8 +13,9 @@ const NO_SHADOW = /^(?:none|inherit|initial|unset|revert)\b/;
 const THEME_ATTRIBUTE = /\bdata-theme\b/;
 const COLOR_SCHEME_QUERY = /\bprefers-color-scheme\b/;
 const THEME_STORAGE_KEY = /ui\.prefs\/color-scheme/;
-const VIEW_TRANSITION_CSS = /(?:view-transition-name|::view-transition)/;
-const START_VIEW_TRANSITION = /\bstartViewTransition\b/;
+const VIEW_TRANSITION_CSS =
+  /(?:view-transition-name\s*:|:{2}view-transition\b)/;
+const START_VIEW_TRANSITION = /\bstartViewTransition\s*\(/;
 
 const LEAKS: readonly { name: string; test: RegExp }[] = [
   { name: 'raw color', test: RAW_COLOR },
@@ -69,11 +31,7 @@ export function isAestheticSource(path: string): boolean {
 }
 
 export function isDesignOwner(path: string): boolean {
-  return DESIGN_OWNERS.some((owner) => owner.test(path));
-}
-
-export function standaloneReason(path: string): string | undefined {
-  return STANDALONE_SURFACES.find((surface) => surface.path.test(path))?.why;
+  return DESIGN_SYSTEM_PACKAGES.has(path.split('/').slice(0, 2).join('/'));
 }
 
 export function boundaryHits(path: string, text: string): string[] {
@@ -101,11 +59,10 @@ export function boundaryViolations(
   return files
     .filter((file) => isAestheticSource(file.path))
     .filter((file) => !isDesignOwner(file.path))
-    .filter((file) => standaloneReason(file.path) === undefined)
     .flatMap((file) => boundaryHits(file.path, file.text))
     .map(
       (hit) =>
-        `${hit} — the look of the app lives in the design system: use a token or a component from @pkgs/ui-root-client-ts. A genuinely standalone surface is added to STANDALONE_SURFACES with the reason it cannot use them`
+        `${hit} — describe the requirement through the semantic design system`
     );
 }
 
@@ -115,7 +72,6 @@ export function viewTransitionApiViolations(
   const out: string[] = [];
   for (const file of files) {
     if (!isAestheticSource(file.path)) continue;
-    if (standaloneReason(file.path) !== undefined) continue;
     const lines = file.text.split('\n');
     for (let i = 0; i < lines.length; i++) {
       if (START_VIEW_TRANSITION.test(lines[i] ?? '')) {

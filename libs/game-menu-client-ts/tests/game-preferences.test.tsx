@@ -18,7 +18,9 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 
 const race = gamePreferences('race');
@@ -74,9 +76,9 @@ function inDevice(kv: Kv, view: () => JSX.Element) {
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={kv}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           {view()}
-        </ThemeProvider>
+        </TaskContext>
       </KvProvider>
     </ClockProvider>
   ));
@@ -261,7 +263,7 @@ describe('the saved values of preferences', () => {
       const showCoordinates = coordinates.use();
       const look = pieces.use();
       return (
-        <p data-testid="read">{`${String(showCoordinates())} ${look()}`}</p>
+        <Observation testId="read">{`${String(showCoordinates())} ${look()}`}</Observation>
       );
     }
     const view = inDevice(kv, () => <Reader />);
@@ -279,7 +281,7 @@ describe('the saved values of preferences', () => {
       ])
     );
     function Reader(): JSX.Element {
-      return <p data-testid="read">{pieces.use()()}</p>;
+      return <Observation testId="read">{pieces.use()()}</Observation>;
     }
     const view = inDevice(kv, () => <Reader />);
     await Promise.resolve();

@@ -11,7 +11,7 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { usePendingOperation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 

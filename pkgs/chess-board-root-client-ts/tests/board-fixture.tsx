@@ -5,8 +5,6 @@ import {
   parseChessBoardPaint,
 } from '@pkgs/chess-board-core-shared-ts/probe';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/board-motion-context';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import type { BoardMotionEnvironment } from '@pkgs/chess-board-root-shared-ts/board-motion';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -21,6 +19,8 @@ import type {
 } from '@pkgs/sounds-shared-ts/ports';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { type Accessor, createSignal, flush } from 'solid-js';
+import { BoardMotionProvider } from '../src/board-motion-context';
+import { ChessBoard } from '../src/chess-board';
 
 export const BOARD_PX = 320;
 const CELL = BOARD_PX / 8;

@@ -3,9 +3,11 @@ import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-scr
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import type { ContentText } from '@libs/moderation-client-ts/use-content-text';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Publication } from '@pkgs/ui-records-client-ts/library';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 
@@ -94,16 +96,17 @@ test('a rebuilt list leaves an unchanged board drawn', () => {
   let drawn = 0;
   const [entry, setEntry] = createSignal({ preview: 'board-7' });
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-      <ContentThumbnail
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <Publication
+        purpose="edition"
         kind="puzzle"
         preview={entry().preview}
         renderPreview={(definition) => {
           drawn++;
-          return <span data-testid="board">{definition}</span>;
+          return <Observation testId="board">{definition}</Observation>;
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   flush();
   const before = drawn;

@@ -1,22 +1,15 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import type { SyntheticUserDetail } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
 import {
-  CodeIcon,
-  HistoryIcon,
-  RotateCcwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ProfileScreenLayout } from '@pkgs/ui-root-client-ts/profile-screen-layout';
-import type {
-  ScreenBaseAction,
-  ScreenBaseBreadcrumb,
-} from '@pkgs/ui-root-client-ts/screen-base-types';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -63,14 +56,13 @@ export type SyntheticUserScreenViewProps = {
 };
 
 type ScreenFrame = {
-  readonly breadcrumbs: readonly ScreenBaseBreadcrumb[];
-  readonly actions: readonly ScreenBaseAction[];
+  readonly breadcrumbs: readonly Ancestor[];
 };
 
 function ReadFailed(props: { onRetry: () => void }): JSX.Element {
   return (
-    <ErrorState
-      variant="compact"
+    <Failure
+      scope="section"
       title={<Trans>Synthetic User could not be loaded.</Trans>}
       body={<Trans>Check your connection and try again.</Trans>}
       retry={{ onClick: () => props.onRetry() }}
@@ -83,31 +75,34 @@ function SyntheticUserRecords(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection title={<Trans>Records</Trans>}>
-      <MenuRow
-        leading={<HistoryIcon />}
+    <Collection scope="topic" title={<Trans>Records</Trans>}>
+      <Entry
+        behavior="open"
+        topic="eventLog"
         title={t`Event timeline`}
-        caption={t`What this Synthetic User recorded, newest first`}
-        onClick={() => props.onOpen('events')}
+        description={t`What this Synthetic User recorded, newest first`}
+        run={() => props.onOpen('events')}
         dataSet={{ testid: 'synthetic-user-open-events' }}
       />
       <Show when={props.canReplay}>
-        <MenuRow
-          leading={<RotateCcwIcon size="md" />}
+        <Entry
+          behavior="open"
+          topic="decisionReplay"
           title={t`Decision replay`}
-          caption={t`Whether the current Decision Policy makes its recorded choices`}
-          onClick={() => props.onOpen('replay')}
+          description={t`Whether the current Decision Policy makes its recorded choices`}
+          run={() => props.onOpen('replay')}
           dataSet={{ testid: 'synthetic-user-open-replay' }}
         />
       </Show>
-      <MenuRow
-        leading={<CodeIcon size="md" />}
+      <Entry
+        behavior="open"
+        topic="inspector"
         title={t`UI inspector`}
-        caption={t`A sanitized capture of its app's live screen`}
-        onClick={() => props.onOpen('inspector')}
+        description={t`A sanitized capture of its app's live screen`}
+        run={() => props.onOpen('inspector')}
         dataSet={{ testid: 'synthetic-user-open-inspector' }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -115,14 +110,20 @@ function SyntheticUserProfile(
   props: SyntheticUserScreenViewProps &
     ScreenFrame & { user: SyntheticUserDetail }
 ): JSX.Element {
+  const { t } = useLingui();
   return (
-    <ProfileScreenLayout
-      screenId="synthetic-user"
-      breadcrumbs={props.breadcrumbs}
-      actions={props.actions}
-      avatar={<SyntheticUserAvatar user={props.user} size="lg" />}
+    <Profile
+      subject="automation"
+      route="synthetic-user"
+      trail={props.breadcrumbs}
+      refresh={{
+        label: t`Refresh`,
+        pending: props.loading,
+        run: props.onRefresh,
+      }}
+      portrait={<SyntheticUserAvatar user={props.user} purpose="automation" />}
       identity={<SyntheticUserIdentity user={props.user} />}
-      rail={
+      related={
         <>
           <SyntheticUserStatus user={props.user} />
           <SyntheticUserDiagnostics user={props.user} />
@@ -142,47 +143,54 @@ function SyntheticUserProfile(
         activity={props.user.activity}
         snapshot={props.snapshot}
       />
-    </ProfileScreenLayout>
+    </Profile>
   );
 }
 
-function SyntheticUserInspector(
-  props: SyntheticUserScreenViewProps
-): JSX.Element {
-  const breadcrumbs = (): ScreenBaseBreadcrumb[] =>
+function SyntheticUserInspector(props: {
+  readonly population: SyntheticUserScreenViewProps;
+}): JSX.Element {
+  const breadcrumbs = (): Ancestor[] =>
     panelCrumbs([{ name: <Trans>Control panel</Trans> }]);
-  const actions = useRefreshAction(props);
+  const actions = useRefreshAction(props.population);
   return (
     <Show
-      when={props.user?.id}
+      when={props.population.user?.id}
       keyed
       fallback={
-        <ContentScreen
-          screenId="synthetic-user"
-          width="list"
-          breadcrumbs={breadcrumbs()}
+        <Page
+          purpose="profile"
+          route="synthetic-user"
+          trail={breadcrumbs()}
           actions={actions()}
         >
-          <Show when={props.failed}>
-            <ReadFailed onRetry={props.onRefresh} />
+          <Show when={props.population.failed}>
+            <ReadFailed onRetry={props.population.onRefresh} />
           </Show>
-          <Show when={props.loading}>
-            <LoadingState
-              variant="compact"
+          <Show when={props.population.loading}>
+            <Loading
+              scope="section"
               caption={<Trans>Reading Synthetic User…</Trans>}
             />
           </Show>
-        </ContentScreen>
+        </Page>
       }
     >
       {(_userId) => (
-        <Show when={props.user}>
+        <Show when={props.population.user}>
           {(user) => (
             <SyntheticUserProfile
-              {...props}
+              loading={props.population.loading}
+              failed={props.population.failed}
+              snapshot={props.population.snapshot}
+              denial={props.population.denial}
+              canControl={props.population.canControl}
+              canReplay={props.population.canReplay}
+              onRefresh={props.population.onRefresh}
+              onCommand={props.population.onCommand}
+              onOpen={props.population.onOpen}
               user={user()}
               breadcrumbs={breadcrumbs()}
-              actions={actions()}
             />
           )}
         </Show>
@@ -206,7 +214,10 @@ export function SyntheticUserScreenView(
   props: SyntheticUserScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<SyntheticUserInspector {...props} />}>
+    <Show
+      when={props.denial}
+      fallback={<SyntheticUserInspector population={props} />}
+    >
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

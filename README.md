@@ -4,8 +4,9 @@
 > rights reserved. See [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
 > [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
 
-Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
+`bun install` · `bun dev` · `bun verify` · `specs/`
 
-Agent JSON commands · `bun run tools --help`.
-T3 Code → **Localhost** → **Tools** for mobile releases. Save
-to pause. Reconnect after a restart to restore fields.
+JSON · `bun run tools --help`
+T3 Code > Localhost > Tools. Save mobile drafts and reconnect to restore fields.
+
+UI audit · `bun libs/tools-harness-ts/scripts/semantic-audit.ts`

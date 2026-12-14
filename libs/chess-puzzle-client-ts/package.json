@@ -12,7 +12,7 @@
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @pkgs/chess-board-root-client-ts/board-style-preload tests",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @pkgs/chess-board-root-client-ts/testing/styles tests",
     "verify:board-contract": "bun run ../tools-harness-ts/scripts/verify-board-contract.ts"
   },
   "dependencies": {
@@ -34,7 +34,7 @@
     "@pkgs/sounds-client-ts": "workspace:*",
     "@pkgs/sounds-shared-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

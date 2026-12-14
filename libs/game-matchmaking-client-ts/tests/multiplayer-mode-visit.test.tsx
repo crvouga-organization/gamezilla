@@ -7,6 +7,7 @@ import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRooms,
 } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { MATCH } from './multiplayer-presentation-fixture';
@@ -32,16 +33,16 @@ function stageOf(game: MultiplayerGame | null): string {
   });
 }
 
-function mountSpace(initial: MultiplayerGame) {
+function mountSpace(initial: MultiplayerGame, watching = false) {
   const [game, setGame] = createSignal<MultiplayerGame | null>(initial);
   const [inMode, setInMode] = createSignal(false);
   let history: GameScreenHistory | undefined;
   const away = (): string => 'not in the mode';
   let place = away;
   function Mode() {
-    const shown = useShownMultiplayerGame(game);
+    const shown = useShownMultiplayerGame(game, () => watching);
     place = () => stageOf(shown());
-    return <p>{place()}</p>;
+    return <Observation>{place()}</Observation>;
   }
   function Space() {
     history = useSpaceOpenRooms().history;
@@ -103,4 +104,9 @@ test('a game left going is still shown, and how it ended once it ends meanwhile'
   expect(space.enter()).toBe('finished');
   space.leave();
   expect(space.enter()).toBe('idle');
+});
+
+test('a spectator arriving after play can review the result', () => {
+  const space = mountSpace(FINISHED, true);
+  expect(space.enter()).toBe('finished');
 });

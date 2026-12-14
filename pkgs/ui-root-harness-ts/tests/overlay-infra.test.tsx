@@ -15,7 +15,7 @@ import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-short
 import {
   SURFACE_STACK_BASE,
   SURFACE_STACK_STEP,
-} from '@pkgs/ui-root-shared-ts/constants';
+} from '@pkgs/ui-root-shared-ts/layers';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';

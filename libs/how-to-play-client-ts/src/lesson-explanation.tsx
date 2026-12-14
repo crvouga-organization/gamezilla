@@ -1,6 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { LessonStep } from './lesson';
@@ -12,26 +13,22 @@ export function LessonExplanation(props: {
   const { t } = useLingui();
   const detail = () => props.step.explanation?.();
   return (
-    <Surface
-      kind="panel"
-      padding="sm"
-      gap="sm"
-      dataSet={{ testid: 'practice-explanation' }}
-    >
-      <P variant="caption" tone="secondary">
+    <Section purpose="instruction" dataSet={{ testid: 'practice-explanation' }}>
+      <Narrative purpose="metadata">
         {props.complete ? t`What you learned` : t`How it works`}
-      </P>
-      <P variant="bodyBold">{props.step.objective()}</P>
-      <Show when={detail()}>{(text) => <P variant="body">{text()}</P>}</Show>
+      </Narrative>
+      <Narrative purpose="instruction">{props.step.objective()}</Narrative>
+      <Show when={detail()}>
+        {(text) => <Narrative purpose="body">{text()}</Narrative>}
+      </Show>
       <Show when={props.complete}>
-        <P
-          variant="body"
-          tone="secondary"
+        <Narrative
+          purpose="explanation"
           dataSet={{ testid: 'practice-takeaway' }}
         >
           {props.step.success()}
-        </P>
+        </Narrative>
       </Show>
-    </Surface>
+    </Section>
   );
 }

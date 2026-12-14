@@ -1,28 +1,27 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  MenuSection,
-  MenuSectionContent,
-} from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+  Collection,
+  CollectionContext,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import {
+  CurrentValue,
+  Indicator,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show } from 'solid-js';
-import { ConnectionValue } from './connection-value';
-
-const STATUS_DOT_SIZE = 'lg';
-const BUTTON_ICON_SIZE = 'sm';
 
 export function connectionDotStatus(
   connection: SyncEngineStatus['connection'],
   hasError: boolean
-): StatusDotStatus {
+): Availability {
   if (hasError) return 'warning';
   if (connection === 'connected') return 'online';
   if (connection === 'disconnected') return 'offline';
@@ -55,30 +54,32 @@ function StateSection(props: {
   const yesNo = (v: boolean): string => (v ? t`Yes` : t`No`);
   const lastError = (): string | null => lastErrorOf(props.status);
   return (
-    <MenuSection title={<Trans>State</Trans>}>
-      <MenuRow
+    <Collection scope="topic" title={<Trans>State</Trans>}>
+      <Entry
+        behavior="read"
         title={t`Online`}
-        trailing={<ConnectionValue value={yesNo(props.status.online)} />}
+        control={<CurrentValue value={yesNo(props.status.online)} />}
         dataSet={{ testid: 'sync-online' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Has synced`}
-        trailing={<ConnectionValue value={yesNo(props.status.hasSynced)} />}
+        control={<CurrentValue value={yesNo(props.status.hasSynced)} />}
         dataSet={{ testid: 'sync-has-synced' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Has ever synced`}
-        trailing={<ConnectionValue value={yesNo(props.status.hasEverSynced)} />}
+        control={<CurrentValue value={yesNo(props.status.hasEverSynced)} />}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Last error`}
-        trailing={
-          <ConnectionValue
-            value={lastError() === null ? t`None` : t`See below`}
-          />
+        control={
+          <CurrentValue value={lastError() === null ? t`None` : t`See below`} />
         }
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -88,13 +89,11 @@ function LastErrorNotice(props: {
   return (
     <Show when={lastErrorOf(props.status)}>
       {(err) => (
-        <MenuSectionContent>
-          <Notice tone="error" dataSet={{ testid: 'sync-last-error' }}>
-            <P variant="inherit" tone="inherit" selectable>
-              {err()}
-            </P>
-          </Notice>
-        </MenuSectionContent>
+        <CollectionContext>
+          <Alert severity="error" dataSet={{ testid: 'sync-last-error' }}>
+            <Narrative purpose="cause">{err()}</Narrative>
+          </Alert>
+        </CollectionContext>
       )}
     </Show>
   );
@@ -112,9 +111,10 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
   const connectionLabel = useConnectionLabel(() => props.status);
 
   return (
-    <MenuScreen
-      screenId="sync"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="sync"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         {
@@ -124,38 +124,38 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
         { name: <Trans>Sync</Trans> },
       ]}
     >
-      <MenuSection title={<Trans>Connection</Trans>}>
-        <MenuRow
+      <Collection scope="topic" title={<Trans>Connection</Trans>}>
+        <Entry
+          behavior="read"
           title={t`Status`}
-          trailing={
-            <ConnectionValue
+          control={
+            <CurrentValue
               value={connectionLabel()}
               trailing={
-                <StatusDot
-                  status={connectionDotStatus(
+                <Indicator
+                  subject="connection"
+                  state={connectionDotStatus(
                     props.status.connection,
                     lastErrorOf(props.status) !== null
                   )}
-                  size={STATUS_DOT_SIZE}
                 />
               }
             />
           }
         />
-      </MenuSection>
+      </Collection>
       <StateSection status={props.status} />
-      <MenuSectionContent>
-        <Button
-          title={t`Retry sync`}
-          intent="neutral"
-          variant="outline"
-          startIcon={<RefreshCwIcon size={BUTTON_ICON_SIZE} />}
-          onClick={() => props.onRetry()}
+      <CollectionContext>
+        <Action
+          purpose="alternative"
+          label={t`Retry sync`}
+          task="refresh"
+          run={() => props.onRetry()}
           dataSet={{ testid: 'sync-retry' }}
         />
-      </MenuSectionContent>
+      </CollectionContext>
       <LastErrorNotice status={props.status} />
       {props.refusedChanges}
-    </MenuScreen>
+    </Page>
   );
 }

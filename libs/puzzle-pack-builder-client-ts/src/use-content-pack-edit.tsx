@@ -6,15 +6,16 @@ import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-conte
 import { createAsync } from '@pkgs/async-root-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
 import {
-  type MutationButtonLabels,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  type OperationLabels,
+  useOperation,
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
 
-function useCreateLabels(): MutationButtonLabels {
+function useCreateLabels(): OperationLabels {
   const { t } = useLingui();
   return {
     get idle() {
@@ -66,7 +67,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
   const game = useContentGame();
   const mutations = useMutationClient();
   const createId = useCreateId();
-  return useMutationButton({
+  return useOperation({
     operation: async () => {
       await props.writer.save();
       const definition = game.client.authoring?.initialDefinition();
@@ -106,7 +107,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
 
 export function useContentPackEdit(props: PackEditProps) {
   const { t } = useLingui();
-  const toast = useToast();
+  const report = useOutcome();
   const [created, setCreated] = createSignal<string | null>(null);
   const change = usePackChange(props);
   const run = (edit: PackEdit): Promise<void> => change.run(edit);
@@ -114,10 +115,7 @@ export function useContentPackEdit(props: PackEditProps) {
     run(edit).catch(onFailure);
   };
   const failure = (retry?: () => void) => (): void => {
-    toast.error(
-      t`Couldn't change the pack`,
-      retry === undefined ? undefined : { retry: { onClick: retry } }
-    );
+    report({ result: 'failed', message: t`Couldn't change the pack`, retry });
   };
   const execute = (edit: PackEdit): void =>
     attempt(

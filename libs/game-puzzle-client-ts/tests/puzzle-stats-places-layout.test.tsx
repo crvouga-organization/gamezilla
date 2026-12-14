@@ -7,8 +7,9 @@ import {
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 
 afterEach(cleanup);
 
@@ -70,11 +71,21 @@ function mount(
   place: PuzzleStatsPlace,
   overrides: Partial<PuzzleStatsScreenViewProps> = {}
 ): void {
+  const state = mergeProps(VIEW, overrides);
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <PuzzleStatsScreenView {...VIEW} {...overrides} place={place} />
-      </ThemeProvider>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <PuzzleStatsScreenView
+          stage={state.stage}
+          onOpen={state.onOpen}
+          stats={state.stats}
+          gameLog={state.gameLog}
+          onSelectEntry={state.onSelectEntry}
+          titled={state.titled}
+          nested={state.nested}
+          place={place}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

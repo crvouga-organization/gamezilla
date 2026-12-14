@@ -54,9 +54,14 @@ const meta = {
   component: BattleshipBoard,
   render: (args, context) => (
     <KvProvider value={deviceKeeping(switchedOff(context.parameters))}>
-      {renderGameTable(battleshipPresentation, TWO_PLAYER_SIDES, args, {
-        parameters: context.parameters,
-      })}
+      {renderGameTable(
+        { gameId: 'battleship', presentation: battleshipPresentation },
+        TWO_PLAYER_SIDES,
+        args,
+        {
+          parameters: context.parameters,
+        }
+      )}
     </KvProvider>
   ),
   parameters: {

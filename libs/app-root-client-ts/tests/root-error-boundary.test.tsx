@@ -1,16 +1,18 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { AppThemeProvider } from '@libs/app-root-client-ts/app-theme-provider';
 import { RootErrorBoundary } from '@libs/app-root-client-ts/root-error-boundary';
 import { i18n } from '@lingui/core';
 import { type Tracer, trace } from '@opentelemetry/api';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createRecordingClipboard } from '@pkgs/device-shared-ts/clipboard';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -33,7 +35,7 @@ function mountCrash(copy?: (text: string) => Promise<void>) {
       >
         {(() => {
           if (broken()) throw new Error(FAILURE);
-          return <p>Recovered screen</p>;
+          return <Observation>Recovered screen</Observation>;
         })()}
       </RootErrorBoundary>
     );
@@ -41,14 +43,14 @@ function mountCrash(copy?: (text: string) => Promise<void>) {
   const view = render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TestViewportProvider value={{ width: 320, height: 480 }}>
-          <AppThemeProvider
+        <TaskSession scope="content" collection={{ width: 320, height: 480 }}>
+          <AppPreferences
             kv={new KvImplInMemory()}
             motion={createMotionPreference()}
           >
             <Contents />
-          </AppThemeProvider>
-        </TestViewportProvider>
+          </AppPreferences>
+        </TaskSession>
       </ClockProvider>
     </I18nProvider>
   ));

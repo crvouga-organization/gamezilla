@@ -1,6 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { LightbulbIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { CoachReview } from './coach-review-view';
@@ -13,17 +12,16 @@ function BetterMoveButton(props: {
   const pointed = () => props.review.pointed?.ply === props.ply;
   const verdict = () => props.review.verdicts[props.ply - 1];
   return (
-    <Button
-      title={
+    <Action
+      purpose="alternative"
+      label={
         <Show when={pointed()} fallback={<Trans>Better move</Trans>}>
           <Trans>Move played</Trans>
         </Show>
       }
-      icon={LightbulbIcon}
-      variant="outline"
-      intent="neutral"
+      task="hint"
       disabled={!pointed() && !verdict()?.better}
-      onClick={() => {
+      run={() => {
         const shown = verdict();
         if (pointed()) props.onSeek(props.ply + 1);
         else if (shown !== undefined) props.review.onPoint(shown);

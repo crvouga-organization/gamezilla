@@ -40,12 +40,12 @@ test('while the connection is needed or a move waits, nothing claims the move or
   const deciding = () =>
     frameSeatDeciding(fixture.initial, 'white', fixture.model);
   expect(deciding()).toBe(true);
-  expect(frame.status()?.emphasis).toBe('yours');
+  expect(frame.status()?.actor).toBe('viewer');
   expect(frame.play().canResign).toBe(true);
   for (const held of ['needed', 'waiting'] as const) {
     fixture.setConnection(held);
     expect(deciding()).toBe(false);
-    expect(frame.status()?.emphasis).toBe('neutral');
+    expect(frame.status()?.actor).toBe('none');
     expect(frame.play().canResign).toBe(false);
     expect(frame.play().canOfferDraw).toBe(false);
     expect(frameSeatDeciding(fixture.initial, 'black', fixture.model)).toBe(
@@ -55,7 +55,7 @@ test('while the connection is needed or a move waits, nothing claims the move or
   for (const free of ['offline-local', 'online'] as const) {
     fixture.setConnection(free);
     expect(deciding()).toBe(true);
-    expect(frame.status()?.emphasis).toBe('yours');
+    expect(frame.status()?.actor).toBe('viewer');
     expect(frame.play().canResign).toBe(true);
   }
 });

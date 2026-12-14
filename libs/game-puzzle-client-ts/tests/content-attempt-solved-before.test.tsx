@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { StageProviders } from './puzzle-stage-providers';
 
@@ -8,7 +9,7 @@ afterEach(cleanup);
 
 function mount(complete: boolean, solvedBefore: boolean): void {
   renderWithI18n(() => (
-    <StageProviders width={390}>
+    <StageProviders viewport={{ width: 390, height: 844 }}>
       <PuzzlePackStageScreenView
         status="ready"
         place={{ screen: 'progress' }}
@@ -29,7 +30,7 @@ function mount(complete: boolean, solvedBefore: boolean): void {
         solvedBefore={solvedBefore}
         rulesChanged={false}
         unopenable={false}
-        player={<span>board</span>}
+        player={<Observation>board</Observation>}
         onRetryChange={() => undefined}
         onReturnToLibrary={() => undefined}
       />

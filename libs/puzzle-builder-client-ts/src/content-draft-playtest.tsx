@@ -1,15 +1,15 @@
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
-import { useLeadFace } from '@libs/puzzle-publication-client-ts/lead-face';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
-  type MutationButtonLabels,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type OperationLabels,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -27,7 +27,7 @@ type DraftPlaytestProps = {
   onStarted: (attemptId: string) => void;
 };
 
-function usePlaytestLabels(props: DraftPlaytestProps): MutationButtonLabels {
+function usePlaytestLabels(props: DraftPlaytestProps): OperationLabels {
   const { t } = useLingui();
   return {
     get idle() {
@@ -49,7 +49,7 @@ function usePlaytestStart(props: DraftPlaytestProps) {
   const game = useContentGame();
   const mutations = useMutationClient();
   const createId = useCreateId();
-  return useMutationButton({
+  return useOperation({
     operation: async () => {
       await props.writer.save();
       if (props.writer.dirty())
@@ -90,11 +90,10 @@ function OpenPlaytestButton(props: { attemptId: string | null }): JSX.Element {
   return (
     <Show when={props.attemptId}>
       {(id) => (
-        <Button
-          title={t`Open playtest`}
-          intent="neutral"
-          variant="outline"
-          onClick={() => game.open({ kind: 'attempt', attemptId: id() })}
+        <Action
+          purpose="alternative"
+          label={t`Open playtest`}
+          run={() => game.open({ kind: 'attempt', attemptId: id() })}
           dataSet={{ testid: 'content-open-playtest' }}
         />
       )}
@@ -109,19 +108,15 @@ function OpenPlaytestButton(props: { attemptId: string | null }): JSX.Element {
  */
 export function ContentDraftPlaytest(props: DraftPlaytestProps): JSX.Element {
   const start = usePlaytestStart(props);
-  const face = useLeadFace();
-  const lead = () => props.next === true && face().fullWidth;
   return (
-    <StackVertical gap="sm" width={lead() ? 'full' : 'auto'}>
-      <Button
-        {...start.buttonProps}
-        intent={props.next === true ? 'primary' : 'neutral'}
-        variant={props.next === true ? 'solid' : 'outline'}
-        size={props.next === true ? face().size : 'sm'}
-        fullWidth={lead()}
+    <Section purpose="actions">
+      <Action
+        scope={props.next ? 'workflow' : 'item'}
+        purpose={props.next === true ? 'primary' : 'alternative'}
+        operation={start}
         dataSet={{ testid: 'content-start-playtest' }}
       />
       <OpenPlaytestButton attemptId={props.attemptId} />
-    </StackVertical>
+    </Section>
   );
 }

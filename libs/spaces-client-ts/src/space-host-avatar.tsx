@@ -1,13 +1,12 @@
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
+import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
 
 export type SpaceHostAvatarProps = {
   spaceId: string;
-  size: AvatarSizeName;
-  vividBackdrop?: boolean;
+  purpose: PortraitPurpose;
 };
 
 export function SpaceHostAvatar(props: SpaceHostAvatarProps): JSX.Element {
@@ -15,8 +14,7 @@ export function SpaceHostAvatar(props: SpaceHostAvatarProps): JSX.Element {
   return (
     <UserProfileAvatar
       profileId={host()?.profileId ?? null}
-      size={props.size}
-      vividBackdrop={props.vividBackdrop ?? false}
+      purpose={props.purpose}
     />
   );
 }

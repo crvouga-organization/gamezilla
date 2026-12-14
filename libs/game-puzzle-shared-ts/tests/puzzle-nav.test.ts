@@ -1,60 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import type { PuzzleNavIntent } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import {
-  isPuzzleSeekAnimated,
   PUZZLE_NAV_INTENT,
-  PUZZLE_SWIPE_THRESHOLD_PX,
-  puzzleNavIntentFromKey,
-  puzzleNavIntentFromSwipe,
+  puzzleProgression,
   resolvePuzzleNavTarget,
 } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
 const SEED = 20260919;
-
-describe('§7 nav keymap', () => {
-  test('arrows step, Home / End jump', () => {
-    expect(puzzleNavIntentFromKey('ArrowLeft')).toBe('back');
-    expect(puzzleNavIntentFromKey('ArrowRight')).toBe('forward');
-    expect(puzzleNavIntentFromKey('ArrowUp')).toBe('back');
-    expect(puzzleNavIntentFromKey('ArrowDown')).toBe('forward');
-    expect(puzzleNavIntentFromKey('Home')).toBe('start');
-    expect(puzzleNavIntentFromKey('End')).toBe('end');
-  });
-
-  test('every other key is left alone', () => {
-    for (const key of ['a', 'Enter', 'Escape', 'Tab', ' ', 'PageUp']) {
-      expect(puzzleNavIntentFromKey(key)).toBeNull();
-    }
-  });
-});
-
-describe('§7 swipe map', () => {
-  test('a left drag goes forward, a right drag goes back', () => {
-    expect(puzzleNavIntentFromSwipe({ dx: -80, dy: 2 })).toBe('forward');
-    expect(puzzleNavIntentFromSwipe({ dx: 80, dy: 2 })).toBe('back');
-  });
-
-  test('short travel is a tap, not a swipe', () => {
-    expect(
-      puzzleNavIntentFromSwipe({ dx: PUZZLE_SWIPE_THRESHOLD_PX - 1, dy: 0 })
-    ).toBeNull();
-    expect(puzzleNavIntentFromSwipe({ dx: 0, dy: 0 })).toBeNull();
-  });
-
-  test('a mostly-vertical drag is a scroll, not a swipe', () => {
-    expect(puzzleNavIntentFromSwipe({ dx: 40, dy: 90 })).toBeNull();
-    expect(puzzleNavIntentFromSwipe({ dx: -40, dy: -90 })).toBeNull();
-  });
-
-  test('non-finite travel never scrubs', () => {
-    expect(puzzleNavIntentFromSwipe({ dx: Number.NaN, dy: 0 })).toBeNull();
-    expect(
-      puzzleNavIntentFromSwipe({ dx: 100, dy: Number.POSITIVE_INFINITY })
-    ).toBeNull();
-  });
-});
 
 describe('§7 seek targets', () => {
   test('start and end land on the ends of the reached line', () => {
@@ -151,15 +105,17 @@ describe('§7 seek targets: bounds', () => {
   });
 });
 
-describe('§7 animate vs snap', () => {
-  test('one ply either way animates', () => {
-    expect(isPuzzleSeekAnimated(3, 4)).toBe(true);
-    expect(isPuzzleSeekAnimated(3, 2)).toBe(true);
+describe('§7 steps and jumps', () => {
+  test('adjacent steps are sequential', () => {
+    expect(puzzleProgression('forward', 3, 4)).toBe('step');
+    expect(puzzleProgression('back', 3, 2)).toBe('step');
   });
 
-  test('a jump snaps', () => {
-    expect(isPuzzleSeekAnimated(5, 1)).toBe(false);
-    expect(isPuzzleSeekAnimated(1, 6)).toBe(false);
-    expect(isPuzzleSeekAnimated(3, 3)).toBe(false);
+  test('a jump has no intervening turns', () => {
+    expect(puzzleProgression('start', 1, 0)).toBe('jump');
+    expect(puzzleProgression('end', 4, 5)).toBe('jump');
+    expect(puzzleProgression('back', 5, 1)).toBe('jump');
+    expect(puzzleProgression('forward', 1, 6)).toBe('jump');
+    expect(puzzleProgression('back', 3, 3)).toBe('jump');
   });
 });

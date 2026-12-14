@@ -4,7 +4,8 @@ import { expect, spyOn, test } from 'bun:test';
 import meta, { LiveRally } from '@libs/pong-client-ts/pong-board-view.stories';
 import { loadAllAvatarStyles } from '@libs/profile-shared-ts/dicebear-styles';
 import { i18n } from '@lingui/core';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderOnDevice } from './render';
@@ -73,9 +74,9 @@ async function playUntilPoint(layout: {
 }): Promise<void> {
   const frames = manualFrames();
   const view = renderOnDevice(() => (
-    <ThemeProvider fixedLayout={layout}>
+    <TaskContext scope="content" viewport={layout}>
       {LiveRally.render(meta.args, { parameters: meta.parameters })}
-    </ThemeProvider>
+    </TaskContext>
   ));
   const format = spyOn(i18n, '_');
   try {

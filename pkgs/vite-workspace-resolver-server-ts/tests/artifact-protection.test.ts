@@ -45,7 +45,12 @@ function parseProvenance(text: string): Provenance {
 // regression: artifact-marker-stripped-by-minification
 test('minified builds retain origin, suppress indexing and describe emitted bytes', async () => {
   const result = await build({
-    root: fileURLToPath(new URL('./fixtures/protected-build', import.meta.url)),
+    root: fileURLToPath(
+      new URL(
+        '.',
+        import.meta.resolve('@pkgs/tailwind-shared-ts/testing/document')
+      )
+    ),
     configFile: false,
     logLevel: 'silent',
     plugins: [artifactProtection()],
@@ -54,6 +59,7 @@ test('minified builds retain origin, suppress indexing and describe emitted byte
   if (Array.isArray(result) || !('output' in result))
     throw new Error('Expected one build output');
   const output = result.output;
+  expect(output.some((file) => file.fileName.endsWith('.css'))).toBe(true);
   const manifest = output.find(
     (file) => file.fileName === 'artifact-provenance.json'
   );

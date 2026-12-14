@@ -3,7 +3,8 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { EditableBugReport } from '@pkgs/feedback-client-ts/bug-report-form.example';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { flush } from 'solid-js';
 
 // regression: feedback-story-drops-typed-description
@@ -11,7 +12,7 @@ test('the feedback example retains each keystroke through submission', async () 
   const describe = mock();
   const send = mock();
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -28,7 +29,7 @@ test('the feedback example retains each keystroke through submission', async () 
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const field = view.getByRole('textbox', {
     name: 'Your feedback',
@@ -54,7 +55,7 @@ test('files dropped anywhere on the draft reach the bug report together, whateve
   const added =
     mock<(files: readonly { name: string; contentType: string }[]) => void>();
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -71,7 +72,7 @@ test('files dropped anywhere on the draft reach the bug report together, whateve
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const zone = view.getByTestId('bug-report-drop-zone');
   const video = new File(['v'], 'froze.mp4', { type: 'video/mp4' });
@@ -114,7 +115,7 @@ test('attachments are listed by name and size, and each can be removed', () => {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <EditableBugReport
           description=""
           screenshots={[]}
@@ -131,7 +132,7 @@ test('attachments are listed by name and size, and each can be removed', () => {
           onDiscard={() => {}}
           onClose={() => {}}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   expect(view.getByText('froze.mp4 · 3.2 MB')).toBeVisible();
@@ -144,7 +145,7 @@ test('attachments are listed by name and size, and each can be removed', () => {
 
 test('a sent bug report leaves no success block behind in the form', () => {
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -161,7 +162,7 @@ test('a sent bug report leaves no success block behind in the form', () => {
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(document.querySelector('[data-testid="bug-report-done"]')).toBeNull();
   expect(
@@ -177,7 +178,7 @@ test('the bug report file input enables multi-select and forwards all chosen fil
   const added =
     mock<(files: readonly { name: string; contentType: string }[]) => void>();
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -194,7 +195,7 @@ test('the bug report file input enables multi-select and forwards all chosen fil
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const input = view.getByTestId('bug-report-files');
   if (!(input instanceof HTMLInputElement))
@@ -221,7 +222,7 @@ test('the bug report file input enables multi-select and forwards all chosen fil
 
 test('opening while a screenshot is still being captured shows an immediate loading status', () => {
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -238,7 +239,7 @@ test('opening while a screenshot is still being captured shows an immediate load
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(view.getByTestId('bug-report-capturing')).toHaveTextContent(
     'Taking screenshot…'
@@ -248,7 +249,7 @@ test('opening while a screenshot is still being captured shows an immediate load
 
 test('compressing a video shows a compressing status instead of taking screenshot', () => {
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <EditableBugReport
         description=""
         screenshots={[]}
@@ -266,7 +267,7 @@ test('compressing a video shows a compressing status instead of taking screensho
         onDiscard={() => {}}
         onClose={() => {}}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(view.getByTestId('bug-report-compressing')).toHaveTextContent(
     'Compressing video…'

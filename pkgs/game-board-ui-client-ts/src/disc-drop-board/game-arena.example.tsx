@@ -1,9 +1,9 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { GameDisclosure } from '@pkgs/game-board-ui-client-ts/game-disclosure';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
 import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
 import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { GameCountdown } from '@pkgs/game-ui-client-ts/game-countdown';
 import {
   GamePlayerChip,
@@ -66,17 +66,18 @@ function PaceChooser(props: {
         onChange={props.onPace}
       />
       <GameActions>
-        <GameActionButton
-          title="Find a rival"
-          variant="solid"
-          operation={() => {
+        <GameCommand
+          intent="find-rival"
+          label="Find a rival"
+          run={() => {
             props.onFind();
             return Promise.resolve();
           }}
         />
-        <GameActionButton
-          title="Start round"
-          operation={() => {
+        <GameCommand
+          intent="start"
+          label="Start round"
+          run={() => {
             props.onStart();
             return Promise.resolve();
           }}

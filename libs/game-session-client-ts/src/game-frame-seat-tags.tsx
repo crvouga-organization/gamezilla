@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import type { FramePlaySeat } from './game-frame-view-types';
@@ -15,30 +16,26 @@ export function PlaySeatTags(props: {
   return (
     <>
       <For each={props.seat.facts}>
-        {(fact) => <Badge intent="neutral" label={fact} />}
+        {(fact) => <Status meaning="neutral" label={fact} />}
       </For>
       <Show when={props.seat.standIn}>
-        <Badge
-          intent="warning"
+        <Status
+          subject="seat-event"
+          meaning="warning"
           label={<Trans>Stand-in bot</Trans>}
-          dataSet={{
-            'seat-event': 'true',
-            testid: `game-session-${props.seat.side}-stand-in`,
-          }}
+          dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
         />
       </Show>
       <Show when={props.seat.committed}>
-        <Badge
-          intent="success"
+        <Status
+          subject="seat-event"
+          meaning="success"
           label={<Trans>Chosen</Trans>}
-          dataSet={{
-            'seat-event': 'true',
-            testid: `game-session-${props.seat.side}-committed`,
-          }}
+          dataSet={{ testid: `game-session-${props.seat.side}-committed` }}
         />
       </Show>
       <Show when={props.seat.choosing}>
-        <Badge intent="neutral" label={<Trans>Choosing</Trans>} />
+        <Status meaning="neutral" label={<Trans>Choosing</Trans>} />
       </Show>
     </>
   );
@@ -63,13 +60,11 @@ export function ChipSeatTags(props: {
       fallback={<PlaySeatTags seat={shown()} />}
     >
       <Show when={props.seat.standIn}>
-        <Badge
-          intent="warning"
+        <Status
+          subject="seat-event"
+          meaning="warning"
           label={<Trans>Stand-in bot</Trans>}
-          dataSet={{
-            'seat-event': 'true',
-            testid: `game-session-${props.seat.side}-stand-in`,
-          }}
+          dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
         />
       </Show>
     </Show>
@@ -84,6 +79,6 @@ export function ChipSeatTags(props: {
  */
 export function OwnSeatMark(): JSX.Element {
   return (
-    <Badge intent="brand" size="sm" tone="solid" label={<Trans>You</Trans>} />
+    <Status subject="identity" meaning="current" label={<Trans>You</Trans>} />
   );
 }

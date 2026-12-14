@@ -6,12 +6,12 @@ import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { runWebOpfsRecoveryAndReload } from '@pkgs/sql-client-sqlite-web-client-ts/recover-in-process';
 import { isLeaderLostError } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import {
   type LocalDatabaseBootErrorKind,
   LocalDatabaseBootErrorScreenView,
 } from './boot-error-screen-view';
-import { OpeningContent } from './browser-opening';
 
 export { BOOT_STUCK_MESSAGE } from './boot-error-message';
 

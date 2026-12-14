@@ -1,6 +1,7 @@
 import { gameSessionCancelRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   useGamePresentation,
   useTurnGames,
@@ -10,7 +11,6 @@ import { frameOffersDraws } from '@pkgs/turn-game-shared-ts/game-frame';
 import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
 import { FRAME_NO_PLAY } from './game-frame-empty';
-import { frameSwatch } from './game-frame-look';
 import {
   BOARD_TEST_ID,
   type FrameBoard,
@@ -165,7 +165,7 @@ function useRecordMovers(review: GameSessionReview) {
       return { perTurn: 1, movers: [] };
     const seats = game.sides.map((side) => ({
       sideLabel: sideLabel(game.fen, side),
-      swatch: frameSwatch(presentation(game.fen).frame.seats.look(side)),
+      participant: { gameId: presentation(game.fen).id, side },
     }));
     return {
       perTurn: seats.length,
@@ -195,9 +195,6 @@ export function useFrameRecord(
     if (model.current() === null) return null;
     return {
       moveHeading: presentation(review.fen()).moveHeading?.() ?? '',
-      firstTurnSample: presentation(review.fen()).frame.firstTurnSample?.map(
-        (sample) => ({ label: sample.label, swatch: frameSwatch(sample.look) })
-      ),
       earlier: model.games().history.map((game) => game.id),
       selection: review.selection(),
       turns: rules.turnsForPosition(review.fen()) !== undefined,
@@ -215,25 +212,17 @@ export function useFrameBoardState(
   model: GameSessionScreenModel,
   review: GameSessionReview,
   board: FrameBoard
-): Accessor<Readonly<Record<string, string>>> {
+): Accessor<SessionPosition> {
   return createMemo(() => {
     const current = model.current();
     const canMove = board.interactive();
     return {
-      state: JSON.stringify({
-        position: review.fen(),
-        status: current?.status ?? '',
-        turn: current?.turn ?? '',
-        outcome: current?.outcome ?? '',
-        ply: current?.moves.length ?? 0,
-        canMove,
-      }),
-      fen: review.fen(),
+      position: review.fen(),
       status: current?.status ?? '',
       turn: current?.turn ?? '',
       outcome: current?.outcome ?? '',
-      ply: String(current?.moves.length ?? 0),
-      canmove: String(canMove),
+      ply: current?.moves.length ?? 0,
+      canMove,
     };
   });
 }

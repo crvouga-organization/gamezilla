@@ -79,13 +79,14 @@
         "@libs/sub-client-ts#src",
         "@libs/test-ids-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
+        "@pkgs/cache-shared-ts#src",
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/secure-storage-root-client-ts#src",
         "@pkgs/solid-context-client-ts#src",
         "@pkgs/sync-engine-client-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src"
       ]
     }

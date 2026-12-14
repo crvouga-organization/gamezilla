@@ -1,30 +1,29 @@
 import { t } from '@lingui/core/macro';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameMoveSteps } from '@pkgs/game-ui-client-ts/game-move-steps';
+import type { RecordedMove } from '@pkgs/game-ui-client-ts/game-command';
+import { Replay } from '@pkgs/game-ui-client-ts/game-subject';
 import {
-  GAME_PLAYER_CHIP_AVATAR_SIZE,
-  GamePlayerChip,
-  GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import {
-  type GameSeatLook,
-  GameSeatSwatch,
-} from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+  type Participant,
+  Player,
+  Players,
+  Side,
+} from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ArrowLeftIcon } from '@pkgs/ui-root-client-ts/icons';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Status,
+  useEventTime,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import { CoachReviewCommands } from './coach-review-commands';
-import { type CoachReview, CoachReviewPanel } from './coach-review-view';
+import {
+  type CoachReview,
+  CoachReviewPanel,
+  notableGrade,
+} from './coach-review-view';
 import { FramePersonAvatar } from './game-frame-people';
 import { OwnSeatMark } from './game-frame-seat-tags';
 import type { FramePeople } from './game-frame-view-types';
@@ -33,12 +32,11 @@ import {
   type GameHistoryPlayer,
   HistoryPlayers,
 } from './game-history-screen-view';
-import { ReplayMoveStrip } from './game-replay-move-strip';
 import { ReplayPrompt } from './session-coach';
 
 export type GameReplayPlayer = GameHistoryPlayer & {
   readonly sideLabel: string;
-  readonly swatch?: GameSeatLook | undefined;
+  readonly participant?: Participant | undefined;
   readonly winner: boolean;
   readonly you: boolean;
 };
@@ -46,7 +44,7 @@ export type GameReplayPlayer = GameHistoryPlayer & {
 export type GameReplayMove = {
   readonly label: string;
   readonly sideLabel?: string | undefined;
-  readonly swatch?: GameSeatLook | undefined;
+  readonly participant?: Participant | undefined;
 };
 
 export type GameReplayScreenViewProps = {
@@ -77,61 +75,71 @@ export type GameReplayScreenViewProps = {
   readonly onBack: () => void;
 };
 
-function ShownPosition(props: GameReplayScreenViewProps): JSX.Element {
-  const last = () => props.moves.length;
+function ShownPosition(props: {
+  readonly replay: GameReplayScreenViewProps;
+}): JSX.Element {
+  const last = () => props.replay.moves.length;
   return (
-    <StackVertical
-      align="center"
-      role="status"
+    <Section
+      purpose="replaySummary"
+      boardState={props.replay.position}
+      ply={props.replay.ply}
       testId="game-history-review-move"
-      dataSet={{ 'shown-position': props.position, ply: String(props.ply) }}
     >
-      <P variant="label">
+      <Narrative purpose="label">
         <Show when={last() > 0} fallback={<Trans>No moves were played</Trans>}>
-          <Show when={props.ply > 0} fallback={<Trans>Start</Trans>}>
+          <Show when={props.replay.ply > 0} fallback={<Trans>Start</Trans>}>
             <Trans>
-              Move {props.ply} of {last()}
+              Move {props.replay.ply} of {last()}
             </Trans>
           </Show>
         </Show>
-      </P>
+      </Narrative>
       <Show when={last() > 0}>
         <Show
-          when={props.ply > 0 && props.ply < last()}
+          when={props.replay.ply > 0 && props.replay.ply < last()}
           fallback={
-            <P variant="caption" tone="secondary">
-              <Show when={props.ply > 0} fallback={<Trans>No moves yet</Trans>}>
+            <Narrative purpose="metadata">
+              <Show
+                when={props.replay.ply > 0}
+                fallback={<Trans>No moves yet</Trans>}
+              >
                 <Show
-                  when={props.outcome}
+                  when={props.replay.outcome}
                   fallback={<Trans>Final position</Trans>}
                 >
                   {(outcome) => <ReplayOutcome outcome={outcome()} />}
                 </Show>
               </Show>
-            </P>
+            </Narrative>
           }
         >
-          <ShownMove {...props} />
+          <ShownMove replay={props.replay} />
         </Show>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
-function ShownMove(props: GameReplayScreenViewProps): JSX.Element {
-  const move = () => props.moves[props.ply - 1];
+function ShownMove(props: {
+  readonly replay: Pick<
+    GameReplayScreenViewProps,
+    'moves' | 'ply' | 'moveHeading'
+  >;
+}): JSX.Element {
+  const move = () => props.replay.moves[props.replay.ply - 1];
   return (
-    <StackHorizontal align="center" gap="xs">
-      <Show when={move()?.swatch}>
-        {(look) => (
-          <GameSeatSwatch look={look()} label={move()?.sideLabel ?? ''} />
-        )}
+    <Section purpose="attribute">
+      <Show when={move()?.participant}>
+        {(look) => <Side player={look()} label={move()?.sideLabel ?? ''} />}
       </Show>
-      <P variant="caption" tone="secondary">
-        <Show when={props.moveHeading !== ''}>{props.moveHeading} </Show>
+      <Narrative purpose="metadata">
+        <Show when={props.replay.moveHeading !== ''}>
+          {props.replay.moveHeading}{' '}
+        </Show>
         {move()?.label}
-      </P>
-    </StackHorizontal>
+      </Narrative>
+    </Section>
   );
 }
 
@@ -156,71 +164,28 @@ function ReplayOutcome(props: {
   );
 }
 
-function useReplaySeek(props: GameReplayScreenViewProps) {
-  const last = () => props.moves.length;
-  const seek = (ply: number): boolean => {
-    const next = Math.min(last(), Math.max(0, ply));
-    if (next === props.ply) return false;
-    props.onSeek(next);
-    return true;
-  };
-  useDocumentShortcuts({
-    enabled: () => last() > 0,
-    onKeyDown: (event) => {
-      if (event.key === 'ArrowLeft') return seek(props.ply - 1);
-      if (event.key === 'ArrowRight') return seek(props.ply + 1);
-      if (event.key === 'Home') return seek(0);
-      if (event.key === 'End') return seek(last());
-      return undefined;
-    },
-  });
-  return { last, seek };
-}
-
-function ReplaySteps(props: GameReplayScreenViewProps): JSX.Element {
-  const { last, seek } = useReplaySeek(props);
-  return (
-    <Show when={last() > 0}>
-      <GameMoveSteps
-        aria-label={t`Moves`}
-        testId="game-history-review-steps"
-        shown={props.ply}
-        last={last()}
-        onSeek={seek}
-        labels={{
-          first: t`Go to the start`,
-          back: t`Previous move`,
-          forward: t`Next move`,
-          last: t`Go to the final position`,
-        }}
-        testIds={{
-          first: 'game-history-review-first',
-          back: 'game-history-review-back',
-          forward: 'game-history-review-forward',
-          last: 'game-history-review-last',
-        }}
-      />
-      <CoachReviewCommands
-        review={props.review}
-        ply={props.ply}
-        onSeek={props.onSeek}
-      />
-    </Show>
-  );
-}
-
-function ReplayCoach(props: GameReplayScreenViewProps): JSX.Element {
+function ReplayCoach(props: {
+  readonly replay: Pick<
+    GameReplayScreenViewProps,
+    'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen'
+  >;
+}): JSX.Element {
   return (
     <Show
-      when={props.review}
-      fallback={<ReplayPrompt ply={props.ply} total={props.moves.length} />}
+      when={props.replay.review}
+      fallback={
+        <ReplayPrompt
+          ply={props.replay.ply}
+          total={props.replay.moves.length}
+        />
+      }
     >
       {(review) => (
         <CoachReviewPanel
           review={review()}
-          ply={props.ply}
-          onSeek={props.onSeek}
-          opened={props.reportOpen !== false}
+          ply={props.replay.ply}
+          onSeek={props.replay.onSeek}
+          opened={props.replay.reportOpen !== false}
         />
       )}
     </Show>
@@ -231,17 +196,16 @@ function ReplayAvatar(props: {
   readonly player: GameReplayPlayer;
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
-  const size = GAME_PLAYER_CHIP_AVATAR_SIZE;
   return (
-    <Switch fallback={<Avatar size={size} />}>
+    <Switch fallback={<Portrait purpose="seat" subject="person" />}>
       <Match when={props.player.bot}>
-        <Avatar size={size} kind="bot" />
+        <Portrait purpose="seat" subject="bot" />
       </Match>
       <Match when={props.player.person !== ''}>
         <FramePersonAvatar
           person={props.player.person}
           plainName={props.player.plainName}
-          size={size}
+          purpose="seat"
           people={props.people}
         />
       </Match>
@@ -250,74 +214,102 @@ function ReplayAvatar(props: {
 }
 
 function ReplaySeat(
-  props: GameReplayScreenViewProps & { readonly player: GameReplayPlayer }
+  props: {
+    readonly replay: Pick<
+      GameReplayScreenViewProps,
+      'ply' | 'moves' | 'players' | 'people'
+    >;
+  } & { readonly player: GameReplayPlayer }
 ): JSX.Element {
   const won = () =>
-    props.ply === props.moves.length &&
+    props.replay.ply === props.replay.moves.length &&
     props.player.winner &&
-    props.players.some((p) => !p.winner);
+    props.replay.players.some((p) => !p.winner);
   return (
-    <GamePlayerChip
+    <Player
+      scope="history"
       name={props.player.plainName}
-      nameContent={
+      identification={
         <HistoryPlayers
           players={[props.player]}
           played={false}
-          people={props.people}
+          people={props.replay.people}
         />
       }
-      avatar={<ReplayAvatar player={props.player} people={props.people} />}
-      swatch={props.player.swatch}
-      swatchLabel={props.player.sideLabel}
-      nameTag={
+      portrait={
+        <ReplayAvatar player={props.player} people={props.replay.people} />
+      }
+      identity={props.player.participant}
+      sideName={props.player.sideLabel}
+      relationship={
         <Show when={props.player.you}>
           <OwnSeatMark />
         </Show>
       }
-      tags={
+      facts={
         <Show when={won()}>
-          <Badge intent="success" label={<Trans>Winner</Trans>} />
+          <Status meaning="success" label={<Trans>Winner</Trans>} />
         </Show>
       }
     />
   );
 }
 
-function ReplayPlayers(props: GameReplayScreenViewProps): JSX.Element {
+function ReplayPlayers(props: {
+  readonly replay: GameReplayScreenViewProps;
+}): JSX.Element {
   const shown = createMemo(() => [
-    ...props.players.filter((player) => player.you),
-    ...props.players.filter((player) => !player.you),
+    ...props.replay.players.filter((player) => player.you),
+    ...props.replay.players.filter((player) => !player.you),
   ]);
   return (
-    <GamePlayerRail
-      aria-label={t`Players`}
-      dataSet={{ testid: 'game-history-review-players' }}
-    >
+    <Players scope="history">
       <For each={shown()}>
-        {(player) => <ReplaySeat {...props} player={player} />}
+        {(player) => <ReplaySeat replay={props.replay} player={player} />}
       </For>
-    </GamePlayerRail>
+    </Players>
   );
 }
 
-function ReplaySubtitle(props: GameReplayScreenViewProps): JSX.Element {
-  const ago = useRelativeTimeLabel(() => props.endedAt ?? '');
+function ReplaySubtitle(props: {
+  readonly replay: Pick<GameReplayScreenViewProps, 'endedAt' | 'outcome'>;
+}): JSX.Element {
+  const ago = useEventTime(() => props.replay.endedAt ?? '');
   return (
     <>
-      <Show when={props.outcome === null} fallback={<Trans>Your game</Trans>}>
+      <Show
+        when={props.replay.outcome === null}
+        fallback={<Trans>Your game</Trans>}
+      >
         <Trans>Watched</Trans>
       </Show>
-      <Show when={props.endedAt !== null}> · {ago()}</Show>
+      <Show when={props.replay.endedAt !== null}> · {ago()}</Show>
     </>
   );
 }
 
-/**
- * Replaying one finished game from History and stats, presentational: who
- * played and how it ended above the game's own board (`board`), the
- * position shown in words under it, the four steps (and the arrow keys),
- * and every move to jump to.
- */
+function createRecord(props: GameReplayScreenViewProps) {
+  return createMemo((): readonly RecordedMove[] =>
+    props.moves.map((move, index) => {
+      const ply = index + 1;
+      const word = props.moveHeading.toLowerCase();
+      const named = word === '' ? move.label : `${word} ${move.label}`;
+      return {
+        ply,
+        label: move.label,
+        participant: move.participant,
+        grade: notableGrade(props.review?.verdicts[index]),
+        accessibleName:
+          move.sideLabel === undefined
+            ? t`Move ${ply} · ${named}`
+            : t`Move ${ply} · ${named}, ${move.sideLabel}`,
+        testId: `game-history-review-move-${String(ply)}`,
+      };
+    })
+  );
+}
+
+/** Review a completed game, seek to a recorded turn, and inspect the coach’s analysis. */
 export function GameReplayScreenView(
   props: GameReplayScreenViewProps
 ): JSX.Element {
@@ -326,9 +318,14 @@ export function GameReplayScreenView(
       ? props.players
       : props.players.filter((player) => !player.you)
   );
+  const moves = createRecord(props);
   return (
-    <GameScreen
-      screenId="game-replay"
+    <Replay
+      board={props.board}
+      moves={moves()}
+      moveHeading={props.moveHeading}
+      ply={props.ply}
+      onSeek={props.onSeek}
       title={
         <HistoryPlayers
           players={opponents()}
@@ -336,49 +333,44 @@ export function GameReplayScreenView(
           people={props.people}
         />
       }
-      subtitle={<ReplaySubtitle {...props} />}
+      description={<ReplaySubtitle replay={props} />}
       actions={
-        <StackHorizontal align="center" gap="xs">
-          <ReplayPracticeButton {...props} />
-          <Button
-            title={<Trans>All games</Trans>}
-            size="sm"
-            variant="outline"
-            intent="neutral"
-            icon={ArrowLeftIcon}
-            onClick={() => props.onBack()}
+        <Section purpose="attribute">
+          <ReplayPracticeButton replay={props} />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>All games</Trans>}
+            task="return"
+            run={() => props.onBack()}
             dataSet={{ testid: 'game-history-review-back-to-list' }}
           />
-        </StackHorizontal>
+        </Section>
       }
-    >
-      <FixedGameSession
-        status={<ShownPosition {...props} />}
-        statusSpokenOnly={props.review != null}
-        coach={<ReplayCoach {...props} />}
-        actions={<ReplaySteps {...props} />}
-        history={<ReplayMoveStrip {...props} />}
-      >
-        {(information) => (
-          <GameBoardStage
-            information={information}
-            players={<ReplayPlayers {...props} />}
-          >
-            {props.board}
-          </GameBoardStage>
-        )}
-      </FixedGameSession>
-    </GameScreen>
+      players={<ReplayPlayers replay={props} />}
+      progress={<ShownPosition replay={props} />}
+      hasReview={props.review != null}
+      guidance={<ReplayCoach replay={props} />}
+      analysis={
+        <CoachReviewCommands
+          review={props.review}
+          ply={props.ply}
+          onSeek={props.onSeek}
+        />
+      }
+    />
   );
 }
 
-function ReplayPracticeButton(props: GameReplayScreenViewProps): JSX.Element {
+function ReplayPracticeButton(props: {
+  readonly replay: Pick<GameReplayScreenViewProps, 'onStudy' | 'moves'>;
+}): JSX.Element {
   return (
-    <Show when={props.onStudy && props.moves.length > 0}>
-      <Button
-        size="sm"
-        title={<Trans>Practice</Trans>}
-        onClick={() => props.onStudy?.()}
+    <Show when={props.replay.onStudy && props.replay.moves.length > 0}>
+      <Action
+        scope="item"
+        label={<Trans>Practice</Trans>}
+        run={() => props.replay.onStudy?.()}
         dataSet={{ testid: 'game-history-practice' }}
       />
     </Show>

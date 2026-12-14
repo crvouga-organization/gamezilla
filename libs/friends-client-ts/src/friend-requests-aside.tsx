@@ -7,15 +7,17 @@ import {
 } from '@libs/moderation-shared-ts/user-written';
 import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { useFriendRequests } from './use-friend-requests';
 
-const FACE_SIZE = 'sm';
 export const REQUESTS_SHOWN = 4;
 
 /** One person who asked to be friends; the row opens their profile. */
@@ -29,17 +31,18 @@ export function FriendRequestRow(props: {
     usernameLabel(moderation(), props.profile.username, props.profile.userId)
   );
   return (
-    <MenuRow
-      leading={
+    <Entry
+      behavior="open"
+      identity={
         <FriendProfileAvatar
           profile={props.profile}
           name={name()}
-          size={FACE_SIZE}
+          purpose="requester"
         />
       }
       title={name()}
-      caption={t`Wants to be friends`}
-      onClick={() => props.onOpen()}
+      description={t`Wants to be friends`}
+      run={() => props.onOpen()}
     />
   );
 }
@@ -60,9 +63,10 @@ export function FriendRequestsAsideView(props: {
 }): JSX.Element {
   return (
     <Show when={props.incomingIds.length > 0 || props.outgoingCount > 0}>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Friend requests</Trans>}
-        footer={
+        note={
           <Show when={props.outgoingCount > 0}>
             <Plural
               value={props.outgoingCount}
@@ -75,9 +79,9 @@ export function FriendRequestsAsideView(props: {
         <Show
           when={props.incomingIds.length > 0}
           fallback={
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Nobody is waiting on you</Trans>}
-              hideChevron
             />
           }
         >
@@ -85,7 +89,7 @@ export function FriendRequestsAsideView(props: {
             {(userId) => props.request(userId)}
           </For>
         </Show>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }

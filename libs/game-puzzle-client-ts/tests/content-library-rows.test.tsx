@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import {
   chip,
@@ -43,7 +44,7 @@ test('rows lead with their board and keep kind, difficulty and status apart', ()
       },
     ],
     renderPreview: (definition) => (
-      <span data-testid={`preview-${definition}`}>{definition}</span>
+      <Observation testId={`preview-${definition}`}>{definition}</Observation>
     ),
   };
   renderPlace('packs', view);

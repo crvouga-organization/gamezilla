@@ -1,22 +1,22 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { notificationActionCue } from '@libs/notifications-client-ts/notification-action-cue';
 import { displayNotification } from '@libs/notifications-client-ts/notification-display';
+import { notificationOutcome } from '@libs/notifications-client-ts/notification-outcome';
 import type { Notification } from '@libs/notifications-shared-ts/notification';
 import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ModalBody, ModalFooter } from '@pkgs/ui-root-client-ts/modal-parts';
-import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useConfirmNavigation,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -58,7 +58,7 @@ function AcceptButton(props: {
     await props.actions.performAction(props.interaction.id, 'accept');
     props.onDone();
   };
-  const mutation: UseMutationButtonResult = useMutationButton({
+  const mutation: Operation = useOperation({
     operation: () => props.decision.run(onAnswer),
     get disabled() {
       return props.decision.pending();
@@ -70,22 +70,20 @@ function AcceptButton(props: {
         error: mutation.error()?.message ?? t`Couldn't accept`,
       };
     },
-    get successCue() {
-      return notificationActionCue(accept()) ?? 'friend-request-accepted';
+    get outcome() {
+      return notificationOutcome(accept()) ?? 'friend-request-accepted';
     },
   });
   return (
-    <Button
-      {...mutation.buttonProps}
-      intent="primary"
-      size="md"
-      {...(username().length > 0
-        ? {
-            dataSet: {
+    <Action
+      operation={mutation}
+      dataSet={
+        username().length > 0
+          ? {
               testid: Handles.notificationsFriendRequestAccept(username()),
-            },
-          }
-        : {})}
+            }
+          : undefined
+      }
     />
   );
 }
@@ -103,7 +101,7 @@ function DeclineButton(props: {
     await props.actions.performAction(props.interaction.id, 'decline');
     props.onDone();
   };
-  const mutation = useMutationButton({
+  const mutation = useOperation({
     operation: () => props.decision.run(onAnswer),
     get disabled() {
       return props.decision.pending();
@@ -115,21 +113,19 @@ function DeclineButton(props: {
         error: t`Couldn't decline`,
       };
     },
-    successCue: 'friend-request-declined',
+    outcome: 'friend-request-declined',
   });
   return (
-    <Button
-      {...mutation.buttonProps}
-      intent="neutral"
-      variant="ghost"
-      size="md"
-      {...(username().length > 0
-        ? {
-            dataSet: {
+    <Action
+      purpose="support"
+      operation={mutation}
+      dataSet={
+        username().length > 0
+          ? {
               testid: Handles.notificationsFriendRequestDecline(username()),
-            },
-          }
-        : {})}
+            }
+          : undefined
+      }
     />
   );
 }
@@ -158,22 +154,20 @@ function ViewProfileButton(props: {
     );
   };
   return (
-    <Button
-      title={<Trans>View profile</Trans>}
-      intent="neutral"
-      variant="ghost"
-      size="md"
+    <Action
+      purpose="support"
+      label={<Trans>View profile</Trans>}
       disabled={props.decision.pending()}
-      onClick={onViewProfile}
-      {...(props.username.length > 0
-        ? {
-            dataSet: {
+      run={onViewProfile}
+      dataSet={
+        props.username.length > 0
+          ? {
               testid: Handles.notificationsFriendRequestViewProfile(
                 props.username
               ),
-            },
-          }
-        : {})}
+            }
+          : undefined
+      }
     />
   );
 }
@@ -183,16 +177,12 @@ function RequestSummary(props: {
   title: string;
 }): JSX.Element {
   return (
-    <ModalBody>
-      <StackVertical align="center" gap="sm">
-        <Show when={props.profile.userId.length > 0}>
-          <FriendProfileAvatar profile={props.profile} size="lg" />
-        </Show>
-        <P variant="bodyBold" align="center">
-          {props.title}
-        </P>
-      </StackVertical>
-    </ModalBody>
+    <Section purpose="setup">
+      <Show when={props.profile.userId.length > 0}>
+        <FriendProfileAvatar profile={props.profile} purpose="invitation" />
+      </Show>
+      <Narrative purpose="conclusion">{props.title}</Narrative>
+    </Section>
   );
 }
 
@@ -216,37 +206,43 @@ export function FriendRequestDecisionModal(
   );
 
   return (
-    <ResponsiveSurface
+    <Surface
+      pending={decision.pending()}
+      purpose="decision"
       visible={props.visible}
       onClose={() => {
         if (!decision.pending()) props.onClose();
       }}
-      closable={!decision.pending()}
       title={<Trans>Friend request</Trans>}
-      presentation="modal"
-      size="medium"
     >
-      <RequestSummary profile={profile()} title={title()} />
-      <ModalFooter>
-        <AcceptButton
-          interaction={props.interaction}
-          actions={props.actions}
-          onDone={props.onClose}
-          decision={decision}
-        />
-        <DeclineButton
-          interaction={props.interaction}
-          actions={props.actions}
-          onDone={props.onClose}
-          decision={decision}
-        />
-        <ViewProfileButton
-          interaction={props.interaction}
-          username={storedText(profile().username)}
-          decision={decision}
-          onClose={props.onClose}
-        />
-      </ModalFooter>
-    </ResponsiveSurface>
+      <Prompt
+        outcome="choose"
+        choices={
+          <>
+            <AcceptButton
+              interaction={props.interaction}
+              actions={props.actions}
+              onDone={props.onClose}
+              decision={decision}
+            />
+            <DeclineButton
+              interaction={props.interaction}
+              actions={props.actions}
+              onDone={props.onClose}
+              decision={decision}
+            />
+            <ViewProfileButton
+              interaction={props.interaction}
+              username={storedText(profile().username)}
+              decision={decision}
+              onClose={props.onClose}
+            />
+          </>
+        }
+      >
+        {' '}
+        <RequestSummary profile={profile()} title={title()} />
+      </Prompt>
+    </Surface>
   );
 }

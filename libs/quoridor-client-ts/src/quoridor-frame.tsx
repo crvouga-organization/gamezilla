@@ -5,9 +5,9 @@ import {
 import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import {
   boardOnly,
-  type FrameBoardPaint,
   fixedPlayers,
   type GameFrame,
   type GamePlayerName,
@@ -15,19 +15,11 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { PAWN_GLYPHS, quoridorPlayerName } from './quoridor-board-cells';
 
 const QuoridorBoard = deferredComponent(
   () => import('./quoridor-board'),
   'QuoridorBoard'
 );
-
-const PAWN_PAINTS: readonly FrameBoardPaint[] = [
-  'pawn-one',
-  'pawn-two',
-  'pawn-three',
-  'pawn-four',
-];
 
 const playerOf = (side: GameSide) => QUORIDOR_SIDES.indexOf(side);
 
@@ -58,14 +50,10 @@ export function quoridorFrame(hill: boolean): GameFrame<JSX.Element> {
   const sides = hill ? QUORIDOR_SIDES : QUORIDOR_SIDES.slice(0, 2);
   return {
     drawOffers: true,
-    boardWorkspace: true,
+    playfield: 'board-and-reserves',
     players: fixedPlayers(hill ? 4 : 2),
     options: [],
     seats: {
-      look: (side) => ({
-        color: PAWN_PAINTS[playerOf(side)] ?? 'pawn-one',
-        mark: PAWN_GLYPHS[playerOf(side)] ?? '',
-      }),
       stat: (position, side) => ({
         label: t`Walls`,
         value: String(decodeQuoridor(position).remaining[playerOf(side)] ?? 0),

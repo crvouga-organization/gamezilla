@@ -4,6 +4,7 @@ import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/
 import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
@@ -44,7 +45,11 @@ function slowLocalDatabase() {
 
 function Probe() {
   const activity = useLiveActivity();
-  return <p data-testid="activity">{activity()?.activity ?? 'unknown'}</p>;
+  return (
+    <Observation testId="activity">
+      {activity()?.activity ?? 'unknown'}
+    </Observation>
+  );
 }
 
 test('a person is not reported as browsing until their local searches and games answer', async () => {

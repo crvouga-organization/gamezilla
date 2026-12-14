@@ -66,11 +66,18 @@ function CatalogAttempt(
       complete={rules.complete(props.definition, state())}
       played={state() !== played(entry.puzzle, false)}
       figures={figures(props.definition, state())}
-      {...(entry.next === undefined
-        ? {}
-        : { next: { title: entry.next, open: fn() } })}
+      next={
+        entry.next === undefined ? undefined : { title: entry.next, open: fn() }
+      }
       player={
-        <NumberlinkPlayer {...props} onAction={onAction} state={state()} />
+        <NumberlinkPlayer
+          definition={props.definition}
+          disabled={props.disabled}
+          pathPreview={props.pathPreview}
+          context={props.context}
+          onAction={onAction}
+          state={state()}
+        />
       }
     />
   );
@@ -96,7 +103,15 @@ function catalogStory(packIndex: number, position: number, solved = false) {
       onAction: fn(),
     },
     render: (args: PuzzlePlayerProps) => (
-      <CatalogAttempt {...args} entry={entry} />
+      <CatalogAttempt
+        definition={args.definition}
+        state={args.state}
+        disabled={args.disabled}
+        onAction={args.onAction}
+        pathPreview={args.pathPreview}
+        context={args.context}
+        entry={entry}
+      />
     ),
   } satisfies Story;
 }

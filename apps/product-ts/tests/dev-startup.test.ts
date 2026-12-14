@@ -1,12 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import {
-  documentThemeBootScript,
-  withDocumentPalette,
-} from '@pkgs/ui-root-shared-ts/document-palette';
-import { inlineDocumentFragments } from '@pkgs/vite-workspace-resolver-server-ts/inline-document-fragments';
+import { openingThemeIssues } from '@pkgs/ui-root-shared-ts/testing';
+import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
 const repoRoot = join(import.meta.dirname, '../../..');
 
@@ -16,7 +12,15 @@ function source(path: string): string {
 
 function declaresAppearanceBeforeStartup(): void {
   for (const app of ['product-client-ts', 'product-ts', 'harness-ts']) {
-    const html = source(`apps/${app}/index.html`);
+    const subject =
+      app === 'product-client-ts'
+        ? 'application'
+        : app === 'product-ts'
+          ? 'site'
+          : 'harness';
+    const html = openingDocument(repoRoot, subject).template(
+      source(`apps/${app}/index.html`)
+    );
     expect(html).toContain('<meta name="color-scheme" content="dark light"');
     expect(html).not.toMatch(
       /prefers-color-scheme|ui\.prefs\/color-scheme|data-theme/
@@ -25,33 +29,16 @@ function declaresAppearanceBeforeStartup(): void {
 }
 
 function paintsImmediatelyWhileVitePrepares(): void {
-  const opening = inlineDocumentFragments(
-    {
-      'browser-opening.css': join(
-        repoRoot,
-        'pkgs/ui-root-client-ts/src/browser-opening.css'
-      ),
-      'browser-opening.html': join(
-        repoRoot,
-        'libs/app-root-client-ts/src/browser-opening.html'
-      ),
-    },
-    withDocumentPalette,
-    { bootScript: documentThemeBootScript() }
-  );
   for (const app of ['product-client-ts', 'product-ts']) {
-    const html = opening.transformIndexHtml.handler(
-      source(`apps/${app}/index.html`)
-    );
+    const html = openingDocument(
+      repoRoot,
+      app === 'product-client-ts' ? 'application' : 'site'
+    ).render(source(`apps/${app}/index.html`));
     expect(html).toContain('data-startup-shell');
     expect(html).toContain('startup-shell-name');
     expect(html).not.toContain('startup-shell-caption');
-    expect(html).toContain('--ui-color-background:var(--ui-color-bg)');
-    expect(html).toContain(`--ui-color-bg:${COLOR_PALETTES.dark.background}`);
-    expect(html).toContain(`--ui-color-bg:${COLOR_PALETTES.light.background}`);
-    expect(html).toContain(':root[data-theme="light"]');
+    expect(openingThemeIssues(html)).toEqual([]);
     expect(html).toContain('<script>');
-    expect(html).toContain('1000ms steps(8, end) infinite');
   }
 }
 
@@ -85,10 +72,8 @@ function prewarmsExpensiveFirstLoadTransforms(): void {
   for (const app of ['product-client-ts', 'product-ts']) {
     const config = source(`apps/${app}/vite.config.mts`);
     expect(config).toContain('warmup:');
-    expect(config).toContain(
-      "'../../pkgs/tailwind-shared-ts/src/tailwind.css'"
-    );
-    expect(config).toContain("'../../pkgs/ui-root-client-ts/src/hosts.css'");
+    expect(config).toContain('...designSystem.warmup');
+    expect(config).not.toMatch(/\.css['"]/);
   }
 }
 

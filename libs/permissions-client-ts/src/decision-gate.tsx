@@ -1,14 +1,15 @@
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import type {
+  DenialView,
+  StateSubject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useDenialView } from './denial-surface';
-import type { DenialView } from './denial-surface-view';
 
 export type DecisionGateProps = {
   readonly decision: Decision;
-  /** The denial's glyph; defaults to a clock (quota) or a key. */
-  readonly icon?: IconComponent | undefined;
+  readonly subject?: StateSubject | undefined;
   /** `data-testid` for the denial; its CTA is `<testId>-action`. */
   readonly testId?: string | undefined;
   /** The screen view in its denied state, given the resolved denial. */
@@ -28,7 +29,7 @@ function DeniedScreen(props: Omit<DecisionGateProps, 'children'>) {
  * presentational view, so the denied state is a plain-data story.
  *
  * Use it in a screen's container, never in its view: the view takes
- * `denial?: DenialView` and renders `DenialSurfaceView`. For a refusal that
+ * `denial?: DenialView` and renders `Restriction`. For a refusal that
  * should not replace the screen (a tapped action), use `DenialModal` instead.
  *
  * @example
@@ -48,7 +49,7 @@ export function DecisionGate(props: DecisionGateProps): JSX.Element {
       fallback={
         <DeniedScreen
           decision={props.decision}
-          icon={props.icon}
+          subject={props.subject}
           testId={props.testId}
           denied={props.denied}
         />

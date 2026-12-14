@@ -1,5 +1,5 @@
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 
 export function useLeaveProfileEditor(): () => void {
-  return useBreadcrumbNav()('/profile/edit');
+  return useReturn('/profile/edit');
 }

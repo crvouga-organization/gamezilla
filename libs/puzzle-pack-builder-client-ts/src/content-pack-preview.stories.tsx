@@ -61,7 +61,9 @@ export const Pack: Story = {
         slots: () => ({
           preview: (
             <ContentPackPreviewView
-              {...args}
+              items={args.items}
+              onSelect={args.onSelect}
+              onBack={args.onBack}
               previewed={
                 args.previewed === null
                   ? null
@@ -97,7 +99,9 @@ export const PackPuzzle: Story = {
         slots: () => ({
           preview: (
             <ContentPackPreviewView
-              {...args}
+              items={args.items}
+              onSelect={args.onSelect}
+              onBack={args.onBack}
               previewed={
                 args.previewed === null
                   ? null
@@ -148,7 +152,9 @@ export const UntitledPuzzle: Story = {
         slots: () => ({
           preview: (
             <ContentPackPreviewView
-              {...args}
+              items={args.items}
+              onSelect={args.onSelect}
+              onBack={args.onBack}
               previewed={
                 args.previewed === null
                   ? null

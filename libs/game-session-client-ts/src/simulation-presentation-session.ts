@@ -2,26 +2,18 @@ import { RequestSimulationSnapshot } from '@libs/game-simulation-shared-ts/simul
 import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-replica';
 import type { SimulationOrigin } from '@libs/game-simulation-shared-ts/simulation-replica-origin';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import {
+  type FrameScheduler,
+  type LivePosition,
+  observeLivePosition,
+  type PresentationVisibility,
+} from '@pkgs/game-sensory-client-ts/live-position';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 
 type Signal = Parameters<SimulationReplica['receive']>[0];
-export type SimulationPresentation = {
-  readonly position: string | null;
-  readonly paused: boolean;
-  readonly stale: boolean;
-};
+export type SimulationPresentation = LivePosition;
 
 type Synced = { generation: string | undefined; ready: boolean };
-
-export type FrameScheduler = {
-  readonly requestAnimationFrame: (callback: (at: number) => void) => number;
-  readonly cancelAnimationFrame: (handle: number) => void;
-};
-
-export type PresentationVisibility = {
-  readonly isVisible: () => boolean;
-  readonly subscribe: (onChange: () => void) => () => void;
-};
 
 type PresentationOptions = {
   readonly simulation: RegisteredSimulation;
@@ -50,13 +42,14 @@ function startPresentationLoop(
 ): () => void {
   let position: string | null = null;
   let encoded: unknown = null;
-  return presentationFrames({
-    frames: options.frames ?? documentFrames(document),
+  return observeLivePosition({
+    frames: options.frames,
     ...(options.visibility !== undefined && { visibility: options.visibility }),
     ...(options.framed !== undefined && { framed: options.framed }),
     refresh,
     release: () => replica.release(),
-    frame: () => {
+    changed: options.changed,
+    sample: () => {
       const stale = !options.isReady() || replica.isStale();
       if (!stale) {
         replica.pump();
@@ -66,11 +59,11 @@ function startPresentationLoop(
           position = options.simulation.codec.encode(state);
         }
       }
-      options.changed({
+      return {
         position,
         paused: stale || replica.isPaused(),
         stale,
-      });
+      };
     },
   });
 }
@@ -148,81 +141,4 @@ function subscribeSimulationRoom(
     if (!ready || generation === undefined) replica.reset();
     else if (invalidated || replica.isStale()) refresh();
   });
-}
-
-function documentFrames(ownerDocument: Document): FrameScheduler {
-  const view = ownerDocument.defaultView;
-  if (view === null)
-    throw new Error('A live game needs a document shown in a window');
-  return {
-    requestAnimationFrame: (callback) => view.requestAnimationFrame(callback),
-    cancelAnimationFrame: (handle) => view.cancelAnimationFrame(handle),
-  };
-}
-
-function documentVisibility(): PresentationVisibility {
-  const ownerDocument = document;
-  return {
-    isVisible: () => ownerDocument.visibilityState !== 'hidden',
-    subscribe: (onChange) => {
-      ownerDocument.addEventListener('visibilitychange', onChange);
-      return () => {
-        ownerDocument.removeEventListener('visibilitychange', onChange);
-      };
-    },
-  };
-}
-
-function presentationFrames(options: {
-  frames: FrameScheduler;
-  visibility?: PresentationVisibility;
-  framed?: (intervalMs: number) => void;
-  frame: () => void;
-  refresh: () => void;
-  release: () => void;
-}): () => void {
-  let handle: number | null = null;
-  let stopped = false;
-  let previous = Number.NaN;
-  const visibility = options.visibility ?? documentVisibility();
-  const visible = visibility.isVisible;
-  const nextFrame: { callback: (at: number) => void } = {
-    callback: () => undefined,
-  };
-  const cancel = () => {
-    if (handle !== null) options.frames.cancelAnimationFrame(handle);
-    handle = null;
-  };
-  const scheduleFrame = () => {
-    handle = options.frames.requestAnimationFrame(nextFrame.callback);
-  };
-  const frame = (at: number) => {
-    handle = null;
-    if (stopped || !visible()) return;
-    if (!Number.isNaN(previous)) options.framed?.(at - previous);
-    previous = at;
-    options.frame();
-    scheduleFrame();
-  };
-  nextFrame.callback = frame;
-  const change = () => {
-    cancel();
-    previous = Number.NaN;
-    options.release();
-    if (visible()) {
-      options.refresh();
-      options.frame();
-      scheduleFrame();
-    }
-  };
-  const unsubscribeVisibility = visibility.subscribe(change);
-  if (visible()) {
-    options.frame();
-    scheduleFrame();
-  }
-  return () => {
-    stopped = true;
-    cancel();
-    unsubscribeVisibility();
-  };
 }

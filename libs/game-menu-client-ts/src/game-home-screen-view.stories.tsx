@@ -1,3 +1,4 @@
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -62,15 +63,23 @@ const meta = {
   },
   render: (args, context) => (
     <GameHomeScreenView
-      {...args}
-      gameId={storyGame(context.loaded, { tile: args.tile }).id}
-      lesson={storyGame(context.loaded, { tile: args.tile }).lesson}
+      Study={args.Study}
+      title={args.title}
+      speaker={args.speaker}
+      subtitle={args.subtitle}
+      cues={args.cues}
+      progress={args.progress}
+      choices={args.choices}
+      onChoose={args.onChoose}
+      place={args.place}
+      onOpen={args.onOpen}
+      gameId={storyGame(context.loaded, { id: args.gameId }).id}
+      lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
     />
   ),
   args: {
-    gameId: 'story-game',
     title: 'Connect Four',
-    tile: 'discs',
+    gameId: games.connectFour,
     subtitle: 'Drop discs and line up four',
     choices: CHOICES,
     onChoose: fn(),
@@ -105,7 +114,7 @@ export const WithPuzzlesAndSettings: Story = {
   },
   args: {
     title: 'Chess',
-    tile: 'checkered',
+    gameId: games.chess,
     subtitle: 'The classic game of kings',
     choices: PUZZLE_CHOICES,
   },
@@ -115,7 +124,7 @@ export const WithPuzzlesAndSettings: Story = {
 export const ManyPlayers: Story = {
   args: {
     title: 'Hearts',
-    tile: 'cards',
+    gameId: games.hearts,
     subtitle: 'Avoid hearts and the queen of spades',
     choices: [
       {
@@ -141,7 +150,7 @@ export const ManyPlayers: Story = {
 export const OwnChoicesOnly: Story = {
   args: {
     title: 'Numberlink',
-    tile: 'paths',
+    gameId: games.numberlink,
     subtitle: 'Connect every pair of numbers',
 
     choices: [
@@ -205,9 +214,17 @@ export const OpenHowToPlay: Story = {
     const [, updateArgs] = useArgs();
     return (
       <GameHomeScreenView
-        {...args}
-        gameId={storyGame(context.loaded, { tile: args.tile }).id}
-        lesson={storyGame(context.loaded, { tile: args.tile }).lesson}
+        Study={args.Study}
+        title={args.title}
+        speaker={args.speaker}
+        subtitle={args.subtitle}
+        cues={args.cues}
+        progress={args.progress}
+        choices={args.choices}
+        onChoose={args.onChoose}
+        place={args.place}
+        gameId={storyGame(context.loaded, { id: args.gameId }).id}
+        lesson={storyGame(context.loaded, { id: args.gameId }).lesson}
         onOpen={(place) => {
           args.onOpen(place);
           updateArgs({ place });
@@ -240,7 +257,7 @@ export const ClassicQuoridor: Story = {
   },
   args: {
     title: 'Classic Quoridor',
-    tile: 'walls',
+    gameId: games.quoridor,
     subtitle: 'Race your pawn across the board. Shape the path with walls.',
     choices: [
       {

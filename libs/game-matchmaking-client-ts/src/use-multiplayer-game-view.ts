@@ -12,9 +12,8 @@ import {
   multiplayerPeople,
   multiplayerSideOf,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { frameSwatch } from '@libs/game-session-client-ts/game-frame-look';
 import { useClipboard } from '@pkgs/device-client-ts/solid';
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
+import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 import {
   useGamePresentation,
   useTurnGames,
@@ -56,11 +55,13 @@ function useGameRecord(
 
 function movesOf(
   view: OwnBoard,
-  lookOf: (ply: number) => GameSeatLook | undefined
+  participantOf: (ply: number) => Participant | undefined
 ): MultiplayerMovesShown {
   const earlier = view.earlier();
   return {
-    moves: view.moves().map((move) => ({ ...move, swatch: lookOf(move.ply) })),
+    moves: view
+      .moves()
+      .map((move) => ({ ...move, participant: participantOf(move.ply) })),
     shownPly: view.shownPly(),
     reviewing: earlier === null ? null : { after: earlier.move?.name ?? null },
   };
@@ -128,16 +129,16 @@ function flipOf(
     : null;
 }
 
-function seatLookAt(
+function participantAt(
   game: MultiplayerGame,
   { rules, presentation }: GameViewDeps
-): (ply: number) => GameSeatLook | undefined {
+): (ply: number) => Participant | undefined {
   return (ply) => {
     const sides = gameSides(rules.forPosition(game.fen));
     const side = sides[(ply - 1) % sides.length];
     return side === undefined
       ? undefined
-      : frameSwatch(presentation(game.fen).frame.seats.look(side));
+      : { gameId: presentation(game.fen).id, side };
   };
 }
 
@@ -148,7 +149,7 @@ function movesViewOf(
 ): MultiplayerGameView['moves'] {
   if (!hasTurns) return null;
   return {
-    ...movesOf(deps.view, seatLookAt(game, deps)),
+    ...movesOf(deps.view, participantAt(game, deps)),
     heading: deps.presentation(game.fen).moveHeading?.() || undefined,
   };
 }

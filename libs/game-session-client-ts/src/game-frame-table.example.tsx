@@ -4,7 +4,6 @@ import {
   MORGAN,
   ROBIN,
 } from '@libs/spaces-client-ts/spaces-story.example';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import {
   frameOffersDraws,
   type GameFrameBoardProps,
@@ -17,13 +16,13 @@ import type {
   GameSide,
   GameWinner,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
 import { FramePrivateSetupSheet } from './game-frame-agreed-view';
 import { FrameStory } from './game-frame-board.example';
 import { FRAME_NO_NEXT, FRAME_NO_PLAY } from './game-frame-empty';
-import { frameSwatch } from './game-frame-look';
 import { frameActionItems, useDeviceBoardProps } from './game-frame-play';
 import { FRAME_CONFIGURING } from './game-frame-setup-story.example';
 import { frameArgs, PEOPLE, record, setup } from './game-frame-story.example';
@@ -78,7 +77,7 @@ export type GameTableStory = {
         readonly reason: string;
       }
     | undefined;
-  readonly moves?: readonly string[];
+  readonly moves?: readonly string[] | undefined;
   readonly turns?: boolean;
   readonly seatedMoves?: boolean;
   readonly sending?: boolean;
@@ -102,31 +101,38 @@ const HOLDERS = {
 
 type StoryBoardProps = GameBoardProps & { readonly livePosition?: string };
 
-type TableProps = GameTableStory & {
-  readonly presentation: GameTablePresentation;
+type TableProps = {
+  readonly table: GameTableStory;
+  readonly gameId: string;
+  readonly game: GameTablePresentation;
   readonly sides: readonly GameSide[];
   readonly board: StoryBoardProps;
 };
 
 function viewerOf(props: TableProps): GameSide | null {
-  return props.viewer === undefined ? props.board.orientation : props.viewer;
+  return props.table.viewer === undefined
+    ? props.board.orientation
+    : props.table.viewer;
 }
 
 function seatClock(props: TableProps, side: GameSide): FrameClock | null {
-  const value = props.timed?.clocks[side];
+  const value = props.table.timed?.clocks[side];
   if (value === undefined) return null;
-  return { value, active: props.ending === undefined && side === props.turn };
+  return {
+    value,
+    active: props.table.ending === undefined && side === props.table.turn,
+  };
 }
 
 function playSeat(props: TableProps, side: GameSide): FramePlaySeat {
-  const seats = props.presentation.frame.seats;
+  const seats = props.game.frame.seats;
   const position = props.board.position;
   return {
     side,
-    sideLabel: props.presentation.sideLabel(side),
+    sideLabel: props.game.sideLabel(side),
     holder: { kind: 'person', person: HOLDERS[side].id },
     plainName: HOLDERS[side].name,
-    swatch: frameSwatch(seats.look(side)),
+    participant: { gameId: props.gameId, side },
     clock: seatClock(props, side),
     stat: seats.stat(position, side),
     state: seats.out(position, side) ? { kind: 'out', label: 'Out' } : null,
@@ -135,45 +141,42 @@ function playSeat(props: TableProps, side: GameSide): FramePlaySeat {
     choosing: false,
     facts: seats.facts(position, side, props.board.committed),
     deciding:
-      props.ending === undefined &&
-      side === props.turn &&
-      !(props.sending === true && side === viewerOf(props)),
+      props.table.ending === undefined &&
+      side === props.table.turn &&
+      !(props.table.sending === true && side === viewerOf(props)),
     reclaim: false,
   };
 }
 
 function tableLineup(props: TableProps): string {
   return props.sides
-    .map(
-      (side) => `${props.presentation.sideLabel(side)}: ${HOLDERS[side].name}.`
-    )
+    .map((side) => `${props.game.sideLabel(side)}: ${HOLDERS[side].name}.`)
     .join(' ');
 }
 
 function tableDescription(props: TableProps, own: string | null): string {
-  const ending = props.ending;
+  const ending = props.table.ending;
   if (ending !== undefined)
-    return props.presentation.endingDescription(ending.reason) ?? '';
-  const turn = props.turn ?? null;
-  return (
-    own ??
-    (turn === null ? '' : `${props.presentation.sideLabel(turn)} to move.`)
-  );
+    return props.game.endingDescription(ending.reason) ?? '';
+  const turn = props.table.turn ?? null;
+  return own ?? (turn === null ? '' : `${props.game.sideLabel(turn)} to move.`);
 }
 
-function tableEmphasis(
+function tableActor(
   props: TableProps,
   viewer: GameSide | null
-): FrameStatus['emphasis'] {
-  const turn = props.turn ?? null;
-  return props.ending === undefined && turn === viewer && props.sending !== true
-    ? 'yours'
-    : 'neutral';
+): FrameStatus['actor'] {
+  const turn = props.table.turn ?? null;
+  return props.table.ending === undefined &&
+    turn === viewer &&
+    props.table.sending !== true
+    ? 'viewer'
+    : 'none';
 }
 
 function tableStatus(props: TableProps): FrameStatus {
   const viewer = viewerOf(props);
-  const own = props.presentation.frame.turnStatus(
+  const own = props.game.frame.turnStatus(
     props.board.position,
     viewer,
     props.board.committed,
@@ -183,15 +186,16 @@ function tableStatus(props: TableProps): FrameStatus {
     lineup: tableLineup(props),
     description: tableDescription(props, own),
     plainTurn:
-      props.ending === undefined &&
+      props.table.ending === undefined &&
       own === null &&
-      (props.turn ?? null) !== null,
-    emphasis: tableEmphasis(props, viewer),
-    tone: 'neutral',
-    sending: props.sending === true || props.connection === 'waiting',
-    minutes: props.timed?.minutes ?? 0,
-    increment: props.timed?.increment ?? 0,
-    target: props.presentation.frame.target?.(props.board.position),
+      (props.table.turn ?? null) !== null,
+    actor: tableActor(props, viewer),
+    ready: false,
+    sending:
+      props.table.sending === true || props.table.connection === 'waiting',
+    minutes: props.table.timed?.minutes ?? 0,
+    increment: props.table.timed?.increment ?? 0,
+    target: props.game.frame.target?.(props.board.position),
   };
 }
 
@@ -200,10 +204,7 @@ function tableResult(
   ending: NonNullable<GameTableStory['ending']>
 ): FrameResult {
   const viewer = viewerOf(props);
-  const summary = props.presentation.frame.result(
-    props.board.position,
-    ending.winner
-  );
+  const summary = props.game.frame.result(props.board.position, ending.winner);
   const winners = summary.standings
     .filter((standing) => standing.place === 1)
     .map((standing) => standing.side);
@@ -237,22 +238,19 @@ function withLine(status: FrameStatus, line: string | null): FrameStatus {
 }
 
 function tableRecord(props: TableProps): FrameRecord {
-  const moves = props.moves ?? [];
+  const moves = props.table.moves ?? [];
   const movers = props.sides.map((side) => ({
-    sideLabel: props.presentation.sideLabel(side),
-    swatch: frameSwatch(props.presentation.frame.seats.look(side)),
+    sideLabel: props.game.sideLabel(side),
+    participant: { gameId: props.gameId, side },
   }));
   return {
     ...record(moves),
-    turns: props.turns ?? true,
-    moveHeading: props.presentation.moveHeading?.() ?? '',
-    firstTurnSample: props.presentation.frame.firstTurnSample?.map(
-      (sample) => ({ label: sample.label, swatch: frameSwatch(sample.look) })
-    ),
-    outline: props.presentation.frame.outline?.(props.board.position) ?? [],
-    perTurn: props.seatedMoves === false ? 1 : movers.length,
+    turns: props.table.turns ?? true,
+    moveHeading: props.game.moveHeading?.() ?? '',
+    outline: props.game.frame.outline?.(props.board.position) ?? [],
+    perTurn: props.table.seatedMoves === false ? 1 : movers.length,
     movers: moves.flatMap((_, index) => {
-      if (props.seatedMoves === false) return [];
+      if (props.table.seatedMoves === false) return [];
       const mover = movers[index % movers.length];
       return mover === undefined ? [] : [mover];
     }),
@@ -265,7 +263,7 @@ function reviewableTable(props: TableProps, viewer: () => GameSide | null) {
 }
 
 function tableShape(props: TableProps): FrameTable['shape'] {
-  if (props.presentation.frame.boardSeats === true) return 'board';
+  if (props.game.frame.playfield === 'card-table') return 'board';
   return props.sides.length > 2 ? 'rail' : 'strip';
 }
 
@@ -273,7 +271,7 @@ function tableDrawOffer(
   props: TableProps,
   seated: boolean
 ): Partial<Pick<FramePlay, 'drawOffered' | 'drawOfferer' | 'canAnswerDraw'>> {
-  const by = props.drawOfferedBy;
+  const by = props.table.drawOfferedBy;
   if (by === undefined) return {};
   return {
     drawOffered: true,
@@ -292,8 +290,8 @@ function tablePlay(
     ...tableDrawOffer(props, seated),
     canOfferDraw:
       seated &&
-      frameOffersDraws(props.presentation.frame, props.board.position) &&
-      props.drawOfferedBy === undefined,
+      frameOffersDraws(props.game.frame, props.board.position) &&
+      props.table.drawOfferedBy === undefined,
     canResign: seated,
     ...frameActionItems(actions, props.board.testId),
   };
@@ -321,13 +319,12 @@ function sessionBoard(
       get seats() {
         return props.sides.map((side) => ({
           side,
-          look: props.presentation.frame.seats.look(side),
           name: HOLDERS[side].name,
         }));
       },
     });
-    return props.presentation.frame.createBoard(
-      useDeviceBoardProps(board, () => props.presentation.canFlip)
+    return props.game.frame.createBoard(
+      useDeviceBoardProps(board, () => props.game.canFlip)
     );
   });
 }
@@ -335,7 +332,6 @@ function sessionBoard(
 function tableSeats(props: TableProps, near: GameSide): FrameTable {
   return {
     shape: tableShape(props),
-    compactInset: props.presentation.frame.compactInset,
     near: playSeat(props, near),
     others: props.sides
       .filter((side) => side !== near)
@@ -343,69 +339,112 @@ function tableSeats(props: TableProps, near: GameSide): FrameTable {
   };
 }
 
+function tableDetails(props: TableProps) {
+  return {
+    get title() {
+      return props.table.title ?? props.game.name();
+    },
+    get goal() {
+      return props.game.goal?.();
+    },
+    get ruleReminder() {
+      return props.game.ruleReminder?.();
+    },
+    get error() {
+      return props.table.error ?? '';
+    },
+    get playfield() {
+      return props.game.frame.playfield;
+    },
+    get canFlip() {
+      return props.game.canFlip;
+    },
+    get connection() {
+      return props.table.connection ?? 'online';
+    },
+  };
+}
 function GameFrameTable(props: TableProps): JSX.Element {
   const device = useSpaceSessionStatus();
   const viewer = (): GameSide | null => viewerOf(props);
   const { session, setReviewing } = reviewableTable(props, viewer);
   const near = (): GameSide => viewer() ?? props.board.orientation;
-  const over = (): boolean => props.ending !== undefined;
+  const over = (): boolean => props.table.ending !== undefined;
   const seated = (): boolean => viewer() !== null && !over();
   const phase = (): FramePhase => (over() ? 'completed' : 'active');
   return (
     <FrameStory
-      {...frameArgs()}
-      title={props.title ?? props.presentation.name()}
-      goal={props.presentation.goal?.()}
-      ruleReminder={props.presentation.ruleReminder?.()}
-      error={props.error ?? ''}
-      boardFit={props.presentation.frame.boardFit}
-      canFlip={props.presentation.canFlip}
-      boardAlign={props.presentation.frame.boardAlign}
-      boardWorkspace={props.presentation.frame.boardWorkspace === true}
-      connection={props.connection ?? 'online'}
-      phase={phase()}
-      viewerSide={viewer()}
-      status={withLine(
-        tableStatus(props),
-        over() ? null : (session.line?.() ?? null)
-      )}
-      table={tableSeats(props, near())}
-      play={tablePlay(props, seated(), session.actions())}
-      result={
-        props.ending === undefined ? null : tableResult(props, props.ending)
-      }
-      next={
-        over()
-          ? { plays: viewer() !== null, canCreate: true, reviewable: true }
-          : FRAME_NO_NEXT
-      }
-      record={tableRecord(props)}
-      onReviewing={setReviewing}
-      board={
-        <>
-          <session.Board />
-          <Show when={!device?.readOnly && session.controls}>
-            {(controls) => controls()()}
-          </Show>
-        </>
-      }
+      session={frameArgs()}
+      stage={tableDetails(props)}
+      changes={{
+        get phase() {
+          return phase();
+        },
+        get viewerSide() {
+          return viewer();
+        },
+        get status() {
+          return withLine(
+            tableStatus(props),
+            over() ? null : (session.line?.() ?? null)
+          );
+        },
+        get table() {
+          return tableSeats(props, near());
+        },
+        get play() {
+          return tablePlay(props, seated(), session.actions());
+        },
+        get result() {
+          return props.table.ending === undefined
+            ? null
+            : tableResult(props, props.table.ending);
+        },
+        get next() {
+          return over()
+            ? { plays: viewer() !== null, canCreate: true, reviewable: true }
+            : FRAME_NO_NEXT;
+        },
+        get record() {
+          return tableRecord(props);
+        },
+        onReviewing: setReviewing,
+        get board() {
+          return (
+            <>
+              <session.Board />
+              <Show when={!device?.readOnly && session.controls}>
+                {(controls) => controls()()}
+              </Show>
+            </>
+          );
+        },
+      }}
     />
   );
 }
 
 export function renderGameTable(
-  presentation: GameTablePresentation,
+  game: {
+    readonly gameId: string;
+    readonly presentation: GameTablePresentation;
+  },
   sides: readonly GameSide[],
   args: StoryBoardProps,
-  context: { readonly parameters: Readonly<Record<string, unknown>> }
+  context: {
+    readonly parameters: Readonly<Record<string, unknown>> & {
+      readonly table?: GameTableStory;
+    };
+  }
 ): JSX.Element {
-  const table = context.parameters['table'] ?? {};
+  const table = context.parameters.table ?? {};
   return (
     <GameFrameTable
-      presentation={presentation}
+      gameId={game.gameId}
+      game={game.presentation}
       sides={sides}
       board={args}
-      {...table}
+      table={table}
     />
   );
 }
@@ -420,24 +459,25 @@ export function GameSetupPlace(props: {
   const locked = (): boolean => props.locked === true;
   return (
     <FramePrivateSetupSheet
-      {...frameArgs()}
-      {...FRAME_CONFIGURING}
-      mode="vs-human"
-      onConfirm={() => undefined}
+      session={merge(frameArgs(), FRAME_CONFIGURING, {
+        get setup() {
+          return setup(FRAME_CONFIGURING.setup?.seats ?? [], {
+            privateSetup: { complete: complete(), locked: locked() },
+            start: {
+              reason: { kind: 'unready', count: 1 },
+              hostStarts: false,
+              readiness: { ready: locked(), blocked: !complete() },
+              canStart: true,
+            },
+          });
+        },
+        get setupBoard() {
+          return props.setupBoard;
+        },
+      })}
       own={{ complete: false, locked: false }}
       open
       onClose={() => undefined}
-      title={props.title}
-      setup={setup(FRAME_CONFIGURING.setup?.seats ?? [], {
-        privateSetup: { complete: complete(), locked: locked() },
-        start: {
-          reason: { kind: 'unready', count: 1 },
-          hostStarts: false,
-          readiness: { ready: locked(), blocked: !complete() },
-          canStart: true,
-        },
-      })}
-      setupBoard={props.setupBoard}
     />
   );
 }

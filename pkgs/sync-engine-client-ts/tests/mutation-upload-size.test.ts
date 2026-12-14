@@ -6,6 +6,28 @@ import { SyncHttpPayloadTooLargeError } from '@pkgs/sync-engine-client-ts/sync-h
 import { MAX_MUTATIONS_BODY_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
+test('online commands have their own transaction and preserve the surrounding upload order', async () => {
+  const db = await queueWith(['{}', '{}', '{}', '{}', '{}']);
+  try {
+    await db.run(
+      sql`UPDATE sync_engine_mutations SET name = 'command' WHERE seq IN (2,3)`
+    );
+    const batches: string[][] = [];
+    const result = await drain(
+      db,
+      async (rows) => {
+        batches.push(rows.map((row) => row.id));
+        return applied(rows);
+      },
+      async (name) => name === 'command'
+    );
+    expect(result).toEqual({ errors: [], refused: [] });
+    expect(batches).toEqual([['m-1'], ['m-2'], ['m-3'], ['m-4', 'm-5']]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 // regression: mutation-upload-backlog-holds-database-session
 test('a reconnect backlog is uploaded in short ordered batches', async () => {
   const db = await queueWith([
@@ -37,7 +59,7 @@ test('a reconnect backlog is uploaded in short ordered batches', async () => {
     ]);
     expect(
       Math.max(...batches.map((batch) => batch.length))
-    ).toBeLessThanOrEqual(4);
+    ).toBeLessThanOrEqual(2);
     expect(
       await db.query(
         sql<{

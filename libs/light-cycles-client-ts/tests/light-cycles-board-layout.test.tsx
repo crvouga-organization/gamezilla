@@ -1,6 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
 import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import { lightCyclesPositionCodec } from '@libs/light-cycles-shared-ts/light-cycles-position';
@@ -10,7 +8,8 @@ import {
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderInDevice } from './render-in-device';
 
@@ -26,7 +25,7 @@ function mount(
   sides: readonly GameSide[] = ['white']
 ): void {
   renderInDevice(() => (
-    <ThemeProvider fixedLayout={{ width, height: 900 }}>
+    <TaskContext scope="content" viewport={{ width, height: 900 }}>
       <LightCyclesBoardView
         position={position}
         orientation="white"
@@ -47,7 +46,7 @@ function mount(
           onRelease: () => undefined,
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 
@@ -123,19 +122,6 @@ test('the arena has one frame: its walls, flush with the column', () => {
   mount(1440, POSITION, []);
   const arena = screen.getByTestId('arena-arena');
   const drawing = screen.getByTestId('arena-arena-drawing');
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../pkgs/game-board-ui-client-ts/src/trail-arena/trail-arena.module.css'
-    ),
-    'utf8'
-  );
-  const rule = (selector: string): string => {
-    const open = css.indexOf('{', css.indexOf(`\n${selector} {`));
-    return css.slice(open + 1, css.indexOf('}', open));
-  };
-  expect(css).toMatch(/\.arena \{[^}]*background:\s*none;/);
-  expect(rule('.drawing')).toMatch(/width:\s*100%;/);
   const [ground, , wall] = drawing.querySelectorAll(':scope > g > rect');
   expect(ground).toBeDefined();
   expect(ground?.getAttribute('fill')).toMatch(/^url\(#trail-arena-.+-deck\)$/);
@@ -224,14 +210,4 @@ test('wide: the steering keys keep their room when this device steers no rider',
   const idle = screen.getByTestId('arena-steering-keys');
   expect(idle.getAttribute('data-concealed')).toBe('true');
   expect(idle.getAttribute('aria-hidden')).toBe('true');
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../pkgs/ui-root-client-ts/src/key-hints/key-hints.module.css'
-    ),
-    'utf8'
-  );
-  expect(css).toMatch(
-    /\.hints\[data-concealed="true"\] \{\s*visibility: hidden;\s*\}/
-  );
 });

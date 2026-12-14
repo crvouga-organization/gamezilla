@@ -5,10 +5,6 @@ import type {
   LogLineContext,
   LogLineDraft,
 } from '@pkgs/collab-root-shared-ts/log-line';
-import {
-  assignParticipantColors,
-  resolveParticipantColor,
-} from '@pkgs/collab-root-shared-ts/participant-color';
 import { projectEventLog } from '@pkgs/collab-root-shared-ts/project-event-log';
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
@@ -96,21 +92,6 @@ describe('deriveAttribution', () => {
     expect(map.get('space/title')?.actor.id).toBe('b');
     expect(map.get('space/title')?.seq).toBe(2);
     expect(map.get('games/selected')?.actor.id).toBe('a');
-  });
-});
-
-describe('participant colors', () => {
-  it('is deterministic for a single key', () => {
-    expect(resolveParticipantColor('alice').css).toBe(
-      resolveParticipantColor('alice').css
-    );
-  });
-
-  it('de-collides within a room', () => {
-    const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const map = assignParticipantColors(keys);
-    const indexes = [...map.values()].map((c) => c.paletteIndex);
-    expect(new Set(indexes).size).toBe(keys.length);
   });
 });
 

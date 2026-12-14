@@ -171,7 +171,7 @@ function syncEngineRequestSettings(
       ? {}
       : { queryRunners: deps.queryRunners }),
     mutations,
-    wrapMutationTx: scopeMutationOutbox,
+    wrapMutationTx: (input) => scopeMutationOutbox(input, deps.outboxConsumers),
     authorizeMutation: authorize,
     now: deps.now,
     createId: deps.createId,

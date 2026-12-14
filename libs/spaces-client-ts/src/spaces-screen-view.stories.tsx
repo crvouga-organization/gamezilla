@@ -1,11 +1,12 @@
 import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing/examples';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { RecommendedSpacesView } from './recommended-spaces-section';
-import { SpaceCardTestIds } from './space-card-actions';
-import type { SpaceCardData } from './space-card-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import {
   FRIEND_SPACE,
@@ -24,11 +25,11 @@ const minutesAgo = (minutes: number): string =>
   new Date(STORY_NOW_MS - minutes * 60_000).toISOString();
 
 const PLAYING = [
-  { gameTitle: 'Chess', gameMotif: 'checkered' },
-  { gameTitle: 'Numberlink', gameMotif: 'paths' },
-  { gameTitle: 'Chess', gameMotif: 'checkered' },
-  { gameTitle: 'Connect Four', gameMotif: 'discs' },
-  { gameTitle: 'Word Tiles', gameMotif: 'letters' },
+  { gameTitle: 'Chess', gameId: games.chess },
+  { gameTitle: 'Numberlink', gameId: games.numberlink },
+  { gameTitle: 'Chess', gameId: games.chess },
+  { gameTitle: 'Connect Four', gameId: games.connectFour },
+  { gameTitle: 'Word Tiles', gameId: games.wordTiles },
 ] as const;
 
 const STORY_LOBBY_SPACES: readonly SpaceCardData[] = LOBBY_SPACES.map(
@@ -121,7 +122,14 @@ export const HostingSeveral: Story = {
 export const WithStoppedSpaces: Story = {
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      notice={args.notice}
+      recommended={args.recommended}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       stopped={<StoppedSpacesView spaces={STOPPED_SPACES} onOpenSpace={fn()} />}
     />
   ),
@@ -149,11 +157,18 @@ export const LongContent: Story = {
 export const WithRefusedChange: Story = {
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      stopped={args.stopped}
+      recommended={args.recommended}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       notice={
-        <Notice tone="error">
+        <Alert severity="error">
           Your space couldn't be started. Press New space to try again.
-        </Notice>
+        </Alert>
       }
     />
   ),
@@ -180,7 +195,14 @@ export const EmptyWithStoppedSpaces: Story = {
   args: { hostedCount: 0, spaces: [] },
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      notice={args.notice}
+      recommended={args.recommended}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       stopped={<StoppedSpacesView spaces={STOPPED_SPACES} onOpenSpace={fn()} />}
     />
   ),
@@ -198,7 +220,14 @@ export const WithRecommendedSpaces: Story = {
   },
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      stopped={args.stopped}
+      notice={args.notice}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       recommended={
         <RecommendedSpacesView spaces={RECOMMENDED_SPACES} onJoinSpace={fn()} />
       }
@@ -211,7 +240,14 @@ export const EmptyWithRecommendedSpaces: Story = {
   args: { hostedCount: 0, spaces: [] },
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      stopped={args.stopped}
+      notice={args.notice}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       recommended={
         <RecommendedSpacesView
           spaces={RECOMMENDED_SPACES.slice(0, 3)}
@@ -273,5 +309,26 @@ export const GuestCardActions: Story = {
     const joined = STORY_LOBBY_SPACES[2];
     if (joined === undefined) throw new Error('lobby fixture is short');
     await openCardActions(canvasElement, joined, 'leave');
+  },
+};
+
+/** A slow creation can be completed deterministically by opening the existing space. */
+export const CreatingSpace: Story = {
+  args: { hostedCount: 0, spaces: [FRIEND_SPACE] },
+  render: (args) => {
+    const request = Promise.withResolvers<void>();
+    return (
+      <SpacesScreenView
+        status={args.status}
+        hostedCount={args.hostedCount}
+        spaces={args.spaces}
+        stopped={args.stopped}
+        notice={args.notice}
+        recommended={args.recommended}
+        cardActions={args.cardActions}
+        onStartSpace={() => request.promise}
+        onOpenSpace={() => request.resolve()}
+      />
+    );
   },
 };

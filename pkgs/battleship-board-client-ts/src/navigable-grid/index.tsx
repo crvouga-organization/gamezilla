@@ -22,12 +22,12 @@ export function BattleshipNavigableGrid(props: GridProps) {
   let root: HTMLElement | undefined;
   const timers = useTimers();
   createEffect(
-    () => Boolean(props.pickup ?? props.onActivate),
+    () => ((props.pickup ?? props.onActivate) ? { hold: props.onHold } : null),
     (active) => {
       if (!active || !root) return;
       return bindGrid(root, {
         timers,
-        hold: props.onHold,
+        hold: active.hold,
         cancelAim: () => props.cancelAim?.(),
         pickup: (cell) => props.pickup?.(cell),
       });

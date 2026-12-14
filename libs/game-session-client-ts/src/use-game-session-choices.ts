@@ -11,7 +11,7 @@ import {
   gameSessionTerminal,
 } from '@libs/game-session-shared-ts/game-session-state';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
-import { type Accessor, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
 
 export type FriendSettings = {
@@ -104,13 +104,23 @@ function useBotStart(
     inputs.push({ operation: 'start' });
     await applySetup(game, inputs, send, configuring);
   };
+  let left = false;
+  onCleanup(() => {
+    left = true;
+  });
+  const [startingFromEntry, setStartingFromEntry] = createSignal(false);
   let starting: Promise<void> | null = null;
-  return (level?: BotDifficulty): Promise<void> => {
-    starting ??= run(level).finally(() => {
+  const startBots = (level?: BotDifficulty): Promise<void> => {
+    if (starting !== null) return starting;
+    const shown = options.current();
+    setStartingFromEntry(shown === null || gameSessionTerminal(shown));
+    starting = run(level).finally(() => {
       starting = null;
+      if (!left) setStartingFromEntry(false);
     });
     return starting;
   };
+  return { startBots, startingFromEntry };
 }
 
 function useFriendChallenge(
@@ -204,7 +214,7 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     choose,
     resignCurrent,
     ready,
-    startBots: useBotStart(options, sendFor, create),
+    ...useBotStart(options, sendFor, create),
     challenge: useFriendChallenge(options, sendFor, create),
   };
 }

@@ -29,14 +29,14 @@ import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms
 import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type {
+  FrameScheduler,
+  PresentationVisibility,
+} from '@pkgs/game-sensory-client-ts/live-position';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { forwardLocalSimulation } from './local-simulation-forwarding';
-import {
-  connectSimulationPresentation,
-  type FrameScheduler,
-  type PresentationVisibility,
-} from './simulation-presentation-session';
+import { connectSimulationPresentation } from './simulation-presentation-session';
 
 type RoomSimulationOptions = {
   readonly room: LocalSimulationRoom &

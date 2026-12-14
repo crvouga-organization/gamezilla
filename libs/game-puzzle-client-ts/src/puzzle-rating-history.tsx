@@ -1,10 +1,9 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -14,29 +13,22 @@ function signedDelta(delta: number): string {
   return delta > 0 ? `+${delta}` : String(delta);
 }
 
-function deltaTone(delta: number): ColorTone | undefined {
-  if (delta > 0) return 'success';
-  if (delta < 0) return 'destructive';
-  return undefined;
-}
-
 function HistoryPoint(props: {
   readonly entry: PuzzleGameLogEntry;
   readonly index: number;
 }): JSX.Element {
   return (
-    <Surface kind="well" align="center" paddingX="sm" paddingY="xs">
-      <P
-        variant="label"
-        numeral
+    <Section purpose="sample">
+      <Narrative
+        purpose="value"
         testId={Handles.chessStatsRatingHistoryPoint(props.index)}
       >
         {props.entry.ratingAfter}
-      </P>
-      <P variant="footnote" numeral tone={deltaTone(props.entry.delta)}>
+      </Narrative>
+      <Narrative purpose="measurement" movement={{ delta: props.entry.delta }}>
         {signedDelta(props.entry.delta)}
-      </P>
-    </Surface>
+      </Narrative>
+    </Section>
   );
 }
 
@@ -61,16 +53,16 @@ export function PuzzleRatingHistory(
   );
   return (
     <Show when={latest().length > 0}>
-      <StackVertical gap="sm" self="stretch">
-        <P variant="caption">
+      <Section purpose="progress">
+        <Narrative purpose="annotation">
           <Trans>Rating after each puzzle</Trans>
-        </P>
-        <StackHorizontal wrap gap="sm">
+        </Narrative>
+        <Section purpose="metrics">
           <For each={latest()}>
             {(entry, index) => <HistoryPoint entry={entry} index={index()} />}
           </For>
-        </StackHorizontal>
-      </StackVertical>
+        </Section>
+      </Section>
     </Show>
   );
 }

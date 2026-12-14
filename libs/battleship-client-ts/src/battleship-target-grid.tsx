@@ -6,134 +6,8 @@ import {
   roundCells,
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import { t } from '@lingui/core/macro';
-import { BattleshipNavigableGrid } from '@pkgs/battleship-board-client-ts/navigable-grid';
-import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
-import {
-  BattleshipConfirmationSlot,
-  BattleshipWholeBoard,
-} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
-import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
-import { COLUMN_LABELS, GLYPHS, ROW_LABELS } from './battleship-copy';
-import { useBoardAids } from './battleship-preferences';
-
-function WholeWaters(props: {
-  label: string;
-  testId: string;
-  cells: readonly CellGridCell[];
-  ships?: readonly BattleshipShipOverlayItem[] | undefined;
-  activeCell?: string | null | undefined;
-  roster?: JSX.Element;
-  confirmation?: JSX.Element;
-  aim: boolean;
-  cancelAim?: (() => void) | undefined;
-  onAim: (cell: string) => void;
-  legend?: JSX.Element;
-  finished?: boolean | undefined;
-}): JSX.Element {
-  const aids = useBoardAids();
-  return (
-    <StackVertical gap="xs" width="full">
-      <BattleshipWholeBoard finished={props.finished}>
-        <VisuallyHidden>
-          {props.aim ? t`Choose a cell` : t`Shots so far`}
-          {props.legend}
-        </VisuallyHidden>
-        <BattleshipNavigableGrid
-          battleshipSurface="target"
-          battleshipShips={props.ships}
-          activeCell={props.activeCell}
-          fill
-          label={props.label}
-          testId={`${props.testId}-target-grid`}
-          cellTestId={(cell) => `${props.testId}-target-${cell}`}
-          columnLabels={COLUMN_LABELS}
-          rowLabels={ROW_LABELS}
-          coordinates={aids().coordinates}
-          guides={aids().guides}
-          cells={props.cells}
-          cancelAim={props.cancelAim}
-          onActivate={props.aim ? props.onAim : undefined}
-        />
-        {props.roster}
-        {props.confirmation}
-      </BattleshipWholeBoard>
-    </StackVertical>
-  );
-}
-
-export type BattleshipTargetGridProps = {
-  label: string;
-  testId: string;
-  cells: readonly CellGridCell[];
-  ships?: readonly BattleshipShipOverlayItem[] | undefined;
-  activeCell?: string | null | undefined;
-  roster?: JSX.Element;
-  cancelAim?: (() => void) | undefined;
-  onAim: (cell: string) => void;
-  /**
-   * The viewer only looks: a watcher, or a player whose turn it is not.
-   * A shot being sent is still the viewer's aim, not an inspection.
-   * Omitted, it follows the cells: inspecting when none can be aimed at.
-   */
-  inspect?: boolean;
-  /** The key to the marks, read by assistive technology only. */
-  legend?: JSX.Element;
-  /** The game is over: the board leaves room for the result above it. */
-  finished?: boolean | undefined;
-  /** Fire and its instruction, under the cells. */
-  confirmation?: () => JSX.Element;
-  /** Keep the confirmation row's height on whole boards for seated players. */
-  reserveConfirmation?: boolean | undefined;
-};
-
-/**
- * The rival's waters. Every viewport aims directly at the whole 10×10 board
- * with tap-to-aim and a cancellable lock.
- */
-export function BattleshipTargetGrid(
-  props: BattleshipTargetGridProps
-): JSX.Element {
-  const cells = createMemo(() => props.cells);
-  const canAim = createMemo(() =>
-    props.inspect === undefined
-      ? cells().some((cell) => cell.enabled)
-      : !props.inspect
-  );
-  return (
-    <StackVertical gap="xs" width="full">
-      <WholeWaters
-        label={props.label}
-        testId={props.testId}
-        cells={cells()}
-        ships={props.ships}
-        activeCell={props.activeCell}
-        roster={props.roster}
-        confirmation={
-          <Show
-            when={props.reserveConfirmation === true}
-            fallback={props.confirmation?.()}
-          >
-            <BattleshipConfirmationSlot>
-              {props.confirmation?.()}
-            </BattleshipConfirmationSlot>
-          </Show>
-        }
-        aim={canAim()}
-        cancelAim={props.cancelAim}
-        onAim={props.onAim}
-        legend={props.legend}
-        finished={props.finished}
-      />
-    </StackVertical>
-  );
-}
-
-const marks = { single: '◎', row: '↔', column: '↕', pulse: '✚' };
+import type { Water } from '@pkgs/battleship-board-client-ts/waters';
+import { createSignal } from 'solid-js';
 
 function direction(anchor: string, cell: string): Round | null {
   const a = cellCoordinates(anchor);
@@ -188,7 +62,7 @@ export function createRoundAim(input: {
       setAnchor(cell);
     }
   };
-  const decorate = (cells: readonly CellGridCell[]) => {
+  const decorate = (cells: readonly Water[]) => {
     const origin = anchor();
     if (!origin) return cells;
     return cells.map((cell) => {
@@ -199,56 +73,36 @@ export function createRoundAim(input: {
       return {
         ...cell,
         enabled: true,
-        glyph: marks[round],
-        tone: 'open' as const,
-        emphasis: 'preview' as const,
+        report: 'water' as const,
+        proposal: round,
         label: t`${name} at ${at}`,
       };
     });
   };
-  return { anchor, aim, cancel, decorate, available };
-}
-
-export function RoundHint(props: {
-  anchor: string | null;
-  spent: readonly Power[];
-  testId: string;
-}): JSX.Element {
-  const left = () =>
-    POWERS.filter((power) => !props.spent.includes(power))
-      .map((power) => marks[power] + ' ' + label(power))
-      .join('  ');
-  return (
-    <P
-      variant="caption"
-      role="status"
-      dataSet={{ 'battleship-rounds': 'true' }}
-      align="center"
-      aria-live="polite"
-      testId={`${props.testId}-patterns`}
-    >
-      {props.anchor
-        ? t`${props.anchor.toUpperCase()} · ◎ Single`
-        : t`Tap a center`}{' '}
-      · {left()}
-    </P>
-  );
+  const choices = () =>
+    POWERS.filter((power) => !input.spent().includes(power)).map((power) => ({
+      id: power,
+      name: label(power),
+    }));
+  return { anchor, aim, cancel, decorate, available, choices };
 }
 
 export function markAim(
-  cells: readonly CellGridCell[],
+  cells: readonly Water[],
   target: string | null,
   round: Round
-): readonly CellGridCell[] {
+): readonly Water[] {
   if (target === null) return cells;
   const footprint = roundCells(
     round,
     target,
-    new Set(cells.filter((c) => c.tone !== 'open').map((c) => c.id))
+    new Set(
+      cells
+        .filter((c) => c.report !== 'water' && c.report !== 'pending')
+        .map((c) => c.id)
+    )
   );
   return cells.map((cell) =>
-    footprint.includes(cell.id)
-      ? { ...cell, emphasis: 'preview', glyph: GLYPHS.aiming }
-      : cell
+    footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
   );
 }

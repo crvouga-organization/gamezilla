@@ -131,6 +131,7 @@
     white-space: nowrap;
   }
   .tags {
+    min-block-size: var(--ui-space-6);
     justify-content: center;
   }
 }

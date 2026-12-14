@@ -122,7 +122,14 @@ const meta = {
   },
   render: (args) => (
     <OwnFriendsTab
-      suggestions={<RecommendedFriendsView {...args} />}
+      suggestions={
+        <RecommendedFriendsView
+          people={args.people}
+          sentIds={args.sentIds}
+          onOpen={args.onOpen}
+          onAdd={args.onAdd}
+        />
+      }
       view={STORY_PROFILE_VIEW}
       friendCount={STORY_FRIEND_COUNT}
     />
@@ -147,7 +154,14 @@ export const SuggestionRequested: Story = {
 export const NoFriendsYet: Story = {
   render: (args) => (
     <OwnFriendsTab
-      suggestions={<RecommendedFriendsView {...args} />}
+      suggestions={
+        <RecommendedFriendsView
+          people={args.people}
+          sentIds={args.sentIds}
+          onOpen={args.onOpen}
+          onAdd={args.onAdd}
+        />
+      }
       view={STORY_NEW_PROFILE_VIEW}
       friendCount={0}
       friends={{ data: { restricted: false, total: 0, friends: [] } }}

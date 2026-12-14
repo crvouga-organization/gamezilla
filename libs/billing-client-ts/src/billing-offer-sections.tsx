@@ -1,12 +1,15 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
@@ -62,31 +65,35 @@ function PriceRow(props: {
       props.locale
     );
   return (
-    <MenuRow
+    <Entry
+      behavior="read"
       title={<PriceInterval interval={props.price.interval} />}
-      caption={
-        <Text variant="inherit" testId={Handles.billingPriceTerms}>
+      description={
+        <Phrase purpose="citation" testId={Handles.billingPriceTerms}>
           <PriceTerms price={props.price} perMonth={perMonth()} />
-        </Text>
+        </Phrase>
       }
-      trailing={
-        <StackHorizontal align="center" gap="md">
+      control={
+        <Section purpose="item">
           <Show when={props.price.savingsPercent}>
             {(percent) => (
-              <Badge
-                intent="success"
+              <Status
+                meaning="success"
                 label={
-                  <Text variant="inherit" testId={Handles.billingPriceSaving}>
+                  <Phrase
+                    purpose="citation"
+                    testId={Handles.billingPriceSaving}
+                  >
                     <Trans>Save {percent()}%</Trans>
-                  </Text>
+                  </Phrase>
                 }
               />
             )}
           </Show>
-          <Text variant="bodyBold" numeral testId={Handles.billingPriceAmount}>
+          <Phrase purpose="price" testId={Handles.billingPriceAmount}>
             {amount()}
-          </Text>
-        </StackHorizontal>
+          </Phrase>
+        </Section>
       }
       selected={props.current}
       current={props.current}
@@ -102,9 +109,10 @@ export function BillingPricing(props: {
   readonly trialDays: number;
 }): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Pricing</Trans>}
-      footer={
+      note={
         props.trialDays > 0 ? (
           <Trans>
             Every plan starts with a {props.trialDays}-day free trial. Switch
@@ -123,25 +131,21 @@ export function BillingPricing(props: {
           />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }
 
 function Benefit(props: { readonly title: JSX.Element }): JSX.Element {
   return (
-    <MenuRow
-      title={props.title}
-      titleLines={2}
-      leading={<CheckIcon size="md" />}
-      iconTone="success"
-    />
+    <Entry behavior="read" title={props.title} benefit topic="entitlement" />
   );
 }
 
 export function BillingBenefits(): JSX.Element {
   const productName = PRODUCT_NAME;
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>What Plus includes</Trans>}
       dataSet={{ testid: Handles.billingBenefits }}
     >
@@ -157,6 +161,6 @@ export function BillingBenefits(): JSX.Element {
       <Benefit
         title={<Trans>Manage or cancel anytime from the billing portal</Trans>}
       />
-    </MenuSection>
+    </Collection>
   );
 }

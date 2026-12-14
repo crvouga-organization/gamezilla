@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { Show } from 'solid-js';
+import { dynamicComponent, Show } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import { FloatingMenu } from '../floating-menu/index';
@@ -179,7 +179,7 @@ function LabelledFace(props: {
   icon: IconComponent;
   label: string;
 }): JSX.Element {
-  const FaceIcon = dynamic(() => props.icon);
+  const FaceIcon = dynamicComponent(() => props.icon);
   return (
     <span class={styles['labelled']}>
       <FaceIcon size="sm" />
@@ -198,7 +198,7 @@ function TriggerFace(props: {
   onOpen: () => void;
   dataSet: ComponentDataSet | undefined;
 }): JSX.Element {
-  const TriggerIcon = dynamic(() => props.icon);
+  const TriggerIcon = dynamicComponent(() => props.icon);
   return (
     <Show
       when={props.trigger !== undefined}

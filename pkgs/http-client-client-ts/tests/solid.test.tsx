@@ -7,6 +7,7 @@ import {
 } from '@pkgs/http-client-client-ts/solid';
 import { createAlwaysAvailableOrigin } from '@pkgs/http-client-shared-ts/origin-availability';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 
 describe('http-client solid bindings', () => {
@@ -17,7 +18,7 @@ describe('http-client solid bindings', () => {
     let seen: HttpClient | undefined;
     function Probe() {
       seen = useHttpClient();
-      return <span />;
+      return <Observation />;
     }
     render(() => (
       <HttpClientProvider value={client}>
@@ -30,7 +31,7 @@ describe('http-client solid bindings', () => {
   test('snapshot falls back to always-available without a provider', () => {
     function Probe() {
       const snapshot = createOriginAvailabilitySnapshot();
-      return <output>{snapshot().phase}</output>;
+      return <Observation subject="result">{snapshot().phase}</Observation>;
     }
     render(() => <Probe />);
     expect(screen.getByRole('status')).toHaveTextContent('available');
@@ -42,7 +43,7 @@ describe('http-client solid bindings', () => {
     });
     function Probe() {
       const snapshot = createOriginAvailabilitySnapshot();
-      return <output>{snapshot().healthUrl}</output>;
+      return <Observation subject="result">{snapshot().healthUrl}</Observation>;
     }
     render(() => (
       <OriginAvailabilityProvider value={availability}>

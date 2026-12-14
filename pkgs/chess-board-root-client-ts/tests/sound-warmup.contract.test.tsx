@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { createChessBoardSounds } from '@pkgs/chess-board-root-client-ts/chess-board-sounds';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { createChessBoardSounds } from '../src/chess-board-sounds';
 import { noopAudio } from './board-fixture';
 
 function interruptedWarmup() {

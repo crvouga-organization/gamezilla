@@ -1,8 +1,6 @@
-import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { PreviewCard } from '@pkgs/ui-root-client-ts/preview-card-grid';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -29,7 +27,7 @@ export function ContentProgressLine(props: {
     t`${props.progress.completed}\u00a0of\u00a0${props.progress.total}`;
   const solved = () => t`${count()}\u00a0solved`;
   return (
-    <Text variant="inherit" testId="content-progress">
+    <Phrase purpose="citation" testId="content-progress">
       <Show when={props.pack} fallback={solved()}>
         {(pack) => (
           <>
@@ -39,39 +37,6 @@ export function ContentProgressLine(props: {
           </>
         )}
       </Show>
-    </Text>
-  );
-}
-
-/**
- * One thing in the library as a card: its board, its title (never cut
- * short), its chips and, for a pack, how much of it is solved.
- */
-export function ContentLibraryCard(props: {
-  kind: ContentKind;
-  title: string;
-  preview: string | undefined;
-  renderPreview: ((definition: string) => JSX.Element) | undefined;
-  caption?: JSX.Element | undefined;
-  meta?: JSX.Element | undefined;
-  onOpen: () => void;
-  testid: string;
-}): JSX.Element {
-  return (
-    <PreviewCard
-      picture={
-        <ContentThumbnail
-          size="fill"
-          renderPreview={props.renderPreview}
-          kind={props.kind}
-          preview={props.preview}
-        />
-      }
-      title={props.title}
-      caption={props.caption}
-      meta={props.meta}
-      onClick={() => props.onOpen()}
-      dataSet={{ testid: props.testid }}
-    />
+    </Phrase>
   );
 }

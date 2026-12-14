@@ -1,6 +1,5 @@
 import type { UiTreatment } from '@pkgs/permissions-shared-ts/policy';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -27,12 +26,11 @@ export function GatedView(props: GatedViewProps): JSX.Element {
       <Match when={props.access === 'allowed'}>{props.children}</Match>
       <Match when={props.access === 'hide'}>{null}</Match>
       <Match when={props.access === 'lock'}>
-        <Button
-          icon={KeyRoundIcon}
-          title={props.children}
-          intent="neutral"
-          variant="outline"
-          onClick={() => props.onLocked()}
+        <Action
+          purpose="alternative"
+          task="unlock"
+          label={props.children}
+          run={() => props.onLocked()}
           dataSet={{ testid: 'permission-locked', action: props.action }}
         />
       </Match>

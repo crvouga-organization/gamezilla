@@ -2,18 +2,14 @@ import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
 import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  CellGridBoard,
-  type CellGridCell,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { GameReviewStage } from '@pkgs/game-ui-client-ts/game-review-screen';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
+import { StudyPosition } from '@pkgs/game-coach-client-ts/review';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { PuzzleMoveHistory } from './puzzle-move-history';
-import { PuzzleMoveNavCommands } from './puzzle-move-history-nav';
 import type {
   PuzzleFeedSettingsModel,
   PuzzleLineModel,
@@ -71,31 +67,29 @@ const WRITING: PuzzleMoveWriting = {
 const noop = (): void => {};
 
 export const withScreenFrame = createJSXDecorator((Story) => (
-  <StackVertical grow minHeight="none">
+  <Section purpose="body">
     <Story />
-  </StackVertical>
+  </Section>
 ));
 
 export function StoryReviewBoard(props: {
   readonly plies: readonly PuzzleHistoryPly[];
   readonly selectedSolveIdx: number;
-  readonly board: (size: number) => JSX.Element;
+  readonly board: () => JSX.Element;
 }): JSX.Element {
   return (
-    <GameReviewStage
-      steps={
-        <PuzzleMoveNavCommands
-          nav={{
-            canGoBack: props.selectedSolveIdx > 0,
-            canGoForward: props.selectedSolveIdx < props.plies.length,
-            onNavigate: noop,
-          }}
-        />
-      }
+    <StudyPosition
+      ready={false}
+      supportsMoveBrowsing
+      scope="review"
+      navigation={{
+        canGoBack: props.selectedSolveIdx > 0,
+        canGoForward: props.selectedSolveIdx < props.plies.length,
+        onNavigate: noop,
+      }}
       testId={Handles.chessPuzzleBoardFrame}
-      footer={
+      moves={
         <PuzzleMoveHistory
-          showNavigation={false}
           plies={props.plies}
           selectedSolveIdx={props.selectedSolveIdx}
           interactive
@@ -109,8 +103,8 @@ export function StoryReviewBoard(props: {
         />
       }
     >
-      {(size) => props.board(size())}
-    </GameReviewStage>
+      {props.board()}
+    </StudyPosition>
   );
 }
 
@@ -150,109 +144,19 @@ export const STORY_PLIES: readonly PuzzleHistoryPly[] = [
   { plyIndex: 5, solveIdxAfter: 6, label: 'Nd5#', before: STORY_LINE.afterKe7 },
 ];
 
-const PIECES: Readonly<
-  Record<string, { glyph: string; name: string; side: 'one' | 'two' }>
-> = {
-  K: { glyph: '\u265A\uFE0E', name: 'white king', side: 'one' },
-  Q: { glyph: '\u265B\uFE0E', name: 'white queen', side: 'one' },
-  R: { glyph: '\u265C\uFE0E', name: 'white rook', side: 'one' },
-  B: { glyph: '\u265D\uFE0E', name: 'white bishop', side: 'one' },
-  N: { glyph: '\u265E\uFE0E', name: 'white knight', side: 'one' },
-  P: { glyph: '\u265F\uFE0E', name: 'white pawn', side: 'one' },
-  k: { glyph: '\u265A\uFE0E', name: 'black king', side: 'two' },
-  q: { glyph: '\u265B\uFE0E', name: 'black queen', side: 'two' },
-  r: { glyph: '\u265C\uFE0E', name: 'black rook', side: 'two' },
-  b: { glyph: '\u265D\uFE0E', name: 'black bishop', side: 'two' },
-  n: { glyph: '\u265E\uFE0E', name: 'black knight', side: 'two' },
-  p: { glyph: '\u265F\uFE0E', name: 'black pawn', side: 'two' },
-};
-const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
-
-function rankSquares(rank: string): readonly string[] {
-  return [...rank].flatMap((symbol) =>
-    /\d/.test(symbol) ? Array<string>(Number(symbol)).fill('') : [symbol]
-  );
-}
-
-function isHinted(square: string, marks: PuzzleBoardMarks): boolean {
-  return (
-    marks.hint === square ||
-    marks.solution?.from === square ||
-    marks.solution?.to === square
-  );
-}
-
-function cellLabel(
-  square: string,
-  pieceName: string,
-  wrong: boolean,
-  hinted: boolean
-): string {
-  const wrongNote = wrong ? ', wrong move' : '';
-  const hintNote = hinted ? ', hint' : '';
-  return `${square}, ${pieceName}${wrongNote}${hintNote}`;
-}
-
-function cellEmphasis(
-  wrong: boolean,
-  hinted: boolean
-): CellGridCell['emphasis'] {
-  if (wrong) return 'refused';
-  return hinted ? 'pending' : 'none';
-}
-
-function cellOf(
-  square: string,
-  symbol: string,
-  marks: PuzzleBoardMarks
-): CellGridCell {
-  const piece = PIECES[symbol];
-  const wrong = marks.wrong === square;
-  const hinted = isHinted(square, marks);
-  return {
-    id: square,
-    glyph: piece?.glyph ?? '',
-    label: cellLabel(square, piece?.name ?? 'empty', wrong, hinted),
-    tone: wrong ? 'critical' : piece === undefined ? 'open' : 'occupied',
-    emphasis: cellEmphasis(wrong, hinted),
-    identity: piece?.side,
-    enabled: false,
-  };
-}
-
-function positionCells(
-  position: string,
-  marks: PuzzleBoardMarks
-): readonly CellGridCell[] {
-  const placement = (position.split(' ')[0] ?? '').split('/');
-  return RANKS.flatMap((rank, row) => {
-    const squares = rankSquares(placement[row] ?? '8');
-    return FILES.map((file, column) =>
-      cellOf(`${file}${rank}`, squares[column] ?? '', marks)
-    );
-  });
-}
-
-const NO_MARKS: PuzzleBoardMarks = { wrong: null, hint: null, solution: null };
-
 export type StoryPuzzleBoardProps = {
   readonly position: string;
   readonly testId: string;
   readonly marks?: PuzzleBoardMarks | undefined;
-  readonly size: number;
   readonly lastAction?: string | null | undefined;
 };
 
 export function StoryPuzzleBoard(props: StoryPuzzleBoardProps): JSX.Element {
   return (
-    <CellGridBoard
-      boardTheme="checkered"
-      label="Puzzle position"
+    <ChessDiagram
+      fen={props.position}
+      marks={props.marks}
       testId={props.testId}
-      columnLabels={FILES}
-      rowLabels={RANKS}
-      cells={positionCells(props.position, props.marks ?? NO_MARKS)}
     />
   );
 }
@@ -343,6 +247,7 @@ export type PuzzlePlayStoryArgs = PuzzleStageScreenViewProps;
 export { PuzzleStageScreenView, type PuzzleStageScreenViewProps };
 
 export const PUZZLE_PLAY_STORY_ARGS: PuzzleStageScreenViewProps = {
+  supportsMoveBrowsing: true,
   statusKind: 'started',
   solverSide: 'White',
   coach: {
@@ -375,18 +280,41 @@ function StoryPuzzlePlay(props: {
   const Board = props.Board;
   return (
     <PuzzleStageScreenView
-      {...props.args}
+      supportsMoveBrowsing={props.args.supportsMoveBrowsing}
+      statusKind={props.args.statusKind}
+      solverSide={props.args.solverSide}
+      correct={props.args.correct}
+      coach={props.args.coach}
+      coachResolving={props.args.coachResolving}
+      speaker={props.args.speaker}
+      elapsedMs={props.args.elapsedMs}
+      spectator={props.args.spectator}
+      allowanceLabel={props.args.allowanceLabel}
+      ratingChange={props.args.ratingChange}
+      legend={props.args.legend}
+      status={props.args.status}
+      hintStage={props.args.hintStage}
+      canGoForward={props.args.canGoForward}
+      onHint={props.args.onHint}
+      onSolution={props.args.onSolution}
+      onRetry={props.args.onRetry}
+      onSkip={props.args.onSkip}
+      onNext={props.args.onNext}
+      themeLabel={props.args.themeLabel}
+      result={props.args.result}
+      share={props.args.share}
+      probe={props.args.probe}
+      overlay={props.args.overlay}
       line={storyLine({
         count: props.scene.plies,
         selected: props.scene.selected,
         awaiting: props.args.status === 'solving',
       })}
-      board={(size) => (
+      board={() => (
         <Board
           position={props.scene.fen}
           testId="chess-puzzle-board"
           marks={props.scene.marks}
-          size={size()}
           lastAction={props.scene.lastAction ?? null}
         />
       )}

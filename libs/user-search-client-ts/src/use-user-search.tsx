@@ -3,10 +3,6 @@ import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { displayUsername } from '@libs/moderation-shared-ts/display';
 import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import {
-  DenialSurfaceView,
-  type DenialView,
-} from '@libs/permissions-client-ts/denial-surface-view';
 import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -24,7 +20,10 @@ import {
   useSyncEngine,
   useSyncEngineInstance,
 } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
+import {
+  type DenialView,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -260,7 +259,7 @@ export function useUserSearchDenial(): Accessor<DenialView> {
     get decision() {
       return decision();
     },
-    icon: FriendsArt,
+    subject: 'friends',
     testId: Handles.searchDenied,
   });
 }
@@ -268,5 +267,5 @@ export function useUserSearchDenial(): Accessor<DenialView> {
 /** What a caller who may not search people sees instead of results. */
 export function UserSearchDenied(): JSX.Element {
   const denial = useUserSearchDenial();
-  return <DenialSurfaceView denial={denial()} variant="compact" />;
+  return <Restriction denial={denial()} scope="task" />;
 }

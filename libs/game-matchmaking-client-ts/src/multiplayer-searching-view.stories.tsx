@@ -1,4 +1,5 @@
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -23,7 +24,7 @@ const meta = {
     search: {
       players: 2,
       gameName: 'Connect Four',
-      motif: 'discs',
+      gameId: games.connectFour,
       goal: storyArgs().goal,
       timeControl: '5+3',
       seconds: 42,
@@ -50,14 +51,14 @@ export const Searching: Story = {
 
 /** Searching for three other players of a game with no clock choices. */
 export const SearchingForPlayers: Story = {
-  render: (args) => renderStory({ motif: 'cards' })(args),
+  render: (args) => renderStory({ gameId: games.hearts })(args),
   args: {
     title: 'Hearts',
     search: {
       goal: 'Take as few hearts as you can. The lowest score wins.',
       players: 4,
       gameName: 'Hearts',
-      motif: 'cards',
+      gameId: games.hearts,
       timeControl: null,
       seconds: 7,
       rating: '1512',
@@ -89,7 +90,7 @@ export const JustStarted: Story = {
     search: {
       players: 2,
       gameName: 'Connect Four',
-      motif: 'discs',
+      gameId: games.connectFour,
       goal: storyArgs().goal,
       timeControl: '5+3',
       seconds: 4,
@@ -105,7 +106,7 @@ export const LongDailySearch: Story = {
     search: {
       players: 2,
       gameName: 'Connect Four',
-      motif: 'discs',
+      gameId: games.connectFour,
       goal: storyArgs().goal,
       timeControl: '3d',
       seconds: 2 * 86_400 + 5_400,

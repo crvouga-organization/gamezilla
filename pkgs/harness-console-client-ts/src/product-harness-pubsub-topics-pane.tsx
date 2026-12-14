@@ -1,9 +1,9 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { ProductHarnessPubSubNode } from '@pkgs/harness-console-shared-ts/ports';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import { For, Show } from 'solid-js';
 import { InspectorRow, InspectorSection } from './inspector-row';
 import { createLiveReading, subscribeWithPolling } from './live-reading';
@@ -27,16 +27,16 @@ export function ProductHarnessPubSubTopicsPane(props: {
     <Show
       when={stats().length > 0}
       fallback={
-        <StackVertical grow padding="sm">
-          <EmptyState
-            variant="compact"
+        <Section purpose="unavailable">
+          <Empty
+            scope="section"
             title="No topics"
             body="Subscribed topics across pubsub peers will appear here."
           />
-        </StackVertical>
+        </Section>
       }
     >
-      <ScrollView grow padding="md">
+      <Region purpose="topics">
         <InspectorSection title="Topics">
           <For each={stats()}>
             {(row) => (
@@ -44,19 +44,19 @@ export function ProductHarnessPubSubTopicsPane(props: {
                 label={row.topic}
                 trailing={
                   <>
-                    <P variant="footnote" numeral>
+                    <Narrative purpose="measurement">
                       {`${row.subscriberCount} sub`}
-                    </P>
-                    <P variant="footnote" numeral>
+                    </Narrative>
+                    <Narrative purpose="measurement">
                       {`${row.instanceCount} peer`}
-                    </P>
+                    </Narrative>
                   </>
                 }
               />
             )}
           </For>
         </InspectorSection>
-      </ScrollView>
+      </Region>
     </Show>
   );
 }

@@ -8,7 +8,8 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import {
   createSolidDomDriver,
   type SolidDomDriver,
@@ -38,7 +39,7 @@ function boardDriver(
       createRoot: () => () => (
         <I18nProvider i18n={i18n}>
           <ClockProvider clock={time.clock} timers={time.timers}>
-            <ThemeProvider fixedLayout={{ width, height: 800 }}>
+            <TaskContext scope="content" viewport={{ width, height: 800 }}>
               <Board
                 position={position}
                 orientation="white"
@@ -54,7 +55,7 @@ function boardDriver(
                 testId="board"
                 onAction={(action) => played.push(action)}
               />
-            </ThemeProvider>
+            </TaskContext>
           </ClockProvider>
         </I18nProvider>
       ),

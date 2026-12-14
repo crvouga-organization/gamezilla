@@ -16,10 +16,15 @@ import {
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { rulesChooseTurn } from '@pkgs/turn-game-shared-ts/game-rules';
-import { dynamic, type JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import {
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
 import { browsePly } from './browse-ply';
-import { frameSwatch } from './game-frame-look';
 import type { FramePeople } from './game-frame-view-types';
 import {
   type GameHistoryRow,
@@ -63,7 +68,7 @@ function useReplayMoves() {
       return record.moves.map((move) => ({ label: move.label }));
     const seats = record.participants.map((participant) => ({
       sideLabel: game.sideLabel(participant.side),
-      swatch: frameSwatch(game.frame.seats.look(participant.side)),
+      participant: { gameId: game.id, side: participant.side },
     }));
     return record.moves.map((move, index) => ({
       label: move.label,
@@ -87,7 +92,7 @@ function reviewPlayers(
   return record.participants.map((participant) => ({
     ...historyPlayer(participant),
     sideLabel: game.sideLabel(participant.side),
-    swatch: frameSwatch(game.frame.seats.look(participant.side)),
+    participant: { gameId: game.id, side: participant.side },
     winner:
       record.result === 'won' && record.winners.includes(participant.side),
     you: participant.person !== '' && participant.person === myId,
@@ -103,7 +108,7 @@ function RecordBoard(props: {
 }): JSX.Element {
   const presentation = useGamePresentation();
   const position = () => reviewPosition(props.record, props.ply);
-  const Board = dynamic(() => presentation(position()).Board);
+  const Board = dynamicComponent(() => presentation(position()).Board);
   return (
     <Board
       onBrowse={
@@ -355,7 +360,11 @@ export function GameHistory(props: {
         />
       )}
     >
-      <AllowedGameHistory {...props} />
+      <AllowedGameHistory
+        gameId={props.gameId}
+        onBack={props.onBack}
+        backLabel={props.backLabel}
+      />
     </DecisionGate>
   );
 }

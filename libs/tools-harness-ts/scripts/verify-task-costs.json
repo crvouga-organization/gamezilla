@@ -423,8 +423,6 @@
   "@libs/tools-harness-ts#verify:workflow-security": 1,
   "@libs/user-search-client-ts#lint": 8,
   "@libs/user-search-client-ts#tc": 1,
-  "@pkgs/assert-crash-browser-shared-ts#lint": 1,
-  "@pkgs/assert-crash-browser-shared-ts#tc": 1,
   "@pkgs/assert-root-shared-ts#lint": 1,
   "@pkgs/assert-root-shared-ts#tc": 1,
   "@pkgs/assert-root-shared-ts#test": 1,

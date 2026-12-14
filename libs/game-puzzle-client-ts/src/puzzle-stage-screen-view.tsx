@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleBoardFrame } from './puzzle-board-frame';
@@ -25,16 +25,16 @@ export function PuzzleStageScreenView(
   props: PuzzleStageScreenViewProps
 ): JSX.Element {
   return (
-    <StackVertical grow self="stretch" testId="chess-puzzle-play-screen">
+    <Section purpose="stage" testId="chess-puzzle-play-screen">
       {props.probe}
       <PuzzleBoardFrame
         screenId="puzzle-stage"
         view={props}
         lead={<PuzzleAllowance label={props.allowanceLabel} />}
-        positionNotice={<EarlierPosition {...props} />}
+        positionNotice={<EarlierPosition attempt={props} />}
         info={
           <Show when={puzzleShowsResult(props)}>
-            <PuzzleResultInfo {...props} />
+            <PuzzleResultInfo attempt={props} />
           </Show>
         }
         actions={
@@ -42,16 +42,16 @@ export function PuzzleStageScreenView(
             when={puzzleShowsResult(props)}
             fallback={
               <Show when={!props.spectator}>
-                <PuzzleSolveActions {...props} />
+                <PuzzleSolveActions attempt={props} />
               </Show>
             }
           >
-            <PuzzleResultSummary {...props} />
+            <PuzzleResultSummary attempt={props} />
           </Show>
         }
-        timeline={<PuzzleLineMoves {...props} />}
+        timeline={<PuzzleLineMoves attempt={props} />}
       />
       {props.overlay}
-    </StackVertical>
+    </Section>
   );
 }

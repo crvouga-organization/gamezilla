@@ -1,8 +1,8 @@
-import { isColorTokenName } from './color-palette';
-import type { ColorTokenName } from './colors-types';
-import { readAliasTargets, tokenNames } from './design-tokens';
+import { isColorTokenName } from './color-palette.ts';
+import type { ColorTokenName } from './colors-types.ts';
 import designTokens from './design-tokens.json' with { type: 'json' };
-import { recordOf } from './record-of';
+import { readAliasTargets, tokenNames } from './design-tokens.ts';
+import { recordOf } from './record-of.ts';
 
 const { tone } = designTokens;
 

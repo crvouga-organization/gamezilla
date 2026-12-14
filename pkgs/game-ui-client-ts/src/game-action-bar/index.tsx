@@ -203,3 +203,98 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
     </Show>
   );
 }
+
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { type Accessor, createContext, useContext } from 'solid-js';
+
+export const CommandSpace = createContext<Accessor<number>>(() => 0);
+export function actionSlots(width: number) {
+  return Math.max(0, Math.floor((width - 12) / 72));
+}
+export function useCommandSpace() {
+  const width = useContext(CommandSpace);
+  const mode = useLayoutMode();
+  return {
+    separated: () => (width() > 0 ? width() >= 880 : mode() === 'wide'),
+    capacity: () => actionSlots(width()),
+  };
+}
+
+export type SessionFacts = {
+  canFlip: boolean;
+  observing: boolean;
+  coaching: boolean;
+  record: 'none' | 'empty' | 'played';
+  history: boolean;
+  otherGame: boolean;
+  stopped: boolean;
+  play: {
+    sessionActions: readonly unknown[];
+    canResign: boolean;
+    canOfferDraw: boolean;
+    canAnswerDraw: boolean;
+    canClaimWin: boolean;
+    heldResign: boolean;
+    heldOfferDraw: boolean;
+    offerAgainLater: boolean;
+    canCancel: boolean;
+  };
+};
+
+function reserved(facts: SessionFacts) {
+  const play = facts.play;
+  return (
+    play.sessionActions.length +
+    Number(facts.canFlip) +
+    Number(facts.observing) +
+    Number(facts.coaching) +
+    Number(play.heldResign) +
+    Number(play.heldOfferDraw) +
+    Number(play.canClaimWin) +
+    (play.canAnswerDraw ? 2 : 0) +
+    Number(play.canOfferDraw) +
+    Number(play.canResign && !play.canAnswerDraw)
+  );
+}
+export function sessionPlan(facts: SessionFacts, capacity: number) {
+  const play = facts.play;
+  const choices = [
+    ...(facts.record !== 'none' ? ['moves'] : []),
+    ...(facts.history ? ['history'] : []),
+    ...(play.canAnswerDraw && play.canResign ? ['resign'] : []),
+    ...(play.canCancel ? ['cancel'] : []),
+  ];
+  const room = capacity - reserved(facts);
+  const menu =
+    facts.otherGame ||
+    play.offerAgainLater ||
+    facts.stopped ||
+    room < choices.length;
+  return { menu, direct: choices.slice(0, Math.max(0, room - Number(menu))) };
+}
+
+export type MatchFacts = {
+  draw: 'none' | 'offer' | 'offered' | 'answer';
+  leave: 'abort' | 'resign' | null;
+  canFlip: boolean;
+  recorded: boolean;
+  choosing: boolean;
+};
+export function matchPlan(game: MatchFacts, capacity: number) {
+  const slots = game.choosing ? 0 : capacity;
+  const answering = game.draw === 'answer';
+  const used = answering
+    ? 2
+    : Number(game.draw !== 'none') + Number(!!game.leave);
+  const tools = [
+    ...(game.canFlip ? ['flip'] : []),
+    ...(game.recorded ? ['moves'] : []),
+    'browse',
+  ];
+  const menu = slots < used + tools.length + Number(answering && !!game.leave);
+  return {
+    menu,
+    direct: tools.slice(0, Math.max(0, slots - used - Number(menu))),
+    leave: answering && menu ? null : game.leave,
+  };
+}

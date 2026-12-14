@@ -1,14 +1,7 @@
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import {
-  ArrowRightIcon,
-  LayoutGridIcon,
-  RedoIcon,
-  RotateCcwIcon,
-  UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
@@ -73,24 +66,21 @@ export function StoryPackActions(props: {
     <>
       <Show when={props.next}>
         {(next) => (
-          <Button
-            title={`Next puzzle: ${next().title}`}
-            icon={ArrowRightIcon}
-            size="md"
-            fullWidth
-            onClick={next().open}
+          <Action
+            scope="step"
+            task="next-puzzle"
+            label={`Next puzzle: ${next().title}`}
+            run={next().open}
             dataSet={{ testid: 'content-next-puzzle' }}
           />
         )}
       </Show>
-      <Button
-        title={props.overview ?? 'Pack overview'}
-        icon={LayoutGridIcon}
-        intent="neutral"
-        variant="outline"
-        size="md"
-        fullWidth
-        onClick={props.onOverview}
+      <Action
+        scope="step"
+        purpose="alternative"
+        task="coordinates"
+        label={props.overview ?? 'Pack overview'}
+        run={() => props.onOverview?.()}
       />
     </>
   );
@@ -101,32 +91,32 @@ function StoryPackAttemptControls(props: {
   readonly played: boolean;
 }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" wrap shrink>
-      <Button
-        title="Undo"
-        icon={UndoIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+    <Section purpose="commands">
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="undo-move"
+        run={() => undefined}
+        label="Undo"
         disabled={props.disabled || !props.played}
       />
-      <Button
-        title="Redo"
-        icon={RedoIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="redo-move"
+        run={() => undefined}
+        label="Redo"
         disabled
       />
-      <Button
-        title="Restart"
-        icon={RotateCcwIcon}
-        intent="neutral"
-        variant="outline"
-        size="sm"
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="restart-attempt"
+        run={() => undefined}
+        label="Restart"
         disabled={props.disabled}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -201,5 +191,3 @@ export function StoryPackAttempt(props: {
     </>
   );
 }
-
-export { RoomPuzzleStage } from './room-puzzle-pack';

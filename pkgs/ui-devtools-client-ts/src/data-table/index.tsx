@@ -5,7 +5,6 @@ import {
   toggleSelectedKey,
 } from '@pkgs/ui-devtools-shared-ts/data-table-selection';
 import type { DataTableProps } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { createDataTablePageCache } from '../create-data-table-page-cache';
@@ -139,11 +138,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
   const selection = createPageSelection(props, rows);
 
   return (
-    <div
-      class={`box ${DATA_TABLE_SHELL_CLASS}${props.class ? ` ${props.class}` : ''}`}
-      style={props.style}
-      {...dataAttrs({ component: 'DataTable', ...props.dataSet })}
-    >
+    <div class={`box ${DATA_TABLE_SHELL_CLASS}`} data-component="DataTable">
       <div class={styles['scroller']}>
         <table class={styles['table']}>
           <DataTableHeader

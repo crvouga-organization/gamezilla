@@ -1,20 +1,9 @@
 // @io-wall-ok locale
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import {
-  CircleCheckIcon,
-  DoorOpenIcon,
-  FlagIcon,
-  Gamepad2Icon,
-  HouseIcon,
-  LightbulbIcon,
-  SquarePenIcon,
-  UserPlusIcon,
-} from '@pkgs/ui-root-client-ts/icons';
 import {
   type BoundedCache,
   createBoundedCache,
-} from '@pkgs/ui-root-shared-ts/bounded-cache';
+} from '@pkgs/cache-shared-ts/bounded-cache';
 
 export type ActivityCluster = {
   readonly key: string;
@@ -26,17 +15,6 @@ export type ActivityDayGroup = {
   readonly key: string;
   readonly dateLabel: string;
   readonly clusters: readonly ActivityCluster[];
-};
-
-const KIND_ICON: Readonly<Record<ActivityFeedItem['kind'], IconComponent>> = {
-  lesson: CircleCheckIcon,
-  puzzle: LightbulbIcon,
-  publication: SquarePenIcon,
-  match: Gamepad2Icon,
-  friendship: UserPlusIcon,
-  space: HouseIcon,
-  space_joined: DoorOpenIcon,
-  joined: FlagIcon,
 };
 
 const dayFormats = createBoundedCache<string, Intl.DateTimeFormat>(4);
@@ -134,8 +112,4 @@ export function groupActivityByDay(
     dateLabel: day.dateLabel,
     clusters: clusterDay(day.items),
   }));
-}
-
-export function timelineEntryIcon(item: ActivityFeedItem): IconComponent {
-  return KIND_ICON[item.kind];
 }

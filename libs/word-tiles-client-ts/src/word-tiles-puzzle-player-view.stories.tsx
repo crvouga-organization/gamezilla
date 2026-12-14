@@ -97,7 +97,13 @@ export const WordListUnavailable: Story = {
     const [lexicon, setLexicon] = createSignal(args.lexicon);
     return (
       <WordTilesPuzzlePlayerView
-        {...args}
+        definition={args.definition}
+        state={args.state}
+        disabled={args.disabled}
+        onAction={args.onAction}
+        pathPreview={args.pathPreview}
+        context={args.context}
+        onReturnToLibrary={args.onReturnToLibrary}
         lexicon={lexicon()}
         onRetryLexicon={() => setLexicon(STORY_LEXICON)}
       />
@@ -200,7 +206,11 @@ export const ReachTarget: Story = {
     });
     return (
       <WordTilesPuzzlePlayerView
-        {...args}
+        definition={args.definition}
+        disabled={args.disabled}
+        pathPreview={args.pathPreview}
+        context={args.context}
+        onReturnToLibrary={args.onReturnToLibrary}
         state={state()}
         lexicon={lexicon()}
         onRetryLexicon={() => setLexicon(STORY_LEXICON)}
@@ -315,7 +325,10 @@ export const ThreeRackRelay: Story = {
     const definition = wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '';
     return (
       <WordTilesPuzzlePlayerView
-        {...args}
+        disabled={args.disabled}
+        pathPreview={args.pathPreview}
+        context={args.context}
+        onReturnToLibrary={args.onReturnToLibrary}
         definition={definition}
         state={state()}
         lexicon={lexicon.state()}

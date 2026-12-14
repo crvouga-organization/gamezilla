@@ -20,10 +20,9 @@ import {
   createTurnGames,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 
 afterEach(cleanup);
 
@@ -131,18 +130,22 @@ const GAMES: CatalogueGamesScreenViewProps['games'] = [
 function choice(props: Partial<CatalogueGamesScreenViewProps> = {}) {
   const onOpen = mock((_gameId: string) => undefined);
   const time = createHarnessClock();
+  const initialState: CatalogueGamesScreenViewProps = {
+    administration: '/admin',
+    games: GAMES,
+    onOpen: onOpen,
+  };
+  const state = mergeProps(initialState, props);
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <CatalogueGamesScreenView
-            administration="/admin"
-            games={GAMES}
-            onOpen={onOpen}
-            {...props}
-          />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <CatalogueGamesScreenView
+          administration={state.administration}
+          games={state.games}
+          denial={state.denial}
+          onOpen={state.onOpen}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   return onOpen;
@@ -167,7 +170,7 @@ describe('the choice of game', () => {
   test('a person who may not load puzzles sees why, and no game', () => {
     choice({
       denial: {
-        icon: KeyRoundIcon,
+        subject: 'permission',
         title: 'Only the puzzle team can load puzzles',
         dataSet: { testid: 'permission-denial', reason: 'not_granted' },
       },

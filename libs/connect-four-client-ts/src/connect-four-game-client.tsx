@@ -9,7 +9,6 @@ export const connectFourGameClient = defineGameClient({
   shared: connectFourGameShared,
   title: 'Connect Four',
   caption: 'Connect four discs, play friends or bots',
-  tile: 'discs',
   subtitle: () => t`Drop a disc. Connect four. Plan your next turn.`,
   lesson: connectFourLesson,
   presentation: connectFourPresentation,

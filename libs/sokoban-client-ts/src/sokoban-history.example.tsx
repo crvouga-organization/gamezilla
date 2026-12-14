@@ -4,14 +4,9 @@ import {
   type StoryPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import {
-  RedoIcon,
-  RotateCcwIcon,
-  UndoIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { sokobanPuzzleFrame } from './sokoban-game-client';
@@ -25,9 +20,9 @@ function StoryWayOn(props: {
 }): JSX.Element {
   return (
     <>
-      <VisuallyHidden testId="story-way-on-opened">
+      <Supplement purpose="description" testId="story-way-on-opened">
         {props.opened}
-      </VisuallyHidden>
+      </Supplement>
       <StoryPackActions
         next={
           props.complete
@@ -43,10 +38,6 @@ function StoryWayOn(props: {
   );
 }
 
-const STORY_UNDO_SHORTCUTS = ['z', 'u', 'mod+z'] as const;
-const STORY_REDO_SHORTCUTS = ['y', 'shift+z', 'mod+shift+z', 'mod+y'] as const;
-const STORY_RESTART_SHORTCUTS = ['r'] as const;
-
 function StoryControls(props: {
   disabled: boolean;
   readable: boolean;
@@ -57,45 +48,34 @@ function StoryControls(props: {
   onRestart: () => void;
 }) {
   return (
-    <StackHorizontal gap="sm" wrap shrink>
+    <Section purpose="commands">
       <Show when={props.readable}>
-        <Button
-          title="Undo"
-          icon={UndoIcon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          keyHint="Z"
-          shortcuts={STORY_UNDO_SHORTCUTS}
-          shortcutRepeat
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="undo-move"
+          label="Undo"
           disabled={props.disabled || !props.canUndo}
-          onClick={props.onUndo}
+          run={props.onUndo}
         />
-        <Button
-          title="Redo"
-          icon={RedoIcon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          keyHint="Y"
-          shortcuts={STORY_REDO_SHORTCUTS}
-          shortcutRepeat
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="redo-move"
+          label="Redo"
           disabled={props.disabled || !props.canRedo}
-          onClick={props.onRedo}
+          run={props.onRedo}
         />
-        <Button
-          title="Restart"
-          icon={RotateCcwIcon}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          keyHint="R"
-          shortcuts={STORY_RESTART_SHORTCUTS}
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="restart-attempt"
+          label="Restart"
           disabled={props.disabled}
-          onClick={props.onRestart}
+          run={props.onRestart}
         />
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -191,9 +171,9 @@ function HistoryPlayer(props: {
 }): JSX.Element {
   return (
     <>
-      <VisuallyHidden testId="story-way-on-opened">
+      <Supplement purpose="description" testId="story-way-on-opened">
         {props.opened}
-      </VisuallyHidden>
+      </Supplement>
       <SokobanPlayerView
         onReturnToLibrary={props.onOpenLibrary}
         context={{ kind: 'pack', shellOffersWayOn: true }}
@@ -284,15 +264,11 @@ export function SokobanHistory(props: HistoryProps) {
         />
       }
       replay={
-        <Button
-          title="Play again"
-          icon={RotateCcwIcon}
-          intent="neutral"
-          variant="outline"
-          size="md"
-          keyHint="R"
-          shortcuts={STORY_RESTART_SHORTCUTS}
-          onClick={run.stack.restart}
+        <Action
+          purpose="alternative"
+          task="restart-attempt"
+          label="Play again"
+          run={run.stack.restart}
         />
       }
     />

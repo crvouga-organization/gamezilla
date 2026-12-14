@@ -8,9 +8,8 @@ import type {
 } from '@libs/notifications-shared-ts/notification-action';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -59,19 +58,15 @@ function mountButton(performAction: NotificationCardActions['performAction']) {
   };
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider>
-        <SurfaceStackProvider>
-          <ToastProvider>
-            <NotificationActionButton
-              interaction={INVITE}
-              action={ACTION}
-              actions={actions}
-              emphasis="primary"
-              testID={BUTTON}
-            />
-          </ToastProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext scope="conversation">
+        <NotificationActionButton
+          interaction={INVITE}
+          action={ACTION}
+          actions={actions}
+          emphasis="primary"
+          testID={BUTTON}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

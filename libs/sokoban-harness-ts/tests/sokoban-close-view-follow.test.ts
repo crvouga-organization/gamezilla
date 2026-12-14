@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { followAxis } from '@libs/sokoban-client-ts/sokoban-board-view';
+import { followAxis } from '@pkgs/sokoban-board-client-ts/testing';
 
 // regression: sokoban-close-view-slides-every-move
 test('the close view stays put while the worker is inside it and recentres near an edge', () => {

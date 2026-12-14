@@ -1,8 +1,8 @@
+import type { SerializeDomHtmlOptions } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import { serializeDomHtml } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 import type { ScrollDirection } from '@pkgs/ui-testing-root-shared-ts/driver';
 import type { RenderedApp } from '@pkgs/ui-testing-root-shared-ts/render-adapter';
 import { userEventKeyFromDom } from '@pkgs/ui-testing-solid-dom-shared-ts/dom-keys';
-import type { SerializeDomHtmlOptions } from '@pkgs/ui-testing-solid-dom-shared-ts/serialize-dom-html';
-import { serializeDomHtml } from '@pkgs/ui-testing-solid-dom-shared-ts/serialize-dom-html';
 import userEvent from '@testing-library/user-event';
 import {
   assertPointerActionable,
@@ -48,7 +48,7 @@ function findTextField(
   if (own !== null) return own;
   const nested = element.querySelector('input, textarea');
   if (nested !== null && isTextField(nested)) return nested;
-  throw new Error('solid-dom: no <input> / <textarea> under matched element');
+  throw new Error('solid-dom: no text field under matched element');
 }
 
 const SCROLL_HOST_COMPONENT = /(Scroll|ScrollView|VirtualList)$/;

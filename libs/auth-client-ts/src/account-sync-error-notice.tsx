@@ -1,5 +1,6 @@
-import { MenuSectionContent } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { CollectionContext } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -15,9 +16,9 @@ export function AccountSyncErrorNotice(props: {
 }): JSX.Element {
   return (
     <Show when={props.failed}>
-      <MenuSectionContent>
-        <Notice tone="warning">{props.children}</Notice>
-      </MenuSectionContent>
+      <CollectionContext>
+        <Alert severity="warning">{props.children}</Alert>
+      </CollectionContext>
     </Show>
   );
 }

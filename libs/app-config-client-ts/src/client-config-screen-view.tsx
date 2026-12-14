@@ -3,16 +3,19 @@ import type {
   ClientRuntimeConfig,
 } from '@libs/app-config-shared-ts/parse-client-config';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import {
-  MenuSection,
-  MenuSectionContent,
-} from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+  Collection,
+  CollectionContext,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Diagnostic,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -48,67 +51,72 @@ function configSnapshotJson(
   );
 }
 
-function ClientConfigSnapshot(props: ClientConfigScreenViewProps): JSX.Element {
+function ClientConfigSnapshot(props: {
+  readonly config: ClientConfigScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSectionContent>
-      <P variant="label" tone="secondary">
+    <CollectionContext>
+      <Narrative purpose="label" meaning="inactive">
         <Trans>Snapshot (JSON)</Trans>
-      </P>
-      <CodeBlock wrap aria-label={t`Snapshot (JSON)`}>
-        {configSnapshotJson(props.config, props.rows)}
-      </CodeBlock>
-    </MenuSectionContent>
+      </Narrative>
+      <Diagnostic context="report" name={t`Snapshot (JSON)`}>
+        {configSnapshotJson(props.config.config, props.config.rows)}
+      </Diagnostic>
+    </CollectionContext>
   );
 }
 
-function ClientConfigEntityCard(
-  props: ClientConfigScreenViewProps
-): JSX.Element {
+function ClientConfigEntityCard(props: {
+  readonly config: ClientConfigScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
-      when={props.status === 'ready'}
+      when={props.config.status === 'ready'}
       fallback={
-        <LoadingState caption={<Trans>Loading client config…</Trans>} />
+        <Loading scope="page" caption={<Trans>Loading client config…</Trans>} />
       }
     >
-      <StackVertical gap="xl">
-        <MenuSection
+      <Section purpose="directory">
+        <Collection
+          scope="topic"
           title={<Trans>Sign-in</Trans>}
-          footer={
+          note={
             <Trans>
               Synced from the server on first request. Values come from server
               secrets, not from this device.
             </Trans>
           }
         >
-          <MenuRow
+          <Entry
+            behavior="read"
             title={<Trans>Google</Trans>}
-            value={onOff(props.config.google_enabled, t`On`, t`Off`)}
-            {...(props.config.google_web_client_id !== null
-              ? { caption: props.config.google_web_client_id }
-              : {})}
+            value={onOff(props.config.config.google_enabled, t`On`, t`Off`)}
+            description={props.config.config.google_web_client_id ?? undefined}
           />
-        </MenuSection>
-        <MenuSection title={<Trans>Features</Trans>}>
-          <MenuRow
+        </Collection>
+        <Collection scope="topic" title={<Trans>Features</Trans>}>
+          <Entry
+            behavior="read"
             title={<Trans>Billing</Trans>}
-            value={onOff(props.config.billing_enabled, t`On`, t`Off`)}
+            value={onOff(props.config.config.billing_enabled, t`On`, t`Off`)}
           />
-          <MenuRow
+          <Entry
+            behavior="read"
             title={<Trans>Text to speech</Trans>}
-            value={onOff(props.config.tts_enabled, t`On`, t`Off`)}
+            value={onOff(props.config.config.tts_enabled, t`On`, t`Off`)}
           />
-        </MenuSection>
-        <MenuSection title={<Trans>Infrastructure</Trans>}>
-          <MenuRow
+        </Collection>
+        <Collection scope="topic" title={<Trans>Infrastructure</Trans>}>
+          <Entry
+            behavior="read"
             title={<Trans>Live updates</Trans>}
-            value={props.config.pubsub_url ?? t`Not set`}
+            value={props.config.config.pubsub_url ?? t`Not set`}
           />
-        </MenuSection>
-        <ClientConfigSnapshot {...props} />
-      </StackVertical>
+        </Collection>
+        <ClientConfigSnapshot config={props.config} />
+      </Section>
     </Show>
   );
 }
@@ -122,9 +130,10 @@ export function ClientConfigScreenView(
   props: ClientConfigScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="client-config"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="client-config"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         {
@@ -134,7 +143,7 @@ export function ClientConfigScreenView(
         { name: <Trans>Client config</Trans> },
       ]}
     >
-      <ClientConfigEntityCard {...props} />
-    </MenuScreen>
+      <ClientConfigEntityCard config={props} />
+    </Page>
   );
 }

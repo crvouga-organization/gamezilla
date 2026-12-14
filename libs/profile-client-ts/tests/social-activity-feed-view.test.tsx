@@ -5,13 +5,10 @@ import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import { SocialActivityFeedView } from '@libs/profile-client-ts/social-activity-feed-view';
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import {
-  type AppRouter,
-  StaticAppRouterProvider,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
@@ -88,20 +85,18 @@ const SAMPLE_ITEMS: readonly ActivityFeedItem[] = [
 
 test('renders join, lesson, puzzle, publication, and joined space activity items', () => {
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 414, height: 714 }}>
+    <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
       <ModerationProvider rules={shippedModerationRules()}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <SocialActivityFeedView
-              isOwnProfile={true}
-              loading={false}
-              restricted={false}
-              items={SAMPLE_ITEMS}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
+        <TaskSession destination={router}>
+          <SocialActivityFeedView
+            isOwnProfile={true}
+            loading={false}
+            restricted={false}
+            items={SAMPLE_ITEMS}
+          />
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 
   expect(screen.getByText('Joined a space')).toBeDefined();
@@ -162,20 +157,18 @@ test('renders activity as a day-grouped timeline that folds same-game activity',
   ];
 
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
+    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
       <ModerationProvider rules={shippedModerationRules()}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <SocialActivityFeedView
-              isOwnProfile={false}
-              loading={false}
-              restricted={false}
-              items={sameDayItems}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
+        <TaskSession destination={router}>
+          <SocialActivityFeedView
+            isOwnProfile={false}
+            loading={false}
+            restricted={false}
+            items={sameDayItems}
+          />
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 
   const timeline = container.querySelector('[data-component="Timeline"]');
@@ -221,30 +214,28 @@ test('groups same-day activity into neutral lines with game art and friend avata
   const drawn: string[] = [];
 
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
+    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
       <ModerationProvider rules={shippedModerationRules()}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <SocialActivityFeedView
-              isOwnProfile={true}
-              loading={false}
-              restricted={false}
-              items={NOISY_HISTORY}
-              art={{
-                game: (gameId) => {
-                  drawn.push(`game:${gameId}`);
-                  return <span data-testid={`art-game-${gameId}`} />;
-                },
-                user: (userId) => {
-                  drawn.push(`user:${userId}`);
-                  return <span data-testid={`art-user-${userId}`} />;
-                },
-              }}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
+        <TaskSession destination={router}>
+          <SocialActivityFeedView
+            isOwnProfile={true}
+            loading={false}
+            restricted={false}
+            items={NOISY_HISTORY}
+            art={{
+              game: (gameId) => {
+                drawn.push(`game:${gameId}`);
+                return <Observation testId={`art-game-${gameId}`} />;
+              },
+              user: (userId) => {
+                drawn.push(`user:${userId}`);
+                return <Observation testId={`art-user-${userId}`} />;
+              },
+            }}
+          />
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 
   const entries = container.querySelectorAll(
@@ -287,20 +278,18 @@ test('a title or lesson the rules refuse is never shown in the feed', () => {
     false
   );
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 414, height: 714 }}>
+    <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
       <ModerationProvider rules={rules}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <SocialActivityFeedView
-              isOwnProfile={false}
-              loading={false}
-              restricted={false}
-              items={[refused]}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
+        <TaskSession destination={router}>
+          <SocialActivityFeedView
+            isOwnProfile={false}
+            loading={false}
+            restricted={false}
+            items={[refused]}
+          />
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(screen.getByText('Published a puzzle')).toBeDefined();
   expect(container.textContent).toContain('Box pusher');
@@ -323,22 +312,21 @@ function longHistory(count: number, tag: string): readonly ActivityFeedItem[] {
 
 function renderPhoneFeed(items: () => readonly ActivityFeedItem[]) {
   return renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 414, height: 714 }}>
+    <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
       <ModerationProvider rules={shippedModerationRules()}>
-        <TestViewportProvider value={{ width: 414, height: 714 }}>
-          <SurfaceStackProvider>
-            <StaticAppRouterProvider router={router}>
-              <SocialActivityFeedView
-                isOwnProfile={true}
-                loading={false}
-                restricted={false}
-                items={items()}
-              />
-            </StaticAppRouterProvider>
-          </SurfaceStackProvider>
-        </TestViewportProvider>
+        <TaskSession
+          collection={{ width: 414, height: 714 }}
+          destination={router}
+        >
+          <SocialActivityFeedView
+            isOwnProfile={true}
+            loading={false}
+            restricted={false}
+            items={items()}
+          />
+        </TaskSession>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 

@@ -1,7 +1,5 @@
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
+import { TaskScope } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AppUpdateRequiredBanner } from './app-update-required';
@@ -20,15 +18,6 @@ const PerfHudOverlay = deferredComponent(
   { fallback: () => null }
 );
 
-function DeferredCommandPalette(): JSX.Element {
-  const palette = useCommandPalette();
-  return (
-    <Show when={palette.isOpen()}>
-      <AppCommandPalette />
-    </Show>
-  );
-}
-
 function DeferredPerfHudOverlay(): JSX.Element {
   const { enabled } = usePerfHudPreference();
   return (
@@ -38,38 +27,21 @@ function DeferredPerfHudOverlay(): JSX.Element {
   );
 }
 
-function AppCommandRegistry(props: {
+export function AppUiProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const host = useAppHost();
   return (
-    <Show
-      when={!host.manageShortcutScope}
-      fallback={
-        <KeyboardShortcutScope active>
-          <CommandRegistryProvider enableDefaultShortcuts>
-            <DeferredCommandPalette />
-            {props.children}
-          </CommandRegistryProvider>
-        </KeyboardShortcutScope>
-      }
-    >
-      <CommandRegistryProvider enableDefaultShortcuts>
-        <DeferredCommandPalette />
-        {props.children}
-      </CommandRegistryProvider>
-    </Show>
-  );
-}
-
-export function AppUiProvider(props: {
-  readonly children: JSX.Element;
-}): JSX.Element {
-  return (
     <>
       <AppUpdateRequiredBanner />
       <DeferredPerfHudOverlay />
-      <AppCommandRegistry>{props.children}</AppCommandRegistry>
+      <TaskScope
+        subject="application"
+        ownsInput={host.manageShortcutScope}
+        tasks={<AppCommandPalette />}
+      >
+        {props.children}
+      </TaskScope>
     </>
   );
 }

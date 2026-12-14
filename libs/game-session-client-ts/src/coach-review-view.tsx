@@ -1,15 +1,9 @@
 import { plural, t } from '@lingui/core/macro';
+import { MoveAnalysis } from '@pkgs/game-coach-client-ts/analysis';
 import {
-  CoachLine,
-  type CoachLineMove,
-} from '@pkgs/game-coach-client-ts/coach-line';
-import { EvaluationGraph } from '@pkgs/game-coach-client-ts/evaluation-graph';
-import { MoveGradeMark } from '@pkgs/game-coach-client-ts/move-grade';
-import { ReviewReport } from '@pkgs/game-coach-client-ts/review-report';
-import {
-  createRailCommands,
-  RAIL_COACH_LINES,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
+  type AssessedMove,
+  Guidance,
+} from '@pkgs/game-coach-client-ts/guidance';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   type CoachWords,
@@ -17,15 +11,12 @@ import {
   keyMoments,
   type MoveGrade,
   type MoveVerdict,
-  sideReview,
 } from '@pkgs/turn-game-shared-ts/game-coach';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { CoachReading } from './use-coach-reading';
@@ -65,15 +56,6 @@ export function notableGrade(
     : undefined;
 }
 
-export function gradeBadge(
-  verdict: MoveVerdict | undefined
-): (() => JSX.Element) | undefined {
-  const grade = notableGrade(verdict);
-  return grade === undefined
-    ? undefined
-    : () => <MoveGradeMark grade={grade} size="sm" />;
-}
-
 function ownSide(review: CoachReview): CoachReviewSide | undefined {
   return review.sides.find((side) => side.you);
 }
@@ -89,7 +71,7 @@ function momentsLine(review: CoachReview): string {
 }
 
 type Words = CoachWords & {
-  readonly move: CoachLineMove | null;
+  readonly move: AssessedMove | null;
   readonly thinking: boolean;
 };
 
@@ -109,74 +91,56 @@ function wordsAt(review: CoachReview, ply: number): Words {
     : { ...verdict, move: verdict, thinking: false };
 }
 
-function CoachReviewLine(props: ReviewProps): JSX.Element {
-  const words = createMemo(() => wordsAt(props.review, props.ply));
-  const rail = createRailCommands();
+function CoachReviewLine(props: {
+  readonly analysis: ReviewProps;
+}): JSX.Element {
+  const words = createMemo(() =>
+    wordsAt(props.analysis.review, props.analysis.ply)
+  );
   return (
-    <CoachLine
-      numberOfLines={rail.inline() ? RAIL_COACH_LINES : undefined}
+    <Guidance
+      purpose="analysis"
       message={words().message}
       mood={words().mood}
       move={words().move}
       thinking={words().thinking}
-      contextKey={`${props.review.id}:${props.ply}`}
-      dataSet={{ testid: 'coach-review-line' }}
+      contextKey={`${props.analysis.review.id}:${props.analysis.ply}`}
     />
   );
 }
 
-function ReviewFigures(
-  props: ReviewProps & { readonly grades: 'key' | 'all' }
-): JSX.Element {
-  const sides = createMemo(() =>
-    props.review.sides.map(({ side, name }) => ({
-      ...sideReview(props.review.verdicts, side),
-      name,
-    }))
-  );
+function CoachReviewFigures(props: {
+  readonly analysis: ReviewProps;
+}): JSX.Element {
   return (
-    <StackVertical gap="md">
-      <EvaluationGraph
-        verdicts={props.review.verdicts}
-        total={props.review.total}
-        ply={props.ply}
-        onSeek={props.onSeek}
+    <Section purpose="reviewFindings">
+      <MoveAnalysis
+        purpose="summary"
+        review={props.analysis.review}
+        ply={props.analysis.ply}
+        onSeek={props.analysis.onSeek}
       />
-      <ReviewReport sides={sides()} grades={props.grades} />
-      <Show when={!reviewRead(props.review)}>
-        <VisuallyHidden>
-          <ProgressBar
-            progress={props.review.verdicts.length / props.review.total}
-            accessibleLabel={t`Reviewing the game`}
-          />
-        </VisuallyHidden>
-      </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
-function CoachReviewFigures(props: ReviewProps): JSX.Element {
-  return (
-    <StackVertical dataSet={{ 'coach-figures': 'true' }}>
-      <ReviewFigures {...props} grades="key" />
-    </StackVertical>
-  );
-}
-
-const REPORT_MAX_HEIGHT_PX = 760;
 const REPORT_TEST_ID = 'coach-review-report';
 
-function ReportWords(props: ReviewProps): JSX.Element {
+function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
   return (
     <>
-      <CoachLine
-        message={props.review.summary.message}
-        mood={props.review.summary.mood}
-        contextKey={`${props.review.id}:report`}
-        about="game"
-        dataSet={{ testid: 'coach-review-headline' }}
+      <Guidance
+        message={props.analysis.review.summary.message}
+        mood={props.analysis.review.summary.mood}
+        contextKey={`${props.analysis.review.id}:report`}
+        purpose="assessment"
       />
-      <ReviewFigures {...props} grades="all" />
+      <MoveAnalysis
+        purpose="report"
+        review={props.analysis.review}
+        ply={props.analysis.ply}
+        onSeek={props.analysis.onSeek}
+      />
     </>
   );
 }
@@ -186,35 +150,31 @@ function CoachReviewReport(
 ): JSX.Element {
   const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="review"
       visible={open()}
       onClose={() => setOpen(false)}
       title={<Trans>Game review</Trans>}
-      presentation="modal"
-      size="small"
-      height="full"
-      maxHeight={REPORT_MAX_HEIGHT_PX}
       dataSet={{ component: 'CoachReviewReport', testid: REPORT_TEST_ID }}
     >
-      <StackVertical gap="lg">
+      <Section purpose="chapter">
         <Show
           when={reviewRead(props.review)}
-          fallback={<ReportWords {...props} />}
+          fallback={<ReportWords analysis={props} />}
         >
-          <ReportWords {...props} />
-          <Button
-            title={<Trans>Start review</Trans>}
-            icon={PlayIcon}
-            variant="solid"
-            onClick={() => {
+          <ReportWords analysis={props} />
+          <Action
+            label={<Trans>Start review</Trans>}
+            task="play"
+            run={() => {
               props.onSeek(1);
               setOpen(false);
             }}
             dataSet={{ testid: 'coach-review-start' }}
           />
         </Show>
-      </StackVertical>
-    </ResponsiveSurface>
+      </Section>
+    </Surface>
   );
 }
 
@@ -224,9 +184,14 @@ export function CoachReviewPanel(
 ): JSX.Element {
   return (
     <>
-      <CoachReviewLine {...props} />
-      <CoachReviewFigures {...props} />
-      <CoachReviewReport {...props} />
+      <CoachReviewLine analysis={props} />
+      <CoachReviewFigures analysis={props} />
+      <CoachReviewReport
+        review={props.review}
+        ply={props.ply}
+        onSeek={props.onSeek}
+        opened={props.opened}
+      />
     </>
   );
 }

@@ -3,8 +3,10 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { AppNotificationsProvider } from './notifications-provider';
-import { NotificationsTabIcon } from './notifications-tab-icon';
-import { NotificationsUnreadCountRoot } from './notifications-unread-count-chrome';
+import {
+  NotificationsUnreadCountRoot,
+  useNotificationsUnreadCountChrome,
+} from './notifications-unread-count-chrome';
 
 const NotificationsScreen = deferredComponent(() => import('./notifications'));
 
@@ -28,7 +30,7 @@ export const NOTIFICATIONS_CLIENT = defineSubClient({
       href: '/notifications',
       order: 2,
       label: notificationsTabLabel,
-      Icon: NotificationsTabIcon,
+      destination: { inbox: useNotificationsUnreadCountChrome },
       testID: Handles.tabNotifications,
       showInSpaceBar: true,
     },

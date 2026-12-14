@@ -2,15 +2,11 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { spaceDataSet } from '../space-data-set';
 import { SpacePeople } from '../space-person-menu/space-people';
-import {
-  type SpaceScreenChrome,
-  SpaceShell,
-  useSpaceSessionStatus,
-} from '../space-shell/index';
+import { type SpaceScreenChrome, SpaceShell } from '../space-shell/index';
 import type {
   SpaceGame,
   SpaceGamePlay,
@@ -19,6 +15,7 @@ import type {
   SpacePerson,
   SpaceViewerCan,
 } from '../space-types';
+import { spaceDataSet } from '../space-types';
 import { SpaceActionBar } from './space-action-bar';
 import styles from './space-in-game-template.module.css';
 

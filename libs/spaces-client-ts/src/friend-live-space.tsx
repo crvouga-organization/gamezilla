@@ -1,11 +1,12 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Indicator } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { openSpaceDetail } from './space-routes';
@@ -13,27 +14,27 @@ import { useFriendLiveSpace } from './use-friend-live-space';
 import { useLiveSpaceTitles } from './use-live-space-titles';
 import { useIsSpaceOpenLocally } from './use-open-space-session-ids';
 
-const STATUS_DOT_SIZE = 'sm';
-
 export type FriendLiveSpaceSummary = {
   readonly hosting: boolean;
   /** The space's own name, when it has one (not the "<host>'s space" default). */
   readonly title?: string | null | undefined;
 };
 
-function FriendLiveSpaceWhat(props: FriendLiveSpaceSummary): JSX.Element {
+function FriendLiveSpaceWhat(props: {
+  readonly space: FriendLiveSpaceSummary;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
-      when={props.title}
+      when={props.space.title}
       fallback={
-        <Show when={props.hosting} fallback={<Trans>In a space</Trans>}>
+        <Show when={props.space.hosting} fallback={<Trans>In a space</Trans>}>
           <Trans>Hosting a space</Trans>
         </Show>
       }
     >
       {(title) => (
-        <Show when={props.hosting} fallback={t`In ${title()}`}>
+        <Show when={props.space.hosting} fallback={t`In ${title()}`}>
           {t`Hosting ${title()}`}
         </Show>
       )}
@@ -50,12 +51,12 @@ export function FriendLiveSpaceStatusView(
   props: FriendLiveSpaceSummary
 ): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="xs">
-      <StatusDot status="online" size={STATUS_DOT_SIZE} />
-      <P variant="caption" lines={1}>
-        <FriendLiveSpaceWhat {...props} />
-      </P>
-    </StackHorizontal>
+    <Section purpose="attribute">
+      <Indicator subject="person" state="online" />
+      <Narrative purpose="byline">
+        <FriendLiveSpaceWhat space={props} />
+      </Narrative>
+    </Section>
   );
 }
 
@@ -79,17 +80,15 @@ export function FriendLiveSpaceJoinView(props: {
   readonly prominent?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Button
-      title={
+    <Action
+      scope="turn"
+      purpose={props.prominent === true ? 'primary' : 'alternative'}
+      label={
         <Show when={props.action === 'open'} fallback={<Trans>Join</Trans>}>
           <Trans>Open</Trans>
         </Show>
       }
-      intent={props.prominent === true ? 'primary' : 'neutral'}
-      variant={props.prominent === true ? 'solid' : 'outline'}
-      size={props.prominent === true ? 'md' : 'sm'}
-      flex={props.prominent === true ? 1 : undefined}
-      onClick={() => props.onPress()}
+      run={() => props.onPress()}
       dataSet={
         props.hostAccountId === undefined
           ? undefined
@@ -162,7 +161,10 @@ export function FriendLiveSpaceJoin(props: {
       when={friend.live()?.spaceId}
       keyed
       fallback={
-        <Show when={!friend.isLoading()} fallback={<Spinner size="sm" />}>
+        <Show
+          when={!friend.isLoading()}
+          fallback={<Loading scope="operation" />}
+        >
           {props.fallback}
         </Show>
       }

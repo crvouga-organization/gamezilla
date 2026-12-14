@@ -2,16 +2,21 @@
   "name": "@pkgs/chess-board-root-shared-ts",
   "version": "0.0.0",
   "private": true,
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./board-box": "./src/board-box.ts",
+    "./board-motion": "./src/board-motion.ts",
+    "./board-theme": "./src/board-theme.ts",
+    "./board-units": "./src/board-units.ts",
+    "./chess-board-bench": "./src/chess-board-bench.ts",
+    "./chess-board-types": "./src/chess-board-types.ts",
+    "./feedback-badge": "./src/feedback-badge.ts",
+    "./keyboard-nav": "./src/keyboard-nav.ts",
+    "./piece-animator": "./src/piece-animator.ts",
+    "./piece-drag": "./src/piece-drag.ts",
+    "./pointer-session": "./src/pointer-session.ts",
+    "./render-counts": "./src/render-counts.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",

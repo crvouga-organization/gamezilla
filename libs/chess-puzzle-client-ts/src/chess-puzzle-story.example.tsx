@@ -48,9 +48,7 @@ export function StoryChessPuzzleBoard(
       hand={null}
       committed={[]}
       commitment={null}
-      size={props.size}
-      animated={false}
-      moveMs={null}
+      progression="jump"
       marks={props.marks ?? { wrong: null, hint: null, solution: null }}
       suggestions={[]}
       lastAction={props.lastAction ?? null}

@@ -2,11 +2,8 @@
 
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bootBrowserBugReports } from '@pkgs/feedback-client-ts/wall';
-import '@pkgs/ui-root-client-ts/application.css';
-import '@pkgs/ui-root-client-ts/fonts';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
+import { renderApplication } from '@pkgs/ui-shell-client-ts/workspace-entry';
 import './polyfill-entry';
-import './styles.css';
 
 const root = document.getElementById('root');
 assert.ok(root !== null, 'root element is missing');

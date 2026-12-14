@@ -1,7 +1,10 @@
 import type { SyntheticUserDetail } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 import { useActivityLabel, useMomentLabel } from './synthetic-user-labels';
 
@@ -16,40 +19,50 @@ export function SyntheticUserStatus(props: {
   const activity = useActivityLabel();
   const moment = useMomentLabel();
   return (
-    <MenuSection title={<Trans>Status</Trans>}>
-      <MenuRow
+    <Collection scope="topic" title={<Trans>Status</Trans>}>
+      <Entry
+        behavior="read"
         title={<Trans>Synthetic Population state</Trans>}
         value={props.user.paused ? t`Paused` : t`Available`}
         dataSet={{ testid: 'synthetic-population-availability' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Activity</Trans>}
         value={activity(props.user.activity)}
-        valueLines={2}
+        valueKind="details"
       />
-      <MenuRow title={<Trans>Region</Trans>} value={props.user.region} />
-      <MenuRow
+      <Entry
+        behavior="read"
+        title={<Trans>Region</Trans>}
+        value={props.user.region}
+      />
+      <Entry
+        behavior="read"
         title={<Trans>Session started</Trans>}
         value={
           props.user.checkpoint === null
             ? t`Not started`
             : moment(props.user.checkpoint.startedAtMs)
         }
-        valueLines={2}
+        valueKind="details"
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Current route</Trans>}
-        caption={props.user.checkpoint?.route ?? t`None`}
+        description={props.user.checkpoint?.route ?? t`None`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Last successful action</Trans>}
-        caption={props.user.last_action ?? t`None`}
+        description={props.user.last_action ?? t`None`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Recent failure</Trans>}
-        caption={props.user.last_error ?? t`None`}
+        description={props.user.last_error ?? t`None`}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -69,38 +82,49 @@ export function SyntheticUserDiagnostics(props: {
     return t`Until ${until}`;
   };
   return (
-    <MenuSection title={<Trans>Diagnostics</Trans>}>
-      <MenuRow title={<Trans>User ID</Trans>} caption={props.user.id} />
-      <MenuRow
+    <Collection scope="topic" title={<Trans>Diagnostics</Trans>}>
+      <Entry
+        behavior="read"
+        title={<Trans>User ID</Trans>}
+        description={props.user.id}
+      />
+      <Entry
+        behavior="read"
         title={<Trans>Account ID</Trans>}
-        caption={props.user.account_id ?? t`Not registered`}
+        description={props.user.account_id ?? t`Not registered`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Active space</Trans>}
-        caption={props.user.checkpoint?.spaceId ?? t`None`}
+        description={props.user.checkpoint?.spaceId ?? t`None`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Active match</Trans>}
-        caption={props.user.checkpoint?.matchId ?? t`None`}
+        description={props.user.checkpoint?.matchId ?? t`None`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Synthetic Population Worker</Trans>}
-        caption={props.user.worker_id ?? t`Unassigned`}
+        description={props.user.worker_id ?? t`Unassigned`}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Worker Lease</Trans>}
         value={leaseLabel()}
-        valueLines={2}
+        valueKind="details"
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Ownership generation</Trans>}
         value={String(props.user.generation)}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Application version</Trans>}
         value={props.user.application_version ?? t`Not started`}
-        valueLines={2}
+        valueKind="details"
       />
-    </MenuSection>
+    </Collection>
   );
 }

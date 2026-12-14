@@ -2,7 +2,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type { SpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-join-snapshot';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
@@ -58,7 +58,7 @@ function joinScreenStatus(snapshot: SpaceJoinSnapshot): SpaceJoinStatus | null {
 
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
-  const nav = useBreadcrumbNav();
+  const leave = useReturn('/');
   const snapshot = useSpaceJoinSnapshot(
     () => props.spaceId,
     () => props.linkAnswered
@@ -96,7 +96,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
             joinDisabled={props.spaceId.length === 0}
             onJoin={join.join}
             onLeave={() => requestLeave(props.spaceId)}
-            onBackToSpaces={nav('/')}
+            onBackToSpaces={leave}
             onRetry={retry}
           />
         </>

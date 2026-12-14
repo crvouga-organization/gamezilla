@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PuzzleRatingCard } from './puzzle-rating-card';
 import { STORY_NO_STATS, STORY_STATS } from './puzzle-stats-story.example';
@@ -10,9 +10,13 @@ const meta = {
   tags: ['autodocs'],
   args: { stats: STORY_STATS },
   render: (args) => (
-    <StackVertical padding="lg" maxWidth="form">
-      <PuzzleRatingCard {...args} />
-    </StackVertical>
+    <Section purpose="progressReport">
+      <PuzzleRatingCard
+        stats={args.stats}
+        ratingTestId={args.ratingTestId}
+        chartTestId={args.chartTestId}
+      />
+    </Section>
   ),
 } satisfies Meta<typeof PuzzleRatingCard>;
 export default meta;

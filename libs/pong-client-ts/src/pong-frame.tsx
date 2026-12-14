@@ -3,6 +3,7 @@ import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { usePaddleGuidance } from '@pkgs/game-board-ui-client-ts/rally/instructions';
 import {
   fixedPlayers,
   type GameFrame,
@@ -15,7 +16,6 @@ import {
   type GameSide,
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { pongStatus } from './pong-status';
@@ -57,27 +57,17 @@ export function pongHeldLine(
     : t`Reconnecting. Your paddle moves again when the game returns.`;
 }
 
-export function pongSharedLine(
-  position: string,
-  controls: GameSimulationControls | undefined,
-  wide: boolean
-): string | null {
-  if (controls === undefined || controls.sides.length < 2) return null;
-  if (readPosition(position)?.phase === 'completed') return null;
-  return wide
-    ? t`Each player moves their own paddle: W and S the left, the arrow keys the right.`
-    : t`Each player drags their own paddle up and down.`;
-}
-
 export function pongBoardOf(
   View: (props: GameFrameBoardProps) => JSX.Element
 ): (props: GameFrameBoardProps) => GameFrameBoardSession<JSX.Element> {
   return (props) => {
-    const mode = useLayoutMode();
-    const line = createMemo(
+    const advice = usePaddleGuidance(
       () =>
-        pongHeldLine(props.position, props.simulation) ??
-        pongSharedLine(props.position, props.simulation, mode() === 'wide')
+        (props.simulation?.sides.length ?? 0) > 1 &&
+        readPosition(props.position)?.phase !== 'completed'
+    );
+    const line = createMemo(
+      () => pongHeldLine(props.position, props.simulation) ?? advice()
     );
     return { Board: () => View(props), actions: () => [], line };
   };
@@ -129,7 +119,6 @@ export const pongFrame: GameFrame<JSX.Element> = {
     return state ? matchGoal(state) : t`First to ${target(position)}`;
   },
   seats: {
-    look: (side) => ({ color: side === 'white' ? 1 : 2 }),
     stat: (position, side) => ({
       label: t`Points`,
       value: String(points(position, side)),

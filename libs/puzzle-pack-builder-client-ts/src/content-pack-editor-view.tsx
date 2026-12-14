@@ -1,24 +1,21 @@
 import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
-import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
+import { Publication } from '@pkgs/ui-records-client-ts/library';
 import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  EllipsisIcon,
-  PlusIcon,
-  Trash2Icon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt, SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+  Collection,
+  Entry,
+  EntryOperation,
+  Options,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import {
+  Region,
+  Related,
+  Section,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert, Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
@@ -51,42 +48,37 @@ export type ContentPackItemRowProps = {
   readonly onRemove: () => void;
 };
 
-const MENU_DISC_SIZE = 'sm';
-const MENU_WIDTH = 'md';
-
-function PackRowMenu(props: ContentPackItemRowProps): JSX.Element {
+function PackRowMenu(props: {
+  readonly pack: Pick<
+    ContentPackItemRowProps,
+    'title' | 'disabled' | 'first' | 'onUp' | 'last' | 'onDown' | 'onRemove'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <OverflowMenuButton
-      aria-label={t`Move or remove ${props.title}`}
-      icon={EllipsisIcon}
-      size={MENU_DISC_SIZE}
-      width={MENU_WIDTH}
+    <Options
+      scope="sequence"
+      name={t`Move or remove ${props.pack.title}`}
       actions={[
         {
-          id: 'up',
+          task: 'up',
           label: t`Move up`,
-          icon: ChevronUpIcon,
-          disabled: props.disabled || props.first,
-          onClick: () => props.onUp(),
+          disabled: props.pack.disabled || props.pack.first,
+          run: () => props.pack.onUp(),
           dataSet: { testid: 'content-pack-up' },
         },
         {
-          id: 'down',
+          task: 'down',
           label: t`Move down`,
-          icon: ChevronDownIcon,
-          disabled: props.disabled || props.last,
-          onClick: () => props.onDown(),
-          endsGroup: true,
+          disabled: props.pack.disabled || props.pack.last,
+          run: () => props.pack.onDown(),
           dataSet: { testid: 'content-pack-down' },
         },
         {
-          id: 'remove',
+          task: 'remove',
           label: t`Remove from pack`,
-          icon: Trash2Icon,
-          tone: 'destructive',
-          disabled: props.disabled,
-          onClick: () => props.onRemove(),
+          disabled: props.pack.disabled,
+          run: () => props.pack.onRemove(),
           dataSet: { testid: 'content-pack-remove' },
         },
       ]}
@@ -106,31 +98,27 @@ export function ContentPackItemRow(
   props: ContentPackItemRowProps
 ): JSX.Element {
   return (
-    <MenuRow
-      leading={
-        <Text
-          variant="label"
-          tone="secondary"
-          numeral
-          testId={`content-pack-position-${props.id}`}
-        >
+    <Entry
+      behavior="open"
+      identity={
+        <Phrase purpose="sequence" testId={`content-pack-position-${props.id}`}>
           {String(props.position)}
-        </Text>
+        </Phrase>
       }
       title={props.title}
-      caption={props.caption || undefined}
-      trailing={
+      description={props.caption || undefined}
+      control={
         <Show when={props.status}>
           {(status) => (
-            <StackHorizontal align="center">
+            <Section purpose="indicator">
               <ContentStatusChip status={status()} />
-            </StackHorizontal>
+            </Section>
           )}
         </Show>
       }
-      accessory={<PackRowMenu {...props} />}
+      secondaryAction={<PackRowMenu pack={props} />}
       disabled={props.disabled}
-      onClick={props.open === null ? undefined : () => props.onOpen()}
+      run={props.open === null ? undefined : () => props.onOpen()}
       dataSet={{ testid: `content-pack-item-${props.id}` }}
     />
   );
@@ -161,23 +149,23 @@ function CandidateRow(
 ) {
   const { t } = useLingui();
   return (
-    <MenuRow
+    <Entry
+      behavior="perform"
       dataSet={{ testid: `content-add-puzzle-${props.id}` }}
-      leading={
-        <ContentThumbnail
+      identity={
+        <Publication
           kind="puzzle"
-          size="md"
+          purpose="candidate"
           preview={props.candidate?.preview}
           renderPreview={props.renderPreview}
         />
       }
       title={props.candidate?.title}
-      caption={props.candidate?.caption || undefined}
-      aria-label={t`Add ${props.candidate?.title ?? ''} to the pack`}
-      hideChevron
-      trailing={<PlusIcon size="md" />}
+      description={props.candidate?.caption || undefined}
+      name={t`Add ${props.candidate?.title ?? ''} to the pack`}
+      control={<EntryOperation operation="create" />}
       disabled={props.addDisabled}
-      onClick={() => props.onAdd(props.id)}
+      run={() => props.onAdd(props.id)}
     />
   );
 }
@@ -185,9 +173,9 @@ function CandidateRow(
 function NoCandidates(props: { readonly searching: boolean }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
-      icon={props.searching ? SearchArt : PuzzleArt}
-      variant="compact"
+    <Empty
+      scope="section"
+      subject={props.searching ? 'search' : 'puzzle'}
       title={
         props.searching
           ? t`No matching puzzles.`
@@ -202,32 +190,32 @@ function NoCandidates(props: { readonly searching: boolean }): JSX.Element {
   );
 }
 
-function Candidates(props: ContentPackEditorViewProps): JSX.Element {
+function Candidates(props: {
+  readonly pack: Pick<
+    ContentPackEditorViewProps,
+    'candidates' | 'renderPreview' | 'addDisabled' | 'onAdd' | 'loadMore'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const [query, setQuery] = createSignal('');
   const visible = createMemo(() => {
     const needle = query().trim().toLowerCase();
-    const matches = props.candidates.filter((entry) =>
+    const matches = props.pack.candidates.filter((entry) =>
       entry.title.toLowerCase().includes(needle)
     );
     return new Map(matches.map((entry) => [entry.id, entry]));
   });
   return (
-    <StackVertical gap="sm">
-      <TextInput
+    <Section purpose="preference">
+      <Field
+        meaning="search"
         label={t`Find a published puzzle`}
-        type="search"
         placeholder={t`Search by title`}
         value={query()}
-        onChangeText={setQuery}
+        onEdit={setQuery}
       />
-      <ScrollView
-        maxHeight="md"
-        role="region"
-        aria-label={t`Published puzzles`}
-        flushEdge={false}
-      >
-        <MenuSection>
+      <Region purpose="candidates" name={t`Published puzzles`}>
+        <Collection scope="topic">
           <Show
             when={visible().size > 0}
             fallback={<NoCandidates searching={query().trim() !== ''} />}
@@ -239,18 +227,18 @@ function Candidates(props: ContentPackEditorViewProps): JSX.Element {
                   <CandidateRow
                     id={id}
                     candidate={candidate()}
-                    renderPreview={props.renderPreview}
-                    addDisabled={props.addDisabled}
-                    onAdd={props.onAdd}
+                    renderPreview={props.pack.renderPreview}
+                    addDisabled={props.pack.addDisabled}
+                    onAdd={props.pack.onAdd}
                   />
                 );
               }}
             </For>
           </Show>
-        </MenuSection>
-        {props.loadMore}
-      </ScrollView>
-    </StackVertical>
+        </Collection>
+        {props.pack.loadMore}
+      </Region>
+    </Section>
   );
 }
 
@@ -266,47 +254,48 @@ export function ContentPackEditorView(
   props: ContentPackEditorViewProps
 ): JSX.Element {
   return (
-    <Grid
-      columns={{ base: 1, md: 2 }}
-      align="start"
-      gap="lg"
-      testId="content-pack-editor"
-    >
-      <PackOrder {...props} />
+    <Related relationship="author" testId="content-pack-editor">
+      <PackOrder pack={props} />
       <Show when={props.readable}>
-        <StackVertical gap="md">
+        <Section purpose="form">
           {props.create}
-          <Candidates {...props} />
-        </StackVertical>
+          <Candidates pack={props} />
+        </Section>
       </Show>
-    </Grid>
+    </Related>
   );
 }
 
-function PackOrder(props: ContentPackEditorViewProps): JSX.Element {
+function PackOrder(props: {
+  readonly pack: Pick<
+    ContentPackEditorViewProps,
+    'readable' | 'count' | 'order'
+  >;
+}): JSX.Element {
   return (
     <Show
-      when={props.readable}
+      when={props.pack.readable}
       fallback={
-        <Notice tone="error">
+        <Alert severity="error">
           <Trans>
             This pack cannot be read. Choose one of its draft copies to
             continue.
           </Trans>
-        </Notice>
+        </Alert>
       }
     >
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Puzzles in this pack</Trans>}
         dataSet={{ testid: 'content-pack-order' }}
-        footer={<Trans>Use the row menu to reorder or remove a puzzle.</Trans>}
+        note={<Trans>Use the row menu to reorder or remove a puzzle.</Trans>}
       >
         <Show
-          when={props.count > 0}
+          when={props.pack.count > 0}
           fallback={
-            <EmptyState
-              icon={PuzzleArt}
-              variant="compact"
+            <Empty
+              scope="section"
+              subject="puzzle"
               title={<Trans>No puzzles yet</Trans>}
               body={
                 <Trans>Add a published puzzle or create a new draft.</Trans>
@@ -314,9 +303,9 @@ function PackOrder(props: ContentPackEditorViewProps): JSX.Element {
             />
           }
         >
-          {props.order}
+          {props.pack.order}
         </Show>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }

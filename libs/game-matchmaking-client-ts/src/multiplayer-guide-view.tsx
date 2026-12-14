@@ -1,41 +1,46 @@
-import { GameSetupDetails } from '@pkgs/game-ui-client-ts/game-lobby';
+import { SearchGuide } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { GaugeIcon, PauseIcon, UsersIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 
 /** What a search does, in three short points, available from setup. */
 export function MultiplayerGuideView(): JSX.Element {
   return (
-    <GameSetupDetails
-      title={<Trans>How it works</Trans>}
-      testId="multiplayer-guide"
-    >
-      <MenuSection dataSet={{ testid: 'multiplayer-guide-points' }}>
-        <MenuRow
-          leading={<GaugeIcon size="md" />}
-          iconTone="brand"
+    <SearchGuide>
+      <Collection
+        scope="topic"
+        title={<Trans>How it works</Trans>}
+        dataSet={{ testid: 'multiplayer-guide-points' }}
+      >
+        <Entry
+          behavior="read"
+          topic="ratedPlay"
           title={<Trans>Every match is rated</Trans>}
-          caption={<Trans>Win, lose or draw, your rating moves once.</Trans>}
+          description={
+            <Trans>Win, lose or draw, your rating moves once.</Trans>
+          }
         />
-        <MenuRow
-          leading={<PauseIcon size="md" />}
-          iconTone="warning"
+        <Entry
+          behavior="read"
+          topic="takeBreak"
           title={<Trans>Stop whenever you like</Trans>}
-          caption={
+          description={
             <Trans>A search waits until you stop it or are matched.</Trans>
           }
         />
-        <MenuRow
-          leading={<UsersIcon size="md" />}
-          iconTone="success"
+        <Entry
+          behavior="read"
+          topic="playTogether"
           title={<Trans>Only people you can play</Trans>}
-          caption={
+          description={
             <Trans>Never someone you've blocked, or who blocked you.</Trans>
           }
         />
-      </MenuSection>
-    </GameSetupDetails>
+      </Collection>
+    </SearchGuide>
   );
 }

@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
@@ -5,29 +6,83 @@ import { P } from '@pkgs/ui-root-client-ts/text';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
+import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
-export type ReturnToGamePlacement = 'dock' | 'inline';
-
-export type ReturnToGameProps = {
-  /** What is waiting, in a few words ("Your game session is under way"). */
-  title: JSX.Element;
-  /** The player pictured beside a daily match. */
-  leading?: JSX.Element;
-  /** Whose turn it is in a daily match. */
-  turn?: JSX.Element;
-  caption?: JSX.Element | undefined;
-  /** The one command, named by where it leads ("Return to the game session"). */
-  action: JSX.Element;
-  onReturn: () => void;
-  /** `dock` (default) above the tab bar; `inline` in place of a command. */
-  placement?: ReturnToGamePlacement | undefined;
-  /** Rendered as `data-kind`: which game waits, for whoever reads the screen. */
-  kind?: string | undefined;
-  /** Rendered as `data-testid`; the command is `<testId>-go`. */
-  testId?: string | undefined;
+export type GameReturnScope = 'application' | 'space' | 'matchmaking';
+type Rival = {
+  name: string;
+  profile: JSX.Element;
+  myTurn: boolean;
+  game: string;
+  clock:
+    | { pace: 'daily'; lastMove: string | null; figures: string | null }
+    | { pace: 'live'; timeControl: string };
 };
+type ReturnRequest = {
+  scope: GameReturnScope;
+  required: boolean;
+  onReturn: () => void;
+  testId?: string;
+} & ({ kind: 'custom'; rival?: never } | { kind: 'matched'; rival?: Rival });
+
+function useResumeMessage(props: ReturnRequest) {
+  const { t } = useLingui();
+  const title = () => {
+    const rival = props.rival;
+    if (rival)
+      return rival.name ? t`${rival.game} with ${rival.name}` : rival.game;
+    if (props.required)
+      return props.kind === 'custom'
+        ? t`Finish your game first`
+        : t`Finish your matched game first`;
+    return props.kind === 'custom'
+      ? t`Your game is under way`
+      : t`Your matched game is waiting for you`;
+  };
+  const turn = () => {
+    const rival = props.rival;
+    if (!rival) return '';
+    if (rival.myTurn) return t`Your move`;
+    return rival.name ? t`Waiting for ${rival.name}` : '';
+  };
+  const description = () => {
+    const rival = props.rival;
+    if (!rival) return '';
+    const clock = rival.clock;
+    return [
+      clock.pace === 'daily' ? clock.figures : clock.timeControl,
+      clock.pace === 'daily' &&
+        clock.lastMove &&
+        t`Last move: ${clock.lastMove}`,
+      props.required && t`Finish your matched game first`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+  return {
+    title,
+    turn,
+    description,
+    action: () =>
+      props.kind === 'custom'
+        ? t`Return to your game`
+        : t`Return to your matched game`,
+  };
+}
+
+/** Resume the active game with the opponent, clock and available return action. */
+export function ResumeGame(props: ReturnRequest): JSX.Element {
+  const offer = () => resumeOffer(props);
+  return (
+    <Show when={props.scope === 'space'} fallback={offer()}>
+      <Alerts scope="turn" lifetime="event">
+        {offer()}
+      </Alerts>
+    </Show>
+  );
+}
 
 function commandDataSet(
   testId: string | undefined
@@ -35,14 +90,14 @@ function commandDataSet(
   return testId === undefined ? undefined : { testid: `${testId}-go` };
 }
 
-/** Shows which game is waiting and lets the player return to it. */
-export function ReturnToGame(props: ReturnToGameProps): JSX.Element {
+function resumeOffer(props: ReturnRequest): JSX.Element {
+  const words = useResumeMessage(props);
   const mode = useLayoutMode();
-  const inline = (): boolean => props.placement === 'inline';
+  const inline = (): boolean => props.scope !== 'application';
   const row = (): boolean => !inline() && mode() === 'wide';
   const command = (): JSX.Element => (
     <Button
-      title={props.action}
+      title={words.action()}
       onClick={() => props.onReturn()}
       startIcon={<PlayIcon size="sm" />}
       intent="primary"
@@ -64,6 +119,7 @@ export function ReturnToGame(props: ReturnToGameProps): JSX.Element {
         },
       ]}
       role="region"
+      aria-label={words.title()}
       aria-live="polite"
       data-testid={props.testId}
       data-kind={props.kind}
@@ -72,15 +128,15 @@ export function ReturnToGame(props: ReturnToGameProps): JSX.Element {
       data-component={componentId('ReturnToGame')}
     >
       <div class="box flex-row items-center gap-ui-md grow shrink min-w-0">
-        {props.leading}
+        {props.rival?.profile}
         <div class="box flex-col grow shrink min-w-0">
-          <Show when={props.turn}>
+          <Show when={words.turn()}>
             {(turn) => <Badge size="sm" intent="neutral" label={turn()} />}
           </Show>
           <P variant="bodyBold" lines={2}>
-            {props.title}
+            {words.title()}
           </P>
-          <Show when={props.caption}>
+          <Show when={words.description()}>
             {(caption) => (
               <P variant="caption" tone="secondary">
                 {caption()}

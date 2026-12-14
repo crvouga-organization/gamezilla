@@ -51,26 +51,7 @@ test('selected, destination and check marks align with their squares at fourfold
     await act(
       `window.boardExample.reset({fen:"${checked}",size:196,orientation:"${orientation}"})`
     );
-    const check = await browser.view.evaluate<{
-      error: number;
-      color: string;
-      token: string;
-    }>(`(() => {
-      const square=document.querySelector('[data-square="e1"]');
-      const wash=[...document.querySelectorAll('[data-testid="browser-board-layer-squares"] div')]
-        .find(el=>el.textContent==='⟦check@e1⟧');
-      const a=square.getBoundingClientRect(), b=wash.getBoundingClientRect();
-      const paint=document.createElement('i');
-      paint.style.color='var(--chess-check)';
-      wash.append(paint);
-      const token=getComputedStyle(paint).color;
-      paint.remove();
-      return {color:getComputedStyle(wash).backgroundColor, token,
-        error:Math.max(Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height))};
-    })()`);
-    expect(check.color).toBe(check.token);
-    expect(check.color).not.toBe('rgba(0, 0, 0, 0)');
-    expect(check.error).toBeLessThanOrEqual(4 / 32);
+    await expectCheckedSquare();
   }
 });
 
@@ -132,3 +113,32 @@ test('a real motion-preference change ends native capture work and agrees with a
     expect((await raster()).equals(completed)).toBe(true);
   }
 });
+
+async function expectCheckedSquare() {
+  const check = await browser.view.evaluate<{
+    error: number;
+    color: string;
+    expected: string;
+    pattern: string;
+    markerHeight: number;
+  }>(`(() => {
+      const square=document.querySelector('[data-square="e1"]');
+      const wash=[...document.querySelectorAll('[data-testid="browser-board-layer-squares"] div')]
+        .find(el=>el.textContent==='⟦check@e1⟧');
+      const a=square.getBoundingClientRect(), b=wash.getBoundingClientRect();
+      const marker=getComputedStyle(wash,'::after');
+      const sample=document.createElement('span');
+      sample.style.backgroundColor='var(--chess-check)';
+      wash.append(sample);
+      const expected=getComputedStyle(sample).backgroundColor;
+      sample.remove();
+      return {color:getComputedStyle(wash).backgroundColor,expected,
+        pattern:marker.backgroundImage,markerHeight:parseFloat(marker.height),
+        error:Math.max(Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height))};
+    })()`);
+  expect(check.color).toBe(check.expected);
+  expect(check.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(check.pattern).toContain('repeating-linear-gradient(');
+  expect(check.markerHeight).toBeGreaterThan(0);
+  expect(check.error).toBeLessThanOrEqual(4 / 32);
+}

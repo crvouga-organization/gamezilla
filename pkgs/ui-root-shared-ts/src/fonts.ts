@@ -1,8 +1,5 @@
-import { readFontStack, readGroup } from './design-tokens';
-import designTokens from './design-tokens.json' with { type: 'json' };
 import { fontWeight } from './scale';
-
-const { font } = designTokens;
+import { resolvedFonts } from './sizes.ts';
 
 export { DISPLAY_FONT_PRELOAD_PATTERN } from './colors-types';
 
@@ -12,7 +9,7 @@ export type FontStacks = {
   mono: string;
 };
 
-export const fonts: FontStacks = readGroup({}, font.family, readFontStack);
+export const fonts: FontStacks = resolvedFonts;
 
 export const OPENING_FONT_WAIT_MS = 400;
 

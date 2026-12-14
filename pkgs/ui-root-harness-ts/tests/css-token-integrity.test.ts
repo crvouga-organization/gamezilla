@@ -9,7 +9,6 @@ import {
 import { DESIGN_SYSTEM_PACKAGES } from './css-resolution';
 
 const PACKAGES_ROOT = join(import.meta.dirname, '..', '..');
-const SCANNED_PACKAGES = [...DESIGN_SYSTEM_PACKAGES, 'ui-devtools-client-ts'];
 
 function walkFiles(dir: string, suffix: string): string[] {
   if (!existsSync(dir)) return [];
@@ -20,7 +19,7 @@ function walkFiles(dir: string, suffix: string): string[] {
 }
 
 function sourceCssFiles(): string[] {
-  return SCANNED_PACKAGES.flatMap((pkg) =>
+  return DESIGN_SYSTEM_PACKAGES.flatMap((pkg) =>
     walkFiles(join(PACKAGES_ROOT, pkg, 'src'), '.css').filter(
       (file) => !file.endsWith('tokens.css') && !file.endsWith('theme.css')
     )

@@ -11,19 +11,19 @@ import { useLiveSpaceTitles } from '@libs/spaces-client-ts/use-live-space-titles
 import { useLiveSpacesByPerson } from '@libs/spaces-client-ts/use-live-spaces-by-person';
 import { useOpenSpaceSessionIds } from '@libs/spaces-client-ts/use-open-space-session-ids';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Emblem, People } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 
-const FACE_SIZE = 'xs';
-const FACES_SHOWN = 3;
 const ROOMS_SHOWN = 3;
 
 export type RoomFriend = {
@@ -78,39 +78,39 @@ function RoomCaption(props: { readonly room: PlayingRoom }): JSX.Element {
   const names = useNames(() => props.room.friends, true);
   const caption = useRoomCaption(() => props.room);
   return (
-    <StackHorizontal align="center" gap="xs">
-      <AvatarGroup
-        size={FACE_SIZE}
-        maxVisible={FACES_SHOWN}
-        ringColor="surface"
-      >
-        <For each={props.room.friends}>
-          {(entry, index) => (
-            <FriendProfileAvatar
-              profile={entry.friend}
-              name={names()[index()] ?? ''}
-              size={FACE_SIZE}
-            />
-          )}
-        </For>
-      </AvatarGroup>
-      <P variant="caption" lines={1}>
-        {caption()}
-      </P>
-    </StackHorizontal>
+    <Section purpose="attribute">
+      <People
+        audience="active-friends"
+        people={props.room.friends}
+        member={(entry, purpose, index) => (
+          <FriendProfileAvatar
+            profile={entry.friend}
+            name={names()[index()] ?? ''}
+            purpose={purpose}
+          />
+        )}
+      />
+      <Narrative purpose="byline">{caption()}</Narrative>
+    </Section>
   );
 }
 
 function PlayingRoomRow(props: { readonly room: PlayingRoom }): JSX.Element {
   const title = useRoomTitle(() => props.room);
   return (
-    <MenuRow
-      leading={
-        <MonogramTile name={title()} seed={props.room.spaceId} size="md" />
+    <Entry
+      behavior="read"
+      identity={
+        <Emblem
+          subject="space"
+          title={title()}
+          spaceId={props.room.spaceId}
+          use="directory"
+        />
       }
       title={title()}
-      caption={<RoomCaption room={props.room} />}
-      trailing={
+      description={<RoomCaption room={props.room} />}
+      control={
         <FriendLiveSpaceJoinView
           action={props.room.action}
           onPress={() => props.room.onJoin()}
@@ -132,11 +132,11 @@ export function FriendsPlayingNowView(props: {
 }): JSX.Element {
   return (
     <Show when={props.rooms.length > 0}>
-      <MenuSection title={<Trans>Playing now</Trans>}>
+      <Collection scope="topic" title={<Trans>Playing now</Trans>}>
         <For each={props.rooms.slice(0, ROOMS_SHOWN)}>
           {(room) => <PlayingRoomRow room={room} />}
         </For>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -152,13 +152,18 @@ export function FriendRoomStatusView(props: {
 }): JSX.Element {
   const title = useRoomTitle(() => props.room);
   return (
-    <StackHorizontal align="center" gap="xs">
-      <MonogramTile name={title()} seed={props.room.spaceId} size="xs" />
+    <Section purpose="attribute">
+      <Emblem
+        subject="space"
+        title={title()}
+        spaceId={props.room.spaceId}
+        use="presence"
+      />
       <FriendLiveSpaceStatusView
         hosting={props.hosting}
         title={props.room.title}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 

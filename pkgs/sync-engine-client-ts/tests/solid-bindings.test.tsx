@@ -15,8 +15,12 @@ import type {
   SyncEngineStatus,
   SyncStatusListener,
 } from '@pkgs/sync-engine-client-ts/sync-status';
+import {
+  Observation,
+  ObservedRecords,
+} from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
-import { createSignal, For, flush, Loading } from 'solid-js';
+import { createSignal, flush, Loading } from 'solid-js';
 import { unusedSyncEngine } from './unused-sync-engine';
 
 type Row = { id: string };
@@ -97,22 +101,22 @@ function Rows(props: { readonly owner: () => string }) {
     () => sql<Row>`SELECT id FROM notes WHERE notes.id = ${props.owner()}`
   );
   return (
-    <div>
-      <p data-testid="loading">{result.isLoading() ? 'loading' : 'ready'}</p>
-      <ul>
-        <For each={result.rows()}>{(row) => <li>{row.id}</li>}</For>
-      </ul>
-    </div>
+    <Observation>
+      <Observation testId="loading">
+        {result.isLoading() ? 'loading' : 'ready'}
+      </Observation>
+      <ObservedRecords values={result.rows()} identify={(row) => row.id} />
+    </Observation>
   );
 }
 
 function Status() {
   const api = useSyncEngine();
   return (
-    <p data-testid="status">
+    <Observation testId="status">
       {api.status().online ? 'online' : 'offline'}/
       {api.paintReady() ? 'paint' : 'hold'}
-    </p>
+    </Observation>
   );
 }
 

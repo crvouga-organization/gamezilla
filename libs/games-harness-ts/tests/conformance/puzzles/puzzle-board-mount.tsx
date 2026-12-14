@@ -63,10 +63,8 @@ export function puzzleBoardDriver(
                     committed={[]}
                     commitment={null}
                     syncKey={0}
-                    size={320}
                     mode="play"
-                    animated={false}
-                    moveMs={0}
+                    progression="jump"
                     marks={UNMARKED}
                     suggestions={[]}
                     onAction={(action) => played.push(action)}

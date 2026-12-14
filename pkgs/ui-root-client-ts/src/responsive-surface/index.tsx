@@ -8,6 +8,7 @@ import {
   ContentEdgePaddingProvider,
   SURFACE_BOTTOM_PADDING_STEP,
 } from '../content-edge-padding/index';
+import { surfaceEdge } from '../layout-props';
 import { ModalBackdrop } from '../modal-backdrop/index';
 import { ModalContent, useModalContentMaxHeight } from '../modal-content/index';
 import { ModalRoot, type ModalRootProps } from '../modal-root/index';
@@ -293,13 +294,7 @@ export function ResponsiveSurface(props: ResponsiveSurfaceProps): JSX.Element {
   return (
     <PendingOperationScopeContext value={scope}>
       <SurfaceDialog
-        edge={
-          props.presentation === 'modal'
-            ? undefined
-            : layoutMode() === 'wide'
-              ? 'side'
-              : 'bottom'
-        }
+        edge={surfaceEdge(props.presentation, layoutMode())}
         {...props}
         size={size()}
         onClose={requestClose}

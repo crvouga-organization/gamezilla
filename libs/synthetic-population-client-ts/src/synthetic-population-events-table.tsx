@@ -1,19 +1,18 @@
 import type { SyntheticPopulationEventView } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
+import type { Schema } from '@pkgs/ui-records-client-ts/register';
 import {
-  DataTable,
-  type DataTableEmpty,
-} from '@pkgs/ui-root-client-ts/data-table';
+  type NoResults,
+  Register,
+  retrieval,
+} from '@pkgs/ui-records-client-ts/register';
 import {
-  ModalBody,
-  ModalButton,
-  ModalFooter,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P } from '@pkgs/ui-root-client-ts/text';
+  Diagnostic,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useMomentLabel } from './synthetic-user-labels';
@@ -33,67 +32,71 @@ function EventDetail(props: {
   const { t } = useLingui();
   const moment = useMomentLabel();
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="details"
       visible={props.event !== null}
       onClose={() => props.onClose()}
       title={props.event?.event}
-      size="large"
     >
-      <Show when={props.event} keyed>
-        {(event) => {
-          const correlation = event.correlation_id;
-          const at = moment(event.created_at);
-          return (
-            <ModalBody>
-              <StackVertical gap="sm">
-                <P variant="caption">{t`Recorded ${at}`}</P>
-                <P variant="caption">{t`Correlation ${correlation}`}</P>
-                <CodeBlock wrap testId="synthetic-population-event-context">
+      <Prompt
+        outcome="acknowledge"
+        label={<Trans>Close</Trans>}
+        leave={props.onClose}
+      >
+        <Show when={props.event} keyed>
+          {(event) => {
+            const correlation = event.correlation_id;
+            const at = moment(event.created_at);
+            return (
+              <Section purpose="description">
+                <Narrative purpose="annotation">{t`Recorded ${at}`}</Narrative>
+                <Narrative purpose="annotation">{t`Correlation ${correlation}`}</Narrative>
+                <Diagnostic
+                  context="evidence"
+                  testId="synthetic-population-event-context"
+                >
                   {JSON.stringify(event.context, null, 2)}
-                </CodeBlock>
-              </StackVertical>
-            </ModalBody>
-          );
-        }}
-      </Show>
-      <ModalFooter>
-        <ModalButton
-          label={<Trans>Close</Trans>}
-          onClick={() => props.onClose()}
-        />
-      </ModalFooter>
-    </ResponsiveSurface>
+                </Diagnostic>
+              </Section>
+            );
+          }}
+        </Show>
+      </Prompt>
+    </Surface>
   );
 }
 
-function useEventColumns(): () => readonly TableColumn<SyntheticPopulationEventView>[] {
+function useEventColumns(): () => Schema<SyntheticPopulationEventView> {
   const { t } = useLingui();
   const moment = useMomentLabel();
   return () => [
     {
       key: 'event',
-      header: t`Event`,
-      primary: true,
+      label: t`Event`,
+      meaning: 'identity',
       sortValue: (event) => event.event,
-      render: (event) => <P variant="rowTitle">{event.event}</P>,
+      describe: (event) => (
+        <Narrative purpose="record">{event.event}</Narrative>
+      ),
     },
     {
       key: 'when',
-      header: t`When`,
+      label: t`When`,
+      meaning: 'moment',
       sortValue: (event) => Date.parse(event.created_at),
-      render: (event) => moment(event.created_at),
+      describe: (event) => moment(event.created_at),
     },
     {
       key: 'version',
-      header: t`Version`,
-      width: 'min',
+      label: t`Version`,
+      meaning: 'reference',
       sortValue: (event) => event.application_version ?? '',
-      render: (event) => event.application_version ?? t`Unknown`,
+      describe: (event) => event.application_version ?? t`Unknown`,
     },
   ];
 }
 
-function useEmptyEvents(): (search: string) => DataTableEmpty {
+function useEmptyEvents(): (search: string) => NoResults {
   const { t } = useLingui();
   return (search) =>
     search.trim() === ''
@@ -134,35 +137,35 @@ export function SyntheticPopulationEventsTable(
   };
   return (
     <>
-      <DataTable
-        caption={t`Event timeline`}
+      <Register
+        label={t`Event timeline`}
         count={count()}
-        columns={columns()}
-        rows={rows()}
-        rowKey={(event) => event.id}
-        onRowPress={(event) => setOpen(event)}
-        rowLabel={(event) => {
+        schema={columns()}
+        records={rows()}
+        identify={(event) => event.id}
+        inspect={(event) => setOpen(event)}
+        inspectLabel={(event) => {
           const name = event.event;
           return t`Open ${name}`;
         }}
-        defaultSort={{ key: 'when', direction: 'descending' }}
+        order={{ key: 'when', direction: 'descending' }}
         search={{
           value: search(),
           onChange: setSearch,
           label: t`Find events`,
           placeholder: t`Event name or correlation`,
         }}
-        loading={props.loading}
-        loadingLabel={t`Reading events…`}
-        failure={
-          props.failed
+        read={retrieval({
+          pending: props.loading,
+          label: t`Reading events…`,
+          failure: props.failed
             ? {
                 title: t`Events could not be loaded.`,
                 body: t`Check your connection and try again.`,
                 onRetry: () => props.onRetry(),
               }
-            : undefined
-        }
+            : undefined,
+        })}
         empty={emptyFor(search())}
         testId="synthetic-population-event"
       />

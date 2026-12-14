@@ -47,7 +47,7 @@
         "@pkgs/sync-engine-harness-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/ui-testing-root-shared-ts#src",
         "@pkgs/uuid-client-ts#src"
       ]

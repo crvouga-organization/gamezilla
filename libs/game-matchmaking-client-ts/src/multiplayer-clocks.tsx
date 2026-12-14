@@ -11,7 +11,7 @@ import {
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { t } from '@lingui/core/macro';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
+import { TimeLeft } from '@pkgs/game-ui-client-ts/participants';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
 import type { JSX } from '@solidjs/web';
 import {
@@ -43,22 +43,12 @@ function dailyClockSpoken(ms: number): string {
     : `${daysText(parts.days)} ${hoursText(parts.hours)}`;
 }
 
-function clockSpoken(
-  label: string,
-  time: { readonly spoken: string; readonly low: boolean }
-): string {
-  const left = time.spoken;
-  return time.low
-    ? t`${label} has ${left} left and is low on time`
-    : t`${label} has ${left} left`;
-}
-
 /** One side's multiplayer clock, shown to both people and to watchers. */
 export function MultiplayerClock(props: {
   readonly game: MultiplayerGame;
   readonly side: MultiplayerSide;
   /** No connection: the clock reads quiet, never the running highlight. */
-  readonly muted?: boolean | undefined;
+  readonly disconnected?: boolean | undefined;
 }): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   const offlineSince = useOfflineSince();
@@ -89,17 +79,18 @@ export function MultiplayerClock(props: {
     }
   );
   return (
-    <GameClock
-      active={
-        props.muted !== true &&
+    <TimeLeft
+      scope="match"
+      side={props.side}
+      running={
+        props.disconnected !== true &&
         clockRunning(props.game) &&
         sideToMove(props.game) === props.side
       }
-      label={gameSideLabel(props.game.fen, props.side)}
+      name={gameSideLabel(props.game.fen, props.side)}
       low={time().low}
-      value={time().shown}
-      dataSet={{ testid: `multiplayer-${props.side}-clock` }}
-      ariaLabel={clockSpoken(gameSideLabel(props.game.fen, props.side), time())}
+      remaining={time().shown}
+      duration={time().spoken}
     />
   );
 }

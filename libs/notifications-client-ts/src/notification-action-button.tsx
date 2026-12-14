@@ -4,15 +4,16 @@ import type {
   NotificationCardActions,
 } from '@libs/notifications-shared-ts/notification-action';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+
 import type { JSX } from '@solidjs/web';
 import { inboxChoiceFailure } from './inbox-choice-failure';
 import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
-import { notificationActionCue } from './notification-action-cue';
+import { notificationOutcome } from './notification-outcome';
 
 export type NotificationActionEmphasis = 'primary' | 'secondary';
 
@@ -42,7 +43,7 @@ export function NotificationActionButton(
 ): JSX.Element {
   const { t } = useLingui();
   const failureText = useInboxChoiceFailureText();
-  const mutation: UseMutationButtonResult = useMutationButton({
+  const mutation: Operation = useOperation({
     operation: () =>
       props.actions.performAction(props.interaction.id, props.action.id),
     labels: {
@@ -59,17 +60,16 @@ export function NotificationActionButton(
     get disabled() {
       return props.action.disabled === true;
     },
-    get successCue() {
-      return notificationActionCue(props.action);
+    get outcome() {
+      return notificationOutcome(props.action);
     },
   });
 
   return (
-    <Button
-      {...mutation.buttonProps}
-      variant={props.emphasis === 'primary' ? 'solid' : 'outline'}
-      size="sm"
-      intent={props.emphasis === 'primary' ? 'primary' : 'neutral'}
+    <Action
+      scope="item"
+      purpose={props.emphasis === 'primary' ? 'primary' : 'alternative'}
+      operation={mutation}
       dataSet={
         props.testID !== undefined ? { testid: props.testID } : undefined
       }

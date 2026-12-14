@@ -1,14 +1,11 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  BotIcon,
-  HistoryIcon,
-  ServerIcon,
-  SlidersHorizontalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -28,47 +25,55 @@ export type SyntheticPopulationScreenViewProps = {
   readonly onOpen: (destination: SyntheticPopulationDestination) => void;
 };
 
-function SyntheticPopulationHub(
-  props: SyntheticPopulationScreenViewProps
-): JSX.Element {
+function SyntheticPopulationHub(props: {
+  readonly population: SyntheticPopulationScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuScreen screenId="synthetic-population" breadcrumbs={panelCrumbs([])}>
-      <MenuSection title={<Trans>Synthetic Population</Trans>}>
-        <MenuRow
-          leading={<BotIcon />}
+    <Page
+      purpose="settings"
+      route="synthetic-population"
+      trail={panelCrumbs([])}
+    >
+      <Collection scope="topic" title={<Trans>Synthetic Population</Trans>}>
+        <Entry
+          behavior="open"
+          topic="syntheticUsers"
           title={t`Synthetic Users`}
-          caption={t`Every Synthetic User, what each is doing and its control panel`}
-          onClick={() => props.onOpen('directory')}
+          description={t`Every Synthetic User, what each is doing and its control panel`}
+          run={() => props.population.onOpen('directory')}
           dataSet={{ testid: 'synthetic-population-open-directory' }}
         />
-        <MenuRow
-          leading={<ServerIcon size="md" />}
+        <Entry
+          behavior="open"
+          topic="workers"
           title={t`Workers`}
-          caption={t`The Synthetic Population Workers that run them, and their health`}
-          onClick={() => props.onOpen('workers')}
+          description={t`The Synthetic Population Workers that run them, and their health`}
+          run={() => props.population.onOpen('workers')}
           dataSet={{ testid: 'synthetic-population-open-workers' }}
         />
-        <MenuRow
-          leading={<HistoryIcon />}
+        <Entry
+          behavior="open"
+          topic="eventLog"
           title={t`Events`}
-          caption={t`What the Synthetic Population recorded, newest first`}
-          onClick={() => props.onOpen('events')}
+          description={t`What the Synthetic Population recorded, newest first`}
+          run={() => props.population.onOpen('events')}
           dataSet={{ testid: 'synthetic-population-open-events' }}
         />
-      </MenuSection>
-      <Show when={props.canConfigure}>
-        <MenuSection title={<Trans>Settings</Trans>}>
-          <MenuRow
-            leading={<SlidersHorizontalIcon size="md" />}
+      </Collection>
+      <Show when={props.population.canConfigure}>
+        <Collection scope="topic" title={<Trans>Settings</Trans>}>
+          <Entry
+            behavior="open"
+            topic="populationSettings"
             title={t`Population settings`}
-            caption={t`How many Synthetic Users there are and how they run`}
-            onClick={() => props.onOpen('settings')}
+            description={t`How many Synthetic Users there are and how they run`}
+            run={() => props.population.onOpen('settings')}
             dataSet={{ testid: 'synthetic-population-open-settings' }}
           />
-        </MenuSection>
+        </Collection>
       </Show>
-    </MenuScreen>
+    </Page>
   );
 }
 
@@ -84,7 +89,10 @@ export function SyntheticPopulationScreenView(
   props: SyntheticPopulationScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<SyntheticPopulationHub {...props} />}>
+    <Show
+      when={props.denial}
+      fallback={<SyntheticPopulationHub population={props} />}
+    >
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

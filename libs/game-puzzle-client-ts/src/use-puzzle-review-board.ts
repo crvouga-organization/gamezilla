@@ -2,7 +2,7 @@ import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history'
 import { buildPuzzleMoveHistory } from '@libs/game-puzzle-shared-ts/move-history';
 import type { PuzzleNavIntent } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import {
-  isPuzzleSeekAnimated,
+  puzzleProgression,
   resolvePuzzleNavTarget,
 } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import {
@@ -24,7 +24,7 @@ export type PuzzleReviewBoardModel = {
   readonly lastSolveIdx: Accessor<number>;
   readonly canGoBack: Accessor<boolean>;
   readonly canGoForward: Accessor<boolean>;
-  readonly animated: Accessor<boolean>;
+  readonly progression: Accessor<'step' | 'jump'>;
   readonly onSeek: (solveIdx: number) => void;
   readonly onNavigate: (intent: PuzzleNavIntent) => void;
 };
@@ -91,7 +91,7 @@ export function usePuzzleReviewBoard(
 ): PuzzleReviewBoardModel {
   const { game } = usePuzzleGame();
   const firstSolveIdx = puzzleLineLayout(game.puzzles).start;
-  const [animated, setAnimated] = createSignal(false);
+  const [progression, setProgression] = createSignal<'step' | 'jump'>('jump');
   const position = useReviewPosition({
     game,
     fen,
@@ -104,16 +104,16 @@ export function usePuzzleReviewBoard(
   const canGoBack = createMemo(() => solveIdx() > firstSolveIdx);
   const canGoForward = createMemo(() => solveIdx() < tokensLength());
 
-  const seek = (targetSolveIdx: number, animate: boolean): void => {
+  const seek = (targetSolveIdx: number, progress: 'step' | 'jump'): void => {
     if (targetSolveIdx < firstSolveIdx) return;
     if (targetSolveIdx > tokensLength()) return;
     const current = solveIdx();
     if (targetSolveIdx === current) return;
-    setAnimated(animate);
+    setProgression(progress);
     cursor.seek(targetSolveIdx);
   };
 
-  const onSeek = (targetSolveIdx: number): void => seek(targetSolveIdx, false);
+  const onSeek = (targetSolveIdx: number): void => seek(targetSolveIdx, 'jump');
 
   const onNavigate = (intent: PuzzleNavIntent): void => {
     const target = resolvePuzzleNavTarget({
@@ -123,11 +123,7 @@ export function usePuzzleReviewBoard(
       firstSolveIdx,
     });
     if (target === null) return;
-    seek(
-      target,
-      (intent === 'back' || intent === 'forward') &&
-        isPuzzleSeekAnimated(solveIdx(), target)
-    );
+    seek(target, puzzleProgression(intent, solveIdx(), target));
   };
 
   return {
@@ -139,7 +135,7 @@ export function usePuzzleReviewBoard(
     lastSolveIdx: tokensLength,
     canGoBack,
     canGoForward,
-    animated,
+    progression,
     onSeek,
     onNavigate,
   };

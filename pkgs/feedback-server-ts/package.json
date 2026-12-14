@@ -22,7 +22,8 @@
     "@pkgs/http-client-shared-ts": "workspace:*",
     "@pkgs/object-store-node-fs-server-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/observability-root-shared-ts": "workspace:*"
+    "@pkgs/observability-root-shared-ts": "workspace:*",
+    "@pkgs/ui-tools-server-ts": "workspace:*"
   },
   "devDependencies": {
     "@crvouga/mockingbird-service-github": "catalog:",

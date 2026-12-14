@@ -4,6 +4,10 @@ import { storybookTestNetwork } from './network';
 import { executablePath } from './renderer';
 import { storybookShard } from './shard';
 
+const workerLimit = Number(process.env['VERIFY_TEST_CONCURRENCY']?.trim() || 3);
+if (!Number.isSafeInteger(workerLimit) || workerLimit < 1)
+  throw new Error('VERIFY_TEST_CONCURRENCY must be a positive integer');
+
 const network = storybookTestNetwork(process.env);
 const shard = process.env['STORYBOOK_SHARD'];
 const baseURL = `http://${network.host}:${network.port}`;
@@ -46,7 +50,7 @@ export default defineConfig({
   outputDir: '../.cache/storybook-test-results',
   ...(shard ? { shard: storybookShard(shard) } : {}),
   fullyParallel: true,
-  workers: 3,
+  workers: Math.min(3, workerLimit),
   retries: 0,
   reporter: [
     [process.env['CI'] ? 'dot' : 'list'],

@@ -4,40 +4,50 @@ import {
   type PuzzlePackStageScreenViewProps,
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
+import { attemptView } from './puzzle-fixture-views';
 import { StageProviders } from './puzzle-stage-providers';
 
 afterEach(cleanup);
 
 function mount(overrides: Partial<PuzzlePackStageScreenViewProps>): void {
+  const initialState: PuzzlePackStageScreenViewProps = {
+    status: 'ready',
+    place: { screen: 'attempt' },
+    onOpen: () => undefined,
+    attempt: {
+      id: 'attempt-1',
+      sourceId: 'revision-1',
+      packRevisionId: null,
+      title: 'Two crates',
+      difficulty: 'Easy',
+      description: 'Push each crate onto a goal.',
+    },
+    playtest: false,
+    saving: false,
+    changeError: null,
+    complete: false,
+    rulesChanged: false,
+    unopenable: false,
+    get player() {
+      return <Observation testId="player">board</Observation>;
+    },
+    get controls() {
+      return <Observation testId="controls">Undo Redo Restart</Observation>;
+    },
+    get replay() {
+      return <Observation testId="replay">Play again</Observation>;
+    },
+    figures: [{ key: 'moves', label: 'Moves', value: '12' }],
+    onRetryChange: () => undefined,
+    onReturnToLibrary: () => undefined,
+  };
+  const state = mergeProps(initialState, overrides);
   renderWithI18n(() => (
-    <StageProviders width={390}>
-      <PuzzlePackStageScreenView
-        status="ready"
-        place={{ screen: 'attempt' }}
-        onOpen={() => undefined}
-        attempt={{
-          id: 'attempt-1',
-          sourceId: 'revision-1',
-          packRevisionId: null,
-          title: 'Two crates',
-          difficulty: 'Easy',
-          description: 'Push each crate onto a goal.',
-        }}
-        playtest={false}
-        saving={false}
-        changeError={null}
-        complete={false}
-        rulesChanged={false}
-        unopenable={false}
-        player={<span data-testid="player">board</span>}
-        controls={<span data-testid="controls">Undo Redo Restart</span>}
-        replay={<span data-testid="replay">Play again</span>}
-        figures={[{ key: 'moves', label: 'Moves', value: '12' }]}
-        onRetryChange={() => undefined}
-        onReturnToLibrary={() => undefined}
-        {...overrides}
-      />
+    <StageProviders viewport={{ width: 390, height: 844 }}>
+      {attemptView(state)}
     </StageProviders>
   ));
 }
@@ -97,7 +107,7 @@ test('a saved change that failed is raised as an alert, not placed in the stage'
 test('the retry for a change that was not saved is in the alerts, outside the stage, and asks to save again', () => {
   let retried = 0;
   const view = renderWithI18n(() => (
-    <StageProviders width={390}>
+    <StageProviders viewport={{ width: 390, height: 844 }}>
       <PuzzlePackStageScreenView
         status="ready"
         place={{ screen: 'attempt' }}
@@ -116,8 +126,10 @@ test('the retry for a change that was not saved is in the alerts, outside the st
         complete={false}
         rulesChanged={false}
         unopenable={false}
-        player={<span data-testid="player">board</span>}
-        controls={<span data-testid="controls">Undo Redo Restart</span>}
+        player={<Observation testId="player">board</Observation>}
+        controls={
+          <Observation testId="controls">Undo Redo Restart</Observation>
+        }
         onRetryChange={() => {
           retried += 1;
         }}

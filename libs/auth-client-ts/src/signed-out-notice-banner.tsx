@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { DismissibleBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { Interruption } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -26,13 +26,12 @@ export function SignedOutNoticeBannerView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <DismissibleBanner
+    <Interruption
+      cause="sign-in-expired"
       visible={props.visible}
       onDismiss={() => props.onDismiss()}
-      position="top"
-      tone="warning"
       title={t`You were signed out on this device`}
-      subtitle={
+      message={
         <Show
           when={props.unshared > 0}
           fallback={
@@ -48,9 +47,9 @@ export function SignedOutNoticeBannerView(
           </Trans>
         </Show>
       }
-      actionLabel={t`Sign in`}
-      onActionClick={() => props.onSignIn()}
-      actionDataSet={{ testid: Handles.signedOutNoticeSignIn }}
+      recovery={t`Sign in`}
+      onRecover={() => props.onSignIn()}
+      recoveryDataSet={{ testid: Handles.signedOutNoticeSignIn }}
       dataSet={{
         testid: Handles.signedOutNotice,
         unshared: props.unshared > 0 ? 'not-kept' : 'none',

@@ -9,9 +9,11 @@ import {
   sameCell,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import {
+  Choice,
+  Selection,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 
@@ -212,17 +214,19 @@ export function TerrainTools(props: {
   const hint = toolHint(props);
   return (
     <>
-      <SegmentedControl
-        aria-label={t`Cell shape`}
-        segments={[
+      <Choice
+        purpose="preference"
+        accessibleName={t`Cell shape`}
+        options={[
           { key: 'square' as const, label: t`Squares` },
           { key: 'hex' as const, label: t`Hexagons` },
         ]}
-        selected={props.board.hex ? 'hex' : 'square'}
+        value={props.board.hex ? 'hex' : 'square'}
         disabled={props.disabled}
-        onSelect={props.controls.shape}
+        change={props.controls.shape}
       />
-      <Select
+      <Selection
+        purpose="answer"
         label={t`Board tool`}
         options={[
           { value: 'pair', label: t`Endpoints` },
@@ -235,10 +239,10 @@ export function TerrainTools(props: {
         ]}
         value={props.controls.tool()}
         disabled={props.disabled}
-        onValueChange={props.controls.select}
+        change={props.controls.select}
       />
       <Show when={hint()}>
-        {(message) => <Notice tone="info">{message()}</Notice>}
+        {(message) => <Alert severity="info">{message()}</Alert>}
       </Show>
     </>
   );

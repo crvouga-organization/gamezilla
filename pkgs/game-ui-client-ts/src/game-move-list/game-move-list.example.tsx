@@ -13,14 +13,14 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
-const RED = { color: 'player7', mark: '●' } as const;
-const YELLOW = { color: 'player5', mark: '◆' } as const;
+const RED = { gameId: 'connect-four', side: 'white' } as const;
+const YELLOW = { gameId: 'connect-four', side: 'black' } as const;
 
 function twoSeats(labels: readonly string[]): readonly GameMoveListEntry[] {
   return labels.map((label, index) => ({
     ply: index + 1,
     label,
-    swatch: index % 2 === 0 ? RED : YELLOW,
+    participant: index % 2 === 0 ? RED : YELLOW,
     accessibleName: `Move ${String(index + 1)}: ${label}`,
   }));
 }
@@ -116,7 +116,7 @@ export default function GameMoveListExample(): JSX.Element {
           aria-label="Plays"
           perTurn={1}
           current={2}
-          moves={SHORT.map(({ swatch: _swatch, ...move }) => move)}
+          moves={SHORT.map(({ participant: _swatch, ...move }) => move)}
           onSelect={() => undefined}
         />
       </ExampleSection>

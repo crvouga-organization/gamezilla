@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import type { WordTileBoardCell } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import type { LetterCell } from '@pkgs/game-board-ui-client-ts/letters';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-function bonusText(cell: WordTileBoardCell): string {
+function bonusText(cell: LetterCell): string {
   const description = {
     DL: t`2L doubles this letter.`,
     TL: t`3L triples this letter.`,
@@ -22,14 +22,12 @@ function bonusText(cell: WordTileBoardCell): string {
  * The last drafted tile's covered bonus, or the key to the squares, for a
  * reader who cannot see them: sighted players read the squares themselves.
  */
-export function PuzzleBonusContext(props: {
-  cell: WordTileBoardCell | undefined;
-}) {
+export function PuzzleBonusContext(props: { cell: LetterCell | undefined }) {
   return (
-    <VisuallyHidden testId="word-tiles-puzzle-bonus">
+    <Supplement purpose="description" testId="word-tiles-puzzle-bonus">
       {props.cell === undefined
         ? t`2L/3L: double/triple letter. 2W/3W: double/triple word.`
         : bonusText(props.cell)}
-    </VisuallyHidden>
+    </Supplement>
   );
 }

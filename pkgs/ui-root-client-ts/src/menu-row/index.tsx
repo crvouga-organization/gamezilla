@@ -1,9 +1,9 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import {
@@ -40,6 +40,7 @@ export type MenuRowProps = {
    */
   titleLines?: TextLines | undefined;
   caption?: JSX.Element | undefined;
+  captionUpdates?: boolean;
   /** Rendered before the title (e.g. an icon or avatar). */
   leading?: JSX.Element | undefined;
   /**
@@ -231,7 +232,15 @@ function MenuRowBody(
             {props.title}
           </div>
           <Show when={props.caption}>
-            <div class="text textCaption max-w-full">{props.caption}</div>
+            <div
+              class={[
+                'text textCaption max-w-full',
+                { holdsLines2: props.captionUpdates === true },
+              ]}
+              aria-live={props.captionUpdates ? 'polite' : undefined}
+            >
+              {props.caption}
+            </div>
           </Show>
         </div>
         <MenuRowTrailing
@@ -477,7 +486,7 @@ export type MenuRowActionMarkProps = {
  * ```
  */
 export function MenuRowActionMark(props: MenuRowActionMarkProps): JSX.Element {
-  const Glyph = dynamic(() => props.icon);
+  const Glyph = dynamicComponent(() => props.icon);
   return (
     <span
       class={styles['actionMark']}

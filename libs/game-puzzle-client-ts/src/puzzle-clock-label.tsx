@@ -1,7 +1,8 @@
 import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -11,10 +12,12 @@ export function PuzzleClockLabel(props: {
 }): JSX.Element {
   return (
     <Show when={props.elapsedMs !== null}>
-      <StackHorizontal align="center" gap="xs" testId="chess-puzzle-clock">
-        <ClockIcon size="sm" tone="secondary" />
-        <P numeral>{formatPuzzleClock(props.elapsedMs ?? 0)}</P>
-      </StackHorizontal>
+      <Section purpose="attribute" testId="chess-puzzle-clock">
+        <Signal event="elapsed" />
+        <Narrative purpose="clock">
+          {formatPuzzleClock(props.elapsedMs ?? 0)}
+        </Narrative>
+      </Section>
     </Show>
   );
 }

@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { DismissibleBanner } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { Interruption } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 
 export type AppUpdateRequiredBannerViewProps = {
@@ -20,20 +20,19 @@ export function AppUpdateRequiredBannerView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <DismissibleBanner
+    <Interruption
+      cause="update-required"
       visible={props.visible}
       onDismiss={() => props.onDismiss()}
-      position="top"
-      tone="warning"
       title={t`Update the app`}
-      subtitle={
+      message={
         <Trans>
           This version of the app is out of date. Update it to keep playing with
           others — everything you did is kept.
         </Trans>
       }
-      actionLabel={t`Update`}
-      onActionClick={() => props.onUpdate()}
+      recovery={t`Update`}
+      onRecover={() => props.onUpdate()}
       dataSet={{ testid: Handles.appUpdateRequired }}
     />
   );

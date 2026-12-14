@@ -1,5 +1,4 @@
 import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SearchScreenView } from './search-screen-view';
@@ -57,7 +56,19 @@ export const Idle: Story = {};
 /** Nothing typed, with people the friends sub suggests under the invitation. */
 export const IdleWithSuggestions: Story = {
   render: (args) => (
-    <SearchScreenView {...args} suggestions={<StorySuggestions />} />
+    <SearchScreenView
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      denial={args.denial}
+      renderUserRow={args.renderUserRow}
+      aside={args.aside}
+      requests={args.requests}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
+      suggestions={<StorySuggestions />}
+    />
   ),
 };
 
@@ -65,7 +76,19 @@ export const IdleWithSuggestions: Story = {
 export const RecentWithSuggestions: Story = {
   args: { recentQueries: ['jordan', 'morgan'] },
   render: (args) => (
-    <SearchScreenView {...args} suggestions={<StorySuggestions />} />
+    <SearchScreenView
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      denial={args.denial}
+      renderUserRow={args.renderUserRow}
+      aside={args.aside}
+      requests={args.requests}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
+      suggestions={<StorySuggestions />}
+    />
   ),
 };
 
@@ -95,7 +118,15 @@ export const Results: Story = {
   args: { query: 'jor', search: { ...IDLE, results: RESULTS } },
   render: (args) => (
     <SearchScreenView
-      {...args}
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      denial={args.denial}
+      renderUserRow={args.renderUserRow}
+      suggestions={args.suggestions}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
       aside={<StoryRequestsAside />}
       requests={<StoryRequestsEntry />}
     />
@@ -132,7 +163,7 @@ export const LongQuery: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('textbox', { name: 'Search people' })
+      canvas.getByRole('searchbox', { name: 'Search people' })
     ).toHaveValue(args.query);
     await expect(
       canvas.getByText('No people found', { exact: true })
@@ -148,7 +179,7 @@ export const Denied: Story = {
   args: {
     query: 'jor',
     denial: {
-      icon: FriendsArt,
+      subject: 'friends',
       title: 'Sign in to search for people',
       body: 'Find friends by username once you have an account.',
       action: { label: 'Sign in', onPress: fn() },
@@ -197,7 +228,15 @@ export const IdleWithFriendRequests: Story = {
   args: { recentQueries: ['jordan', 'morgan'] },
   render: (args) => (
     <SearchScreenView
-      {...args}
+      query={args.query}
+      recentQueries={args.recentQueries}
+      search={args.search}
+      denial={args.denial}
+      renderUserRow={args.renderUserRow}
+      suggestions={args.suggestions}
+      onQueryChange={args.onQueryChange}
+      onSelectRecent={args.onSelectRecent}
+      onClearRecent={args.onClearRecent}
       aside={<StoryRequestsAside />}
       requests={<StoryRequestsEntry />}
     />

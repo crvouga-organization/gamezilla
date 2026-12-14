@@ -1,17 +1,15 @@
-import {
-  DenialSurfaceView,
-  type DenialView,
-} from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
-  AutomationArt,
-  PuzzleArt,
-  StatsArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  type DenialView,
+  Restriction,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -29,78 +27,89 @@ export type AdminDashboardScreenViewProps = {
 
 function AdminDenial(props: { denial: DenialView }): JSX.Element {
   return (
-    <ContentScreen
-      screenId="admin-denied"
-      breadcrumbs={[{ name: <Trans>Administration</Trans> }]}
+    <Page
+      purpose="document"
+      route="admin-denied"
+      trail={[{ name: <Trans>Administration</Trans> }]}
     >
-      <DenialSurfaceView denial={props.denial} />
-    </ContentScreen>
+      <Restriction denial={props.denial} />
+    </Page>
   );
 }
 
-function PeopleSection(props: AdminDashboardScreenViewProps): JSX.Element {
+function PeopleSection(props: {
+  readonly administration: AdminDashboardScreenViewProps;
+}): JSX.Element {
   return (
-    <MenuSection title={<Trans>People and activity</Trans>}>
-      <Show when={props.onObservatory}>
+    <Collection scope="topic" title={<Trans>People and activity</Trans>}>
+      <Show when={props.administration.onObservatory}>
         {(open) => (
-          <MenuRow
-            leading={<StatsArt />}
+          <Entry
+            behavior="open"
+            identity={<Subject subject="stats" />}
             title={<Trans>User Observatory</Trans>}
-            caption={<Trans>See who is online and watch a live session</Trans>}
-            onClick={() => open()()}
+            description={
+              <Trans>See who is online and watch a live session</Trans>
+            }
+            run={() => open()()}
           />
         )}
       </Show>
-      <Show when={props.onPopulation}>
+      <Show when={props.administration.onPopulation}>
         {(open) => (
-          <MenuRow
-            leading={<AutomationArt />}
+          <Entry
+            behavior="open"
+            identity={<Subject subject="automation" />}
             title={<Trans>Synthetic Population</Trans>}
-            caption={
+            description={
               <Trans>
                 Inspect users and workers, review events, and manage the
                 population
               </Trans>
             }
-            onClick={() => open()()}
+            run={() => open()()}
           />
         )}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
-function AdminDashboardMenu(props: AdminDashboardScreenViewProps): JSX.Element {
+function AdminDashboardMenu(props: {
+  readonly administration: AdminDashboardScreenViewProps;
+}): JSX.Element {
   return (
-    <MenuScreen
-      screenId="admin-dashboard"
-      breadcrumbs={[{ name: <Trans>Administration</Trans> }]}
+    <Page
+      purpose="settings"
+      route="admin-dashboard"
+      trail={[{ name: <Trans>Administration</Trans> }]}
       actions={[
         {
-          type: 'secondary',
+          task: 'sign-out',
           label: <Trans>Sign out</Trans>,
-          onClick: () => props.onSignOut(),
+          run: () => props.administration.onSignOut(),
         },
       ]}
     >
-      <PeopleSection {...props} />
-      <MenuSection title={<Trans>Game content</Trans>}>
-        <Show when={props.onPuzzles}>
+      <PeopleSection administration={props.administration} />
+      <Collection scope="topic" title={<Trans>Game content</Trans>}>
+        <Show when={props.administration.onPuzzles}>
           {(open) => (
-            <MenuRow
-              leading={<PuzzleArt />}
+            <Entry
+              behavior="open"
+              identity={<Subject subject="puzzle" />}
               title={<Trans>Puzzle catalogues</Trans>}
-              caption={
+              description={
                 <Trans>
                   Choose a game, save its puzzle file and load its puzzles
                 </Trans>
               }
-              onClick={() => open()()}
+              run={() => open()()}
             />
           )}
         </Show>
-      </MenuSection>
-    </MenuScreen>
+      </Collection>
+    </Page>
   );
 }
 
@@ -113,7 +122,10 @@ export function AdminDashboardScreenView(
   props: AdminDashboardScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<AdminDashboardMenu {...props} />}>
+    <Show
+      when={props.denial}
+      fallback={<AdminDashboardMenu administration={props} />}
+    >
       {(denial) => <AdminDenial denial={denial()} />}
     </Show>
   );

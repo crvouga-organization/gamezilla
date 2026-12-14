@@ -6,8 +6,8 @@ import { useAppTabs } from './app-tabs';
 export type AppTabBarProps = {
   readonly pathname: string;
   readonly onSelect: (tab: AppTabSpec) => void;
-  /** What floats above the bar (a minimized space's pill). */
-  readonly dock?: JSX.Element;
+  /** An activity the participant can resume. */
+  readonly ongoing?: JSX.Element;
 };
 
 /** Wires `AppTabBarView` to the composed subs' tabs. */
@@ -18,7 +18,7 @@ export function AppTabBar(props: AppTabBarProps): JSX.Element {
       tabs={tabs()}
       pathname={props.pathname}
       onSelect={props.onSelect}
-      dock={props.dock}
+      ongoing={props.ongoing}
     />
   );
 }

@@ -6,6 +6,7 @@ import { accountIdOf } from '@libs/harness-ts/identity';
 import type { PuzzleFinishName } from '@libs/harness-ts/parameter-types';
 import { focusActor } from '@libs/harness-ts/shell-actions';
 import { reopenSpaceLink } from '@libs/spaces-harness-ts/space-actions';
+import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { SpaceDeviceCommand } from '@libs/spaces-shared-ts/space-device-control';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -209,6 +210,8 @@ async function copiesApart(
   if (link === null || puzzle === null)
     throw new Error(`${actor} has no puzzle in a space`);
   await Promise.resolve(reopenSpaceLink.act(s, other, link));
+  await Promise.resolve(partition.act(s, actor));
+  await Promise.resolve(controlHere.act(s, other));
   await pollUntil(
     s,
     async () =>
@@ -221,7 +224,6 @@ async function copiesApart(
       description: 'the other device has the same playable puzzle',
     }
   );
-  await Promise.resolve(partition.act(s, actor));
   await Promise.resolve(partition.act(s, other));
   return puzzle;
 }

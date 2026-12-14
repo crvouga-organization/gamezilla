@@ -1,13 +1,10 @@
-import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { usePublishLiveSpace } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ActiveSpaceSheetRowView } from './active-space-sheet-row';
-import { ActiveSpacesDropdownView } from './active-spaces-dropdown';
+import { LiveSpaces } from './active-spaces';
 import { MiniplayerSpaceSummaryView } from './miniplayer-space-summary';
 import { SpaceStopOrLeaveButtonView } from './space-stop-or-leave-button';
 import { SpacesScreenView } from './spaces-screen-view';
@@ -64,23 +61,11 @@ type StoryArgs = {
   readonly onLeave: (spaceId: string) => void;
 };
 
-function LiveSpacesPill(
-  props: StoryArgs & { readonly placement: 'bar' | 'dock' }
-): JSX.Element {
-  const count = (): number => props.spaces.length;
+function LiveSpacesSelection(props: StoryArgs): JSX.Element {
   return (
-    <ActiveSpacesDropdownView
-      placement={props.placement === 'dock' ? 'top-end' : 'bottom-end'}
-      trigger={(trigger) => (
-        <LiveSpacePill
-          {...trigger}
-          title={`${String(count())} live spaces`}
-          label={`Show your ${String(count())} live spaces`}
-          placement={props.placement}
-          onOpen={trigger.onPress}
-        />
-      )}
-      rows={(close) => (
+    <LiveSpaces
+      count={props.spaces.length}
+      choices={(close) => (
         <For each={props.spaces}>
           {(space) => (
             <ActiveSpaceSheetRowView
@@ -91,9 +76,7 @@ function LiveSpacesPill(
                   spaceId={space.spaceId}
                   title={space.title}
                   host={
-                    <Text variant="caption" lines={1}>
-                      {space.hostName}
-                    </Text>
+                    <Narrative purpose="byline">{space.hostName}</Narrative>
                   }
                   peopleCount={space.peopleCount}
                 />
@@ -116,13 +99,7 @@ function LiveSpacesPill(
   );
 }
 
-function PublishLiveSpace(props: { readonly pill: JSX.Element }): JSX.Element {
-  usePublishLiveSpace(props.pill);
-  return null;
-}
-
 function LiveSpacesOverLobby(props: StoryArgs): JSX.Element {
-  const mode = useLayoutMode();
   return (
     <>
       <SpacesScreenView
@@ -132,13 +109,10 @@ function LiveSpacesOverLobby(props: StoryArgs): JSX.Element {
         onStartSpace={fn(() => Promise.resolve())}
         onOpenSpace={fn()}
       />
-      <PublishLiveSpace
-        pill={
-          <LiveSpacesPill
-            {...props}
-            placement={mode() === 'wide' ? 'bar' : 'dock'}
-          />
-        }
+      <LiveSpacesSelection
+        spaces={props.spaces}
+        onLeave={props.onLeave}
+        onStop={props.onStop}
       />
     </>
   );
@@ -147,11 +121,17 @@ function LiveSpacesOverLobby(props: StoryArgs): JSX.Element {
 const meta = {
   id: 'screens-space-live-spaces',
   title: 'Screens/Space/Enter and leave/Live spaces',
-  component: ActiveSpacesDropdownView,
+  component: LiveSpaces,
   tags: ['autodocs'],
   parameters: { appRouter: true, controls: { exclude: ['spaces'] } },
   args: { spaces: LIVE_SPACES, onStop: fn(), onLeave: fn() },
-  render: (args) => <LiveSpacesOverLobby {...args} />,
+  render: (args) => (
+    <LiveSpacesOverLobby
+      spaces={args.spaces}
+      onStop={args.onStop}
+      onLeave={args.onLeave}
+    />
+  ),
 } satisfies Meta<StoryArgs>;
 export default meta;
 type Story = StoryObj<StoryArgs>;

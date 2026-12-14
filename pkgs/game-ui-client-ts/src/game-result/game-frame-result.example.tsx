@@ -1,10 +1,10 @@
 import {
   GameResultHeadline,
+  GameResultPlayers,
   type GameStandingRow,
   GameStandings,
   GameStatTiles,
 } from '@pkgs/game-ui-client-ts/game-result';
-import { GameResultPlayers } from '@pkgs/game-ui-client-ts/game-result/game-result-players';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';

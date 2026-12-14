@@ -6,6 +6,7 @@ import {
 } from '@pkgs/game-ui-client-ts/game-tile/court-art';
 import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
+import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -206,7 +207,9 @@ function CourtFeedback(props: PaddleCourtProps): JSX.Element {
         data-stage={props.statusData?.stage}
         data-winner={props.statusData?.winner}
       >
-        {props.onServe ? props.status?.replaceAll('\n', ' · ') : props.status}
+        <SwapText>
+          {props.onServe ? props.status?.replaceAll('\n', ' · ') : props.status}
+        </SwapText>
       </div>
       <Show
         when={

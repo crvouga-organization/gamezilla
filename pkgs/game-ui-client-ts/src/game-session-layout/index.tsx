@@ -9,13 +9,9 @@ import { GameActions } from '../game-section/index';
 import styles from './game-session-layout.module.css';
 
 export {
-  actionSlots,
-  createRailCommands,
   FixedGameSession,
   type FixedGameSessionProps,
   type GameSessionAllMoves,
-  RAIL_COACH_LINES,
-  type RailCommands,
   StageDetails,
 } from './fixed-game-session';
 export {
@@ -23,6 +19,7 @@ export {
   GameResultDialog,
   type GameResultDialogState,
   ShowResultButton,
+  useLessonResult,
 } from './game-result-dialog';
 
 export type GameSessionLayoutProps = {

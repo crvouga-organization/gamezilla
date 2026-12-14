@@ -11,15 +11,16 @@ import {
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
-import { SpaceMarkView } from './space-mark';
 
 function useRecommendationReason(space: () => RecommendedSpace): () => string {
   const { t } = useLingui();
@@ -60,22 +61,20 @@ function RecommendedSpaceRow(props: {
       : t`${reason()} · ${host} hosts`;
   };
   return (
-    <MenuRow
-      leading={<SpaceMarkView spaceId={props.space.spaceId} title={title()} />}
-      title={title()}
-      caption={
-        <Text variant="inherit" lines={1}>
-          {caption()}
-        </Text>
+    <Entry
+      behavior="read"
+      identity={
+        <Emblem subject="space" spaceId={props.space.spaceId} title={title()} />
       }
-      accessory={
-        <Button
-          title={t`Join`}
-          aria-label={t`Join space ${title()}`}
-          size="sm"
-          intent="neutral"
-          variant="outline"
-          onClick={props.onJoin}
+      title={title()}
+      description={<Phrase purpose="participant">{caption()}</Phrase>}
+      secondaryAction={
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Join`}
+          name={t`Join space ${title()}`}
+          run={props.onJoin}
           dataSet={{ testid: `recommended-space-join-${props.space.spaceId}` }}
         />
       }
@@ -93,11 +92,11 @@ export function RecommendedSpacesView(props: {
 }): JSX.Element {
   return (
     <Show when={props.spaces.length > 0}>
-      <StackVertical gap="sm" testId="recommended-spaces-section">
-        <H2 size="subtitle">
+      <Section purpose="collection" testId="recommended-spaces-section">
+        <Heading purpose="section">
           <Trans>Recommended spaces</Trans>
-        </H2>
-        <MenuSection>
+        </Heading>
+        <Collection scope="topic">
           <For each={props.spaces}>
             {(space) => (
               <RecommendedSpaceRow
@@ -106,8 +105,8 @@ export function RecommendedSpacesView(props: {
               />
             )}
           </For>
-        </MenuSection>
-      </StackVertical>
+        </Collection>
+      </Section>
     </Show>
   );
 }

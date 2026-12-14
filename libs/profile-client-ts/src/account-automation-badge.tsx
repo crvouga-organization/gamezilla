@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -10,10 +11,10 @@ export function AccountAutomationBadge(props: {
 }): JSX.Element {
   return (
     <Show when={props.isBot}>
-      <Badge
+      <Status
+        subject="participant"
         label={<Trans>Bot</Trans>}
-        intent="neutral"
-        size="sm"
+        meaning="neutral"
         dataSet={{ testid: `account-automation-${props.profileId}` }}
       />
     </Show>

@@ -4,7 +4,8 @@ import type { FramePlaySeat } from '@libs/game-session-client-ts/game-frame-view
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -16,7 +17,7 @@ function mountOwn(deciding: boolean, choosing = false): void {
     sideLabel: 'white',
     holder: { kind: 'person', person: 'white' },
     plainName: 'Avery',
-    swatch: { mark: '●' },
+    participant: { gameId: 'race', side: 'white' as const },
     clock: null,
     stat: { label: 'Score', value: '12' },
     state: null,
@@ -29,9 +30,9 @@ function mountOwn(deciding: boolean, choosing = false): void {
   };
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <FrameSeatChipView seat={seat} own />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }

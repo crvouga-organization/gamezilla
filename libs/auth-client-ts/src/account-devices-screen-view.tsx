@@ -1,19 +1,16 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import type { ClipboardCopy } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { CopyToClipboardField } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { DeviceArt } from '@pkgs/ui-root-client-ts/illustration';
-
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import {
-  MenuSection,
-  MenuSectionContent,
-} from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+  Collection,
+  CollectionContext,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Directory, Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import { AccountDeviceMenuRow } from './account-device-menu-row';
@@ -38,8 +35,9 @@ export type AccountDevicesScreenViewProps = {
 function DevicesSignInPrompt(props: { onSignIn: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
-      icon={DeviceArt}
+    <Empty
+      scope="page"
+      subject="device"
       title={<Trans>Sign in to see your devices</Trans>}
       body={
         <Trans>Every install signed into your account shows up here.</Trans>
@@ -50,45 +48,49 @@ function DevicesSignInPrompt(props: { onSignIn: () => void }): JSX.Element {
   );
 }
 
-function AccountDevicesList(props: AccountDevicesScreenViewProps): JSX.Element {
+function AccountDevicesList(props: {
+  readonly account: AccountDevicesScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="xl">
-      <AccountSyncErrorNotice failed={props.syncFailed}>
+    <Section purpose="directory">
+      <AccountSyncErrorNotice failed={props.account.syncFailed}>
         <Trans>
           Couldn't reach the server yet, so only this device is listed.
         </Trans>
       </AccountSyncErrorNotice>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={
-          <Text variant="inherit" testId={Handles.accountDevicesCount}>
+          <Phrase purpose="citation" testId={Handles.accountDevicesCount}>
             <Plural
-              value={props.devices.length}
+              value={props.account.devices.length}
               one="# device"
               other="# devices"
             />
-          </Text>
+          </Phrase>
         }
-        footer={<Trans>Tap a device for details.</Trans>}
+        note={<Trans>Tap a device for details.</Trans>}
       >
-        <For each={props.devices}>
+        <For each={props.account.devices}>
           {(device) => (
             <AccountDeviceMenuRow
               device={device}
-              onOpenDevice={props.onOpenDevice}
+              onOpenDevice={props.account.onOpenDevice}
             />
           )}
         </For>
-      </MenuSection>
-      <MenuSectionContent>
-        <CopyToClipboardField
+      </Collection>
+      <CollectionContext>
+        <Transfer
+          purpose="identifier"
           label={<Trans>Account ID</Trans>}
-          helperText={t`Tap to copy`}
-          value={props.accountId}
-          copy={(text) => props.copy(text)}
+          value={props.account.accountId}
+          copy={(text) => props.account.copy(text)}
+          explanation={t`Tap to copy`}
         />
-      </MenuSectionContent>
-    </StackVertical>
+      </CollectionContext>
+    </Section>
   );
 }
 
@@ -99,22 +101,25 @@ const DEVICES_TRAIL = () => [
   { name: <Trans>Devices</Trans> },
 ];
 
-function DevicesPlaceholder(props: AccountDevicesScreenViewProps): JSX.Element {
+function DevicesPlaceholder(props: {
+  readonly account: Pick<AccountDevicesScreenViewProps, 'status' | 'onSignIn'>;
+}): JSX.Element {
   return (
     <Switch
       fallback={
-        <EmptyState
-          icon={DeviceArt}
+        <Empty
+          scope="page"
+          subject="device"
           title={<Trans>No devices yet</Trans>}
           body={<Trans>Devices appear here after they sign in.</Trans>}
         />
       }
     >
-      <Match when={props.status === 'signedOut'}>
-        <DevicesSignInPrompt onSignIn={props.onSignIn} />
+      <Match when={props.account.status === 'signedOut'}>
+        <DevicesSignInPrompt onSignIn={props.account.onSignIn} />
       </Match>
-      <Match when={props.status === 'loading'}>
-        <LoadingState caption={<Trans>Loading your devices…</Trans>} />
+      <Match when={props.account.status === 'loading'}>
+        <Loading scope="page" caption={<Trans>Loading your devices…</Trans>} />
       </Match>
     </Switch>
   );
@@ -132,17 +137,14 @@ export function AccountDevicesScreenView(
     <Show
       when={props.status === 'ready' && props.devices.length > 0}
       fallback={
-        <CollectionScreen
-          screenId="account-devices"
-          breadcrumbs={DEVICES_TRAIL()}
-        >
-          <DevicesPlaceholder {...props} />
-        </CollectionScreen>
+        <Directory route="account-devices" trail={DEVICES_TRAIL()}>
+          <DevicesPlaceholder account={props} />
+        </Directory>
       }
     >
-      <MenuScreen screenId="account-devices" breadcrumbs={DEVICES_TRAIL()}>
-        <AccountDevicesList {...props} />
-      </MenuScreen>
+      <Page purpose="settings" route="account-devices" trail={DEVICES_TRAIL()}>
+        <AccountDevicesList account={props} />
+      </Page>
     </Show>
   );
 }

@@ -24,7 +24,12 @@ function PublishGameSteps(): JSX.Element {
             />
           ),
         },
-        { key: 'validate', label: 'Validate', state: 'current' },
+        {
+          key: 'validate',
+          label: 'Validate',
+          state: 'current',
+          action: <Button title="Check" intent="neutral" size="sm" />,
+        },
         {
           key: 'publish',
           label: 'Publish',

@@ -4,8 +4,8 @@ import type {
   WindowFrame,
   WindowRect,
 } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { For, Show, untrack } from 'solid-js';
 import { useWindowManager } from '../window-manager-context';
@@ -156,13 +156,12 @@ export function WindowManagerEmpty(props: {
         <div class="box flex-row flex-wrap justify-center gap-2">
           <For each={api.closed()}>
             {(panel) => (
-              <Button
-                title={panel.title}
-                variant="outline"
-                intent="neutral"
-                size="sm"
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={panel.title}
                 dataSet={{ 'window-part': 'open', 'panel-id': panel.id }}
-                onClick={() =>
+                run={() =>
                   api.dispatch(
                     { type: 'open', panel: panel.id },
                     { focus: true }

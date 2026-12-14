@@ -1,13 +1,18 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { HistoryArt, StatsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Empty,
+  Loading,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { PuzzleGameLog } from './puzzle-game-log';
@@ -25,8 +30,8 @@ function titleOf(
 
 function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
   return (
-    <Text
-      variant="inherit"
+    <Phrase
+      purpose="citation"
       testId="chess-stats-latest"
       dataSet={{ puzzle: props.entry.puzzleId }}
     >
@@ -39,46 +44,50 @@ function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
         </Match>
       </Switch>{' '}
       {props.entry.puzzleRating}
-    </Text>
+    </Phrase>
   );
 }
 
-function StatsRows(props: PuzzleStatsScreenViewProps): JSX.Element {
+function StatsRows(props: {
+  readonly stats: Pick<PuzzleStatsScreenViewProps, 'gameLog' | 'onOpen'>;
+}): JSX.Element {
   const rated = (): number =>
-    props.gameLog.filter((entry) => entry.rated).length;
+    props.stats.gameLog.filter((entry) => entry.rated).length;
   return (
-    <MenuSection>
-      <MenuRow
-        leading={<StatsArt />}
+    <Collection scope="topic">
+      <Entry
+        behavior="open"
+        identity={<Subject subject="stats" />}
         title={<Trans>Rating trend</Trans>}
         value={
-          <Text variant="inherit" testId="chess-stats-rated-count">
+          <Phrase purpose="citation" testId="chess-stats-rated-count">
             <Trans>{rated()} rated</Trans>
-          </Text>
+          </Phrase>
         }
-        onClick={() => props.onOpen({ screen: 'trend' })}
+        run={() => props.stats.onOpen({ screen: 'trend' })}
         dataSet={{ testid: 'chess-stats-open-trend' }}
       />
-      <MenuRow
-        leading={<HistoryArt />}
+      <Entry
+        behavior="open"
+        identity={<Subject subject="history" />}
         title={<Trans>Game log</Trans>}
         value={
           <Show
-            when={props.gameLog[0]}
+            when={props.stats.gameLog[0]}
             keyed
             fallback={
-              <Text variant="inherit" testId="chess-stats-log-empty">
+              <Phrase purpose="citation" testId="chess-stats-log-empty">
                 <Trans>None yet</Trans>
-              </Text>
+              </Phrase>
             }
           >
             {(latest) => <LatestPuzzle entry={latest} />}
           </Show>
         }
-        onClick={() => props.onOpen({ screen: 'log' })}
+        run={() => props.stats.onOpen({ screen: 'log' })}
         dataSet={{ testid: 'chess-stats-open-log' }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -90,22 +99,23 @@ export function PuzzleStatsSummaryView(
   props: PuzzleStatsScreenViewProps
 ): JSX.Element {
   return (
-    <EmbeddedScreen
-      screenId="puzzle-stats"
-      nested={props.nested}
+    <Activity
+      purpose="report"
+      route="puzzle-stats"
       title={titleOf(props, () => <Trans>Puzzle stats</Trans>)}
+      inDocument={props.nested}
     >
-      <Show when={props.stage === 'ready'} fallback={<LoadingState />}>
-        <StackVertical gap="xl">
+      <Show when={props.stage === 'ready'} fallback={<Loading scope="page" />}>
+        <Section purpose="directory">
           <PuzzleRatingCard
             stats={props.stats}
             ratingTestId="chess-stats-elo"
           />
           <PuzzleStatsCards stats={props.stats} />
-          <StatsRows {...props} />
-        </StackVertical>
+          <StatsRows stats={props} />
+        </Section>
       </Show>
-    </EmbeddedScreen>
+    </Activity>
   );
 }
 
@@ -118,33 +128,34 @@ export function PuzzleStatsTrendView(
 ): JSX.Element {
   const rated = (): boolean => props.gameLog.some((entry) => entry.rated);
   return (
-    <EmbeddedScreen
-      screenId="puzzle-stats-trend"
-      dataSet={{ testid: 'chess-stats-trend' }}
-      nested={props.nested}
+    <Activity
+      purpose="report"
+      route="puzzle-stats-trend"
       title={titleOf(props, () => <Trans>Rating trend</Trans>)}
+      dataSet={{ testid: 'chess-stats-trend' }}
+      inDocument={props.nested}
     >
       <Show
         when={rated()}
         fallback={
-          <EmptyState
-            variant="compact"
-            icon={StatsArt}
+          <Empty
+            scope="section"
+            subject="stats"
             title={<Trans>No rated puzzles yet.</Trans>}
             body={<Trans>Solve a puzzle and your rating starts moving.</Trans>}
             dataSet={{ testid: 'chess-stats-trend-empty' }}
           />
         }
       >
-        <StackVertical gap="xl">
+        <Section purpose="directory">
           <PuzzleRatingCard
             stats={props.stats}
             chartTestId="chess-stats-sparkline"
           />
           <PuzzleRatingHistory entries={props.gameLog} />
-        </StackVertical>
+        </Section>
       </Show>
-    </EmbeddedScreen>
+    </Activity>
   );
 }
 
@@ -156,16 +167,17 @@ export function PuzzleStatsLogView(
   props: PuzzleStatsScreenViewProps
 ): JSX.Element {
   return (
-    <EmbeddedScreen
-      screenId="puzzle-stats-log"
-      dataSet={{ testid: 'chess-stats-log' }}
-      nested={props.nested}
+    <Activity
+      purpose="report"
+      route="puzzle-stats-log"
       title={titleOf(props, () => <Trans>Game log</Trans>)}
+      dataSet={{ testid: 'chess-stats-log' }}
+      inDocument={props.nested}
     >
       <PuzzleGameLog
         entries={props.gameLog}
         onSelectEntry={props.onSelectEntry}
       />
-    </EmbeddedScreen>
+    </Activity>
   );
 }

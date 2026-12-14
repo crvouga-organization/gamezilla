@@ -1,22 +1,21 @@
 // @io-wall-ok clock timers
-import './styles.css';
 import { setupI18n } from '@lingui/core';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import {
-  BoardMotionProvider,
+  BoardScenario,
   createWallMotionEnvironment,
-} from '@pkgs/chess-board-root-client-ts/board-motion-context';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+} from '@pkgs/chess-board-root-client-ts/testing';
+import {
+  mountBoardSubject,
+  openBoardDocument,
+} from '@pkgs/chess-board-root-client-ts/testing/browser';
+import type { ChessBoardProps } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createRoot, createSignal, Show } from 'solid-js';
 import { ChessBoardBenchPage } from './chess-board-bench-page';
-import { installMotionPreference } from './motion-preference';
 import { INITIAL } from './positions';
 import { createRecordingAudio } from './recording-audio';
 
@@ -31,9 +30,7 @@ const [config, setConfig] = createRoot(() =>
 const { clock, timers } = createHarnessClock();
 const audio = createRecordingAudio();
 const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-const root = document.getElementById('example');
-if (root === null) throw new Error('Missing example host');
-const reducedMotion = installMotionPreference();
+const { root, reducedMotion, parent } = openBoardDocument();
 const [lowEnd, setLowEnd] = createRoot(() => createSignal(false));
 function exampleMotion() {
   const native = createWallMotionEnvironment();
@@ -45,27 +42,28 @@ function exampleMotion() {
   };
 }
 function mount(container: HTMLElement, benchmark = false) {
-  return renderApplication(
+  return mountBoardSubject(
     () => (
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={clock} timers={timers}>
-          <ThemeProvider>
-            <AudioPlaybackProvider value={audio.port}>
-              <BoardMotionProvider value={exampleMotion()}>
-                <Show
-                  when={benchmark}
-                  fallback={
-                    <ChessBoard
-                      {...config()}
-                      dataSet={{ testid: 'browser-board' }}
-                    />
-                  }
-                >
-                  <ChessBoardBenchPage />
-                </Show>
-              </BoardMotionProvider>
-            </AudioPlaybackProvider>
-          </ThemeProvider>
+          <AudioPlaybackProvider value={audio.port}>
+            <Show
+              when={benchmark}
+              fallback={
+                <BoardScenario
+                  kind="browser"
+                  motion={exampleMotion()}
+                  config={config}
+                />
+              }
+            >
+              <BoardScenario
+                kind="benchmark"
+                motion={exampleMotion()}
+                sample={() => <ChessBoardBenchPage />}
+              />
+            </Show>
+          </AudioPlaybackProvider>
         </ClockProvider>
       </I18nProvider>
     ),
@@ -165,22 +163,13 @@ const api = {
     }
   },
   advance: (ms: number) => clock.advance(ms),
-  parent(width: number, scale = 1) {
-    root.style.width = `${width}px`;
-    root.style.transform = `scale(${scale})`;
-  },
+  parent,
   now: () => performance.now(),
   paint: () =>
     new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
 };
-declare global {
-  // oxlint-disable-next-line typescript/consistent-type-definitions
-  interface Window {
-    boardExample: typeof api;
-    boardExampleLoaded: () => void;
-    boardExampleReady: Promise<void>;
-  }
-}
-window.boardExample = api;
-window.boardExampleLoaded();
+Object.assign(window, {
+  boardExample: api,
+  boardExampleReady: Promise.resolve(),
+});
 export type BrowserExample = typeof api;

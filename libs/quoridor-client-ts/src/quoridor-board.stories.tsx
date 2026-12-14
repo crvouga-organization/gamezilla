@@ -53,7 +53,7 @@ const meta = {
   tags: ['autodocs', 'viewport-native-height'],
   render: (args, context) =>
     renderGameTable(
-      quoridorGameClient.presentation,
+      { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
       TWO_PLAYER_SIDES,
       args,
       context

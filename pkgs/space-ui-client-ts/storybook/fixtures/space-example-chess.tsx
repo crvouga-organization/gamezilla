@@ -79,7 +79,6 @@ export function spaceExampleChessSetup(): SpaceGame {
   return {
     key: 'chess',
     name: 'Chess',
-    motif: 'checkered',
     tagline: 'Two players, one board',
     players: { counts: [2], bots: false },
     setup: { settings, personData },

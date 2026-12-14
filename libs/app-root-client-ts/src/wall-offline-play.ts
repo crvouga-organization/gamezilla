@@ -1,7 +1,7 @@
 // @io-wall-ok platform build
 import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
 import { createSignal, onCleanup } from 'solid-js';
-import type { Opening } from './browser-opening';
+
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
 
@@ -31,7 +31,7 @@ async function installGames(workers: ServiceWorkerContainer): Promise<void> {
 }
 
 export function prepareOfflinePlay(
-  opening: Opening | null,
+  opening: { afterReveal: (callback: () => void) => void } | null,
   preference: OfflineNetworkController,
   physical: NetworkStatePort
 ): void {

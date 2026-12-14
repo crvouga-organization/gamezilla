@@ -158,7 +158,12 @@ async function createProductSurface(
         }
       : {}),
   });
-  extra.drainServerHttp.current = () => harness.drainServerFetch();
+  extra.drainServerHttp.current = async () => {
+    await harness.idps.google.settled();
+    await harness.idps.apple.settled();
+    await harness.billing?.settled();
+    await harness.drainServerFetch();
+  };
   await harness.spawnServer();
   await composition.seedServer?.(harness.serverSql.sqlClient);
   const surface = createProductHarness(session, harness);

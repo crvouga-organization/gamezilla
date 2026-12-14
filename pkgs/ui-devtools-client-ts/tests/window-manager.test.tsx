@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import { WindowManager } from '@pkgs/ui-devtools-client-ts/window-manager';
-import type { WindowPanel } from '@pkgs/ui-devtools-client-ts/window-manager-types';
 import {
   createWindowLayout,
   type WindowLayout,
@@ -14,6 +12,8 @@ import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';
+import { WindowManager } from '../src/window-manager/index';
+import type { WindowPanel } from '../src/window-manager-types';
 import { renderUi } from './render';
 
 function mustAt<T>(items: readonly T[], index: number): T {

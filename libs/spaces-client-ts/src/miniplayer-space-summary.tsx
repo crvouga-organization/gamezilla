@@ -1,11 +1,13 @@
 import { Plural } from '@pkgs/lingui-solid-client-ts/macro';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-
 import { SpaceHostNameText } from './space-host-name-text';
-import { SpaceMarkView } from './space-mark';
 import { useOpenSpacePeople } from './use-open-space-presence';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 
@@ -32,28 +34,26 @@ export function MiniplayerSpaceSummaryView(
   props: MiniplayerSpaceSummaryViewProps
 ): JSX.Element {
   return (
-    <StackHorizontal grow align="center" gap="md">
-      <SpaceMarkView spaceId={props.spaceId} title={props.title} />
-      <StackVertical grow>
-        <Text variant="bodyBold" lines={1}>
-          {props.title}
-        </Text>
-        <StackHorizontal align="center" gap="sm">
-          <StackVertical shrink>{props.host}</StackVertical>
+    <Section purpose="sessionTitle">
+      <Emblem subject="space" spaceId={props.spaceId} title={props.title} />
+      <Section purpose="workspace">
+        <Phrase purpose="item">{props.title}</Phrase>
+        <Section purpose="heading">
+          <Section purpose="name">{props.host}</Section>
           <Show when={props.peopleCount !== null && props.peopleCount > 0}>
-            <StackVertical>
-              <P variant="caption" lines={1}>
+            <Section purpose="unit">
+              <Narrative purpose="byline">
                 <Plural
                   value={props.peopleCount ?? 0}
                   one="# person here"
                   other="# people here"
                 />
-              </P>
-            </StackVertical>
+              </Narrative>
+            </Section>
           </Show>
-        </StackHorizontal>
-      </StackVertical>
-    </StackHorizontal>
+        </Section>
+      </Section>
+    </Section>
   );
 }
 
@@ -67,13 +67,7 @@ export function MiniplayerSpaceSummary(
     <MiniplayerSpaceSummaryView
       spaceId={props.spaceId}
       title={title()}
-      host={
-        <SpaceHostNameText
-          spaceId={props.spaceId}
-          variant="caption"
-          numberOfLines={1}
-        />
-      }
+      host={<SpaceHostNameText spaceId={props.spaceId} />}
       peopleCount={presence.isLoading() ? null : presence.people().length}
     />
   );

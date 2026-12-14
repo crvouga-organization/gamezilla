@@ -9,7 +9,7 @@ import { useGameScreen } from '@libs/spaces-client-ts/use-game-screen';
 import { useSpaceRoomDispatch } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
+import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import { PUZZLE_SCREEN } from './puzzle-screens';

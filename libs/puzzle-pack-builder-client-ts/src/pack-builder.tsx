@@ -106,14 +106,15 @@ export function PackBuilder(props: BuilderInput) {
   const waiting = createMemo(() =>
     waitingDrafts(definition(), data.content(), t`Untitled draft`, text)
   );
-  const publication = useContentAuthorPublication(
-    () => props.document,
-    writer,
-    { waiting }
-  );
+  const document = () => props.document;
+  const publication = useContentAuthorPublication(document, writer, {
+    waiting,
+  });
   return (
     <BuilderWorkspace
-      {...props}
+      document={props.document}
+      initial={props.initial}
+      onReturnToLibrary={props.onReturnToLibrary}
       workspace={workspace}
       publication={publication}
       editingLocked={locked()}

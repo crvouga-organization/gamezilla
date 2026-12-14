@@ -7,8 +7,9 @@ import {
 } from '@libs/spaces-shared-ts/games';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -50,6 +51,7 @@ function useSharedGameScreen(): GameScreen {
 
 export type VisitedGameScreen = GameScreen & {
   readonly showInRoom: (screen: string) => void;
+  readonly showHistory: (screen: 'history' | 'game-history') => void;
   readonly backFromBoard: (personal: boolean) => void;
   readonly showOwn: (screen: string) => void;
 };
@@ -87,9 +89,9 @@ function useRecordShownScreen(
 
 function HostLeadsNotice(): JSX.Element {
   return (
-    <Text variant="caption" testId={Handles.spaceHostLeads}>
+    <Phrase purpose="annotation" testId={Handles.spaceHostLeads}>
       <Trans>The host leads this space. You follow along.</Trans>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -132,6 +134,11 @@ function useVisitedNavigation(args: {
       else setPersonal(next === shared.screen() ? null : next);
     },
     showChoices: () => show(GAME_HOME_SCREEN),
+    showHistory: (next) => {
+      if (session?.readOnly) return;
+      if (args.canShow()) show(next);
+      else setPersonal(next);
+    },
     showInRoom: (next: string) => {
       if (session?.readOnly) return;
       setPersonal(null);

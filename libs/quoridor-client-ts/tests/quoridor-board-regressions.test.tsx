@@ -17,7 +17,8 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -42,7 +43,7 @@ test('an accepted wall clears its preview instead of reporting an overlap', () =
   let session: GameFrameBoardSession<JSX.Element> | undefined;
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {(() => {
           session = createQuoridorBoard({
             ...BOARD,
@@ -58,7 +59,7 @@ test('an accepted wall clears its preview instead of reporting an overlap', () =
           });
           return session.Board();
         })()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(view.getByTestId('wall-preview-coordinates'));
@@ -117,7 +118,7 @@ test('a finished hill game never announces the next player to move', () => {
   const { clock, timers } = createHarnessClock();
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {(() => {
           const session = createQuoridorBoard({
             ...BOARD,
@@ -130,7 +131,7 @@ test('a finished hill game never announces the next player to move', () => {
           });
           return session.Board();
         })()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   for (const mode of ['move', 'h', 'v'])
@@ -175,7 +176,7 @@ test('the tools are the board’s actions, one pressed, and choosing one keeps t
   let session: GameFrameBoardSession<JSX.Element> | undefined;
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {(() => {
           session = createQuoridorBoard({
             ...BOARD,
@@ -186,7 +187,7 @@ test('the tools are the board’s actions, one pressed, and choosing one keeps t
           });
           return session.Board();
         })()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(view.getByTestId('tools-coordinates'));
@@ -237,7 +238,7 @@ test('mandatory pass leads the tools and updates when the position changes', () 
     });
     return (
       <ClockProvider clock={clock} timers={timers}>
-        <ThemeProvider>{session.Board()}</ThemeProvider>
+        <TaskContext scope="content">{session.Board()}</TaskContext>
       </ClockProvider>
     );
   });
@@ -289,7 +290,7 @@ test('zero inventory disables both wall tools even when pawn moves remain', () =
     });
     return (
       <ClockProvider clock={clock} timers={timers}>
-        <ThemeProvider>{session.Board()}</ThemeProvider>
+        <TaskContext scope="content">{session.Board()}</TaskContext>
       </ClockProvider>
     );
   });

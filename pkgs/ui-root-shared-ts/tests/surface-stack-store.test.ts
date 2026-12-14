@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  SURFACE_STACK_BASE,
-  SURFACE_STACK_STEP,
-} from '@pkgs/ui-root-shared-ts/constants';
-import {
   collectTabbable,
   nextTabStop,
 } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+import {
+  SURFACE_STACK_BASE,
+  SURFACE_STACK_STEP,
+} from '@pkgs/ui-root-shared-ts/layers';
 import { createSurfaceStackStore } from '@pkgs/ui-root-shared-ts/surface-stack-store';
 
 describe('createSurfaceStackStore', () => {

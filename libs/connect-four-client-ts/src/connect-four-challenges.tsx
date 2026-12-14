@@ -99,7 +99,16 @@ function challenge(
         );
         return column === undefined ? null : String(column);
       });
-      return <ConnectFourGameBoard {...props} suggested={hint()} />;
+      return (
+        <ConnectFourGameBoard
+          position={props.position}
+          interactive={props.interactive}
+          drawToAnswer={props.drawToAnswer}
+          testId={props.testId}
+          onAction={props.onAction}
+          suggested={hint()}
+        />
+      );
     }),
   };
 }

@@ -1,22 +1,26 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { t } from '@lingui/core/macro';
-import { GameStat } from '@pkgs/game-ui-client-ts/game-stat';
+import { Career } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge, type BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MainMenuItemRow } from '@pkgs/ui-root-client-ts/main-menu-item-row';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Status,
+  type StatusMeaning,
+  useEventTime,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { FramePersonName } from './game-frame-people';
@@ -64,7 +68,7 @@ const SEPARATOR = '\u00a0·\u00a0';
 
 const FILTER_FROM = 6;
 
-const OUTCOME_INTENT: Readonly<Record<GameHistoryOutcome, BadgeIntent>> = {
+const OUTCOME_INTENT: Readonly<Record<GameHistoryOutcome, StatusMeaning>> = {
   won: 'success',
   lost: 'destructive',
   draw: 'neutral',
@@ -158,9 +162,8 @@ export function OutcomeBadge(props: {
   readonly outcome: GameHistoryOutcome;
 }): JSX.Element {
   return (
-    <Badge
-      size="md"
-      intent={OUTCOME_INTENT[props.outcome]}
+    <Status
+      meaning={OUTCOME_INTENT[props.outcome]}
       dataSet={{ testid: 'game-history-outcome', outcome: props.outcome }}
       label={
         <Switch>
@@ -186,7 +189,7 @@ function RecordCaption(props: {
   readonly record: GameHistoryRow;
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
-  const ago = useRelativeTimeLabel(() => props.record.endedAt ?? '');
+  const ago = useEventTime(() => props.record.endedAt ?? '');
   const winners = () => props.record.winners ?? [];
   return (
     <>
@@ -212,41 +215,37 @@ function RecordRow(props: {
   readonly onSelect: (id: string) => void;
 }): JSX.Element {
   return (
-    <MainMenuItemRow
-      item={{
-        key: props.record.id,
-        title: (
-          <HistoryPlayers
-            players={props.record.players}
-            played={props.record.outcome !== null}
-            people={props.people}
-          />
-        ),
-        caption: <RecordCaption record={props.record} people={props.people} />,
-        trailing: (
-          <StackHorizontal align="center" gap="sm">
-            <Show
-              when={props.record.outcome}
-              fallback={
-                <Badge
-                  size="md"
-                  intent="info"
-                  dataSet={{
-                    testid: 'game-history-outcome',
-                    outcome: 'watched',
-                  }}
-                  label={<Trans>Watched</Trans>}
-                />
-              }
-            >
-              {(outcome) => <OutcomeBadge outcome={outcome()} />}
-            </Show>
-            <ChevronRightIcon size="md" />
-          </StackHorizontal>
-        ),
-        dataSet: { testid: 'game-history-record' },
-        onClick: () => props.onSelect(props.record.id),
-      }}
+    <Entry
+      behavior="open"
+      title={
+        <HistoryPlayers
+          players={props.record.players}
+          played={props.record.outcome !== null}
+          people={props.people}
+        />
+      }
+      description={
+        <RecordCaption record={props.record} people={props.people} />
+      }
+      control={
+        <Show
+          when={props.record.outcome}
+          fallback={
+            <Status
+              meaning="info"
+              dataSet={{
+                testid: 'game-history-outcome',
+                outcome: 'watched',
+              }}
+              label={<Trans>Watched</Trans>}
+            />
+          }
+        >
+          {(outcome) => <OutcomeBadge outcome={outcome()} />}
+        </Show>
+      }
+      dataSet={{ testid: 'game-history-record' }}
+      run={() => props.onSelect(props.record.id)}
     />
   );
 }
@@ -256,120 +255,95 @@ function ResultFilter(props: {
   readonly onFilter: (filter: Filter) => void;
 }): JSX.Element {
   return (
-    <SegmentedControl<Filter>
-      aria-label={t`Show games by result`}
-      segments={[
+    <Choice<Filter>
+      purpose="result-filter"
+      accessibleName={t`Show games by result`}
+      options={[
         { key: 'all', label: t`All` },
         { key: 'won', label: t`Won` },
         { key: 'lost', label: t`Lost` },
         { key: 'draw', label: t`Draws` },
       ]}
-      selected={props.filter}
-      onSelect={props.onFilter}
+      value={props.filter}
+      change={props.onFilter}
       dataSet={{ testid: 'game-history-filter' }}
     />
   );
 }
 
+function NoHistory(props: {
+  readonly onPlay: GameHistoryScreenViewProps['onPlay'];
+}): JSX.Element {
+  return (
+    <Empty
+      scope="section"
+      subject="history"
+      title={<Trans>No finished games yet</Trans>}
+      body={
+        <Trans>
+          Every game you finish here is kept, with each move to replay.
+        </Trans>
+      }
+      action={
+        props.onPlay === undefined
+          ? undefined
+          : {
+              label: <Trans>Play a game</Trans>,
+              onClick: props.onPlay,
+            }
+      }
+      dataSet={{ testid: 'game-history-empty' }}
+    />
+  );
+}
+
 function HistoryRecords(
-  props: GameHistoryScreenViewProps & { readonly filter: Filter }
+  props: { readonly history: GameHistoryScreenViewProps } & {
+    readonly filter: Filter;
+  }
 ): JSX.Element {
   const shown = createMemo(() =>
     props.filter === 'all'
-      ? props.records
-      : props.records.filter((record) => record.outcome === props.filter)
+      ? props.history.records
+      : props.history.records.filter(
+          (record) => record.outcome === props.filter
+        )
   );
   return (
     <Switch
       fallback={
-        <MenuList dataSet={{ testid: 'game-history-records' }}>
+        <Collection
+          scope="sequence"
+          dataSet={{ testid: 'game-history-records' }}
+        >
           <For each={shown()}>
             {(record) => (
               <RecordRow
                 record={record}
-                people={props.people}
-                onSelect={props.onSelect}
+                people={props.history.people}
+                onSelect={props.history.onSelect}
               />
             )}
           </For>
-        </MenuList>
+        </Collection>
       }
     >
-      <Match when={props.records.length === 0 && props.loading}>
-        <LoadingState
-          variant="compact"
-          dataSet={{ testid: 'game-history-loading' }}
-        />
+      <Match when={props.history.records.length === 0 && props.history.loading}>
+        <Loading scope="section" dataSet={{ testid: 'game-history-loading' }} />
       </Match>
-      <Match when={props.records.length === 0}>
-        <EmptyState
-          variant="compact"
-          icon={HistoryArt}
-          title={<Trans>No finished games yet</Trans>}
-          body={
-            <Trans>
-              Every game you finish here is kept, with each move to replay.
-            </Trans>
-          }
-          action={
-            props.onPlay === undefined
-              ? undefined
-              : { label: <Trans>Play a game</Trans>, onClick: props.onPlay }
-          }
-          dataSet={{ testid: 'game-history-empty' }}
-        />
+      <Match when={props.history.records.length === 0}>
+        <NoHistory onPlay={props.history.onPlay} />
       </Match>
       <Match when={shown().length === 0}>
-        <EmptyState
-          variant="compact"
-          icon={HistoryArt}
+        <Empty
+          scope="section"
+          subject="history"
           title={<Trans>No games with this result</Trans>}
           body={<Trans>Choose All to see every finished game.</Trans>}
           dataSet={{ testid: 'game-history-filter-empty' }}
         />
       </Match>
     </Switch>
-  );
-}
-
-function HistoryStatistics(props: GameHistoryScreenViewProps): JSX.Element {
-  const value = (count: number): JSX.Element => (
-    <Show when={!props.loading || props.records.length > 0} fallback="–">
-      {count}
-    </Show>
-  );
-  return (
-    <Surface kind="panel" padding="md" gap="xs">
-      <P variant="caption" tone="secondary">
-        <Trans>All games</Trans>
-      </P>
-      <Grid
-        columns={3}
-        gap="md"
-        testId="game-history-statistics"
-        dataSet={{
-          wins: String(props.statistics.wins),
-          losses: String(props.statistics.losses),
-          draws: String(props.statistics.draws),
-        }}
-      >
-        <GameStat
-          label={<Trans>Wins</Trans>}
-          value={value(props.statistics.wins)}
-          detail={null}
-        />
-        <GameStat
-          label={<Trans>Losses</Trans>}
-          value={value(props.statistics.losses)}
-          detail={null}
-        />
-        <GameStat
-          label={<Trans>Draws</Trans>}
-          value={value(props.statistics.draws)}
-          detail={null}
-        />
-      </Grid>
-    </Surface>
   );
 }
 
@@ -388,22 +362,24 @@ export function GameHistoryScreenView(
     <Show
       when={props.denial}
       fallback={
-        <EmbeddedScreen
-          screenId="game-history"
-          width="list"
+        <Activity
+          purpose="records"
+          route="game-history"
           title={<Trans>History and stats</Trans>}
-          subtitle={<Trans>Finished games, newest first.</Trans>}
+          description={<Trans>Finished games, newest first.</Trans>}
           dataSet={{ component: 'GameHistoryScreen' }}
         >
-          <HistoryStatistics {...props} />
+          <Career
+            results={props.statistics}
+            available={!props.loading || props.records.length > 0}
+          />
           <Show when={props.records.length >= FILTER_FROM}>
-            <StackVertical gap="xs">
+            <Section purpose="sequence">
               <ResultFilter filter={filter()} onFilter={setFilter} />
               <Show when={filter() !== 'all'}>
-                <P
-                  variant="caption"
-                  tone="secondary"
-                  role="status"
+                <Narrative
+                  purpose="metadata"
+                  update="event"
                   testId="game-history-filter-count"
                 >
                   <Plural
@@ -416,15 +392,15 @@ export function GameHistoryScreenView(
                     other="# games"
                   />{' '}
                   <Trans>· the totals above are for all games</Trans>
-                </P>
+                </Narrative>
               </Show>
-            </StackVertical>
+            </Section>
           </Show>
-          <HistoryRecords {...props} filter={filter()} />
-        </EmbeddedScreen>
+          <HistoryRecords history={props} filter={filter()} />
+        </Activity>
       }
     >
-      {(denial) => <DenialSurfaceView denial={denial()} />}
+      {(denial) => <Restriction denial={denial()} />}
     </Show>
   );
 }

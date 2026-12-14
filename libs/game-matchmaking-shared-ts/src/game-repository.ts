@@ -48,7 +48,8 @@ function pairColourBalance(
 export function begunGamesSql(ownerId: string) {
   return sql<{
     created_at: unknown;
-  }>`SELECT created_at FROM chess_multiplayer_games
+    outcome: string;
+  }>`SELECT created_at, outcome FROM chess_multiplayer_games
     WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
       AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }
@@ -62,6 +63,14 @@ export class MultiplayerGameRepository {
     }>`SELECT id FROM chess_multiplayer_games
       WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND outcome = 'ongoing' AND deleted_at IS NULL`);
     return rows.length;
+  }
+
+  async searchLimits(ownerId: string) {
+    const rows = await this.tx.query(begunGamesSql(ownerId));
+    return {
+      unfinished: rows.filter((row) => row.outcome === 'ongoing').length,
+      startedAt: rows.map((row) => row.created_at),
+    };
   }
 
   async begunAt(ownerId: string): Promise<readonly unknown[]> {

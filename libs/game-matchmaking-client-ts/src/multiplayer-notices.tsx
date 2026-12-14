@@ -1,10 +1,16 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -16,32 +22,32 @@ function RefusalNotice(props: {
     <Show
       when={props.searching === true}
       fallback={
-        <Notice tone="error" dataSet={{ testid: 'multiplayer-error' }}>
+        <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
           <Trans>That didn't go through.</Trans> {props.error}
-        </Notice>
+        </Alert>
       }
     >
-      <Notice tone="error" dataSet={{ testid: 'multiplayer-error' }}>
+      <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
         <Trans>
           Couldn't stop the search. You're still looking for an opponent. Press
           Stop to try again.
         </Trans>
-      </Notice>
+      </Alert>
     </Show>
   );
 }
 
 function OfflineNotice(): JSX.Element {
   return (
-    <Notice
-      tone="warning"
-      icon={WifiOffIcon}
+    <Alert
+      severity="warning"
+      cause="offline"
       dataSet={{ testid: 'multiplayer-offline' }}
     >
-      <Text variant="inherit" role="status">
+      <Phrase purpose="citation" update="event">
         <Trans>Matchmaking resumes when connected.</Trans>
-      </Text>
-    </Notice>
+      </Phrase>
+    </Alert>
   );
 }
 
@@ -56,8 +62,8 @@ export function MultiplayerNotices(props: {
   /** A search is running: a refusal then is about stopping it. */
   readonly searching?: boolean | undefined;
   /**
-   * A game in play: no connection is said on its status line instead (a
-   * search says it in its own card).
+   * Players have a turn status that reports lost connections. Spectators
+   * have no turn, so they still need the connection notice.
    */
   readonly playing?: boolean | undefined;
   /**
@@ -71,6 +77,7 @@ export function MultiplayerNotices(props: {
    */
   readonly inGame?: boolean | undefined;
 }): JSX.Element {
+  const session = useSpaceSessionStatus();
   const alerts = (): JSX.Element => (
     <>
       <Show when={props.error}>
@@ -81,7 +88,7 @@ export function MultiplayerNotices(props: {
       <Show
         when={
           !props.online &&
-          props.playing !== true &&
+          (props.playing !== true || session?.readOnly === true) &&
           props.searching !== true &&
           props.docked !== true
         }
@@ -93,11 +100,15 @@ export function MultiplayerNotices(props: {
   return (
     <>
       <Show when={props.docked === true ? undefined : props.denial}>
-        {(denied) => <DenialSurfaceView denial={denied()} />}
+        {(denied) => <Restriction denial={denied()} />}
       </Show>
       <Show
         when={props.inGame === true}
-        fallback={<ToastStack>{alerts()}</ToastStack>}
+        fallback={
+          <Alerts scope="page" lifetime="event">
+            {alerts()}
+          </Alerts>
+        }
       >
         {alerts()}
       </Show>
@@ -108,15 +119,13 @@ export function MultiplayerNotices(props: {
 /** No connection, on a matched game's status line beside its commands. */
 export function MultiplayerOfflineLine(): JSX.Element {
   return (
-    <P
-      variant="caption"
-      tone="warning"
-      align="center"
-      role="status"
-      lines={2}
+    <Narrative
+      purpose="turn"
+      meaning="warning"
+      update="event"
       testId="multiplayer-offline"
     >
       <Trans>Your move will be sent when connected.</Trans>
-    </P>
+    </Narrative>
   );
 }

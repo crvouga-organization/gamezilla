@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./testing/portal": "./src/portal.ts",
     "./capture": "./src/capture.ts",
     "./comparison": "./src/comparison.ts",
     "./faults": "./src/faults.ts",

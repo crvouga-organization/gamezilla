@@ -3,13 +3,26 @@
 
 @import "../../ui-root-client-ts/src/theme.css";
 
-@source "../../../apps/*/index.html";
-@source "../../../apps/*/src/**/*.{ts,tsx,html}";
-@source "../../../libs/*-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../../libs/harness-ts/src/**/*.{ts,tsx,html}";
-@source "../../../libs/*-harness-ts/src/**/*.tsx";
-@source "../../../pkgs/*-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../../pkgs/ui-root-harness-ts/storybook/**/*.{ts,tsx,html}";
+@source "../../battleship-board-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../chess-board-root-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../collab-ui-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../game-board-ui-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../game-coach-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../game-sensory-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../game-ui-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../hearts-board-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../quoridor-board-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../sokoban-board-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../space-ui-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-catalog-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-devtools-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-records-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-recovery-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-root-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-semantic-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../ui-shell-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../design-system-client-ts/tests/example-host.tsx";
 
 @source not "../../../**/*.generated.ts";
 @source not "../../../**/*.test.*";

@@ -9,13 +9,12 @@ import {
   passDirection,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { t } from '@lingui/core/macro';
+import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import {
-  CardTable,
-  type CardTableAction,
-  type CardTablePass,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import { useGameTableSeat } from '@pkgs/game-ui-client-ts/game-table-seat';
-import { createHeartsInput } from '@pkgs/hearts-board-client-ts/input';
+  type DealAction,
+  HeartsDeal,
+  type Passing,
+} from '@pkgs/hearts-board-client-ts/deal';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
@@ -46,7 +45,7 @@ import {
 function useSeatPlayers():
   | { content: (side: GameSide) => JSX.Element; nameOf: GamePlayerName }
   | undefined {
-  const lend = useGameTableSeat();
+  const lend = useParticipant();
   if (lend === undefined) return undefined;
   const players = new Map(
     GAME_SIDES.map((side) => [side, lend(side)] as const)
@@ -69,7 +68,7 @@ function passShown(
   props: GameBoardProps,
   chosen: readonly Card[],
   recipient: string | null
-): CardTablePass | undefined {
+): Passing | undefined {
   if (props.hand === null) return undefined;
   const cards =
     props.commitment === null ? chosen : (parseCards(props.commitment) ?? []);
@@ -79,7 +78,6 @@ function passShown(
       props.commitment !== null,
       recipient
     ),
-    size: 3,
     cards: cards.map((card) => tableCard(card)),
   };
 }
@@ -88,7 +86,7 @@ function passControl(
   props: GameBoardProps,
   pass: PassState,
   onSend: () => void
-): CardTableAction | undefined {
+): DealAction | undefined {
   const open = props.interactive || pass.sending;
   if (
     !isPassing(props.position) ||
@@ -138,7 +136,7 @@ function passButton(
   props: GameBoardProps,
   pass: PassState,
   onActivate: () => void
-): CardTableAction {
+): DealAction {
   const { chosen, sending } = pass;
   return {
     label: sending
@@ -176,7 +174,7 @@ function playAction(
   props: GameBoardProps,
   picked: Card | null,
   onPlay: () => void
-): CardTableAction | undefined {
+): DealAction | undefined {
   if (
     decodeHearts(props.position)?.phase !== 'play' ||
     props.hand === null ||
@@ -344,27 +342,24 @@ function useTable(props: GameBoardProps) {
  */
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
-  const input = createHeartsInput();
   const { review, view, nameOf, players } = table;
   return (
-    <CardTable
-      hearts={{
-        input,
-        remove: (name: string) => t`Remove ${name} from pass`,
-        confirm: review.reviewing() ? undefined : table.confirmAction(),
-        pile: review.pile(),
-      }}
+    <HeartsDeal
+      revision={props.position}
+      removeLabel={(name) => t`Remove ${name} from pass`}
+      confirm={review.reviewing() ? undefined : table.confirmAction()}
+      history={review.pile()}
       label={t`Hearts table`}
-      tableSummary={t`Players and scores`}
+      scoresLabel={t`Players and scores`}
       testId={props.testId}
       seats={table.seats()}
-      center={
+      announcement={
         review.reviewing()
           ? t`Reviewing a completed trick`
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
-      centerSpokenOnly={!table.awaitingHand()}
-      trick={review.trickVisible()}
+      awaitingHand={table.awaitingHand()}
+      playingTricks={review.trickVisible()}
       pass={
         isPassing(props.position)
           ? passShown(props, table.chosen(), recipientOf(props, players))
@@ -380,10 +375,8 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       handWaiting={
         review.reviewing() ? undefined : heartsWaiting(props, nameOf)
       }
-      cardTestId={(id) => `${props.testId}-card-${id}`}
       onCard={review.reviewing() ? review.inspect : table.choose}
       action={table.action()}
-      dataSet={{ position: props.position }}
     />
   );
 }

@@ -1,5 +1,4 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -103,7 +102,7 @@ const VIEW_ONLY = {
   canInspect: false,
   canControl: false,
   controlDenial: {
-    icon: KeyRoundIcon,
+    subject: 'permission' as const,
     title: 'Not available',
     dataSet: {
       testid: 'synthetic-population-control-denied',
@@ -174,7 +173,7 @@ export const Denied: Story = {
     page: undefined,
     overview: undefined,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission' as const,
       title: 'Not available',
       dataSet: { testid: 'synthetic-population-denied', reason: 'not_granted' },
     },

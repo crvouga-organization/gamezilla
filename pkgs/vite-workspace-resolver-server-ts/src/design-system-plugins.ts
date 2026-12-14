@@ -1,40 +1,79 @@
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
-import { DISPLAY_FONT_PRELOAD_PATTERN } from '@pkgs/ui-root-shared-ts/colors-types';
+// @io-wall-ok filesystem
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
-  documentThemeBootScript,
-  withDocumentPalette,
-} from '@pkgs/ui-root-shared-ts/document-palette';
-import type { PluginOption } from 'vite';
+  compileOpening,
+  type OpeningSubject,
+} from '@pkgs/ui-root-shared-ts/document-build';
+import type { Plugin, PluginOption } from 'vite';
 import { inlineDocumentFragments } from './inline-document-fragments.ts';
 import { preloadFont } from './preload-font.ts';
 
-export type DesignSystemViteOptions = {
-  readonly documentFragments: Readonly<Record<string, string>>;
-  readonly preloadDisplayFont?: boolean | undefined;
-};
+export { compileDesignSystem } from '@pkgs/tailwind-shared-ts/compiler';
 
 export type DesignSystemViteSetup = {
+  readonly warmup: readonly string[];
   readonly plugins: readonly PluginOption[];
   readonly define: Readonly<Record<string, string>>;
 };
 
-export function designSystemViteSetup(
-  options: DesignSystemViteOptions
-): DesignSystemViteSetup {
-  const plugins: PluginOption[] = [
-    inlineDocumentFragments(options.documentFragments, withDocumentPalette, {
-      bootScript: documentThemeBootScript(),
-    }),
-  ];
-  if (options.preloadDisplayFont === true) {
-    plugins.push(preloadFont(DISPLAY_FONT_PRELOAD_PATTERN));
-  }
+function recoveryDocument(path: string, fileName: string): Plugin {
   return {
-    plugins,
-    define: {
-      'import.meta.env.APP_CANVAS_COLOR': JSON.stringify(
-        COLOR_PALETTE.background
-      ),
+    name: 'standalone-recovery',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split('?')[0] !== '/' + fileName) return next();
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(readFileSync(path));
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName, source: readFileSync(path) });
     },
   };
+}
+
+export function openingDocument(repoRoot: string, subject: OpeningSubject) {
+  const policy = compileOpening(subject);
+  const paths = Object.fromEntries(
+    Object.entries(policy.fragments).map(([key, path]) => [
+      key,
+      resolve(repoRoot, path),
+    ])
+  );
+  const fragments = inlineDocumentFragments(paths, policy.inlineStyles);
+  const template = (entry: string) => {
+    const source = readFileSync(resolve(repoRoot, policy.template), 'utf8');
+    return policy.format(source.replace('%ENTRY_SCRIPT%', () => entry.trim()));
+  };
+  const render = (entry: string) =>
+    fragments.transformIndexHtml.handler(template(entry));
+  return { template, render, policy };
+}
+
+export function designSystemViteSetup(options: {
+  readonly repoRoot: string;
+  readonly subject: OpeningSubject;
+}): DesignSystemViteSetup {
+  const { render, policy } = openingDocument(options.repoRoot, options.subject);
+  const plugins: PluginOption[] = [
+    {
+      name: 'semantic-opening',
+      config(_, { command }) {
+        if (command === 'build' && policy.scopedName)
+          return {
+            css: { modules: { generateScopedName: policy.scopedName } },
+          };
+        return {};
+      },
+      transformIndexHtml: { order: 'pre', handler: render },
+    },
+  ];
+  if (policy.preload) plugins.push(preloadFont(policy.preload));
+  const recovery = policy.recovery;
+  if (recovery)
+    plugins.push(
+      recoveryDocument(resolve(options.repoRoot, recovery.path), recovery.file)
+    );
+  return { plugins, define: policy.define, warmup: policy.warmup };
 }

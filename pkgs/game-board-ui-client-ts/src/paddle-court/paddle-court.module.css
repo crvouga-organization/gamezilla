@@ -194,8 +194,8 @@
 }
 .status {
   position: absolute;
-  inset: 24% 10%;
-  margin: auto;
+  inset: 50% 10% auto;
+  translate: 0 -50%;
   height: fit-content;
   display: flex;
   align-items: center;
@@ -265,6 +265,7 @@
 }
 .serve + .status {
   inset: var(--ui-space-1) 6% auto;
+  translate: none;
   padding: var(--ui-space-1);
   font-size: var(--ui-font-size-sm);
   white-space: normal;

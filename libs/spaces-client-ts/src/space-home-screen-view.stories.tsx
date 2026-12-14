@@ -1,12 +1,11 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ReturnToGame } from '@pkgs/game-ui-client-ts/return-to-game';
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/fixtures/space-story-globals';
+import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
+import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
 import {
   type SpaceStoryViewpoint,
   spaceStoryViewpointOf,
-} from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
-import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/space-types';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
 import type { ComponentProps } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -57,8 +56,25 @@ const FULL_ROOM: readonly SpaceShellPerson[] = [
 function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
   const viewpoint = spaceStoryViewpointOf(globals);
   return (
-    <StorySpaceViewpoint {...frame} viewpoint={viewpoint}>
-      <SpaceHomeScreenView {...args} can={viewpoint.can} />
+    <StorySpaceViewpoint
+      status={frame.status}
+      title={frame.title}
+      activity={frame.activity}
+      people={frame.people}
+      hostOffline={frame.hostOffline}
+      controllerAbsent={frame.controllerAbsent}
+      spaceName={frame.spaceName}
+      onMinimize={frame.onMinimize}
+      viewpoint={viewpoint}
+    >
+      <SpaceHomeScreenView
+        games={args.games}
+        roleKnown={args.roleKnown}
+        onSelectGame={args.onSelectGame}
+        recentActionKeys={args.recentActionKeys}
+        onSelectAction={args.onSelectAction}
+        can={viewpoint.can}
+      />
     </StorySpaceViewpoint>
   );
 }
@@ -72,21 +88,7 @@ function homeHeading(viewpoint: SpaceStoryViewpoint): RegExp {
 
 function ReturnToGameOffer() {
   return (
-    <StackVertical
-      width="full"
-      maxWidth="prose"
-      self="center"
-      paddingX="lg"
-      paddingTop="sm"
-    >
-      <ReturnToGame
-        title="Your game is under way"
-        action="Return to your game"
-        placement="inline"
-        kind="custom"
-        onReturn={fn()}
-      />
-    </StackVertical>
+    <ResumeGame scope="space" required={false} kind="custom" onReturn={fn()} />
   );
 }
 
@@ -223,7 +225,7 @@ export const WithActivity: Story = {
       activity: {
         id: 'joined-jordan',
         text: 'jordan_plays joined',
-        tone: 'arrival',
+        event: 'arrived',
       },
     }),
 };

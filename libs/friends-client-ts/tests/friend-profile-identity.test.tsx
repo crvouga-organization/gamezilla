@@ -4,7 +4,8 @@ import { ModerationProvider } from '@libs/moderation-client-ts/moderation-contex
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -13,7 +14,7 @@ test('the primary profile identity exposes the complete valid 32-character usern
   // regression: friend-profile-valid-username-clipped
   const username = 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww';
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <ModerationProvider rules={shippedModerationRules()}>
         <FriendProfileHeader
           profile={{
@@ -23,7 +24,7 @@ test('the primary profile identity exposes the complete valid 32-character usern
           }}
         />
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
   const identity = screen.getByRole('heading', {
     level: 2,

@@ -8,6 +8,7 @@ export type SummaryMetric = {
   readonly value: JSX.Element;
   readonly detail?: JSX.Element;
   readonly testId?: string | undefined;
+  readonly valueTestId?: string | undefined;
 };
 export type MetricStripProps = {
   readonly metrics: readonly SummaryMetric[];
@@ -41,7 +42,9 @@ export function MetricStrip(props: MetricStripProps): JSX.Element {
             data-testid={metric.testId}
           >
             <dt class="text textCaption line-clamp-2">{metric.label}</dt>
-            <dd class="text textStat m-0">{metric.value}</dd>
+            <dd class="text textStat m-0" data-testid={metric.valueTestId}>
+              {metric.value}
+            </dd>
             <dd class="text textFootnote m-0">{metric.detail}</dd>
           </div>
         )}

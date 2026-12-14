@@ -1,11 +1,11 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import type { ScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-types';
+import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
-import type { SpaceCardQuickActions } from './space-card-view';
 import { LobbyRefusedChangeNotice } from './space-refused-change-notice';
 import { openSpaceDetail } from './space-routes';
 import { SpacesScreenView } from './spaces-screen-view';
@@ -32,7 +32,7 @@ const RenameSpaceModal = deferredComponent(
   { fallback: () => null }
 );
 
-function useOpenNewSpace(): ScreenBasePrimaryAction['operation'] {
+function useOpenNewSpace(): Creation['operation'] {
   const router = useRouter();
   const startSpace = useStartSpace();
   return async () => {

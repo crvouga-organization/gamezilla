@@ -9,7 +9,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { LiveWatchScreenView } from './live-watch-screen-view';

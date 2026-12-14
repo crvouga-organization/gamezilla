@@ -14,7 +14,7 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   boardOnly,
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type {
@@ -119,7 +119,6 @@ export const SECRET_PICK_CLIENT: GameClient<typeof SECRET_PICK_SHARED> = {
   shared: SECRET_PICK_SHARED,
   title: 'Secret pick',
   caption: 'Find the hidden number first',
-  tile: 'cards',
   subtitle: () => 'Hide a number, then guess theirs.',
   presentation: {
     canFlip: false,
@@ -132,7 +131,7 @@ export const SECRET_PICK_CLIENT: GameClient<typeof SECRET_PICK_SHARED> = {
       drawOffers: true,
       players: fixedPlayers(2),
       options: [],
-      seats: lookOnlySeats((side) => ({ color: side === 'white' ? 1 : 2 })),
+      seats: standardSeats(),
       createBoard: boardOnly(Board),
       turnStatus: () => null,
       result: (_position, winner) => ({

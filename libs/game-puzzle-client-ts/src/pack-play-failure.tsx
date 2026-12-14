@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alerts, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -15,8 +15,8 @@ export function PackPlayFailureNotice(
   const { t } = useLingui();
   return (
     <Show when={props.failure}>
-      <ErrorState
-        variant="compact"
+      <Failure
+        scope="section"
         title={t`The puzzle was not started`}
         body={props.failure ?? ''}
         retry={{ onClick: () => props.onRetry() }}
@@ -28,8 +28,8 @@ export function PackPlayFailureNotice(
 
 export function PackPlayFailure(props: PackPlayFailureProps): JSX.Element {
   return (
-    <ToastStack>
+    <Alerts scope="page" lifetime="event">
       <PackPlayFailureNotice failure={props.failure} onRetry={props.onRetry} />
-    </ToastStack>
+    </Alerts>
   );
 }

@@ -3,11 +3,10 @@ import {
   ContentDifficultyChip,
 } from '@libs/puzzle-publication-client-ts/content-chips';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { PreviewCardGrid } from '@pkgs/ui-root-client-ts/preview-card-grid';
+import { Library } from '@pkgs/ui-records-client-ts/library';
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { Match, Switch } from 'solid-js';
 import {
-  ContentLibraryCard,
   type ContentLibraryProgress,
   ContentProgressLine,
 } from './content-library-card';
@@ -72,11 +71,6 @@ function packOf(
   );
 }
 
-/**
- * One list of the person's attempts, each row opening where they left it,
- * as compact rows at every width: what to continue, what is solved, or the
- * playtests of their drafts.
- */
 export function ContentAttemptSection(props: {
   list: ContentAttemptList;
   attempts: readonly ListedAttempt[];
@@ -85,35 +79,19 @@ export function ContentAttemptSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.attempts.length > 0}>
-      <PreviewCardGrid
-        layout="rows"
-        title={<ListTitle list={props.list} />}
-        footer={
-          props.list === 'finished' ? undefined : (
-            <ListFooter list={props.list} />
-          )
-        }
-      >
-        <For each={props.attempts.map((attempt) => attempt.id)}>
-          {(id) => {
-            const attempt = () =>
-              props.attempts.find((entry) => entry.id === id);
-            return (
-              <ContentLibraryCard
-                kind="puzzle"
-                title={(attempt()?.title ?? '') || t`Saved puzzle`}
-                preview={attempt()?.preview}
-                renderPreview={props.renderPreview}
-                caption={difficultyOf(attempt()?.difficulty)}
-                meta={packOf(attempt()?.pack, props.list === 'finished')}
-                onOpen={() => props.onOpenAttempt(id)}
-                testid={`content-attempt-${id}`}
-              />
-            );
-          }}
-        </For>
-      </PreviewCardGrid>
-    </Show>
+    <Library
+      purpose="attempts"
+      title={<ListTitle list={props.list} />}
+      note={
+        props.list === 'finished' ? undefined : <ListFooter list={props.list} />
+      }
+      items={props.attempts}
+      defaultTitle={t`Saved puzzle`}
+      renderPreview={props.renderPreview}
+      describe={(attempt) => difficultyOf(attempt.difficulty)}
+      progress={(attempt) => packOf(attempt.pack, props.list === 'finished')}
+      onOpen={(id) => props.onOpenAttempt(id)}
+      testId={(id) => 'content-attempt-' + id}
+    />
   );
 }

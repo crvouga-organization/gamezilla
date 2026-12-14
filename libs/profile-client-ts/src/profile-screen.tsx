@@ -2,8 +2,8 @@ import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import { AvatarRefusedChangeNotice } from './avatar-refused-change-notice';
@@ -19,7 +19,7 @@ import { useUsernameChange } from './use-username-change';
 
 function useProfileShare(userId: () => string) {
   const env = useOptionalClientEnv();
-  const toast = useToast();
+  const report = useOutcome();
   const { t } = useLingui();
   return () => {
     const id = userId();
@@ -27,8 +27,8 @@ function useProfileShare(userId: () => string) {
     const origin = env?.origin() ?? '';
     const url = `${origin}/profile/user/${id}`;
     void (env?.clipboard.writeText(url) ?? Promise.resolve()).then(
-      () => toast.success(t`Link copied`),
-      () => toast.error(t`Couldn't copy the link`)
+      () => report({ result: 'completed', message: t`Link copied` }),
+      () => report({ result: 'failed', message: t`Couldn't copy the link` })
     );
   };
 }

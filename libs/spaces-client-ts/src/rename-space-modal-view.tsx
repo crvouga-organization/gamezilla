@@ -1,9 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -25,7 +26,8 @@ export function RenameSpaceModalView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.visible}
       onClose={() => props.onClose()}
       title={<Trans>Rename space</Trans>}
@@ -35,24 +37,24 @@ export function RenameSpaceModalView(
       loadingLabel={<Trans>Saving…</Trans>}
       successTitle={<Trans>Space renamed</Trans>}
       errorTitle={<Trans>Couldn't rename space</Trans>}
-      stackId="rename-space"
+      taskId="rename-space"
       submitDataSet={{ testid: Handles.spaceRenameConfirm }}
       cancelDataSet={{ testid: Handles.spaceRenameCancel }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
     >
-      <StackVertical gap="sm">
-        <TextInput
+      <Section purpose="rename">
+        <Field
+          meaning="proper-name"
           label={<Trans>Space name</Trans>}
           value={props.value}
-          onChangeText={(next) => props.onChangeValue(next)}
+          onEdit={(next) => props.onChangeValue(next)}
           invalid={props.refused}
           placeholder={t`Give your space a name`}
-          autofocus
-          autocapitalize="words"
+          initial
           dataSet={{ testid: Handles.spaceRenameInput }}
         />
         <Show when={!props.refused}>
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             <Show
               when={props.value.trim() === ''}
               fallback={
@@ -61,19 +63,19 @@ export function RenameSpaceModalView(
             >
               <Trans>Leave it empty to name the space after its host.</Trans>
             </Show>
-          </P>
+          </Narrative>
         </Show>
         <Show when={props.refused}>
-          <P
-            variant="caption"
-            tone="destructive"
-            role="alert"
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
             testId={Handles.spaceRenameNotAllowed}
           >
             <Trans>That name isn't allowed. Try a different one.</Trans>
-          </P>
+          </Narrative>
         </Show>
-      </StackVertical>
-    </MutationModal>
+      </Section>
+    </Change>
   );
 }

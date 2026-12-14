@@ -1,6 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { PuzzlePackStageScreenView } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { StageProviders } from './puzzle-stage-providers';
 
@@ -12,7 +13,7 @@ function view(
   onReturnToLibrary = () => undefined
 ) {
   return renderWithI18n(() => (
-    <StageProviders width={390}>
+    <StageProviders viewport={{ width: 390, height: 844 }}>
       <PuzzlePackStageScreenView
         status="ready"
         place={{ screen: place }}
@@ -33,9 +34,11 @@ function view(
         packComplete={packComplete}
         rulesChanged={false}
         unopenable={false}
-        player={<span>board</span>}
-        controls={<span data-testid="controls">Undo Redo Restart</span>}
-        wayOn={<span data-testid="next">Next puzzle: Lift</span>}
+        player={<Observation>board</Observation>}
+        controls={
+          <Observation testId="controls">Undo Redo Restart</Observation>
+        }
+        wayOn={<Observation testId="next">Next puzzle: Lift</Observation>}
         onRetryChange={() => undefined}
         onReturnToLibrary={onReturnToLibrary}
       />

@@ -1,4 +1,4 @@
-import { Text, type TextProps } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { AccountDeviceView } from './account-device-view';
@@ -6,8 +6,7 @@ import { formatDeviceListTitle } from './device-parsers';
 
 export type AccountDeviceListTitleTextProps = {
   readonly device: AccountDeviceView;
-  /** Clamp to this many lines; the surrounding row or heading sets the type. */
-  readonly lines?: TextProps['lines'];
+  readonly context?: 'directory' | 'detail';
 };
 
 /** Primary label for a device row — name → model → "Device <id…>" fallback. */
@@ -23,8 +22,8 @@ export function AccountDeviceListTitleText(
     })
   );
   return (
-    <Text variant="inherit" lines={props.lines}>
+    <Phrase purpose={props.context === 'directory' ? 'recordName' : 'citation'}>
       {label()}
-    </Text>
+    </Phrase>
   );
 }

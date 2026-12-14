@@ -8,8 +8,9 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
 
@@ -20,8 +21,12 @@ function OtherGameNotice(props: {
 }): JSX.Element {
   const opened = useGameChoicesName();
   return (
-    <Notice tone="info" onDismiss={props.onRead}>
-      <P variant="inherit" role="status" testId="game-session-other-game">
+    <Alert severity="info" onDismiss={props.onRead}>
+      <Narrative
+        purpose="citation"
+        update="event"
+        testId="game-session-other-game"
+      >
         <Show
           when={props.active}
           fallback={
@@ -49,8 +54,8 @@ function OtherGameNotice(props: {
             </Trans>
           )}
         </Show>
-      </P>
-    </Notice>
+      </Narrative>
+    </Alert>
   );
 }
 
@@ -59,8 +64,12 @@ function ElsewhereNotice(props: {
   readonly onRead: () => void;
 }): JSX.Element {
   return (
-    <Notice tone="info" onDismiss={props.onRead}>
-      <P variant="inherit" role="status" testId="game-session-elsewhere">
+    <Alert severity="info" onDismiss={props.onRead}>
+      <Narrative
+        purpose="citation"
+        update="event"
+        testId="game-session-elsewhere"
+      >
         <Show
           when={props.mode === 'vs-human'}
           fallback={
@@ -75,8 +84,8 @@ function ElsewhereNotice(props: {
             has to be finished or cancelled before a bot game can start.
           </Trans>
         </Show>
-      </P>
-    </Notice>
+      </Narrative>
+    </Alert>
   );
 }
 

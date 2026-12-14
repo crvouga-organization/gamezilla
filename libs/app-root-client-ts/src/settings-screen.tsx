@@ -6,7 +6,7 @@ import {
   requestBugReport,
 } from '@pkgs/feedback-client-ts/request-bug-report';
 import { useOptionalTts } from '@pkgs/tts-root-client-ts/solid';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useOfflinePreference } from './offline-preference';

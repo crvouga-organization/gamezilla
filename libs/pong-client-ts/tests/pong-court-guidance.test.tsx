@@ -7,7 +7,8 @@ import {
   type PongState,
 } from '@libs/pong-shared-ts/pong-state';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderOnDevice } from './render';
@@ -45,11 +46,14 @@ function mount(options: {
     options.position ?? pongPositionCodec.encode(options.state ?? start)
   );
   const view = renderOnDevice(() => (
-    <ThemeProvider fixedLayout={{ width: options.width ?? 390, height: 844 }}>
+    <TaskContext
+      scope="content"
+      viewport={{ width: options.width ?? 390, height: 844 }}
+    >
       <PongBoardView
         seats={[
-          { side: 'white', look: { color: 1 }, name: 'avery' },
-          { side: 'black', look: { color: 2 }, name: 'jordan_plays' },
+          { side: 'white', name: 'avery' },
+          { side: 'black', name: 'jordan_plays' },
         ]}
         position={position()}
         orientation="white"
@@ -70,7 +74,7 @@ function mount(options: {
           onRelease: () => undefined,
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   return { ...view, inputs, setPosition };
 }

@@ -1,15 +1,10 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
-import {
-  GameLobbyScreen,
-  GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
 import {
@@ -17,10 +12,7 @@ import {
   FrameErrorView,
   FrameStatusView,
 } from './game-frame-status-view';
-import type {
-  FramePlaceProps,
-  GameSessionScreenViewProps,
-} from './game-session-screen-view';
+import type { GameSessionScreenViewProps } from './game-session-screen-view';
 
 type Choose = (input: GameSessionInput) => Promise<void>;
 
@@ -106,7 +98,8 @@ function ConfirmModal(props: {
 }): JSX.Element {
   const cancelling = (): boolean => props.asked.operation === 'cancel';
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible
       onClose={() => props.confirm.close()}
       title={<ConfirmTitle operation={props.asked.operation} />}
@@ -128,7 +121,6 @@ function ConfirmModal(props: {
         (() => props.onChoose({ operation: props.asked.operation }))
       }
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
-      variant="destructive"
       successTitle={<Trans>Game finished</Trans>}
       submitDataSet={{
         testid:
@@ -202,9 +194,9 @@ function FramePageNoticesView(
         connection={props.connection}
         beforeGame={props.beforeGame}
       />
-      <ToastStack placement="above-actions">
+      <Alerts scope="session" lifetime="event">
         <FrameErrorView text={props.error} />
-      </ToastStack>
+      </Alerts>
     </>
   );
 }
@@ -227,11 +219,11 @@ export function FrameLobbyPage(
   }
 ): JSX.Element {
   return (
-    <GameLobbyScreen screenId={props.screenId} dock={props.dock} measure="menu">
-      <StackVertical
-        gap="lg"
-        testId="game-session-content"
+    <Preparation activity="table" id={props.screenId} next={props.dock}>
+      <Section
+        purpose="chapter"
         dataSet={{ component: 'GameSessionContent', phase: props.phase }}
+        testId="game-session-content"
       >
         <FramePageNoticesView
           connection={props.connection}
@@ -239,43 +231,8 @@ export function FrameLobbyPage(
           beforeGame={props.phase === 'none' || props.phase === 'configuring'}
         />
         {props.children}
-        <FrameStatusView status={props.status} spokenOnly />
-      </StackVertical>
-    </GameLobbyScreen>
-  );
-}
-
-export function FrameStart(
-  props: FramePlaceProps & { dock: JSX.Element; children: JSX.Element }
-): JSX.Element {
-  const bots = () => props.mode === 'vs-bot';
-  const prefix = () => (bots() ? 'play-bots' : 'play-friend');
-  return (
-    <FrameLobbyPage {...props} screenId={props.mode} dock={props.dock}>
-      <GameSetupMode />
-      <GameModeCard
-        eyebrow={
-          <>
-            <Show when={bots()} fallback={<Trans>Play with friends</Trans>}>
-              <Trans>Play against bots</Trans>
-            </Show>
-            {'\u00a0· '}
-            <Text variant="inherit" testId={prefix() + '-unrated'}>
-              <Trans>Unrated</Trans>
-            </Text>
-          </>
-        }
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: prefix() + '-mode' }}
-      />
-      {props.children}
-      <Show when={!props.canCreate}>
-        <Notice>
-          <Trans>Waiting for the host to start a game.</Trans>
-        </Notice>
-      </Show>
-      {props.otherGame}
-    </FrameLobbyPage>
+        <FrameStatusView status={props.status} context="already-reported" />
+      </Section>
+    </Preparation>
   );
 }

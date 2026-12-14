@@ -7,14 +7,16 @@
   ],
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*/index.ts",
-      "./src/*/index.tsx",
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ],
-    "./chess-board.module.css": "./src/chess-board/chess-board.module.css"
+    "./match": "./src/match.ts",
+    "./position": "./src/position.ts",
+    "./testing": "./tests/board-subject.tsx",
+    "./testing/browser": "./tests/browser.ts",
+    "./testing/evidence": "./tests/board-evidence.ts",
+    "./testing/space-preview": "./src/chess-board/space-preview.example.tsx",
+    "./testing/story": "./src/chess-board/chess-board.stories.tsx",
+    "./testing/styles": "./src/board-style-preload.ts",
+    "./testing/examples": "./tests/example-context.tsx",
+    "./testing/host": "./tests/board-host.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
@@ -22,6 +24,7 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload ./src/board-style-preload.ts tests"
   },
   "dependencies": {
+    "@pkgs/async-root-client-ts": "workspace:*",
     "@pkgs/chess-board-core-shared-ts": "workspace:*",
     "@pkgs/chess-board-root-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
@@ -38,6 +41,7 @@
     "@pkgs/turn-game-client-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
@@ -47,6 +51,7 @@
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
+    "@pkgs/tailwind-shared-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

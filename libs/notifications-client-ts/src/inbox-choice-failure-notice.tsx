@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import type { InboxChoiceFailure } from './inbox-choice-failure';
@@ -26,29 +26,29 @@ export function InboxChoiceFailureNotice(props: {
   return (
     <Switch>
       <Match when={props.failure === 'connection-missing'}>
-        <Notice
-          tone="error"
-          icon={WifiOffIcon}
+        <Alert
+          severity="error"
+          cause="offline"
           dataSet={{ testid: Handles.notificationsConnectionMissing }}
         >
           {text('connection-missing')}
-        </Notice>
+        </Alert>
       </Match>
       <Match when={props.failure === 'refused'}>
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           dataSet={{ testid: Handles.notificationsChoiceRefused }}
         >
           {text('refused')}
-        </Notice>
+        </Alert>
       </Match>
       <Match when={props.failure === 'failed'}>
-        <Notice
-          tone="error"
+        <Alert
+          severity="error"
           dataSet={{ testid: Handles.notificationsChoiceFailed }}
         >
           {text('failed')}
-        </Notice>
+        </Alert>
       </Match>
     </Switch>
   );

@@ -9,7 +9,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState } from '@pkgs/kv-root-client-ts/solid';
 import { enumKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { OnlineNowScreenView } from './online-now-screen-view';

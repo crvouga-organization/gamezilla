@@ -5,15 +5,19 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { ArrowLeftIcon } from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -39,16 +43,18 @@ function PackPreviewList(props: {
     <Show
       when={props.items.length > 0}
       fallback={
-        <EmptyState
-          icon={PuzzleArt}
+        <Empty
+          scope="page"
+          subject="puzzle"
           title={t`This pack has no puzzles yet`}
           body={t`Open Puzzles to add a published puzzle or create a new draft.`}
         />
       }
     >
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Pack preview</Trans>}
-        footer={
+        note={
           <Trans>
             People can choose any puzzle. Only published editions can be
             included when you publish this pack.
@@ -57,18 +63,17 @@ function PackPreviewList(props: {
       >
         <For each={props.items}>
           {(item, index) => (
-            <MenuRow
+            <Entry
+              behavior="open"
               dataSet={{ testid: `content-preview-puzzle-${item.id}` }}
-              leading={
-                <Text variant="label" tone="secondary" numeral>
-                  {String(index() + 1)}
-                </Text>
+              identity={
+                <Phrase purpose="sequence">{String(index() + 1)}</Phrase>
               }
               title={
                 item.title ||
                 (item.available ? t`Untitled draft` : t`Unavailable puzzle`)
               }
-              caption={
+              description={
                 item.published || !item.available
                   ? undefined
                   : t`Draft, not yet in a published pack`
@@ -78,13 +83,11 @@ function PackPreviewList(props: {
                   status={item.published ? 'published' : 'draft'}
                 />
               }
-              onClick={
-                item.available ? () => props.onSelect(item.id) : undefined
-              }
+              run={item.available ? () => props.onSelect(item.id) : undefined}
             />
           )}
         </For>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -103,7 +106,7 @@ export function ContentPackPreviewView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-pack-preview' }}>
+    <Section purpose="chapter" dataSet={{ testid: 'content-pack-preview' }}>
       <Show
         when={props.previewed}
         fallback={
@@ -112,29 +115,30 @@ export function ContentPackPreviewView(props: {
       >
         {(puzzle) => (
           <>
-            <StackVertical gap="xs">
-              <P variant="caption" tone="secondary">
+            <Section purpose="sequence">
+              <Narrative purpose="metadata">
                 {t`Puzzle ${puzzle().position} of ${props.items.length}`}
-              </P>
-              <H2 size="navigationTitle" testId="content-preview-puzzle-title">
+              </Narrative>
+              <Heading
+                purpose="selection"
+                testId="content-preview-puzzle-title"
+              >
                 {puzzle().title || t`Untitled draft`}
-              </H2>
-            </StackVertical>
+              </Heading>
+            </Section>
             {puzzle().board}
-            <Button
-              title={t`Back to the pack`}
-              intent="neutral"
-              variant="outline"
-              size="lg"
-              fullWidth
-              startIcon={<ArrowLeftIcon size="sm" />}
-              onClick={() => props.onBack()}
+            <Action
+              scope="step"
+              purpose="alternative"
+              label={t`Back to the pack`}
+              task="return"
+              run={() => props.onBack()}
               dataSet={{ testid: 'content-preview-back' }}
             />
           </>
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 

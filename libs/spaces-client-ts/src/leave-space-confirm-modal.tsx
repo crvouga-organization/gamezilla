@@ -1,9 +1,12 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { MutationModalProps } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import {
+  Change,
+  type ChangeProps,
+} from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 
 export type LeaveSpaceConfirmModalProps = {
   visible: boolean;
@@ -19,10 +22,10 @@ export type LeaveSpaceConfirmModalProps = {
 };
 
 type LeaveSpaceCopy = Pick<
-  MutationModalProps,
+  ChangeProps,
   | 'message'
   | 'submitLabel'
-  | 'variant'
+  | 'consequence'
   | 'loadingLabel'
   | 'successTitle'
   | 'successBody'
@@ -61,7 +64,7 @@ function memberLeaveCopy(): LeaveSpaceCopy {
       </Trans>
     ),
     submitLabel: <Trans>Leave space</Trans>,
-    variant: 'default',
+    consequence: 'leave',
     loadingLabel: <Trans>Leaving…</Trans>,
     successTitle: <Trans>You left the space</Trans>,
     successBody: (
@@ -80,7 +83,7 @@ function hostEndCopy(): LeaveSpaceCopy {
       </Trans>
     ),
     submitLabel: <Trans>Stop space</Trans>,
-    variant: 'destructive',
+    consequence: 'end-session',
     loadingLabel: <Trans>Stopping space…</Trans>,
     successTitle: <Trans>Space stopped</Trans>,
     successBody: <Trans>Everyone in it is back in Spaces.</Trans>,
@@ -107,24 +110,24 @@ export function LeaveSpaceConfirmModal(
     props.onSuccess?.();
   };
   const asHost = () => confirmedAsHost() ?? props.asHost ?? false;
-  const copy = (): LeaveSpaceCopy =>
-    asHost() ? hostEndCopy() : memberLeaveCopy();
+  const copy = createMemo(
+    (): LeaveSpaceCopy => (asHost() ? hostEndCopy() : memberLeaveCopy())
+  );
   return (
-    <MutationModal
+    <Change
+      consequence={copy().consequence}
       visible={props.visible}
       onClose={props.onClose}
       title={<LeaveSpaceTitle asHost={asHost()} spaceName={props.spaceName} />}
       message={copy().message}
       submitLabel={copy().submitLabel}
-      variant={copy().variant}
       operation={operation}
       onSuccess={onSuccess}
-      successCue="space-left"
       loadingLabel={copy().loadingLabel}
       successTitle={copy().successTitle}
       successBody={copy().successBody}
       errorTitle={copy().errorTitle}
-      stackId="leave-space-confirm"
+      taskId="leave-space-confirm"
       submitDataSet={{ testid: Handles.spaceLeaveConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
     />

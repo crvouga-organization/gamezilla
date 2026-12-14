@@ -1,20 +1,20 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import { useSetAppFrameHeader } from '@pkgs/ui-root-client-ts/app-frame-chrome';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-
+import { ClosedSpace } from '@pkgs/space-ui-client-ts/visit';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Recovery } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
   type SpaceActivityDay,
   SpaceActivityTimeline,
 } from './space-activity-sheet-view';
-import { SpaceRecoveryState } from './space-recovery-state';
 
 export type SpaceStoppedScreenViewProps = {
   readonly title: string;
@@ -34,18 +34,18 @@ function StoppedNotice(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <SpaceRecoveryState
-      icon={GamesArt}
+    <Recovery
+      cause="stopped"
       title={t`This space has stopped`}
       body={props.body}
     >
-      <Button
-        title={<Trans>Back to Spaces</Trans>}
-        flex={1}
-        onClick={() => props.onBackToSpaces()}
+      <Action
+        scope="choice"
+        label={<Trans>Back to Spaces</Trans>}
+        run={() => props.onBackToSpaces()}
         dataSet={{ testid: Handles.spaceStoppedBack }}
       />
-    </SpaceRecoveryState>
+    </Recovery>
   );
 }
 
@@ -59,26 +59,22 @@ function StoppedHistory(props: {
     <>
       <Show when={props.lastGame}>
         {(game) => (
-          <P
-            tone="secondary"
-            align="center"
-            testId={Handles.spaceStoppedLastGame}
-          >
+          <Narrative purpose="overview" testId={Handles.spaceStoppedLastGame}>
             <Trans>It stopped while on {game()}</Trans>
-          </P>
+          </Narrative>
         )}
       </Show>
       <Show when={props.days.length > 0}>
-        <StackVertical gap="sm">
-          <H2 size="subtitle">
+        <Section purpose="collection">
+          <Heading purpose="section">
             <Trans>Activity</Trans>
-          </H2>
+          </Heading>
           <SpaceActivityTimeline
             days={props.days}
             earlier={props.earlier}
             onShowEarlier={props.onShowEarlier}
           />
-        </StackVertical>
+        </Section>
       </Show>
     </>
   );
@@ -95,7 +91,7 @@ export function SpaceStoppedScreenView(
   props: SpaceStoppedScreenViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  useSetAppFrameHeader(false);
+  useActivityNavigation();
   const body = (): string => {
     const label = props.title;
     const username = props.hostName;
@@ -105,13 +101,14 @@ export function SpaceStoppedScreenView(
   const lastGame = (): string | null => props.lastGame ?? null;
   const hasHistory = (): boolean => days().length > 0 || lastGame() !== null;
   return (
-    <SpaceShell
-      spaceName={props.title}
-      onBack={() => props.onBackToSpaces()}
-      backLabel={t`Back to Spaces`}
-      nameAs="context"
-      testIds={{ back: Handles.spaceBackToSpaces, name: Handles.spaceName }}
-      dataSet={{ testid: Handles.spaceStopped, screen: 'space-stopped' }}
+    <ClosedSpace
+      name={props.title}
+      leave={() => props.onBackToSpaces()}
+      references={{
+        back: Handles.spaceBackToSpaces,
+        name: Handles.spaceName,
+        stopped: Handles.spaceStopped,
+      }}
     >
       <Show
         when={hasHistory()}
@@ -122,7 +119,7 @@ export function SpaceStoppedScreenView(
           />
         }
       >
-        <StackVertical gap="lg" paddingX="lg" paddingY="lg">
+        <Section purpose="archive">
           <StoppedNotice
             body={body()}
             onBackToSpaces={() => props.onBackToSpaces()}
@@ -133,8 +130,8 @@ export function SpaceStoppedScreenView(
             earlier={props.earlier ?? 0}
             onShowEarlier={() => props.onShowEarlier?.()}
           />
-        </StackVertical>
+        </Section>
       </Show>
-    </SpaceShell>
+    </ClosedSpace>
   );
 }

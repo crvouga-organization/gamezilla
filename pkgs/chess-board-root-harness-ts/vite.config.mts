@@ -1,9 +1,9 @@
 import { resolve } from 'node:path';
 import { getConfig } from '@lingui/conf';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
+import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
-import { workspaceExportsResolver } from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import solid from '@solidjs/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 const repoRoot = resolve(import.meta.dirname, '../..');
@@ -12,7 +12,7 @@ export default defineConfig({
   optimizeDeps: { exclude: ['@ui-sdk/core'] },
   plugins: [
     workspaceExportsResolver({ repoRoot, scopes: { '@pkgs': 'pkgs' } }),
-    tailwindcss(),
+    compileDesignSystem(),
     linguiMacro({
       descriptorFields: 'all',
       linguiConfig: getConfig({

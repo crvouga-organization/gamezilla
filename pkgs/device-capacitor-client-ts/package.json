@@ -28,7 +28,6 @@
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
     "capacitor-secure-storage-plugin": "0.15.0"
   },
   "devDependencies": {

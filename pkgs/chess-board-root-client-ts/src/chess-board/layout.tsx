@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from './layout.module.css';
@@ -14,7 +14,7 @@ export function ChessBoardLayout(props: {
     <Show
       when={props.fitSquare}
       fallback={
-        <StackVertical gap="xs">
+        <Section purpose="sequence">
           <Show when={props.guidancePlacement !== 'after'}>
             {props.guidance}
           </Show>
@@ -22,11 +22,11 @@ export function ChessBoardLayout(props: {
           <Show when={props.guidancePlacement === 'after'}>
             {props.guidance}
           </Show>
-        </StackVertical>
+        </Section>
       }
     >
       <div class={styles['square']} data-component="ChessBoardLayout">
-        <StackVertical gap="xs">{props.guidance}</StackVertical>
+        <Section purpose="sequence">{props.guidance}</Section>
         <div class={styles['available']}>
           <div class={styles['fitted']}>{props.children}</div>
         </div>

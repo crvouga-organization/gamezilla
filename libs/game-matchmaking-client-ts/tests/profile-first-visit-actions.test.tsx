@@ -15,11 +15,9 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -38,36 +36,30 @@ test('a first visit keeps profile actions above the match record and adds no act
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={PHONE}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <TestViewportProvider value={PHONE}>
-              <ModerationProvider rules={shippedModerationRules()}>
-                <ProfileScreenView
-                  status="ready"
-                  identity={{
-                    ...STORY_IDENTITY,
-                    username: markWritten('username', 'crvouga'),
-                  }}
-                  standInName={null}
-                  usernameChange={null}
-                  friendsStats={<StoryFriendsStats count={0} />}
-                  friendsCount={<StoryFriendsCount count={0} />}
-                  friendsActions={<StoryFriendsActions />}
-                  friendsPlaying={<StoryFriendsPlaying />}
-                  matchActivity={<EmptyMatchActivity />}
-                  leaderboard={<EmptyMatchLeaderboard />}
-                  onChangeAvatar={() => undefined}
-                  onEditProfile={() => undefined}
-                  onOpenSettings={() => undefined}
-                  onChooseUsername={() => undefined}
-                  onRetry={() => undefined}
-                />
-              </ModerationProvider>
-            </TestViewportProvider>
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={PHONE} destination={router} collection={PHONE}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <ProfileScreenView
+            status="ready"
+            identity={{
+              ...STORY_IDENTITY,
+              username: markWritten('username', 'crvouga'),
+            }}
+            standInName={null}
+            usernameChange={null}
+            friendsStats={<StoryFriendsStats count={0} />}
+            friendsCount={<StoryFriendsCount count={0} />}
+            friendsActions={<StoryFriendsActions />}
+            friendsPlaying={<StoryFriendsPlaying />}
+            matchActivity={<EmptyMatchActivity />}
+            leaderboard={<EmptyMatchLeaderboard />}
+            onChangeAvatar={() => undefined}
+            onEditProfile={() => undefined}
+            onOpenSettings={() => undefined}
+            onChooseUsername={() => undefined}
+            onRetry={() => undefined}
+          />
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const edit = screen.getByRole('button', { name: 'Edit profile' });

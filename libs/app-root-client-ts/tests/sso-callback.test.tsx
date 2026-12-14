@@ -6,9 +6,9 @@ import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { SIGN_IN_PENDING_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { hrefToPath } from '@pkgs/ui-root-shared-ts/href';
+
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { hrefToPath, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 import { authClientPortDouble } from './auth-client-port-double';
 import { clientEnvDouble } from './client-env-double';
 import { renderChrome } from './render-chrome';
@@ -49,9 +49,9 @@ test.each(['success', 'failure'] as const)(
       <ClientEnvProvider env={env} syncEnginePool={pool}>
         <I18nProvider i18n={i18n}>
           <AuthClientProvider port={port}>
-            <StaticAppRouterProvider router={router}>
+            <TaskSession scope="content" destination={router}>
               <SsoCallbackRoute />
-            </StaticAppRouterProvider>
+            </TaskSession>
           </AuthClientProvider>
         </I18nProvider>
       </ClientEnvProvider>

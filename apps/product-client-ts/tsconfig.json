@@ -159,12 +159,6 @@
       "@pkgs/a11y-shared-ts/*": ["../../pkgs/a11y-shared-ts/src/*"],
       "@pkgs/alloy-server-ts/*": ["../../pkgs/alloy-server-ts/src/*"],
       "@pkgs/alloy-shared-ts/*": ["../../pkgs/alloy-shared-ts/src/*"],
-      "@pkgs/assert-crash-browser-client-ts/*": [
-        "../../pkgs/assert-crash-browser-client-ts/src/*"
-      ],
-      "@pkgs/assert-crash-browser-shared-ts/*": [
-        "../../pkgs/assert-crash-browser-shared-ts/src/*"
-      ],
       "@pkgs/assert-root-shared-ts/*": [
         "../../pkgs/assert-root-shared-ts/src/*"
       ],
@@ -212,17 +206,11 @@
       "@pkgs/bun-test-solid-client-ts/*": [
         "../../pkgs/bun-test-solid-client-ts/src/*"
       ],
-      "@pkgs/chess-board-root-client-ts/*": [
-        "../../pkgs/chess-board-root-client-ts/src/*"
-      ],
       "@pkgs/chess-board-core-shared-ts/*": [
         "../../pkgs/chess-board-core-shared-ts/src/*"
       ],
       "@pkgs/chess-board-root-harness-ts/*": [
         "../../pkgs/chess-board-root-harness-ts/src/*"
-      ],
-      "@pkgs/chess-board-root-shared-ts/*": [
-        "../../pkgs/chess-board-root-shared-ts/src/*"
       ],
       "@pkgs/chess-coach-shared-ts/*": [
         "../../pkgs/chess-coach-shared-ts/src/*"
@@ -235,8 +223,6 @@
       "@pkgs/collab-root-shared-ts/*": [
         "../../pkgs/collab-root-shared-ts/src/*"
       ],
-      "@pkgs/collab-ui-client-ts/*": ["../../pkgs/collab-ui-client-ts/src/*"],
-      "@pkgs/colors-shared-ts/*": ["../../pkgs/colors-shared-ts/src/*"],
       "@pkgs/conformance-server-ts/*": [
         "../../pkgs/conformance-server-ts/src/*"
       ],
@@ -499,7 +485,6 @@
       "@pkgs/sync-engine-shared-ts/*": [
         "../../pkgs/sync-engine-shared-ts/src/*"
       ],
-      "@pkgs/tailwind-shared-ts/*": ["../../pkgs/tailwind-shared-ts/src/*"],
       "@pkgs/ts-reset-shared-ts/*": ["../../pkgs/ts-reset-shared-ts/src/*"],
       "@pkgs/tts-root-client-ts/*": ["../../pkgs/tts-root-client-ts/src/*"],
       "@pkgs/tts-elevenlabs-server-ts/*": [
@@ -510,35 +495,9 @@
       ],
       "@pkgs/tts-root-server-ts/*": ["../../pkgs/tts-root-server-ts/src/*"],
       "@pkgs/tts-root-shared-ts/*": ["../../pkgs/tts-root-shared-ts/src/*"],
-      "@pkgs/game-coach-client-ts/fixtures/*": [
-        "../../pkgs/game-coach-client-ts/storybook/fixtures/*"
-      ],
-      "@pkgs/game-coach-client-ts/*": ["../../pkgs/game-coach-client-ts/src/*"],
-      "@pkgs/game-ui-client-ts/fixtures/*": [
-        "../../pkgs/game-ui-client-ts/storybook/fixtures/*"
-      ],
-      "@pkgs/game-board-ui-client-ts/*": [
-        "../../pkgs/game-board-ui-client-ts/src/*"
-      ],
-      "@pkgs/space-ui-client-ts/*": ["../../pkgs/space-ui-client-ts/src/*"],
-      "@pkgs/game-board-ui-client-ts/fixtures/*": [
-        "../../pkgs/game-board-ui-client-ts/storybook/fixtures/*"
-      ],
-      "@pkgs/space-ui-client-ts/fixtures/*": [
-        "../../pkgs/space-ui-client-ts/storybook/fixtures/*"
-      ],
-      "@pkgs/game-ui-client-ts/*": ["../../pkgs/game-ui-client-ts/src/*"],
-      "@pkgs/ui-root-client-ts/fixtures/*": [
-        "../../pkgs/ui-root-client-ts/storybook/fixtures/*"
-      ],
-      "@pkgs/ui-root-client-ts/*": ["../../pkgs/ui-root-client-ts/src/*"],
-      "@pkgs/ui-devtools-client-ts/*": [
-        "../../pkgs/ui-devtools-client-ts/src/*"
-      ],
       "@pkgs/ui-devtools-shared-ts/*": [
         "../../pkgs/ui-devtools-shared-ts/src/*"
       ],
-      "@pkgs/ui-root-shared-ts/*": ["../../pkgs/ui-root-shared-ts/src/*"],
       "@pkgs/ui-testing-bun-webview-server-ts/*": [
         "../../pkgs/ui-testing-bun-webview-server-ts/src/*"
       ],
@@ -564,12 +523,6 @@
       ],
       "@pkgs/object-store-opfs-client-ts/*": [
         "../../pkgs/object-store-opfs-client-ts/src/*"
-      ],
-      "@pkgs/design-system-client-ts/*": [
-        "../../pkgs/design-system-client-ts/src/*"
-      ],
-      "@pkgs/game-sensory-client-ts/*": [
-        "../../pkgs/game-sensory-client-ts/src/*"
       ]
     }
   }

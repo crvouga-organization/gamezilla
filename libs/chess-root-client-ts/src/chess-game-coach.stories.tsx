@@ -16,7 +16,19 @@ const meta: Meta<Args> = {
   id: 'screens-games-chess-coach',
   title: 'Screens/Space/Coach/Playing a bot',
   component: ChessGameBoard,
-  render: (args) => <ChessCoachedGameStory {...args} />,
+  render: (args) => (
+    <ChessCoachedGameStory
+      message={args.message}
+      contextKey={args.contextKey}
+      mood={args.mood}
+      hushed={args.hushed}
+      move={args.move}
+      thinking={args.thinking}
+      canHint={args.canHint}
+      onHint={args.onHint}
+      suggested={args.suggested}
+    />
+  ),
   tags: ['autodocs', 'viewport-native-height'],
   decorators: [withChessBoardContext, withChessPreferences({})],
   parameters: { appRouter: true },
@@ -124,6 +136,8 @@ export const HintMove: Story = {
  * `everyMs` plays it out.
  */
 export const WholeGame: StoryObj<typeof ChessLiveCoachStory> = {
-  render: (args) => <ChessLiveCoachStory {...args} />,
+  render: (args) => (
+    <ChessLiveCoachStory from={args.from} everyMs={args.everyMs} />
+  ),
   args: { from: 0, everyMs: 4000 },
 };

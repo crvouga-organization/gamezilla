@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { PublicationSteps } from '@libs/puzzle-publication-client-ts/content-publication-steps';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
@@ -81,7 +82,7 @@ test('a publish denial is said under the Publish step, not as its name', () => {
   mount(() =>
     publication({
       publishDenial: {
-        icon: () => null,
+        subject: 'permission',
         title: 'Publishing needs a verified account',
         dataSet: { testid: 'permission-denial' },
       },
@@ -180,10 +181,10 @@ test('the leading playtest stays the same button while the steps update', () => 
       onFix={() => undefined}
       playtest={(lead) => {
         if (lead) drawn += 1;
-        return <button type="button" data-testid={`playtest-${lead}`} />;
+        return <SampleAction testId={`playtest-${lead}`} />;
       }}
-      validate={() => <button type="button" />}
-      publish={() => <button type="button" />}
+      validate={() => <SampleAction />}
+      publish={() => <SampleAction />}
     />
   ));
   const button = screen.getByTestId('playtest-true');

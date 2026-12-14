@@ -13,7 +13,6 @@ import type {
   GameQuickActionKind,
 } from '@libs/spaces-shared-ts/game';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { assertGameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { gameFamily, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -61,7 +60,6 @@ export type GameClient<G extends AnyGameRegistration = AnyGameRegistration> =
 type GameClientParts = {
   readonly title: string;
   readonly caption: string;
-  readonly tile: GameTileMotif;
   readonly subtitle: () => JSX.Element;
   readonly loadBoardAssets?: () => Promise<unknown>;
   readonly lesson?: GameLesson;
@@ -98,7 +96,6 @@ class DefinedGameClient implements GameClientDefinition {
   readonly caption: string;
   readonly players: number;
   readonly bots: boolean;
-  readonly motif: GameTileMotif;
   readonly actions: readonly GameClientAction[];
   declare readonly family?: string;
   declare readonly mode?: GameClientMode;
@@ -115,7 +112,6 @@ class DefinedGameClient implements GameClientDefinition {
     this.lesson = game.lesson;
     this.title = game.title;
     this.caption = game.caption;
-    this.motif = game.tile;
     this.actions = buildGameClientActions(game);
     this.bots =
       'capabilities' in game.shared &&

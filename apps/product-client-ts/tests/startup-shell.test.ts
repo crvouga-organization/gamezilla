@@ -1,29 +1,17 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { withDocumentPalette } from '@pkgs/ui-root-shared-ts/document-palette';
-import { startupShellIssues } from '@pkgs/ui-root-shared-ts/startup-shell-check';
-import { inlineDocumentFragments } from '@pkgs/vite-workspace-resolver-server-ts/inline-document-fragments';
+import { startupShellIssues } from '@pkgs/ui-root-shared-ts/testing';
+import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
-const opening = inlineDocumentFragments(
-  {
-    'browser-opening.html': join(
-      import.meta.dir,
-      '../../../libs/app-root-client-ts/src/browser-opening.html'
-    ),
-    'browser-opening.css': join(
-      import.meta.dir,
-      '../../../pkgs/ui-root-client-ts/src/browser-opening.css'
-    ),
-  },
-  withDocumentPalette
+const opening = openingDocument(
+  join(import.meta.dir, '../../..'),
+  'application'
 );
 
 // regression: startup-shell-palette-drift
 test('the opening document paints navigation in the product palette', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
-  expect(
-    startupShellIssues(opening.transformIndexHtml.handler(html), 'product')
-  ).toEqual([]);
+  expect(startupShellIssues(opening.render(html), 'product')).toEqual([]);
 });
 
 // regression: boot-opening-layout-flash
@@ -33,7 +21,7 @@ test('the opening document paints navigation in the product palette', async () =
 test('the opening document is one fixed overlay the app replaces in one frame, and keeps the app hidden until it reveals', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
   const doc = new DOMParser().parseFromString(
-    opening.transformIndexHtml.handler(html),
+    opening.render(html),
     'text/html'
   );
   const shell = doc.querySelector('[data-startup-shell]');
@@ -69,10 +57,8 @@ test('the opening document is one fixed overlay the app replaces in one frame, a
 test('the opening splash shows its activity indicator only once the startup is slow', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
   const head =
-    new DOMParser().parseFromString(
-      opening.transformIndexHtml.handler(html),
-      'text/html'
-    ).head.textContent ?? '';
+    new DOMParser().parseFromString(opening.render(html), 'text/html').head
+      .textContent ?? '';
   expect(head).toMatch(
     /\.startup-shell \.activity-socket \{[^}]*visibility: hidden;/
   );
@@ -87,7 +73,7 @@ test('the opening splash shows its activity indicator only once the startup is s
 test('the opening reserves the indicator footprint before its SVG arrives', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
   const doc = new DOMParser().parseFromString(
-    opening.transformIndexHtml.handler(html),
+    opening.render(html),
     'text/html'
   );
   const socket = /\.startup-shell \.activity-socket\s*\{([^}]+)\}/.exec(

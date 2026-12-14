@@ -5,9 +5,28 @@ import {
   SELECTION_QUIET_MS,
 } from '@pkgs/device-shared-ts/haptic-policy';
 import type { HapticKind } from '@pkgs/device-shared-ts/haptics';
-import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
+import {
+  createRecordingHaptics,
+  isRecordingHaptics,
+  noopHaptics,
+} from '@pkgs/device-shared-ts/haptics';
 
 type Trigger = { readonly kind: HapticKind; readonly at: number };
+
+test('device observations include only the haptics delivered after throttling', () => {
+  const clock = { now: () => 0 };
+  const port = createPolicedHaptics(createRecordingHaptics(), clock);
+  if (!isRecordingHaptics(port)) throw new Error('Lost device recording');
+  port.error();
+  port.error();
+  port.success();
+  expect(port.calls).toEqual(['error', 'success']);
+  port.clear();
+  expect(port.calls).toEqual([]);
+  expect(isRecordingHaptics(createPolicedHaptics(noopHaptics(), clock))).toBe(
+    false
+  );
+});
 
 function replay(triggers: readonly Trigger[]): readonly Trigger[] {
   const recording = createRecordingHaptics();

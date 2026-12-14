@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
+import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import {
   MULTIPLAYER_NOTICE_NAMESPACE,
   MULTIPLAYER_TURN_NOTICE,
@@ -7,6 +8,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import { createMultiplayerNoticesConsumer } from '@libs/game-session-server-ts/multiplayer-notices-consumer';
 import { registerMatchRoomConsumers } from '@libs/game-session-server-ts/multiplayer-room-server';
+import { createGameSessionServer } from '@libs/game-session-server-ts/sub-server';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -28,9 +30,8 @@ const stubRules: GameRules = {
 
 const GAMES = createTurnGames([{ rules: stubRules, capabilities: {} }]);
 
-test('match-room-state consumer prepares room delivery outside any SQL transaction', async () => {
-  const sent: string[] = [];
-  const rooms: RoomServicePort = {
+function testRooms(sent: string[]): RoomServicePort {
+  return {
     send: async (topic) => {
       sent.push(topic);
       return { ok: true, state: {} };
@@ -40,8 +41,21 @@ test('match-room-state consumer prepares room delivery outside any SQL transacti
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };
+}
+
+test('an elapsed deadline cannot run a second projection on the rematch request', () => {
   const registry = new OutboxConsumerRegistry();
-  registerMatchRoomConsumers(registry, rooms);
+  createGameSessionServer(testRooms([]), GAMES).registerOutbox?.(registry);
+  expect(
+    registry
+      .consumersForType(MultiplayerDeadline.type)
+      .map((consumer) => consumer.delivery)
+  ).toEqual(['background']);
+});
+
+test('match-room-state consumer prepares room delivery outside any SQL transaction', async () => {
+  const registry = new OutboxConsumerRegistry();
+  registerMatchRoomConsumers(registry, testRooms([]));
   const consumer = registry.consumersForType(MultiplayerGameChanged.type)[0];
   expect(consumer).toBeDefined();
   expect(consumer?.prepareAndBind).toBeDefined();

@@ -1,9 +1,13 @@
 import type { SyntheticPopulationDirectoryPage } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import type { Schema } from '@pkgs/ui-records-client-ts/register';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { useGameName } from './game-names';
@@ -15,24 +19,22 @@ export type DirectoryUser = SyntheticPopulationDirectoryPage['users'][number];
 
 function UserCell(props: { user: DirectoryUser }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" align="center">
-      <SyntheticUserAvatar user={props.user} size="sm" />
-      <P variant="rowTitle" wrap="break">
-        {props.user.username}
-      </P>
-    </StackHorizontal>
+    <Section purpose="heading">
+      <SyntheticUserAvatar user={props.user} purpose="candidate" />
+      <Narrative purpose="record">{props.user.username}</Narrative>
+    </Section>
   );
 }
 
 function StatusCell(props: { user: DirectoryUser }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackHorizontal gap="xs" wrap>
+    <Section purpose="tools">
       <AvailabilityBadge paused={props.user.paused} />
       <Show when={props.user.activity === 'recovering'}>
-        <Badge label={t`Recovering`} intent="warning" size="sm" />
+        <Status subject="participant" label={t`Recovering`} meaning="warning" />
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -40,66 +42,76 @@ function FavoriteGamesCell(props: { user: DirectoryUser }): JSX.Element {
   const gameName = useGameName();
   const games = () => props.user.persona?.favoriteGames ?? [];
   return (
-    <StackHorizontal gap="xs" wrap testId="synthetic-user-favorite-games">
+    <Section purpose="tools" testId="synthetic-user-favorite-games">
       <For
         each={games()}
         fallback={
-          <Text variant="caption">
+          <Phrase purpose="annotation">
             <Trans>None recorded</Trans>
-          </Text>
+          </Phrase>
         }
       >
-        {(game) => <Badge label={gameName(game)} intent="neutral" size="sm" />}
+        {(game) => (
+          <Status
+            subject="participant"
+            label={gameName(game)}
+            meaning="neutral"
+          />
+        )}
       </For>
-    </StackHorizontal>
+    </Section>
   );
 }
 
-export function useSyntheticUserColumns(): () => readonly TableColumn<DirectoryUser>[] {
+export function useSyntheticUserColumns(): () => Schema<DirectoryUser> {
   const { t } = useLingui();
   const activity = useActivityLabel();
   const skill = useSkillLabel();
   return () => [
     {
       key: 'user',
-      header: t`Synthetic User`,
-      primary: true,
-      render: (user) => <UserCell user={user} />,
+      label: t`Synthetic User`,
+      meaning: 'identity',
+      describe: (user) => <UserCell user={user} />,
     },
     {
       key: 'status',
-      header: t`Status`,
-      width: 'min',
-      render: (user) => <StatusCell user={user} />,
+      label: t`Status`,
+      meaning: 'status',
+      describe: (user) => <StatusCell user={user} />,
     },
     {
       key: 'activity',
-      header: t`Activity`,
-      render: (user) => activity(user.activity),
+      label: t`Activity`,
+      meaning: 'description',
+      describe: (user) => activity(user.activity),
     },
     {
       key: 'skill',
-      header: t`Skill level`,
-      render: (user) =>
+      label: t`Skill level`,
+      meaning: 'description',
+      describe: (user) =>
         user.persona === null
           ? t`Not recorded`
           : skill(user.persona.skillLevel),
     },
     {
       key: 'region',
-      header: t`Home region`,
-      render: (user) => user.persona?.homeRegion ?? user.region,
+      label: t`Home region`,
+      meaning: 'description',
+      describe: (user) => user.persona?.homeRegion ?? user.region,
     },
     {
       key: 'games',
-      header: t`Favorite games`,
-      render: (user) => <FavoriteGamesCell user={user} />,
+      label: t`Favorite games`,
+      meaning: 'description',
+      describe: (user) => <FavoriteGamesCell user={user} />,
     },
     {
       key: 'worker',
-      header: t`Worker`,
-      width: 'min',
-      render: (user) =>
+      label: t`Worker`,
+      meaning: 'reference',
+      describe: (user) =>
         user.worker_id === null ? t`Unassigned` : user.worker_id.slice(0, 8),
     },
   ];

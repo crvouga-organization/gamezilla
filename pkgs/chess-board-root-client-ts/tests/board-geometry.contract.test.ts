@@ -3,13 +3,13 @@ import {
   squareCenter,
   squareFromIndex,
 } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { normalizeBoardSize } from '@pkgs/chess-board-root-client-ts/chess-board-controller';
 import {
   measureBoardBox,
   squareAt,
 } from '@pkgs/chess-board-root-shared-ts/board-box';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { normalizeBoardSize } from '../src/chess-board-controller';
 
 const side = fc.double({
   min: 8,

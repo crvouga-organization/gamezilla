@@ -3,17 +3,20 @@ import type {
   NotificationFilter,
   NotificationSection,
 } from '@libs/notifications-shared-ts/notification';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import type { ScreenBaseAction } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alerts,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
-import { createMemo, Loading, Show } from 'solid-js';
+import { createMemo, Show, Loading as Suspense } from 'solid-js';
 import type { InboxChoiceFailure } from './inbox-choice-failure';
 import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
@@ -42,19 +45,23 @@ export type NotificationsScreenViewProps = {
 };
 
 function useMarkAllReadAction(
-  props: NotificationsScreenViewProps,
+  props: {
+    readonly notification: Pick<
+      NotificationsScreenViewProps,
+      'markingAllRead' | 'onMarkAllRead'
+    >;
+  },
   hasUnread: () => boolean
 ) {
   const { t } = useLingui();
-  return createMemo((): readonly ScreenBaseAction[] =>
+  return createMemo((): readonly PageAction[] =>
     hasUnread()
       ? [
           {
-            type: 'default',
+            task: 'mark-read',
             label: t`Mark all read`,
-            loading: props.markingAllRead,
-            onClick: () => props.onMarkAllRead(),
-            overflow: 'never',
+            pending: props.notification.markingAllRead,
+            run: () => props.notification.onMarkAllRead(),
             dataSet: { testid: Handles.notificationsMarkAllRead },
           },
         ]
@@ -62,41 +69,43 @@ function useMarkAllReadAction(
   );
 }
 
-function InboxView(props: NotificationsScreenViewProps): JSX.Element {
+function InboxView(props: {
+  readonly notification: NotificationsScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   const hasUnread = (): boolean =>
-    props.sections.some((section) =>
+    props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
     );
   const actions = useMarkAllReadAction(props, hasUnread);
   return (
-    <CollectionScreen
-      screenId="notifications"
-      breadcrumbs={[{ name: t`Notifications` }]}
+    <Directory
+      route="notifications"
+      trail={[{ name: t`Notifications` }]}
       actions={actions()}
-      controls={
+      tools={
         <>
-          <ToastStack>
-            <Show when={props.failure} keyed>
+          <Alerts scope="page" lifetime="event">
+            <Show when={props.notification.failure} keyed>
               {(current) => <InboxChoiceFailureNotice failure={current} />}
             </Show>
-          </ToastStack>
+          </Alerts>
           <NotificationsFilterBar
-            filter={props.filter}
-            onFilterChange={props.onFilterChange}
+            filter={props.notification.filter}
+            onFilterChange={props.notification.onFilterChange}
           />
         </>
       }
     >
-      <Loading fallback={<LoadingState variant="compact" />}>
+      <Suspense fallback={<Loading scope="section" />}>
         <NotificationsList
-          sections={props.sections}
-          isLoading={props.isLoading}
-          filter={props.filter}
-          renderCard={props.renderCard}
+          sections={props.notification.sections}
+          isLoading={props.notification.isLoading}
+          filter={props.notification.filter}
+          renderCard={props.notification.renderCard}
         />
-      </Loading>
-    </CollectionScreen>
+      </Suspense>
+    </Directory>
   );
 }
 
@@ -116,14 +125,11 @@ export function NotificationsScreenView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.denial} fallback={<InboxView {...props} />}>
+    <Show when={props.denial} fallback={<InboxView notification={props} />}>
       {(denial) => (
-        <CollectionScreen
-          screenId="notifications"
-          breadcrumbs={[{ name: t`Notifications` }]}
-        >
-          <DenialSurfaceView denial={denial()} />
-        </CollectionScreen>
+        <Directory route="notifications" trail={[{ name: t`Notifications` }]}>
+          <Restriction denial={denial()} />
+        </Directory>
       )}
     </Show>
   );

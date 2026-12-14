@@ -84,6 +84,7 @@ export type ButtonProps = {
   /** A disclosure: whether what it shows is open. */
   'aria-expanded'?: boolean | undefined;
   /** It opens a menu or a dialog (a menu button's or a sheet's trigger). */
+  'aria-controls'?: string | undefined;
   'aria-haspopup'?: 'menu' | 'dialog' | undefined;
   /** Accessible keyboard shortcut description; defaults to `keyHint` when set. */
   'aria-keyshortcuts'?: string | undefined;
@@ -253,6 +254,7 @@ export function Button(props: ButtonProps): JSX.Element {
       aria-pressed={ariaBoolean(props['aria-pressed'])}
       aria-current={ariaBoolean(props['aria-current'])}
       aria-expanded={ariaBoolean(props['aria-expanded'])}
+      aria-controls={props['aria-controls']}
       aria-haspopup={props['aria-haspopup']}
       aria-keyshortcuts={props['aria-keyshortcuts'] ?? props.keyHint}
       style={() => buttonFlexStyle(props.flex)}

@@ -1,10 +1,6 @@
-import { readGroup, readPx } from './design-tokens';
-import designTokens from './design-tokens.json' with { type: 'json' };
+import { breakpoint } from './sizes.ts';
 
-const { breakpoint: breakpointTokens } = designTokens;
-
-export const breakpoint = readGroup({}, breakpointTokens, readPx);
-
+export { breakpoint };
 export const BREAKPOINT_MIN_TABLET = breakpoint.md;
 
 export const BREAKPOINT_MIN_DESKTOP = breakpoint.lg;

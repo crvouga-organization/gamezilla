@@ -1,37 +1,38 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 /** What the Profile draws for its match sections while their code downloads, kept small because it ships with the opening code. */
 export function MatchActivityFallback(): JSX.Element {
   return (
-    <StackVertical gap="lg" dataSet={{ 'waits-in-order': '' }}>
-      <Card>
-        <H2 size="subtitle">
+    <Section purpose="orderedTasks">
+      <Task>
+        <Heading purpose="section">
           <Trans>Match stats</Trans>
-        </H2>
-        <LoadingState variant="compact" />
-      </Card>
-      <Card>
-        <H2 size="subtitle">
+        </Heading>
+        <Loading scope="section" />
+      </Task>
+      <Task>
+        <Heading purpose="section">
           <Trans>Recent match activity</Trans>
-        </H2>
-        <LoadingState variant="compact" />
-      </Card>
-    </StackVertical>
+        </Heading>
+        <Loading scope="section" />
+      </Task>
+    </Section>
   );
 }
 
 export function MatchLeaderboardFallback(): JSX.Element {
   return (
-    <Card dataSet={{ testid: 'profile-match-leaderboard' }}>
-      <H2 size="subtitle">
+    <Task dataSet={{ testid: 'profile-match-leaderboard' }}>
+      <Heading purpose="section">
         <Trans>Match leaderboard</Trans>
-      </H2>
-      <LoadingState variant="compact" />
-    </Card>
+      </Heading>
+      <Loading scope="section" />
+    </Task>
   );
 }

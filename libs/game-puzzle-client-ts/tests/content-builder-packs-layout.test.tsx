@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentPackEditorView } from '@libs/puzzle-pack-builder-client-ts/content-pack-editor-view';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import {
   before,
@@ -16,7 +18,7 @@ afterEach(cleanup);
 // regression: pack-builder-shows-player-progress
 test("a pack's puzzles are listed in order, each with its tools and no play controls", () => {
   mount(() => (
-    <SurfaceStackProvider>
+    <TaskSession>
       <ContentPackEditorView
         readable
         count={2}
@@ -30,7 +32,7 @@ test("a pack's puzzles are listed in order, each with its tools and no play cont
         addDisabled={false}
         onAdd={() => undefined}
       />
-    </SurfaceStackProvider>
+    </TaskSession>
   ));
   const order = screen.getByTestId('content-pack-order');
   expect(
@@ -63,7 +65,7 @@ test('a pack row opens on a tap anywhere, its status a chip, the rest in one men
   let opened = 0;
   mount(
     () => (
-      <SurfaceStackProvider>
+      <TaskSession>
         <ContentPackEditorView
           readable
           count={2}
@@ -79,7 +81,7 @@ test('a pack row opens on a tap anywhere, its status a chip, the rest in one men
           addDisabled={false}
           onAdd={() => undefined}
         />
-      </SurfaceStackProvider>
+      </TaskSession>
     ),
     PHONE
   );
@@ -174,7 +176,7 @@ test('filtering the catalogue keeps the ordered list in place and adds the selec
     <ContentPackEditorView
       readable
       count={1}
-      order={<span data-testid="kept-row">First</span>}
+      order={<Observation testId="kept-row">First</Observation>}
       candidates={[
         { id: 'river', title: 'River bend', caption: '' },
         { id: 'valley', title: 'Valley', caption: '' },

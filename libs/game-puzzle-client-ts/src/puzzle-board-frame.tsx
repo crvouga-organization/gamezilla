@@ -1,13 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { BoardFit } from '@pkgs/game-ui-client-ts/board-fit';
-import { PuzzleScreen } from '@pkgs/game-ui-client-ts/puzzle-screen';
+import { Attempt } from '@pkgs/game-coach-client-ts/review';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
-import { PuzzleStatusLine } from './puzzle-status-line';
+import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';
 
 export type PuzzleBoardFrameProps = {
   readonly screenId: string;
@@ -23,48 +19,32 @@ export type PuzzleBoardFrameProps = {
   readonly timeline?: JSX.Element;
 };
 
-/**
- * A puzzle's stage: the title, the one status line, the board in the room
- * the rest leaves, and under it what the screen adds: its actions and the
- * line. The board's screens (`play`, `line`) are this frame with their own
- * actions and line.
- */
 export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
-  const boardMeasure = createMeasure();
   return (
-    <PuzzleScreen
-      screenId={props.screenId}
-      boardSizing={props.view.boardSizing}
+    <Attempt
+      route={props.screenId}
+      supportsMoveBrowsing={props.view.supportsMoveBrowsing}
+      task={
+        puzzleShowsResult(props.view)
+          ? 'result'
+          : props.view.status === 'wrong'
+            ? 'correction'
+            : 'attempt'
+      }
+      testId={Handles.chessPuzzleBoardFrame}
+      board={props.view.board}
       title={<Trans>Puzzles</Trans>}
-      dataSet={{ testid: 'chess-puzzle-play-layout' }}
-      header={
+      context={
         <>
           {props.lead}
-          <PuzzleStatusLine {...props.view} />
+          <PuzzleStatusLine attempt={props.view} />
           {props.positionNotice}
         </>
       }
-      info={props.info ?? true}
+      status={props.info}
       legend={props.view.legend}
       actions={props.actions}
-      timeline={props.timeline}
-    >
-      <Show
-        when={props.view.boardSizing === 'width'}
-        fallback={
-          <BoardFit testId={Handles.chessPuzzleBoardFrame}>
-            {(size) => props.view.board?.(size)}
-          </BoardFit>
-        }
-      >
-        <StackVertical
-          self="stretch"
-          measureTarget={boardMeasure.target}
-          testId={Handles.chessPuzzleBoardFrame}
-        >
-          {props.view.board?.(boardMeasure.width)}
-        </StackVertical>
-      </Show>
-    </PuzzleScreen>
+      record={props.timeline}
+    />
   );
 }

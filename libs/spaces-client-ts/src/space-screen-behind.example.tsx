@@ -2,7 +2,7 @@ import {
   SPACE_STORY_VIEWPOINT_GLOBAL,
   spaceStoryViewpoint,
   spaceStoryViewpointId,
-} from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { SpaceHomeScreenView } from './space-home-screen-view';

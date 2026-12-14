@@ -2,8 +2,8 @@ import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number'
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Show } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 
@@ -41,7 +41,7 @@ const ICON_SIZE = 16;
 export function StatPill(props: StatPillProps): JSX.Element {
   const { i18n } = useLingui();
   const active = (): boolean => props.active === true;
-  const Icon = dynamic(() => props.icon);
+  const Icon = dynamicComponent(() => props.icon);
   return (
     <span
       class={[

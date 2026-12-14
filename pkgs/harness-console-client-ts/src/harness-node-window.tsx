@@ -4,11 +4,10 @@ import {
 } from '@pkgs/harness-console-shared-ts/debugger-views';
 import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { TabStrip } from '@pkgs/ui-devtools-client-ts/tab-strip';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Investigations } from '@pkgs/ui-devtools-client-ts/inspector';
+import { TaskScope } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Match, Show, Switch } from 'solid-js';
 import type {
@@ -17,7 +16,7 @@ import type {
   PaneNavPatch,
   PaneNavValue,
 } from './debugger-chrome';
-import { debuggerViewTabItem } from './debugger-chrome';
+import { describeView } from './debugger-chrome';
 import {
   ClientProductHarnessPanel,
   LoadBalancerProductHarnessPanel,
@@ -40,13 +39,13 @@ export type NodeWindowProps = {
 
 function NodeGone(props: { readonly title: string }): JSX.Element {
   return (
-    <Surface kind="canvas" grow align="center" justify="center" padding="lg">
-      <EmptyState
-        variant="compact"
+    <Section purpose="gateway">
+      <Empty
+        scope="section"
         title="Not running"
         body={`${props.title} is not part of this session right now.`}
       />
-    </Surface>
+    </Section>
   );
 }
 
@@ -63,7 +62,8 @@ function ClientWindow(props: NodeWindowProps): JSX.Element {
     return props.context.session().snapshotEpoch;
   };
   return (
-    <KeyboardShortcutScope
+    <TaskScope
+      subject="embedded"
       active={props.context.keyboardPanel() === props.panel.id}
     >
       <Show when={actor()} fallback={<NodeGone title={props.panel.title} />}>
@@ -71,7 +71,7 @@ function ClientWindow(props: NodeWindowProps): JSX.Element {
           <ClientProductHarnessPanel actor={found()} snapshotEpoch={epoch()} />
         )}
       </Show>
-    </KeyboardShortcutScope>
+    </TaskScope>
   );
 }
 
@@ -146,12 +146,13 @@ function NodeWindow(props: NodeWindowProps): JSX.Element {
     props.context.nav().onPanePatch(props.panel.id, next, mode);
   };
   return (
-    <StackVertical grow>
-      <TabStrip
-        aria-label={`${props.panel.title} views`}
-        items={views().map(debuggerViewTabItem)}
-        selectedId={pane().view}
-        onSelect={(id) => patch({ view: id })}
+    <Section purpose="workspace">
+      <Investigations
+        name={`${props.panel.title} views`}
+        available={views()}
+        describe={describeView}
+        current={pane().view}
+        visit={(id) => patch({ view: id })}
       />
       <NodeBody
         panel={props.panel}
@@ -159,7 +160,7 @@ function NodeWindow(props: NodeWindowProps): JSX.Element {
         pane={pane()}
         onPanePatch={patch}
       />
-    </StackVertical>
+    </Section>
   );
 }
 

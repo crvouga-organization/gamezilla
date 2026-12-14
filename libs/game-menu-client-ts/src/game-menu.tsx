@@ -21,10 +21,14 @@ import {
   GameScreenProvider,
   useVisitedGameScreen,
 } from '@libs/spaces-client-ts/use-game-screen';
+import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
-import { GameMotifContext } from '@pkgs/game-ui-client-ts/game-motif';
+import {
+  GameDestination,
+  GameSubject,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
@@ -32,11 +36,10 @@ import {
   useLocalSearchParams,
   useNavigationState,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { dynamic, type JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
 import { useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHomeScreenView } from './game-home-screen-view';
@@ -98,7 +101,7 @@ function useGameChoiceModel(props: {
     progress,
     nav,
     choices,
-    Subtitle: dynamic(() => props.game.subtitle),
+    Subtitle: dynamicComponent(() => props.game.subtitle),
     backLabel: () =>
       menuBackLabel(
         nav.place().screen,
@@ -137,7 +140,6 @@ function GameChoices(props: {
       <GameHomeScreenView
         title={props.game.title}
         gameId={props.game.shared.id}
-        tile={props.game.tile}
         subtitle={<Subtitle />}
         Study={props.game.presentation?.Study}
         lesson={props.game.lesson}
@@ -163,6 +165,7 @@ function useOpenLinkedMultiplayer(
   }>();
   const router = useRouter();
   const session = useSpaceSessionUi();
+  const visit = useModeVisit();
   const showsScreen = useSpaceCan(
     () => session.spaceId,
     PERMISSION.spacesShowScreen
@@ -184,6 +187,7 @@ function useOpenLinkedMultiplayer(
     ({ linked, spaceId, screen }) => {
       if (!linked || opened) return;
       opened = true;
+      visit.openLinked(gameId(), SHARED_GAME_SCREEN.matchmakingHome);
       if (screen !== SHARED_GAME_SCREEN.matchmakingHome)
         navigation.show(SHARED_GAME_SCREEN.matchmakingHome);
       router.replace(spaceDetailHref(spaceId));
@@ -211,12 +215,12 @@ type GameMenuProps = {
   onBackToGames: () => void;
 };
 
-function GameMenuContent(props: GameMenuProps): JSX.Element {
+function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const navigation = useVisitedGameScreen();
   const offers: Offers = (capability) =>
-    props.game.shared.registration?.capabilities[capability] !== undefined;
+    props.menu.game.shared.registration?.capabilities[capability] !== undefined;
   useOpenLinkedMultiplayer(
-    () => props.game.shared.id,
+    () => props.menu.game.shared.id,
     navigation,
     () => offers('matchmaking')
   );
@@ -229,7 +233,7 @@ function GameMenuContent(props: GameMenuProps): JSX.Element {
   const screens = createMemo(
     () =>
       new Map(
-        sharedScreens(props.game, offers, navigation, takePuzzleStart).map(
+        sharedScreens(props.menu.game, offers, navigation, takePuzzleStart).map(
           (entry) => [entry.screen, entry.Screen]
         )
       )
@@ -240,34 +244,36 @@ function GameMenuContent(props: GameMenuProps): JSX.Element {
         requested = !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
         navigation.show(screen);
       }}
-      game={props.game}
+      game={props.menu.game}
       offers={offers}
       navigation={navigation}
-      onBackToGames={props.onBackToGames}
+      onBackToGames={props.menu.onBackToGames}
     />
   );
-  const Shown = dynamic(() => screens().get(navigation.screen()) ?? choices);
+  const Shown = dynamicComponent(
+    () => screens().get(navigation.screen()) ?? choices
+  );
   return (
-    <GameMotifContext value={() => props.game.tile}>
-      <GameFrame game={props.game}>
+    <GameSubject gameId={props.menu.game.shared.id}>
+      <GameFrame game={props.menu.game}>
         <GameSessionSeatsNote />
-        <StackVertical grow self="stretch">
+        <Section purpose="stage">
           <SpaceOffer />
-          <GameChoicesName name={props.game.title}>
-            <FadeSwitch stateKey={navigation.screen()}>
+          <GameChoicesName name={props.menu.game.title}>
+            <GameDestination route={navigation.screen()}>
               <Shown />
-            </FadeSwitch>
+            </GameDestination>
           </GameChoicesName>
-        </StackVertical>
+        </Section>
       </GameFrame>
-    </GameMotifContext>
+    </GameSubject>
   );
 }
 
 export function GameMenu(props: GameMenuProps): JSX.Element {
   return (
     <GameScreenProvider game={props.game.shared.id}>
-      <GameMenuContent {...props} />
+      <GameMenuContent menu={props} />
     </GameScreenProvider>
   );
 }

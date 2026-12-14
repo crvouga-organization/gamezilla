@@ -63,7 +63,6 @@ export const quoridorGameClient = defineGameClient({
   title: 'Classic Quoridor',
   mode: { game: 'Quoridor', name: 'Classic' },
   caption: 'Two players. Reach the opposite home row.',
-  tile: 'walls',
   subtitle: () => (
     <Trans>Race your pawn across the board. Shape the path with walls.</Trans>
   ),
@@ -77,7 +76,6 @@ export const quoridorHillGameClient = defineGameClient({
   title: 'Quoridor: King of the Hill',
   mode: { game: 'Quoridor', name: 'King of the Hill' },
   caption: 'Four players. First to the center hill (e5) wins.',
-  tile: 'walls',
   subtitle: () => (
     <Trans>Move your pawn to the center hill (e5) first to win.</Trans>
   ),

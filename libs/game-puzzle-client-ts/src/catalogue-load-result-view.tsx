@@ -1,10 +1,13 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { CatalogueLoadJob } from './catalogue-load-client';
@@ -27,14 +30,9 @@ export function useCatalogueFormat(): {
 
 function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
   return (
-    <StackVertical
-      role="status"
-      aria-live="polite"
-      aria-atomic
-      testId="puzzle-load-status"
-    >
-      <Notice
-        tone={
+    <Section purpose="feedback" testId="puzzle-load-status">
+      <Alert
+        severity={
           props.job.status === 'failed'
             ? 'error'
             : props.job.status === 'adding'
@@ -58,8 +56,8 @@ function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
             <Trans>Stopped</Trans>
           </Match>
         </Switch>
-      </Notice>
-    </StackVertical>
+      </Alert>
+    </Section>
   );
 }
 
@@ -67,23 +65,23 @@ function ProgressNote(props: { job: CatalogueLoadJob }): JSX.Element {
   return (
     <Switch>
       <Match when={props.job.status === 'failed'}>
-        <StackVertical gap="xs">
+        <Section purpose="sequence">
           <Show when={props.job.error} keyed>
             {(error) => (
-              <Text
-                variant="inherit"
-                tone="destructive"
+              <Phrase
+                purpose="citation"
+                meaning="failure"
                 testId="puzzle-load-error"
               >
                 {error}
-              </Text>
+              </Phrase>
             )}
           </Show>
           <Trans>
             Puzzles already added are kept. Load again, or replace the file if
             it is damaged.
           </Trans>
-        </StackVertical>
+        </Section>
       </Match>
       <Match when={props.job.status === 'adding'}>
         <Trans>
@@ -101,10 +99,39 @@ function ProgressNote(props: { job: CatalogueLoadJob }): JSX.Element {
   );
 }
 
+function LoadHistory(props: { job: CatalogueLoadJob }): JSX.Element {
+  const format = useCatalogueFormat();
+  return (
+    <>
+      {' '}
+      <Entry
+        behavior="read"
+        title={<Trans>From</Trans>}
+        description={props.job.source}
+      />
+      <Entry
+        behavior="read"
+        title={<Trans>Last activity</Trans>}
+        description={format.time(props.job.updatedAt)}
+      />
+      <Show when={props.job.finishedAt} keyed>
+        {(finishedAt) => (
+          <Entry
+            behavior="read"
+            title={<Trans>Ended</Trans>}
+            description={format.time(finishedAt)}
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
 function LoadFigures(props: { job: CatalogueLoadJob }): JSX.Element {
   const format = useCatalogueFormat();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={
         props.job.status === 'adding' ? (
           <Trans>This load so far</Trans>
@@ -113,43 +140,36 @@ function LoadFigures(props: { job: CatalogueLoadJob }): JSX.Element {
         )
       }
     >
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Processed</Trans>}
         value={format.count(props.job.processed)}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Added</Trans>}
         value={format.count(props.job.added)}
         dataSet={{ testid: 'puzzle-load-added' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Updated</Trans>}
         value={format.count(props.job.updated)}
         dataSet={{ testid: 'puzzle-load-updated' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Broken</Trans>}
         value={format.count(props.job.broken)}
         dataSet={{ testid: 'puzzle-load-broken' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Duplicates skipped</Trans>}
         value={format.count(props.job.duplicates)}
       />
-      <MenuRow title={<Trans>From</Trans>} caption={props.job.source} />
-      <MenuRow
-        title={<Trans>Last activity</Trans>}
-        caption={format.time(props.job.updatedAt)}
-      />
-      <Show when={props.job.finishedAt} keyed>
-        {(finishedAt) => (
-          <MenuRow
-            title={<Trans>Ended</Trans>}
-            caption={format.time(finishedAt)}
-          />
-        )}
-      </Show>
-    </MenuSection>
+      <LoadHistory job={props.job} />{' '}
+    </Collection>
   );
 }
 
@@ -166,24 +186,25 @@ export function CatalogueLoadResultView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" testId="puzzle-load-result">
-      <StackVertical gap="md">
+    <Section purpose="chapter" testId="puzzle-load-result">
+      <Section purpose="workflow">
         <ResultStatus job={props.job} />
-        <ProgressBar
-          label={t`Puzzles processed`}
-          progress={props.job.progress}
-          tone={
+        <Progress
+          scope="job"
+          state={
             props.job.status === 'failed'
-              ? 'destructive'
+              ? 'failed'
               : props.job.status === 'finished'
-                ? 'success'
-                : 'tint'
+                ? 'completed'
+                : 'active'
           }
-          description={<ProgressNote job={props.job} />}
+          name={t`Puzzles processed`}
+          fraction={props.job.progress}
+          summary={<ProgressNote job={props.job} />}
         />
-      </StackVertical>
+      </Section>
       {props.children}
       <LoadFigures job={props.job} />
-    </StackVertical>
+    </Section>
   );
 }

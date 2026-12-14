@@ -2,9 +2,9 @@ import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
 import type { MatchRange } from '@pkgs/ui-root-shared-ts/fuzzy-match';
 import { fuzzyMatch } from '@pkgs/ui-root-shared-ts/fuzzy-match';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { CommandPaletteKbd } from '../command-palette-kbd/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -29,7 +29,7 @@ export type CommandPaletteRowProps = {
 };
 
 function RowIcon(props: { icon: IconComponent | undefined }): JSX.Element {
-  const Icon = dynamic(() => props.icon);
+  const Icon = dynamicComponent(() => props.icon);
   return (
     <Show when={props.icon} fallback={<div class="box w-5" />}>
       <Icon size={iconPixels(18)} color="icon" />

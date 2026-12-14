@@ -12,11 +12,10 @@ import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-resul
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -71,54 +70,54 @@ function mountProfile(
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider fixedLayout={viewport}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <TestViewportProvider value={viewport}>
-              <ModerationProvider rules={shippedModerationRules()}>
-                <ProfileScreenView
-                  status="ready"
-                  identity={
-                    social === undefined
-                      ? STORY_IDENTITY
-                      : {
-                          ...STORY_IDENTITY,
-                          username: markWritten('username', SOCIAL_NAME),
-                        }
+      <TaskContext
+        viewport={viewport}
+        destination={router}
+        collection={viewport}
+      >
+        <ModerationProvider rules={shippedModerationRules()}>
+          <ProfileScreenView
+            status="ready"
+            identity={
+              social === undefined
+                ? STORY_IDENTITY
+                : {
+                    ...STORY_IDENTITY,
+                    username: markWritten('username', SOCIAL_NAME),
                   }
-                  standInName={null}
-                  usernameChange={null}
-                  friendsCount={
-                    friends ? (
-                      <span data-testid={Handles.profileFriendsCount}>11</span>
-                    ) : undefined
-                  }
-                  profileView={social === undefined ? null : SOCIAL_VIEW}
-                  tabsContent={
-                    social !== undefined ? (
-                      <SocialProfileTabs
-                        userId={STORY_IDENTITY.profileId}
-                        isOwnProfile
-                        activeTab="stats"
-                        onTabChange={() => undefined}
-                        profileView={SOCIAL_VIEW}
-                      />
-                    ) : undefined
-                  }
-                  onOpenFriends={social?.onOpenFriends}
-                  onOpenPrivacy={() => undefined}
-                  onShareProfile={() => undefined}
-                  onChangeAvatar={onChangeAvatar}
-                  onEditProfile={() => undefined}
-                  onOpenSettings={() => undefined}
-                  onChooseUsername={() => undefined}
-                  onRetry={() => undefined}
+            }
+            standInName={null}
+            usernameChange={null}
+            friendsCount={
+              friends ? (
+                <Observation testId={Handles.profileFriendsCount}>
+                  11
+                </Observation>
+              ) : undefined
+            }
+            profileView={social === undefined ? null : SOCIAL_VIEW}
+            tabsContent={
+              social !== undefined ? (
+                <SocialProfileTabs
+                  userId={STORY_IDENTITY.profileId}
+                  isOwnProfile
+                  activeTab="stats"
+                  onTabChange={() => undefined}
+                  profileView={SOCIAL_VIEW}
                 />
-              </ModerationProvider>
-            </TestViewportProvider>
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+              ) : undefined
+            }
+            onOpenFriends={social?.onOpenFriends}
+            onOpenPrivacy={() => undefined}
+            onShareProfile={() => undefined}
+            onChangeAvatar={onChangeAvatar}
+            onEditProfile={() => undefined}
+            onOpenSettings={() => undefined}
+            onChooseUsername={() => undefined}
+            onRetry={() => undefined}
+          />
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return container;
@@ -236,27 +235,25 @@ test('the mobile profile can wrap a long username', () => {
 
 function nameRowOf(username: string | null): string {
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={PHONE}>
-      <StaticAppRouterProvider router={router}>
-        <ModerationProvider rules={shippedModerationRules()}>
-          <ProfileScreenView
-            status="ready"
-            identity={{
-              ...STORY_IDENTITY,
-              username:
-                username === null ? null : markWritten('username', username),
-            }}
-            standInName={null}
-            usernameChange={null}
-            onChangeAvatar={() => undefined}
-            onEditProfile={() => undefined}
-            onOpenSettings={() => undefined}
-            onChooseUsername={() => undefined}
-            onRetry={() => undefined}
-          />
-        </ModerationProvider>
-      </StaticAppRouterProvider>
-    </ThemeProvider>
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileScreenView
+          status="ready"
+          identity={{
+            ...STORY_IDENTITY,
+            username:
+              username === null ? null : markWritten('username', username),
+          }}
+          standInName={null}
+          usernameChange={null}
+          onChangeAvatar={() => undefined}
+          onEditProfile={() => undefined}
+          onOpenSettings={() => undefined}
+          onChooseUsername={() => undefined}
+          onRetry={() => undefined}
+        />
+      </ModerationProvider>
+    </TaskContext>
   ));
   const name = container.querySelector(
     `[data-testid="${Handles.profileDisplayUsername}"]`

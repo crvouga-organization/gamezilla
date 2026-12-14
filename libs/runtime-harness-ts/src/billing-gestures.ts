@@ -13,6 +13,9 @@ export async function viewBillingPlans(ui: Driver): Promise<void> {
   await atTabShell(ui);
   await openGlobalMenu(ui, Handles.globalMenuSettings, JOURNEY_WAIT_MS);
   await tap(ui, Handles.globalMenuSettings);
+  await ui
+    .get(Handles.settingsBilling)
+    .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
   await tap(ui, Handles.settingsBilling);
   await expectVisible(ui, Handles.billingPricing);
 }

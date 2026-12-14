@@ -7,6 +7,7 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -21,7 +22,9 @@ function Reading(props: {
     props.afterFirstConnection === true
       ? createLossAfterFirstConnection(props.lost)
       : createSettledConnectionLoss(props.lost);
-  return <p data-testid="reading">{settled() ? 'lost' : 'live'}</p>;
+  return (
+    <Observation testId="reading">{settled() ? 'lost' : 'live'}</Observation>
+  );
 }
 
 function mountLoss(initial: boolean, afterFirstConnection = false) {

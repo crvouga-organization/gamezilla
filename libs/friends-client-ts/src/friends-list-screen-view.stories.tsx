@@ -7,7 +7,6 @@ import {
 } from '@libs/moderation-shared-ts/user-written';
 import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -181,7 +180,16 @@ export const Populated: Story = {
   },
   render: (args) => (
     <FriendsListScreenView
-      {...args}
+      status={args.status}
+      friends={args.friends}
+      denial={args.denial}
+      notice={args.notice}
+      friendStatus={args.friendStatus}
+      friendTrailing={args.friendTrailing}
+      playing={args.playing}
+      onOpenFriend={args.onOpenFriend}
+      onFindFriends={args.onFindFriends}
+      onRetry={args.onRetry}
       aside={
         <FriendRequestsAsideView
           incomingIds={ASKERS.map((entry) => entry.userId)}
@@ -234,7 +242,7 @@ export const Denied: Story = {
   args: {
     friends: [],
     denial: {
-      icon: FriendsArt,
+      subject: 'friends',
       title: 'Sign in to add friends',
       body: 'Friends let you find each other and jump into shared spaces.',
       action: { label: 'Sign in', onPress: fn() },
@@ -267,7 +275,16 @@ export const EmptyWithRequests: Story = {
   args: { friends: [] },
   render: (args) => (
     <FriendsListScreenView
-      {...args}
+      status={args.status}
+      friends={args.friends}
+      denial={args.denial}
+      notice={args.notice}
+      friendStatus={args.friendStatus}
+      friendTrailing={args.friendTrailing}
+      playing={args.playing}
+      onOpenFriend={args.onOpenFriend}
+      onFindFriends={args.onFindFriends}
+      onRetry={args.onRetry}
       aside={
         <FriendRequestsAsideView
           incomingIds={ASKERS.map((entry) => entry.userId)}
@@ -293,7 +310,17 @@ export const EmptyWithRequests: Story = {
 export const RefusedChange: Story = {
   render: (args) => (
     <FriendsListScreenView
-      {...args}
+      status={args.status}
+      friends={args.friends}
+      denial={args.denial}
+      friendStatus={args.friendStatus}
+      friendTrailing={args.friendTrailing}
+      playing={args.playing}
+      aside={args.aside}
+      requests={args.requests}
+      onOpenFriend={args.onOpenFriend}
+      onFindFriends={args.onFindFriends}
+      onRetry={args.onRetry}
       notice={
         <RefusedChangeCard
           refusal={{

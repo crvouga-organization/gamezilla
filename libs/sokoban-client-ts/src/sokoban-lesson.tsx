@@ -29,7 +29,16 @@ const step = (p: Parameters<typeof puzzleLessonStep>[2]) =>
   puzzleLessonStep(
     rules,
     (props) => (
-      <SokobanPlayerView tour {...props} onReturnToLibrary={props.onLeave} />
+      <SokobanPlayerView
+        tour
+        definition={props.definition}
+        state={props.state}
+        disabled={props.disabled}
+        onAction={props.onAction}
+        pathPreview={props.pathPreview}
+        context={props.context}
+        onReturnToLibrary={props.onLeave}
+      />
     ),
     p
   );

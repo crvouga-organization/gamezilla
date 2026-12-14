@@ -1,0 +1,404 @@
+import { t } from '@lingui/core/macro';
+import {
+  BattleshipFleetRoster,
+  type FleetRosterShip,
+} from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
+import {
+  BattleshipConfirmationSlot,
+  BattleshipWholeBoard,
+} from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
+import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal, Show, untrack } from 'solid-js';
+import type { Vessel } from './waters';
+import { type Water, Waters, WatersKey } from './waters';
+
+export type { FleetRosterShip } from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
+
+import { TargetWaters } from './target';
+import { type Aids, roundInstruction } from './waters';
+
+type BoardView = 'own' | 'target';
+
+function BoardPanel(props: {
+  preferences: Aids;
+  label: string;
+  testId: string;
+  ownsFleet: boolean;
+  cells: readonly Water[];
+  ships: readonly Vessel[];
+  roster?: JSX.Element;
+  legend: JSX.Element;
+  heading: string | null;
+  finished: boolean;
+  reserveConfirmation: boolean;
+}): JSX.Element {
+  return (
+    <Section purpose="board">
+      <BattleshipWholeBoard finished={props.finished}>
+        <Supplement purpose="description">
+          {props.heading}
+          {props.legend}
+        </Supplement>
+        <Waters
+          activity="defend"
+          label={props.label}
+          testId={props.testId}
+          ownsFleet={props.ownsFleet}
+          preferences={props.preferences}
+          vessels={props.ships}
+          cells={props.cells}
+        />
+        {props.roster}
+        <Show when={props.reserveConfirmation}>
+          <BattleshipConfirmationSlot>{null}</BattleshipConfirmationSlot>
+        </Show>
+      </BattleshipWholeBoard>
+    </Section>
+  );
+}
+
+function outcomes(ships: boolean) {
+  return {
+    ship: ships ? t`Ship` : undefined,
+    miss: t`Miss`,
+    hit: t`Hit`,
+    sunk: t`Sunk`,
+  };
+}
+
+type LockOnStage = 'firing' | 'lock-on' | 'hint' | 'queued' | 'queue-hint';
+
+type LockOnStatusProps = {
+  locked: string | null;
+  /** Fraction of the lock-on still left to cancel in, 1 down to 0. */
+  remaining: number;
+  firing: string | null;
+  /** The rival is taking their turn: a tap queues the next shot. */
+  queueing: boolean;
+  queued: string | null;
+  testId: string;
+};
+
+function lockOnStage(status: LockOnStatusProps): LockOnStage {
+  if (status.firing !== null) return 'firing';
+  if (status.locked !== null) return 'lock-on';
+  if (status.queued !== null) return 'queued';
+  return status.queueing ? 'queue-hint' : 'hint';
+}
+
+function lockOnText(status: LockOnStatusProps): string {
+  const { firing, locked, queued } = status;
+  if (firing !== null) return t`Firing at ${firing.toUpperCase()}…`;
+  if (locked !== null)
+    return t`Locking on ${locked.toUpperCase()}. Tap it again to cancel.`;
+  if (queued !== null)
+    return t`${queued.toUpperCase()} is queued for your turn. Tap it again to cancel.`;
+  return status.queueing
+    ? t`Tap a cell to queue your next shot`
+    : t`Tap a cell to fire`;
+}
+
+const QUIET_STAGES = new Set<LockOnStage>(['hint', 'queue-hint']);
+
+function LockOnStatus(props: LockOnStatusProps): JSX.Element {
+  const stage = () => lockOnStage(props);
+  return (
+    <Section purpose="round" testId={`${props.testId}-confirmation`}>
+      <Show
+        when={!QUIET_STAGES.has(stage())}
+        fallback={
+          <Supplement
+            purpose="announcement"
+            testId={`${props.testId}-${stage()}`}
+          >
+            {lockOnText(props)}
+          </Supplement>
+        }
+      >
+        <Narrative
+          purpose="guidance"
+          update="event"
+          testId={`${props.testId}-${stage()}`}
+          liveValue
+        >
+          {lockOnText(props)}
+        </Narrative>
+      </Show>
+      <Show when={stage() === 'lock-on'}>
+        <Progress
+          scope="deadline"
+          name={t`Time left to cancel`}
+          fraction={props.remaining}
+          dataSet={{ testid: `${props.testId}-lock-on-countdown` }}
+        />
+      </Show>
+    </Section>
+  );
+}
+
+function OwnBoardPanel(props: {
+  preferences: Aids;
+  label: string;
+  testId: string;
+  cells: readonly Water[];
+  ships: readonly Vessel[];
+  roster: readonly FleetRosterShip[];
+  hasOwnFleet: boolean;
+  finished: boolean;
+}): JSX.Element {
+  return (
+    <BoardPanel
+      preferences={props.preferences}
+      label={props.label}
+      testId={props.testId}
+      ownsFleet={props.hasOwnFleet}
+      cells={props.cells}
+      ships={props.ships}
+      heading={props.hasOwnFleet ? null : t`Shots so far`}
+      finished={props.finished}
+      reserveConfirmation={props.hasOwnFleet}
+      legend={
+        <WatersKey
+          label={t`Key`}
+          outcomes={outcomes(props.hasOwnFleet)}
+          testId={`${props.testId}-own-key`}
+        />
+      }
+      roster={
+        <BattleshipFleetRoster
+          label={t`Your fleet status`}
+          summary={fleetSummaryLabel(props.roster)}
+          ships={props.roster}
+          testId={`${props.testId}-own-roster`}
+        />
+      }
+    />
+  );
+}
+
+function TargetBoardPanel(props: {
+  preferences: Aids;
+  label: string;
+  testId: string;
+  cells: readonly Water[];
+  ships: readonly Vessel[];
+  roster: readonly FleetRosterShip[];
+  activeTarget: string | null;
+  cancelAim?: (() => void) | undefined;
+  onAim: (cell: string) => void;
+  inspect: boolean;
+  finished: boolean;
+  reserveConfirmation?: boolean | undefined;
+  confirmation: () => JSX.Element;
+}): JSX.Element {
+  return (
+    <TargetWaters
+      preferences={props.preferences}
+      label={props.label}
+      testId={props.testId}
+      cells={props.cells}
+      ships={props.ships}
+      activeCell={props.activeTarget}
+      roster={
+        <BattleshipFleetRoster
+          label={t`Enemy fleet status`}
+          summary={fleetSummaryLabel(props.roster)}
+          ships={props.roster}
+          testId={`${props.testId}-target-roster`}
+        />
+      }
+      cancelAim={props.cancelAim}
+      onAim={props.onAim}
+      inspect={props.inspect}
+      finished={props.finished}
+      legend={
+        <WatersKey
+          label={t`Key`}
+          outcomes={outcomes(false)}
+          testId={`${props.testId}-target-key`}
+        />
+      }
+      confirmation={props.confirmation}
+      reserveConfirmation={props.reserveConfirmation}
+    />
+  );
+}
+
+type PanelProps = {
+  testId: string;
+  labels: Record<BoardView, string>;
+  preferences: Aids;
+  interactive: boolean;
+  won: boolean;
+  anchor: string | null;
+  patterns:
+    | readonly { id: 'row' | 'column' | 'pulse'; name: string }[]
+    | undefined;
+  locked: string | null;
+  queued: string | null;
+  remaining: number;
+  firing: string | null;
+  queueing: boolean;
+  own: readonly Water[];
+  ownShips: readonly Vessel[];
+  ownRoster: readonly FleetRosterShip[];
+  target: readonly Water[];
+  targetShips: readonly Vessel[];
+  targetRoster: readonly FleetRosterShip[];
+  activeTarget: string | null;
+  cancelAim?: (() => void) | undefined;
+  onAim: (cell: string) => void;
+  ships: boolean;
+  seated: boolean;
+  finished: boolean;
+};
+function RivalWaters(args: {
+  battle: PanelProps;
+  view: () => BoardView;
+}): JSX.Element {
+  const props = untrack(() => args.battle);
+  const inspect = () =>
+    !props.interactive && !props.queueing && props.firing === null;
+  const confirming = () =>
+    !inspect() && (args.view() === 'target' || props.queued !== null);
+  return (
+    <TargetBoardPanel
+      preferences={props.preferences}
+      label={props.labels.target}
+      testId={props.testId}
+      cells={props.target}
+      ships={props.targetShips}
+      roster={props.targetRoster}
+      activeTarget={props.activeTarget}
+      cancelAim={props.cancelAim}
+      onAim={props.onAim}
+      inspect={inspect()}
+      finished={props.finished}
+      reserveConfirmation={props.seated}
+      confirmation={() => (
+        <Show when={confirming()}>
+          <LockOnStatus
+            locked={props.locked}
+            remaining={props.remaining}
+            firing={props.firing}
+            queueing={props.queueing}
+            queued={props.queued}
+            testId={props.testId}
+          />
+        </Show>
+      )}
+    />
+  );
+}
+export function FleetEncounter(props: PanelProps): JSX.Element {
+  const { view, setView } = createView(props);
+  return (
+    <Section purpose="sequence" testId={props.testId}>
+      <Show
+        when={
+          view() === 'target' &&
+          props.seated &&
+          !props.finished &&
+          props.patterns
+        }
+      >
+        {(choices) => (
+          <RoundHint
+            choices={choices()}
+            testId={props.testId}
+            anchor={props.anchor}
+          />
+        )}
+      </Show>
+      <PairedPanels
+        label={t`Boards`}
+        testId={`${props.testId}-view`}
+        keys={['own', 'target']}
+        labels={props.labels}
+        selected={view()}
+        onSelect={setView}
+        titled
+        sideBySide="wide"
+        switchPlacement="below"
+        first={
+          <OwnBoardPanel
+            preferences={props.preferences}
+            label={props.labels.own}
+            testId={props.testId}
+            cells={props.own}
+            ships={props.ownShips}
+            roster={props.ownRoster}
+            hasOwnFleet={props.ships}
+            finished={props.finished}
+          />
+        }
+        second={<RivalWaters battle={props} view={view} />}
+      />
+    </Section>
+  );
+}
+
+function createView(props: PanelProps) {
+  const [view, setViewRaw] = createSignal<BoardView>('own');
+  const setView = (next: BoardView): void => {
+    if (next !== 'target') {
+      props.cancelAim?.();
+    }
+    setViewRaw(next);
+  };
+  createEffect(
+    () => props.interactive || props.won,
+    (targeting) => {
+      if (targeting) setViewRaw('target');
+    }
+  );
+  return { view, setView };
+}
+
+function fleetSummaryLabel(ships: readonly FleetRosterShip[]): string {
+  const afloat = ships.filter((ship) => !ship.sunk).length;
+  const total = ships.length;
+  return t`${afloat}/${total} afloat`;
+}
+
+function RoundHint(props: {
+  anchor: string | null;
+  choices: readonly { id: 'row' | 'column' | 'pulse'; name: string }[];
+  testId: string;
+}): JSX.Element {
+  const left = () =>
+    props.choices
+      .map((power) => roundInstruction(power.id, power.name))
+      .join('  ');
+  return (
+    <Narrative
+      purpose="guidance"
+      update="event"
+      testId={`${props.testId}-patterns`}
+      dataSet={{ 'battleship-rounds': 'true' }}
+    >
+      {props.anchor
+        ? t`${props.anchor.toUpperCase()} · ◎ Single`
+        : t`Tap a center`}{' '}
+      · {left()}
+    </Narrative>
+  );
+}
+
+export function FleetPosition(props: {
+  publicRecord: JSX.Element;
+  children: JSX.Element;
+}): JSX.Element {
+  const preview = useGameBoardPreview();
+  return (
+    <Show when={!preview()} fallback={props.publicRecord}>
+      {props.children}
+    </Show>
+  );
+}

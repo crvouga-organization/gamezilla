@@ -3,16 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./navigable-grid": "./src/navigable-grid/index.tsx"
+    "./deployment": "./src/deployment.tsx",
+    "./encounter": "./src/encounter.tsx",
+    "./waters": "./src/waters.tsx"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
+    "@lingui/core": "catalog:",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
+    "@pkgs/game-ui-client-ts": "workspace:*",
+    "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

@@ -6,22 +6,21 @@ import type {
   VisibilityLevel,
 } from '@libs/profile-shared-ts/social-types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { ArchiveArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Select } from '@pkgs/ui-root-client-ts/select';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  Stack,
-  StackHorizontal,
-  StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { useOwnPrivacySettings } from './use-social-profile';
 
@@ -31,19 +30,13 @@ function SelectRow(props: {
   readonly control: JSX.Element;
 }): JSX.Element {
   return (
-    <Stack
-      direction={{ base: 'vertical', sm: 'horizontal' }}
-      justify="between"
-      gap={{ base: 'sm', sm: 'md' }}
-    >
-      <StackVertical grow gap="xs">
-        <P variant="label">{props.label}</P>
-        <P variant="caption" tone="secondary">
-          {props.description}
-        </P>
-      </StackVertical>
+    <Section purpose="setting">
+      <Section purpose="summary">
+        <Narrative purpose="label">{props.label}</Narrative>
+        <Narrative purpose="metadata">{props.description}</Narrative>
+      </Section>
       {props.control}
-    </Stack>
+    </Section>
   );
 }
 
@@ -59,15 +52,16 @@ function VisibilityRow(props: {
       label={props.label}
       description={props.description}
       control={
-        <Select<VisibilityLevel>
+        <Selection<VisibilityLevel>
+          purpose="answer"
           value={props.value}
-          onValueChange={props.onChange}
+          change={props.onChange}
           options={[
             { value: 'everyone', label: t`Everyone` },
             { value: 'friends', label: t`Friends only` },
             { value: 'nobody', label: t`Only me` },
           ]}
-          aria-label={props.label}
+          accessibleName={props.label}
         />
       }
     />
@@ -82,20 +76,18 @@ function ToggleRow(props: {
   readonly testId?: string | undefined;
 }): JSX.Element {
   return (
-    <StackHorizontal justify="between" align="center" gap="md">
-      <StackVertical grow gap="xs">
-        <P variant="label">{props.label}</P>
-        <P variant="caption" tone="secondary">
-          {props.description}
-        </P>
-      </StackVertical>
-      <Switch
+    <Section purpose="control">
+      <Section purpose="summary">
+        <Narrative purpose="label">{props.label}</Narrative>
+        <Narrative purpose="metadata">{props.description}</Narrative>
+      </Section>
+      <Setting
         value={props.checked}
-        onValueChange={props.onChange}
-        aria-label={props.label}
+        change={props.onChange}
+        accessibleName={props.label}
         dataSet={props.testId ? { testid: props.testId } : undefined}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -105,11 +97,11 @@ function AccountDiscoverabilityCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Card>
-      <StackVertical gap="lg">
-        <H2 size="subtitle">
+    <Task>
+      <Section purpose="chapter">
+        <Heading purpose="section">
           <Trans>Account & discoverability</Trans>
-        </H2>
+        </Heading>
         <ToggleRow
           label={t`Private account`}
           description={t`Only approved friends can see your bio, activity, friends list, matches, and stats.`}
@@ -135,8 +127,8 @@ function AccountDiscoverabilityCard(props: {
           }
           testId="privacy-discoverable-recs"
         />
-      </StackVertical>
-    </Card>
+      </Section>
+    </Task>
   );
 }
 
@@ -154,16 +146,17 @@ function LocationVisibilityRow(props: {
         </Trans>
       }
       control={
-        <Select<LocationVisibilityLevel>
+        <Selection<LocationVisibilityLevel>
+          purpose="answer"
           value={props.value}
-          onValueChange={props.onChange}
+          change={props.onChange}
           options={[
             { value: 'city', label: t`City, region & country` },
             { value: 'region', label: t`Region & country` },
             { value: 'country', label: t`Country only` },
             { value: 'nobody', label: t`Hidden` },
           ]}
-          aria-label={t`Location visibility`}
+          accessibleName={t`Location visibility`}
         />
       }
     />
@@ -181,11 +174,11 @@ function ProfileVisibilityCard(props: {
     (v: SocialPrivacySettings[K]) =>
       props.onPatch({ [k]: v });
   return (
-    <Card>
-      <StackVertical gap="lg">
-        <H2 size="subtitle">
+    <Task>
+      <Section purpose="chapter">
+        <Heading purpose="section">
           <Trans>Profile & info visibility</Trans>
-        </H2>
+        </Heading>
         <VisibilityRow
           label={t`Profile details`}
           description={t`Location, timezone and play style`}
@@ -226,8 +219,8 @@ function ProfileVisibilityCard(props: {
           value={s().presenceVisibility}
           onChange={set('presenceVisibility')}
         />
-      </StackVertical>
-    </Card>
+      </Section>
+    </Task>
   );
 }
 
@@ -237,18 +230,19 @@ function InteractionsCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Card>
-      <StackVertical gap="lg">
-        <H2 size="subtitle">
+    <Task>
+      <Section purpose="chapter">
+        <Heading purpose="section">
           <Trans>Interactions</Trans>
-        </H2>
+        </Heading>
         <SelectRow
           label={<Trans>Friend requests</Trans>}
           description={<Trans>Control who can send you a friend request</Trans>}
           control={
-            <Select<FriendRequestPolicy>
+            <Selection<FriendRequestPolicy>
+              purpose="answer"
               value={props.settings.friendRequestsPolicy}
-              onValueChange={(friendRequestsPolicy) =>
+              change={(friendRequestsPolicy) =>
                 props.onPatch({ friendRequestsPolicy })
               }
               options={[
@@ -256,7 +250,7 @@ function InteractionsCard(props: {
                 { value: 'friends_of_friends', label: t`Friends of friends` },
                 { value: 'nobody', label: t`Nobody` },
               ]}
-              aria-label={t`Friend requests`}
+              accessibleName={t`Friend requests`}
             />
           }
         />
@@ -266,9 +260,10 @@ function InteractionsCard(props: {
             <Trans>Control who can add or invite you to a space</Trans>
           }
           control={
-            <Select<SpaceInvitePolicy>
+            <Selection<SpaceInvitePolicy>
+              purpose="answer"
               value={props.settings.spaceInvitesPolicy}
-              onValueChange={(spaceInvitesPolicy) =>
+              change={(spaceInvitesPolicy) =>
                 props.onPatch({ spaceInvitesPolicy })
               }
               options={[
@@ -276,12 +271,12 @@ function InteractionsCard(props: {
                 { value: 'friends', label: t`Friends only` },
                 { value: 'nobody', label: t`Nobody` },
               ]}
-              aria-label={t`Space invites`}
+              accessibleName={t`Space invites`}
             />
           }
         />
-      </StackVertical>
-    </Card>
+      </Section>
+    </Task>
   );
 }
 
@@ -300,36 +295,42 @@ export function SocialPrivacyScreenView(
   props: SocialPrivacyScreenViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const toast = useToast();
+  const report = useOutcome();
   const patch = (partial: Partial<SocialPrivacySettings>) => {
     void props.onPatch(partial).then(
-      () => toast.success(t`Privacy settings updated`),
-      () => toast.error(t`Couldn't update your privacy settings`)
+      () =>
+        report({ result: 'completed', message: t`Privacy settings updated` }),
+      () =>
+        report({
+          result: 'failed',
+          message: t`Couldn't update your privacy settings`,
+        })
     );
   };
   return (
-    <ContentScreen
-      screenId="social-privacy"
-      breadcrumbs={[
+    <Page
+      purpose="profile"
+      route="social-privacy"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Social privacy</Trans> },
       ]}
-      width="list"
     >
-      <StackVertical gap="xl">
+      <Section purpose="directory">
         <AccountDiscoverabilityCard settings={props.settings} onPatch={patch} />
         <ProfileVisibilityCard settings={props.settings} onPatch={patch} />
         <InteractionsCard settings={props.settings} onPatch={patch} />
-        <MenuSection title={<Trans>Account data</Trans>}>
-          <MenuRow
+        <Collection scope="topic" title={<Trans>Account data</Trans>}>
+          <Entry
+            behavior="open"
             title={t`Personal data export & account deletion`}
-            caption={t`Download your personal data or permanently delete your account`}
-            leading={<ArchiveArt />}
-            onClick={props.onOpenAccountPrivacy}
+            description={t`Download your personal data or permanently delete your account`}
+            identity={<Subject subject="archive" />}
+            run={props.onOpenAccountPrivacy}
           />
-        </MenuSection>
-      </StackVertical>
-    </ContentScreen>
+        </Collection>
+      </Section>
+    </Page>
   );
 }
 

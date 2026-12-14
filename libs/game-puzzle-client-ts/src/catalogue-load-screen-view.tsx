@@ -1,14 +1,20 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { placeBehind } from '@pkgs/turn-game-client-ts/screen-places';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import type { ScreenBaseBreadcrumb } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Component, createSignal, Match, Show, Switch } from 'solid-js';
+import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import {
+  type Component,
+  createSignal,
+  dynamicComponent,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import type {
   CatalogueLoadCopy,
   CatalogueLoadJob,
@@ -63,7 +69,7 @@ function routedTrail(
   props: CatalogueLoadScreenViewProps,
   frame: Extract<CatalogueLoadFrameView, { kind: 'routed' }>,
   Title: Component
-): readonly ScreenBaseBreadcrumb[] {
+): readonly Ancestor[] {
   const title = <Title />;
   const behind = placeBehind(CATALOGUE_LOAD_PLACES, props.stage, props.place);
   return behind === null
@@ -75,91 +81,114 @@ function routedTrail(
       ];
 }
 
-function CatalogueLoadFrame(
-  props: CatalogueLoadScreenViewProps & { children: JSX.Element }
-): JSX.Element {
-  const routed = () => (props.frame.kind === 'routed' ? props.frame : null);
-  const Title = dynamic(() => props.copy.title);
-  const Subtitle = dynamic(() => props.copy.subtitle);
+function CatalogueLoadFrame(props: {
+  readonly attempt: CatalogueLoadScreenViewProps;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const routed = () =>
+    props.attempt.frame.kind === 'routed' ? props.attempt.frame : null;
+  const Title = dynamicComponent(() => props.attempt.copy.title);
+  const Subtitle = dynamicComponent(() => props.attempt.copy.subtitle);
   return (
     <Show
       when={routed()}
       fallback={
-        <EmbeddedScreen
-          screenId="puzzles-import"
-          title={placeTitle(props, Title)}
-          subtitle={props.place.screen === 'load' ? <Subtitle /> : undefined}
+        <Activity
+          purpose="task"
+          route="puzzles-import"
+          title={placeTitle(props.attempt, Title)}
+          description={
+            props.attempt.place.screen === 'load' ? <Subtitle /> : undefined
+          }
         >
           {props.children}
-        </EmbeddedScreen>
+        </Activity>
       }
     >
       {(frame) => (
-        <ContentScreen
-          screenId="puzzles-import"
-          width="menu"
-          breadcrumbs={routedTrail(props, frame(), Title)}
+        <Page
+          purpose="editor"
+          route="puzzles-import"
+          trail={routedTrail(props.attempt, frame(), Title)}
         >
           {props.children}
-        </ContentScreen>
+        </Page>
       )}
     </Show>
   );
 }
 
+function CatalogueConnection(props: {
+  readonly catalogue: Pick<
+    CatalogueLoadScreenViewProps,
+    'link' | 'stage' | 'copy'
+  >;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        props.catalogue.link === 'offline' && props.catalogue.stage !== 'denied'
+      }
+    >
+      <Alert severity="neutral" dataSet={{ testid: 'puzzle-load-offline' }}>
+        <Trans>
+          Showing the last saved status. Connect to check or save the{' '}
+          {props.catalogue.copy.sourceName}, start loading, or stop loading.
+        </Trans>
+      </Alert>
+    </Show>
+  );
+}
+
 function CatalogueLoadContent(
-  props: CatalogueLoadScreenViewProps & {
+  props: { readonly catalogue: CatalogueLoadScreenViewProps } & {
     readonly onAsk: (kind: CatalogueLoadStopKind) => void;
   }
 ): JSX.Element {
   return (
-    <StackVertical
-      gap="lg"
+    <Section
+      purpose="chapter"
+      dataSet={{
+        stage: props.catalogue.stage,
+        place: props.catalogue.place.screen,
+      }}
       testId="puzzle-load-content"
-      dataSet={{ stage: props.stage, place: props.place.screen }}
     >
-      <Show when={props.link === 'offline' && props.stage !== 'denied'}>
-        <Notice dataSet={{ testid: 'puzzle-load-offline' }}>
-          <Trans>
-            Showing the last saved status. Connect to check or save the{' '}
-            {props.copy.sourceName}, start loading, or stop loading.
-          </Trans>
-        </Notice>
-      </Show>
+      <CatalogueConnection catalogue={props.catalogue} />
       <Switch>
-        <Match when={props.place.screen === 'status'}>
-          <Show when={props.denial}>
-            {(denial) => <DenialSurfaceView denial={denial()} />}
+        <Match when={props.catalogue.place.screen === 'status'}>
+          <Show when={props.catalogue.denial}>
+            {(denial) => <Restriction denial={denial()} />}
           </Show>
         </Match>
-        <Match when={props.place.screen === 'load'}>
+        <Match when={props.catalogue.place.screen === 'load'}>
           <CatalogueLoadHubView
-            copy={props.copy}
-            stage={props.stage}
-            link={props.link}
-            pool={props.pool}
-            job={props.job}
-            source={props.source}
-            onOpenSource={() => props.onOpen({ screen: 'source' })}
-            onRecheck={props.onRecheck}
-            onStart={props.onStart}
+            copy={props.catalogue.copy}
+            stage={props.catalogue.stage}
+            link={props.catalogue.link}
+            pool={props.catalogue.pool}
+            job={props.catalogue.job}
+            source={props.catalogue.source}
+            onOpenSource={() => props.catalogue.onOpen({ screen: 'source' })}
+            onRecheck={props.catalogue.onRecheck}
+            onStart={props.catalogue.onStart}
             onAskStop={() => props.onAsk('loading')}
           />
         </Match>
-        <Match when={props.place.screen === 'source'}>
+        <Match when={props.catalogue.place.screen === 'source'}>
           <CatalogueLoadSourceView
-            copy={props.copy}
-            link={props.link}
-            source={props.source}
-            onSelectFile={props.onSelectFile}
-            onSave={props.onSave}
-            onRecheck={props.onRecheck}
+            copy={props.catalogue.copy}
+            link={props.catalogue.link}
+            source={props.catalogue.source}
+            onSelectFile={props.catalogue.onSelectFile}
+            onSave={props.catalogue.onSave}
+            onRecheck={props.catalogue.onRecheck}
             onAskStop={() => props.onAsk('saving')}
-            onDone={() => props.onOpen({ screen: 'load' })}
+            onDone={() => props.catalogue.onOpen({ screen: 'load' })}
           />
         </Match>
       </Switch>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -177,8 +206,11 @@ export function CatalogueLoadScreenView(
 ): JSX.Element {
   const [asked, setAsked] = createSignal<CatalogueLoadStopKind | null>(null);
   return (
-    <CatalogueLoadFrame {...props}>
-      <CatalogueLoadContent {...props} onAsk={(kind) => setAsked(kind)} />
+    <CatalogueLoadFrame attempt={props}>
+      <CatalogueLoadContent
+        catalogue={props}
+        onAsk={(kind) => setAsked(kind)}
+      />
       <CatalogueLoadStop
         asked={asked()}
         onClose={() => setAsked(null)}

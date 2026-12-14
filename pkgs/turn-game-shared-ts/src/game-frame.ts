@@ -4,39 +4,6 @@ import { winningSides } from './game-rules';
 
 export const FRAME_SEAT_LIMIT = 8;
 export type FrameSeatCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
-export type FramePlayerColor = FrameSeatCount;
-
-export type FrameBoardPaint =
-  | 'disc-one'
-  | 'disc-two'
-  | 'trail-one'
-  | 'trail-two'
-  | 'trail-three'
-  | 'trail-four'
-  | 'pawn-one'
-  | 'pawn-two'
-  | 'pawn-three'
-  | 'pawn-four';
-
-export const FRAME_BOARD_PAINTS: readonly FrameBoardPaint[] = [
-  'disc-one',
-  'disc-two',
-  'trail-one',
-  'trail-two',
-  'trail-three',
-  'trail-four',
-  'pawn-one',
-  'pawn-two',
-  'pawn-three',
-  'pawn-four',
-];
-
-export type FrameSeatPaint = FramePlayerColor | FrameBoardPaint;
-
-export type GameSeatLook =
-  | { readonly color: FrameSeatPaint; readonly mark?: string }
-  | { readonly color?: FrameSeatPaint; readonly mark: string };
-
 export type GamePlayers = {
   readonly min: FrameSeatCount;
   readonly max: FrameSeatCount;
@@ -83,27 +50,17 @@ export type GameResultSummary = {
   readonly standings: readonly GameStanding[];
 };
 
-export type GameActionIcon =
-  | 'check'
-  | 'cancel'
-  | 'undo'
-  | 'redo'
-  | 'shuffle'
-  | 'skip'
-  | 'exchange'
-  | 'move'
-  | 'wall-h'
-  | 'wall-v'
-  | 'play';
-
 export type GameFrameAction = {
   readonly id: string;
   readonly label: string;
-  readonly icon?: GameActionIcon;
+  readonly intent:
+    | 'move'
+    | 'place-horizontal'
+    | 'place-vertical'
+    | 'pass'
+    | 'take-control';
   readonly enabled: boolean;
-  readonly emphasis?: 'primary';
-  readonly placement?: 'before-board' | 'session';
-  readonly pressed?: boolean;
+  readonly selected?: boolean;
   readonly run: () => void;
 };
 
@@ -117,7 +74,6 @@ export type GamePlayerName = (side: GameSide) => string | null;
 
 export type GameFrameSeat = {
   readonly side: GameSide;
-  readonly look: GameSeatLook;
   readonly name?: string | undefined;
 };
 
@@ -133,24 +89,19 @@ export type GameFrameBoardSession<View> = {
   readonly line?: () => string | null;
 };
 
-export type GameFrameCompactInset = 'standard' | 'narrow' | 'narrowest';
+export type PlayfieldKind =
+  | 'square-grid'
+  | 'card-table'
+  | 'board-and-rack'
+  | 'board-and-reserves';
 
 export type GameFrame<View> = {
   readonly players: GamePlayers;
-  readonly compactInset?: GameFrameCompactInset;
-  readonly firstTurnSample?: readonly {
-    readonly label: string;
-    readonly look: GameSeatLook;
-  }[];
   readonly drawOffers: boolean | ((position: string) => boolean);
-  readonly boardSeats?: boolean;
-  readonly boardFit?: 'square';
-  readonly boardAlign?: 'start';
-  readonly boardWorkspace?: boolean;
+  readonly playfield?: PlayfieldKind;
   readonly options: readonly GameOptionGroup[];
   readonly target?: (position: string) => string;
   readonly seats: {
-    readonly look: (side: GameSide) => GameSeatLook;
     readonly stat: (position: string, side: GameSide) => GameSeatStat | null;
     readonly facts: (
       position: string,
@@ -195,10 +146,8 @@ export function boardOnly<View>(
 
 const NO_FACTS: readonly string[] = Object.freeze([]);
 
-export function lookOnlySeats(
-  look: (side: GameSide) => GameSeatLook
-): GameFrame<unknown>['seats'] {
-  return { look, stat: () => null, facts: () => NO_FACTS, out: () => false };
+export function standardSeats(): GameFrame<unknown>['seats'] {
+  return { stat: () => null, facts: () => NO_FACTS, out: () => false };
 }
 
 export function fixedPlayers(count: FrameSeatCount): GamePlayers {

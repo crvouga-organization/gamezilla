@@ -1,4 +1,4 @@
-import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
+import { FourInLine } from '@pkgs/game-board-ui-client-ts/four-in-line';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 
@@ -28,43 +28,33 @@ function dropAll(moves: readonly number[]): {
 export function ConnectFourStoryBoard(props: {
   readonly moves: readonly number[];
   readonly interactive?: boolean | undefined;
-  readonly prompt?: string | undefined;
+  readonly drawOffered?: boolean;
   readonly onDrop?: ((column: number) => void) | undefined;
   readonly winning?: readonly number[] | undefined;
 }): JSX.Element {
   const board = createMemo(() => dropAll(props.moves));
   const turn = (): 1 | 2 => (props.moves.length % 2 === 0 ? 1 : 2);
   return (
-    <DiscDropBoard
+    <FourInLine
       testId="game-session-board"
-      columnTestId={(column) => `game-session-board-column-${column + 1}`}
-      cells={board().cells}
-      columns={COLUMNS}
-      rows={ROWS}
-      active={turn()}
-      winning={props.winning ?? []}
-      lastCell={board().last}
-      interactive={props.interactive === true && props.winning === undefined}
-      label="Connect Four board, seven columns and six rows"
-      prompt={
-        props.winning !== undefined
-          ? ''
-          : props.interactive === true
-            ? (props.prompt ?? 'Pick a column to drop your disc')
-            : ''
-      }
-      previewPrompt={(column) => `Drop in column ${column + 1}`}
-      cellLabel={(column, row, disc) => {
-        const identity =
-          disc === 1 ? 'Red circle' : disc === 2 ? 'Yellow diamond' : 'Empty';
-        return `Column ${column + 1}, row ${row + 1}: ${identity}`;
+      game={{
+        board: board().cells,
+        turn: turn(),
+        result: props.winning === undefined ? 0 : turn() === 1 ? 2 : 1,
+        winning: props.winning ?? [],
       }}
-      columnLabel={(column, occupied, full) =>
-        full
-          ? `Column ${column + 1}, full`
-          : `Column ${column + 1}, ${occupied} of 6 occupied`
+      control={
+        props.interactive
+          ? {
+              kind: 'play',
+              drawOffered: props.drawOffered === true,
+              commit: (column) => props.onDrop?.(column),
+            }
+          : { kind: 'observe' }
       }
-      onDrop={(column) => props.onDrop?.(column)}
+      preferences={{ lastDisc: true, followDrops: true }}
+      revision={props.moves.join(',')}
+      latest={board().last}
     />
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { readColor } from '@pkgs/ui-root-shared-ts/design-tokens';
+import { changedColors } from '@pkgs/ui-root-shared-ts/testing';
 import {
   compactDesignTokensJson,
   stripDesignTokenMetadata,
@@ -98,8 +98,7 @@ describe('compacted color tokens', () => {
     const colors = colorValues(source);
     const compacted = colorValues(stripDesignTokenMetadata(source));
     expect(colors.length).toBeGreaterThan(0);
-    const read = ([path, value]: Color) => [path, readColor(value)];
-    expect(compacted.map(read)).toEqual(colors.map(read));
+    expect(changedColors(colors, compacted)).toEqual([]);
     expect(
       compacted.filter(
         ([, value]) =>

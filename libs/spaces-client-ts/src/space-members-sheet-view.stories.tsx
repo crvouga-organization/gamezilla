@@ -19,7 +19,19 @@ const meta = {
     onRemove: fn(),
     members: MEMBERS,
   },
-  render: (args) => <PeopleExample {...args} />,
+  render: (args) => (
+    <PeopleExample
+      participants={args.participants}
+      members={args.members}
+      onShare={args.onShare}
+      onRemove={args.onRemove}
+      onClose={args.onClose}
+      settings={args.settings}
+      guest={args.guest}
+      presenceOnly={args.presenceOnly}
+      onRename={args.onRename}
+    />
+  ),
 } satisfies Meta<Parameters<typeof PeopleExample>[0]>;
 export default meta;
 type Story = StoryObj<typeof meta>;

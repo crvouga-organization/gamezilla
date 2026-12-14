@@ -4,8 +4,8 @@ import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { spaceDataSet } from '../space-data-set';
 import type { SpaceGameAction } from '../space-types';
+import { spaceDataSet } from '../space-types';
 import styles from './space-in-game-template.module.css';
 
 export const SPACE_ACTION_BAR_MAX = 3;

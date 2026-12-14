@@ -5,25 +5,26 @@ import {
   ONLINE_NOW_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
 import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge, LiveBadge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { SlidersHorizontalIcon } from '@pkgs/ui-root-client-ts/icons';
-import { DeviceArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { ScreenMirror } from '@pkgs/ui-root-client-ts/screen-mirror';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+import { Observation } from '@pkgs/ui-devtools-client-ts/observation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { useLiveLabels } from './live-labels';
@@ -56,24 +57,24 @@ function WatchedIdentity(props: { entry: OnlineNowEntry }): JSX.Element {
   const { t } = useLingui();
   const labels = useLiveLabels();
   return (
-    <StackHorizontal gap="md" align="center">
+    <Section purpose="item">
       <DeviceAvatar
         avatarConfig={parseAvatarConfig(props.entry.avatarConfig)}
         seedFallback={props.entry.accountId}
         name={props.entry.username}
-        size="lg"
+        purpose="result"
       />
-      <StackVertical gap="xs" grow shrink>
-        <H2 size="subtitle">
-          <Text variant="inherit" wrap="break" testId="live-watch-name">
+      <Section purpose="details">
+        <Heading purpose="section">
+          <Phrase purpose="name" testId="live-watch-name">
             {props.entry.username || t`Unnamed`}
-          </Text>
-        </H2>
-        <P variant="caption" testId="live-watch-activity">
+          </Phrase>
+        </Heading>
+        <Narrative purpose="annotation" testId="live-watch-activity">
           {labels.activity(props.entry)}
-        </P>
-      </StackVertical>
-    </StackHorizontal>
+        </Narrative>
+      </Section>
+    </Section>
   );
 }
 
@@ -81,23 +82,23 @@ function WatchedBadges(props: { entry: OnlineNowEntry }): JSX.Element {
   const { t } = useLingui();
   const labels = useLiveLabels();
   return (
-    <StackHorizontal gap="xs" wrap>
-      <Badge
+    <Section purpose="tools">
+      <Status
+        subject="participant"
         label={labels.kind(props.entry.kind)}
-        intent="neutral"
-        size="sm"
+        meaning="neutral"
         dataSet={{ testid: 'live-watch-kind' }}
       />
       <Show when={props.entry.paused}>
-        <Badge label={t`Paused`} intent="warning" size="sm" />
+        <Status subject="participant" label={t`Paused`} meaning="warning" />
       </Show>
-      <Badge
+      <Status
+        subject="participant"
         label={labels.place(props.entry.place)}
-        intent="neutral"
-        size="sm"
+        meaning="neutral"
         dataSet={{ testid: 'live-watch-place' }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -110,17 +111,16 @@ function WatchedControls(props: {
   return (
     <Show when={props.canControl ? props.entry.syntheticUserId : null}>
       {(id) => (
-        <StackHorizontal>
-          <Button
-            title={t`Control panel`}
-            intent="neutral"
-            variant="outline"
-            size="sm"
-            icon={SlidersHorizontalIcon}
-            onClick={() => props.onControlPanel(id())}
+        <Section purpose="action">
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Control panel`}
+            task="preferences"
+            run={() => props.onControlPanel(id())}
             dataSet={{ testid: 'live-watch-control-panel' }}
           />
-        </StackHorizontal>
+        </Section>
       )}
     </Show>
   );
@@ -132,7 +132,7 @@ function WatchedHeader(props: {
   onControlPanel: (syntheticUserId: string) => void;
 }): JSX.Element {
   return (
-    <Surface kind="panel" padding="lg" gap="md">
+    <Section purpose="report">
       <WatchedIdentity entry={props.entry} />
       <WatchedBadges entry={props.entry} />
       <WatchedControls
@@ -140,113 +140,104 @@ function WatchedHeader(props: {
         canControl={props.canControl}
         onControlPanel={props.onControlPanel}
       />
-    </Surface>
-  );
-}
-
-function LiveIndicator(props: { frame: LiveFrame }): JSX.Element {
-  const { t } = useLingui();
-  const updated = useRelativeTimeLabel(() =>
-    new Date(props.frame.capturedAtMs).toISOString()
-  );
-  const caption = () => {
-    const when = updated();
-    return t`Updated ${when}`;
-  };
-  return (
-    <StackHorizontal gap="sm" align="center" wrap>
-      <LiveBadge />
-      <P variant="caption">{caption()}</P>
-    </StackHorizontal>
-  );
-}
-
-function WatchedScreen(props: {
-  entry: OnlineNowEntry;
-  frame: LiveFrame | null;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={props.frame}
-      fallback={
-        <LoadingState
-          variant="compact"
-          caption={<Trans>Waiting for their screen…</Trans>}
-        />
-      }
-    >
-      {(frame) => (
-        <StackVertical gap="sm">
-          <LiveIndicator frame={frame()} />
-          <ScreenMirror
-            title={t`${props.entry.username}'s screen`}
-            html={frame().html}
-            dataSet={{ testid: 'live-watch-screen' }}
-          />
-        </StackVertical>
-      )}
-    </Show>
+    </Section>
   );
 }
 
 function Watching(
-  props: LiveWatchScreenViewProps & {
+  props: {
+    readonly administration: Pick<
+      LiveWatchScreenViewProps,
+      'canControl' | 'onControlPanel'
+    >;
+  } & {
     entry: OnlineNowEntry;
     frame: LiveFrame | null;
   }
 ): JSX.Element {
   return (
-    <Grid columns={{ base: 1, lg: 2 }} gap="xl" align="start">
+    <Related relationship="observer">
       <WatchedHeader
         entry={props.entry}
-        canControl={props.canControl}
-        onControlPanel={props.onControlPanel}
+        canControl={props.administration.canControl}
+        onControlPanel={props.administration.onControlPanel}
       />
-      <WatchedScreen entry={props.entry} frame={props.frame} />
-    </Grid>
+      <Observation username={props.entry.username} frame={props.frame} />
+    </Related>
   );
 }
 
-function LiveWatchBody(props: LiveWatchScreenViewProps): JSX.Element {
+function WatchEnded(props: {
+  readonly username: string | null;
+  readonly onBack: () => void;
+}): JSX.Element {
   const { t } = useLingui();
   return (
+    <Empty
+      scope="section"
+      subject="device"
+      title={
+        props.username === null
+          ? t`They are no longer online now`
+          : t`${props.username} is no longer online now`
+      }
+      body={t`Watching live stopped. Pick someone else who is online now.`}
+      action={{
+        label: t`Back to online now`,
+        onClick: () => props.onBack(),
+      }}
+      dataSet={{ testid: 'live-watch-ended' }}
+    />
+  );
+}
+
+function LiveWatchBody(props: {
+  readonly administration: LiveWatchScreenViewProps;
+}): JSX.Element {
+  return (
     <Switch>
-      <Match when={props.state.kind === 'loading'}>
-        <LoadingState
-          variant="compact"
+      <Match when={props.administration.state.kind === 'loading'}>
+        <Loading
+          scope="section"
           caption={<Trans>Opening their screen…</Trans>}
         />
       </Match>
-      <Match when={props.state.kind === 'failed'}>
-        <ErrorState
-          variant="compact"
+      <Match when={props.administration.state.kind === 'failed'}>
+        <Failure
+          scope="section"
           title={<Trans>Their screen could not be shown.</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
+          retry={{ onClick: () => props.administration.onRetry() }}
         />
       </Match>
-      <Match when={props.state.kind === 'watching' ? props.state : null} keyed>
+      <Match
+        when={
+          props.administration.state.kind === 'watching'
+            ? props.administration.state
+            : null
+        }
+        keyed
+      >
         {(state) => (
-          <Watching {...props} entry={state.entry} frame={state.frame} />
+          <Watching
+            administration={props.administration}
+            entry={state.entry}
+            frame={state.frame}
+          />
         )}
       </Match>
-      <Match when={props.state.kind === 'offline' ? props.state : null} keyed>
+      <Match
+        when={
+          props.administration.state.kind === 'offline'
+            ? props.administration.state
+            : null
+        }
+        keyed
+      >
         {(state) => (
-          <EmptyState
-            icon={DeviceArt}
-            variant="compact"
-            title={
-              state.username === null
-                ? t`They are no longer online now`
-                : t`${state.username} is no longer online now`
-            }
-            body={t`Watching live stopped. Pick someone else who is online now.`}
-            action={{
-              label: t`Back to online now`,
-              onClick: () => props.onBack(),
-            }}
-            dataSet={{ testid: 'live-watch-ended' }}
+          <WatchEnded
+            username={state.username}
+            onBack={props.administration.onBack}
           />
         )}
       </Match>
@@ -270,10 +261,10 @@ export function LiveWatchScreenView(
     <Show
       when={props.denial}
       fallback={
-        <ContentScreen
-          screenId="live-watch"
-          width="list"
-          breadcrumbs={[
+        <Page
+          purpose="directory"
+          route="live-watch"
+          trail={[
             { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
             {
               name: <Trans>User Observatory</Trans>,
@@ -283,8 +274,8 @@ export function LiveWatchScreenView(
             { name: <Trans>Watch live</Trans> },
           ]}
         >
-          <LiveWatchBody {...props} />
-        </ContentScreen>
+          <LiveWatchBody administration={props} />
+        </Page>
       }
     >
       {(denial) => <ObservatoryDenial denial={denial()} />}

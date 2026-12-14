@@ -9,7 +9,9 @@ const meta = {
   component: SpaceBarDestinations,
   tags: ['viewport-responsive'],
   args: { onNavigate: fn() },
-  render: (args) => <SpaceBarDestinationsExample {...args} />,
+  render: (args) => (
+    <SpaceBarDestinationsExample onNavigate={args.onNavigate} />
+  ),
 } satisfies Meta<Parameters<typeof SpaceBarDestinationsExample>[0]>;
 export default meta;
 type Story = StoryObj<typeof meta>;

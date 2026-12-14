@@ -44,6 +44,11 @@ export type CodeEditorProps = {
   readonly minLines?: number | undefined;
   /** Defaults to `true`; `false` renders a read-only textarea. */
   readonly editable?: boolean | undefined;
+  readonly onFocusChange?: ((focused: boolean) => void) | undefined;
+  readonly suggestions?:
+    | { readonly list: string; readonly active: string }
+    | undefined;
+  readonly help?: LocalizedString | undefined;
   readonly 'aria-label'?: LocalizedString | undefined;
   /** Extra classes on the outer wrapper. */
   readonly class?: string | undefined;

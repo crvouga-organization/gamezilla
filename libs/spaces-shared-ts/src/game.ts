@@ -177,7 +177,6 @@ export type GameClientDefinition = {
   readonly caption?: string;
   readonly players?: number;
   readonly bots: boolean;
-  readonly motif: string;
   readonly family?: string;
   readonly mode?: GameClientMode;
   readonly actions?: readonly GameClientAction[];

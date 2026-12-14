@@ -11,8 +11,8 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { dynamic, type JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Show } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -42,7 +42,10 @@ import { useFrameOpponents, useFrameTable } from './use-frame-seats';
 import { useFrameSetup } from './use-frame-setup';
 import { useGameSessionReview } from './use-game-session-review';
 import type { GameSessionScreenModel } from './use-game-session-screen';
-import { useGameSessionScreen } from './use-game-session-screen';
+import {
+  followsSessionResult,
+  useGameSessionScreen,
+} from './use-game-session-screen';
 import { useLiveCoach } from './use-live-coach';
 import { useSessionCues } from './use-session-cues';
 
@@ -52,15 +55,15 @@ const views = {
 };
 
 const PEOPLE: FramePeople = {
-  name: (person, bold) => (
+  name: (person, player) => (
     <UserUsername
       profileId={person}
       withAt={false}
-      variant={bold === true ? 'bodyBold' : undefined}
+      purpose={player ? 'player' : 'mention'}
     />
   ),
-  avatar: (person, size) => (
-    <UserProfileAvatar profileId={person} size={size} />
+  avatar: (person, purpose) => (
+    <UserProfileAvatar profileId={person} purpose={purpose} />
   ),
 };
 
@@ -81,11 +84,9 @@ function useFramePresentationFacts(model: FrameProps['model']) {
     name: (): string | undefined => shown()?.name(),
     goal: (): string | undefined => shown()?.goal?.(),
     ruleReminder: (): string | undefined => shown()?.ruleReminder?.(),
-    boardFit: () => shown()?.frame.boardFit,
+    playfield: () => shown()?.frame.playfield,
     directBoard: () => shown()?.directBoard,
     canFlip: () => shown()?.canFlip,
-    boardAlign: () => shown()?.frame.boardAlign,
-    boardWorkspace: () => shown()?.frame.boardWorkspace === true,
   };
 }
 
@@ -101,7 +102,7 @@ function useStageStatus(
 }
 
 export function useLeavePlay(
-  model: Pick<GameSessionScreenModel, 'current' | 'resignCurrent'>,
+  model: Pick<GameSessionScreenModel, 'current' | 'resignCurrent' | 'myId'>,
   canResign: () => boolean,
   backFromBoard: FrameProps['onBackFromBoard']
 ) {
@@ -112,12 +113,15 @@ export function useLeavePlay(
     if (game === null) return;
     const gameId = game.id;
     const away = (): void => visit.dismiss(gameId);
+    if (followsSessionResult(game, model.myId())) return backFromBoard(true);
     if (game.status !== 'active') return away();
     if (canResign())
       return confirm.ask('resign', async () => {
         const resigned = await model.resignCurrent(gameId);
         confirm.close();
-        if (resigned) away();
+        if (!resigned) return;
+        away();
+        if (game.mode === 'vs-human') backFromBoard(true);
       });
     backFromBoard(true);
   };
@@ -163,7 +167,9 @@ function useFrameState(props: FrameProps) {
   const boardState = useFrameBoardState(model, review, board);
   const shown = useFramePresentationFacts(model);
   const other = useOtherGame(model, shown.name);
-  const Screen = dynamic(() => views[model.current()?.mode ?? props.mode]);
+  const Screen = dynamicComponent(
+    () => views[model.current()?.mode ?? props.mode]
+  );
   const leave = useLeavePlay(
     model,
     () => play().canResign || play().heldResign,
@@ -238,11 +244,9 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       board={<FrameBoardMount board={frame.board} />}
       setupBoard={<GameSessionSetupBoard model={model} />}
       boardState={frame.boardState()}
-      boardFit={frame.shown.boardFit()}
+      playfield={frame.shown.playfield()}
       directBoard={frame.shown.directBoard()}
       canFlip={frame.shown.canFlip()}
-      boardAlign={frame.shown.boardAlign()}
-      boardWorkspace={frame.shown.boardWorkspace()}
       people={PEOPLE}
       onChoose={model.choose}
       onReady={model.ready}
@@ -288,8 +292,8 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
 export type PlayScreenProps = {
   gameId: string;
   onBack: () => void;
-  title?: string;
-  onHistory?: () => void;
+  title?: string | undefined;
+  onHistory?: (() => void) | undefined;
   onBackFromBoard: (personal: boolean) => void;
 };
 
@@ -304,7 +308,17 @@ export function WiredPlayScreen(
   const spaceId = useSpaceRoomSessionId();
   return (
     <Show when={spaceId()} keyed>
-      {(_room) => <RoomPlayScreen {...props} />}
+      {(_room) => (
+        <RoomPlayScreen
+          gameId={props.gameId}
+          onBack={props.onBack}
+          title={props.title}
+          onHistory={props.onHistory}
+          onBackFromBoard={props.onBackFromBoard}
+          mode={props.mode}
+          fallbackTitle={props.fallbackTitle}
+        />
+      )}
     </Show>
   );
 }

@@ -1,17 +1,9 @@
 import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import type { JSX } from '@solidjs/web';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
 
-function StatValue(props: { value: string; testId?: string }): JSX.Element {
-  return (
-    <Text variant="inherit" testId={props.testId}>
-      {props.value}
-    </Text>
-  );
-}
+import type { JSX } from '@solidjs/web';
 
 export type PuzzleStatsCardsProps = {
   stats: PuzzleStats;
@@ -20,51 +12,36 @@ export type PuzzleStatsCardsProps = {
 /** The player's totals, as one quiet strip of figures. */
 export function PuzzleStatsCards(props: PuzzleStatsCardsProps): JSX.Element {
   return (
-    <MetricStrip
-      aria-label={t`Puzzle totals`}
-      metrics={[
+    <Summary
+      state="ready"
+      label={t`Puzzle totals`}
+      figures={[
         {
           label: <Trans>Played</Trans>,
-          value: (
-            <StatValue
-              value={String(props.stats.totalPlayed)}
-              testId="chess-stats-played"
-            />
-          ),
+          value: String(props.stats.totalPlayed),
+          valueTestId: 'chess-stats-played',
         },
         {
           label: <Trans>Solved</Trans>,
-          value: (
-            <StatValue
-              value={String(props.stats.totalSolved)}
-              testId="chess-stats-solved"
-            />
-          ),
+          value: String(props.stats.totalSolved),
+          valueTestId: 'chess-stats-solved',
         },
         {
           label: <Trans>Missed</Trans>,
-          value: (
-            <StatValue
-              value={String(props.stats.totalPlayed - props.stats.totalSolved)}
-            />
-          ),
+          value: String(props.stats.totalPlayed - props.stats.totalSolved),
         },
         {
           label: <Trans>Accuracy</Trans>,
-          value: (
-            <StatValue
-              value={`${props.stats.accuracy}%`}
-              testId="chess-stats-accuracy"
-            />
-          ),
+          value: `${props.stats.accuracy}%`,
+          valueTestId: 'chess-stats-accuracy',
         },
         {
           label: <Trans>Best streak</Trans>,
-          value: <StatValue value={String(props.stats.bestStreak)} />,
+          value: String(props.stats.bestStreak),
         },
         {
           label: <Trans>Streak</Trans>,
-          value: <StatValue value={String(props.stats.currentStreak)} />,
+          value: String(props.stats.currentStreak),
         },
       ]}
     />

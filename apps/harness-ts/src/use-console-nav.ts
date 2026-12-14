@@ -1,3 +1,4 @@
+import { commitNavigation } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { createSignal, onCleanup } from 'solid-js';
 import type { ConsoleNavPatch, ConsoleNavState } from './console-nav';
 import {
@@ -9,7 +10,6 @@ import {
 import type { ConsoleNavHistoryMode } from './console-nav-real';
 import {
   readConsoleNavSearch,
-  releaseConsoleFocus,
   subscribeConsoleNavPopState,
   writeConsoleNavUrl,
 } from './console-nav-real';
@@ -46,13 +46,17 @@ export function useConsoleNav(): UseConsoleNavResult {
     patch(partial, mode = 'push') {
       const next = applyConsoleNavPatch(current, partial);
       if (consoleNavEqual(current, next)) return;
-      if (partial.pane !== undefined) releaseConsoleFocus();
-      writeConsoleNavUrl(
-        buildConsoleSearch(next, readConsoleNavSearch()),
-        next,
-        mode
+      commitNavigation(
+        partial.pane === undefined ? 'within-page' : 'destination',
+        () => {
+          writeConsoleNavUrl(
+            buildConsoleSearch(next, readConsoleNavSearch()),
+            next,
+            mode
+          );
+          commit(next);
+        }
       );
-      commit(next);
     },
   };
 }

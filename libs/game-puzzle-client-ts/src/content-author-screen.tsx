@@ -18,8 +18,8 @@ import {
   ContentAuthorScreenView,
   type ContentAuthorScreenViewProps,
 } from '@libs/puzzle-workspace-client-ts/content-author-screen-view';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, createMemo, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, createMemo, dynamicComponent, Show } from 'solid-js';
 
 const builders = { puzzle: PuzzleBuilder, pack: PackBuilder };
 
@@ -118,7 +118,9 @@ export function ContentAuthorScreen(props: {
       ? null
       : { document: doc, initial: first };
   });
-  const Builder = dynamic(() => builders[document()?.kind ?? 'puzzle']);
+  const Builder = dynamicComponent(
+    () => builders[document()?.kind ?? 'puzzle']
+  );
   const onReturnToLibrary = (): void => game.open({ kind: 'library' });
   return (
     <Show

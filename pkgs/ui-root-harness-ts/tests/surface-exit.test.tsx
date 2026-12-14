@@ -7,7 +7,6 @@ import {
   spyOn,
   test,
 } from 'bun:test';
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
 import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
 import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
 import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
@@ -15,6 +14,7 @@ import { ModalHeader } from '@pkgs/ui-root-client-ts/modal-parts';
 import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
@@ -127,15 +127,11 @@ describe('a closing surface plays its exit', () => {
   test('a dialog opened for a selection fades out still showing it', async () => {
     const [removing, setRemoving] = createSignal<string | null>('Ada');
     renderUi(() => {
-      const held = createHeldValue(removing);
       return (
         <SurfaceStackProvider>
-          <Show when={held()} keyed>
-            {(name) => (
-              <ModalRoot
-                visible={removing() !== null}
-                onRequestClose={() => {}}
-              >
+          <DecisionSubject subject={removing()}>
+            {(name, current) => (
+              <ModalRoot visible={current()} onRequestClose={() => {}}>
                 <ModalBackdrop onClick={() => {}}>
                   <ModalContent>
                     <ModalHeader title={`Remove ${name}?`} />
@@ -143,7 +139,7 @@ describe('a closing surface plays its exit', () => {
                 </ModalBackdrop>
               </ModalRoot>
             )}
-          </Show>
+          </DecisionSubject>
         </SurfaceStackProvider>
       );
     });

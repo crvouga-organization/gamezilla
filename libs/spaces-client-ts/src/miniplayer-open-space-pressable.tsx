@@ -1,8 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import type { SpaceToken } from '@pkgs/ui-root-client-ts/types';
+import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 
 import { openSpaceDetail } from './space-routes';
@@ -10,8 +9,7 @@ import { openSpaceDetail } from './space-routes';
 export type MiniplayerOpenSpacePressableProps = {
   spaceId: string;
   children: JSX.Element;
-  /** Inset before the content: the bar's edge, or the sheet list's. */
-  paddingStart: SpaceToken;
+
   /** Optional hook after navigation is triggered (e.g. close a sheet). */
   onAfterOpen?: () => void;
 };
@@ -23,22 +21,16 @@ export function MiniplayerOpenSpacePressable(
   const router = useRouter();
   const { t } = useLingui();
   return (
-    <Pressable
-      grow
-      self="stretch"
-      direction="horizontal"
-      align="center"
-      gap="sm"
-      paddingY="md"
-      paddingStart={props.paddingStart}
+    <Activate
+      intent="resume-space"
       testId={Handles.spaceMiniplayerOpen(props.spaceId)}
-      onPress={() => {
+      run={() => {
         openSpaceDetail(router, props.spaceId);
         props.onAfterOpen?.();
       }}
-      aria-label={t`Tap to return to your space`}
+      name={t`Tap to return to your space`}
     >
       {props.children}
-    </Pressable>
+    </Activate>
   );
 }

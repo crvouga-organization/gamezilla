@@ -20,10 +20,10 @@ import {
   useOptionalFramePort,
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   type Accessor,
   createEffect,
@@ -99,14 +99,7 @@ function connectPresentation(wiring: PresentationWiring): () => void {
   const connection = connectSimulationPresentation({
     simulation: definition,
     clock,
-    ...(framePort === undefined
-      ? {}
-      : {
-          frames: {
-            requestAnimationFrame: framePort.request,
-            cancelAnimationFrame: framePort.cancel,
-          },
-        }),
+    ...(framePort === undefined ? {} : { frames: framePort }),
     ...(visibilityPort === undefined ? {} : { visibility: visibilityPort }),
     generation: () => executionGeneration(acceptedRoom()?.execution),
     isReady: () =>

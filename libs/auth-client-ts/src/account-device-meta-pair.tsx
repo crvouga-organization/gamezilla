@@ -1,4 +1,5 @@
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 
 export type AccountDeviceMetaPairProps = {
@@ -7,17 +8,16 @@ export type AccountDeviceMetaPairProps = {
   valueAtom: JSX.Element;
 };
 
-const VALUE_LINES = 4;
-
 /** Detail row — label on the left, atom-rendered value right-aligned. */
 export function AccountDeviceMetaPair(
   props: AccountDeviceMetaPairProps
 ): JSX.Element {
   return (
-    <MenuRow
+    <Entry
+      behavior="read"
       title={props.label}
       value={props.valueAtom}
-      valueLines={VALUE_LINES}
+      valueKind="device"
     />
   );
 }

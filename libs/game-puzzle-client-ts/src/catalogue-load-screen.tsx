@@ -5,9 +5,9 @@ import {
   type ScreenPlaceNavigation,
   useScreenPlace,
 } from '@pkgs/turn-game-client-ts/use-screen-place';
-import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -169,7 +169,7 @@ export function CatalogueLoadScreen(
   return (
     <>
       <LoadBackButton frame={props.frame} nav={nav} leaves={leaves} />
-      <Show when={!load.loading()} fallback={<LoadingState />}>
+      <Show when={!load.loading()} fallback={<Loading scope="page" />}>
         <CatalogueLoadScreenView
           frame={frame()}
           copy={props.client.copy}

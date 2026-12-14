@@ -1,12 +1,12 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import type { OperationOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
@@ -20,9 +20,9 @@ function useDecisionPill(options: {
   decision: ReturnType<typeof useFriendRequestDecision>;
   operation: () => Promise<void>;
   labels: () => DecisionPillLabels;
-  successCue: UiCue;
-}): UseMutationButtonResult {
-  return useMutationButton({
+  outcome: OperationOutcome;
+}): Operation {
+  return useOperation({
     operation: () => options.decision.run(options.operation),
     get disabled() {
       return options.decision.pending();
@@ -30,7 +30,7 @@ function useDecisionPill(options: {
     get labels() {
       return options.labels();
     },
-    successCue: options.successCue,
+    outcome: options.outcome,
   });
 }
 
@@ -43,8 +43,8 @@ export function AcceptDeclinePills(props: {
   compact?: boolean;
   onAccept: () => Promise<void>;
   onDecline: () => Promise<void>;
-  acceptTestID?: string;
-  declineTestID?: string;
+  acceptTestID?: string | undefined;
+  declineTestID?: string | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const decision = useFriendRequestDecision();
@@ -56,7 +56,7 @@ export function AcceptDeclinePills(props: {
       loading: t`Accepting…`,
       error: t`Couldn't accept`,
     }),
-    successCue: 'friend-request-accepted',
+    outcome: 'friend-request-accepted',
   });
   const decline = useDecisionPill({
     decision,
@@ -66,33 +66,35 @@ export function AcceptDeclinePills(props: {
       loading: t`Declining…`,
       error: t`Couldn't decline`,
     }),
-    successCue: 'friend-request-declined',
+    outcome: 'friend-request-declined',
   });
   const compact = (): boolean => props.compact === true;
   return (
-    <StackHorizontal gap="sm" self={compact() ? undefined : 'stretch'}>
-      <StackVertical grow={!compact()}>
-        <Button
-          variant="solid"
-          size={compact() ? 'sm' : undefined}
-          {...accept.buttonProps}
-          {...(props.acceptTestID !== undefined
-            ? { dataSet: { testid: props.acceptTestID } }
-            : {})}
+    <Section purpose="decisions" scope={compact() ? 'item' : 'task'}>
+      <Section purpose="decision" scope={compact() ? 'item' : 'task'}>
+        <Action
+          scope={compact() ? 'item' : 'task'}
+          operation={accept}
+          dataSet={
+            props.acceptTestID !== undefined
+              ? { testid: props.acceptTestID }
+              : undefined
+          }
         />
-      </StackVertical>
-      <StackVertical grow={!compact()}>
-        <Button
-          variant="outline"
-          intent="neutral"
-          size={compact() ? 'sm' : undefined}
-          {...decline.buttonProps}
-          {...(props.declineTestID !== undefined
-            ? { dataSet: { testid: props.declineTestID } }
-            : {})}
+      </Section>
+      <Section purpose="decision" scope={compact() ? 'item' : 'task'}>
+        <Action
+          scope={compact() ? 'item' : 'task'}
+          purpose="alternative"
+          operation={decline}
+          dataSet={
+            props.declineTestID !== undefined
+              ? { testid: props.declineTestID }
+              : undefined
+          }
         />
-      </StackVertical>
-    </StackHorizontal>
+      </Section>
+    </Section>
   );
 }
 
@@ -101,16 +103,16 @@ export function SingleActionPill(props: {
   idle: JSX.Element;
   loading: string;
   error: string;
-  variant?: 'solid' | 'outline' | 'ghost';
+  alternative?: boolean;
   /**
    * A row's trailing control: the small outlined pill every row's single
    * action shares, whatever it does, so the rows end alike.
    */
   compact?: boolean;
-  icon?: IconComponent;
+  task?: 'invite';
   disabled?: boolean;
-  successCue?: UiCue;
-  testID?: string;
+  outcome?: OperationOutcome;
+  testID?: string | undefined;
 }): JSX.Element {
   const labels = {
     get idle() {
@@ -123,29 +125,26 @@ export function SingleActionPill(props: {
       return props.error;
     },
   };
-  const mutation = useMutationButton({
+  const mutation = useOperation({
     operation: () => props.operation(),
     labels,
     get disabled() {
       return props.disabled ?? false;
     },
-    get successCue() {
-      return props.successCue;
+    get outcome() {
+      return props.outcome;
     },
   });
   const small = (): boolean => props.compact === true;
-  const variant = (): 'solid' | 'outline' | 'ghost' =>
-    small() ? 'outline' : (props.variant ?? 'solid');
   return (
-    <Button
-      variant={variant()}
-      intent={variant() === 'outline' ? 'neutral' : undefined}
-      size={small() ? 'sm' : undefined}
-      icon={props.icon}
-      {...mutation.buttonProps}
-      {...(props.testID !== undefined
-        ? { dataSet: { testid: props.testID } }
-        : {})}
+    <Action
+      scope={small() ? 'item' : 'task'}
+      purpose={small() || props.alternative ? 'alternative' : 'primary'}
+      task={props.task}
+      operation={mutation}
+      dataSet={
+        props.testID !== undefined ? { testid: props.testID } : undefined
+      }
     />
   );
 }

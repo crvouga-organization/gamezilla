@@ -103,8 +103,9 @@ function winningCards(text: string, index: number, stepLabel: string) {
           ...tableCard(card),
           enabled: true,
           selected: number === index,
-          points: {
-            mark: String(number),
+          result: {
+            kind: 'trick' as const,
+            value: number,
             label: number === index ? label + ', ' + stepLabel : label,
           },
         },

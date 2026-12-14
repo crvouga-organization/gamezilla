@@ -2,21 +2,23 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import { RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import {
+  CurrentValue,
+  Indicator,
+  ValueExplanation,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
 import { type ConnectionCause, connectionStateOf } from './connection-cause';
 import {
   useConnectionExplanation,
   useConnectionStatusLabel,
 } from './connection-copy';
-import { ConnectionValue } from './connection-value';
 import {
   DiagnosticsSection,
   type DiagnosticsSectionProps,
@@ -35,22 +37,15 @@ function ConnectionExplanation(props: {
 }): JSX.Element {
   const explanation = useConnectionExplanation();
   return (
-    <Text variant="inherit" dataSet={{ 'connection-explanations': '' }}>
-      <For each={CONNECTION_CAUSES}>
-        {(cause) => (
-          <Text variant="inherit" aria-hidden={props.cause !== cause}>
-            {explanation(cause)}
-          </Text>
-        )}
-      </For>
-    </Text>
+    <ValueExplanation
+      possibilities={CONNECTION_CAUSES}
+      current={props.cause}
+      describe={explanation}
+    />
   );
 }
 
-const STATUS_DOT_SIZE = 'lg';
-const BUTTON_ICON_SIZE = 'sm';
-
-function dotOf(cause: ConnectionCause): StatusDotStatus {
+function dotOf(cause: ConnectionCause): Availability {
   if (cause === 'connected') return 'online';
   if (cause === 'checking') return 'pending';
   if (cause === 'unreachable') return 'warning';
@@ -75,52 +70,62 @@ export type ConnectionScreenViewProps = DiagnosticsSectionProps & {
   readonly onCheckAgain: () => void;
 };
 
-function ConnectionSection(props: ConnectionScreenViewProps): JSX.Element {
+function ConnectionSection(props: {
+  readonly connection: ConnectionScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   const statusLabel = useConnectionStatusLabel();
   const lastConnected = useLastConnectedLabel();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={t`Connection`}
-      footer={<ConnectionExplanation cause={props.cause} />}
+      note={<ConnectionExplanation cause={props.connection.cause} />}
     >
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Status`}
-        trailing={
-          <ConnectionValue
-            value={statusLabel(props.cause)}
+        control={
+          <CurrentValue
+            value={statusLabel(props.connection.cause)}
             trailing={
-              <StatusDot status={dotOf(props.cause)} size={STATUS_DOT_SIZE} />
+              <Indicator
+                subject="connection"
+                state={dotOf(props.connection.cause)}
+              />
             }
           />
         }
-        hideChevron
         dataSet={{
-          testid: Handles.connectionState(connectionStateOf(props.cause)),
+          testid: Handles.connectionState(
+            connectionStateOf(props.connection.cause)
+          ),
         }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`Last connected`}
-        trailing={
-          <ConnectionValue value={lastConnected(props.lastSyncedAtMs)} />
+        control={
+          <CurrentValue
+            value={lastConnected(props.connection.lastSyncedAtMs)}
+          />
         }
-        hideChevron
       />
-      <MenuRow
+      <Entry
+        behavior="perform"
         title={t`Check again`}
-        leading={<RefreshCwIcon size={BUTTON_ICON_SIZE} />}
-        iconTone="success"
-        disabled={props.cause === 'workingOffline'}
-        onClick={props.onCheckAgain}
-        hideChevron
+        topic="checkConnection"
+        disabled={props.connection.cause === 'workingOffline'}
+        run={props.connection.onCheckAgain}
         dataSet={{ testid: 'connection-check-again' }}
       />
-      <MenuRow
+      <Entry
+        behavior="read"
         title={t`What works offline`}
-        caption={t`Your spaces, solo games and preferences keep working on this device. Changes sync when you reconnect. Signing in, finding people and playing with others need a connection.`}
+        description={t`Your spaces, solo games and preferences keep working on this device. Changes sync when you reconnect. Signing in, finding people and playing with others need a connection.`}
         dataSet={{ testid: Handles.connectionWithoutConnection }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -129,19 +134,20 @@ export function ConnectionScreenView(
   props: ConnectionScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="connection"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="connection"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Connection status</Trans> },
       ]}
     >
-      <ConnectionSection {...props} />
+      <ConnectionSection connection={props} />
       <DiagnosticsSection
         perfEnabled={props.perfEnabled}
         onNavigate={props.onNavigate}
       />
-    </MenuScreen>
+    </Page>
   );
 }

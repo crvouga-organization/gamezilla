@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { preloadSpaceCards } from '@libs/spaces-client-ts/space-card-details';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
 import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -7,10 +6,10 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 beforeAll(() => preloadSpaceCards());
@@ -27,19 +26,20 @@ function mount(size: { width: number; height: number }): HTMLElement {
   const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={size}>
-        <StaticAppRouterProvider router={router}>
-          <TestViewportProvider value={size}>
-            <SpacesScreenView
-              status="ready"
-              hostedCount={2}
-              spaces={LOBBY_SPACES}
-              onStartSpace={() => Promise.resolve()}
-              onOpenSpace={() => undefined}
-            />
-          </TestViewportProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={size}
+        destination={router}
+        collection={size}
+      >
+        <SpacesScreenView
+          status="ready"
+          hostedCount={2}
+          spaces={LOBBY_SPACES}
+          onStartSpace={() => Promise.resolve()}
+          onOpenSpace={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   )).container;
 }

@@ -11,9 +11,9 @@ import {
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -27,29 +27,23 @@ function board(hand: string | null, interactive = true, position = START) {
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <IdProvider createId={() => 'id'} random={() => 0.5}>
-        <ThemeProvider>
-          <SurfaceStackProvider>
-            <SpaceSessionStatusProvider
-              following={following()}
-              readOnly={following()}
-              content={null}
-            >
-              <WordTilesBoard
-                position={position}
-                orientation="white"
-                interactive={interactive}
-                sound={false}
-                syncKey={0}
-                testId="wt"
-                setup={null}
-                hand={hand}
-                committed={[]}
-                commitment={null}
-                onAction={(action) => actions.push(action)}
-              />
-            </SpaceSessionStatusProvider>
-          </SurfaceStackProvider>
-        </ThemeProvider>
+        <TaskContext>
+          <VisitSession access={following() ? 'following' : 'active'}>
+            <WordTilesBoard
+              position={position}
+              orientation="white"
+              interactive={interactive}
+              sound={false}
+              syncKey={0}
+              testId="wt"
+              setup={null}
+              hand={hand}
+              committed={[]}
+              commitment={null}
+              onAction={(action) => actions.push(action)}
+            />
+          </VisitSession>
+        </TaskContext>
       </IdProvider>
     </ClockProvider>
   ));
@@ -129,7 +123,7 @@ test('the board, its actions and its controls share one draft', () => {
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <IdProvider createId={() => 'id'} random={() => 0.5}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           {(() => {
             const session = createWordTilesBoard({
               position: START,
@@ -151,7 +145,7 @@ test('the board, its actions and its controls share one draft', () => {
               </>
             );
           })()}
-        </ThemeProvider>
+        </TaskContext>
       </IdProvider>
     </ClockProvider>
   ));

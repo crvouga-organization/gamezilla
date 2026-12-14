@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_OPENING_PREVIEW_MS,
   PUZZLE_OPPONENT_UNLOCK_BUFFER_MS,
-  PUZZLE_PIECE_MOVE_MS,
   PUZZLE_REPLY_PREVIEW_MS,
+  PUZZLE_REPLY_WINDOW_MS,
   PUZZLE_SOLUTION_STEP_MS,
 } from '@libs/game-puzzle-shared-ts/opponent-stage';
 import type { OpponentStagerInput } from '@libs/game-puzzle-shared-ts/opponent-stager';
@@ -123,7 +123,7 @@ describe('createPuzzleOpponentStager opening', () => {
       opponentAnimating: true,
     });
 
-    advance(PUZZLE_PIECE_MOVE_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
+    advance(PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
     expect(stager.getSnapshot()).toEqual({
       boardPosition: reachedAt(1),
       opponentAnimating: false,
@@ -151,7 +151,7 @@ describe('createPuzzleOpponentStager reply', () => {
     });
     advance(
       PUZZLE_REPLY_PREVIEW_MS +
-        PUZZLE_PIECE_MOVE_MS +
+        PUZZLE_REPLY_WINDOW_MS +
         PUZZLE_OPPONENT_UNLOCK_BUFFER_MS
     );
     expect(stager.getSnapshot()).toEqual({
@@ -180,7 +180,7 @@ describe('createPuzzleOpponentStager input lock', () => {
       advance(step);
       expect(stager.getSnapshot().opponentAnimating).toBe(true);
     }
-    advance(1 + PUZZLE_PIECE_MOVE_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
+    advance(1 + PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
     expect(stager.getSnapshot().opponentAnimating).toBe(false);
   });
 });
@@ -216,7 +216,7 @@ describe('createPuzzleOpponentStager solution', () => {
       boardPosition: reachedAt(4),
       opponentAnimating: true,
     });
-    advance(PUZZLE_PIECE_MOVE_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
+    advance(PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
     expect(stager.getSnapshot()).toEqual({
       boardPosition: reachedAt(4),
       opponentAnimating: false,
@@ -298,7 +298,7 @@ test('a different puzzle starts its setup slide immediately and locks input unti
     boardPosition: reachedAt(1),
     opponentAnimating: true,
   });
-  advance(PUZZLE_PIECE_MOVE_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
+  advance(PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS);
   expect(stager.getSnapshot()).toEqual({
     boardPosition: reachedAt(1),
     opponentAnimating: false,

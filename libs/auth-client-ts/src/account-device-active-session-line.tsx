@@ -1,5 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { AccountDeviceView } from './account-device-view';
@@ -24,6 +25,11 @@ export function AccountDeviceActiveSessionLine(
       : undefined
   );
   return (
-    <MenuRow title={t`Active sessions`} value={value()} caption={caption()} />
+    <Entry
+      behavior="read"
+      title={t`Active sessions`}
+      value={value()}
+      description={caption()}
+    />
   );
 }

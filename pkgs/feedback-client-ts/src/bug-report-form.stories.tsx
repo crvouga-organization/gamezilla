@@ -136,7 +136,25 @@ export const Failed: Story = {
 
 /** Typing describes the bug; sending hands it over. */
 export const DescribeAndSend: Story = {
-  render: (args) => <EditableBugReport {...args} />,
+  render: (args) => (
+    <EditableBugReport
+      description={args.description}
+      screenshots={args.screenshots}
+      attachments={args.attachments}
+      adding={args.adding}
+      compressing={args.compressing}
+      phase={args.phase}
+      notice={args.notice}
+      waiting={args.waiting}
+      onDescribe={args.onDescribe}
+      onAddFiles={args.onAddFiles}
+      onRemoveScreenshot={args.onRemoveScreenshot}
+      onRemoveAttachment={args.onRemoveAttachment}
+      onSend={args.onSend}
+      onDiscard={args.onDiscard}
+      onClose={args.onClose}
+    />
+  ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(

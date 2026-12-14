@@ -3,8 +3,11 @@ import type {
   SkillLevel,
 } from '@libs/synthetic-population-shared-ts/persona';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useGameName } from './game-names';
@@ -55,48 +58,54 @@ export function SyntheticUserPersona(props: {
   const skill = useSkillLabel();
   const favoriteGames = useFavoriteGames();
   return (
-    <MenuSection title={<Trans>Persona</Trans>}>
+    <Collection scope="topic" title={<Trans>Persona</Trans>}>
       <Show
         when={props.persona}
         fallback={
-          <MenuRow
+          <Entry
+            behavior="read"
             title={<Trans>Persona</Trans>}
             value={t`Not recorded for this Synthetic User`}
-            valueLines={2}
+            valueKind="details"
             dataSet={{ testid: 'synthetic-user-persona-missing' }}
           />
         }
       >
         {(persona) => (
           <>
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Home region</Trans>}
               value={persona().homeRegion}
               dataSet={{ testid: 'synthetic-user-persona-region' }}
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Skill level</Trans>}
               value={skill(persona().skillLevel)}
               dataSet={{ testid: 'synthetic-user-persona-skill' }}
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Favorite games</Trans>}
               value={favoriteGames(persona())}
-              valueLines={2}
+              valueKind="details"
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Daily schedule</Trans>}
               value={`${hour(persona().dailySchedule.startHour)}–${hour(persona().dailySchedule.endHour)} ${persona().dailySchedule.timeZone}`}
-              valueLines={2}
+              valueKind="details"
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Thinking time</Trans>}
               value={t`${persona().thinkingTime.minMs / 1000}–${persona().thinkingTime.maxMs / 1000} seconds a move`}
-              valueLines={2}
+              valueKind="details"
             />
           </>
         )}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }

@@ -1,3 +1,7 @@
+import {
+  MoveGradeMark,
+  useMoveGradeLabel,
+} from '@pkgs/game-ui-client-ts/move-strip';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   MOVE_GRADES,
@@ -7,7 +11,6 @@ import {
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
-import { MoveGradeMark, useMoveGradeLabel } from '../move-grade/index';
 import styles from './review-report.module.css';
 
 export type ReviewReportSide = SideReview & {

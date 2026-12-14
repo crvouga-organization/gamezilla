@@ -1,15 +1,14 @@
-import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
+import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 function ResultRowsPlaceholder(): JSX.Element {
-  return <LoadingState variant="compact" />;
+  return <Loading scope="section" />;
 }
 
 /** A titled block of the match record, on the profile's own surface. */
@@ -18,10 +17,10 @@ export function MatchSection(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm">
-      <H2 size="subtitle">{props.title}</H2>
+    <Section purpose="collection">
+      <Heading purpose="section">{props.title}</Heading>
       {props.children}
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -29,23 +28,30 @@ export function MatchSection(props: {
 export function MatchActivityPlaceholder(): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="xl">
+    <Section purpose="directory">
       <MatchSection title={<Trans>Match stats</Trans>}>
-        <MetricStrip
-          aria-label={t`Match stats`}
-          metrics={[
-            { label: <Trans>Finished</Trans>, value: <Spinner size="sm" /> },
-            { label: <Trans>Wins</Trans>, value: <Spinner size="sm" /> },
-            { label: <Trans>Draws</Trans>, value: <Spinner size="sm" /> },
+        <Summary
+          state="pending"
+          label={t`Match stats`}
+          figures={[
+            {
+              label: <Trans>Finished</Trans>,
+            },
+            {
+              label: <Trans>Wins</Trans>,
+            },
+            {
+              label: <Trans>Draws</Trans>,
+            },
           ]}
         />
       </MatchSection>
       <MatchSection title={<Trans>Recent match activity</Trans>}>
-        <Surface kind="panel">
+        <Section purpose="results">
           <ResultRowsPlaceholder />
-        </Surface>
+        </Section>
       </MatchSection>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -57,11 +63,8 @@ export function MatchLeaderboardPlaceholder(): JSX.Element {
 /** The leaderboard card with its title, held while permission or standings arrive. */
 export function MatchLeaderboardSectionPlaceholder(): JSX.Element {
   return (
-    <GameSection
-      title={<Trans>Match leaderboard</Trans>}
-      dataSet={{ testid: 'profile-match-leaderboard' }}
-    >
+    <GameInformation topic="standings">
       <MatchLeaderboardPlaceholder />
-    </GameSection>
+    </GameInformation>
   );
 }

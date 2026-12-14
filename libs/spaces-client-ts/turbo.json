@@ -20,6 +20,7 @@
         "@libs/user-search-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
+        "@pkgs/cache-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/collab-root-shared-ts#src",
@@ -28,7 +29,6 @@
         "@pkgs/device-client-ts#src",
         "@pkgs/device-shared-ts#src",
         "@pkgs/game-sensory-client-ts#src",
-        "@pkgs/game-ui-client-ts#src",
         "@pkgs/http-client-client-ts#src",
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/kv-root-client-ts#src",
@@ -48,8 +48,8 @@
         "@pkgs/sync-engine-client-ts#src",
         "@pkgs/turn-game-client-ts#src",
         "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]

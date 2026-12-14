@@ -28,7 +28,7 @@ import {
   multiplayerVotes,
   rotatedSeatOwners,
 } from './multiplayer-roster';
-import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation';
+import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
 export type RematchAnswer = 'offer' | 'accept' | 'decline';
 
@@ -212,11 +212,10 @@ export async function answerRematch(
       requireTurnGames(ctx.env).forPosition(game.fen).id
     ) !== undefined
   ) {
-    await synchronizeLiveMatchMutation.run(ctx, {
-      gameId: game.id,
+    game = await synchronizeLockedLiveMatch(repository, game, ctx.env, {
+      nowMs,
       requestId: `rematch:${args.requestId}`,
     });
-    game = await repository.owned(args.gameId, ctx.env.actorId, nowMs);
   }
   const next = await decideRematch(ctx, game, args.answer, nowMs);
   await repository.save(game, next, nowMs, { server: true, publish: ctx.env });

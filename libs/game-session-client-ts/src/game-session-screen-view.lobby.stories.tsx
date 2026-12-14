@@ -30,7 +30,6 @@ import {
 import type { FrameSetupSeat } from './game-frame-view-types';
 import { StoryOtherGame } from './game-session-other-game.example';
 import { GameSessionStartExample } from './game-session-start.example';
-import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const meta = {
@@ -43,7 +42,7 @@ const meta = {
     controls: { exclude: FRAME_CONTROLS_EXCLUDE },
   },
   args: { ...frameArgs(), ...CONFIGURING },
-  render: (args) => <FrameStory {...args} />,
+  render: (args) => <FrameStory session={args} />,
 } satisfies Meta<typeof PlayFriendScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -53,7 +52,7 @@ export const HostReadyToStart: Story = {};
 
 /** Starting with a friend: Start begins the game, and the first move lands on the board. */
 export const StartAndPlay: Story = {
-  render: (args) => <GameSessionStartExample {...args} />,
+  render: (args) => <GameSessionStartExample session={args} />,
 };
 
 /** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
@@ -65,7 +64,7 @@ export const WaitingForPlayers: Story = {
     status: status({
       lineup: 'Red circle: avery. Yellow diamond: Open place.',
       description: 'Waiting for participants and readiness.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
     setup: setup(
       [
@@ -219,8 +218,8 @@ export const TimedSetup: Story = {
     status: status({
       lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
       description: 'Ready to start.',
-      emphasis: 'neutral',
-      tone: 'success',
+      actor: 'none',
+      ready: true,
       minutes: 10,
       increment: 5,
     }),
@@ -356,7 +355,7 @@ export const ConfirmCancel: Story = {
 /** Play Bots: the host and a bot are seated, the bot's strength is chosen on its card, and Start is the one command. */
 export const BotTable: Story = {
   args: BOT_CONFIGURING,
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
 };
 
 /**
@@ -376,7 +375,7 @@ export const BotTableStartsInOnePress: Story = {
       },
     }),
   },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByTestId('game-session-ready')).toBeNull();
@@ -397,7 +396,16 @@ export const OtherGameBeingSetUp: Story = {
       shown="Connect Four"
       situation={{ kind: 'setting-up' }}
     >
-      {(notice) => <FrameStory {...args} otherGame={notice} />}
+      {(notice) => (
+        <FrameStory
+          session={args}
+          changes={{
+            get otherGame() {
+              return notice;
+            },
+          }}
+        />
+      )}
     </StoryOtherGame>
   ),
 };
@@ -423,8 +431,8 @@ export const BotTableManyBots: Story = {
       lineup:
         'Red circle: avery. Yellow diamond: Bot (easy). Third seat: Bot (medium). Fourth seat: Bot (hard).',
       description: 'Ready to start.',
-      emphasis: 'neutral',
-      tone: 'success',
+      actor: 'none',
+      ready: true,
     }),
     setup: setup(
       [
@@ -436,7 +444,7 @@ export const BotTableManyBots: Story = {
       { options: HOST_CLOCK_ONLY }
     ),
   },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
 };
 
 /**
@@ -450,7 +458,7 @@ export const WatchingBotSetup: Story = {
     status: status({
       lineup: 'Red circle: jordan_plays. Yellow diamond: Bot (medium).',
       description: 'Waiting for participants and readiness.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
     setup: setup(
       [
@@ -476,5 +484,5 @@ export const WatchingBotSetup: Story = {
       }
     ),
   },
-  render: (args) => <FrameStory {...args} view={PlayBotsScreenView} />,
+  render: (args) => <FrameStory session={args} mode="vs-bot" />,
 };

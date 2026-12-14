@@ -74,6 +74,7 @@ export function useFrameSetup(
   const options = useFrameOptions(model);
   const start = useFrameStart(model, viewer.role);
   return createMemo(() => {
+    if (model.startingFromEntry()) return null;
     const game = model.current();
     const begin = start();
     if (game === null || begin === null) return null;

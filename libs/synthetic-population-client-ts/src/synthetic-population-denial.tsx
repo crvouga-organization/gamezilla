@@ -2,10 +2,11 @@ import {
   ADMINISTRATION_PATH,
   OBSERVATORY_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -16,15 +17,16 @@ export function SyntheticPopulationDenial(props: {
   denial: DenialView;
 }): JSX.Element {
   return (
-    <ContentScreen
-      screenId="synthetic-population-permission"
-      breadcrumbs={[
+    <Page
+      purpose="document"
+      route="synthetic-population-permission"
+      trail={[
         { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
         { name: <Trans>User Observatory</Trans>, href: OBSERVATORY_PATH },
         { name: <Trans>Synthetic Population</Trans> },
       ]}
     >
-      <DenialSurfaceView denial={props.denial} />
-    </ContentScreen>
+      <Restriction denial={props.denial} />
+    </Page>
   );
 }

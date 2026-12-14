@@ -13,8 +13,9 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
 import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { mutationClientDouble, syncEngineDouble } from './sync-engine-double';
@@ -84,10 +85,10 @@ function renderNotices(
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <SyncEngineProvider value={engine}>
           <MutationClientContext value={client}>
-            <StackVertical testId="place-space">
+            <Section purpose="process" testId="place-space">
               <RefusedChangeNotice
                 mutations={[
                   'renameSpace',
@@ -98,13 +99,13 @@ function renderNotices(
                 ]}
                 toldElsewhere={toldElsewhere}
               />
-            </StackVertical>
-            <StackVertical testId="place-sync">
+            </Section>
+            <Section purpose="process" testId="place-sync">
               <OtherRefusedChanges />
-            </StackVertical>
+            </Section>
           </MutationClientContext>
         </SyncEngineProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return { mutate };

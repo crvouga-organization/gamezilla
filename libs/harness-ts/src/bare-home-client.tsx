@@ -1,17 +1,14 @@
 import type { SubClient } from '@libs/sub-client-ts/client';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { HouseIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 
 function BareHomeScreen(): JSX.Element {
   return (
-    <ScreenBase
-      screenId="harness-home"
-      breadcrumbs={[{ name: 'Home' }]}
-      content={() => <div class="box" />}
-    />
+    <Page route="harness-home" purpose="editor" trail={[{ name: 'Home' }]}>
+      {null}
+    </Page>
   );
 }
 
@@ -30,7 +27,7 @@ export const BARE_HOME_CLIENT = defineSubClient({
       href: '/',
       order: 0,
       label: () => 'Home',
-      Icon: HouseIcon,
+      destination: 'home',
       testID: Handles.tabHarnessHome,
     },
   ],

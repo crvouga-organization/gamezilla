@@ -115,14 +115,8 @@ async function requireSearchLimits(
   ctx: MutationCtx,
   games: MultiplayerGameRepository
 ): Promise<void> {
-  const [unfinished, startedAt] = await Promise.all([
-    games.unfinishedCount(ctx.env.actorId),
-    games.begunAt(ctx.env.actorId),
-  ]);
-  return requireMatchedGameLimitsInMutation(ctx, {
-    unfinished,
-    startedAt,
-  });
+  const usage = await games.searchLimits(ctx.env.actorId);
+  return requireMatchedGameLimitsInMutation(ctx, usage);
 }
 
 async function queueSearch(

@@ -5,11 +5,10 @@ import {
 } from '@libs/profile-shared-ts/username';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Edit, Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createUniqueId } from 'solid-js';
 import {
@@ -70,31 +69,32 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
   const { t } = useLingui();
   const rulesId = createUniqueId();
   return (
-    <Card>
-      <StackVertical gap="sm">
-        <TextInput
+    <Task>
+      <Section purpose="preference">
+        <Field
+          meaning="username"
           label={<Trans>Username</Trans>}
-          aria-label={t`Username`}
-          aria-describedby={rulesId}
-          startAdornment={<Text tone="secondary">@</Text>}
+          describedBy={rulesId}
           value={props.value}
-          onChangeText={(value) => props.onValueChange(value)}
+          onEdit={(value) => props.onValueChange(value)}
           error={props.hints.error()}
-          helperText={props.hints.helperText()}
+          help={props.hints.helperText()}
           placeholder={t`your_handle`}
-          autocapitalize="none"
-          autocorrect="off"
           dataSet={{ testid: Handles.profileUsernameInput }}
         />
-        <P id={rulesId} variant="caption" testId="profile-username-rules">
+        <Narrative
+          purpose="annotation"
+          testId="profile-username-rules"
+          id={rulesId}
+        >
           <Trans>
             {USERNAME_MIN_LENGTH} to {USERNAME_MAX_LENGTH} letters, numbers or
             _. Saved in lowercase.
           </Trans>
-        </P>
-      </StackVertical>
+        </Narrative>
+      </Section>
       <UsernameChangeFeedbackView change={props.usernameChange} />
-    </Card>
+    </Task>
   );
 }
 
@@ -110,29 +110,29 @@ export function ProfileHandleScreenView(
   const { t } = useLingui();
   const errorText = useUsernameErrorText();
   return (
-    <FormScreen
-      screenId="profile-handle"
-      width="prose"
-      breadcrumbs={[
+    <Edit
+      subject="username"
+      route="profile-handle"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Username</Trans> },
       ]}
       cancel={{
         label: <Trans>Cancel</Trans>,
-        onClick: () => props.onCancel(),
+        run: () => props.onCancel(),
         dataSet: { testid: Handles.profileUsernameCancel },
       }}
-      submit={{
+      save={{
         label: <Trans>Save</Trans>,
-        loadingLabel: <Trans>Saving…</Trans>,
-        successLabel: t`Saved`,
-        get errorLabel() {
+        pending: <Trans>Saving…</Trans>,
+        success: t`Saved`,
+        get failure() {
           return errorText(props.saveError);
         },
-        operation: () => props.onSave(),
-        get disabled() {
-          return !props.canSave;
+        run: () => props.onSave(),
+        get allowed() {
+          return props.canSave;
         },
         dataSet: { testid: Handles.profileUsernameSave },
       }}
@@ -143,6 +143,6 @@ export function ProfileHandleScreenView(
         usernameChange={props.usernameChange}
         hints={hints}
       />
-    </FormScreen>
+    </Edit>
   );
 }

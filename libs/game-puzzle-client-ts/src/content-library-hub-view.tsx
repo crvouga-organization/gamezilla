@@ -1,36 +1,31 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import {
   ContentDifficultyChip,
   ContentKindChip,
   ContentRowCaption,
 } from '@libs/puzzle-publication-client-ts/content-chips';
-import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
-import { ContentThumbnail } from '@libs/puzzle-workspace-client-ts/content-thumbnail';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Publication } from '@pkgs/ui-records-client-ts/library';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  ChevronRightIcon,
-  CircleCheckIcon,
-  FlaskConicalIcon,
-  LayoutGridIcon,
-  PlayIcon,
-  PlusIcon,
-  SquareStackIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { BooksArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+  Collection,
+  Entry,
+  EntryOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Related,
+  Section,
+  Task,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { ContentLibraryProgress } from './content-library-card';
@@ -55,28 +50,27 @@ function isComplete(progress: ContentLibraryProgress | undefined): boolean {
 
 function PackSolved(props: {
   progress: ContentLibraryProgress;
-  size: 'sm' | 'md';
+  scope: 'item' | 'sequence';
 }): JSX.Element {
   const { t } = useLingui();
   const label = () =>
     t`${props.progress.completed} of ${props.progress.total} solved`;
   return (
-    <StackVertical gap="xs">
-      <Text
-        variant="caption"
-        tone="secondary"
-        lines={1}
-        testId={props.size === 'sm' ? 'content-pack-solved' : undefined}
+    <Section purpose="sequence">
+      <Phrase
+        purpose="byline"
+        meaning="inactive"
+        testId={props.scope === 'item' ? 'content-pack-solved' : undefined}
       >
         {label()}
-      </Text>
-      <ProgressBar
-        progress={props.progress.completed / props.progress.total}
-        size={props.size}
-        tone={isComplete(props.progress) ? 'success' : 'tint'}
-        accessibleLabel={label()}
+      </Phrase>
+      <Progress
+        scope={props.scope}
+        state={isComplete(props.progress) ? 'completed' : 'active'}
+        name={label()}
+        fraction={props.progress.completed / props.progress.total}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -89,9 +83,7 @@ function EditionDetails(props: {
       when={props.showKind === true || props.edition.difficulty !== ''}
       fallback={
         <Show when={props.edition.description}>
-          <Text variant="caption" tone="secondary" lines={2}>
-            {props.edition.description}
-          </Text>
+          <Phrase purpose="description">{props.edition.description}</Phrase>
         </Show>
       }
     >
@@ -116,17 +108,15 @@ function EditionFacts(props: {
       ? props.edition.progress
       : undefined;
   return (
-    <StackVertical grow gap="sm">
-      <StackVertical gap="xs">
-        <Text variant="rowTitle" lines={2}>
-          {props.edition.title}
-        </Text>
+    <Section purpose="overview">
+      <Section purpose="sequence">
+        <Phrase purpose="listing">{props.edition.title}</Phrase>
         <EditionDetails edition={props.edition} showKind={props.showKind} />
-      </StackVertical>
+      </Section>
       <Show when={progress()}>
-        {(solved) => <PackSolved progress={solved()} size="sm" />}
+        {(solved) => <PackSolved progress={solved()} scope="item" />}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -137,28 +127,23 @@ function EditionCard(props: {
   showKind?: boolean;
 }): JSX.Element {
   return (
-    <Surface kind="panel">
-      <Pressable
-        shape="card"
-        grow
-        direction="horizontal"
-        align="center"
-        gap="md"
-        padding="md"
+    <Section purpose="results">
+      <Activate
+        intent="open-edition"
         disabled={
           props.view.starting !== undefined &&
           props.view.starting === props.edition.id
         }
-        onPress={() =>
+        run={() =>
           props.edition.kind === 'pack'
             ? props.view.onOpenEdition(props.edition.id)
             : props.view.onPlay(props.edition.id)
         }
         testId={props.testid}
       >
-        <ContentThumbnail
+        <Publication
           kind={props.edition.kind}
-          size="xl"
+          purpose="edition"
           preview={props.edition.preview}
           renderPreview={props.view.renderPreview}
         />
@@ -168,16 +153,14 @@ function EditionCard(props: {
         />
         <Show
           when={isComplete(props.edition.progress)}
-          fallback={<ChevronRightIcon size="md" />}
+          fallback={<EntryOperation operation="visit" />}
         >
-          <CircleCheckIcon size="md" tone="success" bold />
+          <EntryOperation operation="completed" />
         </Show>
-      </Pressable>
-    </Surface>
+      </Activate>
+    </Section>
   );
 }
-
-const PACK_COLUMNS = { base: 1, md: 2 } as const;
 
 function EditionSection(props: {
   title: JSX.Element;
@@ -185,12 +168,10 @@ function EditionSection(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" testId={props.testid}>
-      <H2 size="label">{props.title}</H2>
-      <Grid columns={PACK_COLUMNS} gap="sm">
-        {props.children}
-      </Grid>
-    </StackVertical>
+    <Section purpose="collection" testId={props.testid}>
+      <Heading purpose="stage">{props.title}</Heading>
+      <Related relationship="catalog">{props.children}</Related>
+    </Section>
   );
 }
 
@@ -219,47 +200,46 @@ function ContinuePack(props: { view: View }): JSX.Element {
       }
     >
       {(pack) => (
-        <Card dataSet={{ testid: 'content-pack-continue-card' }}>
-          <StackHorizontal align="center" gap="md">
-            <ContentThumbnail
+        <Task dataSet={{ testid: 'content-pack-continue-card' }}>
+          <Section purpose="item">
+            <Publication
               kind="pack"
-              size="xl"
+              purpose="edition"
               preview={pack().preview}
               renderPreview={props.view.renderPreview}
             />
-            <StackVertical grow gap="sm">
-              <StackVertical>
-                <H2 size="subtitle">{pack().title}</H2>
+            <Section purpose="overview">
+              <Section purpose="unit">
+                <Heading purpose="section">{pack().title}</Heading>
                 <Show when={pack().description}>
                   {(description) => (
-                    <Text variant="caption" tone="secondary" lines={2}>
-                      {description()}
-                    </Text>
+                    <Phrase purpose="description">{description()}</Phrase>
                   )}
                 </Show>
-              </StackVertical>
+              </Section>
               <Show when={pack().progress}>
-                {(progress) => <PackSolved progress={progress()} size="md" />}
+                {(progress) => (
+                  <PackSolved progress={progress()} scope="sequence" />
+                )}
               </Show>
-            </StackVertical>
-          </StackHorizontal>
-          <Button
-            title={
+            </Section>
+          </Section>
+          <Action
+            scope="step"
+            label={
               (pack().progress?.completed ?? 0) > 0 ? (
                 <Trans>Continue</Trans>
               ) : (
                 <Trans>Start</Trans>
               )
             }
-            icon={PlayIcon}
-            size="lg"
-            fullWidth
-            onClick={() =>
+            task="play"
+            run={() =>
               (props.view.onContinuePack ?? props.view.onOpenEdition)(pack().id)
             }
             dataSet={{ testid: 'content-pack-continue' }}
           />
-        </Card>
+        </Task>
       )}
     </Show>
   );
@@ -295,47 +275,55 @@ function PublishedPacks(props: { view: View }): JSX.Element {
     !props.view.more.published &&
     !props.view.syncing;
   return (
-    <StackVertical gap="md" dataSet={{ testid: 'content-library-browse' }}>
-      <Show when={props.view.published.length > 0}>
-        <EditionSection title={<Trans>From other players</Trans>}>
-          <For each={ids()}>
-            {(id) => {
-              const entry = () =>
-                props.view.published.find((revision) => revision.id === id);
-              return (
-                <Show when={entry()}>
-                  {(edition) => (
-                    <EditionCard
-                      view={props.view}
-                      edition={edition()}
-                      testid={`content-published-${id}`}
-                      showKind
-                    />
-                  )}
-                </Show>
-              );
-            }}
-          </For>
-        </EditionSection>
-      </Show>
-      <Show when={nothingToShow()}>
-        <EmptyState
-          icon={BooksArt}
+    <Show
+      when={!nothingToShow()}
+      fallback={
+        <Empty
+          scope="page"
+          subject="books"
           title={t`No published puzzles yet`}
           body={t`Puzzles and packs other people publish appear here.`}
         />
-      </Show>
-      <ContentLoadMore
-        testId="content-more-published"
-        page={{
-          hasMore: () => props.view.more.published,
-          more: () => props.view.onMorePublished(),
-        }}
-        loadedCount={props.view.published.length}
-        syncing={props.view.syncing}
-        label={t`Loading more puzzles and packs`}
-      />
-    </StackVertical>
+      }
+    >
+      <Section
+        purpose="workflow"
+        dataSet={{ testid: 'content-library-browse' }}
+      >
+        <Show when={props.view.published.length > 0}>
+          <EditionSection title={<Trans>From other players</Trans>}>
+            <For each={ids()}>
+              {(id) => {
+                const entry = () =>
+                  props.view.published.find((revision) => revision.id === id);
+                return (
+                  <Show when={entry()}>
+                    {(edition) => (
+                      <EditionCard
+                        view={props.view}
+                        edition={edition()}
+                        testid={`content-published-${id}`}
+                        showKind
+                      />
+                    )}
+                  </Show>
+                );
+              }}
+            </For>
+          </EditionSection>
+        </Show>
+        <Continuation
+          testId="content-more-published"
+          page={{
+            hasMore: () => props.view.more.published,
+            more: () => props.view.onMorePublished(),
+          }}
+          loadedCount={props.view.published.length}
+          syncing={props.view.syncing}
+          label={t`Loading more puzzles and packs`}
+        />
+      </Section>
+    </Show>
   );
 }
 
@@ -352,11 +340,11 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
       was === true || !props.view.syncing || props.view.bundledPacks.length > 0
   );
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-play-packs' }}>
+    <Section purpose="chapter" dataSet={{ testid: 'content-play-packs' }}>
       <Show
         when={known()}
         fallback={
-          <ContentLoadMore
+          <Continuation
             testId="content-more-packs"
             page={{ hasMore: () => false, more: () => undefined }}
             loadedCount={0}
@@ -369,7 +357,7 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
         <StarterPacks view={props.view} />
         <PublishedPacks view={props.view} />
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -379,30 +367,22 @@ function CreateRow(props: { view: View; kind: ContentKind }): JSX.Element {
     props.view.create.status === 'creating' &&
     props.view.create.kind === props.kind;
   return (
-    <MenuRow
-      leading={
-        <Show
-          when={props.kind === 'pack'}
-          fallback={<LayoutGridIcon size="md" />}
-        >
-          <SquareStackIcon size="md" />
-        </Show>
-      }
-      iconTone={props.kind === 'pack' ? 'info' : 'brand'}
+    <Entry
+      behavior="perform"
+      topic={props.kind === 'pack' ? 'pack' : 'collection'}
       title={props.kind === 'pack' ? t`Create pack` : t`Create puzzle`}
-      caption={
+      description={
         props.kind === 'pack'
           ? t`A private draft of puzzles to play in a row`
           : t`A private draft on an empty board`
       }
-      hideChevron
-      trailing={
-        <Show when={mine()} fallback={<PlusIcon size="md" />}>
-          <Spinner size="sm" label={t`Creating…`} />
+      control={
+        <Show when={mine()} fallback={<EntryOperation operation="create" />}>
+          <Loading scope="operation" label={t`Creating…`} />
         </Show>
       }
       disabled={creating(props.view)}
-      onClick={() => props.view.onCreate(props.kind)}
+      run={() => props.view.onCreate(props.kind)}
       dataSet={{
         testid:
           props.kind === 'pack'
@@ -419,18 +399,19 @@ export function ContentCreateRows(props: { view: View }): JSX.Element {
     <Show
       when={props.view.createDenial}
       fallback={
-        <MenuSection
+        <Collection
+          scope="topic"
           title={<Trans>New</Trans>}
-          footer={<Trans>Drafts stay private until you publish them.</Trans>}
+          note={<Trans>Drafts stay private until you publish them.</Trans>}
         >
           <Show when={props.view.canCreatePuzzle}>
             <CreateRow view={props.view} kind="puzzle" />
           </Show>
           <CreateRow view={props.view} kind="pack" />
-        </MenuSection>
+        </Collection>
       }
     >
-      {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+      {(denial) => <Restriction denial={denial()} scope="task" />}
     </Show>
   );
 }
@@ -440,18 +421,18 @@ export function ContentPlaytestsRow(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   return (
     <Show when={props.view.playtests.length > 0}>
-      <MenuSection>
-        <MenuRow
-          leading={<FlaskConicalIcon size="md" />}
-          iconTone="warning"
+      <Collection scope="topic">
+        <Entry
+          behavior="open"
+          topic="playtests"
           title={t`Playtests`}
-          caption={t`Practice runs of your drafts`}
+          description={t`Practice runs of your drafts`}
           value={String(props.view.playtests.length)}
           disabled={creating(props.view)}
-          onClick={() => props.view.onOpen({ screen: 'playtests' })}
+          run={() => props.view.onOpen({ screen: 'playtests' })}
           dataSet={{ testid: 'content-library-tab-playtests' }}
         />
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }

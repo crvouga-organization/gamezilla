@@ -1,5 +1,5 @@
-import { useAfterOpeningReveal } from '@libs/app-env-client-ts/opening-reveal-context';
 import { deferredModule } from '@libs/app-root-client-ts/create-client';
+import { useBrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onSettled, Show } from 'solid-js';
 
@@ -24,7 +24,7 @@ export function prefetchLiveSessionReporter(): Promise<void> {
 export function DeferredLiveSessionReporter(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
-  const afterReveal = useAfterOpeningReveal();
+  const afterReveal = useBrowserOpening()?.afterReveal ?? null;
   const [reporter, setReporter] = createSignal<LoadedReporter | null>(
     currentReporter()
   );

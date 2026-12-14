@@ -1,6 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -10,8 +11,8 @@ import type { JSX } from '@solidjs/web';
  */
 export function SsoCallbackScreenView(): JSX.Element {
   return (
-    <StackVertical grow align="center" justify="center">
-      <LoadingState caption={<Trans>Signing in…</Trans>} />
-    </StackVertical>
+    <Section purpose="recovery">
+      <Loading scope="page" caption={<Trans>Signing in…</Trans>} />
+    </Section>
   );
 }

@@ -1,7 +1,8 @@
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GameTableSeats } from '@pkgs/game-ui-client-ts/game-table-seat';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
+import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
+import { TableParticipants } from '@pkgs/game-ui-client-ts/participants';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameErrorView } from './game-frame-status-view';
@@ -9,15 +10,16 @@ import { FrameBoardSeatView, FramePlayersView } from './game-frame-table-view';
 import type { FramePlaySeat, FrameTable } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
-type Props = FramePlaceProps & {
+type Props = {
+  readonly session: FramePlaceProps;
   readonly view: 'stage' | 'moves' | 'result';
 };
 
 function stageTable(props: Props): FrameTable {
-  const table = props.table;
+  const table = props.session.table;
   const still = (seat: FramePlaySeat): FramePlaySeat =>
     seat.deciding ? { ...seat, deciding: false } : seat;
-  if (!props.stopped && props.view !== 'moves') return table;
+  if (!props.session.stopped && props.view !== 'moves') return table;
   return {
     ...table,
     near: table.near === null ? null : still(table.near),
@@ -27,8 +29,11 @@ function stageTable(props: Props): FrameTable {
 
 function FrameBoard(props: Props): JSX.Element {
   return (
-    <Show when={props.table.shape === 'board'} fallback={props.board}>
-      <GameTableSeats
+    <Show
+      when={props.session.table.shape === 'board'}
+      fallback={props.session.board}
+    >
+      <TableParticipants
         seat={(side) => ({
           get name() {
             const table = stageTable(props);
@@ -40,57 +45,59 @@ function FrameBoard(props: Props): JSX.Element {
           content: (
             <FrameBoardSeatView
               table={stageTable(props)}
-              people={props.people}
-              viewerSide={props.viewerSide}
+              people={props.session.people}
+              viewerSide={props.session.viewerSide}
               side={side}
             />
           ),
         })}
       >
-        {props.board}
-      </GameTableSeats>
+        {props.session.board}
+      </TableParticipants>
     </Show>
   );
 }
 
-export function FrameStage(
-  props: Props & { information: JSX.Element }
-): JSX.Element {
+export function FrameStage(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   return (
-    <GameBoardStage
-      seatCount={props.table.others.length + Number(props.table.near !== null)}
-      information={props.information}
-      viewportFit={props.boardFit}
-      align={props.boardAlign}
-      workspace={props.boardWorkspace}
-      dataSet={{
-        ...props.boardState,
-        testid: 'game-session-public',
-      }}
+    <Playfield
+      source="session"
+      participants={
+        props.session.table.others.length +
+        Number(props.session.table.near !== null)
+      }
+      field={props.session.playfield}
+      state={props.session.boardState}
       players={
         <FramePlayersView
           table={stageTable(props)}
-          people={props.people}
-          onChoose={props.onChoose}
-          viewerSide={props.viewerSide}
+          people={props.session.people}
+          onChoose={props.session.onChoose}
+          viewerSide={props.session.viewerSide}
         />
       }
       feedback={
-        <Show when={props.view === 'stage' ? props.error : ''}>
+        <Show when={props.view === 'stage' ? props.session.error : ''}>
           {(reason) => <FrameErrorView text={reason()} line />}
         </Show>
       }
-      tools={
+      operations={
         <Show when={!session?.readOnly && props.view === 'stage'}>
-          <GameActionBar items={props.play.leadingBoardActions} />
-          <Show when={!(props.stopped && props.onReopen !== undefined)}>
-            <GameActionBar items={props.play.boardActions} />
+          <Show
+            when={
+              !(props.session.stopped && props.session.onReopen !== undefined)
+            }
+          >
+            <TurnActions
+              scope="board"
+              operations={props.session.play.boardActions}
+            />
           </Show>
         </Show>
       }
     >
-      <FrameBoard {...props} />
-    </GameBoardStage>
+      <FrameBoard session={props.session} view={props.view} />
+    </Playfield>
   );
 }

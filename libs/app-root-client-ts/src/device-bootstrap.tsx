@@ -1,9 +1,9 @@
 import { EnsureDeviceEntity } from '@libs/auth-client-ts/ensure-device-entity';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useBrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
-import { useBrowserOpening } from './browser-opening';
 
 export function DeviceEntityBootstrap(props: {
   readonly children: JSX.Element;

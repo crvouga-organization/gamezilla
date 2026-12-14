@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
-import { SokobanPlayBoard } from '@libs/sokoban-client-ts/sokoban-play-board';
 import { TWO_CRATES } from '@libs/sokoban-client-ts/sokoban-player.example';
+import { useSokobanWords } from '@libs/sokoban-client-ts/use-sokoban-words';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import { initialSokobanPosition } from '@libs/sokoban-shared-ts/sokoban-position';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { WarehouseRun } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { fireEvent } from '@solidjs/testing-library';
 
 function warehouse() {
@@ -13,9 +14,11 @@ function warehouse() {
   if (!start.valid) throw new Error('Invalid starting position');
   const moves: (string | number)[] = [];
   const view = renderWithI18n(() => (
-    <SokobanPlayBoard
+    <WarehouseRun
+      active={false}
+      words={useSokobanWords()}
       board={level.value}
-      position={start.value}
+      pieces={start.value}
       onDirection={(direction) => moves.push(direction)}
       onTile={(index) => moves.push(index)}
     />

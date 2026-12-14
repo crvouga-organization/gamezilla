@@ -1,4 +1,7 @@
-import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
+import {
+  PendingPlayfield,
+  PlaySession,
+} from '@pkgs/game-ui-client-ts/game-activity';
 import type { JSX } from '@solidjs/web';
 import type {
   MatchmakingScreenViewProps,
@@ -31,11 +34,17 @@ export function MatchmakingPrivateSetupView(
   }
 ): JSX.Element {
   return (
-    <MultiplayerStagePlace {...props} title={props.title}>
-      <FixedGameSession
+    <MultiplayerStagePlace
+      stage={props.stage}
+      clock={props.clock}
+      target={props.target}
+      title={props.title}
+    >
+      <PlaySession
+        task="preparation"
         notices={props.notices}
         status={props.setup?.status ?? props.status}
-        actions={
+        commands={
           <>
             {props.setup?.actions}
             <MultiplayerCommandsControl
@@ -46,15 +55,10 @@ export function MatchmakingPrivateSetupView(
           </>
         }
       >
-        {(information) =>
-          props.board?.({ information, setup: props.setup?.board }) ?? (
-            <>
-              {information}
-              {props.setup?.board}
-            </>
-          )
-        }
-      </FixedGameSession>
+        {props.board?.({ setup: props.setup?.board }) ?? (
+          <PendingPlayfield preparation={props.setup?.board} />
+        )}
+      </PlaySession>
     </MultiplayerStagePlace>
   );
 }

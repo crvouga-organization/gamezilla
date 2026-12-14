@@ -13,7 +13,9 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -32,7 +34,11 @@ function session(id: string, status: GameSession['status']): GameSession {
 
 function Bar(): JSX.Element {
   const title = useSpacesNavTitle();
-  return <output data-testid="bar">{title() ?? 'Chess'}</output>;
+  return (
+    <Observation testId="bar" subject="result">
+      {title() ?? 'Chess'}
+    </Observation>
+  );
 }
 
 function Opened(props: {
@@ -61,14 +67,14 @@ function mount(first: GameSession | null, other: boolean) {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <SpacesNavProvider>
           <GameChoicesName name="Chess">
             <Opened current={current()} other={other} />
           </GameChoicesName>
           <Bar />
         </SpacesNavProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return {
@@ -116,7 +122,9 @@ test('the opened game’s own game session leaves the bar and the screen as they
 });
 
 test('the reason has a place on the lobby of either kind of game, with the Cancel game it speaks of', () => {
-  const why = () => ({ otherGame: <output data-testid="why" /> });
+  const why = () => ({
+    otherGame: <Observation testId="why" subject="result" />,
+  });
   for (const mode of ['vs-human', 'vs-bot'] as const) {
     mountFrame(() => setupProps(why()), 390, mode);
     expect(screen.queryByTestId('why')).not.toBeNull();
@@ -140,7 +148,7 @@ test('the reason has a place on the entry of either kind of game, before any gam
           play: FRAME_NO_PLAY,
           record: null,
           canCreate: true,
-          otherGame: <output data-testid="why" />,
+          otherGame: <Observation testId="why" subject="result" />,
         }),
       390,
       mode
@@ -195,13 +203,13 @@ function mountElsewhere(elsewhere: GameSession | null) {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <SpacesNavProvider>
           <GameChoicesName name="Chess">
             <Opened current={null} other={false} elsewhere={elsewhere} />
           </GameChoicesName>
         </SpacesNavProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return () => screen.queryByTestId('game-session-elsewhere')?.textContent;

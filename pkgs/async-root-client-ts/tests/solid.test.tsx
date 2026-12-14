@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createAsync } from '@pkgs/async-root-client-ts/solid';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 
 describe('createAsync', () => {
@@ -11,12 +12,10 @@ describe('createAsync', () => {
     function Fetcher() {
       const load = createAsync({ operation: async () => pending });
       return (
-        <output>
+        <Observation subject="result">
           {load.status()}:{load.value() ?? '-'}
-          <button type="button" onClick={() => void load.run()}>
-            go
-          </button>
-        </output>
+          <SampleAction run={() => void load.run()}>go</SampleAction>
+        </Observation>
       );
     }
     render(() => <Fetcher />);
@@ -41,7 +40,7 @@ describe('createAsync', () => {
           }),
       });
       void load.run().catch(() => undefined);
-      return <span>x</span>;
+      return <Observation>x</Observation>;
     }
     const { unmount } = render(() => <Fetcher />);
     unmount();

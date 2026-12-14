@@ -1,15 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type {
+  SpaceCardData,
+  SpaceCardQuickActions,
+} from '@pkgs/collab-ui-client-ts/space-directory';
+import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import { useSpaceCardsComplete } from './space-card-details';
-import type { SpaceCardData, SpaceCardQuickActions } from './space-card-view';
 import { SpacesList } from './spaces-list';
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
@@ -32,8 +32,9 @@ export type SpacesLobbyViewProps = {
 
 function SpacesEmptyState(): JSX.Element {
   return (
-    <EmptyState
-      icon={GamesArt}
+    <Empty
+      scope="page"
+      subject="games"
       title={<Trans>No spaces yet</Trans>}
       body={
         <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
@@ -57,9 +58,9 @@ function SpacesGroupHeading(props: {
   readonly testId?: string | undefined;
 }): JSX.Element {
   return (
-    <H2 size="subtitle" lines={1} testId={props.testId}>
+    <Heading purpose="listing" testId={props.testId}>
       {props.title}
-    </H2>
+    </Heading>
   );
 }
 
@@ -71,14 +72,14 @@ function SpacesGroup(props: {
   readonly cardActions?: SpaceCardQuickActions | undefined;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm">
+    <Section purpose="collection">
       <SpacesGroupHeading title={props.title} testId={props.titleTestId} />
       <SpacesList
         spaces={props.spaces}
         onOpenSpace={props.onOpenSpace}
         cardActions={props.cardActions}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -124,7 +125,7 @@ function EmptyLobbyBody(props: {
   readonly recommended?: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <ScreenBodyScrollView fill gap="xl">
+    <Records purpose="space-directory">
       <HostedSpaces
         count={props.hostedCount}
         spaces={[]}
@@ -135,7 +136,7 @@ function EmptyLobbyBody(props: {
       </Show>
       <>{props.recommended}</>
       {props.stopped}
-    </ScreenBodyScrollView>
+    </Records>
   );
 }
 
@@ -159,12 +160,12 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
     <Show
       when={props.status === 'ready' && complete()}
       fallback={
-        <StackVertical grow gap="md">
-          <LoadingState caption={<Trans>Loading your spaces…</Trans>} />
-        </StackVertical>
+        <Section purpose="process">
+          <Loading scope="page" caption={<Trans>Loading your spaces…</Trans>} />
+        </Section>
       }
     >
-      <StackVertical grow gap="md" testId={Handles.spacesListReady}>
+      <Section purpose="process" testId={Handles.spacesListReady}>
         <Show
           when={props.spaces.length > 0}
           fallback={
@@ -176,8 +177,8 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
             />
           }
         >
-          <ScreenBodyScrollView paddingBottom="xl">
-            <StackVertical gap="xl">
+          <Records purpose="space-history">
+            <Section purpose="directory">
               <HostedSpaces
                 count={props.hostedCount}
                 spaces={hosted()}
@@ -194,10 +195,10 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
               </Show>
               <>{props.recommended}</>
               {props.stopped}
-            </StackVertical>
-          </ScreenBodyScrollView>
+            </Section>
+          </Records>
         </Show>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }

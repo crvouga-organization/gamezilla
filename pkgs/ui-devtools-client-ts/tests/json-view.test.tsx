@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { JsonView } from '@pkgs/ui-devtools-client-ts/json-view';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
+import { JsonView } from '../src/json-view/index';
 import { renderUi } from './render';
 
 const VALUE = {

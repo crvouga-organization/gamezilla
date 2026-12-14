@@ -1,18 +1,18 @@
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import {
-  createRailCommands,
-  FixedGameSession,
-  type GameSessionAllMoves,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameWatcherCount } from '@pkgs/game-ui-client-ts/game-watching';
+  Audience,
+  GameActivity,
+  PlaySession,
+  SessionTerms,
+} from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
 import { FrameStage } from './game-frame-stage';
-import { FrameFactsView, frameWatchersLabel } from './game-frame-status-view';
+
 import type {
   FramePlaceProps,
   FramePlayProps,
@@ -25,46 +25,37 @@ export function FrameFacts(
 ): JSX.Element {
   return (
     <>
-      <FrameFactsView status={props.status} />
-      <Show when={props.watchers > 0}>
-        <GameWatcherCount
-          value={props.watchers}
-          label={frameWatchersLabel(props.watchers)}
-          dataSet={{ testid: 'game-session-watchers' }}
-        />
-      </Show>
+      <SessionTerms status={props.status} />
+      <Audience subject="viewers" count={props.watchers} />
     </>
   );
 }
 
-function allMovesOf(props: FramePlayProps): GameSessionAllMoves | undefined {
+function allMovesOf(props: FramePlayProps): (() => void) | undefined {
   const record = props.record;
   if (record === null || !record.turns || record.moves.length === 0)
     return undefined;
-  return {
-    label: <Trans>All moves</Trans>,
-    testId:
-      props.mode === 'vs-human'
-        ? 'game-session-all-moves'
-        : 'play-bots-all-moves',
-    onPress: () => {
-      props.onSeek(record.displayedPly);
-      props.onOpenMoves();
-    },
+  return () => {
+    props.onSeek(record.displayedPly);
+    props.onOpenMoves();
   };
 }
 
-function ReadOnlyTurn(props: FramePlaceProps): JSX.Element {
+function ReadOnlyTurn(props: {
+  readonly session: Pick<FramePlaceProps, 'table'>;
+}): JSX.Element {
   const deciding = () =>
-    [props.table.near, ...props.table.others].filter((seat) => seat?.deciding);
+    [props.session.table.near, ...props.session.table.others].filter(
+      (seat) => seat?.deciding
+    );
   const name = () =>
     deciding().length === 1 ? deciding()[0]?.plainName : null;
   return (
     <Show when={name()}>
       {(player) => (
-        <P variant="caption" align="center">
+        <Narrative purpose="guidance">
           <Trans>{player()} to move.</Trans>
-        </P>
+        </Narrative>
       )}
     </Show>
   );
@@ -74,62 +65,52 @@ function hasStarted(phase: FramePlayProps['phase']): boolean {
   return phase !== 'none' && phase !== 'configuring';
 }
 
-export function GameSessionBoardLayout(
-  props: FramePlayProps & {
-    readonly facts: JSX.Element;
-    readonly statusLine: JSX.Element;
-    readonly statusSpokenOnly?: boolean | undefined;
-    readonly primaryAction?: JSX.Element;
-    readonly actions: JSX.Element;
-  }
-): JSX.Element {
+type SessionPlay = {
+  readonly session: FramePlayProps;
+  readonly facts: JSX.Element;
+  readonly statusLine: JSX.Element;
+  readonly turnExplained?: boolean | undefined;
+  readonly actions: JSX.Element;
+};
+export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
   const session = useSpaceSessionStatus();
   const active = () => !session?.readOnly;
-  const rail = createRailCommands();
   return (
-    <GameScreen
-      screenId={props.mode + '-play'}
-      title={props.title}
+    <GameActivity
+      activity="play"
+      mode={props.session.mode}
+      name={props.session.title}
       facts={props.facts}
     >
-      <FixedGameSession
-        dataSet={{
-          component:
-            props.mode === 'vs-human'
-              ? 'GameSessionContent'
-              : 'PlayBotsContent',
-          testid: 'game-session-content',
-          ...(rail.inline() ? {} : { 'bottom-actions': '' }),
-          'can-flip': String(!!props.canFlip),
-          phase: props.phase,
-        }}
+      <PlaySession
+        task="play"
+        mode={props.session.mode}
+        phase={props.session.phase}
+        canFlip={!!props.session.canFlip}
         status={
           <Show
             when={active()}
             fallback={
               <Show when={!session?.paused}>
-                <ReadOnlyTurn {...props} />
+                <ReadOnlyTurn session={props.session} />
               </Show>
             }
           >
             {props.statusLine}
           </Show>
         }
-        statusSpokenOnly={props.statusSpokenOnly}
+        turnExplained={props.turnExplained === true}
         coach={
-          <Show when={hasStarted(props.phase) && !session?.paused}>
-            <SessionCoach {...props} />
+          <Show when={hasStarted(props.session.phase) && !session?.paused}>
+            <SessionCoach session={props.session} />
           </Show>
         }
-        primaryAction={<Show when={active()}>{props.primaryAction}</Show>}
-        actions={<Show when={active()}>{props.actions}</Show>}
-        history={<FrameMovesCard {...props} />}
-        allMoves={active() ? allMovesOf(props) : undefined}
+        commands={<Show when={active()}>{props.actions}</Show>}
+        history={<FrameMovesCard session={props.session} />}
+        review={active() ? allMovesOf(props.session) : undefined}
       >
-        {(information) => (
-          <FrameStage {...props} view="stage" information={information} />
-        )}
-      </FixedGameSession>
-    </GameScreen>
+        <FrameStage session={props.session} view="stage" />
+      </PlaySession>
+    </GameActivity>
   );
 }

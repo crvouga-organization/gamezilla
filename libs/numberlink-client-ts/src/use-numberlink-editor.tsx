@@ -6,7 +6,7 @@ import type {
   NumberlinkDefinition,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   movedNumberlinkEndpoint,
@@ -97,7 +97,7 @@ function createEndpointPlacement(
   selection: EndpointSelection
 ) {
   const { t } = useLingui();
-  const cue = useUiCue();
+  const cue = useFeedback();
   return {
     place(index: number, source?: number): void {
       const current = board();
@@ -119,9 +119,9 @@ function createEndpointPlacement(
         t`This cell already has an endpoint. Choose an empty cell.`
       );
       if (moved) {
-        cue('drop-accepted');
+        cue('placement-accepted');
         selection.setEndpoint(end === 0 ? 1 : 0);
-      } else cue('drop-rejected');
+      } else cue('placement-refused');
     },
   };
 }

@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentAuthorCopiesListView } from '@libs/puzzle-workspace-client-ts/content-author-copies-list';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -9,7 +10,7 @@ afterEach(cleanup);
 test('each copy says where it was kept, its check and its details', () => {
   const chosen: string[] = [];
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <ContentAuthorCopiesListView
         copies={[
           {
@@ -33,7 +34,7 @@ test('each copy says where it was kept, its check and its details', () => {
         disabled={false}
         onSelect={(id) => chosen.push(id)}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(screen.getByTestId('content-use-copy-a').textContent).toBe(
     'Count to sevenEditing now · Kept on this device · not checked yetEasy · Reach seven.'

@@ -1,15 +1,4 @@
 import type { DebuggerViewId } from '@pkgs/harness-console-shared-ts/debugger-views';
-import type { TabStripItem } from '@pkgs/ui-devtools-client-ts/tab-strip-types';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import {
-  CodeIcon,
-  DatabaseIcon,
-  PaintbrushIcon,
-  RadioIcon,
-  ShuffleIcon,
-  TerminalIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-
 export type PaneNavValue = {
   readonly view: DebuggerViewId;
 };
@@ -31,21 +20,14 @@ export type HarnessConsoleNav = {
   ) => void;
 };
 
-const VIEW_CHROME: Readonly<
-  Record<
-    DebuggerViewId,
-    { readonly label: string; readonly icon: IconComponent }
-  >
-> = {
-  ui: { label: 'UI', icon: PaintbrushIcon },
-  db: { label: 'SQL', icon: DatabaseIcon },
-  events: { label: 'Events', icon: RadioIcon },
-  commands: { label: 'Commands', icon: TerminalIcon },
-  topics: { label: 'Topics', icon: CodeIcon },
-  routes: { label: 'Routes', icon: ShuffleIcon },
+const descriptions: Record<DebuggerViewId, string> = {
+  ui: 'UI',
+  db: 'SQL',
+  events: 'Events',
+  commands: 'Commands',
+  topics: 'Topics',
+  routes: 'Routes',
 };
-
-export function debuggerViewTabItem(view: DebuggerViewId): TabStripItem {
-  const chrome = VIEW_CHROME[view];
-  return { id: view, label: chrome.label, icon: chrome.icon };
+export function describeView(view: DebuggerViewId): string {
+  return descriptions[view];
 }

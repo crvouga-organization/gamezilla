@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { Screen } from './content-library-fixtures';
 import { buttonNamed, PLACES, renderPlace } from './content-library-fixtures';
@@ -98,7 +97,7 @@ test('a draft that could not be created is said on every screen, with its retry'
 test('someone who may not create is told so instead of the create rows', () => {
   renderPlace('creations', {
     createDenial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Sign in to create puzzles',
       dataSet: { testid: 'permission-denial', reason: 'requires_account' },
     },

@@ -3,8 +3,8 @@ import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
 import { SelectGame } from '@libs/spaces-shared-ts/games';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { useSpaceRoomSessionId } from './space-room-context';
 import {

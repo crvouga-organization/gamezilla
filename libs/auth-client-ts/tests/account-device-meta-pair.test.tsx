@@ -2,7 +2,9 @@ import { afterEach, expect, test } from 'bun:test';
 // regression: isolated-auth-component-entrypoint
 import { AccountDeviceMetaPair } from '@libs/auth-client-ts/account-device-meta-pair';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -10,12 +12,14 @@ afterEach(cleanup);
 test('a device meta pair caps its value without an invalid inline max-width', () => {
   // regression: account-device-meta-max-width-unit
   const { container } = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <AccountDeviceMetaPair
         label="Last seen"
-        valueAtom={<span data-testid="meta-value">{'2026-10-21 09:41'}</span>}
+        valueAtom={
+          <Observation testId="meta-value">{'2026-10-21 09:41'}</Observation>
+        }
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   for (const node of container.querySelectorAll('[style]')) {
     const style = node.getAttribute('style') ?? '';

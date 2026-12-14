@@ -4,22 +4,24 @@ import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
+import {
+  DEFAULT_WORKSPACE_SCOPES,
+  workspaceExportsResolver,
+} from '@pkgs/vite-exports-server-ts/workspace';
 import { artifactProtection } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
-import { designSystemViteSetup } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import {
+  compileDesignSystem,
+  designSystemViteSetup,
+} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
 import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type PluginOption } from 'vite';
 
 const consoleDir = import.meta.dirname;
@@ -38,17 +40,8 @@ const DEV_PORT = Number(process.env['VITE_PORT'] ?? 5173);
 const FROZEN = process.env['PRODUCT_DEV_FROZEN'] === '1';
 
 const designSystem = designSystemViteSetup({
-  documentFragments: {
-    'browser-opening.html': resolve(
-      repoRoot,
-      'libs/app-root-client-ts/src/browser-opening.html'
-    ),
-    'browser-opening.css': resolve(
-      repoRoot,
-      'pkgs/ui-root-client-ts/src/browser-opening.css'
-    ),
-  },
-  preloadDisplayFont: true,
+  repoRoot,
+  subject: 'site',
 });
 
 function devPlugins(): PluginOption[] {
@@ -100,7 +93,7 @@ function devPlugins(): PluginOption[] {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
       sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
     }),
-    tailwindcss(),
+    compileDesignSystem(),
     linguiMacro({ descriptorFields: 'all', linguiConfig }),
     solid(),
   ];
@@ -113,15 +106,13 @@ function devServer() {
     watch: workspaceWatchOptions(),
     warmup:
       process.env['LOCALHOST_STACK'] === '1'
-        ? { clientFiles: ['./src/root.ts', './src/styles.css'] }
+        ? { clientFiles: ['./src/root.ts'] }
         : {
             clientFiles: [
               './src/root.ts',
               './src/main.tsx',
-              './src/styles.css',
               '../../pkgs/feedback-client-ts/src/wall.ts',
-              '../../pkgs/tailwind-shared-ts/src/tailwind.css',
-              '../../pkgs/ui-root-client-ts/src/hosts.css',
+              ...designSystem.warmup,
               '../../libs/runtime-shared-ts/src/app-subs.ts',
               '../../libs/spaces-client-ts/src/spaces-screen.tsx',
             ],
@@ -130,12 +121,8 @@ function devServer() {
   };
 }
 
-export default defineConfig(({ mode, command }) => ({
+export default defineConfig(({ mode }) => ({
   root: consoleDir,
-  css:
-    command === 'build'
-      ? { modules: { generateScopedName: '_[hash:base64:9]' } }
-      : {},
   publicDir,
   envPrefix: ['VITE_'],
   plugins: devPlugins(),

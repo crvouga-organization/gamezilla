@@ -1,7 +1,32 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { z } from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
+import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
+
+export async function synchronizeLockedLiveMatch(
+  repository: MultiplayerGameRepository,
+  stored: MultiplayerGame,
+  env: MutationEnv,
+  { nowMs, requestId }: { nowMs: number; requestId: string }
+): Promise<MultiplayerGame> {
+  if (stored.outcome !== 'ongoing') return stored;
+  if (!env.rooms)
+    throw new Error(
+      'match projection requires the injected server room service'
+    );
+  const accepted = await runLiveMatchCommand(
+    env.rooms,
+    stored,
+    { actorId: env.actorId, kind: 'sync' },
+    requestId
+  );
+  return repository.save(stored, accepted, nowMs, {
+    server: true,
+    publish: env,
+  });
+}
 
 export const synchronizeLiveMatchMutation = defineMutation({
   name: 'synchronizeLiveMatch',
@@ -17,16 +42,9 @@ export const synchronizeLiveMatchMutation = defineMutation({
     const found = await repository.byId(args.gameId);
     if (found === null) return;
     const stored = await repository.owned(found.id, found.white_id, nowMs);
-    if (stored.outcome !== 'ongoing') return;
-    const accepted = await runLiveMatchCommand(
-      rooms,
-      stored,
-      { actorId: ctx.env.actorId, kind: 'sync' },
-      args.requestId
-    );
-    await repository.save(stored, accepted, nowMs, {
-      server: true,
-      publish: ctx.env,
+    await synchronizeLockedLiveMatch(repository, stored, ctx.env, {
+      nowMs,
+      requestId: args.requestId,
     });
   },
 });

@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { createContext, Show, useContext } from 'solid-js';
 
@@ -20,15 +20,16 @@ export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
   return (
     <Show when={mode !== null && mode.segments.length > 1 ? mode : undefined}>
       {(choice) => (
-        <ChipGroup
-          aria-label={t`Mode`}
+        <Choice
+          purpose="mode"
+          accessibleName={t`Mode`}
           options={choice().segments.map((segment) => ({
             ...segment,
             testid: Handles.gameMode(segment.key),
           }))}
-          selected={choice().selected}
+          value={choice().selected}
           disabled={props.disabled === true || choice().onSelect === undefined}
-          onSelect={(id) => choice().onSelect?.(id)}
+          change={(id) => choice().onSelect?.(id)}
           dataSet={{ testid: Handles.gameModes }}
         />
       )}

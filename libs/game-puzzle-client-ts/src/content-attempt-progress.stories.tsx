@@ -15,7 +15,32 @@ import {
 function render(args: PuzzlePackStageScreenViewProps) {
   return (
     <PuzzlePackStageScreenView
-      {...args}
+      status={args.status}
+      denial={args.denial}
+      place={args.place}
+      onOpen={args.onOpen}
+      attempt={args.attempt}
+      pack={args.pack}
+      playtest={args.playtest}
+      saving={args.saving}
+      changeError={args.changeError}
+      complete={args.complete}
+      packComplete={args.packComplete}
+      solvedBefore={args.solvedBefore}
+      rulesChanged={args.rulesChanged}
+      unopenable={args.unopenable}
+      unreadable={args.unreadable}
+      player={args.player}
+      controls={args.controls}
+      replay={args.replay}
+      next={args.next}
+      support={args.support}
+      figures={args.figures}
+      figuresPlacement={args.figuresPlacement}
+      confirms={args.confirms}
+      onRetryChange={args.onRetryChange}
+      onNextPack={args.onNextPack}
+      onReturnToLibrary={args.onReturnToLibrary}
       wayOn={args.wayOn}
       keptPositions={<StoryKeptPositions />}
     />

@@ -5,7 +5,7 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import {
   boardOnly,
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { PuzzlesCapability } from '@pkgs/turn-game-shared-ts/game-puzzles';
@@ -66,7 +66,7 @@ export const frame = {
   drawOffers: true,
   players: fixedPlayers(2),
   options: [],
-  seats: lookOnlySeats((side) => ({ color: side === 'white' ? 1 : 2 })),
+  seats: standardSeats(),
   createBoard: boardOnly(() => null),
   turnStatus: () => null,
   result: (_position: string, winner: GameWinner) => ({
@@ -78,7 +78,6 @@ export const frame = {
 export const parts = {
   title: 'Race',
   caption: 'Count to seven first',
-  tile: 'paths' as const,
   subtitle: () => 'Take turns counting on.',
   presentation: {
     canFlip: false,

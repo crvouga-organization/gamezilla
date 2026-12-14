@@ -22,7 +22,8 @@ import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderInDevice } from './render-in-device';
@@ -50,7 +51,7 @@ async function arena(
   };
   const view = renderInDevice(
     () => (
-      <ThemeProvider fixedLayout={{ width, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width, height: 844 }}>
         <LightCyclesBoardView
           position={codec.encode(state)}
           orientation="white"
@@ -71,7 +72,7 @@ async function arena(
             onRelease: () => undefined,
           }}
         />
-      </ThemeProvider>
+      </TaskContext>
     ),
     saved
   );

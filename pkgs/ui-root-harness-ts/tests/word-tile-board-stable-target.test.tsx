@@ -1,6 +1,8 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
 import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
 import { fireEvent } from '@solidjs/testing-library';
+import { createSignal, flush, untrack } from 'solid-js';
 import { renderUi as render } from './render';
 
 // regression: word-tiles-focus-moves-pointer-target
@@ -36,4 +38,61 @@ test('focusing an already visible precision cell keeps it under the pointer', ()
   expect(viewport.scrollTop).toBe(80);
   fireEvent.click(target);
   expect(activated).toEqual(['a2']);
+});
+
+test('recomputing placement rules during a tap keeps the native follow-up click consumed', () => {
+  const [selection, setSelection] = createSignal(0);
+  const placement = (version: number) => {
+    return { boardId: 'word', place: () => setSelection(version + 1) };
+  };
+  const view = render(() => (
+    <TileRack
+      label="Letters"
+      testId="held"
+      placement={placement(selection())}
+      onActivate={() => setSelection((n) => n + 1)}
+      tiles={[
+        {
+          id: 'A',
+          letter: 'A',
+          points: 1,
+          selected: selection() % 2 === 1,
+          placed: false,
+          label: 'A',
+          enabled: true,
+        },
+      ]}
+    />
+  ));
+  flush();
+  const tile = view.getByTestId('held-A');
+  const hit = spyOn(document, 'elementFromPoint').mockReturnValue(tile);
+  try {
+    for (const pointerId of [2, 3]) {
+      const contact = {
+        pointerId,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        clientX: 12,
+        clientY: 20,
+      };
+      fireEvent.pointerDown(tile, contact);
+      fireEvent.pointerUp(tile, contact);
+      flush();
+      expect(untrack(selection)).toBe(pointerId - 1);
+      tile.dispatchEvent(
+        new PointerEvent('click', {
+          ...contact,
+          bubbles: true,
+          cancelable: true,
+          detail: 1,
+        })
+      );
+      flush();
+      expect(untrack(selection)).toBe(pointerId - 1);
+    }
+  } finally {
+    hit.mockRestore();
+  }
 });

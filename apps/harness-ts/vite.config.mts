@@ -4,15 +4,17 @@ import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
-import { designSystemViteSetup } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
-import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import {
   DEFAULT_WORKSPACE_SCOPES,
   workspaceExportsResolver,
-} from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
+} from '@pkgs/vite-exports-server-ts/workspace';
+import {
+  compileDesignSystem,
+  designSystemViteSetup,
+} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type PluginOption } from 'vite';
 
 const harnessDir = import.meta.dirname;
@@ -36,9 +38,8 @@ function servedBuildEnv(): void {
 }
 
 const designSystem = designSystemViteSetup({
-  documentFragments: {
-    'opening.css': resolve(harnessDir, 'src/opening.css'),
-  },
+  repoRoot,
+  subject: 'harness',
 });
 
 export default defineConfig(({ mode }) => {
@@ -52,7 +53,7 @@ export default defineConfig(({ mode }) => {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
       sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
     }),
-    tailwindcss(),
+    compileDesignSystem(),
     linguiMacro({ descriptorFields: 'all', linguiConfig }),
     solid(),
   ];

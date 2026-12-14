@@ -84,19 +84,23 @@ export async function releaseLeases(
   `);
 }
 
-export async function lockDeliveryClaim(
-  tx: SqlTx,
-  claim: ClaimRow,
-  nowIso: string
-): Promise<boolean> {
-  const locked = await tx.run(sql`
+export function deliveryLock(claim: ClaimRow, nowIso: string) {
+  return sql`
     UPDATE outbox_deliveries SET updated_at = updated_at
     WHERE event_id = ${claim.event_id} AND consumer_id = ${claim.consumer_id}
       AND attempts = ${claim.attempts} AND processed_at IS NULL
       AND deleted_at IS NULL
       AND claimed_until = ${claim.claimed_until}
       AND available_at <= ${nowIso}
-  `);
+  `;
+}
+
+export async function lockDeliveryClaim(
+  tx: SqlTx,
+  claim: ClaimRow,
+  nowIso: string
+): Promise<boolean> {
+  const locked = await tx.run(deliveryLock(claim, nowIso));
   return locked.changes > 0;
 }
 

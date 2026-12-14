@@ -26,7 +26,6 @@ import {
 } from './game-frame-story.example';
 import type { FrameCoach } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const meta = {
@@ -68,7 +67,7 @@ export const OpponentsTurn: Story = {
     record: record(MID_GAME_RECORD.slice(0, 7)),
     status: status({
       description: 'Yellow diamond to move.',
-      emphasis: 'thinking',
+      actor: 'opponent',
     }),
     table: {
       shape: 'strip',
@@ -134,7 +133,7 @@ export const AgainstBot: Story = {
     },
     play: { ...FRAME_NO_PLAY, canResign: true },
   },
-  render: (args) => onBoard(MID_GAME_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(MID_GAME_MOVES, 'vs-bot')(args),
 };
 
 /** Someone in the space without a seat watches: the watching bar sits under everything. */
@@ -142,7 +141,7 @@ export const Watching: Story = {
   args: {
     viewerSide: null,
     watchers: 3,
-    status: status({ lineup: WATCHED_LINEUP, emphasis: 'neutral' }),
+    status: status({ lineup: WATCHED_LINEUP, actor: 'none' }),
     table: {
       shape: 'strip',
       near: playSeat(MORGAN, { deciding: true }),
@@ -243,7 +242,7 @@ export const ConnectionNeeded: Story = {
     status: status({
       description: 'Your move, once you are back online.',
       plainTurn: false,
-      emphasis: 'neutral',
+      actor: 'none',
     }),
   },
 };
@@ -256,7 +255,7 @@ export const MoveWaiting: Story = {
   args: {
     ...HELD,
     connection: 'waiting',
-    status: status({ sending: true, emphasis: 'neutral' }),
+    status: status({ sending: true, actor: 'none' }),
   },
 };
 
@@ -431,7 +430,7 @@ export const AwayAtBiggerTable: Story = {
       lineup:
         'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: robin.',
       description: 'Third seat to move.',
-      emphasis: 'thinking',
+      actor: 'opponent',
     }),
     table: {
       shape: 'rail',
@@ -457,7 +456,7 @@ export const AwayAtBiggerTable: Story = {
 export const SendingMove: Story = {
   args: {
     record: record(YOUR_TURN_RECORD),
-    status: status({ sending: true, emphasis: 'neutral' }),
+    status: status({ sending: true, actor: 'none' }),
   },
   render: (args) => onBoard(YOUR_TURN_MOVES)(args),
 };
@@ -476,7 +475,7 @@ const BOT_GAME: Partial<GameSessionScreenViewProps> = {
 
 export const BotGameYourTurn: Story = {
   args: BOT_GAME,
-  render: (args) => onBoard(YOUR_TURN_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
 };
 
 /** The bot is thinking: the line says the bot is to move and the board waits. */
@@ -488,7 +487,7 @@ export const BotThinking: Story = {
     status: status({
       lineup: BOT_LINEUP,
       description: 'Yellow diamond to move.',
-      emphasis: 'thinking',
+      actor: 'opponent',
     }),
     table: {
       shape: 'strip',
@@ -496,19 +495,19 @@ export const BotThinking: Story = {
       others: [playSeat(BOT, { deciding: true })],
     },
   },
-  render: (args) => onBoard(OPPONENT_TURN_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(OPPONENT_TURN_MOVES, 'vs-bot')(args),
 };
 
 /** Offline against a bot: the game carries on on this device, and says so. */
 export const BotGameOffline: Story = {
   args: { ...BOT_GAME, connection: 'offline-local' },
-  render: (args) => onBoard(YOUR_TURN_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
 };
 
 /** The bot game's engine stopped: Reopen game is the one command. */
 export const BotGameStopped: Story = {
   args: { ...BOT_GAME, stopped: true, onReopen: fn() },
-  render: (args) => onBoard(YOUR_TURN_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByTestId('play-bots-reopen'));

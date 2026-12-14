@@ -7,19 +7,19 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { PlayIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
-  type MutationButtonLabels,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type OperationLabels,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useContentPackChoiceReady } from './use-content-pack-choice-ready';
 
-function useStartLabels(): MutationButtonLabels {
+function useStartLabels(): OperationLabels {
   const { t } = useLingui();
   return {
     get idle() {
@@ -49,7 +49,7 @@ function useStartAttempt(
   const game = useContentGame();
   const mutations = useMutationClient();
   const createId = useCreateId();
-  return useMutationButton({
+  return useOperation({
     operation: async () => {
       const attemptId = createId();
       const result = await mutations.mutate(
@@ -100,12 +100,11 @@ function ContinueAttemptButton(props: {
   return (
     <Show when={props.attemptId}>
       {(id) => (
-        <Button
-          title={t`Continue saved attempt`}
-          icon={PlayIcon}
-          size="lg"
-          fullWidth
-          onClick={() => game.open({ kind: 'attempt', attemptId: id() })}
+        <Action
+          scope="step"
+          label={t`Continue saved attempt`}
+          task="play"
+          run={() => game.open({ kind: 'attempt', attemptId: id() })}
           dataSet={{ testid: 'content-continue-attempt' }}
         />
       )}
@@ -132,17 +131,15 @@ export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
       when={decision().allowed}
       fallback={<DenialSurface decision={decision()} />}
     >
-      <StackVertical gap="md">
+      <Section purpose="workflow">
         <ContinueAttemptButton attemptId={selected()} />
-        <Button
-          {...start.buttonProps}
-          intent={selected() === undefined ? 'primary' : 'neutral'}
-          variant={selected() === undefined ? 'solid' : 'outline'}
-          size="lg"
-          fullWidth
+        <Action
+          scope="step"
+          purpose={selected() === undefined ? 'primary' : 'alternative'}
+          operation={start}
           dataSet={{ testid: 'content-start-attempt' }}
         />
-      </StackVertical>
+      </Section>
     </Show>
   );
 }

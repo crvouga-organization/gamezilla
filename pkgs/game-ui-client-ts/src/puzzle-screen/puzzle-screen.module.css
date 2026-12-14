@@ -52,6 +52,11 @@
   }
 }
 
+@container puzzle-frame (width < 880px) {
+  .info [data-puzzle-topics] {
+    display: none;
+  }
+}
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {

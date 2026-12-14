@@ -20,8 +20,8 @@ import {
   newGameSession,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { GameStandings } from '@pkgs/game-ui-client-ts/game-result';
-import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
+import { Standings } from '@pkgs/game-ui-client-ts/game-result/completion';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import {
   standingsByScore,
   standingsFromWinner,
@@ -30,7 +30,8 @@ import {
   GAME_SIDES,
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -44,7 +45,9 @@ const NAMES: Readonly<Record<GameSide, string>> = {
 const nameOf = (side: GameSide): string => NAMES[side];
 
 function themed(ui: () => JSX.Element) {
-  return renderWithI18n(() => <ThemeProvider>{ui()}</ThemeProvider>);
+  return renderWithI18n(() => (
+    <TaskContext scope="content">{ui()}</TaskContext>
+  ));
 }
 
 test('handoff locks mounted boards and previously bound real-time callbacks', () => {
@@ -77,9 +80,9 @@ test('handoff locks mounted boards and previously bound real-time callbacks', ()
     return null;
   }
   themed(() => (
-    <SpaceSessionStatusProvider readOnly={locked()} content={null}>
+    <VisitSession access={locked() ? 'mirror' : 'active'}>
       <Board />
-    </SpaceSessionStatusProvider>
+    </VisitSession>
   ));
   if (!board) throw new Error('Board did not mount');
   const controls = board.simulation;
@@ -280,9 +283,7 @@ describe('the standings', () => {
       ['Erin', 3, '40'],
       ['Kai', 4, '55'],
     ]);
-    themed(() => (
-      <GameStandings aria-label="Standings" scoreLabel="Score" rows={rows} />
-    ));
+    themed(() => <Standings scoreLabel="Score" results={rows} />);
     const items = screen.getAllByRole('listitem');
     expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
       'game-session-standing-black',

@@ -54,7 +54,7 @@ function createWordsCut(args: {
         const measured = area?.clientHeight ?? 0;
         setCut(words.scrollHeight > (measured > 0 ? measured : room) + 1);
       };
-      read();
+      if (typeof ResizeObserver === 'undefined') read();
       words.addEventListener(ELEMENT_LAYOUT_EVENT, read);
       const stop = observeElementResize(words, read);
       return () => {

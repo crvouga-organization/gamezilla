@@ -5,6 +5,7 @@ import {
   useAppFrameHeaderOverridden,
 } from '../app-frame-chrome/index';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';
+import { MainScope } from '../landmarks/index';
 import { DismissibleBannerPortalProvider } from '../overlay-portal/index';
 import { ScreenFocusProvider } from '../screen-focus/index';
 import { useLayoutMode } from '../use-layout-mode';
@@ -19,21 +20,26 @@ export type AppFrameProps = {
   children: JSX.Element;
 };
 
-function AppFrameWideColumn(props: AppFrameProps): JSX.Element {
+function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
   const header = useAppFrameHeader(() => props.header ?? null);
   const ownChrome = useAppFrameHeaderOverridden();
   return (
     <ContentEdgePaddingProvider step={0}>
       <div
-        class="box flex-1 min-h-0 min-w-0 w-full mx-auto max-w-ui-wide px-4 pt-4 pb-4 gap-4"
+        class={
+          props.wide
+            ? 'box flex-1 min-h-0 min-w-0 w-full mx-auto max-w-ui-wide px-4 pt-4 pb-4 gap-4'
+            : 'contents'
+        }
         style={{
-          '--ui-host-chrome-block-size': ownChrome()
-            ? 'calc(var(--ui-bar-height) + var(--ui-space-sm))'
-            : undefined,
+          '--ui-host-chrome-block-size':
+            props.wide && ownChrome()
+              ? 'calc(var(--ui-bar-height) + var(--ui-space-sm))'
+              : undefined,
         }}
-        data-region="column"
+        data-region={props.wide ? 'column' : undefined}
       >
-        <Show when={header()}>
+        <Show when={props.wide && header()}>
           {(node) => (
             <div class="box shrink-0" data-region="header">
               {node()}
@@ -45,36 +51,6 @@ function AppFrameWideColumn(props: AppFrameProps): JSX.Element {
         </div>
       </div>
     </ContentEdgePaddingProvider>
-  );
-}
-
-function AppFrameWide(props: AppFrameProps): JSX.Element {
-  return (
-    <main
-      class="box flex-1 min-h-0 min-w-0 w-full max-w-full overflow-clip safeTop safeBottom"
-      data-component="AppFrame"
-      data-mode="wide"
-    >
-      <DismissibleBannerPortalProvider>
-        <AppFrameWideColumn {...props} />
-      </DismissibleBannerPortalProvider>
-    </main>
-  );
-}
-
-function AppFrameCompact(props: AppFrameProps): JSX.Element {
-  return (
-    <main
-      class="box flex-1 min-h-0"
-      data-component="AppFrame"
-      data-mode="compact"
-    >
-      <DismissibleBannerPortalProvider>
-        <div class="box flex-1 min-h-0 min-w-0" data-region="content">
-          {props.children}
-        </div>
-      </DismissibleBannerPortalProvider>
-    </main>
   );
 }
 
@@ -105,11 +81,26 @@ function AppFrameCompact(props: AppFrameProps): JSX.Element {
  */
 export function AppFrame(props: AppFrameProps): JSX.Element {
   const mode = useLayoutMode();
+  const wide = () => mode() === 'wide';
   return (
     <ScreenFocusProvider>
-      <Show when={mode() === 'wide'} fallback={<AppFrameCompact {...props} />}>
-        <AppFrameWide {...props} />
-      </Show>
+      <main
+        class={
+          wide()
+            ? 'box flex-1 min-h-0 min-w-0 w-full max-w-full overflow-clip safeTop safeBottom'
+            : 'box flex-1 min-h-0'
+        }
+        data-component="AppFrame"
+        data-mode={mode()}
+      >
+        <MainScope value={true}>
+          <DismissibleBannerPortalProvider>
+            <AppFrameColumn wide={wide()} header={props.header}>
+              {props.children}
+            </AppFrameColumn>
+          </DismissibleBannerPortalProvider>
+        </MainScope>
+      </main>
     </ScreenFocusProvider>
   );
 }

@@ -126,7 +126,7 @@ export const ReviewMoves: Story = {
 export const OpponentsTurn: Story = {
   render: (args) =>
     renderStory({
-      announcement: { title: "Your opponent's turn.", emphasis: 'thinking' },
+      announcement: { title: "Your opponent's turn.", actor: 'opponent' },
     })(args),
 };
 
@@ -137,7 +137,7 @@ export const DrawOfferSent: Story = {
       announcement: {
         title: "Your opponent's turn.",
         detail: 'You offered a draw.',
-        emphasis: 'thinking',
+        actor: 'opponent',
       },
     })(args),
   args: { game: { ...STORY_GAME, draw: 'offered' } },
@@ -150,7 +150,7 @@ export const DrawVotes: Story = {
       announcement: {
         title: "Bob's turn.",
         detail: 'Draw offered (2 of 4 agreed).',
-        emphasis: 'thinking',
+        actor: 'opponent',
       },
     })(args),
   args: {
@@ -169,7 +169,7 @@ export const ClockLow: Story = {
   render: (args) =>
     renderStory({
       lowClock: true,
-      announcement: { title: 'Your turn.', tone: 'warning' },
+      announcement: { title: 'Your turn.' },
     })(args),
 };
 
@@ -179,7 +179,7 @@ export const OpponentDisconnected: Story = {
     renderStory({
       announcement: {
         title: "Multiplayer clocks are paused. Your opponent's turn.",
-        emphasis: 'thinking',
+        actor: 'opponent',
       },
     })(args),
 };

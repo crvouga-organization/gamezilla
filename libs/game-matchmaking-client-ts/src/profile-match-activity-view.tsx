@@ -1,21 +1,18 @@
-import {
-  GameTile,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
+import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   drawRegion,
   type QueryRegion,
 } from '@pkgs/sync-engine-client-ts/query-region';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { MatchmakingArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
@@ -27,7 +24,7 @@ import { SavedResultsCaption } from './saved-results-caption';
 
 export type MatchActivityEntry = {
   readonly game: string;
-  readonly motif: GameTileMotif | undefined;
+  readonly gameId: string | null;
   readonly result: 'won' | 'lost' | 'draw';
   readonly started: string;
 };
@@ -49,24 +46,21 @@ function MatchActivityRow(props: {
     }).format(new Date(props.entry.started))
   );
   return (
-    <MenuRow
-      leading={
-        <Show when={props.entry.motif}>
-          {(motif) => <GameTile motif={motif()} />}
-        </Show>
-      }
+    <Entry
+      behavior="read"
+      identity={<GameReference gameId={props.entry.gameId} />}
       title={props.entry.game}
-      caption={t`Started ${date()}`}
+      description={t`Started ${date()}`}
       value={
         <Switch>
           <Match when={props.entry.result === 'won'}>
-            <Badge label={<Trans>Won</Trans>} intent="success" />
+            <Status label={<Trans>Won</Trans>} meaning="success" />
           </Match>
           <Match when={props.entry.result === 'lost'}>
-            <Badge label={<Trans>Lost</Trans>} intent="neutral" />
+            <Status label={<Trans>Lost</Trans>} meaning="neutral" />
           </Match>
           <Match when={props.entry.result === 'draw'}>
-            <Badge label={<Trans>Draw</Trans>} intent="info" />
+            <Status label={<Trans>Draw</Trans>} meaning="info" />
           </Match>
         </Switch>
       }
@@ -79,12 +73,13 @@ function MatchRecord(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="xl">
+    <Section purpose="directory">
       <MatchSection title={<Trans>Match stats</Trans>}>
         <SavedResultsCaption notice={props.state.notice} />
-        <MetricStrip
-          aria-label={t`Match stats`}
-          metrics={[
+        <Summary
+          state="ready"
+          label={t`Match stats`}
+          figures={[
             {
               label: <Trans>Finished</Trans>,
               value: props.state.values.finished,
@@ -107,25 +102,28 @@ function MatchRecord(props: {
         <Show
           when={props.state.values.recent.length > 0}
           fallback={
-            <Surface kind="panel">
-              <EmptyState
-                icon={MatchmakingArt}
-                variant="compact"
+            <Section purpose="results">
+              <Empty
+                scope="section"
+                subject="matchmaking"
                 title={<Trans>No finished matches yet</Trans>}
                 body={<Trans>Find an opponent in a space to play one.</Trans>}
                 dataSet={{ testid: 'profile-match-activity-empty' }}
               />
-            </Surface>
+            </Section>
           }
         >
-          <MenuList dataSet={{ testid: 'profile-match-activity-feed' }}>
+          <Collection
+            scope="sequence"
+            dataSet={{ testid: 'profile-match-activity-feed' }}
+          >
             <For each={props.state.values.recent}>
               {(entry) => <MatchActivityRow entry={entry} />}
             </For>
-          </MenuList>
+          </Collection>
         </Show>
       </MatchSection>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -160,17 +158,17 @@ export function ProfileMatchActivityView(props: {
           <MatchRecordPending sync={sync} onRetry={props.onRetry} />
         ),
         denied: () => (
-          <Surface kind="panel">
-            <EmptyState
-              icon={MatchmakingArt}
-              variant="compact"
+          <Section purpose="results">
+            <Empty
+              scope="section"
+              subject="matchmaking"
               title={<Trans>Match results are unavailable</Trans>}
               body={
                 <Trans>This account can’t see match results right now.</Trans>
               }
               dataSet={{ testid: 'profile-match-activity-denied' }}
             />
-          </Surface>
+          </Section>
         ),
         ready: (record) => <MatchRecord state={record} />,
       })}

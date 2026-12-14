@@ -34,15 +34,21 @@ export const LINGUI_CATALOG_SOURCES = [
   'libs/spaces-client-ts/src',
   'libs/synthetic-population-client-ts/src',
   'libs/word-tiles-client-ts/src',
+  'pkgs/battleship-board-client-ts/src',
   'pkgs/chess-board-root-client-ts/src',
+  'pkgs/collab-ui-client-ts/src',
   'pkgs/design-system-client-ts/src',
   'pkgs/game-board-ui-client-ts/src',
   'pkgs/game-coach-client-ts/src',
   'pkgs/game-ui-client-ts/src',
+  'pkgs/quoridor-board-client-ts/src',
+  'pkgs/sokoban-board-client-ts/src',
   'pkgs/space-ui-client-ts/src',
   'pkgs/ui-catalog-client-ts/src',
   'pkgs/ui-devtools-client-ts/src',
+  'pkgs/ui-records-client-ts/src',
   'pkgs/ui-root-client-ts/src',
+  'pkgs/ui-semantic-client-ts/src',
 ] as const;
 
 export const LINGUI_MACRO_IMPORT =

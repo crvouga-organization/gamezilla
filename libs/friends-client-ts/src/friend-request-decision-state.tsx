@@ -1,15 +1,9 @@
 import type { Notification } from '@libs/notifications-shared-ts/notification';
 import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import {
-  createContext,
-  createMemo,
-  createSignal,
-  Show,
-  useContext,
-} from 'solid-js';
+import { createContext, createMemo, createSignal, useContext } from 'solid-js';
 
 const FriendRequestDecisionModal = deferredComponent(
   () => import('./friend-request-decision-modal'),
@@ -36,7 +30,6 @@ export function FriendRequestDecisionProvider(props: {
     interaction: Notification;
     actions: NotificationCardActions;
   } | null>(null);
-  const held = createHeldValue(shown);
   const openId = createMemo(() => shown()?.interaction.id ?? null);
   const value: FriendRequestDecision = {
     openId,
@@ -46,16 +39,16 @@ export function FriendRequestDecisionProvider(props: {
   return (
     <FriendRequestDecisionContext value={value}>
       {props.children}
-      <Show when={held()} keyed>
-        {(snapshot) => (
+      <DecisionSubject subject={shown()}>
+        {(snapshot, pending) => (
           <FriendRequestDecisionModal
-            visible={shown() !== null}
+            visible={pending()}
             interaction={snapshot.interaction}
             actions={snapshot.actions}
             onClose={value.close}
           />
         )}
-      </Show>
+      </DecisionSubject>
     </FriendRequestDecisionContext>
   );
 }

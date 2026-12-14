@@ -3,10 +3,11 @@ import {
   SpaceOffer,
   SpaceOfferProvider,
 } from '@libs/spaces-client-ts/space-offer-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render } from '@solidjs/testing-library';
 
 test('a supplied offer shows at the top of the space', () => {
-  const Offer = () => <span data-testid="offer">offer</span>;
+  const Offer = () => <Observation testId="offer">offer</Observation>;
   const { container } = render(() => (
     <SpaceOfferProvider offer={Offer}>
       <SpaceOffer />

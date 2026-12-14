@@ -13,7 +13,10 @@ const MOVES: readonly GameMoveListEntry[] = ['e4', 'e5', 'Nf3'].map(
   (label, index) => ({
     ply: index + 1,
     label,
-    swatch: index % 2 === 0 ? { mark: '○' } : { mark: '●' },
+    participant: {
+      gameId: 'chess',
+      side: index % 2 === 0 ? ('white' as const) : ('black' as const),
+    },
     accessibleName: `Move ${String(index + 1)}: ${label}`,
     testId: `move-${String(index + 1)}`,
   })
@@ -97,7 +100,10 @@ test('bare-number moves are named once by their word, and the shown turn is name
     (label, index) => ({
       ply: index + 7,
       label,
-      swatch: index === 0 ? { mark: '●' } : { mark: '◆' },
+      participant: {
+        gameId: 'connect-four',
+        side: index === 0 ? ('white' as const) : ('black' as const),
+      },
       accessibleName: `Move ${String(index + 7)}: column ${label}`,
       testId: `move-${String(index + 7)}`,
     })
@@ -143,7 +149,10 @@ test('the table names bare-number moves once in its heading, as the strip does',
     (label, index) => ({
       ply: index + 1,
       label,
-      swatch: index === 0 ? { mark: '●' } : { mark: '◆' },
+      participant: {
+        gameId: 'connect-four',
+        side: index === 0 ? ('white' as const) : ('black' as const),
+      },
       accessibleName: `Move ${String(index + 1)}: column ${label}`,
     })
   );

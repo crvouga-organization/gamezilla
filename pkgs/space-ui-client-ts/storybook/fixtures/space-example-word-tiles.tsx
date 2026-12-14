@@ -8,7 +8,6 @@ import {
   type WordTileSquare,
 } from '@pkgs/game-board-ui-client-ts/word-tile-board';
 import { WordTileWorkspace } from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import type {
   SpaceGame,
   SpaceGameAction,
@@ -17,6 +16,7 @@ import type {
 } from '@pkgs/space-ui-client-ts/space-types';
 import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
 import { P } from '@pkgs/ui-root-client-ts/text';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 
@@ -349,7 +349,6 @@ export function spaceExampleWordTiles(
   return {
     key: 'word-tiles',
     name: 'Word Tiles',
-    motif: 'letters',
     tagline: 'Build crossing words for points',
     players: { counts: [2, 3, 4], bots: false },
     setup: wordTilesSetup(role === 'guest', press),

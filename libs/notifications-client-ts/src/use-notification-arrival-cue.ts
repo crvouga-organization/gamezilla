@@ -1,7 +1,7 @@
 import { inboxNewestUnreadSql } from '@libs/notifications-shared-ts/notifications-queries';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 
@@ -42,12 +42,12 @@ export function watchNewest(
 export function useNotificationArrivalCue(
   newestUnreadMs: Accessor<number | null>
 ): void {
-  const cue = useUiCue();
+  const cue = useFeedback();
   let seenMs = useClock().now();
   createEffect(newestUnreadMs, (newestMs) => {
     const watch = watchNewest(seenMs, newestMs);
     seenMs = watch.seenMs;
-    if (watch.arrived) cue('notification');
+    if (watch.arrived) cue('message-arrived');
   });
 }
 

@@ -2,7 +2,8 @@ import type { PuzzleResultPart } from '@libs/game-puzzle-shared-ts/puzzle-result
 import { puzzleResultAnnouncement } from '@libs/game-puzzle-shared-ts/puzzle-result-announcement';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { PuzzleAttempt } from './puzzle-client';
@@ -38,13 +39,11 @@ export function PuzzleResultAnnouncement(props: {
       .join(' ')
   );
   return (
-    <VisuallyHidden
-      role="status"
-      aria-live="polite"
-      aria-atomic
+    <Supplement
+      purpose="announcement"
       testId={Handles.puzzleResultAnnouncement}
     >
       {words()}
-    </VisuallyHidden>
+    </Supplement>
   );
 }

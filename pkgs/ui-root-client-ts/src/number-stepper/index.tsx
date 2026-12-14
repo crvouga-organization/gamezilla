@@ -1,14 +1,14 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   createNumberInputController,
   NumberInput,
   NumberInputDecrement,
   NumberInputIncrement,
 } from '@ui-sdk/solid/number-input';
-import { createUniqueId, Show } from 'solid-js';
+import { createUniqueId, dynamicComponent, Show } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 
 export type NumberStepperProps = {
@@ -80,7 +80,7 @@ function StepperButton(props: {
   plus: boolean;
   testId: string | undefined;
 }): JSX.Element {
-  const Step = dynamic(() =>
+  const Step = dynamicComponent(() =>
     props.plus ? NumberInputIncrement : NumberInputDecrement
   );
   return (

@@ -15,7 +15,15 @@ function renderInBuilder(args: NumberlinkEditorInputs) {
       difficulty="Medium"
       definition={args.definition}
       disabled={args.disabled}
-      stage={<NumberlinkEditorView {...args} />}
+      stage={
+        <NumberlinkEditorView
+          definition={args.definition}
+          disabled={args.disabled}
+          onChange={args.onChange}
+          onChooseCopy={args.onChooseCopy}
+          createId={args.createId}
+        />
+      }
     />
   );
 }
@@ -62,7 +70,9 @@ export const EditEndpoints: Story = {
         disabled={args.disabled}
         stage={
           <NumberlinkEditorView
-            {...args}
+            disabled={args.disabled}
+            onChooseCopy={args.onChooseCopy}
+            createId={args.createId}
             definition={definition()}
             onChange={setDefinition}
           />

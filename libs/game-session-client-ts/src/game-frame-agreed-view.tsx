@@ -1,18 +1,20 @@
-import { t } from '@lingui/core/macro';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
+import { GameCommand, GameRule } from '@pkgs/game-ui-client-ts/game-command';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import {
-  GameLobbyDock,
-  GameSetupDetails,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
-import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
+  MatchSettings,
+  SetupDecision,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
 import {
@@ -21,7 +23,6 @@ import {
   type FrameChoices,
 } from './game-frame-choice';
 import { GameFrameOptions } from './game-frame-options';
-import { FrameClockWords as TimeLabel } from './game-frame-status-view';
 import type { FrameOptions } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 
@@ -32,36 +33,24 @@ function FrameOptionsSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <GameSection
-      title={<Trans>Options</Trans>}
-      dataSet={{ testid: 'game-session-setup-options' }}
-    >
-      <StackVertical gap="md">
-        <P variant="caption" tone="secondary">
+    <GameInformation topic="rules">
+      <Section purpose="form">
+        <Narrative purpose="metadata">
           <Show
             when={props.options.editable}
             fallback={<Trans>The host chooses these.</Trans>}
           >
             <Trans>Each change is saved as you make it.</Trans>
           </Show>
-        </P>
+        </Narrative>
         <Show when={props.options.players}>
           {(players) => (
-            <StackVertical gap="none">
-              <GameOptionField
-                kind="count"
-                label={t`Players`}
-                readOnly
-                value={players().count}
-                min={players().min}
-                max={players().max}
-                onChange={() => undefined}
-                dataSet={{ testid: 'game-session-players' }}
-              />
-              <P variant="caption" tone="secondary">
+            <Section purpose="unit">
+              <GameRule kind="seats" players={players()} />
+              <Narrative purpose="metadata">
                 <Trans>Players are set by the seats in setup.</Trans>
-              </P>
-            </StackVertical>
+              </Narrative>
+            </Section>
           )}
         </Show>
         <GameFrameOptions
@@ -70,8 +59,8 @@ function FrameOptionsSection(props: {
           editable={props.options.editable}
           apply={(choice) => props.onChoose({ operation: 'rules', choice })}
         />
-      </StackVertical>
-    </GameSection>
+      </Section>
+    </GameInformation>
   );
 }
 
@@ -83,27 +72,27 @@ function ClockTimeFields(props: {
   readonly onSave: () => void;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
-      <TextInput
+    <Section purpose="form">
+      <Field
+        meaning="number"
         label={<Trans>Minutes per side</Trans>}
-        type="number"
         value={props.minutes}
-        onChangeText={props.onMinutes}
-        onChange={props.onSave}
+        onEdit={props.onMinutes}
+        onCommit={props.onSave}
         dataSet={{ testid: 'game-session-minutes' }}
       />
-      <TextInput
+      <Field
+        meaning="number"
         label={<Trans>Seconds added after a move</Trans>}
-        type="number"
         value={props.increment}
-        onChangeText={props.onIncrement}
-        onChange={props.onSave}
+        onEdit={props.onIncrement}
+        onCommit={props.onSave}
         dataSet={{ testid: 'game-session-increment' }}
       />
-      <P variant="caption" tone="secondary">
+      <Narrative purpose="metadata">
         <Trans>Each time is saved as you leave its field.</Trans>
-      </P>
-    </StackVertical>
+      </Narrative>
+    </Section>
   );
 }
 
@@ -117,7 +106,7 @@ function ClockModeSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <MenuSection title={<Trans>Clock</Trans>}>
+    <Collection scope="topic" title={<Trans>Clock</Trans>}>
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-untimed"
@@ -145,7 +134,7 @@ function ClockModeSection(props: {
           })
         }
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -154,7 +143,7 @@ function SidesSection(props: {
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
-    <MenuSection title={<Trans>Sides</Trans>}>
+    <Collection scope="topic" title={<Trans>Sides</Trans>}>
       <FrameChoiceRow
         choices={props.choices}
         id="game-session-swap"
@@ -162,7 +151,7 @@ function SidesSection(props: {
         caption={<Trans>Everyone moves to the next side</Trans>}
         operation={() => props.onChoose({ operation: 'swap' })}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -191,7 +180,7 @@ function FrameClockSection(props: {
     });
   };
   return (
-    <StackVertical gap="md" testId="game-session-setup-clock">
+    <Section purpose="form" testId="game-session-setup-clock">
       <ClockModeSection
         clock={props.clock}
         choices={choices}
@@ -207,7 +196,7 @@ function FrameClockSection(props: {
         onSave={save}
       />
       <SidesSection choices={choices} onChoose={props.onChoose} />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -224,15 +213,7 @@ export function FrameAgreedSections(props: {
 }): JSX.Element {
   return (
     <Show when={props.options?.clock || hasRules(props.options)}>
-      <GameSetupDetails
-        testId="game-session-options"
-        title={<Trans>Game settings</Trans>}
-        value={
-          <Show when={props.options?.clock}>
-            {(clock) => <TimeLabel {...clock()} />}
-          </Show>
-        }
-      >
+      <MatchSettings clock={props.options?.clock ?? undefined}>
         <Show when={props.options?.clock}>
           {(clock) => (
             <FrameClockSection clock={clock()} onChoose={props.onChoose} />
@@ -246,7 +227,7 @@ export function FrameAgreedSections(props: {
             />
           )}
         </Show>
-      </GameSetupDetails>
+      </MatchSettings>
     </Show>
   );
 }
@@ -255,9 +236,9 @@ function PrivateSetupStatus(props: {
   readonly complete: boolean;
 }): JSX.Element {
   return (
-    <P
-      variant="bodyBold"
-      role="status"
+    <Narrative
+      purpose="instruction"
+      update="event"
       dataSet={{ testid: 'game-session-setup-status' }}
     >
       <Show
@@ -266,7 +247,7 @@ function PrivateSetupStatus(props: {
       >
         <Trans>Your private setup is complete.</Trans>
       </Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -275,7 +256,7 @@ function PrivateSetupHint(props: {
   readonly ready: boolean;
 }): JSX.Element {
   return (
-    <Text variant="inherit" testId="game-session-setup-hint">
+    <Phrase purpose="citation" testId="game-session-setup-hint">
       <Switch
         fallback={<Trans>Place every piece, or take a random setup.</Trans>}
       >
@@ -286,7 +267,7 @@ function PrivateSetupHint(props: {
           <Trans>You can still move pieces until you are ready.</Trans>
         </Match>
       </Switch>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -297,16 +278,16 @@ function PrivateSetupReady(
   }
 ): JSX.Element {
   return (
-    <GameActionButton
-      title={
+    <GameCommand
+      intent="readiness"
+      ready={props.ready}
+      label={
         <Show when={props.ready} fallback={<Trans>I'm ready</Trans>}>
           <Trans>I'm not ready</Trans>
         </Show>
       }
-      variant={props.ready ? 'outline' : 'solid'}
-      size="lg"
       dataSet={{ testid: 'game-session-ready' }}
-      operation={async () => {
+      run={async () => {
         if (props.ready) {
           await props.onChoose({ operation: 'unready' });
           return;
@@ -318,6 +299,16 @@ function PrivateSetupReady(
   );
 }
 
+type PrivateSetup = {
+  readonly session: Pick<
+    Props,
+    'setup' | 'setupBoard' | 'onChoose' | 'onReady' | 'onRandomSetup'
+  >;
+
+  readonly own: { readonly complete: boolean; readonly locked: boolean };
+  readonly open: boolean;
+  readonly onClose: () => void;
+};
 /**
  * The person's own private setup, in a sheet over Setup: what getting
  * ready still needs, the game's own setup board, and under it whether it
@@ -325,57 +316,45 @@ function PrivateSetupReady(
  * cannot be given yet (an incomplete setup) is not offered. It locks while
  * they are ready or offline. Closing it returns to Setup.
  */
-export function FramePrivateSetupSheet(
-  props: Props & {
-    readonly own: { readonly complete: boolean; readonly locked: boolean };
-    readonly open: boolean;
-    readonly onClose: () => void;
-  }
-): JSX.Element {
-  const ready = (): boolean => props.setup?.start.readiness?.ready === true;
+export function FramePrivateSetupSheet(props: PrivateSetup): JSX.Element {
+  const ready = (): boolean =>
+    props.session.setup?.start.readiness?.ready === true;
   const offered = (): boolean =>
-    ready() || props.setup?.start.readiness?.blocked === false;
+    ready() || props.session.setup?.start.readiness?.blocked === false;
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="setup"
       visible={props.open}
       onClose={props.onClose}
       title={<Trans>Your private setup</Trans>}
-      size="large"
-      height="full"
       dataSet={{ testid: 'game-session-private-setup' }}
     >
-      <StackVertical gap="md">
-        <P variant="caption" tone="secondary">
+      <Section purpose="workflow">
+        <Narrative purpose="metadata">
           <Trans>Only you see it.</Trans>{' '}
           <PrivateSetupHint complete={props.own.complete} ready={ready()} />
-        </P>
-        {props.setupBoard}
-        <GameLobbyDock
-          status={<PrivateSetupStatus complete={props.own.complete} />}
-          statusLines={1}
+        </Narrative>
+        {props.session.setupBoard}
+        <PreparationStep
+          task="placement"
+          progress={<PrivateSetupStatus complete={props.own.complete} />}
         >
           <Show when={offered()}>
-            <PrivateSetupReady {...props} ready={ready()} />
+            <PrivateSetupReady
+              onChoose={props.session.onChoose}
+              onReady={props.session.onReady}
+              onClose={props.onClose}
+              ready={ready()}
+            />
           </Show>
-          <GameActions sizing="fill">
-            <GameActionButton
-              title={<Trans>Random setup</Trans>}
-              size="lg"
-              dataSet={{ testid: 'game-session-setup-random' }}
-              disabled={props.own.locked}
-              operation={() => props.onRandomSetup()}
-            />
-            <Button
-              title={<Trans>Done</Trans>}
-              variant="outline"
-              intent="neutral"
-              size="lg"
-              onClick={() => props.onClose()}
-              dataSet={{ testid: 'game-session-setup-done' }}
-            />
-          </GameActions>
-        </GameLobbyDock>
-      </StackVertical>
-    </ResponsiveSurface>
+          <SetupDecision
+            task="arrange"
+            locked={props.own.locked}
+            randomize={() => props.session.onRandomSetup()}
+            done={() => props.onClose()}
+          />
+        </PreparationStep>
+      </Section>
+    </Surface>
   );
 }

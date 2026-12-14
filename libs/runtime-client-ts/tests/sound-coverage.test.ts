@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/ui-sound-theme';
+import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/testing';
 import {
   GAME_AMBIENCE_SOUNDS,
   GAME_CUE_SOUNDS,
-} from '@pkgs/game-sensory-client-ts/game-sound-theme';
+} from '@pkgs/game-sensory-client-ts/testing';
 import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import { soundManifest } from '@pkgs/sounds-shared-ts/manifest';
 import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';

@@ -4,15 +4,17 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@pkgs/async-root-client-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/device-client-ts#src",
         "@pkgs/device-shared-ts#src",
+        "@pkgs/kv-root-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/sounds-client-ts#src",
         "@pkgs/sounds-shared-ts#src",
         "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

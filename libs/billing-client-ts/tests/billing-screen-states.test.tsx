@@ -21,9 +21,8 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import {
   cleanup,
   fireEvent,
@@ -48,19 +47,18 @@ function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
   return render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
-          <SurfaceStackProvider>
-            <ToastProvider>
-              <BillingScreenBody
-                view={view}
-                offer={PLUS_MEMBERSHIP_OFFER}
-                locale="en-US"
-                formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-                actions={actions}
-              />
-            </ToastProvider>
-          </SurfaceStackProvider>
-        </ThemeProvider>
+        <TaskContext
+          scope="conversation"
+          viewport={{ width: 1024, height: 768 }}
+        >
+          <BillingScreenBody
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="en-US"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={actions}
+          />
+        </TaskContext>
       </ClockProvider>
     </I18nProvider>
   ));
@@ -175,25 +173,23 @@ describe('billing screen: welcome to Plus', () => {
     render(() => (
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={harness.clock} timers={harness.timers}>
-          <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
-            <SurfaceStackProvider>
-              <BillingScreenView
-                view={view}
-                offer={PLUS_MEMBERSHIP_OFFER}
-                locale="en-US"
-                formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-                actions={NO_ACTIONS}
-                welcome={
-                  <PlusWelcomeModal
-                    open={open}
-                    onClose={() => {
-                      open = false;
-                    }}
-                  />
-                }
-              />
-            </SurfaceStackProvider>
-          </ThemeProvider>
+          <TaskContext viewport={{ width: 1024, height: 768 }}>
+            <BillingScreenView
+              view={view}
+              offer={PLUS_MEMBERSHIP_OFFER}
+              locale="en-US"
+              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+              actions={NO_ACTIONS}
+              welcome={
+                <PlusWelcomeModal
+                  open={open}
+                  onClose={() => {
+                    open = false;
+                  }}
+                />
+              }
+            />
+          </TaskContext>
         </ClockProvider>
       </I18nProvider>
     ));

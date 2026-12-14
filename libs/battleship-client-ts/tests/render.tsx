@@ -1,14 +1,17 @@
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 
 export function renderBoard(ui: () => JSX.Element, width = 390) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider fixedLayout={{ width, height: 844 }}>{ui()}</ThemeProvider>
+      <TaskContext scope="content" viewport={{ width, height: 844 }}>
+        {ui()}
+      </TaskContext>
     </ClockProvider>
   ));
   return Object.assign(view, { clock });

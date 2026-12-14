@@ -1,16 +1,3 @@
-import {
-  ActivityIcon,
-  BotIcon,
-  CheckIcon,
-  DoorOpenIcon,
-  FlagIcon,
-  Gamepad2Icon,
-  LogOutIcon,
-  MoonIcon,
-  PlayIcon,
-  SquarePenIcon,
-  UserPlusIcon,
-} from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -24,23 +11,28 @@ type RowKind = 'people' | 'games';
 
 type StoryRow = SpaceActivityRow & { readonly kind: RowKind };
 
-type Look = Pick<StoryRow, 'kind' | 'icon' | 'tone'>;
+type ExampleEvent = Pick<StoryRow, 'kind' | 'event'>;
 
-const JOINED: Look = { kind: 'people', icon: DoorOpenIcon, tone: 'success' };
-const LEFT: Look = { kind: 'people', icon: LogOutIcon, tone: 'warning' };
-const AWAY: Look = { kind: 'people', icon: MoonIcon, tone: 'neutral' };
-const BACK: Look = { kind: 'people', icon: ActivityIcon, tone: 'neutral' };
-const RENAMED: Look = { kind: 'people', icon: SquarePenIcon, tone: 'neutral' };
-const CHOSE: Look = { kind: 'games', icon: Gamepad2Icon, tone: 'brand' };
-const BOT_GAME: Look = { kind: 'games', icon: BotIcon, tone: 'brand' };
-const SEATED: Look = { kind: 'games', icon: UserPlusIcon, tone: 'neutral' };
-const INVITED: Look = { kind: 'games', icon: UserPlusIcon, tone: 'brand' };
-const READY: Look = { kind: 'games', icon: CheckIcon, tone: 'success' };
-const STARTED: Look = { kind: 'games', icon: PlayIcon, tone: 'success' };
-const MOVED: Look = { kind: 'games', icon: Gamepad2Icon, tone: 'neutral' };
-const WON: Look = { kind: 'games', icon: FlagIcon, tone: 'success' };
+const JOINED: ExampleEvent = { kind: 'people', event: 'arrived' };
+const LEFT: ExampleEvent = { kind: 'people', event: 'left' };
+const AWAY: ExampleEvent = { kind: 'people', event: 'away' };
+const BACK: ExampleEvent = { kind: 'people', event: 'back' };
+const RENAMED: ExampleEvent = { kind: 'people', event: 'renamed' };
+const CHOSE: ExampleEvent = { kind: 'games', event: 'chose' };
+const BOT_GAME: ExampleEvent = { kind: 'games', event: 'bot-game' };
+const SEATED: ExampleEvent = { kind: 'games', event: 'seated' };
+const INVITED: ExampleEvent = { kind: 'games', event: 'invited' };
+const READY: ExampleEvent = { kind: 'games', event: 'ready' };
+const STARTED: ExampleEvent = { kind: 'games', event: 'started' };
+const MOVED: ExampleEvent = { kind: 'games', event: 'moved' };
+const WON: ExampleEvent = { kind: 'games', event: 'won' };
 
-function row(id: string, text: string, time: string, look: Look): StoryRow {
+function row(
+  id: string,
+  text: string,
+  time: string,
+  look: ExampleEvent
+): StoryRow {
   return { id, text, time, ...look };
 }
 

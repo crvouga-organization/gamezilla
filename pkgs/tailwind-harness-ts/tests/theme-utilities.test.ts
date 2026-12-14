@@ -38,3 +38,16 @@ describe('token color utilities', () => {
     }
   }, 30_000);
 });
+
+test('application code cannot contribute utilities to the renderer', async () => {
+  const css = await readFile(ENTRY, 'utf8');
+  expect(css).toContain('source(none)');
+  const sources = css
+    .split('\n')
+    .filter((line) => line.startsWith('@source "'));
+  expect(sources.length).toBeGreaterThan(0);
+  for (const line of sources)
+    expect(line).toMatch(
+      /^@source "\.\.\/\.\.\/[a-z-]+-client-ts\/(src\/|tests\/example-host\.tsx)/
+    );
+});

@@ -1,0 +1,188 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
+import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+import { SpaceShellClaimFrame, useClaimSpaceShell } from './private-ownership';
+import {
+  SpaceLauncher,
+  type SpaceLauncherAction,
+  type SpaceLauncherGame,
+} from './space-launcher';
+import {
+  BoardViewActions,
+  type SpaceScreenChrome,
+  SpaceShell,
+  useBoardView,
+  useLiveBoardControls,
+} from './space-shell';
+import { SpaceStageTemplate } from './space-stage-template';
+import type { SpaceViewerCan } from './space-types';
+
+export type {
+  SpaceLauncherAction as GameShortcut,
+  SpaceLauncherGame as AvailableGame,
+} from './space-launcher';
+export type { SpacePersonCapability } from './space-person-actions';
+export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
+export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
+
+type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
+type Room = { visit: Visit; notice: JSX.Element };
+
+/** Scope room navigation and participation to the current visit. */
+export function SpaceVisit(props: Room & { children: JSX.Element }) {
+  useActivityNavigation();
+  return (
+    <SpaceShellClaimFrame
+      shell={(Content) => (
+        <SpaceShell
+          spaceName={props.visit.spaceName}
+          title={props.visit.title}
+          onBack={props.visit.onBack}
+          backLabel={props.visit.backLabel}
+          backDisabled={props.visit.backDisabled}
+          onMembers={props.visit.onMembers}
+          onActivity={props.visit.onActivity}
+          activity={props.visit.activity}
+          onSettings={props.visit.onSettings}
+          onMinimize={props.visit.onMinimize}
+          onLeave={props.visit.onLeave}
+          onStop={props.visit.onStop}
+          notice={props.notice}
+          testIds={props.visit.testIds}
+          nameAs="context"
+          stage="fixed"
+        >
+          <Content />
+        </SpaceShell>
+      )}
+    >
+      {props.children}
+    </SpaceShellClaimFrame>
+  );
+}
+
+type Gathering = Room & {
+  roleKnown: boolean;
+  offer: JSX.Element;
+  permissions: SpaceViewerCan;
+  present: number;
+  games: readonly SpaceLauncherGame[];
+  quickActions: readonly SpaceLauncherAction[];
+  choose: (key: string) => void;
+  open: (action: SpaceLauncherAction) => void;
+  references: { waiting: string; shortcuts: string; loading: string };
+};
+/** Connect the people and activities in this space to the shared space shell. */
+export function Gather(props: Gathering) {
+  useClaimSpaceShell();
+  return (
+    <SpaceStageTemplate
+      spaceName={props.visit.spaceName}
+      title={props.visit.spaceName}
+      onBack={props.visit.onBack}
+      backLabel={props.visit.backLabel}
+      backDisabled={props.visit.backDisabled}
+      onMembers={props.visit.onMembers}
+      onActivity={props.visit.onActivity}
+      activity={props.visit.activity}
+      onSettings={props.visit.onSettings}
+      onMinimize={props.visit.onMinimize}
+      onLeave={props.visit.onLeave}
+      onStop={props.visit.onStop}
+      onPersonAction={props.visit.onPersonAction}
+      personCapabilities={props.visit.personCapabilities}
+      notice={props.notice}
+      testIds={props.visit.testIds}
+    >
+      <Show
+        when={props.roleKnown}
+        fallback={
+          <Loading
+            scope="page"
+            dataSet={{ testid: props.references.loading }}
+          />
+        }
+      >
+        {props.offer}
+        <SpaceLauncher
+          can={props.permissions}
+          hostName={props.visit.hostName}
+          present={props.present}
+          games={props.games}
+          quickActions={props.quickActions}
+          onChoose={props.choose}
+          onAction={props.open}
+          testIds={{
+            status: props.permissions.chooseGame
+              ? undefined
+              : props.references.waiting,
+            quickActions: props.references.shortcuts,
+          }}
+        />
+      </Show>
+    </SpaceStageTemplate>
+  );
+}
+
+/** Explain why a visit ended and provide a way to leave the closed space. */
+export function ClosedSpace(props: {
+  name: string;
+  leave: () => void;
+  references: { back: string; name: string; stopped: string };
+  children: JSX.Element;
+}) {
+  const { t } = useLingui();
+  return (
+    <SpaceShell
+      spaceName={props.name}
+      onBack={props.leave}
+      backLabel={t`Back to Spaces`}
+      nameAs="context"
+      testIds={{ back: props.references.back, name: props.references.name }}
+      dataSet={{ testid: props.references.stopped, screen: 'space-stopped' }}
+    >
+      {props.children}
+    </SpaceShell>
+  );
+}
+
+/** Notify the space when the visitor interacts with its contents. */
+export function VisitActivity(props: {
+  active: () => void;
+  children: JSX.Element;
+}) {
+  return (
+    <ActivityRegion grow onActivity={props.active}>
+      {props.children}
+    </ActivityRegion>
+  );
+}
+type Access =
+  | { viewer: 'spectator' }
+  | { viewer: 'player' | 'organizer'; reversible: boolean };
+/** Apply the visitor's participation and control rights to the current session. */
+export function Perspective(props: Access) {
+  return (
+    <BoardViewActions
+      canFlip={props.viewer !== 'spectator' && props.reversible}
+      focus={props.viewer !== 'organizer'}
+    />
+  );
+}
+
+type Side = 'white' | 'black' | 'red' | 'blue';
+export function usePerspective(
+  start: () => Side,
+  reversible: () => boolean,
+  live: () => boolean
+) {
+  const view = useBoardView();
+  useLiveBoardControls(live);
+  return (): Side => {
+    if (!reversible() || !view?.flipped()) return start();
+    return start() === 'white' ? 'black' : 'white';
+  };
+}

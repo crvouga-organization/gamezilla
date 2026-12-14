@@ -1,8 +1,11 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PageView } from '@pkgs/ui-devtools-shared-ts/data-table-page-load';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 export const DATA_TABLE_SHELL_CLASS =
@@ -21,12 +24,12 @@ export function DataTableStatusBody<T>(props: {
   const content = (): JSX.Element => {
     const view = props.view;
     if (view.status === 'loading') {
-      return <LoadingState variant="compact" caption={t`Loading…`} />;
+      return <Loading scope="section" caption={t`Loading…`} />;
     }
     if (view.status === 'error') {
       return (
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={t`Failed to load`}
           body={view.message}
           retry={{ onClick: props.onRetry }}
@@ -34,11 +37,7 @@ export function DataTableStatusBody<T>(props: {
       );
     }
     return (
-      <EmptyState
-        variant="compact"
-        title={props.emptyTitle}
-        body={props.emptyBody}
-      />
+      <Empty scope="section" title={props.emptyTitle} body={props.emptyBody} />
     );
   };
   return (

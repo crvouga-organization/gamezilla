@@ -1,4 +1,3 @@
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PuzzleLinkScreenView } from './puzzle-link-screen-view';
@@ -28,7 +27,7 @@ export const Denied: Story = {
   args: {
     status: 'denied',
     denial: {
-      icon: ClockIcon,
+      subject: 'quota',
       title: "You've reached your space limit",
       body: 'Leave or stop a space to open this puzzle in a new one.',
       action: { label: 'See plans', onPress: fn() },

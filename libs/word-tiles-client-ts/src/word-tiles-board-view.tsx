@@ -1,209 +1,100 @@
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { t } from '@lingui/core/macro';
-import { TileRack } from '@pkgs/game-board-ui-client-ts/tile-rack';
-import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import {
-  WordTileWorkbench,
-  WordTileWorkspace,
-} from '@pkgs/game-board-ui-client-ts/word-tile-workbench';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Destination,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { MoveChoices } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createUniqueId, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
-import { WordTilesActionRow } from './word-tiles-action-row';
 import { wordTilesActions } from './word-tiles-actions';
-import {
-  assignBlank,
-  dropTile,
-  moveDraftTile,
-  pressCell,
-  pressChangesCandidate,
-  pressTile,
-  swapRackTiles,
-} from './word-tiles-candidate';
-import {
-  boardCells,
-  COLUMN_LABELS,
-  createDraftCells,
-  ROW_LABELS,
-  rackTiles,
-} from './word-tiles-cells';
+import { assignBlank, pressCell } from './word-tiles-candidate';
+import { boardCells, createDraftCells, rackTiles } from './word-tiles-cells';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
-import { useWordTilesLook, type WordTilesLook } from './word-tiles-look';
-import {
-  seatName,
-  WordTilesBlankChooser,
-  WordTilesInset,
-  WordTilesPreviewPanel,
-} from './word-tiles-panels';
+import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
+import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
+import { letterRules } from './word-tiles-turn';
 
-function canDrag(draft: WordTilesDraft) {
-  return draft.editable() && draft.candidate().exchange === null;
+function seatCommands(props: {
+  draft: WordTilesDraft;
+  position: WordTilesPosition;
+  random: () => number;
+}) {
+  return {
+    get commands() {
+      return <LocalActions draft={props.draft} random={props.random} />;
+    },
+    get response() {
+      return <DraftControls draft={props.draft} position={props.position} />;
+    },
+  };
 }
-
 function SeatBoard(props: {
   draft: WordTilesDraft;
   position: WordTilesPosition;
   random: () => number;
 }): JSX.Element {
-  const boardId = createUniqueId();
-  const look = useWordTilesLook();
+  const device = useSpaceSessionStatus();
+  const recent = lastMove.use();
+  const points = tilePoints.use();
+  const bonuses = bonusLabels.use();
   const cells = createDraftCells(
     () => props.position,
     () => props.draft.candidate(),
     () => props.draft.editable(),
-    () => (look.showLastMove() ? props.draft.props.lastAction : null)
+    () => (recent() ? props.draft.props.lastAction : null)
   );
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
-  const board = (): JSX.Element => (
-    <WordTileBoard
-      dropBoardId={canDrag(props.draft) ? boardId : undefined}
-      onMoveTile={(source, to) =>
-        props.draft.update((c) => moveDraftTile(c, source, to))
-      }
-      measure="compact"
-      label={t`Word board, fifteen columns and fifteen rows`}
-      testId={props.draft.props.testId}
-      columnLabels={COLUMN_LABELS}
-      rowLabels={ROW_LABELS}
-      cells={cells()}
-      squareText={look.squareText()}
-      showPoints={look.showPoints()}
-      readOnly={!props.draft.editable()}
-      canActivate={(id) => {
-        const cell = parseCell(id);
-        return (
-          cell !== null && pressChangesCandidate(props.draft.candidate(), cell)
-        );
-      }}
-      onActivate={(id) => {
-        const cell = parseCell(id);
-        if (cell !== null) props.draft.update((c) => pressCell(c, cell));
-      }}
-    />
+  const rules = createMemo(() =>
+    letterRules(
+      () => props.draft.candidate(),
+      () => props.draft.editable(),
+      (change) => props.draft.update(change)
+    )
+  );
+  const controls = () => (device?.readOnly ? null : seatCommands(props));
+  const turn = createMemo(() =>
+    props.draft.props.hand === null
+      ? null
+      : {
+          get letters() {
+            return tiles();
+          },
+          get rules() {
+            return rules();
+          },
+          get controls() {
+            return controls();
+          },
+        }
   );
   return (
     <>
       <LexiconRecovery draft={props.draft} />
-      <SeatWorkspace
-        boardId={boardId}
-        draft={props.draft}
-        position={props.position}
-        random={props.random}
-        tiles={tiles()}
-        look={look}
-        board={board}
+      <WordPlay
+        task="match"
+        testId={props.draft.props.testId}
+        cells={cells()}
+        points={points()}
+        bonuses={bonuses()}
+        scoring={<FinalScoring game={props} />}
+        finished={props.position.ended !== null}
+        turn={turn()}
       />
     </>
-  );
-}
-
-function OwnRack(props: {
-  boardId: string;
-  draft: WordTilesDraft;
-  tiles: ReturnType<typeof rackTiles>;
-  look: WordTilesLook;
-}): JSX.Element {
-  return (
-    <TileRack
-      placement={
-        canDrag(props.draft)
-          ? {
-              boardId: props.boardId,
-              swap: (id, other) =>
-                props.draft.update((c) =>
-                  swapRackTiles(c, Number(id), Number(other))
-                ),
-              place: (id, square) =>
-                props.draft.update((c) => dropTile(c, id, square)),
-            }
-          : undefined
-      }
-      label={t`Your rack`}
-      testId={`${props.draft.props.testId}-rack`}
-      tiles={props.tiles}
-      showPoints={props.look.showPoints()}
-      onActivate={(id) => props.draft.update((c) => pressTile(c, Number(id)))}
-    />
-  );
-}
-
-type SeatWorkspaceProps = {
-  boardId: string;
-  draft: WordTilesDraft;
-  position: WordTilesPosition;
-  random: () => number;
-  tiles: ReturnType<typeof rackTiles>;
-  look: WordTilesLook;
-  board: () => JSX.Element;
-};
-
-function SeatWorkspace(props: SeatWorkspaceProps): JSX.Element {
-  const device = useSpaceSessionStatus();
-  const review = () => <FinalScoring {...props} />;
-  return (
-    <Show
-      when={props.draft.props.hand !== null}
-      fallback={
-        <WordTileWorkspace
-          notice={review()}
-          finished={props.position.ended !== null}
-          rack={
-            <P
-              tone="secondary"
-              align="center"
-            >{t`Racks stay private to their players.`}</P>
-          }
-          board={props.board()}
-        />
-      }
-    >
-      <WordTileWorkspace
-        notice={review()}
-        finished={props.position.ended !== null}
-        rack={
-          <OwnRack
-            boardId={props.boardId}
-            draft={props.draft}
-            tiles={props.tiles}
-            look={props.look}
-          />
-        }
-        actions={
-          device?.readOnly ? undefined : (
-            <WordTilesInset>
-              <WordTileWorkbench>
-                <LocalActions draft={props.draft} random={props.random} />
-              </WordTileWorkbench>
-            </WordTilesInset>
-          )
-        }
-        feedback={
-          device?.readOnly ? undefined : (
-            <WordTilesInset>
-              <WordTileWorkbench>
-                <DraftControls draft={props.draft} position={props.position} />
-              </WordTileWorkbench>
-            </WordTilesInset>
-          )
-        }
-        board={props.board()}
-      />
-    </Show>
   );
 }
 
@@ -226,19 +117,22 @@ function DraftBoard(props: {
     <Show
       when={props.draft.position()}
       fallback={
-        <Notice
-          tone="warning"
+        <Alert
+          severity="warning"
           dataSet={{ testid: `${props.draft.props.testId}-unreadable` }}
         >
-          <StackVertical gap="sm">
-            <P role="alert">{t`This game cannot be shown by this app. Check your app version, install an available update, then reopen this game.`}</P>
-            <TextLink
+          <Section purpose="description">
+            <Narrative
+              purpose="body"
+              update="urgent"
+            >{t`This game cannot be shown by this app. Check your app version, install an available update, then reopen this game.`}</Narrative>
+            <Destination
+              purpose="recovery"
               href="/more/about"
-              variant="standalone"
               testId={`${props.draft.props.testId}-app-info`}
-            >{t`Check app version`}</TextLink>
-          </StackVertical>
-        </Notice>
+            >{t`Check app version`}</Destination>
+          </Section>
+        </Alert>
       }
     >
       {(position) => (
@@ -257,13 +151,15 @@ function DraftControls(props: {
   position: WordTilesPosition;
 }): JSX.Element {
   const testId = () => props.draft.props.testId;
+  const bonuses = bonusLabels.use();
   return (
     <Show
       when={props.draft.props.hand !== null && props.draft.position() !== null}
     >
-      <StackVertical gap="xs">
+      <Section purpose="sequence">
         <Show when={props.draft.candidate().blankAt !== null}>
-          <WordTilesBlankChooser
+          <BlankChoice
+            bonuses={bonuses()}
             testId={testId()}
             cells={boardCells(props.position, props.draft.candidate(), false)}
             index={props.draft.candidate().blankAt ?? 0}
@@ -294,7 +190,7 @@ function DraftControls(props: {
             />
           )}
         </Show>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -365,21 +261,24 @@ export function WordTilesBoardView(
 
 function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
   return (
-    <ToastStack placement="top" persistent>
+    <Alerts scope="play" lifetime="condition">
       <Show when={props.draft.lexicon.state().status === 'unavailable'}>
-        <Notice tone="warning">
-          <P role="status">{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</P>
-          <StackHorizontal gap="sm">
-            <Button
-              title={t`Reload word list`}
-              variant="outline"
+        <Alert severity="warning">
+          <Narrative
+            purpose="body"
+            update="event"
+          >{t`The word list could not load. Your draft is kept. Reload it to preview words, or play for the game to check them.`}</Narrative>
+          <Section purpose="navigation">
+            <Action
+              purpose="alternative"
+              label={t`Reload word list`}
               dataSet={{ testid: `${props.draft.props.testId}-lexicon-retry` }}
-              onClick={props.draft.lexicon.retry}
+              run={props.draft.lexicon.retry}
             />
-          </StackHorizontal>
-        </Notice>
+          </Section>
+        </Alert>
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -393,7 +292,7 @@ function LocalActions(props: {
   });
   return (
     <>
-      <WordTilesActionRow
+      <MoveChoices
         testId={props.draft.props.testId}
         actions={wordTilesActions(props.draft, props.random)
           .filter(
@@ -407,7 +306,6 @@ function LocalActions(props: {
             testId: `${props.draft.props.testId}-${action.id}`,
             onPress: confirmation.guard(action.id, action.run),
             disabled: !action.enabled,
-            emphasis: action.emphasis,
           }))}
       />
       <confirmation.Dialog />
@@ -415,31 +313,33 @@ function LocalActions(props: {
   );
 }
 
-function FinalScoring(props: SeatWorkspaceProps) {
+function FinalScoring(props: {
+  readonly game: { position: WordTilesPosition; draft: WordTilesDraft };
+}) {
   const scores = createMemo(() =>
-    finalScoring(props.position, props.draft.props.lastAction)
+    finalScoring(props.game.position, props.game.draft.props.lastAction)
   );
   return (
     <Show when={scores().length}>
-      <WordTilesInset>
-        <StackVertical gap="xs" paddingY="sm">
-          <P variant="bodyBold">{t`Final scoring`}</P>
-          <P variant="caption" tone="secondary">
-            {props.position.ended === 'out'
+      <Section purpose="playDetails">
+        <Section purpose="scoreDetails">
+          <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
+          <Narrative purpose="metadata">
+            {props.game.position.ended === 'out'
               ? t`Unplayed points go to the player who emptied their rack.`
               : t`After six scoreless turns, each player loses the points left on their rack.`}
-          </P>
+          </Narrative>
           <For each={scores()}>
             {(score, index) => (
-              <P>
+              <Narrative purpose="body">
                 {seatName(index())} · {score.before}{' '}
                 {score.adjustment < 0 ? '−' : '+'} {Math.abs(score.adjustment)}{' '}
                 = {score.total}
-              </P>
+              </Narrative>
             )}
           </For>
-        </StackVertical>
-      </WordTilesInset>
+        </Section>
+      </Section>
     </Show>
   );
 }

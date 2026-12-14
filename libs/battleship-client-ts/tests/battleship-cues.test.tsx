@@ -2,9 +2,10 @@ import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import {
+  FeedbackRecorder,
   type UiCue,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
@@ -27,7 +28,9 @@ function setupBoard(options: { listen: boolean; locked?: boolean }) {
   );
   renderBoard(() =>
     options.listen ? (
-      <UiCueProvider value={(cue) => heard.push(cue)}>{board()}</UiCueProvider>
+      <FeedbackRecorder record={(cue) => heard.push(cue)}>
+        {board()}
+      </FeedbackRecorder>
     ) : (
       board()
     )

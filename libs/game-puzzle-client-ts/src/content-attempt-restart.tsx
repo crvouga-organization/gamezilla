@@ -4,9 +4,9 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { PlayIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
@@ -110,8 +110,6 @@ export type ContentAttemptRestartTools = ReturnType<
   typeof useContentAttemptRestart
 >;
 
-const RESTART_SHORTCUTS = ['r'] as const;
-
 /**
  * Restart beside undo and redo. A person who closed the confirm while the
  * new attempt was still being saved finds the way into it in Restart's
@@ -126,29 +124,21 @@ export function ContentAttemptRestart(props: {
     <Show
       when={props.tools.created()}
       fallback={
-        <Button
-          title={t`Restart`}
-          icon={RotateCcwIcon}
-          intent="neutral"
-          variant="outline"
-          size="md"
-          keyHint="R"
-          shortcuts={RESTART_SHORTCUTS}
+        <Action
+          purpose="alternative"
+          label={t`Restart`}
+          task="restart-attempt"
           disabled={props.disabled}
-          onClick={() => props.tools.ask()}
+          run={() => props.tools.ask()}
           dataSet={{ testid: 'content-restart' }}
         />
       }
     >
-      <Button
-        title={t`Open restarted attempt`}
-        icon={PlayIcon}
-        intent="neutral"
-        variant="outline"
-        size="md"
-        keyHint="R"
-        shortcuts={RESTART_SHORTCUTS}
-        onClick={() => props.tools.open()}
+      <Action
+        purpose="alternative"
+        label={t`Open restarted attempt`}
+        task="play-again"
+        run={() => props.tools.open()}
         dataSet={{ testid: 'content-open-restart' }}
       />
     </Show>
@@ -160,15 +150,12 @@ export function ContentAttemptReplay(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Play again`}
-      icon={RotateCcwIcon}
-      intent="neutral"
-      variant="outline"
-      keyHint="R"
-      shortcuts={RESTART_SHORTCUTS}
+    <Action
+      purpose="alternative"
+      label={t`Play again`}
+      task="restart-attempt"
       disabled={props.tools.replaying()}
-      onClick={() => {
+      run={() => {
         void props.tools.playAgain();
       }}
       dataSet={{ testid: 'content-play-again' }}
@@ -188,7 +175,8 @@ export function ContentAttemptRestartConfirm(props: {
   >;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.tools.asking()}
       onClose={() => props.tools.close()}
       title={<Trans>Restart this puzzle?</Trans>}

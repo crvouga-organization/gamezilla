@@ -1,7 +1,8 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
 import { ListChecksIcon } from '../icons';
@@ -26,7 +27,7 @@ export function CommandPaletteTrigger(
 ): JSX.Element {
   const { t } = useLingui();
   const palette = useCommandPalette();
-  const TriggerIcon = dynamic(() => props.icon ?? ListChecksIcon);
+  const TriggerIcon = dynamicComponent(() => props.icon ?? ListChecksIcon);
   return (
     <IconButton
       size={iconButtonPixels(props.size ?? 40)}

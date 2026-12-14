@@ -6,15 +6,10 @@ import {
 } from '@libs/moderation-shared-ts/display';
 import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import {
-  HighlightedText,
-  rangesOfMatch,
-} from '@pkgs/ui-root-client-ts/highlighted-text';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -40,21 +35,7 @@ export type FriendUserRowProps = {
   readonly friendsListHandle?: boolean;
   /** DST handle for the pressable identity, when not a friends-list row. */
   readonly pressTestID?: string | undefined;
-  /** The face's size. Default 44; a list of bare names uses a smaller one. */
-  readonly avatarSize?: AvatarSizeName | undefined;
 };
-
-const AVATAR_SIZE = 'md';
-const DISCLOSURE_SIZE = 'md';
-
-/**
- * The chevron at a row's end that says the row opens the person: a row's
- * trailing edge when it has no control of its own, so a row never offers a
- * button and a chevron side by side.
- */
-export function FriendRowDisclosure(): JSX.Element {
-  return <ChevronRightIcon size={DISCLOSURE_SIZE} />;
-}
 
 function profileLabel(
   moderation: AppModeration,
@@ -64,38 +45,10 @@ function profileLabel(
   return label.length > 0 ? label : profile.userId.slice(0, 8);
 }
 
-function FriendUserRowName(props: {
-  readonly label: string;
-  readonly highlight: string | undefined;
-}): JSX.Element {
-  const ranges = createMemo(() =>
-    rangesOfMatch(props.label, props.highlight ?? '')
-  );
-  return (
-    <Show
-      when={ranges().length > 0}
-      fallback={
-        <P variant="body" lines={1}>
-          {props.label}
-        </P>
-      }
-    >
-      <HighlightedText
-        text={props.label}
-        ranges={ranges()}
-        variant="body"
-        boldVariant="bodyBold"
-        numberOfLines={1}
-      />
-    </Show>
-  );
-}
-
 function FriendUserRowIdentity(props: {
   readonly profile: FriendProfile;
   readonly highlight?: string | undefined;
   readonly subtitle?: JSX.Element;
-  readonly avatarSize?: AvatarSizeName | undefined;
 }): JSX.Element {
   const moderation = useModeration();
   const label = createMemo(() => profileLabel(moderation(), props.profile));
@@ -104,12 +57,12 @@ function FriendUserRowIdentity(props: {
       <FriendProfileAvatar
         profile={props.profile}
         name={label()}
-        size={props.avatarSize ?? AVATAR_SIZE}
+        purpose="directory"
       />
-      <StackVertical grow shrink gap="xs">
-        <FriendUserRowName label={label()} highlight={props.highlight} />
+      <Section purpose="details">
+        <MatchedParticipant label={label()} query={props.highlight} />
         <Show when={props.subtitle !== undefined}>{props.subtitle}</Show>
-      </StackVertical>
+      </Section>
     </>
   );
 }
@@ -127,7 +80,7 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
 
   const trailing = () => (
     <Show when={props.trailing !== undefined}>
-      <StackVertical>{props.trailing}</StackVertical>
+      <Section purpose="unit">{props.trailing}</Section>
     </Show>
   );
 
@@ -135,43 +88,31 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
     <Show
       when={props.onPress}
       fallback={
-        <StackHorizontal
-          align="center"
-          gap="sm"
-          paddingY="sm"
-          self="stretch"
-          testId={rowTestID()}
-        >
+        <Section purpose="member" testId={rowTestID()}>
           <FriendUserRowIdentity
             profile={props.profile}
             highlight={props.highlight}
             subtitle={props.subtitle}
-            avatarSize={props.avatarSize}
           />
           {trailing()}
-        </StackHorizontal>
+        </Section>
       }
     >
       {(onPress) => (
-        <StackHorizontal align="center" gap="sm" paddingY="sm" self="stretch">
-          <Pressable
-            onPress={() => onPress()()}
-            direction="horizontal"
-            align="center"
-            gap="sm"
-            grow
-            shape="control"
+        <Section purpose="member">
+          <Activate
+            intent="visit-person"
+            run={() => onPress()()}
             testId={rowTestID()}
           >
             <FriendUserRowIdentity
               profile={props.profile}
               highlight={props.highlight}
               subtitle={props.subtitle}
-              avatarSize={props.avatarSize}
             />
-          </Pressable>
+          </Activate>
           {trailing()}
-        </StackHorizontal>
+        </Section>
       )}
     </Show>
   );

@@ -6,10 +6,10 @@ import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 beforeAll(prefetchDeferred);
@@ -29,37 +29,38 @@ test('the people found by a search are listed once the list has been prefetched'
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={PHONE}>
-        <StaticAppRouterProvider router={router}>
-          <TestViewportProvider value={PHONE}>
-            <SearchScreenView
-              query="jor"
-              recentQueries={[]}
-              search={{
-                searching: false,
-                needsConnection: false,
-                failed: false,
-                results: [
-                  {
-                    userId: 'u1',
-                    username: markWritten('username', 'jordan'),
-                    avatarConfig: null,
-                  },
-                  {
-                    userId: 'u2',
-                    username: markWritten('username', 'jordyn'),
-                    avatarConfig: null,
-                  },
-                ],
-              }}
-              renderUserRow={(user) => <span>{user.username}</span>}
-              onQueryChange={() => undefined}
-              onSelectRecent={() => undefined}
-              onClearRecent={() => undefined}
-            />
-          </TestViewportProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={PHONE}
+        destination={router}
+        collection={PHONE}
+      >
+        <SearchScreenView
+          query="jor"
+          recentQueries={[]}
+          search={{
+            searching: false,
+            needsConnection: false,
+            failed: false,
+            results: [
+              {
+                userId: 'u1',
+                username: markWritten('username', 'jordan'),
+                avatarConfig: null,
+              },
+              {
+                userId: 'u2',
+                username: markWritten('username', 'jordyn'),
+                avatarConfig: null,
+              },
+            ],
+          }}
+          renderUserRow={(user) => <Observation>{user.username}</Observation>}
+          onQueryChange={() => undefined}
+          onSelectRecent={() => undefined}
+          onClearRecent={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   expect(screen.getByTestId(Handles.searchResults)).toBeTruthy();

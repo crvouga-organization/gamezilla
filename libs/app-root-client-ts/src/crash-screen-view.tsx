@@ -1,24 +1,20 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  CircleAlertIcon,
-  FeedbackIcon,
-  RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Main } from '@pkgs/ui-root-client-ts/landmarks';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+  Details,
+  Diagnostic,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Region,
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { CrashCopyButton } from './crash-copy-button';
-
-const BUTTON_ICON_SIZE = 'sm';
 
 export type CrashScreenViewProps = {
   readonly recovery: 'retry' | 'reload';
@@ -41,23 +37,15 @@ export type CrashScreenViewProps = {
 function CrashDetails(props: { readonly message: string }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical width="full" gap="lg">
-      <Divider />
-      <Collapsible title={t`Error details`}>
-        <Surface kind="well" padding="lg" gap="md">
-          <ScrollView
-            maxHeight="sm"
-            flushEdge={false}
-            role="region"
-            aria-label={t`Error message`}
-          >
-            <CodeBlock wrap framed={false}>
-              {props.message}
-            </CodeBlock>
-          </ScrollView>
-        </Surface>
-      </Collapsible>
-    </StackVertical>
+    <Supplementary subject="evidence">
+      <Details purpose="diagnostics" title={t`Error details`}>
+        <Section purpose="diagnostics">
+          <Region purpose="diagnostics" name={t`Error message`}>
+            <Diagnostic context="details">{props.message}</Diagnostic>
+          </Region>
+        </Section>
+      </Details>
+    </Supplementary>
   );
 }
 
@@ -77,37 +65,40 @@ type CrashScreenDetailsProps = Pick<
   | 'onReportBug'
 >;
 
-function CrashScreenDetails(props: CrashScreenDetailsProps): JSX.Element {
+function CrashScreenDetails(props: {
+  readonly incident: CrashScreenDetailsProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <>
-      <Show when={props.reference}>
+      <Show when={props.incident.reference}>
         {(reference) => (
-          <P variant="caption" wrap="break" align="center" selectable>
+          <Narrative purpose="incident">
             <Trans>Reference: {reference()}</Trans>
-          </P>
+          </Narrative>
         )}
       </Show>
-      <StackHorizontal wrap align="center" justify="center" gap="sm">
-        <Show when={props.recovery === 'retry'}>
-          <Button
-            title={t`Reload app`}
-            intent="neutral"
-            variant="ghost"
-            startIcon={<RefreshCwIcon size={BUTTON_ICON_SIZE} />}
-            onClick={() => props.onReload()}
+      <Section purpose="responses">
+        <Show when={props.incident.recovery === 'retry'}>
+          <Action
+            purpose="support"
+            label={t`Reload app`}
+            task="reload"
+            run={() => props.incident.onReload()}
           />
         </Show>
-        <CrashCopyButton copying={props.copying} onCopy={props.onCopy} />
-        <Button
-          title={t`Send feedback`}
-          intent="neutral"
-          variant="ghost"
-          startIcon={<FeedbackIcon size={BUTTON_ICON_SIZE} />}
-          onClick={() => props.onReportBug()}
+        <CrashCopyButton
+          copying={props.incident.copying}
+          onCopy={props.incident.onCopy}
         />
-      </StackHorizontal>
-      <CrashDetails message={props.message} />
+        <Action
+          purpose="support"
+          label={t`Send feedback`}
+          task="report"
+          run={() => props.incident.onReportBug()}
+        />
+      </Section>
+      <CrashDetails message={props.incident.message} />
     </>
   );
 }
@@ -121,34 +112,25 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const title = useCrashTitle();
   return (
-    <Main>
-      <ScrollView
-        grow
-        flushEdge={false}
-        dataSet={{ component: 'RootErrorBoundary' }}
-      >
-        <ErrorState
-          icon={CircleAlertIcon}
-          title={title()}
-          body={
-            props.recovery === 'reload'
-              ? t`This screen could not be downloaded. Check your connection, then reload the app to get the current version. Anything already saved on this device is kept.`
-              : t`This screen ran into a problem. Anything already saved on this device is kept. Try again, or go to Spaces.`
-          }
-          retry={{
-            label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
-            onClick: () =>
-              props.recovery === 'reload'
-                ? props.onReload()
-                : props.onTryAgain(),
-          }}
-          secondary={{
-            label: t`Go to Spaces`,
-            onClick: () => props.onGoToSpaces(),
-          }}
-          details={<CrashScreenDetails {...props} />}
-        />
-      </ScrollView>
-    </Main>
+    <Failure
+      scope="application"
+      cause="failure"
+      title={title()}
+      body={
+        props.recovery === 'reload'
+          ? t`This screen could not be downloaded. Check your connection, then reload the app to get the current version. Anything already saved on this device is kept.`
+          : t`This screen ran into a problem. Anything already saved on this device is kept. Try again, or go to Spaces.`
+      }
+      retry={{
+        label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
+        onClick: () =>
+          props.recovery === 'reload' ? props.onReload() : props.onTryAgain(),
+      }}
+      secondary={{
+        label: t`Go to Spaces`,
+        onClick: () => props.onGoToSpaces(),
+      }}
+      details={<CrashScreenDetails incident={props} />}
+    />
   );
 }

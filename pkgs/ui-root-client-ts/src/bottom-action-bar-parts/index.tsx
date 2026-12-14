@@ -1,7 +1,8 @@
 import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
+import { dynamicComponent } from 'solid-js';
 import type {
   BottomActionBarActionItem,
   BottomActionBarButtonItem,
@@ -19,7 +20,7 @@ export function BottomActionBarAction(props: {
   const cue = useUiCue();
   const disabled = (): boolean => props.item.disabled === true;
   const selected = (): boolean => props.item.selected === true;
-  const ItemIcon = dynamic(() => props.item.icon);
+  const ItemIcon = dynamicComponent(() => props.item.icon);
   const iconColor = (): string => {
     if (selected()) return 'tint';
     return disabled() ? 'icon' : 'text';

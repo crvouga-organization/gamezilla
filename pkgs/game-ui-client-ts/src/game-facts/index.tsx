@@ -1,6 +1,8 @@
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import styles from './game-facts.module.css';
 
 /**
@@ -47,5 +49,50 @@ export function GameFact(props: {
     >
       {props.label}
     </span>
+  );
+}
+
+type Terms = {
+  minutes: number;
+  increment: number;
+  target?: string | undefined;
+};
+function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
+  return (
+    <Show
+      when={props.status.minutes === 0 ? props.status.target : undefined}
+      fallback={
+        <GameFact
+          label={
+            <Show
+              when={props.status.minutes > 0}
+              fallback={<Trans>Untimed</Trans>}
+            >
+              {props.status.minutes}+{props.status.increment}
+            </Show>
+          }
+        />
+      }
+    >
+      {(target) => <GameFact label={target()} testId="game-session-target" />}
+    </Show>
+  );
+}
+
+export function SessionTerms(props: {
+  readonly status: Terms | null;
+}): JSX.Element {
+  return (
+    <Show when={props.status}>
+      {(status) => (
+        <GameFacts>
+          <GameFact
+            label={<Trans>Unrated</Trans>}
+            testId="game-session-unrated"
+          />
+          <TimeControlFact status={status()} />
+        </GameFacts>
+      )}
+    </Show>
   );
 }

@@ -1,14 +1,14 @@
-import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
-import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Application } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { STORY_SIGNED_IN_IDENTITY } from './account-face-story.example';
 import { AppBarView } from './app-bar-view';
 import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
+import { ConnectionStatusIndicator } from './app-status-story.example';
 import { STORY_APP_TABS, STORY_LONG_APP_TABS } from './app-tabs-story.example';
 import type { ConnectionCause } from './connection-cause';
-import { ConnectionStatusIndicator } from './connection-notice';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { OfflinePreferenceProvider } from './offline-preference';
 import { WorkOfflineStatus } from './work-offline-status';
@@ -36,11 +36,11 @@ function offlineController(offline: boolean): OfflineNetworkController {
 function statusAndAccount(cause: ConnectionCause, workingOffline: boolean) {
   return (
     <OfflinePreferenceProvider controller={offlineController(workingOffline)}>
-      <StackHorizontal align="center" gap="sm">
+      <Section purpose="heading">
         <WorkOfflineStatus />
         <ConnectionStatusIndicator cause={cause} />
         {accountMenu()}
-      </StackHorizontal>
+      </Section>
     </OfflinePreferenceProvider>
   );
 }
@@ -54,11 +54,25 @@ const meta = {
   parameters: {
     appRouter: true,
     appFrame: false,
-    controls: { exclude: ['tabs', 'trailing', 'live'] },
+    controls: { exclude: ['tabs'] },
   },
   args: { tabs: STORY_APP_TABS, pathname: '/', onSelect: fn() },
-  decorators: [(Story) => <AppFrame header={<Story />}>{null}</AppFrame>],
-  render: (args) => <AppBarView {...args} trailing={accountMenu()} />,
+  render: (args) => (
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
+        />
+      }
+      status={null}
+      notifications={null}
+      account={accountMenu()}
+    >
+      {null}
+    </Application>
+  ),
 } satisfies Meta<typeof AppBarView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -122,18 +136,25 @@ export const KeyboardNavigation: Story = {
  */
 export const LiveSpace: Story = {
   render: (args) => (
-    <AppBarView
-      {...args}
-      trailing={accountMenu()}
-      live={
-        <LiveSpacePill
-          title="Chess"
-          detail="your turn"
-          label="Return to Chess, your turn"
-          onOpen={fn()}
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
         />
       }
-    />
+      status={null}
+      notifications={null}
+      account={accountMenu()}
+    >
+      <Resume
+        title="Chess"
+        detail="your turn"
+        label="Return to Chess, your turn"
+        open={fn()}
+      />
+    </Application>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -148,39 +169,85 @@ export const LiveSpace: Story = {
 /** A space that lost touch: the light turns amber and the words say so. */
 export const LiveSpaceReconnecting: Story = {
   render: (args) => (
-    <AppBarView
-      {...args}
-      trailing={accountMenu()}
-      live={
-        <LiveSpacePill
-          title="Battleship"
-          detail="reconnecting"
-          status="reconnecting"
-          label="Return to Battleship, reconnecting"
-          onOpen={fn()}
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
         />
       }
-    />
+      status={null}
+      notifications={null}
+      account={accountMenu()}
+    >
+      <Resume
+        title="Battleship"
+        detail="reconnecting"
+        status="reconnecting"
+        label="Return to Battleship, reconnecting"
+        open={fn()}
+      />
+    </Application>
   ),
 };
 
 /** Work offline is on: a badge says so and the connection mark shows why. */
 export const WorkingOffline: Story = {
   render: (args) => (
-    <AppBarView {...args} trailing={statusAndAccount('workingOffline', true)} />
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
+        />
+      }
+      account={statusAndAccount('workingOffline', true)}
+      status={null}
+      notifications={null}
+    >
+      {null}
+    </Application>
   ),
 };
 
 /** The device has no internet: the connection mark appears beside the account. */
 export const DeviceOffline: Story = {
   render: (args) => (
-    <AppBarView {...args} trailing={statusAndAccount('deviceOffline', false)} />
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
+        />
+      }
+      account={statusAndAccount('deviceOffline', false)}
+      status={null}
+      notifications={null}
+    >
+      {null}
+    </Application>
   ),
 };
 
 /** Online, but the server can't be reached: the server mark, not the Wi-Fi one. */
 export const ServerUnreachable: Story = {
   render: (args) => (
-    <AppBarView {...args} trailing={statusAndAccount('unreachable', false)} />
+    <Application
+      navigation={
+        <AppBarView
+          tabs={args.tabs}
+          pathname={args.pathname}
+          onSelect={args.onSelect}
+        />
+      }
+      account={statusAndAccount('unreachable', false)}
+      status={null}
+      notifications={null}
+    >
+      {null}
+    </Application>
   ),
 };

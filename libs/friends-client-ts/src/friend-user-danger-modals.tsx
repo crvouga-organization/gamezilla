@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 
 /** Confirm, progress, retry and dismissible success stay on the person's profile. */
@@ -15,12 +16,11 @@ export function FriendUserDangerModals(props: {
 }): JSX.Element {
   return (
     <>
-      <MutationModal
+      <Change
+        consequence="delete"
         visible={props.removeOpen}
         title={<Trans>Remove friend?</Trans>}
         message={<Trans>They will be removed from your friends list.</Trans>}
-        variant="destructive"
-        successCue="delete"
         submitLabel={<Trans>Remove</Trans>}
         loadingLabel={<Trans>Removing friend…</Trans>}
         successTitle={<Trans>Friend removed</Trans>}
@@ -32,7 +32,8 @@ export function FriendUserDangerModals(props: {
         operation={() => props.onRemove()}
         onClose={() => props.onCloseRemove()}
       />
-      <MutationModal
+      <Change
+        consequence="destructive"
         visible={props.blockOpen}
         title={<Trans>Block this user?</Trans>}
         message={
@@ -42,7 +43,6 @@ export function FriendUserDangerModals(props: {
             unblock them from their profile later.
           </Trans>
         }
-        variant="destructive"
         submitLabel={<Trans>Block</Trans>}
         loadingLabel={<Trans>Blocking user…</Trans>}
         successTitle={<Trans>User blocked</Trans>}

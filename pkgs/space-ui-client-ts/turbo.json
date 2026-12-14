@@ -6,8 +6,10 @@
       "dependsOn": [
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
+        "@pkgs/ui-records-client-ts#src",
         "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

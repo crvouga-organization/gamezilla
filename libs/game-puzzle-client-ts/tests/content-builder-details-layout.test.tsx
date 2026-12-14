@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentPublicationControlsView } from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import type { Place } from './content-builder-fixtures';
@@ -153,8 +154,8 @@ test('a failed save and a refused publication float over every place; the confli
         place,
         save: { saving: false, dirty: true, error: 'No room left.' },
         conflicted: true,
-        refusal: <span data-testid="refusal">Refused</span>,
-        confirms: <span data-testid="confirms" />,
+        refusal: <Observation testId="refusal">Refused</Observation>,
+        confirms: <Observation testId="confirms" />,
         onSaveAgain: () => {
           retried += 1;
         },
@@ -244,7 +245,7 @@ test('in the steps, the playtest is drawn again only when its place changes', ()
       onWithdraw={() => undefined}
       before={(isNext) => {
         seen.push(isNext());
-        return <span data-testid="playtest" />;
+        return <Observation testId="playtest" />;
       }}
     />
   ));
@@ -320,7 +321,7 @@ test('a denied builder says why and leads back to the puzzles', () => {
   mount(() =>
     builder({
       denial: {
-        icon: () => null,
+        subject: 'permission',
         title: 'Only the author can edit this draft',
         dataSet: { testid: 'permission-denial' },
       },

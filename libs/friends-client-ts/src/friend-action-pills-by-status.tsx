@@ -1,6 +1,6 @@
 import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
 import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { renderFriendActionPillsForStatus } from './friend-action-status-renderers';
@@ -30,7 +30,7 @@ export function FriendActionPillsForStatus(props: {
       compact: props.compact === true,
     });
     if (status === 'blocked_by_them') {
-      return <StackVertical self="stretch">{pills}</StackVertical>;
+      return <Section purpose="operation">{pills}</Section>;
     }
     return pills;
   });

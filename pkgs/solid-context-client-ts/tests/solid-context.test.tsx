@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createRoot, flush } from 'solid-js';
 
@@ -10,7 +11,9 @@ const GreeterContext = defineContext<Greeter>('Greeter');
 
 function Greeting(props: { readonly name: string }) {
   const greeter = GreeterContext.use();
-  return <p data-testid="greeting">{greeter.greet(props.name)}</p>;
+  return (
+    <Observation testId="greeting">{greeter.greet(props.name)}</Observation>
+  );
 }
 
 function renderGreetingWithoutProvider(): void {

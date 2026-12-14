@@ -1,10 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import type { EmailSignInForm as EmailSignInFormState } from './use-email-sign-in';
@@ -14,7 +17,7 @@ export function EmailSignInForm(props: {
   form: EmailSignInFormState;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Switch>
         <Match when={props.form.step() === 'address'}>
           <EmailAddressStep form={props.form} />
@@ -23,7 +26,7 @@ export function EmailSignInForm(props: {
           <EmailLinkStep form={props.form} />
         </Match>
       </Switch>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -31,16 +34,15 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
   return (
     <>
-      <TextInput
-        type="email"
+      <Field
+        meaning="email"
         label={t`Email address`}
         value={props.form.address()}
-        onChangeText={props.form.setAddress}
-        autocomplete="email"
+        onEdit={props.form.setAddress}
         dataSet={{ testid: Handles.authEmailAddress }}
       />
-      <Button
-        {...props.form.request.buttonProps}
+      <Action
+        operation={props.form.request}
         dataSet={{ testid: Handles.authEmailRequestLink }}
       />
     </>
@@ -55,29 +57,28 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   };
   return (
     <>
-      <H2 size="label">
+      <Heading purpose="stage">
         <Trans>Check your email</Trans>
-      </H2>
-      <P tone="secondary">{checkYourEmail()}</P>
-      <TextInput
+      </Heading>
+      <Narrative purpose="explanation">{checkYourEmail()}</Narrative>
+      <Field
+        meaning="link"
         label={t`Sign-in link`}
         value={props.form.link()}
-        onChangeText={props.form.setLink}
-        onSubmitEditing={props.form.signIn}
-        autocomplete="off"
+        onEdit={props.form.setLink}
+        onSubmit={props.form.signIn}
         dataSet={{ testid: Handles.authEmailLink }}
       />
-      <Button
-        title={t`Sign in`}
+      <Action
+        label={t`Sign in`}
         disabled={!props.form.linkPresent()}
-        onClick={props.form.signIn}
+        run={props.form.signIn}
         dataSet={{ testid: Handles.authEmailSignIn }}
       />
-      <Button
-        title={t`Use a different email address`}
-        variant="ghost"
-        intent="neutral"
-        onClick={props.form.changeAddress}
+      <Action
+        purpose="support"
+        label={t`Use a different email address`}
+        run={props.form.changeAddress}
         dataSet={{ testid: Handles.authEmailChangeAddress }}
       />
     </>

@@ -1,12 +1,12 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert, Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import { For, Show } from 'solid-js';
 
 export function ProductHarnessCommandsPane(props: {
@@ -15,17 +15,17 @@ export function ProductHarnessCommandsPane(props: {
   const commands = () => props.session.listCommands();
 
   return (
-    <ScrollView grow padding="md" gap="md">
-      <Notice>
+    <Region purpose="commands">
+      <Alert severity="neutral">
         {
           'Faults, partitions, clock skew and snapshots live in the command palette (⌘K).'
         }
-      </Notice>
+      </Alert>
       <Show
         when={commands().length > 0}
         fallback={
-          <EmptyState
-            variant="compact"
+          <Empty
+            scope="section"
             title="No host commands"
             body="Register harness commands from the host boot."
           />
@@ -41,7 +41,7 @@ export function ProductHarnessCommandsPane(props: {
           )}
         </For>
       </Show>
-    </ScrollView>
+    </Region>
   );
 }
 
@@ -50,7 +50,7 @@ function CommandRow(props: {
   readonly commandId: string;
   readonly label: string;
 }) {
-  const mutation = useMutationButton({
+  const mutation = useOperation({
     operation: async () => {
       await props.session.runCommand(props.commandId);
     },
@@ -67,22 +67,14 @@ function CommandRow(props: {
   });
 
   return (
-    <Surface
-      kind="panel"
-      direction="horizontal"
-      align="center"
-      gap="md"
-      padding="md"
-    >
-      <StackVertical grow gap="xs">
-        <P variant="label" lines={1}>
-          {props.label}
-        </P>
-        <P variant="mono" tone="secondary" lines={1}>
+    <Section purpose="executable">
+      <Section purpose="summary">
+        <Narrative purpose="outcome">{props.label}</Narrative>
+        <Narrative purpose="command" meaning="inactive">
           {props.commandId}
-        </P>
-      </StackVertical>
-      <Button size="sm" variant="outline" {...mutation.buttonProps} />
-    </Surface>
+        </Narrative>
+      </Section>
+      <Action scope="item" purpose="alternative" operation={mutation} />
+    </Section>
   );
 }

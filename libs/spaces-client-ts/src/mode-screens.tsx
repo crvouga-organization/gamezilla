@@ -12,18 +12,18 @@ export type ModeScreensProps = {
   readonly playBackLabel?: string;
 };
 
-function ModeBack(props: ModeScreensProps): JSX.Element {
+function ModeBack(props: { readonly space: ModeScreensProps }): JSX.Element {
   const navigation = useGameScreen();
   const choices = useGameChoicesName();
   const back = (): void => {
-    if (props.playing) return props.leavePlay();
-    props.leaveSetup?.();
+    if (props.space.playing) return props.space.leavePlay();
+    props.space.leaveSetup?.();
     navigation.showChoices();
   };
   return (
     <DefineBackButton
       onPress={back}
-      label={props.playing ? props.playBackLabel : choices()}
+      label={props.space.playing ? props.space.playBackLabel : choices()}
     />
   );
 }
@@ -31,7 +31,7 @@ function ModeBack(props: ModeScreensProps): JSX.Element {
 export function ModeScreens(props: ModeScreensProps): JSX.Element {
   return (
     <>
-      <ModeBack {...props} />
+      <ModeBack space={props} />
       <Show when={props.playing} fallback={props.setup()}>
         {props.play()}
       </Show>

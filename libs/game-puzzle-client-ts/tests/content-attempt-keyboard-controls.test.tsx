@@ -15,7 +15,9 @@ import type {
   PuzzleRules,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush, type SourceAccessor } from 'solid-js';
 
@@ -142,7 +144,7 @@ function mountStage(options?: {
 
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1440, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 844 }}>
         <ContentGameProvider value={createGame()}>
           <PuzzlePackStageScreenView
             status="ready"
@@ -156,7 +158,7 @@ function mountStage(options?: {
             complete={false}
             rulesChanged={false}
             unopenable={false}
-            player={<div data-testid="player">board</div>}
+            player={<Observation testId="player">board</Observation>}
             controls={
               <ContentAttemptControls
                 writer={doubles.writer}
@@ -173,7 +175,7 @@ function mountStage(options?: {
             onReturnToLibrary={() => undefined}
           />
         </ContentGameProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 

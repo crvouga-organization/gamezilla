@@ -5,8 +5,7 @@ import {
 } from '@libs/sokoban-shared-ts/relay-room';
 import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { gameRoomFixture } from '@libs/spaces-shared-ts/game-room.example';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -14,14 +13,13 @@ import { RelayView } from './sokoban-relay.example';
 import { RelayBoard, type RelayProps } from './sokoban-relay-board';
 
 function RelayExample(props: { pair: boolean; controls: RelayProps }) {
-  const mode = useLayoutMode();
   const { players, send } = createClients(() => props.pair);
   function viewer(i: number, identity: string) {
     const player = players[i];
     if (!player) return null;
     const run = createMemo(() => roomRelay(player.snapshot()));
     return (
-      <StackVertical grow shrink>
+      <Section purpose="body">
         <RelayView
           run={run()}
           identity={identity}
@@ -33,7 +31,7 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
           repeat={props.controls.repeat}
           tap={props.controls.tap}
         />
-      </StackVertical>
+      </Section>
     );
   }
 
@@ -43,14 +41,7 @@ function RelayExample(props: { pair: boolean; controls: RelayProps }) {
       <Show when={props.pair}>{viewer(1, 'bea')}</Show>
     </>
   );
-  return (
-    <Show
-      when={mode() === 'wide'}
-      fallback={<StackVertical grow>{clients()}</StackVertical>}
-    >
-      <StackHorizontal grow>{clients()}</StackHorizontal>
-    </Show>
-  );
+  return <Section purpose="simultaneousSessions">{clients()}</Section>;
 }
 
 const meta = {

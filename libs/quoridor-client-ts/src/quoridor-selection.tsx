@@ -5,9 +5,10 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor';
 import type { RouteTrial } from '@libs/quoridor-shared-ts/quoridor-training';
 import { t } from '@lingui/core/macro';
+import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
   createEffect,
@@ -18,7 +19,6 @@ import {
   type QuoridorTool,
   quoridorBoardCells,
   quoridorBoundary,
-  quoridorPlayerName,
   quoridorWallMessage,
   withWallPreview,
 } from './quoridor-board-cells';
@@ -37,10 +37,15 @@ type BoardState = {
 };
 
 export type QuoridorProps = GameBoardProps & {
-  readonly training?: { readonly start: Quoridor; readonly trial: RouteTrial };
+  readonly training?:
+    | { readonly start: Quoridor; readonly trial: RouteTrial }
+    | undefined;
 };
 
-export type BoardViewProps = QuoridorProps & { readonly state: BoardState };
+export type BoardViewProps = Pick<
+  QuoridorProps,
+  'position' | 'syncKey' | 'interactive' | 'onAction' | 'training' | 'testId'
+> & { readonly state: BoardState };
 
 function refusalReason(props: BoardViewProps, wall: string | null): string {
   const game = props.state.game();
@@ -170,7 +175,7 @@ function createSelectionCommands(
   props: BoardViewProps,
   proposal: WallProposal
 ) {
-  const cue = useUiCue();
+  const cue = useFeedback();
   const preference = quoridorConfirmWalls.use();
   const confirmWalls = () => props.training !== undefined || preference();
   const game = () => props.state.game();
@@ -204,7 +209,7 @@ function createSelectionCommands(
     const reason = wallRefusal(game(), wall);
     if (reason === null) place(wall);
     else {
-      cue('cancel');
+      cue('selection-cancelled');
       props.state.setRefusal(quoridorWallMessage(reason, game().mode));
     }
   };
