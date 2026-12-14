@@ -13,7 +13,6 @@ export type MutationStateTransition = {
   readonly to: MutationPhase;
 };
 
-/** A handled operation owns its own feedback, including deferred sync outcomes. */
 export type MutationCompletion = Promise<void | 'declined' | 'handled'>;
 
 export type UseMutationLifecycleParams = {
