@@ -21,8 +21,8 @@ import {
   startNextLightCyclesRound,
 } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import {
+  createSpaceSearch,
   openCellIndex,
-  stepDistances,
 } from '@libs/light-cycles-shared-ts/light-cycles-space';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
@@ -130,7 +130,17 @@ test('only marked openings connect opposite edges and bot pathfinding uses the s
     [24, 28, 24, 28],
   ] as const)
     expect(gateExit(arena, { x, y })).toEqual({ x: toX, y: toY });
-  expect(stepDistances(arena, [{ x: 0, y: 14 }])[599]).toBe(1);
+  const trails = Array.from({ length: arena.trails.length }, (_, index) =>
+    index === 560 || index === 599 ? '.' : '0'
+  ).join('');
+  const rider = present(arena.riders[0], 'rider');
+  const start = { x: 0, y: 14 };
+  const search = createSpaceSearch();
+  const rules = { reach: 2, contest: false };
+  expect(search({ ...arena, trails }, rider, start, rules)).toBe(2);
+  expect(
+    search({ ...arena, trails, gates: undefined }, rider, start, rules)
+  ).toBe(1);
   expect(
     resolveMovement(arena, [{ seat: 'white', x: 40, y: 18 }]).outcomes[0]?.crash
   ).toBe('wall');
