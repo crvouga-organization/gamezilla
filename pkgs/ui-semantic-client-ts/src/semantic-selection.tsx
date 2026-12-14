@@ -329,40 +329,7 @@ export function Ongoing(props: {
   );
 }
 
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-
-export type Topic<K extends string> = {
-  readonly value: K;
-  readonly label: string;
-  readonly badge?: string | number | undefined;
-};
-type TopicsProps<K extends string> = {
-  readonly purpose: 'filter' | 'destinations';
-  readonly label: string;
-  readonly topics: readonly Topic<K>[];
-  readonly current: K;
-  readonly choose: (value: K) => void;
-  readonly keepMounted?: boolean | undefined;
-  readonly testId?: string;
-  readonly children: (value: K) => JSX.Element;
-};
-
-/** Mutually exclusive views with a shared selection and accessible keyboard navigation. */
-export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
-  return (
-    <Tabs<K>
-      aria-label={props.label}
-      variant={props.purpose === 'filter' ? 'pill' : 'underline'}
-      items={props.topics}
-      value={props.current}
-      onValueChange={props.choose}
-      keepMounted={props.keepMounted}
-      testId={props.testId}
-    >
-      {props.children}
-    </Tabs>
-  );
-}
+export { type Topic, Topics } from './semantic-section';
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 

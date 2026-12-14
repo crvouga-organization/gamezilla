@@ -6,11 +6,12 @@ import type {
 import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
+  Records,
+  Section,
   type Topic,
   Topics,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
