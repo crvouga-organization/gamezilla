@@ -12,7 +12,7 @@ import {
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { dynamicComponent, Show } from 'solid-js';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -137,8 +137,25 @@ function useShownConnection(model: GameSessionScreenModel) {
 
 function useHeardTable(model: GameSessionScreenModel) {
   const watchers = useFrameWatcherCount(model.current);
-  const arrival = useSessionCues(model, watchers);
-  return { watchers, arrival };
+  return { watchers, ...useSessionCues(model, watchers) };
+}
+
+function useBoardTip(
+  model: GameSessionScreenModel,
+  review: ReturnType<typeof useGameSessionReview>,
+  heard: ReturnType<typeof useHeardTable>
+) {
+  const presentation = useGamePresentation();
+  return createMemo(() => {
+    const current = model.current();
+    const side = model.mySide();
+    if (!current || !side) return null;
+    const playing = current.status === 'active';
+    if (playing && current.mode !== 'vs-bot') return null;
+    const position = review.reviewing() ? review.fen() : heard.position();
+    if (!position) return null;
+    return presentation(position).coachTip?.(position, side) ?? null;
+  });
 }
 
 function useFrameState(props: FrameProps) {
@@ -181,6 +198,7 @@ function useFrameState(props: FrameProps) {
     review,
     heard,
     live,
+    boardTip: useBoardTip(model, review, heard),
     reviewed,
     board,
     refusal,
@@ -240,6 +258,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       next={frame.next()}
       record={frame.record()}
       coach={frame.live.coach()}
+      boardTip={frame.boardTip()}
+      gameKey={model.current()?.id}
       coachReview={frame.reviewed.review()}
       board={<FrameBoardMount board={frame.board} />}
       setupBoard={<GameSessionSetupBoard model={model} />}

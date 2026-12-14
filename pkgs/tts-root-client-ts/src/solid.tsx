@@ -153,6 +153,7 @@ function createLazyTtsController(options: LazyTtsOptions) {
   const download = createCoachDownload(loadRuntime, report);
   return {
     progress,
+    hasRecording: (text: string) => download.ready.has(text),
     warm: (online: boolean) => {
       preloadOnly = true;
       void download.refresh(online);
@@ -195,6 +196,7 @@ export type TtsArgs = {
 export type TtsCurrent = { readonly text: string; readonly url: string };
 
 export type TtsApi = {
+  readonly hasRecording: (text: string) => boolean;
   readonly progress: Accessor<CoachDownload | null>;
   readonly repair: () => void;
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
@@ -261,6 +263,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
     return url !== null && text !== null ? { text, url } : null;
   });
   const api: TtsApi = {
+    hasRecording: controller.hasRecording,
     progress: controller.progress,
     repair,
     loadRecording: controller.loadRecording,

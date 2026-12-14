@@ -12,6 +12,7 @@ import { createSignal, flush } from 'solid-js';
 type Shown = Parameters<typeof useContentAttemptCues>[0]['shown'];
 
 const opened = {
+  game: 'paths',
   attemptId: 'a1',
   definition: 'd1',
   read: true,
@@ -23,8 +24,9 @@ function attempt(cues: GameCues | undefined) {
   const heard: GameCue[] = [];
   const played = createPlayedAction();
   const [shown, setShown] = createSignal<ReturnType<Shown>>(opened);
+  let prompt: ReturnType<typeof useContentAttemptCues> = () => undefined;
   function Probe(): JSX.Element {
-    useContentAttemptCues({ shown, played, cues });
+    prompt = useContentAttemptCues({ shown, played, cues });
     return null;
   }
   render(() => (
@@ -35,6 +37,7 @@ function attempt(cues: GameCues | undefined) {
   return {
     heard,
     played,
+    prompt: () => prompt(),
     show: (next: Partial<ReturnType<Shown>>) => {
       setShown({ ...shown(), ...next });
       flush();
@@ -77,8 +80,14 @@ test('finishing an attempt sounds it solved once, after the move that finished i
 
 test('opening an attempt, or one already solved, is silent', () => {
   const probe = attempt(() => ['move']);
+  expect(probe.prompt()?.query).toEqual({
+    concept: 'puzzleStarted',
+    game: 'paths',
+  });
   probe.show({ read: false, state: undefined });
+  expect(probe.prompt()).toBeUndefined();
   probe.show({ read: true, state: 's9', complete: true });
+  expect(probe.prompt()).toBeUndefined();
   expect(probe.heard).toEqual([]);
 });
 
@@ -94,4 +103,59 @@ test('finishing the last puzzle of a pack plays pack-completed instead of puzzle
   probe.played.note('connect');
   probe.show({ state: 's1', complete: true, packComplete: true });
   expect(probe.heard).toEqual(['pair-connected', 'pack-completed']);
+  expect(probe.prompt()?.query).toEqual({
+    concept: 'puzzleSolved',
+    packComplete: true,
+    usedHint: false,
+  });
+  expect(probe.prompt()?.idle).toBeUndefined();
+});
+
+test('a cut outranks a connection, and continuing to draw resets the quiet-time reminder', () => {
+  const probe = attempt(({ action }) =>
+    action === 'cut' ? ['pair-connected', 'path-cut'] : ['path-extend']
+  );
+  probe.played.note('cut');
+  probe.show({ state: 's1' });
+  const warning = probe.prompt();
+  expect(warning?.query).toEqual({
+    concept: 'puzzleProgress',
+    topic: 'path-cut',
+  });
+  probe.show({ state: 's1' });
+  expect(probe.prompt()).toBe(warning);
+  probe.played.note('draw');
+  probe.show({ state: 's2' });
+  expect(probe.prompt()?.query).toEqual({ concept: 'observing' });
+  expect(probe.prompt()?.key).not.toBe(warning?.key);
+  expect(probe.prompt()?.idle).toEqual({
+    concept: 'puzzleIdle',
+    game: 'paths',
+  });
+});
+
+test('a hint takes priority over a push and landing on target outranks a push', () => {
+  const probe = attempt(() => ['push', 'crate-home']);
+  probe.show({ attemptId: 'a2', game: 'crates' });
+  probe.played.note('push', true);
+  probe.show({ state: 's1' });
+  expect(probe.prompt()?.query.concept).toBe('puzzleHint');
+  expect(probe.prompt()?.idle?.['game']).toBe('crates');
+  probe.played.note('push');
+  probe.show({ state: 's2' });
+  expect(probe.prompt()?.query).toEqual({
+    concept: 'puzzleProgress',
+    topic: 'crate-home',
+  });
+  probe.played.note('final push');
+  probe.show({ state: 's3', complete: true });
+  expect(probe.prompt()?.query['usedHint']).toBe(true);
+});
+
+test('switching attempts drops an uncommitted action and does not claim a restored solution', () => {
+  const probe = attempt(() => ['pair-connected']);
+  probe.played.note('connect');
+  probe.show({ attemptId: 'a2' });
+  probe.show({ state: 's1', complete: true });
+  expect(probe.prompt()).toBeUndefined();
 });

@@ -8,6 +8,7 @@ import {
   Side,
 } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
@@ -48,6 +49,8 @@ export type GameReplayMove = {
 };
 
 export type GameReplayScreenViewProps = {
+  readonly scored?: boolean | undefined;
+  readonly boardTip?: GameCoachTip | null | undefined;
   readonly onStudy?: (() => void) | undefined;
   /** Everyone who played, in seat order. */
   readonly players: readonly GameReplayPlayer[];
@@ -167,7 +170,7 @@ function ReplayOutcome(props: {
 function ReplayCoach(props: {
   readonly replay: Pick<
     GameReplayScreenViewProps,
-    'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen'
+    'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen' | 'boardTip'
   >;
 }): JSX.Element {
   return (
@@ -177,6 +180,7 @@ function ReplayCoach(props: {
         <ReplayPrompt
           ply={props.replay.ply}
           total={props.replay.moves.length}
+          tip={props.replay.boardTip}
         />
       }
     >
@@ -263,11 +267,20 @@ function ReplayPlayers(props: {
     ...props.replay.players.filter((player) => !player.you),
   ]);
   return (
-    <Players scope="history">
-      <For each={shown()}>
-        {(player) => <ReplaySeat replay={props.replay} player={player} />}
-      </For>
-    </Players>
+    <Show
+      when={
+        props.replay.scored ||
+        shown().length !== 2 ||
+        !shown()[0]?.you ||
+        !shown()[1]?.bot
+      }
+    >
+      <Players scope="history">
+        <For each={shown()}>
+          {(player) => <ReplaySeat replay={props.replay} player={player} />}
+        </For>
+      </Players>
+    </Show>
   );
 }
 

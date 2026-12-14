@@ -1,4 +1,4 @@
-import type { GameCoach } from './game-coach';
+import type { CoachMood, GameCoach } from './game-coach';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
 import type { GameSide } from './game-rules';
@@ -87,12 +87,23 @@ export type GameStudyProps = {
   readonly onExit: () => void;
 };
 
+export type GameCoachTip = {
+  readonly topic: string;
+  readonly message: string;
+  readonly mood: CoachMood;
+  readonly urgent?: boolean;
+};
+
 export type GamePresentation<View = unknown> = {
   readonly directBoard?: boolean | undefined;
   readonly Study?: (props: GameStudyProps) => View;
   readonly name: () => string;
   readonly goal?: () => string;
   readonly ruleReminder?: () => string;
+  readonly coachTip?: (
+    position: string,
+    viewer: GameSide
+  ) => GameCoachTip | null;
   readonly coach?: () => Promise<GameCoach>;
   readonly canFlip: boolean;
   readonly id: string;

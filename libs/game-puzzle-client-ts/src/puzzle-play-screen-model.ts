@@ -5,7 +5,10 @@ import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history'
 import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
-import type { CoachSpeaker } from '@pkgs/game-coach-client-ts/guidance';
+import type {
+  CoachPrompt,
+  CoachSpeaker,
+} from '@pkgs/game-coach-client-ts/guidance';
 import type { PuzzleMoveNavProps } from '@pkgs/game-coach-client-ts/review';
 import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -14,6 +17,7 @@ import type { Accessor } from 'solid-js';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 export type PuzzlePlayCoach = {
+  readonly prompt?: CoachPrompt | undefined;
   readonly message: string;
   readonly mood?: CoachMood | undefined;
   readonly contextKey?: string | undefined;
