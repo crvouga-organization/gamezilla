@@ -42,6 +42,7 @@ test(
     ).not.toThrow();
     expect(sokobanGameShared.id).toBe('sokoban');
     expect(sokobanGameShared.puzzleContent).toBe(sokobanPuzzleContent);
+    expect(sokobanPuzzleContent.starterPacks).toEqual([sokobanStarterPack]);
     expect(sokobanPuzzleContent).toMatchObject({
       rulesVersion: 1,
       history: 'snapshots',

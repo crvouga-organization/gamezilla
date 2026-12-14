@@ -14,6 +14,7 @@ import {
   sokobanComplete,
 } from './sokoban-position';
 import { solveSokobanByPushes } from './sokoban-push-solver';
+import { sokobanStarterPack } from './sokoban-starter-pack';
 import type {
   SokobanBoard,
   SokobanPosition,
@@ -158,6 +159,7 @@ function createSokobanPuzzleContent(): PuzzleContent {
   const reader = readersFor();
   return {
     rulesVersion: 1,
+    starterPacks: [sokobanStarterPack],
     history: 'snapshots',
     rules: rulesFor(reader),
     hint: (definition, state) => hintOf(reader, definition, state),
