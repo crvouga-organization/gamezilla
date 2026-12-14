@@ -23,10 +23,23 @@ const headers = {
 const styles = `
   :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; --error: light-dark(firebrick, salmon) }
   * { box-sizing: border-box }
-  body { margin: auto; max-width: 52rem; padding: 1rem; overflow-wrap: anywhere }
+  body { margin: auto; max-width: 44rem; padding: clamp(1rem, 4vw, 2rem); overflow-wrap: anywhere }
   h1, h2, h3, h4 { line-height: 1.2; margin: 1.25em 0 .5em }
-  section ul { list-style: none; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) }
-  section button { width: 100%; height: 100%; margin: 0; text-align: start }
+  section ul { list-style: none; padding: 0; display: grid; gap: .5rem; grid-template-columns: 1fr }
+  section button { width: 100%; margin: 0; padding: 1.1rem; text-align: start; background: Canvas; color: CanvasText }
+  section button strong { font-size: 1.1rem }
+  section button small { display: block; margin-top: .35rem; font-weight: 400 }
+  section button:hover { border-color: LinkText; background: color-mix(in srgb, LinkText 7%, Canvas); text-decoration: none }
+  h1 { letter-spacing: -.035em; margin-top: .5rem }
+  h2 { font-size: 1.25rem }
+  fieldset, section button, details { border: 1px solid color-mix(in srgb, CanvasText 25%, Canvas); border-radius: .65rem }
+  fieldset, details { padding: .85rem }
+  legend { font-weight: 650 }
+  main > form + form { margin-top: 1rem; border-top: 1px solid GrayText; padding-top: .5rem }
+  button[name=_cancel] { background: transparent; border-color: transparent; color: CanvasText }
+  progress, input { accent-color: light-dark(royalblue, lightskyblue) }
+  progress[value] { height: .5rem }
+  small { font-size: .9rem }
   label, details, fieldset { display: block; margin-block: 1rem }
   fieldset { min-width: 0 }
   button, input, select, textarea { font: inherit; max-width: 100%; padding: .6rem; border: 1px solid GrayText; border-radius: .35rem }
@@ -34,7 +47,7 @@ const styles = `
   input:is([type=checkbox], [type=radio]) { margin-inline: 0 .5rem }
   button, summary { cursor: pointer; font-weight: 600 }
   button { margin: .25rem .25rem .25rem 0; padding-inline: 1rem }
-  button:not([name]) { color: Canvas; background: CanvasText }
+  button:not([name]) { color: white; background: midnightblue; border-color: lightslategray }
   button:hover, summary:hover { text-decoration: underline }
   :focus-visible { outline: 2px solid LinkText; outline-offset: 2px }
   :is(input, select, textarea):is(:user-invalid, :focus:invalid) { outline: 2px solid var(--error) }
@@ -106,7 +119,7 @@ function resultPage({ s, options, finish }: Context, direct = false) {
       s.message +
         options.view() +
         (options.active
-          ? '<button name="_menu" value="yes" formnovalidate>Back to Tools and clear inputs</button>'
+          ? '<button name="_menu" value="yes" formnovalidate>Save and return to Tools</button>'
           : ''),
       s.csrf
     );
@@ -189,6 +202,7 @@ type Context = {
 };
 
 function activity(data: FormData) {
+  if (data.has('_menu')) return 'Saving progress on this host.';
   if (data.has('pem'))
     return 'Checking your team key, account holder and apps with Apple.';
   if (data.has('verified'))

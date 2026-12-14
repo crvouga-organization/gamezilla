@@ -14,6 +14,7 @@ export type Page = {
 };
 export type Tool = {
   readonly active?: boolean;
+  pause?: (data: FormData) => void;
   title: string;
   view: () => string;
   submit: (data: FormData) => Promise<Page>;
@@ -26,6 +27,7 @@ export type AgentSpec = {
   >;
   required?: readonly string[];
   writes?: string;
+  readOnlyScope?: string;
   notes?: string;
   execute?: (data: FormData) => Promise<Page>;
 };
