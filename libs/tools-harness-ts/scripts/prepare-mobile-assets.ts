@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem environment
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { generateMobileArtwork } from './mobile-artwork';
 
 const client = resolve(import.meta.dirname, '../../../apps/product-client-ts');
 const bundle = resolve(client, 'dist-mobile');
@@ -21,38 +21,7 @@ for (const path of [
     throw new Error('Empty ' + path);
 }
 
-async function icon(
-  path: string,
-  size: number,
-  splash = false,
-  transparent = false
-) {
-  const dest = resolve(client, path);
-  await mkdir(dirname(dest), { recursive: true });
-  await writeFile(
-    dest,
-    await renderBrandImage(
-      { path, width: size, height: size, splash, transparent },
-      PRODUCT
-    )
-  );
-}
-
-const catalog = 'ios/App/App/Assets.xcassets';
-await icon(catalog + '/AppIcon.appiconset/AppIcon-512@2x.png', 1024);
-await icon(catalog + '/Splash.imageset/splash.png', 1024, true);
-for (const [density, size] of Object.entries({
-  mdpi: 48,
-  hdpi: 72,
-  xhdpi: 96,
-  xxhdpi: 144,
-  xxxhdpi: 192,
-})) {
-  const dir = 'android/app/src/main/res/mipmap-' + density;
-  await icon(dir + '/ic_launcher.png', size);
-  await icon(dir + '/ic_launcher_round.png', size);
-  await icon(dir + '/ic_launcher_foreground.png', size * 2.25, false, true);
-}
+await generateMobileArtwork(PRODUCT);
 
 const pkg: unknown = JSON.parse(
   await readFile(resolve(client, 'package.json'), 'utf8')

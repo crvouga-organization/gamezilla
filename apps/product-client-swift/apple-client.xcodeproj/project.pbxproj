@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0C0000000000000000000B3 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C0C000000000000000000013 /* LaunchScreen.storyboard */; };
 		C0C0000000000000000000B1 /* ClockShared in Frameworks */ = {isa = PBXBuildFile; productRef = C0C0000000000000000000D1 /* ClockShared */; };
 		C0C0000000000000000000B2 /* SemanticUI in Frameworks */ = {isa = PBXBuildFile; productRef = C0C0000000000000000000D2 /* SemanticUI */; };
 /* End PBXBuildFile section */
@@ -29,6 +30,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0C000000000000000000013 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "../product-client-ts/ios/App/App/Base.lproj/LaunchScreen.storyboard"; sourceTree = SOURCE_ROOT; };
 		C0C000000000000000000011 /* AppleClient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppleClient.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0C000000000000000000012 /* product-identity.generated.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "product-identity.generated.xcconfig"; sourceTree = "<group>"; };
 		C0C000000000000000000021 /* apple-client-ui-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "apple-client-ui-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -97,6 +99,7 @@
 		C0C000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
+				C0C000000000000000000013 /* LaunchScreen.storyboard */,
 				C0C000000000000000000031 /* src */,
 				C0C000000000000000000032 /* tests */,
 				C0C000000000000000000034 /* unit-tests */,
@@ -247,6 +250,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0C0000000000000000000B3 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,7 +380,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_IDENTITY_DISPLAY_NAME)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -405,7 +409,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_IDENTITY_DISPLAY_NAME)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
