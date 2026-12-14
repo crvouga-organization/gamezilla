@@ -233,7 +233,16 @@ type EntryProps = Common &
     name?: LocalizedString | undefined;
   };
 
-/** Describe a record's content and what activating it does. Independent actions stay outside the primary target. */
+/**
+ * Use read for a record, or PreferenceToggle for a boolean preference.
+ * For a destination, supply href and pass the router directly as navigate.
+ * Omit navigate for native links. See diagnostics-section.tsx.
+ * For open, choose or perform, use run for an unconditional action or
+ * whenAvailable for a capability that may disappear. Keep independent
+ * actions outside the primary target. Use semantic-action for pending
+ * operations, semantic-surface for confirmation and semantic-state for
+ * loading, empty and recovery experiences.
+ */
 export function Entry(props: EntryProps): JSX.Element {
   const activate = () => {
     if (props.behavior !== 'visit') return props.run ?? props.whenAvailable;
