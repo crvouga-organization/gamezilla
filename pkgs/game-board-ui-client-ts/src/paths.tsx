@@ -33,7 +33,7 @@ type Trace = {
   disabled: boolean;
   onActivate: (index: number) => void;
   begin: (index: number) => void;
-  extend: (index: number) => void;
+  extend: (index: number, outside?: boolean) => void;
   finish: () => void;
   interrupt: (reason: PathGridTraceCancellation) => void;
 };

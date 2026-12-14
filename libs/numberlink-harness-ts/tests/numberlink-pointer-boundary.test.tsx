@@ -108,6 +108,67 @@ test('releasing past the next number off the right edge saves the match', () => 
   }
 });
 
+test.each(['pointerup', 'lostpointercapture', 'pointercancel', 'blur'])(
+  'the green 4s stay joined when a drag ends below First threads 3 via %s',
+  (end) => {
+    const actions: string[] = [];
+    const view = renderNumberlink(() => (
+      <NumberlinkPlayer
+        definition="NL1:ABC1/2B1/1D1C/1A1D"
+        state='{"paths":[]}'
+        disabled={false}
+        onAction={(action) => actions.push(action)}
+      />
+    ));
+    try {
+      const board = view.getByRole('group', { name: 'Numberlink board' });
+      stubBoardGeometry(board, 200);
+      const pointer = pointerOn(board);
+      pointer('pointerdown', 75, 125);
+      pointer('pointermove', 125, 125);
+      pointer('pointermove', 125, 175);
+      pointer('pointermove', 175, 175);
+      pointer('pointermove', 175, 230);
+      if (end === 'blur') {
+        const WindowEvent = eventConstructor(window);
+        window.dispatchEvent(new WindowEvent('blur'));
+      } else {
+        // A release below the previous segment must not retract the match.
+        pointer(end, 125, 300);
+      }
+      expect(actions).toHaveLength(1);
+      pointer('pointerup', 125, 300);
+      expect(actions.map((action) => JSON.parse(action))).toEqual([
+        {
+          pairId: 'D',
+          cells: [
+            { x: 1, y: 2 },
+            { x: 2, y: 2 },
+            { x: 2, y: 3 },
+            { x: 3, y: 3 },
+          ],
+        },
+      ]);
+    } finally {
+      view.unmount();
+    }
+  }
+);
+
+test('Escape still discards a matched preview before capture is lost', () => {
+  const f = playerFixture();
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 2);
+    fireEvent.keyDown(f.board, { key: 'Escape' });
+    f.pointer('lostpointercapture', 2);
+    f.pointer('pointerup', 2);
+    expect(f.actions).toEqual([]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 // regression: numberlink-overshoot-cuts-connection
 test('overshooting a reached endpoint and wandering back keeps the connection', () => {
   const f = playerFixture();

@@ -18,6 +18,7 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
+import type { PathGridTraceCancellation } from '@pkgs/game-board-ui-client-ts/path-grid-board';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -141,13 +142,18 @@ function createDrawingStroke(
     }
     if (move.drawing !== current) drawing.set(move.drawing);
   };
-  const extend = (index: number): void => {
+  const extend = (index: number, outside = false): void => {
     const current = drawing.current();
     if (current === null || ports.disabled()) return;
     const definition = ports.definition();
     const at = cellAt(index, definition.width);
     const place = reachedEndPlace(definition, current, at);
-    if (place === 'beyond' || (overshot && place === 'stroke')) {
+    // A clamped edge cell can lie behind the tip even as the pointer moves away.
+    if (
+      place === 'beyond' ||
+      (outside && place !== 'open') ||
+      (overshot && place === 'stroke')
+    ) {
       overshot = true;
       return;
     }
@@ -236,8 +242,15 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
     extend: commands.extend,
     finish: commands.finish,
     cancel: commands.cancel,
-    release: (reason: 'stationary' | 'interrupted'): void => {
+    release: (reason: PathGridTraceCancellation): void => {
+      const action = drawing.current();
       if (reason === 'stationary') commands.tap();
+      else if (
+        reason === 'pointer-lost' &&
+        action &&
+        drawingReachedMatch(ports.definition(), action)
+      )
+        commands.finish();
       else commands.cancel();
     },
     activate: input.activate,
