@@ -8,6 +8,11 @@ import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import {
+  localRoomPeers,
+  roomAuthority,
+} from '@libs/infra-shared-ts/room-authority';
+import { roomServiceClient } from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomServiceRequest } from '@libs/room-app-shared-ts/local-room-service';
 import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
 import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
@@ -75,6 +80,7 @@ async function observeRoomCall<T>(
 await prepareTurnGames(TURN_GAMES);
 
 const rooms = createBunRoomHost({
+  readRemoteRoom: (topic) => localHttp.run(() => roomService.read(topic)),
   modules: composeRoomModules(
     GAME_DEFINITIONS,
     () => wallClock.now(),
@@ -153,6 +159,17 @@ const roomNamespace: RoomNamespace = {
     },
   }),
 };
+
+const roomPeers = localRoomPeers(process.env['LOCAL_ROOM_PEER_PORTS']);
+const roomService = roomServiceClient((topic, request) =>
+  fetch(
+    localRoomServiceRequest(
+      request,
+      roomAuthority(roomPeers, topic),
+      process.env['LOCAL_ROOM_SERVICE_TOKEN'] ?? ''
+    )
+  )
+);
 
 const pubsubHub = createLocalPubSubHub({
   apiOrigin: process.env['API_URL'],

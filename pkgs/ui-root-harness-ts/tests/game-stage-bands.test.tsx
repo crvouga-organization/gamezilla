@@ -31,7 +31,10 @@ function stage(
 
 const layout = () => mustQuery('[data-component="GameSessionLayout"]');
 
-function liveStage(synchronizedWithPaint = true, content = stage({activity:'play'})) {
+function liveStage(
+  synchronizedWithPaint = true,
+  content = stage({ activity: 'play' })
+) {
   const { clock, timers } = createHarnessClock();
   let pending: ((time: number) => void) | undefined;
   const frame: FramePort = {
@@ -63,9 +66,16 @@ function liveStage(synchronizedWithPaint = true, content = stage({activity:'play
 test('a match can start private preparation before the public position mounts', () => {
   const view = liveStage(true, () => (
     <SurfaceStackProvider>
-      <PlaySession task="preparation" commands={<button type="button">Menu</button>}>
-        <Playfield source="match" players={null} participants={2}
-          preparation={<p data-testid="setup">Prepare</p>}>
+      <PlaySession
+        task="preparation"
+        commands={<button type="button">Menu</button>}
+      >
+        <Playfield
+          source="match"
+          players={null}
+          participants={2}
+          preparation={<p data-testid="setup">Prepare</p>}
+        >
           <p data-testid="board">Position</p>
         </Playfield>
       </PlaySession>
@@ -88,7 +98,10 @@ describe('GameSessionLayout first paint', () => {
   });
 
   test('results and dismissal are available before the final position paints', () => {
-    const view = liveStage(true, stage({activity:'match',sheet:<p>You win</p>}));
+    const view = liveStage(
+      true,
+      stage({ activity: 'match', sheet: <p>You win</p> })
+    );
     expect(screen.getByTestId('game-result-close')).toBeDefined();
     expect(screen.queryByTestId('board')).toBeNull();
     view.paint();

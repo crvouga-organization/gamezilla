@@ -15,7 +15,12 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
     captions: {},
   }).ui;
   const held = new Set<string>();
-  const court = { height:360,radius:5, faces:{left:30,right:510},ball:{x:270,y:180} };
+  const court = {
+    height: 360,
+    radius: 5,
+    faces: { left: 30, right: 510 },
+    ball: { x: 270, y: 180 },
+  };
   const follow = createPongJourneyGuide(court, 'black', 'black');
   let ballX = 270;
   let ballY = 90;
@@ -24,12 +29,11 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
     get: (id) => ({
       ...base.get(id),
       attribute: async (name) => {
-        if (id === `${board}-ball` && name === 'data-ball-x') return String(ballX);
         if (id === status && name === 'data-stage') return 'playing';
-        if (id === `${board}-ball` && name === 'data-ball-y')
-          return String(ballY);
-        if (id.endsWith('-paddle') && name === 'y') return '150';
-        if (id.endsWith('-paddle') && name === 'height') return '60';
+        if (id === board + '-ball') {
+          return name === 'data-ball-x' ? String(ballX) : String(ballY);
+        }
+        if (id.endsWith('-paddle')) return name === 'y' ? '150' : '60';
         return null;
       },
       key: async (key, phase) => {

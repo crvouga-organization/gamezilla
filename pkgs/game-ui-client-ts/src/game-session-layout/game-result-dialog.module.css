@@ -23,7 +23,8 @@
 }
 .body > [data-component="GameResultCard"] > :first-child [role="status"] p {
   inline-size: 100%;
-  min-block-size: 2lh;
+  min-block-size: 3lh;
+  text-align: start;
 }
 .body
   > [data-component="GameResultCard"]
@@ -59,6 +60,10 @@
 }
 .primary :global(.btn) {
   width: 100%;
+}
+.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
+  .actions:not(:empty) {
+  min-block-size: calc(88px + var(--ui-space-2));
 }
 .actions {
   order: 3;

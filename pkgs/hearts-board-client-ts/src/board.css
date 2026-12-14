@@ -134,12 +134,12 @@
   box-shadow: none;
   border-color: var(--deck-trim);
 }
-[data-hearts-table] section[data-position] > span:last-child > span {
+[data-hearts-table] section[data-position] > [data-seat-facts] > span {
   color: var(--ui-color-game-hearts-muted);
 }
 [data-hearts-table]
   section[data-position]
-  > span:last-child
+  > [data-seat-facts]
   > span:nth-child(2) {
   color: var(--ui-color-game-hearts-ink);
   font-size: var(--ui-font-size-sm);
@@ -180,7 +180,7 @@
   p:not([aria-live], button p):not([data-emphasis="true"]),
 [data-hearts-table]
   section[data-player="true"]
-  > span:last-child
+  > [data-seat-facts]
   > span:first-child {
   position: absolute;
   width: 1px;
@@ -242,7 +242,7 @@
 }
 [data-hearts-table]
   section[data-position]:is([data-position="top"], [data-position="bottom"])
-  > span:last-child {
+  > [data-seat-facts] {
   flex: 0 1 auto;
   min-block-size: 3lh;
   align-items: flex-end;
@@ -268,7 +268,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"])
-    > span:last-child
+    > [data-seat-facts]
     > span:nth-child(4) {
     display: none;
   }

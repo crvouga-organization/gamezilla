@@ -1,7 +1,4 @@
-import {
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
+import { useOptionalFramePort } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { bindElementTargets } from '@pkgs/ui-root-client-ts/element-targets';
@@ -15,14 +12,17 @@ import {
   type MeasureTarget,
 } from '@pkgs/ui-root-client-ts/measure';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import {
+  createScreenSlot,
+  useStageReady,
+} from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { children, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import { children, createSignal, Show, untrack } from 'solid-js';
 import {
   CommandSpace,
   GameCommandBar,
@@ -255,23 +255,11 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
   });
 }
 
-export function useStageReady(live: boolean) {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
-  if (!live || !frame?.synchronizedWithPaint || !timers) return () => true;
-  const [ready, setReady] = createSignal(false);
-  let stop = () => frame.cancel(request);
-  const request = frame.request(() => {
-    const timer = timers.setTimeout(() => setReady(true), 0);
-    stop = () => timers.clearTimeout(timer);
-  });
-  onCleanup(() => stop());
-  return ready;
-}
-
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
-  const ready = useStageReady(activity === 'play' || activity === 'match');
+  const ready = useStageReady(
+    activity === 'play' || activity === 'match' ? 'after-controls' : 'immediate'
+  );
   return (
     <div
       class={styles['stage']}

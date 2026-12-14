@@ -62,6 +62,11 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(page.getByTestId('game-session-board-center')).toContainText(
         'took the trick'
       );
+      const winner = page.locator('[data-table-felt] [data-winner="true"]');
+      await expect(winner).toHaveCount(1);
+      await expect(
+        winner.locator('[data-seat-facts] > :first-child')
+      ).toHaveCSS('position', 'absolute');
       await saveHeartsMetrics(page, info, rate);
       await auditHearts(page, info);
     });

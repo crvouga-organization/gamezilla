@@ -33,7 +33,7 @@ import { createPendingChangeTiming } from './sync-reachability';
 import type { TableChangeBus } from './table-change-bus';
 import { validMutationResponse } from './valid-mutation-response';
 
-const BATCH_LIMIT = Math.min(4, MAX_MUTATIONS_BATCH);
+const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
 const MAX_SQLITE_VARS = 999;
 const IDLE_DELAY_MS = 100;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
@@ -67,6 +67,7 @@ export type MutationUploadQueueOptions = {
   ) => void;
   readonly onAckFence?: (() => void) | undefined;
   readonly onRejected?: (() => Promise<void>) | undefined;
+  readonly requiresOnline?: ((name: string) => Promise<boolean>) | undefined;
   readonly retainsLocalRows?:
     | ((mutationName: string) => boolean | Promise<boolean>)
     | undefined;
@@ -415,6 +416,12 @@ export class MutationUploadQueue {
       'pending mutation batch read bound'
     );
     if (queued.length === 0) this.waited.drained();
+    const requiresOnline = this.options.requiresOnline;
+    if (queued.length < 2 || !requiresOnline) return queued;
+    for (const [index, row] of queued.entries()) {
+      if (await requiresOnline(row.name))
+        return queued.slice(0, Math.max(1, index));
+    }
     return queued;
   }
 

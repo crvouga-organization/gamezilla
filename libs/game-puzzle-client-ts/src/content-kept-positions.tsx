@@ -85,19 +85,22 @@ export function ContentKeptPositions(props: {
           </Trans>
         }
       >
-        <For each={positions().map((position) => position.id)}>
-          {(id, index) => (
+        <For keyed={false} each={positions()}>
+          {(position, index) => (
             <Entry
               behavior="open"
-              title={t`Saved position ${index() + 1}`}
+              title={t`Saved position ${index + 1}`}
               value={
-                id === props.attempt.current_position_id ? t`Current` : t`Kept`
+                position().id === props.attempt.current_position_id
+                  ? t`Current`
+                  : t`Kept`
               }
               disabled={
-                props.disabled || id === props.attempt.current_position_id
+                props.disabled ||
+                position().id === props.attempt.current_position_id
               }
-              run={() => props.onSelect(id)}
-              dataSet={{ testid: `content-position-${id}` }}
+              run={() => props.onSelect(position().id)}
+              dataSet={{ testid: `content-position-${position().id}` }}
             />
           )}
         </For>

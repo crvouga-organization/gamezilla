@@ -10,7 +10,7 @@ import {
   gameSessionPersonSide,
   gameSessionTerminal,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { type Accessor, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
 
 type ChoiceOptions = {
@@ -66,13 +66,19 @@ function useBotStart(
     }
     await send({ operation: 'start' }, game);
   };
+  const [startingFromEntry, setStartingFromEntry] = createSignal(false);
   let starting: Promise<void> | null = null;
-  return (): Promise<void> => {
-    starting ??= run().finally(() => {
+  const startBots = (): Promise<void> => {
+    if (starting !== null) return starting;
+    const shown = options.current();
+    setStartingFromEntry(shown === null || gameSessionTerminal(shown));
+    starting = run().finally(() => {
       starting = null;
+      if (!left) setStartingFromEntry(false);
     });
     return starting;
   };
+  return { startBots, startingFromEntry };
 }
 
 function useFriendChallenge(
@@ -143,7 +149,7 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     choose,
     resignCurrent,
     ready,
-    startBots: useBotStart(options, sendFor, create),
+    ...useBotStart(options, sendFor, create),
     challenge: useFriendChallenge(options, sendFor, create),
   };
 }

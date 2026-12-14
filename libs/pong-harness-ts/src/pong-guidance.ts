@@ -1,8 +1,15 @@
 import type { PongPaddle, readPongCourt } from './pong-view';
 
-export type GuidanceCourt = Pick<Awaited<ReturnType<typeof readPongCourt>>, 'ball' | 'faces' | 'height' | 'radius'>;
+export type GuidanceCourt = Pick<
+  Awaited<ReturnType<typeof readPongCourt>>,
+  'ball' | 'faces' | 'height' | 'radius'
+>;
 
-function landing(court: GuidanceCourt, previous: GuidanceCourt['ball'], side: PongPaddle) {
+function landing(
+  court: GuidanceCourt,
+  previous: GuidanceCourt['ball'],
+  side: PongPaddle
+) {
   const dx = court.ball.x - previous.x;
   const distance = court.faces[side] - court.ball.x;
   if (dx === 0 || distance / dx < 0) return court.ball.y;

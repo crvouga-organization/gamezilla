@@ -33,7 +33,8 @@ export async function drain(
   db: Awaited<ReturnType<typeof queueWith>>,
   postBatch: (
     rows: readonly MutationUploadRow[]
-  ) => Promise<MutationUploadResult>
+  ) => Promise<MutationUploadResult>,
+  requiresOnline?: (name: string) => Promise<boolean>
 ) {
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const errors: unknown[] = [];
@@ -42,6 +43,7 @@ export async function drain(
     bus: createTableChangeBus(),
     clientId: () => CLIENT,
     postBatch,
+    requiresOnline,
     onError: (error) => errors.push(error),
     timers,
     now: clock.now,

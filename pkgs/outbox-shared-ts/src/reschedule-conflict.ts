@@ -13,6 +13,7 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { resolveRetryPolicy } from './define-consumer';
 import {
   type ClaimRow,
+  deliveryLock,
   lockDeliveryClaim,
   markDeliveryProcessed,
 } from './delivery-claim';
@@ -59,11 +60,23 @@ export async function lockAndLoadClaim(
       ? { locked: true, event: preloadedEvent }
       : { locked: false };
   }
-  const [locked, event] = await Promise.all([
-    lockDeliveryClaim(tx, claim, nowIso),
-    loadOutboxEvent(tx, claim.event_id),
-  ]);
-  return locked ? { locked: true, event } : { locked: false };
+  const source = sql`FROM outbox_events WHERE id = ${claim.event_id} AND deleted_at IS NULL`;
+  const [row] = await tx.query(sql<{
+    type: string | null;
+    payload: unknown;
+    causation_id: string | null;
+    available_at: string | null;
+  }>`${deliveryLock(claim, nowIso)}
+    RETURNING (SELECT type ${source}) AS type,
+              (SELECT payload ${source}) AS payload,
+              (SELECT causation_id ${source}) AS causation_id,
+              (SELECT available_at ${source}) AS available_at`);
+  if (!row) return { locked: false };
+  if (row.type === null) return { locked: true, event: null };
+  return {
+    locked: true,
+    event: { ...row, id: claim.event_id, type: row.type },
+  };
 }
 
 export type ParsedEventPayload =

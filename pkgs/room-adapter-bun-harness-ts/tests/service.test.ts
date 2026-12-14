@@ -9,14 +9,18 @@ import {
 import { readAcceptedState, readRoomState } from './wire-json';
 
 type TestHost = ReturnType<typeof createBunRoomHost>;
+type HostOptions = Parameters<typeof createBunRoomHost>[0];
 type ServiceCall = (input: object) => Promise<Response>;
 
-function startTestHost(): { host: TestHost; wakes: Promise<void>[] } {
+function startTestHost(
+  options?: Pick<HostOptions, 'modules' | 'readRemoteRoom'>
+): { host: TestHost; wakes: Promise<void>[] } {
   const { clock, timers } = createHarnessClock();
   let id = 0;
   const wakes: Promise<void>[] = [];
   const host = createBunRoomHost({
     modules: [gameRoomModule],
+    ...options,
     clock,
     timers,
     createId: () => `connection-${++id}`,
@@ -55,6 +59,46 @@ async function openAliceSocket(
   if (connection === null) throw new Error('missing connection');
   await host.open(connection, (frame) => frames.push(frame), onClose);
 }
+
+test('live matches read committed space ownership locally or through the remote owner', async () => {
+  const calls: string[] = [];
+  const remote = {};
+  let lookup: HostOptions['readRemoteRoom'];
+  const { host } = startTestHost({
+    modules: [
+      {
+        ...gameRoomModule,
+        live: {
+          start(ports) {
+            lookup = ports.readRoom;
+            return {
+              stateChanged() {},
+              dispose() {},
+              receiveSignal: () => null,
+            };
+          },
+        },
+      },
+    ],
+    readRemoteRoom: async (topic) => {
+      calls.push(topic);
+      if (topic === 'remote:closed') throw new Error('unavailable');
+      return remote;
+    },
+  });
+  try {
+    const local = gameRoomModule.name + ':here';
+    const response = await serviceCall(host, local)({ operation: 'read' });
+    const state = await readRoomState(response, 'Local room unavailable');
+    if (!lookup) throw new Error('missing room reader');
+    expect(await lookup(local)).toEqual(state);
+    expect(await lookup('remote:other')).toBe(remote);
+    await expect(lookup('remote:closed')).rejects.toThrow('unavailable');
+    expect(calls).toEqual(['remote:other', 'remote:closed']);
+  } finally {
+    host.dispose();
+  }
+});
 
 async function sendAddOneTwice(call: ServiceCall): Promise<void> {
   const input = {

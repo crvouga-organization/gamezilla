@@ -14,6 +14,7 @@ type BoardCellProps = {
   board: WordTileBoardProps;
   cells: () => readonly WordTileBoardCell[];
   index: number;
+  axis: boolean;
   focusable: boolean;
   enlarged: boolean;
   onFocusIndex: (index: number) => void;
@@ -37,14 +38,16 @@ function CellContent(props: {
   board: WordTileBoardProps;
   cell: () => WordTileBoardCell | undefined;
 }): JSX.Element {
+  const squareText = () => {
+    const square = props.cell()?.square;
+    return square ? props.board.squareText(square) : '';
+  };
   return (
     <Show
       when={props.cell()?.letter}
       fallback={
         <span class={styles['square']} aria-hidden="true">
-          <Show when={props.cell()?.square}>
-            {(square) => <>{props.board.squareText(square())}</>}
-          </Show>
+          {squareText()}
         </span>
       }
     >
@@ -138,11 +141,13 @@ function BoardCell(props: BoardCellProps): JSX.Element {
       >
         <CellContent board={props.board} cell={cell} />
       </SdkButton>
-      <BoardCellAxes
-        board={props.board}
-        index={props.index}
-        enlarged={props.enlarged}
-      />
+      <Show when={props.axis}>
+        <BoardCellAxes
+          board={props.board}
+          index={props.index}
+          enlarged={props.enlarged}
+        />
+      </Show>
     </span>
   );
 }
@@ -174,23 +179,24 @@ export function BoardRows(props: {
           )}
         </For>
       </Show>
-      <For each={props.board.rowLabels}>
+      <For keyed={false} each={props.board.rowLabels}>
         {(label, row) => (
           <>
             <Show when={props.enlarged}>
               <span class={styles['axis']} data-axis="row" aria-hidden="true">
-                {label}
+                {label()}
               </span>
             </Show>
-            <For each={props.board.columnLabels}>
+            <For keyed={false} each={props.board.columnLabels}>
               {(_, column) => {
                 const index = () =>
-                  row() * props.board.columnLabels.length + column();
+                  row * props.board.columnLabels.length + column;
                 return (
                   <BoardCell
                     board={props.board}
                     cells={props.cells}
                     index={index()}
+                    axis={row === 0 || column === 0}
                     focusable={focused[index()] === true}
                     enlarged={props.enlarged}
                     onFocusIndex={props.onFocusIndex}

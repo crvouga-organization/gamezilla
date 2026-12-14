@@ -1,4 +1,5 @@
 import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
+import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type {
   CommittedMutations,
   MutationTxWrapper,
@@ -13,12 +14,16 @@ export function mutationOutboxCausation(
   return JSON.stringify([actorId, mutationId]);
 }
 
-export const scopeMutationOutbox: MutationTxWrapper = ({
-  tx,
-  auth,
-  mutationId,
-}) =>
-  withOutboxCausation(tx, mutationOutboxCausation(auth.actorId, mutationId));
+export function scopeMutationOutbox(
+  { tx, auth, mutationId }: Parameters<MutationTxWrapper>[0],
+  registry?: OutboxConsumerRegistry
+): ReturnType<MutationTxWrapper> {
+  return withOutboxCausation(
+    tx,
+    mutationOutboxCausation(auth.actorId, mutationId),
+    registry
+  );
+}
 
 export async function drainCommittedMutationOutbox(
   args: {

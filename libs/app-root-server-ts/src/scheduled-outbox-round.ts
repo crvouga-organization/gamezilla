@@ -13,9 +13,10 @@ import type { ServerHosts } from './server-hosts';
 
 type ScheduledRoundArgs = Omit<
   Parameters<typeof drainAndNotifyOutbox>[0],
-  'eventIds' | 'causationIds' | 'eventTypes' | 'reconcileSinceMs'
+  'eventIds' | 'causationIds' | 'eventTypes' | 'reconcileSinceMs' | 'maxPasses'
 > & { readonly hosts?: ServerHosts };
 
+const SCHEDULED_DELIVERIES_PER_ROUND = 6;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
 
 function isMissingLiveSessionsTable(error: unknown): boolean {
@@ -62,12 +63,17 @@ export async function runScheduledOutboxRound(
         registry,
       });
       await sweepQuietLiveSessions(args.db, args.clock.now());
-      const processed = await drainAndNotifyOutbox({
-        ...args,
-        nextCheckpoint,
-        consumerRegistry: registry,
-        reconcileSinceMs,
-      });
+      const capacity = args.limit ?? SCHEDULED_DELIVERIES_PER_ROUND;
+      const deliver = (limit: number) =>
+        drainAndNotifyOutbox({
+          ...args,
+          nextCheckpoint,
+          consumerRegistry: registry,
+          reconcileSinceMs,
+          limit,
+          maxPasses: 1,
+        });
+      const processed = await deliver(capacity);
       await reconcileConfirmedChanges(args);
       const operations =
         (await hosts?.operations
@@ -76,13 +82,8 @@ export async function runScheduledOutboxRound(
       const events =
         (await hosts?.externalEvents.current()?.drain(args.db)) ?? 0;
       const settled =
-        operations + events > 0
-          ? await drainAndNotifyOutbox({
-              ...args,
-              nextCheckpoint,
-              consumerRegistry: registry,
-              reconcileSinceMs,
-            })
+        operations + events > 0 && processed < capacity
+          ? await deliver(capacity - processed)
           : 0;
       return processed + operations + events + settled;
     }

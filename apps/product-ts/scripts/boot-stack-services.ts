@@ -156,7 +156,17 @@ async function awaitApiBackends(
   );
 }
 
-export async function startApiTier(args: {
+async function reserveApiTier(count: number, ports?: readonly number[]) {
+  const reservations = Array.from({ length: count }, (_, index) => {
+    const planned = ports?.[index];
+    return planned === undefined ? reservePort() : plannedPort(planned);
+  });
+  const roomPeers = reservations.map((item) => item.port).join(',');
+  await Promise.all(reservations.map((reservation) => reservation.release()));
+  return { reservations, roomPeers };
+}
+
+type ApiTierArgs = {
   readonly sharedDataBindings?: Readonly<Record<string, string>>;
   readonly dataDir: string;
   readonly options: StackOptions;
@@ -171,7 +181,9 @@ export async function startApiTier(args: {
   readonly onSpawned?: (
     backends: readonly { readonly id: string; readonly origin: string }[]
   ) => void;
-}): Promise<ApiTier> {
+};
+
+export async function startApiTier(args: ApiTierArgs): Promise<ApiTier> {
   const sharedDataEnv =
     args.sharedDataBindings ?? isolatedSharedDataEnv(args.infraEnv);
   const roomServiceToken = crypto.randomUUID();
@@ -180,11 +192,11 @@ export async function startApiTier(args: {
   });
   const children: ChildProcess[] = [];
   const backends: { readonly id: string; readonly origin: string }[] = [];
-  for (let index = 0; index < args.options.apiNodes; index += 1) {
-    const planned = args.ports?.[index];
-    const reservation =
-      planned === undefined ? reservePort() : plannedPort(planned);
-    await reservation.release();
+  const { reservations, roomPeers } = await reserveApiTier(
+    args.options.apiNodes,
+    args.ports
+  );
+  for (const [index, reservation] of reservations.entries()) {
     const id = nodeId(index);
     children.push(
       startApiNode({
@@ -200,6 +212,7 @@ export async function startApiTier(args: {
           ...args.infraEnv,
           ...args.syntheticPopulationSecrets,
           ...sharedDataEnv,
+          LOCAL_ROOM_PEER_PORTS: roomPeers,
           ...(args.nodeDatabaseUrl === undefined
             ? {}
             : { DATABASE_URL: args.nodeDatabaseUrl }),

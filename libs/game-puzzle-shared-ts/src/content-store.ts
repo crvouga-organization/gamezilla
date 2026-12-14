@@ -10,10 +10,8 @@ import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import type {
   ContentDocument,
-  ContentDocumentRow,
   ContentDraft,
   ContentDraftRow,
-  ContentPublication,
   ContentRevision,
 } from './content-types';
 import { contentDraftOf } from './content-types';
@@ -39,16 +37,24 @@ export async function readContentDocument(
   tx: MutationDb,
   id: string
 ): Promise<ContentDocument | null> {
-  const rows = await tx.query(
-    sql<ContentDocumentRow>`SELECT * FROM puzzle_content_documents WHERE id = ${id} AND deleted_at IS NULL`
-  );
-  const publications = await tx.query(
-    sql<ContentPublication>`SELECT * FROM puzzle_content_publications WHERE id = ${id} AND deleted_at IS NULL`
-  );
-  const head = publications[0];
-  if (rows[0] !== undefined)
-    return { ...rows[0], published_at: head?.published_at ?? null };
-  return head === undefined ? null : { ...head, working_draft_id: null };
+  const rows = await tx.query(sql<ContentDocument>`
+    SELECT d.id, d.owner_id, d.game_id, d.kind, d.working_draft_id,
+           d.published_revision_id, d.publication_count, d.status,
+           p.published_at, d.deleted_at
+      FROM puzzle_content_documents d
+      LEFT JOIN puzzle_content_publications p ON p.id = d.id AND p.deleted_at IS NULL
+     WHERE d.id = ${id} AND d.deleted_at IS NULL
+    UNION ALL
+    SELECT p.id, p.owner_id, p.game_id, p.kind, NULL,
+           p.published_revision_id, p.publication_count, p.status,
+           p.published_at, p.deleted_at
+      FROM puzzle_content_publications p
+     WHERE p.id = ${id} AND p.deleted_at IS NULL
+       AND NOT EXISTS (
+         SELECT 1 FROM puzzle_content_documents d WHERE d.id = p.id AND d.deleted_at IS NULL
+       )
+  `);
+  return rows[0] ?? null;
 }
 
 export async function requireContentAuthor(
