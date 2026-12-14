@@ -299,8 +299,7 @@
   }
 }
 @container stage-coach (height >= 7.75rem) {
-  .coach
-    [data-component="SpeakingAvatar"]:has([data-testid="spectator-indicator"]) {
+  .coach [data-component="SpeakingAvatar"]:has([data-spectating]) {
     --speech-lines: 2;
     --speech-heading: 3.75rem;
   }
