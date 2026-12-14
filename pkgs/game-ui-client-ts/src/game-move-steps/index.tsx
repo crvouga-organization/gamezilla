@@ -6,6 +6,8 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { GameActionBar } from '../game-action-bar/index';
 
@@ -33,6 +35,7 @@ type StepButtonProps = {
   readonly source: GameMoveStepsProps;
   readonly title: JSX.Element;
   readonly icon: typeof ChevronLeftIcon;
+  readonly cue: UiCue;
   readonly disabled: boolean;
   readonly onPress: () => void;
 };
@@ -45,6 +48,7 @@ function StepButton(props: StepButtonProps): JSX.Element {
       icon={props.icon}
       variant="outline"
       intent="neutral"
+      cue={props.cue}
       disabled={props.disabled}
       onClick={() => props.onPress()}
       dataSet={{ testid: props.source.testIds[props.step] }}
@@ -75,6 +79,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         source={props}
         title={<Trans>Start</Trans>}
         icon={ChevronsLeftIcon}
+        cue="page-back"
         disabled={atStart()}
         onPress={() => props.onSeek(0)}
       />
@@ -83,6 +88,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         source={props}
         title={<Trans>Back</Trans>}
         icon={ChevronLeftIcon}
+        cue="page-back"
         disabled={atStart()}
         onPress={() => props.onSeek(props.shown - 1)}
       />
@@ -91,6 +97,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         source={props}
         title={<Trans>Forward</Trans>}
         icon={ChevronRightIcon}
+        cue="page-forward"
         disabled={props.shown >= props.last}
         onPress={() => props.onSeek(props.shown + 1)}
       />
@@ -99,6 +106,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         source={props}
         title={<Trans>End</Trans>}
         icon={ChevronsRightIcon}
+        cue="page-forward"
         disabled={atLast()}
         onPress={toLast}
       />
@@ -126,20 +134,27 @@ type ReviewNavigation = Position & { readonly total: number } & (
 
 function useSeek(props: ReviewNavigation) {
   const status = useSpaceSessionStatus();
+  const cue = useUiCue();
   const seek = (ply: number) => {
     const next = Math.min(props.total, Math.max(0, ply));
     if (status?.readOnly || next === props.ply) return false;
     props.onSeek(next);
     return true;
   };
+  const seekKey = (ply: number, kind: 'page-back' | 'page-forward') => {
+    if (!seek(ply)) return false;
+    cue(kind);
+    return true;
+  };
   useDocumentShortcuts({
     enabled: () =>
       props.source === 'replay' && props.total > 0 && !status?.readOnly,
     onKeyDown: (event) => {
-      if (event.key === 'ArrowLeft') return seek(props.ply - 1);
-      if (event.key === 'ArrowRight') return seek(props.ply + 1);
-      if (event.key === 'Home') return seek(0);
-      if (event.key === 'End') return seek(props.total);
+      if (event.key === 'ArrowLeft') return seekKey(props.ply - 1, 'page-back');
+      if (event.key === 'ArrowRight')
+        return seekKey(props.ply + 1, 'page-forward');
+      if (event.key === 'Home') return seekKey(0, 'page-back');
+      if (event.key === 'End') return seekKey(props.total, 'page-forward');
       return undefined;
     },
   });

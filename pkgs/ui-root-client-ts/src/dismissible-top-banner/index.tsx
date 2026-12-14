@@ -14,6 +14,7 @@ import {
   type DismissibleBannerPosition,
 } from '../overlay-portal/index';
 import { useSwipeDismiss } from '../presence';
+import { useUiCue } from '../theme-context/index';
 
 export {
   DismissibleBannerPortalProvider,
@@ -203,6 +204,7 @@ function DismissibleBannerFrame(
         />
         <IconButton
           onClick={props.dismiss}
+          cue="cancel"
           label={t`Dismiss`}
           aria-label={t`Dismiss`}
           tooltip="none"
@@ -222,6 +224,7 @@ function DismissibleBannerFrame(
  * @summary Show a dismissible status message in shell chrome
  */
 export function DismissibleBanner(props: DismissibleBannerProps): JSX.Element {
+  const cue = useUiCue();
   const position = (): DismissibleBannerPosition => props.position ?? 'top';
   const tone = (): DismissibleBannerTone => props.tone ?? 'paper';
   const swipe = useSwipeDismiss({
@@ -232,7 +235,10 @@ export function DismissibleBanner(props: DismissibleBannerProps): JSX.Element {
     enabled: () => props.visible,
     fadeElement: true,
     config: { fallbackSpanPx: 120, minDismissPx: 48 },
-    onDismiss: () => props.onDismiss(),
+    onDismiss: () => {
+      cue('cancel');
+      props.onDismiss();
+    },
   });
 
   return (

@@ -8,10 +8,11 @@ import {
   type GameCuePhase,
   IDLE_MOMENT,
 } from '@pkgs/turn-game-client-ts/game-cue-moments';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import type { OwnBoard } from './use-own-board';
 
 export type SimulationReport = {
@@ -126,5 +127,32 @@ export function useMatchedCues(args: {
                 : null,
           });
     })
+  );
+}
+
+export function useRatingChangeCue(args: {
+  readonly game: Accessor<MultiplayerGame>;
+  readonly myId: Accessor<string>;
+}): void {
+  const cues = useGameCuePort();
+  createEffect(
+    () => {
+      const game = args.game();
+      const side = multiplayerSideOf(game, args.myId());
+      const diff = side === null ? null : (game[`${side}_rating_diff`] ?? null);
+      return { id: game.id, diff };
+    },
+    (after, before) => {
+      if (
+        before === undefined ||
+        before.id !== after.id ||
+        before.diff !== null ||
+        after.diff === null ||
+        after.diff === 0
+      )
+        return;
+      const delta = after.diff;
+      untrack(() => cues.play(delta > 0 ? 'rating-gain' : 'rating-loss'));
+    }
   );
 }

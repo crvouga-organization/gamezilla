@@ -1,4 +1,8 @@
 import { t } from '@lingui/core/macro';
+import {
+  type GameCuePort,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { MoveChoice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   candidateProposal,
@@ -14,12 +18,19 @@ type RackAction = Pick<MoveChoice, 'id' | 'label'> & {
   enabled: boolean;
   run: () => void;
 };
-function propose(draft: WordTilesDraft): void {
-  const proposal = candidateProposal(draft.candidate());
-  if (proposal !== null) draft.props.onAction(proposal);
+function propose(draft: WordTilesDraft, cues: GameCuePort): void {
+  const candidate = draft.candidate();
+  const proposal = candidateProposal(candidate);
+  if (proposal === null) return;
+  if (candidate.exchange === null && candidate.placed.length === 7)
+    cues.feel?.('combo');
+  draft.props.onAction(proposal);
 }
 
-function exchangeActions(draft: WordTilesDraft): readonly RackAction[] {
+function exchangeActions(
+  draft: WordTilesDraft,
+  cues: GameCuePort
+): readonly RackAction[] {
   const interactive = draft.props.interactive;
   if (draft.candidate().exchange === null)
     return [
@@ -35,7 +46,7 @@ function exchangeActions(draft: WordTilesDraft): readonly RackAction[] {
       id: 'exchange-confirm',
       label: t`Exchange chosen tiles`,
       enabled: interactive && candidateProposal(draft.candidate()) !== null,
-      run: () => propose(draft),
+      run: () => propose(draft, cues),
     },
     {
       id: 'exchange-cancel',
@@ -50,6 +61,7 @@ export function wordTilesActions(
   draft: WordTilesDraft,
   random: () => number
 ): readonly RackAction[] {
+  const cues = useGameCuePort();
   if (!draft.editable()) return [];
   const candidate = draft.candidate();
   const interactive = draft.props.interactive;
@@ -62,7 +74,7 @@ export function wordTilesActions(
         candidate.exchange === null &&
         (draft.preview()?.playable ?? false) &&
         candidateProposal(candidate) !== null,
-      run: () => propose(draft),
+      run: () => propose(draft, cues),
     },
     {
       id: 'recall',
@@ -94,6 +106,6 @@ export function wordTilesActions(
       enabled: interactive,
       run: () => draft.props.onAction('pass'),
     },
-    ...exchangeActions(draft),
+    ...exchangeActions(draft, cues),
   ];
 }

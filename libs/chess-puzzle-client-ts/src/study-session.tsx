@@ -4,6 +4,7 @@ import {
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { continuations, MAX_PLIES, type StudyBook } from './study-book';
@@ -92,6 +93,7 @@ function useReply(state: LineState) {
 }
 
 function useFeedback(state: LineState, book: StudyBook) {
+  const cues = useGameCuePort();
   const [assisted, setAssisted] = createSignal(false);
   const [hint, setHint] = createSignal(false);
   const [feedback, setFeedback] = createSignal('');
@@ -106,6 +108,7 @@ function useFeedback(state: LineState, book: StudyBook) {
         ? t`Line complete. Try it again without help.`
         : t`Solved without help.`
     );
+    cues.play('puzzle-solved');
     record(!assisted());
   };
   const assist = () => {
@@ -123,7 +126,10 @@ function useFeedback(state: LineState, book: StudyBook) {
     assist();
     setHint(true);
     const next = play(state.fen(), answer() ?? '');
-    if (next) setFeedback(t`Look for ${next.san}.`);
+    if (next) {
+      setFeedback(t`Look for ${next.san}.`);
+      cues.play('puzzle-hint');
+    }
   };
   return {
     done,
@@ -137,62 +143,63 @@ function useFeedback(state: LineState, book: StudyBook) {
     arrow: () => (hint() ? squares(answer() ?? '') : null),
   };
 }
+function attemptPractice(args: {
+  readonly state: LineState;
+  readonly feedback: ReturnType<typeof useFeedback>;
+  readonly reply: ReturnType<typeof useReply>;
+  readonly cues: ReturnType<typeof useGameCuePort>;
+  readonly move: StudyMove;
+}) {
+  const { state, feedback, reply, cues, move } = args;
+  const index = state.moves().length;
+  const actions = state.line.actions;
+  if (move.uci !== actions[index] && !move.mate) {
+    state.replace(state.moves());
+    feedback.assist();
+    feedback.setFeedback(t`${move.san} is legal. Try another move.`);
+    cues.play('puzzle-wrong');
+    return;
+  }
+  state.append(move);
+  feedback.setHint(false);
+  feedback.setFeedback('');
+  if (move.mate || !actions[index + 1]) {
+    feedback.finish();
+    return;
+  }
+  cues.play('puzzle-correct');
+  const next = play(move.fen, actions[index + 1] ?? '');
+  if (next)
+    reply.respond(next, () => {
+      if (!actions[index + 2]) feedback.finish();
+    });
+}
+
 function useDrill(state: LineState, book: StudyBook, practice: boolean) {
+  const cues = useGameCuePort();
   const reply = useReply(state);
-  const {
-    done,
-    feedback,
-    assist,
-    finish,
-    setFeedback,
-    setHint,
-    reset,
-    reveal,
-    arrow,
-  } = useFeedback(state, book);
+  const feedback = useFeedback(state, book);
   const interactive = () =>
-    !reply.waiting() && !done() && state.moves().length < MAX_PLIES;
+    !reply.waiting() && !feedback.done() && state.moves().length < MAX_PLIES;
   const attempt = (action: string) => {
     if (!interactive()) return;
     const move = play(state.fen(), action);
     if (!move) return;
-    if (!practice) {
-      state.append(move);
-      return;
-    }
-    const index = state.moves().length;
-    const actions = state.line.actions;
-    if (move.uci !== actions[index] && !move.mate) {
-      state.replace(state.moves());
-      assist();
-      setFeedback(t`${move.san} is legal. Try another move.`);
-      return;
-    }
-    state.append(move);
-    setHint(false);
-    setFeedback('');
-    if (move.mate || !actions[index + 1]) {
-      finish();
-      return;
-    }
-    const next = play(move.fen, actions[index + 1] ?? '');
-    if (next)
-      reply.respond(next, () => {
-        if (!actions[index + 2]) finish();
-      });
+    if (!practice) state.append(move);
+    else attemptPractice({ state, feedback, reply, cues, move });
   };
   return {
     attempt,
-    done,
-    feedback,
+    done: feedback.done,
+    feedback: feedback.feedback,
     waiting: reply.waiting,
     interactive,
     reset: () => {
       reply.cancel();
-      reset();
+      feedback.reset();
     },
-    arrow,
-    reveal,
+    arrow: feedback.arrow,
+    reveal: feedback.reveal,
   };
 }
 export function useStudySession(session: Session, book: StudyBook) {

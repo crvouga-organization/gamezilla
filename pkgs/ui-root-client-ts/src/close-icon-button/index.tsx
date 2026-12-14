@@ -4,9 +4,12 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
 import { XIcon } from '../icons';
+import type { UiCueChoice } from '../theme-context/index';
 
 export type CloseIconButtonProps = {
   onClick: () => void;
+  /** Sound cue emitted on press. Defaults to `'none'`. */
+  cue?: UiCueChoice | undefined;
   /** Diameter in pixels. Defaults to 40. */
   size?: number | undefined;
   /** Plate color token. Defaults to none (transparent). */
@@ -42,7 +45,7 @@ export function CloseIconButton(props: CloseIconButtonProps): JSX.Element {
       size={iconButtonPixels(size())}
       background={props.background}
       onClick={() => props.onClick()}
-      cue="none"
+      cue={props.cue ?? 'none'}
       label={label()}
       aria-label={label()}
       tooltip="none"

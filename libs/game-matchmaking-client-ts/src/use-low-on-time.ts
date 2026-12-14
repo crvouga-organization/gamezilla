@@ -5,13 +5,17 @@ import type {
 import {
   clockLeftMs,
   clockLowOnTime,
+  clockRunning,
   lowOnTimeAtMs,
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import {
+  countdownCue,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { useGameMark, WARNED_GAME } from './use-game-mark';
 import { useOfflineSince } from './use-offline-since';
@@ -69,5 +73,57 @@ export function useLowOnTimeWarning(args: {
     if (gameId === null) return;
     warned.mark(gameId, true);
     untrack(() => cues.play('low-on-time'));
+  });
+}
+
+const COUNTDOWN_WINDOW_MS = 5000;
+
+export function useClockCountdown(args: {
+  readonly game: Accessor<MultiplayerGame>;
+  readonly myId: Accessor<string>;
+}): void {
+  const cues = useGameCuePort();
+  const offlineSince = useOfflineSince();
+  const tick = createTimedValue<{
+    readonly key: string;
+    readonly sec: number | null;
+  }>(
+    (now) => {
+      if (offlineSince() !== null) return { key: '', sec: null };
+      const current = args.game();
+      if (isDailyTimeControl(current.time_control) || !clockRunning(current))
+        return { key: '', sec: null };
+      const side = sideToMove(current);
+      if (multiplayerOwner(current, side) !== args.myId())
+        return { key: '', sec: null };
+      const left = clockLeftMs(current, side, now);
+      if (left <= 0 || left > COUNTDOWN_WINDOW_MS)
+        return { key: '', sec: null };
+      const sec = Math.ceil(left / 1000);
+      return {
+        key: `${current.id}:${String(current.revision)}:${sec}`,
+        sec,
+      };
+    },
+    (_value, now) => {
+      if (offlineSince() !== null) return null;
+      const current = args.game();
+      if (isDailyTimeControl(current.time_control) || !clockRunning(current))
+        return null;
+      const side = sideToMove(current);
+      if (multiplayerOwner(current, side) !== args.myId()) return null;
+      const left = clockLeftMs(current, side, now);
+      if (left <= 0) return null;
+      if (left > COUNTDOWN_WINDOW_MS) return now + (left - COUNTDOWN_WINDOW_MS);
+      const mod = left % 1000;
+      return now + (mod === 0 ? 1000 : mod);
+    }
+  );
+  const key = createMemo(() => tick().key);
+  createEffect(key, (currentKey, beforeKey) => {
+    if (currentKey === '' || currentKey === beforeKey) return;
+    const sec = tick().sec;
+    const cue = sec === null ? null : countdownCue(sec);
+    if (cue !== null) untrack(() => cues.play(cue));
   });
 }

@@ -397,3 +397,31 @@ describe('gestures', () => {
     expect(shaft()).toBe(white);
   });
 });
+
+describe('haptic feedback', () => {
+  test('touch deselect, legal move, and illegal move emit haptic feedback through game cues', () => {
+    const board = open();
+    board.down({ square: 'e2', pointerType: 'touch' });
+    board.up({ square: 'e2', pointerType: 'touch' });
+    board.clock.advance(50);
+    board.down({ square: 'e2', pointerType: 'touch' });
+    board.up({ square: 'e2', pointerType: 'touch' });
+    board.clock.advance(50);
+    board.down({ square: 'e2', pointerType: 'touch' });
+    board.move({ square: 'e4', pointerType: 'touch' });
+    board.up({ square: 'e4', pointerType: 'touch' });
+    board.clock.advance(50);
+    board.down({ square: 'd7', pointerType: 'touch' });
+    board.move({ square: 'd4', pointerType: 'touch' });
+    board.up({ square: 'd4', pointerType: 'touch' });
+    expect(board.haptics.calls).toEqual([
+      'selection',
+      'selection',
+      'selection',
+      'selection',
+      'light',
+      'selection',
+      'error',
+    ]);
+  });
+});

@@ -15,6 +15,9 @@
   },
   "dependencies": {
     "@pkgs/device-shared-ts": "workspace:*",
+    "@pkgs/keyword-shared-ts": "workspace:*",
+    "@pkgs/kv-root-client-ts": "workspace:*",
+    "@pkgs/kv-root-shared-ts": "workspace:*",
     "@pkgs/solid-context-client-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",

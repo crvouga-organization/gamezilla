@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
+import { directHapticsImports } from './direct-haptics-imports';
 import {
   chainMatches,
   collect,
@@ -251,6 +252,11 @@ const SOUND_OWNERS = [
   'pkgs/chess-board-root-client-ts',
   'pkgs/tts-root-client-ts',
 ];
+const HAPTICS_OWNERS = [
+  ...PLATFORM,
+  'pkgs/design-system-client-ts',
+  'pkgs/game-sensory-client-ts',
+];
 
 const RULES: readonly Rule[] = [
   {
@@ -290,12 +296,14 @@ const RULES: readonly Rule[] = [
   },
   {
     id: 'direct-haptics',
-    message: 'vibrates the device directly',
+    message: 'triggers or imports low-level haptics directly',
     instead:
-      'the HapticsPort (`useHaptics`) through a design-system primitive; its policy decides when a haptic is appropriate',
-    owners: PLATFORM,
-    find: (source) =>
-      chainMatches(source, (chain) => chain === 'navigator.vibrate'),
+      'a semantic cue: a design-system component, `useFeedback` / `useUiCue` for UI actions, or `useGameCuePort` / game `cues` for gameplay; the design system owns haptic policy and preferences',
+    owners: HAPTICS_OWNERS,
+    find: (source) => [
+      ...chainMatches(source, (chain) => chain === 'navigator.vibrate'),
+      ...directHapticsImports(source),
+    ],
   },
   {
     id: 'direct-clipboard',

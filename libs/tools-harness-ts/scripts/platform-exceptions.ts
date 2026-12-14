@@ -21,6 +21,26 @@ export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
     reason: WALL_ADAPTER,
   },
   {
+    rule: 'direct-haptics',
+    path: 'libs/app-root-client-ts/src/wall-client-env.ts',
+    reason: WALL_ADAPTER,
+  },
+  {
+    rule: 'direct-haptics',
+    path: 'libs/app-root-client-ts/src/in-memory-client-ports.ts',
+    reason: WALL_ADAPTER,
+  },
+  {
+    rule: 'direct-haptics',
+    path: 'libs/app-root-client-ts/src/test-device-ports.ts',
+    reason: WALL_ADAPTER,
+  },
+  {
+    rule: 'direct-haptics',
+    path: 'libs/app-root-client-ts/src/assemble-client-env.ts',
+    reason: WALL_ADAPTER,
+  },
+  {
     rule: 'global-listener',
     path: 'libs/observatory-client-ts/src/live-session-reporter.tsx',
     reason: 'ends the live session when the page is discarded',

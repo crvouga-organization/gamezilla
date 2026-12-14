@@ -2,6 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import {
+  useHapticsControlState,
+  useOptionalHaptics,
+} from '@pkgs/device-client-ts/solid';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
@@ -19,6 +23,7 @@ import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { usePreferenceTasks } from '../src/design-system-commands';
 import { DesignSystemProvider } from '../src/design-system-provider';
+import { HapticsPreferenceRow } from '../src/haptics-controls';
 import { SoundPreferenceRows } from '../src/sound-controls';
 import { UI_SOUND_THEME } from '../src/ui-sound-theme';
 
@@ -182,7 +187,7 @@ describe('DesignSystemProvider cues', () => {
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
     expect(audio.playedSources()).toContain(PRIMARY);
-    expect(haptics.calls).toEqual(['selection']);
+    expect(haptics.calls).toEqual(['medium']);
   });
 
   test('reducedMotion attenuates both sound playback and haptic feedback', async () => {
@@ -282,5 +287,61 @@ describe('DesignSystemProvider controls', () => {
         .getByRole('switch', { name: 'Game music' })
         .getAttribute('aria-checked')
     ).toBe('false');
+  });
+});
+
+describe('DesignSystemProvider haptics controls', () => {
+  test('HapticsPreferenceRow and usePreferenceTasks stay synchronized and gate UI and child haptics', async () => {
+    function PairedHapticsControls(): JSX.Element {
+      const action = usePreferenceTasks();
+      const cue = useUiCue();
+      const childHaptics = useOptionalHaptics();
+      const pref = useHapticsControlState();
+      return (
+        <>
+          <MenuSection title="Preferences" description="On this device">
+            <HapticsPreferenceRow />
+          </MenuSection>
+          <Options scope="entry" actions={action()} name="Device menu" />
+          <button type="button" onClick={() => cue('press-primary')}>
+            trigger ui
+          </button>
+          <button type="button" onClick={() => childHaptics.heavy()}>
+            trigger child
+          </button>
+          <button
+            type="button"
+            onClick={() => pref.setEnabled((prev) => !prev)}
+          >
+            flip haptics
+          </button>
+        </>
+      );
+    }
+    const { haptics, clock } = mountDesignSystem(PairedHapticsControls);
+    const toggle = screen.getByRole('switch', { name: 'Haptic feedback' });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'trigger ui' }));
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'trigger child' }));
+    expect(haptics.calls).toEqual(['medium', 'heavy']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Device menu' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Turn off haptic feedback' })
+    );
+    flush();
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+    clock.advance(400);
+    fireEvent.click(screen.getByRole('button', { name: 'trigger ui' }));
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'trigger child' }));
+    expect(haptics.calls).toEqual(['medium', 'heavy']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'flip haptics' }));
+    flush();
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
   });
 });

@@ -1,3 +1,4 @@
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -20,12 +21,16 @@ type ChoiceGroupInput = {
 };
 
 function createChoiceGroup(props: ChoiceGroupInput, name: string) {
+  const cue = useUiCue();
   return usePrimitive(radioGroup, () => ({
     name,
     disabled: props.disabled === true,
     value: props.value,
     onValueChange: (next) => {
-      if (next !== null) props.onChange(next);
+      if (next !== null) {
+        cue('choose');
+        props.onChange(next);
+      }
     },
   }));
 }

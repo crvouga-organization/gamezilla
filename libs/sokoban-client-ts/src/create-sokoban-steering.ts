@@ -9,6 +9,7 @@ import type {
   SokobanPosition,
 } from '@libs/sokoban-shared-ts/sokoban-types';
 import { isStandable } from '@libs/sokoban-shared-ts/sokoban-types';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { cellOf } from './sokoban-board-view';
 
@@ -23,16 +24,18 @@ type Steering = {
   readonly onAction: (action: string) => void;
 };
 export function createSokobanSteering(args: Steering) {
+  const cues = useGameCuePort();
   const [refusal, setRefusal] = createSignal((): Refusal | null => {
     args.position();
     return null;
   });
   const [queued, setQueued] = createSignal<readonly SokobanDirection[]>([]);
   const [queueOverflow, setQueueOverflow] = createSignal(false);
-  const attempt = (direction: SokobanDirection): void => {
+  const attempt = (direction: SokobanDirection, repeated = false): void => {
     setQueueOverflow(false);
     const moved = applySokobanMove(args.board(), args.position(), direction);
     if (!moved.valid) {
+      if (!repeated) cues.play('refused');
       setRefusal(moved.issues[0] ?? null);
       setQueued([]);
       return;
@@ -40,14 +43,16 @@ export function createSokobanSteering(args: Steering) {
     setRefusal(null);
     args.onAction(encodeSokobanAction(direction));
   };
-  const route = createWalking(args, attempt);
+  const route = createWalking(args, attempt, () => cues.play('refused'));
   const steer = (direction: SokobanDirection, repeated = false): void => {
     route.cancel();
     if (args.readOnly?.()) return;
-    if (!args.disabled()) attempt(direction);
+    if (!args.disabled()) attempt(direction, repeated);
     else if (!repeated) {
-      if (queued().length >= QUEUE_LIMIT) setQueueOverflow(true);
-      else setQueued((waiting) => [...waiting, direction]);
+      if (queued().length >= QUEUE_LIMIT) {
+        cues.play('refused');
+        setQueueOverflow(true);
+      } else setQueued((waiting) => [...waiting, direction]);
     }
   };
   createEffect(
@@ -78,7 +83,8 @@ export function createSokobanSteering(args: Steering) {
 
 function createWalking(
   args: Steering,
-  attempt: (direction: SokobanDirection) => void
+  attempt: (direction: SokobanDirection) => void,
+  onBlocked: () => void
 ) {
   let walk: SokobanDirection[] = [];
   let expected = 0;
@@ -113,12 +119,17 @@ function createWalking(
     const worker = args.position().worker;
     const at = (point: typeof worker) => point.y * board.width + point.x;
     const boxes = new Set(args.position().crates.map(at));
+    const start = at(worker);
     walk = walkingRoute(
       board.width,
-      at(worker),
+      start,
       index,
       (i) => isStandable(board.squares[i] ?? null) && !boxes.has(i)
     );
+    if (index !== start && walk.length === 0) {
+      onBlocked();
+      return;
+    }
     continueWalk();
   }
   return {

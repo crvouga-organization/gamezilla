@@ -206,8 +206,10 @@ function createLockOn(
     },
     toggle: (cell: string): void => {
       if (!canFire()) return;
-      if (locked() === cell) release();
-      else lockOn(cell);
+      if (locked() === cell) {
+        cues.feel?.('deselect');
+        release();
+      } else lockOn(cell);
     },
   };
 }
@@ -218,6 +220,7 @@ function createShotQueue(
   interactive: () => boolean,
   lock: ReturnType<typeof createLockOn>
 ) {
+  const cues = useGameCuePort();
   const queueable = createMemo(
     () =>
       props.setup !== null &&
@@ -246,7 +249,9 @@ function createShotQueue(
     queued: (): string | null => (queueable() ? queued() : null),
     toggle: (cell: string): void => {
       if (!queueable() || fired(cell)) return;
-      setQueued((current) => (current === cell ? null : cell));
+      const next = queued() === cell ? null : cell;
+      setQueued(next);
+      cues.feel?.(next === null ? 'deselect' : 'select');
     },
     clear: (): void => {
       setQueued(null);

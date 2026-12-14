@@ -9,8 +9,8 @@ import type { BoardMotionEnvironment } from '@pkgs/chess-board-root-shared-ts/bo
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { HapticsProvider } from '@pkgs/device-client-ts/solid';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
+import { GameSensoryProvider } from '@pkgs/game-sensory-client-ts/testing';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import type {
   AudioPlaybackPort,
@@ -101,7 +101,7 @@ function renderBoard(args: {
       <ThemeProvider>
         <AudioPlaybackProvider value={noopAudio()}>
           <BoardMotionProvider value={staticMotion()}>
-            <HapticsProvider value={args.haptics}>
+            <GameSensoryProvider haptics={args.haptics}>
               <ChessBoard
                 {...args.props}
                 size={BOARD_PX}
@@ -109,7 +109,7 @@ function renderBoard(args: {
                 dataSet={{ testid: TEST_ID }}
                 onMove={(m) => args.moves.push(`${m.from}${m.to}`)}
               />
-            </HapticsProvider>
+            </GameSensoryProvider>
           </BoardMotionProvider>
         </AudioPlaybackProvider>
       </ThemeProvider>

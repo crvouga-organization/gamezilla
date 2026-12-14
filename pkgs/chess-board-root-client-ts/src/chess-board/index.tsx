@@ -1,7 +1,7 @@
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
@@ -52,7 +52,7 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
   const ctrl = createBoardController({
     props,
     timers,
-    haptics: useOptionalHaptics(),
+    cues: useGameCuePort(),
     turn: () => setTurned((v) => !v),
   });
   createEffect(

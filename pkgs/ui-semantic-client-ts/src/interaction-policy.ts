@@ -1,4 +1,6 @@
+import type { UiCueChoice } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
+import type { CommandIntent } from './action-policy';
 import type { Tracking } from './structure-policy';
 export type Named = (
   | { label: JSX.Element; accessibleName?: never }
@@ -158,4 +160,26 @@ export function progressPlan(scope: ProgressScope, state: ProgressState) {
     tone: progressTones[state],
     labelled: scope === 'job',
   };
+}
+
+const DESTRUCTIVE_COMMANDS: ReadonlySet<CommandIntent> = new Set<CommandIntent>(
+  ['purge-snapshots', 'delete-cell', 'remove-attachment', 'remove-instance']
+);
+
+export function commandCue(command: {
+  readonly intent: CommandIntent;
+  readonly movement?: 'start' | 'back' | 'forward' | 'end';
+  readonly expanded?: boolean;
+}): UiCueChoice | undefined {
+  if (command.intent === 'history') {
+    return command.movement === 'start' || command.movement === 'back'
+      ? 'page-back'
+      : 'page-forward';
+  }
+  if (command.intent === 'more-moves') {
+    return command.expanded ? 'collapse' : 'expand';
+  }
+  if (command.intent === 'copy-seed') return 'copy';
+  if (DESTRUCTIVE_COMMANDS.has(command.intent)) return 'press-destructive';
+  return undefined;
 }

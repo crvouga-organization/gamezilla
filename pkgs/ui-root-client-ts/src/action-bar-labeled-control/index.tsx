@@ -4,7 +4,7 @@ import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { untrack } from 'solid-js';
-import { useUiCue } from '../theme-context/index';
+import { emitCue, type UiCue, useUiCue } from '../theme-context/index';
 
 const MIN_HIT_TARGET = 44;
 
@@ -37,6 +37,7 @@ export type ActionBarLabeledControlProps = {
   buttonSize: number;
   slotWidth: number;
   disabled?: boolean | undefined;
+  cue?: UiCue | undefined;
   onClick: () => void;
   children: JSX.Element;
   dataSet?: ComponentDataSet | undefined;
@@ -47,7 +48,7 @@ export function ActionBarLabeledControl(
 ): JSX.Element {
   const cue = useUiCue();
   const onClick = (): void => {
-    cue('press-secondary');
+    emitCue(cue, props.cue ?? 'press-secondary');
     untrack(() => props.onClick)();
   };
   return (

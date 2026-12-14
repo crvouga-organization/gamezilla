@@ -3,6 +3,7 @@ import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { HapticsPreferenceRow } from './haptics-controls';
 import { SoundPreferenceRows } from './sound-controls';
 
 type Access =
@@ -12,7 +13,15 @@ type Access =
 export function Preferences(props: Access) {
   const { t } = useLingui();
   return (
-    <Show when={props.scope === 'device'} fallback={<SoundPreferenceRows />}>
+    <Show
+      when={props.scope === 'device'}
+      fallback={
+        <>
+          <SoundPreferenceRows />
+          <HapticsPreferenceRow />
+        </>
+      }
+    >
       <Collection
         scope="topic"
         title={t`Preferences`}
@@ -20,6 +29,7 @@ export function Preferences(props: Access) {
       >
         <ThemePreferenceRow />
         <SoundPreferenceRows />
+        <HapticsPreferenceRow />
         {props.children}
       </Collection>
     </Show>

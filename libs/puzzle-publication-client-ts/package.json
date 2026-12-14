@@ -14,7 +14,6 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@pkgs/ui-records-client-ts": "workspace:*",
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",
@@ -24,6 +23,7 @@
     "@lingui/core": "catalog:",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/sync-engine-client-ts": "workspace:*",
+    "@pkgs/ui-records-client-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

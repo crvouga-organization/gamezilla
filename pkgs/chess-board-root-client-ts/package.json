@@ -29,8 +29,6 @@
     "@pkgs/chess-board-root-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/device-client-ts": "workspace:*",
-    "@pkgs/device-shared-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
@@ -50,6 +48,8 @@
   },
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/device-shared-ts": "workspace:*",
+    "@pkgs/game-sensory-client-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/tailwind-shared-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
