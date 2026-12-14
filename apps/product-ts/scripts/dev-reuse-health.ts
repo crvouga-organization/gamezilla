@@ -42,7 +42,6 @@ async function probe(url: string, signal: AbortSignal): Promise<boolean> {
   return response.ok;
 }
 
-// A missing proxy can return Vite's HTML fallback with HTTP 200.
 export async function apiHealthy(
   origin: string,
   signal: AbortSignal
@@ -104,7 +103,6 @@ export async function healthyStack(
   )
     return false;
 
-  // Give a busy stack a second chance before stopping all its services.
   async function check(timeoutMs: number) {
     const signal = AbortSignal.timeout(timeoutMs);
     const healthy = await Promise.all([

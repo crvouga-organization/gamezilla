@@ -135,8 +135,6 @@ async function refreshWatch<T extends Record<string, unknown>>(
   } catch (error) {
     if (watch.closed) return;
     scheduleRetry(watch);
-    // Page release and worker handoff cancel pending reads. Keep retrying for
-    // a surviving tab, but reserve failure reports for actual query errors.
     if (
       errorChainMessageMatches(
         error,

@@ -58,7 +58,6 @@ export function ProfileScreen(): JSX.Element {
   const myId = () => identity()?.profileId ?? '';
   const share = useProfileShare(myId);
   const socialEnabled = slots.socialEnabled === true;
-  // The default tab and the profile details only need the ID, not the profile row.
   const userId = () => profileId() ?? '';
   const view = useOwnProfileView(userId, socialEnabled);
   const activityFeed = socialEnabled ? useUserActivityFeed(userId) : undefined;

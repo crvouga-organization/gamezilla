@@ -97,3 +97,16 @@ test('JavaScript annotations retain checked types while rejecting prose', () => 
     )
   ).toHaveLength(1);
 });
+
+test('Vite import directives are valid only on runtime module specifiers', () => {
+  const check = (text: string) => sourceCommentViolations('opening.ts', text);
+  expect(check('import(/* @vite-ignore */ url)')).toEqual([]);
+  for (const source of [
+    '/* @vite-ignore */ import(url)',
+    'load(/* @vite-ignore */ url)',
+    'import(/* @vite-ignore */ "./main")',
+    'import(/* @vite-ignore extra */ url)',
+    'import(/* @vite-ignore */ /* prose */ url)',
+  ])
+    expect(check(source)).toHaveLength(1);
+});

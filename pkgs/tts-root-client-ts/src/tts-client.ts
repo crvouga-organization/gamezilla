@@ -89,7 +89,6 @@ export class TtsClient {
     return open();
   }
 
-  // Local stores may be empty or only partially seeded.
   async localRecordings(
     signal: AbortSignal
   ): Promise<ReadonlySet<string> | undefined> {

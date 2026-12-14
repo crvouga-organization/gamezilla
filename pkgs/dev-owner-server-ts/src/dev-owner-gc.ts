@@ -271,14 +271,11 @@ export async function gcDevOwner(
     stopDevResources(root, eligible, report);
     return;
   }
-  // Let each supervisor finish its own two-second shutdown before escalating.
-  // Killing the supervisor alongside its children makes a restart look like a crash.
   let current = snapshot;
   if (intentional && onlyBoot === undefined) {
     const early = rows.filter((row) => stopFirst?.(row.command));
     if (early.length) {
       signalRows(early, 'SIGTERM', current, report);
-      // Allow the service its five-second graceful shutdown before stopping dependencies.
       await waitForRowsExit(early, 110);
       current = processSnapshot();
     }

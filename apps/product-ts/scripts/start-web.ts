@@ -96,7 +96,6 @@ export async function startWeb(args: {
     LOCALHOST_STACK: '1',
     NODE_COMPILE_CACHE: join(REPO_ROOT, '.cache/vite-node-compile'),
     VITE_PORT: new URL(args.origin).port,
-    // A forwarded localhost browser can only reach the web port.
     VITE_API_URL: proxyApi ? '' : args.apiOrigin,
     LOCAL_API_PROXY: proxyApi ? args.apiOrigin : '',
     VITE_LOCAL_PREVIEW_API_ORIGIN: args.apiOrigin,
