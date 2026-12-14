@@ -9,6 +9,8 @@ export const HASHED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
 const HASHED_ASSET_DIRECTORY = 'assets';
 
+const noStoreFiles = new Set(['_headers', 'sw.js', 'offline-play.js']);
+
 function isDocument(path: string): boolean {
   return path.endsWith('.html');
 }
@@ -19,8 +21,7 @@ export function distHeadersFile(files: readonly string[]): string {
   for (const file of files) {
     const slash = file.indexOf('/');
     if (slash === -1) {
-      if (!isDocument(file) && file !== '_headers' && file !== 'sw.js')
-        plainFiles.push(file);
+      if (!isDocument(file) && !noStoreFiles.has(file)) plainFiles.push(file);
       continue;
     }
     const top = file.slice(0, slash);

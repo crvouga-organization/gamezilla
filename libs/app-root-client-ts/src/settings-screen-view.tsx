@@ -20,6 +20,7 @@ import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
   readonly connectivity: Availability;
+  readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
   readonly offline: boolean;
   readonly coach?: CoachDownload | null | undefined;
   readonly repairCoach?: (() => void) | undefined;
@@ -99,10 +100,35 @@ function PreferencesSection(props: {
   );
 }
 
+function SavedGames(
+  props: Pick<SettingsScreenViewProps, 'offlinePlay'>
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={props.offlinePlay}>
+      <Entry
+        behavior="read"
+        topic="connectivity"
+        title={t`Games on this device`}
+        description={
+          props.offlinePlay === 'ready'
+            ? t`Ready to play. Your bots and starter puzzles are saved here.`
+            : props.offlinePlay === 'preparing'
+              ? t`Saving games on this device. Keep this tab open until ready.`
+              : t`Games haven’t been saved for reopening. Reopen online with browser storage enabled to try again.`
+        }
+      />
+    </Show>
+  );
+}
 function ConnectionSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
-    'connectivity' | 'onNavigate' | 'offline' | 'onOfflineChange'
+    | 'connectivity'
+    | 'onNavigate'
+    | 'offlinePlay'
+    | 'offline'
+    | 'onOfflineChange'
   >;
 }): JSX.Element {
   const { t } = useLingui();
@@ -128,13 +154,14 @@ function ConnectionSection(props: {
         run={() => props.settings.onNavigate('/more/troubleshooting')}
         dataSet={{ testid: Handles.settingsConnection }}
       />
+      <SavedGames offlinePlay={props.settings.offlinePlay} />
       <Entry
         behavior="read"
         title={t`Work offline`}
         description={
           props.settings.offline
-            ? t`Multiplayer is off; changes wait on this device`
-            : t`Disconnects multiplayer; changes wait on this device`
+            ? t`Sync and multiplayer are paused`
+            : t`Pause sync and multiplayer on this device`
         }
         topic={props.settings.offline ? 'disconnected' : 'connected'}
         control={

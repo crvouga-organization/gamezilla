@@ -211,11 +211,6 @@ function WatchingBoardLine(props: {
 function StageStatusLine(props: { readonly session: Props }): JSX.Element {
   return (
     <>
-      <Show when={props.session.connection === 'offline-local'}>
-        <Narrative purpose="annotation" update="event">
-          <Trans>You're offline. Your local game can continue.</Trans>
-        </Narrative>
-      </Show>
       <Show
         when={
           props.session.phase === 'active' && props.session.viewerSide === null

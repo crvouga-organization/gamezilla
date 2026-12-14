@@ -31,10 +31,11 @@ function useControlChange(device: () => DeviceControlProps) {
   createEffect(
     () => ({
       following: device().following,
+      runsRoom: device().runsRoom,
       checking: device().checking,
       offline: !device().online || device().hostOffline,
     }),
-    ({ following, checking, offline }) => {
+    ({ following, checking, offline, runsRoom }) => {
       setMessage('');
       if (checking) return;
       if (offline) {
@@ -47,7 +48,8 @@ function useControlChange(device: () => DeviceControlProps) {
             ? t`Control moved to another device.`
             : t`Control moved here.`
         );
-      } else if (disconnected) setMessage(t`Reconnected to the space.`);
+      } else if (disconnected && !runsRoom)
+        setMessage(t`Reconnected to the space.`);
       previous = following;
       disconnected = false;
       const timer = timers.setTimeout(() => setMessage(''), 5000);
@@ -65,7 +67,7 @@ function useControlCopy(device: () => DeviceControlProps) {
   const title = () => {
     if (device().following) return t`Spectating`;
     if (device().hostOffline) return t`Paused`;
-    if (disconnected(device())) return t`Offline`;
+    if (disconnected(device()) && !localHost(device())) return t`Offline`;
     return '';
   };
   const detail = () => {
@@ -73,7 +75,7 @@ function useControlCopy(device: () => DeviceControlProps) {
     if (!device().online) {
       if (device().following) return t`Reconnect to use this device.`;
       return device().runsRoom === true
-        ? t`Solo play only while offline.`
+        ? ''
         : t`Play paused until you reconnect.`;
     }
     if (device().following && device().failed)
@@ -91,37 +93,25 @@ type ControlStatusProps = {
   readonly plan: () => ReturnType<typeof devicePlan>;
 };
 
-function useSoloExplanation(props: ControlStatusProps) {
-  const timers = useTimers();
-  const [expired, setExpired] = createSignal(false);
-  const solo = createMemo(
-    () =>
-      !props.locked &&
-      !props.device.online &&
-      props.device.runsRoom === true &&
-      !props.device.following &&
-      !props.device.hostOffline &&
-      !props.device.checking
+function localHost(device: DeviceControlProps) {
+  return (
+    device.runsRoom === true &&
+    !device.online &&
+    !device.following &&
+    !device.hostOffline &&
+    !device.checking
   );
-  createEffect(solo, (active) => {
-    setExpired(false);
-    if (!active) return undefined;
-    const timer = timers.setTimeout(() => setExpired(true), 5000);
-    return () => timers.clearTimeout(timer);
-  });
-  return () => !syncing(props.device) && (!solo() || !expired());
 }
-
 function DeviceNotice(props: ControlStatusProps): JSX.Element {
-  const relevant = useSoloExplanation(props);
+  const relevant = () =>
+    !syncing(props.device) && (props.locked || !localHost(props.device));
   const copy = useControlCopy(() => props.device);
   const change = useControlChange(() => props.device);
   const statusHere = () => props.plan().status === 'notice';
   const explained = (): boolean =>
     !!(copy.detail() || change() || props.device.offlineGuests);
-  const shown = () => relevant() && (statusHere() || explained());
   return (
-    <Show when={shown()}>
+    <Show when={relevant() && (statusHere() || explained())}>
       <Section purpose="connection">
         <Show when={statusHere()}>
           <DeviceControlStatus

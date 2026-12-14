@@ -90,7 +90,9 @@ export function FrameConnectionView(props: {
    */
   readonly page?: boolean | undefined;
 }): JSX.Element {
-  const standing = untrack(() => props.connection !== 'online');
+  const standing = untrack(
+    () => props.connection === 'needed' || props.connection === 'waiting'
+  );
   return (
     <Alerts
       scope={props.page && standing ? 'initial-blocker' : 'session'}
@@ -112,7 +114,9 @@ export function FrameConnectionNotice(props: {
   readonly afterGame?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.connection !== 'online'}>
+    <Show
+      when={props.connection === 'needed' || props.connection === 'waiting'}
+    >
       <Alert
         severity="warning"
         cause="offline"
@@ -139,28 +143,21 @@ function FrameConnectionWords(props: {
     <Switch
       fallback={
         <Trans>
-          You're offline. Moves wait for the connection; anything else you
-          choose now is sent when it returns.
+          Moves in this game need a connection. Other choices will be sent when
+          it returns.
         </Trans>
       }
     >
       <Match when={props.afterGame === true}>
         <Trans>
-          You're offline. Rematch or New game is sent when the connection
-          returns.
+          Rematch and new game requests will be sent when connected.
         </Trans>
       </Match>
       <Match when={props.beforeGame === true}>
-        <Trans>
-          You're offline. A game you start now begins when the connection
-          returns.
-        </Trans>
+        <Trans>This game starts when the connection returns.</Trans>
       </Match>
       <Match when={props.connection === 'waiting'}>
         <Trans>Your move will be played when the connection returns.</Trans>
-      </Match>
-      <Match when={props.connection === 'offline-local'}>
-        <Trans>You're offline. Your local game can continue.</Trans>
       </Match>
     </Switch>
   );
@@ -295,9 +292,7 @@ function FrameConnectionHoldLine(props: {
       update="event"
       testId="game-session-connection-needed"
     >
-      <Switch
-        fallback={<Trans>You're offline. Moves need a connection.</Trans>}
-      >
+      <Switch fallback={<Trans>Moves in this game need a connection.</Trans>}>
         <Match when={props.connection === 'waiting'}>
           <Trans>Your move will be played when the connection returns.</Trans>
         </Match>

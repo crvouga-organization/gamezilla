@@ -15,7 +15,7 @@ export function WorkOfflineStatus(): JSX.Element {
       <Section purpose="indicator">
         <Status
           subject="participant"
-          label={<Trans>Working offline</Trans>}
+          label={<Trans>Sync paused</Trans>}
           meaning="neutral"
           dataSet={{ testid: Handles.statusWorkOffline }}
         />

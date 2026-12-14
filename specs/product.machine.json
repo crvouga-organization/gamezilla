@@ -12375,6 +12375,7 @@
                     "source": [
                       "specs/runtime/app-updates.feature",
                       "specs/runtime/connection-restore.feature",
+                      "specs/runtime/local-play.feature",
                       "specs/runtime/offline-open.feature",
                       "specs/runtime/ubiquitous-language.yml",
                       "specs/runtime/unusable-device-data.feature",
@@ -12388,12 +12389,12 @@
                     "Connection: Fresh device offline": {
                       "id": "Connection: Fresh device offline",
                       "meta": {
-                        "description": "A fresh offline device explains that the app needs a connection to open for the first time.",
-                        "snapshot": "A fresh offline device explains that the app needs a connection to open for the first time.",
+                        "description": "A fresh device needs a connection for its first web visit.",
+                        "snapshot": "A fresh device needs a connection for its first web visit.",
                         "confidence": "assumed",
                         "source": [
                           "specs/runtime/connection-restore.feature:7",
-                          "specs/runtime/offline-open.feature:7"
+                          "specs/runtime/offline-open.feature:3"
                         ],
                         "events": []
                       },
@@ -12406,12 +12407,13 @@
                     "Connection: Saved app offline": {
                       "id": "Connection: Saved app offline",
                       "meta": {
-                        "description": "A returning device shows its saved app and data while offline.",
-                        "snapshot": "A returning device shows its saved app and data while offline.",
+                        "description": "The installed app opens Spaces, bot games and starter packs from this device. A connection adds shared play and sync without interrupting a turn.",
+                        "snapshot": "The installed app opens Spaces, bot games and starter packs from this device. A connection adds shared play and sync without interrupting a turn.",
                         "confidence": "assumed",
                         "source": [
                           "specs/runtime/app-updates.feature",
                           "specs/runtime/connection-restore.feature",
+                          "specs/runtime/local-play.feature",
                           "specs/runtime/offline-open.feature"
                         ],
                         "events": []
@@ -12455,6 +12457,7 @@
                         "source": [
                           "specs/runtime/app-updates.feature",
                           "specs/runtime/connection-restore.feature",
+                          "specs/runtime/local-play.feature",
                           "specs/runtime/offline-open.feature"
                         ],
                         "events": []

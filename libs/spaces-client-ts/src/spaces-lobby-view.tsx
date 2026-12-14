@@ -36,7 +36,9 @@ function SpacesEmptyState(): JSX.Element {
       scope="page"
       subject="games"
       title={<Trans>No spaces yet</Trans>}
-      body={<Trans>Start one and invite your friends to play.</Trans>}
+      body={
+        <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
+      }
     />
   );
 }

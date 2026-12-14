@@ -8,6 +8,7 @@ import type {
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
+import { isBundledContent, starterEditions } from './bundled-content';
 import type {
   ContentDocument,
   ContentDraft,
@@ -103,18 +104,34 @@ export async function readContentRevision(
   return rows[0] ?? null;
 }
 
+function localEditions(ctx: ContentMutationCtx, id: string) {
+  if (ctx.env.serverNow || !isBundledContent(id)) return undefined;
+  const gameId = id.split(':')[1];
+  if (!gameId) return undefined;
+  const game = ctx.puzzleContents.byId(gameId);
+  return game && starterEditions(gameId, game);
+}
+
 export async function readEdition(
   ctx: ContentMutationCtx,
   id: string
 ): Promise<ContentRevision | null> {
-  return readContentRevision(ctx.tx, id);
+  return (
+    (await readContentRevision(ctx.tx, id)) ??
+    localEditions(ctx, id)?.revisions.find((row) => row.id === id) ??
+    null
+  );
 }
 
 export async function readEditionDocument(
   ctx: ContentMutationCtx,
   id: string
 ): Promise<ContentDocument | null> {
-  return readContentDocument(ctx.tx, id);
+  return (
+    (await readContentDocument(ctx.tx, id)) ??
+    localEditions(ctx, id)?.documents.find((row) => row.id === id) ??
+    null
+  );
 }
 
 export function requireDraftOf(

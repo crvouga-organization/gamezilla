@@ -116,9 +116,7 @@ function SearchNeedsConnection(props: {
       body={
         <Show
           when={props.failed}
-          fallback={
-            <Trans>You're offline. Search again once you're back online.</Trans>
-          }
+          fallback={<Trans>Connect to search for people.</Trans>}
         >
           <Trans>
             We couldn't reach the server. Search again once you're back online.
@@ -139,10 +137,7 @@ function SearchResultsBody(props: SearchResultsProps): JSX.Element {
           cause="offline"
           dataSet={{ testid: Handles.searchOfflineResults }}
         >
-          <Trans>
-            You're offline, so some people may not show up until you're back
-            online.
-          </Trans>
+          <Trans>Showing saved results. Connect to search everyone.</Trans>
         </Alert>
       </Show>
       <Suspense fallback={<Loading scope="page" />}>

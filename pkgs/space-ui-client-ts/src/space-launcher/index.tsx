@@ -96,6 +96,8 @@ function useCopy(props: SpaceLauncherProps) {
         return t`Game choices will update when the space reconnects.`;
       if (session?.following)
         return t`The game will appear here when it starts.`;
+      if (props.present === 1 && host())
+        return t`Solve a puzzle, challenge a bot or explore the games below.`;
       return host()
         ? t`Choose one to set it up. You'll pick its mode and any bots next.`
         : guestHint();
@@ -151,6 +153,16 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
+  const Actions = () => (
+    <Show when={copy.showActions()}>
+      <SpaceLauncherActionSection
+        title={copy.quickActions()}
+        actions={props.quickActions ?? []}
+        onAction={props.onAction}
+        testId={props.testIds?.quickActions}
+      />
+    </Show>
+  );
   const mode = useLayoutMode();
   return (
     <div
@@ -171,19 +183,12 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
           <SwapText>{copy.hint()}</SwapText>
         </p>
       </section>
+      <Actions />
       <SpaceLauncherGamesSection
         launcher={props}
         label={copy.section()}
         foot={copy.foot()}
       />
-      <Show when={copy.showActions()}>
-        <SpaceLauncherActionSection
-          title={copy.quickActions()}
-          actions={props.quickActions ?? []}
-          onAction={props.onAction}
-          testId={props.testIds?.quickActions}
-        />
-      </Show>
     </div>
   );
 }

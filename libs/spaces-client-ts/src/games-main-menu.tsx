@@ -39,7 +39,6 @@ import { useSpaceCan, useSpaceRoleKnown } from './use-space-can';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-  useSpaceRoomStatusField,
 } from './use-space-room-selector';
 import { useSpaceViewerCan } from './use-space-viewer-can';
 
@@ -51,17 +50,10 @@ function useOpenLinkedGame(
 ): void {
   const params = useLocalSearchParams<{ game?: string | undefined }>();
   const session = useSpaceSessionStatus();
-  const synced = useSpaceRoomStatusField('isSynced');
-  const engine = useSyncEngine();
   createEffect(
     () => {
       const game = params()[SPACE_GAME_PARAM];
-      if (
-        game === undefined ||
-        !canSelectGame() ||
-        session?.readOnly ||
-        (engine.status().online && !synced())
-      )
+      if (game === undefined || !canSelectGame() || session?.readOnly)
         return undefined;
       return games.find((g) => g.id === game)?.id;
     },
@@ -178,10 +170,7 @@ function SelectedGameMenu(
   );
 }
 
-function useSelectSpaceAction(
-  chooseGame: (game: SelectedGameId) => void,
-  live: () => boolean
-): {
+function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
   readonly recentActionKeys: () => readonly string[];
   readonly onSelectAction: (gameId: string, screen: string) => void;
 } {
@@ -194,9 +183,7 @@ function useSelectSpaceAction(
       rooms.recentActions.touch(key);
     }
     chooseGame(gameId);
-    if (live()) {
-      dispatch(ShowGameScreen({ screen }));
-    }
+    dispatch(ShowGameScreen({ screen }));
   };
   return { recentActionKeys, onSelectAction };
 }
@@ -243,14 +230,11 @@ export function GamesMainMenu(props: {
   const engine = useSyncEngine();
   const origin = createOriginAvailabilitySnapshot();
   const selectedGame = useSpaceRoomSelector(GamesRoomAttr.selected.from);
-  const { shownGame, chooseGame, showList, live } = useOfflineGameBrowse(
+  const { shownGame, chooseGame, showList } = useOfflineGameBrowse(
     selectedGame,
     props.browse
   );
-  const { recentActionKeys, onSelectAction } = useSelectSpaceAction(
-    chooseGame,
-    live
-  );
+  const { recentActionKeys, onSelectAction } = useSelectSpaceAction(chooseGame);
   const sessionUi = useSpaceSessionUi();
   const { canSelectGame, roleKnown } = useGameChooser(() => sessionUi.spaceId);
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
@@ -272,6 +256,7 @@ export function GamesMainMenu(props: {
       fallback={
         <SpaceHomeScreenView
           games={games}
+          offline={offline()}
           can={viewerCan}
           roleKnown={roleKnown()}
           onSelectGame={chooseGame}

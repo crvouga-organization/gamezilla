@@ -9,7 +9,6 @@ import {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Perspective } from '@pkgs/space-ui-client-ts/visit';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -80,7 +79,6 @@ function coachExplainsTurn(props: Props): boolean {
   return (
     props.coach != null &&
     props.status?.plainTurn === true &&
-    props.connection !== 'offline-local' &&
     !frameStageHeldUp(props)
   );
 }
@@ -151,28 +149,19 @@ export function PlayBotsStagePlace(props: {
       facts={<SessionTerms status={props.session.status} />}
       turnExplained={coachExplainsTurn(props.session)}
       statusLine={
-        <>
-          <Show when={props.session.connection === 'offline-local'}>
-            <Narrative purpose="annotation" update="event">
-              <Trans>
-                You're offline. Your game against the bot can continue.
-              </Trans>
-            </Narrative>
-          </Show>
-          <Show
-            when={!frameStageHeldUp(props.session)}
-            fallback={
-              <FrameStageConditionLine
-                stopped={props.session.stopped}
-                connection={props.session.connection}
-                play={props.session.play}
-                people={props.session.people}
-              />
-            }
-          >
-            <PlayLine session={props.session} />
-          </Show>
-        </>
+        <Show
+          when={!frameStageHeldUp(props.session)}
+          fallback={
+            <FrameStageConditionLine
+              stopped={props.session.stopped}
+              connection={props.session.connection}
+              play={props.session.play}
+              people={props.session.people}
+            />
+          }
+        >
+          <PlayLine session={props.session} />
+        </Show>
       }
       actions={<PlayActions session={props.session} />}
     />

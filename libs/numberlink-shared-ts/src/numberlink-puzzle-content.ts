@@ -6,6 +6,7 @@ import type {
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { parseNumberlinkAction } from './numberlink-action';
+import { crossroads } from './numberlink-crossroads';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { solveNumberlink } from './numberlink-solver';
 import {
@@ -222,6 +223,7 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
   const memo = createNumberlinkMemo();
   return {
     rulesVersion: 1,
+    starterPacks: [crossroads],
     history: 'snapshots',
     rules: {
       validateDefinition: (definition) => validation(memo.board(definition)),

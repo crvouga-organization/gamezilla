@@ -535,22 +535,20 @@ function readyGame(): GameClientDefinition {
   );
 }
 
-test('a game picked before the space room syncs opens at once and reaches the room once it syncs', async () => {
-  const mounted = await mountSpaceGames({
-    online: true,
-    game: readyGame(),
-  });
+async function pickBeforeSync(online: boolean) {
+  const mounted = await mountSpaceGames({ online, game: readyGame() });
   mounted.room.setSynced(false);
   flush();
-
   fireEvent.click(screen.getByTestId(Handles.gameMenu(GAME_ID)));
-
   await waitFor(() => expect(screen.getByTestId('game-ready')).toBeTruthy());
   expect(mounted.browse()).toEqual({ kind: 'game', game: GAME_ID });
+  return mounted;
+}
+
+test('a game picked before the space room syncs opens at once and reaches the room once it syncs', async () => {
+  const mounted = await pickBeforeSync(true);
   expect(mounted.room.selections).toEqual([]);
-
   mounted.room.setSynced(true);
-
   await waitFor(() => expect(mounted.room.selections).toEqual([GAME_ID]));
   await waitFor(() => expect(mounted.browse()).toEqual({ kind: 'room' }));
   expect(screen.getByTestId('game-ready')).toBeTruthy();
@@ -567,4 +565,13 @@ test('a game picked once the space room has synced goes straight to the room', a
   await waitFor(() => expect(screen.getByTestId('game-ready')).toBeTruthy());
   expect(mounted.room.selections).toEqual([GAME_ID]);
   expect(mounted.browse()).toEqual({ kind: 'room' });
+});
+
+test('an offline choice reaches the local room before play and is not repeated on sync', async () => {
+  const mounted = await pickBeforeSync(false);
+  expect(mounted.room.selections).toEqual([GAME_ID]);
+  mounted.room.setSynced(true);
+  mounted.setOnline(true);
+  await waitFor(() => expect(mounted.browse()).toEqual({ kind: 'room' }));
+  expect(mounted.room.selections).toEqual([GAME_ID]);
 });

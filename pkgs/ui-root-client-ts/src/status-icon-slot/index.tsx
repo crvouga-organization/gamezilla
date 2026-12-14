@@ -9,7 +9,7 @@ import {
   Show,
 } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
-import { ServerIcon, WifiOffIcon } from '../icons';
+import { SmartphoneIcon } from '../icons';
 import { type UiCue, useUiCue } from '../theme-context';
 
 export type StatusIconSlotProps = {
@@ -155,18 +155,10 @@ type Connection = {
   readonly testId: string;
 };
 export function SettledConnection(props: Connection) {
-  const Symbol: IconComponent = (iconProps) => (
-    <Show
-      when={props.cause === 'unreachable' || props.cause === 'checking'}
-      fallback={<WifiOffIcon {...iconProps} />}
-    >
-      <ServerIcon {...iconProps} />
-    </Show>
-  );
   return (
     <StatusIconSlot
       shown={props.cause !== 'connected'}
-      icon={Symbol}
+      icon={SmartphoneIcon}
       label={props.describe(props.cause)}
       testId={props.testId}
     />
@@ -175,7 +167,7 @@ export function SettledConnection(props: Connection) {
 export function ConnectionHealth(props: Connection) {
   const raw = () => props.cause;
   const settled = createSettledConnectionCause(raw);
-  useConnectionCues(raw, settled);
+
   return (
     <SettledConnection
       cause={settled()}
@@ -183,4 +175,13 @@ export function ConnectionHealth(props: Connection) {
       testId={props.testId}
     />
   );
+}
+
+export function ConnectionDiagnostics(props: {
+  readonly cause: ConnectionCause;
+  readonly children: JSX.Element;
+}) {
+  const raw = () => props.cause;
+  useConnectionCues(raw, createSettledConnectionCause(raw));
+  return <>{props.children}</>;
 }

@@ -28,6 +28,7 @@ export type SpaceHomeGame = {
 };
 
 export type SpaceHomeScreenViewProps = {
+  readonly offline?: boolean | undefined;
   readonly games: readonly SpaceHomeGame[];
   readonly can: SpaceViewerCan;
   /**
@@ -80,7 +81,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
     props.can.chooseGame
       ? spaceQuickActions(
           props.games,
-          presentCount(),
+          props.offline ? 1 : presentCount(),
           props.recentActionKeys ?? [],
           actionCopy
         )

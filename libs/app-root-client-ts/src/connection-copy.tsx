@@ -27,14 +27,10 @@ export function createConnectionCause(
 
 export function useConnectionNoticeLabel(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
-  const productName = PRODUCT_NAME;
-  return (cause) => {
-    if (cause === 'workingOffline')
-      return t`You’re working offline. What you do is kept on this device and shared when you work online again.`;
-    if (cause === 'deviceOffline')
-      return t`You’re offline. What you do is kept on this device and shared when you’re back online.`;
-    return t`${productName} can’t be reached right now. This isn’t something you did. What you do here is kept on this device and shared when ${productName} is back.`;
-  };
+  return (cause) =>
+    cause === 'workingOffline'
+      ? t`Sync paused by you`
+      : t`On this device. Changes sync when connected.`;
 }
 
 export function useConnectionStatusLabel(): (cause: ConnectionCause) => string {

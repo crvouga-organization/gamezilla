@@ -17,7 +17,7 @@ function statusLabel(kind: PuzzleStatusKind): JSX.Element | null {
     case 'empty':
       return <Trans>No puzzles left</Trans>;
     case 'offline':
-      return <Trans>Offline</Trans>;
+      return <Trans>Waiting for puzzles</Trans>;
     case 'limited':
       return <Trans>Daily limit reached</Trans>;
     case 'waiting':

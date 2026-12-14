@@ -107,6 +107,13 @@ export function platformEditions(
   };
 }
 
+export function starterEditions(
+  gameId: string,
+  game: PuzzleContent
+): PlatformEditions {
+  return platformEditions(gameId, game, game.starterPacks ?? []);
+}
+
 export function isBundledContent(id: string): boolean {
   return id.startsWith(PREFIX);
 }

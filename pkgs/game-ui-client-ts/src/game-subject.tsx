@@ -39,7 +39,7 @@ export function OpponentSearch(
     <GameSearchStage
       motif={gameMotif(props.gameId)}
       title={
-        <Show when={!offline()} fallback={<Trans>You're offline</Trans>}>
+        <Show when={!offline()} fallback={<Trans>Search paused</Trans>}>
           <Trans>Searching…</Trans>
         </Show>
       }

@@ -181,4 +181,7 @@ export {
   renderApplication,
 } from '@pkgs/ui-root-client-ts/render-application';
 
-export { ConnectionHealth } from '@pkgs/ui-root-client-ts/status-icon-slot';
+export {
+  ConnectionHealth,
+  ConnectionDiagnostics,
+} from '@pkgs/ui-root-client-ts/status-icon-slot';

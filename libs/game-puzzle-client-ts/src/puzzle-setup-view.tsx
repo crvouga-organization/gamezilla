@@ -82,7 +82,7 @@ function StatusState(props: {
         <Empty
           scope="page"
           subject="offline"
-          title={<Trans>You're offline</Trans>}
+          title={<Trans>No saved puzzles in this feed</Trans>}
           body={
             <Trans>
               Puzzles download the first time you open the feed. Reconnect and

@@ -51,10 +51,8 @@ export function PuzzleLinkScreenView(
           <Empty
             scope="page"
             subject="offline"
-            title={<Trans>You're offline</Trans>}
-            body={
-              <Trans>Puzzles need a connection. Reconnect and try again.</Trans>
-            }
+            title={<Trans>Connect to open this puzzle</Trans>}
+            body={<Trans>This puzzle hasn’t been saved on this device.</Trans>}
             action={{
               label: <Trans>Try again</Trans>,
               onClick: props.onRetry,

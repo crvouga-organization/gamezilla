@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
 import { encodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
@@ -124,6 +125,7 @@ test('untrusted definitions, states and action encodings are refused through the
   ).toMatchObject({ accepted: false });
   expect(numberlinkPuzzleContent.rules.complete('broken', state)).toBe(false);
   expect(numberlinkGameShared.puzzleContent).toBe(numberlinkPuzzleContent);
+  expect(numberlinkPuzzleContent.starterPacks).toEqual([crossroads]);
   expect('turnGame' in numberlinkGameShared).toBe(false);
   expect('automation' in numberlinkGameShared).toBe(false);
 });

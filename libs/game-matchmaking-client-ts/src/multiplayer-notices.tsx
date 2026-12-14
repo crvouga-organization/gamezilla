@@ -45,10 +45,7 @@ function OfflineNotice(): JSX.Element {
       dataSet={{ testid: 'multiplayer-offline' }}
     >
       <Phrase purpose="citation" update="event">
-        <Trans>
-          You're offline. Matchmaking picks up where it was when the connection
-          returns.
-        </Trans>
+        <Trans>Matchmaking resumes when connected.</Trans>
       </Phrase>
     </Alert>
   );
@@ -128,7 +125,7 @@ export function MultiplayerOfflineLine(): JSX.Element {
       update="event"
       testId="multiplayer-offline"
     >
-      <Trans>Offline. Your move waits for the connection.</Trans>
+      <Trans>Your move will be sent when connected.</Trans>
     </Narrative>
   );
 }

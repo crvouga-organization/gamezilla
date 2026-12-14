@@ -73,7 +73,13 @@ export function PlayBotsEntryPlace(props: {
       status={props.session.status}
       error={props.session.error}
       phase={props.session.phase}
-      connection={props.session.connection}
+      connection={
+        props.session.connection === 'needed' &&
+        props.session.quickStart &&
+        props.session.canCreate
+          ? 'offline-local'
+          : props.session.connection
+      }
       screenId="vs-bot"
       dock={
         <Show when={props.session.canCreate}>

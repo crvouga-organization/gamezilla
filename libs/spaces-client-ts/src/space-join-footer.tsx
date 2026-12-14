@@ -101,7 +101,7 @@ function SpaceJoinRetryButton(props: {
         return t`Checking…`;
       },
       get error() {
-        return t`Still offline`;
+        return t`Join unavailable`;
       },
     },
   });

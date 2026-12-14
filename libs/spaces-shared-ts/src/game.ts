@@ -163,6 +163,7 @@ export type GameClientAction = {
   readonly kind: GameQuickActionKind;
   readonly screen: string;
   readonly featured?: boolean;
+  readonly requiresConnection?: boolean;
 };
 
 export type GameClientMenuProps = {

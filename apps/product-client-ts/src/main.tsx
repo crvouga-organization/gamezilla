@@ -10,6 +10,7 @@ import {
   wallWebAnimationFramePort,
 } from '@libs/app-root-client-ts/wall-client-env';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
+import { prepareOfflinePlay } from '@libs/app-root-client-ts/wall-offline-play';
 import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
   APP_SUB_CLIENTS,
@@ -18,7 +19,10 @@ import {
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
-import { BrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
+import {
+  BrowserOpening,
+  useBrowserOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
@@ -65,6 +69,11 @@ window.addEventListener('pagehide', () => {
 });
 
 root.replaceChildren();
+function AppBoot() {
+  const opening = useBrowserOpening();
+  prepareOfflinePlay(opening, offline, clientEnv.network);
+  return <client.App />;
+}
 const dispose = renderApplication(
   () => (
     <BrowserOpening
@@ -72,7 +81,7 @@ const dispose = renderApplication(
       timers={wallTimers}
       frames={wallWebAnimationFramePort()}
     >
-      <client.App />
+      <AppBoot />
     </BrowserOpening>
   ),
   root,

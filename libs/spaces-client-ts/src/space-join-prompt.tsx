@@ -47,7 +47,8 @@ function useRetryConnection(): () => Promise<void> {
   const { t } = useLingui();
   const checkConnection = useCheckConnection();
   return async () => {
-    if (!(await checkConnection())) throw new Error(t`You're still offline.`);
+    if (!(await checkConnection()))
+      throw new Error(t`Connect to join this space.`);
   };
 }
 

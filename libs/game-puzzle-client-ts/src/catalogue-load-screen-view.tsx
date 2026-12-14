@@ -132,8 +132,8 @@ function CatalogueConnection(props: {
     >
       <Alert severity="neutral" dataSet={{ testid: 'puzzle-load-offline' }}>
         <Trans>
-          You are offline. The last status is shown. Reconnect to check or save
-          the {props.catalogue.copy.sourceName}, start loading, or stop loading.
+          Showing the last saved status. Connect to check or save the{' '}
+          {props.catalogue.copy.sourceName}, start loading, or stop loading.
         </Trans>
       </Alert>
     </Show>
