@@ -70,7 +70,7 @@ test('a stale projection still rechecks accepted waiting state and the fresh lim
     text.includes('SELECT id FROM matchmaking_waiting')
   );
   const limitAt = result.statements.findIndex((text) =>
-    text.includes('SELECT id FROM chess_multiplayer_games')
+    text.includes('SELECT created_at, outcome FROM chess_multiplayer_games')
   );
   expect(lockAt).toBeGreaterThanOrEqual(0);
   expect(limitAt).toBeGreaterThan(lockAt);

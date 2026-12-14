@@ -169,7 +169,10 @@ async function showHub(
         await ui.get(Handles.navBack).tap(device);
       }
       const home = ui.get(stage.home);
-      await home.wait('visible', { ...device, visibleOr: ['game-result-close'] });
+      await home.wait('visible', {
+        ...device,
+        visibleOr: ['game-result-close'],
+      });
       if (await ui.get('game-result-close').isVisible()) {
         await ui.get('game-result-close').tap(device);
       }

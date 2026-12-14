@@ -14,6 +14,7 @@ import {
   matchmakingRestrictions,
   matchmakingWaiting,
 } from '@pkgs/matchmaking-sql-shared-ts/tables';
+import { waitingPartitions } from '@pkgs/matchmaking-sql-shared-ts/waiting-partitions';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type {
   SqlClient,
@@ -90,6 +91,21 @@ async function recordingTx(waitingPools: readonly string[]) {
   return { db, tx, statements, passes };
 }
 
+test('only a pool that can fill every seat can advance to pairing', async () => {
+  const full = opponentPoolSignature('5+0', rules);
+  const partial = opponentPoolSignature('second/3+0', rules);
+  const { db } = await recordingTx([full, full, partial]);
+  try {
+    expect(await waitingPartitions(db, [2, 4])).toEqual(new Set([full]));
+    await db.run(
+      sql`UPDATE matchmaking_owners SET available = ${false} WHERE id = ${'waiting-1'}`
+    );
+    expect(await waitingPartitions(db, 2)).toEqual(new Set());
+  } finally {
+    await db.disconnect();
+  }
+});
+
 const ports = {
   nowMs: Date.parse('2026-10-01T00:00:00.000Z'),
   createId: () => 'id',
@@ -108,14 +124,15 @@ test('a formation pass costs nothing for time controls nobody is waiting in', as
   }
 });
 
-test('a formation pass runs only for the pools that have people waiting', async () => {
+test('incomplete pools never start a formation pass or lock waiting people', async () => {
   const waiting = await recordingTx([
     opponentPoolSignature('5+0', rules),
     opponentPoolSignature('second/3+0', rules),
   ]);
   try {
     await formGameMatches(waiting.tx, ports, rules);
-    expect(waiting.passes()).toBe(2);
+    expect(waiting.passes()).toBe(0);
+    expect(waiting.statements).toHaveLength(1);
   } finally {
     await waiting.db.disconnect();
   }

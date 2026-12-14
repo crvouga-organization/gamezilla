@@ -402,7 +402,7 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/runtime-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 3,
+    "SRP-FN-BOOL-FLAG": 2,
     "SRP-MOD-EXPORTS": 5,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,

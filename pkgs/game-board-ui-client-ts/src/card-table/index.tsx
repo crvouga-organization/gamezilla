@@ -181,7 +181,7 @@ function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
       >
         {seat().player}
       </Show>
-      <span class={[styles['facts'], componentStyles['facts']]}>
+      <span data-seat-facts class={[styles['facts'], componentStyles['facts']]}>
         <For keyed={false} each={seat().facts}>
           {(fact) => (
             <span class={[styles['fact'], componentStyles['fact']]}>

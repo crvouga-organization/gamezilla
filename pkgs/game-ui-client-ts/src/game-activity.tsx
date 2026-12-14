@@ -226,15 +226,18 @@ export function GuidedPlay(props: Guidance): JSX.Element {
 }
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createContext, untrack } from 'solid-js';
 import { GameBoardStage, playfieldPlan } from './game-board-stage/index';
 import {
   FixedGameSession,
   StageDetails,
-  useStageReady,
 } from './game-session-layout/fixed-game-session';
 
-const Briefing = createContext<{ information: JSX.Element; preparing: boolean }>();
+const Briefing = createContext<{
+  information: JSX.Element;
+  preparing: boolean;
+}>({ information: undefined, preparing: false });
 type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
@@ -270,7 +273,11 @@ type ContestBoard = {
       state: SessionPosition | undefined;
       operations: JSX.Element;
     }
-  | { source: 'match'; state?: MatchPosition | undefined; preparation?: JSX.Element }
+  | {
+      source: 'match';
+      state?: MatchPosition | undefined;
+      preparation?: JSX.Element;
+    }
 );
 type Arena =
   | ContestBoard
@@ -320,12 +327,14 @@ export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
   const briefing = useContext(Briefing);
-  const ready = useStageReady(untrack(() => briefing?.preparing === true));
+  const ready = useStageReady(
+    untrack(() => (briefing.preparing ? 'after-controls' : 'immediate'))
+  );
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardStage
       seatCount={'participants' in props ? props.participants : undefined}
-      information={briefing?.information}
+      information={briefing.information}
       viewportFit={plan().fit}
       workspace={plan().workspace}
       dataSet={boardData(props)}
@@ -333,7 +342,7 @@ export function Playfield(
       feedback={'feedback' in props ? props.feedback : undefined}
       tools={props.source === 'session' ? props.operations : undefined}
     >
-      {props.source === 'match' ? props.preparation : undefined}
+      {'preparation' in props && props.preparation}
       <Show when={ready()}>{props.children}</Show>
     </GameBoardStage>
   );
@@ -459,7 +468,11 @@ export function PlaySession(props: Session): JSX.Element {
       }}
     >
       {(information) => (
-        <Briefing value={{information, preparing: props.task === 'preparation'}}>{props.children}</Briefing>
+        <Briefing
+          value={{ information, preparing: props.task === 'preparation' }}
+        >
+          {props.children}
+        </Briefing>
       )}
     </FixedGameSession>
   );
@@ -471,7 +484,7 @@ export function PendingPlayfield(props: {
   const information = useContext(Briefing);
   return (
     <>
-      {information?.information}
+      {information.information}
       {props.preparation}
     </>
   );

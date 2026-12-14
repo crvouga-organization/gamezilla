@@ -1,4 +1,7 @@
-import { type GuidanceCourt, pongGuidance } from '@libs/pong-harness-ts/pong-guidance';
+import {
+  type GuidanceCourt,
+  pongGuidance,
+} from '@libs/pong-harness-ts/pong-guidance';
 import { readPongCourt } from '@libs/pong-harness-ts/pong-view';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { check, JOURNEY_WAIT_MS } from './journey-gestures';
@@ -48,7 +51,12 @@ export async function pongJourneyStart(
     score: court.score,
     side,
     targetScore: court.targetScore,
-    court: { ball: court.ball, faces: court.faces, height: court.height, radius: court.radius },
+    court: {
+      ball: court.ball,
+      faces: court.faces,
+      height: court.height,
+      radius: court.radius,
+    },
   };
 }
 
@@ -86,28 +94,39 @@ export function createPongJourneyGuide(
   const paddle = side === 'white' ? 'left' : 'right';
   const winningPaddle = winner === 'white' ? 'left' : 'right';
   return async (ui: Driver): Promise<boolean> => {
-  const status = ui.get(`${BOARD}-status`);
-  const finished = async () =>
-    (await status.attribute('data-stage')) === 'finished';
-  await status.expect.visible();
-  if (await finished()) return true;
-  const marker = ui.get(`${BOARD}-ball`);
-  const [x, y] = await Promise.all([marker.attribute('data-ball-x'), marker.attribute('data-ball-y')]);
-  const ball = {x:Number(x),y:Number(y)};
-  check(x !== null && y !== null && Number.isFinite(ball.x) && Number.isFinite(ball.y), 'No Pong ball is shown');
-  const target = pongGuidance({...court,ball},previous,winningPaddle)[paddle];
-  previous = ball;
-  try {
-    const slider = ui.get(`${BOARD}-${side}-control`);
-    if (await slider.isVisible()) {
-      await slider.input(String(target));
-    } else {
-      await steerWithArrows(ui, side, (target / 1000) * court.height);
-    }
-  } catch (error) {
+    const status = ui.get(`${BOARD}-status`);
+    const finished = async () =>
+      (await status.attribute('data-stage')) === 'finished';
+    await status.expect.visible();
     if (await finished()) return true;
-    throw error;
-  }
-  return false;
+    const marker = ui.get(`${BOARD}-ball`);
+    const [x, y] = await Promise.all([
+      marker.attribute('data-ball-x'),
+      marker.attribute('data-ball-y'),
+    ]);
+    const ball = { x: Number(x), y: Number(y) };
+    check(
+      x !== null &&
+        y !== null &&
+        Number.isFinite(ball.x) &&
+        Number.isFinite(ball.y),
+      'No Pong ball is shown'
+    );
+    const target = pongGuidance({ ...court, ball }, previous, winningPaddle)[
+      paddle
+    ];
+    previous = ball;
+    try {
+      const slider = ui.get(`${BOARD}-${side}-control`);
+      if (await slider.isVisible()) {
+        await slider.input(String(target));
+      } else {
+        await steerWithArrows(ui, side, (target / 1000) * court.height);
+      }
+    } catch (error) {
+      if (await finished()) return true;
+      throw error;
+    }
+    return false;
   };
 }

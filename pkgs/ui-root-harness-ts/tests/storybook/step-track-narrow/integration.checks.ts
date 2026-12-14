@@ -34,6 +34,15 @@ test('storybook integration: stacked step actions keep their names at the start'
     })
   );
   expect(rows).toHaveLength(6);
+  const first = page.locator('[data-component="StepTrack"]').first();
+  const playtest = first.getByRole('button', { name: 'Playtest again' });
+  const check = first.getByRole('button', { name: 'Check', exact: true });
+  const right = (element: HTMLElement | SVGElement) =>
+    element.getBoundingClientRect().right;
+  expect(await check.evaluate(right)).toBeCloseTo(
+    await playtest.evaluate(right),
+    0
+  );
   for (const row of rows) {
     expect(row.stateTop).toBeGreaterThan(row.labelTop);
     expect(row.bodyLeft - row.markerRight).toBeGreaterThanOrEqual(0);

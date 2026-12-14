@@ -69,6 +69,7 @@ function settleMultiplayerDeadlineConsumer(
   return defineOutboxConsumer({
     id: 'chess.settle-multiplayer-deadline',
     on: MultiplayerDeadline,
+    delivery: 'background',
     async handler(ctx, payload) {
       const ids = await settleDueGame(
         ctx.tx,

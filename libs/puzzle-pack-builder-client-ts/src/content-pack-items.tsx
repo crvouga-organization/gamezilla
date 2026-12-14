@@ -26,17 +26,17 @@ export function ContentPackItems(props: {
       props.tools.execute({ kind: 'move', puzzleId: next, beforeId: id });
   };
   return (
-    <For each={props.ids}>
+    <For keyed={false} each={props.ids}>
       {(id, index) => (
         <ContentPackItem
-          id={id}
-          position={index() + 1}
-          first={index() === 0}
-          last={index() === props.ids.length - 1}
+          id={id()}
+          position={index + 1}
+          first={index === 0}
+          last={index === props.ids.length - 1}
           disabled={props.disabled || props.tools.change.loading()}
-          onUp={() => up(id)}
-          onDown={() => down(id)}
-          onRemove={() => props.onRemove(id)}
+          onUp={() => up(id())}
+          onDown={() => down(id())}
+          onRemove={() => props.onRemove(id())}
         />
       )}
     </For>

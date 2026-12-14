@@ -1,9 +1,16 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { outboxCausation } from './causation';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { localConsumers, outboxCausation } from './causation';
 
 import type { OutboxSendCtx, OutboxSendInput } from './types';
+
+function subscriptions(tx: SqlTx, type: string) {
+  const local = localConsumers(tx, type);
+  if (!local.length) return sql`outbox_subscriptions`;
+  const rows = local.map((id) => sql`SELECT ${id} AS id, ${type} AS type`);
+  return sql`(SELECT id, type FROM outbox_subscriptions UNION ${join(rows, ' UNION ')})`;
+}
 
 export class Outbox {
   constructor(private readonly ctx: OutboxSendCtx) {}
@@ -38,7 +45,7 @@ export class Outbox {
         SELECT ${`${input.id.length}:${input.id}:`} || s.id, e.id, s.id, 0,
                COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
           FROM outbox_events e
-          JOIN outbox_subscriptions s ON s.type = e.type
+          JOIN ${subscriptions(this.ctx.tx, input.message.type)} s ON s.type = e.type
          WHERE e.id = ${input.id}
         ON CONFLICT (event_id, consumer_id) DO NOTHING
       `),

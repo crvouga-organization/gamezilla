@@ -11,34 +11,37 @@ async function recover(fault: Fault, size: number, index: number) {
   const db = await queueWith(
     Array.from({ length: size }, (_, n) => JSON.stringify({ n }))
   );
-  let calls = 0;
+  const calls: string[][] = [];
   try {
     const result = await drain(db, async (rows) => {
-      calls += 1;
-      expect(rows.map((row) => row.id)).toEqual(
-        Array.from({ length: size }, (_, n) => `m-${n + 1}`)
-      );
-      if (calls > 1) return applied(rows);
+      calls.push(rows.map((row) => row.id));
+      if (calls.length > 1) return applied(rows);
+      const at = index % rows.length;
       const good = applied(rows);
       const verdicts: unknown[] = [...good.verdicts];
       if (fault === 'status')
-        verdicts[index] = {
-          mutationId: present(rows[index], 'the faulted row').id,
+        verdicts[at] = {
+          mutationId: present(rows[at], 'the faulted row').id,
           status: 'pending',
         };
       if (fault === 'duplicate')
-        verdicts[index] = good.verdicts[(index + 1) % size];
+        verdicts[at] = good.verdicts[(at + 1) % rows.length];
       if (fault === 'missing') verdicts.pop();
       if (fault === 'foreign')
-        verdicts[index] = { mutationId: 'foreign', status: 'applied' };
+        verdicts[at] = { mutationId: 'foreign', status: 'applied' };
       if (fault === 'refusal')
-        verdicts[index] = {
-          mutationId: present(rows[index], 'the refused row').id,
+        verdicts[at] = {
+          mutationId: present(rows[at], 'the refused row').id,
           status: 'rejected',
         };
       return Object.assign({}, good, { verdicts });
     });
-    expect(calls).toBe(2);
+    expect(calls[0]).toEqual(['m-1', 'm-2']);
+    expect(calls[1]).toEqual(calls[0]);
+    expect(calls.slice(1).flat()).toEqual(
+      Array.from({ length: size }, (_, n) => 'm-' + String(n + 1))
+    );
+    expect(calls).toHaveLength(1 + Math.ceil(size / 2));
     expect(result.errors).toHaveLength(1);
     expect(result.refused).toEqual([]);
     expect(

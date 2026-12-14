@@ -138,7 +138,6 @@ export function createScrollStop(
         setTabIndex(0);
         return undefined;
       }
-      measure();
       observer.observe(element);
       for (const item of element.children) observer.observe(item);
       return () => observer.disconnect();
