@@ -20,6 +20,8 @@ export function offlinePlay(publicDir: string): Plugin {
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
+        const html = bundle['index.html'];
+        if (!html) return;
         const assets = Object.keys(bundle)
           .filter((path) => path.startsWith('assets/'))
           .sort();
@@ -30,8 +32,7 @@ export function offlinePlay(publicDir: string): Plugin {
             bundle[path]?.type === 'chunk' &&
             bundle[path].isEntry
         );
-        const html = bundle['index.html'];
-        if (!entry || html?.type !== 'asset')
+        if (!entry || html.type !== 'asset')
           throw new Error('Missing offline entry');
         const sql = database.map((name) => '/sql-workers/' + name);
         const worker = readFileSync(
