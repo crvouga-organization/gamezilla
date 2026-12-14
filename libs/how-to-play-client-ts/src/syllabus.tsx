@@ -47,7 +47,7 @@ function LessonRow(props: {
       title={props.step.title()}
       description={props.step.objective()}
       value={done() ? t`Completed` : undefined}
-      run={
+      whenAvailable={
         props.room.watching()
           ? undefined
           : () => props.room.choose(props.step.id)

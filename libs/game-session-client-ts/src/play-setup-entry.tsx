@@ -96,7 +96,7 @@ function Opponents(
         fallback={
           <Entry
             behavior="open"
-            run={props.session.onShare}
+            whenAvailable={props.session.onShare}
             title={<Trans>Invite a friend</Trans>}
             description={<Trans>Share this space so a friend can join.</Trans>}
             dataSet={{ testid: 'play-friend-nobody' }}
