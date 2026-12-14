@@ -21,7 +21,7 @@ test('translated actions retain their provider while saving, retrying and cancel
         label: <Trans id="save" message="Save" />,
         errorLabel: "Couldn't save",
         successLabel: 'Saved',
-        operation: () => {
+        operation: (): Promise<void> => {
           saves += 1;
           return saves === 1
             ? Promise.reject(new Error('Save refused'))
@@ -62,7 +62,7 @@ test('Enter submits a valid editor and preserves the draft after a failed save a
         label: <Show when={true}>Save</Show>,
         errorLabel: "Couldn't save",
         successLabel: 'Saved',
-        operation: () => {
+        operation: (): Promise<void> => {
           attempts += 1;
           return attempts === 1
             ? Promise.reject(new Error('Save refused'))
@@ -99,7 +99,7 @@ test('native validity and a disabled save action guard programmatic submissions'
         get disabled() {
           return disabled();
         },
-        operation: () => {
+        operation: (): Promise<void> => {
           calls += 1;
           return Promise.resolve();
         },
@@ -164,7 +164,7 @@ test('a queued change with field feedback never announces a successful save', as
       submit={{
         label: 'Save',
         successLabel: 'Saved',
-        operation: async () => 'handled' as const,
+        operation: () => Promise.resolve('handled' as const),
       }}
     >
       <TextInput
@@ -195,9 +195,11 @@ test('a failed second save clears the previous confirmation', async () => {
         label: 'Save',
         successLabel: 'Saved',
         errorLabel: 'Save failed',
-        operation: async () => {
+        operation: (): Promise<void> => {
           attempts += 1;
-          if (attempts === 2) throw new Error('offline');
+          return attempts === 2
+            ? Promise.reject(new Error('offline'))
+            : Promise.resolve();
         },
       }}
     >

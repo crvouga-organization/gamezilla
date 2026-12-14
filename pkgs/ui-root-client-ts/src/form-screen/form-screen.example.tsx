@@ -22,7 +22,7 @@ export default function FormScreenExample(): JSX.Element {
           loadingLabel: 'Saving…',
           successLabel: 'Saved',
           errorLabel: 'Try again',
-          operation: () => {
+          operation: (): Promise<void> => {
             if (rejectNext()) {
               setRejectNext(false);
               return Promise.reject(new Error('Example save refused'));

@@ -190,7 +190,7 @@ type EditProps = {
     readonly success?: string;
     readonly failure: string;
     readonly allowed: boolean;
-    readonly run: () => Promise<void | 'handled'>;
+    readonly run: () => Promise<void> | Promise<'handled'>;
     readonly dataSet?: Tracking;
   };
   readonly cancel: {

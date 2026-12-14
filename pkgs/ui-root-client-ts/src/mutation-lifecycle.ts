@@ -13,7 +13,9 @@ export type MutationStateTransition = {
   readonly to: MutationPhase;
 };
 
-export type MutationCompletion = Promise<void | 'declined' | 'handled'>;
+export type MutationCompletion =
+  | Promise<void>
+  | Promise<'declined' | 'handled' | undefined>;
 
 export type UseMutationLifecycleParams = {
   operation: (allowDeparture: () => void) => MutationCompletion;
