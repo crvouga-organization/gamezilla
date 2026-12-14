@@ -60,7 +60,19 @@ final class GoogleSignInTests: XCTestCase {
         signIn.tap()
         let google = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Google'")).firstMatch
         XCTAssertTrue(google.waitForExistence(timeout: 15), app.debugDescription)
-        google.tap()
+        let ready = NSPredicate { element, _ in
+            guard let button = element as? XCUIElement else { return false }
+            return button.exists && button.isEnabled && button.isHittable
+        }
+        let interactive = XCTNSPredicateExpectation(predicate: ready, object: google)
+        XCTAssertEqual(XCTWaiter.wait(for: [interactive], timeout: 10), .completed, app.debugDescription)
+        let center = CGVector(dx: 0.5, dy: 0.5)
+        google.coordinate(withNormalizedOffset: center).tap()
+        let leftPicker = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: google)
+        if XCTWaiter.wait(for: [leftPicker], timeout: 3) == .timedOut,
+           google.exists, google.isEnabled, google.isHittable {
+            google.tap()
+        }
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow", "Continue to Sign In"])
@@ -87,6 +99,16 @@ final class GoogleSignInTests: XCTestCase {
                     break
                 }
             }
+            if chooser == nil {
+                if web.buttons["Try again"].firstMatch.exists {
+                    let messages = web.staticTexts.allElementsBoundByIndex.map { $0.label }.filter {
+                        !$0.contains("/") && !$0.contains("?") && $0.count < 100
+                    }
+                    XCTFail("Sign-in failed before account selection: \(messages)")
+                    return
+                }
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+            }
         } while chooser == nil && ProcessInfo.processInfo.systemUptime < deadline
         guard let chooser else {
             for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
@@ -95,7 +117,7 @@ final class GoogleSignInTests: XCTestCase {
                 }
                 print("Sign-in buttons in \(owner.label): \(labels)")
             }
-            XCTFail("Google emulator chooser missing. Accepted iOS prompt: \(accepted)")
+            XCTFail("Google emulator chooser missing. Accepted iOS prompt: \(accepted). Google button visible: \(google.exists). Signing in: \(web.staticTexts["Signing in…"].firstMatch.exists)")
             return
         }
         let consent = chooser.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Allow &'")).firstMatch
