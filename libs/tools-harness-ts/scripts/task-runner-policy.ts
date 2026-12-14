@@ -7,14 +7,9 @@ export type TurboTask = {
 export type TurboTasks = Readonly<Record<string, TurboTask>>;
 
 export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
-  'mobile:setup':
-    'interactive terminal setup wizard for TestFlight and Play Internal Testing',
+  tools: 'private browser workspace for people',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',
-  psql: 'an interactive SQL prompt',
-  'secrets:seed': 'reads each secret from the terminal, or from a pipe',
-  'secrets:turbo-token': 'ends in `turbo login`, which needs the terminal',
-  'sims:open': 'an interactive simulator picker',
 };
 
 export const TURBO_ENTRY_PROGRAMS = [
@@ -242,12 +237,21 @@ function rootKindViolations(
 }
 
 function terminalViolations(scripts: Scripts): string[] {
-  return Object.keys(ROOT_TERMINAL_COMMANDS)
-    .filter((name) => !Object.hasOwn(scripts, name))
-    .map(
-      (name) =>
-        `\`${name}\` is listed as a terminal command but is not a root script — remove it from ROOT_TERMINAL_COMMANDS`
-    );
+  const aliases = Object.entries(scripts)
+    .filter(
+      ([name, command]) =>
+        name !== 'tools' &&
+        /\bbun (?:run )?(?:\.\/)?tools(?:\.ts)?(?:\s|$)/.test(command)
+    )
+    .map(([name]) => name + ' duplicates the Tools launcher');
+  return aliases.concat(
+    Object.keys(ROOT_TERMINAL_COMMANDS)
+      .filter((name) => !Object.hasOwn(scripts, name))
+      .map(
+        (name) =>
+          `\`${name}\` is listed as a terminal command but is not a root script — remove it from ROOT_TERMINAL_COMMANDS`
+      )
+  );
 }
 
 export function rootScriptViolations(args: {

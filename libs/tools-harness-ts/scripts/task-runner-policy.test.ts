@@ -105,6 +105,12 @@ describe('root scripts', () => {
     ).toEqual([expect.stringContaining('runs the task body `ci:audit`')]);
   });
 
+  test('only Tools launches the browser dashboard', () => {
+    expect(root({ duplicate: 'bun run tools' })).toContainEqual(
+      expect.stringContaining('duplicates the Tools launcher')
+    );
+  });
+
   test('a stale terminal exception is refused', () => {
     expect(
       rootScriptViolations({ scripts: {}, tasks: ROOT_TASKS })

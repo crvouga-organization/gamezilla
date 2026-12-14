@@ -1,113 +1,33 @@
-// @io-wall-ok filesystem clock
-
-import { createPrivateKey, X509Certificate } from 'node:crypto';
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { AppleClient } from './mobile-release-asc-check';
-import { MOBILE_VALIDATORS } from './mobile-release-config';
+// @io-wall-ok filesystem random clock
+import { createPrivateKey, randomBytes, X509Certificate } from 'node:crypto';
 import {
-  generateStrongPassword,
-  line,
-  prompter,
-  runExec,
-  signingVaultDir,
-} from './mobile-release-setup-io';
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { command } from '@pkgs/os-server-ts/setup-command';
+import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import type { AppleClient } from './mobile-release-asc-check';
+import type { Project } from './mobile-release-setup-io';
 
-function openssl(args: string[], password?: string) {
-  const result = runExec(
-    ['openssl', ...args],
-    password === undefined ? {} : { stdin: password + '\n' }
-  );
-  if (!result.ok)
-    throw new Error(
-      'OpenSSL ' +
-        args[0] +
-        ' failed. Check the certificate, private key and password.'
-    );
-  return result.stdout;
+export function backup(p: Project, team: string) {
+  return join(p.vault, 'ios-' + team);
 }
-
-export function inspectDistribution(path: string, password: string) {
-  const args = ['pkcs12', '-in', path, '-passin', 'stdin'];
-  const cert = new X509Certificate(
-    openssl([...args, '-clcerts', '-nokeys'], password)
-  );
-  const key = createPrivateKey(
-    openssl([...args, '-nocerts', '-nodes'], password)
-  );
-  const teamId = cert.subject.match(/^OU=([A-Z0-9]{10})$/m)?.[1];
-  if (
-    !teamId ||
-    !/^CN=(Apple Distribution|iPhone Distribution):/m.test(cert.subject) ||
-    !cert.checkPrivateKey(key) ||
-    Date.parse(cert.validTo) <= Date.now() ||
-    Date.parse(cert.validFrom) > Date.now()
-  ) {
-    throw new Error(
-      'Expected an unexpired Apple Distribution certificate and matching private key.'
+async function generate(p: Project, apple: AppleClient, team: string) {
+  p.prepareVault();
+  const output = backup(p, team) + '.p12';
+  if (existsSync(output) || existsSync(backup(p, team) + '.password'))
+    throw new SetupError(
+      'An existing signing backup was found. Choose reuse or supply a certificate.'
     );
-  }
-  return { teamId, cert };
-}
-
-export async function distribution(
-  apple: AppleClient,
-  namespace: string,
-  prefix: string
-) {
-  let path: string;
-  let password: string;
-  line(
-    '\n3. Distribution signing · https://developer.apple.com/account/resources/certificates/list'
-  );
-  const existing = await prompter.confirm(
-    'Use an existing Apple Distribution .p12?',
-    false
-  );
-  if (existing) {
-    path = await prompter.existingFile('Path to the .p12');
-    password = await prompter.readHidden('Certificate password (hidden): ');
-  } else {
-    ({ path, password } = await createDistribution(apple, namespace));
-  }
-  const { teamId, cert } = inspectDistribution(path, password);
-  if (existing) {
-    const records = await apple.list(
-      'certificates?filter[serialNumber]=' +
-        encodeURIComponent(cert.serialNumber)
-    );
-    if (
-      !records.some(
-        (record) =>
-          record.attributes['certificateContent'] ===
-          cert.raw.toString('base64')
-      )
-    ) {
-      throw new Error(
-        'This certificate was not found on the selected Apple team. Check the .p12 or select another team key.'
-      );
-    }
-  }
-  line('Certificate team ' + teamId + ' · expires ' + cert.validTo);
-  if (teamId !== prefix) {
-    line(
-      'App ID prefix differs from certificate team. Check Membership at https://developer.apple.com/account'
-    );
-    if (
-      (await prompter.validated('Team ID', MOBILE_VALIDATORS.appleTeamId)) !==
-      teamId
-    )
-      throw new Error('Certificate team mismatch.');
-  }
-  return { teamId, password, p12: readFileSync(path).toString('base64') };
-}
-
-async function createDistribution(apple: AppleClient, namespace: string) {
-  const vault = mkdtempSync(join(signingVaultDir(namespace), 'ios-'));
-  const key = join(vault, 'distribution.key');
-  const csr = join(vault, 'distribution.csr');
-  line('Private signing backup directory: ' + vault);
-  openssl([
+  const dir = mkdtempSync(join(p.vault, 'request-'));
+  const key = join(dir, 'distribution.key');
+  const csr = join(dir, 'request.csr');
+  await openssl([
     'req',
     '-new',
     '-newkey',
@@ -118,49 +38,23 @@ async function createDistribution(apple: AppleClient, namespace: string) {
     '-out',
     csr,
     '-subj',
-    '/CN=' + namespace + ' Distribution',
+    '/CN=' + p.identity.namespace + ' Distribution',
   ]);
   chmodSync(key, 0o600);
-  let cer: string;
-  if (
-    await prompter.confirm(
-      'Create one new Apple Distribution certificate using the API? No certificates will be revoked.'
-    )
-  ) {
-    try {
-      const result = await apple.create('certificates', {
-        certificateType: 'DISTRIBUTION',
-        csrContent: readFileSync(csr, 'utf8'),
-      });
-      const content = result.attributes['certificateContent'];
-      if (typeof content !== 'string')
-        throw new Error('Missing certificate content');
-      cer = join(vault, 'distribution.cer');
-      writeFileSync(cer, Buffer.from(content, 'base64'), { mode: 0o600 });
-    } catch (error) {
-      line(
-        'Check Apple for an existing certificate before trying again. The private key and CSR remain in ' +
-          vault
-      );
-      throw error;
-    }
-  } else {
-    line(
-      'In Certificates, choose + → Apple Distribution. Upload ' +
-        csr +
-        ' and download the .cer.'
+  const record = await apple.create('certificates', {
+    certificateType: 'DISTRIBUTION',
+    csrContent: readFileSync(csr, 'utf8'),
+  });
+  const content = record.attributes['certificateContent'];
+  if (typeof content !== 'string')
+    throw new SetupError(
+      'Check the certificate in Apple Developer before retrying.'
     );
-    cer = await prompter.existingFile('Downloaded .cer path');
-  }
-  return packageCertificate(vault, key, cer);
-}
-
-function packageCertificate(vault: string, key: string, cer: string) {
-  const pem = join(vault, 'distribution.pem');
-  openssl(['x509', '-inform', 'DER', '-in', cer, '-out', pem]);
-  const path = join(vault, 'distribution.p12');
-  const password = generateStrongPassword();
-  openssl(
+  const cert = new X509Certificate(Buffer.from(content, 'base64'));
+  const pem = join(dir, 'distribution.pem');
+  writeFileSync(pem, cert.toString(), { mode: 0o600 });
+  const password = randomBytes(24).toString('hex');
+  await openssl(
     [
       'pkcs12',
       '-export',
@@ -169,18 +63,89 @@ function packageCertificate(vault: string, key: string, cer: string) {
       '-in',
       pem,
       '-out',
-      path,
+      output,
       '-passout',
       'stdin',
     ],
-    password
+    password + '\n'
   );
-  chmodSync(path, 0o600);
-  writeFileSync(join(vault, 'password.txt'), password + '\n', {
+  chmodSync(output, 0o600);
+  writeFileSync(backup(p, team) + '.password', password + '\n', {
     mode: 0o600,
+    flag: 'wx',
   });
-  line(
-    'Keep the .p12 and password.txt in this private directory secure. Reuse them if setup is interrupted.'
-  );
-  return { path, password };
+  removeTree(dir);
+  return { bytes: readFileSync(output), password };
+}
+
+export async function signing(
+  p: Project,
+  apple: AppleClient,
+  team: string,
+  source: 'reuse' | 'generate' | { bytes: Buffer; password: string }
+) {
+  const { bytes, password } =
+    source === 'generate'
+      ? await generate(p, apple, team)
+      : source === 'reuse'
+        ? {
+            bytes: readFileSync(backup(p, team) + '.p12'),
+            password: readFileSync(
+              backup(p, team) + '.password',
+              'utf8'
+            ).trimEnd(),
+          }
+        : source;
+  if (!password || /[\r\n\0]/.test(password))
+    throw new SetupError('Supply the certificate password.');
+  const inspect = (flags: string[]) =>
+    command(['openssl', 'pkcs12', '-passin', 'env:CERT_PASS', ...flags], {
+      input: bytes,
+      env: { CERT_PASS: password },
+      failure: 'Check the .p12 file, password and OpenSSL version.',
+    });
+  const cert = new X509Certificate(await inspect(['-clcerts', '-nokeys']));
+  const key = createPrivateKey(await inspect(['-nocerts', '-nodes']));
+  checkCertificate(cert, key, team);
+  if (source !== 'generate') {
+    const records = await apple.list(
+      'certificates?filter[serialNumber]=' +
+        encodeURIComponent(cert.serialNumber)
+    );
+    if (
+      !records.some(
+        (row) =>
+          row.attributes['certificateContent'] === cert.raw.toString('base64')
+      )
+    )
+      throw new SetupError('Certificate is missing on this Apple team.');
+  }
+  return {
+    IOS_DISTRIBUTION_P12_B64: bytes.toString('base64'),
+    IOS_P12_PASSWORD: password,
+  };
+}
+
+const openssl = (args: string[], input = '') =>
+  command(['openssl', ...args], {
+    input,
+    failure:
+      'OpenSSL failed. Check the private signing directory before retrying.',
+  });
+
+function checkCertificate(
+  cert: X509Certificate,
+  key: ReturnType<typeof createPrivateKey>,
+  team: string
+) {
+  if (
+    !cert.checkPrivateKey(key) ||
+    !/^CN=(Apple Distribution|iPhone Distribution):/m.test(cert.subject) ||
+    cert.subject.match(/^OU=([A-Z0-9]{10})$/m)?.[1] !== team ||
+    Date.parse(cert.validTo) <= Date.now() ||
+    Date.parse(cert.validFrom) > Date.now()
+  )
+    throw new SetupError(
+      'Expected a current distribution certificate and key for the selected team.'
+    );
 }
