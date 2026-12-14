@@ -23,7 +23,7 @@ import {
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { NO_MATCHES_YET, profileWinRate } from './profile-bio-meta-view';
 import { useProfileScreenSlots } from './profile-screen-slots';
@@ -252,7 +252,9 @@ function ActivityTabContent(props: {
   readonly userId: string;
   readonly isOwnProfile: boolean;
 }): JSX.Element {
-  const feed = props.activityFeed ?? useUserActivityFeed(() => props.userId);
+  const feed =
+    untrack(() => props.activityFeed) ??
+    useUserActivityFeed(() => props.userId);
   const slots = useProfileScreenSlots();
   const feedRegion = createMemo(() => queryRegion(feed(), (val) => val));
   const feedData = () => {
