@@ -2,7 +2,11 @@ import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import type { createCoachDialogue } from '@pkgs/game-coach-shared-ts/coach-dialogue';
 import { ObjectStoreProvider } from '@pkgs/object-store-root-client-ts/solid';
-import { createSpeak, TtsProvider } from '@pkgs/tts-root-client-ts/solid';
+import {
+  createSpeak,
+  TtsProvider,
+  useTts,
+} from '@pkgs/tts-root-client-ts/solid';
 import {
   type CoachQuery,
   CoachVoiceProvider,
@@ -14,14 +18,20 @@ const dialogue = deferredModule(
 );
 
 function preloadDialogue() {
+  const tts = useTts();
   const preload = () => void dialogue.load().catch(() => undefined);
   preload();
   let choose: ReturnType<typeof createCoachDialogue> | undefined;
   return (query: CoachQuery, now: number) => {
-    choose ??= dialogue.peek()?.createCoachDialogue();
-    if (choose) return choose(query, now);
+    choose ??= dialogue.peek()?.createCoachDialogue(tts.hasRecording);
+    if (choose) {
+      const result = choose(query, now);
+      return result.pending && tts.progress()?.busy === false
+        ? { text: null }
+        : result;
+    }
     preload();
-    return { text: null };
+    return { text: null, pending: true };
   };
 }
 

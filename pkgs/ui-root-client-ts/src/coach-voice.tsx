@@ -1,6 +1,7 @@
 import {
   useClock,
   useOptionalVisibilityPort,
+  useTimers,
 } from '@pkgs/clock-client-ts/solid';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState } from '@pkgs/kv-root-client-ts/solid';
@@ -9,11 +10,173 @@ import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import {
   type Accessor,
   createEffect,
+  createMemo,
   createSignal,
   onCleanup,
   type ParentProps,
   untrack,
 } from 'solid-js';
+
+export type CoachQuery = {
+  readonly concept: string;
+  readonly [fact: string]: string | number | boolean | null | undefined;
+};
+
+export type CoachPrompt = {
+  readonly scope: string;
+  readonly key: string;
+  readonly query: CoachQuery;
+  readonly idle?: CoachQuery | undefined;
+};
+
+type Request = { query: CoachQuery; due: number; expires: number };
+type Timer = ReturnType<typeof useTimers>;
+type Output = {
+  readonly now: () => number;
+  readonly timers: Timer;
+  readonly available: () => boolean;
+  readonly choose: (
+    query: CoachQuery,
+    now: number
+  ) => {
+    text: string | null;
+    pending?: boolean;
+  };
+  readonly play: (text: string | null) => void;
+  readonly busy: (busy: boolean) => void;
+};
+
+const BREATH_MS = 420;
+const IDLE_MS = 18000;
+const READY_RETRY_MS = 120;
+const LOAD_TIMEOUT_MS = 3000;
+const STALLED_PLAYER_MS = 15000;
+
+function delay(query: CoachQuery) {
+  switch (query.concept) {
+    case 'replayStep':
+      return 1250;
+    case 'boardReviewed':
+    case 'reviewStarted':
+    case 'reviewEnded':
+    case 'moveReviewed':
+    case 'puzzleReviewed':
+      return 550;
+    case 'gameEnded':
+    case 'lessonCompleted':
+    case 'puzzleSolved':
+      return 160;
+    default:
+      return 280;
+  }
+}
+
+function alarm(timers: Timer, fire: () => void) {
+  let handle: unknown;
+  const clear = () => timers.clearTimeout(handle);
+  return {
+    clear,
+    after(ms: number) {
+      clear();
+      handle = timers.setTimeout(fire, ms);
+    },
+  };
+}
+
+class CoachDirector {
+  private prompt: CoachPrompt | undefined;
+  private next: Request | undefined;
+  private active = false;
+  private restUntil = 0;
+  private readonly wake;
+  private idle: unknown;
+  private readonly watchdog;
+
+  constructor(private readonly out: Output) {
+    this.wake = alarm(out.timers, this.deliver);
+    this.watchdog = alarm(out.timers, this.finish);
+  }
+
+  show(prompt: CoachPrompt) {
+    if (this.prompt?.scope !== prompt.scope) this.leave();
+    if (this.prompt?.key === prompt.key) return;
+    this.prompt = prompt;
+    this.out.timers.clearTimeout(this.idle);
+    this.request(prompt.query);
+    const idle = prompt.idle;
+    if (idle) {
+      this.idle = this.out.timers.setTimeout(() => {
+        if (this.prompt === prompt && !this.active && !this.next)
+          this.request(idle);
+      }, IDLE_MS);
+    }
+  }
+
+  leave() {
+    this.prompt = undefined;
+    this.next = undefined;
+    this.out.timers.clearTimeout(this.idle);
+    this.wake.clear();
+    this.finish();
+    this.restUntil = 0;
+    this.out.busy(false);
+  }
+
+  playing() {
+    if (!this.active) return;
+    this.watchdog.after(STALLED_PLAYER_MS);
+  }
+
+  readonly finish = () => {
+    if (!this.active) return;
+    this.watchdog.clear();
+    this.active = false;
+    this.out.play(null);
+    this.restUntil = this.out.now() + BREATH_MS;
+    this.schedule();
+  };
+
+  private request(query: CoachQuery) {
+    if (query.concept === 'observing') {
+      this.next = undefined;
+      this.schedule();
+      return;
+    }
+    const due = this.out.now() + delay(query);
+    this.next = { query, due, expires: due + 4500 };
+    this.schedule();
+  }
+
+  private schedule() {
+    this.wake.clear();
+    this.out.busy(this.active || !!this.next);
+    if (this.active || !this.next) return;
+    const at = Math.max(this.next.due, this.restUntil);
+    this.wake.after(Math.max(0, at - this.out.now()));
+  }
+
+  private readonly deliver = () => {
+    const request = this.next;
+    if (!request || this.active) return;
+    const now = this.out.now();
+    this.next = undefined;
+    if (now <= request.expires && this.out.available()) {
+      const result = this.out.choose(request.query, now);
+      if (result.pending) {
+        this.next = { ...request, due: now + READY_RETRY_MS };
+        this.schedule();
+        return;
+      }
+      if (result.text) {
+        this.active = true;
+        this.watchdog.after(LOAD_TIMEOUT_MS);
+        this.out.play(result.text);
+        return;
+      }
+    }
+    this.out.busy(false);
+  };
+}
 
 export type SpeakingAvatarSpeechArgs = {
   readonly text: string;
@@ -22,6 +185,7 @@ export type SpeakingAvatarSpeechArgs = {
 };
 
 export type SpeakingAvatarSpeech = {
+  readonly durationMs?: Accessor<number | null>;
   readonly isLoading: Accessor<boolean>;
   readonly isSpeaking: Accessor<boolean>;
 };
@@ -39,42 +203,14 @@ function createPreference(onHydrated?: () => void) {
   });
 }
 
-export type CoachQuery =
-  | { concept: 'gameStarted' }
-  | { concept: 'gameEnded'; outcome: string | null }
-  | {
-      concept: 'puzzleSolved';
-      packComplete?: boolean;
-      retried?: boolean;
-      multipleMoves?: boolean;
-    }
-  | { concept: 'lessonAttempt'; firstMiss: boolean }
-  | {
-      concept: 'lessonCompleted';
-      courseComplete: boolean;
-      usedHint: boolean;
-      retried: boolean;
-    }
-  | {
-      concept: 'movePlayed';
-      topic: string;
-      viewerToMove: boolean;
-      ownMove: boolean;
-      strong: boolean;
-    }
-  | {
-      concept: 'moveReviewed';
-      perspective: 'player' | 'opponent' | 'spectator';
-      mistake: boolean;
-      missedMate: boolean;
-      missedCapture: boolean;
-    };
-
 const CoachVoiceContext = defineContext<{
   preference: ReturnType<typeof createPreference>;
   speech: SpeakingAvatarSpeech;
-  say: (owner: object, query: CoachQuery) => void;
-  cancel: (owner: object) => void;
+  owner: Accessor<object | undefined>;
+  busy: Accessor<boolean>;
+  caption: Accessor<string>;
+  show: (owner: object, prompt: CoachPrompt) => void;
+  leave: (owner: object) => void;
 }>('CoachVoice');
 
 type CoachVoiceProps = ParentProps<{
@@ -82,57 +218,92 @@ type CoachVoiceProps = ParentProps<{
   createDialogue: () => (
     query: CoachQuery,
     now: number
-  ) => { text: string | null };
+  ) => { text: string | null; pending?: boolean };
 }>;
 
-export function CoachVoiceProvider(props: CoachVoiceProps) {
+const OFF = { text: '', enabled: false };
+
+function createPlayback(props: CoachVoiceProps) {
   const choose = untrack(() => props.createDialogue());
   const clock = useClock();
+  const timers = useTimers();
   const visibility = useOptionalVisibilityPort();
   let ready = false;
-  const preference = createPreference(() => {
+  const [muted, setMuted] = createPreference(() => {
     ready = true;
   });
-  const [muted, setMuted] = preference;
-  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>({
-    text: '',
-    enabled: false,
-  });
+  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
+  const [busy, setBusy] = createSignal(false);
   const speech = untrack(() => props.value(line));
-  let owner: object | undefined;
   let sequence = 0;
-  const stop = () => {
-    owner = undefined;
-    setLine({ text: '', enabled: false });
-  };
+  const director = new CoachDirector({
+    now: () => clock.now(),
+    timers,
+    available: () => !muted() && visibility?.isVisible() !== false,
+    choose: (query, now) =>
+      ready ? choose(query, now) : { text: null, pending: true },
+    play: (text) =>
+      setLine(
+        text ? { text, enabled: true, contextKey: String(++sequence) } : OFF
+      ),
+    busy: setBusy,
+  });
+  createEffect(
+    () =>
+      speech.isSpeaking()
+        ? 'speaking'
+        : speech.isLoading()
+          ? 'loading'
+          : 'idle',
+    (state, before) => {
+      if (state === 'speaking') director.playing();
+      if (state === 'idle' && before) director.finish();
+    }
+  );
+  if (visibility)
+    onCleanup(
+      visibility.subscribe(() => {
+        if (!visibility.isVisible()) director.leave();
+      })
+    );
+  return { timers, visibility, muted, setMuted, speech, busy, line, director };
+}
+
+export function CoachVoiceProvider(props: CoachVoiceProps) {
+  const { timers, visibility, muted, setMuted, speech, busy, line, director } =
+    createPlayback(props);
+  const [owner, setOwner] = createSignal<object>();
+  let release: unknown;
+  onCleanup(() => {
+    timers.clearTimeout(release);
+    director.leave();
+  });
   const context: ReturnType<typeof CoachVoiceContext.use> = {
     preference: [
       muted,
       (value) => {
         setMuted(value);
-        stop();
+        director.leave();
       },
     ],
     speech,
-    say: (source: object, query: CoachQuery) => {
-      if (
-        !ready ||
-        untrack(muted) ||
-        visibility?.isVisible() === false ||
-        untrack(speech.isSpeaking)
-      )
-        return;
-      const { text } = choose(query, clock.now());
-      if (!text) return;
-      owner = source;
-      setLine({
-        text,
-        enabled: true,
-        contextKey: String(++sequence),
-      });
+    busy,
+    owner,
+    caption: () => line().text,
+    show(source, prompt) {
+      timers.clearTimeout(release);
+      setOwner(source);
+      if (!untrack(muted) && visibility?.isVisible() !== false)
+        director.show(prompt);
     },
-    cancel: (source: object) => {
-      if (owner === source) stop();
+    leave(source) {
+      if (untrack(owner) !== source) return;
+      timers.clearTimeout(release);
+      release = timers.setTimeout(() => {
+        if (untrack(owner) !== source) return;
+        setOwner(undefined);
+        director.leave();
+      }, 0);
     },
   };
   return (
@@ -150,14 +321,29 @@ export function useCoachMuted() {
   return useCoachVoice()?.preference ?? createPreference();
 }
 
-export function useCoachCue(scope?: Accessor<string>) {
+export function useCoachBusy() {
+  return useCoachVoice()?.busy ?? (() => false);
+}
+
+export function useAvatarVoice(prompt: Accessor<CoachPrompt | undefined>) {
   const voice = useCoachVoice();
   const owner = {};
-  const cancel = () => voice?.cancel(owner);
-  onCleanup(cancel);
-  if (scope)
-    createEffect(scope, (now, before) => {
-      if (before !== undefined && now !== before) cancel();
+  if (voice) {
+    const current = createMemo(prompt, {
+      equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
     });
-  return (query: CoachQuery) => voice?.say(owner, query);
+    createEffect(current, (request) => {
+      if (request) voice.show(owner, request);
+      else voice.leave(owner);
+    });
+    onCleanup(() => voice.leave(owner));
+  }
+  const mine = () => voice?.owner() === owner;
+  const isSpeaking = () => mine() && !!voice?.speech.isSpeaking();
+  return {
+    isSpeaking,
+    isLoading: () => mine() && !!voice?.speech.isLoading(),
+    caption: () => (isSpeaking() ? (voice?.caption() ?? null) : null),
+    durationMs: () => (mine() ? (voice?.speech.durationMs?.() ?? null) : null),
+  };
 }

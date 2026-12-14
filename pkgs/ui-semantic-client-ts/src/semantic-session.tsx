@@ -448,6 +448,11 @@ function sessionInterruption(cause: keyof typeof interruptions) {
 
 import type { Component } from 'solid-js';
 export type RoomPuzzlePack = {
+  readonly activity?: {
+    readonly moves: number;
+    readonly milestone?: string | undefined;
+    readonly blocked: boolean;
+  };
   readonly title: string;
   readonly description: string;
   readonly items: readonly { id: number; title: string; hint: string }[];

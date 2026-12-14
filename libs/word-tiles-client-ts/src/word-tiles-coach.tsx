@@ -1,0 +1,104 @@
+import {
+  BOARD_SIZE,
+  BONUS_SQUARES,
+  cellName,
+  neighbours,
+} from '@libs/word-tiles-shared-ts/word-tiles-board';
+import {
+  boardTileCount,
+  decodePosition,
+  EMPTY_BOARD,
+} from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { RULESET, seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
+import { t } from '@lingui/core/macro';
+import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+
+function crossingSquares(board: string): number[] {
+  const cells: number[] = [];
+  const occupied = (at: number) => (board[at] ?? '.') !== '.';
+  for (let cell = 0; cell < board.length; cell++) {
+    if (occupied(cell)) continue;
+    if (!occupied(cell - BOARD_SIZE) && !occupied(cell + BOARD_SIZE)) continue;
+    const column = cell % BOARD_SIZE;
+    if (
+      (column > 0 && occupied(cell - 1)) ||
+      (column < BOARD_SIZE - 1 && occupied(cell + 1))
+    )
+      cells.push(cell);
+  }
+  return cells;
+}
+
+function placementTip(board: string, scoreless: number): GameCoachTip {
+  const progress = boardTileCount(board) + scoreless;
+  const crossings = crossingSquares(board);
+  const bonuses = [...BONUS_SQUARES].filter(
+    ([cell]) =>
+      board[cell] === '.' && neighbours(cell).some((i) => board[i] !== '.')
+  );
+  const index =
+    crossings.length && bonuses.length ? Math.floor(progress / 2) : progress;
+  const crossing = crossings[index % Math.max(1, crossings.length)];
+  const bonusSquare = bonuses[index % Math.max(1, bonuses.length)];
+  if (crossing !== undefined && (!bonusSquare || progress % 2 === 0)) {
+    const square = cellName(crossing);
+    return {
+      topic: 'wordCross',
+      mood: 'curious',
+      message: t`Can one letter at ${square} make words both across and down?`,
+    };
+  }
+  if (bonusSquare) {
+    const [cell, bonus] = bonusSquare;
+    const square = cellName(cell);
+    return {
+      topic: 'wordBonus',
+      mood: 'curious',
+      message:
+        bonus === 'TW' || bonus === 'DW'
+          ? t`The bonus at ${square} multiplies the whole word. What fits there?`
+          : t`Can you put a valuable letter on the bonus at ${square}?`,
+    };
+  }
+  return {
+    topic: 'wordCross',
+    mood: 'curious',
+    message: t`Try laying a word beside another. Each crossing word also scores.`,
+  };
+}
+
+export function wordTilesCoachTip(
+  position: string,
+  viewer: GameSide
+): GameCoachTip | null {
+  const game = decodePosition(position);
+  if (!game || game.ended || game.turn !== seatOf(viewer, game.seats))
+    return null;
+  if (game.scoreless >= RULESET.scorelessTurnLimit - 2)
+    return {
+      topic: 'wordStall',
+      mood: 'concerned',
+      urgent: true,
+      message:
+        game.scoreless === RULESET.scorelessTurnLimit - 1
+          ? t`One more scoreless turn ends the game. Check your leftover tiles.`
+          : t`Two more scoreless turns end the game. Can you score with a short word?`,
+    };
+  if (game.board === EMPTY_BOARD)
+    return {
+      topic: 'wordStart',
+      mood: 'pleased',
+      message: t`Cover the center to double your first word. Save a vowel if you can.`,
+    };
+  if (game.bag < RULESET.exchangeMinimumBag)
+    return {
+      topic: 'wordBag',
+      mood: 'thinking',
+      message:
+        game.bag === 0
+          ? t`The bag is empty. Tiles left on your rack can cost you points.`
+          : t`Too few tiles to exchange. Which awkward letters can you use now?`,
+    };
+  return placementTip(game.board, game.scoreless);
+}

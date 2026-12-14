@@ -6,6 +6,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
@@ -232,6 +233,15 @@ function SharedControls(props: { children: JSX.Element }): JSX.Element {
   );
 }
 
+function ReplayParticipants(props: { children: JSX.Element }): JSX.Element {
+  const players = createScreenSlot(() => props.children);
+  return (
+    <Show when={players.present()}>
+      <SharedControls>{players.content()}</SharedControls>
+    </Show>
+  );
+}
+
 export function Replay(props: ReplayProps): JSX.Element {
   useReplayHost();
   return (
@@ -275,7 +285,7 @@ export function Replay(props: ReplayProps): JSX.Element {
         {(information) => (
           <GameBoardStage
             information={information}
-            players={<SharedControls>{props.players}</SharedControls>}
+            players={<ReplayParticipants>{props.players}</ReplayParticipants>}
           >
             <SharedControls>{props.board}</SharedControls>
           </GameBoardStage>

@@ -1,5 +1,6 @@
 // @io-wall-ok environment network process
 import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
 import { generateCoach } from '@pkgs/tts-elevenlabs-server-ts/generate-coach';
 
@@ -8,6 +9,12 @@ function required(name: string): string {
   if (!value) throw new Error(`Missing ${name}`);
   return value;
 }
+
+const stopAt = process.argv
+  .find((arg) => arg.startsWith('--stop-at='))
+  ?.slice('--stop-at='.length);
+const stopAtMs = stopAt === undefined ? Infinity : Number(stopAt) * 1000;
+if (Number.isNaN(stopAtMs)) throw new Error(`Invalid --stop-at=${stopAt}`);
 
 const store = createS3ObjectStore({
   bucket: required('SHARED_DATA_BUCKET'),
@@ -21,8 +28,13 @@ const store = createS3ObjectStore({
 const result = await generateCoach(
   store,
   () => required('ELEVEN_LABS_API_KEY'),
-  fetch
+  fetch,
+  () => wallClock.now() >= stopAtMs
 );
 process.stdout.write(
   `Coach audio: generated ${result.generated} of ${result.total} lines.\n`
 );
+if (result.deferred > 0)
+  process.stdout.write(
+    `::warning::Coach audio: ${result.deferred} lines are left for the next release.\n`
+  );

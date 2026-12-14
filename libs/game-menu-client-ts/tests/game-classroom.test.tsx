@@ -14,9 +14,13 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { PracticeSession } from '@pkgs/ui-evidence-client-ts/testing/game';
+import {
+  type CoachQuery,
+  CoachVoiceProvider,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { createSignal } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 function createBoard(props: {
   readonly position: string;
@@ -91,19 +95,44 @@ function mountSharedClassroom(options: {
     finish: options.onFinish ?? (() => undefined),
     saveFailed: options.saveFailed,
   };
-  return renderWithI18n(() => (
+  const requests: CoachQuery[] = [];
+  const [speaking, setSpeaking] = createSignal(false);
+  const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext viewport={{ width: 1280, height: 900 }}>
-        <ClassroomView
-          title="Chess"
-          lesson={LESSON}
-          room={room}
-          cues={options.cues}
-          onCue={options.onCue}
-        />
+        <CoachVoiceProvider
+          createDialogue={() => (query) => {
+            requests.push(query);
+            return { text: query.concept };
+          }}
+          value={(line) => {
+            createEffect(line, (speech) => {
+              setSpeaking(speech.enabled);
+            });
+            return { isLoading: () => false, isSpeaking: speaking };
+          }}
+        >
+          <ClassroomView
+            title="Chess"
+            lesson={LESSON}
+            room={room}
+            cues={options.cues}
+            onCue={options.onCue}
+          />
+        </CoachVoiceProvider>
       </TaskContext>
     </ClockProvider>
   ));
+  const advance = (ms: number) => {
+    flush();
+    clock.advance(ms);
+    flush();
+  };
+  return Object.assign(view, {
+    requests,
+    advance,
+    finish: () => setSpeaking(false),
+  });
 }
 
 function expectSpectatorSyllabus(
@@ -120,6 +149,57 @@ function expectSpectatorSyllabus(
     'Completed'
   );
 }
+
+test('coaching follows the learner, stays with the visible result and never replays for a spectator', async () => {
+  const session = openSharedLesson();
+  const { host, guest } = session;
+  try {
+    await Promise.resolve();
+    host.getByTestId('practice-lesson-2').click();
+    host.advance(600);
+    guest.advance(600);
+    expect(host.requests).toEqual([
+      { concept: 'lessonStarted', challenge: true },
+    ]);
+    host.finish();
+    host.getByTestId('mock-move-bad').click();
+    host.advance(600);
+    expect(host.requests.at(-1)).toEqual({
+      concept: 'lessonAttempt',
+      firstMiss: true,
+    });
+    host.finish();
+    host.getByTestId('practice-hint').click();
+    host.advance(600);
+    expect(host.requests.at(-1)).toEqual({ concept: 'lessonHint' });
+    host.getByTestId('mock-move-good').click();
+    host.advance(600);
+    expect(host.getByRole('dialog').textContent).toContain('lessonHint');
+    host.finish();
+    host.advance(600);
+    expect(host.requests.at(-1)).toEqual({
+      concept: 'lessonCompleted',
+      retried: true,
+      usedHint: true,
+      courseComplete: false,
+    });
+    expect(host.getByRole('dialog').textContent).toContain('lessonCompleted');
+    host.getByTestId('game-result-close').click();
+    host.advance(600);
+    expect(host.getByTestId('practice-prompt').textContent).toContain(
+      'lessonCompleted'
+    );
+    host.finish();
+    host.getByTestId('game-show-result').click();
+    host.advance(1000);
+    guest.advance(1000);
+    expect(host.requests).toHaveLength(4);
+    expect(guest.requests).toHaveLength(0);
+  } finally {
+    host.unmount();
+    guest.unmount();
+  }
+});
 
 function openSharedLesson() {
   const [board, setBoard] = createSignal<LessonAttempt | null>(null);

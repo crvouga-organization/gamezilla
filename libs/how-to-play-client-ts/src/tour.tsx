@@ -1,6 +1,7 @@
 import type { LessonAttempt } from '@libs/spaces-shared-ts/games';
 import {
   type CoachMood,
+  type CoachPrompt,
   type CoachSpeaker,
   Guidance,
 } from '@pkgs/game-coach-client-ts/guidance';
@@ -192,6 +193,7 @@ type LessonGuidance = {
   readonly lesson: Pick<PracticeProps, 'attempt' | 'step' | 'speaker' | 'room'>;
 } & {
   position: string | undefined;
+  prompt: CoachPrompt | undefined;
   complete: boolean;
   courseComplete: boolean;
 };
@@ -246,6 +248,7 @@ function LessonCoach(props: LessonGuidance): JSX.Element {
   return (
     <Guidance
       purpose="lesson"
+      prompt={props.prompt}
       message={message()}
       contextKey={`${props.lesson.attempt.run}-${props.lesson.attempt.moves.length}-${props.lesson.attempt.retries}-${props.lesson.attempt.hint ? 1 : 0}`}
       speaker={props.lesson.speaker}
@@ -326,7 +329,7 @@ function PracticeBoardSlot(
 function usePracticeAudio(
   props: PracticeProps,
   state: ReturnType<typeof usePractice>
-): void {
+) {
   const snapshot = createMemo(() => ({
     run: props.attempt.run,
     position: state.played()?.position,
@@ -335,11 +338,12 @@ function usePracticeAudio(
     lastAction: props.attempt.moves.at(-1) ?? null,
     retries: props.attempt.retries,
     hint: props.attempt.hint,
+    challenge: !!props.step.challenge,
     complete: state.complete(),
     courseComplete: state.courseComplete(),
     watching: props.room.watching(),
   }));
-  useLessonCues({
+  return useLessonCues({
     snapshot,
     cues: () => props.cues,
     onCue: () => props.onCue,
@@ -354,6 +358,7 @@ function PracticeCompletionModal(
     >;
   } & {
     readonly visible: boolean;
+    readonly prompt: CoachPrompt | undefined;
     readonly courseComplete: boolean;
     readonly dialog: LessonResult;
   }
@@ -362,6 +367,7 @@ function PracticeCompletionModal(
     <Show when={props.visible}>
       <LessonCompleteDialog
         state={props.dialog}
+        prompt={props.prompt}
         title={props.lesson.title}
         step={props.lesson.step}
         index={props.lesson.index}
@@ -384,6 +390,7 @@ function PracticeBody(props: {
   readonly practice: PracticeProps;
   readonly state: ReturnType<typeof usePractice>;
   readonly resultAvailable: boolean;
+  readonly prompt: CoachPrompt | undefined;
   readonly dialog: LessonResult;
 }): JSX.Element {
   return (
@@ -392,6 +399,7 @@ function PracticeBody(props: {
       objective={
         <LessonCoach
           lesson={props.practice}
+          prompt={props.dialog.open() ? undefined : props.prompt}
           position={props.state.played()?.position}
           complete={props.state.complete()}
           courseComplete={props.state.courseComplete()}
@@ -432,7 +440,7 @@ function PracticeBody(props: {
 function Practice(props: PracticeProps): JSX.Element {
   const state = usePractice(props);
   const { state: dialog, available } = useLessonResult(state.complete);
-  usePracticeAudio(props, state);
+  const prompt = usePracticeAudio(props, state);
   return (
     <GameActivity
       activity="lesson"
@@ -450,11 +458,17 @@ function Practice(props: PracticeProps): JSX.Element {
         practice={props}
         state={state}
         resultAvailable={available()}
+        prompt={prompt()}
         dialog={dialog}
       />
       <PracticeCompletionModal
         lesson={props}
         visible={available()}
+        prompt={
+          dialog.open() && prompt()?.query.concept === 'lessonCompleted'
+            ? prompt()
+            : undefined
+        }
         courseComplete={state.courseComplete()}
         dialog={dialog}
       />

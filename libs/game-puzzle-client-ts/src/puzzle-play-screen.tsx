@@ -18,6 +18,7 @@ import {
 } from 'solid-js';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
+import { usePuzzlePrompt } from './puzzle-prompt';
 import {
   observePuzzleBoard,
   PuzzleReadinessProbe,
@@ -189,6 +190,7 @@ function PuzzlePlayerChrome(props: {
   const result = usePuzzleResult(p);
   const share = usePuzzleShare(() => (p.isSpectator() ? null : p.puzzleId()));
   const correct = useCorrectSoFar(p);
+  const prompt = usePuzzlePrompt(p);
   const solverSide = useSolverSide(p);
   const themes = puzzleGame.client.themes;
   return (
@@ -197,7 +199,7 @@ function PuzzlePlayerChrome(props: {
       statusKind={p.statusKind()}
       solverSide={solverSide()}
       correct={correct()}
-      coach={coachOf(p)}
+      coach={{ ...coachOf(p), prompt: prompt() }}
       elapsedMs={p.clockElapsedMs()}
       spectator={p.isSpectator()}
       allowanceLabel={allowance.label()}
