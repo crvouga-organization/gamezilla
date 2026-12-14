@@ -1,5 +1,5 @@
 import { tagOf } from './roles';
-import { isInert, isRendered } from './visibility';
+import { isInert, isRendered, withStableStyles } from './visibility';
 
 export function parseTabIndex(raw: string | null): number | null {
   if (raw === null) return null;
@@ -111,7 +111,9 @@ export function treeOrder(root: Element): Element[] {
 }
 
 export function sequentialFocusOrder(root: Element): Element[] {
-  const focusable = treeOrder(root).filter(isSequentiallyFocusable);
+  const focusable = withStableStyles(() =>
+    treeOrder(root).filter(isSequentiallyFocusable)
+  );
   const positive = focusable
     .filter((element) => (tabIndexOf(element) ?? 0) > 0)
     .map((element, index) => ({ element, index }))

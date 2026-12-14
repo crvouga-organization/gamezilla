@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import {
   isFocusable,
   nextInFocusOrder,
@@ -10,6 +10,27 @@ import { byId, page } from './dom';
 function ids(elements: readonly Element[]): string[] {
   return elements.map((element) => element.id);
 }
+
+test('a focus walk reads shared styles once and the next walk sees changes', () => {
+  const document = page(
+    '<section id="group"><button id="a"></button><button id="b"></button></section>'
+  );
+  const view = document.defaultView;
+  if (view === null) throw new Error('the page has no window');
+  const group = byId(document, 'group');
+  const computed = spyOn(view, 'getComputedStyle');
+  const groupReads = () =>
+    computed.mock.calls.filter(([node]) => node === group).length;
+  try {
+    expect(ids(sequentialFocusOrder(document.body))).toEqual(['a', 'b']);
+    expect(groupReads()).toBe(1);
+    group.setAttribute('style', 'visibility:hidden');
+    expect(sequentialFocusOrder(document.body)).toEqual([]);
+    expect(groupReads()).toBe(2);
+  } finally {
+    computed.mockRestore();
+  }
+});
 
 describe('sequential focus order', () => {
   test('positive tabindex first, ascending, ties in tree order; then tree order', () => {
