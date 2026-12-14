@@ -118,7 +118,7 @@ export function ContentPackItemRow(
       }
       secondaryAction={<PackRowMenu pack={props} />}
       disabled={props.disabled}
-      run={props.open === null ? undefined : () => props.onOpen()}
+      whenAvailable={props.open === null ? undefined : () => props.onOpen()}
       dataSet={{ testid: `content-pack-item-${props.id}` }}
     />
   );

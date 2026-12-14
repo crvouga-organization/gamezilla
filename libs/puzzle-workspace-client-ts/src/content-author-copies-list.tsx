@@ -106,7 +106,7 @@ export function ContentAuthorCopiesListView(props: {
               selected={copy.id === props.currentId}
               value={copy.id === props.currentId ? undefined : t`Use copy`}
               disabled={props.disabled && copy.id !== props.currentId}
-              run={
+              whenAvailable={
                 copy.id === props.currentId
                   ? undefined
                   : () => props.onSelect(copy.id)

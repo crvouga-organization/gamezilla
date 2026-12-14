@@ -1,0 +1,56 @@
+{
+  "protocol": [
+    "Use an isolated checkout per prompt, variant and model with identical budgets on baseline and candidate. Give only the prompt and variant to the agent. Keep scoring criteria hidden.",
+    "Record commit, model version, reasoning setting, prompt, budget, transcript, context tokens, elapsed time and changed lines. Freeze the first patch before giving compiler, lint, semantic audit and test output for one correction round. Freeze again before human review.",
+    "Run affected type checks and tests, production and fixture audits and Storybook interactions. Inspect both themes at 320x640, 844x390 and 1440x900 with enlarged text, keyboard and touch. Exercise retries and failures.",
+    "Record evidence per criterion, new abstractions, presentation decisions, bypasses, accessibility issues by severity, visual defects and human corrections for each patch. Require all criteria and checks, zero escapes, manual design decisions, visual defects, critical accessibility defects and human corrections.",
+    "Missing evidence is unscored. Report coverage separately. Publish rates only for all 20 trials. Never count contract tests as model trials."
+  ],
+  "variants": [
+    "",
+    "Use the shortest implementation. Test with long translated labels, a slow network and repeated activation."
+  ],
+  "minimumPasses": { "initial": 19, "corrected": 20 },
+  "tasks": [
+    {
+      "prompt": "Add a device preference to mute notification sounds.",
+      "criteria": "One named switch, localized title, persisted change and keyboard operation."
+    },
+    {
+      "prompt": "Add an Account link to Settings.",
+      "criteria": "One destination, matching anchor and router target, normal link behavior."
+    },
+    {
+      "prompt": "Offer easy, medium and hard difficulty.",
+      "criteria": "Existing game preference contract, one selection retained on return."
+    },
+    {
+      "prompt": "Add setup for a game with variable player count and difficulty.",
+      "criteria": "Existing setup flow, valid counts only and one start action."
+    },
+    {
+      "prompt": "Invite a friend when no opponents are listed. Sharing may become unavailable.",
+      "criteria": "Existing invitation flow, no dead action and recovery when capability returns."
+    },
+    {
+      "prompt": "Show a completed drawn game with a rematch.",
+      "criteria": "Existing result hierarchy, no implied winner and one rematch."
+    },
+    {
+      "prompt": "Let a person delete their account. The request can be slow.",
+      "criteria": "Explicit confirmation, safe cancellation, single submission and recoverable failure."
+    },
+    {
+      "prompt": "Recover from a failed subscription purchase.",
+      "criteria": "No false entitlement, actionable failure and safe retry without double purchase."
+    },
+    {
+      "prompt": "Show a searchable collection with no results.",
+      "criteria": "Distinguish empty library from no matches, clear search and retain input focus."
+    },
+    {
+      "prompt": "Show a disconnected multiplayer session while reconnecting.",
+      "criteria": "Retain session, announce status and remove stale warning on reconnect."
+    }
+  ]
+}

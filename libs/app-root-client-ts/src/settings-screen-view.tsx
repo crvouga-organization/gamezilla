@@ -6,14 +6,12 @@ import {
   Collection,
   Entry,
   EntryOperation,
+  PreferenceToggle,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import {
-  CurrentValue,
-  Setting,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { CurrentValue } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
@@ -51,7 +49,7 @@ function AccountSection(props: {
         description={t`Sign-in, devices and privacy`}
         topic="account"
         href="/more/account"
-        run={() => props.settings.onNavigate('/more/account')}
+        navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
       <Entry
@@ -61,7 +59,7 @@ function AccountSection(props: {
         topic="billing"
         href="/more/billing"
         disabled={!props.settings.canViewBilling}
-        run={() => props.settings.onNavigate('/more/billing')}
+        navigate={props.settings.onNavigate}
         dataSet={{
           testid: Handles.settingsBilling,
           'billing-available': String(props.settings.canViewBilling),
@@ -92,7 +90,7 @@ function PreferencesSection(props: {
             valueKind="progress"
             value={t`${progress().saved} of ${progress().total}`}
             disabled={progress().busy}
-            run={() => props.settings.repairCoach?.()}
+            whenAvailable={props.settings.repairCoach}
           />
         )}
       </Show>
@@ -151,12 +149,11 @@ function ConnectionSection(props: {
         }
         topic="connectivity"
         href="/more/troubleshooting"
-        run={() => props.settings.onNavigate('/more/troubleshooting')}
+        navigate={props.settings.onNavigate}
         dataSet={{ testid: Handles.settingsConnection }}
       />
       <SavedGames offlinePlay={props.settings.offlinePlay} />
-      <Entry
-        behavior="read"
+      <PreferenceToggle
         title={t`Work offline`}
         description={
           props.settings.offline
@@ -164,14 +161,9 @@ function ConnectionSection(props: {
             : t`Pause sync and multiplayer on this device`
         }
         topic={props.settings.offline ? 'disconnected' : 'connected'}
-        control={
-          <Setting
-            value={props.settings.offline}
-            change={props.settings.onOfflineChange}
-            accessibleName={t`Work offline`}
-            dataSet={{ testid: Handles.settingsWorkOfflineSwitch }}
-          />
-        }
+        value={props.settings.offline}
+        change={props.settings.onOfflineChange}
+        switchDataSet={{ testid: Handles.settingsWorkOfflineSwitch }}
         dataSet={{ testid: Handles.settingsWorkOffline }}
       />
     </Collection>
@@ -213,7 +205,7 @@ function HelpSection(props: {
         value={props.settings.version}
         topic="about"
         href="/more/about"
-        run={() => props.settings.onNavigate('/more/about')}
+        navigate={props.settings.onNavigate}
         dataSet={{ testid: Handles.settingsAbout }}
       />
     </Collection>
