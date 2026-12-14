@@ -1,7 +1,7 @@
 import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { AvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
 import {
-  loadAllAvatarStyles,
+  DEFAULT_STYLE_KEY,
   loadAvatarStyle,
   loadedAvatarStyle,
   styleKeyOrDefault,
@@ -34,6 +34,7 @@ function awaitArtwork(asset: Promise<unknown>, styleKey?: string) {
 }
 
 const unavailable = createBoundedCache<string, true>(64);
+const portraitImages = createBoundedCache<string, string>(128);
 
 export function avatarStyle(key: string): AvatarStyle | undefined {
   const style = loadedAvatarStyle(key);
@@ -59,11 +60,18 @@ export function renderAvatarSvg(
   if (renderer === undefined) {
     awaitArtwork(AVATAR_RENDERER.load());
   }
-  return style === undefined || renderer === undefined
-    ? undefined
-    : renderer.profileAvatarSvg(style, config, size);
+  if (style === undefined || renderer === undefined) return undefined;
+  const key = JSON.stringify([size, config.style, config.seed, config.options]);
+  const cached = portraitImages.get(key);
+  if (cached !== undefined) return cached;
+  const svg = renderer.profileAvatarSvg(style, config, size);
+  portraitImages.set(key, svg);
+  return svg;
 }
 
 export async function prefetchAvatarStyles(): Promise<void> {
-  await Promise.all([loadAllAvatarStyles(), AVATAR_RENDERER.load()]);
+  await Promise.all([
+    loadAvatarStyle(DEFAULT_STYLE_KEY),
+    AVATAR_RENDERER.load(),
+  ]);
 }

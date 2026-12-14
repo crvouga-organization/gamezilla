@@ -110,3 +110,26 @@ test('stages the boot entries after the entry, and leaves a later load grouped b
     })
   ).toEqual([['art.js', 'rules.js'], ['games.js']]);
 });
+
+test('deferred styles travel once with their first script and stay out of opening', () => {
+  const styles = { importedCss: new Set(['games.css']) };
+  const build = {
+    ...bundle,
+    'board.js': chunk('board.js', { viteMetadata: styles }),
+    'games.js': chunk('games.js', {
+      facadeModuleId: '/repo/runtime/games.ts',
+      isDynamicEntry: true,
+      imports: ['board.js', 'vendor.js'],
+      viteMetadata: styles,
+    }),
+  };
+  const after = dynamicEntryStages({ bundle: build, entry: '/src/main.tsx' });
+  expect(after).not.toContain('games.css');
+  expect(
+    deferredEntryStages({
+      bundle: build,
+      entries: ['/runtime/games.ts'],
+      after,
+    })
+  ).toEqual([['board.js', 'games.css', 'games.js']]);
+});

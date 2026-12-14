@@ -13,6 +13,7 @@ import { normalizePath } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  type Component,
   createEffect,
   createMemo,
   createSignal,
@@ -291,7 +292,13 @@ export function Supplementary(props: {
 
 const PREWARM_INITIAL_DELAY_MS = 120;
 const PREWARM_STEP_DELAY_MS = 60;
-function useIdleTabPrewarm<T>(args: {
+type Destination = {
+  readonly path: string;
+  readonly component?: Component & {
+    readonly preload?: () => Promise<unknown>;
+  };
+};
+function useIdleTabPrewarm<T extends Destination>(args: {
   readonly ready: Accessor<boolean>;
   readonly tabRoutes: readonly T[];
   readonly mountedTabs: Accessor<readonly T[]>;
@@ -306,13 +313,24 @@ function useIdleTabPrewarm<T>(args: {
       if (next === undefined) return undefined;
       const delay =
         mounted.length <= 1 ? PREWARM_INITIAL_DELAY_MS : PREWARM_STEP_DELAY_MS;
-      const handle = timers.setTimeout(() => args.onPrewarm(next), delay);
-      return () => timers.clearTimeout(handle);
+      let cancelled = false;
+      const mount = () => {
+        if (!cancelled) args.onPrewarm(next);
+      };
+      const handle = timers.setTimeout(() => {
+        const loading = next.component?.preload?.();
+        if (loading === undefined) mount();
+        else void loading.then(mount, () => undefined);
+      }, delay);
+      return () => {
+        cancelled = true;
+        timers.clearTimeout(handle);
+      };
     }
   );
 }
 
-function useMountedTabs<T>(args: {
+function useMountedTabs<T extends Destination>(args: {
   readonly tabRoutes: readonly T[];
   readonly activeTab: Accessor<T | undefined>;
   readonly prewarmReady: Accessor<boolean>;
@@ -339,7 +357,6 @@ function useMountedTabs<T>(args: {
   return mountedTabs;
 }
 
-type Destination = { readonly path: string };
 type Journey<T extends Destination> = {
   mounted: Accessor<readonly T[]>;
   active: Accessor<T | undefined>;
@@ -356,7 +373,7 @@ export function useDestinations<T extends Destination>(
   const mounted = useMountedTabs({
     tabRoutes: routes,
     activeTab: active,
-    prewarmReady: ready,
+    prewarmReady: () => active() !== undefined && ready(),
   });
   return { mounted, active };
 }

@@ -1,6 +1,10 @@
 // @io-wall-ok environment
 import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
+import {
+  CLIENT_BOOT_ENTRIES,
+  DEFERRED_PLAY_ENTRIES,
+} from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
@@ -38,7 +42,7 @@ const DEV_PORT = 8081;
 
 const mobileBootEntries = [
   '/product-client-ts/src/wall-capacitor.ts',
-  '/runtime-shared-ts/src/app-subs-boot.ts',
+  ...CLIENT_BOOT_ENTRIES,
 ];
 
 function productPlugins(
@@ -59,7 +63,7 @@ function productPlugins(
     openingChunks({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
-      bootEntries,
+      bootEntries: [...bootEntries, ...DEFERRED_PLAY_ENTRIES],
     }),
     sqliteWebAssets({
       repoRoot,
@@ -127,7 +131,7 @@ export default defineConfig(({ mode }) => {
   const plugins = productPlugins(
     analyze,
     designSystem,
-    mode === 'mobile' ? mobileBootEntries : []
+    mode === 'mobile' ? mobileBootEntries : CLIENT_BOOT_ENTRIES
   );
   if (mode !== 'mobile')
     plugins.push(offlinePlay(resolve(clientDir, 'public')));

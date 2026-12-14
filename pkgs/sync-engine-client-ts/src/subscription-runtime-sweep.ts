@@ -22,6 +22,7 @@ import { postQueryBatch } from './post-query-batch';
 import {
   ensureMissingEntitySnapshots,
   isScopeDrifted,
+  loadSweepBases,
   requestCacheKeys,
 } from './subscription-cache-keys';
 import {
@@ -109,9 +110,14 @@ export async function buildSweepRequests(
 ): Promise<QueryRequestItem[]> {
   ctx.ensureBusWatch();
   const requests: QueryRequestItem[] = [];
+  const bases =
+    active.length > 1
+      ? await loadSweepBases(ctx.db, active, ctx.queryRegistry)
+      : undefined;
   for (const entry of active) {
     const cache = await requestCacheKeys({
       db: ctx.db,
+      bases,
       entry,
       queryRegistry: ctx.queryRegistry,
       getMergeDeps: ctx.getMergeDeps,

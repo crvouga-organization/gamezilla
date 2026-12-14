@@ -1,6 +1,12 @@
 // @io-wall-ok environment
 import { resolve } from 'node:path';
 import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
+import {
+  CLIENT_BOOT_ENTRIES,
+  DEFERRED_PLAY_ENTRIES,
+  GAME_PLUGIN_ENTRIES,
+  GAME_PLUGIN_STAGE,
+} from '@libs/runtime-client-ts/game-chunks';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
@@ -45,10 +51,6 @@ const designSystem = designSystemViteSetup({
 });
 
 function devPlugins(): PluginOption[] {
-  const bootEntries = [
-    '/runtime-shared-ts/src/app-subs-boot.ts',
-    '/app-env-client-ts/src/create-local-sync-engine.ts',
-  ];
   return [
     compactDesignTokens(),
     splitIllustrations(),
@@ -59,14 +61,11 @@ function devPlugins(): PluginOption[] {
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot, scopes: DEFAULT_WORKSPACE_SCOPES }),
-    stageDynamicEntry('/src/main.tsx', bootEntries, {
-      'game-plugins': [
-        '/runtime-client-ts/src/game-plugins-bundle.ts',
-        '/games-client-ts/src/game-plugins.client.ts',
-      ],
+    stageDynamicEntry('/src/main.tsx', CLIENT_BOOT_ENTRIES, {
+      [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
     }),
     openingChunks({
-      bootEntries,
+      bootEntries: [...CLIENT_BOOT_ENTRIES, ...DEFERRED_PLAY_ENTRIES],
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
       openingGroups: [
