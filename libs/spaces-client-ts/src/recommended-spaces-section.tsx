@@ -141,10 +141,17 @@ export function RecommendedSpacesSection(props: {
     const r = region();
     return r.kind === 'ready' ? r.values.spaces : [];
   };
+  const isLoading = (): boolean => {
+    const current = region();
+    return (
+      current.kind === 'reading' ||
+      (current.kind === 'not_downloaded' && current.sync === 'downloading')
+    );
+  };
   return (
     <RecommendedSpacesView
       spaces={items()}
-      loading={region().kind === 'loading'}
+      loading={isLoading()}
       onJoinSpace={props.onJoinSpace}
     />
   );
