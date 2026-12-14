@@ -8,6 +8,21 @@ import {
 
 const SEED = 1;
 
+test.each([
+  [2445, 87, 'beforeCommit'],
+  [5068, 97, 'afterCommit'],
+  [5068, 107, 'beforeCommit'],
+] as const)(
+  'a crash while settling seed %i at boundary %i %s restarts the device',
+  async (seed, at, when) => {
+    const result = await runCrashPoint(seed, at, when);
+    expect(result.verdict?.crash?.boundary.index).toBe(at);
+    expect(result.verdict?.crash?.when).toBe(when);
+    expect(result.verdict?.agrees).toBe(true);
+    expect(result.violations).toEqual([]);
+  }
+);
+
 test('the script crosses every durable step of the client sync path', async () => {
   const steps = new Set((await recordDurableBoundaries(SEED)).map(durableStep));
   expect([...steps].sort()).toEqual([

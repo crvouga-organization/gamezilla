@@ -11,6 +11,7 @@ import {
   workLostOrDoubled,
 } from './durable-crash-verdict';
 import { exampleSystem } from './example-app-system';
+import { expectInSync } from './expect-in-sync';
 
 export const CRASH_MOMENTS: readonly CrashMoment[] = [
   'beforeCommit',
@@ -53,6 +54,7 @@ export async function recordDurableBoundaries(
   await using s = await exampleSystem.run({ seed, args: { clientCount: 0 } });
   await s.apply(trackDurableBoundaries, ALICE);
   await runDurableCrashScript(s);
+  await expectInSync(s);
   return s.read(durableBoundaries, ALICE);
 }
 

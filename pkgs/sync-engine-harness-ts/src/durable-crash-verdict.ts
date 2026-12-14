@@ -3,6 +3,7 @@ import { appendedTokens } from './append-note-mutation';
 import {
   clientAlive,
   type DurableWriteOutcome,
+  diedAtBoundary,
   durableCrashes,
   durableWriteOutcomes,
   type StoredWork,
@@ -11,6 +12,7 @@ import {
 import type { CrashMoment, DurableBoundary } from './durable-crash-points';
 import { ALICE, LEDGER, type ScriptEnd } from './durable-crash-script';
 import { expectInSync } from './expect-in-sync';
+import { HarnessProcessDied } from './harness-process-died';
 import { liveNote } from './reads';
 import { restart } from './regression-random-faults-actions';
 import type { SyncHarness } from './scenario-system';
@@ -36,10 +38,21 @@ function count(tokens: readonly string[], token: string): number {
   return tokens.filter((t) => t === token).length;
 }
 
+async function settleUntilCrash(s: Run<SyncHarness>) {
+  if (!(await s.read(clientAlive, ALICE))) return;
+  try {
+    await expectInSync(s);
+  } catch (error) {
+    if (!(error instanceof HarnessProcessDied)) throw error;
+    if (!(await s.read(diedAtBoundary, ALICE))) throw error;
+  }
+}
+
 export async function restartAndSettle(
   s: Run<SyncHarness>,
   end: ScriptEnd
 ): Promise<CrashVerdict> {
+  await settleUntilCrash(s);
   const crashed = !(await s.read(clientAlive, ALICE));
   const crash = (await s.read(durableCrashes)).find(
     (c) => c.clientId === ALICE
@@ -50,8 +63,8 @@ export async function restartAndSettle(
       preserveLocalDb: true,
       schemaEpoch: end.schemaEpoch,
     });
+    await expectInSync(s);
   }
-  await expectInSync(s);
   const server = await s.read(liveNote, 'server', LEDGER);
   const local = await s.read(liveNote, ALICE, LEDGER);
   const applied = appendedTokens(server?.body ?? '');
