@@ -1,6 +1,9 @@
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  type CoachPrompt,
+  Guidance,
+} from '@pkgs/game-coach-client-ts/guidance';
 import {
   GameActivity,
   Playfield,
@@ -56,6 +59,7 @@ export type AttemptFigure = {
 
 export type PuzzlePackStageScreenViewProps = {
   readonly status: ContentAttemptStatus;
+  readonly prompt?: CoachPrompt | undefined;
   /** Set when the person may not change this attempt. */
   readonly denial?: DenialView | undefined;
   /** The small screen shown: the board, or where the attempt stands. */
@@ -209,6 +213,7 @@ function AttemptFacts(props: {
 }
 
 function SolvedCard(props: {
+  readonly prompt: CoachPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
     'packComplete' | 'pack'
@@ -226,6 +231,7 @@ function SolvedCard(props: {
       feedback={
         <Guidance
           purpose="completion"
+          prompt={props.prompt}
           message={
             props.attempt.packComplete && props.attempt.pack
               ? t`You finished every puzzle in ${props.attempt.pack.title}.`
@@ -350,18 +356,92 @@ function PuzzleProgressActions(props: {
     </Show>
   );
 }
-function AttemptStageSession(props: {
+type AttemptCoachProps = {
+  readonly solved: boolean;
+  readonly description: string;
+  readonly prompt: CoachPrompt | undefined;
+};
+
+function usePackMessage(props: AttemptCoachProps) {
+  const { t } = useLingui();
+  return () => {
+    if (props.solved) return t`Puzzle solved! Review the board or keep going.`;
+    const query = props.prompt?.query;
+    switch (query?.['topic']) {
+      case 'path-cut':
+        return t`One path was cut. Which end still has room to go around?`;
+      case 'pair-connected':
+        return t`Pair connected. Check which ends have only one way out.`;
+      case 'crate-home':
+        return t`On target! Can you still get behind the other crates?`;
+      case 'push':
+        return t`Before pushing again, check where you can stand afterward.`;
+      case 'word-accepted':
+        return t`Word accepted. Look for a letter that can join another word.`;
+      default:
+        return (
+          props.description.trim() ||
+          t`Try a move. You can undo it or restart at any time.`
+        );
+    }
+  };
+}
+
+function AttemptCoach(props: AttemptCoachProps): JSX.Element {
+  const message = usePackMessage(props);
+  const mood = () => {
+    if (props.solved) return 'pleased';
+    if (props.prompt?.query['topic'] === 'path-cut') return 'concerned';
+    return props.prompt?.query.concept === 'puzzleProgress'
+      ? 'curious'
+      : 'calm';
+  };
+  return (
+    <Guidance
+      purpose="puzzle"
+      prompt={props.prompt}
+      subject={undefined}
+      waiting={false}
+      message={message()}
+      mood={mood()}
+    />
+  );
+}
+
+type StageSessionProps = {
   readonly attempt: PuzzlePackStageScreenViewProps;
   readonly resultDismissed: boolean;
   readonly onResultDismissedChange: (dismissed: boolean) => void;
-}): JSX.Element {
+};
+
+function useAttemptPrompts(props: StageSessionProps) {
   const solved = () => props.attempt.complete && !props.attempt.unopenable;
   const device = useSpaceSessionStatus();
+  const prompt = () =>
+    device?.readOnly || props.attempt.rulesChanged || props.attempt.unopenable
+      ? undefined
+      : props.attempt.prompt;
+  const showingResult = () => solved() && !props.resultDismissed;
+  const board = () => (showingResult() ? undefined : prompt());
+  const result = () =>
+    showingResult() && prompt()?.query.concept === 'puzzleSolved'
+      ? prompt()
+      : undefined;
+  return { solved, device, board, result };
+}
+
+function AttemptStageSession(props: StageSessionProps): JSX.Element {
+  const { solved, device, board, result } = useAttemptPrompts(props);
   return (
     <PlaySession
       task="puzzle"
-      solved={solved()}
-      description={props.attempt.attempt.description}
+      coach={
+        <AttemptCoach
+          solved={solved()}
+          description={props.attempt.attempt.description}
+          prompt={board()}
+        />
+      }
       history={<Show when={!device?.readOnly}>{props.attempt.support}</Show>}
       packComplete={props.attempt.packComplete === true}
       notices={<ChangeNotSaved attempt={props.attempt} />}
@@ -369,7 +449,7 @@ function AttemptStageSession(props: {
       onAcknowledge={props.onResultDismissedChange}
       outcome={
         <Show when={solved()}>
-          <SolvedCard attempt={props.attempt} />
+          <SolvedCard prompt={result()} attempt={props.attempt} />
         </Show>
       }
       next={
@@ -399,12 +479,7 @@ function AttemptStageSession(props: {
   );
 }
 
-function AttemptStage(
-  props: { readonly attempt: PuzzlePackStageScreenViewProps } & {
-    readonly resultDismissed: boolean;
-    readonly onResultDismissedChange: (dismissed: boolean) => void;
-  }
-): JSX.Element {
+function AttemptStage(props: StageSessionProps): JSX.Element {
   return (
     <GameActivity
       activity="puzzle"

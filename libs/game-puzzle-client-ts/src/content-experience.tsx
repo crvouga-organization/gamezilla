@@ -287,7 +287,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
                   />
                 }
               >
-                {(pack) => <RoomPuzzleStage pack={pack} />}
+                {(pack) => <RoomPuzzleStage pack={pack} gameId={game.id} />}
               </Show>
             </Show>
           </ContentConnectionStatus>

@@ -321,6 +321,11 @@
     }
   }
 }
+@container stage-coach (height >= 5rem) and (height < 7.75rem) {
+  .coach [data-component="SpeakingAvatar"]:not(:has([data-speech-heading])) {
+    --speech-lines: 3;
+  }
+}
 @container stage-coach (height < 4.25rem) {
   .coach [data-component="SpeakingAvatar"] {
     --speech-lines: 2;

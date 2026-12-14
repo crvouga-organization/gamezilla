@@ -2,6 +2,7 @@ import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
+import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type {
   BotDifficulty,
   GameSide,
@@ -31,6 +32,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** The moves view opened or closed, so the board can take step gestures. */
   readonly onReviewing?: ((reviewing: boolean) => void) | undefined;
   readonly title: JSX.Element;
+  readonly boardTip?: GameCoachTip | null | undefined;
+  readonly gameKey?: string | undefined;
   /** How the game is won, in one sentence. */
   readonly goal?: string | undefined;
   readonly ruleReminder?: string | undefined;

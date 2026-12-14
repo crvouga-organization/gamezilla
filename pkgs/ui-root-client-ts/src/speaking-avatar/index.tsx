@@ -1,4 +1,3 @@
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -10,14 +9,15 @@ import {
   createSignal,
   For,
   omit,
-  onSettled,
   Show,
   untrack,
 } from 'solid-js';
 import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
 import {
+  type CoachPrompt,
   type SpeakingAvatarSpeaker,
   type SpeakingAvatarSpeech,
+  useAvatarVoice,
   useCoachMuted,
   useCoachVoice,
 } from '../coach-voice';
@@ -29,6 +29,8 @@ import { SoundIndicator } from '../sound-indicator/index';
 import { SpeechBubble } from '../speech-bubble/index';
 import { Switch } from '../switch/index';
 import { P } from '../text/index';
+import { useOptionalReducedMotion } from '../theme-context/index';
+import { articulateLine, reactToLine } from './coach-motion';
 
 export { useCoachMuted } from '../coach-voice';
 
@@ -55,55 +57,63 @@ type CoachFaceProps = {
   readonly size: number;
   readonly mood: CoachMood;
   readonly speaking: boolean;
-  /** Each new value is a small nod: the coach has something new to say. */
+  readonly caption: string | null;
+  readonly durationMs: number | null;
   readonly saying: string;
   readonly hushed: boolean;
 };
-
-const BLINK_EVERY_MS = 5200;
-
-function createBlink(): () => number {
-  const timers = useOptionalTimers();
-  const [blinks, setBlinks] = createSignal(0);
-  onSettled(() => {
-    if (timers === undefined) return undefined;
-    const blink = timers.setInterval(
-      () => setBlinks((count) => count + 1),
-      BLINK_EVERY_MS
-    );
-    return () => timers.clearInterval(blink);
-  });
-  return blinks;
-}
-
-function createNods(props: CoachFaceProps): () => number {
-  const [nods, setNods] = createSignal(0);
-  createEffect(
-    () => ({ words: props.saying, hushed: props.hushed }),
-    ({ words, hushed }, before) => {
-      if (before?.words && words && words !== before.words && !hushed)
-        setNods((count) => count + 1);
-    }
-  );
-  return nods;
-}
 
 function turn(count: number): 'first' | 'even' | 'odd' {
   if (count === 0) return 'first';
   return count % 2 === 0 ? 'even' : 'odd';
 }
 
+function useCoachMotion(props: CoachFaceProps) {
+  const [nods, setNods] = createSignal(0);
+  const reduced = useOptionalReducedMotion();
+  const [face, setFace] = createSignal<HTMLElement>();
+  const [mouth, setMouth] = createSignal<HTMLElement>();
+  createEffect(
+    () => ({
+      element: face(),
+      words: props.saying,
+      mood: props.mood,
+      hushed: props.hushed,
+      reduced: reduced?.(),
+    }),
+    ({ element, words, hushed, reduced, mood }, before) => {
+      if (!element || !words || hushed || words === before?.words)
+        return undefined;
+      if (before?.words) setNods((count) => count + 1);
+      return reduced ? undefined : reactToLine(element, mood);
+    }
+  );
+  createEffect(
+    () => ({
+      element: reduced?.() ? undefined : mouth(),
+      line: props.caption,
+      length: props.durationMs,
+    }),
+    ({ element, line, length }) => {
+      if (!element || !line) return undefined;
+      return articulateLine(element, line, length);
+    }
+  );
+  return { nods, reduced, setFace, setMouth };
+}
+
 function CoachFace(props: CoachFaceProps): JSX.Element {
-  const blinks = createBlink();
-  const nods = createNods(props);
+  const { nods, reduced, setFace, setMouth } = useCoachMotion(props);
   return (
     <span
+      ref={setFace}
       class={styles['face']}
       style={{ '--coach-art': `url("${robotImage}")` }}
       data-mood={props.mood}
       data-speaking={String(props.speaking)}
       data-nod={turn(nods())}
-      data-blink={turn(blinks())}
+      data-motion={reduced?.() ? 'reduced' : 'full'}
+      data-hushed={String(props.hushed)}
       data-component="CoachFace"
     >
       <AutomationArt size={iconPixels(props.size)} />
@@ -119,7 +129,13 @@ function CoachFace(props: CoachFaceProps): JSX.Element {
           </span>
         )}
       </For>
-      <span class={styles['mouth']} aria-hidden="true" />
+      <span
+        ref={setMouth}
+        class={styles['mouth']}
+        data-coach-mouth
+        aria-hidden="true"
+      />
+      <span class={styles['sparks']} aria-hidden="true" />
     </span>
   );
 }
@@ -132,6 +148,8 @@ export type SpeakingAvatarProps = Omit<
   'children' | 'class' | 'style'
 > & {
   message: string;
+  /** A dialogue event owned by this portrait. */
+  prompt?: CoachPrompt | undefined;
   /** Identifies the displayed position independently of its text. */
   contextKey?: string | undefined;
   /** Rendered above the bubble text (see `SpeechBubble`). */
@@ -206,6 +224,7 @@ function speakingAvatarRest(props: SpeakingAvatarProps) {
   return omit(
     props,
     'message',
+    'prompt',
     'contextKey',
     'header',
     'bubbleResolving',
@@ -279,6 +298,40 @@ function CoachSettings(props: {
   );
 }
 
+function useAvatarSpeech(props: SpeakingAvatarProps) {
+  const ambient = useCoachVoice();
+  const voice = useAvatarVoice(() =>
+    props.speak === false ? undefined : props.prompt
+  );
+  const preview = createMemo(() => ({
+    text: props.message,
+    contextKey: props.contextKey,
+    enabled: false,
+  }));
+  const speech = untrack(() =>
+    props.speak === false
+      ? SILENT
+      : ambient
+        ? voice
+        : (props.speaker?.(preview) ?? SILENT)
+  );
+  const caption = () =>
+    speech.isSpeaking() ? (ambient ? voice.caption() : props.message) : null;
+  const expression = createMemo<
+    Pick<CoachFaceProps, 'caption' | 'mood' | 'saying' | 'hushed'>
+  >((previous) => {
+    const line = caption();
+    if (line && line === previous?.caption) return previous;
+    return {
+      caption: line,
+      mood: props.bubbleResolving ? 'thinking' : (props.mood ?? 'calm'),
+      saying: props.message,
+      hushed: props.hushed === true,
+    };
+  });
+  return { speech, caption, expression };
+}
+
 /**
  * `SpeakingAvatar` -- the coach's portrait, paired with the speech bubble that
  * holds what it is saying, in sync with TTS playback. Messages arrive as plain,
@@ -297,19 +350,9 @@ function CoachSettings(props: {
 export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const rest = speakingAvatarRest(props);
   const { t } = useLingui();
-  const ambient = useCoachVoice();
   const [muted, setMuted] = useCoachMuted();
   const [settings, setSettings] = createSignal(false);
-  const preview = createMemo(() => ({
-    text: props.message,
-    contextKey: props.contextKey,
-    enabled: false,
-  }));
-  const speech = untrack(() =>
-    props.speak === false
-      ? SILENT
-      : (ambient?.speech ?? props.speaker?.(preview) ?? SILENT)
-  );
+  const { speech, caption, expression } = useAvatarSpeech(props);
   return (
     <div
       class="box flex-row items-center px-1 py-2 gap-1 min-w-0"
@@ -322,12 +365,12 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
       <SpeakingAvatarColumn
         hasSpeech={speech !== SILENT}
         size={props.avatarSize ?? DEFAULT_AVATAR_SIZE}
-        mood={
-          props.bubbleResolving === true ? 'thinking' : (props.mood ?? 'calm')
-        }
+        mood={expression().mood}
         speaking={speech.isSpeaking()}
-        saying={props.message}
-        hushed={props.hushed === true}
+        caption={caption()}
+        durationMs={speech.durationMs?.() ?? null}
+        saying={expression().saying}
+        hushed={expression().hushed}
         indicator={resolveIndicatorState(muted(), speech.isSpeaking())}
         label={t`Coach settings`}
         onPress={() => setSettings(true)}
@@ -341,6 +384,7 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
       />
       <SpeechBubble
         text={props.message}
+        caption={caption()}
         loading={speech.isLoading() || props.bubbleResolving === true}
         header={props.header}
         numberOfLines={props.numberOfLines}

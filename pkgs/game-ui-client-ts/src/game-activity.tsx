@@ -403,8 +403,7 @@ type Round =
   | { task: 'preparation' | 'practice' }
   | {
       task: 'puzzle';
-      solved: boolean;
-      description: string | null | undefined;
+      coach: JSX.Element;
       outcome: JSX.Element;
       next: JSX.Element;
       progress: JSX.Element;
@@ -463,31 +462,6 @@ function historyContent(request: Session, label: string): JSX.Element {
   );
 }
 
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-
-function SessionCoach(props: { session: Round }): JSX.Element {
-  const { t } = useLingui();
-  const guidance = () => {
-    const round = props.session;
-    if (round.task !== 'puzzle')
-      return 'coach' in round ? round.coach : undefined;
-    return (
-      <SpeakingAvatar
-        message={
-          round.solved
-            ? t`Puzzle solved! Review the board or keep going.`
-            : round.description?.trim()
-              ? round.description
-              : t`Try a move. You can undo it or restart at any time.`
-        }
-        mood={round.solved ? 'pleased' : 'calm'}
-        numberOfLines={3}
-        fixedHeight
-      />
-    );
-  };
-  return <>{guidance()}</>;
-}
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
 export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
@@ -500,7 +474,7 @@ export function PlaySession(props: Session): JSX.Element {
       notices={props.notices}
       history={historyContent(props, t`Go to move`)}
       allMoves={moveAccess(props)}
-      coach={<SessionCoach session={props} />}
+      coach={'coach' in props ? props.coach : undefined}
       primaryAction={'next' in props ? props.next : undefined}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}

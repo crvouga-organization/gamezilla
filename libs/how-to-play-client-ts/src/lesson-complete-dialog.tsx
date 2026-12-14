@@ -1,4 +1,7 @@
-import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  type CoachPrompt,
+  Guidance,
+} from '@pkgs/game-coach-client-ts/guidance';
 import {
   Achievement,
   type LessonResult,
@@ -110,6 +113,7 @@ function LessonCompleteActions(props: {
 
 type LessonCompleteProps = {
   readonly state: LessonResult;
+  readonly prompt: CoachPrompt | undefined;
   readonly title: string;
   readonly step: LessonStep;
   readonly index: number;
@@ -139,7 +143,11 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
       progress={progress()}
       testId="practice-complete-dialog"
       feedback={
-        <Guidance purpose="completion" message={props.step.success()} />
+        <Guidance
+          purpose="completion"
+          prompt={props.prompt}
+          message={props.step.success()}
+        />
       }
       alerts={
         <LessonCompleteAlerts

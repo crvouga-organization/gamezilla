@@ -1,24 +1,52 @@
 import { t } from '@lingui/core/macro';
-import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  type CoachPrompt,
+  Guidance,
+} from '@pkgs/game-coach-client-ts/guidance';
+import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';
 
+type PlaySession = Pick<
+  FramePlaceProps,
+  | 'status'
+  | 'gameKey'
+  | 'boardTip'
+  | 'phase'
+  | 'record'
+  | 'ruleReminder'
+  | 'goal'
+  | 'mode'
+  | 'viewerSide'
+  | 'coach'
+>;
+function boardPrompt(session: PlaySession): CoachPrompt | undefined {
+  const { gameKey, boardTip, phase, record } = session;
+  if (phase !== 'active' || !gameKey) return undefined;
+  const ply = record?.moves.length ?? 0;
+  return {
+    scope: 'bot',
+    key: [gameKey, ply, boardTip?.topic].join(':'),
+    query: boardTip
+      ? { concept: 'board', topic: boardTip.topic, urgent: !!boardTip.urgent }
+      : { concept: 'observing' },
+    idle: boardTip && record?.turns ? { concept: 'botIdle' } : undefined,
+  };
+}
+
 export function SessionCoach(props: {
-  readonly session: Pick<
-    FramePlaceProps,
-    | 'play'
-    | 'record'
-    | 'ruleReminder'
-    | 'goal'
-    | 'mode'
-    | 'viewerSide'
-    | 'coach'
-    | 'playfield'
-  >;
+  readonly session: PlaySession;
 }): JSX.Element {
   const guidance = () => {
-    if (props.session.mode !== 'vs-bot') return undefined;
+    if (props.session.mode !== 'vs-bot' || props.session.viewerSide === null)
+      return undefined;
+    if (props.session.boardTip) return props.session.boardTip.message;
+    if (
+      props.session.record?.turns &&
+      props.session.status?.actor === 'opponent'
+    )
+      return t`Let’s see how they answer.`;
     if (props.session.record?.moves.length && props.session.ruleReminder)
       return props.session.ruleReminder;
     return (
@@ -39,6 +67,8 @@ export function SessionCoach(props: {
           {(message) => (
             <Guidance
               purpose="goal"
+              prompt={boardPrompt(props.session)}
+              mood={props.session.boardTip?.mood}
               message={message()}
               boardProvidesGoal={false}
             />
@@ -54,8 +84,10 @@ export function SessionCoach(props: {
 export function ReplayPrompt(props: {
   readonly ply: number;
   readonly total: number;
+  readonly tip?: GameCoachTip | null | undefined;
 }): JSX.Element {
   const question = () => {
+    if (props.tip) return props.tip.message;
     if (props.ply === 0)
       return t`Try to predict the next move before you reveal it.`;
     if (props.ply === props.total)
@@ -64,7 +96,25 @@ export function ReplayPrompt(props: {
   };
   return (
     <Show when={props.total > 0}>
-      <Guidance purpose="question" message={question()} />
+      <Guidance
+        purpose="question"
+        message={question()}
+        mood={props.tip?.mood ?? 'curious'}
+        prompt={{
+          scope: 'review',
+          key: [props.ply, props.total, props.tip?.topic].join(':'),
+          query: props.tip
+            ? { concept: 'board', topic: props.tip.topic, reviewing: true }
+            : {
+                concept:
+                  props.ply === 0
+                    ? 'reviewStarted'
+                    : props.ply === props.total
+                      ? 'reviewEnded'
+                      : 'moveReviewed',
+              },
+        }}
+      />
     </Show>
   );
 }

@@ -7,15 +7,9 @@ import { usePuzzleStatusFeedback } from './use-puzzle-status-feedback';
 export function usePuzzlePlayerEffects(args: {
   puzzleId: Accessor<string>;
   solveIdx: Accessor<number>;
-  canCoach: Accessor<boolean>;
-  sequence: Accessor<boolean>;
   status: Accessor<PuzzlePlayStatus | 'loading'>;
 }): void {
-  const feedback = usePuzzleFeedback(
-    args.puzzleId,
-    args.canCoach,
-    args.sequence
-  );
+  const feedback = usePuzzleFeedback();
   let seenSolveIdx: number | null = null;
 
   usePuzzleStatusFeedback({

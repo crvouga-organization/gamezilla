@@ -17,6 +17,7 @@ import {
 import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -33,6 +34,7 @@ import type { PuzzleReviewCursor } from './use-puzzle-review-board';
 import { useCanLeadSpacePuzzle } from './use-puzzle-space-role';
 
 type PuzzleReviewBodyProps = {
+  canCoach?: boolean;
   puzzleId: string;
   reviewCursor: PuzzleReviewCursor;
   /** The host already scrolls and pads the page (the personal stats route). */
@@ -83,6 +85,9 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
           onBackToLog={props.onBackToLog}
           board={
             <PuzzleReviewBoard
+              coachingId={
+                props.canCoach || props.nested ? props.puzzleId : undefined
+              }
               scope={props.nested ? 'statistics' : 'review'}
               actions={
                 <Show when={exercise()}>
@@ -117,6 +122,7 @@ export function PuzzleReviewScreen(): JSX.Element {
   const dispatch = useSpaceRoomDispatch();
   const gameScreen = useGameScreen();
   const leads = useCanLeadSpacePuzzle();
+  const session = useSpaceSessionStatus();
   const puzzleId = useSpaceRoomSelector(
     PuzzleReviewAttr.selectedReviewPuzzleId.from
   );
@@ -151,6 +157,7 @@ export function PuzzleReviewScreen(): JSX.Element {
       >
         {(id) => (
           <PuzzleReviewBody
+            canCoach={leads() && !session?.readOnly}
             puzzleId={id}
             reviewCursor={reviewCursor}
             onBackToLog={backToStats}

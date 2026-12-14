@@ -18,6 +18,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { wordTilesCoachTip } from './word-tiles-coach';
 import { wordTilesFrame } from './word-tiles-frame';
 import { wordTilesLesson } from './word-tiles-lesson';
 import { seatName } from './word-tiles-panels';
@@ -58,6 +59,7 @@ function sharedLead(position: string): string | undefined {
 
 const presentation = (seats: WordTilesSeatCount): GameClientPresentation => ({
   canFlip: false,
+  coachTip: wordTilesCoachTip,
   cues: wordTilesCues,
   name: () => t`Word Tiles`,
   ruleReminder: () =>

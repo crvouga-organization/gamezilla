@@ -1,6 +1,13 @@
 import { normalizeTextForTts } from './normalize-text-for-tts';
 
+import { practiceScript } from './practice-script';
+import { strategyScript } from './strategy-script';
+import { tableScript } from './table-script';
+
 export const coachScript = {
+  ...practiceScript,
+  ...strategyScript,
+  ...tableScript,
   start: [
     "Let's play.",
     'Here we go.',

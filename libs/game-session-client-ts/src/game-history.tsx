@@ -227,6 +227,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             people={PEOPLE}
             onSeek={r.coach.seek}
             review={r.coach.review()}
+            boardTip={r.game().coachTip?.(r.position(), r.side())}
             onBack={props.onBack}
             board={
               <RecordBoard

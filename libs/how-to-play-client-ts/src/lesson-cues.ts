@@ -1,6 +1,6 @@
+import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { type Accessor, createEffect, untrack } from 'solid-js';
+import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
 export type LessonCueSnapshot = {
   readonly run: string;
@@ -10,6 +10,7 @@ export type LessonCueSnapshot = {
   readonly lastAction: string | null;
   readonly retries: number;
   readonly hint: boolean;
+  readonly challenge: boolean;
   readonly complete: boolean;
   readonly courseComplete: boolean;
   readonly watching: boolean;
@@ -48,35 +49,72 @@ function transitionCues(
   return emitted;
 }
 
-function lessonQuery(before: LessonCueSnapshot, now: LessonCueSnapshot) {
-  if (before.watching || now.watching || now.run !== before.run) return null;
-  if (now.moveCount > before.moveCount && !before.complete && now.complete) {
+function progressQuery(
+  before: LessonCueSnapshot,
+  now: LessonCueSnapshot
+): CoachPrompt['query'] | undefined {
+  if (now.complete) {
+    if (before.complete || now.moveCount <= before.moveCount) return;
     return {
       concept: 'lessonCompleted',
       courseComplete: now.courseComplete,
-      usedHint: before.hint,
-      retried: before.retries > 0,
-    } as const;
+      usedHint: now.hint,
+      retried: now.retries > 0,
+    };
   }
-  if (before.retries === 0 && now.retries === 1)
-    return { concept: 'lessonAttempt', firstMiss: true } as const;
-  return null;
+  if (now.hint && !before.hint) return { concept: 'lessonHint' };
+  if (now.retries > before.retries)
+    return { concept: 'lessonAttempt', firstMiss: now.retries === 1 };
+  if (now.moveCount > before.moveCount) return { concept: 'lessonProgress' };
+  return undefined;
+}
+
+function lessonQuery(
+  before: LessonCueSnapshot | undefined,
+  now: LessonCueSnapshot
+): CoachPrompt['query'] | undefined {
+  if (now.watching || now.position === undefined) return;
+  if (
+    before?.position !== undefined &&
+    before.run === now.run &&
+    !before.watching
+  )
+    return progressQuery(before, now);
+  if (now.complete) return;
+  return {
+    concept: 'lessonStarted',
+    challenge: now.challenge && !now.hint,
+  };
 }
 
 export function useLessonCues(args: {
   readonly snapshot: Accessor<LessonCueSnapshot>;
   readonly cues: Accessor<GameCues | undefined>;
   readonly onCue: Accessor<((cue: GameCue) => void) | undefined>;
-}): void {
-  const say = useCoachCue(() => args.snapshot().run);
+}): Accessor<CoachPrompt | undefined> {
+  const [prompt, setPrompt] = createSignal<CoachPrompt>();
   createEffect(args.snapshot, (now, before) => {
+    const query = lessonQuery(before, now);
+    if (query) {
+      setPrompt({
+        scope: 'lesson',
+        key: [now.run, now.moveCount, now.retries, now.hint].join(':'),
+        query,
+        idle: now.complete ? undefined : { concept: 'lessonIdle' },
+      });
+    } else if (
+      now.watching ||
+      now.position === undefined ||
+      before?.run !== now.run
+    ) {
+      setPrompt(undefined);
+    }
     if (before === undefined) return;
     untrack(() => {
-      const query = lessonQuery(before, now);
-      if (query) say(query);
       const play = args.onCue();
       if (play === undefined) return;
       for (const cue of transitionCues(before, now, args.cues())) play(cue);
     });
   });
+  return prompt;
 }

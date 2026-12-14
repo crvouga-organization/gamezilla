@@ -2,6 +2,7 @@ import { plural, t } from '@lingui/core/macro';
 import { MoveAnalysis } from '@pkgs/game-coach-client-ts/analysis';
 import {
   type AssessedMove,
+  type CoachPrompt,
   Guidance,
 } from '@pkgs/game-coach-client-ts/guidance';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -20,6 +21,7 @@ import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { CoachReading } from './use-coach-reading';
+import { currentReviewQuery } from './use-coach-review';
 
 export type CoachReviewSide = {
   readonly side: GameSide;
@@ -91,7 +93,29 @@ function wordsAt(review: CoachReview, ply: number): Words {
     : { ...verdict, move: verdict, thinking: false };
 }
 
+function reviewPrompt({ review, ply }: ReviewProps): CoachPrompt {
+  const pointed = review.pointed?.ply === ply;
+  const verdict = review.verdicts[ply - 1];
+  const query = pointed
+    ? { concept: 'reviewBetter' }
+    : ply === 0
+      ? { concept: 'reviewStarted' }
+      : (currentReviewQuery(review.id, ply, review) ?? {
+          concept: !verdict
+            ? 'observing'
+            : ply === review.total
+              ? 'reviewEnded'
+              : 'moveReviewed',
+        });
+  return {
+    scope: 'review',
+    key: [review.id, ply, query.concept].join(':'),
+    query,
+  };
+}
+
 function CoachReviewLine(props: {
+  readonly covered: boolean;
   readonly analysis: ReviewProps;
 }): JSX.Element {
   const words = createMemo(() =>
@@ -100,6 +124,7 @@ function CoachReviewLine(props: {
   return (
     <Guidance
       purpose="analysis"
+      prompt={props.covered ? undefined : reviewPrompt(props.analysis)}
       message={words().message}
       mood={words().mood}
       move={words().move}
@@ -134,6 +159,11 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
         mood={props.analysis.review.summary.mood}
         contextKey={`${props.analysis.review.id}:report`}
         purpose="assessment"
+        prompt={{
+          scope: 'review',
+          key: `${props.analysis.review.id}:report`,
+          query: { concept: 'reviewStarted' },
+        }}
       />
       <MoveAnalysis
         purpose="report"
@@ -146,14 +176,13 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
 }
 
 function CoachReviewReport(
-  props: ReviewProps & { readonly opened: boolean }
+  props: ReviewProps & { readonly opened: boolean; readonly close: () => void }
 ): JSX.Element {
-  const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
     <Surface
       purpose="review"
-      visible={open()}
-      onClose={() => setOpen(false)}
+      visible={props.opened}
+      onClose={props.close}
       title={<Trans>Game review</Trans>}
       dataSet={{ component: 'CoachReviewReport', testid: REPORT_TEST_ID }}
     >
@@ -168,7 +197,7 @@ function CoachReviewReport(
             task="play"
             run={() => {
               props.onSeek(1);
-              setOpen(false);
+              props.close();
             }}
             dataSet={{ testid: 'coach-review-start' }}
           />
@@ -182,15 +211,17 @@ function CoachReviewReport(
 export function CoachReviewPanel(
   props: ReviewProps & { readonly opened: boolean }
 ): JSX.Element {
+  const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
     <>
-      <CoachReviewLine analysis={props} />
+      <CoachReviewLine analysis={props} covered={open()} />
       <CoachReviewFigures analysis={props} />
       <CoachReviewReport
         review={props.review}
         ply={props.ply}
         onSeek={props.onSeek}
-        opened={props.opened}
+        opened={open()}
+        close={() => setOpen(false)}
       />
     </>
   );

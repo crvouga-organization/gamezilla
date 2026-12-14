@@ -12,6 +12,7 @@ import {
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
+import { connectFourCoachTip } from './connect-four-coach';
 
 const ConnectFourBoard = deferredComponent(
   () => import('./connect-four-board'),
@@ -60,6 +61,7 @@ export const connectFourPresentation: GameClientPresentation = {
     'ConnectFourRematch'
   ),
   canFlip: false,
+  coachTip: connectFourCoachTip,
   cues: connectFourCues,
   name: () => t`Connect Four`,
   ruleReminder: () => t`Four in a row counts across, down, or diagonally.`,
