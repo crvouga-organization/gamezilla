@@ -1,5 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
+import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -78,6 +79,7 @@ type Gathering = Room & {
 /** Connect the people and activities in this space to the shared space shell. */
 export function Gather(props: Gathering) {
   useClaimSpaceShell();
+  const controlsReady = useStageReady('after-controls');
   return (
     <SpaceStageTemplate
       spaceName={props.visit.spaceName}
@@ -107,21 +109,23 @@ export function Gather(props: Gathering) {
         }
       >
         {props.offer}
-        <SpaceLauncher
-          can={props.permissions}
-          hostName={props.visit.hostName}
-          present={props.present}
-          games={props.games}
-          quickActions={props.quickActions}
-          onChoose={props.choose}
-          onAction={props.open}
-          testIds={{
-            status: props.permissions.chooseGame
-              ? undefined
-              : props.references.waiting,
-            quickActions: props.references.shortcuts,
-          }}
-        />
+        <Show when={controlsReady()}>
+          <SpaceLauncher
+            can={props.permissions}
+            hostName={props.visit.hostName}
+            present={props.present}
+            games={props.games}
+            quickActions={props.quickActions}
+            onChoose={props.choose}
+            onAction={props.open}
+            testIds={{
+              status: props.permissions.chooseGame
+                ? undefined
+                : props.references.waiting,
+              quickActions: props.references.shortcuts,
+            }}
+          />
+        </Show>
       </Show>
     </SpaceStageTemplate>
   );

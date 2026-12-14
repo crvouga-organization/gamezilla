@@ -7,6 +7,7 @@ import {
   RefreshCwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
+import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
 import { useScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-primary-action';
 import type {
@@ -14,6 +15,7 @@ import type {
   ScreenBaseBreadcrumb,
   ScreenBasePrimaryAction,
 } from '@pkgs/ui-root-client-ts/screen-base-types';
+import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
 import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
@@ -119,7 +121,8 @@ export function Page(props: PageProps): JSX.Element {
   );
 }
 
-export type Creation = Pick<ScreenBasePrimaryAction, 'operation' | 'labels'> & {
+export type Creation = Pick<ScreenBasePrimaryAction, 'labels'> & {
+  operation: () => Promise<void | 'declined' | (() => void)>;
   dataSet?: Tracking;
   result: 'joined-space';
 };
@@ -180,9 +183,22 @@ export function Directory(props: DirectoryProps): JSX.Element {
   return (
     <Show when={props.creation} fallback={<DirectoryBody {...props} />}>
       {(request) => {
+        const active = useScreenActive();
+        const navigation = usePendingNavigation();
+        let visit: (() => void) | undefined;
         const config = (): ScreenBasePrimaryAction => ({
           labels: request().labels,
-          operation: request().operation,
+          operation: async () => {
+            const result = await request().operation();
+            if (result === 'declined') return result;
+            visit = result ?? undefined;
+            return undefined;
+          },
+          onSuccess: () => {
+            const destination = visit;
+            visit = undefined;
+            if (active() && !navigation?.confirming()) destination?.();
+          },
           icon: PlusIcon,
           successCue: 'space-joined',
           dataSet: request().dataSet,

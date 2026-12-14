@@ -38,6 +38,7 @@ const GUESTS: readonly SpaceShellPerson[] = ['sam', 'jo', 'kit', 'lee'].map(
 function chrome(input: {
   role: Viewpoint;
   people: readonly SpaceShellPerson[];
+  onPeopleRead?: () => void;
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
@@ -48,7 +49,11 @@ function chrome(input: {
     title: 'Friday game night',
     runsRoom: input.role === 'host',
     hostName: 'avery',
-    people: input.people,
+    presentCount: input.people.length,
+    get people() {
+      input.onPeopleRead?.();
+      return input.people;
+    },
     hostOffline: false,
     status: 'ready',
     onBack: noop,
@@ -78,6 +83,7 @@ function chrome(input: {
 function mount(input: {
   role: Viewpoint;
   people: readonly SpaceShellPerson[];
+  onPeopleRead?: () => void;
   width?: number;
   onSelectGame?: (id: string) => void;
   onSettings?: () => void;
@@ -130,12 +136,14 @@ test('the screen is the catalogue template and launcher, in one shell', () => {
   expect(screen.queryByText('Pick a game to play.')).toBeNull();
 });
 
-test('the host picks a registered game by its tile', () => {
+test('picking a game uses the participant count without building portraits', () => {
   const onSelectGame = mock();
-  mount({ role: 'host', people: [you(AVERY)], onSelectGame });
+  const onPeopleRead = mock();
+  mount({ role: 'host', people: [you(AVERY)], onSelectGame, onPeopleRead });
   expect(screen.getByText('Pick a game')).toBeTruthy();
   fireEvent.click(screen.getByTestId(Handles.gameMenu('example-cards')));
   expect(onSelectGame).toHaveBeenCalledWith('example-cards');
+  expect(onPeopleRead).not.toHaveBeenCalled();
 });
 
 test('with more people here than a game seats, the host still picks it', () => {

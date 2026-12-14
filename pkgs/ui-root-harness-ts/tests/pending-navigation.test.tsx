@@ -2,6 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import {
   AppRouterProvider,
+  StaticAppRouterProvider,
   useRouter,
 } from '@pkgs/ui-root-client-ts/app-router';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -11,18 +12,21 @@ import {
 } from '@pkgs/ui-root-client-ts/external-url';
 import {
   useConfirmNavigation,
+  usePendingNavigation,
   usePendingOperation,
 } from '@pkgs/ui-root-client-ts/pending-navigation';
 import { PendingNavigationConfirmation } from '@pkgs/ui-root-client-ts/pending-navigation-provider';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import {
   LOADING_FACE_DELAY_MS,
   useMutationButton,
 } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal, onCleanup, Show } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import { renderUi } from './render';
 
 function Editor(props: {
@@ -138,6 +142,86 @@ function reloadIsBlocked(): boolean {
   window.dispatchEvent(event);
   return event.defaultPrevented;
 }
+
+function setupCreation(width: number) {
+  const { work, resolve } = deferredWork();
+  const [shown, setShown] = createSignal(true);
+  const push = mock(() => setShown(false));
+  const router = {
+    push,
+    replace: mock(),
+    back: mock(),
+    canGoBack: () => false,
+  };
+  const warning = mock();
+  const Lobby = () => {
+    const app = useRouter();
+    const guard = usePendingNavigation();
+    createEffect(
+      () => guard?.confirming(),
+      (visible) => {
+        if (visible) warning();
+      }
+    );
+    return (
+      <Directory
+        route="spaces"
+        trail={[{ name: 'Spaces' }]}
+        creation={{
+          labels: { idle: 'New space', loading: 'Opening' },
+          result: 'joined-space',
+          operation: async () => {
+            await work;
+            return () => app.push('/created');
+          },
+          dataSet: { testid: 'create' },
+        }}
+      >
+        <button type="button" onClick={() => app.push('/other')}>
+          Other
+        </button>
+      </Directory>
+    );
+  };
+  renderUi(
+    () => (
+      <StaticAppRouterProvider router={router}>
+        <SurfaceStackProvider>
+          <KeepAlivePane paneId="lobby" active={shown}>
+            <Lobby />
+          </KeepAlivePane>
+          <PendingNavigationConfirmation />
+        </SurfaceStackProvider>
+      </StaticAppRouterProvider>
+    ),
+    { width }
+  );
+  fireEvent.click(screen.getByTestId('create'));
+  expect(reloadIsBlocked()).toBe(true);
+  return { resolve, push, warning };
+}
+
+test.each([390, 1200])(
+  'creation never opens its own departure warning at %dpx',
+  async (width) => {
+    const app = setupCreation(width);
+    app.resolve();
+    await waitFor(() => expect(app.push).toHaveBeenCalledWith('/created'));
+    expect(app.warning).not.toHaveBeenCalled();
+    expect(reloadIsBlocked()).toBe(false);
+  }
+);
+
+test('leaving a retained lobby while creation is pending keeps the chosen destination', async () => {
+  const app = setupCreation(390);
+  fireEvent.click(screen.getByRole('button', { name: 'Other' }));
+  fireEvent.click(screen.getByTestId('pending-navigation-leave'));
+  expect(app.push).toHaveBeenCalledWith('/other');
+  app.resolve();
+  await waitFor(() => expect(screen.getByTestId('create')).not.toBeDisabled());
+  expect(app.push).toHaveBeenCalledTimes(1);
+  expect(app.warning).toHaveBeenCalledTimes(1);
+});
 
 async function startSaving(app: { clock: { advance: (ms: number) => void } }) {
   fireEvent.click(screen.getByTestId('save'));

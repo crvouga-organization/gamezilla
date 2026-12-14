@@ -220,27 +220,37 @@ export function useScrollRestoration(
   const screen = useScreenKey();
   const active = useScreenActive();
   const restorationKey = createMemo(() =>
-    enabled() ? scopedScrollKey(screen?.(), scope?.()) : undefined
+    active() && enabled() ? scopedScrollKey(screen?.(), scope?.()) : undefined
   );
   const [scrollerEl, setScrollerEl] = createSignal<HTMLElement>();
   let restoring = false;
   let key: string | undefined;
   let lastTop = 0;
   createEffect(
-    () => ({ scroller: scrollerEl(), nextKey: restorationKey() }),
-    ({ scroller, nextKey }) => {
+    () => ({
+      isActive: active(),
+      scroller: scrollerEl(),
+      nextKey: restorationKey(),
+    }),
+    ({ isActive, scroller, nextKey }) => {
       restoring = false;
+      if (!isActive) return undefined;
       const previousKey = key;
       key = nextKey;
-      if (scroller === undefined || nextKey === undefined) return undefined;
-      const target = scrollMemory.recall(nextKey);
-      lastTop = target;
-      if (target <= 0) {
-        if (previousKey !== undefined && previousKey !== key) {
-          scroller.scrollTop = 0;
-        }
+      if (scroller === undefined) return undefined;
+      if (nextKey === undefined) {
+        if (lastTop > 0) scroller.scrollTop = lastTop;
         return undefined;
       }
+      const target = scrollMemory.recall(nextKey);
+      if (target <= 0) {
+        if (lastTop > 0 || (previousKey !== undefined && previousKey !== key)) {
+          scroller.scrollTop = 0;
+        }
+        lastTop = 0;
+        return undefined;
+      }
+      lastTop = target;
       restoring = true;
       let cancel = (): void => undefined;
       cancel = settleAt(scroller, target, () => {
@@ -250,18 +260,10 @@ export function useScrollRestoration(
       return cancel;
     }
   );
-  createEffect(
-    () => ({ isActive: active(), scroller: scrollerEl() }),
-    ({ isActive, scroller }) => {
-      if (isActive && scroller !== undefined && lastTop > 0) {
-        scroller.scrollTop = lastTop;
-      }
-    }
-  );
   return {
     ref: setScrollerEl,
     onScroll: (event) => {
-      if (restoring) return;
+      if (restoring || !active()) return;
       const scroller = event.currentTarget;
       if (!(scroller instanceof HTMLElement)) return;
       lastTop = scroller.scrollTop;
