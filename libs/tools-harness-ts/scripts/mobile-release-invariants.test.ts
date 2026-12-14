@@ -89,6 +89,12 @@ test('mobile workflow gates store credentials away from pull requests', () => {
     )
   ).toBe(true);
   expect(testflight).toContain('testFlightInternalTestingOnly -bool YES');
+  expect(testflight).toContain('CODE_SIGN_STYLE=Manual');
+  expect(testflight).toContain('CODE_SIGN_IDENTITY=Apple Distribution');
+  expect(testflight).toContain('PROVISIONING_PROFILE_SPECIFIER');
+  expect(testflight).toContain('provisioningProfiles -json');
+  expect(testflight).not.toContain('-allowProvisioningUpdates');
+  expect(workflow).toContain('secrets.IOS_APP_STORE_PROFILE_B64');
 
   const playInternal = readText(
     '.github/actions/mobile-release/play-internal.mjs'

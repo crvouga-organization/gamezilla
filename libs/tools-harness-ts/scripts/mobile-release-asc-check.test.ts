@@ -23,7 +23,7 @@ function fixture(ids: (typeof identifier)[], enabled: string[]) {
     },
     async list(path) {
       if (path === 'bundleIds?filter[identifier]=' + bundle) return ids;
-      if (path === 'bundleIds/abc/bundleIdCapabilities?limit=200')
+      if (path === 'bundleIds/abc/bundleIdCapabilities')
         return enabled.map((capabilityType) => ({
           id: capabilityType,
           attributes: { capabilityType },
