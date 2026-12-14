@@ -46,7 +46,7 @@ final class OfflineStartupTests: XCTestCase {
 
 final class GoogleSignInTests: XCTestCase {
     @MainActor
-    func testGoogleAccountReturnsToNotifications() {
+    func testGoogleAccountReturnsToNotifications() async throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -60,19 +60,20 @@ final class GoogleSignInTests: XCTestCase {
         signIn.tap()
         let google = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Google'")).firstMatch
         XCTAssertTrue(google.waitForExistence(timeout: 15), app.debugDescription)
-        let ready = NSPredicate { element, _ in
-            guard let button = element as? XCUIElement else { return false }
-            return button.exists && button.isEnabled && button.isHittable
+        let endpoint = try XCTUnwrap(URL(string: "https://127.0.0.1:18443/google-target"))
+        let viewport = web.firstMatch
+        var point: [Double] = []
+        for _ in 0..<20 {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            let (data, _) = try await URLSession.shared.data(from: endpoint)
+            let next = try JSONDecoder().decode([Double].self, from: data)
+            if next.count == 2 && next == point { break }
+            point = next
         }
-        let interactive = XCTNSPredicateExpectation(predicate: ready, object: google)
-        XCTAssertEqual(XCTWaiter.wait(for: [interactive], timeout: 10), .completed, app.debugDescription)
-        print("Google sign-in frame: \(google.frame), viewport: \(web.firstMatch.frame)")
-        google.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
-        let leftPicker = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: google)
-        if XCTWaiter.wait(for: [leftPicker], timeout: 3) == .timedOut,
-           google.exists, google.isEnabled, google.isHittable {
-            google.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
-        }
+        XCTAssertEqual(point.count, 2, "Google button center is obscured or outside the viewport")
+        let center = CGVector(dx: point[0], dy: point[1])
+        print("Google sign-in frame: \(google.frame), viewport: \(viewport.frame), rendered center: \(center)")
+        viewport.coordinate(withNormalizedOffset: center).tap()
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow", "Continue to Sign In"])

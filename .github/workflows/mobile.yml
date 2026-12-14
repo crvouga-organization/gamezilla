@@ -121,13 +121,22 @@ jobs:
           device=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
-          for (const type of ['pointerdown', 'click']) {
-            document.addEventListener(type, event => {
-              const button = event.target.closest('button')
-              const google = button?.getAttribute('aria-label') === 'Sign in with Google'
-              trace(type + (google ? '-google' : button ? '-button' : '-other'))
-            }, true)
-          }
+          let lastTarget
+          setInterval(() => {
+            const button = document.querySelector('button[aria-label="Sign in with Google"]')
+            if (!button) return
+            const rect = button.getBoundingClientRect()
+            const x = rect.left + rect.width / 2
+            const y = rect.top + rect.height / 2
+            if (!button.contains(document.elementFromPoint(x, y))) return
+            const target = JSON.stringify([x / innerWidth, y / innerHeight])
+            if (target === lastTarget) return
+            lastTarget = target
+            fetch('https://127.0.0.1:18443/google-target', { method: 'POST', body: target })
+          }, 250)
+          document.addEventListener('click', event => {
+            if (event.target.closest('button[aria-label="Sign in with Google"]')) trace('click-google')
+          }, true)
           window.addEventListener('error', () => trace('error'))
           window.addEventListener('unhandledrejection', () => trace('rejection'))
           trace('ready')

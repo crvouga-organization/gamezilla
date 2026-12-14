@@ -34,6 +34,24 @@ app.use(
     exposeHeaders: ['set-auth-token'],
   })
 );
+const target: { position: number[] } = { position: [] };
+app.post('/google-target', async (c) => {
+  const point: unknown = await c.req.json();
+  if (
+    !Array.isArray(point) ||
+    point.length !== 2 ||
+    !point.every(
+      (n: unknown): n is number => typeof n === 'number' && n > 0 && n < 1
+    )
+  )
+    return c.body(null, 400);
+  target.position = point;
+  return c.body(null, 204);
+});
+app.get('/google-target', (c) => {
+  c.header('Cache-Control', 'no-store');
+  return c.json(target.position);
+});
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.route(
   '/api',
@@ -70,11 +88,7 @@ Bun.serve({
   tls: { cert: Bun.file(cert), key: Bun.file(key) },
   async fetch(request) {
     const path = new URL(request.url).pathname;
-    if (
-      /^\/trace\/(ready|error|rejection|(pointerdown|click)-(google|button|other))$/.test(
-        path
-      )
-    ) {
+    if (/^\/trace\/(ready|error|rejection|click-google)$/.test(path)) {
       process.stdout.write(path + '\n');
       return new Response(null, { status: 204 });
     }
