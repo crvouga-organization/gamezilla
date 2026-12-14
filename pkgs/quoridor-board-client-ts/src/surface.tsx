@@ -1,4 +1,5 @@
 import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, merge } from 'solid-js';
@@ -145,12 +146,17 @@ function usePositionHost(props: SurfaceProps) {
 /** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
 export function QuoridorPosition(input: SurfaceProps): JSX.Element {
   const cue = useUiCue();
+  const gameCues = useGameCuePort();
   const render = createSquareRenderer();
   const cells = createMemo(() => input.squares.map(render));
   const props = merge(input, {
     onDrop(cell: string) {
       if (input.tool !== 'move') cue('choose');
       input.onDrop(cell);
+    },
+    onPawnLift() {
+      input.onPawnLift?.();
+      gameCues.feel?.('select');
     },
   });
   const wallKey = (key: string) => {

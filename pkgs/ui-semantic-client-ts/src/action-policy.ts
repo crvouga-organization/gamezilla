@@ -225,6 +225,7 @@ import {
   RotateCcwIcon,
   SettingsIcon,
   ShareIcon,
+  SmartphoneIcon,
   SquarePenIcon,
   SunIcon,
   Trash2Icon,
@@ -266,6 +267,8 @@ const tasks = {
   light: [SunIcon, 'device'],
   mute: [Volume2Icon, 'device'],
   unmute: [VolumeXIcon, 'device'],
+  'haptics-on': [SmartphoneIcon, 'device'],
+  'haptics-off': [SmartphoneIcon, 'device'],
   toggle: [EllipsisIcon, 'results'],
   json: [CopyIcon, 'transfer'],
   csv: [CopyIcon, 'transfer'],
@@ -312,6 +315,13 @@ export function optionsPolicy(scope: OptionScope) {
 
 function cue(task: OptionTask) {
   if (task === 'archive') return 'archive';
+  if (
+    task === 'copy-link' ||
+    task === 'json' ||
+    task === 'csv' ||
+    task === 'export'
+  )
+    return 'copy';
   if (task === 'connectivity' || tasks[task][1] === 'navigation')
     return 'forward';
   return undefined;
@@ -327,6 +337,9 @@ function identifier(option: Option): string {
     case 'mute':
     case 'unmute':
       return 'sound';
+    case 'haptics-on':
+    case 'haptics-off':
+      return 'haptics';
     case 'restore':
       return 'maximize';
     case 'unfriend':

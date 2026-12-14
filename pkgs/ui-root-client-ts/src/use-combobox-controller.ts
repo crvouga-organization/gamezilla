@@ -140,13 +140,15 @@ function createSelection<T extends ComboboxValue>(props: ComboboxProps<T>) {
 
 function createMultiValueActions<T extends ComboboxValue>(
   props: ComboboxProps<T>,
-  selection: ReturnType<typeof createSelection<T>>
+  selection: ReturnType<typeof createSelection<T>>,
+  cue: ReturnType<typeof useUiCue>
 ) {
   const handleClear = (): void => {
     if (isMultipleComboboxProps(props)) props.onValueChange([]);
   };
   const removeMultiValue = (value: T): void => {
     if (isMultipleComboboxProps(props)) {
+      cue('pick');
       props.onValueChange(removeSelectedValue(selection.multiValues(), value));
     }
   };
@@ -230,7 +232,8 @@ export function useComboboxController<T extends ComboboxValue>(
   const handlePick = createPickHandler({ props, cue, selection, handleClose });
   const { handleClear, removeMultiValue } = createMultiValueActions(
     props,
-    selection
+    selection,
+    cue
   );
   const onKey = createKeyHandler({
     open,

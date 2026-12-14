@@ -146,10 +146,12 @@ function CustomHexInput(props: {
   validateCustom: (token: string) => boolean;
 }): JSX.Element {
   const { t } = useLingui();
+  const cue = useUiCue();
   const [hexDraft, setHexDraft] = createSignal('');
   const addHex = (): void => {
     const token = hexDraft().trim().toLowerCase();
     if (!props.validateCustom(token)) return;
+    cue('pick');
     if (!props.value.map((v) => v.toLowerCase()).includes(token)) {
       props.onChange([...props.value, token]);
     }

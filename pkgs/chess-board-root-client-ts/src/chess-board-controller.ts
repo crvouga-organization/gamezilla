@@ -21,7 +21,7 @@ import {
 import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
 import { createPointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
 import {
@@ -162,9 +162,10 @@ function createModel(args: {
   motion: Accessor<MotionPolicy>;
   timers: Timers;
   boardPx: Accessor<number>;
+  cues: GameCuePort;
   onIllegal: () => void;
 }): ChessBoardModel {
-  const { props, motion, timers, onIllegal } = args;
+  const { props, motion, timers, cues, onIllegal } = args;
   return createChessBoardModel({
     game: untrack(() => new ChessGame(props.fen)),
     fen: () => props.fen,
@@ -177,7 +178,7 @@ function createModel(args: {
     moveDurationMs: () => motion().durationMs,
     onMove: (m) => props.onMove?.(m),
     onIllegal,
-    sounds: createChessBoardSounds(() => props.sound !== false),
+    sounds: createChessBoardSounds(() => props.sound !== false, cues),
     soundEnabled: () => props.sound !== false,
     endSound: () => props.endSound !== false,
     arrival: () => props.arrival,
@@ -215,7 +216,7 @@ type InputArgs = {
   readonly props: ChessBoardProps;
   readonly host: Accessor<HTMLElement | undefined>;
   readonly parts: InputParts;
-  readonly haptics: HapticsPort;
+  readonly cues: GameCuePort;
   readonly turn: () => void;
 };
 
@@ -264,7 +265,7 @@ function createBoardPointer(
     ),
     animator: parts.animator,
     motion: () => untrack(parts.motion),
-    haptics: args.haptics,
+    cues: args.cues,
     dragActiveClass: styles['dragActive'] ?? '',
     setTouch: parts.setTouch,
   });
@@ -326,7 +327,7 @@ function createTouchTrackedModel(args: {
   readonly motion: Accessor<MotionPolicy>;
   readonly timers: Timers;
   readonly boardPx: Accessor<number>;
-  readonly haptics: HapticsPort;
+  readonly cues: GameCuePort;
 }): {
   readonly model: ChessBoardModel;
   readonly setTouch: (touch: boolean) => void;
@@ -337,8 +338,9 @@ function createTouchTrackedModel(args: {
     motion: args.motion,
     timers: args.timers,
     boardPx: args.boardPx,
+    cues: args.cues,
     onIllegal: () => {
-      if (touch) args.haptics.error();
+      if (touch && args.props.sound === false) args.cues.feel?.('refused');
     },
   });
   return {
@@ -381,7 +383,7 @@ function turnBoard(model: ChessBoardModel, rotate: () => void) {
 type ControllerOptions = {
   readonly props: ChessBoardProps;
   readonly timers: Timers;
-  readonly haptics: HapticsPort;
+  readonly cues: GameCuePort;
   readonly turn: () => void;
 };
 export function createBoardController(
@@ -405,7 +407,7 @@ export function createBoardController(
     turn,
     props,
     host,
-    haptics: ports.haptics,
+    cues: ports.cues,
     parts: {
       model,
       session,

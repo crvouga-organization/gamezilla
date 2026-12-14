@@ -61,6 +61,7 @@ function createPaletteModel(
   reg: CommandRegistryContextValue,
   listboxId: string
 ): PaletteModel {
+  const cue = useUiCue();
   const rows = createMemo(() =>
     buildPaletteRows(reg.commands(), reg.query(), reg.historyIds())
   );
@@ -83,7 +84,10 @@ function createPaletteModel(
     if (ev.key === 'Enter') {
       ev.preventDefault();
       const item = untrack(items)[untrack(reg.selectedIndex)];
-      if (item !== undefined) void reg.invoke(item.command.id);
+      if (item !== undefined) {
+        cue('pick');
+        void reg.invoke(item.command.id);
+      }
       return;
     }
     const next = nextPaletteSelection({

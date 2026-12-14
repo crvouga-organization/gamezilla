@@ -18,7 +18,7 @@ import type {
   PieceDrag,
 } from '@pkgs/chess-board-root-shared-ts/piece-drag';
 import type { PointerSession } from '@pkgs/chess-board-root-shared-ts/pointer-session';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import type { GameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, flush } from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 import type { UserShapes } from './chess-board-user-shapes';
@@ -41,7 +41,7 @@ export type BoardPointerArgs = {
   readonly hover: HoverSquare;
   readonly animator: PieceAnimator;
   readonly motion: Accessor<MotionPolicy>;
-  readonly haptics: HapticsPort;
+  readonly cues: GameCuePort;
   readonly dragActiveClass: string;
   readonly setTouch: (touch: boolean) => void;
 };
@@ -50,6 +50,7 @@ type Press = {
   readonly pointerId: number;
   readonly button: 'primary' | 'secondary';
   readonly touch: boolean;
+  readonly wasSelected: Square | null;
 };
 
 type PressListeners = {
@@ -156,7 +157,12 @@ export class BoardPointer {
     const touch = e.pointerType === 'touch';
     this.args.setTouch(touch);
     this.args.userShapes.clear();
-    this.startPress(e, { pointerId: e.pointerId, button: 'primary', touch });
+    this.startPress(e, {
+      pointerId: e.pointerId,
+      button: 'primary',
+      touch,
+      wasSelected: this.args.actions.getSnapshot().selected,
+    });
     const square = this.squareOf(e);
     if (square) this.review = this.args.review(square, e, this.box());
     this.args.session.down(square, e.clientX, e.clientY, e.pointerType);
@@ -177,7 +183,12 @@ export class BoardPointer {
     const square = this.squareOf(e);
     if (square === null) return;
     const touch = e.pointerType === 'touch';
-    this.startPress(e, { pointerId: e.pointerId, button: 'secondary', touch });
+    this.startPress(e, {
+      pointerId: e.pointerId,
+      button: 'secondary',
+      touch,
+      wasSelected: null,
+    });
     this.args.userShapes.begin(
       square,
       brushFromModifiers(e.shiftKey, e.altKey, e.ctrlKey || e.metaKey)
@@ -250,6 +261,15 @@ export class BoardPointer {
     const moved = this.dragMoved();
     this.args.session.up(square);
     flush();
+    if (
+      press.touch &&
+      !moved &&
+      press.wasSelected !== null &&
+      square === press.wasSelected &&
+      this.args.actions.getSnapshot().selected === null
+    ) {
+      this.args.cues.feel?.('deselect');
+    }
     this.releaseDrag(moved, box);
   };
 
@@ -283,7 +303,7 @@ export class BoardPointer {
     });
     this.args.hover.setTouch(touch);
     host.classList.add(this.args.dragActiveClass);
-    if (touch) this.args.haptics.selection();
+    if (touch) this.args.cues.feel?.('select');
   }
 
   private followDrag(e: PointerEvent): void {

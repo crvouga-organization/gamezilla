@@ -193,6 +193,8 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
       if (commit(state, ship, placeInDraft(state.draft(), ship, placement))) {
         gameCues.play('ship-place');
         state.setChosen(null);
+      } else {
+        gameCues.play('refused');
       }
     },
     rotate: () => {
@@ -211,8 +213,10 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
             orientation: next,
           })
         )
-      )
+      ) {
+        gameCues.play('refused');
         return;
+      }
       state.setRefusal(null);
       state.setOrientation(next);
       gameCues.play('ship-rotate');
@@ -220,6 +224,7 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
     remove: () => {
       const ship = editable();
       if (ship === null || !state.draft().has(ship)) return;
+      gameCues.feel?.('deselect');
       state.setRefusal(null);
       state.setChosen(ship);
       state.props.onChange(encodeDraft(removeFromDraft(state.draft(), ship)));
@@ -229,7 +234,8 @@ function setupActions(state: SetupState, gameCues: GameCuePort): SetupActions {
 
 function placeDragged(
   state: SetupState,
-  cue: PlacementFeedback
+  cue: PlacementFeedback,
+  gameCues: GameCuePort
 ): (ship: ShipId, placement: Placement) => void {
   return (ship, placement) => {
     if (state.props.locked) return;
@@ -238,6 +244,7 @@ function placeDragged(
       ship,
       placeInDraft(state.draft(), ship, placement)
     );
+    gameCues.play(placed ? 'ship-place' : 'refused');
     cue(placed ? 'placed' : 'invalid');
     if (placed) state.setChosen(null);
   };
@@ -261,7 +268,10 @@ function hullActions(
     if (commit(state, hull.ship, result)) {
       if (state.selected() === hull.ship) state.setOrientation(orientation);
       cues.play('ship-rotate');
-    } else cue('invalid');
+    } else {
+      cues.play('refused');
+      cue('invalid');
+    }
     return true;
   }
   function hold(cell: string) {
@@ -285,6 +295,7 @@ function hullActions(
       if (key === 'rotate' && turn(cell)) return true;
       const hull = draftShipAt(state.draft(), cell);
       if (key === 'remove' && hull) {
+        cues.feel?.('deselect');
         actions.choose(hull.ship);
         state.props.onChange(
           encodeDraft(removeFromDraft(state.draft(), hull.ship))
@@ -311,8 +322,10 @@ function rotationCommand(
 
 function pickupAction(
   state: SetupState,
-  cue: PlacementFeedback
+  cue: PlacementFeedback,
+  gameCues: GameCuePort
 ): SetupController['pickup'] {
+  let lastPreviewKey: string | null = null;
   return (cell) =>
     state.props.locked
       ? undefined
@@ -322,10 +335,19 @@ function pickupAction(
             selected: state.selected(),
             orientation: state.orientation(),
             show: (preview) => {
+              const nextKey = preview
+                ? `${preview.ship}:${preview.cells[0] ?? ''}:${preview.valid}`
+                : null;
+              if (preview === null) lastPreviewKey = null;
+              else {
+                if (preview.valid && nextKey !== lastPreviewKey)
+                  gameCues.feel?.('select');
+                lastPreviewKey = nextKey;
+              }
               state.setDrag(preview);
               if (!preview) state.setHovered(null);
             },
-            place: placeDragged(state, cue),
+            place: placeDragged(state, cue, gameCues),
           },
           cell
         );
@@ -425,7 +447,7 @@ export function createSetupController(
   return {
     ...actions,
     ...hullActions(state, actions, gameCues, cue),
-    pickup: pickupAction(state, cue),
+    pickup: pickupAction(state, cue, gameCues),
     draft,
     selected,
     orientation,

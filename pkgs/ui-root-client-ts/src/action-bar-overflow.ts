@@ -27,6 +27,7 @@ export function actionBarItemToOverflowAction(
       item.disabled === true || item.loading === true ? true : undefined,
     endsGroup: item.endsGroup === true ? true : undefined,
     tone: item.tone,
+    cue: item.cue,
     trailing: item.trailing,
     leading: isActionBarAvatarItem(item) ? item.children : undefined,
     'aria-label': ariaLabel,
@@ -47,6 +48,8 @@ export function textActionsToOverflow(
       action.onClick();
     },
     disabled: action.disabled,
+    tone: action.intent === 'danger' ? 'destructive' : undefined,
+    cue: action.cue,
     dataSet: action.dataSet,
   }));
 }

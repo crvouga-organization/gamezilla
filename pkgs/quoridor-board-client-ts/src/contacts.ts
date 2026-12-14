@@ -8,6 +8,7 @@ export type BoardInput = {
   onWallPreview(wall: string | null): void;
   onWall(wall: string): void;
   onIllegalPawn(): void;
+  onPawnLift?: () => void;
   onDrop(cell: string): void;
   onPreview(cell: string | null): void;
 };
@@ -89,7 +90,10 @@ export class BoardContacts {
     } else if (this.input.tool !== 'move') {
       this.input.onPreview(this.cellAt(p)?.dataset['cell'] ?? null);
     } else if (grip.cell?.dataset['cell'] === this.input.pawn) {
-      grip.cell.dataset['lifted'] = 'true';
+      if (grip.cell.dataset['lifted'] !== 'true') {
+        grip.cell.dataset['lifted'] = 'true';
+        this.input.onPawnLift?.();
+      }
       grip.cell.style.setProperty('--lift-x', p.x - grip.origin.x + 'px');
       grip.cell.style.setProperty('--lift-y', p.y - grip.origin.y + 'px');
     }

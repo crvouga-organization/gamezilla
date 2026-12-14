@@ -11,7 +11,12 @@ import {
   quietMsAfter,
   TICK_QUIET_MS,
 } from '@pkgs/ui-root-client-ts/ui-cue-policy';
-import { createPolicedCuePort, UI_SOUND_THEME } from '../src/ui-sound-theme';
+import {
+  createPolicedCuePort,
+  PASSIVE_UI_CUES,
+  UI_HAPTIC_THEME,
+  UI_SOUND_THEME,
+} from '../src/ui-sound-theme';
 
 function playedThrough() {
   const { clock } = createHarnessClock();
@@ -267,5 +272,58 @@ describe('loudness hierarchy', () => {
     for (const cue of CELEBRATIONS_AND_ALERTS) {
       expect(cuePlaybackVolume(cue)).toBeGreaterThanOrEqual(0.9);
     }
+  });
+});
+
+describe('haptic consistency and hierarchy', () => {
+  test('every non-passive UI cue has a haptic mapping and only passive cues stay silent', () => {
+    const passive = new Set<UiCue>(PASSIVE_UI_CUES);
+    for (const cue of UI_CUES) {
+      if (passive.has(cue)) {
+        expect(UI_HAPTIC_THEME[cue]).toBeUndefined();
+      } else {
+        expect(UI_HAPTIC_THEME[cue]).toBeDefined();
+      }
+    }
+  });
+
+  test('symmetric paired UI cues share identical haptic sensation', () => {
+    const pairs: readonly (readonly [UiCue, UiCue])[] = [
+      ['toggle-on', 'toggle-off'],
+      ['check-on', 'check-off'],
+      ['expand', 'collapse'],
+      ['step-up', 'step-down'],
+      ['forward', 'back'],
+      ['page-forward', 'page-back'],
+      ['press', 'press-secondary'],
+      ['space-joined', 'space-left'],
+      ['space-person-joined', 'space-person-left'],
+    ];
+    for (const [a, b] of pairs) {
+      expect(UI_HAPTIC_THEME[a]).toBe(UI_HAPTIC_THEME[b]);
+    }
+  });
+
+  test('haptic weights increase from navigation through routine controls and primary actions to destructive actions', () => {
+    const rank = {
+      selection: 1,
+      light: 2,
+      medium: 3,
+      heavy: 4,
+      success: 5,
+      warning: 5,
+      error: 5,
+    } as const;
+    const weight = (cue: UiCue) => {
+      const kind = UI_HAPTIC_THEME[cue];
+      return kind === undefined ? 0 : rank[kind];
+    };
+    expect(weight('tab')).toBe(1);
+    expect(weight('press')).toBeGreaterThan(weight('tab'));
+    expect(weight('press-primary')).toBeGreaterThan(weight('press'));
+    expect(weight('press-destructive')).toBeGreaterThan(
+      weight('press-primary')
+    );
+    expect(weight('delete')).toBeGreaterThan(weight('press-primary'));
   });
 });

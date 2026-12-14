@@ -76,6 +76,7 @@ import {
   type CommandIntent,
   commandPlan,
 } from './action-policy';
+import { commandCue } from './interaction-policy';
 import type { Tracking } from './structure-policy';
 
 export type OperationLabels = UseMutationButtonParams['labels'];
@@ -225,7 +226,7 @@ export function Action(props: ActionProps): JSX.Element {
       title={source()?.title ?? props.label}
       onClick={source()?.onClick ?? props.run}
       type={props.submit ? 'submit' : 'button'}
-      cue={source()?.cue}
+      cue={source()?.cue ?? (props.task === 'copy' ? 'copy' : undefined)}
       locked={props.purpose === 'prerequisite'}
       intent={treatment().intent}
       variant={treatment().variant}
@@ -312,6 +313,7 @@ export function Command(props: Command): JSX.Element {
   return (
     <IconButton
       label={props.label}
+      cue={commandCue(props)}
       onClick={props.run}
       disabled={props.disabled}
       size={plan().size}

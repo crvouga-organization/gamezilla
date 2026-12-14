@@ -260,6 +260,7 @@ export function ActionBarTextItems(props: {
           <Button
             title={action.label}
             onClick={action.onClick}
+            cue={action.cue}
             intent={action.intent ?? 'neutral'}
             variant={action.variant}
             icon={action.icon}
