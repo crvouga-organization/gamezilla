@@ -5,6 +5,7 @@ export function session(ttl = 30 * 60 * 1000, now: () => number = Date.now) {
   const expires = now() + ttl;
   const cookie = 'setup=' + token();
   const result: { outcome?: number; download?: Blob | undefined } = {};
+  const links: Record<string, string> = {};
   const state = {
     ttl,
     cookie,
@@ -14,6 +15,8 @@ export function session(ttl = 30 * 60 * 1000, now: () => number = Date.now) {
     busy: false,
     csrf: token(),
     message: '',
+    failed: false,
+    links,
     ...result,
     expired: () => now() >= expires,
     authorized: (value: string | null): boolean =>

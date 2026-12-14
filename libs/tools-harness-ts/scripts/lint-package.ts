@@ -272,7 +272,7 @@ function sourceRules(input: PackageInput): boolean[] {
     files !== null && namingOk(files),
     files !== null && unstructuredTextOk(pkg, files, false),
     clean(pkg, 'Browser-only human input', [
-      ...modules.flatMap((file) =>
+      ...[...modules, ...stylesheets].flatMap((file) =>
         terminalViolations(pkg + '/' + file.path, file.text)
       ),
       ...inputViolations(pkg, pkgFiles),
@@ -435,10 +435,10 @@ function inputViolations(pkg: string, files: readonly string[]) {
       /package\.json$|\.(sh|bash|ps1|py|ya?ml)$|^mise-tasks\/|^mise\.toml$/.test(
         path
       ) ||
-      (!pkg && /\.[cm]?[jt]sx?$/.test(path))
+      (!pkg && /\.(?:[cm]?[jt]sx?|css)$/.test(path))
   );
   return readSources(pkg, relevant).flatMap((file) =>
-    terminalViolations(file.path, file.text)
+    terminalViolations(pkg ? pkg + '/' + file.path : file.path, file.text)
   );
 }
 

@@ -1,9 +1,4 @@
-import {
-  escape,
-  field,
-  type Page,
-  SetupError,
-} from '@pkgs/os-server-ts/tool-form';
+import { field, type Page, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { findApp } from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC as spec,
@@ -20,62 +15,67 @@ import {
   checkBundle,
   inspectTeam,
   iosForm,
-  keyForm,
-  personalTeam,
-  recordForm,
   register,
   release,
   releaseForm,
   review,
 } from './mobile-release-setup-steps';
-import { confirmed, connected, save } from './mobile-setup/connection';
+import { confirmed, connected } from './mobile-setup/connection';
 import {
   type Draft,
   loadProgress,
   saveProgress,
 } from './mobile-setup/progress';
 
-const build =
-  '<label><input type="checkbox" name="build">Start an internal TestFlight build from main</label><details><summary>Older workflows only</summary><label><input type="checkbox" name="both">Allow Android distribution too if main cannot build iOS alone</label></details>';
-const install =
-  '<h3>Install on your iPhone</h3><ol><li>Wait for the Mobile workflow to finish and for Apple to process the build.</li><li>Under TestFlight → Internal Testing, make sure your group has the build and your email. <a target="_blank" href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/">How to add a build and testers</a></li><li>Install <a target="_blank" href="https://apps.apple.com/app/testflight/id899247664">TestFlight on iPhone</a>. Open the invitation on your phone, accept it and tap Install.</li></ol>';
-
 async function complete(
   p: Project,
-  html: string,
+  message: string,
   data: FormData
 ): Promise<Page> {
   let failed = false;
+  let pending = '';
   if (data.has('build')) {
     try {
-      await dispatch(p, data.has('both'));
-      html += '<p>Build requested.</p>';
+      pending = await dispatch(p, data.has('both'));
+      message += pending
+        ? ' A Mobile run is in progress. No new build requested.'
+        : ' Build requested.';
     } catch {
       failed = true;
-      html +=
-        '<p>Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.</p>';
+      message +=
+        ' Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.';
     }
   }
+  const actions =
+    'https://github.com/' +
+    p.repo +
+    (pending ? '/actions/runs/' + pending : '/actions/workflows/mobile.yml');
   return {
     done: true,
     failed,
     data: {
       repo: p.repo,
-      build: failed
-        ? 'unconfirmed'
-        : data.has('build')
-          ? 'requested'
-          : 'skipped',
-      actions: 'https://github.com/' + p.repo + '/actions/workflows/mobile.yml',
+      build: pending
+        ? 'in_progress'
+        : failed
+          ? 'unconfirmed'
+          : data.has('build')
+            ? 'requested'
+            : 'skipped',
+      actions,
     },
-    html:
-      html +
-      '<a href="https://github.com/' +
-      escape(p.repo) +
-      '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
-      (data.has('build') && !failed
-        ? install
-        : '<p>Check the workflow before starting a new build.</p>'),
+    message,
+    links: {
+      'Check Mobile runs': actions,
+      ...(data.has('build') && !failed
+        ? {
+            'Install TestFlight on iPhone':
+              'https://apps.apple.com/app/testflight/id899247664',
+            'Add internal testers':
+              'https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/',
+          }
+        : {}),
+    },
   };
 }
 
@@ -96,34 +96,47 @@ async function existing(p: Project, data: FormData) {
   for (const name of spec.iosVars)
     if (!(await p.variable(name, internal)))
       throw new SetupError('Missing ' + name);
-  return complete(p, '<p>Saved signing settings found.</p>', data);
+  return complete(p, ' Saved signing settings found.', data);
 }
 
 export function iosTool(connect = project) {
-  return connected(
-    'TestFlight',
-    (p, draft, initial) => {
-      const scope = field(initial, 'scope');
-      if (scope === 'reuse')
-        return {
-          view: () =>
-            personalTeam(draft.team) +
-            build +
-            '<button>Verify settings and continue</button>',
-          submit: (data) => existing(p, data),
-        };
-      if (scope !== 'ios')
-        throw new SetupError('Select a TestFlight operation.');
-      return enrollment(p, draft);
-    },
-    connect,
-    {
-      task: 'ios',
-      ...iosAgent(connect),
-      options:
-        '<fieldset><legend>What do you need?</legend><label><input type="radio" name="scope" value="ios" checked>Set up TestFlight, resume saved progress or change signing</label><label><input type="radio" name="scope" value="reuse">Start another build with saved credentials</label></fieldset>',
-    }
-  );
+  return connected('TestFlight', iosWorkflow, connect, {
+    task: 'ios',
+    ...iosAgent(connect),
+  });
+}
+async function hasSigning(p: Project) {
+  if (validate.appleBundleId(p.identity.appleBundleId)) return false;
+  const names = await p.secretNames().catch((): string[] => []);
+  return spec.iosSecrets.every((name) => names.includes(name));
+}
+async function signingDefaults(p: Project) {
+  const configured = await p
+    .variable('APPLE_TEAM_ID', internal)
+    .catch(() => '');
+  if (validate.appleTeamId(configured)) return { configured: '', issuer: '' };
+  const issuer = await p.variable('ASC_ISSUER_ID', internal).catch(() => '');
+  return { configured, issuer: validate.ascIssuerId(issuer) ? '' : issuer };
+}
+async function iosWorkflow(p: Project, draft: Draft, initial: FormData) {
+  const defaults = await signingDefaults(p);
+  const saved = loadProgress(p);
+  const scope = field(initial, 'scope');
+  const reuse =
+    !scope &&
+    defaults.configured &&
+    !saved &&
+    !draft.team &&
+    (await hasSigning(p));
+  if (defaults.configured) draft.team ??= defaults.configured;
+  if (scope === 'reuse' || reuse)
+    return {
+      view: () => ({ step: 'reuse' as const, team: draft.team ?? '' }),
+      submit: (data: FormData) => existing(p, data),
+    };
+  if (scope && scope !== 'ios')
+    throw new SetupError('Select a TestFlight operation.');
+  return enrollment(p, draft, { saved, ...defaults });
 }
 function teamSelection(data: FormData) {
   const next = { team: field(data, 'team'), bundle: field(data, 'bundle') };
@@ -143,14 +156,16 @@ type Enrollment = {
   id: string;
 };
 
-const notice = (message: string) => ({
-  html: '<p role="status">' + escape(message) + '</p>',
-});
+const notice = (message: string) => ({ message });
 
-function enrollment(p: Project, draft: Draft) {
-  const state: Enrollment = { saved: loadProgress(p), prefix: '', id: '' };
+function enrollment(
+  p: Project,
+  draft: Draft,
+  defaults: { saved: Progress | undefined; configured: string; issuer: string }
+) {
+  const state: Enrollment = { saved: defaults.saved, prefix: '', id: '' };
   return {
-    view: () => enrollmentView(p, state, draft),
+    view: () => enrollmentView(p, state, draft, defaults),
     async submit(data: FormData) {
       if (data.has('changeTeam')) {
         saveProgress(p);
@@ -168,7 +183,7 @@ function enrollment(p: Project, draft: Draft) {
         };
         saveProgress(p, saved);
         state.saved = saved;
-        return notice('Team ID format checked. Next, connect your Apple key.');
+        return { message: '' };
       }
       if (!state.team) return connectTeam(p, state, data, state.saved);
       if (!state.prefix) return verifyRegistration(p, state, data, state.team);
@@ -178,13 +193,18 @@ function enrollment(p: Project, draft: Draft) {
         return notice('App found. Choose how to sign your build.');
       }
       confirmSigning(data);
-      const html = await release(p, state.team, state.prefix, data);
-      const result = await complete(p, html, data);
+      const message = await release(p, state.team, state.prefix, data);
+      const result = await complete(p, message, data);
+      if (result.links)
+        result.links['Open TestFlight builds'] =
+          'https://appstoreconnect.apple.com/apps/' +
+          encodeURIComponent(state.id) +
+          '/testflight/ios';
       try {
         saveProgress(p);
       } catch {
-        result.html +=
-          '<p role="alert">Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.</p>';
+        result.message +=
+          ' Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.';
       }
       return result;
     },
@@ -198,28 +218,28 @@ function checkpoint(p: Project, state: Enrollment, step: string) {
   state.saved = saved;
 }
 
-function enrollmentView(p: Project, state: Enrollment, draft: Draft) {
+function enrollmentView(
+  p: Project,
+  state: Enrollment,
+  draft: Draft,
+  defaults: { configured: string; issuer: string }
+) {
   const { team, saved, prefix, status, id } = state;
-  const step = [saved, team, prefix, id].filter(Boolean).length + 1;
-  const meter = `<small>Step ${step} of 5</small><progress aria-label="TestFlight setup" value="${step}" max="5"></progress>`;
-  if (!saved) return meter + iosForm(p, draft);
-  const progress =
-    meter +
-    `<p><strong>Saved on this host</strong> · ${escape(saved.step)} · <code>${escape(saved.bundle)}</code></p>`;
+  if (!saved) return iosForm(p, draft);
+  const issuer = saved.team === defaults.configured ? defaults.issuer : '';
   if (!team || !status)
-    return (
-      progress +
-      keyForm(p, saved.team, draft.issuer ?? saved.issuer, draft.keyId)
-    );
-  if (!prefix) return progress + review(p, team, status);
-  const next = id
-    ? releaseForm(p, team, id, draft) + build + save
-    : recordForm(p, team);
-  return (
-    progress +
-    next +
-    '<button name="changeTeam" value="yes" formnovalidate>Change team and clear saved progress</button>'
-  );
+    return {
+      step: 'key' as const,
+      team: saved.team,
+      bundle: saved.bundle,
+      issuer: draft.issuer ?? (saved.issuer || issuer),
+      keyId: draft.keyId ?? '',
+      checkpoint: saved.step,
+    };
+  if (!prefix) return review(team, status);
+  return id
+    ? releaseForm(p, team, id, draft)
+    : { step: 'record' as const, team: team.team, bundle: team.bundle };
 }
 
 async function connectTeam(
@@ -241,9 +261,7 @@ async function connectTeam(
   state.saved = next;
   state.team = team;
   state.status = status;
-  return notice(
-    'Apple accepted the key. Review the account below before making changes.'
-  );
+  return notice('Apple key verified.');
 }
 
 function needsRegistration(status: Enrollment['status']) {
@@ -263,14 +281,21 @@ async function verifyRegistration(
       state,
       state.status.prefix ? 'Bundle ID found' : 'Apple key checked'
     );
-    return notice(
-      'Checked Apple again. No changes were made. Review the result below.'
-    );
+    return notice('Checked Apple again. No changes made.');
   }
   if (!data.has('verified'))
     throw new SetupError('Verify the account before registration.');
-  if (needsRegistration(state.status)) await register(p, team);
-  const status = await checkBundle(team);
+  let status = await checkBundle(team);
+  if (needsRegistration(status)) {
+    if (!needsRegistration(state.status)) {
+      state.status = status;
+      throw new SetupError(
+        'Apple settings changed. Review the changes before registering.'
+      );
+    }
+    await register(p, team);
+    status = await checkBundle(team);
+  }
   state.status = status;
   if (needsRegistration(status))
     throw new SetupError(
@@ -281,11 +306,7 @@ async function verifyRegistration(
   state.prefix = status.prefix;
   state.id = app?.id ?? '';
   if (app) checkpoint(p, state, 'App record found');
-  return notice(
-    app
-      ? 'Bundle ID verified and app found. Continue to signing.'
-      : 'Bundle ID verified. Create the separate app record in App Store Connect.'
-  );
+  return notice(app ? 'App verified.' : 'Bundle ID verified.');
 }
 
 async function matchingApp(p: Project, team: Team) {
@@ -357,7 +378,7 @@ async function runIos(connect: typeof project, data: FormData) {
   if (scope === 'review')
     return {
       done: true,
-      html: '',
+      message: '',
       data: {
         team: t.team,
         owner: t.owner,

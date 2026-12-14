@@ -48,3 +48,49 @@ test('Tools owns the only web launcher and report modules cannot import siblings
     terminalViolations(file, "import {report} from '../tool-reports'")
   ).toEqual([]);
 });
+
+test('Tools and product UI cannot import one another or revive the previous styles', () => {
+  for (const [path, source] of [
+    [
+      'tools-ui/main.tsx',
+      "import {Button} from '@pkgs/ui-root-client-ts/button'",
+    ],
+    ['tools-ui/main.tsx', "import React from 'solid-js'"],
+    ['tools-ui/upload.tsx', '<input type="file" />'],
+    ['tools-ui/main.tsx', '<button>Save</button>'],
+    ['tools-ui/main.tsx', '<div style={{color:"red"}} />'],
+    ['tools-ui/main.tsx', "import '../../apps/product-client-ts/src/main'"],
+    [
+      'tools-ui/styles.css',
+      '@import "../pkgs/tailwind-shared-ts/src/tailwind.css";',
+    ],
+    ['tools-ui/styles.css', 'button { color: red }'],
+    [
+      'apps/product-client-ts/src/main.tsx',
+      "import {Card} from '@heroui/react'",
+    ],
+    ['apps/product-client-ts/package.json', '{"dependencies":{"react":"19"}}'],
+    [
+      'pkgs/ui-root-client-ts/src/theme.css',
+      '@source "../../../tools-ui/*.tsx";',
+    ],
+    [
+      'libs/example-client-ts/src/main.ts',
+      "await import('../../../tools-ui/main')",
+    ],
+    ['tools-ui/main.tsx', "import 'bulma/css/bulma.css'"],
+  ] as const)
+    expect(terminalViolations(path, source)).toHaveLength(1);
+  expect(
+    terminalViolations(
+      'tools-ui/main.tsx',
+      "import {Button} from '@heroui/react'"
+    )
+  ).toEqual([]);
+  expect(
+    terminalViolations(
+      'apps/product-client-ts/src/main.tsx',
+      "import {render} from 'solid-js/web'"
+    )
+  ).toEqual([]);
+});

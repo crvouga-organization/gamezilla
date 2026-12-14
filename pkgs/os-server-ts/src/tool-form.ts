@@ -1,3 +1,4 @@
+import type { Screen } from './setup-screen';
 export class SetupError extends Error {}
 export const escape = (value: string) => Bun.escapeHTML(value);
 export const field = (form: FormData, key: string) => {
@@ -6,7 +7,8 @@ export const field = (form: FormData, key: string) => {
 };
 
 export type Page = {
-  html: string;
+  message: string;
+  links?: Record<string, string>;
   data?: unknown;
   done?: boolean;
   failed?: boolean;
@@ -14,9 +16,9 @@ export type Page = {
 };
 export type Tool = {
   readonly active?: boolean;
-  pause?: (data: FormData) => void;
+  pause?: (data: FormData) => void | Promise<void>;
   title: string;
-  view: () => string;
+  view: () => Screen;
   submit: (data: FormData) => Promise<Page>;
 };
 
@@ -29,6 +31,9 @@ export type AgentSpec = {
   writes?: string;
   readOnlyScope?: string;
   notes?: string;
-  execute?: (data: FormData) => Promise<Page>;
 };
-export type AgentTool = Tool & { agent: AgentSpec };
+export type AgentTool = {
+  title: string;
+  agent: AgentSpec;
+  execute: (data: FormData) => Promise<Pick<Page, 'done' | 'failed' | 'data'>>;
+};

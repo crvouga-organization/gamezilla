@@ -1,7 +1,7 @@
 // @io-wall-ok process
 
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   POSTGRES_DATABASE,
   POSTGRES_PASSWORD,
@@ -54,20 +54,11 @@ export function postgresTool() {
       writes: 'Run SQL as the local database administrator.',
     } as const,
     title: 'Local PostgreSQL',
-    view: () =>
-      '<p>Local database on port ' +
-      String(POSTGRES_PORT) +
-      '. Queries run as the local database administrator. Changes take effect immediately.</p><label>SQL<textarea name="sql" rows="9" maxlength="65536" required>SELECT current_database();</textarea></label><button>Execute SQL</button>',
-    async submit(data: FormData) {
+    async execute(data: FormData) {
       const output = await queryLocal(field(data, 'sql'));
       return {
         done: true,
         data: output,
-        html:
-          '<h2>Query complete</h2><pre>' +
-          escape(output.slice(0, 200000)) +
-          '</pre>' +
-          (output.length > 200000 ? '<p>Output truncated.</p>' : ''),
       };
     },
   };

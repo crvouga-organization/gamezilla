@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderReport } from './tool-output';
+import { reportResult } from './tool-output';
 import { traceArgs } from './tool-traces';
 import billing from './tools/billing';
 import dependencies from './tools/dependencies';
@@ -12,17 +12,15 @@ function data(args: Record<string, string>) {
   return form;
 }
 
-test('reports use native forms and prevent markup and credential disclosure', () => {
+test('report operations return redacted data without browser views', () => {
   for (const create of [feedback, stats, dependencies, billing]) {
-    const html = create().view();
-    expect(html).toContain('<button');
-    expect(html).not.toContain('<script');
+    expect(create()).not.toHaveProperty('view');
   }
-  const html = renderReport(
-    '<img> token=private https://user:private@example.test "password":"private"'
+  const result = reportResult(
+    'token=private https://user:private@example.test "password":"private"'
   );
-  expect(html).not.toContain('private');
-  expect(html).toContain('&lt;img&gt;');
+  expect(result).not.toHaveProperty('html');
+  expect(result.data).not.toContain('private');
 });
 
 test('untrusted parameters cannot select programs or insert options', async () => {
@@ -35,14 +33,16 @@ test('untrusted parameters cannot select programs or insert options', async () =
       data({ operation: 'person', identifier: 'Sam Adams', time: '1pm MST' })
     )
   ).toEqual(['person', '--name', 'Sam Adams', '--at', '1pm MST']);
-  await expect(feedback().submit(data({ id: '../bad' }))).rejects.toThrow('ID');
-  await expect(stats().submit(data({ days: '300' }))).rejects.toThrow(
+  await expect(feedback().execute(data({ id: '../bad' }))).rejects.toThrow(
+    'ID'
+  );
+  await expect(stats().execute(data({ days: '300' }))).rejects.toThrow(
     '30 days'
   );
   await expect(
-    billing().submit(data({ from: '2026-05-01', until: '2026-04-01' }))
+    billing().execute(data({ from: '2026-05-01', until: '2026-04-01' }))
   ).rejects.toThrow('dates');
-  await expect(dependencies().submit(data({ pkg: '--all' }))).rejects.toThrow(
+  await expect(dependencies().execute(data({ pkg: '--all' }))).rejects.toThrow(
     'package'
   );
 });

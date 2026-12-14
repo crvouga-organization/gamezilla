@@ -1,15 +1,12 @@
 import { expect, test } from 'bun:test';
 import type { AgentTool } from '@pkgs/os-server-ts/tool-form';
 import { agentRequest } from './tool-agent';
-import { reportPage } from './tool-output';
+import { reportResult } from './tool-output';
 
 function fixture() {
   const calls: FormData[] = [];
   const tool: AgentTool = {
     title: 'Fixture',
-    view() {
-      throw new Error('Unexpected rendering');
-    },
     agent: {
       inputs: {
         ids: 'strings',
@@ -22,7 +19,7 @@ function fixture() {
       required: ['topic'],
       writes: 'Test write.',
     },
-    async submit(form) {
+    async execute(form) {
       calls.push(form);
       if (form.has('token')) throw new Error('private');
       return {
@@ -86,7 +83,7 @@ test('agent runs once, returns data only and preserves partial failures', async 
 });
 
 test('agent reports preserve structured rows and redact secrets', () => {
-  expect(reportPage('{"token":"private"}\n{"id":1}').data).toEqual([
+  expect(reportResult('{"token":"private"}\n{"id":1}').data).toEqual([
     { token: '[redacted]' },
     { id: 1 },
   ]);
@@ -105,7 +102,7 @@ test('agent files preserve the basename used to infer Apple key IDs', async () =
 });
 
 test('agent output omits multiword credentials and authorization headers', () => {
-  const value = reportPage(
+  const value = reportResult(
     JSON.stringify({
       authorization: 'Bearer private',
       client_secret: 'two private words',
@@ -118,7 +115,7 @@ test('agent output omits multiword credentials and authorization headers', () =>
 test('reports preserve negative findings and the failing exit status', async () => {
   const { registry } = fixture();
   const tool = await registry.select();
-  tool.submit = async () => reportPage('{"healthy":false}', 1);
+  tool.execute = async () => reportResult('{"healthy":false}', 1);
   const result = await agentRequest(
     ['--run', 'fixture', '--apply', '--stdin'],
     registry,

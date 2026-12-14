@@ -6,6 +6,6 @@
 
 Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-Agent JSON commands · `bun run tools --help`.
-T3 Code → **Localhost** → **Tools** for mobile releases. Save
-to pause. Reconnect after a restart to restore fields.
+Agents · `bun run tools --help`.
+Mobile · Localhost → Tools. First install in `tools-ui` with your
+[HeroUI token](https://heroui.pro/dashboard/pro/tokens) in `HEROUI_AUTH_TOKEN`.

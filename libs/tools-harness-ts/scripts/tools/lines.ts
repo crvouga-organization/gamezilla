@@ -1,14 +1,16 @@
 // @io-wall-ok process
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { reportPage } from '../tool-output';
+import { reportResult } from '../tool-output';
 export default () => ({
-  agent: { inputs: {} },
+  agent: {
+    inputs: {},
+    notes:
+      'Uses cloc when available. Otherwise counts physical lines by extension, including blanks and comments.',
+  },
   title: 'Lines of code',
-  view: () =>
-    '<p>Count lines by language with cloc, or physical lines by extension when cloc is unavailable.</p><button>Count lines</button>',
-  async submit() {
+  async execute() {
     if (Bun.which('cloc'))
-      return reportPage(
+      return reportResult(
         await command(['cloc', '--vcs=git', '--quiet', '--json', '.'])
       );
     const output = await command(['git', 'grep', '-I', '-c', '^', '--', '.']);
@@ -19,16 +21,9 @@ export default () => ({
       const suffix = match[1].toLowerCase();
       totals.set(suffix, (totals.get(suffix) ?? 0) + Number(match[2]));
     }
-    const page = reportPage(
-      JSON.stringify(
-        Object.fromEntries([...totals].sort((a, b) => b[1] - a[1]))
-      )
-    );
     return {
-      ...page,
-      html:
-        '<p>Physical lines by extension, including blanks and comments.</p>' +
-        page.html,
+      done: true,
+      data: Object.fromEntries([...totals].sort((a, b) => b[1] - a[1])),
     };
   },
 });

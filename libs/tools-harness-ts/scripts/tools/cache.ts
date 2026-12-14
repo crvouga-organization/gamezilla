@@ -1,5 +1,5 @@
 import { SetupError } from '@pkgs/os-server-ts/tool-form';
-import { packageField, packageName } from '../package-field';
+import { packageName } from '../package-field';
 import { report } from '../tool-reports';
 
 function cache(form: FormData) {
@@ -12,6 +12,6 @@ function cache(form: FormData) {
     pkg,
   ];
 }
-export default report('Cache impact', packageField(true), cache, {
+export default report('Cache impact', cache, {
   agent: { inputs: { pkg: 'string' }, required: ['pkg'] },
 });

@@ -5,7 +5,6 @@ import {
   type SecretsEnv,
   secretsEnv,
 } from '@libs/infra-shared-ts/envs';
-import { GITHUB_REPOSITORY } from '@libs/infra-shared-ts/global';
 import { SECRETS } from '@libs/secrets-server-ts/registry';
 import {
   exportSecretsMapLive,
@@ -17,7 +16,7 @@ import {
   isSharedSecret,
   SHARED_SECRETS_ENV,
 } from '@libs/secrets-shared-ts/shared-secrets';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 
 type SeedArgs = {
   readonly env: SecretsEnv;
@@ -129,35 +128,11 @@ export async function seedTool(env: string) {
         ' values. Shared entries may target production or the repository.',
     } as const,
     title: 'GitHub secrets and variables',
-    view: () =>
-      `<dl><dt>Repository</dt><dd><code>${escape(GITHUB_REPOSITORY)}</code></dd><dt>Environment</dt><dd><code>${escape(args.env.githubEnvironment)}</code></dd></dl>
-      <p>Click a field name to select it for copying. Paste only the values you want to replace. Blank fields are skipped. Shared values go to production or the repository.</p>` +
-      targets
-        .filter((s) => !completed.has(s.name))
-        .map(
-          (s) =>
-            '<p><code>' +
-            escape(s.name) +
-            '</code>' +
-            (s.managedBy ? ' (normally managed by infrastructure)' : '') +
-            '<input type="password" aria-label="' +
-            escape(s.name) +
-            '" name="' +
-            escape(s.name) +
-            '" autocomplete="new-password"><small>' +
-            escape(s.hint) +
-            '</small></p>'
-        )
-        .join('') +
-      (targets.length
-        ? '<label>Optional <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">GitHub token</a> if the host is signed out<input type="password" name="_token"></label><button>Save supplied values</button>'
-        : '<p>No missing fields.</p><button>Finish</button>'),
-    async submit(data: FormData) {
+    async execute(data: FormData) {
       if (targets.length) await seed(args, data, completed);
       return {
         done: true,
         data: { saved: [...completed] },
-        html: '<p>Saved ' + completed.size + ' values.</p>',
       };
     },
   };

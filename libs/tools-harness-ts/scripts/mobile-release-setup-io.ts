@@ -74,6 +74,8 @@ function storage(
   variable: (name: string, environment?: string) => Promise<string>
 ) {
   async function save(name: string, value: string, environment?: string) {
+    if ((await variable(name, environment).catch(() => undefined)) === value)
+      return;
     const flags = [
       '--repo',
       repo,
@@ -167,6 +169,27 @@ export async function protect(p: Project, name: string, create: boolean) {
 }
 
 export async function dispatch(p: Project, allowBoth: boolean) {
+  const pending = await p.gh([
+    'run',
+    'list',
+    '--repo',
+    p.repo,
+    '--workflow',
+    'mobile.yml',
+    '--branch',
+    'main',
+    '--event',
+    'workflow_dispatch',
+    '--json',
+    'status,databaseId',
+    '--jq',
+    '[.[] | select(.status != "completed")][0].databaseId // empty',
+  ]);
+  if (pending) {
+    if (!/^\d+$/.test(pending))
+      throw new SetupError('Check existing Mobile runs before retrying.');
+    return pending;
+  }
   const workflow = await p.gh([
     'workflow',
     'view',
@@ -195,4 +218,5 @@ export async function dispatch(p: Project, allowBoth: boolean) {
     ],
     only ? '{"testflight_only":true}' : '{}'
   );
+  return '';
 }

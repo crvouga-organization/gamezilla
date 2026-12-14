@@ -1,0 +1,33 @@
+{
+  "name": "gamezilla-tools-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gravity-ui/icons": "^2.24.1",
+    "@heroui-pro/react": "1.1.0",
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
+    "@internationalized/date": "^3.12.4",
+    "@react-aria/utils": "^3.34.1",
+    "motion": "^15.0.2",
+    "react": "19.3.1",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "4.3.3",
+    "typescript": "^6",
+    "vite": "8.3.4"
+  },
+  "trustedDependencies": [
+    "@heroui-pro/react"
+  ]
+}

@@ -53,6 +53,76 @@ function isScript(path: string, text: string) {
   );
 }
 
+const toolUiImport =
+  /(?:\bfrom\s*|(?<!@)\b(?:import|require)\s*\(?\s*)['"`]([^'"\s`;)]+)/g;
+const toolsOnly =
+  /^(?:@heroui(?:-pro)?\/|@gravity-ui\/icons$|react(?:-dom)?(?:\/|$)|gamezilla-tools-ui$)|(?:^|\/)tools-ui(?:\/|$)/;
+const obsoleteUi = /^(?:htmx\.org|bulma|@picocss\/pico)(?:\/|$)/;
+const toolsModules =
+  /^(?:\.\/[^/]+|react|react-dom\/client|@gravity-ui\/icons|@heroui(?:-pro)?\/[\w/-]+|@tailwindcss\/vite|vite)$/;
+
+const toolStyles = new Set([
+  '@import "tailwindcss" source(none);',
+  '@source "./*.tsx";',
+  '@import "@heroui/styles";',
+  '@import "@heroui-pro/react/css/components/native-select.css";',
+  '@import "@heroui-pro/react/css/components/drop-zone.css";',
+]);
+
+function mixesUi(path: string, text: string) {
+  const tools = path.startsWith('tools-ui/');
+  if (path.endsWith('package.json')) {
+    return tools
+      ? /"(?:@(?:pkgs|apps|libs)\/[^"]+|solid-js|bulma|htmx\.org|@picocss\/pico)"\s*:/.test(
+          text
+        )
+      : /"(?:@heroui(?:-pro)?\/[^"]+|gamezilla-tools-ui|react|react-dom|bulma|htmx\.org|@picocss\/pico)"\s*:/.test(
+          text
+        );
+  }
+  if (tools && path.endsWith('.css'))
+    return (
+      path !== 'tools-ui/styles.css' ||
+      text
+        .split('\n')
+        .some((line) => line.trim() && !toolStyles.has(line.trim()))
+    );
+  if (
+    tools &&
+    path.endsWith('.tsx') &&
+    /<(?:a|button|form|label|select|textarea|details|dialog|progress|style)\b|<input\b(?!\s+type="hidden")|\bstyle=\{/.test(
+      text
+    )
+  )
+    return true;
+  return mixedImports(path, text, tools);
+}
+
+function mixedImports(path: string, text: string, tools: boolean) {
+  if (
+    !tools &&
+    !/(?:heroui|gravity-ui|react|tools-ui|htmx|bulma|picocss)/.test(text)
+  )
+    return false;
+  const source = tools
+    ? text.replace(
+        /import type \{ Screen \} from '\.\.\/pkgs\/os-server-ts\/src\/setup-screen';/g,
+        ''
+      )
+    : text;
+  const imports = path.endsWith('.css')
+    ? /(?:@(?:import|source)\s*|url\(\s*)['"]?([^'"\s;)]+)/g
+    : toolUiImport;
+  for (const [, id] of source.matchAll(imports)) {
+    if (!id) continue;
+    if (
+      tools ? !toolsModules.test(id) : toolsOnly.test(id) || obsoleteUi.test(id)
+    )
+      return true;
+  }
+  return false;
+}
+
 export function terminalViolations(path: string, text: string): string[] {
   if (
     /(?:\.test\.|\/tests\/|^tests\/|\/workspace-run-fixture\.ts$|\/workflow-remote-tty-fixture\.ts$)/.test(
@@ -60,6 +130,11 @@ export function terminalViolations(path: string, text: string): string[] {
     )
   )
     return [];
+  if (mixesUi(path, text))
+    return [
+      path +
+        ' mixes UI stacks. Keep React and HeroUI in tools-ui and Solid and the product design system in the app.',
+    ];
   if (competingTool(path, text))
     return [
       path +

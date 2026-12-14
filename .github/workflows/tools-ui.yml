@@ -1,0 +1,32 @@
+name: Tools UI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools-ui/**
+      - pkgs/os-server-ts/src/setup-screen.ts
+      - .github/workflows/tools-ui.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: tools-ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          workspace: 'false'
+          tools: bun node
+      - run: bun install --frozen-lockfile
+        env:
+          HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
+      - run: bun run check
+      - run: bun run build

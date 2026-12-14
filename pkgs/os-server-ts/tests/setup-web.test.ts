@@ -3,11 +3,16 @@ import { expect, test } from 'bun:test';
 import { startSetup } from '../src/setup-web';
 import { type Page, SetupError } from '../src/tool-form';
 
-async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
+async function open(
+  submit: (data: FormData) => Promise<Page>,
+  now = () => 0,
+  pause = (_data: FormData) => {}
+) {
   const app = startSetup({
     title: '<Title>',
-    view: () => '<button>Submit</button>',
+    view: () => ({ step: 'menu', tools: [], brand: '<button>Submit</button>' }),
     submit,
+    pause,
     now,
     port: 0,
   });
@@ -21,9 +26,12 @@ async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
     const res = await get();
     expect(res.headers.get('cache-control')).toBe('no-store');
     const html = await res.text();
-    expect(html).not.toContain('<script');
+    expect(html).toContain('class="light"');
+    expect(html).toContain('src="/tools.js"');
+    expect(html).toContain('href="/tools.css"');
+    expect(html).not.toContain('<style>');
     expect(html).toContain('&lt;Title&gt;');
-    return html.match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? '';
+    return html.match(/data-csrf="([a-f0-9]+)"/)?.[1] ?? '';
   }
   function post(value: string, from = origin, cancel = false) {
     const body = new FormData();
@@ -45,7 +53,7 @@ test('one claim, session cookie, origin and rotating form token guard every oper
     calls++;
     if (calls === 1) throw new SetupError('Check <input>');
     if (calls === 2) throw new Error('private-secret');
-    return { html: 'Done', done: true };
+    return { message: 'Done', done: true };
   });
   try {
     expect((await fetch(app.url)).status).toBe(404);
@@ -79,7 +87,7 @@ test('concurrent submissions cannot duplicate an operation', async () => {
     calls++;
     started.resolve();
     await proceed.promise;
-    return { html: 'ok' };
+    return { message: 'ok' };
   });
   try {
     const key = await csrf();
@@ -89,7 +97,9 @@ test('concurrent submissions cannot duplicate an operation', async () => {
     expect((await post(key)).status).toBe(303);
     const progress = await get();
     expect(progress.headers.get('refresh')).toContain('1; url=/s/');
-    expect(await progress.text()).toContain('In progress');
+    const html = await progress.text();
+    expect(html).not.toContain('is-light');
+    expect(html).toContain('progress');
     expect(calls).toBe(1);
     proceed.resolve();
     expect(await (await get()).text()).toContain('ok');
@@ -103,7 +113,7 @@ test('cancellation delivers the final page and exits without executing', async (
   let ran = false;
   const { app, get, post, csrf, origin } = await open(async () => {
     ran = true;
-    return { html: '' };
+    return { message: '' };
   });
   await post(await csrf(), origin, true);
   expect(await (await get()).text()).toContain('Cancelled');
@@ -133,8 +143,8 @@ test('expiration automatically closes the listener', async () => {
     title: 'Temporary',
     port: 0,
     ttl: 10,
-    view: () => '',
-    submit: async () => ({ html: '' }),
+    view: () => ({ step: 'menu', tools: [], brand: '' }),
+    submit: async () => ({ message: '' }),
   });
   expect(await app.finished).toBe(1);
 });
@@ -142,7 +152,7 @@ test('expiration automatically closes the listener', async () => {
 test('download is session protected, single use and closes the listener', async () => {
   const { app, url, csrf, get, post, cookie } = await open(async () => ({
     done: true,
-    html: 'Ready',
+    message: 'Ready',
     download: new Blob(['bundle']),
   }));
   try {
@@ -150,7 +160,7 @@ test('download is session protected, single use and closes the listener', async 
       (await fetch(url, { headers: { host: 'wrong.invalid', cookie } })).status
     ).toBe(403);
     await post(await csrf());
-    expect(await (await get()).text()).toContain('Download signed bundle');
+    expect(await (await get()).text()).toContain('/bundle');
     const path = url + '/bundle';
     expect((await fetch(path)).status).toBe(404);
     expect(await (await fetch(path, { headers: { cookie } })).text()).toBe(
@@ -172,10 +182,10 @@ test('hot updates preserve a selected tool and its form through submission', asy
     get active() {
       return active;
     },
-    view: () => 'original form',
+    view: () => ({ step: 'menu', tools: [], brand: 'original form' }),
     async submit() {
       calls++;
-      return { html: 'Apple accepted the key' };
+      return { message: 'Apple accepted the key' };
     },
   });
   try {
@@ -187,11 +197,11 @@ test('hot updates preserve a selected tool and its form through submission', asy
     const data = new FormData();
     data.set(
       '_csrf',
-      (await read()).match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? ''
+      (await read()).match(/data-csrf="([a-f0-9]+)"/)?.[1] ?? ''
     );
     app.reload({
       title: 'Updated',
-      view: () => 'new menu',
+      view: () => ({ step: 'menu', tools: [], brand: 'new menu' }),
       async submit() {
         throw new Error('wrong handler');
       },
@@ -212,5 +222,39 @@ test('hot updates preserve a selected tool and its form through submission', asy
     expect(await read()).toContain('new menu');
   } finally {
     app.close(0);
+  }
+});
+
+test('local UI assets and draft requests work without running the operation', async () => {
+  let saves = 0;
+  let runs = 0;
+  const { app, url, origin, cookie, csrf } = await open(
+    async () => {
+      runs++;
+      return { message: '' };
+    },
+    () => 0,
+    () => {
+      saves++;
+    }
+  );
+  try {
+    expect((await fetch(origin + '/tools.ts')).status).toBe(404);
+    const key = await csrf();
+    for (const token of ['stale', key]) {
+      const body = new FormData();
+      body.set('_csrf', token);
+      const result = await fetch(url, {
+        method: 'POST',
+        body,
+        headers: { cookie, origin, 'X-Draft': '1' },
+      });
+      expect(result.status).toBe(token === key ? 200 : 204);
+    }
+    expect(await csrf()).toBe(key);
+    expect(saves).toBe(1);
+    expect(runs).toBe(0);
+  } finally {
+    app.close(1);
   }
 });

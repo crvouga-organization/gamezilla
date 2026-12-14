@@ -1,10 +1,13 @@
 // @io-wall-ok network timers
+
 import { reportSetup, setupPort } from './setup-command';
+import type { Screen } from './setup-screen';
 import { session, token } from './setup-session';
-import { escape, type Page, SetupError, type Tool } from './tool-form';
+import { escape, SetupError, type Tool } from './tool-form';
 import { serveTailnet, type Tailnet, toolRemote } from './tool-tailnet';
 
 type Options = Tool & {
+  asset?: (path: string) => Promise<Response> | undefined;
   port?: number;
   ttl?: number;
   now?: () => number;
@@ -17,66 +20,25 @@ const headers = {
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Content-Security-Policy':
-    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+    "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
-const styles = `
-  :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; --error: light-dark(firebrick, salmon) }
-  * { box-sizing: border-box }
-  body { margin: auto; max-width: 44rem; padding: clamp(1rem, 4vw, 2rem); overflow-wrap: anywhere }
-  h1, h2, h3, h4 { line-height: 1.2; margin: 1.25em 0 .5em }
-  section ul { list-style: none; padding: 0; display: grid; gap: .5rem; grid-template-columns: 1fr }
-  section button { width: 100%; margin: 0; padding: 1.1rem; text-align: start; background: Canvas; color: CanvasText }
-  section button strong { font-size: 1.1rem }
-  section button small { display: block; margin-top: .35rem; font-weight: 400 }
-  section button:hover { border-color: LinkText; background: color-mix(in srgb, LinkText 7%, Canvas); text-decoration: none }
-  h1 { letter-spacing: -.035em; margin-top: .5rem }
-  h2 { font-size: 1.25rem }
-  fieldset, section button, details { border: 1px solid color-mix(in srgb, CanvasText 25%, Canvas); border-radius: .65rem }
-  fieldset, details { padding: .85rem }
-  legend { font-weight: 650 }
-  main > form + form { margin-top: 1rem; border-top: 1px solid GrayText; padding-top: .5rem }
-  button[name=_cancel] { background: transparent; border-color: transparent; color: CanvasText }
-  progress, input { accent-color: light-dark(royalblue, lightskyblue) }
-  progress[value] { height: .5rem }
-  small { font-size: .9rem }
-  label, details, fieldset { display: block; margin-block: 1rem }
-  fieldset { min-width: 0 }
-  button, input, select, textarea { font: inherit; max-width: 100%; padding: .6rem; border: 1px solid GrayText; border-radius: .35rem }
-  input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea { display: block; width: 100%; margin-top: .25rem }
-  input:is([type=checkbox], [type=radio]) { margin-inline: 0 .5rem }
-  button, summary { cursor: pointer; font-weight: 600 }
-  button { margin: .25rem .25rem .25rem 0; padding-inline: 1rem }
-  button:not([name]) { color: white; background: midnightblue; border-color: lightslategray }
-  button:hover, summary:hover { text-decoration: underline }
-  :focus-visible { outline: 2px solid LinkText; outline-offset: 2px }
-  :is(input, select, textarea):is(:user-invalid, :focus:invalid) { outline: 2px solid var(--error) }
-  [role=alert], input:focus:invalid + small { color: var(--error); font-weight: bold }
-  [role=alert], [role=status] { border-inline-start: .3rem solid; background: ButtonFace; padding: .85rem; margin-block: 1rem }
-  [role=status] { border-color: LinkText; color: ButtonText }
-  progress { display: block; width: 100%; margin-block: 1rem }
-  dl { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; gap: .6rem; align-items: baseline }
-  dt { font-weight: 600 }
-  dd { margin: 0; min-width: 0 }
-  code { -webkit-user-select: all; user-select: all; cursor: text; background: ButtonFace; color: ButtonText; padding: .15rem .35rem; border-radius: .25rem }
-  label small { display: block; margin-block: .25rem }
-  ol > li + li { margin-top: .4rem }
-  pre { overflow: auto; padding: .75rem; background: ButtonFace; color: ButtonText }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed }
-  th, td { padding: .5rem; text-align: start; vertical-align: top; border-bottom: 1px solid GrayText }
-`;
-
-function document(title: string, html: string, csrf: string, action = '') {
-  const heading = escape(title);
-  const form = `<form method="post" action="${escape(action)}" autocomplete="off" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="${escape(csrf)}">`;
-  const content = csrf
-    ? `${form}${html}</form>${form}<button name="_cancel" value="yes">Cancel</button></form>`
-    : html;
+function document(
+  title: string,
+  screen: Screen,
+  csrf: string,
+  { action = '', active = false, message = '', failed = false } = {}
+) {
+  const state = escape(
+    JSON.stringify({ title, screen, active, message, failed })
+  );
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    `<!doctype html><html lang="en" class="light"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${heading}</title><style>${styles}</style></head>
-    <body><main><h1>${heading}</h1>${content}</main></body></html>`,
+    <title>${escape(title)}</title><link rel="stylesheet" href="/tools.css">
+    <script type="module" src="/tools.js"></script></head>
+    <body class="bg-surface-secondary text-foreground"><main id="root" data-state="${state}" data-action="${escape(action)}" data-csrf="${escape(csrf)}">Loading tools…</main>
+    <noscript>Enable JavaScript to use HeroUI.</noscript></body></html>`,
     { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } }
   );
 }
@@ -113,44 +75,39 @@ function setSessionCookie(s: Session, res: Response, secure: boolean) {
 
 function resultPage({ s, options, finish }: Context, direct = false) {
   if (s.busy && !direct) return progress(s, options.title);
+  const feedback = { message: s.message, failed: s.failed };
   if (s.outcome === undefined)
-    return document(
-      options.title,
-      s.message +
-        options.view() +
-        (options.active
-          ? '<button name="_menu" value="yes" formnovalidate>Save and return to Tools</button>'
-          : ''),
-      s.csrf
-    );
-  if (s.download)
-    return document(
-      options.title,
-      s.message +
-        (direct
-          ? '<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="' +
-            s.csrf +
-            '"><button name="_download" value="yes">Download signed bundle within two minutes</button></form>'
-          : '<p><a href="' +
-            s.path +
-            '/bundle">Download signed bundle within two minutes</a></p>'),
-      ''
-    );
-  finish(s.outcome, 250);
-  return document(options.title, s.message, '');
+    return document(options.title, options.view(), s.csrf, {
+      ...feedback,
+      active: Boolean(options.active),
+    });
+  if (!s.download) finish(s.outcome, 1500);
+  return document(
+    options.title,
+    {
+      step: 'result',
+      links: s.links,
+      ...(s.download ? { download: direct ? 'post' : s.path + '/bundle' } : {}),
+    },
+    s.download && direct ? s.csrf : '',
+    feedback
+  );
 }
 
 async function apply(ctx: Context, data: FormData) {
   const { s, options, finish } = ctx;
   s.csrf = token();
+  s.failed = false;
   if (data.has('_cancel')) {
-    s.message = '<p role="status">Cancelled. No further actions will run.</p>';
+    s.message = 'Cancelled. No further actions will run.';
     finish(2, 5000);
     return;
   }
   try {
     const result = await options.submit(data);
-    s.message = outcome(result) + result.html;
+    s.message = result.message;
+    s.failed = Boolean(result.failed);
+    s.links = result.links ?? {};
     s.download = result.download;
     if (result.done) finish(result.failed ? 1 : 0, s.download ? 120000 : 5000);
   } catch (error) {
@@ -158,38 +115,15 @@ async function apply(ctx: Context, data: FormData) {
       error instanceof SetupError
         ? error.message
         : 'Operation failed. Check access, installed tools and existing changes before retrying.';
-    s.message =
-      '<article role="alert"><strong>Could not finish this step.</strong> ' +
-      escape(detail) +
-      (data.has('pem') ? ' Select your .p8 file again before retrying.' : '') +
-      '</article>';
+    s.failed = true;
+    s.message = detail;
   }
 }
 
-function outcome(result: Page) {
-  if (result.failed)
-    return '<p role="alert"><strong>Action required.</strong> Review the result below before retrying.</p>';
-  if (result.done)
-    return (
-      '<p role="status"><strong>Completed.</strong> ' +
-      (result.download
-        ? 'Your download is ready.'
-        : 'This session has ended.') +
-      '</p>'
-    );
-  return '';
-}
-
 function progress(s: Session, title: string) {
-  const res = document(
-    title,
-    '<section role="status"><strong>In progress</strong><progress aria-label="Working"></progress>' +
-      s.message +
-      ' This page updates automatically. Please wait.</section><a href="' +
-      s.path +
-      '">Check status</a>',
-    ''
-  );
+  const res = document(title, { step: 'progress', path: s.path }, '', {
+    message: s.message,
+  });
   res.headers.set('Refresh', '1; url=' + s.path);
   return res;
 }
@@ -203,7 +137,8 @@ type Context = {
 
 function activity(data: FormData) {
   if (data.has('_menu')) return 'Saving progress on this host.';
-  if (data.has('pem'))
+  if (data.has('tool')) return 'Loading your settings from GitHub.';
+  if (data.has('pem') || (data.has('_attachment') && data.has('issuer')))
     return 'Checking your team key, account holder and apps with Apple.';
   if (data.has('verified'))
     return 'Registering the bundle ID and checking App Store Connect.';
@@ -228,12 +163,34 @@ async function submit(
       'Could not read the form. Check file sizes and try again.'
     );
   if (s.expired()) return reject(410);
+  if (request.headers.get('X-Draft') === '1') return autosave(ctx, data);
   if (!acceptsSubmission(s)) return duplicate(ctx, request);
   if (data.get('_csrf') !== s.csrf) return staleForm(ctx, request);
   if (s.download)
     return data.has('_download') ? download(s, finish) : reject(409);
   listener.timeout(request, 0);
   return run(ctx, request, data);
+}
+
+async function autosave({ s, options }: Context, data: FormData) {
+  if (
+    data.get('_csrf') !== s.csrf ||
+    s.busy ||
+    s.outcome !== undefined ||
+    !options.pause
+  )
+    return new Response(null, { status: 204 });
+  try {
+    await options.pause(data);
+    return new Response('Draft saved', { headers });
+  } catch (error) {
+    return new Response(
+      error instanceof SetupError
+        ? error.message
+        : 'Draft not saved. Check host storage.',
+      { headers, status: 422 }
+    );
+  }
 }
 
 async function run(ctx: Context, request: Request, data: FormData) {
@@ -296,6 +253,10 @@ function route(
       'Use the exact Localhost link and the Tailscale account that owns this machine.'
     );
   if (s.expired()) return reject(410);
+  if (request.method === 'GET') {
+    const asset = ctx.options.asset?.(url.pathname);
+    if (asset !== undefined) return asset;
+  }
   if (url.pathname === s.entry && request.method === 'GET')
     return openLink(ctx);
   const canSubmit = ctx.remote && request.method === 'POST';
@@ -448,7 +409,9 @@ function openLink(ctx: Context) {
   if (remote)
     return setSessionCookie(
       s,
-      document(ctx.options.title, ctx.options.view(), s.csrf, s.path),
+      document(ctx.options.title, ctx.options.view(), s.csrf, {
+        action: s.path,
+      }),
       true
     );
   s.claimed = true;
@@ -467,7 +430,7 @@ function staleForm({ s, remote }: Context, request: Request) {
   if (remote && s.authorized(request.headers.get('cookie'))) {
     if (!s.message.includes('No action was repeated.'))
       s.message =
-        '<p role="status">This form was already submitted or changed. No action was repeated. The latest result is below.</p>' +
+        'This form was already submitted or changed. No action was repeated. ' +
         s.message;
     return redirect(s);
   }

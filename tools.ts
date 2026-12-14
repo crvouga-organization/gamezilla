@@ -3,14 +3,13 @@
 // @io-wall-ok process environment
 import {
   type AgentTool,
-  escape,
   field,
   SetupError,
   type Tool,
 } from './pkgs/os-server-ts/src/tool-form';
 
-type Entry = readonly [string, string, () => Promise<AgentTool>];
-const mobile: readonly Entry[] = [
+type Entry<T = AgentTool> = readonly [string, string, () => Promise<T>];
+const mobile: readonly Entry<AgentTool & Tool>[] = [
   [
     'ios',
     'TestFlight',
@@ -250,46 +249,41 @@ export async function selectTool(id: string) {
   if (!entry) throw new SetupError('Choose a listed tool.');
   return entry[2]();
 }
-const descriptions: Record<string, string> = {
-  ios: 'Set up signing, invite testers or start an iPhone build.',
-  android: 'Prepare an upload key and a signed Android bundle.',
-  links: 'Connect your production website to a published Android app.',
-};
 function menu(paused: Map<string, Tool>) {
-  const choices = mobile.map(
-    ([id, title]) =>
-      `<li><button name="tool" value="${escape(id)}" aria-label="${escape(title)}"><strong>${escape(title)}</strong>${paused.has(id) ? ' · Resume' : ''}<small>${escape(descriptions[id] ?? '')}</small></button></li>`
-  );
-  return `<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p>
-    <ul>${choices.join('')}</ul></section>
-    <small>Finishing a task or cancelling closes this private session. Saved drafts remain on this host.</small>`;
+  return {
+    step: 'menu' as const,
+    tools: mobile.map(([id, title]) => ({ id, title, resume: paused.has(id) })),
+  };
 }
 export function dashboard(): Tool {
   const paused = new Map<string, Tool>();
   let active: Tool | undefined;
   return {
     get title() {
-      return active?.title ?? 'Workspace tools';
+      return active?.title ?? 'Mobile releases';
     },
     get active() {
       return Boolean(active);
     },
     view: () => (active ? active.view() : menu(paused)),
+    pause: (data) => active?.pause?.(data),
     async submit(data) {
       if (active && data.has('_menu')) {
-        active.pause?.(data);
+        await active.pause?.(data);
         active = undefined;
         return {
-          html: '<p role="status">Paused. Choose Resume to continue. No release changes were requested.</p>',
+          message: 'Progress saved.',
         };
       }
       if (active) return active.submit(data);
       const id = field(data, 'tool');
       const entry = mobile.find(([key]) => key === id);
       if (!entry) throw new SetupError('Choose a mobile release task.');
-      active = paused.get(id) ?? (await entry[2]());
+      active = paused.get(id);
+      if (active) return { message: '' };
+      active = await entry[2]();
       paused.set(id, active);
-      return { html: '' };
+      return active.submit(new FormData());
     },
   };
 }
@@ -311,9 +305,15 @@ if (import.meta.main) {
     process.stdout.write(JSON.stringify({ version: 1, ...result }) + '\n');
     process.exitCode = result.ok ? 0 : 1;
   } else {
+    const { prepareTools } = await import(
+      './pkgs/os-server-ts/src/setup-assets'
+    );
+    const options = Object.assign(dashboard(), {
+      asset: await prepareTools(process.env),
+    });
     const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
     if (process.env['WORKSPACE_LAUNCH_LOG']) {
-      void serveSetup(dashboard(), true).then(
+      void serveSetup(options, true).then(
         (finished) => {
           if (finished) process.exit(process.exitCode ?? 0);
         },
@@ -324,6 +324,6 @@ if (import.meta.main) {
           process.exit(1);
         }
       );
-    } else await serveSetup(dashboard());
+    } else await serveSetup(options);
   }
 }

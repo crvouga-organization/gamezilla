@@ -18,15 +18,10 @@ function billing(form: FormData) {
     ...(cursor ? [cursor] : []),
   ];
 }
-export default report(
-  'Cancellation feedback',
-  '<p>Choose a start and a later end time in UTC. Leave the cursor blank for the first 100 results. To continue, paste the cursor from the previous page.</p><label>From UTC<input name="from" type="datetime-local" required></label><label>Until UTC<input name="until" type="datetime-local" required></label><label>Optional previous page cursor<input name="cursor" pattern="[a-zA-Z0-9_\\x2d]{1,100}" title="Use up to 100 letters, digits, underscores or hyphens"></label>',
-  billing,
-  {
-    agent: {
-      inputs: { from: 'string', until: 'string', cursor: 'string' },
-      required: ['from', 'until'],
-      notes: 'UTC YYYY-MM-DDTHH:mm without suffix. Up to 100 results.',
-    },
-  }
-);
+export default report('Cancellation feedback', billing, {
+  agent: {
+    inputs: { from: 'string', until: 'string', cursor: 'string' },
+    required: ['from', 'until'],
+    notes: 'UTC YYYY-MM-DDTHH:mm without suffix. Up to 100 results.',
+  },
+});

@@ -122,7 +122,7 @@ export async function agentRequest(
     if (req.command === '--help') return { ok: true, data: help };
     if (req.command === '--list') return { ok: true, data: registry.list() };
     const tool = await registry.select(req.id);
-    const { execute, ...spec } = tool.agent;
+    const spec = tool.agent;
     if (req.command === '--describe')
       return {
         ok: true,
@@ -135,7 +135,7 @@ export async function agentRequest(
       };
     const form = inputs(spec, req.stdin ? await read() : {});
     authorize(spec, form, req.apply);
-    return await run(execute ?? tool.submit, form);
+    return await run(tool.execute, form);
   } catch (error) {
     return {
       ok: false,
@@ -153,7 +153,7 @@ function authorize(spec: AgentSpec, form: FormData, apply: boolean) {
   throw new SetupError('Requires --apply. ' + spec.writes);
 }
 
-async function run(execute: AgentTool['submit'], form: FormData) {
+async function run(execute: AgentTool['execute'], form: FormData) {
   const page = await execute(form);
   if (!page.done)
     throw new SetupError('Incomplete operation. Check --describe.');

@@ -13,15 +13,10 @@ function stats(form: FormData) {
     ...(form.has('online') ? [] : ['--no-github']),
   ];
 }
-export default report(
-  'CI statistics',
-  '<label>Days<input type="number" min="1" max="30" name="days" value="7" required></label><label><input type="checkbox" name="online">Include GitHub history using API quota</label>',
-  stats,
-  {
-    agent: {
-      inputs: { days: 'integer', online: 'boolean' },
-      notes: '1 to 30 days, default 7. Online uses GitHub quota.',
-    },
-    file: '.cache/ci-stats/CI_STATS.md',
-  }
-);
+export default report('CI statistics', stats, {
+  agent: {
+    inputs: { days: 'integer', online: 'boolean' },
+    notes: '1 to 30 days, default 7. Online uses GitHub quota.',
+  },
+  file: '.cache/ci-stats/CI_STATS.md',
+});

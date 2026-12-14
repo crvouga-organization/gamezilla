@@ -80,12 +80,12 @@ test('private links render immediately and work with cookies blocked', async () 
     {
       port: 0,
       title: 'Workspace tools',
-      view: () => '<button>Run</button>',
+      view: () => ({ step: 'menu', tools: [], brand: '<button>Run</button>' }),
       async submit() {
         calls++;
         return calls === 1
-          ? { html: 'Continue' }
-          : { done: true, html: 'Ready', download: new Blob(['ok']) };
+          ? { message: 'Continue' }
+          : { done: true, message: 'Ready', download: new Blob(['ok']) };
       },
     },
     remote
@@ -121,7 +121,7 @@ test('private links render immediately and work with cookies blocked', async () 
     expect(next).toContain('Continue');
     expect((await post(key(html))).status).toBe(403);
     const ready = await (await post(key(next))).text();
-    expect(ready).toContain('Download signed bundle');
+    expect(ready).toContain('download');
     expect((await post(key(next))).status).toBe(403);
     expect(await (await post(key(ready))).text()).toBe('ok');
     expect(calls).toBe(2);
@@ -130,8 +130,7 @@ test('private links render immediately and work with cookies blocked', async () 
   }
 });
 
-const key = (page: string) =>
-  page.match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? '';
+const key = (page: string) => page.match(/data-csrf="([a-f0-9]+)"/)?.[1] ?? '';
 
 function remoteClient(url: string) {
   const target = new URL(url);
@@ -152,10 +151,14 @@ test('remote Chrome redirects after selection and stale submissions cannot execu
     {
       title: 'Tools',
       port: 0,
-      view: () => '<button>Choose</button>',
+      view: () => ({
+        step: 'menu',
+        tools: [],
+        brand: '<button>Choose</button>',
+      }),
       async submit() {
         calls++;
-        return { html: 'Selected' };
+        return { message: 'Selected' };
       },
     },
     remote

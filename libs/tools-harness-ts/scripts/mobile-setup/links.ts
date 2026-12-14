@@ -1,4 +1,4 @@
-import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   MOBILE_RELEASE_SPEC as spec,
   MOBILE_VALIDATORS as validate,
@@ -8,18 +8,22 @@ import { confirmed, connected } from './connection';
 export function linksTool(connect = project) {
   return connected(
     'App links',
-    (p, draft) => ({
-      view: () =>
-        `<h3>1. Find the Play signing certificate</h3>
-        <p>Use <a target="_blank" href="https://support.google.com/googleplay/android-developer/answer/16641489">Google’s SHA-256 instructions</a>. Open <a target="_blank" href="https://play.google.com/console/">Play Console</a>. Search for <code>${escape(p.identity.androidPackageId)}</code>, then go to Test and release → App integrity → App signing.</p>
-        <h3>2. Copy the SHA-256 fingerprint</h3><p>Under <strong>App signing key certificate</strong>, copy the SHA-256 certificate fingerprint. Skip the upload key section.</p>
-        <label>SHA-256 fingerprint<input name="fingerprint" value="${escape(draft.fingerprint ?? '')}" pattern="(?:[0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2}(?:, *(?:[0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2})*" title="Enter 32 colon-separated hex bytes per fingerprint" required placeholder="AA:BB:…" spellcheck="false"></label><small>For multiple certificates, separate fingerprints with commas.</small>
-        <label><input type="checkbox" name="save" required>Replace PLAY_APP_SIGNING_CERTIFICATES in production</label><button>Save fingerprints</button>`,
-      async submit(data) {
-        confirmed(data);
-        return fingerprints(p, data);
-      },
-    }),
+    async (p, draft) => {
+      const current = await currentFingerprint(p);
+      if (current && !validate.sha256Fingerprint(current))
+        draft.fingerprint ??= current;
+      return {
+        view: () => ({
+          step: 'links',
+          packageId: p.identity.androidPackageId,
+          fingerprint: draft.fingerprint ?? '',
+        }),
+        async submit(data) {
+          confirmed(data);
+          return fingerprints(p, data, current);
+        },
+      };
+    },
     connect,
     {
       task: 'links',
@@ -33,16 +37,32 @@ export function linksTool(connect = project) {
     }
   );
 }
-async function fingerprints(p: Project, data: FormData) {
+function currentFingerprint(p: Project) {
+  return p
+    .variable('PLAY_APP_SIGNING_CERTIFICATES', spec.envs.webProduction)
+    .catch(() => '');
+}
+async function fingerprints(p: Project, data: FormData, previous?: string) {
   const fp = field(data, 'fingerprint');
   if (validate.sha256Fingerprint(fp))
     throw new SetupError(
       'Expected 32 colon-separated hex bytes per fingerprint.'
     );
+  const current = await currentFingerprint(p);
+  if (current === fp)
+    return {
+      done: true,
+      data: { unchanged: 'PLAY_APP_SIGNING_CERTIFICATES' },
+      message: 'Production fingerprints already match.',
+    };
+  if (previous !== undefined && current !== previous)
+    throw new SetupError(
+      'Production fingerprints changed. Reconnect to review them.'
+    );
   await p.save('PLAY_APP_SIGNING_CERTIFICATES', fp, spec.envs.webProduction);
   return {
     done: true,
     data: { updated: 'PLAY_APP_SIGNING_CERTIFICATES' },
-    html: '<p>Production app links updated.</p>',
+    message: 'Production app links updated.',
   };
 }
