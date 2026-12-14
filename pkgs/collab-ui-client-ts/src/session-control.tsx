@@ -278,7 +278,7 @@ export function SessionControl(props: {
   return (
     <SpaceSessionStatusProvider
       following={props.device.following}
-      paused={locked() && disconnected(props.device)}
+      paused={locked() && waiting(props.device)}
       readOnly={locked()}
       liveReadOnly={props.access === 'watch'}
       transientNotice={transient()}

@@ -117,6 +117,38 @@ test('a board can read the session flags from an effect as control moves', () =>
   expect(read).toEqual([false, true]);
 });
 
+test.each([
+  ['checking the host', true, false, false, true],
+  ['the host is offline', false, true, false, true],
+  ['another device has control', false, false, true, false],
+])(
+  'a live board holds still while %s',
+  (_name, checking, hostOffline, following, paused) => {
+    const time = createHarnessClock();
+    function Court(): JSX.Element {
+      const session = useSpaceSessionStatus();
+      return <Observation>{session?.paused ? 'Held' : 'Running'}</Observation>;
+    }
+    renderWithI18n(() => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+          <SpaceControlSession
+            online
+            checking={checking}
+            hostOffline={hostOffline}
+            following={following}
+            onTakeControl={() => {}}
+          >
+            <Court />
+          </SpaceControlSession>
+        </TaskContext>
+      </ClockProvider>
+    ));
+    flush();
+    expect(screen.getByText(paused ? 'Held' : 'Running')).toBeTruthy();
+  }
+);
+
 // regression: space-notice-moves-page-mid-screen
 test('a handoff floats and a reconnect leaves the held room alone', () => {
   const { setFollowing, setOnline } = renderGuestSession();
