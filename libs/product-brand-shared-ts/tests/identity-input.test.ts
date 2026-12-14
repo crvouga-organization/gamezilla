@@ -3,15 +3,15 @@ import {
   configuredIdentity,
   identityInput,
   requireConfiguredIdentity,
+  resolveIdentity,
 } from '@libs/product-brand-shared-ts/identity-input';
 import fixtureInput from '@libs/product-identity/fixtures/verification-identity.json' with {
   type: 'json',
 };
-import { parseProductIdentity } from '@libs/product-identity-shared-ts/identity-schema';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
-const verificationIdentity = () => parseProductIdentity(fixtureInput);
+const verificationIdentity = () => resolveIdentity(fixtureInput);
 
 test('configured identity is required, rather than silently using the verification fixture', () => {
   // regression: committed-brand-rebuild

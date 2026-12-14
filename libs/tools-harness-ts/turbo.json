@@ -79,6 +79,7 @@
       "cache": false
     },
     "generate:identity": {
+      "dependsOn": ["@pkgs/ui-root-shared-ts#src"],
       "inputs": [
         "scripts/materialize-product-identity.ts",
         "scripts/materialize-product-identity-input.ts",
@@ -625,6 +626,7 @@
         "scripts/generate-brand-artifacts.ts",
         "$TURBO_ROOT$/libs/ui-identity-harness-ts/artwork.ts",
         "scripts/brand-image-catalog.ts",
+        "scripts/mobile-artwork.ts",
         "brand/web-image-artifacts/**",
         "$TURBO_ROOT$/libs/product-identity-shared-ts/src/**",
         "$TURBO_ROOT$/libs/product-brand-shared-ts/src/**",
@@ -632,6 +634,12 @@
         "package.json"
       ],
       "outputs": [
+        "$TURBO_ROOT$/apps/product-client-ts/android/app/src/main/res/mipmap-*/*.png",
+        "$TURBO_ROOT$/apps/product-client-ts/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+        "$TURBO_ROOT$/apps/product-client-ts/ios/App/App/Assets.xcassets/Splash.imageset/splash.png",
+        "$TURBO_ROOT$/apps/product-client-ts/ios/App/App/Assets.xcassets/LaunchCanvas.colorset/Contents.json",
+        "$TURBO_ROOT$/apps/product-client-swift/src/assets.xcassets/LaunchCanvas.colorset/Contents.json",
+        "$TURBO_ROOT$/apps/product-client-swift/src/assets.xcassets/Splash.imageset/splash.png",
         "$TURBO_ROOT$/apps/product-client-swift/src/assets.xcassets/app-icon.appiconset/app-icon.png",
         "$TURBO_ROOT$/apps/product-client-swift/src/assets.xcassets/brand-mark.imageset/mark.svg",
         "$TURBO_ROOT$/apps/product-client-swift/config/product-identity.generated.xcconfig",

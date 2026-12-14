@@ -127,6 +127,30 @@ describe('brand artwork surfaces', () => {
 });
 
 describe('brand artwork pixels', () => {
+  test('opt-in icon styles keep the standalone mark on launch screens', async () => {
+    const identity = syntheticIdentity();
+    const markSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect class="install-white fine-detail" width="16" height="16" fill="blue"/><rect class="favicon-only" display="none" width="16" height="16" fill="red"/></svg>';
+    const brand = { ...identity.brand, markSvg };
+    for (const [size, splash, transparent, expected] of [
+      [16, false, true, 'ff0000'],
+      [128, false, false, 'ffffff'],
+      [128, false, true, '0000ff'],
+      [128, true, false, '0000ff'],
+    ] as const) {
+      const png = await renderBrandImage(
+        { path: 'icon.png', width: size, height: size, splash, transparent },
+        { ...identity, brand }
+      );
+      const center = await sharp(png)
+        .extract({ left: size / 2, top: size / 2, width: 1, height: 1 })
+        .removeAlpha()
+        .raw()
+        .toBuffer();
+      expect(center.toString('hex')).toBe(expected);
+    }
+  });
+
   test('fine details drop out of the favicon but survive on the install icon', async () => {
     const identity = syntheticIdentity();
     const mark =

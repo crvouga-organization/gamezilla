@@ -8,6 +8,7 @@
   "type": "module",
   "exports": {
     "./activity-indicator": "./src/activity-indicator.ts",
+    "./app-icon": "./src/app-icon.ts",
     "./aria-boolean": "./src/aria-boolean.ts",
     "./arrays-equal-as-sets": "./src/arrays-equal-as-sets.ts",
     "./breakpoints": "./src/breakpoints.ts",

@@ -1,6 +1,7 @@
 import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
 import { renderBrandMark } from '@libs/product-brand-shared-ts/brand-mark';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import { APP_ICON_SVG, appIcon } from '@pkgs/ui-root-shared-ts/app-icon';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 import sharp from 'sharp';
 
@@ -9,6 +10,8 @@ export type BrandImageArtifact = {
   readonly width: number;
   readonly height: number;
   readonly splash: boolean;
+  readonly foregroundOnly?: boolean;
+  readonly androidSplash?: boolean;
   readonly backgroundOnly?: boolean;
   readonly transparent?: boolean;
 };
@@ -26,18 +29,30 @@ function iconContainer(png: Buffer, size: number): Buffer {
   return Buffer.concat([header, png]);
 }
 
+function iconLayer(artifact: BrandImageArtifact) {
+  // The Android launch mask clips a 288 dp drawable to a 192 dp circle.
+  if (artifact.androidSplash) return { svg: APP_ICON_SVG, scale: 0.4 };
+  if (artifact.splash) return { svg: APP_ICON_SVG, scale: 0.28 };
+  if (artifact.foregroundOnly)
+    return { svg: appIcon('foreground'), scale: 2 / 3 };
+  if (artifact.backgroundOnly) return { svg: appIcon('background'), scale: 1 };
+  return { svg: artifact.transparent ? APP_ICON_SVG : appIcon('launcher'), scale: 1 };
+}
+
 export async function renderBrandImage(
   artifact: BrandImageArtifact,
   identity: ProductIdentity
 ): Promise<Buffer> {
   const side = Math.min(artifact.width, artifact.height);
-  const markSize = Math.max(
-    1,
-    Math.floor(
-      side * (artifact.path.endsWith('.ico') ? 1 : artifact.splash ? 0.28 : 0.8)
-    )
-  );
-  const mark = await sharp(Buffer.from(renderBrandMark(identity)), {
+  const shared = identity.brand.markSvg === APP_ICON_SVG;
+  const { svg, scale } = shared
+    ? iconLayer(artifact)
+    : {
+        svg: renderBrandMark(identity),
+        scale: artifact.path.endsWith('.ico') ? 1 : artifact.splash ? 0.28 : 0.8,
+      };
+  const markSize = Math.max(1, Math.round(side * scale));
+  const mark = await sharp(Buffer.from(svg), {
     svg: {
       stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
     },
@@ -57,7 +72,7 @@ export async function renderBrandImage(
           : identity.brand.backgroundColor,
     },
   }).composite(
-    artifact.backgroundOnly ? [] : [{ input: mark, gravity: 'centre' }]
+    artifact.backgroundOnly && !shared ? [] : [{ input: mark, gravity: 'centre' }]
   );
   const png = await (artifact.transparent ? composite : composite.removeAlpha())
     .png({ compressionLevel: 6, adaptiveFiltering: false })
