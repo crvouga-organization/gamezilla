@@ -34,13 +34,15 @@ const NAVIGATION_ENTRIES = [
   ...GAME_PLUGIN_ENTRIES,
   '/runtime-shared-ts/src/app-subs-mutations.ts',
   '/search-client-ts/src/search.tsx',
-  '/notifications-client-ts/src/notifications.tsx',
-  '/profile-client-ts/src/profile-screen.tsx',
 ] as const;
 
 export const CLIENT_STAGES = {
   [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
-  [NAVIGATION_STAGE]: NAVIGATION_ENTRIES,
+  [NAVIGATION_STAGE]: [
+    '/spaces-shared-ts/src/load-game-plugins.ts',
+    '/app-root-shared-ts/src/en-messages.ts',
+    ...NAVIGATION_ENTRIES,
+  ],
 };
 
 export const DEFERRED_SCREEN_ENTRIES = [
@@ -48,5 +50,7 @@ export const DEFERRED_SCREEN_ENTRIES = [
   '/profile-client-ts/src/ensure-profile.ts',
   '/game-catalog-shared-ts/src/turn-games.ts',
   ...NAVIGATION_ENTRIES,
+  '/notifications-client-ts/src/notifications.tsx',
+  '/profile-client-ts/src/profile-screen.tsx',
   '/profile-client-ts/src/profile-edit.tsx',
 ] as const;
