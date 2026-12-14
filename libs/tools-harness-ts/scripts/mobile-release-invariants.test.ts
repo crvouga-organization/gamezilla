@@ -196,3 +196,29 @@ test('mobile builds cancel superseded runs without serializing whole main pushes
   expect(testflight).toContain('-configuration Release');
   expect(testflight).not.toContain('SWIFT_OPTIMIZATION_LEVEL=-Onone');
 });
+
+test('TestFlight-only dispatch skips Android and Play promotion', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(
+    valueAt(
+      workflow,
+      'on',
+      'workflow_dispatch',
+      'inputs',
+      'testflight_only',
+      'default'
+    )
+  ).toBe(false);
+  expect(valueAt(workflow, 'jobs', 'mobile-android', 'if')).toBe(
+    "github.event_name != 'workflow_dispatch' || !inputs.testflight_only"
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-play', 'needs')).toBe(
+    'mobile-android'
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-play-promote', 'if')).toContain(
+    '!inputs.testflight_only'
+  );
+  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'needs')).toBe(
+    'mobile-ios'
+  );
+});

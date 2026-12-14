@@ -216,7 +216,7 @@ function warnLocalCacheOnly(hasRemote: boolean): void {
   if (hasRemote) return;
   console.warn(
     'turbo-ci-run: TURBO_TOKEN missing; using local cache only. ' +
-      'Run `turbo login` or export TURBO_TOKEN so local warms upload to the Vercel Remote Cache.'
+      'Run `bun run tools` or export TURBO_TOKEN so local warms upload to the Vercel Remote Cache.'
   );
 }
 

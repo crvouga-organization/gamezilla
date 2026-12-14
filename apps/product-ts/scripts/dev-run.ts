@@ -13,6 +13,7 @@ import {
   storybookLink,
 } from './dev-links';
 import { resolveDevRepoRoot } from './dev-repo-root';
+import { startDevTools } from './dev-tools';
 import { manifestPath } from './manifest';
 import { parseStackOptions } from './stack-options';
 import { readPlan, stackRootDir } from './stack-plan-file';
@@ -280,6 +281,7 @@ async function run(): Promise<number> {
     storybookTiming: null,
   };
   linkPrinter.show(launch);
+  const tools = startDevTools();
   const poll = setInterval(
     () => announce(launch, options.withWeb),
     LINK_POLL_MS
@@ -292,6 +294,8 @@ async function run(): Promise<number> {
     });
   } finally {
     clearInterval(poll);
+    if (launch.reused) await tools?.exited;
+    else tools?.kill();
   }
 }
 

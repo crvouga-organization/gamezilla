@@ -34,7 +34,7 @@ export function configChecks(
     detail:
       token !== ''
         ? 'present'
-        : 'missing: export TURBO_TOKEN or run `bun run secrets:turbo-token` to mint one',
+        : 'missing: export TURBO_TOKEN or run `bun run tools` to mint one',
   });
   checks.push(
     pinned('turbo.json remoteCache.teamSlug', remoteCache.teamSlug, TURBO_TEAM),
@@ -113,7 +113,7 @@ export async function statusCheck(
       res.status === 200
         ? `remote cache ${status ?? 'status unknown'} for ${team}`
         : `HTTP ${String(res.status)} for ${team}: the token is not scoped to the team, revoked or expired ` +
-          '(`bun run secrets:turbo-token` rotates it)',
+          '(`bun run tools` rotates it)',
   };
 }
 
