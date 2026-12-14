@@ -73,23 +73,27 @@ export function workspaceReport(
             '</select></label><button>Run report</button>'
         : '<p>No connections available. Configure DATABASE_URL or S3 credentials on the host.</p>';
     case 'release-directory':
-      return (
-        '<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p><ul>' +
-        data.choices
-          .map(
-            (item) =>
-              '<li><button name="tool" value="' +
-              escape(item.id) +
-              '"><strong>' +
-              escape(item.title) +
-              '</strong>' +
-              (item.paused ? ' · Resume' : '') +
-              '<small>' +
-              escape(item.description) +
-              '</small></button></li>'
-          )
-          .join('') +
-        '</ul></section><small>Finishing a task or cancelling closes this private session. Saved drafts remain on this host.</small>'
-      );
+      return releaseDirectory(data);
   }
+}
+
+function releaseDirectory(data: Request<'release-directory'>) {
+  return (
+    '<section><h2>Mobile releases</h2><p>Choose a task. Connect to GitHub to restore saved progress on this host.</p><ul>' +
+    data.choices
+      .map(
+        (item) =>
+          '<li><button name="tool" value="' +
+          escape(item.id) +
+          '"><strong>' +
+          escape(item.title) +
+          '</strong>' +
+          (item.paused ? ' · Resume' : '') +
+          '<small>' +
+          escape(item.description) +
+          '</small></button></li>'
+      )
+      .join('') +
+    '</ul></section><small>Finishing a task or cancelling closes this private session. Saved drafts remain on this host.</small>'
+  );
 }

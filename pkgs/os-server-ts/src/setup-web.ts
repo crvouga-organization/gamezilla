@@ -3,7 +3,7 @@
 import { renderToolDocument } from '@pkgs/ui-tools-server-ts/setup';
 import { reportSetup, setupPort } from './setup-command';
 import { session, token } from './setup-session';
-import { SetupError, type Tool } from './tool-form';
+import { type Page, SetupError, type Tool } from './tool-form';
 import { serveTailnet, type Tailnet, toolRemote } from './tool-tailnet';
 
 type Options = Tool & {
@@ -82,6 +82,11 @@ function resultPage({ s, options, finish }: Context, direct = false) {
   return document(result);
 }
 
+function outcome(result: Page) {
+  if (result.failed) return 'failed';
+  if (!result.done) return 'continue';
+  return result.download ? 'download' : 'done';
+}
 async function apply(ctx: Context, data: FormData) {
   const { s, options, finish } = ctx;
   s.csrf = token();
@@ -97,13 +102,7 @@ async function apply(ctx: Context, data: FormData) {
     const result = await options.submit(data);
     s.message = {
       task: 'outcome',
-      state: result.failed
-        ? 'failed'
-        : result.done
-          ? result.download
-            ? 'download'
-            : 'done'
-          : 'continue',
+      state: outcome(result),
       content: result.content,
       warnings: result.warnings ?? [],
     };

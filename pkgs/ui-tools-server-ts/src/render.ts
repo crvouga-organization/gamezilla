@@ -113,6 +113,14 @@ function taskBody(data: ToolContent): string {
     case 'line-totals':
     case 'release-directory':
       return workspaceReport(data);
+    default:
+      return standard(data);
+  }
+}
+function standard(
+  data: Exclude<ToolContent, string | Parameters<typeof workspaceReport>[0]>
+) {
+  switch (data.task) {
     case 'directory':
       return directory(data);
     case 'execute':

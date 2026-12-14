@@ -35,6 +35,14 @@ export function androidSetup(data: Request<'android'>) {
     '<details><summary>Reuse or replace an existing key</summary><label>Keystore password if the backup has no saved password<input type="password" name="password"></label>' +
     '<label><input type="checkbox" name="replace">Replace existing GitHub upload credentials</label></details><h3>2. Prepare the release</h3>' +
     '<label><input type="checkbox" name="build">Build and sign the first release bundle using the selected key</label>' +
+    playProject(data) +
+    save
+  );
+}
+
+function playProject(data: Request<'android'>) {
+  const draft = data;
+  return (
     `<details ${draft.project && draft.project !== data.namespace + '-mobile-play' ? 'open' : ''}><summary>Optional · Automate future Google Play uploads</summary>
     <p>For a first bundle you can skip this section. To automate uploads, open <a target="_blank" href="https://console.cloud.google.com/projectcreate">New Project</a>. Click a value to select it, then copy and paste.</p>
     <dl><dt>Project name</dt><dd><code>${escape(data.brand ?? data.namespace)} Play</code></dd><dt>Suggested ID</dt><dd><code>${escape(data.namespace)}-mobile-play</code></dd></dl>
@@ -43,11 +51,9 @@ export function androidSetup(data: Request<'android'>) {
     escape(draft.project ?? data.namespace + '-mobile-play') +
     '"></label><label>Google access token<small>Leave blank to use Application Default Credentials on this host. Otherwise paste a short-lived OAuth token.</small><input name="google" type="password"></label>' +
     '<label><input type="checkbox" name="create">Create this project using gcloud</label>' +
-    '<label><input type="checkbox" name="apply">Apply the Play Publisher OpenTofu configuration to this project, including workload identity and GitHub variables for internal and production releases</label></details>' +
-    save
+    '<label><input type="checkbox" name="apply">Apply the Play Publisher OpenTofu configuration to this project, including workload identity and GitHub variables for internal and production releases</label></details>'
   );
 }
-
 export function androidResult(data: Request<'android-result'>) {
   return (
     '<p>Android configuration saved for ' +
