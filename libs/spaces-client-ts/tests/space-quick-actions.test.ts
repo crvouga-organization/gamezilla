@@ -69,10 +69,9 @@ function recommended(
 // regression: space-home-too-many-action-lists
 test('quick actions are at most four, one per game', () => {
   expect(recommended(1, [])).toEqual([
-    'board:puzzle',
-    'race:matchmaking',
     'paths:puzzle-library',
-    'discs:matchmaking',
+    'board:vs-bot',
+    'race:vs-bot',
   ]);
 });
 
@@ -87,12 +86,7 @@ test('at most two recent picks lead, never a lesson or an absent friend', () => 
       'race:vs-bot',
       'gone:vs-bot',
     ])
-  ).toEqual([
-    'board:vs-bot',
-    'discs:matchmaking',
-    'race:matchmaking',
-    'paths:puzzle-library',
-  ]);
+  ).toEqual(['board:vs-bot', 'race:vs-bot', 'paths:puzzle-library']);
 });
 
 test('with others here, playing together leads', () => {
@@ -101,5 +95,24 @@ test('with others here, playing together leads', () => {
     'cards:vs-human',
     'board:puzzle',
     'paths:puzzle-library',
+  ]);
+});
+
+test('offline shortcuts keep playable history and skip online choices and private setups', () => {
+  const hidden: SpaceActionGame = {
+    ...BOARD,
+    id: 'hidden',
+    actions: [{ kind: 'vs-bot', screen: 'vs-bot', requiresConnection: true }],
+  };
+  const actions = spaceQuickActions(
+    [hidden, ...GAMES],
+    1,
+    ['board:matchmaking', 'cards:vs-human', 'hidden:vs-bot', 'race:vs-bot'],
+    (title, caption) => ({ title, caption })
+  );
+  expect(actions.map((action) => action.key)).toEqual([
+    'race:vs-bot',
+    'paths:puzzle-library',
+    'board:vs-bot',
   ]);
 });

@@ -85,6 +85,9 @@ test('the shared game screens compile with the production web toolchain and no g
   expect(Array.isArray(result)).toBe(false);
   if (Array.isArray(result) || 'close' in result)
     throw new Error('The isolated build must produce one completed bundle');
+  expect(result.output.map((file) => file.fileName)).not.toContain(
+    'offline-play.js'
+  );
   const chunks = result.output.filter((output) => output.type === 'chunk');
   const modules = chunks.flatMap((chunk) => Object.keys(chunk.modules));
   // regression: workspace-resolver-windows-backslash-ids

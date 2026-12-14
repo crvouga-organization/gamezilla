@@ -79,7 +79,7 @@ function StatusState(props: PuzzleSetupViewProps): JSX.Element {
       <Match when={props.stage === 'offline'}>
         <EmptyState
           icon={WifiOffIcon}
-          title={<Trans>You're offline</Trans>}
+          title={<Trans>No saved puzzles in this feed</Trans>}
           body={
             <Trans>
               Puzzles download the first time you open the feed. Reconnect and

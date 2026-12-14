@@ -286,7 +286,8 @@ export function PuzzlePlayScreen(
         return;
       }
 
-      if (stage === 'loading') return;
+      if (stage === 'loading' || stage === 'offline' || stage === 'waiting')
+        return;
       requested = false;
       if (stage === 'ready') untrack(state.start);
     }

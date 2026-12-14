@@ -212,3 +212,41 @@ test('a puzzle the database does not hold cannot be started, as nothing ships in
       ).rejects.toMatchObject({ code: 'PUZZLE_UNAVAILABLE' });
   });
 });
+
+test('before sync a guest can solve a shipped edition, but a server must know the edition', async () => {
+  await withContentFixture(async ({ db, env }) => {
+    if (!first || !pack) throw new Error('missing editions');
+    const game = { ...pileContent(), starterPacks: packs() };
+    const catalog = {
+      byId: (id: string) => (id === 'pile' ? game : undefined),
+    };
+    const args = {
+      attemptId: 'attempt',
+      positionId: 'start',
+      revisionId: first.id,
+      packRevisionId: pack.id,
+    };
+    await expect(
+      db.transaction((tx) =>
+        start(catalog).run({ tx, env: { ...env, serverNow: env.now } }, args)
+      )
+    ).rejects.toMatchObject({ code: 'PUZZLE_UNAVAILABLE' });
+    await db.transaction((tx) => start(catalog).run({ tx, env }, args));
+    await db.transaction((tx) =>
+      changePuzzleAttemptMutation(catalog).run(
+        { tx, env },
+        {
+          attemptId: 'attempt',
+          parentId: 'start',
+          positionId: 'done',
+          command: { kind: 'play', action: 'take2' },
+        }
+      )
+    );
+    const play = await readAttemptLibrary(db);
+    expect(
+      packProgress({ content: library, play, packRevisionId: pack.id })
+        ?.completedCount
+    ).toBe(1);
+  });
+});

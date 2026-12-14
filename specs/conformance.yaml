@@ -210,9 +210,15 @@ environments:
   - id: keyboard and listening
     promise: Every capability is usable with the keyboard alone and by listening to the app.
   - id: online
-    promise: A device that can reach everyone else.
+    promise: >-
+      A connection adds sharing, more opponents and more puzzles. Connecting
+      keeps the current game and shares each accepted change once.
   - id: offline
-    promise: A device that cannot, for as long as people keep using it.
+    promise: >-
+      Play starts on the device. Before ever connecting, a guest with the
+      app installed can start a space, play bots and starter puzzles, close
+      and reopen the app and keep playing. Losing the connection leaves
+      solo choices, turns and progress in place without a warning.
   - id: an app one version behind
     promise: A device still running the previous version of the app.
   - id: English

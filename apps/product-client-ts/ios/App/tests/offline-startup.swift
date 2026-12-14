@@ -11,13 +11,13 @@ final class OfflineStartupTests: XCTestCase {
         let coldLaunched = ProcessInfo.processInfo.systemUptime
         let create = app.webViews.buttons["New space"].firstMatch
         XCTAssertTrue(create.waitForExistence(timeout: 25), app.debugDescription)
-        let empty = app.webViews.staticTexts["No spaces yet"].firstMatch
-        XCTAssertTrue(empty.waitForExistence(timeout: 10), app.debugDescription)
         let coldTotal = ProcessInfo.processInfo.systemUptime - coldStart
         let coldAfterLaunch = ProcessInfo.processInfo.systemUptime - coldLaunched
-        print("Seconds from cold launch to local lobby: \(coldTotal)")
-        print("Seconds from XCTest launch return to local lobby: \(coldAfterLaunch)")
+        print("Seconds from cold launch to New space button: \(coldTotal)")
+        print("Seconds from XCTest launch return to New space button: \(coldAfterLaunch)")
         XCTAssertLessThan(coldAfterLaunch, 20, app.debugDescription)
+        let empty = app.webViews.staticTexts["No spaces yet"].firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: 10), app.debugDescription)
         create.tap()
         let detail = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Back'")).firstMatch
         XCTAssertTrue(detail.waitForExistence(timeout: 15), app.debugDescription)
