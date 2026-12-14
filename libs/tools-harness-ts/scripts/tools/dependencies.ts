@@ -16,7 +16,7 @@ function dependencies(form: FormData) {
 }
 export default report(
   'Package dependencies',
-  packageField +
+  packageField() +
     '<label>Scope<select name="scope"><option value="src">Source imports</option><option value="declared">Declared dependencies</option><option value="all">All imports</option></select></label><p>Leave the package blank for a workspace summary.</p>',
   dependencies,
   {

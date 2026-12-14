@@ -1,7 +1,7 @@
 // @io-wall-ok network timers
 import { reportSetup, setupPort } from './setup-command';
 import { session, token } from './setup-session';
-import { escape, SetupError, type Tool } from './tool-form';
+import { escape, type Page, SetupError, type Tool } from './tool-form';
 import { serveTailnet, type Tailnet, toolRemote } from './tool-tailnet';
 
 type Options = Tool & {
@@ -39,7 +39,15 @@ const styles = `
   :focus-visible { outline: 2px solid LinkText; outline-offset: 2px }
   :is(input, select, textarea):is(:user-invalid, :focus:invalid) { outline: 2px solid var(--error) }
   [role=alert], input:focus:invalid + small { color: var(--error); font-weight: bold }
-  [role=alert] { border-inline-start: .25rem solid; padding-inline: 1rem }
+  [role=alert], [role=status] { border-inline-start: .3rem solid; background: ButtonFace; padding: .85rem; margin-block: 1rem }
+  [role=status] { border-color: LinkText; color: ButtonText }
+  progress { display: block; width: 100%; margin-block: 1rem }
+  dl { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; gap: .6rem; align-items: baseline }
+  dt { font-weight: 600 }
+  dd { margin: 0; min-width: 0 }
+  code { -webkit-user-select: all; user-select: all; cursor: text; background: ButtonFace; color: ButtonText; padding: .15rem .35rem; border-radius: .25rem }
+  label small { display: block; margin-block: .25rem }
+  ol > li + li { margin-top: .4rem }
   pre { overflow: auto; padding: .75rem; background: ButtonFace; color: ButtonText }
   table { width: 100%; border-collapse: collapse; table-layout: fixed }
   th, td { padding: .5rem; text-align: start; vertical-align: top; border-bottom: 1px solid GrayText }
@@ -91,9 +99,17 @@ function setSessionCookie(s: Session, res: Response, secure: boolean) {
 }
 
 function resultPage({ s, options, finish }: Context, direct = false) {
-  if (s.busy && !direct) return reject(409);
+  if (s.busy && !direct) return progress(s, options.title);
   if (s.outcome === undefined)
-    return document(options.title, s.message + options.view(), s.csrf);
+    return document(
+      options.title,
+      s.message +
+        options.view() +
+        (options.active
+          ? '<button name="_menu" value="yes" formnovalidate>Back to Tools and clear inputs</button>'
+          : ''),
+      s.csrf
+    );
   if (s.download)
     return document(
       options.title,
@@ -112,17 +128,16 @@ function resultPage({ s, options, finish }: Context, direct = false) {
 }
 
 async function apply(ctx: Context, data: FormData) {
-  if (ctx.refresh()) return;
   const { s, options, finish } = ctx;
   s.csrf = token();
   if (data.has('_cancel')) {
-    s.message = '<p>Cancelled. No further actions will run.</p>';
+    s.message = '<p role="status">Cancelled. No further actions will run.</p>';
     finish(2, 5000);
     return;
   }
   try {
     const result = await options.submit(data);
-    s.message = result.html;
+    s.message = outcome(result) + result.html;
     s.download = result.download;
     if (result.done) finish(result.failed ? 1 : 0, s.download ? 120000 : 5000);
   } catch (error) {
@@ -130,8 +145,40 @@ async function apply(ctx: Context, data: FormData) {
       error instanceof SetupError
         ? error.message
         : 'Operation failed. Check access, installed tools and existing changes before retrying.';
-    s.message = '<article role="alert">' + escape(detail) + '</article>';
+    s.message =
+      '<article role="alert"><strong>Could not finish this step.</strong> ' +
+      escape(detail) +
+      (data.has('pem') ? ' Select your .p8 file again before retrying.' : '') +
+      '</article>';
   }
+}
+
+function outcome(result: Page) {
+  if (result.failed)
+    return '<p role="alert"><strong>Action required.</strong> Review the result below before retrying.</p>';
+  if (result.done)
+    return (
+      '<p role="status"><strong>Completed.</strong> ' +
+      (result.download
+        ? 'Your download is ready.'
+        : 'This session has ended.') +
+      '</p>'
+    );
+  return '';
+}
+
+function progress(s: Session, title: string) {
+  const res = document(
+    title,
+    '<section role="status"><strong>In progress</strong><progress aria-label="Working"></progress>' +
+      s.message +
+      ' This page updates automatically. Please wait.</section><a href="' +
+      s.path +
+      '">Check status</a>',
+    ''
+  );
+  res.headers.set('Refresh', '1; url=' + s.path);
+  return res;
 }
 
 type Context = {
@@ -139,40 +186,69 @@ type Context = {
   s: Session;
   options: Options;
   finish: Finish;
-  refresh: () => boolean;
 };
+
+function activity(data: FormData) {
+  if (data.has('pem'))
+    return 'Checking your team key, account holder and apps with Apple.';
+  if (data.has('verified'))
+    return 'Registering the bundle ID and checking App Store Connect.';
+  if (data.has('save'))
+    return 'Applying configuration. Check the result before submitting again.';
+  if (data.has('github')) return 'Checking access and repository settings.';
+  return 'Your request was received and is running.';
+}
+
 async function submit(
   ctx: Context,
   request: Request,
   listener: Bun.Server<undefined>
 ) {
   const { s, finish } = ctx;
-  if (!acceptsSubmission(s)) return reject(409);
   const invalid = validatePost(request, origin(listener.url, ctx.remote));
   if (invalid) return invalid;
+  const data = await request.formData().catch(() => null);
+  if (!data)
+    return reject(
+      400,
+      'Could not read the form. Check file sizes and try again.'
+    );
+  if (s.expired()) return reject(410);
+  if (!acceptsSubmission(s)) return duplicate(ctx, request);
+  if (data.get('_csrf') !== s.csrf) return staleForm(ctx, request);
+  if (s.download)
+    return data.has('_download') ? download(s, finish) : reject(409);
+  listener.timeout(request, 0);
+  return run(ctx, request, data);
+}
+
+async function run(ctx: Context, request: Request, data: FormData) {
+  const { s } = ctx;
+  const first = !s.claimed;
+  s.claimed = true;
   s.busy = true;
-  try {
-    const data = await request.formData().catch(() => null);
-    if (!data)
-      return reject(
-        400,
-        'Could not read the form. Check file sizes and try again.'
-      );
-    if (data.get('_csrf') !== s.csrf) return staleForm(ctx, request);
-    if (s.expired()) return reject(410);
-    if (s.download)
-      return data.has('_download') ? download(s, finish) : reject(409);
-    const first = !s.claimed;
-    s.claimed = true;
-    listener.timeout(request, 0);
-    await apply(ctx, data);
-    if (first) return firstResponse(ctx, request);
-  } finally {
+  s.message = activity(data);
+  const running = apply(ctx, data).finally(() => {
     s.busy = false;
-  }
-  return s.authorized(request.headers.get('cookie'))
-    ? redirect(s)
-    : resultPage(ctx, true);
+  });
+  const cookie = request.headers.get('cookie');
+  const redirectable =
+    s.authorized(cookie) ||
+    (first && cookie?.split(/;\s*/).includes('setup=probe'));
+  if (redirectable) await Promise.race([running, Bun.sleep(300)]);
+  else await running;
+  if (first) return firstResponse(ctx, request);
+  return redirectable ? redirect(s) : resultPage(ctx, true);
+}
+
+function duplicate({ s }: Context, request: Request) {
+  if (s.authorized(request.headers.get('cookie'))) return redirect(s);
+  return reject(
+    409,
+    s.busy
+      ? 'Already in progress. Wait for the original tab to finish. This submission did not run again.'
+      : 'This operation has finished. No action was repeated.'
+  );
 }
 
 function origin(url: URL, remote?: Tailnet) {
@@ -227,7 +303,6 @@ function authorized(
   if (path !== s.path) return reject(404);
   if (request.method === 'POST') return submit(ctx, request, listener);
   if (request.method !== 'GET') return reject(405);
-  if (!s.busy) ctx.refresh();
   return resultPage(ctx);
 }
 
@@ -243,23 +318,9 @@ export function startSetup(options: Options, remote?: Tailnet) {
     clearTimeout(timer);
     timer = setTimeout(() => close(code), delay);
   }
-  const ctx: Context = {
-    s,
-    options,
-    finish,
-    remote,
-    refresh() {
-      if (!pending || s.outcome !== undefined) return false;
-      ctx.options = pending;
-      pending = undefined;
-      s.csrf = token();
-      s.message =
-        '<p role="status">Tools updated. Choose a tool again. Previous inputs were cleared.</p>';
-      return true;
-    },
-  };
+  const ctx: Context = { s, options, finish, remote };
   let handle = route;
-  let pending: Options | undefined;
+  let pending: { options: Options; handler: typeof route } | undefined;
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: options.port ?? setupPort(),
@@ -267,6 +328,16 @@ export function startSetup(options: Options, remote?: Tailnet) {
     maxRequestBodySize: 2 * 1024 * 1024,
     error: () => reject(500),
     fetch(request, listener): Response | Promise<Response> {
+      if (
+        pending &&
+        !s.busy &&
+        !ctx.options.active &&
+        s.outcome === undefined
+      ) {
+        ctx.options = pending.options;
+        handle = pending.handler;
+        pending = undefined;
+      }
       return handle(ctx, request, listener);
     },
   });
@@ -275,8 +346,7 @@ export function startSetup(options: Options, remote?: Tailnet) {
     url: origin(server.url, remote) + s.entry,
     finished: finished.promise,
     reload(next: Options, handler = route) {
-      pending = next;
-      handle = handler;
+      pending = { options: next, handler };
     },
     close,
   };
@@ -361,7 +431,6 @@ function acceptsSubmission(s: Session) {
 function openLink(ctx: Context) {
   const { s, remote } = ctx;
   if (s.claimed || s.busy) return reject(404);
-  ctx.refresh();
   if (remote)
     return setSessionCookie(
       s,
@@ -381,7 +450,13 @@ function firstResponse(ctx: Context, request: Request) {
 }
 
 function staleForm({ s, remote }: Context, request: Request) {
-  if (remote && s.authorized(request.headers.get('cookie'))) return redirect(s);
+  if (remote && s.authorized(request.headers.get('cookie'))) {
+    if (!s.message.includes('No action was repeated.'))
+      s.message =
+        '<p role="status">This form was already submitted or changed. No action was repeated. The latest result is below.</p>' +
+        s.message;
+    return redirect(s);
+  }
   return reject(
     403,
     'This form is out of date. No action was repeated. Continue in the tab where you selected a tool, or relaunch Localhost for a new session.'

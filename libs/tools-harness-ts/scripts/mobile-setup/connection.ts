@@ -37,7 +37,7 @@ export function connected(
       active
         ? heading + active.view()
         : options +
-          '<p>Continue with the GitHub account on this machine. This step only checks the repository.</p><details><summary>Use a different GitHub account</summary><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Create a fine-grained token</a> for this repository with access to Actions, environments, secrets and variables.</p><label>Temporary GitHub token<input name="github" type="password" autocomplete="off"></label></details><button>Check repository and continue</button>',
+          '<p>Already signed in on this host? Click <strong>Check repository and continue</strong>. This only reads your repository settings.</p><details><summary>Use a different GitHub account</summary><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Create a fine-grained token</a> and select your personal repository. Grant access to Actions, environments, secrets and variables. Generate the token, then paste it below.</p><label>Temporary GitHub token<input name="github" type="password" autocomplete="off"></label></details><button>Check repository and continue</button>',
     async submit(data: FormData): Promise<Page> {
       if (active) return active.submit(data);
       const p = await connect(field(data, 'github'));
@@ -51,7 +51,9 @@ export function connected(
         escape(p.repo) +
         '</a></p>';
 
-      return { html: '' };
+      return {
+        html: '<p role="status">Connected to GitHub. Confirm the repository below.</p>',
+      };
     },
   };
 }

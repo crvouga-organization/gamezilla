@@ -12,6 +12,6 @@ function cache(form: FormData) {
     pkg,
   ];
 }
-export default report('Cache impact', packageField, cache, {
+export default report('Cache impact', packageField(true), cache, {
   agent: { inputs: { pkg: 'string' }, required: ['pkg'] },
 });

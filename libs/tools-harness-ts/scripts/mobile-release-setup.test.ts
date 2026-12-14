@@ -83,6 +83,13 @@ test('mobile forms reject missing credentials and invalid projects before extern
   await ios.submit(selected);
   expect(ios.view()).toContain('name="issuer"');
   expect(ios.view()).not.toContain('name="team"');
+  expect(ios.view()).toContain(
+    '<dt>Name</dt><dd><code>&lt;Example&gt; CI</code>'
+  );
+  expect(ios.view()).toContain('<dt>Access</dt>');
+  expect(ios.view()).toContain('<code>AB12345678</code>');
+  expect(ios.view()).not.toContain('<Example>');
+
   await ios.submit(form({ changeTeam: 'yes' }));
   expect(ios.view()).toContain('name="team"');
   await ios.submit(selected);
