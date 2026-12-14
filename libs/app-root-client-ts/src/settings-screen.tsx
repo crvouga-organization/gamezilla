@@ -11,8 +11,8 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useOfflinePreference } from './offline-preference';
 import { SettingsScreenView } from './settings-screen-view';
-
 import { createConnectivity } from './use-connectivity';
+import { offlinePlayStatus } from './wall-offline-play';
 
 type Source<T> = { state(): T; subscribe(listener: () => void): () => void };
 
@@ -40,6 +40,7 @@ export function SettingsScreen(): JSX.Element {
   const bugReport = useBugReporting(bugReports?.controller, null);
   return (
     <SettingsScreenView
+      offlinePlay={offlinePlayStatus()}
       coach={coach?.progress()}
       repairCoach={coach?.repair}
       offline={offline()}

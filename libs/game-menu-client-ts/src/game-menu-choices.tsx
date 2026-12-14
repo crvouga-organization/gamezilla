@@ -367,16 +367,6 @@ function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
 
 function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...matchmakingChoice(game, offers),
-    ...(offers('vs-human')
-      ? [
-          {
-            screen: SHARED_GAME_SCREEN.vsHuman,
-            title: () => <Trans>Play with friends</Trans>,
-            caption: () => <Trans>Play the people in this space</Trans>,
-          },
-        ]
-      : []),
     ...(offers('vs-bot')
       ? [
           {
@@ -386,6 +376,16 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           },
         ]
       : []),
+    ...(offers('vs-human')
+      ? [
+          {
+            screen: SHARED_GAME_SCREEN.vsHuman,
+            title: () => <Trans>Play with friends</Trans>,
+            caption: () => <Trans>Play the people in this space</Trans>,
+          },
+        ]
+      : []),
+    ...matchmakingChoice(game, offers),
   ];
 }
 

@@ -20,8 +20,7 @@ export type BugReportNotice =
 const NOTICE: Record<BugReportNotice, string> = {
   describe: 'Write your feedback before sending.',
   sent: 'Thank you. The team has your feedback.',
-  offline:
-    'You are offline. Your feedback will be sent when you are back online.',
+  offline: 'Feedback saved on this device. It will send when connected.',
   later: 'Your feedback is kept and will be sent later.',
   limit:
     'You have reached today’s feedback limit. Your feedback is kept and will be sent tomorrow.',

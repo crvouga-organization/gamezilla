@@ -4,6 +4,7 @@ import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useSyncStatus } from './sync-status-context';
+import { applyGameUpdate } from './wall-offline-play';
 
 const AppUpdateRequiredBannerView = deferredComponent(
   () => import('./app-update-required-view'),
@@ -21,7 +22,11 @@ export function AppUpdateRequiredBanner(): JSX.Element {
       <AppUpdateRequiredBannerView
         visible
         onDismiss={() => setDismissed(true)}
-        onUpdate={() => (env !== undefined ? env.hardReload('/') : reloadApp())}
+        onUpdate={() =>
+          void applyGameUpdate(() =>
+            env !== undefined ? env.hardReload('/') : reloadApp()
+          )
+        }
       />
     </Show>
   );

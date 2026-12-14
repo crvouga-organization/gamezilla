@@ -8,6 +8,7 @@ test('documents stay out of the back/forward cache; hashed assets are immutable'
     '_headers',
     'favicon.ico',
     'sw.js',
+    'offline-play.js',
     'assets/index-DBZfr4vT.js',
     'assets/index-CvVCyPSu.css',
     'sql-workers/sqlite-worker.js',

@@ -13,7 +13,7 @@ export function WorkOfflineStatus(): JSX.Element {
     <Show when={offline()}>
       <StackHorizontal align="center">
         <Badge
-          label={<Trans>Working offline</Trans>}
+          label={<Trans>Sync paused</Trans>}
           intent="neutral"
           size="sm"
           dataSet={{ testid: Handles.statusWorkOffline }}

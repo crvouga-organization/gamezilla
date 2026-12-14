@@ -35,7 +35,9 @@ function SpacesEmptyState(): JSX.Element {
     <EmptyState
       icon={GamesArt}
       title={<Trans>No spaces yet</Trans>}
-      body={<Trans>Start one and invite your friends to play.</Trans>}
+      body={
+        <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
+      }
     />
   );
 }

@@ -9,6 +9,7 @@ import {
   wordTilesRecord,
   wordTilesSideLabel,
 } from './word-tiles-rules';
+import { wordTilesSeedPacks } from './word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from './word-tiles-starter';
 
 function definition(rules: (typeof WORD_TILES_RULES)[2]) {
@@ -39,7 +40,11 @@ const NOTICE = {
 
 export const wordTilesGameShared = defineGame({
   rules: WORD_TILES_RULES[2],
-  puzzleContent: { ...wordTilesPuzzleContent, starter: WORD_TILES_STARTER },
+  puzzleContent: {
+    ...wordTilesPuzzleContent,
+    starter: WORD_TILES_STARTER,
+    starterPacks: wordTilesSeedPacks,
+  },
   capabilities: {
     'vs-human': {},
     'vs-bot': { bots: wordTilesBots },

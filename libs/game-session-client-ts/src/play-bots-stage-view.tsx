@@ -14,7 +14,6 @@ import {
   LightbulbIcon,
   PlayIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { compactChoices, FrameGameMenu } from './game-frame-commands-view';
@@ -98,7 +97,6 @@ function quietStatus(props: Props): boolean {
   return (
     props.coach != null &&
     props.status?.plainTurn === true &&
-    props.connection !== 'offline-local' &&
     !frameStageHeldUp(props)
   );
 }
@@ -172,21 +170,12 @@ export function PlayBotsStagePlace(props: Props): JSX.Element {
       facts={<FrameFactsView status={props.status} />}
       statusSpokenOnly={quietStatus(props)}
       statusLine={
-        <>
-          <Show when={props.connection === 'offline-local'}>
-            <P variant="caption" tone="default" role="status">
-              <Trans>
-                You're offline. Your game against the bot can continue.
-              </Trans>
-            </P>
-          </Show>
-          <Show
-            when={!frameStageHeldUp(props)}
-            fallback={<FrameStageConditionLine {...props} />}
-          >
-            <PlayLine {...props} />
-          </Show>
-        </>
+        <Show
+          when={!frameStageHeldUp(props)}
+          fallback={<FrameStageConditionLine {...props} />}
+        >
+          <PlayLine {...props} />
+        </Show>
       }
       actions={<PlayActions {...props} />}
     />

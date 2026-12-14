@@ -8,14 +8,11 @@ import type { JSX } from '@solidjs/web';
 export function SpacesNeedConnectionNotice(): JSX.Element {
   return (
     <Notice
-      tone="warning"
+      tone="info"
       icon={WifiOffIcon}
       dataSet={{ testid: Handles.spacesNeedConnection }}
     >
-      <Trans>
-        Joining someone else's space needs a connection. Your own spaces still
-        work offline.
-      </Trans>
+      <Trans>Connect to join someone else's space.</Trans>
     </Notice>
   );
 }

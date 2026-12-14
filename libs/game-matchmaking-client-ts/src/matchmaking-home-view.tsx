@@ -212,9 +212,7 @@ function DockOfflineLine(): JSX.Element {
       lines={2}
       testId="multiplayer-offline"
     >
-      <Trans>
-        You're offline. Find an opponent comes back with the connection.
-      </Trans>
+      <Trans>Connect to find an opponent.</Trans>
     </P>
   );
 }

@@ -1,4 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { starterEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { contentDocuments } from '@libs/game-puzzle-shared-ts/content-publication';
 import {
@@ -11,9 +12,22 @@ import {
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { type Accessor, createMemo } from 'solid-js';
 
-export function useContentLibrary(gameId: Accessor<string>) {
+function includeMissing<T extends { readonly id: string }>(
+  rows: readonly T[],
+  bundled: readonly T[]
+): readonly T[] {
+  const known = new Set(rows.map((row) => row.id));
+  return [...rows, ...bundled.filter((row) => !known.has(row.id))];
+}
+
+export function useContentLibrary(
+  gameId: Accessor<string>,
+  game: Accessor<PuzzleContent>
+) {
+  const bundled = createMemo(() => starterEditions(gameId(), game()));
   const myId = useMyId();
   const engine = useSyncEngine();
   const documents = createQuery(
@@ -35,9 +49,12 @@ export function useContentLibrary(gameId: Accessor<string>) {
   const library = createMemo<ContentLibrary>(() =>
     engine.paintReady()
       ? {
-          documents: contentDocuments(documents.rows(), publications.rows()),
+          documents: includeMissing(
+            contentDocuments(documents.rows(), publications.rows()),
+            bundled().documents
+          ),
           drafts: drafts.rows().map(contentDraftOf),
-          revisions: revisions.rows(),
+          revisions: includeMissing(revisions.rows(), bundled().revisions),
         }
       : { documents: [], drafts: [], revisions: [] }
   );

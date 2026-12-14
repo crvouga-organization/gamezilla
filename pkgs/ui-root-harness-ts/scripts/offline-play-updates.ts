@@ -1,0 +1,68 @@
+// @io-wall-ok platform storage
+import assert from 'node:assert/strict';
+import type { Page } from '@playwright/test';
+
+type Fixture = { release: 'current' | 'broken' | 'next' };
+export async function rejectBrokenUpdate(first: Page, fixture: Fixture) {
+  fixture.release = 'broken';
+  await first.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const rejected = new Promise<void>((resolve) => {
+      registration.addEventListener(
+        'updatefound',
+        () => {
+          const worker = registration.installing;
+          worker?.addEventListener('statechange', () => {
+            if (worker.state === 'redundant') resolve();
+          });
+        },
+        { once: true }
+      );
+    });
+    await registration.update();
+    await rejected;
+  });
+  fixture.release = 'current';
+  assert.equal(
+    await first.evaluate(async () =>
+      (await caches.keys()).some((key) =>
+        key.startsWith('offline-play-broken-')
+      )
+    ),
+    false
+  );
+}
+export async function verifyUpdate(page: Page, fixture: Fixture) {
+  fixture.release = 'next';
+  await page.evaluate(async () =>
+    (await navigator.serviceWorker.ready).update().then(() => undefined)
+  );
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.ready).waiting
+  );
+  const old = await page.evaluate(async () =>
+    (await caches.keys()).filter((key) => key.startsWith('offline-play-'))
+  );
+  assert.equal(
+    old.length,
+    2,
+    'Both releases must survive while the page is open'
+  );
+  await page.evaluate(async () =>
+    (await navigator.serviceWorker.ready).waiting?.postMessage(
+      'apply-game-update'
+    )
+  );
+  await page.waitForFunction(async () => {
+    const keys = (await caches.keys()).filter((key) =>
+      key.startsWith('offline-play-')
+    );
+    return keys.length === 1 && keys[0]?.startsWith('offline-play-next-');
+  });
+  fixture.release = 'current';
+}
+export async function waitForInstallation(first: Page) {
+  await first.waitForFunction(() =>
+    navigator.serviceWorker.controller?.scriptURL.endsWith('/offline-play.js')
+  );
+}

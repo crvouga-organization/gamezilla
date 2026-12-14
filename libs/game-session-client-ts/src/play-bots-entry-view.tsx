@@ -63,6 +63,11 @@ export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
   return (
     <FrameStart
       {...props}
+      connection={
+        props.connection === 'needed' && props.quickStart && props.canCreate
+          ? 'offline-local'
+          : props.connection
+      }
       dock={
         <Show when={props.canCreate}>
           <EntryDock {...props} level={selected()} />

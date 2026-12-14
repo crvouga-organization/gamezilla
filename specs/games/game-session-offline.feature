@@ -6,7 +6,12 @@ Feature: Play a game session on the host's device without a connection
   another device does not transfer control. If another device takes control,
   older offline changes cannot replace shared play when the phone reconnects.
 
-  Rule: The host can create a game session, with people or against a bot, without another person while offline
+  Rule: A host on their controlling device can start a local game offline
+    One player sees shortcuts to starter packs and bots
+    without private setup. The same choices appear with a connection.
+    Recent matchmaking and private setups never displace these games.
+    Another player joining adds choices for playing together. The board,
+    coach and turn prompts stay usable without a connection warning.
     No counter-example: being offline never stops the host's choices involving no other person.
 
     @regression:game-session-offline-create-refused
@@ -15,6 +20,12 @@ Feature: Play a game session on the host's device without a connection
       When Alice creates a game session
       Then Alice is the creator of the game session
       And the first side is Alice and the second side is open
+
+    Scenario: After reopening offline the host can start a bot game
+      Given Alice is hosting a space created offline
+      And Alice has closed and reopened the app
+      When Alice creates a game session against a bot
+      Then the second side is a bot
 
     Scenario: The host can create a game session against a bot while offline
       Given Alice is hosting a space

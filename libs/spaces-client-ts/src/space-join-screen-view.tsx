@@ -277,8 +277,8 @@ function useJoinRecoveryCopy(): (status: SpaceJoinStatus) => JoinRecoveryCopy {
         testId: Handles.spaceNotFound,
       };
     return {
-      title: t`You're offline`,
-      body: t`Joining someone else's space needs a connection. Your own spaces still work offline.`,
+      title: t`Connect to join this space`,
+      body: t`You can play in your own spaces while you wait.`,
       icon: WifiOffIcon,
       testId: Handles.spacesNeedConnection,
     };
