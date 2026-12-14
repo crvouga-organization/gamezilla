@@ -107,7 +107,24 @@ export async function signing(
   const privatePem = await inspect(['-nocerts', '-nodes']);
   const key = createPrivateKey(privatePem);
   checkCertificate(cert, key, team);
-  const content = await appStoreProfile(apple, bundle, cert);
+  return {
+    IOS_APP_STORE_PROFILE_B64: await appStoreProfile(apple, bundle, cert),
+    IOS_DISTRIBUTION_P12_B64: await exportForKeychain(
+      p,
+      privatePem,
+      cert,
+      password
+    ),
+    IOS_P12_PASSWORD: password,
+  };
+}
+
+async function exportForKeychain(
+  p: Project,
+  privatePem: string,
+  cert: X509Certificate,
+  password: string
+) {
   p.prepareVault();
   const dir = mkdtempSync(join(p.vault, 'export-'));
   try {
@@ -135,11 +152,7 @@ export async function signing(
           'Could not export the distribution certificate for macOS Keychain.',
       }
     );
-    return {
-      IOS_APP_STORE_PROFILE_B64: content,
-      IOS_DISTRIBUTION_P12_B64: readFileSync(output).toString('base64'),
-      IOS_P12_PASSWORD: password,
-    };
+    return readFileSync(output).toString('base64');
   } finally {
     removeTree(dir);
   }
