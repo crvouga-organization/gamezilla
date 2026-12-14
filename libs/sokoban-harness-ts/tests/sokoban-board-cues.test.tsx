@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test';
-import { SokobanPlayBoard } from '@libs/sokoban-client-ts/sokoban-play-board';
 import {
   MAXIMUM_BOARD,
   TWO_CRATES,
 } from '@libs/sokoban-client-ts/sokoban-player.example';
+import { useSokobanWords } from '@libs/sokoban-client-ts/use-sokoban-words';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import { initialSokobanPosition } from '@libs/sokoban-shared-ts/sokoban-position';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { WarehouseRun } from '@pkgs/sokoban-board-client-ts/warehouse';
 import {
   type UiCue,
   UiCueProvider,
@@ -21,9 +22,11 @@ function warehouse(listen: boolean, definition = TWO_CRATES) {
   const moves: (string | number)[] = [];
   const heard: UiCue[] = [];
   const board = () => (
-    <SokobanPlayBoard
+    <WarehouseRun
+      active={false}
+      words={useSokobanWords()}
       board={level.value}
-      position={start.value}
+      pieces={start.value}
       onDirection={(direction) => moves.push(direction)}
       onTile={(index) => moves.push(index)}
     />

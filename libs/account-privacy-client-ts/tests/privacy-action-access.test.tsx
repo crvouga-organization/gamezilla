@@ -4,11 +4,8 @@ import type { PrivacyActionAccess } from '@libs/account-privacy-client-ts/privac
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -18,7 +15,7 @@ const allowed: PrivacyActionAccess = { kind: 'allowed' };
 const denied = {
   kind: 'denied',
   denial: {
-    icon: KeyRoundIcon,
+    subject: 'permission',
     title: 'Prove the account again to continue',
     dataSet: { testid: 'privacy-export-access' },
     action: { label: 'Sign in', onPress: () => undefined },
@@ -28,13 +25,9 @@ function mount(ui: () => JSX.Element) {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <OverlayPortalProvider>
-          <SurfaceStackProvider>
-            <ToastProvider>{ui()}</ToastProvider>
-          </SurfaceStackProvider>
-        </OverlayPortalProvider>
-      </ThemeProvider>
+      <TaskContext scope="application" viewport={{ width: 390, height: 844 }}>
+        {ui()}
+      </TaskContext>
     </ClockProvider>
   ));
 }

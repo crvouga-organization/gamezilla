@@ -17,12 +17,16 @@ export function pongAutomation(
     choose(position, side, context) {
       const state = simulation.codec.decode(position);
       if (state === null || simulation.result(state) !== null) return null;
-      const tick =
-        1 + Math.floor(context.elapsedMs / intervalMs) * reactionTicks;
+      const strength = context.strength ?? 'medium';
+      const period = pongReactionTicks(config, strength);
+      const sample = Math.floor(context.elapsedMs / intervalMs) * reactionTicks;
+      const reaction = Math.floor(sample / period) * period;
+      if (reaction <= sample - reactionTicks) return null;
+      const tick = reaction + 1;
       return present(simulation.bots, 'simulation.bots').input(
         state,
         side,
-        context.strength ?? 'medium',
+        strength,
         {
           tick,
           deltaMs,

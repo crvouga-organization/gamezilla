@@ -11,7 +11,7 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { usePathname } from '@pkgs/ui-root-client-ts/app-router';
+import { usePathname } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { type Accessor, createMemo } from 'solid-js';
 
 type ControlRow = { readonly time_control: string | null };

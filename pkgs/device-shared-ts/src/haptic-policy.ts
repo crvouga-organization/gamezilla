@@ -1,5 +1,6 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { HapticKind, HapticsPort } from './haptics';
+import { isRecordingHaptics } from './haptics';
 
 export const SELECTION_QUIET_MS = 60;
 export const OUTCOME_REPEAT_MS = 250;
@@ -25,6 +26,9 @@ export function createPolicedHaptics(
     port[kind]();
   };
   return {
+    ...(isRecordingHaptics(port)
+      ? { calls: port.calls, clear: () => port.clear() }
+      : {}),
     selection: () => deliver('selection'),
     success: () => deliver('success'),
     error: () => deliver('error'),

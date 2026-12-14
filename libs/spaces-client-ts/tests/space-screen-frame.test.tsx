@@ -5,7 +5,6 @@ import {
   SpaceScreenChromeValueProvider,
 } from '@libs/spaces-client-ts/space-screen-chrome';
 import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
-import { ClaimSpaceShell } from '@libs/spaces-client-ts/space-shell-claim';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   DeferredFallback,
@@ -14,8 +13,11 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { ClaimSpaceShell } from '@pkgs/space-ui-client-ts/testing';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -62,7 +64,7 @@ function renderFrame(
   const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
         <SpaceScreenChromeValueProvider
           value={{
             ...chrome('ready'),
@@ -71,11 +73,11 @@ function renderFrame(
             },
           }}
         >
-          <DeferredFallback value={() => <div data-testid="app-loading" />}>
+          <DeferredFallback value={() => <Observation testId="app-loading" />}>
             <SpaceScreenFrame>{screen()}</SpaceScreenFrame>
           </DeferredFallback>
         </SpaceScreenChromeValueProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }
@@ -87,7 +89,9 @@ function byTestId(container: HTMLElement, id: string): Element | null {
 // regression: space-root-no-way-out
 test('at the space’s root back leads to Spaces and says so, over the screen', () => {
   const { container } = renderFrame('ready', () => (
-    <StackVertical testId="games">{null}</StackVertical>
+    <Section purpose="process" testId="games">
+      {null}
+    </Section>
   ));
   const back = byTestId(container, Handles.spaceBackToSpaces);
   expect(back?.getAttribute('aria-label')).toBe('Back to spaces');
@@ -98,7 +102,9 @@ test('at the space’s root back leads to Spaces and says so, over the screen', 
 
 test('while the space is reached the stage loads under the space’s rows', () => {
   const { container } = renderFrame('loading', () => (
-    <StackVertical testId="games">{null}</StackVertical>
+    <Section purpose="process" testId="games">
+      {null}
+    </Section>
   ));
   const stage = container.querySelector('[data-space-row="stage"]');
   expect(stage?.contains(byTestId(container, Handles.spaceLoading))).toBe(true);
@@ -110,7 +116,9 @@ test('a screen that draws its own shell is rendered bare, once', () => {
   const { container } = renderFrame('ready', () => (
     <>
       <ClaimSpaceShell />
-      <StackVertical testId="own-template">{null}</StackVertical>
+      <Section purpose="process" testId="own-template">
+        {null}
+      </Section>
     </>
   ));
   expect(container.querySelector('[data-space-row="stage"]')).toBeNull();
@@ -119,7 +127,9 @@ test('a screen that draws its own shell is rendered bare, once', () => {
 
 test('a screen not on a template sits under the space’s top bar, with no row of people', () => {
   const { container } = renderFrame('ready', () => (
-    <StackVertical testId="board">{null}</StackVertical>
+    <Section purpose="process" testId="board">
+      {null}
+    </Section>
   ));
   expect(container.querySelector('[data-space-row="people"]')).toBeNull();
   expect(
@@ -145,7 +155,11 @@ test('while a screen in the space is still arriving, only the stage loads and th
       new Promise<{ readonly Board: () => JSX.Element }>((resolve) => {
         arrive = () =>
           resolve({
-            Board: () => <StackVertical testId="board">{null}</StackVertical>,
+            Board: () => (
+              <Section purpose="process" testId="board">
+                {null}
+              </Section>
+            ),
           });
       }),
     'Board'
@@ -172,7 +186,7 @@ test('the space’s rows are the same rows when the stage goes from loading to r
   const [status, setStatus] = createSignal<SpaceDetailStatus>('loading');
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
         <SpaceScreenChromeValueProvider
           value={{
             ...chrome('ready'),
@@ -182,10 +196,12 @@ test('the space’s rows are the same rows when the stage goes from loading to r
           }}
         >
           <SpaceScreenFrame>
-            <StackVertical testId="games">{null}</StackVertical>
+            <Section purpose="process" testId="games">
+              {null}
+            </Section>
           </SpaceScreenFrame>
         </SpaceScreenChromeValueProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const close = byTestId(container, Handles.spaceClose);
@@ -213,7 +229,7 @@ test('the same spinner and space bar stay visible until a game with its own shel
   expect(view.queryByTestId('app-loading')).toBeNull();
   expect(view.queryByTestId(Handles.spaceLoading)).toBe(spinner);
   expect(view.queryByTestId(Handles.spaceClose)).toBe(close);
-  module.resolve({ default: () => <div data-testid="chess-board" /> });
+  module.resolve({ default: () => <Observation testId="chess-board" /> });
   await waitFor(() => expect(view.queryByTestId('chess-board')).not.toBeNull());
   expect(view.queryByTestId(Handles.spaceLoading)).toBeNull();
   expect(view.container.querySelector('[data-space-row="stage"]')).toBeNull();

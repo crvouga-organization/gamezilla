@@ -1,7 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SettingsScreenView } from '@libs/app-root-client-ts/settings-screen-view';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  FeedbackRecorder,
+  type UiCue,
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
@@ -16,7 +19,7 @@ function mountSettings(
 ) {
   const cues: UiCue[] = [];
   renderChrome(() => (
-    <UiCueProvider value={(cue) => cues.push(cue)}>
+    <FeedbackRecorder record={(cue) => cues.push(cue)}>
       <SettingsScreenView
         connectivity="online"
         offline={false}
@@ -27,7 +30,7 @@ function mountSettings(
         onOfflineChange={() => undefined}
         onNavigate={() => undefined}
       />
-    </UiCueProvider>
+    </FeedbackRecorder>
   ));
   if (input.muted) {
     fireEvent.click(screen.getByRole('switch', { name: 'Sound effects' }));

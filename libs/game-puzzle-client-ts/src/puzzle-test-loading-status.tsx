@@ -1,6 +1,7 @@
 import type { PuzzlePickSource } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
 import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
@@ -36,13 +37,13 @@ function pickStatusLabel(props: PuzzleTestLoadingStatusProps): string {
   ].join(' ');
 }
 
-export function PuzzleTestLoadingStatus(
-  props: PuzzleTestLoadingStatusProps
-): JSX.Element {
+export function PuzzleTestLoadingStatus(props: {
+  selection: PuzzleTestLoadingStatusProps;
+}): JSX.Element {
   if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
-    <VisuallyHidden testId="chess-puzzle-pick-status">
-      {pickStatusLabel(props)}
-    </VisuallyHidden>
+    <Supplement purpose="diagnostic" testId="chess-puzzle-pick-status">
+      {pickStatusLabel(props.selection)}
+    </Supplement>
   );
 }

@@ -4,8 +4,8 @@ import {
   spaceFeedImportant,
 } from '@libs/spaces-shared-ts/space-feed';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { SpaceActivityPill } from '@pkgs/space-ui-client-ts/space-types';
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import type { SpaceUpdate } from '@pkgs/space-ui-client-ts/visit';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
   createEffect,
@@ -72,12 +72,12 @@ export function createActivityWatch(): (
   };
 }
 
-export function useSpaceActivityPill(input: {
+export function useSpaceUpdate(input: {
   readonly items: Accessor<readonly SpaceFeedItem[]>;
   readonly describe: (item: SpaceFeedItem) => SpaceFeedLine;
-}): Accessor<SpaceActivityPill | null> {
+}): Accessor<SpaceUpdate | null> {
   const timers = useTimers();
-  const cue = useUiCue();
+  const cue = useFeedback();
   const myId = useMyId();
   const synced = useSpaceRoomStatusField('isSynced');
   const [told, setTold] = createSignal<SpaceFeedItem | null>(null);
@@ -93,7 +93,7 @@ export function useSpaceActivityPill(input: {
     (reading) => {
       const next = watch(reading);
       if (next === null) return;
-      if (next.event.kind === 'ended') cue('space-left');
+      if (next.event.kind === 'ended') cue('session-ended');
       unfold();
       setTold(next);
       folding = timers.setTimeout(() => {
@@ -106,6 +106,6 @@ export function useSpaceActivityPill(input: {
     const item = told();
     if (item === null) return null;
     const words = input.describe(item);
-    return { id: item.id, text: words.text, tone: words.pill };
+    return { id: item.id, text: words.text, event: words.event };
   });
 }

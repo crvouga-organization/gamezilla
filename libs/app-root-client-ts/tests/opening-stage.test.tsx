@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import {
   BrowserOpening,
   OpeningContent,
   OpeningStage,
-} from '@libs/app-root-client-ts/browser-opening';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+} from '@pkgs/ui-shell-client-ts/opening';
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -35,9 +36,9 @@ function openDocument() {
     () => (
       <BrowserOpening root={root} timers={time.timers} frames={frames}>
         <OpeningContent>
-          <p>Spaces</p>
+          <Observation>Spaces</Observation>
           <OpeningStage>
-            <nav>Tabs</nav>
+            <Observation subject="navigation">Tabs</Observation>
           </OpeningStage>
         </OpeningContent>
       </BrowserOpening>
@@ -79,7 +80,7 @@ test('a staged mount waits for a paint and the opening stays up until it lands',
 test('without an opening the children mount at once', () => {
   const view = render(() => (
     <OpeningStage>
-      <nav>Tabs</nav>
+      <Observation subject="navigation">Tabs</Observation>
     </OpeningStage>
   ));
   try {

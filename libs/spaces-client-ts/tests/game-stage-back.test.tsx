@@ -10,8 +10,9 @@ import {
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -26,26 +27,23 @@ function mount(
   const time = createHarnessClock();
   function Chrome() {
     const back = useSpacesNavBack();
-    return (
-      <button type="button" onClick={() => back()?.()}>
-        Back
-      </button>
-    );
+    return <SampleAction run={() => back()?.()}>Back</SampleAction>;
   }
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <SpacesNavProvider>
-            <Chrome />
-            <GameStageBack
-              {...props}
-              message="You lose this game."
-              backWithinGame={() => false}
-            />
-          </SpacesNavProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <SpacesNavProvider>
+          <Chrome />
+          <GameStageBack
+            gameId={props.gameId}
+            action={props.action}
+            returnToSpaceScreen={props.returnToSpaceScreen}
+            submit={props.submit}
+            message="You lose this game."
+            backWithinGame={() => false}
+          />
+        </SpacesNavProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }

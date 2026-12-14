@@ -1,16 +1,15 @@
-import {
-  GameTile,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
+import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
+import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, Match, Show, Switch, untrack } from 'solid-js';
@@ -20,7 +19,7 @@ import {
   spaceGameFitDimmed,
   spaceGameFitWithBots,
 } from '../space-game-fit';
-import { useSpaceSessionStatus } from '../space-shell';
+
 import type { SpaceGame, SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
@@ -30,7 +29,6 @@ export type SpaceLauncherAction = {
   readonly screen: string;
   readonly title: string;
   readonly caption?: string | undefined;
-  readonly motif: GameTileMotif;
   readonly testId?: string | undefined;
 };
 
@@ -213,7 +211,7 @@ function ActionCard(props: {
       }}
     >
       <span class={styles['actionArt']}>
-        <GameTile motif={props.action.motif} size="md" />
+        <GameTile motif={gameMotif(props.action.gameKey)} size="md" />
       </span>
       <span class={styles['actionWords']}>
         <span class={`text textBodyBold ${styles['actionTitle']}`}>
@@ -280,6 +278,7 @@ function SpaceLauncherGamesSection(props: {
       : props.launcher.onSuggest;
     return pressed === undefined ? undefined : () => pressed(key);
   };
+  const artwork = useStageReady('after-controls');
   const shelf = untrack(() =>
     orderedGames(
       props.launcher.games,
@@ -301,6 +300,7 @@ function SpaceLauncherGamesSection(props: {
           {(game) => (
             <SpaceLauncherTile
               game={game}
+              artwork={artwork()}
               can={props.launcher.can}
               present={props.launcher.present}
               hostName={props.launcher.hostName}
@@ -322,10 +322,7 @@ function SpaceLauncherGamesSection(props: {
   );
 }
 
-export type SpaceLauncherGame = Pick<
-  SpaceGame,
-  'key' | 'name' | 'motif' | 'players'
-> & {
+export type SpaceLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'> & {
   suggestedBy?: { name: string; you?: boolean | undefined } | undefined;
   testId?: string | undefined;
 };
@@ -428,6 +425,7 @@ function useCuedPress(press: () => (() => void) | undefined): () => void {
  * cannot suggest it.
  */
 export function SpaceLauncherTile(props: {
+  artwork?: boolean;
   game: SpaceLauncherGame;
   can: SpaceViewerCan;
   present: number;
@@ -464,7 +462,9 @@ export function SpaceLauncherTile(props: {
       onClick={onClick}
     >
       <span class={styles['art']}>
-        <GameTile motif={props.game.motif} size="cover" />
+        <Show when={props.artwork !== false}>
+          <GameTile motif={gameMotif(props.game.key)} size="cover" />
+        </Show>
       </span>
       <span class={styles['words']}>
         <span class={`text textBodyBold ${styles['name']}`}>

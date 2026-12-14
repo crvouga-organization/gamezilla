@@ -154,7 +154,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const ReducedMotionContext = createContext<Accessor<boolean> | null>(null);
 const ThemeTokensContext = createContext<ThemeTokens | null>(null);
 const ThemePreferenceContext = createContext<ThemePreferenceValue | null>(null);
-const ThemeLayoutContext = createContext<ThemeLayoutValue>();
+const ThemeLayoutContext = createContext<ThemeLayoutValue | null>(null);
 const ThemeHostContext = createContext<Accessor<HTMLElement | undefined>>(
   () => undefined
 );
@@ -454,7 +454,15 @@ export function useThemePreference(): ThemePreferenceValue {
 }
 
 export function useThemeLayout(): ThemeLayoutValue {
-  return useContext(ThemeLayoutContext);
+  const layout = useContext(ThemeLayoutContext);
+  if (layout === null) throw new Error('Layout requires a ThemeProvider');
+  return layout;
+}
+
+export function useOptionalBreakpoint():
+  | ThemeLayoutValue['breakpoint']
+  | undefined {
+  return useContext(ThemeLayoutContext)?.breakpoint;
 }
 
 export function useThemeHost(): Accessor<HTMLElement | undefined> {

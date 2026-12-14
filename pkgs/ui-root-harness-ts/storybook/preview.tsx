@@ -2,39 +2,37 @@ import { i18n as globalI18n, setupI18n } from '@lingui/core';
 import { compileMessage } from '@lingui/message-utils/compileMessage';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/design-system-provider';
+import {
+  ExampleHost,
+  fillStoryViewport,
+  ProductExample,
+  RoutedExample,
+  type ScenarioRouter,
+} from '@pkgs/design-system-client-ts/testing/examples';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import {
   SPACE_STORY_VIEWPOINT_GLOBAL,
   SPACE_STORY_VIEWPOINT_TOOLBAR,
-} from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+} from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import {
-  type AppRouter,
-  StaticAppRouterProvider,
-} from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import type { ColorScheme } from '@pkgs/ui-root-shared-ts/colors-types';
+  backgrounds,
+  viewports,
+} from '@pkgs/ui-root-client-ts/testing/examples/conditions';
 import type { JSX } from '@solidjs/web';
 import { createEffect, onCleanup, Show } from 'solid-js';
 import { addons } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { createJSXDecorator, type Preview } from 'storybook-solidjs-vite';
 import { applyDecorators as applySolidDecorators } from 'storybook-solidjs-vite/renderer/solid-next';
-import '@pkgs/ui-root-client-ts/fonts';
-import '@pkgs/ui-root-client-ts/application.css';
-import '@pkgs/ui-root-client-ts/social-sign-in-button/google-font.css';
-import { backgrounds, viewports } from './preview-options';
 import { loadStoryCode } from './story-code';
 import { loadStoryFonts } from './story-fonts';
-import { storyReducedMotion } from './story-motion';
 import { trackStoryReadiness } from './story-readiness';
 import { untrackedStory } from './untracked-story';
 
 globalI18n.setMessagesCompiler(compileMessage);
 globalI18n.loadAndActivate({ locale: 'en', messages: {} });
 
-function createStoryRouter(): AppRouter {
+function createStoryRouter(): ScenarioRouter {
   return {
     push: fn().mockName('router.push'),
     replace: fn().mockName('router.replace'),
@@ -71,9 +69,9 @@ function withOptionalRouter(
   if (!isProductShell(Shell))
     throw new Error('Product shell preview annotation is missing');
   return (
-    <StaticAppRouterProvider router={createStoryRouter()}>
+    <RoutedExample router={createStoryRouter()}>
       <Show when={parameters['appFrame'] !== false} fallback={story()}>
-        <div class="box h-dvh min-h-0" data-component="StoryAppViewport">
+        <ProductExample>
           <Shell
             story={story}
             id={shellStory.id}
@@ -81,21 +79,10 @@ function withOptionalRouter(
             spaceViewpoint={shellStory.spaceViewpoint}
             args={shellStory.args}
           />
-        </div>
+        </ProductExample>
       </Show>
-    </StaticAppRouterProvider>
+    </RoutedExample>
   );
-}
-
-function storyTheme(globals: Record<string, unknown>): ColorScheme {
-  return globals['theme'] === 'light' ? 'light' : 'dark';
-}
-
-function fillStoryViewport(canvas: HTMLElement, layout: unknown): void {
-  const fill = layout === undefined || layout === 'fullscreen';
-  canvas.style.display = fill ? 'flex' : '';
-  canvas.style.flexDirection = fill ? 'column' : '';
-  canvas.style.minHeight = fill ? '100dvh' : '';
 }
 
 const withProviders = createJSXDecorator((Story, context) => {
@@ -130,27 +117,26 @@ const withProviders = createJSXDecorator((Story, context) => {
   return (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <DesignSystemProvider
-          colorScheme={storyTheme(context.globals)}
-          reducedMotion={storyReducedMotion(context.globals)}
-          transparent={context.parameters['appRouter'] !== true}
+        <ExampleHost
+          globals={context.globals}
+          scope={
+            context.parameters['appRouter'] === true
+              ? 'application'
+              : 'component'
+          }
         >
-          <SurfaceStackProvider>
-            <ToastProvider>
-              {withOptionalRouter(
-                context.parameters,
-                {
-                  id: context.id,
-                  spaceViewpoint: context.globals[SPACE_STORY_VIEWPOINT_GLOBAL],
-                  args: context.args,
-                },
-                () => (
-                  <Story />
-                )
-              )}
-            </ToastProvider>
-          </SurfaceStackProvider>
-        </DesignSystemProvider>
+          {withOptionalRouter(
+            context.parameters,
+            {
+              id: context.id,
+              spaceViewpoint: context.globals[SPACE_STORY_VIEWPOINT_GLOBAL],
+              args: context.args,
+            },
+            () => (
+              <Story />
+            )
+          )}
+        </ExampleHost>
       </ClockProvider>
     </I18nProvider>
   );

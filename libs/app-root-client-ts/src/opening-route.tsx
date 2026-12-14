@@ -1,8 +1,11 @@
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
 import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
+import {
+  OpeningStage,
+  useBrowserOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createComponent } from 'solid-js';
-import { OpeningStage, useBrowserOpening } from './browser-opening';
 
 const settledOpeningPaths = new Set([
   '/more',

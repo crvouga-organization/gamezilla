@@ -3,11 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { GameMenuScreen } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import {
-  FriendsArt,
-  HistoryArt,
-  SearchArt,
-} from '@pkgs/ui-root-client-ts/illustration';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { fireEvent } from '@solidjs/testing-library';
 
@@ -17,13 +12,13 @@ function threeChoices(width: number) {
       <GameMenuScreen
         screenId="game-home"
         title="Connect Four"
-        motif="discs"
+        gameId="connect-four"
         choices={[
           {
             key: 'game-session',
             title: 'Play with friends',
             caption: 'With the people in this space, or bots',
-            icon: FriendsArt,
+            destination: 'sharedPlay',
             dataSet: { testid: 'choice-play' },
             onClick: () => undefined,
           },
@@ -31,7 +26,7 @@ function threeChoices(width: number) {
             key: 'matchmaking',
             title: 'Find an opponent',
             caption: 'Meet another Connect Four player',
-            icon: SearchArt,
+            destination: 'findPlayers',
             dataSet: { testid: 'choice-find' },
             onClick: () => undefined,
           },
@@ -39,7 +34,7 @@ function threeChoices(width: number) {
             key: 'history',
             title: 'History and stats',
             caption: 'Review your games, wins and draws',
-            icon: HistoryArt,
+            destination: 'history',
             dataSet: { testid: 'choice-history' },
             onClick: () => undefined,
           },
@@ -55,21 +50,21 @@ function menu(width: number, onPlay: () => void) {
       <GameMenuScreen
         screenId="game-home"
         title="Connect Four"
-        motif="discs"
+        gameId="connect-four"
         subtitle="Drop discs and line up four"
         choices={[
           {
             key: 'game-session',
             title: 'Play with friends or bots',
             caption: 'Choose who plays',
-            icon: FriendsArt,
+            destination: 'sharedPlay',
             dataSet: { testid: 'choice-play' },
             onClick: onPlay,
           },
           {
             key: 'history',
             title: 'History and stats',
-            icon: HistoryArt,
+            destination: 'history',
             dataSet: { testid: 'choice-history' },
             onClick: () => undefined,
           },
@@ -230,12 +225,12 @@ test('a single play option uses the ordinary row', () => {
       <GameMenuScreen
         screenId="game-home"
         title="Numberlink"
-        motif="paths"
+        gameId="numberlink"
         choices={[
           {
             key: 'library',
             title: 'Puzzles and packs',
-            icon: FriendsArt,
+            destination: 'sharedPlay',
             dataSet: { testid: 'choice-library' },
             onClick: () => undefined,
           },

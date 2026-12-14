@@ -1,17 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   CONNECTION_SETTLE_MS,
   createSettledConnectionCause,
-} from '@libs/app-root-client-ts/connection-settle';
-import {
+  FeedbackRecorder,
   hearConnection,
+  type UiCue,
   useConnectionCues,
-} from '@libs/app-root-client-ts/use-connection-cues';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+} from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -28,9 +26,9 @@ function mountConnection(initial: ConnectionCause) {
   }
   render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <UiCueProvider value={(cue) => cues.push(cue)}>
+      <FeedbackRecorder record={(cue) => cues.push(cue)}>
         <Probe />
-      </UiCueProvider>
+      </FeedbackRecorder>
     </ClockProvider>
   ));
   return {

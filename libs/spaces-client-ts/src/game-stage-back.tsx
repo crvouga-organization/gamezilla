@@ -1,8 +1,9 @@
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { DefineBackButton } from './spaces-nav-context';
 
 export type GameLeaveAction = 'abort' | 'resign';
@@ -29,7 +30,8 @@ type LeaveConfirmProps = {
 function LeaveConfirmModal(props: LeaveConfirmProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.open}
       onClose={props.onClose}
       title={
@@ -42,7 +44,6 @@ function LeaveConfirmModal(props: LeaveConfirmProps): JSX.Element {
         props.choice.action === 'abort' ? t`Abort game` : t`Resign game`
       }
       cancelLabel={t`Keep playing`}
-      variant="destructive"
       operation={props.onConfirm}
       successTitle={t`Game finished`}
       submitDataSet={{ testid: 'game-back-confirm' }}
@@ -66,7 +67,6 @@ function useLeaveChoice(props: GameStageBackProps) {
     const selected = choice();
     return selected?.id === props.gameId ? selected : null;
   };
-  const held = createHeldValue(asked);
   const close = (): void => {
     if (!sending) setChoice(null);
   };
@@ -99,7 +99,7 @@ function useLeaveChoice(props: GameStageBackProps) {
       sending = false;
     }
   };
-  return { asked, held, close, back, confirm };
+  return { asked, close, back, confirm };
 }
 
 /** The board's Back and device Back share this confirmation, bound to the game the person saw. */
@@ -108,16 +108,16 @@ export function GameStageBack(props: GameStageBackProps): JSX.Element {
   return (
     <>
       <DefineBackButton onPress={leave.back} label={props.label} />
-      <Show when={leave.held()} keyed>
-        {(selected) => (
+      <DecisionSubject subject={leave.asked()}>
+        {(selected, pending) => (
           <LeaveConfirmModal
             choice={selected}
-            open={leave.asked() !== null}
+            open={pending()}
             onClose={leave.close}
             onConfirm={() => leave.confirm(selected)}
           />
         )}
-      </Show>
+      </DecisionSubject>
     </>
   );
 }

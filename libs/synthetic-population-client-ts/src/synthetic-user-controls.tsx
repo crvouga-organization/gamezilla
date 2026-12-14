@@ -1,9 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 
@@ -67,35 +67,36 @@ export function SyntheticUserControls(props: {
   const [asking, setAsking] = createSignal<SyntheticUserCommand | null>(null);
   return (
     <Show when={props.canControl}>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Control panel</Trans>}
-        footer={
+        note={
           <Trans>
             A paused Synthetic User finishes an ongoing game and starts nothing
             new until resumed.
           </Trans>
         }
       >
-        <StackVertical padding="lg">
-          <Grid columns={3} gap="sm">
+        <Section purpose="inspector">
+          <Related relationship="statistics">
             <For each={COMMANDS}>
               {(command) => (
-                <Button
-                  title={copy(command).button}
-                  intent="neutral"
-                  variant="outline"
-                  fullWidth
-                  onClick={() => setAsking(command)}
+                <Action
+                  scope="step"
+                  purpose="alternative"
+                  label={copy(command).button}
+                  run={() => setAsking(command)}
                   dataSet={{ testid: `synthetic-population-${command}` }}
                 />
               )}
             </For>
-          </Grid>
-        </StackVertical>
-      </MenuSection>
+          </Related>
+        </Section>
+      </Collection>
       <For each={COMMANDS}>
         {(command) => (
-          <MutationModal
+          <Change
+            consequence="change"
             visible={asking() === command}
             onClose={() => setAsking(null)}
             title={copy(command).title}

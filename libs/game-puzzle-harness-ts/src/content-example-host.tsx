@@ -3,7 +3,7 @@ import { AuthModalsProvider } from '@libs/auth-client-ts/auth-modals-provider';
 import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
 import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
+import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { contentExampleAuth } from './content-example-auth';
@@ -21,9 +21,9 @@ export function ContentExampleHost(props: {
         <AuthClientProvider port={contentExampleAuth()}>
           <Router>
             {(route) => (
-              <AppRouterProvider>
+              <Journey history="local">
                 <AuthModalsProvider>{route.children}</AuthModalsProvider>
-              </AppRouterProvider>
+              </Journey>
             )}
           </Router>
         </AuthClientProvider>

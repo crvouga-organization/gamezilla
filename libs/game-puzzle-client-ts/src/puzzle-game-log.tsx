@@ -1,8 +1,7 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { HistoryArt } from '@pkgs/ui-root-client-ts/illustration';
-import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
+import { Entries } from '@pkgs/ui-records-client-ts/listing';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleGameLogRow } from './puzzle-game-log-row';
@@ -11,8 +10,6 @@ export type PuzzleGameLogProps = {
   entries: readonly PuzzleGameLogEntry[];
   onSelectEntry: (entry: PuzzleGameLogEntry) => void;
 };
-
-const ROW_ESTIMATE = 60;
 
 /**
  * Every puzzle the player has played, newest first, as one panel of rows.
@@ -24,21 +21,20 @@ export function PuzzleGameLog(props: PuzzleGameLogProps): JSX.Element {
     <Show
       when={props.entries.length > 0}
       fallback={
-        <EmptyState
-          variant="compact"
-          icon={HistoryArt}
+        <Empty
+          scope="section"
+          subject="history"
           title={<Trans>No puzzles played yet.</Trans>}
           body={<Trans>Solve a puzzle and it shows up here.</Trans>}
           dataSet={{ testid: 'chess-game-log-empty' }}
         />
       }
     >
-      <InlineVirtualList
+      <Entries
+        purpose="activity"
         items={props.entries}
-        keyExtractor={(entry) => `${entry.at}:${entry.puzzleId}`}
-        estimateSize={ROW_ESTIMATE}
-        panel
-        renderItem={(entry) => (
+        identify={(entry) => `${entry.at}:${entry.puzzleId}`}
+        describe={(entry) => (
           <PuzzleGameLogRow
             entry={entry}
             onClick={() => props.onSelectEntry(entry)}

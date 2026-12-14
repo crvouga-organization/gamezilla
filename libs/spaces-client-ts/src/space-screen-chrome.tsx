@@ -7,15 +7,14 @@ import {
 } from '@libs/profile-shared-ts/avatar-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { SpacePersonCapability } from '@pkgs/space-ui-client-ts/space-person-actions';
-import {
-  type SpaceShellTestIds,
-  useSpaceSessionStatus,
-} from '@pkgs/space-ui-client-ts/space-shell';
 import type {
-  SpaceActivityPill,
+  SpacePersonCapability,
+  SpaceReferences,
   SpacePerson as SpaceShellPerson,
-} from '@pkgs/space-ui-client-ts/space-types';
+  SpaceUpdate,
+} from '@pkgs/space-ui-client-ts/visit';
+import { portraitArtwork } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -46,15 +45,13 @@ import {
   useSpacesNavTitle,
 } from './spaces-nav-context';
 import { useIdleMemberIds } from './use-idle-members';
-import { useSpaceActivityPill } from './use-space-activity-pill';
+import { useSpaceUpdate } from './use-space-activity-pill';
 import { useSpaceCan } from './use-space-can';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceFeed } from './use-space-feed';
 import { useSpaceFeedWords } from './use-space-feed-words';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePerson } from './use-space-people';
-
-const PEOPLE_ROW_FACE = 48;
 
 export type SpaceDetailStatus = 'loading' | 'ready';
 
@@ -73,14 +70,14 @@ export type SpaceScreenChromeValue = {
   readonly onShare?: (() => void) | undefined;
   readonly onMembers: () => void;
   readonly onActivity?: (() => void) | undefined;
-  readonly activity?: SpaceActivityPill | null | undefined;
+  readonly activity?: SpaceUpdate | null | undefined;
   readonly onSettings: (() => void) | undefined;
   readonly onLeave: (() => void) | undefined;
   readonly onStop: (() => void) | undefined;
   readonly onMinimize: () => void;
   readonly onPersonAction: (personId: string, action: string) => void;
   readonly personCapabilities: readonly SpacePersonCapability[];
-  readonly testIds: SpaceShellTestIds;
+  readonly testIds: SpaceReferences;
 };
 
 const SpaceScreenChromeContext = createContext<SpaceScreenChromeValue | null>(
@@ -92,7 +89,7 @@ const SpaceLiveNoticeContext = createContext(false);
 function usePeople(
   spaceId: Accessor<string>
 ): Accessor<readonly SpaceShellPerson[]> {
-  const faces = useSpacePresenceFaces(spaceId);
+  const faces = useSpacePresenceFaces();
   const host = useSpaceHostMembershipDisplay(spaceId);
   const myId = useMyId();
   const idle = useIdleMemberIds();
@@ -103,9 +100,11 @@ function usePeople(
     const key = `${person.id}\n${person.avatarConfig ?? ''}`;
     const cached = art.get(key);
     if (cached !== undefined) return cached;
-    const rendered = renderAvatarSvg(
-      { ...config, seed: resolveAvatarSeed(config, person.id) },
-      PEOPLE_ROW_FACE
+    const rendered = portraitArtwork('participant', (resolution) =>
+      renderAvatarSvg(
+        { ...config, seed: resolveAvatarSeed(config, person.id) },
+        resolution
+      )
     );
     if (rendered !== undefined) art.set(key, rendered);
     return rendered;
@@ -207,7 +206,7 @@ function useSpaceChromeSources() {
   const runsRoom = useSpaceCan(spaceId, PERMISSION.spacesRunRoom);
   const items = useSpaceFeed();
   const describe = useSpaceFeedWords(items);
-  const activity = useSpaceActivityPill({ items, describe });
+  const activity = useSpaceUpdate({ items, describe });
   return {
     feed: { items, describe },
     activity,

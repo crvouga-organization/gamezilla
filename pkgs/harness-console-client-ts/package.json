@@ -24,9 +24,8 @@
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/ui-devtools-client-ts": "workspace:*",
-    "@pkgs/ui-devtools-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
+    "@pkgs/ui-shell-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

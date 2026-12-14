@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
 import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { formatOrdinal } from '@pkgs/game-ui-client-ts/game-ordinal';
 import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
 import {
   GamePlayerChip,
@@ -17,6 +16,7 @@ import {
   GameWatchingFooter,
 } from '@pkgs/game-ui-client-ts/game-watching';
 import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
+import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, Show } from 'solid-js';

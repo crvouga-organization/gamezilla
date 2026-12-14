@@ -15,13 +15,12 @@ describe('spaceScreenPeople', () => {
     });
     expect(people.map((person) => person.id)).toEqual(['bob', 'ana', 'cy']);
     expect(people[0]).toMatchObject({ host: true, you: false, svg: '<svg/>' });
-    expect(people[1]).toMatchObject({ you: true, host: false, initials: 'A' });
+    expect(people[1]).toMatchObject({ you: true, host: false, name: 'ana' });
     expect(people[2]).toMatchObject({
       kind: 'person',
       name: '',
       status: 'away',
-      initials: undefined,
-      tintKey: 'cy',
+      id: 'cy',
     });
   });
 });

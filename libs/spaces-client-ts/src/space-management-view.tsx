@@ -1,12 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { SoundPreferenceRows } from '@pkgs/design-system-client-ts/sound-controls';
+import { Preferences } from '@pkgs/design-system-client-ts/preferences';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H3 } from '@pkgs/ui-root-client-ts/heading';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
@@ -31,25 +34,29 @@ function GeneralSettings(props: {
   readonly onRename?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <StackHorizontal align="center" justify="between" gap="md">
-      <StackVertical grow shrink gap="xs">
-        <H3 size="label">
+    <Section purpose="control">
+      <Section purpose="details">
+        <Heading purpose="item">
           <Trans>Space name</Trans>
-        </H3>
-        <P dataSet={{ testid: Handles.spaceSettingsName }}>{props.spaceName}</P>
-      </StackVertical>
+        </Heading>
+        <Narrative
+          purpose="body"
+          dataSet={{ testid: Handles.spaceSettingsName }}
+        >
+          {props.spaceName}
+        </Narrative>
+      </Section>
       <Show when={props.onRename} keyed>
         {(rename) => (
-          <Button
-            title={<Trans>Edit name</Trans>}
-            intent="neutral"
-            variant="outline"
-            onClick={rename}
+          <Action
+            purpose="alternative"
+            label={<Trans>Edit name</Trans>}
+            run={rename}
             dataSet={{ testid: Handles.spaceRename }}
           />
         )}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -61,7 +68,7 @@ function ManagementTabBody(props: {
   readonly sharing: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical paddingY="md" gap="sm">
+    <Section purpose="members">
       <Switch>
         <Match when={props.tab === 'general'}>
           <GeneralSettings
@@ -70,12 +77,12 @@ function ManagementTabBody(props: {
           />
         </Match>
         <Match when={props.tab === 'sound'}>
-          <SoundPreferenceRows />
+          <Preferences scope="space" />
         </Match>
         <Match when={props.tab === 'people'}>{props.people}</Match>
         <Match when={props.tab === 'sharing'}>{props.sharing}</Match>
       </Switch>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -99,11 +106,10 @@ export function SpaceManagementView(
       props.onNavigate({ area: 'people', tab });
   };
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose={settings() ? 'settings' : 'activity'}
       visible
       title={settings() ? t`Space settings` : t`People in this space`}
-      size={settings() ? 'large' : 'medium'}
-      height="stable"
       onClose={() => props.onClose()}
       closeDataSet={{
         testid:
@@ -113,12 +119,13 @@ export function SpaceManagementView(
       }}
     >
       <Show when={!props.presenceOnly} fallback={props.people}>
-        <Tabs
-          aria-label={settings() ? t`Space settings` : t`People and sharing`}
+        <Topics
+          purpose="destinations"
+          label={settings() ? t`Space settings` : t`People and sharing`}
           testId={Handles.spaceManagementTabs}
-          items={tabs()}
-          value={props.page.tab}
-          onValueChange={navigateTab}
+          topics={tabs()}
+          current={props.page.tab}
+          choose={navigateTab}
         >
           {(tab) => (
             <ManagementTabBody
@@ -129,8 +136,8 @@ export function SpaceManagementView(
               sharing={props.sharing}
             />
           )}
-        </Tabs>
+        </Topics>
       </Show>
-    </ResponsiveSurface>
+    </Surface>
   );
 }

@@ -1,6 +1,5 @@
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
 import type { JSX } from '@solidjs/web';
-import { removeSpacePersonCopy } from './remove-space-person-step';
+import { RemoveSpacePersonStep } from './remove-space-person-step';
 import type { SpacePerson } from './space-person-view';
 import { useRemoveSpaceUser } from './use-remove-space-user';
 
@@ -18,16 +17,11 @@ export function RemoveSpacePersonModal(props: {
 }): JSX.Element {
   const remove = useRemoveSpaceUser();
   return (
-    <MutationModal
+    <RemoveSpacePersonStep
       visible={props.visible ?? true}
-      stackId="remove-space-person"
-      {...removeSpacePersonCopy({
-        get name() {
-          return props.person.name;
-        },
-        onClose: () => props.onClose(),
-        operation: () => remove(props.spaceId, props.person.id),
-      })}
+      name={props.person.name}
+      onClose={props.onClose}
+      operation={() => remove(props.spaceId, props.person.id)}
     />
   );
 }

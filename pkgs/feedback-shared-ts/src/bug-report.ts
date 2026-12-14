@@ -7,6 +7,7 @@ import type {
   ScreenBox,
 } from './types';
 
+export const SUBJECT_FEEDBACK = 'Send feedback about this';
 export const MAX_DESCRIPTION_LENGTH = 4000;
 export const MAX_SCREENSHOTS = 4;
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;

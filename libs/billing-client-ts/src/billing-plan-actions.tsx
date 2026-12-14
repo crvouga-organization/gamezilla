@@ -1,19 +1,14 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
-  CreditCardIcon,
-  KeyRoundIcon,
-  RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { PaymentHandoff } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { BillingDeparture } from './billing-departure';
 
 import { billingFailureIn } from './billing-request-error';
 import type { BillingView } from './billing-view-model';
@@ -30,9 +25,9 @@ function useSubscribeButton(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  const button: UseMutationButtonResult = useMutationButton({
+  const button: Operation = useOperation({
     operation: (allowDeparture) => props.actions.subscribe(allowDeparture),
     get disabled() {
       return props.view.notice === 'offline';
@@ -62,9 +57,9 @@ function useSubscribeButton(props: {
 function useManageButton(props: {
   readonly view: BillingView;
   readonly actions: BillingActions;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  const button: UseMutationButtonResult = useMutationButton({
+  const button: Operation = useOperation({
     operation: (allowDeparture) => props.actions.manage(allowDeparture),
     labels: {
       get idle() {
@@ -89,9 +84,9 @@ function useManageButton(props: {
 function useRestoreButton(props: {
   readonly view: BillingView;
   readonly restore: () => Promise<void>;
-}): UseMutationButtonResult {
+}): Operation {
   const { t } = useLingui();
-  return useMutationButton({
+  return useOperation({
     operation: () => props.restore(),
     get disabled() {
       return props.view.notice === 'offline';
@@ -119,12 +114,11 @@ function RestoreButton(props: {
 }): JSX.Element {
   const button = useRestoreButton(props);
   return (
-    <Button
-      {...button.buttonProps}
-      icon={RefreshCwIcon}
-      intent="neutral"
-      variant="outline"
-      fullWidth
+    <Action
+      scope="step"
+      purpose="alternative"
+      operation={button}
+      task="refresh"
     />
   );
 }
@@ -152,15 +146,14 @@ function ManageButton(props: {
   const delinquent = (): boolean => props.view.state === 'delinquent';
   return (
     <>
-      <Button
-        {...manage.buttonProps}
-        icon={CreditCardIcon}
-        intent={delinquent() ? 'primary' : 'neutral'}
-        variant={delinquent() ? 'solid' : 'outline'}
-        fullWidth
+      <Action
+        scope="step"
+        purpose={delinquent() ? 'primary' : 'alternative'}
+        operation={manage}
+        task="billing"
         dataSet={{ testid: Handles.billingManage }}
       />
-      <BillingDeparture button={manage} />
+      <PaymentHandoff operation={manage} />
     </>
   );
 }
@@ -185,11 +178,11 @@ export function CheckAgainButton(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Button
-      title={t`Check again`}
-      icon={RefreshCwIcon}
-      fullWidth
-      onClick={() => props.actions.checkAgain()}
+    <Action
+      scope="step"
+      label={t`Check again`}
+      task="refresh"
+      run={() => props.actions.checkAgain()}
       dataSet={{ testid: Handles.billingCheckAgain }}
     />
   );
@@ -203,27 +196,27 @@ export function BillingPlanActions(props: {
   const subscribe = useSubscribeButton(props);
   return (
     <>
-      <StackVertical gap="sm">
+      <Section purpose="actions">
         <Show
           when={props.view.checkAgain && props.view.notice !== 'unconfirmed'}
         >
           <CheckAgainButton actions={props.actions} />
         </Show>
         <Show when={props.view.primary === 'subscribe'}>
-          <Button
-            {...subscribe.buttonProps}
-            fullWidth
+          <Action
+            scope="step"
+            operation={subscribe}
             dataSet={{ testid: Handles.billingSubscribe }}
           />
         </Show>
         <Restoring view={props.view} actions={props.actions} />
         <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
           {(label) => (
-            <Button
-              title={label()}
-              icon={KeyRoundIcon}
-              fullWidth
-              onClick={() => props.actions.unlock()}
+            <Action
+              scope="step"
+              label={label()}
+              task="unlock"
+              run={() => props.actions.unlock()}
               dataSet={{ testid: Handles.billingUnlock }}
             />
           )}
@@ -231,8 +224,8 @@ export function BillingPlanActions(props: {
         <Show when={props.view.manage && props.view.state === 'delinquent'}>
           <ManageButton view={props.view} actions={props.actions} />
         </Show>
-      </StackVertical>
-      <BillingDeparture button={subscribe} />
+      </Section>
+      <PaymentHandoff operation={subscribe} />
     </>
   );
 }

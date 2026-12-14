@@ -1,4 +1,15 @@
+import {
+  awaitingSetups,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { t } from '@lingui/core/macro';
+import { FirstTurn } from '@pkgs/game-ui-client-ts/participants';
+import { countdownCue } from '@pkgs/turn-game-client-ts/game-cue-moments';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
+import type { JSX } from '@solidjs/web';
+import type { MultiplayerViewer } from './multiplayer-seat';
+import { useOfflineSince } from './use-offline-since';
 
 const SECOND_MS = 1000;
 const MINUTE_S = 60;
@@ -39,5 +50,29 @@ export function timeLeftWords(ms: number): string {
     daysText(Math.floor(hours / 24)),
     hoursText(hours % 24),
     hours % 24
+  );
+}
+
+export function FirstMoveCountdown(props: {
+  readonly game: MultiplayerGame;
+  readonly viewer: MultiplayerViewer;
+  readonly needsSetup: boolean;
+}): JSX.Element {
+  const offlineSince = useOfflineSince();
+  const cues = useGameCuePort();
+  const setupPhase = () => awaitingSetups(props.game);
+  const needsMyAction = () =>
+    setupPhase() ? props.needsSetup : props.game.turn === props.viewer.myId;
+  return (
+    <FirstTurn
+      phase={setupPhase() ? 'setup' : 'firstMove'}
+      responsible={needsMyAction()}
+      deadline={multiplayerDeadlineMs(props.game)}
+      pausedAt={offlineSince()}
+      onSecond={(left) => {
+        const cue = countdownCue(left);
+        if (needsMyAction() && cue !== null) cues.play(cue);
+      }}
+    />
   );
 }

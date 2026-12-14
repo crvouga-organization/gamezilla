@@ -44,6 +44,7 @@ import type { Actor } from '@libs/harness-ts/parameter-types';
 import { cutConnection } from '@libs/harness-ts/platform';
 import { focusActor } from '@libs/harness-ts/shell-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { controlHere } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { turnGameOf } from './game-world';
 import { memoStrings } from './memo-values';
 import {
@@ -505,6 +506,7 @@ Then(
   "{actor}'s other device's feed targets a custom {int} within {int} seconds",
   async (w, actor: Actor, rating: number, seconds: number) => {
     const device = await otherDevicePuzzles(w, actor);
+    await w.s.apply(controlHere, device);
     await untilFeedTarget(
       w,
       device,
@@ -518,6 +520,7 @@ Then(
   "{actor}'s other device's feed still targets {int} automatically",
   async (w, actor: Actor, rating: number) => {
     const device = await otherDevicePuzzles(w, actor);
+    await w.s.apply(controlHere, device);
     await untilFeedTarget(w, device, { mode: 'auto', rating });
   }
 );
@@ -526,7 +529,9 @@ Then(
   "{actor}'s other device's feed is limited to that theme within {int} seconds",
   async (w, actor: Actor, seconds: number) => {
     const device = await otherDevicePuzzles(w, actor);
+    await w.s.apply(controlHere, device);
     await focusPuzzle(w, device);
+    await w.s.apply(openPuzzleFeedSettings, device);
     await w.s.until(
       (surf) =>
         isFeedLimitedToTheme(surf, device, puzzleGameId(w), feedTheme(w)),

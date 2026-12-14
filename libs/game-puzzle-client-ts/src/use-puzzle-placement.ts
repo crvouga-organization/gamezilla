@@ -20,7 +20,7 @@ import {
   useLocalSearchParams,
   usePathname,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
   type Accessor,
   createEffect,

@@ -3,7 +3,7 @@ import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { replaySyntheticUser } from '@libs/synthetic-population-shared-ts/population-operations';
 import { useMutationOutcome } from '@pkgs/sync-engine-client-ts/create-query';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { SyntheticUserReplayScreenView } from './synthetic-user-replay-screen-view';

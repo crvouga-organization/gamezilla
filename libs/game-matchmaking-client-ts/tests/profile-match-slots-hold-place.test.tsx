@@ -3,6 +3,7 @@ import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/mu
 import { useProfileScreenSlots } from '@libs/profile-client-ts/profile-screen-slots';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -11,10 +12,10 @@ afterEach(cleanup);
 function SlotsUnderTest() {
   const slots = useProfileScreenSlots();
   return (
-    <div data-waits-in-order>
+    <Observation subject="sequence">
       {slots.matchActivity?.()}
       {slots.leaderboard?.()}
-    </div>
+    </Observation>
   );
 }
 

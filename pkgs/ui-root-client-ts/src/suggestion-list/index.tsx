@@ -1,7 +1,7 @@
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createUniqueId, For, Show } from 'solid-js';
+import { createEffect, createUniqueId, For, Show } from 'solid-js';
 import { Badge } from '../badge/index';
 import { useUiCue } from '../theme-context/index';
 
@@ -12,6 +12,7 @@ export type SuggestionItem = {
 };
 
 export type SuggestionListProps = {
+  listId?: string | undefined;
   items: readonly SuggestionItem[];
   /** Index of the highlighted row. */
   highlighted: number;
@@ -76,12 +77,26 @@ function SuggestionRow(props: {
  * ```
  */
 export function SuggestionList(props: SuggestionListProps): JSX.Element {
-  const id = createUniqueId();
+  const fallback = createUniqueId();
+  const id = () => props.listId ?? fallback;
+  let list: HTMLDivElement | undefined;
+  createEffect(
+    () => props.highlighted,
+    (active) => {
+      const row = list?.children.item(active);
+      if (row && typeof row.scrollIntoView === 'function')
+        row.scrollIntoView({ block: 'nearest' });
+    }
+  );
   const cue = useUiCue();
   return (
     <div
       class="box border border-border rounded-control bg-surface max-h-48 overflow-y-auto overscroll-contain"
       role="listbox"
+      id={id()}
+      ref={(el) => {
+        list = el;
+      }}
       aria-label={props['aria-label']}
       data-testid={props.testId}
       data-component={componentId('SuggestionList')}
@@ -89,7 +104,7 @@ export function SuggestionList(props: SuggestionListProps): JSX.Element {
       <For each={props.items}>
         {(item, index) => (
           <SuggestionRow
-            id={`${id}-${index()}`}
+            id={`${id()}-${index()}`}
             item={item}
             highlighted={props.highlighted === index()}
             onPick={() => {

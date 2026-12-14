@@ -9,8 +9,6 @@ export type AppHostCapabilities = {
   readonly trackScreenExperience: boolean;
   readonly prewarmTabs: boolean;
   readonly reloadOnError: boolean;
-  readonly manageDocumentTheme: boolean;
-  readonly containFixedPortals: boolean;
 };
 
 export const BROWSER_APP_HOST: AppHostCapabilities = {
@@ -21,8 +19,6 @@ export const BROWSER_APP_HOST: AppHostCapabilities = {
   trackScreenExperience: true,
   prewarmTabs: true,
   reloadOnError: true,
-  manageDocumentTheme: true,
-  containFixedPortals: false,
 };
 
 export const EMBEDDED_APP_HOST: AppHostCapabilities = {
@@ -33,8 +29,6 @@ export const EMBEDDED_APP_HOST: AppHostCapabilities = {
   trackScreenExperience: false,
   prewarmTabs: false,
   reloadOnError: false,
-  manageDocumentTheme: false,
-  containFixedPortals: true,
 };
 
 export function mergeAppHost(

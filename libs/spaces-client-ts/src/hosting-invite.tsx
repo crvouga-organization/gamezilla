@@ -10,7 +10,7 @@ import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

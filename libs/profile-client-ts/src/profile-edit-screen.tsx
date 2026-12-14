@@ -1,5 +1,5 @@
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { ProfileEditScreenView } from './profile-edit-screen-view';
 import { useOwnProfile } from './use-own-profile';

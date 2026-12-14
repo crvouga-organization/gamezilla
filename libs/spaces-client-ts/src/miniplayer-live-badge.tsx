@@ -1,5 +1,6 @@
-import { LiveBadge } from '@pkgs/ui-root-client-ts/badge';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { SessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -8,8 +9,8 @@ import type { JSX } from '@solidjs/web';
  */
 export function MiniplayerLiveBadge(): JSX.Element {
   return (
-    <StackVertical>
-      <LiveBadge />
-    </StackVertical>
+    <Section purpose="unit">
+      <SessionStatus state="live" />
+    </Section>
   );
 }

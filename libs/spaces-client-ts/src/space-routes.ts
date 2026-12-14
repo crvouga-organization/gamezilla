@@ -1,6 +1,6 @@
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
-import { releaseWebFocus } from '@pkgs/ui-root-shared-ts/release-web-focus';
+import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function spaceDetailHref(spaceId: string): string {
@@ -39,15 +39,9 @@ export function useSpaceRouteId(): Accessor<string> {
 }
 
 export function openSpaceDetail(router: AppRouter, spaceId: string): void {
-  releaseWebFocus();
-  router.push(spaceDetailHref(spaceId));
+  changeDestination(router, { visit: spaceDetailHref(spaceId) });
 }
 
 export function closeSpaceDetail(router: AppRouter): void {
-  releaseWebFocus();
-  if (router.canGoBack()) {
-    router.back();
-    return;
-  }
-  router.replace('/');
+  changeDestination(router, { returnTo: '/' });
 }

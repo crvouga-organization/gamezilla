@@ -5,9 +5,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -17,21 +16,17 @@ async function copyLink(onCopyLink: () => Promise<void>): Promise<void> {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <ToastProvider>
-            <SpaceSharingPanel
-              onCopyLink={onCopyLink}
-              canManage={false}
-              peopleStatus="ready"
-              people={[AVERY, JORDAN]}
-              hostId={AVERY.id}
-              viewerId={JORDAN.id}
-              onRemovePerson={() => undefined}
-            />
-          </ToastProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
+        <SpaceSharingPanel
+          onCopyLink={onCopyLink}
+          canManage={false}
+          peopleStatus="ready"
+          people={[AVERY, JORDAN]}
+          hostId={AVERY.id}
+          viewerId={JORDAN.id}
+          onRemovePerson={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(screen.getByTestId(Handles.spaceCopyLink));

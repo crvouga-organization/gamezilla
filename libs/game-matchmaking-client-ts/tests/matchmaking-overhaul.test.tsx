@@ -8,6 +8,8 @@ import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-
 import { ReturnOffer } from '@libs/game-matchmaking-client-ts/return-to-game-offer';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
@@ -20,8 +22,8 @@ import {
 afterEach(cleanup);
 
 const YOU = {
-  avatar: <span data-testid="you-avatar" />,
-  name: <span data-testid="you-name">River</span>,
+  avatar: <Observation testId="you-avatar" />,
+  name: <Observation testId="you-name">River</Observation>,
 };
 
 describe('searching stage UX', () => {
@@ -33,7 +35,7 @@ describe('searching stage UX', () => {
         search: {
           players: 2,
           gameName: 'Chess',
-          motif: 'checkered',
+          gameId: games.chess,
           timeControl: '5+0',
           seconds: 1,
           rating: '1623',
@@ -53,7 +55,7 @@ describe('searching stage UX', () => {
       search: {
         players: 2,
         gameName: 'Chess',
-        motif: 'checkered',
+        gameId: games.chess,
         timeControl: '5+0',
         seconds: 65,
         rating: '1623',
@@ -263,7 +265,7 @@ describe('live unfinished matched game return card', () => {
               timeControl: '5+0',
             },
           }}
-          placement="inline"
+          scope="matchmaking"
           finishFirst
           onReturn={onReturn}
         />

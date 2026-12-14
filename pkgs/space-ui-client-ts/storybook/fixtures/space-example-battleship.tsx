@@ -385,7 +385,6 @@ export function spaceExampleBattleship(
   return {
     key: 'battleship',
     name: 'Battleship',
-    motif: 'fleet',
     tagline: 'Sink the hidden fleet',
     players: { counts: [2], bots: false },
     setup: battleshipSetup(role === 'guest', press),

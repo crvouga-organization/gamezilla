@@ -17,10 +17,7 @@ import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import { useProfileUsername } from '@libs/profile-client-ts/use-profile-column';
 import { t } from '@lingui/core/macro';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import type {
-  GameTurnPillEmphasis,
-  GameTurnPillTone,
-} from '@pkgs/game-ui-client-ts/game-turn-pill';
+import type { NextActor } from '@pkgs/game-ui-client-ts/game-command';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -303,10 +300,8 @@ export function useFrameStatus(
             nameOf
           ),
       plainTurn: plainTurn && !turnOffline,
-      emphasis: frameViewerHeld(model)
-        ? 'neutral'
-        : statusEmphasis(game, model.mySide()),
-      tone: statusTone(game),
+      actor: frameViewerHeld(model) ? 'none' : nextActor(game, model.mySide()),
+      ready: game.status === 'configuring' && gameSessionStartable(game),
       sending: model.submitting(),
       minutes: game.minutes,
       increment: game.increment,
@@ -334,22 +329,16 @@ export function frameViewerHeld(
   return connection === 'needed' || connection === 'waiting';
 }
 
-function statusEmphasis(
+function nextActor(
   game: GameSession,
   mySide: GameSessionSide | null
-): GameTurnPillEmphasis {
-  if (game.status !== 'active' || mySide === null) return 'neutral';
+): NextActor {
+  if (game.status !== 'active' || mySide === null) return 'none';
   const mine =
     game.awaiting.length > 0
       ? game.awaiting.includes(mySide)
       : game.turn === mySide;
-  return mine ? 'yours' : 'thinking';
-}
-
-function statusTone(game: GameSession): GameTurnPillTone {
-  return game.status === 'configuring' && gameSessionStartable(game)
-    ? 'success'
-    : 'neutral';
+  return mine ? 'viewer' : 'opponent';
 }
 
 export function usePersonName(person: () => string): () => string {

@@ -13,10 +13,11 @@ import {
   TrailIcon,
   Walls,
 } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { Gamepad2Icon } from '@pkgs/ui-root-client-ts/icons';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Match, Switch } from 'solid-js';
+import { type Accessor, createContext, Show, useContext } from 'solid-js';
 
 export type GameTileMotif =
   | 'checkered'
@@ -45,8 +46,42 @@ export const GAME_TILE_MOTIFS: readonly GameTileMotif[] = [
 
 export type GameTileSize = 'md' | 'lg' | 'xl' | 'hero' | 'cover';
 
+const artByGame = new Map<string, GameTileMotif>([
+  ['connect-four', 'discs'],
+  ['battleship', 'fleet'],
+  ['hearts', 'cards'],
+  ['chess', 'checkered'],
+  ['pong', 'court'],
+  ['word-tiles', 'letters'],
+  ['numberlink', 'paths'],
+  ['light-cycles', 'trails'],
+  ['sokoban', 'crates'],
+  ['quoridor', 'walls'],
+  ['quoridor-hill', 'walls'],
+  ['word-tiles-3', 'letters'],
+  ['word-tiles-4', 'letters'],
+  ['light-cycles-3', 'trails'],
+  ['light-cycles-4', 'trails'],
+]);
+export function gameMotif(gameId: string) {
+  return artByGame.get(gameId);
+}
+
+const artwork = {
+  checkered: Checkered,
+  discs: DiscsIcon,
+  fleet: Fleet,
+  cards: Cards,
+  walls: Walls,
+  letters: Letters,
+  crates: Crates,
+  paths: Paths,
+  court: CourtArtwork,
+  trails: TrailIcon,
+} satisfies Record<GameTileMotif, () => JSX.Element>;
+
 export type GameTileProps = {
-  motif: GameTileMotif;
+  motif: GameTileMotif | undefined;
   /** Defaults to `md`. */
   size?: GameTileSize | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -57,7 +92,7 @@ export type GameTileProps = {
  * game is picked: a miniature of its playing surface in that surface's own
  * colors, so a list of games reads at a glance. A rounded square; decorative
  * (the name beside it says which game), so hidden from assistive
- * technology. A game chooses its motif; the platform never names a game.
+ * technology. The registered game identifies its artwork.
  *
  * @example
  * ```tsx
@@ -69,45 +104,19 @@ export function GameTile(props: GameTileProps): JSX.Element {
   return (
     <span
       class={styles['tile']}
-      data-motif={props.motif}
+      data-motif={props.motif ?? 'game'}
       data-size={size()}
       aria-hidden="true"
       {...dataAttrs({ component: 'GameTile', ...props.dataSet })}
     >
       <span class={styles['miniature']}>
         <svg viewBox="0 0 40 40" class={styles['art']}>
-          <Switch>
-            <Match when={props.motif === 'checkered'}>
-              <Checkered />
-            </Match>
-            <Match when={props.motif === 'discs'}>
-              <DiscsIcon />
-            </Match>
-            <Match when={props.motif === 'fleet'}>
-              <Fleet />
-            </Match>
-            <Match when={props.motif === 'cards'}>
-              <Cards />
-            </Match>
-            <Match when={props.motif === 'walls'}>
-              <Walls />
-            </Match>
-            <Match when={props.motif === 'letters'}>
-              <Letters />
-            </Match>
-            <Match when={props.motif === 'crates'}>
-              <Crates />
-            </Match>
-            <Match when={props.motif === 'paths'}>
-              <Paths />
-            </Match>
-            <Match when={props.motif === 'court'}>
-              <CourtArtwork />
-            </Match>
-            <Match when={props.motif === 'trails'}>
-              <TrailIcon />
-            </Match>
-          </Switch>
+          <Show when={props.motif} keyed fallback={<Gamepad2Icon />}>
+            {(motif) => {
+              const Artwork = artwork[motif];
+              return <Artwork />;
+            }}
+          </Show>
         </svg>
       </span>
     </span>
@@ -133,4 +142,10 @@ export function GameTitleLockup(props: {
       <span class={styles['lockupName']}>{props.children}</span>
     </span>
   );
+}
+
+export const CurrentGame = createContext<Accessor<string> | null>(null);
+export function useGameMotif() {
+  const game = useContext(CurrentGame);
+  return () => (game ? gameMotif(game()) : undefined);
 }

@@ -1,6 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
 import { cleanup } from '@solidjs/testing-library';
@@ -116,28 +114,4 @@ test('on a phone the switch to the other fleet follows the grid', () => {
   const pair = byTestId('board-view-panels');
   const row = pair.querySelector('[data-switch-placement]');
   expect(row?.getAttribute('data-switch-placement')).toBe('below');
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../pkgs/ui-root-client-ts/src/paired-panels/paired-panels.module.css'
-    ),
-    'utf8'
-  );
-  expect(css).toMatch(
-    /\.pair\[data-switch-placement="below"\] > \.switch \{\s*order: 1;/
-  );
-});
-
-// regression: battleship-phone-switch-full-width
-test('on a phone the switch under the grid is a compact control, centred', () => {
-  const css = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../pkgs/ui-root-client-ts/src/paired-panels/paired-panels.module.css'
-    ),
-    'utf8'
-  );
-  expect(css).toMatch(
-    /\.pair\[data-switch-placement="below"\] > \.switch \{\s*order: 1;\s*justify-self: center;\s*width: min\(100%, 18rem\);/
-  );
 });

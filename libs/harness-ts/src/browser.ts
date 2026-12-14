@@ -6,35 +6,22 @@ import type {
   OpenAuthSessionResult,
 } from '@pkgs/auth-inhouse-client-ts/auth-client-oauth';
 import { oauthNavigation } from '@pkgs/auth-inhouse-shared-ts/oauth-navigation';
-import type { OpenExternalUrl } from '@pkgs/ui-root-client-ts/external-url';
+import type { OpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import type {
+  ExternalPage,
+  ExternalSession,
+  ExternalTab,
+  FormFields,
+} from '@pkgs/ui-shell-client-ts/external-session';
 import { type Accessor, createSignal } from 'solid-js';
 
 import { requestHref } from './http-request';
 
 const MAX_HOPS = 12;
 
-export type HarnessBrowserPage =
-  | { readonly kind: 'loading'; readonly url: string }
-  | { readonly kind: 'document'; readonly url: string; readonly html: string }
-  | {
-      readonly kind: 'error';
-      readonly url: string;
-      readonly message: string;
-    };
-
-export type HarnessBrowserTab = {
-  readonly id: number;
-  readonly page: HarnessBrowserPage;
-};
-
-export type HarnessBrowser = {
-  readonly tab: Accessor<HarnessBrowserTab | null>;
-  readonly address: Accessor<string | null>;
+export type HarnessBrowser = ExternalSession & {
   readonly fetch: ServerHttp;
-  readonly navigate: (url: string) => void;
-  readonly post: (action: string, fields: FormFields) => void;
   readonly setAddress: (url: string) => void;
-  readonly close: () => void;
   readonly openAuthSession: OpenAuthSession;
   readonly openExternalUrl: OpenExternalUrl;
   readonly onReturnToApp: (listener: (path: string) => void) => () => void;
@@ -100,10 +87,6 @@ function isAppUrl(url: URL, appOrigin: string | null): boolean {
   return url.origin === HARNESS_SERVER_URL && !url.pathname.startsWith('/api/');
 }
 
-export type FormFields =
-  | Readonly<Record<string, string>>
-  | readonly (readonly [string, string])[];
-
 type FormPost = {
   readonly url: URL;
   readonly fields: FormFields;
@@ -135,7 +118,7 @@ function isHtml(response: Response): boolean {
 async function landedOn(
   hop: Hop,
   response: Response
-): Promise<HarnessBrowserPage | Hop> {
+): Promise<ExternalPage | Hop> {
   const url = hopUrl(hop);
   const navigation = oauthNavigation(response, url.href);
   if (navigation !== null) {
@@ -204,14 +187,14 @@ function createAppReturns(): {
   };
 }
 
-type Show = (page: HarnessBrowserPage | null) => void;
+type Show = (page: ExternalPage | null) => void;
 
 function createTabState(): {
-  readonly tab: ReturnType<typeof createLiveValue<HarnessBrowserTab | null>>;
+  readonly tab: ReturnType<typeof createLiveValue<ExternalTab | null>>;
   readonly address: ReturnType<typeof createLiveValue<string | null>>;
   readonly show: Show;
 } {
-  const tab = createLiveValue<HarnessBrowserTab | null>(null);
+  const tab = createLiveValue<ExternalTab | null>(null);
   const address = createLiveValue<string | null>(null);
   let nextId = 1;
   const show: Show = (page) => {
@@ -256,7 +239,7 @@ type NavigatorArgs = {
   readonly returns: ReturnType<typeof createAppReturns>;
 };
 
-type Settled = HarnessBrowserPage | 'signed-in' | 'app' | Hop;
+type Settled = ExternalPage | 'signed-in' | 'app' | Hop;
 
 function createNavigator(args: NavigatorArgs): {
   readonly run: (start: Hop) => void;

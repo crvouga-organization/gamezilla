@@ -3,6 +3,8 @@ import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { chooseGameMode, gameTile } from '@libs/harness-ts/game-tiles';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
+import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
+import { SPACE_WAIT_MS } from '@libs/spaces-harness-ts/space-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { closeGameSessionSheets } from './game-session-places';
 
@@ -43,22 +45,12 @@ export const openGameChoice = scenarioAction({
   },
 });
 
-async function closeGameResult(
-  ui: Awaited<ReturnType<typeof actorUi>>
-): Promise<void> {
-  const resultClose = ui.get('game-result-close');
-  if (!(await resultClose.isVisible())) return;
-  await resultClose.tap();
-  await resultClose.expect.hidden();
-}
-
 export const goBackInGame = scenarioAction({
   name: 'goBackInGame',
   act: async (s, actor: string) => {
     const ui = await actorUi(s, actor);
     await bringToFront(s, actor);
-    await closeGameResult(ui);
-    await ui.get(Handles.navBack).tap();
+    await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
   },
 });
 
@@ -185,8 +177,7 @@ export const switchSpaceGame = scenarioAction({
       async () => {
         await bringToFront(s, host);
         if (await ui.get(gameTile(s, gameId)).isVisible()) return true;
-        await closeGameResult(ui);
-        await ui.get(Handles.navBack).tap();
+        await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
         return null;
       },
       {

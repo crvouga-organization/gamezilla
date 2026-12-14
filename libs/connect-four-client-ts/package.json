@@ -25,7 +25,7 @@
     "@pkgs/game-ui-client-ts": "workspace:*",
     "@pkgs/turn-game-client-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

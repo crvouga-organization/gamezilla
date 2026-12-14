@@ -183,7 +183,12 @@ export const ActiveWithCredit: Story = {
 export const Canceling: Story = {
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
       cancellationFeedback={<CancellationFeedbackExample />}
     />
   ),
@@ -208,7 +213,12 @@ export const CancellationFeedbackWaiting: Story = {
   args: { ...Canceling.args },
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
       cancellationFeedback={
         <CancellationFeedbackExample
           delivery="pending"
@@ -224,7 +234,12 @@ export const CancellationFeedbackShared: Story = {
   args: { ...Canceling.args },
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
       cancellationFeedback={
         <CancellationFeedbackExample
           delivery="confirmed"
@@ -240,7 +255,12 @@ export const CancellationFeedbackOffline: Story = {
   args: { ...Canceling.args },
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
       cancellationFeedback={
         <CancellationFeedbackExample
           online={false}
@@ -256,7 +276,12 @@ export const CancellationFeedbackFailure: Story = {
   args: { ...Canceling.args },
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
       cancellationFeedback={<CancellationFeedbackExample fail />}
     />
   ),
@@ -356,7 +381,12 @@ export const WelcomeToPlus: Story = {
   args: { view: member('active') },
   render: (args) => (
     <BillingScreenView
-      {...args}
+      view={args.view}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      cancellationFeedback={args.cancellationFeedback}
       welcome={<PlusWelcomeModal open onClose={fn()} />}
     />
   ),

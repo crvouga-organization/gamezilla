@@ -1,4 +1,4 @@
-import { spacingScale } from '@pkgs/ui-root-shared-ts/scale';
+import { spacingScale } from '@pkgs/ui-root-shared-ts/css-px';
 import type { JSX } from '@solidjs/web';
 import { createContext, untrack, useContext } from 'solid-js';
 import styles from './content-edge-padding.module.css';

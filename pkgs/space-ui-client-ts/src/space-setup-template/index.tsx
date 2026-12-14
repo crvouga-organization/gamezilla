@@ -1,5 +1,5 @@
 import { GameOptionField } from '@pkgs/game-ui-client-ts/game-option-field';
-import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
+import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
@@ -55,7 +55,7 @@ function GameCard(props: {
   return (
     <section class={styles['card']} aria-label={t`Game settings`}>
       <div class={styles['game']}>
-        <GameTile motif={props.game.motif} size="lg" />
+        <GameTile motif={gameMotif(props.game.key)} size="lg" />
         <div class={styles['gameWords']}>
           <span class="text textHeading">{props.game.name}</span>
           <span class={`text textCaption ${styles['muted']}`}>

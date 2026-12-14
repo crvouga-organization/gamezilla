@@ -1,0 +1,57 @@
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Ongoing } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import { ActiveSpaceSheetRow } from './active-space-sheet-row';
+import type { RequestLeaveSpaceOptions } from './leave-space-modal-provider';
+import type { RequestStopSpaceOptions } from './stop-space-modal-provider';
+
+type ActiveSpacesProps = {
+  spaceIds: readonly string[];
+  requestStopSpace: (
+    spaceId: string,
+    options?: RequestStopSpaceOptions
+  ) => void;
+  requestLeaveSpace: (
+    spaceId: string,
+    options?: RequestLeaveSpaceOptions
+  ) => void;
+};
+
+/** Lists active spaces and lets the participant return to, stop or leave one. */
+export function LiveSpaces(props: {
+  count: number;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Ongoing
+      testId={Handles.spaceMiniplayer}
+      name={t`Your live spaces`}
+      title={t`${props.count} live spaces`}
+      label={t`Show your ${props.count} live spaces`}
+      choices={props.choices}
+    />
+  );
+}
+
+export function ActiveSpaces(props: ActiveSpacesProps): JSX.Element {
+  return (
+    <LiveSpaces
+      count={props.spaceIds.length}
+      choices={(close) => (
+        <For each={props.spaceIds}>
+          {(spaceId) => (
+            <ActiveSpaceSheetRow
+              spaceId={spaceId}
+              onOpen={close}
+              requestStopSpace={props.requestStopSpace}
+              requestLeaveSpace={props.requestLeaveSpace}
+            />
+          )}
+        </For>
+      )}
+    />
+  );
+}

@@ -2,25 +2,26 @@ import { AccountAutomationBadge } from '@libs/profile-client-ts/account-automati
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { SyntheticUserDetail } from '@libs/synthetic-population-shared-ts/population-views';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { AvailabilityBadge, useActivityLabel } from './synthetic-user-labels';
 
 /** The face beside a Synthetic User's name: its persona's avatar. */
 export function SyntheticUserAvatar(props: {
   user: Pick<SyntheticUserDetail, 'id' | 'username' | 'persona'>;
-  size: AvatarSizeName;
+  purpose: PortraitPurpose;
 }): JSX.Element {
   return (
     <DeviceAvatar
       avatarConfig={parseAvatarConfig(props.user.persona?.avatar ?? null)}
       seedFallback={props.user.id}
       name={props.user.username}
-      size={props.size}
+      purpose={props.purpose}
     />
   );
 }
@@ -36,26 +37,28 @@ export function SyntheticUserIdentity(props: {
   const activity = useActivityLabel();
   return (
     <>
-      <StackHorizontal align="center" gap="sm" wrap>
-        <H2 size="heading">
-          <Text variant="inherit" wrap="break">
-            {props.user.username}
-          </Text>
-        </H2>
+      <Section purpose="identity">
+        <Heading purpose="topic">
+          <Phrase purpose="name">{props.user.username}</Phrase>
+        </Heading>
         <AccountAutomationBadge
           profileId={props.user.account_id ?? props.user.id}
           isBot
         />
-      </StackHorizontal>
-      <StackHorizontal gap="xs" wrap>
+      </Section>
+      <Section purpose="tools">
         <AvailabilityBadge paused={props.user.paused} />
-        <Badge
+        <Status
+          subject="participant"
           label={activity(props.user.activity)}
-          intent="neutral"
-          size="sm"
+          meaning="neutral"
         />
-        <Badge label={props.user.region} intent="neutral" size="sm" />
-      </StackHorizontal>
+        <Status
+          subject="participant"
+          label={props.user.region}
+          meaning="neutral"
+        />
+      </Section>
     </>
   );
 }

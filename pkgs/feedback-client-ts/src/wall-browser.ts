@@ -1,4 +1,8 @@
-import type { BrowserPort, EditCommand } from './ports';
+import type {
+  BrowserPort,
+  EditCommand,
+} from '@pkgs/feedback-shared-ts/browser';
+import { copyPicture, savePicture } from '@pkgs/ui-shell-client-ts/evidence';
 
 const SEARCH = 'https://duckduckgo.com/?q=';
 
@@ -17,33 +21,6 @@ function historyNavigation(window: Window): HistoryNavigation | undefined {
   const navigation: unknown =
     'navigation' in window ? window.navigation : undefined;
   return isHistoryNavigation(navigation) ? navigation : undefined;
-}
-
-async function asPng(window: Window, url: string): Promise<Blob> {
-  const response = await window.fetch(url);
-  const bitmap = await window.createImageBitmap(await response.blob());
-  const canvas = window.document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('No picture'))),
-      'image/png'
-    )
-  );
-}
-
-async function copyPicture(window: HostWindow, url: string): Promise<boolean> {
-  try {
-    const png = await asPng(window, url);
-    await window.navigator.clipboard.write([
-      new window.ClipboardItem({ 'image/png': png }),
-    ]);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function clipboardOf(navigator: Navigator): Clipboard | undefined {
@@ -66,7 +43,14 @@ function clipboardPort(
         ? clipboard.readText().catch(() => null)
         : Promise.resolve(null);
     },
-    copyImage: (url) => copyPicture(window, url),
+    copyImage: async (url) => {
+      try {
+        const response = await window.fetch(url);
+        return await copyPicture(window, await response.blob());
+      } catch {
+        return false;
+      }
+    },
   };
 }
 
@@ -90,15 +74,8 @@ function editingPort(
 function linkingPort(
   window: HostWindow
 ): Pick<BrowserPort, 'saveImage' | 'openInNewTab' | 'search' | 'follow'> {
-  const { document, location } = window;
   return {
-    saveImage(url) {
-      const link = document.createElement('a');
-      link.href = url;
-      link.download =
-        new URL(url, location.href).pathname.split('/').pop() ?? '';
-      link.click();
-    },
+    saveImage: (url) => savePicture(window, url),
     openInNewTab: (url) => void window.open(url, '_blank', 'noopener'),
     search: (words) =>
       void window.open(

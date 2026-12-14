@@ -71,6 +71,11 @@ import {
 } from './p10-config-policy';
 import { p10Violations } from './p10-lint';
 import { packageBoundaryViolations } from './package-boundaries';
+import {
+  contractViolations,
+  sourcePackage,
+  UI_ASSET,
+} from './semantic-boundary';
 import { spawnedCliViolations } from './spawned-clis';
 import { swiftFormatOk } from './swift-format';
 import {
@@ -263,11 +268,25 @@ function packageCommentsOk(input: PackageInput): boolean {
   );
 }
 
+function typeCheckScopeOk({ pkg, manifest, pkgFiles }: PackageInput): boolean {
+  const scripts = manifest.scripts ?? {};
+  const project = tcProject(scripts['tc']);
+  return clean(
+    pkg,
+    "every TypeScript file is type-checked by the package's `tc`",
+    tcScopeViolations({
+      tcScript: scripts['tc'],
+      tsconfigText:
+        project === null ? null : readText(join(REPO_ROOT, pkg, project)),
+      files: pkgFiles,
+    })
+  );
+}
+
 function sourceRules(input: PackageInput): boolean[] {
   const { pkg, files, pkgFiles, manifest, modules, sources, stylesheets } =
     input;
   const scripts = manifest.scripts ?? {};
-  const project = tcProject(scripts['tc']);
   return [
     files !== null && namingOk(files),
     files !== null && unstructuredTextOk(pkg, files, false),
@@ -298,16 +317,7 @@ function sourceRules(input: PackageInput): boolean[] {
       files === null ? null : pkgFiles
     ),
     toolchainOk(pkg, files, sources),
-    clean(
-      pkg,
-      "every TypeScript file is type-checked by the package's `tc`",
-      tcScopeViolations({
-        tcScript: scripts['tc'],
-        tsconfigText:
-          project === null ? null : readText(join(REPO_ROOT, pkg, project)),
-        files: pkgFiles,
-      })
-    ),
+    typeCheckScopeOk(input),
     clean(
       pkg,
       'test scripts must run every test the package owns, once, with no escape hatch',
@@ -316,6 +326,11 @@ function sourceRules(input: PackageInput): boolean[] {
         files: pkgFiles,
         specDomains: manifest.specDomains ?? [],
       })
+    ),
+    clean(
+      pkg,
+      'Use semantic contracts without forwarding or presentation props',
+      contractViolations(pkg, [...modules, ...stylesheets])
     ),
     designVocabularyOk(pkg, [...sources, ...stylesheets]),
     platformBoundaryOk(pkg, sources),
@@ -378,7 +393,7 @@ async function lintPackage(pkg: string): Promise<boolean> {
   const sources = modules.filter(({ path }) => /\.tsx?$/.test(path));
   const stylesheets = readSources(
     pkg,
-    pkgFiles.filter((path) => /\.css$/.test(path))
+    pkgFiles.filter((path) => UI_ASSET.test(path))
   );
   const input: PackageInput = {
     pkg,
@@ -429,6 +444,15 @@ function rootToolchainOk(files: readonly string[]): boolean {
 
 const BIOME_ROOT_FILE = /\.(?:[cm]?[jt]sx?|jsonc?|css|grit|html)$/;
 
+function rootContractsOk(files: readonly string[]): boolean {
+  const modules = readSources(
+    '.',
+    files.filter((path) => /\.[cm]?[jt]sx?$/.test(path) || UI_ASSET.test(path))
+  );
+  const issues = contractViolations('', modules);
+  return clean('(root)', 'Use semantic contracts', issues);
+}
+
 function inputViolations(pkg: string, files: readonly string[]) {
   const relevant = files.filter(
     (path) =>
@@ -460,6 +484,7 @@ function lintRoot(): Promise<boolean> {
   const rules = [
     clean('(root)', 'Browser-only human input', inputViolations('', files)),
     namingOk(files),
+    rootContractsOk(all.filter((path) => !sourcePackage(path))),
     unstructuredTextOk('(root)', files, true),
     wordsOk('(root)', files),
     rootToolchainOk(files),

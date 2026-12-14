@@ -37,6 +37,7 @@
         "@pkgs/sync-engine-server-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/sync-engine-snapshots-client-ts#src",
+        "@pkgs/ui-evidence-server-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]
     },

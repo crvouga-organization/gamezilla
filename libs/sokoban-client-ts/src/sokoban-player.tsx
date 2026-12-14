@@ -12,24 +12,23 @@ import type {
   SokobanBoard,
   SokobanPosition,
 } from '@libs/sokoban-shared-ts/sokoban-types';
-import { useDirectionPadKeyboard } from '@pkgs/game-board-ui-client-ts/direction-pad';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { warehouseArt } from '@pkgs/sokoban-board-client-ts/piece';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { LayoutGridIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import {
+  WarehousePreview,
+  WarehouseRun,
+} from '@pkgs/sokoban-board-client-ts/warehouse';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
-import { createSokobanTiles, sokobanPieces } from './sokoban-board-view';
 import {
   type SokobanFeedback,
   SokobanLive,
   SokobanRefusal,
 } from './sokoban-feedback';
-import { SokobanPlayBoard } from './sokoban-play-board';
 import { holdToRepeat, largeBoardView, tapToStep } from './sokoban-preferences';
 import { useSokobanWords } from './use-sokoban-words';
 
@@ -68,11 +67,7 @@ function Steering(props: {
   ) => {
     if (!repeated || hold()) steering.steer(direction, repeated);
   };
-  useDirectionPadKeyboard({
-    enabled: active,
-    boardTestId: 'sokoban-board',
-    onDirection: steerKey,
-  });
+  const words = useSokobanWords();
   const stepOnTap = tapToStep.use();
   const boardView = largeBoardView.use();
   return (
@@ -81,12 +76,13 @@ function Steering(props: {
         position={props.position}
         complete={sokobanComplete(props.board, props.position)}
       />
-      <SokobanPlayBoard
+      <WarehouseRun
+        words={words}
         board={props.board}
-        position={props.position}
+        pieces={props.position}
         onDirection={steerKey}
-        startCloser={boardView() === 'closer'}
-        focusOnEntry={active()}
+        preference={boardView()}
+        active={active()}
         feedback={
           <SokobanRefusal
             feedback={steeringFeedback(steering, props.disabled)}
@@ -104,7 +100,17 @@ function Steering(props: {
 /** Push every crate onto a goal, with swipes, taps or the keyboard. */
 export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
   const openLibrary = usePuzzleLibraryNavigation();
-  return <SokobanPlayerView {...props} onReturnToLibrary={openLibrary} />;
+  return (
+    <SokobanPlayerView
+      definition={props.definition}
+      state={props.state}
+      disabled={props.disabled}
+      onAction={props.onAction}
+      pathPreview={props.pathPreview}
+      context={props.context}
+      onReturnToLibrary={openLibrary}
+    />
+  );
 }
 
 function UnopenableNotice(props: {
@@ -113,7 +119,7 @@ function UnopenableNotice(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Notice tone="error" dataSet={{ testid: 'sokoban-unreadable' }}>
+    <Alert severity="error" dataSet={{ testid: 'sokoban-unreadable' }}>
       <Switch
         fallback={
           <Trans>This puzzle cannot be opened. Choose another puzzle.</Trans>
@@ -131,13 +137,13 @@ function UnopenableNotice(props: {
         </Match>
       </Switch>
       <Show when={props.context?.shellOffersWayOn !== true}>
-        <Button
-          title={t`More puzzles`}
-          icon={LayoutGridIcon}
-          onClick={props.onReturnToLibrary}
+        <Action
+          label={t`More puzzles`}
+          task="coordinates"
+          run={props.onReturnToLibrary}
         />
       </Show>
-    </Notice>
+    </Alert>
   );
 }
 
@@ -194,33 +200,15 @@ export function SokobanPreview(props: PuzzlePreviewProps): JSX.Element {
     <Show
       when={board()}
       fallback={
-        <Notice tone="error" dataSet={{ testid: 'sokoban-preview-unreadable' }}>
+        <Alert
+          severity="error"
+          dataSet={{ testid: 'sokoban-preview-unreadable' }}
+        >
           {t`This puzzle cannot be shown.`}
-        </Notice>
+        </Alert>
       }
     >
-      {(value) => {
-        const pieces = () => ({
-          worker: value().worker,
-          crates: value().crates,
-        });
-        return (
-          <TileBoard
-            boardTheme="warehouse"
-            label={t`Sokoban board preview`}
-            testId="sokoban-preview"
-            size="fill"
-            columns={value().width}
-            rows={value().height}
-            tiles={createSokobanTiles(value(), words)(pieces())}
-            pieces={sokobanPieces(value(), pieces()).map((piece) => ({
-              ...piece,
-              art: warehouseArt[piece.tone],
-            }))}
-            disabled
-          />
-        );
-      }}
+      {(value) => <WarehousePreview board={value()} words={words} />}
     </Show>
   );
 }

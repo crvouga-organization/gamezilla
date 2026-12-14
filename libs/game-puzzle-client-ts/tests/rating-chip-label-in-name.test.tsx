@@ -1,10 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleRatingBadge } from '@libs/game-puzzle-client-ts/puzzle-rating-badge';
+import { PuzzleRating } from '@libs/game-puzzle-client-ts/puzzle-rating';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Status,
+  Supplement,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -12,12 +14,14 @@ afterEach(cleanup);
 test("a hidden puzzle rating inside a button says nothing the button's name leaves out", () => {
   // regression: puzzle-feed-label-not-in-name
   const { container } = render(() => (
-    <Pressable>
-      <VisuallyHidden>Puzzle feed. Automatic target 1500.</VisuallyHidden>
-      <P variant="mono">pool01</P>
-      <PuzzleRatingBadge rating={0} invisible />
-      <Badge intent="neutral" label="Auto · 1500" />
-    </Pressable>
+    <Activate intent="open-edition" run={() => {}}>
+      <Supplement purpose="description">
+        Puzzle feed. Automatic target 1500.
+      </Supplement>
+      <Narrative purpose="identifier">pool01</Narrative>
+      <PuzzleRating rating={null} />
+      <Status meaning="neutral" label="Auto · 1500" />
+    </Activate>
   ));
   expect(container.textContent ?? '').not.toMatch(/\b0\b/);
   expect(auditTree(container).map(formatFailure)).toEqual([]);
@@ -26,12 +30,14 @@ test("a hidden puzzle rating inside a button says nothing the button's name leav
 test('a hidden puzzle rating keeps its prefix out of the visible label', () => {
   // regression: puzzle-feed-hidden-rating-prefix-in-label
   const { container } = render(() => (
-    <Pressable>
-      <VisuallyHidden>Puzzle feed. Automatic target 1500.</VisuallyHidden>
-      <P variant="bodyBold">Puzzle</P>
-      <PuzzleRatingBadge rating={0} invisible prefix="Puzzle rating" />
-      <P variant="caption">Auto target 1500</P>
-    </Pressable>
+    <Activate intent="open-edition" run={() => {}}>
+      <Supplement purpose="description">
+        Puzzle feed. Automatic target 1500.
+      </Supplement>
+      <Narrative purpose="instruction">Puzzle</Narrative>
+      <PuzzleRating rating={null} prefix="Puzzle rating" />
+      <Narrative purpose="annotation">Auto target 1500</Narrative>
+    </Activate>
   ));
   expect(container.textContent ?? '').not.toContain('Puzzle rating');
   expect(auditTree(container).map(formatFailure)).toEqual([]);

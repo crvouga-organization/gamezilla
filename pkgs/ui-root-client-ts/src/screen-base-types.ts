@@ -5,6 +5,7 @@ import type { ActionBarOverflowPolicy } from './action-bar-logic';
 import type { IconComponent } from './create-icon/index';
 import type { MutationCompletion } from './mutation-lifecycle';
 import type { OverflowMenuRenderProps } from './overflow-menu-button/index';
+import type { ScreenBasePrimaryActionRender } from './screen-base-primary-action/index';
 import type { UiCue } from './theme-context/index';
 import type { MutationButtonLabels } from './use-mutation-button/index';
 import type { ScreenTitleScrollProps } from './use-screen-title-scroll';
@@ -40,6 +41,7 @@ export type BodyContentProps = {
 };
 
 export type ScreenBasePrimaryAction = {
+  lifecycle?: ScreenBasePrimaryActionRender;
   labels: MutationButtonLabels;
   operation: () => MutationCompletion;
   onSuccess?: (() => void) | undefined;

@@ -1,3 +1,4 @@
+import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
 import { isSamePosition } from '@pkgs/chess-rules-shared-ts/fen';
 import { applyUci } from '@pkgs/chess-rules-shared-ts/moves';
 import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
@@ -7,7 +8,6 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { lichessPuzzleSource } from './puzzle-records';
 import { puzzlePositionKey, validatePuzzleFields } from './puzzle-validation';
-import { isBoardSquare } from './recommendation-arrows';
 
 function fieldsOf(record: PuzzleRecord) {
   return {
@@ -48,6 +48,6 @@ export const chessPuzzles: PuzzlesCapability = {
     const move = parseUci(action);
     return move === null ? null : { from: move.from, to: move.to };
   },
-  isCell: isBoardSquare,
+  isCell: isSquare,
   source: lichessPuzzleSource,
 };

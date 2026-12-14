@@ -57,7 +57,6 @@ const CHROME = {
 const GAME: SpaceGame & { play: SpaceGamePlay } = {
   key: 'g',
   name: 'Any Game',
-  motif: 'trails',
   tagline: 'Any line',
   players: { counts: [2], bots: false },
   setup: { settings: [] },

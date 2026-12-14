@@ -2,10 +2,6 @@
 
 import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
 import {
-  BrowserOpening,
-  useBrowserOpening,
-} from '@libs/app-root-client-ts/browser-opening';
-import {
   createClient,
   deferredModule,
 } from '@libs/app-root-client-ts/create-client';
@@ -22,9 +18,11 @@ import {
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import '@pkgs/ui-root-client-ts/fonts';
-import '@pkgs/ui-root-client-ts/application.css';
-import { renderApplication } from '@pkgs/ui-root-client-ts/render-application';
+import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
+import {
+  BrowserOpening,
+  useBrowserOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
@@ -70,13 +68,12 @@ window.addEventListener('pagehide', () => {
   void client.close();
 });
 
+root.replaceChildren();
 function AppBoot() {
   const opening = useBrowserOpening();
   prepareOfflinePlay(opening, offline, clientEnv.network);
   return <client.App />;
 }
-
-root.replaceChildren();
 const dispose = renderApplication(
   () => (
     <BrowserOpening

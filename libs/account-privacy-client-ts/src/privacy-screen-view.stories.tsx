@@ -1,5 +1,4 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -41,7 +40,7 @@ const READY = row({
 });
 
 const PROOF_REQUIRED = {
-  icon: KeyRoundIcon,
+  subject: 'permission',
   title: 'Prove the account again to continue',
   body: 'To keep your data safe, export and deletion need a sign-in from the last 10 minutes. Sign in again, then try once more. Nothing has changed yet.',
   action: { label: 'Sign in', onPress: fn() },
@@ -49,7 +48,7 @@ const PROOF_REQUIRED = {
 } as const;
 
 const OFFLINE = {
-  icon: KeyRoundIcon,
+  subject: 'permission',
   title: 'This choice needs a connection',
   body: 'Export and deletion only happen while you are online, so nothing is saved to send later. Reconnect, then try again.',
   dataSet: { reason: 'requires_connection' },
@@ -185,7 +184,7 @@ export const DownloadNeedsProof: Story = {
       denial: {
         ...PROOF_REQUIRED,
         dataSet: {
-          ...PROOF_REQUIRED.dataSet,
+          reason: PROOF_REQUIRED.dataSet.reason,
           testid: 'privacy-download-denial',
         },
       },
@@ -203,7 +202,10 @@ export const ExportNeedsProof: Story = {
   args: {
     exportDenial: {
       ...PROOF_REQUIRED,
-      dataSet: { ...PROOF_REQUIRED.dataSet, testid: 'privacy-export-denial' },
+      dataSet: {
+        reason: PROOF_REQUIRED.dataSet.reason,
+        testid: 'privacy-export-denial',
+      },
     },
   },
 };
@@ -213,7 +215,10 @@ export const ExportOffline: Story = {
   args: {
     exportDenial: {
       ...OFFLINE,
-      dataSet: { ...OFFLINE.dataSet, testid: 'privacy-export-denial' },
+      dataSet: {
+        reason: OFFLINE.dataSet.reason,
+        testid: 'privacy-export-denial',
+      },
     },
   },
 };
@@ -255,7 +260,10 @@ export const DeletionNeedsProof: Story = {
   args: {
     deletionDenial: {
       ...PROOF_REQUIRED,
-      dataSet: { ...PROOF_REQUIRED.dataSet, testid: 'privacy-delete-denial' },
+      dataSet: {
+        reason: PROOF_REQUIRED.dataSet.reason,
+        testid: 'privacy-delete-denial',
+      },
     },
   },
 };
@@ -265,7 +273,10 @@ export const DeletionOffline: Story = {
   args: {
     deletionDenial: {
       ...OFFLINE,
-      dataSet: { ...OFFLINE.dataSet, testid: 'privacy-delete-denial' },
+      dataSet: {
+        reason: OFFLINE.dataSet.reason,
+        testid: 'privacy-delete-denial',
+      },
     },
   },
 };
@@ -314,7 +325,16 @@ export const ConfirmThenReceipt: Story = {
     });
     return (
       <PrivacyScreenView
-        {...args}
+        status={args.status}
+        row={args.row}
+        exportPhase={args.exportPhase}
+        exportDenial={args.exportDenial}
+        replacingExport={args.replacingExport}
+        download={args.download}
+        deletionDenial={args.deletionDenial}
+        onRequestExport={args.onRequestExport}
+        onReviewReplaceExport={args.onReviewReplaceExport}
+        onCancelReplaceExport={args.onCancelReplaceExport}
         exportAccess={access()}
         deletionAccess={access()}
         deletionConfirming={confirming()}
@@ -353,7 +373,7 @@ export const ReceiptWithUnavailableActions: Story = {
     exportAccess: {
       kind: 'denied',
       denial: {
-        icon: KeyRoundIcon,
+        subject: 'permission',
         title: 'Sign in to continue',
         action: { label: 'Sign in', onPress: fn() },
         dataSet: {
@@ -365,7 +385,7 @@ export const ReceiptWithUnavailableActions: Story = {
     deletionAccess: {
       kind: 'denied',
       denial: {
-        icon: KeyRoundIcon,
+        subject: 'permission',
         title: 'Sign in to continue',
         action: { label: 'Sign in', onPress: fn() },
         dataSet: {

@@ -2,7 +2,8 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 
@@ -56,7 +57,11 @@ export function RefusedChangeNotice(props: {
     (code) => props.toldElsewhere?.includes(code) === true
   );
   return (
-    <ToastStack dataSet={{ testid: Handles.refusedChangesHere }}>
+    <Alerts
+      scope="page"
+      lifetime="event"
+      dataSet={{ testid: Handles.refusedChangesHere }}
+    >
       <Show when={changes.refusals()[0]} keyed>
         {(refusal) => (
           <RefusedChangeCard
@@ -65,7 +70,7 @@ export function RefusedChangeNotice(props: {
           />
         )}
       </Show>
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -75,7 +80,11 @@ export function OtherRefusedChanges(): JSX.Element {
     (name) => !isRefusedChangeToldInContext(name)
   );
   return (
-    <ToastStack dataSet={{ testid: Handles.refusedChangesElsewhere }}>
+    <Alerts
+      scope="page"
+      lifetime="event"
+      dataSet={{ testid: Handles.refusedChangesElsewhere }}
+    >
       <For each={changes.refusals()}>
         {(refusal) => (
           <RefusedChangeCard
@@ -84,6 +93,6 @@ export function OtherRefusedChanges(): JSX.Element {
           />
         )}
       </For>
-    </ToastStack>
+    </Alerts>
   );
 }

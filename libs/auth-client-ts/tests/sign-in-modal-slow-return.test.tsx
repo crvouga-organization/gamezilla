@@ -4,9 +4,8 @@ import { useSignInPending } from '@libs/auth-client-ts/sign-in-pending';
 import { SESSION_TOKEN_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -42,13 +41,9 @@ async function returnSlowlyAndSignIn(openedByPerson: boolean) {
   );
   renderWithI18n(() => (
     <Providers>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <ToastProvider>
-            <ReturnedDialog open={open()} onClose={() => setOpen(false)} />
-          </ToastProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
+        <ReturnedDialog open={open()} onClose={() => setOpen(false)} />
+      </TaskContext>
     </Providers>
   ));
   world.publish({ isHydrated: true, session: null, error: null });

@@ -8,7 +8,8 @@ import {
   DeferredFallback,
   deferredComponent,
 } from '@pkgs/async-root-client-ts/deferred-component';
-import { ScreenFocusProvider } from '@pkgs/ui-root-client-ts/screen-focus';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskHistory } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createComponent } from 'solid-js';
@@ -18,7 +19,7 @@ afterEach(cleanup);
 
 function pendingScreen() {
   let arrive: () => void = () => undefined;
-  const Loaded = (): JSX.Element => <p>Account loaded</p>;
+  const Loaded = (): JSX.Element => <Observation>Account loaded</Observation>;
   const load = () =>
     new Promise<{ readonly default: typeof Loaded }>((resolve) => {
       arrive = () => resolve({ default: Loaded });
@@ -56,11 +57,11 @@ test('a nested account screen that arrives replaces its loading view cleanly', a
     fallback: () => createComponent(AccountDevicesLoading, {}),
   });
   renderChrome(() => (
-    <ScreenFocusProvider>
+    <TaskHistory>
       <DeferredFallback value={() => <BootLoadingShell />}>
         <Devices />
       </DeferredFallback>
-    </ScreenFocusProvider>
+    </TaskHistory>
   ));
   expect(screen.getByRole('heading', { name: 'Devices' })).toBeTruthy();
   pending.arrive();

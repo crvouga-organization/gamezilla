@@ -1,4 +1,4 @@
-import { RoomPuzzleStage } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
+import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import type { RelayProps } from './sokoban-relay-board';
 import { useWarehousePuzzles } from './sokoban-room-puzzles';
 

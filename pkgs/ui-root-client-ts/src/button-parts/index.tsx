@@ -1,5 +1,5 @@
-import { dynamic, type JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import type { ButtonPhase } from '../button-face';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -135,7 +135,7 @@ function CenteredLabelRow(props: {
 }
 
 function SizedLeadingIcon(props: ButtonContentProps): JSX.Element {
-  const LeadingIcon = dynamic(() => props.icon);
+  const LeadingIcon = dynamicComponent(() => props.icon);
   return (
     <Show when={props.icon}>
       <IconSlot size={props.size}>

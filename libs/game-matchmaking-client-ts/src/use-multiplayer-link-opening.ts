@@ -5,7 +5,7 @@ import { useStartSpace } from '@libs/spaces-client-ts/use-start-space';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
   type Accessor,
   createEffect,

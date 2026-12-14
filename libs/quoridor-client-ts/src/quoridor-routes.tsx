@@ -9,14 +9,15 @@ import {
   trialRounds,
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { t } from '@lingui/core/macro';
-import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { UndoIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import {
+  participantMark,
+  quoridorPlayerName,
+  type Square,
+} from '@pkgs/quoridor-board-client-ts/position';
+import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { PAWN_GLYPHS, quoridorPlayerName } from './quoridor-board-cells';
 import type {
   BoardViewProps,
   createBoardSelection,
@@ -72,17 +73,16 @@ export function RouteControls(props: {
 
   return (
     <>
-      <StackHorizontal gap="xs" align="center" justify="between">
+      <Section purpose="pair">
         <Show
           when={props.routes.player() !== null}
           fallback={
-            <Button
-              title={t`Compare routes`}
-              size="sm"
-              variant="outline"
-              intent="neutral"
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={t`Compare routes`}
               dataSet={{ testid: 'compare-routes' }}
-              onClick={() => props.routes.setPlayer(0)}
+              run={() => props.routes.setPlayer(0)}
             />
           }
         >
@@ -93,22 +93,16 @@ export function RouteControls(props: {
           </For>
         </Show>
         <Show when={canUndo()}>
-          <IconButton
+          <Command
+            intent="undo-round"
             label={t`Undo round`}
-            size="md"
-            tooltip="default"
             dataSet={{ testid: 'undo-round' }}
-            onClick={() => props.board.onAction('undo')}
-          >
-            <UndoIcon size="md" />
-          </IconButton>
+            run={() => props.board.onAction('undo')}
+          />
         </Show>
-      </StackHorizontal>
+      </Section>
       <Show when={props.routes.player() !== null}>
-        <P
-          variant="footnote"
-          align="center"
-        >{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</P>
+        <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>
   );
@@ -120,15 +114,14 @@ function RouteButton(props: {
   seat: number;
 }) {
   return (
-    <Button
-      title={`${PAWN_GLYPHS[props.seat]} ${props.routes.distance(props.seat)}`}
-      size="sm"
-      intent="neutral"
-      variant={props.routes.player() === props.seat ? 'solid' : 'ghost'}
-      aria-label={t`${quoridorPlayerName(props.game, props.seat)} distance ${props.routes.distance(props.seat)}`}
-      aria-pressed={props.routes.player() === props.seat}
+    <Action
+      scope="item"
+      purpose={props.routes.player() === props.seat ? 'alternative' : 'support'}
+      label={`${participantMark(props.seat)} ${props.routes.distance(props.seat)}`}
+      name={t`${quoridorPlayerName(props.game, props.seat)} distance ${props.routes.distance(props.seat)}`}
+      selected={props.routes.player() === props.seat}
       dataSet={{ testid: `route-${props.seat}` }}
-      onClick={() =>
+      run={() =>
         props.routes.setPlayer(
           props.routes.player() === props.seat ? null : props.seat
         )
@@ -139,17 +132,13 @@ function RouteButton(props: {
 
 function createRouteMarker() {
   const markers = new WeakMap<
-    CellGridCell,
-    { count: number; name: string; marked: CellGridCell }
+    Square,
+    { count: number; name: string; marked: Square }
   >();
-  return (cell: CellGridCell, count: number, name: string) => {
+  return (cell: Square, count: number, name: string) => {
     const saved = markers.get(cell);
     if (saved?.count === count && saved.name === name) return saved.marked;
-    const label = t`${cell.label}, shortest route for ${name}, ${count} steps remaining`;
-    const marked =
-      cell.tone === 'occupied' || cell.glyph === '★'
-        ? { ...cell, label }
-        : { ...cell, label, tone: 'quiet' as const, glyph: String(count) };
+    const marked = { ...cell, route: { name, distance: count } };
     markers.set(cell, { count, name, marked });
     return marked;
   };

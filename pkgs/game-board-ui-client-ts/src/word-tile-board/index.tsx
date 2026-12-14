@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
-import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -151,19 +150,27 @@ function createPrecisionCenter(
     () => (enlarged() ? viewport() : undefined),
     (element) => {
       if (!element) return undefined;
+      let first = true;
       const fit = () => {
-        element.parentElement?.style.setProperty(
-          '--word-tile-gutter-x',
-          `${element.offsetWidth - element.clientWidth}px`
-        );
-        element.style.setProperty(
-          '--word-tile-gutter-y',
-          `${element.offsetHeight - element.clientHeight}px`
-        );
-        center();
+        const x = element.offsetWidth - element.clientWidth;
+        const y = element.offsetHeight - element.clientHeight;
+        if (!first || x)
+          element.parentElement?.style.setProperty(
+            '--word-tile-gutter-x',
+            `${x}px`
+          );
+        if (!first || y)
+          element.style.setProperty('--word-tile-gutter-y', `${y}px`);
+        if (first) untrack(center);
+        first = false;
       };
-      untrack(fit);
-      return observeElementResize(element, fit);
+      if (typeof ResizeObserver === 'undefined') {
+        fit();
+        return undefined;
+      }
+      const observer = new ResizeObserver(fit);
+      observer.observe(element);
+      return () => observer.disconnect();
     }
   );
 }
@@ -186,19 +193,18 @@ function createBoardView(props: WordTileBoardProps) {
   };
   const [viewport, setViewport] = createSignal<HTMLDivElement>();
   const cue = useUiCue();
-  createEffect(
-    () =>
-      !props.readOnly && props.dropBoardId && props.onMoveTile
-        ? viewport()
-        : undefined,
-    (clip) => {
-      const board = root();
-      if (!clip || !board) return undefined;
-      return bindWordPointers(clip, (event) =>
-        startTileMove(board, event, { board: props, cue })
-      );
-    }
+  const movable = createMemo(() =>
+    !props.readOnly && props.dropBoardId && props.onMoveTile
+      ? viewport()
+      : undefined
   );
+  createEffect(movable, (clip) => {
+    const board = root();
+    if (!clip || !board) return undefined;
+    return bindWordPointers(clip, (event) =>
+      startTileMove(board, event, { board: props, cue })
+    );
+  });
   createPrecisionCenter(viewport, root, enlarged, focusIndex);
   const view = {
     enlarged,

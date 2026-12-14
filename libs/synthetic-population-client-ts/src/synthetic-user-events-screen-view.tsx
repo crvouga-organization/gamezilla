@@ -1,7 +1,8 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticPopulationEventView } from '@libs/synthetic-population-shared-ts/population-views';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -28,24 +29,26 @@ export type SyntheticUserEventsScreenViewProps = {
   readonly onRefresh: () => void;
 };
 
-function EventsScreen(props: SyntheticUserEventsScreenViewProps): JSX.Element {
-  const refresh = useRefreshAction(props);
+function EventsScreen(props: {
+  readonly population: SyntheticUserEventsScreenViewProps;
+}): JSX.Element {
+  const refresh = useRefreshAction(props.population);
   return (
-    <ContentScreen
-      screenId="synthetic-user-events"
-      breadcrumbs={syntheticUserCrumbs(props.user, {
+    <Page
+      purpose="history"
+      route="synthetic-user-events"
+      trail={syntheticUserCrumbs(props.population.user, {
         name: <Trans>Event timeline</Trans>,
       })}
       actions={refresh()}
-      width="list"
     >
       <SyntheticPopulationEventsTable
-        events={props.events}
-        loading={props.loading}
-        failed={props.failed}
-        onRetry={() => props.onRefresh()}
+        events={props.population.events}
+        loading={props.population.loading}
+        failed={props.population.failed}
+        onRetry={() => props.population.onRefresh()}
       />
-    </ContentScreen>
+    </Page>
   );
 }
 
@@ -59,7 +62,7 @@ export function SyntheticUserEventsScreenView(
   props: SyntheticUserEventsScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<EventsScreen {...props} />}>
+    <Show when={props.denial} fallback={<EventsScreen population={props} />}>
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

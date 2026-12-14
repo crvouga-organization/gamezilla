@@ -1,13 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
-import { SpaceCardView } from '@libs/spaces-client-ts/space-card-view';
+import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
   SECOND_HOSTED_SPACE,
 } from '@libs/spaces-client-ts/spaces-story.example';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -15,9 +16,9 @@ afterEach(cleanup);
 
 function mount(ui: () => JSX.Element): void {
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       {ui()}
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 
@@ -25,9 +26,12 @@ function mount(ui: () => JSX.Element): void {
 test('the space open here and the other one you host both say Open', () => {
   mount(() => (
     <>
-      <SpaceCardView space={HOSTED_SPACE} onOpen={() => undefined} />
-      <SpaceCardView space={SECOND_HOSTED_SPACE} onOpen={() => undefined} />
-      <SpaceCardView space={FRIEND_SPACE} onOpen={() => undefined} />
+      <SpacesList spaces={[HOSTED_SPACE]} onOpenSpace={() => undefined} />
+      <SpacesList
+        spaces={[SECOND_HOSTED_SPACE]}
+        onOpenSpace={() => undefined}
+      />
+      <SpacesList spaces={[FRIEND_SPACE]} onOpenSpace={() => undefined} />
     </>
   ));
   expect(screen.queryByText('Resume')).toBeNull();

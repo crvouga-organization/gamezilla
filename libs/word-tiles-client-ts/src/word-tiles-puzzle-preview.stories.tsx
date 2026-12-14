@@ -1,6 +1,6 @@
 import { encodePuzzle } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   CAT_AND_TOE,
@@ -24,9 +24,9 @@ const meta = {
     }),
   },
   render: (args) => (
-    <StackVertical padding="lg">
-      <WordTilesPuzzlePreview {...args} />
-    </StackVertical>
+    <Section purpose="inspector">
+      <WordTilesPuzzlePreview definition={args.definition} />
+    </Section>
   ),
 } satisfies Meta<typeof WordTilesPuzzlePreview>;
 export default meta;

@@ -1,0 +1,128 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Volume2Icon, VolumeXIcon } from '@pkgs/ui-root-client-ts/icons';
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
+import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+import { useSoundsControlState } from './private-sounds';
+
+const PERCENT = 100;
+const VOLUME_STEP = 10;
+
+export type SoundPreferenceRowsProps = {
+  /** Optional `data-*` attributes on the mute toggle row. */
+  readonly soundDataSet?: Tracking | undefined;
+  /** Optional `data-*` attributes on the mute Switch control. */
+  readonly switchDataSet?: Tracking | undefined;
+  /** Optional `data-*` attributes on the Game music toggle row. */
+  readonly musicDataSet?: Tracking | undefined;
+  /** Optional `data-*` attributes on the Game music Switch control. */
+  readonly musicSwitchDataSet?: Tracking | undefined;
+  /** Optional `data-*` attributes on the volume slider row. */
+  readonly volumeDataSet?: Tracking | undefined;
+  /** Optional `data-*` attributes on the volume RangeControl. */
+  readonly volumeControlDataSet?: Tracking | undefined;
+};
+
+function GameMusicRow(props: {
+  readonly prefs: ReturnType<typeof useSoundsControlState>;
+  readonly rowProps: SoundPreferenceRowsProps;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <MenuRow
+      title={t`Game music`}
+      iconTone="success"
+      caption={t`Ambient soundtrack during play`}
+      leading={
+        <Show when={props.prefs.musicMuted()} fallback={<Volume2Icon />}>
+          <VolumeXIcon />
+        </Show>
+      }
+      trailing={
+        <Switch
+          value={!props.prefs.musicMuted()}
+          onValueChange={(on) => props.prefs.setMusicMuted(!on)}
+          aria-label={t`Game music`}
+          dataSet={{
+            testid: 'settings-music-switch',
+            ...props.rowProps.musicSwitchDataSet,
+          }}
+        />
+      }
+      dataSet={{ testid: 'settings-music', ...props.rowProps.musicDataSet }}
+    />
+  );
+}
+
+function VolumeRow(props: {
+  readonly prefs: ReturnType<typeof useSoundsControlState>;
+  readonly rowProps: SoundPreferenceRowsProps;
+}): JSX.Element {
+  const { t } = useLingui();
+  const volume = () => Math.round(props.prefs.masterVolume() * PERCENT);
+  const percent = (): string => `${volume()}%`;
+  return (
+    <MenuRow
+      title={t`Volume`}
+      iconTone="warning"
+      value={percent()}
+      leading={<Volume2Icon />}
+      caption={
+        <RangeControl
+          label={t`Volume`}
+          min={0}
+          max={100}
+          step={VOLUME_STEP}
+          value={volume()}
+          valueText={percent()}
+          onInput={(next) => props.prefs.setMasterVolume(next / PERCENT)}
+          dataSet={{
+            testid: 'settings-volume-control',
+            ...props.rowProps.volumeControlDataSet,
+          }}
+        />
+      }
+      dataSet={{ testid: 'settings-volume', ...props.rowProps.volumeDataSet }}
+    />
+  );
+}
+
+/**
+ * Encapsulated settings rows for toggling sound effects, game music, and
+ * volume directly against `DesignSystemProvider` / `SoundsPreferenceProvider`.
+ */
+export function SoundPreferenceRows(
+  props: SoundPreferenceRowsProps
+): JSX.Element {
+  const { t } = useLingui();
+  const prefs = useSoundsControlState();
+  return (
+    <>
+      <MenuRow
+        title={t`Sound effects`}
+        iconTone="info"
+        leading={
+          <Show when={prefs.muted()} fallback={<Volume2Icon />}>
+            <VolumeXIcon />
+          </Show>
+        }
+        trailing={
+          <Switch
+            value={!prefs.muted()}
+            onValueChange={(on) => prefs.setMuted(!on)}
+            aria-label={t`Sound effects`}
+            dataSet={{ testid: 'sound-effects-switch', ...props.switchDataSet }}
+          />
+        }
+        dataSet={{ testid: 'settings-sound', ...props.soundDataSet }}
+      />
+      <Show when={!prefs.muted()}>
+        <GameMusicRow prefs={prefs} rowProps={props} />
+        <VolumeRow prefs={prefs} rowProps={props} />
+      </Show>
+    </>
+  );
+}

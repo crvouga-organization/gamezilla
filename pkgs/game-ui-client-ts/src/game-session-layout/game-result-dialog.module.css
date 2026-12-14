@@ -19,6 +19,12 @@
 }
 .body > [data-component="GameResultCard"] > :first-child > div {
   align-items: center;
+  width: 100%;
+}
+.body > [data-component="GameResultCard"] > :first-child [role="status"] p {
+  inline-size: 100%;
+  min-block-size: 3lh;
+  text-align: start;
 }
 .body
   > [data-component="GameResultCard"]
@@ -55,6 +61,10 @@
 .primary :global(.btn) {
   width: 100%;
 }
+.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
+  .actions:not(:empty) {
+  min-block-size: calc(88px + var(--ui-space-2));
+}
 .actions {
   order: 3;
 }
@@ -89,6 +99,14 @@
 .actions [data-component="GameActionBar"] > :has([data-variant="solid"]),
 .actions [data-component="GameActionBar"] > [data-variant="solid"] {
   flex-basis: 100%;
+}
+.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
+  .actions
+  [data-component="GameActionBar"]
+  > * {
+  flex: 1 1 calc(50% - var(--ui-space-2));
+  min-width: 0;
+  max-width: calc(50% - var(--ui-space-1));
 }
 .body li[data-place] > div {
   min-height: 44px;

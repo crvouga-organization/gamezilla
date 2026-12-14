@@ -1,5 +1,7 @@
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type {
+  AppRouter,
+  Href,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 
 export type InboxRouteFilter = 'all' | 'action_required' | 'archived';
 

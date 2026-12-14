@@ -1,4 +1,4 @@
-// @io-wall-ok network build storage dynamic
+// @io-wall-ok network build storage
 
 import {
   showBrowserStartupFailure,
@@ -49,10 +49,7 @@ function reloadWithCurrentModules(): void {
 function startApplication(): Promise<void> {
   return startBrowserApplication({
     load: async () => {
-      await evaluateOpeningStagesOnWall(
-        document,
-        (url) => import(/* @vite-ignore */ url)
-      );
+      await evaluateOpeningStagesOnWall(document);
       await import('./main');
     },
     refreshAssets: () => refreshStartupModulesOnWall(document),

@@ -1,15 +1,11 @@
 import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
-import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { SelectRenderOption } from '@pkgs/ui-root-shared-ts/select-types';
-import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Choice,
+  Membership,
+  Selection,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   formatSnapshotAge,
   formatSnapshotBytes,
@@ -23,84 +19,6 @@ import type { SortKey } from './use-snapshot-chrome-state';
 
 type SnapshotListApi = ReturnType<typeof useProductHarnessSnapshots>;
 
-function SnapshotRowMeta(props: {
-  readonly snap: ProductHarnessSnapshotInfo;
-  readonly nowMs: number;
-}) {
-  return (
-    <StackHorizontal align="center" gap="xs" wrap>
-      <P variant="caption">
-        {formatSnapshotAge(props.snap.createdAtMs, props.nowMs)}
-      </P>
-      {props.snap.totalBytes !== undefined ? (
-        <P variant="caption" numeral>
-          {`· ${formatSnapshotBytes(props.snap.totalBytes)}`}
-        </P>
-      ) : null}
-      {props.snap.compatible ? null : (
-        <P variant="caption" tone="warning">
-          {'· outdated'}
-        </P>
-      )}
-    </StackHorizontal>
-  );
-}
-
-function SnapshotOptionBody(props: {
-  readonly snap: ProductHarnessSnapshotInfo;
-  readonly nowMs: number;
-  readonly outdated: boolean;
-}) {
-  return (
-    <StackVertical grow paddingY="md" gap="xs">
-      <P tone={props.outdated ? 'secondary' : 'default'} lines={1}>
-        {formatSnapshotTitle(props.snap.createdAtMs)}
-      </P>
-      <SnapshotRowMeta snap={props.snap} nowMs={props.nowMs} />
-    </StackVertical>
-  );
-}
-
-function SnapshotOptionRow(props: {
-  readonly snap: ProductHarnessSnapshotInfo;
-  readonly nowMs: number;
-  readonly selected: boolean;
-  readonly outdated: boolean;
-  readonly busy: boolean;
-  readonly checked: boolean;
-  readonly onToggleChecked: (next: boolean) => void;
-  readonly onPick: () => void;
-}) {
-  const body = (): JSX.Element => (
-    <SnapshotOptionBody
-      snap={props.snap}
-      nowMs={props.nowMs}
-      outdated={props.outdated}
-    />
-  );
-  return (
-    <StackHorizontal align="center" gap="md" paddingX="lg">
-      <Checkbox
-        aria-label={`Select snapshot ${formatSnapshotTitle(props.snap.createdAtMs)}`}
-        checked={props.checked}
-        onToggle={props.onToggleChecked}
-        disabled={props.busy}
-      />
-      <Show
-        when={!props.outdated}
-        fallback={<StackHorizontal grow>{body()}</StackHorizontal>}
-      >
-        <Pressable grow onPress={props.onPick} selected={props.selected}>
-          {body()}
-        </Pressable>
-      </Show>
-      <Show when={props.selected && !props.outdated}>
-        <CheckIcon size="sm" tone="tint" />
-      </Show>
-    </StackHorizontal>
-  );
-}
-
 function SnapshotSurfaceExtra(props: {
   readonly sort: SortKey;
   readonly onSort: (sort: SortKey) => void;
@@ -112,35 +30,37 @@ function SnapshotSurfaceExtra(props: {
   readonly onDeleteChecked: () => void;
 }) {
   return (
-    <StackVertical gap="sm">
-      <SegmentedControl
-        segments={[
+    <Section purpose="management">
+      <Choice
+        purpose="sort"
+        accessibleName="Snapshot order"
+        options={[
           { key: 'newest', label: 'Newest' },
           { key: 'oldest', label: 'Oldest' },
         ]}
-        selected={props.sort}
-        onSelect={props.onSort}
+        value={props.sort}
+        change={props.onSort}
       />
-      <StackHorizontal align="center" justify="between" gap="xs">
-        <Checkbox
+      <Section purpose="pair">
+        <Membership
           label={props.allChecked ? 'Clear' : 'Select all'}
-          checked={props.allChecked || props.someChecked}
-          onToggle={props.onToggleAll}
+          value={props.allChecked || props.someChecked}
+          change={props.onToggleAll}
           disabled={props.busy}
         />
-        <Button
-          size="sm"
-          intent="danger"
-          title={
+        <Action
+          scope="item"
+          purpose="request-removal"
+          label={
             props.checkedCount === 0
               ? 'Delete'
               : `Delete ${String(props.checkedCount)}`
           }
           disabled={props.busy || props.checkedCount === 0}
-          onClick={props.onDeleteChecked}
+          run={props.onDeleteChecked}
         />
-      </StackHorizontal>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }
 
@@ -160,25 +80,24 @@ type SnapshotSelectProps = {
   readonly onDeleteChecked: () => void;
 };
 
-function renderSnapshotOption(
-  props: SnapshotSelectProps
-): SelectRenderOption<string> {
-  return (option, selected, onPick) => (
-    <Show when={props.snapById.get(option.value)}>
-      {(snap) => (
-        <SnapshotOptionRow
-          snap={snap()}
-          nowMs={props.nowMs}
-          selected={selected}
-          outdated={!snap().compatible}
-          busy={props.list.busy}
-          checked={props.checkedIds.has(option.value)}
-          onToggleChecked={(next) => props.onToggleChecked(option.value, next)}
-          onPick={onPick}
-        />
-      )}
-    </Show>
-  );
+function snapshotDetails(props: SnapshotSelectProps, id: string) {
+  const snap = props.snapById.get(id);
+  if (!snap) return undefined;
+  const name = formatSnapshotTitle(snap.createdAtMs);
+  return {
+    name,
+    metadata: formatSnapshotAge(snap.createdAtMs, props.nowMs),
+    quantity:
+      snap.totalBytes === undefined
+        ? undefined
+        : formatSnapshotBytes(snap.totalBytes),
+    warning: snap.compatible ? undefined : 'outdated',
+    membership: {
+      label: 'Select snapshot ' + name,
+      included: props.checkedIds.has(id),
+      change: (next: boolean) => props.onToggleChecked(id, next),
+    },
+  };
 }
 
 export function SnapshotSelect(props: SnapshotSelectProps) {
@@ -189,39 +108,41 @@ export function SnapshotSelect(props: SnapshotSelectProps) {
   const someChecked = () =>
     props.sortedSnaps.some((s) => props.checkedIds.has(s.id));
   return (
-    <StackHorizontal grow={props.compact} align="center">
-      <Select
-        size="sm"
-        aria-label="Snapshot"
+    <Section purpose="snapshot" scope={props.compact ? 'task' : 'item'}>
+      <Selection
+        purpose="resource"
+        accessibleName="Snapshot"
         options={props.sortedSnaps.map((s) => ({
           value: s.id,
           label: formatSnapshotAge(s.createdAtMs, props.nowMs),
           disabled: !s.compatible,
         }))}
         value={props.selectValue}
-        onValueChange={(id) => {
+        change={(id) => {
           const snap = props.snapById.get(id);
           if (snap === undefined || !snap.compatible) return;
           props.onSelectId(id);
           load(id);
         }}
-        surfaceTitle="Snapshots"
-        surfaceExtra={
-          <SnapshotSurfaceExtra
-            sort={props.sort}
-            onSort={props.onSort}
-            allChecked={allChecked()}
-            someChecked={someChecked()}
-            checkedCount={props.checkedIds.size}
-            busy={props.list.busy}
-            onToggleAll={props.onToggleAll}
-            onDeleteChecked={props.onDeleteChecked}
-          />
-        }
-        loading={props.list.busy}
-        error={props.list.error}
-        renderOption={renderSnapshotOption(props)}
+        question="Snapshots"
+        management={{
+          actions: (
+            <SnapshotSurfaceExtra
+              sort={props.sort}
+              onSort={props.onSort}
+              allChecked={allChecked()}
+              someChecked={someChecked()}
+              checkedCount={props.checkedIds.size}
+              busy={props.list.busy}
+              onToggleAll={props.onToggleAll}
+              onDeleteChecked={props.onDeleteChecked}
+            />
+          ),
+          pending: props.list.busy,
+          error: props.list.error,
+          details: (id) => snapshotDetails(props, id),
+        }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }

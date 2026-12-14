@@ -12,9 +12,8 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
 } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   client,
   content,
@@ -100,7 +99,6 @@ test('a presentation or puzzle content without its frame is refused at type chec
     shared,
     title: 'Race puzzle',
     caption: '',
-    tile: 'paths',
     subtitle: () => '',
     puzzleContent: { cues: () => [], Player: () => null },
   } as const;
@@ -207,7 +205,7 @@ test('a game with several modes is offered once, each mode named among its choic
   ).not.toThrow();
 });
 
-test("a frame's options are ones its rules apply, and its seats look apart", () => {
+test("a frame's options are ones its rules apply", () => {
   const option = {
     kind: 'count',
     id: 'target',
@@ -224,28 +222,19 @@ test("a frame's options are ones its rules apply, and its seats look apart", () 
   expect(() => withFrame({ options: [{ ...option, default: 10 }] })).toThrow(
     'race: frame option target needs whole numbers min ≤ default ≤ max'
   );
-  expect(() =>
-    withFrame({ seats: lookOnlySeats(() => ({ color: 1 })) })
-  ).toThrow('race: two seats share one look');
 });
 
-test("a frame's seats may take a board's own paint, never an unknown one", () => {
+test("a game cannot prescribe an individual seat's appearance", () => {
   expect(() =>
     withFrame({
-      seats: lookOnlySeats((side) => ({
-        color: side === 'white' ? 'disc-one' : 'disc-two',
-      })),
+      seats: Object.assign(standardSeats(), { look: () => ({ color: 1 }) }),
     })
-  ).not.toThrow();
+  ).toThrow('seat appearance belongs to the design system');
   expect(() =>
-    withFrame({
-      seats: Reflect.apply(lookOnlySeats, undefined, [
-        (side: GameSide) => ({
-          color: side === 'white' ? 'disc-one' : 'disc-three',
-        }),
-      ]),
-    })
-  ).toThrow("race: the black seat's color is player1 to player8");
+    withFrame(
+      Object.assign({ seats: standardSeats() }, { firstTurnSample: [] })
+    )
+  ).toThrow('seat appearance belongs to the design system');
 });
 
 test('a game declares its cues as a function or as owned by its board, nothing else', () => {

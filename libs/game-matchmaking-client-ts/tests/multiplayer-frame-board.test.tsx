@@ -6,8 +6,10 @@ import type {
   GameFrameBoardProps,
   GameFrameBoardSession,
 } from '@pkgs/turn-game-shared-ts/game-frame';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import fc from 'fast-check';
@@ -23,21 +25,22 @@ function toolBoard(
   const [tool, setTool] = createSignal('move');
   return {
     Board: () => (
-      <Button
-        title={`${board.position}: ${tool()}`}
-        onClick={() => board.onAction(tool())}
+      <Action
+        label={`${board.position}: ${tool()}`}
+        run={() => board.onAction(tool())}
       />
     ),
     actions: () => [
       {
         id: 'mode-h',
+        intent: 'place-horizontal',
         label: 'Horizontal wall',
         enabled: board.interactive,
-        pressed: tool() === 'h',
+        selected: tool() === 'h',
         run: () => setTool('h'),
       },
     ],
-    controls: () => <Button title="Board options" />,
+    controls: () => <Action run={() => {}} label="Board options" />,
   };
 }
 
@@ -75,9 +78,9 @@ test('matched Quoridor keeps its board and wall tools in the same live session',
     commitment: null,
   } satisfies GameFrameBoardProps;
   const view = renderWithI18n(() => (
-    <ThemeProvider>
-      <MultiplayerFrameBoard presentation={presentation} board={board} />
-    </ThemeProvider>
+    <TaskContext scope="content">
+      <MultiplayerFrameBoard game={presentation} board={board} />
+    </TaskContext>
   ));
   const wall = view.getByTestId('multiplayer-board-mode-h');
   fireEvent.click(wall);
@@ -121,20 +124,20 @@ function showsLiveLineOnlyInStatus(lines: readonly (string | null)[]): void {
   const presentation = presentationFixture(
     frameFixture({
       createBoard: () => ({
-        Board: () => <div data-testid="arena" />,
+        Board: () => <Observation testId="arena" />,
         actions: () => [],
         line,
       }),
     })
   );
   const view = renderWithI18n(() => (
-    <ThemeProvider>
+    <TaskContext scope="content">
       <MultiplayerFrameBoard
-        presentation={presentation}
+        game={presentation}
         board={liveBoard()}
         onLine={(words) => heard.push(words)}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   for (const next of lines) {
     setLine(next);

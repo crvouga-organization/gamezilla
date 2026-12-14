@@ -7,7 +7,8 @@ import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import { imageName } from '@pkgs/a11y-shared-ts/name-rules';
 import { roleOf } from '@pkgs/a11y-shared-ts/roles';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { render } from '@solidjs/testing-library';
 
 function pictureHeard(): {
@@ -26,11 +27,15 @@ describe('profile avatar', () => {
     const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
     render(() => (
       <I18nProvider i18n={i18n}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           <ProfileAvatarFigure>
-            <DeviceAvatar avatarConfig={null} seedFallback="alice" size="xl" />
+            <DeviceAvatar
+              avatarConfig={null}
+              seedFallback="alice"
+              purpose="profile"
+            />
           </ProfileAvatarFigure>
-        </ThemeProvider>
+        </TaskContext>
       </I18nProvider>
     ));
     const heard = pictureHeard();

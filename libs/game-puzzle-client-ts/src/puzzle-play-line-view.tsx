@@ -1,37 +1,30 @@
-import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
+import { PuzzleRecord } from '@pkgs/game-coach-client-ts/puzzle-tasks';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { PuzzleMoveHistory } from './puzzle-move-history';
+import { PlayedMoves, PuzzleMoveHistory } from './puzzle-move-history';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
-import { CompactLine } from './puzzle-play-solve-view';
 
-/**
- * Wide screens show the move list with step, jump and swipe navigation.
- * On phones, the compact list moves here when the result replaces the
- * solve row above the board.
- */
-export function PuzzleLineMoves(
-  props: PuzzleStageScreenViewProps
-): JSX.Element {
-  const rail = createRailCommands();
+export function PuzzleLineMoves(props: {
+  readonly attempt: PuzzleStageScreenViewProps;
+}): JSX.Element {
   return (
-    <Show
-      when={rail.inline()}
-      fallback={
-        <Show when={props.line.plies.length > 0}>
-          <CompactLine {...props} />
+    <PuzzleRecord
+      playedLine={
+        <Show when={props.attempt.line.plies.length > 0}>
+          <PlayedMoves line={props.attempt.line} />
         </Show>
       }
-    >
-      <PuzzleMoveHistory
-        plies={props.line.plies}
-        selectedSolveIdx={props.line.selectedSolveIdx}
-        interactive={props.line.interactive}
-        writing={props.line.writing}
-        onSeek={props.line.onSeek}
-        awaiting={props.line.awaiting}
-        nav={props.line.nav}
-      />
-    </Show>
+      moves={
+        <PuzzleMoveHistory
+          plies={props.attempt.line.plies}
+          selectedSolveIdx={props.attempt.line.selectedSolveIdx}
+          interactive={props.attempt.line.interactive}
+          writing={props.attempt.line.writing}
+          onSeek={props.attempt.line.onSeek}
+          awaiting={props.attempt.line.awaiting}
+          nav={props.attempt.line.nav}
+        />
+      }
+    />
   );
 }

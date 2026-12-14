@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./documents": "./src/documents.ts",
     "./setup": "./src/setup.ts"
   },
   "scripts": {

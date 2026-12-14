@@ -1,5 +1,5 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import type { SpaceViewerCan } from '@pkgs/space-ui-client-ts/space-types';
+import type { SpaceViewerCan } from '@pkgs/space-ui-client-ts/visit';
 import { useSpaceCan } from './use-space-can';
 
 export function useSpaceViewerCan(

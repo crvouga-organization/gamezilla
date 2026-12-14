@@ -1,30 +1,19 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { SmartphoneIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StatusIconSlot } from '@pkgs/ui-root-client-ts/status-icon-slot';
+import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import type { ConnectionCause } from './connection-cause';
 import {
   createConnectionCause,
   useConnectionNoticeLabel,
 } from './connection-copy';
-import { createSettledConnectionCause } from './connection-settle';
 
-/** A reserved header slot keeps content still as connectivity changes. */
+/** Report the current device and service availability in the global navigation. */
 export function ConnectionNotice(): JSX.Element {
-  const raw = createConnectionCause();
-  const cause = createSettledConnectionCause(raw);
-  return <ConnectionStatusIndicator cause={cause()} />;
-}
-
-export function ConnectionStatusIndicator(props: {
-  readonly cause: ConnectionCause;
-}): JSX.Element {
-  const label = useConnectionNoticeLabel();
+  const cause = createConnectionCause();
+  const describe = useConnectionNoticeLabel();
   return (
-    <StatusIconSlot
-      shown={props.cause !== 'connected'}
-      icon={SmartphoneIcon}
-      label={label(props.cause)}
+    <ConnectionHealth
+      cause={cause()}
+      describe={describe}
       testId={Handles.statusConnectionMissing}
     />
   );

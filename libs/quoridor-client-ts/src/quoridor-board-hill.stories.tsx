@@ -84,7 +84,7 @@ const meta = {
   tags: ['autodocs', 'viewport-native-height'],
   render: (args, context) =>
     renderGameTable(
-      quoridorHillGameClient.presentation,
+      { gameId: 'quoridor', presentation: quoridorHillGameClient.presentation },
       QUORIDOR_SIDES,
       args,
       context

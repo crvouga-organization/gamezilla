@@ -75,7 +75,16 @@ const meta = {
       )}
       played={hasPaths(args.state)}
       figures={figures(args.definition, args.state)}
-      player={<NumberlinkPlayer {...args} />}
+      player={
+        <NumberlinkPlayer
+          definition={args.definition}
+          state={args.state}
+          disabled={args.disabled}
+          onAction={args.onAction}
+          pathPreview={args.pathPreview}
+          context={args.context}
+        />
+      }
     />
   ),
   parameters: { appRouter: true, controls: { exclude: ['onAction'] } },
@@ -157,7 +166,11 @@ export const Solved: Story = {
         next={{ title: 'Five pairs practice', open: () => setNext(true) }}
         player={
           <NumberlinkPlayer
-            {...args}
+            definition={args.definition}
+            disabled={args.disabled}
+            onAction={args.onAction}
+            pathPreview={args.pathPreview}
+            context={args.context}
             state={next() ? progress([]) : args.state}
           />
         }
@@ -227,7 +240,14 @@ function DrawPathsAttempt(props: {
       puzzle={props.puzzle}
       figures={figures(props.args.definition, state())}
       player={
-        <NumberlinkPlayer {...props.args} state={state()} onAction={onAction} />
+        <NumberlinkPlayer
+          definition={props.args.definition}
+          disabled={props.args.disabled}
+          pathPreview={props.args.pathPreview}
+          context={props.args.context}
+          state={state()}
+          onAction={onAction}
+        />
       }
     />
   );

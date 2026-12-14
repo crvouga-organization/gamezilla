@@ -32,6 +32,7 @@ import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-s
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -208,7 +209,7 @@ function mountHostedSpace(registry: GameRegistrySource) {
     <Errored
       fallback={(error) => {
         errors.push(error());
-        return <div data-testid="crashed">{String(error())}</div>;
+        return <Observation testId="crashed">{String(error())}</Observation>;
       }}
     >
       <HostedSpaceProviders

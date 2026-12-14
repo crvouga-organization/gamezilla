@@ -1,27 +1,20 @@
-import { defaultBoardTheme } from '@pkgs/chess-board-root-shared-ts/board-theme';
+import {
+  type ArrowAppearance,
+  activityArrow,
+  appearanceColor,
+} from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { readAnnotations } from './annotation-reads';
 import type { BoardWorld } from './board-world';
-export type ArrowAppearance =
-  | 'default'
-  | 'danger'
-  | 'bright green'
-  | 'bright green dashed';
+
+export type { ArrowAppearance };
+export { appearanceColor };
 export type FeedbackAppearance = 'usual' | 'centered' | 'gold';
 export const chooseActivityArrow = defineAction({
   name: 'chooseActivityArrow',
   act(w: BoardWorld, appearance: ArrowAppearance) {
     w.app.configure({
-      arrows: [
-        {
-          from: 'e2',
-          to: 'e4',
-          ...(appearance === 'default'
-            ? {}
-            : { color: appearance === 'danger' ? 'danger' : '#00ff00' }),
-          ...(appearance === 'bright green dashed' ? { dashed: true } : {}),
-        },
-      ],
+      arrows: [activityArrow(appearance)],
     });
   },
 });
@@ -46,20 +39,7 @@ export const supplyFeedbackMarks = defineAction({
     w.app.configure({ cellHighlights: {}, cellFeedback: marks });
   },
 });
-const roles = defaultBoardTheme().arrows;
-const COLORS: Readonly<Record<string, string>> = {
-  [roles.primary.toLowerCase()]: 'green',
-  green: 'green',
-  [roles.danger.toLowerCase()]: 'red',
-  red: 'red',
-  [roles.secondary.toLowerCase()]: 'blue',
-  blue: 'blue',
-  '#00ff00': 'bright green',
-  gold: 'gold',
-};
-export function appearanceColor(color: string | null | undefined) {
-  return COLORS[color?.toLowerCase() ?? ''] ?? `unrecognized: ${color}`;
-}
+
 function describeArrow(
   a: ReturnType<typeof readAnnotations>['arrows'][number]
 ) {

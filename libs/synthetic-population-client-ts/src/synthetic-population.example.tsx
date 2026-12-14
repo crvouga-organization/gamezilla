@@ -10,6 +10,7 @@ import type {
   SyntheticUserView,
   SyntheticWorkerView,
 } from '@libs/synthetic-population-shared-ts/population-views';
+import { inspectedGame } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { type GameName, GameNamesProvider } from './game-names';
 
@@ -287,21 +288,7 @@ export const SNAPSHOT: Inspection = {
   capturedAtMs: Date.parse('2026-03-14T11:59:50.000Z'),
   generation: 3,
   route: `/space/${SPACE_ID}`,
-  html: [
-    '<html><head></head><body><div><div><div><h1>Connect Four</h1></div>',
-    '<div data-testid="game-session-content">',
-    '  <section data-testid="game-session-black"><span data-testid="game-session-black-person"><span>MayaK</span></span></section>',
-    '  <div role="group" aria-label="Connect Four board, seven columns and six rows" data-testid="game-session-board">',
-    '    <p data-testid="game-session-board-prompt">Pick a column to drop your disc</p>',
-    '    <button type="button" data-testid="game-session-board-column-1" aria-label="Column 1, 0 of 6 occupied" aria-disabled="false"></button>',
-    '    <button type="button" data-testid="game-session-board-column-2" aria-label="Column 2, 1 of 6 occupied" aria-disabled="false"></button>',
-    '    <button type="button" data-testid="game-session-board-column-3" aria-label="Column 3, 2 of 6 occupied" aria-disabled="false"></button>',
-    '    <button type="button" data-testid="game-session-board-column-4" aria-label="Column 4, 3 of 6 occupied" aria-disabled="false"></button>',
-    '  </div>',
-    '  <section data-testid="game-session-white"><span data-testid="game-session-white-person"><span>Tobi_plays</span></span></section>',
-    '  <button data-testid="game-session-commands" type="button"><p>Game menu</p></button>',
-    '</div></div></div></body></html>',
-  ].join('\n'),
+  html: inspectedGame(),
   state: '{"playing":"choosing"}',
   transitions: ['MOVE', 'COMPLETE', 'FAIL', 'RECOVER', 'STOP'],
   controls: [

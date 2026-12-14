@@ -149,7 +149,7 @@ function mount(
   const mutations: MutationClient = { query: unused, mutate, drain: unused };
   let id = 0;
   renderWithI18n(() => (
-    <StageProviders width={390}>
+    <StageProviders viewport={{ width: 390, height: 844 }}>
       <SyncEngineProvider value={engine}>
         <SecureStorageStoreProvider value={store}>
           <MutationClientContext value={mutations}>
@@ -215,7 +215,7 @@ test('the pack overview shows a retry toast only for a non-empty failure', () =>
     attemptId: null,
   } as const;
   renderWithI18n(() => (
-    <StageProviders width={390}>
+    <StageProviders viewport={{ width: 390, height: 844 }}>
       <ContentPackOverviewView
         pack={{
           items: [puzzle],

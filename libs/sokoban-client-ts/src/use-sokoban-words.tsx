@@ -1,4 +1,7 @@
-import type { SokobanSquare } from '@libs/sokoban-shared-ts/sokoban-types';
+import {
+  type SokobanSquare,
+  squareName,
+} from '@libs/sokoban-shared-ts/sokoban-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 
 export function useSokobanWords() {
@@ -24,6 +27,7 @@ export function useSokobanWords() {
     crate_goal_mismatch: t`The board needs as many crates as goals.`,
   });
   return {
+    name: squareName,
     square: (square: SokobanSquare): string => squares()[square],
     worker: () => t`worker`,
     crate: () => t`crate`,

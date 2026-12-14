@@ -3,7 +3,7 @@ import {
   LoggerProvider,
   type LoggerProviderProps,
 } from '@pkgs/logger-client-ts/solid';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

@@ -262,7 +262,17 @@
 .livePill[data-placement="dock"] .pillExpand {
   margin-inline-start: auto;
 }
-.tabBarDock > :has(> .livePill[data-placement="dock"]) {
+.tabBarLive {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: var(--ui-space-sm);
+  padding: var(--ui-space-sm) var(--ui-space-sm) 0;
+}
+.tabBarLive:empty {
+  display: none;
+}
+.tabBarLive > :has(> .livePill[data-placement="dock"]) {
   align-self: flex-end;
   max-width: 100%;
 }

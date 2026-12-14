@@ -1,10 +1,9 @@
-import {
-  PuzzlePacksHomeScreenView,
-  type PuzzlePacksHomeScreenViewProps,
-} from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
+import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
+import { libraryView } from './puzzle-fixture-views';
 
 export const none = (): void => undefined;
 
@@ -102,9 +101,9 @@ export const OWN: Record<(typeof PLACES)[number], readonly string[]> = {
 
 export function renderLibrary(view: PuzzlePacksHomeScreenViewProps): void {
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-      <PuzzlePacksHomeScreenView {...view} />
-    </ThemeProvider>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      {libraryView(view)}
+    </TaskContext>
   ));
 }
 
@@ -118,13 +117,10 @@ export function renderWide(
   place: Screen,
   view: Partial<PuzzlePacksHomeScreenViewProps> = {}
 ): void {
+  const state = mergeProps(VIEW, view);
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
-      <PuzzlePacksHomeScreenView
-        {...VIEW}
-        {...view}
-        place={{ screen: place }}
-      />
-    </ThemeProvider>
+    <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+      {libraryView(mergeProps(state, { place: { screen: place } }))}
+    </TaskContext>
   ));
 }

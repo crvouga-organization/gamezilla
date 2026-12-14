@@ -24,6 +24,7 @@ import type {
   RoomActor,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
@@ -201,9 +202,9 @@ describe('RoomClientsProvider', () => {
       const roster = useNamedRoomRoster('main');
       const dispatch = useRoomDispatch('main');
       return (
-        <button type="button" onClick={() => dispatch(HELLO)}>
+        <SampleAction run={() => dispatch(HELLO)}>
           {title()} ({roster().length})
-        </button>
+        </SampleAction>
       );
     }
 

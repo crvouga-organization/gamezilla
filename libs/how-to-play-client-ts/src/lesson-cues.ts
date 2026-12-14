@@ -1,5 +1,5 @@
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
-import { useCoachCue } from '@pkgs/ui-root-client-ts/coach-voice';
+import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { type Accessor, createEffect, untrack } from 'solid-js';
 
 export type LessonCueSnapshot = {

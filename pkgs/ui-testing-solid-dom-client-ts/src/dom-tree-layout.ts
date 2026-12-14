@@ -1,5 +1,5 @@
+import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 import type { ElementLayout } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-testing-solid-dom-shared-ts/snapshot-frame';
 import { drainBounded } from './dom-bounds';
 import { installElementLayout } from './dom-layout';
 

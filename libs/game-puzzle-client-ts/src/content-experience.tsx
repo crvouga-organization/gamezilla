@@ -21,13 +21,14 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { useNavigationState } from '@pkgs/ui-root-client-ts/app-router';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { useConfirmNavigation } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -48,7 +49,6 @@ import {
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
 import type { RoomPuzzlePack } from './puzzle-content-client';
-import { RoomPuzzleStage } from './room-puzzle-pack';
 import { useContentAttempts } from './use-content-attempts';
 import { useContentLibrary } from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
@@ -274,7 +274,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
           <ContentConnectionStatus>
             <Show
               when={started() && !content.isLoading() && !play.isLoading()}
-              fallback={<LoadingState />}
+              fallback={<Loading scope="page" />}
             >
               <Show
                 when={current()}

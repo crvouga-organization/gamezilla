@@ -158,9 +158,12 @@ export async function changeAvailabilities(
   const owners: readonly string[] = [...new Set(args.ownerIds)].sort();
   if (owners.length === 0) return;
   const iso = new Date(args.nowMs).toISOString();
-  await lockOwners(tx, owners, iso);
-  await tx.run(sql<void>`UPDATE matchmaking_owners SET available = ${args.available}, updated_at = ${iso}
-    WHERE id IN (${join(owners)})`);
+  const values = owners.map(
+    (id) => sql`(${id}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})`
+  );
+  await tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
+    VALUES ${join(values)}
+    ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`);
   if (args.available) return;
   await tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
     WHERE owner_id IN (${join(owners)}) AND deleted_at IS NULL`);

@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test';
 import { WordTilesPuzzlePlayerView } from '@libs/word-tiles-client-ts/word-tiles-puzzle-player-view';
 import { WordTilesPuzzleStatus } from '@libs/word-tiles-client-ts/word-tiles-puzzle-status';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -11,7 +12,7 @@ test('an unreadable definition offers the puzzle library without a move', () => 
   const destinations: unknown[] = [];
   const moves: string[] = [];
   const view = render(() => (
-    <ThemeProvider>
+    <TaskContext scope="content">
       <WordTilesPuzzlePlayerView
         definition="{}"
         state=""
@@ -21,7 +22,7 @@ test('an unreadable definition offers the puzzle library without a move', () => 
         onAction={(action) => moves.push(action)}
         onReturnToLibrary={() => destinations.push('library')}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(view.getByRole('alert').textContent).toContain(
     'This puzzle cannot be opened'
@@ -35,7 +36,7 @@ test('an unreadable definition offers the puzzle library without a move', () => 
 test('the solved eight-point move against target six offers a library action', () => {
   let opened = 0;
   const view = render(() => (
-    <ThemeProvider>
+    <TaskContext scope="content">
       <WordTilesPuzzleStatus
         target={6}
         score={8}
@@ -49,7 +50,7 @@ test('the solved eight-point move against target six offers a library action', (
           opened += 1;
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   expect(view.getByTestId('word-tiles-puzzle-complete').textContent).toContain(
     'Puzzle solved'

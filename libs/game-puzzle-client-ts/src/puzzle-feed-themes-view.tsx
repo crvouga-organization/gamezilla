@@ -1,14 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { GameSetupDetails } from '@pkgs/game-ui-client-ts/game-lobby';
+import { PuzzleThemes } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { SearchIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Subset } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type {
@@ -42,16 +41,6 @@ function mergeChosen(
   return themes.choices.filter((theme) => next.has(theme));
 }
 
-function ChosenCount(props: { readonly count: number }): JSX.Element {
-  return (
-    <P variant="caption" tone="secondary">
-      <Show when={props.count > 0} fallback={<Trans>Any theme</Trans>}>
-        <Trans>{props.count} chosen</Trans>
-      </Show>
-    </P>
-  );
-}
-
 function ThemeOptions(props: {
   readonly feed: PuzzleFeedSettingsModel;
   readonly themes: Accessor<PuzzleFeedThemes>;
@@ -62,24 +51,23 @@ function ThemeOptions(props: {
     <Show
       when={props.shown().length > 0}
       fallback={
-        <EmptyState
-          icon={SearchArt}
-          variant="compact"
+        <Empty
+          scope="section"
+          subject="search"
           title={<Trans>No matching themes</Trans>}
           body={<Trans>Try another word.</Trans>}
         />
       }
     >
-      <ChipGroup
-        selection="multiple"
-        aria-label={t`Themes`}
+      <Subset
+        accessibleName={t`Themes`}
         options={props.shown().map((theme) => ({
           key: theme,
           label: props.themes().label(theme),
           testid: Handles.chessPuzzleFeedThemeOption(theme),
         }))}
-        selected={props.chosen()}
-        onSelect={(shownChosen) =>
+        value={props.chosen()}
+        change={(shownChosen) =>
           props.feed.onChange({
             themes: mergeChosen(props.themes(), {
               chosen: props.chosen(),
@@ -108,31 +96,24 @@ export function PuzzleFeedThemesView(props: {
       themes().choices.includes(theme)
     );
   return (
-    <GameSetupDetails
-      testId="puzzle-theme-settings"
-      title={<Trans>Themes</Trans>}
-      value={<ChosenCount count={chosen().length} />}
-    >
-      <StackVertical gap="md">
-        <TextInput
-          type="search"
+    <PuzzleThemes selected={chosen().length}>
+      <Section purpose="topics">
+        <Field
+          meaning="search"
           value={query()}
-          onChangeText={setQuery}
+          onEdit={setQuery}
           placeholder={t`Search themes…`}
-          aria-label={t`Search themes…`}
-          autocorrect="off"
-          autocapitalize="none"
-          startAdornment={<SearchIcon size="md" />}
+          accessibleName={t`Search themes…`}
           dataSet={{ testid: Handles.chessPuzzleFeedThemeSearch }}
         />
-        <ChosenCount count={chosen().length} />
+
         <ThemeOptions
           feed={props.feed}
           themes={themes}
           shown={shown}
           chosen={chosen}
         />
-      </StackVertical>
-    </GameSetupDetails>
+      </Section>
+    </PuzzleThemes>
   );
 }

@@ -1,4 +1,4 @@
-import styles from '@pkgs/chess-board-root-client-ts/chess-board.module.css';
+import { hasHeldPiece } from '@pkgs/chess-board-root-client-ts/testing';
 import { Chess } from 'chess.js';
 import type { BoardWorld } from './board-world';
 import type { PairApp } from './pair-world';
@@ -24,11 +24,7 @@ export function readSeparateBoard(app: PairApp) {
     present: present && app.root.isConnected,
     position,
     selected: probe?.selected !== null && probe !== undefined,
-    held:
-      present &&
-      [...app.host.querySelectorAll('[data-piece-square]')].some((piece) =>
-        piece.classList.contains(styles['lifted'] ?? '')
-      ),
+    held: present && hasHeldPiece(app.host),
     interactive: probe?.interactive ?? false,
     soundEnabled: present && app.config().sound !== false,
     offers: app.moveDetails().map((move) => move.from + ' to ' + move.to),

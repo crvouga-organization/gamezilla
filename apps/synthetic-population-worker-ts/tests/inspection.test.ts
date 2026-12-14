@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { sanitizeDomSnapshot } from '@libs/observatory-shared-ts/dom-sanitizer';
+import { sanitizeDomSnapshot } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
 import { present } from '../src/present';
 
 test('on-demand DOM inspection excludes sign-in links, tokens, private controls and hidden interactions', () => {

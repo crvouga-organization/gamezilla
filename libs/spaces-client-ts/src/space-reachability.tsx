@@ -2,7 +2,7 @@ import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -157,14 +157,14 @@ export function ReachableSpace(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const reach = useSpaceReach(() => props.spaceId);
-  const nav = useBreadcrumbNav();
+  const leave = useReturn('/');
   const title = useSpaceDisplayTitle(() => props.spaceId);
   return (
     <Show when={reach.unreachable()} fallback={props.children}>
       <SpaceUnreachableScreenView
         title={title()}
         onRetry={reach.tryAgain}
-        onBackToSpaces={nav('/')}
+        onBackToSpaces={leave}
       />
     </Show>
   );

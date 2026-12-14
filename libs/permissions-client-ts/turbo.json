@@ -12,7 +12,7 @@
         "@pkgs/permissions-shared-ts#src",
         "@pkgs/sql-root-shared-ts#src",
         "@pkgs/sync-engine-client-ts#src",
-        "@pkgs/ui-root-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src"
       ]
     }

@@ -1,24 +1,13 @@
 import { MAX_DESCRIPTION_LENGTH } from '@pkgs/feedback-shared-ts/bug-report';
 import { asLocalized } from '@pkgs/i18n-shared-ts/localized-string';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { FileDropZone } from '@pkgs/ui-root-client-ts/file-drop-zone';
-import { Form } from '@pkgs/ui-root-client-ts/form';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import {
-  FileIcon,
-  PlusIcon,
-  SendIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Image } from '@pkgs/ui-root-client-ts/image';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
-import { createSignal, For, Show } from 'solid-js';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
+import { EvidenceSubmission } from '@pkgs/ui-shell-client-ts/evidence-draft';
+import { createSignal, Show } from 'solid-js';
 import type { BugReportState } from './controller';
 import {
   attachmentsText,
@@ -28,7 +17,6 @@ import {
   DISCARD,
   DROP,
   FORM,
-  fileSizeText,
   noticeText,
   refusalNotice,
   screenshotsText,
@@ -43,7 +31,7 @@ export type BugReportFormViewProps = {
   /** Files chosen or dropped and still being saved. */
   adding: number;
   /** Whether an oversized video is currently being compressed to fit. */
-  compressing?: boolean;
+  compressing?: boolean | undefined;
   phase: BugReportState['phase'];
   notice: BugReportNotice | null;
   /** Bug reports kept on the device until they can be sent. */
@@ -72,150 +60,32 @@ function chosen(file: File): ChosenFile {
   };
 }
 
-function Attachments(props: BugReportFormViewProps) {
-  return (
-    <For each={props.attachments}>
-      {(attachment) => (
-        <StackHorizontal align="center" gap="xs" testId="bug-report-attachment">
-          <FileIcon size="sm" tone="secondary" />
-          <P variant="caption">
-            {`${attachment.name} · ${fileSizeText(attachment.size)}`}
-          </P>
-          <IconButton
-            label={`Remove ${attachment.name}`}
-            tooltip="none"
-            size="sm"
-            disabled={props.phase === 'sending'}
-            onClick={() => props.onRemoveAttachment(attachment.id)}
-            dataSet={{ testid: 'bug-report-remove-attachment' }}
-          >
-            <XIcon size="sm" />
-          </IconButton>
-        </StackHorizontal>
-      )}
-    </For>
-  );
-}
-
-function Screenshots(props: BugReportFormViewProps & { open: () => void }) {
-  const busy = () => props.phase === 'sending';
-  return (
-    <StackHorizontal
-      wrap
-      align="center"
-      gap="sm"
-      testId="bug-report-screenshots"
-    >
-      <For each={props.screenshots}>
-        {(screenshot, index) => (
-          <StackHorizontal
-            align="start"
-            gap="none"
-            testId="bug-report-screenshot"
-          >
-            <Image
-              src={screenshot.url ?? ''}
-              alt={`Screenshot ${index() + 1}`}
-              ratio="square"
-              fit="cover"
-              shape="control"
-              size="sm"
-            />
-            <IconButton
-              label={`Remove screenshot ${index() + 1}`}
-              tooltip="none"
-              size="sm"
-              disabled={busy()}
-              onClick={() => props.onRemoveScreenshot(screenshot.id)}
-              dataSet={{ testid: 'bug-report-remove-screenshot' }}
-            >
-              <XIcon size="sm" />
-            </IconButton>
-          </StackHorizontal>
-        )}
-      </For>
-      <Button
-        title={DROP.add}
-        icon={PlusIcon}
-        variant="outline"
-        size="sm"
-        disabled={busy()}
-        loading={props.adding > 0}
-        onClick={props.open}
-        dataSet={{ testid: 'bug-report-add-files' }}
-      />
-    </StackHorizontal>
-  );
-}
-
-function Files(props: BugReportFormViewProps & { open: () => void }) {
-  return (
-    <StackVertical gap="xs">
-      <Screenshots {...props} />
-      <Attachments {...props} />
-      <P variant="caption" tone="secondary" testId="bug-report-drop-hint">
-        {DROP.hint}
-      </P>
-      <Show when={props.compressing}>
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
-          testId="bug-report-compressing"
-        >
-          Compressing video…
-        </P>
-      </Show>
-      <Show
-        when={
-          props.screenshots.length === 0 &&
-          props.adding > 0 &&
-          !props.compressing
-        }
-      >
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
-          testId="bug-report-capturing"
-        >
-          Taking screenshot…
-        </P>
-      </Show>
-      <Show when={props.screenshots.length === 0 && props.adding === 0}>
-        <P variant="caption" tone="secondary">
-          No screenshot will be sent.
-        </P>
-      </Show>
-    </StackVertical>
-  );
-}
-
-function Discard(props: BugReportFormViewProps) {
+function Discard(props: {
+  readonly report: Pick<BugReportFormViewProps, 'phase' | 'onDiscard'>;
+}) {
   const [asking, setAsking] = createSignal(false);
   return (
     <>
-      <Button
-        title={DISCARD.action}
-        intent="danger"
-        variant="ghost"
-        fullWidth
-        disabled={props.phase === 'sending'}
-        onClick={() => setAsking(true)}
+      <Action
+        scope="step"
+        purpose="request-removal"
+        label={DISCARD.action}
+        disabled={props.report.phase === 'sending'}
+        run={() => setAsking(true)}
         dataSet={{ testid: 'bug-report-discard' }}
       />
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={asking()}
         title={DISCARD.title}
         message={DISCARD.message}
         confirmLabel={DISCARD.action}
         cancelLabel={DISCARD.keep}
-        variant="destructive"
         confirmDataSet={{ testid: 'bug-report-discard-confirm' }}
         cancelDataSet={{ testid: 'bug-report-discard-keep' }}
         onConfirm={() => {
           setAsking(false);
-          props.onDiscard();
+          props.report.onDiscard();
         }}
         onCancel={() => setAsking(false)}
       />
@@ -223,97 +93,80 @@ function Discard(props: BugReportFormViewProps) {
   );
 }
 
-function Description(props: BugReportFormViewProps) {
-  const full = () => props.description.length >= MAX_DESCRIPTION_LENGTH;
+function Description(props: {
+  readonly report: Pick<
+    BugReportFormViewProps,
+    'description' | 'notice' | 'onDescribe' | 'phase'
+  >;
+}) {
+  const full = () => props.report.description.length >= MAX_DESCRIPTION_LENGTH;
   const describedBy = () =>
-    [full() ? FULL_ID : null, props.notice === 'describe' ? NOTICE_ID : null]
+    [
+      full() ? FULL_ID : null,
+      props.report.notice === 'describe' ? NOTICE_ID : null,
+    ]
       .filter((id) => id !== null)
       .join(' ') || undefined;
   return (
     <>
-      <Textarea
-        rows={5}
-        autoGrow
-        maxLength={MAX_DESCRIPTION_LENGTH}
-        aria-label={asLocalized(FORM.label)}
-        aria-describedby={describedBy()}
+      <ResponseField
+        meaning="report"
+        limit={MAX_DESCRIPTION_LENGTH}
+        accessibleName={asLocalized(FORM.label)}
+        describedBy={describedBy()}
         placeholder={asLocalized(FORM.placeholder)}
-        value={props.description}
-        onValueChange={(description) => props.onDescribe(description)}
-        disabled={props.phase === 'sending'}
-        invalid={props.notice === 'describe'}
+        value={props.report.description}
+        onEdit={(description) => props.report.onDescribe(description)}
+        disabled={props.report.phase === 'sending'}
+        invalid={props.report.notice === 'describe'}
         testId="bug-report-description"
       />
       <Show when={full()}>
-        <P
-          variant="caption"
-          tone="secondary"
-          role="status"
-          id={FULL_ID}
+        <Narrative
+          purpose="metadata"
+          update="event"
           testId="bug-report-description-full"
+          id={FULL_ID}
         >
           {DESCRIPTION_FULL}
-        </P>
+        </Narrative>
       </Show>
     </>
   );
 }
 
-function Notices(props: BugReportFormViewProps) {
+function Notices(props: {
+  readonly report: Pick<BugReportFormViewProps, 'notice' | 'waiting'>;
+}) {
   return (
     <>
-      <Show when={props.notice === 'describe'}>
-        <Notice
-          tone="error"
+      <Show when={props.report.notice === 'describe'}>
+        <Alert
+          severity="error"
           id={NOTICE_ID}
           dataSet={{ testid: 'bug-report-notice' }}
         >
           {noticeText('describe')}
-        </Notice>
+        </Alert>
       </Show>
-      <ToastStack placement="dialog">
-        <Show when={refusalNotice(props.notice)}>
+      <Alerts scope="task" lifetime="event">
+        <Show when={refusalNotice(props.report.notice)}>
           {(notice) => (
-            <Notice tone="error" dataSet={{ testid: 'bug-report-notice' }}>
+            <Alert severity="error" dataSet={{ testid: 'bug-report-notice' }}>
               {noticeText(notice())}
-            </Notice>
+            </Alert>
           )}
         </Show>
-      </ToastStack>
-      <Show when={props.waiting > 0}>
-        <Notice tone="info" dataSet={{ testid: 'bug-report-waiting' }}>
-          {waitingText(props.waiting)}
-        </Notice>
+      </Alerts>
+      <Show when={props.report.waiting > 0}>
+        <Alert severity="info" dataSet={{ testid: 'bug-report-waiting' }}>
+          {waitingText(props.report.waiting)}
+        </Alert>
       </Show>
-      <Notice dataSet={{ testid: 'bug-report-debug-info' }}>
+      <Alert severity="neutral" dataSet={{ testid: 'bug-report-debug-info' }}>
         {DEBUG_INFO_NOTE}
-      </Notice>
+      </Alert>
     </>
-  );
-}
-
-function Draft(props: BugReportFormViewProps & { open: () => void }) {
-  return (
-    <Form
-      gap="md"
-      aria-label={FORM.title}
-      testId="bug-report-form"
-      onSubmit={() => props.onSend()}
-    >
-      <Description {...props} />
-      <Files {...props} />
-      <Notices {...props} />
-      <Button
-        title={FORM.send}
-        loadingLabel={FORM.sending}
-        icon={SendIcon}
-        type="submit"
-        fullWidth
-        loading={props.phase === 'sending'}
-        dataSet={{ testid: 'bug-report-send' }}
-      />
-      <Discard {...props} />
-    </Form>
   );
 }
 
@@ -328,21 +181,17 @@ export function BugReportFormView(props: BugReportFormViewProps) {
   const said = () =>
     `${screenshotsText(props.screenshots.length)} ${attachmentsText(props.attachments.length)}`;
   return (
-    <>
-      <VisuallyHidden role="status" aria-atomic testId="bug-report-said">
-        {said()}
-      </VisuallyHidden>
-      <FileDropZone
-        label={DROP.label}
-        dragLabel={DROP.over}
-        rejectLabel={DROP.refused}
-        disabled={props.phase === 'sending'}
-        onSelect={(files) => props.onAddFiles(files.map(chosen))}
-        testId="bug-report-files"
-        dataSet={{ testid: 'bug-report-drop-zone' }}
-      >
-        {(open) => <Draft {...props} open={open} />}
-      </FileDropZone>
-    </>
+    <EvidenceSubmission
+      draft={props}
+      title={FORM.title}
+      files={DROP}
+      summary={said()}
+      submit={FORM.send}
+      submitting={FORM.sending}
+      description={<Description report={props} />}
+      notices={<Notices report={props} />}
+      discard={<Discard report={props} />}
+      onAdd={(files) => props.onAddFiles(files.map(chosen))}
+    />
   );
 }

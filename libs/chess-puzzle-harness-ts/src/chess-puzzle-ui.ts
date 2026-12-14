@@ -19,8 +19,9 @@ const WAIT_MS = 15_000;
 const INTERACTIVE_MS = 2_500;
 const POLL_MS = 250;
 
-function stripProbe(text: string | null | undefined): string {
-  return (text ?? '').replace(/​/g, '').trim();
+async function expectedMove(s: ProductHarness, actorId: string) {
+  const probe = await readPuzzleProbe(s, actorId);
+  return probe?.interactive ? probe.next.trim().toLowerCase() : '';
 }
 
 function puzzleBoard(
@@ -104,16 +105,13 @@ async function waitExpectedUci(
   s: ProductHarness,
   actorId: string
 ): Promise<string> {
-  const ui = await actorUi(s, actorId);
-  const node = ui.get(Handles.chessPuzzleExpectedUci);
-  await node.wait('visible', { timeoutMs: WAIT_MS });
   return pollUntil(
     s,
     async () => {
       if (await isPuzzleSolved(s, actorId)) {
         throw new Error('expected UCI but puzzle already solved');
       }
-      const uci = stripProbe(await node.text()).toLowerCase();
+      const uci = await expectedMove(s, actorId);
       return uci.length >= 4 ? uci : null;
     },
     { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'expected uci' }
@@ -126,14 +124,12 @@ async function waitAfterHumanMove(
   playedUci: string
 ): Promise<boolean> {
   const played = playedUci.trim().toLowerCase();
-  const ui = await actorUi(s, actorId);
-  const node = ui.get(Handles.chessPuzzleExpectedUci);
   return finishedWithin(
     pollUntil(
       s,
       async () => {
         if (await isPuzzleSolved(s, actorId)) return true;
-        const uci = stripProbe(await node.text()).toLowerCase();
+        const uci = await expectedMove(s, actorId);
         return uci.length >= 4 && uci !== played ? true : null;
       },
       { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'next expected uci' }

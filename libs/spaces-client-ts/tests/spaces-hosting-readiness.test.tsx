@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { preloadSpaceCards } from '@libs/spaces-client-ts/space-card-details';
 import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
 import { SpacesLobbyView } from '@libs/spaces-client-ts/spaces-lobby-view';
 import { useSpacesLobby } from '@libs/spaces-client-ts/use-spaces-lobby';
@@ -9,6 +8,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { i18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
@@ -17,7 +17,8 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { render, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
@@ -101,7 +102,7 @@ function mountLobby() {
   const time = createHarnessClock();
   const view = render(() => (
     <I18nProvider i18n={i18n}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         <IdProvider
           createId={() => '22222222-2222-4222-8222-222222222222'}
           random={() => 0.5}
@@ -118,7 +119,7 @@ function mountLobby() {
             </SyncEngineProvider>
           </SecureStorageStoreProvider>
         </IdProvider>
-      </ThemeProvider>
+      </TaskContext>
     </I18nProvider>
   ));
   const answer = (

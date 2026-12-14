@@ -1,5 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { AccountDeviceView } from './account-device-view';
@@ -21,5 +22,5 @@ export function AccountDeviceSessionCaptionText(
       ? t`No active session`
       : t`${active()} active, expires ${latestExpires}`;
   });
-  return <P variant="inherit">{label()}</P>;
+  return <Narrative purpose="citation">{label()}</Narrative>;
 }

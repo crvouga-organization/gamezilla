@@ -5,7 +5,7 @@ import type {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { GAME_SESSION_SIDES } from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
-import type { GamePlayerState } from '@pkgs/game-ui-client-ts/game-player-parts';
+import type { GamePlayerState } from '@pkgs/game-ui-client-ts/participants';
 import {
   useGamePresentation,
   useTurnGames,
@@ -14,7 +14,6 @@ import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label'
 import type { GameSeatStat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
-import { frameSwatch } from './game-frame-look';
 import type { FrameBoard } from './game-frame-play';
 import { useFramePlayerPress } from './game-frame-player-press';
 import { frameTable, sameTable } from './game-frame-table';
@@ -79,7 +78,7 @@ function useFrameSeat(model: GameSessionScreenModel) {
     sideLabel: gameSideLabel(game.fen, side),
     holder: holderOf(game[side], levels[side]()),
     plainName: names[side](),
-    swatch: frameSwatch(presentation(game.fen).frame.seats.look(side)),
+    participant: { gameId: presentation(game.fen).id, side },
     clock: clocks[side](),
   });
 }
@@ -193,11 +192,10 @@ export function useFrameTable(
     if (game === null) return { shape: 'none', near: null, others: [] };
     return {
       shape:
-        presentation(game.fen).frame.boardSeats === true &&
+        presentation(game.fen).frame.playfield === 'card-table' &&
         table.shape !== 'none'
           ? 'board'
           : table.shape,
-      compactInset: presentation(game.fen).frame.compactInset,
       near: table.near === null ? null : playSeat(game, table.near),
       others: table.others.map((side) => playSeat(game, side)),
     };

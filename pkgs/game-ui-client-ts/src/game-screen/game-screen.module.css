@@ -46,3 +46,10 @@
     margin-inline: auto;
   }
 }
+
+.sharedControls {
+  display: contents;
+}
+.sharedControls:disabled {
+  pointer-events: none;
+}

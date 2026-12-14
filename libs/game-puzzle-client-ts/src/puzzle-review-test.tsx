@@ -1,4 +1,5 @@
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
@@ -21,10 +22,13 @@ export function PuzzleReviewTest(props: PuzzleReviewTestProps): JSX.Element {
   if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
     <>
-      <VisuallyHidden testId="chess-puzzle-review-test">{`${props.solveIdx()}|${props.lastSolveIdx()}|${props.animated() ? '1' : '0'}|${props.notation()}`}</VisuallyHidden>
-      <VisuallyHidden testId="chess-puzzle-review-test-fen">
+      <Supplement
+        purpose="diagnostic"
+        testId="chess-puzzle-review-test"
+      >{`${props.solveIdx()}|${props.lastSolveIdx()}|${props.animated() ? '1' : '0'}|${props.notation()}`}</Supplement>
+      <Supplement purpose="diagnostic" testId="chess-puzzle-review-test-fen">
         {props.displayPosition()}
-      </VisuallyHidden>
+      </Supplement>
     </>
   );
 }

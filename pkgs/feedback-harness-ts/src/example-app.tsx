@@ -1,13 +1,14 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { browserDetails } from '@pkgs/feedback-client-ts/browser-details';
 import { mountBugReports } from '@pkgs/feedback-client-ts/mount-bug-reports';
-import type { BrowserPort } from '@pkgs/feedback-client-ts/ports';
 import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
 import { BugReportStorage } from '@pkgs/feedback-client-ts/storage';
+import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
 import type { DiagnosticProvider } from '@pkgs/feedback-shared-ts/types';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createFeedbackSubject } from '@pkgs/ui-shell-client-ts/testing/feedback';
 import { createExamplePhone } from './example-phone';
 import { createExampleTeam, EXAMPLE_ORIGIN } from './example-team';
 
@@ -26,33 +27,6 @@ const FAILURES: Partial<Record<ApplicationCondition, string>> = {
   crashed: 'The app crashed while starting',
   'cannot-sign-in': 'Signing in failed',
 };
-
-const ROW_PX = 48;
-
-function rowLayout() {
-  let nextRow = 0;
-  function placed<T extends HTMLElement>(node: T): T {
-    const box = new DOMRect(16, 16 + nextRow * ROW_PX, 240, 40);
-    nextRow += 1;
-    node.getBoundingClientRect = () => box;
-    return node;
-  }
-  function control(tag: string, testid: string, text: string): HTMLElement {
-    const node = placed(document.createElement(tag));
-    node.dataset['testid'] = testid;
-    node.textContent = text;
-    return node;
-  }
-  return {
-    placed,
-    control,
-    restart(): void {
-      nextRow = 0;
-    },
-  };
-}
-
-type Layout = ReturnType<typeof rowLayout>;
 
 const exampleBrowser: BrowserPort = {
   writeText: () => Promise.resolve(true),
@@ -84,47 +58,23 @@ function providersOf(
   ];
 }
 
-function reportOffer(layout: Layout): HTMLElement {
-  const button = layout.control(
-    'button',
-    'example-report-bug',
-    'Send feedback'
-  );
-  button.addEventListener('click', () => requestBugReport(document));
-  return button;
-}
-
-function workingScreen(layout: Layout): HTMLElement[] {
-  const note = layout.placed(document.createElement('input'));
-  note.dataset['testid'] = 'example-note';
-  note.setAttribute('aria-label', 'Note');
-  const settings = document.createElement('section');
-  return [
-    layout.control('button', 'example-settings', 'Settings'),
-    note,
-    settings,
-    reportOffer(layout),
-  ];
-}
-
 function startApplication(
-  main: HTMLElement,
-  condition: ApplicationCondition,
-  layout: Layout
+  subject: ReturnType<typeof createFeedbackSubject>,
+  condition: ApplicationCondition
 ): void {
   const failure = FAILURES[condition];
-  if (condition === 'working') main.append(...workingScreen(layout));
-  else if (failure === undefined)
-    main.append(layout.control('p', 'example-loading', 'Loading…'));
-  else {
-    document.dispatchEvent(
-      new CustomEvent(TROUBLE_EVENT, { detail: new Error(failure) })
-    );
-    main.append(
-      layout.control('p', 'example-failure', failure),
-      reportOffer(layout)
-    );
+  const onReport = () => requestBugReport(document);
+  if (failure === undefined) {
+    subject.start({
+      state: condition === 'working' ? 'working' : 'loading',
+      onReport,
+    });
+    return;
   }
+  document.dispatchEvent(
+    new CustomEvent(TROUBLE_EVENT, { detail: new Error(failure) })
+  );
+  subject.start({ state: 'failed', message: failure, onReport });
 }
 
 type AppParts = {
@@ -178,18 +128,17 @@ type Mounted = ReturnType<typeof mountBugReports>;
 function createAppLifecycle(
   session: Session,
   team: ReturnType<typeof createExampleTeam>,
-  phone: ReturnType<typeof createExamplePhone>,
-  layout: Layout
+  phone: ReturnType<typeof createExamplePhone>
 ) {
   let device = new ObjectStoreImplInMemory();
   let condition: ApplicationCondition = 'working';
   let mounted: Mounted | null = null;
-  let nodes: HTMLElement[] = [];
+  let subject: ReturnType<typeof createFeedbackSubject> | undefined;
   function close(): void {
     mounted?.dispose();
     mounted = null;
-    for (const node of nodes) node.remove();
-    nodes = [];
+    subject?.close();
+    subject = undefined;
   }
   async function settle(): Promise<void> {
     await mounted?.ready;
@@ -200,20 +149,17 @@ function createAppLifecycle(
   async function boot(next: ApplicationCondition = condition): Promise<void> {
     close();
     condition = next;
-    layout.restart();
-    const host = document.createElement('aside');
-    const main = document.createElement('main');
-    document.body.append(host, main);
-    nodes = [host, main];
-    mounted = mountApp(session, { team, phone, device }, host);
-    startApplication(main, condition, layout);
+    subject = createFeedbackSubject();
+    mounted = mountApp(session, { team, phone, device }, subject.host);
+    startApplication(subject, condition);
     await settle();
   }
   return {
     boot,
     settle,
     close,
-    surface: (): HTMLElement => present(nodes[1], 'the open app surface'),
+    surface: (): HTMLElement =>
+      present(subject?.application, 'the open app surface'),
     draft: () => new BugReportStorage(device, () => '').loadDraft(),
     newDevice(): Promise<void> {
       device = new ObjectStoreImplInMemory();
@@ -225,7 +171,7 @@ function createAppLifecycle(
 export function createExampleApp(session: Session) {
   const team = createExampleTeam(session.ports.clock);
   const phone = createExamplePhone();
-  const lifecycle = createAppLifecycle(session, team, phone, rowLayout());
+  const lifecycle = createAppLifecycle(session, team, phone);
   let guest = true;
   const forgetContexts = registerVisitContexts(() => !guest);
   return {

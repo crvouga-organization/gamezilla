@@ -15,7 +15,6 @@
         "@libs/runtime-client-ts#src",
         "@libs/runtime-shared-ts#src",
         "@libs/spaces-client-ts#src",
-        "@pkgs/assert-crash-browser-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-shared-ts#src",
@@ -27,7 +26,9 @@
         "@pkgs/os-server-ts#src",
         "@pkgs/os-shared-ts#src",
         "@pkgs/polyfill-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-recovery-client-ts#src",
+        "@pkgs/ui-shell-client-ts#src",
+        "@pkgs/vite-workspace-resolver-server-ts#src"
       ]
     },
     "test": {

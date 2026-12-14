@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { ActiveSpaceBody } from './active-space-body';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
@@ -26,7 +26,10 @@ export function ActiveSpace(props: ActiveSpaceProps): JSX.Element {
   };
 
   return (
-    <StackVertical grow testId={props.live ? Handles.spaceActive : undefined}>
+    <Section
+      purpose="workspace"
+      testId={props.live ? Handles.spaceActive : undefined}
+    >
       <ActiveSpaceBody
         spaceId={props.spaceId}
         live={props.live}
@@ -34,6 +37,6 @@ export function ActiveSpace(props: ActiveSpaceProps): JSX.Element {
         onRequestLeave={() => requestLeaveSpace(props.spaceId)}
         onPressHome={onPressHome}
       />
-    </StackVertical>
+    </Section>
   );
 }

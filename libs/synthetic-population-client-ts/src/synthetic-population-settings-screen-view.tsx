@@ -1,9 +1,9 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { FormScreen } from '@pkgs/ui-root-client-ts/form-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Edit } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -35,61 +35,68 @@ export type SyntheticPopulationSettingsScreenViewProps = {
   readonly onCancel: () => void;
 };
 
-function SettingsForm(
-  props: SyntheticPopulationSettingsScreenViewProps
-): JSX.Element {
+function SettingsForm(props: {
+  readonly settings: Pick<
+    SyntheticPopulationSettingsScreenViewProps,
+    'onSave' | 'canSave' | 'onCancel' | 'fields' | 'onChangeField'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <FormScreen
-      screenId="synthetic-population-settings"
-      breadcrumbs={panelCrumbs([{ name: <Trans>Population settings</Trans> }])}
-      submit={{
+    <Edit
+      subject="population"
+      route="synthetic-population-settings"
+      trail={panelCrumbs([{ name: <Trans>Population settings</Trans> }])}
+      save={{
         label: t`Save synthetic population`,
-        loadingLabel: t`Saving…`,
-        successLabel: t`Population settings saved`,
-        errorLabel: t`Couldn't save population settings`,
-        operation: () => props.onSave(),
-        get disabled() {
-          return !props.canSave;
+        pending: t`Saving…`,
+        success: t`Population settings saved`,
+        failure: t`Couldn't save population settings`,
+        run: () => props.settings.onSave(),
+        get allowed() {
+          return props.settings.canSave;
         },
         dataSet: { testid: 'synthetic-population-save' },
       }}
-      cancel={{ label: t`Cancel`, onClick: () => props.onCancel() }}
+      cancel={{ label: t`Cancel`, run: () => props.settings.onCancel() }}
     >
       <SyntheticPopulationConfiguration
-        fields={props.fields}
-        change={props.onChangeField}
+        fields={props.settings.fields}
+        change={props.settings.onChangeField}
       />
-    </FormScreen>
+    </Edit>
   );
 }
 
-function SettingsWait(
-  props: SyntheticPopulationSettingsScreenViewProps
-): JSX.Element {
+function SettingsWait(props: {
+  readonly settings: Pick<
+    SyntheticPopulationSettingsScreenViewProps,
+    'failed' | 'onRetry'
+  >;
+}): JSX.Element {
   return (
-    <ContentScreen
-      screenId="synthetic-population-settings"
-      width="menu"
-      breadcrumbs={panelCrumbs([{ name: <Trans>Population settings</Trans> }])}
+    <Page
+      purpose="editor"
+      route="synthetic-population-settings"
+      trail={panelCrumbs([{ name: <Trans>Population settings</Trans> }])}
     >
       <Show
-        when={props.failed}
+        when={props.settings.failed}
         fallback={
-          <LoadingState
-            variant="compact"
+          <Loading
+            scope="section"
             caption={<Trans>Reading population settings…</Trans>}
           />
         }
       >
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={<Trans>Population settings could not be loaded.</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
+          retry={{ onClick: () => props.settings.onRetry() }}
         />
       </Show>
-    </ContentScreen>
+    </Page>
   );
 }
 
@@ -108,8 +115,8 @@ export function SyntheticPopulationSettingsScreenView(
     <Show
       when={props.denial}
       fallback={
-        <Show when={props.ready} fallback={<SettingsWait {...props} />}>
-          <SettingsForm {...props} />
+        <Show when={props.ready} fallback={<SettingsWait settings={props} />}>
+          <SettingsForm settings={props} />
         </Show>
       }
     >

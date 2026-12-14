@@ -1,17 +1,19 @@
 import { chessPositionDraw } from '@libs/chess-game-shared-ts/chess-game';
 import {
   CLASSROOM_LOOK,
-  chessBoardLookProps,
   useChessBoardLook,
 } from '@libs/chess-puzzle-client-ts/chess-board-preferences';
 import { ChessStudy } from '@libs/chess-puzzle-client-ts/chess-puzzles-client';
 import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import {
+  MatchPosition,
+  preloadMatchPosition,
+} from '@pkgs/chess-board-root-client-ts/match';
 import {
   boardOnly,
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -22,12 +24,9 @@ import {
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCoach } from './chess-coach';
 
-const ChessBoard = deferredComponent(
-  () => import('@pkgs/chess-board-root-client-ts/chess-board'),
-  'ChessBoard'
-);
-
-export const loadChessBoard = ChessBoard.preload;
+export function loadChessBoard() {
+  return preloadMatchPosition();
+}
 
 function chessEnding(reason: string): string | undefined {
   const descriptions: Readonly<Record<string, string>> = {
@@ -43,7 +42,7 @@ function chessEnding(reason: string): string | undefined {
 const UCI = /^([a-h][1-8])([a-h][1-8])[qrbn]?$/;
 const SQUARE = /^[a-h][1-8]$/;
 
-type BoardMove = NonNullable<ComponentProps<typeof ChessBoard>['lastMove']>;
+type BoardMove = NonNullable<ComponentProps<typeof MatchPosition>['lastMove']>;
 type BoardSquare = BoardMove['from'];
 
 function isBoardSquare(value: string | undefined): value is BoardSquare {
@@ -61,54 +60,52 @@ export function chessMoveSquares(
   return { from, to };
 }
 
-function pointedArrows(
-  move: BoardMove | null
-): readonly BoardMove[] | undefined {
-  return move === null ? undefined : [move];
-}
-
 /**
  * Chess as every game screen mounts it: the shared chess board in the
  * game's theme, a move sent as its from and to squares and any promotion,
  * drawn as the player's chess preferences say (a lesson ignores them).
  */
 export function ChessGameBoard(
-  props: GameBoardProps & {
+  props: Pick<
+    GameBoardProps,
+    | 'onBrowse'
+    | 'position'
+    | 'lastAction'
+    | 'orientation'
+    | 'interactive'
+    | 'sound'
+    | 'syncKey'
+    | 'onAction'
+    | 'testId'
+    | 'arrival'
+    | 'suggested'
+  > & {
     readonly classroom?: boolean;
     readonly guide?: BoardMove | null;
     readonly onSelectionChange?: ComponentProps<
-      typeof ChessBoard
+      typeof MatchPosition
     >['onSelectionChange'];
   }
 ): JSX.Element {
   const saved = useChessBoardLook();
-  const shown = () =>
-    chessBoardLookProps(props.classroom ? CLASSROOM_LOOK : saved, {
-      animated: true,
-      moveMs: null,
-    });
   return (
-    <ChessBoard
+    <MatchPosition
+      activity={props.classroom ? 'lesson' : 'match'}
+      preferences={props.classroom ? CLASSROOM_LOOK : saved}
+      silent={props.sound === false}
       fen={props.position}
       fenSyncKey={props.syncKey}
       lastMove={chessMoveSquares(props.lastAction)}
       orientation={requireTwoPlayerSide(props.orientation)}
       onBrowse={props.onBrowse}
       interactive={props.interactive && !props.onBrowse}
-      sound={props.sound === false ? false : undefined}
-      endSound={false}
       arrival={props.arrival}
-      premoves={false}
-      {...shown()}
       onSelectionChange={props.onSelectionChange}
-      arrows={pointedArrows(props.guide ?? chessMoveSquares(props.suggested))}
-      guidancePlacement={props.classroom ? 'after' : undefined}
-      guidanceDetail={props.classroom ? 'keyboard' : undefined}
-      showGuidance
+      guide={props.guide ?? chessMoveSquares(props.suggested)}
       onMove={(move) =>
         props.onAction(move.from + move.to + (move.promotion ?? ''))
       }
-      dataSet={{ testid: props.testId }}
+      testId={props.testId}
     />
   );
 }
@@ -127,10 +124,10 @@ export const chessPresentation: GameClientPresentation = {
   sideLabel: (side) => (side === 'white' ? t`White` : t`Black`),
   frame: {
     drawOffers: true,
-    boardFit: 'square',
+    playfield: 'square-grid',
     players: fixedPlayers(2),
     options: [],
-    seats: lookOnlySeats((side) => ({ mark: side === 'white' ? '○' : '●' })),
+    seats: standardSeats(),
     createBoard: boardOnly(ChessGameBoard),
     turnStatus: () => null,
     result: (_position, winner) => ({

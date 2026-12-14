@@ -1,23 +1,22 @@
 import type { Friend } from '@libs/friends-shared-ts/friends-types';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import type { ScreenBaseAction } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { ScreenBodyVirtualList } from '@pkgs/ui-root-client-ts/screen-body-virtual-list';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import type { VirtualListPanelPlace } from '@pkgs/ui-root-client-ts/virtual-list';
+import { Entries } from '@pkgs/ui-records-client-ts/listing';
+import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Failure,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
-import { FriendRowDisclosure, FriendUserRow } from './friend-user-row';
+import { FriendUserRow } from './friend-user-row';
 
 export type FriendsListStatus = 'loading' | 'failed' | 'ready';
 
@@ -68,8 +67,9 @@ const BREADCRUMBS = () => [
 function FriendsEmptyState(props: { onFindFriends: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
-      icon={FriendsArt}
+    <Empty
+      scope="page"
+      subject="friends"
       title={<Trans>No friends yet</Trans>}
       body={
         <Trans>Search for people by username to send a friend request.</Trans>
@@ -80,9 +80,6 @@ function FriendsEmptyState(props: { onFindFriends: () => void }): JSX.Element {
   );
 }
 
-const ROW_AVATAR_SIZE = 'md';
-const ROW_ESTIMATE = 56;
-
 function FriendsListRow(props: {
   readonly friend: Friend;
   readonly status: JSX.Element | undefined;
@@ -90,16 +87,15 @@ function FriendsListRow(props: {
   readonly onOpen: () => void;
 }): JSX.Element {
   return (
-    <StackVertical paddingX="lg">
+    <Section purpose="contained">
       <FriendUserRow
         profile={props.friend}
         onPress={() => props.onOpen()}
         friendsListHandle
-        avatarSize={ROW_AVATAR_SIZE}
         subtitle={props.status}
-        trailing={props.trailing ?? <FriendRowDisclosure />}
+        trailing={props.trailing ?? <EntryOperation operation="visit" />}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -114,14 +110,7 @@ type FriendsListItem =
       readonly kind: 'friend';
       readonly key: string;
       readonly friend: Friend;
-      readonly place: VirtualListPanelPlace;
     };
-
-function placeIn(index: number, count: number): VirtualListPanelPlace {
-  if (count === 1) return 'only';
-  if (index === 0) return 'first';
-  return index === count - 1 ? 'last' : 'middle';
-}
 
 function pushGroup(
   out: FriendsListItem[],
@@ -137,14 +126,13 @@ function pushGroup(
       leading: out.length === 0,
     });
   }
-  friends.forEach((friend, index) => {
+  for (const friend of friends) {
     out.push({
       kind: 'friend',
       key: friend.userId,
       friend,
-      place: placeIn(index, friends.length),
     });
-  });
+  }
 }
 
 export function friendsListItems(
@@ -171,20 +159,20 @@ function GroupHeading(props: {
   readonly leading: boolean;
 }): JSX.Element {
   return (
-    <StackVertical
-      paddingTop={props.leading ? 'none' : 'lg'}
-      paddingBottom="sm"
+    <Section
+      purpose="groupTitle"
       testId={`friends-group-${props.group}`}
+      first={props.leading}
     >
-      <H2 size="label" tone="secondary">
+      <Heading purpose="group">
         <Show
           when={props.group === 'playing'}
           fallback={<Trans>Everyone else</Trans>}
         >
           <Trans>Playing now</Trans>
         </Show>
-      </H2>
-    </StackVertical>
+      </Heading>
+    </Section>
   );
 }
 
@@ -199,10 +187,11 @@ function FriendsListPlaceholder(
       fallback={<FriendsEmptyState onFindFriends={props.onFindFriends} />}
     >
       <Match when={props.status === 'loading'}>
-        <LoadingState />
+        <Loading scope="page" />
       </Match>
       <Match when={props.status === 'failed'}>
-        <ErrorState
+        <Failure
+          scope="page"
           title={<Trans>Your friends could not be loaded</Trans>}
           body={<Trans>Check your connection and try again.</Trans>}
           retry={{ onClick: () => props.onRetry() }}
@@ -217,14 +206,13 @@ function useFindFriendsAction(
   props: Pick<FriendsListScreenViewProps, 'friends' | 'onFindFriends'>
 ) {
   const { t } = useLingui();
-  return createMemo((): readonly ScreenBaseAction[] =>
+  return createMemo((): readonly PageAction[] =>
     props.friends.length > 0
       ? [
           {
-            type: 'default',
+            task: 'find-friends',
             label: t`Find friends`,
-            onClick: () => props.onFindFriends(),
-            overflow: 'never',
+            run: () => props.onFindFriends(),
           },
         ]
       : []
@@ -261,12 +249,9 @@ function renderFriendsListItem(
 
 function DeniedFriendsScreen(props: { denial: DenialView }): JSX.Element {
   return (
-    <CollectionScreen
-      screenId="friends-permission-gate"
-      breadcrumbs={BREADCRUMBS()}
-    >
-      <DenialSurfaceView denial={props.denial} />
-    </CollectionScreen>
+    <Directory route="friends-permission-gate" trail={BREADCRUMBS()}>
+      <Restriction denial={props.denial} />
+    </Directory>
   );
 }
 
@@ -283,7 +268,7 @@ export function FriendsListScreenView(
   props: FriendsListScreenViewProps
 ): JSX.Element {
   const headerActions = useFindFriendsAction(props);
-  const mode = useLayoutMode();
+
   const items = createMemo(() =>
     friendsListItems(props.friends, props.playing)
   );
@@ -291,18 +276,14 @@ export function FriendsListScreenView(
     <Show
       when={props.denial}
       fallback={
-        <CollectionScreen
-          screenId="friends-list"
-          breadcrumbs={BREADCRUMBS()}
+        <Directory
+          route="friends-list"
+          trail={BREADCRUMBS()}
           actions={headerActions()}
-          keepsActionRow
-          controls={
-            <>
-              {props.notice}
-              <Show when={mode() === 'compact'}>{props.requests}</Show>
-            </>
-          }
-          aside={props.aside}
+          actionsMayChange
+          context={props.aside}
+          tools={<>{props.notice}</>}
+          pendingRequests={props.requests}
         >
           <Show
             when={items().length > 0}
@@ -314,17 +295,15 @@ export function FriendsListScreenView(
               />
             }
           >
-            <ScreenBodyVirtualList
+            <Entries
+              purpose="friends"
               items={items()}
-              keyExtractor={(item) => item.key}
-              estimateSize={ROW_ESTIMATE}
-              panelGroups={(item) =>
-                item.kind === 'friend' ? item.place : 'heading'
-              }
-              renderItem={(item) => renderFriendsListItem(props, item)}
+              identify={(item) => item.key}
+              isRecord={(item) => item.kind === 'friend'}
+              describe={(item) => renderFriendsListItem(props, item)}
             />
           </Show>
-        </CollectionScreen>
+        </Directory>
       }
     >
       {(denial) => <DeniedFriendsScreen denial={denial()} />}

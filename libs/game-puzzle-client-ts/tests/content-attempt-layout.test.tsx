@@ -1,13 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import {
-  type AttemptFigure,
-  PuzzlePackStageScreenView,
-  type PuzzlePackStageScreenViewProps,
+import type {
+  AttemptFigure,
+  PuzzlePackStageScreenViewProps,
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { attemptView } from './puzzle-fixture-views';
 import { StageProviders } from './puzzle-stage-providers';
 
 afterEach(cleanup);
@@ -19,35 +21,44 @@ function mount(
   place: Screen,
   overrides: Partial<PuzzlePackStageScreenViewProps> = {}
 ): void {
+  const initialState: PuzzlePackStageScreenViewProps = {
+    status: 'ready',
+    place: { screen: place },
+    onOpen: () => undefined,
+    attempt: {
+      id: 'attempt-1',
+      sourceId: 'revision-1',
+      packRevisionId: 'pack-1',
+      title: 'Two crates',
+      difficulty: 'Easy',
+      description: 'Push each of the two crates onto its own goal.',
+    },
+    pack: { title: 'Warehouse basics', position: 3, total: 4 },
+    playtest: false,
+    saving: false,
+    changeError: null,
+    complete: false,
+    rulesChanged: false,
+    unopenable: false,
+    get player() {
+      return <Observation testId="player">board</Observation>;
+    },
+    get controls() {
+      return <Observation testId="controls">Undo Redo Restart</Observation>;
+    },
+    get wayOn() {
+      return <Observation testId="way-on">Pack overview</Observation>;
+    },
+    get keptPositions() {
+      return <Observation testId="kept">Saved positions</Observation>;
+    },
+    onRetryChange: () => undefined,
+    onReturnToLibrary: () => undefined,
+  };
+  const state = mergeProps(initialState, overrides);
   renderWithI18n(() => (
-    <StageProviders width={width}>
-      <PuzzlePackStageScreenView
-        status="ready"
-        place={{ screen: place }}
-        onOpen={() => undefined}
-        attempt={{
-          id: 'attempt-1',
-          sourceId: 'revision-1',
-          packRevisionId: 'pack-1',
-          title: 'Two crates',
-          difficulty: 'Easy',
-          description: 'Push each of the two crates onto its own goal.',
-        }}
-        pack={{ title: 'Warehouse basics', position: 3, total: 4 }}
-        playtest={false}
-        saving={false}
-        changeError={null}
-        complete={false}
-        rulesChanged={false}
-        unopenable={false}
-        player={<span data-testid="player">board</span>}
-        controls={<span data-testid="controls">Undo Redo Restart</span>}
-        wayOn={<span data-testid="way-on">Pack overview</span>}
-        keptPositions={<span data-testid="kept">Saved positions</span>}
-        onRetryChange={() => undefined}
-        onReturnToLibrary={() => undefined}
-        {...overrides}
-      />
+    <StageProviders viewport={{ width: width, height: 844 }}>
+      {attemptView(state)}
     </StageProviders>
   ));
 }
@@ -325,7 +336,7 @@ test('a change that was not saved and rules this app lacks are said on both scre
     mount(390, place, {
       changeError: 'The change was not saved.',
       rulesChanged: true,
-      confirms: <span data-testid="confirms" />,
+      confirms: <Observation testId="confirms" />,
       onRetryChange: () => {
         retried += 1;
       },

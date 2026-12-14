@@ -2,7 +2,8 @@ import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-boa
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import {
   Collapsible,
@@ -19,7 +20,7 @@ function PositionLine(props: {
 }): JSX.Element {
   const game = () => props.ctrl.model.game();
   return (
-    <P variant="caption">
+    <Narrative purpose="annotation">
       <Show
         when={props.props.orientation === 'black'}
         fallback={<Trans>White pieces at the bottom.</Trans>}
@@ -52,7 +53,7 @@ function PositionLine(props: {
           </Show>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }
 
@@ -70,9 +71,9 @@ function KeyboardHelp(): JSX.Element {
         </span>
       </CollapsibleTrigger>
       <CollapsiblePanel hiddenUntilFound>
-        <P variant="caption" tone="secondary">
+        <Narrative purpose="metadata">
           <Trans>Arrows to move, Enter to choose, Escape to cancel.</Trans>
-        </P>
+        </Narrative>
       </CollapsiblePanel>
     </Collapsible>
   );
@@ -118,16 +119,16 @@ export function ChessBoardGuidance(props: {
           when={!(game().isCheckmate || game().isStalemate)}
           fallback={
             <Show when={full()}>
-              <P variant="caption" tone="secondary">
+              <Narrative purpose="metadata">
                 <Trans>Final position.</Trans>
-              </P>
+              </Narrative>
             </Show>
           }
         >
           <Show when={full()}>
-            <P variant="caption" tone="secondary">
+            <Narrative purpose="metadata">
               <Trans>Tap a piece, then a square.</Trans>
-            </P>
+            </Narrative>
           </Show>
           <KeyboardHelp />
         </Show>

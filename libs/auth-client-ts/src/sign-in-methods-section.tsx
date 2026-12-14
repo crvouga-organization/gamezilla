@@ -4,15 +4,19 @@ import type {
   SignInMethodId,
 } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Credential } from '@pkgs/ui-semantic-client-ts/semantic-field';
+
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
 import { AccountSyncErrorNotice } from './account-sync-error-notice';
 import { providerName } from './auth-flow-messages';
-import { RemoveMethodControl, SignInMethodRow } from './sign-in-method-row';
+import { SignInMethodRow } from './sign-in-method-row';
 import { UnlinkMethodModal } from './unlink-method-modal';
 import type { LinkedIdentity } from './use-linked-identities';
 
@@ -41,7 +45,7 @@ export function SignInMethodsSection(
   const identities = () => props.methods.identities;
   const removable = () => identities().length > 1;
   return (
-    <StackVertical gap="md" testId={Handles.accountSignInMethods}>
+    <Section purpose="form" testId={Handles.accountSignInMethods}>
       <AccountSyncErrorNotice failed={props.methods.syncFailed}>
         <Trans>
           Couldn't reach the server yet, so your sign-in methods may be missing.
@@ -51,11 +55,11 @@ export function SignInMethodsSection(
         when={props.methods.status === 'ready'}
         fallback={<MethodsArriving providers={props.methods.providers} />}
       >
-        <MenuSection
+        <Collection
+          scope="topic"
           title={<Trans>Sign-in methods</Trans>}
-          description={<Trans>How you sign in</Trans>}
-          footer={<RemoveMethodFooter removable={removable()} />}
-          footerInside
+          summary={<Trans>How you sign in</Trans>}
+          requirement={<RemoveMethodFooter removable={removable()} />}
         >
           <EmailMethodRow
             identity={
@@ -77,14 +81,14 @@ export function SignInMethodsSection(
               />
             )}
           </For>
-        </MenuSection>
+        </Collection>
       </Show>
       <UnlinkMethodModal
         provider={props.removing}
         onClose={props.onCancelRemove}
         onConfirm={props.onConfirmRemove}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -93,22 +97,22 @@ function MethodsArriving(props: {
 }): JSX.Element {
   const { i18n } = useLingui();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Sign-in methods</Trans>}
-      description={<Trans>How you sign in</Trans>}
-      footer={<RemoveMethodFooter removable={false} />}
-      footerInside
+      summary={<Trans>How you sign in</Trans>}
+      requirement={<RemoveMethodFooter removable={false} />}
     >
       <For each={['email' as const, ...props.providers]}>
         {(method) => (
-          <MenuRow
+          <Entry
+            behavior="read"
             title={providerName(i18n(), method)}
-            caption={<Trans>Loading sign-in methods…</Trans>}
-            hideChevron
+            description={<Trans>Loading sign-in methods…</Trans>}
           />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -139,24 +143,20 @@ function EmailMethodRow(props: {
   readonly onRemove: () => void;
 }): JSX.Element {
   const { i18n, t } = useLingui();
+  const id = Handles.accountUnlinkProvider('email');
   return (
-    <MenuRow
-      title={providerName(i18n(), 'email')}
-      caption={props.identity?.email ?? t`Not connected`}
-      hideChevron
-      trailing={
-        <Show when={props.identity}>
-          <RemoveMethodControl
-            method="email"
-            removable={props.removable}
-            onRemove={props.onRemove}
-          />
-        </Show>
+    <Credential
+      method="email"
+      name={providerName(i18n(), 'email')}
+      address={props.identity?.email ?? t`Not connected`}
+      testId={Handles.accountSignInMethod('email')}
+      change={
+        !props.identity
+          ? { state: 'unavailable' }
+          : props.removable
+            ? { state: 'removable', remove: () => props.onRemove(), testId: id }
+            : { state: 'required', testId: id }
       }
-      dataSet={{
-        testid: Handles.accountSignInMethod('email'),
-        sensitive: 'true',
-      }}
     />
   );
 }

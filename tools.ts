@@ -291,7 +291,7 @@ export function dashboard(): Tool & { expiryCode: 0 } {
     view: () => (active ? active.view() : menu(paused)),
     async submit(data) {
       if (active && data.has('_menu')) {
-        active.pause?.(data);
+        await active.pause?.(data);
         active = undefined;
         return {
           content: {

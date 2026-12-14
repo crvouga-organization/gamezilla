@@ -1,32 +1,25 @@
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
-import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 
-export type ParticipantColorRingProps = {
+type ParticipantColorRingProps = {
   color: string;
   children: JSX.Element;
-  /** Outer diameter of the ring box. Defaults to matching child + pad. */
-  size?: number;
-  borderWidth?: number;
-  dataSet?: ComponentDataSet;
+  size: number;
 };
 
+/** Associate a participant portrait with their assigned game color. */
 export function ParticipantColorRing(props: ParticipantColorRingProps) {
   return (
     <div
       class="box items-center justify-center overflow-hidden"
       style={{
-        ...(props.size !== undefined
-          ? {
-              width: `${props.size}px`,
-              height: `${props.size}px`,
-              'border-radius': `${props.size / 2}px`,
-            }
-          : {}),
+        width: `${props.size}px`,
+        height: `${props.size}px`,
+        'border-radius': `${props.size / 2}px`,
+
         'border-color': props.color,
-        'border-width': `${props.borderWidth ?? 2}px`,
+        'border-width': '2px',
       }}
-      {...componentDataAttrs('ParticipantColorRing', props.dataSet)}
+      data-component="ParticipantColorRing"
     >
       {props.children}
     </div>

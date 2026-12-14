@@ -7,10 +7,8 @@ import type { Notification } from '@libs/notifications-shared-ts/notification';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -55,35 +53,35 @@ function renderAnswers(
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <StaticAppRouterProvider router={trackedRouter}>
-          <ModerationProvider rules={shippedModerationRules()}>
-            <SurfaceStackProvider>
-              <ToastProvider>
-                {kind === 'pills' ? (
-                  <AcceptDeclinePills
-                    onAccept={() => perform('accept')}
-                    onDecline={() => perform('decline')}
-                  />
-                ) : (
-                  <FriendRequestDecisionModal
-                    visible
-                    interaction={REQUEST}
-                    actions={{
-                      performAction: (_id, action) => perform(action),
-                      markRead: async () => {},
-                      archive: async () => {},
-                    }}
-                    onClose={() => {
-                      closes += 1;
-                    }}
-                  />
-                )}
-              </ToastProvider>
-            </SurfaceStackProvider>
-          </ModerationProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        destination={trackedRouter}
+      >
+        <ModerationProvider rules={shippedModerationRules()}>
+          <TaskSession scope="conversation">
+            {kind === 'pills' ? (
+              <AcceptDeclinePills
+                onAccept={() => perform('accept')}
+                onDecline={() => perform('decline')}
+              />
+            ) : (
+              <FriendRequestDecisionModal
+                visible
+                interaction={REQUEST}
+                actions={{
+                  performAction: (_id, action) => perform(action),
+                  markRead: async () => {},
+                  archive: async () => {},
+                }}
+                onClose={() => {
+                  closes += 1;
+                }}
+              />
+            )}
+          </TaskSession>
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return { closes: () => closes, navigations: () => navigations };

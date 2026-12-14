@@ -6,7 +6,11 @@ import { type PlayScreenProps, WiredPlayScreen } from './game-session-screen';
 export function PlayBotsScreen(props: PlayScreenProps): JSX.Element {
   return (
     <WiredPlayScreen
-      {...props}
+      gameId={props.gameId}
+      onBack={props.onBack}
+      title={props.title}
+      onHistory={props.onHistory}
+      onBackFromBoard={props.onBackFromBoard}
       mode="vs-bot"
       fallbackTitle={<Trans>Play against bots</Trans>}
     />

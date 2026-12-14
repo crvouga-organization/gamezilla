@@ -10,9 +10,11 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  LaunchContext,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -23,18 +25,18 @@ function mount(child: () => JSX.Element, width = 390) {
   const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width, height: 844 }}>
-        <StaticAppRouterProvider
-          router={{
-            push: () => undefined,
-            replace: () => undefined,
-            back: () => undefined,
-            canGoBack: () => false,
-          }}
-        >
-          {child()}
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width, height: 844 }}
+        destination={{
+          push: () => undefined,
+          replace: () => undefined,
+          back: () => undefined,
+          canGoBack: () => false,
+        }}
+      >
+        {child()}
+      </TaskContext>
     </ClockProvider>
   ));
 }
@@ -181,9 +183,9 @@ test('a stopped space says so like every space that cannot go on, with a way bac
 test('an unanswered space is replaced whole, in the same slots, by a missing space', () => {
   const [status, setStatus] = createSignal<SpaceJoinStatus>('loading');
   const view = mount(() => (
-    <SpinnerProvider quietActivity={() => true}>
+    <LaunchContext opening={() => true}>
       <Join status={status()} connection="ready" needsConnection={false} />
-    </SpinnerProvider>
+    </LaunchContext>
   ));
   const icon = view.container.querySelector(
     '[data-component="StateBlockIcon"]'

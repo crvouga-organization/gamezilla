@@ -3,9 +3,8 @@ import { LocalDatabaseBootErrorScreenView } from '@libs/app-root-client-ts/boot-
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -21,19 +20,15 @@ function mount(
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <OverlayPortalProvider>
-          <SurfaceStackProvider>
-            <LocalDatabaseBootErrorScreenView
-              kind={failure.kind}
-              message={failure.message}
-              onReload={onReload}
-              onReset={onReset}
-              onReportBug={() => undefined}
-            />
-          </SurfaceStackProvider>
-        </OverlayPortalProvider>
-      </ThemeProvider>
+      <TaskContext scope="workspace" viewport={{ width: 390, height: 844 }}>
+        <LocalDatabaseBootErrorScreenView
+          kind={failure.kind}
+          message={failure.message}
+          onReload={onReload}
+          onReset={onReset}
+          onReportBug={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

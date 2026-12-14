@@ -1,7 +1,8 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -14,11 +15,12 @@ export function ProfileFriendsActions(): JSX.Element {
   const { t } = useLingui();
 
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       title={t`Find friends`}
-      caption={t`Search by username`}
-      leading={<SearchArt />}
-      onClick={() => router.push('/search')}
+      description={t`Search by username`}
+      identity={<Subject subject="search" />}
+      run={() => router.push('/search')}
     />
   );
 }

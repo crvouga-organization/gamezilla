@@ -1,10 +1,6 @@
-import {
-  GameLobbyDock,
-  GameModeCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 import {
   MultiplayerLobbyPlace,
   type MultiplayerPlaceFrame,
@@ -36,30 +32,25 @@ export function MultiplayerSearchingView(
 ): JSX.Element {
   return (
     <MultiplayerLobbyPlace
-      {...props}
+      stage={props.stage}
+      clock={props.clock}
+      target={props.target}
+      notices={props.notices}
       dock={
-        <GameLobbyDock>
+        <PreparationStep task="stop-search">
           <MultiplayerStopSearch
             multiple={props.search.players > 2}
             offline={props.offline === true}
             onStop={props.onStop}
           />
-        </GameLobbyDock>
+        </PreparationStep>
       }
     >
-      <GameModeCard
-        eyebrow={
-          <>
-            <Trans>Ranked match</Trans>
-            {'\u00a0· '}
-            <Trans>Rated</Trans>
-            <Show when={props.search.timeControl === null}>
-              {'\u00a0· '}
-              <Trans>Untimed</Trans>
-            </Show>
-          </>
-        }
-        title={props.search.gameName}
+      <PlayConditions
+        play="ranked"
+        phase="searching"
+        timed={props.search.timeControl !== null}
+        name={props.search.gameName}
       />
       <MultiplayerWaiting
         search={props.search}

@@ -78,7 +78,13 @@ const meta = {
   title: 'Screens/Space/Boards/Light Cycles/Stage',
   component: LightCyclesBoardView,
   tags: ['autodocs'],
-  render: (args, context) => renderGameTable(presentation, TRIO, args, context),
+  render: (args, context) =>
+    renderGameTable(
+      { gameId: 'light-cycles', presentation: presentation },
+      TRIO,
+      args,
+      context
+    ),
   parameters: {
     appRouter: true,
     controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
@@ -195,7 +201,7 @@ function interactiveRender(
           ? lightCyclesQuadClient
           : lightCyclesTrioClient;
     return renderGameTable(
-      client.presentation,
+      { gameId: 'light-cycles', presentation: client.presentation },
       seats,
       {
         ...args,

@@ -13,7 +13,7 @@ import { createSignal, merge } from 'solid-js';
 type Table = Parameters<typeof renderGameTable>;
 
 export function quoridorJourney(journey: {
-  readonly presentation: Table[0];
+  readonly presentation: Table[0]['presentation'];
   readonly sides: Table[1];
   readonly reason: string;
   readonly seat: 'turn' | 'fixed';
@@ -54,7 +54,7 @@ function renderJourney(
       setGame(next);
     },
   });
-  const story = context.parameters['table'] ?? {};
+  const story = context.parameters.table ?? {};
   const table: GameTableStory = merge(story, {
     get turn() {
       return sideOf(game().turn);
@@ -69,8 +69,13 @@ function renderJourney(
         : { winner: sideOf(winner), reason: journey.reason };
     },
   });
-  return renderGameTable(journey.presentation, sides, board, {
-    ...context,
-    parameters: { ...context.parameters, table },
-  });
+  return renderGameTable(
+    { gameId: 'quoridor', presentation: journey.presentation },
+    sides,
+    board,
+    {
+      ...context,
+      parameters: { ...context.parameters, table },
+    }
+  );
 }

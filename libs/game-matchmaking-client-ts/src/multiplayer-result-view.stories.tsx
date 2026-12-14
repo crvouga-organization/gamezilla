@@ -1,5 +1,5 @@
-import { Badge, type BadgeIntent } from '@pkgs/ui-root-client-ts/badge';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -12,14 +12,20 @@ import {
 } from './matchmaking-screen-view.example';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 
-function caption(reason: string, intent: BadgeIntent, change: string) {
+function caption(reason: string, change: number) {
   return {
     caption: reason,
     rating: (
-      <Badge
-        intent={intent}
-        tone="subtle"
-        label={change === '0' ? 'Rating unchanged' : `Rating ${change}`}
+      <Status
+        subject="fact"
+        meaning={
+          change > 0 ? 'success' : change < 0 ? 'destructive' : 'neutral'
+        }
+        label={
+          change === 0
+            ? 'Rating unchanged'
+            : `Rating ${change > 0 ? '+' : ''}${change}`
+        }
       />
     ),
   };
@@ -36,25 +42,21 @@ function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
     {
       id: 'white',
       name: 'alice',
-      avatar: <StoryAvatar who="alice" size="lg" />,
+      avatar: <StoryAvatar who="alice" purpose="result" />,
       score: own,
       winner: own === '1',
       detail: (
-        <P variant="caption" tone="secondary">
-          {ratingAfter(1500, own)}
-        </P>
+        <Narrative purpose="metadata">{ratingAfter(1500, own)}</Narrative>
       ),
     },
     {
       id: 'black',
       name: 'Bob',
-      avatar: <StoryAvatar who="bob" size="lg" />,
+      avatar: <StoryAvatar who="bob" purpose="result" />,
       score: theirs,
       winner: theirs === '1',
       detail: (
-        <P variant="caption" tone="secondary">
-          {ratingAfter(1487, theirs)}
-        </P>
+        <Narrative purpose="metadata">{ratingAfter(1487, theirs)}</Narrative>
       ),
     },
   ];
@@ -62,9 +64,9 @@ function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
 
 const won = (): MultiplayerResultShown => ({
   players: duel('1', '0'),
-  tone: 'won',
+  verdict: 'won',
   title: 'You won',
-  ...caption('By resignation.', 'success', '+8'),
+  ...caption('By resignation.', 8),
 });
 
 const meta = {
@@ -91,14 +93,10 @@ export const RematchOffered: Story = {
   render: (args) =>
     renderStory({
       result: {
-        tone: 'lost',
+        verdict: 'lost',
         players: duel('0', '1'),
         title: 'You lost',
-        ...caption(
-          'By resignation. Bob offered you a rematch.',
-          'destructive',
-          '-8'
-        ),
+        ...caption('By resignation. Bob offered you a rematch.', -8),
       },
     })(args),
   args: { game: { ...STORY_FINISHED_GAME, rematch: 'answer' } },
@@ -109,10 +107,10 @@ export const Drawn: Story = {
   render: (args) =>
     renderStory({
       result: {
-        tone: 'drawn',
+        verdict: 'drawn',
         players: duel('½', '½'),
         title: 'The game was drawn',
-        ...caption('Drawn by agreement.', 'neutral', '0'),
+        ...caption('Drawn by agreement.', 0),
       },
     })(args),
 };
@@ -126,8 +124,7 @@ export const Aborted: Story = {
     renderStory({
       shown: 0,
       result: {
-        tone: 'neutral',
-        aborted: true,
+        verdict: 'aborted',
         title: 'The game was aborted',
         caption: "The first move wasn't made in time.",
       },
@@ -148,7 +145,7 @@ export const Watching: Story = {
     renderStory({
       watching: true,
       result: {
-        tone: 'neutral',
+        verdict: 'observed',
         title: 'alice won',
         caption: 'By resignation.',
       },
@@ -216,10 +213,10 @@ export const LostOnTime: Story = {
   render: (args) =>
     renderStory({
       result: {
-        tone: 'lost',
+        verdict: 'lost',
         players: duel('0', '1'),
         title: 'You lost',
-        ...caption('Red ran out of time.', 'destructive', '-9'),
+        ...caption('Red ran out of time.', -9),
       },
     })(args),
 };

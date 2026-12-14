@@ -1,32 +1,25 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { searchResultPhase } from '@libs/search-shared-ts/search-result-phase';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { SearchIcon, WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
 import {
-  SearchArt,
-  TimeControlArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
-import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Loading, Match, Show, Switch } from 'solid-js';
+import { Match, Show, Loading as Suspense, Switch } from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';
-
-const FIELD_ICON_SIZE = 'md';
 
 const SearchResultsList = deferredComponent(
   () => import('./search-results-list'),
@@ -93,20 +86,21 @@ function SearchRateLimited(props: {
     <Show
       when={props.hasResults}
       fallback={
-        <EmptyState
-          icon={TimeControlArt}
+        <Empty
+          scope="page"
+          subject="time-control"
           title={<Trans>Too many searches</Trans>}
           body={<Trans>Wait a minute. This search will try again.</Trans>}
           dataSet={{ testid: 'search-rate-limited' }}
         />
       }
     >
-      <Notice tone="info" dataSet={{ testid: 'search-rate-limited' }}>
+      <Alert severity="info" dataSet={{ testid: 'search-rate-limited' }}>
         <Trans>
           Too many searches. Please wait a minute; this search will retry
           automatically.
         </Trans>
-      </Notice>
+      </Alert>
     </Show>
   );
 }
@@ -115,8 +109,9 @@ function SearchNeedsConnection(props: {
   readonly failed: boolean;
 }): JSX.Element {
   return (
-    <EmptyState
-      icon={SearchArt}
+    <Empty
+      scope="page"
+      subject="search"
       title={<Trans>Search needs a connection</Trans>}
       body={
         <Show
@@ -137,21 +132,21 @@ function SearchResultsBody(props: SearchResultsProps): JSX.Element {
   return (
     <>
       <Show when={props.search.needsConnection}>
-        <Notice
-          tone="info"
-          icon={WifiOffIcon}
+        <Alert
+          severity="info"
+          cause="offline"
           dataSet={{ testid: Handles.searchOfflineResults }}
         >
           <Trans>Showing saved results. Connect to search everyone.</Trans>
-        </Notice>
+        </Alert>
       </Show>
-      <Loading fallback={<LoadingState />}>
+      <Suspense fallback={<Loading scope="page" />}>
         <SearchResultsList
           results={props.search.results}
           query={props.query.trim()}
           renderUserRow={props.renderUserRow}
         />
-      </Loading>
+      </Suspense>
     </>
   );
 }
@@ -170,14 +165,16 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
         <SearchNeedsConnection failed={props.search.failed} />
       </Match>
       <Match when={phase() === 'searching'}>
-        <LoadingState
+        <Loading
+          scope="page"
           caption={t`Searching…`}
           dataSet={{ testid: Handles.searchLoading }}
         />
       </Match>
       <Match when={phase() === 'empty'}>
-        <EmptyState
-          icon={SearchArt}
+        <Empty
+          scope="page"
+          subject="search"
           title={<Trans>No people found</Trans>}
           body={<Trans>Check the spelling or try a different username.</Trans>}
           dataSet={{ testid: Handles.searchEmpty }}
@@ -213,22 +210,22 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
 
 function SearchHowTo(): JSX.Element {
   return (
-    <Surface kind="panel" padding="lg" gap="sm">
-      <H2 size="label">
+    <Section purpose="introduction">
+      <Heading purpose="stage">
         <Trans>How to find people</Trans>
-      </H2>
-      <P variant="caption">
+      </Heading>
+      <Narrative purpose="annotation">
         <Trans>
           Every username is unique. Ask a friend for theirs and type the start
           of it.
         </Trans>
-      </P>
-      <P variant="caption">
+      </Narrative>
+      <Narrative purpose="annotation">
         <Trans>
           Add them as a friend, then invite them to a space to play together.
         </Trans>
-      </P>
-    </Surface>
+      </Narrative>
+    </Section>
   );
 }
 
@@ -236,10 +233,10 @@ function SearchAside(props: {
   readonly extra: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <StackVertical gap="xl">
+    <Section purpose="directory">
       <SearchHowTo />
       {props.extra}
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -250,19 +247,19 @@ function SearchIdle(
   >
 ): JSX.Element {
   return (
-    <ScreenBodyScrollView fill gap="xl" paddingBottom="xl">
+    <Records purpose="search">
       <Show
         when={props.recentQueries.length > 0}
         fallback={
-          <StackVertical grow justify="center" gap="xl">
-            <EmptyState
-              variant="compact"
-              icon={SearchArt}
+          <Section purpose="suggestions">
+            <Empty
+              scope="section"
+              subject="search"
               title={<Trans>Find your friends</Trans>}
               body={<Trans>Type a username to add someone and play.</Trans>}
             />
             {props.suggestions}
-          </StackVertical>
+          </Section>
         }
       >
         <SearchRecentQueries
@@ -272,7 +269,7 @@ function SearchIdle(
         />
         {props.suggestions}
       </Show>
-    </ScreenBodyScrollView>
+    </Records>
   );
 }
 
@@ -289,33 +286,28 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
-  const mode = useLayoutMode();
-  const active = useScreenActive();
+
   const aside = <SearchAside extra={props.aside} />;
   return (
-    <CollectionScreen
-      screenId="search"
-      breadcrumbs={[{ name: t`Find people` }]}
-      aside={aside}
-      controls={
+    <Directory
+      route="search"
+      trail={[{ name: t`Find people` }]}
+      context={aside}
+      tools={
         <>
-          <TextInput
+          <Field
+            meaning="search"
             name="people-search"
             value={props.query}
-            onChangeText={(query) => props.onQueryChange(query)}
+            onEdit={(query) => props.onQueryChange(query)}
             placeholder={t`Search people by username`}
-            aria-label={t`Search people`}
-            startAdornment={
-              <SearchIcon size={FIELD_ICON_SIZE} tone="secondary" />
-            }
-            autocapitalize="none"
-            autocorrect="off"
-            autofocus={active()}
+            accessibleName={t`Search people`}
+            initial
             dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
           />
-          <Show when={mode() === 'compact'}>{props.requests}</Show>
         </>
       }
+      pendingRequests={props.requests}
     >
       <Show when={showRecent()}>
         <SearchIdle
@@ -326,7 +318,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
         />
       </Show>
       <Show when={!showRecent() ? props.denial : undefined}>
-        {(denial) => <DenialSurfaceView denial={denial()} />}
+        {(denial) => <Restriction denial={denial()} />}
       </Show>
       <Show when={!showRecent() && props.denial === undefined}>
         <SearchResults
@@ -335,6 +327,6 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           renderUserRow={props.renderUserRow}
         />
       </Show>
-    </CollectionScreen>
+    </Directory>
   );
 }

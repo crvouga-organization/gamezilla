@@ -2,10 +2,10 @@ import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-actio
 import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { CheckIcon, UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show } from 'solid-js';
 import {
@@ -13,8 +13,6 @@ import {
   SingleActionPill,
 } from './friend-action-pill-buttons';
 import { useFriendRequestErrorText } from './friend-request-error-label';
-
-const STATUS_ICON_SIZE = 'sm';
 
 type WrapMutation = (fn: () => Promise<void>) => () => Promise<void>;
 
@@ -26,18 +24,17 @@ function RelationshipStatus(props: {
   readonly testId?: string | undefined;
 }): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="xs" testId={props.testId}>
+    <Section purpose="attribute" testId={props.testId}>
       <Show when={props.intent === 'success'}>
-        <CheckIcon size={STATUS_ICON_SIZE} tone="success" />
+        <Signal event="accepted" />
       </Show>
-      <Text
-        variant="label"
-        tone={props.intent === 'success' ? 'success' : 'secondary'}
-        lines={1}
+      <Phrase
+        purpose="outcome"
+        meaning={props.intent === 'success' ? 'success' : 'inactive'}
       >
         {props.label}
-      </Text>
-    </StackHorizontal>
+      </Phrase>
+    </Section>
   );
 }
 
@@ -61,9 +58,11 @@ function renderBlockedByMe(
       idle={<Trans>Unblock</Trans>}
       loading={t`Unblocking…`}
       error={t`Couldn't unblock`}
-      {...(username !== undefined && username.length > 0
-        ? { testID: Handles.friendUnblock(username) }
-        : {})}
+      testID={
+        username !== undefined && username.length > 0
+          ? Handles.friendUnblock(username)
+          : undefined
+      }
     />
   );
 }
@@ -79,12 +78,16 @@ function renderPendingIncoming(
       compact={compact}
       onAccept={wrap(mutations.confirmRequest)}
       onDecline={wrap(mutations.deleteRequest)}
-      {...(username !== undefined && username.length > 0
-        ? {
-            acceptTestID: Handles.friendConfirm(username),
-            declineTestID: Handles.friendDecline(username),
-          }
-        : {})}
+      acceptTestID={
+        username !== undefined && username.length > 0
+          ? Handles.friendConfirm(username)
+          : undefined
+      }
+      declineTestID={
+        username !== undefined && username.length > 0
+          ? Handles.friendDecline(username)
+          : undefined
+      }
     />
   );
 }
@@ -96,7 +99,7 @@ function renderPendingIncoming(
  * it over "Cancel request".
  */
 export function FriendRequestSentTag(): JSX.Element {
-  return <Badge label={<Trans>Request sent</Trans>} intent="info" />;
+  return <Status label={<Trans>Request sent</Trans>} meaning="info" />;
 }
 
 /**
@@ -105,7 +108,7 @@ export function FriendRequestSentTag(): JSX.Element {
  * it answers. Short, so it fits beside both pills on a phone.
  */
 export function FriendRequestReceivedTag(): JSX.Element {
-  return <Badge label={<Trans>Asked you</Trans>} intent="info" />;
+  return <Status label={<Trans>Asked you</Trans>} meaning="info" />;
 }
 
 function renderPendingOutgoing(
@@ -123,17 +126,17 @@ function renderPendingOutgoing(
       idle={<Trans>Cancel request</Trans>}
       loading={t`Cancelling…`}
       error={t`Couldn't cancel`}
-      variant="outline"
-      {...(named ? { testID: Handles.friendCancel(username) } : {})}
+      alternative
+      testID={named ? Handles.friendCancel(username) : undefined}
     />
   );
   return compact ? (
     cancel
   ) : (
-    <StackVertical align="start" gap="sm" self="stretch">
+    <Section purpose="request">
       <FriendRequestSentTag />
-      <StackVertical self="stretch">{cancel}</StackVertical>
-    </StackVertical>
+      <Section purpose="operation">{cancel}</Section>
+    </Section>
   );
 }
 
@@ -161,20 +164,22 @@ function renderNone(
   const { t } = useLingui();
   const sendFailureText = useFriendRequestErrorText();
   return (
-    <StackVertical gap="xs">
+    <Section purpose="command">
       <SingleActionPill
         compact={compact}
-        icon={UserPlusIcon}
+        task="invite"
         operation={wrap(mutations.addFriend)}
         idle={<Trans>Add friend</Trans>}
         loading={t`Sending…`}
         error={sendFailureText(addFailureCode() ?? '')}
-        successCue="friend-request-sent"
-        {...(username !== undefined && username.length > 0
-          ? { testID: Handles.friendAdd(username) }
-          : {})}
+        outcome="friend-request-sent"
+        testID={
+          username !== undefined && username.length > 0
+            ? Handles.friendAdd(username)
+            : undefined
+        }
       />
-    </StackVertical>
+    </Section>
   );
 }
 

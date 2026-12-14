@@ -9,7 +9,8 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -20,7 +21,7 @@ function mountBoard(mode: 'classic' | 'hill') {
   const actions: string[] = [];
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {createQuoridorBoard({
           get position() {
             return encodeQuoridor(game());
@@ -38,7 +39,7 @@ function mountBoard(mode: 'classic' | 'hill') {
           testId: 'lifecycle',
           onAction: (action) => actions.push(action),
         }).Board()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(view.getByTestId('lifecycle-coordinates'));

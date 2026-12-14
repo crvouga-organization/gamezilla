@@ -20,7 +20,15 @@ const meta = {
   title: 'Screens/Space/Boards/Sokoban/Puzzle',
   component: SokobanPlayer,
   tags: ['autodocs'],
-  render: (args) => <SokobanHistory {...args} onOpenLibrary={openLibrary} />,
+  render: (args) => (
+    <SokobanHistory
+      definition={args.definition}
+      state={args.state}
+      disabled={args.disabled}
+      onAction={args.onAction}
+      onOpenLibrary={openLibrary}
+    />
+  ),
   parameters: {
     appRouter: true,
     test: { restoreMocks: false },

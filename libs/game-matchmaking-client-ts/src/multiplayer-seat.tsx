@@ -7,21 +7,20 @@ import {
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { frameSwatch } from '@libs/game-session-client-ts/game-frame-look';
 import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { t } from '@lingui/core/macro';
-import {
-  GAME_PLAYER_CHIP_AVATAR_SIZE,
-  GamePlayerChip,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
+import { Player } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { SwapText, Text } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Status,
+  Supplement,
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { MultiplayerClock } from './multiplayer-clocks';
@@ -38,21 +37,19 @@ function SeatRatingDiff(props: {
   readonly side: MultiplayerSide;
 }): JSX.Element {
   const delta = () => props.diff ?? 0;
-  const tone = () =>
-    delta() > 0 ? 'success' : delta() < 0 ? 'destructive' : 'secondary';
+
   const formatted = () =>
     delta() > 0 ? `+${String(delta())}` : String(delta());
   return (
     <Show when={props.diff !== null && props.diff !== undefined}>
       {' '}
-      <Text
-        variant="inherit"
-        tone={tone()}
-        numeral
+      <Phrase
+        purpose="reference"
+        movement={{ delta: delta() }}
         testId={`multiplayer-seat-${props.side}-rating-diff`}
       >
         {formatted()}
-      </Text>
+      </Phrase>
     </Show>
   );
 }
@@ -71,7 +68,7 @@ function SeatName(props: {
       ? null
       : props.game[`${props.side}_rating_diff`];
   return (
-    <Text variant="inherit">
+    <Phrase purpose="citation">
       <Show
         when={!props.own && !props.multiple}
         fallback={
@@ -81,28 +78,25 @@ function SeatName(props: {
               {(value) => (
                 <>
                   {' '}
-                  <Text
-                    variant="inherit"
-                    tone="secondary"
-                    numeral
+                  <Phrase
+                    purpose="reference"
+                    meaning="inactive"
                     testId={`multiplayer-seat-${props.side}-rating`}
                   >
                     ({value()})
-                  </Text>
+                  </Phrase>
                 </>
               )}
             </Show>
           </>
         }
       >
-        <Text variant="inherit" testId="multiplayer-opponent">
-          <SwapText>
-            {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
-          </SwapText>
-        </Text>
+        <Phrase purpose="citation" testId="multiplayer-opponent" liveValue>
+          {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
+        </Phrase>
       </Show>
       <SeatRatingDiff diff={diff()} side={props.side} />
-    </Text>
+    </Phrase>
   );
 }
 
@@ -112,18 +106,17 @@ function OwnMark(props: {
 }): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   return (
-    <Badge
-      intent="brand"
-      size="sm"
-      tone="solid"
+    <Status
+      subject="identity"
+      meaning="current"
       label={
-        <Text variant="inherit" testId="multiplayer-colour">
+        <Phrase purpose="citation" testId="multiplayer-colour">
           <Trans>You</Trans>
-          <VisuallyHidden>
+          <Supplement purpose="description">
             {' '}
             <Trans>play {gameSideLabel(props.position, props.side)}</Trans>
-          </VisuallyHidden>
-        </Text>
+          </Supplement>
+        </Phrase>
       }
     />
   );
@@ -144,39 +137,41 @@ export function SetupReadiness(props: {
   readonly ready: boolean;
 }): JSX.Element {
   return (
-    <Badge
-      size="sm"
+    <Status
       dataSet={{ testid: `multiplayer-setup-readiness-${props.side}` }}
-      intent={props.ready ? 'success' : 'neutral'}
+      meaning={props.ready ? 'success' : 'neutral'}
       label={props.ready ? <Trans>Ready</Trans> : <Trans>Getting ready</Trans>}
     />
   );
 }
 
 function SeatTags(
-  props: SeatProps & { readonly profileId: string }
+  props: { readonly match: SeatProps } & { readonly profileId: string }
 ): JSX.Element {
-  const frame = () => useGamePresentation()(props.game.fen).frame;
+  const frame = () => useGamePresentation()(props.match.game.fen).frame;
   return (
     <>
-      <Show when={awaitingSetups(props.game)}>
+      <Show when={awaitingSetups(props.match.game)}>
         <SetupReadiness
-          side={props.side}
-          ready={setupReadySides(props.game).includes(props.side)}
+          side={props.match.side}
+          ready={setupReadySides(props.match.game).includes(props.match.side)}
         />
       </Show>
-      <Show when={!props.own}>
+      <Show when={!props.match.own}>
         <AccountAutomationLabel profileId={props.profileId} />
       </Show>
       <Show
         when={
-          props.connected === false && props.profileId === props.viewer.myId
+          props.match.connected === false &&
+          props.profileId === props.match.viewer.myId
         }
       >
-        <Badge intent="warning" label={<Trans>Offline</Trans>} />
+        <Status meaning="warning" label={<Trans>Offline</Trans>} />
       </Show>
-      <For each={frame().seats.facts(props.position, props.side, [])}>
-        {(fact) => <Badge intent="neutral" label={fact} />}
+      <For
+        each={frame().seats.facts(props.match.position, props.match.side, [])}
+      >
+        {(fact) => <Status meaning="neutral" label={fact} />}
       </For>
     </>
   );
@@ -219,16 +214,12 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   const profileId = () => multiplayerOwner(props.game, props.side);
   return (
-    <GamePlayerChip
-      active={seatActive(props, profileId())}
-      avatar={
-        <UserProfileAvatar
-          profileId={profileId()}
-          size={GAME_PLAYER_CHIP_AVATAR_SIZE}
-        />
-      }
+    <Player
+      scope="match"
+      deciding={seatActive(props, profileId())}
+      portrait={<UserProfileAvatar profileId={profileId()} purpose="seat" />}
       name={props.own ? '' : props.viewer.opponentName}
-      nameContent={
+      identification={
         <SeatName
           game={props.game}
           side={props.side}
@@ -238,36 +229,34 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
           viewer={props.viewer}
         />
       }
-      nameTag={
+      relationship={
         <Show when={props.own && props.viewer.participant}>
           <OwnMark position={props.position} side={props.side} />
         </Show>
       }
-      swatch={frameSwatch(frame().seats.look(props.side))}
-      swatchLabel={gameSideLabel(props.position, props.side)}
-      stat={
+      identity={{ gameId: presentation(props.game.fen).id, side: props.side }}
+      sideName={gameSideLabel(props.position, props.side)}
+      score={
         awaitingSetups(props.game)
           ? null
           : frame().seats.stat(props.position, props.side)
       }
-      state={seatState(frame(), props.position, props.side)}
-      tags={<SeatTags {...props} profileId={profileId()} />}
-      trailing={
+      participation={seatState(frame(), props.position, props.side)}
+      facts={<SeatTags match={props} profileId={profileId()} />}
+      time={
         <Show
           when={props.game.white_ms !== null && props.game.black_ms !== null}
         >
           <MultiplayerClock
             game={props.game}
             side={props.side}
-            muted={props.connected === false}
+            disconnected={props.connected === false}
           />
         </Show>
       }
-      dataSet={{
-        testid: seatTestId(props),
-        side: props.side,
-        'profile-id': profileId(),
-      }}
+      testId={seatTestId(props)}
+      side={props.side}
+      profileId={profileId()}
     />
   );
 }

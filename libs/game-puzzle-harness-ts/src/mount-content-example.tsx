@@ -13,9 +13,7 @@ import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation
 import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { contentClient, recordContentResult } from './content-actions';
 import { ContentExampleClient } from './content-example-client';
@@ -47,22 +45,18 @@ export async function mountContentExample(
         <IdProvider createId={ports.createId} random={ports.random}>
           <SyncEngineProvider value={engine ?? client.engine}>
             <MutationClientContext value={mutations}>
-              <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+              <InteractionHost scope="simulation">
                 <ModerationProvider rules={shippedModerationRules()}>
-                  <SurfaceStackProvider>
-                    <ToastProvider>
-                      <ContentExampleHost>
-                        <ContentExampleClient
-                          gameId={s.game.id}
-                          title={s.game.title}
-                          content={s.content}
-                          client={s.game.client}
-                        />
-                      </ContentExampleHost>
-                    </ToastProvider>
-                  </SurfaceStackProvider>
+                  <ContentExampleHost>
+                    <ContentExampleClient
+                      gameId={s.game.id}
+                      title={s.game.title}
+                      content={s.content}
+                      client={s.game.client}
+                    />
+                  </ContentExampleHost>
                 </ModerationProvider>
-              </ThemeProvider>
+              </InteractionHost>
             </MutationClientContext>
           </SyncEngineProvider>
         </IdProvider>

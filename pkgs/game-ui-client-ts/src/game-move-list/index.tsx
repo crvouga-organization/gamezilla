@@ -1,18 +1,19 @@
-import { observeElementResize } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createMemo, For, onSettled, Show } from 'solid-js';
-import { type GameSeatLook, GameSeatSwatch } from '../game-seat-swatch/index';
+import { createEffect, createMemo, For, Show } from 'solid-js';
+import { type Participant, Side } from '../game-seat-swatch/index';
+import { type MoveGrade, MoveGradeMark } from '../move-strip';
 import styles from './game-move-list.module.css';
 
 export type GameMoveListEntry = {
   readonly ply: number;
   readonly label: string;
-  readonly swatch?: GameSeatLook | undefined;
-  readonly badge?: (() => JSX.Element) | undefined;
+  readonly participant?: Participant | undefined;
+  readonly grade?: MoveGrade | undefined;
   readonly accessibleName: string;
   readonly testId?: string | undefined;
 };
@@ -27,6 +28,7 @@ export type GameMoveListProps = {
   perTurn: number;
   /** The ply shown on the board; its move is marked. */
   current: number;
+  locked?: boolean | undefined;
   onSelect: (ply: number) => void;
   /**
    * `turn`: only the turn holding the shown move, whole and centred (inside
@@ -108,6 +110,7 @@ function turnsOf(
 }
 
 function MoveButton(props: {
+  readonly locked?: boolean | undefined;
   readonly move: GameMoveListEntry;
   readonly layout: GameMoveListProps['layout'];
   readonly perTurn: number;
@@ -119,11 +122,12 @@ function MoveButton(props: {
     ((props.move.ply - 1) % Math.max(1, props.perTurn)) + 2;
   return (
     <span class={styles['move']} style={{ '--move-column': String(column()) }}>
-      <Show when={props.move.swatch}>
-        {(look) => <GameSeatSwatch look={look()} />}
+      <Show when={props.move.participant}>
+        {(look) => <Side player={look()} />}
       </Show>
       <SdkButton
         type="button"
+        disabled={props.locked === true}
         class={`${styles['moveButton']} text textLabel`}
         data-current={String(props.current)}
         aria-current={props.current ? 'step' : undefined}
@@ -136,7 +140,9 @@ function MoveButton(props: {
         }}
       >
         {props.move.label}
-        <Show when={props.move.badge}>{(badge) => badge()()}</Show>
+        <Show when={props.move.grade}>
+          {(grade) => <MoveGradeMark grade={grade()} size="sm" />}
+        </Show>
       </SdkButton>
     </span>
   );
@@ -265,7 +271,7 @@ function keyEdge(root: HTMLElement, left: number): number {
  *   aria-label="Moves played"
  *   perTurn={2}
  *   current={3}
- *   moves={[{ ply: 1, label: 'e4', swatch: { mark: '○' }, accessibleName: 'Move 1, White: e4' }]}
+ *   moves={[{ ply: 1, label: 'e4', participant: {gameId:'chess',side:'white'}, accessibleName: 'Move 1, White: e4' }]}
  *   onSelect={seek}
  * />
  * ```
@@ -352,6 +358,7 @@ function TurnItem(props: GameMoveListProps & { turn: Turn }): JSX.Element {
       <For keyed={false} each={props.turn.moves}>
         {(move) => (
           <MoveButton
+            locked={props.locked}
             move={move()}
             layout={props.layout}
             perTurn={props.perTurn}
@@ -375,13 +382,17 @@ function TurnItem(props: GameMoveListProps & { turn: Turn }): JSX.Element {
   );
 }
 
-function TurnList(props: GameMoveListProps): JSX.Element {
-  const turns = createMemo(() => {
+function createTurns(props: GameMoveListProps) {
+  return createMemo(() => {
     const all = turnsOf(props.moves, props.perTurn);
     if (props.layout === 'table') return all;
     const shown = turnOf(props.current, props.perTurn);
     return all.filter((turn) => turn.number === shown);
   });
+}
+
+function TurnList(props: GameMoveListProps): JSX.Element {
+  const turns = createTurns(props);
   let root: HTMLDivElement | undefined;
   const keepMarkedInView = (layout: GameMoveListProps['layout']): void => {
     if (layout !== 'table' || root === undefined) return;
@@ -395,15 +406,22 @@ function TurnList(props: GameMoveListProps): JSX.Element {
     () => [props.layout, props.current, turns()] as const,
     ([layout]) => keepMarkedInView(layout)
   );
-  onSettled(() =>
-    root === undefined
-      ? undefined
-      : observeElementResize(root, () => keepMarkedInView(props.layout))
+  const turnsStop = createScrollStop(
+    undefined,
+    () => props.locked === true && props.layout === 'table'
   );
+  const stop = createScrollStop(() => keepMarkedInView(props.layout));
+  const bind = (element: HTMLDivElement) => {
+    root = element;
+    stop.ref(element);
+  };
   const columns = (): number => Math.max(1, props.perTurn);
   return (
     <div
-      ref={root}
+      ref={bind}
+      tabindex={stop.tabIndex()}
+      role={stop.tabIndex() === 0 ? 'region' : undefined}
+      aria-label={stop.tabIndex() === 0 ? props['aria-label'] : undefined}
       class={styles['list']}
       onScroll={() => {
         if (props.layout !== 'table' || root === undefined) return;
@@ -419,7 +437,12 @@ function TurnList(props: GameMoveListProps): JSX.Element {
     >
       {props.leading}
       <TableHeading {...props} />
-      <ol class={styles['turns']} aria-label={props['aria-label']}>
+      <ol
+        ref={turnsStop.ref}
+        tabindex={props.locked ? turnsStop.tabIndex() : undefined}
+        class={styles['turns']}
+        aria-label={props['aria-label']}
+      >
         <For keyed={false} each={turns()}>
           {(turn) => <TurnItem {...props} turn={turn()} />}
         </For>

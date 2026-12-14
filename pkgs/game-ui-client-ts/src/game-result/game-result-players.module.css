@@ -37,3 +37,9 @@
   color: var(--ui-color-text);
   white-space: nowrap;
 }
+
+.rating {
+  display: flex;
+  justify-content: center;
+  min-block-size: var(--ui-space-lg);
+}

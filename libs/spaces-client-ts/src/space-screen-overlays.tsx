@@ -3,8 +3,9 @@ import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presen
 import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
 import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
 import { useClock } from '@pkgs/clock-client-ts/solid';
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
@@ -88,7 +89,6 @@ export function SpaceScreenOverlays(props: {
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
   const page = () => shownPage(props.overlays.page(), props.canManage);
-  const removed = createHeldValue(props.overlays.removing);
   const editing = () =>
     page()?.area === 'settings' && canRename() && renaming();
   return (
@@ -118,16 +118,16 @@ export function SpaceScreenOverlays(props: {
         visible={editing()}
         onClose={() => setRenaming(false)}
       />
-      <Show when={removed()} keyed>
-        {(person) => (
+      <DecisionSubject subject={props.overlays.removing()}>
+        {(person, pending) => (
           <RemoveSpacePersonModal
             spaceId={props.spaceId}
             person={person}
-            visible={props.overlays.removing() !== null}
+            visible={pending()}
             onClose={() => props.overlays.setRemoving(null)}
           />
         )}
-      </Show>
+      </DecisionSubject>
     </>
   );
 }

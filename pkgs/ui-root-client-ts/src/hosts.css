@@ -283,6 +283,11 @@
     color: var(--ui-color-tint-hover);
   }
 
+  .textDisplayXl.textNumeral {
+    min-inline-size: 2ch;
+    text-align: center;
+  }
+
   .textNumeral {
     font-family: var(--ui-font-sans);
     font-weight: var(--ui-font-weight-semibold);

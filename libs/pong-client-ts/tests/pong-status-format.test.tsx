@@ -4,7 +4,8 @@ import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import { initialPongState } from '@libs/pong-shared-ts/pong-state';
 import { i18n } from '@lingui/core';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderOnDevice } from './render';
@@ -17,7 +18,7 @@ test('the court status is formatted once per change of its words, not once per f
   const start = initialPongState(config, () => 0);
   const [position, setPosition] = createSignal(pongPositionCodec.encode(start));
   const view = renderOnDevice(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <PongBoard
         position={position()}
         orientation="white"
@@ -40,7 +41,7 @@ test('the court status is formatted once per change of its words, not once per f
           onRelease: () => {},
         }}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const format = spyOn(i18n, '_');
   const serves = () =>

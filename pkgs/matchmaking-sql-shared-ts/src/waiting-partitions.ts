@@ -12,6 +12,8 @@ export async function waitingPartitions(
     SELECT DISTINCT w.partition_signature
       FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
      WHERE w.group_size IN (${join(sizes)}) AND w.deleted_at IS NULL
-       AND o.available = ${true} AND o.current_id = w.id`);
+       AND o.available = ${true} AND o.current_id = w.id
+     GROUP BY w.partition_signature, w.group_size
+    HAVING COUNT(*) >= w.group_size`);
   return new Set(rows.map((row) => row.partition_signature));
 }

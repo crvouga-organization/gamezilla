@@ -1,16 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { DesignSystemCommands } from '@pkgs/design-system-client-ts/design-system-commands';
+import { DeviceTasks } from '@pkgs/design-system-client-ts/design-system-commands';
 import { bugReportCommand } from '@pkgs/feedback-client-ts/request-bug-report';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
-  GaugeIcon,
-  WifiIcon,
-  WifiOffIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
-import type { Command } from '@pkgs/ui-root-client-ts/types';
+  type SearchableTask,
+  TaskSearch,
+  useAvailableTasks,
+} from '@pkgs/ui-shell-client-ts/tasks';
 import type { JSX } from '@solidjs/web';
 import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
 
@@ -43,9 +40,9 @@ const NAV_TARGETS: readonly {
 function NavigationCommands(): JSX.Element {
   const { t } = useLingui();
   const router = useRouter();
-  useRegisterCommands(() =>
+  useAvailableTasks(() =>
     NAV_TARGETS.map(
-      (node): Command => ({
+      (node): SearchableTask => ({
         id: `nav:${node.href}`,
         title: t`Go to ${node.title}`,
         category: t`Navigation`,
@@ -61,12 +58,12 @@ function NavigationCommands(): JSX.Element {
 function PerformanceCommands(): JSX.Element {
   const { t } = useLingui();
   const { enabled, setEnabled } = usePerfHudPreference();
-  useRegisterCommands(() => [
+  useAvailableTasks(() => [
     {
       id: 'perf-hud-show',
       title: t`Show performance monitor`,
       category: t`Developer`,
-      icon: GaugeIcon,
+      operation: 'performance',
       keywords: [t`fps`, t`inp`, t`jank`, t`hud`, t`perf`],
       visible: !enabled(),
       run: () => setEnabled(true),
@@ -75,7 +72,7 @@ function PerformanceCommands(): JSX.Element {
       id: 'perf-hud-hide',
       title: t`Hide performance monitor`,
       category: t`Developer`,
-      icon: GaugeIcon,
+      operation: 'performance',
       keywords: [t`fps`, t`inp`, t`jank`, t`hud`, t`perf`],
       visible: enabled(),
       run: () => setEnabled(false),
@@ -86,7 +83,7 @@ function PerformanceCommands(): JSX.Element {
 
 function BugReportCommands(): JSX.Element {
   const { t } = useLingui();
-  useRegisterCommands(() => [
+  useAvailableTasks(() => [
     bugReportCommand({ title: t`Send feedback`, category: t`Help` }),
   ]);
   return null;
@@ -95,12 +92,12 @@ function BugReportCommands(): JSX.Element {
 function NetworkCommands(): JSX.Element {
   const { t } = useLingui();
   const { offline, setOffline } = useOfflinePreference();
-  useRegisterCommands(() => [
+  useAvailableTasks(() => [
     {
       id: 'network-work-offline',
       title: t`Work offline`,
       category: t`Connectivity`,
-      icon: WifiOffIcon,
+      operation: 'disconnect',
       keywords: [t`offline`, t`disconnect`, t`network`],
       visible: !offline(),
       run: () => setOffline(true),
@@ -109,7 +106,7 @@ function NetworkCommands(): JSX.Element {
       id: 'network-work-online',
       title: t`Work online`,
       category: t`Connectivity`,
-      icon: WifiIcon,
+      operation: 'connect',
       keywords: [t`online`, t`connect`, t`network`],
       visible: offline(),
       run: () => setOffline(false),
@@ -122,7 +119,7 @@ export function AppCommands(): JSX.Element {
   return (
     <>
       <NavigationCommands />
-      <DesignSystemCommands />
+      <DeviceTasks />
       <PerformanceCommands />
       <NetworkCommands />
       <BugReportCommands />
@@ -134,9 +131,10 @@ export function AppCommandPalette(): JSX.Element {
   return (
     <>
       <AppCommands />
-      <CommandPalette
-        dataSet={{ testid: Handles.commandPalette }}
-        inputDataSet={{ testid: Handles.commandPaletteInput }}
+      <TaskSearch
+        subject="application"
+        testId={Handles.commandPalette}
+        queryId={Handles.commandPaletteInput}
       />
     </>
   );

@@ -160,7 +160,7 @@ test('startup shell modules defer non-opening modals, banners and command palett
         /from ['"]\.\.\/pending-navigation-provider\/index['"]/,
     },
     {
-      file: 'libs/app-root-client-ts/src/app-ui-portals.tsx',
+      file: 'pkgs/design-system-client-ts/src/application-host.tsx',
       forbiddenStaticImport:
         /from ['"]@pkgs\/ui-root-client-ts\/pending-navigation-provider['"]/,
     },

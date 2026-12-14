@@ -1,6 +1,6 @@
 import { LINKED_PUZZLE_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
 import { useGameScreen } from '@libs/spaces-client-ts/use-game-screen';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, untrack } from 'solid-js';
 import type { GamePuzzlesClient } from './puzzle-client';

@@ -15,7 +15,9 @@ import type {
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { shownText } from '@libs/harness-ts/observations';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { backToGameSessions, gameOf, hostOf, view } from './game-world';
 
@@ -102,6 +104,24 @@ export async function race(
       } satisfies GameSessionChoice,
     })),
   });
+}
+
+export async function expectConnectionNeeded(
+  w: HarnessWorld,
+  actor: string
+): Promise<void> {
+  const game = await view(w, actor);
+  if (game.error !== '') {
+    expect(game.error).toBe('connection needed');
+    return;
+  }
+  expect(game.connected).toBe(false);
+  expect(game.waiting).toBe(false);
+  expect(game.gates['move']).toBe(false);
+  expect(await w.s.read(deviceControlStatus, actor)).toBe('offline');
+  expect(await w.s.read(shownText, actor, ['space-device-notice'])).toContain(
+    'Play paused until you reconnect'
+  );
 }
 
 export async function toldOf(

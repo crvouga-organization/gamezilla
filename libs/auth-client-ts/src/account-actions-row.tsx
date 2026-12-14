@@ -1,12 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { LogOutIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ProfileArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import type { JSX } from '@solidjs/web';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
-const ROW_ICON_SIZE = 'md';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
 
 /** A guest's way into an account: what signing in keeps, then Sign in. */
 export function AccountSignInAction(props: {
@@ -14,9 +11,9 @@ export function AccountSignInAction(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <EmptyState
-      variant="compact"
-      icon={ProfileArt}
+    <Empty
+      scope="section"
+      subject="profile"
       title={<Trans>Sign in to your account</Trans>}
       body={
         <Trans>
@@ -42,12 +39,12 @@ export function SignOutRow(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuRow
+    <Entry
+      behavior="perform"
       title={t`Sign out`}
-      caption={t`This device only`}
-      leading={<LogOutIcon size={ROW_ICON_SIZE} />}
-      onClick={() => props.onOpen()}
-      hideChevron
+      description={t`This device only`}
+      topic="signOut"
+      run={() => props.onOpen()}
       dataSet={{ testid: Handles.accountSignOut }}
     />
   );

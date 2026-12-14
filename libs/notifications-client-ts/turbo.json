@@ -23,8 +23,8 @@
         "@pkgs/sync-engine-results-shared-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/sync-engine-snapshots-client-ts#src",
-        "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

@@ -24,6 +24,7 @@ function drawOfferProbe(answer: 'accepted' | 'refused', settled: number) {
     privateSetup: null,
     ownHand: null,
     ownCommitment: null,
+    cancelledId: null,
     away: {},
     error: answer === 'refused' && settled > 0 ? 'offer refused' : '',
     connected: true,

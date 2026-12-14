@@ -1,10 +1,10 @@
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
+import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 export type MultiplayerMoveShown = {
   readonly ply: number;
   readonly san: string;
   readonly numbering: string;
   readonly name: string;
-  readonly swatch?: GameSeatLook | undefined;
+  readonly participant?: Participant | undefined;
 };
 
 export type MultiplayerMovesShown = {

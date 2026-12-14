@@ -1,13 +1,11 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  DoorOpenIcon,
-  LockIcon,
-  LogOutIcon,
-  SmartphoneIcon,
-  UserIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+  Collection,
+  EntryOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import {
@@ -15,13 +13,17 @@ import {
   FrameChoiceRow,
   type FrameChoices,
 } from './game-frame-choice';
-import type { FrameSeatChoices, FrameSetupSeat } from './game-frame-view-types';
+import type {
+  FrameSeatChoices,
+  FrameSetup,
+  FrameSetupSeat,
+} from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
 
 type Props = FramePlaceProps;
 
-type SeatProps = Props & {
+type SeatProps = Pick<Props, 'onChoose' | 'people'> & {
   readonly seat: FrameSetupSeat;
   readonly choices: FrameChoices;
 };
@@ -49,13 +51,13 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
         invitation()?.canRevoke === true
       }
     >
-      <MenuSection>
+      <Collection scope="topic">
         <Show when={props.seat.canSit}>
           <FrameChoiceRow
             choices={props.choices}
             id={`game-session-${side()}-claim`}
-            leading={<UserIcon size="md" />}
-            iconTone="brand"
+            leading={<EntryOperation operation="claimSeat" />}
+            subject="account"
             title={<Trans>Sit here</Trans>}
             operation={seatChoice(props, 'claim')}
           />
@@ -65,7 +67,7 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
             choices={props.choices}
             id={`game-session-${side()}-revoke`}
             title={<Trans>Revoke the invitation</Trans>}
-            tone="destructive"
+            consequence="destructive"
             operation={seatChoice(props, 'revoke')}
           />
         </Show>
@@ -73,41 +75,44 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
           <FrameChoiceRow
             choices={props.choices}
             id={`game-session-${side()}-release`}
-            leading={<LogOutIcon size="md" />}
+            leading={<EntryOperation operation="leaveSeat" />}
             title={<Trans>Leave seat</Trans>}
             operation={seatChoice(props, 'release')}
           />
         </Show>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
 
-function InviteeRows(
-  props: SeatProps & { readonly offered: FrameSeatChoices }
-): JSX.Element {
-  const side = () => props.seat.side;
+function InviteeRows(props: {
+  readonly session: Pick<
+    SeatProps & { readonly offered: FrameSeatChoices },
+    'seat' | 'offered' | 'choices' | 'people' | 'onChoose'
+  >;
+}): JSX.Element {
+  const side = () => props.session.seat.side;
   return (
-    <For each={props.offered.invitees ?? []}>
+    <For each={props.session.offered.invitees ?? []}>
       {(invitee) => (
         <PlayFriendPersonRow
-          choices={props.choices}
+          choices={props.session.choices}
           id={
             invitee.disabled
               ? `game-session-${side()}-seated`
               : `game-session-${side()}-invitable`
           }
           invitee={invitee}
-          people={props.people}
+          people={props.session.people}
           caption={
             invitee.disabled ? (
               <Trans>Already seated</Trans>
             ) : (
-              <Trans>Invite to play {props.seat.sideLabel}</Trans>
+              <Trans>Invite to play {props.session.seat.sideLabel}</Trans>
             )
           }
           operation={() =>
-            props.onChoose({
+            props.session.onChoose({
               operation: 'invite',
               side: side(),
               person: invitee.person,
@@ -125,12 +130,15 @@ function HolderRows(
   const side = () => props.seat.side;
   const kind = () => props.seat.holder.kind;
   return (
-    <MenuSection title={<Trans>Who plays {props.seat.sideLabel}</Trans>}>
+    <Collection
+      scope="topic"
+      title={<Trans>Who plays {props.seat.sideLabel}</Trans>}
+    >
       <FrameChoiceRow
         choices={props.choices}
         id={`game-session-${side()}-take`}
-        leading={<UserIcon size="md" />}
-        iconTone="brand"
+        leading={<EntryOperation operation="claimSeat" />}
+        subject="account"
         title={<Trans>Me</Trans>}
         selected={props.seat.own && kind() === 'person'}
         operation={seatChoice(props, 'take')}
@@ -139,19 +147,19 @@ function HolderRows(
         <FrameChoiceRow
           choices={props.choices}
           id={`game-session-${side()}-local`}
-          leading={<SmartphoneIcon size="md" />}
-          iconTone="info"
+          leading={<EntryOperation operation="localPlayer" />}
+          subject="help"
           title={<Trans>A player on this device</Trans>}
           selected={kind() === 'local'}
           operation={seatChoice(props, 'local')}
         />
       </Show>
-      <InviteeRows {...props} />
+      <InviteeRows session={props} />
       <FrameChoiceRow
         choices={props.choices}
         id={`game-session-${side()}-open`}
-        leading={<DoorOpenIcon size="md" />}
-        iconTone="warning"
+        leading={<EntryOperation operation="openSeat" />}
+        subject="risk"
         title={<Trans>Open seat</Trans>}
         caption={<Trans>Anyone in this space may sit</Trans>}
         selected={kind() === 'open'}
@@ -160,32 +168,59 @@ function HolderRows(
       <FrameChoiceRow
         choices={props.choices}
         id={`game-session-${side()}-close`}
-        leading={<LockIcon size="md" />}
+        leading={<EntryOperation operation="closeSeat" />}
         title={<Trans>Closed seat</Trans>}
         caption={<Trans>Nobody may sit until you choose</Trans>}
         selected={kind() === 'closed'}
         operation={seatChoice(props, 'close')}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
 /** One seat's choices at a friend's table, inline on Setup. */
 export function FrameSeatSection(
-  props: Props & {
+  props: { readonly session: Props } & {
     readonly seat: FrameSetupSeat;
-    readonly onClose?: () => void;
+    readonly onClose: () => void;
   }
 ): JSX.Element {
   const choices = createFrameChoices(props.onClose);
   return (
     <>
-      <OwnSeatRows {...props} choices={choices} />
+      <OwnSeatRows
+        seat={props.seat}
+        people={props.session.people}
+        onChoose={props.session.onChoose}
+        choices={choices}
+      />
       <Show when={props.seat.choices}>
         {(offered) => (
-          <HolderRows {...props} choices={choices} offered={offered()} />
+          <HolderRows
+            seat={props.seat}
+            people={props.session.people}
+            onChoose={props.session.onChoose}
+            choices={choices}
+            offered={offered()}
+          />
         )}
       </Show>
     </>
+  );
+}
+
+export function ViewerNotice(props: { setup: FrameSetup }): JSX.Element {
+  const text = () =>
+    props.setup.seats.some((seat) => seat.invitation?.mine === true)
+      ? null
+      : props.setup.viewerNotice;
+  return (
+    <Show when={text()}>
+      {(notice) => (
+        <Narrative purpose="explanation" testId="game-session-viewer">
+          {notice()}
+        </Narrative>
+      )}
+    </Show>
   );
 }

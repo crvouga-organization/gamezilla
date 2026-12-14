@@ -61,7 +61,6 @@ const stubGameClient: GameRegistry['clients'][number] = {
   id: 'stub-match',
   title: 'Stub Match',
   bots: false,
-  motif: 'stub',
   presentation: {
     ...presentationFixture(frameFixture()),
     id: 'stub-match',

@@ -1,17 +1,16 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { MonitorIcon, ServerIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import {
+  Action,
+  Command,
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createSignal, For, Show } from 'solid-js';
 import { InspectorRow } from './inspector-row';
 import { createLiveReading } from './live-reading';
-
-const ICON_SIZE = 'sm';
-const GLYPH_SIZE = 'sm';
 
 type NodeRow = {
   readonly id: string;
@@ -26,23 +25,14 @@ function NodeRowView(props: {
   return (
     <InspectorRow
       label={props.row.id}
-      leading={
-        <Show
-          when={props.row.kind === 'client'}
-          fallback={<ServerIcon size={GLYPH_SIZE} />}
-        >
-          <MonitorIcon size={GLYPH_SIZE} />
-        </Show>
-      }
+      leading={<Signal event={props.row.kind} />}
       trailing={
-        <IconButton
+        <Command
+          intent="remove-instance"
           label={`Remove ${props.row.id}`}
-          size={ICON_SIZE}
           disabled={props.busy}
-          onClick={() => props.onRemove(props.row)}
-        >
-          <XIcon size={GLYPH_SIZE} />
-        </IconButton>
+          run={() => props.onRemove(props.row)}
+        />
       }
     />
   );
@@ -73,20 +63,20 @@ function TopologyAddButtons(props: {
   readonly onAddServer: () => void;
 }) {
   return (
-    <StackHorizontal align="center" gap="sm">
-      <Button
-        size="sm"
-        title="Add client"
+    <Section purpose="heading">
+      <Action
+        scope="item"
+        label="Add client"
         disabled={props.busy}
-        onClick={props.onAddClient}
+        run={props.onAddClient}
       />
-      <Button
-        size="sm"
-        title="Add server"
+      <Action
+        scope="item"
+        label="Add server"
         disabled={props.busy}
-        onClick={props.onAddServer}
+        run={props.onAddServer}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -99,14 +89,14 @@ function TopologyNodeList(props: {
     <Show
       when={props.rows.length > 0}
       fallback={
-        <EmptyState
-          variant="compact"
+        <Empty
+          scope="section"
           title="No clients and no servers"
           body="Add a client to use the app, and a server to answer it."
         />
       }
     >
-      <StackVertical>
+      <Section purpose="unit">
         <For each={props.rows}>
           {(row) => (
             <NodeRowView
@@ -116,7 +106,7 @@ function TopologyNodeList(props: {
             />
           )}
         </For>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -126,7 +116,7 @@ export function ProductHarnessTopologySurface(props: {
   readonly open: boolean;
   readonly onClose: () => void;
 }) {
-  const toast = useToast();
+  const report = useOutcome();
   const [busy, setBusy] = createSignal(false);
   const rows = useTopologyRows(() => props.session);
 
@@ -135,7 +125,7 @@ export function ProductHarnessTopologySurface(props: {
     void work()
       .catch((err: unknown) => {
         const reason = err instanceof Error ? err.message : String(err);
-        toast.error(`${failed}: ${reason}`);
+        report({ result: 'failed', message: `${failed}: ${reason}` });
       })
       .finally(() => setBusy(false));
   };
@@ -152,15 +142,15 @@ export function ProductHarnessTopologySurface(props: {
 
   return (
     <>
-      <ResponsiveSurface
+      <Surface
+        purpose="commands"
         visible={props.open}
         onClose={props.onClose}
         title="Instances"
-        label="Harness instances"
-        size="small"
-        stackId="product-harness-topology"
+        name="Harness instances"
+        taskId="product-harness-topology"
       >
-        <StackVertical gap="lg">
+        <Section purpose="chapter">
           <TopologyAddButtons
             busy={busy()}
             onAddClient={() =>
@@ -171,8 +161,8 @@ export function ProductHarnessTopologySurface(props: {
             }
           />
           <TopologyNodeList rows={rows()} busy={busy()} onRemove={remove} />
-        </StackVertical>
-      </ResponsiveSurface>
+        </Section>
+      </Surface>
     </>
   );
 }

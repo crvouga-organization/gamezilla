@@ -1,11 +1,14 @@
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { PuzzleStatusIcon } from './puzzle-status-icons';
 
 function statusLabel(kind: PuzzleStatusKind): JSX.Element | null {
   switch (kind) {
@@ -74,11 +77,13 @@ function shownKind(props: PuzzleStatusHeaderProps): PuzzleStatusKind {
     : props.kind;
 }
 
-function statusTone(props: PuzzleStatusHeaderProps): ColorTone | undefined {
+function attemptMeaning(
+  props: PuzzleStatusHeaderProps
+): 'success' | 'failure' | undefined {
   if (props.solutionShown) return undefined;
   const kind = shownKind(props);
   if (kind === 'solved') return 'success';
-  return kind === 'failed' ? 'destructive' : undefined;
+  return kind === 'failed' ? 'failure' : undefined;
 }
 
 /**
@@ -90,23 +95,14 @@ export function PuzzleStatusHeader(
   props: PuzzleStatusHeaderProps
 ): JSX.Element {
   return (
-    <StackHorizontal
-      align="center"
-      justify="between"
-      wrap
-      gap="sm"
-      self="stretch"
-      paddingBottom="xs"
-      testId="chess-puzzle-status-row"
-    >
-      <StackHorizontal align="center" gap="sm" shrink>
+    <Section purpose="scoreboard" testId="chess-puzzle-status-row">
+      <Section purpose="score">
         <Show when={!props.solutionShown}>
-          <PuzzleStatusIcon kind={shownKind(props)} />
+          <Signal event="attempt" attempt={shownKind(props)} />
         </Show>
-        <P
-          variant="bodyBold"
-          lines={3}
-          tone={statusTone(props)}
+        <Narrative
+          purpose="attempt"
+          meaning={attemptMeaning(props)}
           testId="chess-puzzle-status-label"
         >
           <Show
@@ -126,21 +122,19 @@ export function PuzzleStatusHeader(
             }
           >
             {(side) => (
-              <Text
-                variant="bodyBold"
-                tone={props.correct === true ? 'success' : undefined}
+              <Phrase
+                purpose="instruction"
+                meaning={props.correct === true ? 'success' : undefined}
                 testId="chess-puzzle-your-move"
                 dataSet={{ correct: String(props.correct === true) }}
               >
                 {yourTurnLabel(side(), props.correct === true)}
-              </Text>
+              </Phrase>
             )}
           </Show>
-        </P>
-      </StackHorizontal>
-      <StackHorizontal align="center" gap="sm">
-        {props.trailing}
-      </StackHorizontal>
-    </StackHorizontal>
+        </Narrative>
+      </Section>
+      <Section purpose="heading">{props.trailing}</Section>
+    </Section>
   );
 }

@@ -1,3 +1,7 @@
+import {
+  MoveGradeMark,
+  useMoveGradeLabel,
+} from '@pkgs/game-ui-client-ts/move-strip';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { MoveGrade } from '@pkgs/turn-game-shared-ts/game-coach';
 import {
@@ -8,7 +12,6 @@ import { P } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { MoveGradeMark, useMoveGradeLabel } from '../move-grade/index';
 import styles from './coach-line.module.css';
 
 export type CoachLineMove = {

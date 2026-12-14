@@ -13,8 +13,6 @@ import {
 } from '@pkgs/device-shared-ts/network-state';
 import { readWebNetworkState } from '@pkgs/device-shared-ts/web-network-state';
 import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
-import { DOCUMENT_THEME_ATTRIBUTE } from '@pkgs/ui-root-shared-ts/document-palette';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
 import {
   capacitorNavigation,
@@ -29,41 +27,28 @@ type SystemChromePlugin = {
 
 const SystemChrome = registerPlugin<SystemChromePlugin>('SystemChrome');
 
-function syncSystemBarsWithTheme(): void {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
+function applySystemBars(scheme: 'light' | 'dark', background: string): void {
   const isAndroid = Capacitor.getPlatform() === 'android';
-  const apply = () => {
-    const scheme =
-      root.getAttribute(DOCUMENT_THEME_ATTRIBUTE) === 'light'
-        ? 'light'
-        : 'dark';
-    const style =
-      scheme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark;
-    void SystemBars.setStyle({ style })
-      .then(() =>
-        isAndroid
-          ? SystemChrome.setBackgroundColor({
-              color: COLOR_PALETTES[scheme].background,
-            })
-          : undefined
-      )
-      .catch(() => undefined);
-  };
-  apply();
-  if (typeof MutationObserver !== 'undefined') {
-    new MutationObserver(apply).observe(root, {
-      attributes: true,
-      attributeFilter: [DOCUMENT_THEME_ATTRIBUTE],
-    });
-  }
+  const style =
+    scheme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark;
+  void SystemBars.setStyle({ style })
+    .then(() =>
+      isAndroid
+        ? SystemChrome.setBackgroundColor({
+            color: background,
+          })
+        : undefined
+    )
+    .catch(() => undefined);
 }
 
-async function createCapacitorDevice() {
+async function createCapacitorDevice(
+  start: (send: typeof applySystemBars) => void
+) {
   if (!Capacitor.isNativePlatform()) {
     throw new Error('A native runtime is required');
   }
-  syncSystemBarsWithTheme();
+  start(applySystemBars);
   const status = createControllableLifecycle();
   const network = createInMemoryNetworkStatePort(networkStateNone());
   let receivedNetwork = false;
@@ -116,9 +101,12 @@ async function createCapacitorDevice() {
   };
 }
 
-export async function createCapacitorPlatform(policy: LinkPolicy) {
+export async function createCapacitorPlatform(
+  policy: LinkPolicy,
+  start: (send: typeof applySystemBars) => void
+) {
   const [device, navigation] = await Promise.all([
-    createCapacitorDevice(),
+    createCapacitorDevice(start),
     capacitorNavigation(policy),
   ]);
   const storeBilling = createCapacitorStoreBilling();

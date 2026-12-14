@@ -32,6 +32,7 @@ type AnyServer = RoomServer<RoomState, RoomCommandPayload, RoomEvent, string>;
 
 export type BunRoomHostDeps = {
   readonly modules: readonly AnyModule[];
+  readonly readRemoteRoom?: (topic: string) => Promise<RoomState>;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly createId: CreateId;
@@ -203,7 +204,10 @@ function createEntryFor(
       const source = entries.get(
         entryKey(sourceTopic, sourceTopic.split(':')[0] ?? '')
       );
-      if (source === undefined) throw new Error('source room is unavailable');
+      if (source === undefined) {
+        if (deps.readRemoteRoom) return deps.readRemoteRoom(sourceTopic);
+        throw new Error('source room is unavailable');
+      }
       await source.ready;
       return source.server.readCommittedState();
     });

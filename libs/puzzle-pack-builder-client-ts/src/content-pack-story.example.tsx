@@ -1,7 +1,6 @@
 import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { ContentPackItemRow } from './content-pack-editor-view';
@@ -88,15 +87,15 @@ export function StoryPackOrder(props: {
 
 export function StoryPackCreate(props: { disabled?: boolean }): JSX.Element {
   return (
-    <StackVertical>
-      <Button
-        title="Create puzzle in this pack"
-        intent="neutral"
-        variant="outline"
-        fullWidth
-        startIcon={<PlusIcon size="md" />}
+    <Section purpose="unit">
+      <Action
+        scope="step"
+        purpose="alternative"
+        task="create"
+        run={() => undefined}
+        label="Create puzzle in this pack"
         disabled={props.disabled}
       />
-    </StackVertical>
+    </Section>
   );
 }

@@ -4,7 +4,8 @@ import {
   LOCK_ON_MS,
 } from '@libs/battleship-client-ts/battleship-board';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';
@@ -16,7 +17,7 @@ const fleet =
 function mount(position = encodeBattleshipPosition([])) {
   const actions: string[] = [];
   const view = renderBoard(() => (
-    <SurfaceStackProvider>
+    <TaskSession>
       <BattleshipBoard
         position={position}
         orientation="white"
@@ -30,7 +31,7 @@ function mount(position = encodeBattleshipPosition([])) {
         testId="precision"
         onAction={(cell) => actions.push(cell)}
       />
-    </SurfaceStackProvider>
+    </TaskSession>
   ));
   return { actions, clock: view.clock };
 }

@@ -1,7 +1,10 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import {
@@ -30,26 +33,22 @@ export function FriendRequestsEntryView(props: {
   const count = (): number => props.incomingIds.length;
   return (
     <Show when={count() > 0} fallback={<NoFriendRequests />}>
-      <MenuList>
-        <MenuRow
+      <Collection scope="sequence">
+        <Entry
+          behavior="disclose"
           title={<Trans>Friend requests</Trans>}
           value={
-            <Badge
-              label={String(count())}
-              intent="brand"
-              tone="solid"
-              size="sm"
-            />
+            <Status subject="count" label={String(count())} meaning="unread" />
           }
           expanded={expanded()}
-          onClick={() => setExpanded((now) => !now)}
+          run={() => setExpanded((now) => !now)}
         />
         <Show when={expanded()}>
           <For each={props.incomingIds.slice(0, REQUESTS_SHOWN)}>
             {(userId) => props.request(userId)}
           </For>
         </Show>
-      </MenuList>
+      </Collection>
     </Show>
   );
 }

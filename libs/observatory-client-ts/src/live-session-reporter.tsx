@@ -12,7 +12,7 @@ import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
-import { useThemeHost } from '@pkgs/ui-root-client-ts/theme-context';
+import { useScreenReport } from '@pkgs/ui-devtools-client-ts/observation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js';
 import { createLiveReport } from './live-report-client';
@@ -40,13 +40,12 @@ function useLiveReportClient() {
   const config = useConfigService();
   const auth = useClientRequestAuth();
   const http = useHttpClient();
-  const host = useThemeHost();
+  const screen = useScreenReport(() => [auth.sessionToken ?? '']);
   return createLiveReport({
-    root: () => untrack(host),
+    screen,
     baseUrl: config.getApiUrl(),
     fetch: http.fetch,
     headers: () => untrack(() => clientAuthHeaders(auth)),
-    secrets: () => untrack(() => [auth.sessionToken ?? '']),
   });
 }
 

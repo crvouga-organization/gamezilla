@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { NumberlinkBoard } from '@libs/numberlink-client-ts/numberlink-board';
 import { DENSE_NUMBERLINK } from '@libs/numberlink-client-ts/numberlink-extremes.example';
+import { connectedPairs } from '@libs/numberlink-shared-ts/numberlink-state';
 import type { NumberlinkState } from '@libs/numberlink-shared-ts/numberlink-types';
+import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
 import { createSignal, flush } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';
 
@@ -19,7 +20,12 @@ test('extending a path on the densest board rewrites only the cell it adds', () 
     paths: [...finished, rowPath(0, 5)],
   });
   const view = renderNumberlink(() => (
-    <NumberlinkBoard definition={DENSE_NUMBERLINK} state={state()} />
+    <PathPuzzle
+      task="inspect"
+      joined={connectedPairs(DENSE_NUMBERLINK, state())}
+      definition={DENSE_NUMBERLINK}
+      state={state()}
+    />
   ));
   try {
     const board = view.getByTestId('numberlink-board');

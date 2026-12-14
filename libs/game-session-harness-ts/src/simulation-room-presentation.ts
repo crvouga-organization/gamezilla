@@ -71,11 +71,11 @@ export function displayFrames(timers: Timers, now: () => number, hz: number) {
     Math.ceil(now() / interval) * interval - now()
   );
   return {
-    requestAnimationFrame: (callback: (at: number) => void) => {
+    request: (callback: (at: number) => void) => {
       callbacks.set(++next, callback);
       return next;
     },
-    cancelAnimationFrame: (id: number) => {
+    cancel: (id: number) => {
       callbacks.delete(id);
     },
     onVsync: (listener: (at: number) => void) => listeners.add(listener),
@@ -156,7 +156,7 @@ export function virtualFrames(time: {
     for (const callback of due) callback(at);
   };
   return {
-    requestAnimationFrame: (callback: (at: number) => void) => {
+    request: (callback: (at: number) => void) => {
       callbacks.set(++next, callback);
       if (timer === null) {
         const now = time.clock.now();
@@ -165,7 +165,7 @@ export function virtualFrames(time: {
       }
       return next;
     },
-    cancelAnimationFrame: (handle: number) => {
+    cancel: (handle: number) => {
       callbacks.delete(handle);
       if (callbacks.size === 0 && timer !== null) {
         time.timers.clearTimeout(timer);

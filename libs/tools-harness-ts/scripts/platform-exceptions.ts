@@ -72,9 +72,4 @@ export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
     reason:
       'registrations are removed by the disposer returned from registerSpaceQuiet',
   },
-  {
-    rule: 'history-manipulation',
-    path: 'pkgs/assert-crash-browser-client-ts/src/crash-handler-browser.ts',
-    reason: 'crash overlay offers a document reload when the app cannot run',
-  },
 ];

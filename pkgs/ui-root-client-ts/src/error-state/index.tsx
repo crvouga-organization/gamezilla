@@ -3,8 +3,14 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { cssGap, cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
 import { Button } from '../button/index';
 import { BUTTON_SIZES, type ButtonSize } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
@@ -312,7 +318,7 @@ function ErrorStateFill(props: ErrorStateProps): JSX.Element {
 }
 
 function ErrorStateCompact(props: ErrorStateProps): JSX.Element {
-  const StateIcon = dynamic(() => props.icon ?? CircleAlertIcon);
+  const StateIcon = dynamicComponent(() => props.icon ?? CircleAlertIcon);
   return (
     <div
       class="box flex-row items-start gap-3 px-4 py-3 bg-destructive-surface rounded-control"
@@ -383,7 +389,7 @@ function ErrorStateBand(props: ErrorStateProps): JSX.Element {
 }
 
 function BandMessage(props: ErrorStateProps): JSX.Element {
-  const StateIcon = dynamic(() => props.icon ?? CircleAlertIcon);
+  const StateIcon = dynamicComponent(() => props.icon ?? CircleAlertIcon);
   return (
     <div
       class="box w-full min-h-0 items-center gap-2 overflow-hidden"

@@ -1,23 +1,22 @@
 import { t } from '@lingui/core/macro';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
+import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { GamePracticeStage } from '@pkgs/game-ui-client-ts/game-review-screen';
-import { StageDetails } from '@pkgs/game-ui-client-ts/game-session-layout';
+import {
+  GameActivity,
+  GuidedPlay,
+} from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   GameStudyProps,
   PracticeLine,
 } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import {
-  chessBoardLookProps,
-  useChessBoardLook,
-} from './chess-board-preferences';
+import { useChessBoardLook } from './chess-board-preferences';
 import {
   type Entry,
   MAX_PLIES,
@@ -50,29 +49,25 @@ function analysis(position: string, actions: readonly string[] = []): Session {
 function StudyBoard(props: { state: StudyState }): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
-  const arrows = createMemo(() => {
+  const candidates = createMemo(() => {
     const arrow = s.arrow();
     return arrow
       ? [arrow]
       : s.choices().flatMap((move) => squares(move.uci) ?? []);
   });
   return (
-    <ChessBoard
-      {...chessBoardLookProps(look, { animated: true, moveMs: null })}
-      sound={undefined}
-      autoPromoteQueen={false}
+    <ChessPosition
+      activity={s.practice ? 'practice' : 'study'}
+      preferences={look}
       fen={s.fen()}
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
       interactive={s.interactive()}
       onBrowse={s.waiting() ? undefined : s.browse}
-      premoves={false}
-      endSound={false}
-      enableUserArrows={!s.practice}
-      arrows={arrows()}
+      candidates={candidates()}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
       onMove={(move) => s.attempt(formatUci(move))}
-      dataSet={{ testid: 'chess-study-board' }}
+      testId={'chess-study-board'}
     />
   );
 }
@@ -89,7 +84,23 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
     if (s.status()) return s.status();
     return turn();
   };
-  return <P variant="bodyBold">{message()}</P>;
+  return (
+    <Section purpose="announcement">
+      <Narrative purpose="instruction">{message()}</Narrative>
+      <Narrative purpose="metadata">
+        {s.practice
+          ? s.done()
+            ? s.line.explanation
+            : t`Find the continuation. Swipe right from empty space to retry.`
+          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
+      </Narrative>
+      <Narrative purpose="metadata">
+        {s.done()
+          ? t`Tap the left half to retry.`
+          : t`Swipe vertically from an empty square to flip.`}
+      </Narrative>
+    </Section>
+  );
 }
 
 type ActiveProps = StudyProps & { readonly state: StudyState };
@@ -102,33 +113,32 @@ function DrillControls(props: ActiveProps): JSX.Element {
     if (line) props.open({ line, practice: true });
   };
   return (
-    <StackVertical gap="sm">
-      <StackHorizontal wrap gap="xs">
+    <Section purpose="actions">
+      <Section purpose="tools">
         <Show
           when={s.done()}
           fallback={
-            <Button
-              title={t`Hint`}
+            <Action
+              label={t`Hint`}
               disabled={s.waiting() || !!s.arrow()}
-              onClick={s.reveal}
+              run={s.reveal}
             />
           }
         >
-          <Button title={t`Next tactic`} onClick={next} />
+          <Action label={t`Next tactic`} run={next} />
         </Show>
-        <Button
-          title={t`Analyze`}
-          variant="outline"
-          intent="neutral"
-          onClick={() => {
+        <Action
+          purpose="alternative"
+          label={t`Analyze`}
+          run={() => {
             const path = s.path();
             if (path.actions.length)
               props.book.save({ ...path, result: 'branch' });
             props.open(analysis(path.position, path.actions));
           }}
         />
-      </StackHorizontal>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }
 
@@ -146,54 +156,56 @@ function BranchControls(props: ActiveProps): JSX.Element {
     props.open({ line, practice: true });
   };
   return (
-    <StackVertical gap="sm">
-      <StackHorizontal wrap gap="xs">
-        <Button
-          size="sm"
-          title={t`Practice line`}
+    <Section purpose="actions">
+      <Section purpose="tools">
+        <Action
+          scope="item"
+          label={t`Practice line`}
           disabled={!s.moves().length}
-          onClick={() => train(false)}
+          run={() => train(false)}
         />
         <Show when={s.moves().length >= 2}>
-          <Button
-            size="sm"
-            variant="outline"
-            title={t`Practice replies`}
-            onClick={() => train(true)}
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Practice replies`}
+            run={() => train(true)}
           />
         </Show>
-      </StackHorizontal>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }
 function BranchHistory(props: { state: StudyState }): JSX.Element {
   const s = props.state;
   return (
-    <StackVertical gap="xs">
+    <Section purpose="sequence">
       <Show when={s.moves().length}>
-        <P variant="mono">
+        <Narrative purpose="identifier">
           {s
             .moves()
             .map((move) => move.san)
             .join('  ')}
-        </P>
+        </Narrative>
       </Show>
       <Show when={s.choices().length}>
-        <P variant="label">
+        <Narrative purpose="label">
           <Trans>Saved continuations</Trans>
-        </P>
-        <P variant="mono">
+        </Narrative>
+        <Narrative purpose="identifier">
           {s
             .choices()
             .map((move) => move.san)
             .join('  ·  ')}
-        </P>
+        </Narrative>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
-function SavedRow(props: StudyProps & { entry: Entry }): JSX.Element {
+function SavedRow(
+  props: { readonly puzzle: StudyProps } & { entry: Entry }
+): JSX.Element {
   const entry = props.entry;
   const moves = trace(entry.position, entry.actions);
   const name = moves.map((m) => m.san).join(' ');
@@ -203,148 +215,148 @@ function SavedRow(props: StudyProps & { entry: Entry }): JSX.Element {
     explanation: t`You found the saved continuation.`,
   };
   return (
-    <Surface kind="well" padding="sm" gap="xs">
-      <P variant="bodyBold">{name || t`Unavailable line`}</P>
-      <StackHorizontal gap="xs" wrap>
-        <Button
-          size="sm"
+    <Section purpose="exercise">
+      <Narrative purpose="instruction">{name || t`Unavailable line`}</Narrative>
+      <Section purpose="tools">
+        <Action
+          scope="item"
           disabled={!moves.length}
-          title={
+          label={
             entry.result === 'branch'
               ? t`Resume`
               : entry.result === 'retry'
                 ? t`Retry`
                 : t`Practice again`
           }
-          onClick={() =>
-            props.open({
+          run={() =>
+            props.puzzle.open({
               line,
               practice: entry.result !== 'branch',
               resume: entry.result === 'branch',
             })
           }
         />
-        <Button
-          size="sm"
-          variant="ghost"
-          intent="neutral"
-          title={t`Remove`}
-          onClick={() => props.book.remove(entry)}
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Remove`}
+          run={() => props.puzzle.book.remove(entry)}
         />
-      </StackHorizontal>
-    </Surface>
+      </Section>
+    </Section>
   );
 }
-function PracticeSet(props: StudyProps): JSX.Element {
+function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
   const completed = () =>
-    props.deck.filter((line) => props.book.result(line) === 'solved').length;
+    props.puzzle.deck.filter(
+      (line) => props.puzzle.book.result(line) === 'solved'
+    ).length;
   return (
-    <StackVertical gap="sm">
-      <StackHorizontal gap="xs" align="center" justify="between">
-        <P variant="label">
+    <Section purpose="actions">
+      <Section purpose="pair">
+        <Narrative purpose="label">
           <Trans>Practice set</Trans>
-        </P>
-        <P variant="caption">
+        </Narrative>
+        <Narrative purpose="annotation">
           <Trans>
-            {completed()} of {props.deck.length} mastered
+            {completed()} of {props.puzzle.deck.length} mastered
           </Trans>
-        </P>
-      </StackHorizontal>
-      <StackHorizontal wrap gap="xs">
-        <For each={[...props.deck]}>
+        </Narrative>
+      </Section>
+      <Section purpose="tools">
+        <For each={[...props.puzzle.deck]}>
           {(line) => (
-            <Button
-              size="sm"
-              intent="neutral"
-              variant="outline"
-              title={
-                props.book.result(line) === 'solved'
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={
+                props.puzzle.book.result(line) === 'solved'
                   ? t`✓ ${line.title}`
-                  : props.book.result(line) === 'retry'
+                  : props.puzzle.book.result(line) === 'retry'
                     ? t`Retry · ${line.title}`
                     : line.title
               }
-              onClick={() => props.open({ line, practice: true })}
+              run={() => props.puzzle.open({ line, practice: true })}
             />
           )}
         </For>
-      </StackHorizontal>
-      <Button
-        variant="outline"
-        title={
-          props.root === START
+      </Section>
+      <Action
+        purpose="alternative"
+        label={
+          props.puzzle.root === START
             ? t`Analyze from the start`
             : t`Analyze replay position`
         }
-        onClick={() => props.open(analysis(props.root))}
+        run={() => props.puzzle.open(analysis(props.puzzle.root))}
       />
-    </StackVertical>
+    </Section>
   );
 }
-function Library(props: StudyProps): JSX.Element {
+function Library(props: { readonly puzzle: StudyProps }): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   const saved = () =>
-    props.book
+    props.puzzle.book
       .entries()
       .filter(
         (entry) =>
           entry.result === 'branch' ||
-          !props.deck.some((line) => sameLine(line, entry))
+          !props.puzzle.deck.some((line) => sameLine(line, entry))
       );
   const [count, setCount] = createSignal(4);
   return (
-    <StackVertical gap="sm">
-      <PracticeSet {...props} />{' '}
+    <Section purpose="actions">
+      <PracticeSet puzzle={props.puzzle} />{' '}
       <Show when={saved().length}>
-        <Button
-          variant="ghost"
-          title={
+        <Action
+          purpose="support"
+          label={
             expanded()
               ? t`Hide saved lines`
               : t`Saved lines (${saved().length})`
           }
-          onClick={() => setExpanded((v) => !v)}
+          run={() => setExpanded((v) => !v)}
         />
         <Show when={expanded()}>
           <For each={saved().slice(0, count())}>
-            {(entry) => <SavedRow {...props} entry={entry} />}
+            {(entry) => <SavedRow puzzle={props.puzzle} entry={entry} />}
           </For>
           <Show when={count() < saved().length}>
-            <Button
-              size="sm"
-              title={t`Show more`}
-              variant="ghost"
-              onClick={() => setCount((n) => n + 4)}
+            <Action
+              scope="item"
+              purpose="support"
+              label={t`Show more`}
+              run={() => setCount((n) => n + 4)}
             />
           </Show>
         </Show>
       </Show>
-      <P variant="caption" tone="secondary">
-        {props.book.persistent
+      <Narrative purpose="metadata">
+        {props.puzzle.book.persistent
           ? t`The latest 48 lines and results are saved on this device. Practice is unrated.`
           : t`Session only. Practice is unrated.`}
-      </P>
-    </StackVertical>
+      </Narrative>
+    </Section>
   );
 }
 
 function StudyAside(props: ActiveProps): JSX.Element {
   const s = props.state;
   return (
-    <StackVertical gap="md">
+    <Section purpose="workflow">
       <Show when={!s.practice}>
         <BranchHistory state={s} />
       </Show>
       <Show when={s.practice && s.moves().length > 0}>
-        <P variant="mono">
+        <Narrative purpose="identifier">
           {s
             .moves()
             .map((m) => m.san)
             .join('  ')}
-        </P>
+        </Narrative>
       </Show>
-      <Library {...props} />
-    </StackVertical>
+      <Library puzzle={props} />
+    </Section>
   );
 }
 
@@ -353,39 +365,45 @@ function Workspace(
 ): JSX.Element {
   const s = useStudySession(props.session, props.book);
   return (
-    <GamePracticeStage
-      screenId="chess-study"
-      title={s.line.title}
-      prompt={<StudyStatus state={s} />}
-      message={
-        s.practice
-          ? s.done()
-            ? s.line.explanation
-            : t`Find the continuation. Swipe right from empty space to retry.`
-          : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`
-      }
-      actions={
-        <>
+    <GameActivity activity="study" name={s.line.title} finish={props.onExit}>
+      <GuidedPlay
+        task="study"
+        objective={<StudyStatus state={s} />}
+        commands={
           <Show
             when={s.practice}
-            fallback={<BranchControls {...props} state={s} />}
+            fallback={
+              <BranchControls
+                open={props.open}
+                book={props.book}
+                deck={props.deck}
+                root={props.root}
+                state={s}
+              />
+            }
           >
-            <DrillControls {...props} state={s} />
+            <DrillControls
+              open={props.open}
+              book={props.book}
+              deck={props.deck}
+              root={props.root}
+              state={s}
+            />
           </Show>
-          <StageDetails label={t`My lines`} testId="study-lines">
-            <StudyAside {...props} state={s} />
-          </StageDetails>
-          <Button
-            size="sm"
-            variant="outline"
-            title={t`Done`}
-            onClick={props.onExit}
+        }
+        explanation={
+          <StudyAside
+            open={props.open}
+            book={props.book}
+            deck={props.deck}
+            root={props.root}
+            state={s}
           />
-        </>
-      }
-    >
-      <StudyBoard state={s} />
-    </GamePracticeStage>
+        }
+      >
+        <StudyBoard state={s} />
+      </GuidedPlay>
+    </GameActivity>
   );
 }
 

@@ -2,8 +2,8 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
-import { dynamic, type JSX, Portal } from '@solidjs/web';
-import { createEffect, Show, useContext } from 'solid-js';
+import { type JSX, Portal } from '@solidjs/web';
+import { createEffect, dynamicComponent, Show, useContext } from 'solid-js';
 import { Button } from '../button/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -171,7 +171,7 @@ function sheetClass(
 }
 
 function BannerToneIcon(props: { tone: DismissibleBannerTone }): JSX.Element {
-  const ToneIcon = dynamic(() => TONE[props.tone].icon);
+  const ToneIcon = dynamicComponent(() => TONE[props.tone].icon);
   return (
     <Show when={TONE[props.tone].icon}>
       <ToneIcon

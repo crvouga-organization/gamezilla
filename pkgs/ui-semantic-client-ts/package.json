@@ -1,0 +1,51 @@
+{
+  "name": "@pkgs/ui-semantic-client-ts",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./semantic-action": "./src/semantic-action.tsx",
+    "./semantic-collection": "./src/semantic-collection.tsx",
+    "./semantic-content": "./src/semantic-content.tsx",
+    "./semantic-field": "./src/semantic-field.tsx",
+    "./semantic-identity": "./src/semantic-identity.tsx",
+    "./semantic-navigation": "./src/semantic-navigation.ts",
+    "./semantic-page": "./src/semantic-page.tsx",
+    "./semantic-profile": "./src/semantic-profile.tsx",
+    "./semantic-section": "./src/semantic-section.tsx",
+    "./semantic-selection": "./src/semantic-selection.tsx",
+    "./semantic-session": "./src/semantic-session.tsx",
+    "./semantic-state": "./src/semantic-state.tsx",
+    "./semantic-status": "./src/semantic-status.tsx",
+    "./semantic-surface": "./src/semantic-surface.tsx",
+    "./testing": "./tests/task-context.tsx",
+    "./testing/examples": "./tests/example-context.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
+  },
+  "dependencies": {
+    "@pkgs/clock-client-ts": "workspace:*",
+    "@pkgs/i18n-shared-ts": "workspace:*",
+    "@pkgs/lingui-solid-client-ts": "workspace:*",
+    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

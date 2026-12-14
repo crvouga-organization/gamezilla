@@ -8,6 +8,7 @@ import {
 } from '@libs/spaces-client-ts/space-open-rooms-store';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';
@@ -54,23 +55,21 @@ function CommitButton(props: {
 }): JSX.Element {
   const setEntry = useSpaceOpenRoomsRegistry();
   return (
-    <button
-      data-testid={props.testId ?? 'commit'}
-      type="button"
-      onClick={() => setEntry(props.spaceId, props.entry)}
+    <SampleAction
+      testId={props.testId ?? 'commit'}
+      run={() => setEntry(props.spaceId, props.entry)}
     >
       commit
-    </button>
+    </SampleAction>
   );
 }
 
 function DispatchProbe(props: { readonly spaceId: string }): JSX.Element {
   const { dispatch } = useSpaceOpenRooms();
   return (
-    <button
-      data-testid="dispatch"
-      type="button"
-      onClick={() => {
+    <SampleAction
+      testId="dispatch"
+      run={() => {
         const payload: RoomCommandPayload = {
           type: asKeyword('team-cmd/select-game'),
           payload: { game: 'race' },
@@ -79,7 +78,7 @@ function DispatchProbe(props: { readonly spaceId: string }): JSX.Element {
       }}
     >
       dispatch
-    </button>
+    </SampleAction>
   );
 }
 

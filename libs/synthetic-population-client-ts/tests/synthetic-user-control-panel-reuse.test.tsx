@@ -4,10 +4,9 @@ import type { SyntheticUserDetail } from '@libs/synthetic-population-shared-ts/p
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -53,23 +52,19 @@ function mountControlPanel() {
   const [record, setRecord] = createSignal<SyntheticUserDetail>(CEDAR);
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <SyntheticUserScreenView
-              loading={false}
-              failed={false}
-              user={record()}
-              snapshot={null}
-              canControl
-              canReplay={false}
-              onRefresh={() => undefined}
-              onCommand={() => command.promise}
-              onOpen={() => undefined}
-            />
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
+        <SyntheticUserScreenView
+          loading={false}
+          failed={false}
+          user={record()}
+          snapshot={null}
+          canControl
+          canReplay={false}
+          onRefresh={() => undefined}
+          onCommand={() => command.promise}
+          onOpen={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   return {

@@ -1,3 +1,4 @@
+import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
 import type { MaxWidthToken } from '@pkgs/ui-root-shared-ts/token-names';
 import type { DataSetProps } from './data-set-binding';
 
@@ -92,3 +93,27 @@ export type RegionProps = {
   /** Render nothing visible and expose nothing (the `hidden` attribute). */
   hidden?: boolean | undefined;
 } & DataSetProps;
+
+export type LayoutMode = 'compact' | 'wide';
+
+export function getLayoutMode(breakpoint: BreakpointName): LayoutMode {
+  if (breakpoint === 'desktop') {
+    return 'wide';
+  }
+  return 'compact';
+}
+
+export function surfaceEdge(
+  presentation: 'modal' | 'responsive' | undefined,
+  mode: LayoutMode
+): 'side' | 'bottom' | undefined {
+  if (presentation === 'modal') return undefined;
+  return mode === 'wide' ? 'side' : 'bottom';
+}
+
+export function activityLocation(
+  host: 'workspace' | 'application',
+  mode: LayoutMode
+): 'bar' | 'dock' {
+  return host === 'application' && mode === 'wide' ? 'bar' : 'dock';
+}

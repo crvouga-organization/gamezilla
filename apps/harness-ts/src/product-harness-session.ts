@@ -123,7 +123,7 @@ function liveToActor(args: {
             App: harnessActorApp({
               live: args.live,
               browser: args.browser,
-              isolateStyles: true,
+              environment: 'interactive',
             }),
             history: args.history,
           },

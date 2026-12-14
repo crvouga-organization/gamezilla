@@ -8,6 +8,7 @@ import {
   useSpacesNavPlace,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
@@ -21,7 +22,11 @@ function OpenedScreen(): JSX.Element {
 
 function BackLabel(): JSX.Element {
   const label = useSpacesNavBackLabel();
-  return <output data-testid="back-label">{label() ?? 'Back'}</output>;
+  return (
+    <Observation testId="back-label" subject="result">
+      {label() ?? 'Back'}
+    </Observation>
+  );
 }
 
 // regression: game-screens-back-unnamed
@@ -60,7 +65,11 @@ test('outside a game’s choices a Back stays unnamed', () => {
 
 function Place(): JSX.Element {
   const place = useSpacesNavPlace();
-  return <output data-testid="place">{place() ?? 'none'}</output>;
+  return (
+    <Observation testId="place" subject="result">
+      {place() ?? 'none'}
+    </Observation>
+  );
 }
 
 test('the selected game names itself to the bar while its screens show', () => {

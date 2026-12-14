@@ -1,12 +1,10 @@
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
+import { AttemptHistory } from '@pkgs/game-coach-client-ts/review';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { Show } from 'solid-js';
 
 export type PuzzleReviewStatus =
   | 'unselected'
@@ -28,34 +26,6 @@ export type PuzzleReviewScreenViewProps = {
   readonly onBackToLog: () => void;
 };
 
-function ReviewTitle(props: {
-  outcome: PuzzleOutcomeKind | null | undefined;
-}): JSX.Element {
-  return (
-    <Switch fallback={<Trans>Puzzle review</Trans>}>
-      <Match when={props.outcome === 'solved'}>
-        <Trans>Solved</Trans>
-      </Match>
-      <Match when={props.outcome === 'failed'}>
-        <Trans>Failed</Trans>
-      </Match>
-      <Match when={props.outcome === 'abandoned'}>
-        <Trans>Abandoned</Trans>
-      </Match>
-    </Switch>
-  );
-}
-
-const HELD_LINE = '\u00a0';
-
-function ReviewSubtitle(props: { rating: number }): JSX.Element {
-  return (
-    <Show when={props.rating > 0} fallback={HELD_LINE}>
-      <Trans>Puzzle rated {props.rating}</Trans>
-    </Show>
-  );
-}
-
 /**
  * Puzzle review, presentational: a stage that replays one logged puzzle on
  * its board, titled by how the attempt went, with the line to step through
@@ -69,67 +39,55 @@ export function PuzzleReviewScreenView(
   return (
     <Show
       when={props.status !== 'unselected'}
-      fallback={<UnselectedPuzzle {...props} />}
+      fallback={
+        <Empty
+          scope="page"
+          subject="puzzle"
+          title={<Trans>No puzzle selected</Trans>}
+          body={<Trans>Pick one from the game log.</Trans>}
+          action={{
+            label: <Trans>Back to the game log</Trans>,
+            onClick: props.onBackToLog,
+          }}
+          dataSet={{ testid: 'chess-puzzle-review-unselected' }}
+        />
+      }
     >
-      <Show
-        when={props.status !== 'ready' || props.nested}
-        fallback={
-          <GameScreen
-            screenId="puzzle-review"
-            title={<ReviewTitle outcome={props.outcome} />}
-            facts={<ReviewSubtitle rating={props.puzzleRating} />}
+      <AttemptHistory
+        available={props.status === 'ready'}
+        scope={props.nested ? 'statistics' : 'review'}
+        outcome={props.outcome}
+        rating={props.puzzleRating}
+      >
+        <Show
+          when={props.status !== 'loading'}
+          fallback={<Loading scope="page" />}
+        >
+          <Show
+            when={props.status === 'ready'}
+            fallback={
+              <Empty
+                scope="page"
+                subject="puzzle"
+                title={<Trans>Puzzle unavailable</Trans>}
+                body={
+                  <Trans>
+                    This puzzle is not on this device yet. It shows here once
+                    your puzzles have synced.
+                  </Trans>
+                }
+                action={{
+                  label: <Trans>Back to the game log</Trans>,
+                  onClick: props.onBackToLog,
+                }}
+                dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
+              />
+            }
           >
             {props.board}
-          </GameScreen>
-        }
-      >
-        <GameReviewScreen
-          screenId="puzzle-review"
-          nested={props.nested}
-          title={<ReviewTitle outcome={props.outcome} />}
-          subtitle={<ReviewSubtitle rating={props.puzzleRating} />}
-        >
-          <Show when={props.status !== 'loading'} fallback={<LoadingState />}>
-            <Show
-              when={props.status === 'ready'}
-              fallback={
-                <EmptyState
-                  icon={PuzzleArt}
-                  title={<Trans>Puzzle unavailable</Trans>}
-                  body={
-                    <Trans>
-                      This puzzle is not on this device yet. It shows here once
-                      your puzzles have synced.
-                    </Trans>
-                  }
-                  action={{
-                    label: <Trans>Back to the game log</Trans>,
-                    onClick: props.onBackToLog,
-                  }}
-                  dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
-                />
-              }
-            >
-              {props.board}
-            </Show>
           </Show>
-        </GameReviewScreen>
-      </Show>
+        </Show>
+      </AttemptHistory>
     </Show>
-  );
-}
-
-function UnselectedPuzzle(props: PuzzleReviewScreenViewProps) {
-  return (
-    <EmptyState
-      icon={PuzzleArt}
-      title={<Trans>No puzzle selected</Trans>}
-      body={<Trans>Pick one from the game log.</Trans>}
-      action={{
-        label: <Trans>Back to the game log</Trans>,
-        onClick: props.onBackToLog,
-      }}
-      dataSet={{ testid: 'chess-puzzle-review-unselected' }}
-    />
   );
 }

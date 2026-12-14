@@ -2,7 +2,7 @@ import {
   createSpaceFeed,
   type SpaceFeedItem,
 } from '@libs/spaces-shared-ts/space-feed';
-import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
@@ -34,7 +34,7 @@ export function lastChosenGame(items: readonly SpaceFeedItem[]): string | null {
 export function SpaceStoppedScreen(
   props: SpaceStoppedScreenProps
 ): JSX.Element {
-  const nav = useBreadcrumbNav();
+  const leave = useReturn('/');
   const title = useSpaceDisplayTitle(() => props.spaceId);
   const host = useSpaceHostMembershipDisplay(() => props.spaceId);
   const hostPerson = useSpacePerson(() => {
@@ -61,7 +61,7 @@ export function SpaceStoppedScreen(
       days={activity.days()}
       earlier={activity.earlier()}
       onShowEarlier={activity.showEarlier}
-      onBackToSpaces={nav('/')}
+      onBackToSpaces={leave}
     />
   );
 }

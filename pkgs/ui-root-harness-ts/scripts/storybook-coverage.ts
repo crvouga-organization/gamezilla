@@ -6,6 +6,14 @@ import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
 import { visualScenarios } from '../storybook/scenarios';
 import { storyContract } from './storybook-contracts';
+import {
+  componentTargets,
+  lazyImports,
+  moduleId,
+  publicBindings,
+  storyReachability,
+  testingEntrypoint,
+} from './storybook-graph';
 import { manifestErrors } from './storybook-manifests';
 import {
   componentModule,
@@ -28,20 +36,28 @@ const all = [
 const parsed = all
   .filter((f) => componentModule(f.slice(root.length + 1)) !== null)
   .map((f) => ({ path: f.slice(root.length + 1), ast: source(f) }));
+const targets = componentTargets(root, [...packageFiles, ...libraryFiles]);
+const binding = publicBindings(parsed, targets);
+const parsedSources = new Map(
+  parsed.map(({ path, ast }) => [resolve(root, path), ast])
+);
 const references = all
-  .filter((f) =>
-    readFileSync(f, 'utf8').match(
-      /-client-ts\/|storybook|\.example|\/fixtures\//
-    )
+  .filter(
+    (f) =>
+      parsedSources.has(f) ||
+      f.includes('-client-ts/src/') ||
+      readFileSync(f, 'utf8').match(
+        /-client-ts\/|storybook|\.example|\/fixtures\//
+      )
   )
-  .flatMap((f) =>
-    imports(source(f)).map((i) => ({
-      ...i,
+  .flatMap((f) => {
+    const ast = parsedSources.get(f) ?? source(f);
+    return [...imports(ast), ...lazyImports(ast)].map((i) => ({
+      ...binding(f.slice(root.length + 1), i),
       originalModule: i.module,
-      module: resolveComponentImport(f.slice(root.length + 1), i.module),
       path: f.slice(root.length + 1),
-    }))
-  );
+    }));
+  });
 const stories = all.filter((f) =>
   /(?:pkgs|libs)\/[^/]+-client-ts\/src\/.+\.stories\.tsx$/.test(f)
 );
@@ -82,74 +98,22 @@ const indexedStories = readIndexedEntries(
   resolve(root, harness, '.cache/storybook/index.json')
 ).filter((entry) => entry.type === 'story');
 const errors = manifestErrors(resolve(root, harness, '.cache/storybook'));
-const edges = parsed.flatMap(({ path, ast }) =>
-  imports(ast).map((i) => ({
-    from: requireComponentModule(path),
-    to: resolveComponentImport(path, i.module),
-  }))
+const edges = new Map<string, Set<string>>();
+for (const ref of references) {
+  const from = moduleId(ref.path);
+  const names = edges.get(from) ?? new Set<string>();
+  names.add(ref.module);
+  edges.set(from, names);
+}
+const reached = storyReachability(
+  stories.map((f) => f.slice(root.length + 1)),
+  edges
 );
-const MAX_COVERAGE_STEPS = 100_000;
-
-function directStories(module: string): string[] {
-  return references
-    .filter(
-      (r) =>
-        r.module === module &&
-        (r.path.endsWith('.example.tsx') || r.path.endsWith('.stories.tsx'))
-    )
-    .flatMap((r) =>
-      stories.filter(
-        (s) =>
-          s === resolve(root, r.path) ||
-          s.endsWith(
-            r.path.split('/').at(-1)?.replace('.example.tsx', '.stories.tsx') ??
-              '?'
-          )
-      )
-    );
-}
-
-function importersOf(module: string): string[] {
-  return edges.filter((e) => e.to === module).map((e) => e.from);
-}
-
-function indirectCoverage(module: string): string[] {
-  const visited = new Set<string>();
-  const pending = [module];
-  const result: string[] = [];
-  for (let step = 0; step < MAX_COVERAGE_STEPS; step++) {
-    const current = pending.pop();
-    if (current === undefined) return result;
-    if (visited.has(current)) continue;
-    visited.add(current);
-    result.push(...directStories(current));
-    pending.push(...importersOf(current).reverse());
-  }
-  throw new RangeError(
-    `indirect coverage of ${module} exceeds ${MAX_COVERAGE_STEPS} steps`
-  );
-}
 type Reference = (typeof references)[number];
 function storyCoverage(module: string, refs: Reference[]) {
-  const fixtures = refs.filter((ref) => ref.path.endsWith('.example.tsx'));
-  const fixtureNames = new Set(
-    fixtures.map((ref) =>
-      ref.path.split('/').at(-1)?.replace('.example.tsx', '.stories.tsx')
-    )
-  );
-  const direct = new Set(
-    refs
-      .filter((ref) => ref.path.endsWith('.stories.tsx'))
-      .map((ref) => ref.path)
-  );
-  const directCoverage = stories.filter(
-    (path) =>
-      fixtureNames.has(path.split('/').at(-1)) ||
-      direct.has(path.slice(root.length + 1))
-  );
   return {
-    fixtures,
-    coverage: [...new Set([...directCoverage, ...indirectCoverage(module)])],
+    fixtures: refs.filter((ref) => ref.path.endsWith('.example.tsx')),
+    coverage: (reached.get(module) ?? []).map((path) => resolve(root, path)),
   };
 }
 function indexedCoverage(coverage: string[]) {
@@ -337,7 +301,8 @@ for (const ref of references) {
   if (
     /^@pkgs\/(ui-root|ui-catalog|ui-devtools|chess-board-root|assistant|collab-ui|feedback)-client-ts\/[^/]+\//.test(
       ref.originalModule
-    )
+    ) &&
+    !testingEntrypoint(ref.path, ref.originalModule, targets)
   )
     errors.push(
       `${ref.path}: ${ref.originalModule} bypasses the public component entrypoint. Import the component's single module name instead.`

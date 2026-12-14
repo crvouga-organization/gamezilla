@@ -79,9 +79,9 @@ function createBlink(): () => number {
 function createNods(props: CoachFaceProps): () => number {
   const [nods, setNods] = createSignal(0);
   createEffect(
-    () => props.saying,
-    (words, before) => {
-      if (before && words && words !== before && !untrack(() => props.hushed))
+    () => ({ words: props.saying, hushed: props.hushed }),
+    ({ words, hushed }, before) => {
+      if (before?.words && words && words !== before.words && !hushed)
         setNods((count) => count + 1);
     }
   );

@@ -1,28 +1,19 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { GaugeIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { For } from 'solid-js';
 import {
   MultiplayerRatingFigure,
   MultiplayerRatingGames,
   MultiplayerRatingPoolName,
   type MultiplayerRatingView,
 } from './multiplayer-ratings';
-import { SpeedIcon } from './speed-name';
-
-function RatingIcon(props: {
-  readonly pool: MultiplayerRatingView['pool'];
-}): JSX.Element {
-  return (
-    <Show when={props.pool !== 'game'} fallback={<GaugeIcon size="md" />}>
-      <SpeedIcon speed={props.pool} tiled />
-    </Show>
-  );
-}
-
 /**
  * The person's own multiplayer rating in every pool the game rates, inline
  * on the setup: one row per speed, or the game's one rating, each the
@@ -32,9 +23,10 @@ export function MultiplayerRatingsView(props: {
   readonly ratings: readonly MultiplayerRatingView[];
 }): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Your ratings</Trans>}
-      footer={
+      note={
         <Trans>
           Every matched game is rated. A rating moves once when its game ends.
         </Trans>
@@ -42,24 +34,24 @@ export function MultiplayerRatingsView(props: {
     >
       <For each={props.ratings}>
         {(rating) => (
-          <MenuRow
-            leading={<RatingIcon pool={rating.pool} />}
-            iconTone="brand"
+          <Entry
+            behavior="read"
+            identity={<Pace subject="rating" pool={rating.pool} />}
+            subject="creation"
             title={<MultiplayerRatingPoolName pool={rating.pool} />}
-            caption={<MultiplayerRatingGames rating={rating} />}
+            description={<MultiplayerRatingGames rating={rating} />}
             value={
-              <Text
-                variant="stat"
-                numeral
+              <Phrase
+                purpose="statistic"
                 testId={`multiplayer-rating-${rating.pool}-value`}
               >
                 <MultiplayerRatingFigure rating={rating} />
-              </Text>
+              </Phrase>
             }
             dataSet={{ testid: `multiplayer-rating-${rating.pool}` }}
           />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }

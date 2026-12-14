@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { Playfield, PlaySession } from '@pkgs/game-ui-client-ts/game-activity';
 import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
@@ -27,6 +30,111 @@ function stage(
 }
 
 const layout = () => mustQuery('[data-component="GameSessionLayout"]');
+
+function liveStage(
+  synchronizedWithPaint = true,
+  content = stage({ activity: 'play' })
+) {
+  const { clock, timers } = createHarnessClock();
+  let pending: ((time: number) => void) | undefined;
+  const frame: FramePort = {
+    synchronizedWithPaint,
+    request: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    cancel: () => {
+      pending = undefined;
+    },
+  };
+  const mounted = renderUi(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      {content()}
+    </ClockProvider>
+  ));
+  return {
+    clock,
+    pending: () => pending !== undefined,
+    paint: () => {
+      pending?.(clock.now());
+      pending = undefined;
+    },
+    dispose: mounted.unmount,
+  };
+}
+
+test('a match can start private preparation before the public position mounts', () => {
+  const view = liveStage(true, () => (
+    <SurfaceStackProvider>
+      <PlaySession
+        task="preparation"
+        commands={<button type="button">Menu</button>}
+      >
+        <Playfield
+          source="match"
+          players={null}
+          participants={2}
+          preparation={<p data-testid="setup">Prepare</p>}
+        >
+          <p data-testid="board">Position</p>
+        </Playfield>
+      </PlaySession>
+    </SurfaceStackProvider>
+  ));
+  const setup = screen.getByTestId('setup');
+  expect(screen.queryByTestId('board')).toBeNull();
+  view.paint();
+  view.clock.advance(0);
+  flush();
+  expect(screen.getByTestId('setup')).toBe(setup);
+  expect(screen.getByTestId('board')).toBeDefined();
+});
+
+describe('GameSessionLayout first paint', () => {
+  test('a timer-based frame source does not defer the initial position', () => {
+    const view = liveStage(false);
+    expect(view.pending()).toBe(false);
+    expect(screen.getByTestId('board')).toBeDefined();
+  });
+
+  test('results and dismissal are available before the final position paints', () => {
+    const view = liveStage(
+      true,
+      stage({ activity: 'match', sheet: <p>You win</p> })
+    );
+    expect(screen.getByTestId('game-result-close')).toBeDefined();
+    expect(screen.queryByTestId('board')).toBeNull();
+    view.paint();
+    view.clock.advance(0);
+    flush();
+    expect(screen.getByTestId('board')).toBeDefined();
+  });
+
+  test('live controls are available while the board waits for its first paint', () => {
+    const view = liveStage();
+    expect(screen.getByRole('button', { name: 'Resign' })).toBeDefined();
+    const area = mustQuery('[data-game-slot="stage"]');
+    expect(area).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByTestId('board')).toBeNull();
+    view.paint();
+    view.clock.advance(0);
+    flush();
+    expect(area).not.toHaveAttribute('aria-busy');
+    expect(area.contains(screen.getByTestId('board'))).toBe(true);
+  });
+
+  test('closing a live stage cancels a pending paint or its scheduled work', () => {
+    const first = liveStage();
+    expect(first.pending()).toBe(true);
+    first.dispose();
+    expect(first.pending()).toBe(false);
+    const second = liveStage();
+    second.paint();
+    expect(second.clock.pendingOneShotCount()).toBeGreaterThan(0);
+    second.dispose();
+    expect(second.clock.pendingOneShotCount()).toBe(0);
+  });
+});
 
 describe('GameSessionLayout fixed stage', () => {
   test('notices float in the alerts stack, outside the session entirely', () => {

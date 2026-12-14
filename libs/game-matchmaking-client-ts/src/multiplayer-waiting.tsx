@@ -1,13 +1,14 @@
 import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GamePlayerBar } from '@pkgs/game-ui-client-ts/game-player-bar';
-import { GameSearchStage } from '@pkgs/game-ui-client-ts/game-search-stage';
-import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { OpponentSearch } from '@pkgs/game-ui-client-ts/game-subject';
+import { MatchSeeker } from '@pkgs/game-ui-client-ts/participants';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
@@ -15,7 +16,7 @@ import { timeControlWords } from './time-control-name';
 export type MultiplayerSearchView = {
   readonly players: number;
   readonly gameName: string;
-  readonly motif: GameTileMotif;
+  readonly gameId: string;
   readonly goal?: string | undefined;
   readonly timeControl: string | null;
   readonly seconds: number;
@@ -28,7 +29,7 @@ function WaitingDescription(props: {
 }): JSX.Element {
   const count = () => props.search.players;
   return (
-    <P variant="inherit" testId="multiplayer-waiting">
+    <Narrative purpose="citation" testId="multiplayer-waiting">
       <Show
         when={count() > 2}
         fallback={
@@ -65,7 +66,7 @@ function WaitingDescription(props: {
           )}
         </Show>
       </Show>
-    </P>
+    </Narrative>
   );
 }
 
@@ -76,26 +77,29 @@ export function MultiplayerStopSearch(props: {
   readonly onStop: () => Promise<void>;
 }): JSX.Element {
   return (
-    <GameActionButton
-      size="lg"
-      fullWidth
+    <GameCommand
+      intent="stop-search"
       disabled={props.offline}
       loadingLabel={<Trans>Stopping search…</Trans>}
-      title={
+      label={
         <Show
           when={props.multiple}
           fallback={
             <Trans>
-              Stop<VisuallyHidden> finding an opponent</VisuallyHidden>
+              Stop
+              <Supplement purpose="description">
+                {' '}
+                finding an opponent
+              </Supplement>
             </Trans>
           }
         >
           <Trans>
-            Stop<VisuallyHidden> finding players</VisuallyHidden>
+            Stop<Supplement purpose="description"> finding players</Supplement>
           </Trans>
         </Show>
       }
-      operation={() => props.onStop()}
+      run={() => props.onStop()}
       dataSet={{ testid: 'multiplayer-stop' }}
     />
   );
@@ -112,40 +116,12 @@ function SearchSeat(props: {
   readonly rating?: string | undefined;
 }): JSX.Element {
   return (
-    <GamePlayerBar
-      avatar={props.you.avatar}
-      name={
-        <Show when={props.rating} fallback={props.you.name}>
-          {(rating) => (
-            <>
-              {props.you.name}{' '}
-              <Text
-                variant="inherit"
-                tone="secondary"
-                numeral
-                testId="multiplayer-search-rating"
-              >
-                ({rating()})
-              </Text>
-            </>
-          )}
-        </Show>
+    <MatchSeeker
+      person={props.you}
+      rating={props.rating}
+      timeControl={
+        props.timeControl ? timeControlWords(props.timeControl) : null
       }
-      trailing={
-        <Show when={props.timeControl}>
-          {(control) => (
-            <Badge
-              intent="neutral"
-              label={
-                <Text variant="inherit" testId="multiplayer-waiting-clock">
-                  {timeControlWords(control())}
-                </Text>
-              }
-            />
-          )}
-        </Show>
-      }
-      dataSet={{ testid: 'multiplayer-search-seat' }}
     />
   );
 }
@@ -158,11 +134,11 @@ function WaitingDescriptionSlot(props: {
     <Show
       when={!props.offline}
       fallback={
-        <P variant="inherit" testId="multiplayer-waiting-offline">
+        <Narrative purpose="citation" testId="multiplayer-waiting-offline">
           <Trans>
             Your search is still open. Reconnect to see its progress or stop it.
           </Trans>
-        </P>
+        </Narrative>
       }
     >
       <WaitingDescription search={props.search} />
@@ -178,9 +154,9 @@ function WaitingElapsed(props: {
   return (
     <Show when={shown()} keyed>
       {({ seconds }) => (
-        <Text variant="inherit">
+        <Phrase purpose="citation">
           <ElapsedWords seconds={seconds} offline={props.offline} />
-        </Text>
+        </Phrase>
       )}
     </Show>
   );
@@ -199,9 +175,9 @@ function ElapsedWords(props: {
       <Switch
         fallback={
           <>
-            <Text variant="inherit" testId="multiplayer-waiting-seconds">
+            <Phrase purpose="citation" testId="multiplayer-waiting-seconds">
               {seconds()}
-            </Text>{' '}
+            </Phrase>{' '}
             <Plural value={seconds()} one="second" other="seconds" />
           </>
         }
@@ -234,20 +210,20 @@ function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
   return (
-    <Text variant="inherit" testId="multiplayer-waiting-range">
+    <Phrase purpose="citation" testId="multiplayer-waiting-range">
       <Show when={props.range} keyed>
         {(range) => (
-          <Text variant="inherit">
+          <Phrase purpose="citation">
             <Show
               when={range.widest}
               fallback={<Trans>Matching within ±{range.radius} rating</Trans>}
             >
               <Trans>Widest rating range (±{range.maxRadius})</Trans>
             </Show>
-          </Text>
+          </Phrase>
         )}
       </Show>
-    </Text>
+    </Phrase>
   );
 }
 
@@ -268,9 +244,9 @@ export function MultiplayerWaiting(props: {
 }): JSX.Element {
   const offline = (): boolean => props.offline === true;
   return (
-    <GameSearchStage
-      motif={props.search.motif}
-      mark={offline() ? <WifiOffIcon size="lg" tone="warning" /> : undefined}
+    <OpponentSearch
+      gameId={props.search.gameId}
+      state={offline() ? 'offline' : 'waiting'}
       seat={
         <Show when={props.you}>
           {(you) => (
@@ -282,17 +258,12 @@ export function MultiplayerWaiting(props: {
           )}
         </Show>
       }
-      title={
-        <Show when={!offline()} fallback={<Trans>Search paused</Trans>}>
-          <Trans>Searching…</Trans>
-        </Show>
-      }
       description={
         <WaitingDescriptionSlot search={props.search} offline={offline()} />
       }
       elapsed={<WaitingElapsed search={props.search} offline={offline()} />}
       detail={
-        <Show when={!offline() ? props.search.range : undefined}>
+        <Show when={props.search.range}>
           {(range) => <WaitingRange range={range()} />}
         </Show>
       }

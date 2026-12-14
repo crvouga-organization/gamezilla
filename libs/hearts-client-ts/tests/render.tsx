@@ -8,7 +8,8 @@ import {
   GAME_SIDES,
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 
 export function gameSideOf(side: string): GameSide {
@@ -25,7 +26,9 @@ export function renderBoard(
 ) {
   const { clock, timers } = createHarnessClock();
   const themed = () => (
-    <ThemeProvider fixedLayout={layout}>{ui()}</ThemeProvider>
+    <TaskContext scope="content" viewport={layout}>
+      {ui()}
+    </TaskContext>
   );
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>

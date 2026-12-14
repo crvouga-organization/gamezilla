@@ -20,7 +20,7 @@
     "@libs/puzzle-workspace-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/sync-engine-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

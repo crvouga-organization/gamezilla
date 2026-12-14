@@ -1,6 +1,5 @@
 import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
 import { fn } from 'storybook/test';
-import { SETTINGS_FRAME_HTML } from './live-watch-frames.example';
 import type { OnlineNowScreenViewProps } from './online-now-screen-view';
 
 export const OBSERVED_AT = '2026-03-14T12:00:00.000Z';
@@ -140,7 +139,3 @@ export const ONLINE_NOW_SCREEN: OnlineNowScreenViewProps = {
   onWatch: fn().mockName('onWatch'),
   onRetry: fn().mockName('onRetry'),
 };
-
-export const FRAME_HTML = SETTINGS_FRAME_HTML;
-
-export { SPACES_FRAME_HTML } from './live-watch-frames.example';

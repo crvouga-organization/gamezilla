@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  pongFrame,
-  pongHeldLine,
-  pongSharedLine,
-} from '@libs/pong-client-ts/pong-frame';
+import { pongFrame, pongHeldLine } from '@libs/pong-client-ts/pong-frame';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import { initialPongState } from '@libs/pong-shared-ts/pong-state';
@@ -93,15 +89,6 @@ test("Pong's line on a shared device speaks to each player", () => {
     onInput: () => {},
     onRelease: () => {},
   };
-  expect(pongSharedLine(position, shared, true)).toBe(
-    'Each player moves their own paddle: W and S the left, the arrow keys the right.'
-  );
-  expect(pongSharedLine(position, shared, false)).toBe(
-    'Each player drags their own paddle up and down.'
-  );
-  expect(
-    pongSharedLine(position, { ...shared, sides: ['white'] as const }, true)
-  ).toBeNull();
   expect(pongHeldLine(position, { ...shared, stale: true })).toBe(
     'Reconnecting. The paddles move again when the game returns.'
   );

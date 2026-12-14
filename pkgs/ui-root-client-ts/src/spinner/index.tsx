@@ -170,3 +170,25 @@ export function Spinner(props: SpinnerProps): JSX.Element {
     </Show>
   );
 }
+
+const activityScale = {
+  sync: 'sm',
+  operation: 'sm',
+  identity: 'md',
+  preview: 'lg',
+} as const;
+export function PendingActivity(
+  props: Pick<SpinnerProps, 'label' | 'decorative' | 'dataSet'> & {
+    scope: keyof typeof activityScale;
+  }
+): JSX.Element {
+  return (
+    <Spinner
+      size={activityScale[props.scope]}
+      dialOnly={props.scope === 'sync'}
+      label={props.label}
+      decorative={props.decorative}
+      dataSet={props.dataSet}
+    />
+  );
+}

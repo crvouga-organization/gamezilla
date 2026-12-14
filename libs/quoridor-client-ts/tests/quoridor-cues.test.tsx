@@ -9,10 +9,11 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
-  ThemeProvider,
+  FeedbackRecorder,
+  TaskContext,
   type UiCue,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -42,15 +43,15 @@ function mount(listen: boolean) {
   );
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {listen ? (
-          <UiCueProvider value={(cue) => heard.push(cue)}>
+          <FeedbackRecorder record={(cue) => heard.push(cue)}>
             {board()}
-          </UiCueProvider>
+          </FeedbackRecorder>
         ) : (
           board()
         )}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const square = (id: string) => view.getByTestId('cue-action-' + id);

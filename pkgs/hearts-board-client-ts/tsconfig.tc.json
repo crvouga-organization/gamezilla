@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src/**/*.ts", "../ui-root-client-ts/src/css-modules.d.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../ui-root-client-ts/src/css-modules.d.ts"
+  ]
 }

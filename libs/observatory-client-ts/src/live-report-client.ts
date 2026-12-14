@@ -1,5 +1,4 @@
 import type { LiveReportRPC } from '@libs/observatory-server-ts/live-routes';
-import { sanitizeDomSnapshot } from '@libs/observatory-shared-ts/dom-sanitizer';
 import type {
   LiveHeartbeat,
   LiveHeartbeatAnswer,
@@ -11,20 +10,15 @@ export type LiveReportOptions = {
   readonly baseUrl: string;
   readonly fetch: HttpFetch;
   readonly headers: () => Record<string, string>;
-  readonly secrets: () => readonly string[];
-  readonly root?: () => Element | undefined;
+  readonly screen: () => string | null;
 };
 
 function captureScreen(
   options: LiveReportOptions,
   capturedAtMs: number
 ): { html: string; capturedAtMs: number } | null {
-  const source = options.root?.() ?? globalThis.document;
-  if (source === undefined) return null;
-  return {
-    html: sanitizeDomSnapshot(source, options.secrets(), 'screen').html,
-    capturedAtMs,
-  };
+  const html = options.screen();
+  return html === null ? null : { html, capturedAtMs };
 }
 
 export function createLiveReport(options: LiveReportOptions) {

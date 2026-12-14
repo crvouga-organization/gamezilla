@@ -2,7 +2,6 @@ import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { BoardWorld } from './board-world';
 
-export const GREEN_CREAM = { darkSquare: 'green', lightSquare: '#f0d9b5' };
 export const setAvailableWidth = defineAction({
   name: 'setAvailableWidth',
   act: (w: BoardWorld, width: number) => w.app.setAvailableWidth(width),

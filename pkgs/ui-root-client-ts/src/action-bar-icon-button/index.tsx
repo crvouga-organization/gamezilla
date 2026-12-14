@@ -1,5 +1,5 @@
-import { dynamic, type JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Show } from 'solid-js';
 import { ActionBarLabeledControl } from '../action-bar-labeled-control/index';
 import type { ActionBarIconItem } from '../action-bar-logic';
 import { actionBarGlyphSize } from '../action-bar-logic';
@@ -19,7 +19,7 @@ export function ActionBarIconButton(
 ): JSX.Element {
   const disabled = (): boolean =>
     props.item.disabled === true || props.item.loading === true;
-  const Glyph = dynamic(() => props.item.icon);
+  const Glyph = dynamicComponent(() => props.item.icon);
 
   const onClick = (): void => {
     if (disabled()) return;

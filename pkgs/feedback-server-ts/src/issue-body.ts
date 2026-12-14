@@ -1,12 +1,12 @@
 import { bugReportTitle } from '@pkgs/feedback-shared-ts/bug-report';
 import type { BugReport, Diagnostic } from '@pkgs/feedback-shared-ts/types';
+import { issueEvidence } from '@pkgs/ui-tools-server-ts/documents';
 import { isRecord } from './json-records';
 
 const MAX_ISSUE_BODY = 65_536;
 const MAX_TIMELINE_TEXT = 22_000;
 const MAX_TROUBLE_TEXT = 14_000;
 const MAX_DETAILS_TEXT = 15_000;
-const MAX_OPEN_TIMELINE = 60;
 const MAX_TROUBLE_LINE = 300;
 const COMMIT = /^[0-9a-f]{7,40}$/;
 
@@ -145,11 +145,11 @@ function timeline(report: BugReport): string[] {
         : event.text;
     return `${event.at} ${event.kind.padEnd(10)} ${text}`;
   });
-  const heading = `What led up to it (${lines.length} events, oldest first)`;
-  const text = fenced(newestWithin(lines, MAX_TIMELINE_TEXT), 'text');
-  return lines.length > MAX_OPEN_TIMELINE
-    ? [`<details><summary>${heading}</summary>`, '', text, '', '</details>', '']
-    : [`**${heading}**`, '', text, ''];
+  return issueEvidence({
+    subject: 'timeline',
+    count: lines.length,
+    text: fenced(newestWithin(lines, MAX_TIMELINE_TEXT), 'text'),
+  });
 }
 
 function troubleInFull(report: BugReport): string[] {
@@ -157,14 +157,11 @@ function troubleInFull(report: BugReport): string[] {
     .filter((event) => event.kind === 'trouble')
     .map((event) => `${event.at}\n${event.text}\n`);
   return troubles.length
-    ? [
-        `<details><summary>Trouble the app ran into, in full (${troubles.length})</summary>`,
-        '',
-        fenced(newestWithin(troubles, MAX_TROUBLE_TEXT), 'text'),
-        '',
-        '</details>',
-        '',
-      ]
+    ? issueEvidence({
+        subject: 'trouble',
+        count: troubles.length,
+        text: fenced(newestWithin(troubles, MAX_TROUBLE_TEXT), 'text'),
+      })
     : [];
 }
 
@@ -233,12 +230,10 @@ export function bugReportIssue(
     ...timeline(report),
     ...troubleInFull(report),
     ...missingDebugInfo(report.debugInfo.details),
-    '<details><summary>Device and app</summary>',
-    '',
-    fenced(detailsText(report.debugInfo.details), 'json'),
-    '',
-    '</details>',
-    '',
+    ...issueEvidence({
+      subject: 'environment',
+      text: fenced(detailsText(report.debugInfo.details), 'json'),
+    }),
     ...forWhoeverFixesThis(report, options),
     `Bug report \`${report.id}\` from reporter \`${report.reporterId}\` at ${report.createdAt}.`,
   ].join('\n');

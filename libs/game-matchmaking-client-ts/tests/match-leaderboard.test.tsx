@@ -3,8 +3,8 @@ import { ProfileMatchLeaderboardView } from '@libs/game-matchmaking-client-ts/pr
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 
 test('shared places show ties, your own row as You, and more players on request', () => {
@@ -62,16 +62,14 @@ test('choosing a game ranks its own results, then All games restores the shared 
   const time = createHarnessClock();
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <ProfileMatchLeaderboardView
-            state={{ kind: 'ready', notice: null, values: boards }}
-            myId="alex"
-            name={(person) => person}
-            onRetry={() => undefined}
-          />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <ProfileMatchLeaderboardView
+          state={{ kind: 'ready', notice: null, values: boards }}
+          myId="alex"
+          name={(person) => person}
+          onRetry={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   const choose = (game: string) => {

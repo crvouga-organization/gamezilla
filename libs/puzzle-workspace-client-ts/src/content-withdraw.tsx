@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 
 export function ContentWithdrawConfirm(props: {
@@ -9,7 +10,8 @@ export function ContentWithdrawConfirm(props: {
   onWithdraw: () => Promise<void>;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={props.visible}
       dataSet={{ testid: 'content-withdraw-dialog' }}
       onClose={() => props.onClose()}
@@ -27,7 +29,6 @@ export function ContentWithdrawConfirm(props: {
         </Trans>
       }
       submitLabel={<Trans>Withdraw</Trans>}
-      variant="destructive"
       successTitle={<Trans>Withdrawal saved</Trans>}
       operation={() => props.onWithdraw()}
       submitDataSet={{ testid: 'content-withdraw-confirm' }}

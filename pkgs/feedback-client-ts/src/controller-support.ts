@@ -2,17 +2,17 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 import { collectDiagnostics } from '@pkgs/feedback-shared-ts/diagnostics';
 import type {
+  ScreenshotPort,
+  VideoCompressionPort,
+} from '@pkgs/feedback-shared-ts/evidence';
+import type {
   BugReportSubject,
   DebugEvent,
   DiagnosticProvider,
   ScreenshotFile,
 } from '@pkgs/feedback-shared-ts/types';
 import type { BugReportNotice } from './copy';
-import type {
-  ConnectionPort,
-  ScreenshotPort,
-  VideoCompressionPort,
-} from './ports';
+import type { ConnectionPort } from './ports';
 import type { SendBugReport } from './sender';
 import type { BugReportStorage, Draft, KeptBugReport } from './storage';
 

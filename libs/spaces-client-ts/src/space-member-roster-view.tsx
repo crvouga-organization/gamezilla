@@ -1,15 +1,16 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { resolveParticipantColor } from '@pkgs/collab-root-shared-ts/participant-color';
-import type { PresenceRosterRow } from '@pkgs/collab-ui-client-ts/presence-roster-list';
-import { PresenceRosterList } from '@pkgs/collab-ui-client-ts/presence-roster-list';
+import {
+  Presence,
+  type PresenceEntry,
+} from '@pkgs/collab-ui-client-ts/presence';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
-import { HostBadge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { SessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { MemberDevices } from './space-member-devices';
@@ -27,6 +28,7 @@ export type SpaceMemberRow = SpacePresenceFace & {
 
 export type SpaceMemberRosterViewProps = {
   /** Connected people, in roster order. */
+  readonly participants?: readonly string[] | undefined;
   readonly members: readonly SpaceMemberRow[];
   /** Opens Share, right under the empty list's invitation. */
   readonly onShare?: (() => void) | undefined;
@@ -46,23 +48,22 @@ function SpaceMemberBadges(props: {
       ? props.member.person
       : null;
   return (
-    <StackHorizontal align="center" gap="xs">
+    <Section purpose="attribute">
       <Show when={props.member.isHost}>
-        <HostBadge size="sm" />
+        <SessionStatus state="host" />
       </Show>
       <Show when={removable()} keyed>
         {(person) => (
-          <Button
-            title={<Trans>Remove</Trans>}
-            size="sm"
-            intent="neutral"
-            variant="outline"
-            onClick={() => props.onRemove?.(person)}
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Remove</Trans>}
+            run={() => props.onRemove?.(person)}
             dataSet={{ testid: `space-member-remove-${person.id}` }}
           />
         )}
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -72,36 +73,36 @@ function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
   return (
     <Switch>
       <Match when={devices.controller === 'absent'}>
-        <Text variant="caption" tone="warning">
+        <Phrase purpose="annotation" meaning="warning">
           <Trans>Controlling device offline</Trans>
-        </Text>
+        </Phrase>
       </Match>
       <Match
         when={
           devices.here && devices.count > 1 && devices.controller !== 'unknown'
         }
       >
-        <Text variant="caption" tone="secondary">
+        <Phrase purpose="metadata">
           <Show
             when={devices.controller === 'here'}
             fallback={<Trans>Other device · In control</Trans>}
           >
             <Trans>This device · In control</Trans>
           </Show>
-        </Text>
+        </Phrase>
         <Show when={devices.controller === 'other'}>
-          <Text variant="caption" tone="info">
+          <Phrase purpose="annotation" meaning="information">
             <Trans>This device · Spectating</Trans>
-          </Text>
+          </Phrase>
         </Show>
         <Show when={watching > 0}>
-          <Text variant="caption" tone="secondary">
+          <Phrase purpose="metadata">
             <Plural
               value={watching}
               one="Other device · Spectating"
               other="# other devices · Spectating"
             />
-          </Text>
+          </Phrase>
         </Show>
       </Match>
     </Switch>
@@ -114,26 +115,26 @@ function MemberPresence(props: {
   const devices = props.member.devices;
   if (!devices)
     return (
-      <Text variant="caption" tone="secondary">
+      <Phrase purpose="metadata">
         <Trans>Offline</Trans>
-      </Text>
+      </Phrase>
     );
   if (!devices.count)
     return (
-      <Text variant="caption" tone="secondary">
+      <Phrase purpose="metadata">
         <Trans>In lobby</Trans>
-      </Text>
+      </Phrase>
     );
   return (
     <>
-      <Text variant="caption" tone="secondary">
+      <Phrase purpose="metadata">
         <Show when={props.member.idle} fallback={<Trans>Online</Trans>}>
-          <Text
-            variant="inherit"
+          <Phrase
+            purpose="citation"
             testId={Handles.spaceMemberIdle(props.member.actor.id)}
           >
             <Trans>Idle</Trans>
-          </Text>
+          </Phrase>
         </Show>
         <Show when={!props.member.person?.bot}>
           {' · '}
@@ -146,7 +147,7 @@ function MemberPresence(props: {
             <Trans>This device</Trans>
           </Show>
         </Show>
-      </Text>
+      </Phrase>
       <DeviceRoles devices={devices} />
     </>
   );
@@ -157,12 +158,12 @@ function rosterRow(
   you: string,
   unnamed: string,
   onRemove?: ((person: SpacePerson) => void) | undefined
-): PresenceRosterRow {
+): PresenceEntry {
   const id = member.actor.id;
   return {
     client: member.actor,
     title: (
-      <StackVertical gap="xs" grow>
+      <Section purpose="summary">
         {member.isYou ? (
           you
         ) : member.person === null ? (
@@ -170,19 +171,17 @@ function rosterRow(
         ) : (
           <SpacePersonName
             person={member.person}
-            lines={3}
             testId={Handles.spaceMemberName(id)}
+            purpose="participant"
           />
         )}
         <MemberPresence member={member} />
-      </StackVertical>
+      </Section>
     ),
-    isYou: member.isYou,
-    isThisTab: member.devices?.here ?? false,
-    offline: member.devices === null,
-    idle: member.idle,
-    badges: <SpaceMemberBadges member={member} onRemove={onRemove} />,
-    dataSet: { testid: Handles.spaceMemberRow(id) },
+    state:
+      member.devices === null ? 'absent' : member.idle ? 'idle' : 'present',
+    details: <SpaceMemberBadges member={member} onRemove={onRemove} />,
+    testId: Handles.spaceMemberRow(id),
   };
 }
 
@@ -205,9 +204,9 @@ export function SpaceMemberRosterView(
       <Show
         when={rows().length > 0}
         fallback={
-          <EmptyState
-            icon={FriendsArt}
-            variant="compact"
+          <Empty
+            scope="section"
+            subject="friends"
             title={
               props.onShare ? (
                 <Trans>No one else is here yet</Trans>
@@ -230,13 +229,12 @@ export function SpaceMemberRosterView(
           />
         }
       >
-        <PresenceRosterList
+        <Presence
+          purpose="directory"
           rows={rows()}
-          colorForParticipant={(id) =>
-            (find(id)?.color ?? resolveParticipantColor(id)).css
-          }
-          renderAvatar={(actor, size) => (
-            <SpacePersonAvatar person={personOf(actor)} size={size} />
+          participants={props.participants}
+          portrait={(actor) => (
+            <SpacePersonAvatar person={personOf(actor)} purpose="roster" />
           )}
         />
       </Show>

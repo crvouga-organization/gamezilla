@@ -17,6 +17,7 @@ import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-clie
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
@@ -98,11 +99,11 @@ function Probe() {
   const deletion = useAccountDeletion();
   return (
     <>
-      <p data-testid="loading">{String(deletion.isLoading())}</p>
-      <button type="button" onClick={deletion.review}>
-        review
-      </button>
-      <p data-testid="confirming">{String(deletion.confirming())}</p>
+      <Observation testId="loading">{String(deletion.isLoading())}</Observation>
+      <SampleAction run={deletion.review}>review</SampleAction>
+      <Observation testId="confirming">
+        {String(deletion.confirming())}
+      </Observation>
     </>
   );
 }

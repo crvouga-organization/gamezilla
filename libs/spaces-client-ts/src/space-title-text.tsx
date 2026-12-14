@@ -1,14 +1,9 @@
-import type { TextRole } from '@pkgs/ui-root-client-ts/text';
-import { Text } from '@pkgs/ui-root-client-ts/text';
-import type { TextLines } from '@pkgs/ui-root-client-ts/text-classes';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 
 export type SpaceTitleTextProps = {
   spaceId: string;
-  /** Type role; default `inherit` takes the surrounding title's type. */
-  variant?: TextRole | 'inherit' | undefined;
-  lines?: TextLines | undefined;
 };
 
 /**
@@ -18,9 +13,5 @@ export type SpaceTitleTextProps = {
  */
 export function SpaceTitleText(props: SpaceTitleTextProps): JSX.Element {
   const title = useSpaceDisplayTitle(() => props.spaceId);
-  return (
-    <Text variant={props.variant ?? 'inherit'} lines={props.lines}>
-      {title()}
-    </Text>
-  );
+  return <Phrase purpose="citation">{title()}</Phrase>;
 }

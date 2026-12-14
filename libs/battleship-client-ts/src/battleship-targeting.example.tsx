@@ -1,4 +1,4 @@
-import { advanceStoryTime } from '@pkgs/ui-root-client-ts/story-time';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, within } from 'storybook/test';
 import { LOCK_ON_MS } from './battleship-board';
 

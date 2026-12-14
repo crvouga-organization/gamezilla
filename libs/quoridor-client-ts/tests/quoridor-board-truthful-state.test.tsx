@@ -19,7 +19,9 @@ import {
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderSquare } from '@pkgs/quoridor-board-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
@@ -34,7 +36,7 @@ function mount(start: Quoridor, interactive: boolean) {
   const [game, setGame] = createSignal(start);
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {createQuoridorBoard({
           get position() {
             return encodeQuoridor(game());
@@ -53,7 +55,7 @@ function mount(start: Quoridor, interactive: boolean) {
             if (next !== null) setGame(next);
           },
         }).Board()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return { view, setGame, game };
@@ -64,17 +66,21 @@ test('watchers and finished games see no legal-move markers in either variant', 
   for (const mode of ['classic', 'hill'] as const) {
     const opening = newQuoridor(mode);
     for (const cells of [
-      quoridorBoardCells(opening, 'move', false),
-      quoridorBoardCells(replayQuoridor('classic', SOUTH_WINS), 'move', true),
+      quoridorBoardCells(opening, 'move', false).map(renderSquare),
+      quoridorBoardCells(
+        replayQuoridor('classic', SOUTH_WINS),
+        'move',
+        true
+      ).map(renderSquare),
     ]) {
       expect(cells.filter((cell) => cell.glyph === '○')).toEqual([]);
       expect(cells.filter((cell) => cell.emphasis === 'preview')).toEqual([]);
       expect(cells.some((cell) => /legal move/.test(cell.label))).toBe(false);
     }
     expect(
-      quoridorBoardCells(opening, 'move', true).some(
-        (cell) => cell.glyph === '○'
-      )
+      quoridorBoardCells(opening, 'move', true)
+        .map(renderSquare)
+        .some((cell) => cell.glyph === '○')
     ).toBe(true);
   }
   const { view } = mount(newQuoridor('classic'), false);
@@ -175,7 +181,8 @@ test('an overlapping proposal leaves the existing wall drawn where they meet', (
     'd5h',
     true
   );
-  const at = (id: string) => cells.find((cell) => cell.id === id);
+  const at = (id: string) =>
+    cells.map(renderSquare).find((cell) => cell.id === id);
   expect(at('e5')?.edges).toContain('top');
   expect(at('e5')?.previewEdges).not.toContain('top');
   expect(at('d5')?.previewEdges).toContain('top');
@@ -192,16 +199,4 @@ test('the ending line is true for the loser as well as the winner', () => {
     expect(line).not.toMatch(/won/i);
     expect(line).toMatch(/reached\.$/);
   }
-});
-
-// regression: quoridor-seat-chip-disagrees-with-pawn
-test('every Quoridor seat chip uses its pawn ink on the board square', () => {
-  for (const client of [quoridorGameClient, quoridorHillGameClient]) {
-    const look = client.presentation.frame.seats.look;
-    expect(look('white')).toEqual({ color: 'pawn-one', mark: '●' });
-    expect(look('black')).toEqual({ color: 'pawn-two', mark: '◆' });
-  }
-  const look = quoridorHillGameClient.presentation.frame.seats.look;
-  expect(look('red')).toEqual({ color: 'pawn-three', mark: '▲' });
-  expect(look('blue')).toEqual({ color: 'pawn-four', mark: '■' });
 });

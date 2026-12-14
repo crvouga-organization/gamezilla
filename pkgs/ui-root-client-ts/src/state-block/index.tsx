@@ -1,7 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import styles from './state-block.module.css';
@@ -101,7 +102,7 @@ export type StateBlockIconProps = {
  */
 export function StateBlockIcon(props: StateBlockIconProps): JSX.Element {
   const isFill = (): boolean => (props.variant ?? 'fill') === 'fill';
-  const Icon = dynamic(() => props.icon);
+  const Icon = dynamicComponent(() => props.icon);
   return (
     <div
       class={[

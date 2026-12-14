@@ -55,7 +55,7 @@ test('bot games without analysis still offer guidance', () => {
 
 test('board workspaces reserve coaching for bot games at either width', () => {
   const props = () =>
-    frameProps({ ...game, boardWorkspace: true, record: record(['A']) });
+    frameProps({ ...game, playfield: 'board-and-rack', record: record(['A']) });
   for (const width of [390, 1440] as const) {
     mountFrame(props, width, 'vs-human');
     expect(screen.queryByTestId('coach-line')).toBeNull();

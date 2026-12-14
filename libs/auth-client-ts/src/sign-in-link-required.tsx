@@ -3,20 +3,18 @@ import type { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  ModalBody,
-  ModalButton,
-  ModalFooter,
-} from '@pkgs/ui-root-client-ts/modal-parts';
-import { SocialSignInButton } from '@pkgs/ui-root-client-ts/social-sign-in-button';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { SignInMethods } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Prompt } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
 import { providerName } from './auth-flow-messages';
-import { ContinueWithEmailButton } from './continue-with-email-button';
+import { useEmailSignIn } from './sign-in-capabilities-context';
 
 export function SignInLinkRequiredContent(props: {
   readonly link: AuthLinkRequiredError;
@@ -26,46 +24,32 @@ export function SignInLinkRequiredContent(props: {
   readonly onContinueWithEmail: () => void;
 }): JSX.Element {
   const { i18n, t } = useLingui();
+  const email = useEmailSignIn(() => props.onContinueWithEmail());
   const newProvider = () => providerName(i18n(), props.link.provider);
   return (
-    <>
-      <ModalBody>
-        <StackVertical gap="md" testId={Handles.authLinkRequired}>
-          <H2 size="label">
-            <Trans>Connect your accounts?</Trans>
-          </H2>
-          <P tone="secondary">
-            {t`An account already uses ${props.link.email}. Sign in to it to add ${newProvider()} as another way to sign in, or keep a separate account.`}
-          </P>
-          <Show when={props.link.providers.includes('email')}>
-            <ContinueWithEmailButton onClick={props.onContinueWithEmail} />
-          </Show>
-          <For each={props.link.providers.filter(isOauthProviderId)}>
-            {(provider) => (
-              <SocialSignInButton
-                provider={provider}
-                action="continue"
-                onClick={() => props.onProve(provider)}
-                dataSet={{ testid: Handles.authLinkWith(provider) }}
-              />
-            )}
-          </For>
-          <Button
-            title={t`Keep a separate account`}
-            variant="ghost"
-            intent="neutral"
-            onClick={() => props.onSeparate()}
-            dataSet={{ testid: Handles.authLinkSeparate }}
-          />
-        </StackVertical>
-      </ModalBody>
-      <ModalFooter>
-        <ModalButton
-          label={t`Cancel`}
-          variant="cancel"
-          onClick={props.onClose}
+    <Prompt outcome="cancel" leave={props.onClose} label={t`Cancel`}>
+      <Section purpose="form" testId={Handles.authLinkRequired}>
+        <Heading purpose="stage">
+          <Trans>Connect your accounts?</Trans>
+        </Heading>
+        <Narrative purpose="explanation">
+          {t`An account already uses ${props.link.email}. Sign in to it to add ${newProvider()} as another way to sign in, or keep a separate account.`}
+        </Narrative>
+        <SignInMethods
+          purpose="verify"
+          email={props.link.providers.includes('email') ? email() : undefined}
+          providers={props.link.providers.filter(isOauthProviderId)}
+          onSelect={props.onProve}
+          testId={Handles.authLinkWith}
         />
-      </ModalFooter>
-    </>
+
+        <Action
+          purpose="support"
+          label={t`Keep a separate account`}
+          run={() => props.onSeparate()}
+          dataSet={{ testid: Handles.authLinkSeparate }}
+        />
+      </Section>
+    </Prompt>
   );
 }

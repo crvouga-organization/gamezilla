@@ -4,7 +4,7 @@ import {
   isRegretted,
   type MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-coach';
-import { useCoachCue } from '@pkgs/ui-root-client-ts/coach-voice';
+import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { CoachReview, CoachReviewSide } from './coach-review-view';
 import type { CoachReading } from './use-coach-reading';

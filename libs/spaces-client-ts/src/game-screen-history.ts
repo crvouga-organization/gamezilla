@@ -17,6 +17,10 @@ export class GameScreenHistory {
     visit.enter(game, screen);
   }
 
+  openLinked(space: string, game: string, screen: string): void {
+    this.space(space).openLinked(game, screen);
+  }
+
   shows(space: string, id: string, over: boolean): boolean {
     return this.space(space).shows(id, over);
   }
@@ -27,6 +31,10 @@ export class GameScreenHistory {
 
   dismiss(space: string, id: string): void {
     this.space(space).dismiss(id);
+  }
+
+  review(space: string, id: string): void {
+    this.space(space).review(id);
   }
 
   spent(space: string): Map<string, number> {

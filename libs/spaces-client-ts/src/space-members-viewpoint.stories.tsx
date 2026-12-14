@@ -1,5 +1,5 @@
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/fixtures/space-story-globals';
-import { spaceStoryViewpointOf } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
+import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
+import { spaceStoryViewpointOf } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import { expect, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PeopleExample } from './space-management.example';
@@ -17,7 +17,12 @@ const meta = {
     const viewpoint = spaceStoryViewpointOf(globals);
     return (
       <PeopleExample
-        {...args}
+        participants={args.participants}
+        onShare={args.onShare}
+        onRemove={args.onRemove}
+        onClose={args.onClose}
+        settings={args.settings}
+        onRename={args.onRename}
         guest={viewpoint.seat === 'guest'}
         presenceOnly={viewpoint.readOnly}
         members={storyViewerMembers(viewpoint)}

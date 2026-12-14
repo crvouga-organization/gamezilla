@@ -2,10 +2,7 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront, visible } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type {
-  HapticsPort,
-  RecordingHaptics,
-} from '@pkgs/device-shared-ts/haptics';
+import { isRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
 import { isPuzzleSetupShown } from './puzzle-places';
 import { readPuzzleBoardPosition } from './puzzle-probe';
@@ -127,11 +124,16 @@ export async function readPuzzleHighlightedMove(
 ): Promise<{ readonly index: number; readonly text: string } | null> {
   const ui = await actorUi(s, actorId);
   const probe = ui.get(Handles.chessPuzzleMovePlySelected);
-  if (!(await probe.isVisible())) return null;
-  const index = Number.parseInt(stripProbe(await probe.text()), 10);
-  if (!Number.isFinite(index)) return null;
-  const chip = ui.get(Handles.chessPuzzleMovePly(index));
-  return { index, text: moveChipText(await chip.text()) };
+  try {
+    const index = Number.parseInt(stripProbe(await probe.text()), 10);
+    if (!Number.isFinite(index)) return null;
+    const chip = ui.get(Handles.chessPuzzleMovePly(index));
+    if (!(await chip.isVisible())) return null;
+    return { index, text: moveChipText(await chip.text()) };
+  } catch (error) {
+    if (error instanceof ElementNotFoundError) return null;
+    throw error;
+  }
 }
 
 export type ShownRatingChange = 'raised' | 'lowered' | 'unchanged' | 'unrated';
@@ -181,15 +183,6 @@ export async function isPuzzleThemesShown(
   const ui = await actorUi(s, actorId);
   const node = ui.get(Handles.chessPuzzleFeedPuzzleThemes);
   return (await node.isVisible()) && stripProbe(await node.text()).length > 0;
-}
-
-function isRecordingHaptics(haptics: HapticsPort): haptics is RecordingHaptics {
-  return (
-    'calls' in haptics &&
-    Array.isArray(haptics.calls) &&
-    'clear' in haptics &&
-    typeof haptics.clear === 'function'
-  );
 }
 
 export async function readDeviceHaptics(

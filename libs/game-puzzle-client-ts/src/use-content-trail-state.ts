@@ -11,7 +11,7 @@ import {
 import {
   type NavigationState,
   useNavigationState,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { Accessor } from 'solid-js';
 
 export function pickContentTrail(

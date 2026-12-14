@@ -73,7 +73,12 @@ const meta = {
   component: PongBoardView,
   tags: ['autodocs'],
   render: (args, context) =>
-    renderGameTable(presentation, TWO_PLAYER_SIDES, args, context),
+    renderGameTable(
+      { gameId: 'pong', presentation: presentation },
+      TWO_PLAYER_SIDES,
+      args,
+      context
+    ),
   parameters: {
     appRouter: true,
     controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
@@ -205,7 +210,7 @@ export const PaddleMovement: Story = {
       },
     });
     return renderGameTable(
-      presentation,
+      { gameId: 'pong', presentation: presentation },
       TWO_PLAYER_SIDES,
       {
         ...args,
@@ -265,7 +270,7 @@ export const LiveRally = {
     <PongLiveRally sides={args.simulation?.sides ?? ['white']}>
       {(position, simulation, checkpoint) =>
         renderGameTable(
-          presentation,
+          { gameId: 'pong', presentation: presentation },
           TWO_PLAYER_SIDES,
           {
             ...args,
@@ -290,7 +295,7 @@ export const ReturnScoreAndReconnect: Story = {
     <PongJourney>
       {(position, simulation) =>
         renderGameTable(
-          presentation,
+          { gameId: 'pong', presentation: presentation },
           TWO_PLAYER_SIDES,
           {
             ...args,

@@ -60,6 +60,7 @@ export async function puzzleProgressBeforeDeletion(
   await w.s.apply(setPuzzleFeedMode, actor, 'custom');
   await w.s.apply(raisePuzzleFeedCustomTarget, actor, 2);
   await w.s.apply(closePuzzleFeedSettings, actor);
+  await w.s.apply(openPuzzleFeedSettings, actor);
   remember(w, DELETED_FEED_TARGET, await w.s.read(readFeedTargetLabel, actor));
   await focusStats(w, actor);
   remember(w, DELETED_RATING, await w.s.read(readStatsPuzzleRating, actor));

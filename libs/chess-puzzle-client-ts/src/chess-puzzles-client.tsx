@@ -46,10 +46,9 @@ function ChessPuzzleCompanion(props: {
 }
 
 export const chessPuzzlesClient: GamePuzzlesClient = {
-  directBoard: true,
+  supportsMoveBrowsing: true,
   Study: ChessStudy,
   Board: ChessPuzzleBoard,
-  boardSizing: 'width',
   coach: (attempt) =>
     puzzleCommentary({
       puzzleId: attempt.puzzleId(),

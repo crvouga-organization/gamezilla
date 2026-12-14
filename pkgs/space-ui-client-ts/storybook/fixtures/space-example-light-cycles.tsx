@@ -146,7 +146,6 @@ export function spaceExampleLightCycles(
   return {
     key: 'light-cycles',
     name: 'Light Cycles',
-    motif: 'trails',
     tagline: 'Riders race in one arena of light trails',
     players: { counts: [2, 3, 4], bots: false },
     setup: {

@@ -1,8 +1,7 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { InfoIcon } from '@pkgs/ui-root-client-ts/icons';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { NotFoundScreenView } from './not-found-screen-view';
@@ -56,10 +55,10 @@ export function RouteStubScreenView(
         />
       }
     >
-      <ContentScreen screenId={props.screenId} breadcrumbs={breadcrumbs()}>
-        <EmptyState
-          align="start"
-          icon={InfoIcon}
+      <Page purpose="document" route={props.screenId} trail={breadcrumbs()}>
+        <Empty
+          scope="document"
+          subject="information"
           title={props.title}
           body={
             <Trans>
@@ -73,7 +72,7 @@ export function RouteStubScreenView(
           secondaryAction={goBack()}
           dataSet={{ testid: 'route-stub' }}
         />
-      </ContentScreen>
+      </Page>
     </Show>
   );
 }

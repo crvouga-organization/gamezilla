@@ -28,7 +28,6 @@ import { useSpaceMutationControl } from '@libs/spaces-client-ts/use-space-mutati
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import {
   useSyncEngine,
@@ -41,6 +40,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createEffect, createSignal } from 'solid-js';
 import {

@@ -1,9 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
+import { Details } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import type { SpaceCardData } from './space-card-view';
 import { SpacesList } from './spaces-list';
 import { useStoppedSpaces } from './use-stopped-spaces';
 
@@ -15,12 +15,13 @@ export function StoppedSpacesView(props: {
   const count = (): number => props.spaces.length;
   return (
     <Show when={count() > 0}>
-      <Collapsible
+      <Details
+        purpose="archive"
         title={t`Stopped spaces (${count()})`}
         dataSet={{ testid: Handles.spacesStopped }}
       >
         <SpacesList spaces={props.spaces} onOpenSpace={props.onOpenSpace} />
-      </Collapsible>
+      </Details>
     </Show>
   );
 }

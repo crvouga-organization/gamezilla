@@ -1,3 +1,7 @@
+import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
+export type { RoomPuzzlePack };
+
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { Component } from 'solid-js';
 import { useContentGame } from './game-context';
@@ -60,27 +64,4 @@ export type PuzzleContentClient = {
     readonly readable?: ((definition: string) => boolean) | undefined;
   };
   readonly Preview?: Component<PuzzlePreviewProps>;
-};
-
-export type RoomPuzzlePack = {
-  readonly title: string;
-  readonly description: string;
-  readonly items: readonly { id: number; title: string; hint: string }[];
-  readonly selected: number;
-  readonly solved: readonly number[];
-  readonly complete: boolean;
-  readonly status: string;
-  readonly disabled: boolean;
-  readonly occupied: boolean;
-  readonly seat: number;
-  readonly vacant: number;
-  readonly canUndo: boolean;
-  readonly canRestart: boolean;
-  readonly Board: Component;
-  readonly Editor?: Component<{ close: () => void }>;
-  readonly select: (id: number) => void;
-  readonly take: () => void;
-  readonly leave: () => void;
-  readonly undo: () => void;
-  readonly restart: () => void;
 };

@@ -3,13 +3,14 @@ import {
   chessBoardLayerTestId,
   parseChessBoardPaint,
 } from '@pkgs/chess-board-core-shared-ts/probe';
-import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/board-motion-context';
+import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/testing';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, flush } from 'solid-js';
@@ -37,22 +38,6 @@ export type OpenOptions = {
   readonly moveMs?: number | null;
 };
 
-function gameProps(position: string, onAction: (action: string) => void) {
-  return {
-    position,
-    orientation: 'white',
-    interactive: true,
-    sound: false,
-    syncKey: 0,
-    onAction,
-    testId: TEST_ID,
-    setup: null,
-    hand: null,
-    committed: [],
-    commitment: null,
-  } as const;
-}
-
 function BoardUnder(props: {
   readonly options: OpenOptions;
   readonly position: Accessor<string>;
@@ -60,12 +45,21 @@ function BoardUnder(props: {
 }): JSX.Element {
   return (
     <ChessPuzzleBoard
-      {...gameProps(props.position(), props.onAction)}
+      position={props.position()}
+      orientation="white"
+      interactive
+      sound={false}
+      syncKey={0}
+      onAction={props.onAction}
+      testId={TEST_ID}
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
       lastAction={props.options.lastAction ?? null}
       mode={props.options.kind === 'puzzle-play' ? 'play' : 'review'}
-      size={BOARD_PX}
-      animated
-      moveMs={props.options.moveMs ?? null}
+      progression={props.options.kind === 'puzzle-play' ? 'turn' : 'step'}
+      replyWindowMs={props.options.moveMs ?? undefined}
       marks={{ wrong: null, hint: null, solution: null }}
       suggestions={[]}
     />
@@ -129,7 +123,7 @@ export async function openBoard(options: OpenOptions) {
   const rendered = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={chessSavedKv(options.saved)}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <BoardMotionProvider value={slidingMotion(slides)}>
               <BoardUnder
@@ -139,7 +133,7 @@ export async function openBoard(options: OpenOptions) {
               />
             </BoardMotionProvider>
           </AudioPlaybackProvider>
-        </ThemeProvider>
+        </TaskContext>
       </KvProvider>
     </ClockProvider>
   ));

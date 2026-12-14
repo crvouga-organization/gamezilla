@@ -12,6 +12,7 @@ import type {
   QueryWatch,
   SyncState,
 } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Match, Switch } from 'solid-js';
 import { syncEngineDouble } from './engine-doubles';
@@ -116,7 +117,7 @@ const available = (
 function Probe(props: { readonly userId: () => string }) {
   const state = createQuery(stat, () => ({ userId: props.userId() }));
   return (
-    <p data-testid="out">
+    <Observation testId="out">
       <Switch>
         <Match when={state().availability === 'reading'}>reading</Match>
         <Match when={state().availability === 'not_downloaded'}>
@@ -131,7 +132,7 @@ function Probe(props: { readonly userId: () => string }) {
           })()}
         </Match>
       </Switch>
-    </p>
+    </Observation>
   );
 }
 

@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { useFeedbackDelivery } from '@libs/billing-client-ts/use-feedback-delivery';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { WatchSubscription } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
@@ -31,7 +32,9 @@ function slowFeedbackRead() {
   });
   function Probe() {
     const delivery = useFeedbackDelivery(() => 'subscription-1');
-    return <p data-testid="loading">{String(delivery.isLoading())}</p>;
+    return (
+      <Observation testId="loading">{String(delivery.isLoading())}</Observation>
+    );
   }
   render(() => (
     <SyncEngineProvider value={engine}>

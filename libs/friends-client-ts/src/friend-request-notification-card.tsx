@@ -51,7 +51,7 @@ export function FriendRequestNotificationCard(
 
   const leading = () =>
     profile().userId.length > 0 ? (
-      <FriendProfileAvatar profile={profile()} size="md" />
+      <FriendProfileAvatar profile={profile()} purpose="notification" />
     ) : undefined;
 
   return (
@@ -62,14 +62,14 @@ export function FriendRequestNotificationCard(
         showInlineActions={false}
         onPress={onPress}
         openLabel={t`Respond`}
-        {...(leading() !== undefined ? { leading: leading() } : {})}
-        {...(storedText(profile().username).length > 0
-          ? {
-              testID: Handles.notificationsFriendRequestCard(
+        leading={leading()}
+        testID={
+          storedText(profile().username).length > 0
+            ? Handles.notificationsFriendRequestCard(
                 storedText(profile().username)
-              ),
-            }
-          : {})}
+              )
+            : undefined
+        }
       />
       <Show when={decision === null}>
         <FriendRequestDecisionModal

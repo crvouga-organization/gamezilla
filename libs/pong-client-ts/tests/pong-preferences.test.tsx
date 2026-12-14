@@ -6,14 +6,14 @@ import { pongGameClient } from '@libs/pong-client-ts/pong-game-client';
 import {
   courtNames,
   dragSensitivity,
-  reachedTarget,
   serveBanner,
 } from '@libs/pong-client-ts/pong-preferences';
 import { pongSettings } from '@libs/pong-client-ts/pong-settings';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import { initialPongState } from '@libs/pong-shared-ts/pong-state';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderOnDevice } from './render';
@@ -33,7 +33,7 @@ async function court(
   const inputs: unknown[] = [];
   const view = renderOnDevice(
     () => (
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <PongBoard
           position={position}
           orientation="white"
@@ -49,8 +49,8 @@ async function court(
             throw new Error('Pong cannot emit a discrete move');
           }}
           seats={[
-            { side: 'white', look: { color: 1 }, name: 'Ada' },
-            { side: 'black', look: { color: 2 }, name: 'Bo' },
+            { side: 'white', name: 'Ada' },
+            { side: 'black', name: 'Bo' },
           ]}
           simulation={{
             paused: false,
@@ -60,7 +60,7 @@ async function court(
             onRelease: () => {},
           }}
         />
-      </ThemeProvider>
+      </TaskContext>
     ),
     saved
   );
@@ -104,19 +104,10 @@ describe('the settings of Pong', () => {
     expect(dragSensitivity.default).toBe('normal');
     expect(serveBanner.default).toBe('full');
     expect(courtNames.default).toBe(true);
-    expect(reachedTarget(0.2, 'normal')).toBe(0.2);
   });
 });
 
 describe('drag sensitivity', () => {
-  test('widens how far a drag moves the paddle about the middle, and stays on the court', () => {
-    expect(reachedTarget(0.5, 'high')).toBe(0.5);
-    expect(reachedTarget(0.75, 'high')).toBeCloseTo(0.825);
-    expect(reachedTarget(0.75, 'highest')).toBeCloseTo(0.9);
-    expect(reachedTarget(0.95, 'highest')).toBe(1);
-    expect(reachedTarget(0.05, 'highest')).toBe(0);
-  });
-
   test('sends the drag as it is at normal sensitivity', async () => {
     const view = await court([]);
     drag(view, 300);

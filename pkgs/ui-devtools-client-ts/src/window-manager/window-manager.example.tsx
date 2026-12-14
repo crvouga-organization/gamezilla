@@ -1,5 +1,3 @@
-import { WindowManager } from '@pkgs/ui-devtools-client-ts/window-manager';
-import type { WindowPanel } from '@pkgs/ui-devtools-client-ts/window-manager-types';
 import {
   applyWindowLayoutCommand,
   createWindowLayout,
@@ -21,6 +19,8 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, untrack } from 'solid-js';
+import type { WindowPanel } from '../window-manager-types';
+import { WindowManager } from './index';
 
 export const WINDOW_MANAGER_ARRANGEMENTS = {
   tabs: ['preview', 'console', 'tests', 'data', 'logs'],
@@ -179,9 +179,9 @@ export default function WindowManagerExample(
           props.resettable === true
             ? [
                 {
-                  id: 'reset',
+                  task: 'reset',
                   label: 'Reset layout',
-                  onClick: () => setLayout(initial()),
+                  run: () => setLayout(initial()),
                 },
               ]
             : undefined

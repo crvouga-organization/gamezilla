@@ -34,6 +34,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render } from '@solidjs/testing-library';
 import { clientEnvDouble } from './client-env-double';
 import { STORAGE_FAULT_NAMES } from './storage-fault-names';
@@ -69,8 +70,9 @@ function Probe(props: { readonly onState: (state: BootState) => void }) {
     return 'loading';
   };
   return (
-    <div
-      data-state={(() => {
+    <Observation
+      subject="lifecycle"
+      state={(() => {
         props.onState(state());
         return state();
       })()}

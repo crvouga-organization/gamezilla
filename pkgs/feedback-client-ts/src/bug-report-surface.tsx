@@ -1,23 +1,17 @@
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  OVERLAY_PORTAL_Z_INDEX,
-  OverlayPortalProvider,
-} from '@pkgs/ui-root-client-ts/overlay-portal';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider, useToast } from '@pkgs/ui-root-client-ts/toaster';
-import { render } from '@solidjs/web';
+  renderReport,
+  Surface,
+} from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import type { SubjectActions } from '@pkgs/ui-shell-client-ts/subject';
+import { SubjectTasks } from '@pkgs/ui-shell-client-ts/tasks';
 import { createEffect, createMemo, omit, Show } from 'solid-js';
 import {
   BugReportFormView,
   type BugReportFormViewProps,
 } from './bug-report-form';
-import type { ContextMenuControl } from './context-menu';
-import { BugReportContextMenu } from './context-menu-view';
 import type { BugReportController } from './controller';
 import { doneNotice, FORM, noticeText } from './copy';
 import { useBugReportState } from './use-bug-reports';
@@ -34,17 +28,33 @@ export type BugReportSurfaceViewProps = BugReportFormViewProps & {
 export function BugReportSurfaceView(props: BugReportSurfaceViewProps) {
   const form = omit(props, 'visible');
   return (
-    <ResponsiveSurface
+    <Surface
+      purpose="form"
       visible={props.visible}
       onClose={form.onClose}
       title={FORM.title}
-      size="medium"
-      stackId="bug-report"
+      taskId="bug-report"
       dataSet={{ testid: 'bug-report' }}
       closeDataSet={{ testid: 'bug-report-close' }}
     >
-      <BugReportFormView {...form} />
-    </ResponsiveSurface>
+      <BugReportFormView
+        description={form.description}
+        screenshots={form.screenshots}
+        attachments={form.attachments}
+        adding={form.adding}
+        compressing={form.compressing}
+        phase={form.phase}
+        notice={form.notice}
+        waiting={form.waiting}
+        onDescribe={form.onDescribe}
+        onAddFiles={form.onAddFiles}
+        onRemoveScreenshot={form.onRemoveScreenshot}
+        onRemoveAttachment={form.onRemoveAttachment}
+        onSend={form.onSend}
+        onDiscard={form.onDiscard}
+        onClose={form.onClose}
+      />
+    </Surface>
   );
 }
 
@@ -59,14 +69,16 @@ function BugReportSurface(props: { controller: BugReportController }) {
   const phase = createMemo(() => state().phase);
   const notice = createMemo(() => state().notice);
   const waiting = createMemo(() => state().waiting);
-  const toast = useToast();
+  const report = useOutcome();
   createEffect(
     () => (phase() === 'done' ? doneNotice(notice()) : null),
     (done) => {
       if (done === null) return;
-      const options = { dataSet: { testid: 'bug-report-notice' } };
-      if (done === 'sent') toast.success(noticeText(done), options);
-      else toast.info(noticeText(done), options);
+      report({
+        result: done === 'sent' ? 'completed' : 'deferred',
+        message: noticeText(done),
+        testId: 'bug-report-notice',
+      });
       props.controller.close();
     }
   );
@@ -98,32 +110,16 @@ export function renderBugReportSurface(
   ports: {
     readonly clock: Clock;
     readonly timers: Timers;
-    readonly contextMenu?: ContextMenuControl | undefined;
+    readonly subjectActions?: SubjectActions | undefined;
   }
 ): () => void {
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  host.setAttribute('data-feedback-root', '');
-  host.className = 'box fixed inset-0 pointer-events-none';
-  host.style.setProperty('z-index', String(OVERLAY_PORTAL_Z_INDEX));
-  return render(
-    () => (
-      <I18nProvider i18n={i18n}>
-        <ClockProvider clock={ports.clock} timers={ports.timers}>
-          <ThemeProvider transparent manageDocumentTheme={false}>
-            <OverlayPortalProvider>
-              <SurfaceStackProvider>
-                <ToastProvider>
-                  <BugReportSurface controller={controller} />
-                  <Show when={ports.contextMenu}>
-                    {(control) => <BugReportContextMenu control={control()} />}
-                  </Show>
-                </ToastProvider>
-              </SurfaceStackProvider>
-            </OverlayPortalProvider>
-          </ThemeProvider>
-        </ClockProvider>
-      </I18nProvider>
-    ),
-    host
-  );
+  return renderReport(host, { i18n, time: ports }, () => (
+    <>
+      <BugReportSurface controller={controller} />
+      <Show when={ports.subjectActions}>
+        {(control) => <SubjectTasks actions={control()} />}
+      </Show>
+    </>
+  ));
 }

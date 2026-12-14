@@ -1,4 +1,4 @@
-import { P, type TextProps } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { AccountDeviceView } from './account-device-view';
@@ -6,8 +6,7 @@ import { formatDeviceListCaption } from './device-parsers';
 
 export type AccountDeviceListCaptionTextProps = {
   readonly device: AccountDeviceView;
-  /** Clamp to this many lines; the surrounding row sets the type. */
-  readonly lines?: TextProps['lines'];
+  readonly context?: 'directory' | 'detail';
 };
 
 /** Secondary line for device list rows (OS + last seen). */
@@ -23,8 +22,10 @@ export function AccountDeviceListCaptionText(
     })
   );
   return (
-    <P variant="inherit" lines={props.lines}>
+    <Narrative
+      purpose={props.context === 'directory' ? 'recordName' : 'citation'}
+    >
       {label()}
-    </P>
+    </Narrative>
   );
 }

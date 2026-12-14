@@ -11,24 +11,20 @@ import {
   type WordTilesPuzzle,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { t } from '@lingui/core/macro';
-import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { ComposePosition } from '@pkgs/game-board-ui-client-ts/composition';
+import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { newCandidate } from './word-tiles-candidate';
-import {
-  boardCells,
-  COLUMN_LABELS,
-  ROW_LABELS,
-  squareText,
-} from './word-tiles-cells';
+import { boardCells } from './word-tiles-cells';
 
 type Brush = { readonly letter: string; readonly blank: boolean } | null;
 
@@ -71,12 +67,13 @@ function RackField(props: {
 }) {
   const [draft, setDraft] = createSignal(() => props.value);
   return (
-    <TextInput
+    <Field
+      meaning="text"
       label={props.label}
       value={draft()}
       disabled={props.disabled}
       dataSet={{ testid: props.id }}
-      onChangeText={(text) => {
+      onEdit={(text) => {
         const rack = text
           .toUpperCase()
           .replace(/[^A-Z?]/g, '')
@@ -84,7 +81,7 @@ function RackField(props: {
         setDraft(rack);
         if (rack) props.change(rack);
       }}
-      onBlur={() => setDraft(props.value)}
+      onLeave={() => setDraft(props.value)}
     />
   );
 }
@@ -93,16 +90,15 @@ function Fields(props: FieldsProps): JSX.Element {
   const [points, setPoints] = createSignal(() => String(props.puzzle.target));
   return (
     <>
-      <Button
-        title={
+      <Action
+        purpose="alternative"
+        label={
           props.puzzle.nextRacks
             ? t`Switch to one move`
             : t`Create a three-rack relay`
         }
-        intent="neutral"
-        variant="outline"
         disabled={props.disabled}
-        onClick={() =>
+        run={() =>
           props.onChange({
             ...props.puzzle,
             nextRacks: props.puzzle.nextRacks
@@ -118,20 +114,20 @@ function Fields(props: FieldsProps): JSX.Element {
         disabled={props.disabled}
         change={(rack) => props.onChange({ ...props.puzzle, rack })}
       />
-      <FutureRacks {...props} />
-      <TextInput
-        type="number"
+      <FutureRacks draft={props} />
+      <Field
+        meaning="number"
         label={t`Target points`}
         value={points()}
         disabled={props.disabled}
         dataSet={{ testid: 'word-tiles-editor-target' }}
-        onChangeText={(text) => {
+        onEdit={(text) => {
           setPoints(text);
           const target = Number(text);
           if (Number.isInteger(target) && target > 0 && target <= 2000)
             props.onChange({ ...props.puzzle, target });
         }}
-        onBlur={() => setPoints(String(props.puzzle.target))}
+        onLeave={() => setPoints(String(props.puzzle.target))}
       />
     </>
   );
@@ -141,22 +137,21 @@ function UnreadableDraft(props: {
   onChooseCopy: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" align="start">
-      <Notice tone="error">
+    <Section purpose="validation">
+      <Alert severity="error">
         {t`This draft cannot be opened. Choose an earlier saved copy to keep editing.`}
-      </Notice>
+      </Alert>
       <Show when={props.onChooseCopy}>
         {(choose) => (
-          <Button
-            title={t`Choose a saved copy`}
-            intent="neutral"
-            variant="outline"
-            onClick={() => choose()()}
+          <Action
+            purpose="alternative"
+            label={t`Choose a saved copy`}
+            run={() => choose()()}
             dataSet={{ testid: 'word-tiles-editor-choose-copy' }}
           />
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -194,42 +189,41 @@ type EditorContentProps = {
 function EditorContent(props: EditorContentProps): JSX.Element {
   const cells = createMemo(() => editorCells(props.puzzle, props.disabled));
   return (
-    <EditorWorkbench
-      tools={
-        <Select
+    <ComposePosition
+      operation="paint"
+      palette={
+        <Selection
+          purpose="answer"
           label={t`Square tool`}
           options={brushOptions()}
           value={props.brush}
           disabled={props.disabled}
-          onValueChange={(value) => props.onBrushChange(value)}
+          change={(value) => props.onBrushChange(value)}
           dataSet={{ testid: 'word-tiles-editor-brush' }}
         />
       }
-      canvas={
-        <WordTileBoard
-          label={t`Puzzle board to edit, fifteen columns and fifteen rows`}
+      board={
+        <WordPosition
+          task="edit"
           testId="word-tiles-editor"
-          columnLabels={COLUMN_LABELS}
-          rowLabels={ROW_LABELS}
           cells={cells()}
-          squareText={squareText}
-          onActivate={(id) => {
+          change={(id) => {
             const next = paintedPuzzle(props.puzzle, id, brushFor(props.brush));
             if (next !== null) props.onChange(next);
           }}
         />
       }
-      notes={
-        <StackVertical gap="md">
+      instructions={
+        <Section purpose="form">
           <Fields
             puzzle={props.puzzle}
             disabled={props.disabled}
             onChange={props.onChange}
           />
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             {t`Board tiles must join up through the centre square ${cellName(112)} and spell words from the list.`}
-          </P>
-        </StackVertical>
+          </Narrative>
+        </Section>
       }
     />
   );
@@ -238,7 +232,14 @@ function EditorContent(props: EditorContentProps): JSX.Element {
 /** The game's own builder tools, loading the word list board words are checked against. */
 export function WordTilesPuzzleEditor(props: PuzzleEditorProps): JSX.Element {
   useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
-  return <WordTilesPuzzleEditorView {...props} />;
+  return (
+    <WordTilesPuzzleEditorView
+      definition={props.definition}
+      disabled={props.disabled}
+      onChange={props.onChange}
+      onChooseCopy={props.onChooseCopy}
+    />
+  );
 }
 
 /**
@@ -274,19 +275,19 @@ export function WordTilesPuzzleEditorView(
   );
 }
 
-function FutureRacks(props: FieldsProps) {
+function FutureRacks(props: { readonly draft: FieldsProps }) {
   return (
-    <Show when={props.puzzle.nextRacks}>
+    <Show when={props.draft.puzzle.nextRacks}>
       {(racks) => (
         <>
           <RackField
             label={t`Second rack`}
             id="word-tiles-editor-second"
             value={racks()[0]}
-            disabled={props.disabled}
+            disabled={props.draft.disabled}
             change={(rack) =>
-              props.onChange({
-                ...props.puzzle,
+              props.draft.onChange({
+                ...props.draft.puzzle,
                 nextRacks: [rack, racks()[1]],
               })
             }
@@ -295,15 +296,15 @@ function FutureRacks(props: FieldsProps) {
             label={t`Third rack`}
             id="word-tiles-editor-third"
             value={racks()[1]}
-            disabled={props.disabled}
+            disabled={props.draft.disabled}
             change={(rack) =>
-              props.onChange({
-                ...props.puzzle,
+              props.draft.onChange({
+                ...props.draft.puzzle,
                 nextRacks: [racks()[0], rack],
               })
             }
           />
-          <P variant="caption">{t`Play once per rack. Words stay on the board. All racks and board tiles share one bag. Reach the combined target in a playtest to publish.`}</P>
+          <Narrative purpose="annotation">{t`Play once per rack. Words stay on the board. All racks and board tiles share one bag. Reach the combined target in a playtest to publish.`}</Narrative>
         </>
       )}
     </Show>

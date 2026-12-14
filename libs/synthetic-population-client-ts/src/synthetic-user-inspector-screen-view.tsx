@@ -1,9 +1,10 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -29,34 +30,34 @@ export type SyntheticUserInspectorScreenViewProps = {
   readonly onInspect: () => Promise<void>;
 };
 
-function InspectorScreen(
-  props: SyntheticUserInspectorScreenViewProps
-): JSX.Element {
-  const refresh = useRefreshAction(props);
+function InspectorScreen(props: {
+  readonly population: SyntheticUserInspectorScreenViewProps;
+}): JSX.Element {
+  const refresh = useRefreshAction(props.population);
   return (
-    <ContentScreen
-      screenId="synthetic-user-inspector"
-      breadcrumbs={syntheticUserCrumbs(props.user, {
+    <Page
+      purpose="profile"
+      route="synthetic-user-inspector"
+      trail={syntheticUserCrumbs(props.population.user, {
         name: <Trans>UI inspector</Trans>,
       })}
       actions={refresh()}
-      width="list"
     >
-      <StackVertical gap="xl">
-        <Show when={props.failed}>
-          <ErrorState
-            variant="compact"
+      <Section purpose="directory">
+        <Show when={props.population.failed}>
+          <Failure
+            scope="section"
             title={<Trans>Synthetic User could not be loaded.</Trans>}
             body={<Trans>Check your connection and try again.</Trans>}
-            retry={{ onClick: () => props.onRefresh() }}
+            retry={{ onClick: () => props.population.onRefresh() }}
           />
         </Show>
         <SyntheticUserDom
-          snapshot={props.snapshot}
-          inspect={() => props.onInspect()}
+          snapshot={props.population.snapshot}
+          inspect={() => props.population.onInspect()}
         />
-      </StackVertical>
-    </ContentScreen>
+      </Section>
+    </Page>
   );
 }
 
@@ -71,7 +72,7 @@ export function SyntheticUserInspectorScreenView(
   props: SyntheticUserInspectorScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<InspectorScreen {...props} />}>
+    <Show when={props.denial} fallback={<InspectorScreen population={props} />}>
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

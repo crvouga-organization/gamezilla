@@ -1,5 +1,5 @@
 import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -55,7 +55,7 @@ export const FindTimed: Story = {
 
 /** A bigger game: find the other players, at the same clock choice. */
 export const FindPlayers: Story = {
-  render: (args) => renderStory({ motif: 'cards' })(args),
+  render: (args) => renderStory({ gameId: games.hearts })(args),
   args: {
     title: 'Hearts',
     goal: 'Take as few hearts as you can. The lowest score wins.',
@@ -131,7 +131,7 @@ export const GuestAllowanceUsed: Story = {
   args: {
     ...TIMED,
     commandDenial: {
-      icon: ClockIcon,
+      subject: 'quota',
       title: "You've used today's free games",
       body: 'Sign in to keep playing: accounts play unlimited matched games and keep their rating. Or come back after midnight UTC for new free games.',
       action: { label: 'Sign in', onPress: fn() },
@@ -243,7 +243,7 @@ export const KingOfTheHill: Story = {
         onSelect: fn(),
       }}
     >
-      {renderStory({ motif: 'walls' })(args)}
+      {renderStory({ gameId: games.quoridor })(args)}
     </GameSetupModeContext>
   ),
   play: async ({ canvasElement }) => {
@@ -256,5 +256,5 @@ export const KingOfTheHill: Story = {
 
 /** The whole start: Find an opponent, the pairing, then the first move on the board. */
 export const FindAndPlay: Story = {
-  render: (args) => <MatchmakingStartExample {...args} />,
+  render: (args) => <MatchmakingStartExample match={args} />,
 };

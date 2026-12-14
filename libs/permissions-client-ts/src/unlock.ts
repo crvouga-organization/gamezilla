@@ -1,6 +1,6 @@
 import { useSignInModal } from '@libs/auth-client-ts/auth-modals-context';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 
 import { unlockCtaLabel, unlockCtaRoute } from './unlock-copy';
 import { usePermissions } from './use-permissions';

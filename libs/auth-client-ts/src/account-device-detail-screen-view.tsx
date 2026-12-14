@@ -1,10 +1,8 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ClipboardCopy } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { DeviceArt } from '@pkgs/ui-root-client-ts/illustration';
+import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { AccountDeviceDetailBody } from './account-device-detail-body';
@@ -32,9 +30,10 @@ export function AccountDeviceDetailScreenView(
   props: AccountDeviceDetailScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="account-device-detail"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="account-device-detail"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         {
@@ -46,14 +45,15 @@ export function AccountDeviceDetailScreenView(
     >
       <Switch>
         <Match when={props.status === 'missingId'}>
-          <EmptyState
-            icon={DeviceArt}
+          <Empty
+            scope="page"
+            subject="device"
             title={<Trans>Device not found</Trans>}
             body={<Trans>This link is missing a device id.</Trans>}
           />
         </Match>
         <Match when={props.status === 'loading'}>
-          <LoadingState caption={<Trans>Loading device…</Trans>} />
+          <Loading scope="page" caption={<Trans>Loading device…</Trans>} />
         </Match>
         <Match when={props.status === 'ready' ? props.device : null}>
           {(device) => (
@@ -64,8 +64,9 @@ export function AccountDeviceDetailScreenView(
           )}
         </Match>
         <Match when={true}>
-          <EmptyState
-            icon={DeviceArt}
+          <Empty
+            scope="page"
+            subject="device"
             title={<Trans>Device not found</Trans>}
             body={
               <Trans>
@@ -75,6 +76,6 @@ export function AccountDeviceDetailScreenView(
           />
         </Match>
       </Switch>
-    </MenuScreen>
+    </Page>
   );
 }

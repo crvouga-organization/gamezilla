@@ -6,15 +6,16 @@ import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { byContentId } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CopyIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
-import { ContentLoadMore } from './content-load-more';
 
 export type ContentAuthorCopy = {
   readonly id: string;
@@ -35,12 +36,12 @@ function CopyCaption(props: {
       .filter((part) => part !== '')
       .join(' · ');
   return (
-    <StackVertical gap="xs">
-      <Text variant="inherit" tone="default">
+    <Section purpose="sequence">
+      <Phrase purpose="citation">
         <Show when={props.current}>
-          <Text variant="inherit" tone="tint">
+          <Phrase purpose="citation" meaning="active">
             {t`Editing now`}
-          </Text>
+          </Phrase>
           {' · '}
         </Show>
         {props.copy.conflicted
@@ -54,13 +55,11 @@ function CopyCaption(props: {
             unchecked: t`not checked yet`,
           }[props.copy.validation]
         }
-      </Text>
+      </Phrase>
       <Show when={details() !== ''}>
-        <Text variant="inherit" tone="secondary" lines={2}>
-          {details()}
-        </Text>
+        <Phrase purpose="description">{details()}</Phrase>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -81,9 +80,10 @@ export function ContentAuthorCopiesListView(props: {
   const { t } = useLingui();
   return (
     <>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Draft copies</Trans>}
-        footer={
+        note={
           <Trans>
             Each save keeps a copy of this draft. Choose one to keep working
             from it; the others stay saved, and published editions do not
@@ -93,11 +93,11 @@ export function ContentAuthorCopiesListView(props: {
       >
         <For each={props.copies}>
           {(copy) => (
-            <MenuRow
-              leading={<CopyIcon size="md" />}
-              iconTone={copy.id === props.currentId ? 'brand' : 'neutral'}
+            <Entry
+              behavior="open"
+              topic={copy.id === props.currentId ? 'currentDraft' : 'draftCopy'}
               title={copy.title || t`Untitled draft`}
-              caption={
+              description={
                 <CopyCaption
                   copy={copy}
                   current={copy.id === props.currentId}
@@ -106,7 +106,7 @@ export function ContentAuthorCopiesListView(props: {
               selected={copy.id === props.currentId}
               value={copy.id === props.currentId ? undefined : t`Use copy`}
               disabled={props.disabled && copy.id !== props.currentId}
-              onClick={
+              run={
                 copy.id === props.currentId
                   ? undefined
                   : () => props.onSelect(copy.id)
@@ -115,7 +115,7 @@ export function ContentAuthorCopiesListView(props: {
             />
           )}
         </For>
-      </MenuSection>
+      </Collection>
       {props.more}
     </>
   );
@@ -168,7 +168,7 @@ export function ContentAuthorCopiesList(props: {
       disabled={props.disabled}
       onSelect={props.onSelect}
       more={
-        <ContentLoadMore
+        <Continuation
           page={data.pages.drafts}
           loadedCount={data.pages.drafts.limit()}
           label={t`Loading more draft copies`}
@@ -189,7 +189,8 @@ export function ContentCopyConfirm(props: {
   onChoose: () => Promise<void>;
 }): JSX.Element {
   return (
-    <MutationModal
+    <Change
+      consequence="change"
       visible={props.visible}
       onClose={() => props.onClose()}
       title={

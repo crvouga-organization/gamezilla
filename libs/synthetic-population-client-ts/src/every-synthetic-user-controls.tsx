@@ -1,8 +1,8 @@
-import { DenialModalView } from '@libs/permissions-client-ts/denial-modal-view';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticPopulationBulkCommand } from '@libs/synthetic-population-shared-ts/config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -29,7 +29,7 @@ export function EverySyntheticUserDialogs(props: {
       fallback={
         <Show when={props.denial}>
           {(denial) => (
-            <DenialModalView
+            <Refusal
               denial={denial()}
               visible={props.asking !== null}
               onDismiss={() => props.onClose()}
@@ -38,7 +38,8 @@ export function EverySyntheticUserDialogs(props: {
         </Show>
       }
     >
-      <MutationModal
+      <Change
+        consequence="change"
         visible={props.asking === 'pause-all'}
         onClose={() => props.onClose()}
         title={t`Pause every Synthetic User?`}
@@ -50,7 +51,8 @@ export function EverySyntheticUserDialogs(props: {
         successDataSet={{ testid: 'synthetic-population-every-done' }}
         dismissDataSet={{ testid: 'synthetic-population-every-dismiss' }}
       />
-      <MutationModal
+      <Change
+        consequence="change"
         visible={props.asking === 'resume-all'}
         onClose={() => props.onClose()}
         title={t`Resume every Synthetic User?`}

@@ -2,18 +2,12 @@ import { afterEach, expect, test } from 'bun:test';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
-import { SpaceCardTestIds } from '@libs/spaces-client-ts/space-card-actions';
-import { SpaceCardTileView } from '@libs/spaces-client-ts/space-card-tile-view';
-import type {
-  SpaceCardData,
-  SpaceCardQuickActions,
-} from '@libs/spaces-client-ts/space-card-view';
-import { SpaceCardView } from '@libs/spaces-client-ts/space-card-view';
 import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
 } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
@@ -27,6 +21,11 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type {
+  SpaceCardData,
+  SpaceCardQuickActions,
+} from '@pkgs/collab-ui-client-ts/space-directory';
+import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
 import {
   OFFLINE_STATUS,
   readable,
@@ -38,9 +37,8 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -73,7 +71,6 @@ const GAMES: readonly GameClientDefinition[] = [
     id: 'example-puzzle',
     title: 'Path Puzzles',
     bots: false,
-    motif: 'paths',
     MainMenu: () => null,
   },
   {
@@ -81,7 +78,6 @@ const GAMES: readonly GameClientDefinition[] = [
     title: 'Board Arena: Hill',
     mode: { game: 'Board Arena', name: 'Hill' },
     bots: true,
-    motif: 'walls',
     MainMenu: () => null,
   },
 ];
@@ -201,9 +197,7 @@ async function mountCard(
   const time = createHarnessClock({ startMs: NOW_MS });
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={size}>
-        <SurfaceStackProvider>{ui()}</SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={size}>{ui()}</TaskContext>
     </ClockProvider>
   ));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
@@ -226,42 +220,39 @@ async function mountLiveTile(args: {
   function LiveTile(): JSX.Element {
     const space = useSpaceCardData(() => SPACE);
     return (
-      <SpaceCardTileView
-        space={space()}
-        onOpen={() => undefined}
-        actions={args.actions}
+      <SpacesList
+        spaces={[space()]}
+        onOpenSpace={() => undefined}
+        cardActions={args.actions}
       />
     );
   }
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider
-            router={{
-              push: () => undefined,
-              replace: () => undefined,
-              back: () => undefined,
-              canGoBack: () => false,
-            }}
-          >
-            <IdProvider createId={() => args.viewer} random={() => 0.5}>
-              <SecureStorageStoreProvider value={store}>
-                <SyncEngineProvider value={localData(args.role)}>
-                  <ModerationProvider rules={shippedModerationRules()}>
-                    <GamesRegistryProvider value={GAMES}>
-                      <SpaceOpenRoomsStoreProvider>
-                        <HeldRoom room={args.room} />
-                        <LiveTile />
-                      </SpaceOpenRoomsStoreProvider>
-                    </GamesRegistryProvider>
-                  </ModerationProvider>
-                </SyncEngineProvider>
-              </SecureStorageStoreProvider>
-            </IdProvider>
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext
+        viewport={{ width: 1280, height: 800 }}
+        destination={{
+          push: () => undefined,
+          replace: () => undefined,
+          back: () => undefined,
+          canGoBack: () => false,
+        }}
+      >
+        <IdProvider createId={() => args.viewer} random={() => 0.5}>
+          <SecureStorageStoreProvider value={store}>
+            <SyncEngineProvider value={localData(args.role)}>
+              <ModerationProvider rules={shippedModerationRules()}>
+                <GamesRegistryProvider value={GAMES}>
+                  <SpaceOpenRoomsStoreProvider>
+                    <HeldRoom room={args.room} />
+                    <LiveTile />
+                  </SpaceOpenRoomsStoreProvider>
+                </GamesRegistryProvider>
+              </ModerationProvider>
+            </SyncEngineProvider>
+          </SecureStorageStoreProvider>
+        </IdProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
@@ -380,10 +371,10 @@ test('a joined guest sees Leave and Copy link on the card, never Stop or Rename,
   };
   await mountCard(
     () => (
-      <SpaceCardTileView
-        space={space}
-        onOpen={() => opened.push(space.spaceId)}
-        actions={{
+      <SpacesList
+        spaces={[space]}
+        onOpenSpace={() => opened.push(space.spaceId)}
+        cardActions={{
           onStop: () => undefined,
           onLeave: (id) => left.push(id),
           onRename: () => undefined,
@@ -422,10 +413,10 @@ test('an unjoined friend space never offers Stop, Leave, or Rename', async () =>
   };
   await mountCard(
     () => (
-      <SpaceCardTileView
-        space={space}
-        onOpen={() => undefined}
-        actions={{
+      <SpacesList
+        spaces={[space]}
+        onOpenSpace={() => undefined}
+        cardActions={{
           onStop: () => undefined,
           onLeave: () => undefined,
           onRename: () => undefined,
@@ -460,10 +451,10 @@ test('on a compact screen a hosted space card shows its game, started time, and 
   };
   await mountCard(
     () => (
-      <SpaceCardView
-        space={hosted}
-        onOpen={() => opened.push(hosted.spaceId)}
-        actions={{
+      <SpacesList
+        spaces={[hosted]}
+        onOpenSpace={() => opened.push(hosted.spaceId)}
+        cardActions={{
           onStop: (id) => stopped.push(id),
           onLeave: () => undefined,
           onRename: () => undefined,
@@ -503,10 +494,10 @@ test('on a compact screen a joined guest space card offers Leave without Stop or
   };
   await mountCard(
     () => (
-      <SpaceCardView
-        space={joined}
-        onOpen={() => opened.push(joined.spaceId)}
-        actions={{
+      <SpacesList
+        spaces={[joined]}
+        onOpenSpace={() => opened.push(joined.spaceId)}
+        cardActions={{
           onStop: () => undefined,
           onLeave: (id) => left.push(id),
           onRename: () => undefined,

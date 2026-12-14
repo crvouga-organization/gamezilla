@@ -1,4 +1,3 @@
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { CatalogueLoadScreenView } from './catalogue-load-screen-view';
 import { STORY_LOAD_ARGS } from './catalogue-load-story.example';
@@ -20,7 +19,7 @@ const meta = {
     place: { screen: 'status' },
     pool: null,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Only the puzzle team can load puzzles',
       dataSet: { testid: 'permission-denial', reason: 'not_granted' },
     },

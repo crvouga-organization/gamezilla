@@ -2,21 +2,13 @@ import type { GameClientAction } from '@libs/spaces-shared-ts/game';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
-  GAME_TILE_MOTIFS,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
-import {
-  SpaceLauncher,
-  type SpaceLauncherGame,
-} from '@pkgs/space-ui-client-ts/space-launcher';
-import { SpaceStageTemplate } from '@pkgs/space-ui-client-ts/space-stage-template';
-import type {
-  SpacePerson,
-  SpaceViewerCan,
-} from '@pkgs/space-ui-client-ts/space-types';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+  type AvailableGame,
+  Gather,
+  type SpacePerson,
+  type SpaceViewerCan,
+} from '@pkgs/space-ui-client-ts/visit';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo } from 'solid-js';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
   spaceQuickActions,
@@ -24,14 +16,12 @@ import {
 } from './space-home-actions';
 import { SpaceOffer } from './space-offer-context';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
-import { ClaimSpaceShell } from './space-shell-claim';
 
 export type SpaceHomeGame = {
   readonly id: string;
   readonly title: string;
   readonly players?: number | undefined;
   readonly bots: boolean;
-  readonly motif: string;
   readonly family?: string | undefined;
   readonly mode?: { readonly game: string } | undefined;
   readonly actions?: readonly GameClientAction[] | undefined;
@@ -53,16 +43,9 @@ export type SpaceHomeScreenViewProps = {
     | undefined;
 };
 
-function tileMotif(game: SpaceHomeGame): GameTileMotif {
-  const motif = GAME_TILE_MOTIFS.find((each) => each === game.motif);
-  if (motif === undefined)
-    throw new Error(`${game.id}: "${game.motif}" is not a game tile motif`);
-  return motif;
-}
-
 export function spaceLauncherGames(
   games: readonly SpaceHomeGame[]
-): readonly SpaceLauncherGame[] {
+): readonly AvailableGame[] {
   const families = Map.groupBy(games, (game) => game.family ?? game.id);
   return [...families].map(([family, modes]) => {
     const opens =
@@ -73,7 +56,6 @@ export function spaceLauncherGames(
     return {
       key: opens.id,
       name: opens.mode?.game ?? opens.title,
-      motif: tileMotif(opens),
       players: { counts, bots: modes.some((mode) => mode.bots) },
       testId: Handles.gameMenu(opens.id),
     };
@@ -118,60 +100,28 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   return { chrome, presentCount, games, quickActions, onAction };
 }
 
-/**
- * `/space/:id` while no game is chosen: the space's stage template with
- * the game launcher as its page, as `Templates/Space/SpaceLauncher` in the catalogue. The
- * host picks a game; a guest sees the same games and that the host is
- * choosing. Everything the space supplies comes from
- * `useSpaceScreenChrome`; `GamesMainMenu` wires the games and the choice.
- */
+/** Choose a game or resume a recent activity with the people in this space. */
 export function SpaceHomeScreenView(
   props: SpaceHomeScreenViewProps
 ): JSX.Element {
   const model = useSpaceHomeModel(props);
   return (
-    <>
-      <ClaimSpaceShell />
-      <SpaceStageTemplate
-        spaceName={model.chrome.spaceName}
-        title={model.chrome.spaceName}
-        onBack={model.chrome.onBack}
-        backLabel={model.chrome.backLabel}
-        backDisabled={model.chrome.backDisabled}
-        onMembers={model.chrome.onMembers}
-        onActivity={model.chrome.onActivity}
-        activity={model.chrome.activity}
-        onSettings={model.chrome.onSettings}
-        onMinimize={model.chrome.onMinimize}
-        onLeave={model.chrome.onLeave}
-        onStop={model.chrome.onStop}
-        onPersonAction={model.chrome.onPersonAction}
-        personCapabilities={model.chrome.personCapabilities}
-        notice={<SpaceScreenNotice />}
-        testIds={model.chrome.testIds}
-      >
-        <Show
-          when={props.roleKnown !== false}
-          fallback={<LoadingState dataSet={{ testid: Handles.spaceLoading }} />}
-        >
-          <SpaceOffer />
-          <SpaceLauncher
-            can={props.can}
-            hostName={model.chrome.hostName}
-            present={model.presentCount()}
-            games={model.games()}
-            quickActions={model.quickActions()}
-            onChoose={(key) => props.onSelectGame(key)}
-            onAction={model.onAction}
-            testIds={{
-              status: props.can.chooseGame
-                ? undefined
-                : Handles.spaceHostChoosesGame,
-              quickActions: SPACE_QUICK_ACTIONS_TEST_ID,
-            }}
-          />
-        </Show>
-      </SpaceStageTemplate>
-    </>
+    <Gather
+      visit={model.chrome}
+      notice={<SpaceScreenNotice />}
+      roleKnown={props.roleKnown !== false}
+      offer={<SpaceOffer />}
+      permissions={props.can}
+      present={model.presentCount()}
+      games={model.games()}
+      quickActions={model.quickActions()}
+      choose={(key) => props.onSelectGame(key)}
+      open={model.onAction}
+      references={{
+        waiting: Handles.spaceHostChoosesGame,
+        shortcuts: SPACE_QUICK_ACTIONS_TEST_ID,
+        loading: Handles.spaceLoading,
+      }}
+    />
   );
 }

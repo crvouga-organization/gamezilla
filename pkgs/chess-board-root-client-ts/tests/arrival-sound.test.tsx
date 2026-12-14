@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import type {
   ChessBoardArrival,
   ChessBoardProps,
@@ -12,6 +11,7 @@ import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSignal, flush } from 'solid-js';
+import { ChessBoard } from '../src/chess-board';
 import { noopAudio } from './board-fixture';
 
 const BEFORE_MATE =

@@ -1,8 +1,10 @@
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { SettledConnection } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import type { JSX } from '@solidjs/web';
 import type { ConnectionCause } from './connection-cause';
-import { ConnectionStatusIndicator } from './connection-notice';
+import { useConnectionNoticeLabel } from './connection-copy';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { OfflinePreferenceProvider } from './offline-preference';
 import { WorkOfflineStatus } from './work-offline-status';
@@ -28,7 +30,7 @@ export function storyConnectionCause(args: unknown): ConnectionCause {
   return offline ? 'deviceOffline' : 'connected';
 }
 
-const MENU_STATUS: Readonly<Record<ConnectionCause, StatusDotStatus>> = {
+const MENU_STATUS: Readonly<Record<ConnectionCause, Availability>> = {
   connected: 'online',
   checking: 'pending',
   workingOffline: 'offline',
@@ -36,9 +38,7 @@ const MENU_STATUS: Readonly<Record<ConnectionCause, StatusDotStatus>> = {
   unreachable: 'warning',
 };
 
-export function storyConnectivityStatus(
-  cause: ConnectionCause
-): StatusDotStatus {
+export function storyConnectivityStatus(cause: ConnectionCause): Availability {
   return MENU_STATUS[cause];
 }
 
@@ -59,10 +59,23 @@ export function StoryAppStatus(props: {
     <OfflinePreferenceProvider
       controller={fixedOfflineChoice(props.cause === 'workingOffline')}
     >
-      <StackHorizontal align="center" gap="sm">
+      <Section purpose="heading">
         <WorkOfflineStatus />
         <ConnectionStatusIndicator cause={props.cause} />
-      </StackHorizontal>
+      </Section>
     </OfflinePreferenceProvider>
+  );
+}
+
+export function ConnectionStatusIndicator(props: {
+  cause: ConnectionCause;
+}): JSX.Element {
+  const describe = useConnectionNoticeLabel();
+  return (
+    <SettledConnection
+      cause={props.cause}
+      describe={describe}
+      testId={Handles.statusConnectionMissing}
+    />
   );
 }

@@ -7,10 +7,16 @@ export class SpaceVisit {
   screen = '';
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
+  private link: { game: string; screen: string } | null = null;
   private readonly changes = createSignal(0);
 
   private changed(): void {
     this.changes[1]((count) => count + 1);
+  }
+
+  openLinked(game: string, screen: string): void {
+    this.link = { game, screen };
+    this.changed();
   }
 
   enter(game: string, screen: string): void {
@@ -18,6 +24,8 @@ export class SpaceVisit {
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
+    if (this.link?.game !== game || this.link.screen !== screen)
+      this.link = null;
     for (const [id, standing] of this.standings)
       if (!entering && standing === 'over') this.standings.delete(id);
     this.changed();
@@ -30,16 +38,19 @@ export class SpaceVisit {
 
   shows(id: string, over: boolean): boolean {
     this.changes[0]();
-    if (!over) {
-      this.standings.set(id, 'live');
-      return true;
-    }
-    if (!this.standings.has(id)) return false;
-    this.standings.set(id, 'over');
+    if (this.link?.game === this.game && this.link.screen === this.screen)
+      this.link = null;
+    else if (over && !this.standings.has(id)) return false;
+    this.standings.set(id, over ? 'over' : 'live');
     return true;
   }
 
   dismiss(id: string): void {
     if (this.standings.delete(id)) this.changed();
+  }
+
+  review(id: string): void {
+    this.standings.set(id, 'over');
+    this.changed();
   }
 }

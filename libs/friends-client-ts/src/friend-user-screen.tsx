@@ -16,9 +16,8 @@ import {
 } from '@libs/spaces-client-ts/friend-live-space';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { FriendUserPresence } from './friend-user-screen-content';
@@ -63,14 +62,14 @@ function useFriendUserDanger(userId: () => string) {
 
 function useShareUserLink(userId: () => string) {
   const env = useOptionalClientEnv();
-  const toast = useToast();
+  const report = useOutcome();
   const { t } = useLingui();
   return () => {
     const origin = env?.origin() ?? '';
     const url = `${origin}/profile/user/${userId()}`;
     void (env?.clipboard.writeText(url) ?? Promise.resolve()).then(
-      () => toast.success(t`Link copied`),
-      () => toast.error(t`Couldn't copy the link`)
+      () => report({ result: 'completed', message: t`Link copied` }),
+      () => report({ result: 'failed', message: t`Couldn't copy the link` })
     );
   };
 }
@@ -157,7 +156,7 @@ export function FriendUserScreen(): JSX.Element {
   return (
     <DecisionGate
       decision={decision()}
-      icon={FriendsArt}
+      subject="friends"
       denied={(denial) => (
         <FriendUserScreenView
           presence="loading"

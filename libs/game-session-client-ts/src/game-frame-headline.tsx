@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { formatOrdinal } from '@pkgs/game-ui-client-ts/game-ordinal';
+import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
 import type { GameStanding } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { sideNames } from './side-names';

@@ -11,10 +11,11 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
@@ -23,15 +24,19 @@ const CUSTOM_RATING_STEP = 50;
 
 type FeedProps = { readonly feed: PuzzleFeedSettingsModel };
 
-function TargetMode(props: FeedProps): JSX.Element {
+function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
   const rating = (): string =>
-    props.feed.profileRating > 0 ? String(props.feed.profileRating) : '—';
-  const choose = (mode: PuzzleFeedMode): void => props.feed.onChange({ mode });
+    props.feed.feed.profileRating > 0
+      ? String(props.feed.feed.profileRating)
+      : '—';
+  const choose = (mode: PuzzleFeedMode): void =>
+    props.feed.feed.onChange({ mode });
   return (
-    <ChipGroup
+    <Choice
+      purpose="preference"
       label={<Trans>Rating</Trans>}
-      selected={props.feed.config.mode}
-      onSelect={choose}
+      value={props.feed.feed.config.mode}
+      change={choose}
       options={[
         {
           key: 'auto',
@@ -48,42 +53,54 @@ function TargetMode(props: FeedProps): JSX.Element {
   );
 }
 
-function TargetStepper(props: FeedProps): JSX.Element {
+export function FeedTargetSummary(props: {
+  readonly rating: number;
+}): JSX.Element {
+  return (
+    <Narrative purpose="annotation" testId={Handles.chessPuzzleFeedTarget}>
+      <Trans>Target rating: {props.rating}</Trans>
+    </Narrative>
+  );
+}
+
+function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
   return (
     <Show
-      when={props.feed.config.mode === 'auto'}
+      when={props.feed.feed.config.mode === 'auto'}
       fallback={
-        <NumberStepper
+        <Quantity
+          meaning="rating"
           label={t`Target rating`}
-          value={props.feed.config.customRating}
+          value={props.feed.feed.config.customRating}
           onChange={(rating) =>
-            props.feed.onChange({ customRating: clampPuzzleFeedRating(rating) })
+            props.feed.feed.onChange({
+              customRating: clampPuzzleFeedRating(rating),
+            })
           }
           min={PUZZLE_FEED_RATING_MIN}
           max={PUZZLE_FEED_RATING_MAX}
           step={CUSTOM_RATING_STEP}
-          dataSet={{ testid: 'chess-puzzle-feed-custom-rating' }}
+          testId="chess-puzzle-feed-custom-rating"
         />
       }
     >
-      <StackVertical gap="sm">
-        <NumberStepper
+      <Section purpose="preference">
+        <Quantity
+          meaning="adjustment"
           label={t`Rating offset`}
-          value={props.feed.config.autoOffset}
+          value={props.feed.feed.config.autoOffset}
           onChange={(offset) =>
-            props.feed.onChange({
+            props.feed.feed.onChange({
               autoOffset: clampPuzzleFeedAutoOffset(offset),
             })
           }
           min={PUZZLE_FEED_AUTO_OFFSET_MIN}
           max={PUZZLE_FEED_AUTO_OFFSET_MAX}
           step={PUZZLE_FEED_AUTO_OFFSET_STEP}
-          dataSet={{ testid: 'chess-puzzle-feed-offset' }}
+          testId="chess-puzzle-feed-offset"
         />
-        <P variant="caption" testId={Handles.chessPuzzleFeedTarget}>
-          <Trans>Target rating: {props.feed.target}</Trans>
-        </P>
-      </StackVertical>
+        <FeedTargetSummary rating={props.feed.feed.target} />
+      </Section>
     </Show>
   );
 }
@@ -94,9 +111,9 @@ function TargetStepper(props: FeedProps): JSX.Element {
  */
 export function PuzzleFeedTargetView(props: FeedProps): JSX.Element {
   return (
-    <StackVertical gap="sm">
-      <TargetMode {...props} />
-      <TargetStepper {...props} />
-    </StackVertical>
+    <Section purpose="play">
+      <TargetMode feed={props} />
+      <TargetStepper feed={props} />
+    </Section>
   );
 }

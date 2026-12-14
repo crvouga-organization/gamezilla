@@ -13,6 +13,13 @@ const PACKAGES_ROOT = join(import.meta.dir, '..', '..');
 
 export const DESIGN_SYSTEM_PACKAGES = [
   'ui-root-client-ts',
+  'ui-records-client-ts',
+  'ui-semantic-client-ts',
+  'ui-shell-client-ts',
+  'ui-recovery-client-ts',
+  'ui-devtools-client-ts',
+  'ui-catalog-client-ts',
+  'collab-ui-client-ts',
   'design-system-client-ts',
   'game-sensory-client-ts',
   'game-coach-client-ts',
@@ -28,15 +35,12 @@ export const DESIGN_SYSTEM_PACKAGES = [
 
 function stylesheets(pkg: string): string[] {
   const root = join(PACKAGES_ROOT, pkg);
-  return readdirSync(root, { recursive: true })
-    .map(String)
-    .filter(
-      (file) =>
-        file.endsWith('.css') &&
-        !file.includes('node_modules') &&
-        !file.endsWith('tokens.css') &&
-        (file.startsWith('src/') || !file.includes('/'))
-    )
+  const sources = readdirSync(join(root, 'src'), {
+    recursive: true,
+    encoding: 'utf8',
+  }).map((file) => join('src', file));
+  return [...readdirSync(root), ...sources]
+    .filter((file) => file.endsWith('.css') && !file.endsWith('tokens.css'))
     .map((file) => join(pkg, file));
 }
 

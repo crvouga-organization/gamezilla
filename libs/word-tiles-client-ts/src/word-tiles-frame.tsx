@@ -12,7 +12,6 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   boardOnly,
-  type FramePlayerColor,
   type GameFrame,
   type GamePlayerName,
   standingsByScore,
@@ -25,8 +24,6 @@ const WordTilesBoard = deferredComponent(
   () => import('./word-tiles-board'),
   'WordTilesBoard'
 );
-
-const SEAT_COLORS: readonly FramePlayerColor[] = [2, 3, 4, 7];
 
 function seatFigure(
   figures: readonly number[] | undefined,
@@ -62,13 +59,11 @@ export function wordTilesFrame(
 ): GameFrame<JSX.Element> {
   const sides = seatSides(seats);
   return {
-    compactInset: 'narrowest',
-    boardWorkspace: true,
+    playfield: 'board-and-rack',
     drawOffers: (position) => decodePosition(position) !== null,
     players: { min: 2, max: 4, default: seats, modes: WORD_TILES_IDS },
     options: [],
     seats: {
-      look: (side) => ({ color: SEAT_COLORS[seatOf(side, 4) ?? 0] ?? 1 }),
       stat: (position, side) => {
         const score = seatFigure(decodePosition(position)?.scores, side);
         return score === null

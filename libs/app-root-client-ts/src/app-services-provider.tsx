@@ -6,7 +6,7 @@ import { createSpeak, TtsProvider } from '@pkgs/tts-root-client-ts/solid';
 import {
   type CoachQuery,
   CoachVoiceProvider,
-} from '@pkgs/ui-root-client-ts/coach-voice';
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 
 const dialogue = deferredModule(

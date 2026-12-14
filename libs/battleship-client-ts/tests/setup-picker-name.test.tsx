@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';
@@ -10,7 +10,7 @@ import { byTestId, renderBoard } from './render';
 test('ship picker names its purpose and whole visible selection through placement', async () => {
   const [fleet, setFleet] = createSignal('');
   renderBoard(() => (
-    <SurfaceStackProvider>
+    <TaskSession>
       <BattleshipSetupBoard
         setup={fleet()}
         side="white"
@@ -18,7 +18,7 @@ test('ship picker names its purpose and whole visible selection through placemen
         testId="setup"
         onChange={setFleet}
       />
-    </SurfaceStackProvider>
+    </TaskSession>
   ));
   const user = userEvent.setup();
   const carrier = () => byTestId('setup-ship-carrier');

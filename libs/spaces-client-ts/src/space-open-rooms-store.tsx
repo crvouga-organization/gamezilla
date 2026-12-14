@@ -9,7 +9,10 @@ import type {
   RoomEvent,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import { HistoryStore } from '@pkgs/ui-root-shared-ts/history-store';
+import {
+  type RecentTasks,
+  recentTasks,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { SessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
 import type { JSX } from '@solidjs/web';
@@ -35,7 +38,7 @@ export type SpaceOpenRoomEntry = {
 
 type SpaceOpenRoomsApi = {
   readonly history: GameScreenHistory;
-  readonly recentActions: HistoryStore;
+  readonly recentActions: RecentTasks;
   readonly getEntry: (spaceId: string) => SpaceOpenRoomEntry | null;
   readonly dispatch: (spaceId: string, payload: RoomCommandPayload) => void;
   readonly viewingIds: Accessor<ReadonlySet<string>>;
@@ -126,7 +129,7 @@ function createRegistryWriter(
 type ApiDeps = {
   readonly sessionIdentity: SessionIdentityPort | undefined;
   readonly history: GameScreenHistory;
-  readonly recentActions: HistoryStore;
+  readonly recentActions: RecentTasks;
   readonly viewingIds: Accessor<ReadonlySet<string>>;
   readonly changeView: (spaceId: string, difference: number) => void;
   readonly pendingRef: PendingRef;
@@ -188,12 +191,7 @@ export function SpaceOpenRoomsStoreProvider(props: {
     pendingRef
   );
   const kv = useKvOptional() ?? null;
-  const recentActions = new HistoryStore({
-    kv,
-    storageKey: SPACE_RECENT_ACTIONS_KEY,
-    limit: 8,
-  });
-  void recentActions.hydrate();
+  const recentActions = recentTasks(kv, SPACE_RECENT_ACTIONS_KEY);
   const api = createSpaceOpenRoomsApi({
     sessionIdentity: useOptionalClientEnv()?.sessionIdentity,
     history: new GameScreenHistory(),

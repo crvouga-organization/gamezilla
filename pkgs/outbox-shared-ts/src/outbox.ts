@@ -1,7 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { outboxCausation } from './causation';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { localConsumers, outboxCausation } from './causation';
 
 import type { OutboxSendCtx, OutboxSendInput } from './types';
 
@@ -14,6 +14,15 @@ export class Outbox {
     const nowIso = (this.ctx.env.serverNow ?? this.ctx.env.now)().toISOString();
     const payloadJson = JSON.stringify(input.message.payload);
     const availableIso = input.availableAt?.toISOString() ?? nowIso;
+    const type = input.message.type;
+    const prefix = `${input.id.length}:${input.id}:`;
+    const local = localConsumers(this.ctx.tx, type).map(
+      (id) => sql`
+        SELECT ${prefix + id}, e.id, ${id}, 0,
+               COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
+          FROM outbox_events e
+         WHERE e.id = ${input.id} AND e.type = ${type}`
+    );
     await Promise.all([
       this.ctx.tx.run(sql`
         INSERT INTO outbox_events (
@@ -35,11 +44,12 @@ export class Outbox {
         INSERT INTO outbox_deliveries (
           id, event_id, consumer_id, attempts, available_at, created_at, updated_at
         )
-        SELECT ${`${input.id.length}:${input.id}:`} || s.id, e.id, s.id, 0,
+        SELECT ${prefix} || s.id, e.id, s.id, 0,
                COALESCE(e.available_at, e.created_at), e.created_at, e.created_at
           FROM outbox_events e
           JOIN outbox_subscriptions s ON s.type = e.type
          WHERE e.id = ${input.id}
+        ${local.length ? sql`UNION ALL ${join(local, ' UNION ALL ')}` : sql``}
         ON CONFLICT (event_id, consumer_id) DO NOTHING
       `),
     ]);

@@ -1,5 +1,6 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ErrorState } from '@pkgs/ui-root-client-ts/error-state';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -15,16 +16,16 @@ export function MatchResultsNotDownloaded(props: {
   return (
     <Switch>
       <Match when={props.sync === 'offline'}>
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={<Trans>Your match results aren’t on this device yet</Trans>}
           body={<Trans>Reconnect and they will download automatically.</Trans>}
           retry={{ onClick: () => props.onRetry() }}
         />
       </Match>
       <Match when={props.sync === 'failed'}>
-        <ErrorState
-          variant="compact"
+        <Failure
+          scope="section"
           title={<Trans>Match results couldn’t load</Trans>}
           body={<Trans>Try again to download your results.</Trans>}
           retry={{ onClick: () => props.onRetry() }}

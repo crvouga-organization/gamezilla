@@ -11,9 +11,10 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { fireEvent } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
@@ -28,20 +29,39 @@ const HOLD_START = encodeHearts({
 });
 
 function board(overrides: Partial<GameBoardProps>, played: string[] = []) {
+  const initialState: GameBoardProps = {
+    position: heartsRules.initial(),
+    orientation: 'white',
+    interactive: true,
+    sound: false,
+    syncKey: 0,
+    setup: null,
+    hand: CLUBS,
+    committed: [],
+    commitment: null,
+    testId: 'hearts',
+    onAction: (action) => played.push(action),
+  };
+  const state = mergeProps(initialState, overrides);
   return renderBoard(() => (
     <HeartsBoard
-      position={heartsRules.initial()}
-      orientation="white"
-      interactive
-      sound={false}
-      syncKey={0}
-      setup={null}
-      hand={CLUBS}
-      committed={[]}
-      commitment={null}
-      testId="hearts"
-      onAction={(action) => played.push(action)}
-      {...overrides}
+      onBrowse={state.onBrowse}
+      simulation={state.simulation}
+      position={state.position}
+      lastAction={state.lastAction}
+      orientation={state.orientation}
+      interactive={state.interactive}
+      sound={state.sound}
+      syncKey={state.syncKey}
+      onAction={state.onAction}
+      testId={state.testId}
+      setup={state.setup}
+      hand={state.hand}
+      committed={state.committed}
+      commitment={state.commitment}
+      drawToAnswer={state.drawToAnswer}
+      arrival={state.arrival}
+      suggested={state.suggested}
     />
   ));
 }
@@ -142,7 +162,7 @@ test('the game automation passes three dealt cards once the hand becomes interac
       createRoot: () => () => (
         <I18nProvider i18n={i18n}>
           <ClockProvider clock={time.clock} timers={time.timers}>
-            <ThemeProvider>
+            <TaskContext scope="content">
               <Board
                 position={heartsRules.initial()}
                 orientation="white"
@@ -156,7 +176,7 @@ test('the game automation passes three dealt cards once the hand becomes interac
                 testId="board"
                 onAction={(action) => played.push(action)}
               />
-            </ThemeProvider>
+            </TaskContext>
           </ClockProvider>
         </I18nProvider>
       ),

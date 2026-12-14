@@ -12,13 +12,13 @@ import {
   windowDropCommand,
   windowFrames,
 } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import {
   componentDataAttrs,
   dataAttrs,
 } from '@pkgs/ui-root-shared-ts/component-id';
+import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -71,7 +71,7 @@ export type WindowManagerProps = {
    */
   readonly compact?: boolean | undefined;
   /** Rows added to the end of every window's menu (reset the layout, ...). */
-  readonly menuActions?: readonly OverflowMenuAction[] | undefined;
+  readonly menuActions?: readonly Option[] | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
@@ -361,15 +361,15 @@ export function WindowManager(props: WindowManagerProps): JSX.Element {
         })}
         {...dataAttrs({ dragging: String(api.drag.state() !== null) })}
       >
-        <VisuallyHidden id={api.hintId}>{text.hint()}</VisuallyHidden>
+        <Supplement purpose="instruction" id={api.hintId}>
+          {text.hint()}
+        </Supplement>
         <WindowManagerParts
           frames={frames}
           layout={layout}
           panels={() => props.panels}
         />
-        <VisuallyHidden role="status" aria-live="polite">
-          {said()}
-        </VisuallyHidden>
+        <Supplement purpose="announcement">{said()}</Supplement>
       </WindowWorkspace>
     </WindowManagerContext>
   );

@@ -1,6 +1,7 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { SurfaceTone } from '@pkgs/ui-root-shared-ts/token-names';
 import type { JSX } from '@solidjs/web';
+import { createEffect, createSignal } from 'solid-js';
 import type { ContentEdgePadding } from './content-edge-padding/index';
 import { resolveFlushEdgeStyles } from './content-edge-padding/index';
 import {
@@ -10,6 +11,7 @@ import {
   spaced,
 } from './layout-classes';
 import type { FlexItemProps } from './layout-props';
+import { createFrameResizeObserver } from './observe-element-resize';
 
 export type ScrollMaxHeight = 'sm' | 'md' | 'lg';
 
@@ -99,4 +101,47 @@ export function scrollHandlers(frame: ScrollFrameProps): {
     onScroll: (event) => frame.onScroll?.(event),
     onKeyDown: (event) => frame.onKeyDown?.(event),
   };
+}
+
+function overflowing(element: HTMLElement, view: Window) {
+  const x = element.scrollWidth > element.clientWidth;
+  const y = element.scrollHeight > element.clientHeight;
+  if (!x && !y) return false;
+  const style = view.getComputedStyle(element);
+  return (
+    (x && /^(auto|scroll)$/.test(style.overflowX)) ||
+    (y && /^(auto|scroll)$/.test(style.overflowY))
+  );
+}
+
+export function createScrollStop(
+  onResize?: () => void,
+  enabled?: () => boolean
+) {
+  const [target, ref] = createSignal<HTMLElement>();
+  const [tabIndex, setTabIndex] = createSignal<0>();
+  createEffect(
+    () => (enabled && !enabled() ? undefined : target()),
+    (element) => {
+      if (!element) return undefined;
+      const view = element.ownerDocument.defaultView;
+      if (!view) return undefined;
+      const measure = () => {
+        setTabIndex(overflowing(element, view) ? 0 : undefined);
+      };
+      const observer = createFrameResizeObserver(view, (entries) => {
+        if (onResize && entries.some((entry) => entry.target === element))
+          onResize();
+        measure();
+      });
+      if (!observer) {
+        setTabIndex(0);
+        return undefined;
+      }
+      observer.observe(element);
+      for (const item of element.children) observer.observe(item);
+      return () => observer.disconnect();
+    }
+  );
+  return { ref, tabIndex };
 }

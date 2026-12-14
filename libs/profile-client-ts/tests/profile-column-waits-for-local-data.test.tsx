@@ -5,6 +5,7 @@ import {
   useProfileUsername,
 } from '@libs/profile-client-ts/use-profile-column';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { profileRowSyncEngine } from './profile-row-sync-engine';
@@ -52,10 +53,16 @@ function Probe() {
   const kind = useProfileColumn(() => PERSON, 'accountKind');
   return (
     <>
-      <p data-testid="username-loading">{String(username.isLoading())}</p>
-      <p data-testid="username">{storedText(username.value()) ?? 'none'}</p>
-      <p data-testid="kind-loading">{String(kind.isLoading())}</p>
-      <p data-testid="kind">{kind.value() ?? 'none'}</p>
+      <Observation testId="username-loading">
+        {String(username.isLoading())}
+      </Observation>
+      <Observation testId="username">
+        {storedText(username.value()) ?? 'none'}
+      </Observation>
+      <Observation testId="kind-loading">
+        {String(kind.isLoading())}
+      </Observation>
+      <Observation testId="kind">{kind.value() ?? 'none'}</Observation>
     </>
   );
 }

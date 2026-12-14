@@ -61,6 +61,10 @@ async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
     const finished = rows.filter(
       (row) => !row.deleted && ['white', 'black', 'draw'].includes(row.outcome)
     );
+    expect(await games.searchLimits(owner)).toEqual({
+      unfinished: await games.unfinishedCount(owner),
+      startedAt: [...(await games.begunAt(owner))],
+    });
     expect(grouped.get(owner)).toEqual({
       unfinished: await games.unfinishedCount(owner),
       colourBalance: finished.reduce(

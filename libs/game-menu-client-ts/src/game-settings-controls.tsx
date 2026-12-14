@@ -1,8 +1,9 @@
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, untrack } from 'solid-js';
 import {
@@ -21,14 +22,15 @@ type RowProps<Preference extends GamePreference> = {
 function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
   const [value, setValue] = untrack(() => usePreferenceState(props.preference));
   return (
-    <MenuRow
+    <Entry
+      behavior="read"
       title={props.preference.title()}
-      caption={props.preference.caption?.()}
-      trailing={
-        <Switch
+      description={props.preference.caption?.()}
+      control={
+        <Setting
           value={value() === true}
-          onValueChange={setValue}
-          aria-label={props.preference.title()}
+          change={setValue}
+          accessibleName={props.preference.title()}
           dataSet={{ testid: `${props.testId}-switch` }}
         />
       }
@@ -46,21 +48,25 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
     }))
   );
   return (
-    <MenuRow
+    <Entry
+      behavior="read"
       title={props.preference.title()}
-      caption={
-        <StackVertical gap="sm">
+      description={
+        <Section purpose="preference">
           <Show when={props.preference.caption}>
-            {(caption) => <P variant="caption">{caption()()}</P>}
+            {(caption) => (
+              <Narrative purpose="annotation">{caption()()}</Narrative>
+            )}
           </Show>
-          <SegmentedControl
-            aria-label={props.preference.title()}
-            segments={segments()}
-            selected={String(value())}
-            onSelect={setValue}
+          <Choice
+            purpose="preference"
+            accessibleName={props.preference.title()}
+            options={segments()}
+            value={String(value())}
+            change={setValue}
             dataSet={{ testid: `${props.testId}-control` }}
           />
-        </StackVertical>
+        </Section>
       }
       dataSet={{ testid: props.testId }}
     />

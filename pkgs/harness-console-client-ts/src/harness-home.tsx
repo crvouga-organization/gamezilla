@@ -1,19 +1,13 @@
 import type { HarnessPanelRef } from '@pkgs/harness-console-shared-ts/harness-windows';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { H1 } from '@pkgs/ui-root-client-ts/heading';
+import type { HarnessNodeKind } from '@pkgs/harness-console-shared-ts/node';
 import {
-  FlaskConicalIcon,
-  SaveIcon,
-  SearchIcon,
-  ServerIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { harnessNodeIcon } from './node-chrome';
 
 export type HarnessHomeTool = 'nodes' | 'snapshots' | 'commands';
 
@@ -24,15 +18,16 @@ export type HarnessHomeView = {
 
 function ViewRow(props: {
   readonly view: HarnessHomeView;
-  readonly icon: IconComponent;
+  readonly topic: HarnessNodeKind | 'simulations';
   readonly onShow: (view: string) => void;
 }): JSX.Element {
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       title={props.view.title}
-      leading={<props.icon size="md" />}
+      topic={props.topic}
       dataSet={{ 'harness-part': 'home-view', 'view-id': props.view.id }}
-      onClick={() => props.onShow(props.view.id)}
+      run={() => props.onShow(props.view.id)}
     />
   );
 }
@@ -41,29 +36,32 @@ function SetUpWorldSection(props: {
   readonly onOpen: (tool: HarnessHomeTool) => void;
 }): JSX.Element {
   return (
-    <MenuSection title="Set up the world">
-      <MenuRow
+    <Collection scope="topic" title="Set up the world">
+      <Entry
+        behavior="open"
         title="Add or remove instances"
-        caption="Clients and servers, down to none of either"
-        leading={<ServerIcon size="md" />}
+        description="Clients and servers, down to none of either"
+        topic="server"
         dataSet={{ 'harness-part': 'home-tool', tool: 'nodes' }}
-        onClick={() => props.onOpen('nodes')}
+        run={() => props.onOpen('nodes')}
       />
-      <MenuRow
+      <Entry
+        behavior="open"
         title="Snapshots"
-        caption="Save this world, or go back to a saved one"
-        leading={<SaveIcon size="md" />}
+        description="Save this world, or go back to a saved one"
+        topic="snapshots"
         dataSet={{ 'harness-part': 'home-tool', tool: 'snapshots' }}
-        onClick={() => props.onOpen('snapshots')}
+        run={() => props.onOpen('snapshots')}
       />
-      <MenuRow
+      <Entry
+        behavior="open"
         title="Commands"
-        caption="Crash, restart and partition instances, and the clock"
-        leading={<SearchIcon size="md" />}
+        description="Crash, restart and partition instances, and the clock"
+        topic="commands"
         dataSet={{ 'harness-part': 'home-tool', tool: 'commands' }}
-        onClick={() => props.onOpen('commands')}
+        run={() => props.onOpen('commands')}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -74,40 +72,37 @@ export function HarnessHome(props: {
   readonly onOpen: (tool: HarnessHomeTool) => void;
 }): JSX.Element {
   return (
-    <ScrollView grow padding="md" gap="lg" measure="menu" measureAlign="center">
-      <StackVertical gap="xs">
-        <H1>Instances</H1>
-      </StackVertical>
+    <Region purpose="workspace">
+      <Section purpose="sequence">
+        <Heading purpose="page">Instances</Heading>
+      </Section>
       <Show when={props.panels.length > 0}>
-        <MenuSection title="Instances added since startup">
+        <Collection scope="topic" title="Instances added since startup">
           <For each={props.panels}>
             {(panel) => (
-              <ViewRow
-                view={panel}
-                icon={harnessNodeIcon(panel.kind)}
-                onShow={props.onShow}
-              />
+              <ViewRow view={panel} topic={panel.kind} onShow={props.onShow} />
             )}
           </For>
-        </MenuSection>
+        </Collection>
       </Show>
       <Show when={props.emulators.length > 0}>
-        <MenuSection
+        <Collection
+          scope="topic"
           title="Emulators added since startup"
-          footer="Each vendor's own dashboard: its state, journal, clock, latency and faults."
+          note="Each vendor's own dashboard: its state, journal, clock, latency and faults."
         >
           <For each={props.emulators}>
             {(emulator) => (
               <ViewRow
                 view={emulator}
-                icon={FlaskConicalIcon}
+                topic="simulations"
                 onShow={props.onShow}
               />
             )}
           </For>
-        </MenuSection>
+        </Collection>
       </Show>
       <SetUpWorldSection onOpen={props.onOpen} />
-    </ScrollView>
+    </Region>
   );
 }

@@ -42,13 +42,40 @@ export function PuzzleStatsScreenView(
   return (
     <Switch>
       <Match when={props.place.screen === 'summary'}>
-        <PuzzleStatsSummaryView {...props} />
+        <PuzzleStatsSummaryView
+          stage={props.stage}
+          place={props.place}
+          onOpen={props.onOpen}
+          stats={props.stats}
+          gameLog={props.gameLog}
+          onSelectEntry={props.onSelectEntry}
+          titled={props.titled}
+          nested={props.nested}
+        />
       </Match>
       <Match when={props.place.screen === 'trend'}>
-        <PuzzleStatsTrendView {...props} />
+        <PuzzleStatsTrendView
+          stage={props.stage}
+          place={props.place}
+          onOpen={props.onOpen}
+          stats={props.stats}
+          gameLog={props.gameLog}
+          onSelectEntry={props.onSelectEntry}
+          titled={props.titled}
+          nested={props.nested}
+        />
       </Match>
       <Match when={props.place.screen === 'log'}>
-        <PuzzleStatsLogView {...props} />
+        <PuzzleStatsLogView
+          stage={props.stage}
+          place={props.place}
+          onOpen={props.onOpen}
+          stats={props.stats}
+          gameLog={props.gameLog}
+          onSelectEntry={props.onSelectEntry}
+          titled={props.titled}
+          nested={props.nested}
+        />
       </Match>
     </Switch>
   );

@@ -1,5 +1,5 @@
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { Button } from '../button/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -58,7 +58,9 @@ export function WithScreenBasePrimaryAction(
 ): JSX.Element {
   return (
     <Show when={props.config} fallback={props.children(undefined)}>
-      {(config) => props.children(useScreenBasePrimaryAction(config))}
+      {(config) =>
+        props.children(config().lifecycle ?? useScreenBasePrimaryAction(config))
+      }
     </Show>
   );
 }
@@ -87,7 +89,7 @@ export function ScreenBasePrimaryFab(props: {
 export function ScreenBasePrimaryButton(props: {
   render: ScreenBasePrimaryActionRender;
 }): JSX.Element {
-  const Icon = dynamic(() => props.render.icon());
+  const Icon = dynamicComponent(() => props.render.icon());
   return (
     <Button
       intent="primary"

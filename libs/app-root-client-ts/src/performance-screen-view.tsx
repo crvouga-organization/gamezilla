@@ -1,14 +1,14 @@
 import type { PerfSnapshot } from '@libs/app-root-shared-ts/types';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { GaugeIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Setting } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-
-const ROW_ICON_SIZE = 'md';
 
 function LiveMetrics(props: { readonly snap: PerfSnapshot }): JSX.Element {
   const { t } = useLingui();
@@ -18,18 +18,33 @@ function LiveMetrics(props: { readonly snap: PerfSnapshot }): JSX.Element {
   };
 
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Live metrics</Trans>}
-      footer={<Trans>Sampled from this tab while the monitor is on.</Trans>}
+      note={<Trans>Sampled from this tab while the monitor is on.</Trans>}
       dataSet={{ testid: 'perf-live-metrics' }}
     >
-      <MenuRow title={t`Frames per second`} value={String(props.snap.fps)} />
-      <MenuRow title={t`Interaction to next paint`} value={inp()} />
-      <MenuRow title={t`Long tasks`} value={String(props.snap.longTaskCount)} />
+      <Entry
+        behavior="read"
+        title={t`Frames per second`}
+        value={String(props.snap.fps)}
+      />
+      <Entry
+        behavior="read"
+        title={t`Interaction to next paint`}
+        value={inp()}
+      />
+      <Entry
+        behavior="read"
+        title={t`Long tasks`}
+        value={String(props.snap.longTaskCount)}
+      />
       <Show when={props.snap.longestScript}>
-        {(script) => <MenuRow title={t`Slowest script`} value={script()} />}
+        {(script) => (
+          <Entry behavior="read" title={t`Slowest script`} value={script()} />
+        )}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -51,9 +66,10 @@ export function PerformanceSettingsScreenView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuScreen
-      screenId="performance"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="performance"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         {
@@ -63,33 +79,34 @@ export function PerformanceSettingsScreenView(
         { name: <Trans>Performance</Trans> },
       ]}
     >
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Monitor</Trans>}
-        footer={
+        note={
           <Trans>
             Shows a live FPS / INP top banner. Useful for diagnosing jank on
             low-end devices. Off by default.
           </Trans>
         }
       >
-        <MenuRow
+        <Entry
+          behavior="read"
           title={t`Performance monitor`}
-          caption={props.enabled ? t`On` : t`Off`}
-          leading={<GaugeIcon size={ROW_ICON_SIZE} />}
-          iconTone="warning"
-          trailing={
-            <Switch
+          description={props.enabled ? t`On` : t`Off`}
+          topic="monitor"
+          control={
+            <Setting
               value={props.enabled}
-              onValueChange={props.onEnabledChange}
-              aria-label={t`Performance monitor`}
+              change={props.onEnabledChange}
+              accessibleName={t`Performance monitor`}
               dataSet={{ testid: 'perf-hud-switch' }}
             />
           }
         />
-      </MenuSection>
+      </Collection>
       <Show when={props.enabled}>
         <LiveMetrics snap={props.metrics} />
       </Show>
-    </MenuScreen>
+    </Page>
   );
 }

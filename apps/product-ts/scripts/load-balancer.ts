@@ -1,5 +1,6 @@
 // @io-wall-ok network
 
+import { roomAuthority } from '@libs/infra-shared-ts/room-authority';
 import type { EdgeLatency, Lagged } from './edge-latency';
 import { lagged, NO_EDGE_LATENCY } from './edge-latency';
 
@@ -13,15 +14,6 @@ export type LoadBalancerHandle = {
   readonly port: number;
   stop(): Promise<void>;
 };
-
-function hashTopic(topic: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < topic.length; i += 1) {
-    hash ^= topic.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return Math.abs(hash);
-}
 
 type Frame = string | ArrayBuffer;
 
@@ -216,10 +208,7 @@ function backendPicker(backends: readonly Backend[]): {
       return backend;
     },
     forTopic(topic) {
-      const backend =
-        backends[hashTopic(topic) % backends.length] ?? backends[0];
-      if (backend === undefined) throw new Error('load balancer: no backends');
-      return backend;
+      return roomAuthority(backends, topic);
     },
   };
 }

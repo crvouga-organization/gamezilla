@@ -1,13 +1,35 @@
+import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
+import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, merge, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  merge,
+  Show,
+  untrack,
+} from 'solid-js';
 import { createBoardController } from '../chess-board-controller';
 import { ChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardView } from '../chess-board-view/index';
 import { ChessBoardGuidance } from './guidance';
 import { ChessBoardLayout } from './layout';
+import {
+  type ChessActivity,
+  type ChessBoardLook,
+  chessBoardLookProps,
+  guidancePolicy,
+} from './position-policy';
+import {
+  type PuzzleGuidance,
+  puzzleBoardArrows,
+  puzzleBoardFeedback,
+  type Recommendation,
+} from './puzzle-policy';
 
 /**
  * Solid chess board. Owns the rules (chess.js via `ChessGame`) so a parent
@@ -63,5 +85,138 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
         </ChessBoardFrame>
       </Show>
     </ChessBoardLayout>
+  );
+}
+
+type Position = Pick<
+  ChessBoardProps,
+  'onBrowse' | 'onSelectionChange' | 'lastMove' | 'arrival'
+> & {
+  testId: string;
+  fen: string;
+  fenSyncKey: number;
+  orientation: NonNullable<ChessBoardProps['orientation']>;
+  preferences: ChessBoardLook;
+} & (
+    | {
+        activity: 'match' | 'lesson';
+        guide?: { from: Square; to: Square } | null | undefined;
+        interactive: boolean;
+        onMove: NonNullable<ChessBoardProps['onMove']>;
+        silent: boolean;
+      }
+    | {
+        activity: 'study' | 'practice';
+        candidates: readonly { from: Square; to: Square }[];
+        interactive: boolean;
+        onMove: NonNullable<ChessBoardProps['onMove']>;
+      }
+    | {
+        activity: 'solve';
+        marks: PuzzleGuidance;
+        suggestions: readonly Recommendation[];
+        interactive: boolean;
+        onMove: NonNullable<ChessBoardProps['onMove']>;
+        progression: 'turn' | 'step' | 'jump';
+        replyWindowMs?: number | undefined;
+      }
+    | {
+        activity: 'review';
+        interactive?: never;
+        onMove?: never;
+        progression: 'turn' | 'step' | 'jump';
+      }
+  );
+
+function annotations(position: Position) {
+  switch (position.activity) {
+    case 'solve':
+      return puzzleBoardArrows({
+        solution: position.marks.solution,
+        suggestions: position.suggestions,
+      });
+    case 'practice':
+    case 'study':
+      return position.candidates.map(({ from, to }) => ({ from, to }));
+    case 'match':
+    case 'lesson':
+      return position.guide
+        ? [{ from: position.guide.from, to: position.guide.to }]
+        : undefined;
+    case 'review':
+      return undefined;
+  }
+}
+
+function annotationPermission(activity: ChessActivity) {
+  if (activity === 'practice') return false;
+  if (activity === 'study') return true;
+  return undefined;
+}
+
+/** A synchronized chess position with explicit ownership of input, study annotations and replay. */
+export function ChessPosition(props: Position): JSX.Element {
+  const breakpoint = useOptionalBreakpoint();
+  const guidance = createMemo(() => {
+    const screen = props.activity === 'solve' ? breakpoint?.() : undefined;
+    return guidancePolicy(
+      props.activity,
+      screen === undefined || screen === 'mobile'
+        ? 'mobile'
+        : getLayoutMode(screen)
+    );
+  });
+  const settings = createMemo(() =>
+    chessBoardLookProps(props.preferences, {
+      animated: !('progression' in props) || props.progression !== 'jump',
+      moveMs:
+        props.activity === 'solve' && props.progression === 'turn'
+          ? props.replyWindowMs
+          : null,
+    })
+  );
+  const match = () => props.activity === 'match' || props.activity === 'lesson';
+  const puzzle = () =>
+    props.activity === 'solve' || props.activity === 'review';
+  return (
+    <ChessBoard
+      fen={props.fen}
+      fenSyncKey={props.fenSyncKey}
+      orientation={props.orientation}
+      interactive={props.interactive ?? false}
+      onBrowse={props.onBrowse}
+      onMove={props.onMove}
+      onSelectionChange={props.onSelectionChange}
+      lastMove={props.lastMove}
+      arrows={annotations(props)}
+      cellFeedback={
+        props.activity === 'solve'
+          ? puzzleBoardFeedback(props.marks)
+          : undefined
+      }
+      enableUserArrows={annotationPermission(props.activity)}
+      arrival={props.arrival}
+      sound={'silent' in props && props.silent ? false : undefined}
+      endSound={puzzle() ? undefined : false}
+      premoves={puzzle() ? undefined : false}
+      autoPromoteQueen={match() && settings().autoPromoteQueen}
+      showCoordinates={settings().showCoordinates}
+      highlightLastMove={settings().highlightLastMove}
+      highlightLegalMoves={settings().highlightLegalMoves}
+      animations={settings().animations}
+      animationDurationMs={settings().animationDurationMs}
+      showGuidance={guidance().enabled}
+      guidancePlacement={guidance().placement}
+      guidanceDetail={guidance().detail}
+      fitSquare={props.activity === 'review'}
+      dataSet={{ testid: props.testId }}
+    />
+  );
+}
+
+/** Replays positions in a fixed benchmark viewport without emitting sound or handling moves. */
+export function ChessSample(props: { fen: string | undefined }): JSX.Element {
+  return (
+    <ChessBoard size={160} fen={props.fen} interactive={false} sound={false} />
   );
 }

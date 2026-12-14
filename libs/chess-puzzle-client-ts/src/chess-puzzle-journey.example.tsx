@@ -4,7 +4,7 @@ import {
   STORY_LINE,
   storyLine,
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
-import { type Accessor, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
 
 const STEPS = [
@@ -63,7 +63,7 @@ function journeyCoach(journey: Journey): string {
     : 'Find the forcing move.';
 }
 
-function journeyBoard(journey: Journey, size: Accessor<number>) {
+function journeyBoard(journey: Journey) {
   return (
     <ChessPuzzleBoard
       mode="play"
@@ -78,9 +78,7 @@ function journeyBoard(journey: Journey, size: Accessor<number>) {
       hand={null}
       committed={[]}
       commitment={null}
-      size={size()}
-      animated={false}
-      moveMs={0}
+      progression="jump"
       marks={{
         wrong: journey.wrong() ? 'd5' : null,
         hint: journey.hint() ? 'f3' : null,
@@ -97,16 +95,33 @@ export function ChessPuzzleJourney() {
   const { wrong, solved, hint, step } = journey;
   return (
     <PuzzleStageScreenView
-      {...PUZZLE_PLAY_STORY_ARGS}
+      supportsMoveBrowsing={PUZZLE_PLAY_STORY_ARGS.supportsMoveBrowsing}
+      solverSide={PUZZLE_PLAY_STORY_ARGS.solverSide}
+      correct={PUZZLE_PLAY_STORY_ARGS.correct}
+      coachResolving={PUZZLE_PLAY_STORY_ARGS.coachResolving}
+      speaker={PUZZLE_PLAY_STORY_ARGS.speaker}
+      elapsedMs={PUZZLE_PLAY_STORY_ARGS.elapsedMs}
+      spectator={PUZZLE_PLAY_STORY_ARGS.spectator}
+      allowanceLabel={PUZZLE_PLAY_STORY_ARGS.allowanceLabel}
+      ratingChange={PUZZLE_PLAY_STORY_ARGS.ratingChange}
+      legend={PUZZLE_PLAY_STORY_ARGS.legend}
+      canGoForward={PUZZLE_PLAY_STORY_ARGS.canGoForward}
+      onSolution={PUZZLE_PLAY_STORY_ARGS.onSolution}
+      onSkip={PUZZLE_PLAY_STORY_ARGS.onSkip}
+      onNext={PUZZLE_PLAY_STORY_ARGS.onNext}
+      themeLabel={PUZZLE_PLAY_STORY_ARGS.themeLabel}
+      result={PUZZLE_PLAY_STORY_ARGS.result}
+      share={PUZZLE_PLAY_STORY_ARGS.share}
+      probe={PUZZLE_PLAY_STORY_ARGS.probe}
+      overlay={PUZZLE_PLAY_STORY_ARGS.overlay}
       line={storyLine({ count: pliesAfter(step()), awaiting: !solved() })}
-      boardSizing="width"
       status={wrong() ? 'wrong' : solved() ? 'solved' : 'solving'}
       statusKind={wrong() ? 'failed' : solved() ? 'solved' : 'started'}
       hintStage={hint() ? 'highlight' : 'none'}
       coach={{ message: journeyCoach(journey) }}
       onHint={journey.showHint}
       onRetry={journey.retry}
-      board={(size) => journeyBoard(journey, size)}
+      board={() => journeyBoard(journey)}
     />
   );
 }

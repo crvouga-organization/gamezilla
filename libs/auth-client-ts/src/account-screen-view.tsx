@@ -5,13 +5,11 @@ import type {
 } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  DatabaseIcon,
-  SmartphoneIcon,
-  Trash2Icon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountSignInAction, SignOutRow } from './account-actions-row';
@@ -21,8 +19,6 @@ import {
   SignOutEverywhereConfirm,
   SignOutEverywhereRow,
 } from './sign-out-everywhere';
-
-const ROW_ICON_SIZE = 'md';
 
 export type AccountScreenViewProps = {
   /** A provider session is on this device; a guest sees only sign-in. */
@@ -60,21 +56,20 @@ function AccountDangerZone(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Danger zone</Trans>}
-      description={
-        <Trans>Removes your account for good; you confirm first</Trans>
-      }
+      summary={<Trans>Removes your account for good; you confirm first</Trans>}
     >
-      <MenuRow
+      <Entry
+        behavior="perform"
         title={t`Delete account`}
-        leading={<Trash2Icon size={ROW_ICON_SIZE} tone="destructive" />}
-        tone="destructive"
-        onClick={() => props.onOpenDeletion()}
-        hideChevron
+        topic="deleteAccount"
+        consequence="destructive"
+        run={() => props.onOpenDeletion()}
         dataSet={{ testid: 'account-delete' }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -86,23 +81,24 @@ type AccountSecurityProps = Pick<
 function AccountSecuritySection(props: AccountSecurityProps): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Security</Trans>}
-      description={<Trans>Where you are signed in</Trans>}
+      summary={<Trans>Where you are signed in</Trans>}
     >
-      <MenuRow
+      <Entry
+        behavior="open"
         title={t`Devices`}
-        caption={t`Installs signed into this account`}
-        leading={<SmartphoneIcon />}
-        iconTone="info"
-        onClick={() => props.onOpenDevices()}
+        description={t`Installs signed into this account`}
+        topic="devices"
+        run={() => props.onOpenDevices()}
         dataSet={{ testid: Handles.accountDevices }}
       />
       <Show when={props.signedIn}>
         <SignOutRow onOpen={props.onSignOut} />
         <SignOutEverywhereRow onOpen={props.onSignOutEverywhere} />
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -125,21 +121,22 @@ function AccountDataSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Your data</Trans>}
-      description={
+      summary={
         <Trans>A copy of your profile, friends, progress and preferences</Trans>
       }
     >
-      <MenuRow
+      <Entry
+        behavior="open"
         title={t`Export your data`}
-        caption={t`Download a personal-data export`}
-        leading={<DatabaseIcon size={ROW_ICON_SIZE} />}
-        iconTone="success"
-        onClick={() => props.onOpenPrivacy()}
+        description={t`Download a personal-data export`}
+        topic="exportData"
+        run={() => props.onOpenPrivacy()}
         dataSet={{ testid: 'account-privacy' }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -176,9 +173,10 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
  */
 export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
   return (
-    <MenuScreen
-      screenId="account"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="account"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Account</Trans> },
@@ -221,6 +219,6 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
           onConfirm={props.onConfirmSignOutEverywhere}
         />
       </Show>
-    </MenuScreen>
+    </Page>
   );
 }

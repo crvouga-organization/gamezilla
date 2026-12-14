@@ -1,6 +1,4 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { preloadSpaceCards } from '@libs/spaces-client-ts/space-card-details';
-import type { SpaceCardData } from '@libs/spaces-client-ts/space-card-view';
 import { SpacesLobbyView } from '@libs/spaces-client-ts/spaces-lobby-view';
 import {
   FRIEND_SPACE,
@@ -10,7 +8,10 @@ import {
 } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
+import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 
 beforeAll(async () => {
@@ -21,14 +22,14 @@ afterEach(cleanup);
 
 function mountWide(spaces: readonly SpaceCardData[], hosted: number) {
   return renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
+    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
       <SpacesLobbyView
         status="ready"
         hostedCount={hosted}
         spaces={spaces}
         onOpenSpace={() => undefined}
       />
-    </ThemeProvider>
+    </TaskContext>
   )).container;
 }
 

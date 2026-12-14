@@ -1,15 +1,17 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { t as message } from '@lingui/core/macro';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { ContentPublicationCopyState } from './content-publication-copy-state';
-import { useLeadFace } from './lead-face';
 
 export function publicationCopyLabel(
   state: ContentPublicationCopyState
@@ -30,7 +32,6 @@ export function PublicationCopyLead(props: {
   onView: () => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const face = useLeadFace();
   return (
     <Show
       when={props.denial}
@@ -38,7 +39,7 @@ export function PublicationCopyLead(props: {
         <Show
           when={props.state.kind === 'edition' && props.state.current}
           fallback={
-            <StackHorizontal gap="xs" align="center">
+            <Section purpose="attribute">
               <Show
                 when={
                   props.state.kind === 'reading' ||
@@ -46,29 +47,28 @@ export function PublicationCopyLead(props: {
                     props.state.connection === 'online')
                 }
               >
-                <Spinner size="sm" decorative />
+                <Loading scope="operation" announcedByParent />
               </Show>
-              <Text
-                variant="caption"
-                role="status"
+              <Phrase
+                purpose="annotation"
+                update="event"
                 testId="content-publication-status"
               >
                 {publicationCopyLabel(props.state)}
-              </Text>
-            </StackHorizontal>
+              </Phrase>
+            </Section>
           }
         >
-          <Button
-            title={t`View published edition`}
-            intent="primary"
-            {...face()}
-            onClick={() => props.onView()}
+          <Action
+            scope="workflow"
+            label={t`View published edition`}
+            run={() => props.onView()}
             dataSet={{ testid: 'content-view-publication' }}
           />
         </Show>
       }
     >
-      {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+      {(denial) => <Restriction denial={denial()} scope="task" />}
     </Show>
   );
 }

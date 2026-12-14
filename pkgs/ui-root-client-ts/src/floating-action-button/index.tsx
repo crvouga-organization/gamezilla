@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type {
   ButtonIntent,
   ButtonPhase,
@@ -61,7 +61,7 @@ function FabContent(props: {
     fabLabelForPhase(props.phase, props.labels);
   const showText = (): boolean =>
     props.labels.label !== undefined && text() !== undefined;
-  const IdleIcon = dynamic(() => props.icon);
+  const IdleIcon = dynamicComponent(() => props.icon);
   return (
     <>
       <Switch>

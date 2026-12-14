@@ -5,15 +5,12 @@ import {
   syntheticUserPath,
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
 import type {
-  ScreenBaseAction,
-  ScreenBaseBreadcrumb,
-} from '@pkgs/ui-root-client-ts/screen-base-types';
+  Ancestor,
+  PageAction,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
 
-export function panelCrumbs(
-  tail: readonly ScreenBaseBreadcrumb[]
-): ScreenBaseBreadcrumb[] {
+export function panelCrumbs(tail: readonly Ancestor[]): Ancestor[] {
   return [
     { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
     { name: <Trans>User Observatory</Trans>, href: OBSERVATORY_PATH },
@@ -31,8 +28,8 @@ export function panelCrumbs(
 
 export function syntheticUserCrumbs(
   user: { readonly id: string; readonly username: string } | undefined,
-  current: ScreenBaseBreadcrumb
-): ScreenBaseBreadcrumb[] {
+  current: Ancestor
+): Ancestor[] {
   return panelCrumbs([
     user === undefined
       ? { name: <Trans>Synthetic User</Trans>, href: SYNTHETIC_USERS_PATH }
@@ -44,15 +41,14 @@ export function syntheticUserCrumbs(
 export function useRefreshAction(props: {
   readonly loading: boolean;
   readonly onRefresh: () => void;
-}): () => ScreenBaseAction[] {
+}): () => PageAction[] {
   const { t } = useLingui();
   return () => [
     {
-      type: 'secondary',
+      task: 'refresh',
       label: t`Refresh`,
-      icon: RefreshCwIcon,
-      loading: props.loading,
-      onClick: () => props.onRefresh(),
+      pending: props.loading,
+      run: () => props.onRefresh(),
     },
   ];
 }

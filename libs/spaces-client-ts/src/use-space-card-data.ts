@@ -2,10 +2,10 @@ import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useSpacePresence } from './public-use-space-presence';
-import type { SpaceCardData } from './space-card-view';
 import { useOpenSpacePeople } from './use-open-space-presence';
 import { useIsSpaceOpenLocally } from './use-open-space-session-ids';
 import { useSpaceCan } from './use-space-can';
@@ -48,7 +48,7 @@ function useSpaceCardPeople(spaceId: Accessor<string>) {
       present.people().some((person) => person.id === hostId.value())
     ),
     gameTitle,
-    gameMotif: () => game()?.motif ?? null,
+    gameId: () => game()?.id ?? null,
     isLoading: () => hostId.isLoading() || present.isLoading(),
   };
 }
@@ -104,7 +104,7 @@ export function useSpaceCardData(
       hostHere: people.hostHere(),
       guests: people.guests(),
       gameTitle: people.gameTitle(),
-      gameMotif: people.gameMotif(),
+      gameId: people.gameId(),
       startedAt: createdAt.value(),
       ...capabilities,
       stopped,

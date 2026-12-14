@@ -156,3 +156,29 @@ test('an agent edits named fields, chooses options and adjusts a native slider',
     7,
   ]);
 });
+
+test('agent changes respect a locked native range and do not commit a drag', async () => {
+  const [value, setValue] = createSignal(4);
+  const [locked, setLocked] = createSignal(false);
+  const commits: number[] = [];
+  render(() => (
+    <RangeControl
+      label="Playback"
+      min={0}
+      max={10}
+      value={value()}
+      disabled={locked()}
+      onInput={setValue}
+      onCommit={() => commits.push(value())}
+    />
+  ));
+  const agent = createAgent();
+  const adjust = (n: number) =>
+    agent.act({ steps: [{ ref: 'Playback', action: 'setValue', args: [n] }] });
+  await adjust(7);
+  expect(untrack(value)).toBe(7);
+  setLocked(true);
+  await adjust(3);
+  expect(untrack(value)).toBe(7);
+  expect(commits).toEqual([]);
+});

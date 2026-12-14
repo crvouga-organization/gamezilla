@@ -1,7 +1,7 @@
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { type Accessor, createMemo } from 'solid-js';
 
 export type PrivacyActionAccess =

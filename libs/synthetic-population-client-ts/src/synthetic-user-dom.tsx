@@ -1,11 +1,16 @@
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Diagnostic } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { useMomentLabel } from './synthetic-user-labels';
@@ -16,23 +21,28 @@ function InspectionDetails(props: { view: Inspection }): JSX.Element {
     <>
       <For each={props.view.controls}>
         {(item) => (
-          <MenuRow title={item.name || item.testId} caption={item.role} />
+          <Entry
+            behavior="read"
+            title={item.name || item.testId}
+            description={item.role}
+          />
         )}
       </For>
       <For each={props.view.actions}>
         {(action) => (
-          <MenuRow
+          <Entry
+            behavior="read"
             title={action.action}
-            caption={moment(action.atMs)}
+            description={moment(action.atMs)}
             value={action.outcome}
           />
         )}
       </For>
-      <StackVertical padding="lg">
-        <CodeBlock wrap testId="synthetic-population-dom">
+      <Section purpose="inspector">
+        <Diagnostic context="evidence" testId="synthetic-population-dom">
           {props.view.html}
-        </CodeBlock>
-      </StackVertical>
+        </Diagnostic>
+      </Section>
     </>
   );
 }
@@ -46,7 +56,7 @@ export function SyntheticUserDom(props: {
   inspect: () => Promise<void>;
 }): JSX.Element {
   const { t } = useLingui();
-  const inspect = useMutationButton({
+  const inspect = useOperation({
     labels: {
       idle: t`Capture live DOM`,
       success: t`Capture requested`,
@@ -55,28 +65,29 @@ export function SyntheticUserDom(props: {
     operation: () => props.inspect(),
   });
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>In-process UI inspector</Trans>}
-      description={
+      summary={
         <Trans>
           This is a sanitized DOM snapshot of the selected application instance.
           It is not a screenshot.
         </Trans>
       }
     >
-      <MenuRow
+      <Entry
+        behavior="read"
         title={<Trans>Live DOM</Trans>}
-        caption={
+        description={
           props.snapshot === null
             ? t`Not captured for this session yet`
             : props.snapshot.route
         }
-        trailing={
-          <Button
-            {...inspect.buttonProps}
-            intent="neutral"
-            variant="outline"
-            size="sm"
+        control={
+          <Action
+            scope="item"
+            purpose="alternative"
+            operation={inspect}
             dataSet={{ testid: 'synthetic-population-inspect' }}
           />
         }
@@ -84,6 +95,6 @@ export function SyntheticUserDom(props: {
       <Show when={props.snapshot} keyed>
         {(view) => <InspectionDetails view={view} />}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }

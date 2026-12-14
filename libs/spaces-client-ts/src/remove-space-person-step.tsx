@@ -1,63 +1,54 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { MutationStepProps } from '@pkgs/ui-root-client-ts/mutation-step';
-import { NameText } from '@pkgs/ui-root-client-ts/name-text';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Identity } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
+import type { JSX } from '@solidjs/web';
 
 export type RemoveSpacePersonStepProps = {
+  readonly visible: boolean;
   readonly name: string;
   readonly onClose: () => void;
   readonly operation: () => Promise<void>;
 };
 
-export function removeSpacePersonCopy(
+export function RemoveSpacePersonStep(
   props: RemoveSpacePersonStepProps
-): MutationStepProps {
-  return {
-    onClose: () => props.onClose(),
-    get title() {
-      return <Trans>Remove person?</Trans>;
-    },
-    get subject() {
-      return <NameText name={props.name} />;
-    },
-    get message() {
-      return (
+): JSX.Element {
+  return (
+    <Change
+      visible={props.visible}
+      taskId="remove-space-person"
+      consequence="destructive"
+      title={<Trans>Remove person?</Trans>}
+      subject={<Identity name={props.name} />}
+      message={
         <Trans>
           They will leave this space. They can choose to join again through the
           space link.
         </Trans>
-      );
-    },
-    get submitLabel() {
-      return <Trans>Remove person</Trans>;
-    },
-    variant: 'destructive',
-    operation: () => props.operation(),
-    get loadingLabel() {
-      return <Trans>Removing…</Trans>;
-    },
-    get successTitle() {
-      return (
-        <Text
-          variant="inherit"
+      }
+      submitLabel={<Trans>Remove person</Trans>}
+      loadingLabel={<Trans>Removing…</Trans>}
+      successTitle={
+        <Phrase
+          purpose="citation"
           dataSet={{ testid: Handles.spaceRemoveSuccess }}
         >
           <Trans>{props.name} removed</Trans>
-        </Text>
-      );
-    },
-    get successBody() {
-      return (
+        </Phrase>
+      }
+      successBody={
         <Trans>
           The space stays open. They can join again through its link.
         </Trans>
-      );
-    },
-    get errorTitle() {
-      return <Trans>Couldn't remove person</Trans>;
-    },
-    submitDataSet: { testid: Handles.spaceRemoveConfirm },
-    dismissDataSet: { testid: Handles.spaceMutationDismiss },
-  };
+      }
+      errorTitle={<Trans>Couldn't remove person</Trans>}
+      submitDataSet={{ testid: Handles.spaceRemoveConfirm }}
+      dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
+      onClose={props.onClose}
+      operation={props.operation}
+    />
+  );
 }

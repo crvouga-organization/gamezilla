@@ -33,7 +33,11 @@ export const Locked: Story = {};
 export const Allowed: Story = {
   args: { access: 'allowed' },
   render: (args) => (
-    <GatedView {...args}>
+    <GatedView
+      access={args.access}
+      action={args.action}
+      onLocked={args.onLocked}
+    >
       <StoryHostButton />
     </GatedView>
   ),
@@ -43,7 +47,11 @@ export const Allowed: Story = {
 export const Soft: Story = {
   args: { access: 'soft' },
   render: (args) => (
-    <GatedView {...args}>
+    <GatedView
+      access={args.access}
+      action={args.action}
+      onLocked={args.onLocked}
+    >
       <StoryHostButton />
     </GatedView>
   ),

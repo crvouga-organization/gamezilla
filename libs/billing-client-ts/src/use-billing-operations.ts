@@ -6,11 +6,11 @@ import {
   startCheckout,
 } from '@libs/billing-shared-ts/billing-operations';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
+import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useOpenExternalUrl } from '@pkgs/ui-root-client-ts/external-url';
-import { createBoundedCache } from '@pkgs/ui-root-shared-ts/bounded-cache';
+import { useOpenExternalUrl } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { BillingOperationDeps } from './run-billing-operation';
 import { runConfirmation, runProviderHandoff } from './run-billing-operation';
 

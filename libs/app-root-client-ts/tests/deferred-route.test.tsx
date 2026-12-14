@@ -1,5 +1,4 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { AppThemeProvider } from '@libs/app-root-client-ts/app-theme-provider';
 import { BootLoadingShell } from '@libs/app-root-client-ts/boot-loading-shell';
 import { RootErrorBoundary } from '@libs/app-root-client-ts/root-error-boundary';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
@@ -8,10 +7,13 @@ import { i18n } from '@lingui/core';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -20,7 +22,7 @@ import { Loading } from 'solid-js';
 afterEach(cleanup);
 
 function SpaceScreen(): JSX.Element {
-  return <h1>Space</h1>;
+  return <Observation subject="route">Space</Observation>;
 }
 
 function deferredSpace() {
@@ -53,7 +55,10 @@ function mountApp(space: ReturnType<typeof deferredSpace>) {
   const history = memoryHistory();
   const Router = createRouter({
     routes: [
-      { path: '/', component: () => <h1>Spaces</h1> },
+      {
+        path: '/',
+        component: () => <Observation subject="route">Spaces</Observation>,
+      },
       { path: '/space/:id', component: space.Screen },
     ],
     history: {
@@ -66,8 +71,8 @@ function mountApp(space: ReturnType<typeof deferredSpace>) {
   render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TestViewportProvider value={{ width: 320, height: 480 }}>
-          <AppThemeProvider
+        <TaskSession scope="content" collection={{ width: 320, height: 480 }}>
+          <AppPreferences
             kv={new KvImplInMemory()}
             motion={createMotionPreference()}
           >
@@ -83,8 +88,8 @@ function mountApp(space: ReturnType<typeof deferredSpace>) {
                 )}
               </Router>
             </RootErrorBoundary>
-          </AppThemeProvider>
-        </TestViewportProvider>
+          </AppPreferences>
+        </TaskSession>
       </ClockProvider>
     </I18nProvider>
   ));

@@ -84,8 +84,9 @@ function tryParseJsonObject(raw: string): Record<string, unknown> | null {
 }
 
 function pickStyle(o: Record<string, unknown>): string {
-  const v = o['style'];
-  return typeof v === 'string' && v.length > 0 ? v : DEFAULT_AVATAR_STYLE;
+  return typeof o['style'] === 'string' && o['style'].length > 0
+    ? o['style']
+    : DEFAULT_AVATAR_STYLE;
 }
 
 function pickOptions(o: Record<string, unknown>): Record<string, unknown> {

@@ -1,24 +1,19 @@
 import { t } from '@lingui/core/macro';
+import { SessionTerms } from '@pkgs/game-ui-client-ts/game-activity';
 import {
-  GameActionBar,
-  type GameActionItem,
-} from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { createRailCommands } from '@pkgs/game-ui-client-ts/game-session-layout';
+  GameCommand,
+  GameResponse,
+  TurnActions,
+  type TurnOperation,
+} from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import {
-  CrownIcon,
-  FlagIcon,
-  LightbulbIcon,
-  PlayIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+import { Perspective } from '@pkgs/space-ui-client-ts/visit';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { compactChoices, FrameGameMenu } from './game-frame-commands-view';
+import { FrameGameMenu, sessionFacts } from './game-frame-commands-view';
 import {
-  FrameFactsView,
   FrameStageConditionLine,
   FrameStatusView,
   frameStageHeldUp,
@@ -28,31 +23,17 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
-function realTime(props: Props): boolean {
-  return props.record !== null && !props.record.turns;
-}
-
-function lineSpokenOnly(props: Props): boolean {
-  const status = props.status;
-  if (status === null || !status.plainTurn || status.sending) return false;
-  if (status.tone !== 'neutral') return false;
-  return realTime(props);
-}
-
-function PlayLine(props: Props): JSX.Element {
+function PlayLine(props: { readonly session: Props }): JSX.Element {
   const status = (): Props['status'] => {
-    const line = props.status;
+    const line = props.session.status;
     if (line === null || !line.plainTurn) return line;
-    if (line.emphasis === 'yours')
-      return { ...line, description: t`Your turn.` };
+    if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
     return { ...line, description: t`Bot to move.` };
   };
   return (
     <FrameStatusView
       status={status()}
-      arena={realTime(props)}
-      quiet
-      spokenOnly={lineSpokenOnly(props)}
+      context={props.session.record?.turns === false ? 'real-time' : 'play'}
     />
   );
 }
@@ -65,35 +46,36 @@ function commandsOffered(props: Props): boolean {
   );
 }
 
-function ClaimWinAction(props: Props): JSX.Element {
+function ClaimWinAction(props: {
+  readonly session: Pick<Props, 'play' | 'onChoose'>;
+}): JSX.Element {
   return (
-    <Show when={props.play.canClaimWin}>
-      <GameActionButton
-        title={<Trans>Claim the win</Trans>}
-        icon={CrownIcon}
-        variant="solid"
+    <Show when={props.session.play.canClaimWin}>
+      <GameCommand
+        intent="claim-win"
+        label={<Trans>Claim the win</Trans>}
         dataSet={{ testid: 'play-bots-claim-win' }}
-        operation={() => props.onChoose({ operation: 'claimWin' })}
+        run={() => props.session.onChoose({ operation: 'claimWin' })}
       />
     </Show>
   );
 }
 
-function coachItems(coach: Props['coach']): readonly GameActionItem[] {
+function coachItems(coach: Props['coach']): readonly TurnOperation[] {
   if (coach === null || coach === undefined) return [];
   return [
     {
       id: 'hint',
       label: t`Hint`,
-      icon: LightbulbIcon,
+      intent: 'coach-hint',
       testId: 'play-bots-hint',
-      onPress: coach.onHint,
-      disabled: !coach.canHint,
+      run: coach.onHint,
+      enabled: coach.canHint,
     },
   ];
 }
 
-function quietStatus(props: Props): boolean {
+function coachExplainsTurn(props: Props): boolean {
   return (
     props.coach != null &&
     props.status?.plainTurn === true &&
@@ -101,60 +83,55 @@ function quietStatus(props: Props): boolean {
   );
 }
 
-function PlayActions(props: Props): JSX.Element {
-  const rail = createRailCommands();
+function PlayActions(props: { readonly session: Props }): JSX.Element {
   return (
     <Show
-      when={!(props.stopped && props.onReopen !== undefined)}
+      when={!(props.session.stopped && props.session.onReopen !== undefined)}
       fallback={
-        <GameActionBar aria-label={t`Game actions`} items={[]} width="content">
-          <Button
-            title={<Trans>Reopen game</Trans>}
-            icon={PlayIcon}
-            variant="solid"
-            onClick={() => props.onReopen?.()}
+        <TurnActions scope="session" name={t`Game actions`}>
+          <Action
+            label={<Trans>Reopen game</Trans>}
+            task="play"
+            run={() => props.session.onReopen?.()}
             dataSet={{ testid: 'play-bots-reopen' }}
           />
-        </GameActionBar>
+        </TurnActions>
       }
     >
-      <GameActionBar
-        aria-label={t`Game actions`}
-        items={[...props.play.sessionActions, ...coachItems(props.coach)]}
-        width="content"
+      <TurnActions
+        scope="session"
+        name={t`Game actions`}
+        operations={[
+          ...props.session.play.sessionActions,
+          ...coachItems(props.session.coach),
+        ]}
       >
-        <ClaimWinAction {...props} />
-        <Show when={props.play.canResign && !rail.inline()}>
-          <Button
-            title={<Trans>Resign</Trans>}
-            icon={FlagIcon}
-            variant="outline"
-            intent="danger"
-            onClick={() => props.onConfirm('resign')}
-            dataSet={{
-              testid: compactChoices(props, rail).menu
-                ? 'play-bots-resign-now'
-                : 'game-session-resign',
-            }}
-          />
-        </Show>
-        <Show when={props.play.heldResign}>
-          <Button
-            title={<Trans>Resign</Trans>}
-            icon={FlagIcon}
-            variant="outline"
-            intent="neutral"
+        <ClaimWinAction session={props.session} />
+        <GameResponse
+          facts={sessionFacts(props.session)}
+          resign={() => props.session.onConfirm('resign')}
+        />
+        <Show when={props.session.play.heldResign}>
+          <Action
+            purpose="alternative"
+            label={<Trans>Resign</Trans>}
+            task="resign"
             disabled
             dataSet={{ testid: 'play-bots-resign-held' }}
           />
         </Show>
         <Show
-          when={commandsOffered(props)}
-          fallback={<BoardViewActions canFlip={props.canFlip} focus />}
+          when={commandsOffered(props.session)}
+          fallback={
+            <Perspective
+              viewer="player"
+              reversible={props.session.canFlip === true}
+            />
+          }
         >
-          <FrameGameMenu {...props} rail={rail} />
+          <FrameGameMenu session={props.session} />
         </Show>
-      </GameActionBar>
+      </TurnActions>
     </Show>
   );
 }
@@ -163,21 +140,30 @@ function PlayActions(props: Props): JSX.Element {
  * Play Bots' board. The opponent is a bot, so there is no draw to offer
  * and nobody else watches the table.
  */
-export function PlayBotsStagePlace(props: Props): JSX.Element {
+export function PlayBotsStagePlace(props: {
+  readonly session: Props;
+}): JSX.Element {
   return (
     <GameSessionBoardLayout
-      {...props}
-      facts={<FrameFactsView status={props.status} />}
-      statusSpokenOnly={quietStatus(props)}
+      session={props.session}
+      facts={<SessionTerms status={props.session.status} />}
+      turnExplained={coachExplainsTurn(props.session)}
       statusLine={
         <Show
-          when={!frameStageHeldUp(props)}
-          fallback={<FrameStageConditionLine {...props} />}
+          when={!frameStageHeldUp(props.session)}
+          fallback={
+            <FrameStageConditionLine
+              stopped={props.session.stopped}
+              connection={props.session.connection}
+              play={props.session.play}
+              people={props.session.people}
+            />
+          }
         >
-          <PlayLine {...props} />
+          <PlayLine session={props.session} />
         </Show>
       }
-      actions={<PlayActions {...props} />}
+      actions={<PlayActions session={props.session} />}
     />
   );
 }

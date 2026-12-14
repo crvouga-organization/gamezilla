@@ -1,0 +1,312 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { JSX } from '@solidjs/web';
+import { createMemo } from 'solid-js';
+import {
+  PathGridBoard,
+  type PathGridLine,
+  type PathGridRejection,
+  type PathGridTone,
+  type PathGridTraceCancellation,
+} from './path-grid-board';
+import type { PathTerrain } from './path-grid-board/geometry';
+
+type Cell = { readonly x: number; readonly y: number };
+type CellLink = readonly [Cell, Cell];
+type PathNetwork = {
+  readonly width: number;
+  readonly height: number;
+  readonly hex?: boolean | undefined;
+  readonly holes?: readonly Cell[] | undefined;
+  readonly bridges?: readonly Cell[] | undefined;
+  readonly walls?: readonly CellLink[] | undefined;
+  readonly portals?: readonly CellLink[] | undefined;
+  readonly pairs: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly color: PathGridTone;
+    readonly endpoints: CellLink;
+  }[];
+};
+type Path = { readonly pairId: string; readonly cells: readonly Cell[] };
+type Connections = { readonly paths: readonly Path[] };
+type Trace = {
+  disabled: boolean;
+  onActivate: (index: number) => void;
+  begin: (index: number) => void;
+  extend: (index: number) => void;
+  finish: () => void;
+  interrupt: (reason: PathGridTraceCancellation) => void;
+};
+type Solution = Trace & {
+  task: 'solve';
+  state: Connections;
+  joined: readonly string[];
+  drawingPair: string | undefined;
+  severed: readonly Path[] | undefined;
+  rejected: PathGridRejection | undefined;
+  tip: (index: number) => number;
+  clear: (index: number) => void;
+  cancel: () => void;
+};
+type Puzzle = { definition: PathNetwork } & (
+  | Solution
+  | (Trace & { task: 'edit'; selectedCell: number | undefined })
+  | { task: 'inspect'; state: Connections; joined: readonly string[] }
+);
+type Drawing = {
+  readonly definition: PathNetwork;
+  readonly state: Connections;
+  readonly drawingPair: string | undefined;
+  readonly severed: readonly Path[] | undefined;
+};
+const empty: Connections = { paths: [] };
+function pathsOf(props: Puzzle): Drawing {
+  return {
+    get definition() {
+      return props.definition;
+    },
+    get state() {
+      return props.task === 'edit' ? empty : props.state;
+    },
+    get drawingPair() {
+      return props.task === 'solve' ? props.drawingPair : undefined;
+    },
+    get severed() {
+      return props.task === 'solve' ? props.severed : undefined;
+    },
+  };
+}
+function request(props: Puzzle, key: string, index: number): boolean {
+  if (props.task !== 'solve') return false;
+  switch (key) {
+    case 'Escape':
+      props.cancel();
+      return true;
+    case 'Backspace':
+    case 'Delete':
+      props.clear(index);
+      return true;
+    default:
+      return false;
+  }
+}
+function layout(board: PathNetwork): PathTerrain | undefined {
+  if (
+    !board.hex &&
+    !board.holes?.length &&
+    !board.bridges?.length &&
+    !board.walls?.length &&
+    !board.portals?.length
+  )
+    return undefined;
+  const index = (c: Cell) => c.y * board.width + c.x;
+  const pair = ([a, b]: CellLink) => [index(a), index(b)] as const;
+  return {
+    hex: board.hex === true,
+    holes: new Set(board.holes?.map(index)),
+    bridges: new Set(board.bridges?.map(index)),
+    portals: board.portals?.map(pair) ?? [],
+    walls: board.walls?.map(pair) ?? [],
+  };
+}
+
+function createLayout(
+  board: () => PathNetwork,
+  label: (index: number) => string
+) {
+  const { t } = useLingui();
+  const terrain = createMemo(() => layout(board()));
+  const coordinate = (index: number) =>
+    `${String.fromCharCode(65 + (index % board().width))}${Math.floor(index / board().width) + 1}`;
+  const links = (index: number, edges: PathTerrain['walls']) =>
+    edges.flatMap(([a, b]) =>
+      index === a ? [coordinate(b)] : index === b ? [coordinate(a)] : []
+    );
+  const cellLabel = (index: number) => {
+    const shape = terrain();
+    if (!shape) return label(index);
+    const cell = coordinate(index);
+    if (shape.holes.has(index)) return t`${cell}: cutout`;
+    const features = [label(index)];
+    if (shape.bridges.has(index)) features.push(t`Bridge, cross straight`);
+    for (const target of links(index, shape.portals))
+      features.push(t`Portal to ${target}`);
+    for (const target of links(index, shape.walls))
+      features.push(t`Wall toward ${target}`);
+    return features.join('. ');
+  };
+  return { terrain, cellLabel };
+}
+function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
+  return a.size === b.size && [...a].every((id) => b.has(id));
+}
+
+type CellOwner = {
+  readonly pair: PathNetwork['pairs'][number];
+  readonly endpoint: boolean;
+};
+
+function createCellLabels(
+  props: Drawing,
+  connected: () => ReadonlySet<string>
+) {
+  const { t } = useLingui();
+  const owners = createMemo(() => {
+    const width = props.definition.width;
+    const byId = new Map(props.definition.pairs.map((pair) => [pair.id, pair]));
+    const result = new Map<number, CellOwner>();
+    for (const path of props.state.paths) {
+      const pair = byId.get(path.pairId);
+      if (pair === undefined) continue;
+      for (const cell of path.cells)
+        result.set(cell.y * width + cell.x, { pair, endpoint: false });
+    }
+    for (const pair of props.definition.pairs)
+      for (const end of pair.endpoints)
+        result.set(end.y * width + end.x, { pair, endpoint: true });
+    return result;
+  });
+  const labels = createMemo(() =>
+    Array.from(
+      { length: props.definition.width * props.definition.height },
+      (_, index) => {
+        const coordinate = `${String.fromCharCode(65 + (index % props.definition.width))}${Math.floor(index / props.definition.width) + 1}`;
+        const owner = createMemo(() => owners().get(index), {
+          equals: (a, b) => a?.pair === b?.pair && a?.endpoint === b?.endpoint,
+        });
+        const joined = createMemo(() => {
+          const item = owner();
+          return item !== undefined && connected().has(item.pair.id);
+        });
+        return createMemo(() => {
+          const item = owner();
+          if (!item) return t`${coordinate}: empty`;
+          const pair = item.pair;
+          const status = joined() ? t`connected` : t`unfinished`;
+          return item.endpoint
+            ? t`${coordinate}: endpoint ${pair.label}, ${status}`
+            : t`${coordinate}: path ${pair.label}, ${status}`;
+        });
+      }
+    )
+  );
+  return (index: number): string => {
+    const label = labels()[index];
+    if (!label) throw new RangeError('Cell lies outside the board');
+    return label();
+  };
+}
+
+function createLines(props: Drawing, connected: () => ReadonlySet<string>) {
+  const pairStyles = createMemo(
+    () =>
+      new Map(
+        props.definition.pairs.map((pair, index) => [
+          pair.id,
+          { tone: pair.color, stitch: index % 6 },
+        ])
+      )
+  );
+  const ghostLines = createMemo(() =>
+    (props.severed ?? []).map((path) => {
+      const style = pairStyles().get(path.pairId);
+      if (!style) throw new Error('A severed path must name an endpoint pair');
+      return {
+        id: `${path.pairId}-severed`,
+        ...style,
+        connected: false,
+        ghost: true,
+        cells: path.cells.map(
+          (cell) => cell.y * props.definition.width + cell.x
+        ),
+      };
+    })
+  );
+  const cache = createMemo(() => {
+    const initialStyles = pairStyles();
+    const width = props.definition.width;
+    const paths = new WeakMap<Path, PathGridLine>();
+    return (path: Path): PathGridLine => {
+      const joined = connected().has(path.pairId);
+      const active = path.pairId === props.drawingPair;
+      const previous = paths.get(path);
+      if (previous?.connected === joined && previous.provisional === active)
+        return previous;
+      const style = initialStyles.get(path.pairId);
+      if (!style)
+        throw new Error('A validated path must name an endpoint pair');
+      const line = {
+        id: path.pairId,
+        ...style,
+        connected: joined,
+        provisional: active,
+        cells:
+          previous?.cells ?? path.cells.map((cell) => cell.y * width + cell.x),
+      };
+      paths.set(path, line);
+      return line;
+    };
+  });
+  return createMemo(() => [...ghostLines(), ...props.state.paths.map(cache())]);
+}
+
+/** Present the path constraints and accept route changes during a solve attempt. */
+export function PathPuzzle(input: Puzzle): JSX.Element {
+  const props = pathsOf(input);
+  const attempt = () => (input.task === 'solve' ? input : undefined);
+  const trace = () => (input.task === 'inspect' ? undefined : input);
+
+  const { t } = useLingui();
+  const connected = createMemo(
+    () => new Set<string>(input.task === 'edit' ? undefined : input.joined),
+    {
+      equals: sameMembers,
+    }
+  );
+  const tracing = createMemo(() => props.drawingPair);
+  const endpoints = createMemo(() =>
+    props.definition.pairs.flatMap((pair) =>
+      pair.endpoints.map((cell) => ({
+        cell: cell.y * props.definition.width + cell.x,
+        label: pair.label,
+        tracing: tracing() === pair.id,
+        tone: pair.color,
+        connected: connected().has(pair.id),
+      }))
+    )
+  );
+  const lines = createLines(props, connected);
+  const layout = createLayout(
+    () => props.definition,
+    createCellLabels(props, connected)
+  );
+  return (
+    <PathGridBoard
+      editing={input.task === 'edit'}
+      columns={props.definition.width}
+      rows={props.definition.height}
+      label={t`Numberlink board`}
+      traceHint={
+        input.task === 'edit'
+          ? t`Activate a tile to use the selected tool.`
+          : t`Drag to trace. Tap a number to clear its pipe. Press Enter to start or finish, arrows to trace, Escape to cancel and Delete to clear.`
+      }
+      testId="numberlink-board"
+      endpoints={endpoints()}
+      lines={lines()}
+      cellLabel={layout.cellLabel}
+      terrain={layout.terrain()}
+      traceFocus={attempt()?.tip}
+      disabled={input.task === 'inspect' || input.disabled}
+      selectedCell={input.task === 'edit' ? input.selectedCell : undefined}
+      rejected={attempt()?.rejected}
+      onActivate={trace()?.onActivate}
+      onNavigate={attempt()?.extend}
+      onCellKey={(key, index) => request(input, key, index)}
+      onTraceStart={trace()?.begin}
+      onTraceMove={trace()?.extend}
+      onTraceEnd={trace()?.finish}
+      onTraceCancel={trace()?.interrupt}
+    />
+  );
+}

@@ -3,7 +3,8 @@ import { ContentPublicationControlsView } from '@libs/puzzle-publication-client-
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -15,7 +16,7 @@ test('the pending notice sits after the edition actions, so its removal moves no
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <ContentPublicationControlsView
           copyState={{ kind: 'pending', connection: 'online' }}
           kind="puzzle"
@@ -30,7 +31,7 @@ test('the pending notice sits after the edition actions, so its removal moves no
           onViewPublication={() => undefined}
           onWithdraw={() => undefined}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const notice = screen.getByTestId('content-publication-pending');

@@ -19,7 +19,6 @@
     "@pkgs/db-schema-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -1,7 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { useRefusedChangeCopy } from './refused-change-copy';
 
@@ -12,8 +13,8 @@ export function RefusedChangeCard(props: {
 }): JSX.Element {
   const copy = useRefusedChangeCopy();
   return (
-    <Notice
-      tone="warning"
+    <Alert
+      severity="warning"
       onDismiss={() => props.onDismiss()}
       dataSet={{
         testid: Handles.refusedChange,
@@ -21,12 +22,12 @@ export function RefusedChangeCard(props: {
         code: props.refusal.code,
       }}
     >
-      <P variant="label" tone="inherit">
+      <Narrative purpose="citation">
         {copy.title(props.refusal.mutationName, props.refusal.code)}
-      </P>
-      <P variant="inherit" tone="inherit">
+      </Narrative>
+      <Narrative purpose="citation">
         {copy.detail(props.refusal.code, props.refusal.meta)}
-      </P>
-    </Notice>
+      </Narrative>
+    </Alert>
   );
 }

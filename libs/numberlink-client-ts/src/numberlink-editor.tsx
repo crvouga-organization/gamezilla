@@ -4,21 +4,18 @@ import type {
   NumberlinkDefinition,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { PAIR_COLORS } from '@libs/numberlink-shared-ts/numberlink-types';
+import { ComposePosition } from '@pkgs/game-board-ui-client-ts/composition';
+import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
-
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Field, Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { NumberlinkBoard } from './numberlink-board';
 import { NumberlinkPlacementTarget } from './numberlink-placement-target';
 import { TerrainTools } from './numberlink-terrain-tools';
 import {
@@ -43,14 +40,14 @@ function PairTools(props: {
     purple: t`Purple`,
   });
   return (
-    <StackVertical gap="md">
-      <TextInput
+    <Section purpose="form">
+      <Field
+        meaning="digits"
         label={t`Pair label`}
         value={props.pair.label}
-        maxlength={3}
-        inputmode="numeric"
+        limit={3}
         disabled={props.disabled}
-        onChangeText={(label) =>
+        onEdit={(label) =>
           props.editor.editPair({
             ...props.pair,
             label: label.replace(/\D/g, ''),
@@ -58,7 +55,8 @@ function PairTools(props: {
         }
         dataSet={{ testid: 'numberlink-pair-label' }}
       />
-      <Select
+      <Selection
+        purpose="answer"
         label={t`Pair color`}
         options={PAIR_COLORS.map((color) => ({
           value: color,
@@ -66,11 +64,9 @@ function PairTools(props: {
         }))}
         value={props.pair.color}
         disabled={props.disabled}
-        onValueChange={(color) =>
-          props.editor.editPair({ ...props.pair, color })
-        }
+        change={(color) => props.editor.editPair({ ...props.pair, color })}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -85,16 +81,16 @@ function RemoveEndpoints(props: {
   };
   return (
     <>
-      <Button
-        flex="content"
-        icon={XIcon}
-        title={<Trans>Clear endpoints</Trans>}
+      <Action
+        scope="turn"
+        purpose="alternative"
+        task="clear"
+        label={<Trans>Clear endpoints</Trans>}
         disabled={props.disabled || props.editor.board()?.pairs.length === 0}
-        onClick={() => setAll(true)}
-        intent="neutral"
-        variant="outline"
+        run={() => setAll(true)}
       />
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={all() || props.editor.removing() !== null}
         onCancel={close}
         title={
@@ -113,7 +109,6 @@ function RemoveEndpoints(props: {
         confirmLabel={
           all() ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
         }
-        variant="destructive"
         onConfirm={() => {
           const id = props.editor.removing();
           if (all()) props.editor.clear();
@@ -133,18 +128,20 @@ function BoardSettings(props: {
   const { t } = useLingui();
   return (
     <>
-      <NumberStepper
+      <Quantity
+        meaning="count"
         label={t`Columns`}
-        dataSet={{ testid: 'numberlink-columns' }}
+        testId="numberlink-columns"
         value={props.board.width}
         min={2}
         max={20}
         disabled={props.disabled}
         onChange={(n) => props.editor.resize('width', n)}
       />
-      <NumberStepper
+      <Quantity
+        meaning="count"
         label={t`Rows`}
-        dataSet={{ testid: 'numberlink-rows' }}
+        testId="numberlink-rows"
         value={props.board.height}
         min={2}
         max={20}
@@ -217,16 +214,15 @@ function EditorCanvas(props: {
   const gesture = createPlacementGesture(() => props.editor);
   return (
     <>
-      <NumberlinkBoard
+      <PathPuzzle
+        task="edit"
         definition={props.board}
-        state={{ paths: [] }}
         disabled={props.disabled}
         onActivate={props.editor.place}
-        editing
-        onTraceStart={gesture.start}
-        onTraceMove={gesture.move}
-        onTraceEnd={() => gesture.release(false)}
-        onTraceCancel={(reason) =>
+        begin={gesture.start}
+        extend={gesture.move}
+        finish={() => gesture.release(false)}
+        interrupt={(reason) =>
           reason === 'stationary' ? gesture.release(true) : gesture.reset()
         }
         selectedCell={
@@ -234,7 +230,7 @@ function EditorCanvas(props: {
         }
       />
       <Show when={props.editor.error()}>
-        {(error) => <Notice tone="error">{error()}</Notice>}
+        {(error) => <Alert severity="error">{error()}</Alert>}
       </Show>
     </>
   );
@@ -285,16 +281,16 @@ function NumberlinkWorkbench(props: {
   disabled: boolean;
 }): JSX.Element {
   return (
-    <EditorWorkbench
-      narrowOrder="canvas-first"
-      canvas={
+    <ComposePosition
+      operation="define"
+      board={
         <EditorCanvas
           editor={props.editor}
           board={props.board}
           disabled={props.disabled}
         />
       }
-      tools={
+      rules={
         <EditorTools
           editor={props.editor}
           board={props.board}
@@ -308,7 +304,15 @@ function NumberlinkWorkbench(props: {
 /** Shared authoring owns saving, history, validation, playtesting and publication. */
 export function NumberlinkEditor(props: PuzzleEditorProps): JSX.Element {
   const createId = useCreateId();
-  return <NumberlinkEditorView {...props} createId={createId} />;
+  return (
+    <NumberlinkEditorView
+      definition={props.definition}
+      disabled={props.disabled}
+      onChange={props.onChange}
+      onChooseCopy={props.onChooseCopy}
+      createId={createId}
+    />
+  );
 }
 
 function UnreadableDraft(props: {
@@ -316,25 +320,24 @@ function UnreadableDraft(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="sm" align="start">
-      <Notice tone="error">
+    <Section purpose="validation">
+      <Alert severity="error">
         <Trans>
           This draft cannot be opened. Choose an earlier saved copy to keep
           editing.
         </Trans>
-      </Notice>
+      </Alert>
       <Show when={props.onChooseCopy}>
         {(choose) => (
-          <Button
-            title={t`Choose a saved copy`}
-            intent="neutral"
-            variant="outline"
-            onClick={() => choose()()}
+          <Action
+            purpose="alternative"
+            label={t`Choose a saved copy`}
+            run={() => choose()()}
             dataSet={{ testid: 'numberlink-editor-choose-copy' }}
           />
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 

@@ -1,14 +1,19 @@
-import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
+import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Activity,
+  Progress,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import { For, Show } from 'solid-js';
 import type { Classroom } from './classroom';
 import type { GameLesson, LessonStep } from './lesson';
@@ -31,22 +36,22 @@ function LessonRow(props: {
   const done = () =>
     !props.room.watching() && props.room.completed(props.step.id);
   return (
-    <MenuRow
-      leading={
-        <Badge
-          intent={done() ? 'success' : 'neutral'}
+    <Entry
+      behavior="choose"
+      identity={
+        <Status
+          meaning={done() ? 'success' : 'neutral'}
           label={String(number())}
         />
       }
       title={props.step.title()}
-      caption={props.step.objective()}
+      description={props.step.objective()}
       value={done() ? t`Completed` : undefined}
-      onClick={
+      run={
         props.room.watching()
           ? undefined
           : () => props.room.choose(props.step.id)
       }
-      hideChevron={props.room.watching()}
       dataSet={{ testid: `practice-lesson-${number()}` }}
     />
   );
@@ -62,7 +67,8 @@ function LessonGroup(props: {
     props.lesson.filter((step) => Boolean(step.challenge) === props.challenge);
   return (
     <Show when={steps().length > 0}>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={props.challenge ? t`Skill checks` : t`Guided lessons`}
       >
         <For each={steps()}>
@@ -70,7 +76,7 @@ function LessonGroup(props: {
             <LessonRow lesson={props.lesson} step={step} room={props.room} />
           )}
         </For>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -82,25 +88,29 @@ function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
     props.lesson.find((step) => !props.room.completed(step.id));
   return (
     <>
-      <ProgressBar
-        accessibleLabel={t`Course progress`}
-        progress={count() / props.lesson.length}
-        tone={count() === props.lesson.length ? 'success' : 'tint'}
+      <Progress
+        scope="sequence"
+        state={count() === props.lesson.length ? 'completed' : 'active'}
+        name={t`Course progress`}
+        fraction={count() / props.lesson.length}
       />
       <Show
         when={next()}
         fallback={
-          <P variant="caption" dataSet={{ testid: 'practice-course-complete' }}>
+          <Narrative
+            purpose="annotation"
+            dataSet={{ testid: 'practice-course-complete' }}
+          >
             <Trans>
               Course complete. Choose any lesson below to practice again.
             </Trans>
-          </P>
+          </Narrative>
         }
       >
         {(step) => (
-          <Button
-            title={count() === 0 ? t`Start course` : t`Continue course`}
-            onClick={() => props.room.choose(step().id)}
+          <Action
+            label={count() === 0 ? t`Start course` : t`Continue course`}
+            run={() => props.room.choose(step().id)}
             dataSet={{ testid: 'practice-continue' }}
           />
         )}
@@ -113,12 +123,12 @@ function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
   return (
     <>
       <Show when={props.room.watching()}>
-        <StackHorizontal align="center" gap="sm">
-          <SpectatorIndicator />
-          <P variant="caption">
+        <Section purpose="heading">
+          <Audience subject="lesson" />
+          <Narrative purpose="annotation">
             <Trans>The host leads the classroom for this space.</Trans>
-          </P>
-        </StackHorizontal>
+          </Narrative>
+        </Section>
       </Show>
       <Show when={!props.room.watching()}>
         <CourseContinue lesson={props.lesson} room={props.room} />
@@ -138,10 +148,11 @@ export function Syllabus(props: {
   const ready = () => progressReady(props.room);
   const count = () => completedCount(props.lesson, props.room);
   return (
-    <EmbeddedScreen
-      screenId="game-how-to-play"
+    <Activity
+      purpose="catalogue"
+      route="game-how-to-play"
       title={<Trans>{props.title} classroom</Trans>}
-      subtitle={
+      description={
         props.room.watching()
           ? t`Watching the host choose a lesson`
           : ready()
@@ -152,10 +163,10 @@ export function Syllabus(props: {
     >
       <Show
         when={ready()}
-        fallback={<LoadingState caption={t`Loading course progress`} />}
+        fallback={<Loading scope="page" caption={t`Loading course progress`} />}
       >
         <CourseBody lesson={props.lesson} room={props.room} />
       </Show>
-    </EmbeddedScreen>
+    </Activity>
   );
 }

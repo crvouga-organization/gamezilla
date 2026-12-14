@@ -10,7 +10,8 @@ import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 
@@ -21,7 +22,7 @@ test('TOEEA is a grouped refusal with recall restoring the retained rack', () =>
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <IdProvider createId={() => 'puzzle'} random={() => 0.5}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           <WordTilesPuzzlePlayerView
             definition={encodePuzzle({
               ruleset: RULESET.id,
@@ -37,7 +38,7 @@ test('TOEEA is a grouped refusal with recall restoring the retained rack', () =>
             onRetryLexicon={() => undefined}
             onReturnToLibrary={() => undefined}
           />
-        </ThemeProvider>
+        </TaskContext>
       </IdProvider>
     </ClockProvider>
   ));

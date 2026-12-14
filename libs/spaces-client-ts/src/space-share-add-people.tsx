@@ -13,15 +13,9 @@ import {
   type CreateAsyncResult,
   createAsync,
 } from '@pkgs/async-root-client-ts/solid';
-import { usePendingOperation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import type {
   SpaceAddCandidate,
   SpaceAddOutcome,
@@ -124,10 +118,10 @@ export function SpaceShareAddPeople(props: {
       candidates={candidates()}
       searching={search.searching || known.isLoading()}
       adding={addition.loading()}
-      searchDenied={
-        <Show when={!search.canSearch}>
-          <UserSearchDenied />
-        </Show>
+      access={
+        search.canSearch
+          ? { allowed: true }
+          : { allowed: false, notice: <UserSearchDenied /> }
       }
       onPick={run}
       outcome={outcome()}

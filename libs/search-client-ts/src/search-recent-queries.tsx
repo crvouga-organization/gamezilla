@@ -1,14 +1,13 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { HistoryIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-
-const ROW_ICON_SIZE = 'md';
 
 export function SearchRecentQueries(props: {
   readonly queries: readonly string[];
@@ -18,32 +17,32 @@ export function SearchRecentQueries(props: {
   const { t } = useLingui();
   return (
     <Show when={props.queries.length > 0}>
-      <StackVertical gap="xs">
-        <StackHorizontal align="center" justify="between">
-          <H2 size="subtitle">
+      <Section purpose="sequence">
+        <Section purpose="collectionTitle">
+          <Heading purpose="section">
             <Trans>Recent</Trans>
-          </H2>
-          <Button
-            title={t`Clear`}
-            intent="neutral"
-            variant="ghost"
-            size="sm"
-            onClick={props.onClear}
+          </Heading>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Clear`}
+            run={props.onClear}
           />
-        </StackHorizontal>
-        <MenuList>
+        </Section>
+        <Collection scope="sequence">
           <For each={props.queries}>
             {(query) => (
-              <MenuRow
+              <Entry
+                behavior="choose"
                 title={query}
-                leading={<HistoryIcon size={ROW_ICON_SIZE} />}
-                onClick={() => props.onSelect(query)}
+                topic="recentSearch"
+                run={() => props.onSelect(query)}
                 dataSet={{ sensitive: 'true' }}
               />
             )}
           </For>
-        </MenuList>
-      </StackVertical>
+        </Collection>
+      </Section>
     </Show>
   );
 }

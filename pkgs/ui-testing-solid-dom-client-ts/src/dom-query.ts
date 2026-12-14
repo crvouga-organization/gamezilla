@@ -1,7 +1,8 @@
+import { ACTOR_ATTR } from '@pkgs/ui-root-client-ts/testing/actors';
 import { ancestorChain } from './dom-bounds';
 import { isDomVisible } from './dom-visibility';
 
-export const ACTOR_ATTR = 'data-actor';
+export { ACTOR_ATTR };
 
 function escapeAttrValue(value: string): string {
   return value.replace(/["\\]/g, '\\$&');

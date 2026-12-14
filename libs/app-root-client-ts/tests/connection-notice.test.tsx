@@ -1,12 +1,14 @@
 import { afterEach, expect, test } from 'bun:test';
+import { ConnectionStatusIndicator } from '@libs/app-root-client-ts/app-status-story.example';
 import {
   type ConnectionCause,
   resolveConnectionCause,
 } from '@libs/app-root-client-ts/connection-cause';
-import { ConnectionStatusIndicator } from '@libs/app-root-client-ts/connection-notice';
+
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -19,9 +21,9 @@ function mountIndicator(initial: ConnectionCause) {
     flush();
   };
   const view = renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <ConnectionStatusIndicator cause={cause()} />
-    </ThemeProvider>
+    </TaskContext>
   ));
   const noticeText = (): string | null | undefined =>
     view.container.querySelector(

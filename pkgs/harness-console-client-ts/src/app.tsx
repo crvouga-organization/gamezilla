@@ -1,17 +1,12 @@
 import type { HarnessConsolePorts } from '@pkgs/harness-console-shared-ts/ports';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import type { Component } from 'solid-js';
 import type { HarnessConsoleNav } from './debugger-chrome';
 import { NotebookStoreProvider } from './notebook-store-context';
-import {
-  type PreviewShellProps,
-  ProductHarnessScreen,
-} from './product-harness-screen';
+import { ProductHarnessScreen } from './product-harness-screen';
 import { useProductHarnessSession } from './use-product-harness-session';
 
 export function HarnessConsoleApp(props: {
-  readonly shell: Component<PreviewShellProps>;
   readonly ports: HarnessConsolePorts;
   readonly nav: HarnessConsoleNav;
 }): JSX.Element {
@@ -21,19 +16,14 @@ export function HarnessConsoleApp(props: {
   );
 
   return (
-    <NotebookStoreProvider
-      {...(props.ports.notebookStore !== undefined
-        ? { store: props.ports.notebookStore }
-        : {})}
-    >
-      <Surface kind="canvas" grow>
+    <NotebookStoreProvider store={props.ports.notebookStore}>
+      <Section purpose="application">
         <ProductHarnessScreen
-          shell={props.shell}
           state={session.state}
           nav={props.nav}
           onReload={session.reboot}
         />
-      </Surface>
+      </Section>
     </NotebookStoreProvider>
   );
 }

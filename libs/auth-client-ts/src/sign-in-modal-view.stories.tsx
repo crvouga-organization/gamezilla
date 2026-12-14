@@ -57,7 +57,21 @@ export const WithEmail: Story = {
     <SignInCapabilitiesProvider
       value={{ google: true, apple: true, email: true, ready: true }}
     >
-      <SignInModalView {...args} />
+      <SignInModalView
+        visible={args.visible}
+        phase={args.phase}
+        error={args.error}
+        methodsLoading={args.methodsLoading}
+        providers={args.providers}
+        signInUnavailableReason={args.signInUnavailableReason}
+        onClose={args.onClose}
+        onDismiss={args.onDismiss}
+        onSignIn={args.onSignIn}
+        onRetry={args.onRetry}
+        onProveLink={args.onProveLink}
+        onSeparate={args.onSeparate}
+        onContinueWithEmail={args.onContinueWithEmail}
+      />
     </SignInCapabilitiesProvider>
   ),
 };

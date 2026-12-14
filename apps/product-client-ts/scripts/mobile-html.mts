@@ -34,21 +34,12 @@ export function mobileHtml(api: string | undefined): Plugin {
           "media-src 'self' blob: data:",
           "connect-src 'self' " + api + ' ' + api.replace(/^https:/, 'wss:'),
         ].join('; ');
-        return html
-          .replace(
-            '<head>',
-            '<head><meta http-equiv="Content-Security-Policy" content="' +
-              policy +
-              '">'
-          )
-          .replace(
-            /<link[^>]+(?:rel="(?:apple-touch-startup-image|manifest|apple-touch-icon)"|href="\/pwa\/)[^>]*>/g,
-            ''
-          )
-          .replace(
-            'shrink-to-fit=no',
-            'viewport-fit=cover, interactive-widget=resizes-content'
-          );
+        return html.replace(
+          '<head>',
+          '<head><meta http-equiv="Content-Security-Policy" content="' +
+            policy +
+            '">'
+        );
       },
     },
   };

@@ -1,11 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ArchiveIcon, EllipsisIcon } from '@pkgs/ui-root-client-ts/icons';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+import { Options } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
-
-const MENU_DISC_SIZE = 'sm';
-const MENU_WIDTH = 'sm';
 
 /**
  * The card's "…" menu at its top trailing corner, holding Archive (set
@@ -22,18 +18,14 @@ export function InboxCardMenu(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <OverflowMenuButton
-      aria-label={t`More`}
-      icon={EllipsisIcon}
-      size={MENU_DISC_SIZE}
-      width={MENU_WIDTH}
+    <Options
+      scope="entry"
+      name={t`More`}
       actions={[
         {
-          id: 'archive',
+          task: 'archive',
           label: t`Archive`,
-          icon: ArchiveIcon,
-          cue: 'archive',
-          onClick: () => props.onArchive(),
+          run: () => props.onArchive(),
           dataSet: { testid: Handles.notificationsArchive(props.cardTestId) },
         },
       ]}

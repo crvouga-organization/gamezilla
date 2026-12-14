@@ -27,7 +27,17 @@ function guidedMove(step: Parameters<typeof turnLessonStep>[2]) {
   const guide = chessMoveSquares(step.action);
   const board = practiceBoard((props) => (
     <ChessGameBoard
-      {...props}
+      onBrowse={props.onBrowse}
+      position={props.position}
+      lastAction={props.lastAction}
+      orientation={props.orientation}
+      interactive={props.interactive}
+      sound={props.sound}
+      syncKey={props.syncKey}
+      onAction={props.onAction}
+      testId={props.testId}
+      arrival={props.arrival}
+      suggested={props.suggested}
       guide={props.showGuide ? guide : null}
       classroom
       onSelectionChange={props.onGuide}
@@ -43,7 +53,17 @@ function guidedSequence(step: Parameters<typeof turnLessonSequence>[2]) {
   const guides = step.turns.map((turn) => chessMoveSquares(turn.action));
   const board = practiceBoard((props) => (
     <ChessGameBoard
-      {...props}
+      onBrowse={props.onBrowse}
+      position={props.position}
+      lastAction={props.lastAction}
+      orientation={props.orientation}
+      interactive={props.interactive}
+      sound={props.sound}
+      syncKey={props.syncKey}
+      onAction={props.onAction}
+      testId={props.testId}
+      arrival={props.arrival}
+      suggested={props.suggested}
       guide={props.showGuide ? (guides[props.moveCount] ?? null) : null}
       classroom
       onSelectionChange={props.onGuide}

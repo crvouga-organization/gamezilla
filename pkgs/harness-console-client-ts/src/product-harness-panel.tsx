@@ -11,11 +11,10 @@ import type {
   ProductHarnessSession,
   ProductHarnessSqlNode,
 } from '@pkgs/harness-console-shared-ts/ports';
-import { EmbeddedFrame } from '@pkgs/ui-root-client-ts/embedded-frame';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { dynamic, type JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { InspectSession } from '@pkgs/ui-devtools-client-ts/inspector';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { PaneNavPatch, PaneNavValue } from './debugger-chrome';
 import { ProductHarnessCommandsPane } from './product-harness-commands-pane';
 import { ProductHarnessLoadBalancerPane } from './product-harness-lb-pane';
@@ -29,24 +28,20 @@ function ViewSlot(props: {
   readonly children: JSX.Element;
 }) {
   return (
-    <StackVertical grow hidden={!props.active}>
+    <Section purpose="view" active={props.active}>
       {props.children}
-    </StackVertical>
+    </Section>
   );
 }
 
 function NodePanel(props: { readonly children: JSX.Element }) {
-  return (
-    <Surface kind="canvas" grow overflow="hidden">
-      {props.children}
-    </Surface>
-  );
+  return <Section purpose="window">{props.children}</Section>;
 }
 
 function ActorApp(props: {
   readonly view: Extract<ProductHarnessActorView, { kind: 'solid' }>;
 }) {
-  const App = dynamic(() => props.view.App);
+  const App = dynamicComponent(() => props.view.App);
   return <App embedded={true} history={props.view.history} />;
 }
 
@@ -54,15 +49,21 @@ function ActorView(props: { readonly actor: ProductHarnessActor }) {
   return (
     <Switch>
       <Match when={props.actor.view.kind === 'url' ? props.actor.view : false}>
-        {(view) => <EmbeddedFrame title={props.actor.id} src={view().url} />}
+        {(view) => (
+          <InspectSession
+            name={props.actor.id}
+            source="remote"
+            url={view().url}
+          />
+        )}
       </Match>
       <Match
         when={props.actor.view.kind === 'solid' ? props.actor.view : false}
       >
         {(view) => (
-          <EmbeddedFrame title={props.actor.id}>
+          <InspectSession name={props.actor.id} source="actor">
             <ActorApp view={view()} />
-          </EmbeddedFrame>
+          </InspectSession>
         )}
       </Match>
     </Switch>
@@ -85,16 +86,14 @@ export function ClientProductHarnessPanel(props: {
 }) {
   const productKey = () => `${props.actor.id}:${props.snapshotEpoch}`;
   return (
-    <Surface
-      kind="panel"
-      grow
-      overflow="hidden"
+    <Section
+      purpose="tool"
       dataSet={{ 'debugger-client': props.actor.address }}
     >
       <Show when={productKey()} keyed>
         {(_key: string) => <ActorView actor={props.actor} />}
       </Show>
-    </Surface>
+    </Section>
   );
 }
 

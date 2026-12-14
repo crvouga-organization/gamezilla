@@ -4,18 +4,20 @@ import type {
 } from '@libs/billing-shared-ts/cancellation-feedback';
 import { CANCELLATION_COMMENT_LIMIT } from '@libs/billing-shared-ts/cancellation-feedback';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { Select } from '@pkgs/ui-root-client-ts/select';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
 import {
-  type UseMutationButtonResult,
-  useMutationButton,
-} from '@pkgs/ui-root-client-ts/use-mutation-button';
+  Action,
+  type Operation,
+  useOperation,
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -47,7 +49,7 @@ export function CancellationFeedbackForm(
       setComment(saved.comment);
     }
   );
-  const toast = useToast();
+  const report = useOutcome();
   const failure = useSaveFailureText();
   const save = useSaveFeedbackButton(props, reason, comment, setDirty);
   createEffect(
@@ -55,12 +57,16 @@ export function CancellationFeedbackForm(
     (rejected) => {
       if (!rejected) return;
       untrack(() =>
-        toast.error(failure(), { retry: { onClick: () => void save.run() } })
+        report({
+          result: 'failed',
+          message: failure(),
+          retry: () => void save.run(),
+        })
       );
     }
   );
   return (
-    <Card dataSet={{ testid: 'billing-cancellation-feedback' }}>
+    <Task dataSet={{ testid: 'billing-cancellation-feedback' }}>
       <CancellationFeedbackIntro />
       <CancellationAnswerFields
         reason={reason()}
@@ -75,17 +81,14 @@ export function CancellationFeedbackForm(
           setComment(value);
         }}
       />
-      <Button
-        {...save.buttonProps}
-        dataSet={{ testid: 'billing-feedback-save' }}
-      />
+      <Action operation={save} dataSet={{ testid: 'billing-feedback-save' }} />
       <CancellationFeedbackMessages
         saved={props.saved}
         dirty={dirty()}
         delivery={props.delivery}
         online={props.online}
       />
-    </Card>
+    </Task>
   );
 }
 
@@ -100,10 +103,10 @@ function useSaveFeedbackButton(
   reason: Accessor<CancellationReason>,
   comment: Accessor<string>,
   setDirty: (dirty: boolean) => void
-): UseMutationButtonResult {
+): Operation {
   const { t } = useLingui();
   const failure = useSaveFailureText();
-  return useMutationButton({
+  return useOperation({
     operation: async () => {
       await props.onSave({ reason: reason(), comment: comment() });
       setDirty(false);
@@ -121,15 +124,15 @@ function useSaveFeedbackButton(
 function CancellationFeedbackIntro(): JSX.Element {
   return (
     <>
-      <H2 size="heading">
+      <Heading purpose="topic">
         <Trans>Help us improve Plus</Trans>
-      </H2>
-      <P>
+      </Heading>
+      <Narrative purpose="body">
         <Trans>
           Your cancellation is already arranged. Sharing a reason or comment is
           optional and will not change it.
         </Trans>
-      </P>
+      </Narrative>
     </>
   );
 }
@@ -147,7 +150,11 @@ function CancellationFeedbackMessages(props: {
           props.saved !== null && !props.dirty && props.delivery !== 'rejected'
         }
       >
-        <P role="status" testId="billing-feedback-saved">
+        <Narrative
+          purpose="body"
+          update="event"
+          testId="billing-feedback-saved"
+        >
           <Show
             when={props.delivery === 'pending'}
             fallback={
@@ -158,14 +165,14 @@ function CancellationFeedbackMessages(props: {
               Feedback saved on this device. Waiting to share it with the team.
             </Trans>
           </Show>
-        </P>
+        </Narrative>
       </Show>
       <Show when={!props.online}>
-        <P role="status">
+        <Narrative purpose="body" update="event">
           <Trans>
             Your saved feedback will be shared when the connection returns.
           </Trans>
-        </P>
+        </Narrative>
       </Show>
     </>
   );
@@ -186,21 +193,16 @@ function CancellationAnswerFields(props: {
         disabled={props.disabled}
         onChange={props.onReasonChange}
       />
-      <FormField
+      <ResponseField
         label={t`Comment (optional)`}
         help={t`Please leave out payment details or other sensitive information.`}
-      >
-        {() => (
-          <Textarea
-            value={props.comment}
-            onValueChange={props.onCommentChange}
-            disabled={props.disabled}
-            maxLength={CANCELLATION_COMMENT_LIMIT}
-            showCount
-            testId="billing-feedback-comment"
-          />
-        )}
-      </FormField>
+        meaning="comment"
+        value={props.comment}
+        onEdit={props.onCommentChange}
+        disabled={props.disabled}
+        limit={CANCELLATION_COMMENT_LIMIT}
+        testId="billing-feedback-comment"
+      />
     </>
   );
 }
@@ -212,12 +214,13 @@ function CancellationReasonSelect(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Select<CancellationReason>
+    <Selection<CancellationReason>
+      purpose="answer"
       label={t`Reason (optional)`}
       disabled={props.disabled}
       value={props.value}
-      onValueChange={props.onChange}
-      triggerDataSet={{ testid: 'billing-feedback-reason' }}
+      change={props.onChange}
+      inputDataSet={{ testid: 'billing-feedback-reason' }}
       options={[
         {
           value: '',

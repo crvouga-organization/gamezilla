@@ -1,8 +1,8 @@
+import type { ConnectionPort } from '@pkgs/feedback-client-ts/ports';
 import type {
-  ConnectionPort,
   ScreenshotPort,
   VideoCompressionPort,
-} from '@pkgs/feedback-client-ts/ports';
+} from '@pkgs/feedback-shared-ts/evidence';
 import type { ScreenBox } from '@pkgs/feedback-shared-ts/types';
 
 const PICTURE = new Uint8Array([

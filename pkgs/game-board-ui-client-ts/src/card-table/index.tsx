@@ -181,7 +181,7 @@ function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
       >
         {seat().player}
       </Show>
-      <span class={[styles['facts'], componentStyles['facts']]}>
+      <span data-seat-facts class={[styles['facts'], componentStyles['facts']]}>
         <For keyed={false} each={seat().facts}>
           {(fact) => (
             <span class={[styles['fact'], componentStyles['fact']]}>
@@ -341,7 +341,9 @@ function HandCard(props: HandCardProps): JSX.Element {
       onKeyDown={(event) => props.focus.move(event, index())}
       onClick={() => playCard(props, cue)}
     >
-      <HandCardFace card={card()} />
+      <Show when={card().id} keyed>
+        {(_id) => <HandCardFace card={card()} />}
+      </Show>
     </SdkButton>
   );
 }
@@ -361,9 +363,6 @@ function Hand(props: HandProps): JSX.Element {
   const suits = createMemo(() => props.hand.map((card) => card.suit), {
     equals: sameList,
   });
-  const byId = createMemo(
-    () => new Map(props.hand.map((card) => [card.id, card] as const))
-  );
   const focus = createHandFocus(ids, () => row);
   return (
     <div
@@ -382,19 +381,15 @@ function Hand(props: HandProps): JSX.Element {
       data-waiting={String(props.handWaiting !== undefined)}
       data-testid={`${props.testId}-hand`}
     >
-      <For each={ids()}>
-        {(id, index) => (
-          <Show when={byId().get(id)}>
-            {(card) => (
-              <HandCard
-                card={card}
-                index={index}
-                suits={suits}
-                focus={focus}
-                hand={props}
-              />
-            )}
-          </Show>
+      <For each={props.hand} keyed={false}>
+        {(card, index) => (
+          <HandCard
+            card={card}
+            index={() => index}
+            suits={suits}
+            focus={focus}
+            hand={props}
+          />
         )}
       </For>
     </div>

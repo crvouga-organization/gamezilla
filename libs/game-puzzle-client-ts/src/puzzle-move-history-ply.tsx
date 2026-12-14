@@ -1,9 +1,9 @@
 import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { Code, Text } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Notation, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
@@ -19,11 +19,7 @@ type HistoryPlyChipProps = {
 };
 
 function MoveNumberLabel(props: { label: string }): JSX.Element {
-  return (
-    <Text variant="label" tone="secondary" numeral>
-      {`${props.label}\u00a0`}
-    </Text>
-  );
+  return <Phrase purpose="sequence">{`${props.label}\u00a0`}</Phrase>;
 }
 
 function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
@@ -32,39 +28,27 @@ function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
     props.onSeek(props.ply.solveIdxAfter);
   };
   return (
-    <Pressable
-      shape="chip"
-      tint={!props.selected}
+    <Activate
+      intent="review-move"
       testId={`chess-puzzle-move-ply-${props.ply.plyIndex}`}
       disabled={!props.interactive}
-      readableWhenDisabled
-      onPress={handlePress}
-      pressed={props.selected}
-      aria-label={
+      run={handlePress}
+      selected={props.selected}
+      name={
         props.prefix === null
           ? props.ply.label
           : `${props.prefix} ${props.ply.label}`
       }
     >
-      <Surface
-        kind="mark"
-        selected={props.selected}
-        paddingX="sm"
-        direction="horizontal"
-        align="baseline"
-      >
+      <Section purpose="move" current={props.selected}>
         {props.prefix !== null ? (
           <MoveNumberLabel label={props.prefix} />
         ) : null}
-        <Code
-          variant="label"
-          numeral
-          tone={props.selected ? 'tint' : undefined}
-        >
+        <Notation current={props.selected}>
           {props.writing.format(props.ply.label)}
-        </Code>
-      </Surface>
-    </Pressable>
+        </Notation>
+      </Section>
+    </Activate>
   );
 }
 
@@ -75,9 +59,9 @@ function SelectedPlyProbe(props: {
   if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
     <Show when={props.selected}>
-      <VisuallyHidden testId="chess-puzzle-move-ply-selected">
+      <Supplement purpose="diagnostic" testId="chess-puzzle-move-ply-selected">
         {`${props.ply.plyIndex}|${props.ply.label}`}
-      </VisuallyHidden>
+      </Supplement>
     </Show>
   );
 }
@@ -92,7 +76,7 @@ export function HistoryPlyCluster(props: {
   const prefix = () =>
     props.writing.moveNumber(props.ply.before, props.ply.plyIndex);
   return (
-    <StackHorizontal align="center" gap="xs">
+    <Section purpose="attribute">
       <HistoryPlyChip
         ply={props.ply}
         prefix={prefix()}
@@ -105,6 +89,6 @@ export function HistoryPlyCluster(props: {
         ply={props.ply}
         selected={props.ply.solveIdxAfter === props.selectedSolveIdx}
       />
-    </StackHorizontal>
+    </Section>
   );
 }

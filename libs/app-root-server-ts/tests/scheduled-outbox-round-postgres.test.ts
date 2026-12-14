@@ -175,6 +175,26 @@ test('an event appended during a scheduled round does not fail the round', async
   }
 });
 
+test('scheduled delivery drains a burst in bounded rounds without losing or repeating work', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    await h.round();
+    for (let index = 0; index < 15; index++) {
+      await h.send(h.db, 'burst-' + String(index), index);
+      h.advance(1);
+    }
+    expect(await h.round()).toBe(6);
+    expect(await h.round()).toBe(6);
+    expect(await h.round()).toBe(3);
+    expect(await h.round()).toBe(0);
+    expect(h.seen).toEqual(
+      Array.from({ length: 15 }, (_, index) => 'ping-' + String(index))
+    );
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
 test('a scheduled round reconciles only events inside the recent window', async () => {
   const h = await openScheduledOutbox();
   try {

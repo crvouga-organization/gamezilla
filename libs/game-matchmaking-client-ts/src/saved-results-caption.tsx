@@ -1,7 +1,8 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { SavedResultsNotice } from '@pkgs/sync-engine-client-ts/query-region';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 
@@ -16,7 +17,7 @@ function SavedResultsLine(props: {
     }).format(new Date(props.notice.validatedAt))
   );
   return (
-    <Text variant="caption" tone="secondary" testId="profile-saved-results">
+    <Phrase purpose="metadata" testId="profile-saved-results">
       <Switch>
         <Match when={props.notice.kind === 'offline'}>
           <Trans>Showing results saved {date()}.</Trans>
@@ -25,7 +26,7 @@ function SavedResultsLine(props: {
           <Trans>Couldn’t refresh. Showing results saved {date()}.</Trans>
         </Match>
       </Switch>
-    </Text>
+    </Phrase>
   );
 }
 

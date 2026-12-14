@@ -8,7 +8,9 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { createSignal, flush, Show } from 'solid-js';
 
 function pendingIdentity() {
@@ -17,11 +19,11 @@ function pendingIdentity() {
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <LoggerProvider value={createNoopLogger()}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           <Show when={bound()} fallback={<IdentityBootPending />}>
-            <div>Account ready</div>
+            <Observation>Account ready</Observation>
           </Show>
-        </ThemeProvider>
+        </TaskContext>
       </LoggerProvider>
     </ClockProvider>
   ));

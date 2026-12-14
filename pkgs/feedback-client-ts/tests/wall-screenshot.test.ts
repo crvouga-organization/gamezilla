@@ -1,9 +1,9 @@
 // @io-wall-ok network clock timers
 
 import { afterEach, expect, spyOn, test } from 'bun:test';
+import { captureEvidence } from '@pkgs/ui-shell-client-ts/evidence';
 import * as screenshotLibrary from 'modern-screenshot';
 import { SCREENSHOT_DEADLINE_MS } from '../src/controller';
-import { browserScreenshotPort } from '../src/wall-screenshot';
 
 const CHESS_PIECE_SVG =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='body'%3E%3Cstop stop-color='%23fff9e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23body)' d='M0 0h48v48H0z'/%3E%3C/svg%3E\")";
@@ -112,7 +112,7 @@ test('asset waits and WebKit redraws leave time to attach the screenshot', async
   );
 
   try {
-    const picture = await browserScreenshotPort(document).capture();
+    const picture = await captureEvidence(document).screenshot.capture();
     const { options } = received;
     expect(picture?.contentType).toBe('image/jpeg');
     expect(options?.timeout ?? 0).toBeGreaterThan(0);
@@ -141,7 +141,7 @@ test('inline SVG data URLs with internal url(#...) paints do not trigger network
   );
 
   try {
-    const picture = await browserScreenshotPort(document).capture();
+    const picture = await captureEvidence(document).screenshot.capture();
     expect(picture?.contentType).toBe('image/jpeg');
     expect(fetched).toEqual([]);
   } finally {
@@ -185,7 +185,7 @@ test('caps Safari redraw count even on image-heavy screens and disables scrollba
   );
 
   try {
-    await browserScreenshotPort(document).capture();
+    await captureEvidence(document).screenshot.capture();
     expect(observedDrawImageCount).toBeLessThanOrEqual(2);
     expect(observedCopyScrollbar).toBe(false);
   } finally {
@@ -199,7 +199,7 @@ test('aborts screenshot capture immediately when its signal aborts', async () =>
   controller.abort();
   const render = spyOn(screenshotLibrary, 'domToCanvas');
   try {
-    const picture = await browserScreenshotPort(document).capture({
+    const picture = await captureEvidence(document).screenshot.capture({
       signal: controller.signal,
     });
     expect(picture).toBeNull();
@@ -237,7 +237,7 @@ test('yields to the main thread during slow DOM cloning so typing stays responsi
   );
 
   try {
-    await browserScreenshotPort(document).capture();
+    await captureEvidence(document).screenshot.capture();
     expect(macrotaskRanDuringClone).toBe(true);
   } finally {
     clock.mockRestore();
@@ -272,7 +272,7 @@ test('stops cloning mid-capture and cleans up the sandbox iframe when aborted', 
   );
 
   try {
-    const picture = await browserScreenshotPort(document).capture({
+    const picture = await captureEvidence(document).screenshot.capture({
       signal: abort.signal,
     });
     expect(picture).toBeNull();

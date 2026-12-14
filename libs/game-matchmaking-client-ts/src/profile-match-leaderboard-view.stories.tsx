@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,
@@ -9,9 +9,9 @@ import { POPULATED_LEADERBOARD } from './profile-match-leaderboard.example';
 import { ProfileMatchLeaderboardView } from './profile-match-leaderboard-view';
 
 const onProfile = createJSXDecorator((Story) => (
-  <StackVertical padding="lg">
+  <Section purpose="inspector">
     <Story />
-  </StackVertical>
+  </Section>
 ));
 
 const meta = {

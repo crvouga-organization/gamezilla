@@ -1,5 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import type { CatalogueLoadJobStatus } from './catalogue-load-places';
@@ -46,7 +47,8 @@ export function CatalogueLoadStop(props: CatalogueLoadStopProps): JSX.Element {
     return t`Puzzle loading stopped`;
   };
   return (
-    <MutationModal
+    <Change
+      consequence="destructive"
       dataSet={{ testid: 'puzzle-load-stop-modal' }}
       cancelDataSet={{ testid: 'puzzle-load-stop-cancel' }}
       successDataSet={{ testid: 'puzzle-load-stop-success' }}
@@ -69,7 +71,6 @@ export function CatalogueLoadStop(props: CatalogueLoadStopProps): JSX.Element {
       }}
       submitLabel={saving() ? t`Stop uploading` : t`Stop loading`}
       submitDisabled={!props.online && !saving()}
-      variant="destructive"
       successTitle={stopped()}
     />
   );

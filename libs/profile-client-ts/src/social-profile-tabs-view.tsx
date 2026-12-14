@@ -8,21 +8,20 @@ import type {
 } from '@libs/profile-shared-ts/social-result-queries';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { LockIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Entries } from '@pkgs/ui-records-client-ts/listing';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
 import {
-  FriendsArt,
-  MatchmakingArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { InlineVirtualList } from '@pkgs/ui-root-client-ts/inline-virtual-list';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { type TabItem, Tabs } from '@pkgs/ui-root-client-ts/tabs';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  type Topic,
+  Topics,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -34,8 +33,6 @@ import { UserProfileAvatar } from './user-profile-avatar';
 
 export type ProfileTabKey = 'activity' | 'friends' | 'matches' | 'stats';
 
-const FRIEND_ROW_ESTIMATE = 60;
-
 function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
   const { t } = useLingui();
   const router = useRouter();
@@ -43,23 +40,24 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
   const name = () =>
     usernameLabel(moderation(), props.friend.username, props.friend.userId);
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       title={name() || props.friend.userId}
-      caption={props.friend.isMutual ? t`Mutual friend` : undefined}
-      leading={
+      description={props.friend.isMutual ? t`Mutual friend` : undefined}
+      identity={
         <DeviceAvatar
           avatarConfig={parseAvatarConfig(props.friend.avatarConfig)}
           seedFallback={props.friend.userId}
           name={name()}
-          size="sm"
+          purpose="candidate"
         />
       }
-      trailing={
+      control={
         <Show when={props.friend.isMutual}>
-          <Badge label={t`Mutual`} intent="info" size="sm" />
+          <Status subject="participant" label={t`Mutual`} meaning="info" />
         </Show>
       }
-      onClick={() => router.push(`/profile/user/${props.friend.userId}`)}
+      run={() => router.push(`/profile/user/${props.friend.userId}`)}
     />
   );
 }
@@ -72,19 +70,18 @@ export function FriendsRowsSection(props: {
   readonly friends: readonly UserFriendEntry[];
 }): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="directory"
       title={<Trans>Friends</Trans>}
-      ownPanel
       dataSet={{ component: 'FriendsRowsSection' }}
     >
-      <InlineVirtualList
+      <Entries
+        purpose="activity"
         items={props.friends}
-        keyExtractor={(friend) => friend.userId}
-        estimateSize={FRIEND_ROW_ESTIMATE}
-        panel
-        renderItem={(friend) => <FriendRow friend={friend} />}
+        identify={(friend) => friend.userId}
+        describe={(friend) => <FriendRow friend={friend} />}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
@@ -105,24 +102,24 @@ export type FriendsTabViewProps = {
  */
 export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
   return (
-    <StackVertical gap="lg">
+    <Section purpose="chapter">
       {props.friendsPlaying}
       <Switch>
         <Match when={props.reading}>
-          <LoadingState variant="compact" />
+          <Loading scope="section" />
         </Match>
         <Match when={props.data?.restricted === true}>
-          <EmptyState
-            variant="compact"
-            icon={LockIcon}
+          <Empty
+            scope="section"
+            subject="locked"
             title={<Trans>Friends list is private</Trans>}
             body={<Trans>This person keeps their friends list private.</Trans>}
           />
         </Match>
         <Match when={(props.data?.friends.length ?? 0) === 0}>
-          <EmptyState
-            variant="compact"
-            icon={FriendsArt}
+          <Empty
+            scope="section"
+            subject="friends"
             title={<Trans>No friends yet</Trans>}
             body={
               props.isOwnProfile ? (
@@ -138,7 +135,7 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
         </Match>
       </Switch>
       <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -170,9 +167,10 @@ function StatsSummary(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MetricStrip
-      aria-label={t`Match stats`}
-      metrics={[
+    <Summary
+      state="ready"
+      label={t`Match stats`}
+      figures={[
         {
           label: <Trans>Matches</Trans>,
           value: String(props.view?.matchesCount ?? NO_MATCHES_YET),
@@ -198,9 +196,9 @@ function MatchesTabContent(props: {
     <Show
       when={props.canView}
       fallback={
-        <EmptyState
-          variant="compact"
-          icon={LockIcon}
+        <Empty
+          scope="section"
+          subject="locked"
           title={<Trans>Match history is private</Trans>}
           body={
             <Trans>
@@ -211,9 +209,9 @@ function MatchesTabContent(props: {
       }
     >
       {props.matchActivity ?? (
-        <EmptyState
-          variant="compact"
-          icon={MatchmakingArt}
+        <Empty
+          scope="section"
+          subject="matchmaking"
           title={<Trans>No matches yet</Trans>}
           body={<Trans>Finished matches will appear here.</Trans>}
         />
@@ -231,18 +229,18 @@ function StatsTabContent(props: {
     <Show
       when={props.canView}
       fallback={
-        <EmptyState
-          variant="compact"
-          icon={LockIcon}
+        <Empty
+          scope="section"
+          subject="locked"
           title={<Trans>Stats are private</Trans>}
           body={<Trans>This person restricts who can view their stats.</Trans>}
         />
       }
     >
-      <StackVertical gap="md">
+      <Section purpose="workflow">
         <StatsSummary view={props.view} />
         {props.leaderboard}
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -270,7 +268,11 @@ function ActivityTabContent(props: {
       art={{
         game: slots.gameArt,
         user: (userId, name) => (
-          <UserProfileAvatar profileId={userId} name={name} size="md" />
+          <UserProfileAvatar
+            profileId={userId}
+            name={name}
+            purpose="directory"
+          />
         ),
       }}
     />
@@ -286,8 +288,8 @@ function ProfileTabPanel(props: {
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <StackHorizontal>
-      <StackVertical grow gap="md" paddingTop="lg">
+    <Section purpose="pages">
+      <Section purpose="page">
         <Switch>
           <Match when={props.tab === 'activity'}>{props.activity}</Match>
           <Match when={props.tab === 'friends'}>{props.friends}</Match>
@@ -305,8 +307,8 @@ function ProfileTabPanel(props: {
             />
           </Match>
         </Switch>
-      </StackVertical>
-    </StackHorizontal>
+      </Section>
+    </Section>
   );
 }
 
@@ -332,20 +334,20 @@ export function SocialProfileTabsView(
   props: SocialProfileTabsViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const items = (): readonly TabItem<ProfileTabKey>[] => [
+  const items = (): readonly Topic<ProfileTabKey>[] => [
     { value: 'activity', label: t`Activity` },
     { value: 'friends', label: t`Friends` },
     { value: 'matches', label: t`Matches` },
     { value: 'stats', label: t`Stats` },
   ];
   return (
-    <StackVertical gap="md">
-      <Tabs<ProfileTabKey>
-        aria-label={t`Profile sections`}
-        variant="underline"
-        value={props.activeTab}
-        onValueChange={(next) => props.onTabChange(next)}
-        items={items()}
+    <Section purpose="workflow">
+      <Topics<ProfileTabKey>
+        purpose="destinations"
+        label={t`Profile sections`}
+        current={props.activeTab}
+        choose={(next) => props.onTabChange(next)}
+        topics={items()}
         testId="profile-tabs"
       >
         {(tab) => (
@@ -358,8 +360,8 @@ export function SocialProfileTabsView(
             leaderboard={props.leaderboard}
           />
         )}
-      </Tabs>
-    </StackVertical>
+      </Topics>
+    </Section>
   );
 }
 

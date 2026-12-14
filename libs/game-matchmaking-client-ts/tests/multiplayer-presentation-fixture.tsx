@@ -19,7 +19,8 @@ import type {
   GamePositionRules,
   TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 
 export const MATCH: MultiplayerGame = {
@@ -144,7 +145,6 @@ export function frameFixture(
     players: fixedPlayers(2),
     options: [],
     seats: {
-      look: () => ({ color: 1, mark: 'Pawn' }),
       stat: () => null,
       facts: () => [],
       out: () => false,
@@ -197,7 +197,7 @@ export function renderMatchFrame(
 ) {
   const presentation = presentationFixture(frame);
   return renderWithI18n(() => (
-    <ThemeProvider>
+    <TaskContext scope="content">
       <ModerationProvider rules={shippedModerationRules()}>
         <SyncEngineProvider value={engine(profiles)}>
           <TurnGamesProvider
@@ -208,6 +208,6 @@ export function renderMatchFrame(
           </TurnGamesProvider>
         </SyncEngineProvider>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 }

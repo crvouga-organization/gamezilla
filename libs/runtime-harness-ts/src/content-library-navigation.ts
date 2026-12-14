@@ -2,14 +2,12 @@ import {
   type ContentJourneySection,
   openContentSection,
 } from '@libs/game-puzzle-harness-ts/content-journey-device';
-import {
-  dismissGameResult,
-  tapSpaceBarControl,
-} from '@libs/spaces-harness-ts/space-bar-gestures';
+import { dismissGameResult } from '@libs/spaces-harness-ts/space-bar-gestures';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
+import { takeSpaceControlIfNeeded } from './space-gestures';
 
 const RESTORED = [
   'content-library',
@@ -30,12 +28,7 @@ export async function openContentLibrary(
     description: `${gameId} menu or its choices after space navigation`,
     visibleOr: [...GAME_OPEN],
   });
-  const takeover = ui.get('space-use-this-device');
-  if (await takeover.isVisible()) {
-    await takeover.wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-    await tapSpaceBarControl(ui, 'space-use-this-device', JOURNEY_WAIT_MS);
-    await takeover.wait('hidden', { timeoutMs: JOURNEY_WAIT_MS });
-  }
+  await takeSpaceControlIfNeeded(ui);
   if (!(await anyVisible(ui, GAME_OPEN)))
     await tapOrObserve(ui, Handles.gameMenu(gameId), GAME_OPEN);
   await dismissGameResult(ui, JOURNEY_WAIT_MS);

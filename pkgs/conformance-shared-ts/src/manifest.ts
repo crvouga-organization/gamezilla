@@ -274,9 +274,10 @@ function readReadiness(where: At, value: unknown): ProductionReadiness {
       `must be false — nothing is verified by hand (got ${JSON.stringify(manual) ?? 'nothing'})`
     );
   }
-  const require = texts(at(where, 'require'), readiness?.['require']).filter(
-    (id, i) => known(at(at(where, 'require'), i), id, REQUIREMENTS)
-  );
+  const requirements = texts(
+    at(where, 'require'),
+    readiness?.['require']
+  ).filter((id, i) => known(at(at(where, 'require'), i), id, REQUIREMENTS));
   const failOn = texts(at(where, 'fail on'), readiness?.['fail on']).filter(
     (state, i) => known(at(at(where, 'fail on'), i), state, FAIL_STATES)
   );
@@ -287,7 +288,11 @@ function readReadiness(where: At, value: unknown): ProductionReadiness {
       }
     }
   }
-  return { 'manual testing allowed': false, require, 'fail on': failOn };
+  return {
+    'manual testing allowed': false,
+    require: requirements,
+    'fail on': failOn,
+  };
 }
 
 const TOP_KEYS = [

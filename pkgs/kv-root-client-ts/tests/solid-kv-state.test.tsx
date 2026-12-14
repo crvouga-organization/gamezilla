@@ -9,6 +9,7 @@ import {
 } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
 import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -48,9 +49,9 @@ function Flag(): JSX.Element {
     codec: CODEC,
   });
   return (
-    <button type="button" onClick={() => setFlag((prev) => !prev)}>
+    <SampleAction run={() => setFlag((prev) => !prev)}>
       {flag() ? 'on' : 'off'}
-    </button>
+    </SampleAction>
   );
 }
 
@@ -112,7 +113,7 @@ describe('createKvState', () => {
           hydrated += 1;
         },
       });
-      return <span>{flag() ? 'on' : 'off'}</span>;
+      return <Observation>{flag() ? 'on' : 'off'}</Observation>;
     }
     renderWithKv(kv, () => <Flag />);
     expect(hydrated).toBe(0);

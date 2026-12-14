@@ -1,5 +1,4 @@
 import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { ContentConnectionStatusView } from './content-connection-status-view';
@@ -77,7 +76,7 @@ const PUBLISHED: readonly ContentLibraryEdition[] = [
 ];
 
 export const SIGN_IN_DENIAL = {
-  icon: KeyRoundIcon,
+  subject: 'permission',
   title: 'Sign in to see your drafts',
   body: 'Your drafts and publications are kept with your account.',
   action: { label: 'Sign in', onPress: fn() },
@@ -85,7 +84,7 @@ export const SIGN_IN_DENIAL = {
 } as const;
 
 export const CREATE_DENIAL = {
-  icon: KeyRoundIcon,
+  subject: 'permission',
   title: 'Sign in to create puzzles',
   body: 'Your drafts are saved to your account.',
   action: { label: 'Sign in', onPress: fn() },

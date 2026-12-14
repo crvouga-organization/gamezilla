@@ -1,15 +1,31 @@
+import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal, merge } from 'solid-js';
 import { type BoardMove, paintMove } from './board-move';
 import { BoardContacts, type BoardInput } from './contacts';
+import { createSquareRenderer, type Square } from './square-policy';
 import './board.css';
 
-export type { BoardMove } from './board-move';
+const COLUMN_LABELS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] as const;
+const ROW_LABELS = ['9', '8', '7', '6', '5', '4', '3', '2', '1'] as const;
+const NO_LABELS = Array.from({ length: 9 }, () => '');
 
 type SurfaceProps = BoardInput & {
-  readonly children: JSX.Element;
+  readonly label: string;
+  readonly testId: string;
+  readonly squares: readonly Square[];
+  readonly canRotate: boolean;
+  readonly canUndo: boolean;
+  readonly onRotate: () => void;
+  readonly onUndo: () => void;
+  readonly onCancel: () => void;
   readonly revision: string;
-  readonly transition: BoardMove | null;
+  readonly lastMove: BoardMove | null;
+  readonly preferences: {
+    coordinates: () => boolean;
+    replayMoves: () => boolean;
+  };
   readonly syncKey: number;
 };
 
@@ -93,8 +109,7 @@ function connect(board: HTMLElement, props: SurfaceProps) {
   };
 }
 
-/** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
-export function QuoridorSurface(props: SurfaceProps): JSX.Element {
+function usePositionHost(props: SurfaceProps) {
   const [host, setHost] = createSignal<HTMLDivElement>();
   let controls: ReturnType<typeof connect> | undefined;
   createEffect(host, (element) => {
@@ -116,17 +131,70 @@ export function QuoridorSurface(props: SurfaceProps): JSX.Element {
     () => controls?.cancel()
   );
   createEffect(
-    () => [host(), props.transition] as const,
+    () =>
+      [
+        host(),
+        props.preferences.replayMoves() ? props.lastMove : null,
+      ] as const,
     ([element, move]) =>
       element && move ? paintMove(element, move) : undefined
   );
+  return setHost;
+}
+
+/** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
+export function QuoridorPosition(input: SurfaceProps): JSX.Element {
+  const cue = useUiCue();
+  const render = createSquareRenderer();
+  const cells = createMemo(() => input.squares.map(render));
+  const props = merge(input, {
+    onDrop(cell: string) {
+      if (input.tool !== 'move') cue('choose');
+      input.onDrop(cell);
+    },
+  });
+  const wallKey = (key: string) => {
+    if (key.toLowerCase() === 'r' && input.canRotate) {
+      cue('choose');
+      input.onRotate();
+      return true;
+    }
+    if (key === 'Backspace' && input.canUndo) {
+      cue('cancel');
+      input.onUndo();
+      return true;
+    }
+    if (key !== 'Escape') return false;
+    input.onCancel();
+    return true;
+  };
+
+  const setHost = usePositionHost(props);
   return (
     <div
       data-component="QuoridorSurface"
       data-quoridor-surface=""
       ref={setHost}
     >
-      {props.children}
+      <CellGridBoard
+        boardTheme="quoridor"
+        fill
+        label={input.label}
+        describedBy={`${input.testId}-wall-status`}
+        testId={input.testId}
+        columnLabels={
+          input.preferences.coordinates() ? COLUMN_LABELS : NO_LABELS
+        }
+        rowLabels={input.preferences.coordinates() ? ROW_LABELS : NO_LABELS}
+        cells={cells()}
+        cellTestId={(cell) =>
+          `${input.testId}-action-${cell}${input.tool === 'move' ? '' : input.tool}`
+        }
+        cue={input.tool === 'move' ? 'none' : 'choose'}
+        onActivate={input.onDrop}
+        onPreview={input.onPreview}
+        onCellKey={wallKey}
+      />
     </div>
   );
 }

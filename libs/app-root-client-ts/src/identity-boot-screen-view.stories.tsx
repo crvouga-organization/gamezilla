@@ -1,4 +1,4 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { fn } from 'storybook/test';
 import {
   createJSXDecorator,
@@ -8,9 +8,9 @@ import {
 import { IdentityBootScreenView } from './identity-boot-screen-view';
 
 const withViewport = createJSXDecorator((Story) => (
-  <StackVertical minHeight="screen">
+  <ExampleContext subject="launch">
     <Story />
-  </StackVertical>
+  </ExampleContext>
 ));
 
 const meta = {

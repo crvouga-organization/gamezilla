@@ -6,16 +6,17 @@ import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
+import type { MultiplayerGame } from './game-state';
 import {
   multiplayerDeadlineMs,
   settleMultiplayerClock,
 } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
-import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation';
+import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
 async function projectLiveMatch(
   tx: SqlTx,
-  deadline: { gameId: string; nowMs: number; createId: () => string },
+  deadline: { stored: MultiplayerGame; nowMs: number; createId: () => string },
   rules: TurnGames,
   rooms: RoomServicePort | undefined
 ): Promise<void> {
@@ -29,9 +30,11 @@ async function projectLiveMatch(
     turnGames: rules,
     rooms,
   };
-  await synchronizeLiveMatchMutation.run(
-    { tx: wrapMutationDb(tx, env).tx, env },
-    { gameId: deadline.gameId, requestId: `projection:${deadline.nowMs}` }
+  await synchronizeLockedLiveMatch(
+    new MultiplayerGameRepository(wrapMutationDb(tx, env).tx),
+    deadline.stored,
+    env,
+    { nowMs: env.now().getTime(), requestId: `projection:${deadline.nowMs}` }
   );
 }
 
@@ -44,7 +47,7 @@ export async function settleDueGame(
   const { gameId, nowMs, createId } = deadline;
   const repository = new MultiplayerGameRepository(tx);
   const found = await repository.byId(gameId);
-  if (found === null) return [];
+  if (found === null || found.outcome !== 'ongoing') return [];
   const simulated =
     rules.simulation(rules.forPosition(found.fen).id) !== undefined;
   const due = multiplayerDeadlineMs(found);
@@ -52,7 +55,7 @@ export async function settleDueGame(
   const stored = await repository.owned(gameId, found.white_id, nowMs);
   if (stored.outcome !== 'ongoing') return [];
   if (rules.simulation(rules.forPosition(stored.fen).id) !== undefined) {
-    await projectLiveMatch(tx, deadline, rules, rooms);
+    await projectLiveMatch(tx, { stored, nowMs, createId }, rules, rooms);
     return multiplayerPeople(stored);
   }
   const settled = settleMultiplayerClock(stored, nowMs, rules);

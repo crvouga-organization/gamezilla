@@ -64,6 +64,22 @@ describe('client-critical-path-imports', () => {
   });
 });
 
+test('the boot graph traverses explicit package exports without source aliases', () => {
+  const fromFile = join(REPO_ROOT, 'apps/product-client-ts/src/main.tsx');
+  const specifier = '@pkgs/ui-shell-client-ts/tasks';
+  expect(
+    resolveImport({ specifier, repoRoot: REPO_ROOT, fromFile, aliases: [] })
+  ).toBe(join(REPO_ROOT, 'pkgs/ui-shell-client-ts/src/tasks.tsx'));
+  expect(
+    resolveImport({
+      specifier: '@pkgs/ui-shell-client-ts/private-content-host',
+      repoRoot: REPO_ROOT,
+      fromFile,
+      aliases: [],
+    })
+  ).toBeUndefined();
+});
+
 describe('client-critical-path resolution', () => {
   test('resolveImport maps workspace aliases and relatives', () => {
     const root = mkdtempSync(join(tmpdir(), 'crit-path-'));

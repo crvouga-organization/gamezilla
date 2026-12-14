@@ -1,5 +1,8 @@
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import { Avatar, type AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
+import {
+  Portrait,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -8,10 +11,9 @@ import { useProfileColumn } from './use-profile-column';
 export type UserProfileAvatarProps = {
   /** Profile entity id (account or install id). `null` renders nothing. */
   profileId: string | null;
-  size: AvatarSizeName;
+  purpose: PortraitPurpose;
   /** The name shown beside the face; its initials stand in for a missing picture. */
   name?: string | null | undefined;
-  vividBackdrop?: boolean | undefined;
 };
 
 /**
@@ -27,8 +29,7 @@ export function UserProfileAvatar(props: UserProfileAvatarProps): JSX.Element {
         <UserProfileAvatarInner
           profileId={id}
           name={props.name}
-          size={props.size}
-          vividBackdrop={props.vividBackdrop ?? false}
+          purpose={props.purpose}
         />
       )}
     </Show>
@@ -38,22 +39,20 @@ export function UserProfileAvatar(props: UserProfileAvatarProps): JSX.Element {
 function UserProfileAvatarInner(props: {
   profileId: string;
   name: string | null | undefined;
-  size: AvatarSizeName;
-  vividBackdrop: boolean;
+  purpose: PortraitPurpose;
 }): JSX.Element {
   const raw = useProfileColumn(() => props.profileId, 'avatarConfig');
   const avatarConfig = createMemo(() => parseAvatarConfig(raw.value()));
   return (
     <Show
       when={!raw.isLoading()}
-      fallback={<Avatar size={props.size} ring={false} />}
+      fallback={<Portrait purpose={props.purpose} subject="unassigned" />}
     >
       <DeviceAvatar
         avatarConfig={avatarConfig()}
         seedFallback={props.profileId}
         name={props.name}
-        size={props.size}
-        vividBackdrop={props.vividBackdrop}
+        purpose={props.purpose}
       />
     </Show>
   );

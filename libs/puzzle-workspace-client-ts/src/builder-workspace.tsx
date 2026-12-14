@@ -115,7 +115,10 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
       }
       stage={props.stage}
       preview={props.preview}
-      {...slots}
+      history={slots.history}
+      publication={slots.publication}
+      keptCopies={slots.keptCopies}
+      confirms={slots.confirms}
       refusal={publication.status.refusal()}
       refused={publication.status.refused()}
       onChangeBody={writer.change}

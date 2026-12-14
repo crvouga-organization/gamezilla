@@ -1,0 +1,442 @@
+import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
+import { TestCommandProbe } from '@pkgs/ui-root-client-ts/test-command-probe';
+
+export { GameRule } from '../game-option-field/index';
+
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { ActionTask } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+
+type Stage = 'lobby' | 'task' | 'step';
+type Plan = { scope: Stage; primary: boolean; task?: ActionTask };
+const commands = {
+  'find-rival': { scope: 'step', primary: true },
+  'stop-search': { scope: 'step', primary: false },
+  'offer-draw': { scope: 'task', primary: false, task: 'exchange' },
+  'accept-draw': { scope: 'task', primary: true, task: 'accept' },
+  'decline-draw': { scope: 'task', primary: false, task: 'cancel' },
+  'choose-setup': { scope: 'task', primary: true },
+  'request-rematch': { scope: 'task', primary: false, task: 'refresh' },
+  'decline-rematch': { scope: 'task', primary: false, task: 'cancel' },
+  'accept-rematch': { scope: 'task', primary: true, task: 'accept' },
+  randomize: { scope: 'lobby', primary: false },
+  start: { scope: 'lobby', primary: true },
+  'setup-bots': { scope: 'lobby', primary: true },
+  'change-options': { scope: 'lobby', primary: false },
+  'claim-win': { scope: 'task', primary: true, task: 'claim' },
+  'accept-invite': { scope: 'lobby', primary: true },
+  'decline-invite': { scope: 'lobby', primary: false },
+  'join-seat': { scope: 'lobby', primary: true },
+  'open-table': { scope: 'lobby', primary: true },
+  reclaim: { scope: 'task', primary: true },
+  move: { scope: 'task', primary: false },
+} as const satisfies Record<string, Plan>;
+
+type Request =
+  | { intent: keyof typeof commands }
+  | { intent: 'find-opponent'; rematchOffered: boolean }
+  | { intent: 'readiness'; ready: boolean }
+  | { intent: 'rematch' | 'new-game'; cancelled: boolean };
+
+function gameCommandPolicy(request: Request): Plan {
+  switch (request.intent) {
+    case 'find-opponent':
+      return {
+        scope: 'task',
+        primary: !request.rematchOffered,
+        task: 'opponent',
+      };
+    case 'readiness':
+      return { scope: 'lobby', primary: !request.ready };
+    case 'rematch':
+      return {
+        scope: 'task',
+        primary: !request.cancelled,
+        task: 'refresh',
+      };
+    case 'new-game':
+      return { scope: 'task', primary: request.cancelled, task: 'new-game' };
+    default:
+      return commands[request.intent];
+  }
+}
+
+type Command = Request & {
+  label: JSX.Element;
+  run: () => Promise<void>;
+  disabled?: boolean;
+  loadingLabel?: JSX.Element;
+  acknowledgement?: string;
+  dataSet?: ComponentDataSet;
+};
+
+/** A move updates the board itself. A command with no visible outcome supplies an acknowledgement. */
+export function GameCommand(props: Command): JSX.Element {
+  const { t } = useLingui();
+  const action = useOperation({
+    operation: () => props.run(),
+    labels: {
+      get idle() {
+        return props.label;
+      },
+      get loading() {
+        return (
+          <Show when={props.loadingLabel} fallback={<Trans>Working…</Trans>}>
+            {props.loadingLabel}
+          </Show>
+        );
+      },
+      get success() {
+        return props.acknowledgement;
+      },
+      get error() {
+        return t`Couldn't do that`;
+      },
+    },
+    get disabled() {
+      return props.disabled;
+    },
+  });
+  const plan = () => gameCommandPolicy(props);
+  return (
+    <Action
+      operation={action}
+      purpose={plan().primary ? 'primary' : 'alternative'}
+      scope={plan().scope}
+      task={plan().task}
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+import { LightbulbIcon } from '@pkgs/ui-root-client-ts/icons';
+import { createMemo } from 'solid-js';
+import { GameActionBar, type GameActionItem } from '../game-action-bar/index';
+
+type TurnIntent =
+  | 'move'
+  | 'place-horizontal'
+  | 'place-vertical'
+  | 'pass'
+  | 'take-control'
+  | 'suggest-move'
+  | 'undo'
+  | 'restart'
+  | 'coach-hint';
+export type TurnOperation = {
+  readonly intent: TurnIntent;
+  readonly id: string;
+  readonly testId: string;
+  readonly label: string;
+  readonly enabled: boolean;
+  readonly selected?: boolean | undefined;
+  readonly run: () => void;
+};
+
+type Tasks = (
+  | { scope: 'board' | 'practice' | 'session' | 'result' }
+  | { scope: 'review'; previous: () => void; next: () => void }
+) & {
+  name?: string;
+  children?: JSX.Element;
+  dataSet?: ComponentDataSet;
+  operations?: readonly TurnOperation[];
+};
+
+const symbols = {
+  move: 'move',
+  'place-horizontal': 'wall-h',
+  'place-vertical': 'wall-v',
+  pass: 'skip',
+  'take-control': 'play',
+  'suggest-move': 'move',
+  undo: 'undo',
+  restart: 'redo',
+  'coach-hint': LightbulbIcon,
+} as const satisfies Record<TurnIntent, GameActionItem['icon']>;
+
+function turnItem(operation: TurnOperation): GameActionItem {
+  return {
+    id: operation.id,
+    label: operation.label,
+    icon: symbols[operation.intent],
+    emphasis: operation.intent === 'pass' ? 'primary' : undefined,
+    pressed: operation.selected,
+    testId: operation.testId,
+    disabled: !operation.enabled,
+    onPress: operation.run,
+  };
+}
+
+function TaskGroup(props: { tasks: Tasks }): JSX.Element {
+  const items = createMemo(() => props.tasks.operations?.map(turnItem) ?? []);
+  return (
+    <GameActionBar
+      items={items()}
+      aria-label={props.tasks.name}
+      width={
+        props.tasks.scope === 'session' || props.tasks.scope === 'result'
+          ? 'content'
+          : 'full'
+      }
+      dataSet={props.tasks.dataSet}
+    >
+      {props.tasks.children}
+    </GameActionBar>
+  );
+}
+
+/** Legal operations are identified independently of their position so a changing turn preserves focus. */
+export function TurnActions(props: Tasks): JSX.Element {
+  const { t } = useLingui();
+  const review = () => (props.scope === 'review' ? props : undefined);
+  return (
+    <Show when={review()} fallback={<TaskGroup tasks={props} />}>
+      {(moves) => (
+        <ArrowKeyGroup
+          aria-label={t`Moves. The left and right arrow keys step through them.`}
+          onPrevious={moves().previous}
+          onNext={moves().next}
+          testId="multiplayer-moves"
+        >
+          <TaskGroup tasks={props} />
+        </ArrowKeyGroup>
+      )}
+    </Show>
+  );
+}
+
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { SessionOptions } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import {
+  type MatchFacts,
+  matchPlan,
+  type SessionFacts,
+  sessionPlan,
+  useCommandSpace,
+} from '../game-action-bar/index';
+import {
+  GameMoveList,
+  type GameMoveListEntry,
+  type GameMoveListProps,
+} from '../game-move-list/index';
+
+export type { GameMoveListEntry as RecordedMove };
+export function MoveRecord(
+  props: Pick<
+    GameMoveListProps,
+    'moves' | 'current' | 'onSelect' | 'heading' | 'ended' | 'dataSet'
+  > & {
+    earlier?: JSX.Element;
+    source: 'session' | 'replay' | 'match';
+  }
+): JSX.Element {
+  const { t } = useLingui();
+  const session = useSpaceSessionStatus();
+  const space = useCommandSpace();
+  const observer = () =>
+    props.source === 'session' && session?.readOnly === true;
+  return (
+    <GameMoveList
+      locked={props.source === 'replay' && session?.readOnly === true}
+      layout={observer() && !space.separated() ? 'turn' : 'table'}
+      aria-label={t`Moves played`}
+      perTurn={1}
+      current={props.current}
+      moves={props.moves}
+      onSelect={props.onSelect}
+      leading={props.earlier}
+      heading={props.heading}
+      stripKey={t`Moves`}
+      turnLabel={(turn) => <Trans>Move {turn}</Trans>}
+      wrap={props.source === 'session'}
+      ended={props.ended}
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+type Decisions = {
+  facts: SessionFacts;
+  all: (done?: () => void) => JSX.Element;
+  review: () => void;
+  history: () => void;
+  confirm: (choice: 'resign' | 'cancel') => void;
+};
+function DirectDecisions(props: Decisions): JSX.Element {
+  const space = useCommandSpace();
+  const { t } = useLingui();
+  const choices = createMemo(() => sessionPlan(props.facts, space.capacity()));
+  return (
+    <>
+      <Show when={choices().direct.includes('moves')}>
+        <Action
+          purpose="alternative"
+          label={<Trans>Moves</Trans>}
+          task="list"
+          disabled={props.facts.record === 'empty'}
+          run={props.review}
+          dataSet={{ testid: 'game-session-review-moves' }}
+        />
+      </Show>
+      <Show when={choices().direct.includes('history')}>
+        <Action
+          purpose="alternative"
+          label={<Trans>History</Trans>}
+          name={t`History and stats`}
+          task="history"
+          run={props.history}
+          dataSet={{ testid: 'game-session-history-stats' }}
+        />
+      </Show>
+      <Show when={choices().direct.includes('resign')}>
+        <Action
+          purpose="request-removal"
+          label={<Trans>Resign</Trans>}
+          task="resign"
+          run={() => props.confirm('resign')}
+          dataSet={{ testid: 'game-session-resign' }}
+        />
+      </Show>
+      <Show when={choices().direct.includes('cancel')}>
+        <Action
+          purpose="request-removal"
+          label={<Trans>Cancel game</Trans>}
+          task="cancel"
+          run={() => props.confirm('cancel')}
+          dataSet={{ testid: 'game-session-cancel' }}
+        />
+      </Show>
+      <Show when={choices().menu}>
+        <SessionOptions
+          name={t`Game menu`}
+          resumeLabel={t`Back to the game`}
+          choices={(close) => props.all(close)}
+        />
+      </Show>
+    </>
+  );
+}
+export function SessionDecisions(props: Decisions): JSX.Element {
+  const space = useCommandSpace();
+  return (
+    <Show when={space.separated()} fallback={<DirectDecisions {...props} />}>
+      <Section
+        purpose="workflow"
+        dataSet={{ testid: 'game-session-commands-inline' }}
+      >
+        {props.all()}
+      </Section>
+    </Show>
+  );
+}
+
+export function GameResponse(props: {
+  facts: SessionFacts;
+  resign: () => void;
+  offer?: () => Promise<void>;
+}): JSX.Element {
+  const space = useCommandSpace();
+  const choices = createMemo(() => sessionPlan(props.facts, space.capacity()));
+  return (
+    <Show when={!space.separated()}>
+      <Show when={props.facts.play.canOfferDraw && props.offer}>
+        {(offer) => (
+          <GameCommand
+            intent="offer-draw"
+            label={<Trans>Offer draw</Trans>}
+            dataSet={{
+              testid: choices().menu
+                ? 'game-session-offer-draw'
+                : 'game-session-offer',
+            }}
+            run={offer()}
+          />
+        )}
+      </Show>
+      <Show
+        when={
+          props.facts.play.canResign &&
+          (!props.offer || !props.facts.play.canAnswerDraw)
+        }
+      >
+        <Action
+          purpose="request-removal"
+          label={<Trans>Resign</Trans>}
+          task="resign"
+          run={props.resign}
+          dataSet={{
+            testid: choices().menu
+              ? props.offer
+                ? 'game-session-resign-now'
+                : 'play-bots-resign-now'
+              : 'game-session-resign',
+          }}
+        />
+      </Show>
+    </Show>
+  );
+}
+
+export function MatchDecisions(props: {
+  facts: MatchFacts;
+  flip: JSX.Element;
+  moves: JSX.Element;
+  browse: JSX.Element;
+  response: (state: {
+    leave: MatchFacts['leave'];
+    more: boolean;
+  }) => JSX.Element;
+  other: JSX.Element;
+}): JSX.Element {
+  const space = useCommandSpace();
+  const choices = createMemo(() => matchPlan(props.facts, space.capacity()));
+  return (
+    <>
+      <Show when={choices().direct.includes('flip')}>{props.flip}</Show>
+      <Show when={choices().direct.includes('moves')}>{props.moves}</Show>
+      <Show when={choices().direct.includes('browse')}>{props.browse}</Show>
+      {props.response({
+        get leave() {
+          return choices().leave;
+        },
+        get more() {
+          return choices().menu;
+        },
+      })}
+      <Show when={choices().menu}>{props.other}</Show>
+    </>
+  );
+}
+
+export { type NextActor, TurnUpdate } from '../game-turn-pill/index';
+
+export function SessionConformance(props: {
+  request: string;
+  change: (value: string) => void;
+  send: () => Promise<void>;
+  observation: string;
+}) {
+  return (
+    <TestCommandProbe
+      commandLabel="Game Session conformance command"
+      sendLabel="Send game choice"
+      command={props.request}
+      onCommandInput={props.change}
+      onSend={() => {
+        void props.send();
+      }}
+      commandTestId="game-session-command-input"
+      sendTestId="game-session-command-send"
+      readoutTestId="game-session-debug"
+      readout={props.observation}
+    />
+  );
+}

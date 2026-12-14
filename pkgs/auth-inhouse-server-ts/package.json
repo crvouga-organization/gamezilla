@@ -25,6 +25,7 @@
     "@pkgs/notification-adapter-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@pkgs/ui-tools-server-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "hono": "catalog:",
     "jose": "catalog:"

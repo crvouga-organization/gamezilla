@@ -6,12 +6,12 @@ import {
   parseChessBoardProbe,
 } from '@pkgs/chess-board-core-shared-ts/probe';
 import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { Chess } from 'chess.js';
+import { ChessBoard } from '../src/chess-board';
 import { noopAudio } from './board-fixture';
 
 test('a custom public identifier scopes square controls, probe and move output', () => {

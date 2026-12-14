@@ -1,7 +1,16 @@
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
+import { SmartphoneIcon } from '../icons';
+import { type UiCue, useUiCue } from '../theme-context';
 
 export type StatusIconSlotProps = {
   /** Whether the status holds; the slot stays either way. */
@@ -44,4 +53,135 @@ export function StatusIconSlot(props: StatusIconSlotProps): JSX.Element {
       </Show>
     </div>
   );
+}
+
+export type ConnectionCause =
+  | 'connected'
+  | 'checking'
+  | 'workingOffline'
+  | 'deviceOffline'
+  | 'unreachable';
+
+export const CONNECTION_SETTLE_MS = 3_000;
+
+function isTransient(cause: ConnectionCause): boolean {
+  return (
+    cause === 'checking' || cause === 'unreachable' || cause === 'deviceOffline'
+  );
+}
+
+export function createSettledConnectionCause(
+  cause: Accessor<ConnectionCause>
+): Accessor<ConnectionCause> {
+  const timers = useTimers();
+  const transient = createMemo(() => isTransient(cause()));
+  const [lasted, setLasted] = createSignal(false);
+  createEffect(transient, (isMissing) => {
+    if (!isMissing) {
+      setLasted(false);
+      return;
+    }
+    const timer = timers.setTimeout(
+      () => setLasted(true),
+      CONNECTION_SETTLE_MS
+    );
+    return () => timers.clearTimeout(timer);
+  });
+  return () => {
+    const current = cause();
+    return isTransient(current) && !lasted() ? 'connected' : current;
+  };
+}
+
+export type HeardConnection = 'unknown' | 'connected' | 'missing' | 'chosen';
+
+export type ConnectionHearing = {
+  readonly heard: HeardConnection;
+  readonly cue: UiCue | undefined;
+};
+
+function isMissing(cause: ConnectionCause): boolean {
+  return cause === 'deviceOffline' || cause === 'unreachable';
+}
+
+function stays(heard: HeardConnection): ConnectionHearing {
+  return { heard, cue: undefined };
+}
+
+function hearReturn(heard: HeardConnection): ConnectionHearing {
+  return heard === 'missing'
+    ? { heard: 'connected', cue: 'connection-restored' }
+    : stays('connected');
+}
+
+function hearLoss(heard: HeardConnection): ConnectionHearing {
+  if (heard === 'connected') {
+    return { heard: 'missing', cue: 'connection-lost' };
+  }
+  return stays(heard === 'chosen' ? 'missing' : heard);
+}
+
+export function hearConnection(
+  heard: HeardConnection,
+  raw: ConnectionCause,
+  settled: ConnectionCause
+): ConnectionHearing {
+  if (settled === 'workingOffline') return stays('chosen');
+  if (settled === 'connected') {
+    return raw === 'connected' ? hearReturn(heard) : stays(heard);
+  }
+  return isMissing(settled) ? hearLoss(heard) : stays(heard);
+}
+
+export function useConnectionCues(
+  raw: Accessor<ConnectionCause>,
+  settled: Accessor<ConnectionCause>
+): void {
+  const cue = useUiCue();
+  let heard: HeardConnection = 'unknown';
+  createEffect(
+    () => ({ raw: raw(), settled: settled() }),
+    (now) => {
+      const hearing = hearConnection(heard, now.raw, now.settled);
+      heard = hearing.heard;
+      if (hearing.cue !== undefined) cue(hearing.cue);
+    }
+  );
+}
+
+type Connection = {
+  readonly cause: ConnectionCause;
+  readonly describe: (cause: ConnectionCause) => string;
+  readonly testId: string;
+};
+export function SettledConnection(props: Connection) {
+  return (
+    <StatusIconSlot
+      shown={props.cause !== 'connected'}
+      icon={SmartphoneIcon}
+      label={props.describe(props.cause)}
+      testId={props.testId}
+    />
+  );
+}
+export function ConnectionHealth(props: Connection) {
+  const raw = () => props.cause;
+  const settled = createSettledConnectionCause(raw);
+
+  return (
+    <SettledConnection
+      cause={settled()}
+      describe={props.describe}
+      testId={props.testId}
+    />
+  );
+}
+
+export function ConnectionDiagnostics(props: {
+  readonly cause: ConnectionCause;
+  readonly children: JSX.Element;
+}) {
+  const raw = () => props.cause;
+  useConnectionCues(raw, createSettledConnectionCause(raw));
+  return <>{props.children}</>;
 }

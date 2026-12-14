@@ -20,7 +20,7 @@ export function FriendActionPills(props: FriendActionPillsProps): JSX.Element {
       addFailureCode={actions.addFailureCode}
       onChanged={props.onChanged}
       compact
-      {...(props.username !== undefined ? { username: props.username } : {})}
+      username={props.username}
     />
   );
 }

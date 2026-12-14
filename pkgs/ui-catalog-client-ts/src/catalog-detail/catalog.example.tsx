@@ -1,7 +1,5 @@
-import { CatalogDetail } from '@pkgs/ui-catalog-client-ts/catalog-detail';
-import { CatalogList } from '@pkgs/ui-catalog-client-ts/catalog-list';
+import { Catalog, type CatalogItem } from '@pkgs/ui-catalog-client-ts/catalog';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
-import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
@@ -22,7 +20,7 @@ export default function CatalogExample(): JSX.Element {
       </label>
       <div class="card">
         <div class="box h-80">
-          <CatalogList items={DEMO_ITEMS} onSelect={setSelectedId} />
+          <Catalog purpose="find" items={DEMO_ITEMS} onSelect={setSelectedId} />
         </div>
       </div>
 
@@ -33,13 +31,14 @@ export default function CatalogExample(): JSX.Element {
       </label>
       <div class="card">
         <div class="box h-60">
-          <CatalogDetail
+          <Catalog
+            purpose="read"
             items={DEMO_ITEMS}
             currentId={currentId()}
             onNavigate={setSelectedId}
           >
             <p class="text">{`Selected: ${currentId()}. Use the arrows to move.`}</p>
-          </CatalogDetail>
+          </Catalog>
         </div>
       </div>
     </ExampleRoot>

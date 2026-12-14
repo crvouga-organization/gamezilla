@@ -141,6 +141,10 @@ function createUploadQueue(
       state.runtime.bumpGenerations();
       state.refreshTopics?.();
     },
+    requiresOnline: async (name) => {
+      const registry = await resolveMutationRegistry(options.mutationRegistry);
+      return registry[name]?.requiresOnline === true;
+    },
     retainsLocalRows: async (name) => {
       const registry = await resolveMutationRegistry(options.mutationRegistry);
       return retainsLocalRowsOnRejection(registry[name]);

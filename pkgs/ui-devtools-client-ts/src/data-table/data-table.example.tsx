@@ -1,4 +1,3 @@
-import { DataTable } from '@pkgs/ui-devtools-client-ts/data-table';
 import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
 import type {
   DataTableColumn,
@@ -9,6 +8,7 @@ import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { Trash2Icon } from '@pkgs/ui-root-client-ts/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
+import { DataTable } from './index';
 
 type DemoRow = {
   readonly id: string;

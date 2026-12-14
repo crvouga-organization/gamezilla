@@ -1,12 +1,12 @@
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
+import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal } from 'solid-js';
 
 export type GlobalMenuIdentity = {
   readonly usernameLabel: string | null;
   readonly email: string | null;
-  readonly avatar: ((size: AvatarSizeName) => JSX.Element) | null;
+  readonly avatar: ((purpose: PortraitPurpose) => JSX.Element) | null;
 };
 
 export const BOOT_GLOBAL_MENU_IDENTITY: GlobalMenuIdentity = {

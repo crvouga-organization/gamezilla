@@ -16,12 +16,12 @@
   "dependencies": {
     "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/moderation-client-ts": "workspace:*",
-    "@libs/permissions-client-ts": "workspace:*",
     "@libs/puzzle-draft-client-ts": "workspace:*",
     "@libs/puzzle-publication-client-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-records-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

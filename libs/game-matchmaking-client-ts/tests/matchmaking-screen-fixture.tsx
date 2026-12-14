@@ -11,9 +11,11 @@ import type { MultiplayerStage } from '@libs/game-matchmaking-client-ts/use-mult
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
+import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -80,7 +82,7 @@ function base(): Omit<MatchmakingScreenViewProps, 'stage'> {
     search: {
       players: 2,
       gameName: 'Chess',
-      motif: 'checkered',
+      gameId: games.chess,
       timeControl: '5+0',
       seconds: 3,
     },
@@ -93,7 +95,7 @@ function base(): Omit<MatchmakingScreenViewProps, 'stage'> {
     onConfirm: accepted(),
     onCloseConfirm: mock(() => undefined),
     result: {
-      tone: 'won',
+      verdict: 'won',
       title: 'You won the multiplayer game.',
       caption: 'By resignation.',
     },
@@ -108,7 +110,29 @@ function Screen(props: {
 }): JSX.Element {
   return (
     <MatchmakingScreenView
-      {...props.screen}
+      title={props.screen.title}
+      goal={props.screen.goal}
+      onLeave={props.screen.onLeave}
+      denial={props.screen.denial}
+      commandDenial={props.screen.commandDenial}
+      error={props.screen.error}
+      online={props.screen.online}
+      onFind={props.screen.onFind}
+      returnTo={props.screen.returnTo}
+      onReturn={props.screen.onReturn}
+      gamesLeft={props.screen.gamesLeft}
+      search={props.screen.search}
+      onStop={props.screen.onStop}
+      you={props.screen.you}
+      ratings={props.screen.ratings}
+      game={props.screen.game}
+      commands={props.screen.commands}
+      result={props.screen.result}
+      confirming={props.screen.confirming}
+      leaving={props.screen.leaving}
+      manyPlayers={props.screen.manyPlayers}
+      onConfirm={props.screen.onConfirm}
+      onCloseConfirm={props.screen.onCloseConfirm}
       stage={props.stage}
       find={{
         ...props.screen.find,
@@ -116,16 +140,18 @@ function Screen(props: {
       }}
       onChooseTimeControl={props.setChosen}
       board={(slots) => (
-        <GameBoardStage
-          information={slots.information}
+        <Playfield
+          source="match"
+          participants={2}
+          players={null}
           feedback={slots.feedback}
         >
           {slots.setup}
-          <p data-testid="slot-board">board</p>
-        </GameBoardStage>
+          <Observation testId="slot-board">board</Observation>
+        </Playfield>
       )}
-      status={<p data-testid="slot-status">status</p>}
-      setup={{ board: <p data-testid="slot-setup">setup</p> }}
+      status={<Observation testId="slot-status">status</Observation>}
+      setup={{ board: <Observation testId="slot-setup">setup</Observation> }}
     />
   );
 }
@@ -141,16 +167,14 @@ export function mountScreen(options: {
   const [chosen, setChosen] = createSignal<string | null>(null);
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: options.width ?? 390, height: 900 }}>
-        <SurfaceStackProvider>
-          <Screen
-            screen={props()}
-            stage={stage()}
-            chosen={chosen()}
-            setChosen={setChosen}
-          />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: options.width ?? 390, height: 900 }}>
+        <Screen
+          screen={props()}
+          stage={stage()}
+          chosen={chosen()}
+          setChosen={setChosen}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
   flush();

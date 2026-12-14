@@ -90,22 +90,39 @@ function useSelectedGameSessions(
   });
 }
 
+export function followsSessionResult(
+  game: GameSession,
+  person: string
+): boolean {
+  return (
+    game.status === 'completed' &&
+    game.creator !== person &&
+    gameSessionPersonSide(game, person) === null
+  );
+}
+
 function useShownGameSessions(
-  visible: Accessor<GameSessions>
+  visible: Accessor<GameSessions>,
+  myId: Accessor<string>
 ): Accessor<GameSessions> {
   const current = useShownInMode(
     () => visible().current,
     (game) => game.id,
-    gameSessionTerminal
+    gameSessionTerminal,
+    (game) => followsSessionResult(game, myId())
   );
   return createMemo(() => ({ ...visible(), current: current() }));
 }
 
-function useGameSessionSelection(gameId: Accessor<string>, mode: PlayMode) {
+function useGameSessionSelection(
+  gameId: Accessor<string>,
+  mode: PlayMode,
+  myId: Accessor<string>
+) {
   const roomGames = useSpaceRoomSelector(GameSessionsAttr.from);
   const visible = useVisibleGameSessions(roomGames);
   const games = useSelectedGameSessions(
-    useShownGameSessions(visible),
+    useShownGameSessions(visible, myId),
     gameId,
     mode
   );
@@ -318,7 +335,8 @@ export function useGameSessionScreen(
   const scope = useGameSessionScope();
   const { roomGames, visible, games, current } = useGameSessionSelection(
     gameId,
-    mode
+    mode,
+    myId
   );
   const { members, away, sharedAvailable, connected } =
     useGameSessionPresence(current);
@@ -336,6 +354,7 @@ export function useGameSessionScreen(
   return {
     myId,
     games,
+    visible,
     current,
     ...useGameSessionOverview({ gameId, current, games, myId, away }),
     members,

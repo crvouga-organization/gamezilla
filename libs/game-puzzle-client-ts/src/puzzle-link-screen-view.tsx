@@ -1,12 +1,13 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
@@ -32,20 +33,24 @@ export function PuzzleLinkScreenView(
   props: PuzzleLinkScreenViewProps
 ): JSX.Element {
   return (
-    <ContentScreen
-      screenId="puzzle-link"
-      breadcrumbs={[{ name: <Trans>Puzzle</Trans> }]}
+    <Page
+      purpose="document"
+      route="puzzle-link"
+      trail={[{ name: <Trans>Puzzle</Trans> }]}
       dataSet={{ testid: Handles.chessPuzzleLinkScreen }}
     >
       <Switch
-        fallback={<LoadingState caption={<Trans>Opening puzzle…</Trans>} />}
+        fallback={
+          <Loading scope="page" caption={<Trans>Opening puzzle…</Trans>} />
+        }
       >
         <Match when={props.status === 'denied' && props.denial} keyed>
-          {(denial) => <DenialSurfaceView denial={denial} />}
+          {(denial) => <Restriction denial={denial} />}
         </Match>
         <Match when={props.status === 'offline'}>
-          <EmptyState
-            icon={WifiOffIcon}
+          <Empty
+            scope="page"
+            subject="offline"
             title={<Trans>Connect to open this puzzle</Trans>}
             body={<Trans>This puzzle hasn’t been saved on this device.</Trans>}
             action={{
@@ -56,8 +61,9 @@ export function PuzzleLinkScreenView(
           />
         </Match>
         <Match when={props.status === 'unavailable'}>
-          <EmptyState
-            icon={PuzzleArt}
+          <Empty
+            scope="page"
+            subject="puzzle"
             title={<Trans>This puzzle is no longer available</Trans>}
             body={
               <Trans>
@@ -72,6 +78,6 @@ export function PuzzleLinkScreenView(
           />
         </Match>
       </Switch>
-    </ContentScreen>
+    </Page>
   );
 }

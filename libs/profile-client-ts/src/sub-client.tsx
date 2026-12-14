@@ -2,7 +2,6 @@ import { defineSubClient } from '@libs/sub-client-ts/client';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ProfileArt } from '@pkgs/ui-root-client-ts/illustration';
 import { prefetchAvatarStyles } from './avatar-style';
 import SessionProvider from './session-provider';
 
@@ -39,7 +38,7 @@ export const PROFILE_CLIENT = defineSubClient({
       href: '/profile',
       order: 3,
       label: profileTabLabel,
-      Icon: ProfileArt,
+      destination: 'profile',
       testID: Handles.tabProfile,
       alsoActiveUnder: ['/more'],
     },

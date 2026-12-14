@@ -41,19 +41,22 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
-    const rem =
-      Number.parseFloat(
-        getComputedStyle(element.ownerDocument.documentElement).fontSize
-      ) || 16;
     const read = (): number | undefined => {
+      const rem =
+        Number.parseFloat(
+          getComputedStyle(element.ownerDocument.documentElement).fontSize
+        ) || 16;
       const held = heldRoom(element);
       setWide(element.getBoundingClientRect().width >= WIDE_REM * rem);
       setRoom(held);
       return held;
     };
-    read();
     const view = element.ownerDocument.defaultView;
-    const cancelSettle = view ? settleBeforePaint(view, read) : undefined;
+    if (!view) {
+      read();
+      return undefined;
+    }
+    const cancelSettle = settleBeforePaint(view, read);
     const stops = [
       element,
       element.closest('[data-game-board]'),
@@ -66,7 +69,7 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
         })
       );
     return () => {
-      cancelSettle?.();
+      cancelSettle();
       for (const stop of stops) stop();
     };
   });

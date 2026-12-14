@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ClockProvider, createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render } from '@solidjs/testing-library';
 import type { Accessor } from 'solid-js';
 
@@ -16,7 +17,7 @@ describe('createTimedValue', () => {
         (nowMs) => (nowMs < LAPSE_MS ? 'paid' : 'free'),
         (value) => (value === 'paid' ? LAPSE_MS : null)
       );
-      return <span>{read()}</span>;
+      return <Observation>{read()}</Observation>;
     }
     render(() => (
       <ClockProvider clock={clock} timers={timers}>

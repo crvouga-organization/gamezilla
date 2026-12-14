@@ -7,9 +7,12 @@ import {
 import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
+import {
+  Destination,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Switch } from 'solid-js';
 import type { ActivityCluster } from './social-activity-timeline';
@@ -86,7 +89,9 @@ function LinkList(props: {
       {(link, index) => (
         <>
           {index() > 0 ? ', ' : ''}
-          <TextLink href={link.href}>{link.label}</TextLink>
+          <Destination purpose="reference" href={link.href}>
+            {link.label}
+          </Destination>
         </>
       )}
     </For>
@@ -224,16 +229,16 @@ export function ActivityClusterBody(props: {
   readonly art: ActivityArt;
 }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" align="center">
+    <Section purpose="heading">
       <ClusterArt cluster={props.cluster} art={props.art} />
-      <StackVertical gap="xs" grow>
-        <P variant="body">
+      <Section purpose="summary">
+        <Narrative purpose="body">
           <ClusterHeadline cluster={props.cluster} />
-        </P>
-        <P variant="caption" tone="secondary">
+        </Narrative>
+        <Narrative purpose="metadata">
           <ClusterCaption cluster={props.cluster} />
-        </P>
-      </StackVertical>
-    </StackHorizontal>
+        </Narrative>
+      </Section>
+    </Section>
   );
 }

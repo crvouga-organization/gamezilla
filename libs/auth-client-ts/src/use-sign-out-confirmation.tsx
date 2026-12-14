@@ -1,7 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { MutationModal } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 
@@ -26,13 +27,13 @@ export function useSignOutConfirmationModal(args: {
   };
 
   const modal = (
-    <MutationModal
+    <Change
+      consequence="destructive"
       visible={args.signOutConfirmOpen()}
       onClose={args.closeSignOutConfirmBase}
       title={<Trans>Sign out?</Trans>}
       message={<Trans>You'll be signed out on this device.</Trans>}
       submitLabel={<Trans>Sign out</Trans>}
-      variant="destructive"
       operation={operation}
       loadingLabel={<Trans>Signing out…</Trans>}
       successTitle={<Trans>Signed out</Trans>}

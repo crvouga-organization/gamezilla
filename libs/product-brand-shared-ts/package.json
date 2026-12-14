@@ -16,7 +16,8 @@
     "test": "bun test tests/"
   },
   "dependencies": {
-    "@libs/product-identity-shared-ts": "workspace:*"
+    "@libs/product-identity-shared-ts": "workspace:*",
+    "@pkgs/ui-evidence-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@libs/product-identity": "workspace:*",

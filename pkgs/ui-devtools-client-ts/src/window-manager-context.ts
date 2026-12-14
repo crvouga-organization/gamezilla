@@ -2,7 +2,7 @@ import type {
   WindowLayout,
   WindowLayoutCommand,
 } from '@pkgs/ui-devtools-shared-ts/window-layout';
-import type { OverflowMenuAction } from '@pkgs/ui-root-client-ts/overflow-menu-button';
+import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { type Accessor, createContext, useContext } from 'solid-js';
 import type { WindowDragController } from './window-manager-drag';
 import type { WindowPanel } from './window-manager-types';
@@ -23,7 +23,7 @@ export type WindowManagerApi = {
   readonly hintId: string;
   readonly registerTab: (panel: string, element: HTMLElement) => void;
   readonly focusPanel: (panel: string) => void;
-  readonly menuActions: Accessor<readonly OverflowMenuAction[]>;
+  readonly menuActions: Accessor<readonly Option[]>;
 };
 
 export const WindowManagerContext = createContext<WindowManagerApi | null>(

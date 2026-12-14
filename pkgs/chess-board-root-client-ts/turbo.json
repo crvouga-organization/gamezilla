@@ -5,6 +5,7 @@
     "src": {
       "inputs": ["$TURBO_EXTENDS$", "!src/tsconfig.json"],
       "dependsOn": [
+        "@pkgs/async-root-client-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/chess-board-core-shared-ts#src",
         "@pkgs/chess-board-root-shared-ts#src",
@@ -18,9 +19,11 @@
         "@pkgs/solid-context-client-ts#src",
         "@pkgs/sounds-client-ts#src",
         "@pkgs/sounds-shared-ts#src",
+        "@pkgs/tailwind-shared-ts#src",
         "@pkgs/turn-game-client-ts#src",
         "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

@@ -17,7 +17,8 @@ import type {
   GamePositionRules,
   TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, flush } from 'solid-js';
 
@@ -214,7 +215,6 @@ const presentation: GamePresentation<JSX.Element> = {
     players: fixedPlayers(2),
     options: [],
     seats: {
-      look: () => ({ color: 1, mark: 'Pawn' }),
       stat: () => null,
       facts: () => [],
       out: () => false,
@@ -228,7 +228,7 @@ const presentation: GamePresentation<JSX.Element> = {
 
 export function renderPendingFrame(children: () => JSX.Element) {
   return renderWithI18n(() => (
-    <ThemeProvider>
+    <TaskContext scope="content">
       <ModerationProvider rules={shippedModerationRules()}>
         <SyncEngineProvider value={engine}>
           <TurnGamesProvider rules={rules} presentations={[presentation]}>
@@ -236,6 +236,6 @@ export function renderPendingFrame(children: () => JSX.Element) {
           </TurnGamesProvider>
         </SyncEngineProvider>
       </ModerationProvider>
-    </ThemeProvider>
+    </TaskContext>
   ));
 }

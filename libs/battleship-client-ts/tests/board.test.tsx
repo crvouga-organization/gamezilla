@@ -248,8 +248,8 @@ test('a watcher sees each board named for the player whose waters it is', () => 
   board({
     setup: null,
     seats: [
-      { side: 'white', look: { mark: 'B' }, name: 'jordan' },
-      { side: 'black', look: { mark: 'R' }, name: 'avery' },
+      { side: 'white', name: 'jordan' },
+      { side: 'black', name: 'avery' },
     ],
   });
   expect(byTestId('board-own-grid').getAttribute('aria-label')).toBe(

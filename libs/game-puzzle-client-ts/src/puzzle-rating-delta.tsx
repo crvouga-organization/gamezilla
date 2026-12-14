@@ -1,9 +1,11 @@
 import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { H3 } from '@pkgs/ui-root-client-ts/heading';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import type { ColorTone } from '@pkgs/ui-root-client-ts/types';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 
 function formatSignedDelta(delta: number): string {
@@ -24,34 +26,30 @@ export type PuzzleRatingDeltaProps = {
   failed: boolean;
 };
 
-function deltaTone(props: PuzzleRatingDeltaProps): ColorTone {
-  if (!props.rated || props.delta === 0) return 'secondary';
-  if (props.delta < 0) return 'destructive';
-  return props.failed ? 'secondary' : 'success';
-}
-
 export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
   return (
-    <StackHorizontal align="baseline" gap="sm" shrink>
-      <StackHorizontal>
-        <P variant="caption" tone="secondary">
+    <Section purpose="rating">
+      <Section purpose="stat">
+        <Narrative purpose="metadata">
           <Trans>Your rating</Trans>
-        </P>
-      </StackHorizontal>
-      <StackHorizontal>
-        <H3 size="label" numeral testId="chess-puzzle-summary-rating">
+        </Narrative>
+      </Section>
+      <Section purpose="stat">
+        <Heading purpose="standing" testId="chess-puzzle-summary-rating">
           {formatPuzzleRating({
             rating: props.displayRating,
             provisional: props.provisional,
           })}
-        </H3>
-      </StackHorizontal>
-      <StackHorizontal shrink={!props.rated}>
-        <P
-          variant="bodyBold"
-          lines={1}
-          numeral
-          tone={deltaTone(props)}
+        </Heading>
+      </Section>
+      <Section purpose="delta" rated={props.rated}>
+        <Narrative
+          purpose="result"
+          movement={{
+            delta: props.delta,
+            counted: props.rated,
+            failed: props.failed,
+          }}
           testId="chess-puzzle-summary-delta"
         >
           {props.rated ? (
@@ -59,8 +57,8 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
           ) : (
             <Trans>Unrated · already played</Trans>
           )}
-        </P>
-      </StackHorizontal>
-    </StackHorizontal>
+        </Narrative>
+      </Section>
+    </Section>
   );
 }

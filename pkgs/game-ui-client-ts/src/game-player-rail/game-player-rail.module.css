@@ -115,7 +115,7 @@
   }
 }
 @container game-column (max-width: 879.98px) {
-  .playerRail:has(.chipTrailing):has(.chipFacts > *) .chipAvatar {
+  .playerRail:has(.chipTrailing) .chipAvatar {
     display: none;
   }
   @media not ((max-height: 560px) and (min-width: 600px)) {
@@ -135,7 +135,14 @@
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
-        overflow-wrap: break-word;
+        block-size: 2lh;
+        overflow-wrap: anywhere;
+        & > * {
+          display: inline;
+        }
+        & * {
+          line-height: inherit;
+        }
       }
       & :is(.chipName, .chipName *) {
         white-space: normal;

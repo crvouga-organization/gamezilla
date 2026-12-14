@@ -4,7 +4,6 @@ import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { NotificationsArt } from '@pkgs/ui-root-client-ts/illustration';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { InboxActionOutcomeReporter } from './inbox-action-outcome-reporter';
@@ -156,7 +155,7 @@ export function NotificationsScreen(
   return (
     <DecisionGate
       decision={decision()}
-      icon={NotificationsArt}
+      subject="notifications"
       denied={(denial) => (
         <NotificationsScreenView
           sections={[]}

@@ -46,25 +46,15 @@ export function watchStartupStallOnWall(
   });
 }
 
-type EvaluateModule = (url: string) => Promise<unknown>;
-
-const entryEvaluator: { evaluate?: EvaluateModule } = {};
-
-export function evaluateOpeningStagesOnWall(
-  document: Document,
-  evaluate: EvaluateModule
-): Promise<void> {
-  entryEvaluator.evaluate = evaluate;
-  return evaluateOpeningStages(document, startupTimers, evaluate);
+export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
+  return evaluateOpeningStages(document, startupTimers);
 }
 
 export function evaluateStagedModulesOnWall(name: string): Promise<void> {
-  const { evaluate } = entryEvaluator;
-  if (evaluate === undefined) return Promise.resolve();
   return evaluateOpeningStages(
     document,
     startupTimers,
-    evaluate,
+    undefined,
     `staged:${name}`
   ).catch(() => undefined);
 }

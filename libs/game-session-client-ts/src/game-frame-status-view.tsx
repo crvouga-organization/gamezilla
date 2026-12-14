@@ -1,14 +1,14 @@
-import { plural, t } from '@lingui/core/macro';
-import { GameFact, GameFacts } from '@pkgs/game-ui-client-ts/game-facts';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { GameWatchingFooter } from '@pkgs/game-ui-client-ts/game-watching';
+import { t } from '@lingui/core/macro';
+import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
+import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { FramePersonName } from './game-frame-people';
@@ -17,6 +17,7 @@ import type {
   FramePeople,
   FramePhase,
   FramePlay,
+  FrameSetup,
   FrameStatus,
 } from './game-frame-view-types';
 
@@ -24,104 +25,28 @@ export function captionLine(status: FrameStatus): string {
   return status.sending ? t`Sending choice…` : status.description;
 }
 
-/**
- * The agreed clock in plain words (`10 min + 5 sec`, `Untimed`), where a
- * game is set up and someone may not know what `10+5` means.
- */
-export function FrameClockWords(props: {
-  readonly minutes: number;
-  readonly increment: number;
-}): JSX.Element {
-  return (
-    <Switch fallback={<Trans>Untimed</Trans>}>
-      <Match when={props.minutes > 0 && props.increment > 0}>
-        <Trans>
-          {props.minutes} min + {props.increment} sec
-        </Trans>
-      </Match>
-      <Match when={props.minutes > 0}>
-        <Trans>{props.minutes} min</Trans>
-      </Match>
-    </Switch>
-  );
-}
-
-function TimeControlFact(props: { readonly status: FrameStatus }): JSX.Element {
-  return (
-    <Show
-      when={props.status.minutes === 0 ? props.status.target : undefined}
-      fallback={
-        <GameFact
-          label={
-            <Show
-              when={props.status.minutes > 0}
-              fallback={<Trans>Untimed</Trans>}
-            >
-              {props.status.minutes}+{props.status.increment}
-            </Show>
-          }
-        />
-      }
-    >
-      {(target) => <GameFact label={target()} testId="game-session-target" />}
-    </Show>
-  );
-}
-
-/**
- * The game's facts for the title row, as one quiet line (`Unrated ·
- * Untimed`, `Unrated · First to 11`): settings, never pills that look pressable, in the same words
- * a search for an opponent uses.
- */
-export function FrameFactsView(props: {
-  readonly status: FrameStatus | null;
-}): JSX.Element {
-  return (
-    <Show when={props.status}>
-      {(status) => (
-        <GameFacts>
-          <GameFact
-            label={<Trans>Unrated</Trans>}
-            testId="game-session-unrated"
-          />
-          <TimeControlFact status={status()} />
-        </GameFacts>
-      )}
-    </Show>
-  );
+export function setupTimeControl(
+  setup: FrameSetup,
+  status: FrameStatus | null
+) {
+  return setup.options?.clock == null
+    ? { minutes: status?.minutes ?? 0, increment: status?.increment ?? 0 }
+    : ('configurable' as const);
 }
 
 function statusTitle(lineup: string, said: string): JSX.Element {
   return (
     <>
-      <VisuallyHidden>{lineup} </VisuallyHidden>
+      <Supplement purpose="description">{lineup} </Supplement>
       {said}
     </>
   );
 }
 
-/**
- * Where the game stands, in one line: the eye reads the state beside the
- * seats; a listener, who cannot see the seats, first hears who holds them.
- * With no game yet only a listener hears it. When the screen already shows
- * the same thing (`spokenOnly`: the seat to move says whose move it is, the
- * Start section says whether the game can start), the line is for a
- * listener only.
- */
+/** The current state, including the lineup for a listener who cannot see the seats. */
 export function FrameStatusView(props: {
   readonly status: FrameStatus | null;
-  readonly spokenOnly?: boolean | undefined;
-  /**
-   * A game played in real time: a neutral line that only says how play
-   * goes on (`Keep the ball in play.`) is plain hint text, not a pill that
-   * reads as a button under the arena.
-   */
-  readonly arena?: boolean | undefined;
-  /**
-   * On the command bar's status band: a neutral line is quiet text, never
-   * a pill that reads as one more button beside the commands.
-   */
-  readonly quiet?: boolean | undefined;
+  readonly context?: 'play' | 'overview' | 'real-time' | 'already-reported';
 }): JSX.Element {
   const lineup = createMemo(() => props.status?.lineup ?? '');
   const said = createMemo(() =>
@@ -131,34 +56,22 @@ export function FrameStatusView(props: {
     <Show
       when={props.status}
       fallback={
-        <VisuallyHidden
-          role="status"
-          aria-live="polite"
-          testId="game-session-status"
-        >
+        <Supplement purpose="announcement" testId="game-session-status">
           <Trans>No Game Session.</Trans>
-        </VisuallyHidden>
+        </Supplement>
       }
     >
       {(status) => (
-        <GameTurnPill
-          live
-          emphasis={status().emphasis}
-          tone={status().tone}
-          dataSet={{ testid: 'game-session-status' }}
+        <TurnUpdate
+          event="session"
+          actor={status().actor}
+          ready={status().ready}
+          pending={status().sending}
+          hasDescription={status().description.trim() !== ''}
+          routine={status().plainTurn}
+          context={props.context ?? 'overview'}
+          testId="game-session-status"
           title={statusTitle(lineup(), said())}
-          spokenOnly={
-            props.spokenOnly === true ||
-            (status().description.trim() === '' && !status().sending)
-          }
-          look={
-            status().tone === 'neutral' &&
-            !status().sending &&
-            (props.quiet === true ||
-              (props.arena === true && status().emphasis !== 'yours'))
-              ? 'plain'
-              : 'pill'
-          }
         />
       )}
     </Show>
@@ -177,23 +90,19 @@ export function FrameConnectionView(props: {
    */
   readonly page?: boolean | undefined;
 }): JSX.Element {
-  const mode = useLayoutMode();
   const standing = untrack(
     () => props.connection === 'needed' || props.connection === 'waiting'
   );
-  const atHead = (): boolean =>
-    props.page === true && standing && mode() !== 'wide';
   return (
-    <ToastStack
-      placement={atHead() ? 'top' : 'above-actions'}
-      reserve={atHead()}
-      persistent
+    <Alerts
+      scope={props.page && standing ? 'initial-blocker' : 'session'}
+      lifetime="condition"
     >
       <FrameConnectionNotice
         connection={props.connection}
         beforeGame={props.beforeGame}
       />
-    </ToastStack>
+    </Alerts>
   );
 }
 
@@ -208,19 +117,19 @@ export function FrameConnectionNotice(props: {
     <Show
       when={props.connection === 'needed' || props.connection === 'waiting'}
     >
-      <Notice
-        tone="warning"
-        icon={WifiOffIcon}
+      <Alert
+        severity="warning"
+        cause="offline"
         dataSet={{ testid: 'game-session-connection-needed' }}
       >
-        <Text variant="inherit" role="status">
+        <Phrase purpose="citation" update="event">
           <FrameConnectionWords
             connection={props.connection}
             beforeGame={props.beforeGame}
             afterGame={props.afterGame}
           />
-        </Text>
-      </Notice>
+        </Phrase>
+      </Alert>
     </Show>
   );
 }
@@ -270,20 +179,19 @@ export function FrameErrorView(props: {
       <Show
         when={props.line !== true}
         fallback={
-          <P
-            variant="caption"
-            tone="destructive"
-            role="alert"
-            lines={2}
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
             testId="game-session-error"
           >
             {props.text}
-          </P>
+          </Narrative>
         }
       >
-        <Notice tone="error" dataSet={{ testid: 'game-session-error' }}>
+        <Alert severity="error" dataSet={{ testid: 'game-session-error' }}>
           {props.title ?? t`That didn't go through`}. {props.text}
-        </Notice>
+        </Alert>
       </Show>
     </Show>
   );
@@ -299,11 +207,11 @@ export function FrameDrawOfferLine(props: {
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   return (
-    <GameTurnPill
-      live
-      emphasis={props.play.canAnswerDraw ? 'yours' : 'neutral'}
-      dataSet={{ testid: 'game-session-draw-offer' }}
-      title={<FrameDrawOfferWords {...props} />}
+    <TurnUpdate
+      event="offer"
+      answerRequired={props.play.canAnswerDraw}
+      testId="game-session-draw-offer"
+      title={<FrameDrawOfferWords play={props.play} people={props.people} />}
     />
   );
 }
@@ -352,15 +260,9 @@ export function FrameStageConditionLine(props: {
   return (
     <Switch>
       <Match when={props.stopped}>
-        <P
-          variant="caption"
-          tone="destructive"
-          align="center"
-          role="status"
-          lines={2}
-        >
+        <Narrative purpose="turn" meaning="failure" update="event">
           <Trans>Game stopped. Reopen it to play on from here.</Trans>
-        </P>
+        </Narrative>
       </Match>
       <Match
         when={props.connection === 'waiting' || props.connection === 'needed'}
@@ -384,12 +286,10 @@ function FrameConnectionHoldLine(props: {
   readonly connection: FrameConnection;
 }): JSX.Element {
   return (
-    <P
-      variant="caption"
-      tone="warning"
-      align="center"
-      role="status"
-      lines={2}
+    <Narrative
+      purpose="turn"
+      meaning="warning"
+      update="event"
       testId="game-session-connection-needed"
     >
       <Switch fallback={<Trans>Moves in this game need a connection.</Trans>}>
@@ -397,7 +297,7 @@ function FrameConnectionHoldLine(props: {
           <Trans>Your move will be played when the connection returns.</Trans>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }
 
@@ -407,13 +307,7 @@ function FrameAwayLine(props: {
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   return (
-    <P
-      variant="caption"
-      align="center"
-      role="status"
-      lines={2}
-      testId="game-session-away"
-    >
+    <Narrative purpose="turn" update="event" testId="game-session-away">
       <FramePersonName
         person={props.away.person}
         plainName={props.away.plainName}
@@ -429,7 +323,7 @@ function FrameAwayLine(props: {
           <Trans>is away. After a minute you may claim the win.</Trans>
         </Match>
       </Switch>
-    </P>
+    </Narrative>
   );
 }
 
@@ -454,18 +348,7 @@ export function FrameWatchingView(props: {
 }): JSX.Element {
   return (
     <Show when={props.phase === 'active' && props.viewerSide === null}>
-      <GameWatchingFooter
-        title={<Trans>You're watching</Trans>}
-        detail={<Trans>Moves appear as they are played.</Trans>}
-        dataSet={{ testid: 'game-session-watching' }}
-      />
+      <Audience subject="match" />
     </Show>
   );
-}
-
-export function frameWatchersLabel(count: number): string {
-  return plural(count, {
-    one: '# person watching',
-    other: '# people watching',
-  });
 }

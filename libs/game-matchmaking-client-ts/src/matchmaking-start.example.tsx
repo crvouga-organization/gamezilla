@@ -1,4 +1,5 @@
-import { GameMotifContext } from '@pkgs/game-ui-client-ts/game-motif';
+import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
@@ -10,19 +11,19 @@ import {
   storyMoves,
 } from './matchmaking-screen-view.example';
 
-export function MatchmakingStartExample(
-  props: MatchmakingScreenViewProps
-): JSX.Element {
+export function MatchmakingStartExample(props: {
+  match: MatchmakingScreenViewProps;
+}): JSX.Element {
   const [paired, setPaired] = createSignal(false);
   const [moves, setMoves] = createSignal<readonly number[]>([]);
   const ownTurn = () => moves().length === 0;
   return (
-    <GameMotifContext value={() => 'discs'}>
+    <GameSubject gameId={games.connectFour}>
       <StoryPlaces
-        {...props}
+        match={props.match}
         stage={paired() ? 'playing' : 'idle'}
         onFind={async (control) => {
-          await props.onFind(control);
+          await props.match.onFind(control);
           setPaired(true);
         }}
         game={
@@ -36,7 +37,6 @@ export function MatchmakingStartExample(
         }
         board={(stage) => (
           <StoryStage
-            information={stage.information}
             preparation={stage.setup}
             feedback={stage.feedback}
             moves={moves()}
@@ -46,10 +46,11 @@ export function MatchmakingStartExample(
         )}
         status={
           <StoryAnnouncement
+            actor={ownTurn() ? 'viewer' : 'opponent'}
             title={ownTurn() ? 'Your turn.' : 'Bob to move.'}
           />
         }
       />
-    </GameMotifContext>
+    </GameSubject>
   );
 }

@@ -1,5 +1,6 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import { GREEN_CREAM } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { setupOfferedWhiteMove } from '@pkgs/chess-board-root-harness-ts/authority-actions';
 import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
@@ -17,7 +18,6 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import {
   clearBoardEvidence,
-  GREEN_CREAM,
   setAvailableWidth,
   setFixedWidth,
 } from '@pkgs/chess-board-root-harness-ts/options-actions';

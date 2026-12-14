@@ -11,14 +11,14 @@ const sample: GameMoveListEntry[] = [
   {
     ply: 1,
     label: '4',
-    swatch: { mark: '●' },
+    participant: { gameId: 'connect-four', side: 'white' },
     accessibleName: '4',
     testId: 's1',
   },
   {
     ply: 2,
     label: '4',
-    swatch: { mark: '◆' },
+    participant: { gameId: 'connect-four', side: 'black' },
     accessibleName: '4',
     testId: 's2',
   },

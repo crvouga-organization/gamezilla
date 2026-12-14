@@ -1,24 +1,28 @@
 import { expect, test } from 'bun:test';
-import { DenialModalView } from '@libs/permissions-client-ts/denial-modal-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/design-system-provider';
-import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/ui-sound-theme';
+import {
+  DesignSystemProvider,
+  UI_SOUND_THEME,
+} from '@pkgs/design-system-client-ts/testing';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
 import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { HouseIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { useMutationButton } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+
+import { Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
 function LimitedSpaceAction(): JSX.Element {
   const [visible, setVisible] = createSignal(false);
-  const start = useMutationButton({
+  const start = useOperation({
     operation: async (): Promise<'declined'> => {
       await Promise.resolve();
       setVisible(true);
@@ -28,11 +32,11 @@ function LimitedSpaceAction(): JSX.Element {
   });
   return (
     <>
-      <Button {...start.buttonProps} />
-      <DenialModalView
+      <Action operation={start} />
+      <Refusal
         denial={{
           title: 'Hosting limit reached',
-          icon: HouseIcon,
+          subject: 'home',
           dataSet: {},
         }}
         visible={visible()}
@@ -54,9 +58,9 @@ test('a refused New space action plays only the hosting limit alert', async () =
         audio={audio}
         fixedLayout={{ width: 1024, height: 768 }}
       >
-        <SurfaceStackProvider>
+        <TaskSession>
           <LimitedSpaceAction />
-        </SurfaceStackProvider>
+        </TaskSession>
       </DesignSystemProvider>
     </ClockProvider>
   ));

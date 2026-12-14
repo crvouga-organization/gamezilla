@@ -1,18 +1,16 @@
+import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
 import {
-  GameResultDialog,
-  type GameResultDialogState,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameResultCard } from '@pkgs/game-ui-client-ts/game-stage-overlay';
+  Achievement,
+  type LessonResult,
+} from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { createFocusTarget } from '@pkgs/ui-root-client-ts/focus';
-import { ArrowRightIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
-import { createEffect, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { LessonStep } from './lesson';
 
 export function PracticeNext(props: {
@@ -20,20 +18,12 @@ export function PracticeNext(props: {
   readonly onNext: () => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const next = createFocusTarget();
-  createEffect(
-    () => next.mounted(),
-    (mounted) => {
-      if (mounted) next.focus({ preventScroll: true });
-    }
-  );
   return (
-    <Button
-      title={props.last ? t`View syllabus` : t`Next lesson`}
-      icon={ArrowRightIcon}
-      fullWidth
-      focusTarget={next.target}
-      onClick={props.onNext}
+    <Action
+      scope="step"
+      label={props.last ? t`View syllabus` : t`Next lesson`}
+      task="continue-lesson"
+      run={props.onNext}
       dataSet={{ testid: 'practice-next' }}
     />
   );
@@ -47,29 +37,25 @@ export function PracticeSecondaryActions(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackHorizontal align="center" gap="sm">
+    <Section purpose="heading">
       <Show when={!props.complete || !props.last}>
-        <Button
-          title={t`Syllabus`}
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          flex={1}
+        <Action
+          scope="choice"
+          purpose="alternative"
+          label={t`Syllabus`}
           dataSet={{ testid: 'practice-syllabus' }}
-          onClick={props.onLeave}
+          run={props.onLeave}
         />
       </Show>
-      <Button
-        title={t`Restart lesson`}
-        intent="neutral"
-        variant="outline"
-        size="sm"
-        flex={1}
-        icon={RotateCcwIcon}
+      <Action
+        scope="choice"
+        purpose="alternative"
+        label={t`Restart lesson`}
+        task="restart"
         dataSet={{ testid: 'practice-retry' }}
-        onClick={props.onRetry}
+        run={props.onRetry}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -80,16 +66,16 @@ function LessonCompleteAlerts(props: {
   const { t } = useLingui();
   return (
     <Show when={props.visible}>
-      <StackVertical gap="sm">
-        <Notice tone="warning">
+      <Section purpose="actions">
+        <Alert severity="warning">
           <Trans>Progress could not be saved.</Trans>
-        </Notice>
-        <Button
-          title={t`Retry saving progress`}
-          onClick={props.onRetrySave}
+        </Alert>
+        <Action
+          label={t`Retry saving progress`}
+          run={props.onRetrySave}
           dataSet={{ testid: 'practice-retry-save' }}
         />
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -106,9 +92,9 @@ function LessonCompleteActions(props: {
       <Show
         when={!props.watching}
         fallback={
-          <P variant="caption" tone="secondary">
+          <Narrative purpose="metadata">
             <Trans>Waiting for the host to choose the next lesson.</Trans>
-          </P>
+          </Narrative>
         }
       >
         <PracticeSecondaryActions
@@ -123,7 +109,7 @@ function LessonCompleteActions(props: {
 }
 
 type LessonCompleteProps = {
-  readonly state: GameResultDialogState;
+  readonly state: LessonResult;
   readonly title: string;
   readonly step: LessonStep;
   readonly index: number;
@@ -142,26 +128,18 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
   const last = () => props.index + 1 === props.total;
   const heading = () =>
     props.courseComplete ? t`Course complete!` : t`Lesson complete!`;
-  const eyebrow = () =>
+  const progress = () =>
     t`${props.title} · Lesson ${props.index + 1} of ${props.total}`;
   return (
-    <GameResultDialog
+    <Achievement
+      activity="lesson"
       state={props.state}
-      label={props.courseComplete ? t`Course complete` : t`Lesson complete`}
-      outcome={
-        <GameResultCard
-          tone="won"
-          eyebrow={eyebrow()}
-          title={heading()}
-          live
-          dataSet={{ testid: 'practice-complete-dialog' }}
-        >
-          <SpeakingAvatar
-            message={props.step.success()}
-            mood="pleased"
-            hushed
-          />
-        </GameResultCard>
+      courseComplete={props.courseComplete}
+      title={heading()}
+      progress={progress()}
+      testId="practice-complete-dialog"
+      feedback={
+        <Guidance purpose="completion" message={props.step.success()} />
       }
       alerts={
         <LessonCompleteAlerts
@@ -169,12 +147,12 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
           onRetrySave={props.onRetrySave}
         />
       }
-      primaryAction={
+      next={
         <Show when={props.state.open() && !props.watching}>
           <PracticeNext last={last()} onNext={props.onNext} />
         </Show>
       }
-      actions={
+      alternatives={
         <LessonCompleteActions
           open={props.state.open()}
           watching={props.watching}

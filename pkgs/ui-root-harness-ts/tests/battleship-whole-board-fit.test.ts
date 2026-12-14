@@ -49,7 +49,7 @@ function fixedStage() {
 }
 
 // regression: battleship-desktop-fire-below-fold
-test('a whole board takes the height its fixed stage holds, so Fire stays in the room', () => {
+test('a whole board takes the height its fixed stage holds, so Fire stays in the room', async () => {
   const { cell, whole, drawn } = fixedStage();
   const owned = createRoot((dispose) => ({
     dispose,
@@ -57,6 +57,7 @@ test('a whole board takes the height its fixed stage holds, so Fire stays in the
   }));
   try {
     flush();
+    await Promise.resolve();
     const fit = owned.fit();
     expect(fit).toBe(425);
     whole.style.setProperty('--whole-board-fit', `${fit}px`);
@@ -70,7 +71,7 @@ test('a whole board takes the height its fixed stage holds, so Fire stays in the
   }
 });
 
-test('a whole board outside a fixed stage keeps its window-based size', () => {
+test('a whole board outside a fixed stage keeps its window-based size', async () => {
   const { cell, whole } = fixedStage();
   cell.style.setProperty('--game-stage-room', '0');
   const owned = createRoot((dispose) => ({
@@ -79,6 +80,7 @@ test('a whole board outside a fixed stage keeps its window-based size', () => {
   }));
   try {
     flush();
+    await Promise.resolve();
     expect(owned.fit()).toBeUndefined();
   } finally {
     owned.dispose();

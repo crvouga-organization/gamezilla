@@ -2,18 +2,13 @@ import type {
   GameClientAction,
   GameQuickActionKind,
 } from '@libs/spaces-shared-ts/game';
-import {
-  GAME_TILE_MOTIFS,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { SpaceLauncherAction } from '@pkgs/space-ui-client-ts/space-launcher';
+import type { GameShortcut } from '@pkgs/space-ui-client-ts/visit';
 
 export type SpaceActionGame = {
   readonly id: string;
   readonly title: string;
   readonly players?: number | undefined;
-  readonly motif: string;
   readonly family?: string | undefined;
   readonly mode?: { readonly game: string } | undefined;
   readonly actions?: readonly GameClientAction[] | undefined;
@@ -93,10 +88,6 @@ export function useSpaceActionCopy(): SpaceActionCopy {
   };
 }
 
-function resolveMotif(motif: string): GameTileMotif | null {
-  return GAME_TILE_MOTIFS.find((each) => each === motif) ?? null;
-}
-
 function actionGameName(game: SpaceActionGame): string {
   const isPrimary = game.family === undefined || game.id === game.family;
   return isPrimary ? (game.mode?.game ?? game.title) : game.title;
@@ -107,9 +98,7 @@ function toLauncherAction(
   action: GameClientAction,
   copy: SpaceActionCopy,
   testId: string
-): SpaceLauncherAction | null {
-  const motif = resolveMotif(game.motif);
-  if (motif === null) return null;
+): GameShortcut | null {
   const words = copy(actionGameName(game), action.kind, game.players ?? 1);
   return {
     key: encodeSpaceActionKey(game.id, action.screen),
@@ -117,7 +106,6 @@ function toLauncherAction(
     screen: action.screen,
     title: words.title,
     caption: words.caption,
-    motif,
     testId,
   };
 }
@@ -210,10 +198,10 @@ export function spaceQuickActions(
   present: number,
   historyKeys: readonly string[],
   copy: SpaceActionCopy
-): readonly SpaceLauncherAction[] {
+): readonly GameShortcut[] {
   const primaries = primaryGames(games);
   const recent = recentCandidates(games, historyKeys, present);
-  const picked = new Map<string, SpaceLauncherAction>();
+  const picked = new Map<string, GameShortcut>();
   const pick = (candidates: readonly Candidate[], limit: number): void => {
     let taken = 0;
     for (const { game, action } of candidates) {

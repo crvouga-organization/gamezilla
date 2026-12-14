@@ -19,13 +19,12 @@ import {
   FriendLiveSpaceStatusView,
 } from '@libs/spaces-client-ts/friend-live-space';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
 import type { ComponentProps, JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendUserScreenView } from './friend-user-screen-view';
-import { FriendUserSuccessExample } from './friend-user-success.example';
+import { FriendUserScenario } from './friend-user-success.example';
 
 const MORGAN_ID = '5a1e0000-0000-4000-8000-000000000003';
 
@@ -101,13 +100,12 @@ function SocialFriendUser(props: {
       );
     },
   };
+  const person = merge(() => props.args, social);
   return (
-    <Show
-      when={props.answersConfirm === true}
-      fallback={<FriendUserScreenView {...props.args} {...social} />}
-    >
-      <FriendUserSuccessExample {...props.args} {...social} />
-    </Show>
+    <FriendUserScenario
+      person={person}
+      answersConfirm={props.answersConfirm === true}
+    />
   );
 }
 
@@ -293,7 +291,7 @@ export const MaskedName: Story = {
 export const Denied: Story = {
   args: {
     denial: {
-      icon: FriendsArt,
+      subject: 'friends',
       title: 'Sign in to add friends',
       body: 'Friends let you find each other and jump into shared spaces.',
       action: { label: 'Sign in', onPress: fn() },

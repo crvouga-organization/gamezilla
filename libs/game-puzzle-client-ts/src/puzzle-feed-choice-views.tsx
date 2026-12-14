@@ -5,16 +5,16 @@ import type {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
-type Choice<Key extends string> = {
+type FeedOption<Key extends string> = {
   readonly key: Key;
-  readonly title: () => JSX.Element;
+  readonly title: () => string;
 };
 
-const HISTORY: readonly Choice<PuzzleFeedHistoryFilter>[] = [
+const HISTORY: readonly FeedOption<PuzzleFeedHistoryFilter>[] = [
   {
     key: 'neverSeen',
     title: () => t`Unseen`,
@@ -33,7 +33,7 @@ const HISTORY: readonly Choice<PuzzleFeedHistoryFilter>[] = [
   },
 ];
 
-const ADVANCE: readonly Choice<PuzzleAutoAdvance>[] = [
+const ADVANCE: readonly FeedOption<PuzzleAutoAdvance>[] = [
   {
     key: 'off',
     title: () => t`Manual`,
@@ -50,16 +50,17 @@ const ADVANCE: readonly Choice<PuzzleAutoAdvance>[] = [
 
 function ChoiceRows<Key extends string>(props: {
   readonly title: JSX.Element;
-  readonly choices: readonly Choice<Key>[];
+  readonly choices: readonly FeedOption<Key>[];
   readonly selected: Key;
   readonly testId: (key: Key) => string;
   readonly onChoose: (key: Key) => void;
 }): JSX.Element {
   return (
-    <ChipGroup
+    <Choice
+      purpose="preference"
       label={props.title}
-      selected={props.selected}
-      onSelect={props.onChoose}
+      value={props.selected}
+      change={props.onChoose}
       options={props.choices.map((choice) => ({
         key: choice.key,
         label: choice.title(),

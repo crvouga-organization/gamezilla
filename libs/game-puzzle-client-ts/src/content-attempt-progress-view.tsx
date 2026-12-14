@@ -1,13 +1,17 @@
 import { ContentDifficultyChip } from '@libs/puzzle-publication-client-ts/content-chips';
-import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
+import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Summary } from '@pkgs/ui-records-client-ts/summary';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type {
@@ -15,18 +19,25 @@ import type {
   PuzzlePackStageScreenViewProps,
 } from './puzzle-pack-stage-screen-view';
 
-function AttemptFigures(props: PuzzlePackStageScreenViewProps): JSX.Element {
+function AttemptFigures(props: {
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'figuresPlacement' | 'figures'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
       when={
-        props.figuresPlacement !== 'board' && (props.figures?.length ?? 0) > 0
+        props.attempt.figuresPlacement !== 'board' &&
+        (props.attempt.figures?.length ?? 0) > 0
       }
     >
-      <MetricStrip
-        aria-label={t`This attempt`}
-        dataSet={{ testid: 'puzzle-attempt-figures' }}
-        metrics={(props.figures ?? []).map((figure) => ({
+      <Summary
+        state="ready"
+        label={t`This attempt`}
+        testId="puzzle-attempt-figures"
+        figures={(props.attempt.figures ?? []).map((figure) => ({
           label: figure.label,
           value: figure.value,
         }))}
@@ -46,17 +57,16 @@ function completionSaved(props: PuzzlePackStageScreenViewProps): boolean {
 
 /** Where the last change stands: saved, or still being saved. */
 export function ContentAttemptSaveStatus(
-  props: PuzzlePackStageScreenViewProps & {
+  props: Pick<PuzzlePackStageScreenViewProps, 'saving' | 'changeError'> & {
     readonly announceOnly?: boolean | undefined;
   }
 ): JSX.Element {
   const { t } = useLingui();
   const settled = () => props.announceOnly === true;
   const line = (
-    <P
-      role="status"
-      variant="caption"
-      tone="secondary"
+    <Narrative
+      purpose="metadata"
+      update="event"
       dataSet={{ testid: 'content-position-save-status' }}
     >
       {props.saving
@@ -64,123 +74,140 @@ export function ContentAttemptSaveStatus(
         : props.changeError
           ? t`Your previous position is still saved on this device.`
           : t`Progress saved on this device.`}
-    </P>
+    </Narrative>
   );
   return (
     <Show when={settled()} fallback={line}>
-      <VisuallyHidden>{line}</VisuallyHidden>
+      <Supplement purpose="description">{line}</Supplement>
     </Show>
   );
 }
 
 function PackPlace(props: { pack: ContentAttemptPack }): JSX.Element {
   return (
-    <Text variant="inherit" testId="puzzle-attempt-pack-place">
+    <Phrase purpose="citation" testId="puzzle-attempt-pack-place">
       <Trans>
         Puzzle {props.pack.position} of {props.pack.total} in {props.pack.title}
       </Trans>
-    </Text>
+    </Phrase>
   );
 }
 
 function PackTrack(props: { pack: ContentAttemptPack }): JSX.Element {
   const { t } = useLingui();
   return (
-    <ProgressBar
-      size="sm"
-      progress={props.pack.position / Math.max(1, props.pack.total)}
-      accessibleLabel={t`Puzzle ${props.pack.position} of ${props.pack.total}`}
+    <Progress
+      scope="item"
+      name={t`Puzzle ${props.pack.position} of ${props.pack.total}`}
+      fraction={props.pack.position / Math.max(1, props.pack.total)}
       dataSet={{ testid: 'puzzle-attempt-pack-track' }}
     />
   );
 }
 
-function AttemptCompletion(props: PuzzlePackStageScreenViewProps): JSX.Element {
+function AttemptCompletion(props: {
+  readonly attempt: PuzzlePackStageScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.complete}>
-      <Notice dataSet={{ testid: 'content-attempt-complete' }}>
-        <P variant="bodyBold">
-          {props.playtest
+    <Show when={props.attempt.complete}>
+      <Alert
+        severity="neutral"
+        dataSet={{ testid: 'content-attempt-complete' }}
+      >
+        <Narrative purpose="instruction">
+          {props.attempt.playtest
             ? t`Playtest solved`
-            : completionSaved(props)
+            : completionSaved(props.attempt)
               ? t`Completion saved`
               : t`Puzzle solved`}
-        </P>
-        <Show when={props.playtest || completionSaved(props)}>
-          <P variant="caption">
-            {props.playtest
+        </Narrative>
+        <Show when={props.attempt.playtest || completionSaved(props.attempt)}>
+          <Narrative purpose="annotation">
+            {props.attempt.playtest
               ? t`Return to the builder to validate and publish this puzzle.`
               : t`You can keep playing or choose another puzzle.`}
-          </P>
+          </Narrative>
         </Show>
-      </Notice>
+      </Alert>
     </Show>
   );
 }
 
-function SolvedBeforeNote(props: PuzzlePackStageScreenViewProps): JSX.Element {
+function SolvedBeforeNote(props: {
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'complete' | 'playtest' | 'solvedBefore'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <>
       <Show
-        when={!props.complete && !props.playtest && props.solvedBefore === true}
+        when={
+          !props.attempt.complete &&
+          !props.attempt.playtest &&
+          props.attempt.solvedBefore === true
+        }
       >
-        <P
-          variant="caption"
-          tone="secondary"
-          testId="content-attempt-solved-before"
-        >
+        <Narrative purpose="metadata" testId="content-attempt-solved-before">
           {t`Solved before. Your completion stays saved.`}
-        </P>
+        </Narrative>
       </Show>
     </>
   );
 }
 
-function AttemptPanel(props: PuzzlePackStageScreenViewProps): JSX.Element {
+function AttemptPanel(props: {
+  readonly attempt: PuzzlePackStageScreenViewProps;
+}): JSX.Element {
   return (
-    <GameSection
-      title={
-        <Show when={props.pack} fallback={<Trans>This puzzle</Trans>}>
+    <GameInformation
+      topic="progress"
+      subject={
+        <Show when={props.attempt.pack} fallback={<Trans>This puzzle</Trans>}>
           {(pack) => <PackPlace pack={pack()} />}
         </Show>
       }
-      dataSet={{ testid: 'puzzle-attempt-panel' }}
     >
-      <Show when={props.pack}>{(pack) => <PackTrack pack={pack()} />}</Show>
-      <Show when={props.attempt.difficulty}>
+      <Show when={props.attempt.pack}>
+        {(pack) => <PackTrack pack={pack()} />}
+      </Show>
+      <Show when={props.attempt.attempt.difficulty}>
         {(difficulty) => (
-          <StackHorizontal testId="puzzle-attempt-difficulty">
+          <Section purpose="indication" testId="puzzle-attempt-difficulty">
             <ContentDifficultyChip difficulty={difficulty()} />
-          </StackHorizontal>
+          </Section>
         )}
       </Show>
-      <Show when={(props.pack ?? null) !== null || props.playtest}>
-        <StackVertical
-          gap="sm"
+      <Show
+        when={(props.attempt.pack ?? null) !== null || props.attempt.playtest}
+      >
+        <Section
+          purpose="description"
           dataSet={{ testid: 'puzzle-attempt-pack-actions' }}
         >
-          {props.wayOn}
-        </StackVertical>
+          {props.attempt.wayOn}
+        </Section>
       </Show>
-      <AttemptFigures {...props} />
-      <ContentAttemptSaveStatus {...props} />
-      <Show when={props.playtest}>
-        <Notice>
+      <AttemptFigures attempt={props.attempt} />
+      <ContentAttemptSaveStatus
+        saving={props.attempt.saving}
+        changeError={props.attempt.changeError}
+      />
+      <Show when={props.attempt.playtest}>
+        <Alert severity="neutral">
           <Trans>
             Playtest: this uses the real puzzle rules. It does not count toward
             personal or pack completion.
           </Trans>
-        </Notice>
+        </Alert>
       </Show>
-      <AttemptCompletion {...props} />
-      <SolvedBeforeNote {...props} />
-    </GameSection>
+      <AttemptCompletion attempt={props.attempt} />
+      <SolvedBeforeNote attempt={props.attempt} />
+    </GameInformation>
   );
 }
-
-const RETURN_BOARD_SHORTCUTS = ['escape', 'p'] as const;
 
 /**
  * `progress`: where the attempt stands (its place in its pack and the way
@@ -192,21 +219,17 @@ export function ContentAttemptProgressView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-attempt-progress' }}>
-      <AttemptPanel {...props.view} />
+    <Section purpose="chapter" dataSet={{ testid: 'content-attempt-progress' }}>
+      <AttemptPanel attempt={props.view} />
       {props.view.keptPositions}
-      <Button
-        title={t`Done`}
-        intent="neutral"
-        variant="outline"
-        size="lg"
-        fullWidth
-        keyHint="Esc"
-        shortcuts={RETURN_BOARD_SHORTCUTS}
-        aria-keyshortcuts="Escape P"
-        onClick={() => props.view.onOpen({ screen: 'attempt' })}
+      <Action
+        scope="step"
+        purpose="alternative"
+        label={t`Done`}
+        task="return-to-board"
+        run={() => props.view.onOpen({ screen: 'attempt' })}
         dataSet={{ testid: 'content-return-board' }}
       />
-    </StackVertical>
+    </Section>
   );
 }

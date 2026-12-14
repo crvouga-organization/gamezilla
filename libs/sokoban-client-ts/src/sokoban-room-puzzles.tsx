@@ -10,7 +10,7 @@ import {
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import { RelayBoard, type RelayProps } from './sokoban-relay-board';
@@ -62,6 +62,35 @@ function useShifts(props: RelayProps) {
     ] as const;
 }
 
+function puzzleActivities(
+  props: RelayProps,
+  setBlocked: (revision: number) => void
+): Pick<RoomPuzzlePack, 'Board' | 'Editor'> {
+  return {
+    Board: () => (
+      <RelayBoard
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+        tap={props.tap}
+        repeat={props.repeat}
+        onBlocked={setBlocked}
+      />
+    ),
+    Editor: (editor) => (
+      <PuzzleEditor
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+        tap={props.tap}
+        repeat={props.repeat}
+        close={editor.close}
+      />
+    ),
+  };
+}
 export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
   const [blocked, setBlocked] = createSignal(-1);
   const progress = useProgress(props, blocked);
@@ -105,9 +134,8 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
     get canRestart() {
       return props.run.frame.moves > 0;
     },
-    Board: () => <RelayBoard {...props} onBlocked={setBlocked} />,
     ...roomActions(props),
-    Editor: (editor) => <PuzzleEditor {...props} close={editor.close} />,
+    ...puzzleActivities(props, setBlocked),
   };
 }
 export function useRoomPack(identity: () => string): RoomPuzzlePack {

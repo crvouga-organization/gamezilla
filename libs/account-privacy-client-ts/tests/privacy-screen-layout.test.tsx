@@ -4,9 +4,9 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 
 describe('account privacy breadcrumb', () => {
@@ -26,11 +26,13 @@ describe('account privacy breadcrumb', () => {
     render(() => (
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={harness.clock} timers={harness.timers}>
-          <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
-            <StaticAppRouterProvider router={router}>
-              <PrivacyScreenLayout>{null}</PrivacyScreenLayout>
-            </StaticAppRouterProvider>
-          </ThemeProvider>
+          <TaskContext
+            scope="content"
+            viewport={{ width: 1024, height: 768 }}
+            destination={router}
+          >
+            <PrivacyScreenLayout>{null}</PrivacyScreenLayout>
+          </TaskContext>
         </ClockProvider>
       </I18nProvider>
     ));

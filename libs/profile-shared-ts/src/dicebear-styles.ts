@@ -107,6 +107,14 @@ export function loadAvatarStyle(key: string): Promise<AvatarStyle> {
   return started;
 }
 
+const PREFETCH_BATCH = 4;
+
 export async function loadAllAvatarStyles(): Promise<void> {
-  await Promise.allSettled(STYLE_KEYS.map((key) => loadAvatarStyle(key)));
+  const batches = Math.ceil(STYLE_KEYS.length / PREFETCH_BATCH);
+  for (let batch = 0; batch < batches; batch++) {
+    const i = batch * PREFETCH_BATCH;
+    await Promise.allSettled(
+      STYLE_KEYS.slice(i, i + PREFETCH_BATCH).map((key) => loadAvatarStyle(key))
+    );
+  }
 }

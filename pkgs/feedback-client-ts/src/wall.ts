@@ -1,6 +1,7 @@
 // @io-wall-ok timers network
 
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+import { createReportHost } from '@pkgs/ui-recovery-client-ts/opening';
 import type { BrowserBugReportsOptions, EarlyErrorRecord } from './wall-boot';
 
 const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';
@@ -122,11 +123,7 @@ function attachEarlyListeners(args: {
 export function bootBrowserBugReports(
   options: BrowserBugReportsOptions
 ): () => void {
-  const host = document.createElement('aside');
-  host.setAttribute('data-component', 'BugReportHost');
-  host.setAttribute('data-feedback-root', '');
-  document.body.append(host);
-
+  const host = createReportHost(document);
   const http: HttpClient = options.http ?? {
     fetch: (input, init) => fetch(input, init),
   };

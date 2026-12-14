@@ -1,7 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { WriteRefusal } from '@pkgs/sync-engine-client-ts/write-outcome-reads';
-import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
 
 export function useRefusalReason(): (issue: string | null) => string {
@@ -35,8 +36,8 @@ export function ContentRefusalNotice(props: {
 }): JSX.Element {
   const reason = useRefusalReason();
   return (
-    <Notice
-      tone="warning"
+    <Alert
+      severity="warning"
       onDismiss={() => props.onDismiss()}
       dataSet={{
         testid: Handles.refusedChange,
@@ -45,6 +46,6 @@ export function ContentRefusalNotice(props: {
       }}
     >
       {reason(props.issue)}
-    </Notice>
+    </Alert>
   );
 }

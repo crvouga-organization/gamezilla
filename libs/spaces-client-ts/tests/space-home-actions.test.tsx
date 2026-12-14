@@ -55,20 +55,18 @@ import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-s
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import {
+  NavigationSession,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import {
-  type ComponentProps,
-  createEffect,
-  createSignal,
-  flush,
-} from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
+import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
   settledQuerySubscription,
@@ -81,29 +79,6 @@ afterEach(cleanup);
 const SPACE_ID = '33333333-3333-4333-8333-333333333333';
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const noop = (): void => undefined;
-
-function stubAuthPort(): ComponentProps<typeof AuthClientProvider>['port'] {
-  const resolve = () => Promise.resolve();
-  return {
-    provider: 'test',
-    session: {
-      getSnapshot: () => ({ isHydrated: true, session: null, error: null }),
-      subscribe: () => () => undefined,
-      refresh: resolve,
-    },
-    signIn: resolve,
-    requestEmailLink: resolve,
-    signInWithEmailLink: resolve,
-    signOut: resolve,
-    signOutEverywhere: resolve,
-    listIdentities: () => Promise.resolve([]),
-    prepareLink: resolve,
-    linkProvider: resolve,
-    unlinkProvider: () => Promise.resolve([]),
-    createSeparateAccount: resolve,
-    getFreshToken: () => Promise.resolve(null),
-  };
-}
 
 type Viewpoint = 'host' | 'guest';
 
@@ -146,29 +121,23 @@ function DummyGameScreen(props: {
 }): JSX.Element {
   const nav = useVisitedGameScreen();
   return (
-    <div data-testid={`opened-${props.id}-${nav.screen()}`}>
-      <button
-        type="button"
-        data-testid="dummy-open-puzzles"
-        onClick={() => nav.show('puzzle-library')}
+    <Observation testId={`opened-${props.id}-${nav.screen()}`}>
+      <SampleAction
+        testId="dummy-open-puzzles"
+        run={() => nav.show('puzzle-library')}
       >
         Solve puzzles
-      </button>
-      <button
-        type="button"
-        data-testid="dummy-back-to-games"
-        onClick={props.onBackToGames}
-      >
+      </SampleAction>
+      <SampleAction testId="dummy-back-to-games" run={props.onBackToGames}>
         Back to games
-      </button>
-    </div>
+      </SampleAction>
+    </Observation>
   );
 }
 
 function makeGame(input: {
   readonly id: string;
   readonly title: string;
-  readonly motif: string;
   readonly players?: number;
   readonly bots: boolean;
   readonly family?: string;
@@ -178,7 +147,6 @@ function makeGame(input: {
   return {
     id: input.id,
     title: input.title,
-    motif: input.motif,
     bots: input.bots,
     actions: input.actions,
     ...(input.players === undefined ? {} : { players: input.players }),
@@ -198,7 +166,6 @@ const SAMPLE_GAMES: readonly GameClientDefinition[] = [
     title: 'Board Tactics',
     players: 2,
     bots: true,
-    motif: 'checkered',
     actions: [
       { kind: 'puzzles', screen: 'puzzle', featured: true },
       { kind: 'matchmaking', screen: 'matchmaking', featured: true },
@@ -211,7 +178,6 @@ const SAMPLE_GAMES: readonly GameClientDefinition[] = [
     title: 'Neon Trails Duel',
     players: 2,
     bots: true,
-    motif: 'trails',
     family: 'example-race',
     mode: { game: 'Neon Trails', name: 'Duel' },
     actions: [
@@ -225,7 +191,6 @@ const SAMPLE_GAMES: readonly GameClientDefinition[] = [
     title: 'Path Finder',
     players: 1,
     bots: false,
-    motif: 'paths',
     actions: [
       { kind: 'puzzle-packs', screen: 'puzzle-library', featured: true },
     ],
@@ -361,7 +326,7 @@ function SpaceRouteShell(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <AppRouterProvider documentHistory={false}>
+    <NavigationSession history="memory">
       <SpacesNavProvider>
         <GamesRegistryProvider value={SAMPLE_GAMES}>
           <SpaceSessionUiProvider
@@ -378,7 +343,7 @@ function SpaceRouteShell(props: {
           </SpaceSessionUiProvider>
         </GamesRegistryProvider>
       </SpacesNavProvider>
-    </AppRouterProvider>
+    </NavigationSession>
   );
 }
 
@@ -392,44 +357,42 @@ function SpaceActionsTestTree(props: {
 }): JSX.Element {
   return (
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
-        <SurfaceStackProvider>
-          <IdProvider createId={() => USER_ID} random={() => 0.5}>
-            <LoggerProvider
-              value={createLogger({ name: 'test', now: props.time.clock.now })}
-            >
-              <KvProvider value={props.kv}>
-                <ConfigServiceProvider
-                  value={{ getApiUrl: () => 'https://api.example' }}
-                >
-                  <SecureStorageStoreProvider value={props.store}>
-                    <AuthClientProvider port={stubAuthPort()}>
-                      <OriginAvailabilityProvider
-                        value={createAlwaysAvailableOrigin()}
-                      >
-                        <SyncEngineProvider value={props.engine}>
-                          <SpaceOpenRoomsStoreProvider>
-                            <HeldRoom room={props.room} />
-                            <SpaceRoomProvider spaceId={SPACE_ID}>
-                              <props.Router>
-                                {(route) => (
-                                  <SpaceRouteShell>
-                                    {route.children}
-                                  </SpaceRouteShell>
-                                )}
-                              </props.Router>
-                            </SpaceRoomProvider>
-                          </SpaceOpenRoomsStoreProvider>
-                        </SyncEngineProvider>
-                      </OriginAvailabilityProvider>
-                    </AuthClientProvider>
-                  </SecureStorageStoreProvider>
-                </ConfigServiceProvider>
-              </KvProvider>
-            </LoggerProvider>
-          </IdProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 1280, height: 800 }}>
+        <IdProvider createId={() => USER_ID} random={() => 0.5}>
+          <LoggerProvider
+            value={createLogger({ name: 'test', now: props.time.clock.now })}
+          >
+            <KvProvider value={props.kv}>
+              <ConfigServiceProvider
+                value={{ getApiUrl: () => 'https://api.example' }}
+              >
+                <SecureStorageStoreProvider value={props.store}>
+                  <AuthClientProvider port={stubAuthPort()}>
+                    <OriginAvailabilityProvider
+                      value={createAlwaysAvailableOrigin()}
+                    >
+                      <SyncEngineProvider value={props.engine}>
+                        <SpaceOpenRoomsStoreProvider>
+                          <HeldRoom room={props.room} />
+                          <SpaceRoomProvider spaceId={SPACE_ID}>
+                            <props.Router>
+                              {(route) => (
+                                <SpaceRouteShell>
+                                  {route.children}
+                                </SpaceRouteShell>
+                              )}
+                            </props.Router>
+                          </SpaceRoomProvider>
+                        </SpaceOpenRoomsStoreProvider>
+                      </SyncEngineProvider>
+                    </OriginAvailabilityProvider>
+                  </AuthClientProvider>
+                </SecureStorageStoreProvider>
+              </ConfigServiceProvider>
+            </KvProvider>
+          </LoggerProvider>
+        </IdProvider>
+      </TaskContext>
     </ClockProvider>
   );
 }
@@ -566,23 +529,21 @@ test('a guest does not see host Quick actions', () => {
   const onSelectGame = mock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1280, height: 800 }}>
-        <SurfaceStackProvider>
-          <SpaceScreenChromeValueProvider value={chrome('guest')}>
-            <SpaceScreenFrame>
-              <SpaceHomeScreenView
-                games={SAMPLE_GAMES}
-                can={{
-                  chooseGame: false,
-                  setUpGame: false,
-                  managePeople: false,
-                }}
-                onSelectGame={onSelectGame}
-              />
-            </SpaceScreenFrame>
-          </SpaceScreenChromeValueProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 1280, height: 800 }}>
+        <SpaceScreenChromeValueProvider value={chrome('guest')}>
+          <SpaceScreenFrame>
+            <SpaceHomeScreenView
+              games={SAMPLE_GAMES}
+              can={{
+                chooseGame: false,
+                setUpGame: false,
+                managePeople: false,
+              }}
+              onSelectGame={onSelectGame}
+            />
+          </SpaceScreenFrame>
+        </SpaceScreenChromeValueProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 

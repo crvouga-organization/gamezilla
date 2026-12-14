@@ -14,7 +14,8 @@ import type {
   PuzzleRules,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush } from 'solid-js';
 
@@ -106,11 +107,11 @@ function mount(
   const [locked, setLocked] = createSignal(options.locked ?? false);
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 1440, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 844 }}>
         <ContentGameProvider value={game}>
           <Controls state={state} locked={locked} played={played} />
         </ContentGameProvider>
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return { played, setState, setLocked };

@@ -1,18 +1,14 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { t } from '@lingui/core/macro';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GameClock } from '@pkgs/game-ui-client-ts/game-clock';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
-  GAME_PLAYER_CHIP_AVATAR_SIZE,
-  GamePlayerChip,
-  GamePlayerRail,
-} from '@pkgs/game-ui-client-ts/game-player-rail';
-import {
-  GAME_TABLE_SEAT_AVATAR_SIZE,
-  GameTableSeat,
-} from '@pkgs/game-ui-client-ts/game-table-seat';
+  Player,
+  Players,
+  TableParticipant,
+  TimeLeft,
+} from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
@@ -22,28 +18,26 @@ import {
   PlaySeatTags,
 } from './game-frame-seat-tags';
 import type {
-  FrameClock,
   FramePeople,
   FramePlaySeat,
-  FrameSeat,
   FrameTable,
 } from './game-frame-view-types';
 
 type Choose = (input: GameSessionInput) => Promise<void>;
 
-/** One side's clock. An untimed game has none: its status line says so. */
-export function FrameSeatClock(props: {
-  readonly seat: FrameSeat;
-  readonly clock: FrameClock;
-}): JSX.Element {
+function SeatTime(props: { seat: FramePlaySeat }) {
   return (
-    <GameClock
-      active={props.clock.active}
-      label={props.seat.sideLabel}
-      value={props.clock.value}
-      dataSet={{ testid: `game-session-${props.seat.side}-clock` }}
-      ariaLabel={props.seat.sideLabel}
-    />
+    <Show when={props.seat.clock}>
+      {(clock) => (
+        <TimeLeft
+          scope="session"
+          side={props.seat.side}
+          name={props.seat.sideLabel}
+          remaining={clock().value}
+          running={clock().active}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -53,11 +47,11 @@ function SeatReclaim(props: {
 }): JSX.Element {
   return (
     <Show when={props.seat.reclaim}>
-      <GameActionButton
-        title={<Trans>Take back my side</Trans>}
-        variant="solid"
+      <GameCommand
+        intent="reclaim"
+        label={<Trans>Take back my side</Trans>}
         dataSet={{ testid: 'game-session-reclaim' }}
-        operation={() => props.onChoose({ operation: 'reclaim' })}
+        run={() => props.onChoose({ operation: 'reclaim' })}
       />
     </Show>
   );
@@ -75,17 +69,14 @@ export function FrameSeatChipView(props: {
   readonly near?: boolean | undefined;
 }): JSX.Element {
   return (
-    <GamePlayerChip
-      dataSet={{ testid: `game-session-${props.seat.side}` }}
-      placeTestId={
-        props.own === true || props.near === true
-          ? 'game-session-seat-near'
-          : undefined
-      }
+    <Player
+      scope="session"
+      side={props.seat.side}
+      nearest={props.own === true || props.near === true}
       name={props.seat.plainName}
-      nameContent={
-        <Text
-          variant="inherit"
+      identification={
+        <Phrase
+          purpose="citation"
           testId={`game-session-${props.seat.side}-person`}
         >
           <FrameHolderName
@@ -93,33 +84,29 @@ export function FrameSeatChipView(props: {
             plainName={props.seat.plainName}
             people={props.people}
           />
-        </Text>
+        </Phrase>
       }
-      avatar={
+      portrait={
         <FrameHolderAvatar
           holder={props.seat.holder}
           plainName={props.seat.plainName}
-          size={GAME_PLAYER_CHIP_AVATAR_SIZE}
+          purpose="seat"
           people={props.people}
         />
       }
-      nameTag={
+      relationship={
         <Show when={props.own === true}>
           <OwnSeatMark />
         </Show>
       }
-      swatch={props.seat.swatch}
-      swatchLabel={props.seat.sideLabel}
-      tags={<ChipSeatTags seat={props.seat} own={props.own === true} />}
-      trailing={
-        <Show when={props.seat.clock}>
-          {(clock) => <FrameSeatClock seat={props.seat} clock={clock()} />}
-        </Show>
-      }
-      stat={props.seat.stat}
-      state={props.seat.state}
-      active={props.seat.deciding}
-      onPress={props.seat.onPress}
+      identity={props.seat.participant}
+      sideName={props.seat.sideLabel}
+      facts={<ChipSeatTags seat={props.seat} own={props.own === true} />}
+      time={<SeatTime seat={props.seat} />}
+      score={props.seat.stat}
+      participation={props.seat.state}
+      deciding={props.seat.deciding}
+      inspect={props.seat.onPress}
     />
   );
 }
@@ -143,7 +130,7 @@ export function FramePlayersView(props: TableProps): JSX.Element {
       {(near) => (
         <>
           <Show when={props.table.shape !== 'board'}>
-            <GamePlayerRail aria-label={t`Players`}>
+            <Players scope="session">
               <FrameSeatChipView
                 seat={near()}
                 people={props.people}
@@ -155,7 +142,7 @@ export function FramePlayersView(props: TableProps): JSX.Element {
                   <FrameSeatChipView seat={seat()} people={props.people} />
                 )}
               </For>
-            </GamePlayerRail>
+            </Players>
           </Show>
           <SeatReclaim seat={near()} onChoose={props.onChoose} />
         </>
@@ -184,16 +171,12 @@ export function FrameBoardSeatView(
   return (
     <Show when={seat()}>
       {(shown) => (
-        <GameTableSeat
-          dataSet={{ testid: `game-session-${shown().side}` }}
-          placeTestId={
-            shown().side === props.table.near?.side
-              ? 'game-session-seat-near'
-              : undefined
-          }
-          name={
-            <Text
-              variant="inherit"
+        <TableParticipant
+          side={shown().side}
+          nearest={shown().side === props.table.near?.side}
+          identification={
+            <Phrase
+              purpose="citation"
               testId={`game-session-${shown().side}-person`}
             >
               <FrameHolderName
@@ -201,23 +184,23 @@ export function FrameBoardSeatView(
                 plainName={shown().plainName}
                 people={props.people}
               />
-            </Text>
+            </Phrase>
           }
-          avatar={
+          portrait={
             <FrameHolderAvatar
               holder={shown().holder}
               plainName={shown().plainName}
-              size={GAME_TABLE_SEAT_AVATAR_SIZE}
+              purpose="seat"
               people={props.people}
             />
           }
-          nameTag={
+          relationship={
             <Show when={own()}>
               <OwnSeatMark />
             </Show>
           }
-          tags={<PlaySeatTags seat={{ ...shown(), choosing: false }} />}
-          onPress={shown().onPress}
+          facts={<PlaySeatTags seat={{ ...shown(), choosing: false }} />}
+          inspect={shown().onPress}
         />
       )}
     </Show>

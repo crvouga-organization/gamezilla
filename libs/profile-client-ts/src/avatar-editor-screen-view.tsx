@@ -2,31 +2,31 @@ import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { resolveAvatarSeed } from '@libs/profile-shared-ts/avatar-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { AvatarHero } from '@pkgs/ui-root-client-ts/avatar-hero';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { ConfirmationModal } from '@pkgs/ui-root-client-ts/confirmation-modal';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
+import { Edit } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import {
-  FormScreen,
-  type FormScreenProps,
-} from '@pkgs/ui-root-client-ts/form-screen';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  PortraitPreview,
+  PortraitSeed,
+} from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import {
+  Related,
+  Section,
+  Task,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { avatarEditorFields, avatarStyleKey } from './avatar-editor-fields';
 import {
-  BackgroundColorPicker,
-  StyleCombobox,
-  TraitCombobox,
+  BackgroundChoice,
+  PortraitFeature,
+  PortraitStyle,
 } from './avatar-editor-pickers';
-import { AvatarEditorSeedField } from './avatar-editor-seed-field';
 import { avatarStyle, avatarStyleSettled } from './avatar-style';
 import { selectedVariantForField } from './option-helpers';
 import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';
-
-const HERO_SIZE = '2xl';
 
 export type AvatarEditorStatus = 'loading' | 'ready';
 
@@ -54,56 +54,60 @@ export type AvatarEditorScreenViewProps = {
 };
 
 function EditorLoading(props: {
-  breadcrumbs: FormScreenProps['breadcrumbs'];
+  breadcrumbs: readonly Ancestor[];
 }): JSX.Element {
   return (
-    <ContentScreen
-      screenId="avatar-editor"
-      breadcrumbs={props.breadcrumbs}
-      width="menu"
-    >
-      <Grid columns={{ base: 1, lg: 2 }} align="start" gap="lg">
-        <Card>
-          <AvatarHero size={HERO_SIZE}>
-            <Spinner size="lg" />
-          </AvatarHero>
-        </Card>
-      </Grid>
-    </ContentScreen>
+    <Page purpose="editor" route="avatar-editor" trail={props.breadcrumbs}>
+      <Related relationship="settings">
+        <Task>
+          <PortraitPreview>
+            <Loading scope="preview" />
+          </PortraitPreview>
+        </Task>
+      </Related>
+    </Page>
   );
 }
 
-function StyleAndTraits(props: AvatarEditorScreenViewProps): JSX.Element {
-  const styleKey = createMemo(() => avatarStyleKey(props.draft));
+function StyleAndTraits(props: {
+  readonly editor: Pick<
+    AvatarEditorScreenViewProps,
+    'draft' | 'seedFallback' | 'onDraftChange'
+  >;
+}): JSX.Element {
+  const styleKey = createMemo(() => avatarStyleKey(props.editor.draft));
   const fields = createMemo(() => avatarEditorFields(avatarStyle(styleKey())));
-  const seed = () => props.draft.seed.trim() || props.seedFallback;
+  const seed = () =>
+    props.editor.draft.seed.trim() || props.editor.seedFallback;
   const setOptions = (options: Record<string, unknown>) =>
-    props.onDraftChange({ ...props.draft, options });
+    props.editor.onDraftChange({ ...props.editor.draft, options });
   return (
     <>
-      <StyleCombobox
+      <PortraitStyle
         styleKey={styleKey()}
         seed={seed()}
-        seedFallback={props.seedFallback}
         onChange={(key) =>
-          props.onDraftChange({ ...props.draft, style: key, options: {} })
+          props.editor.onDraftChange({
+            ...props.editor.draft,
+            style: key,
+            options: {},
+          })
         }
       />
       <For each={fields().featureEnums}>
         {(field, index) => (
-          <TraitCombobox
+          <PortraitFeature
             field={field}
             styleKey={styleKey()}
             seed={seed()}
-            options={props.draft.options}
+            options={props.editor.draft.options}
             selectedVariant={selectedVariantForField(
               field,
-              props.draft.options[field.key]
+              props.editor.draft.options[field.key]
             )}
-            seedFallback={props.seedFallback}
             triggerTestId={index() === 0 ? Handles.profileAvatarTrait : null}
             onSelect={(variant) => {
-              const next = { ...props.draft.options };
+              const next = { ...props.editor.draft.options };
               if (variant === null) delete next[field.key];
               else next[field.key] = [variant];
               setOptions(next);
@@ -113,9 +117,9 @@ function StyleAndTraits(props: AvatarEditorScreenViewProps): JSX.Element {
       </For>
       <For each={fields().colorFields}>
         {(field) => (
-          <BackgroundColorPicker
+          <BackgroundChoice
             field={field}
-            options={props.draft.options}
+            options={props.editor.draft.options}
             onOptionsChange={setOptions}
           />
         )}
@@ -124,40 +128,45 @@ function StyleAndTraits(props: AvatarEditorScreenViewProps): JSX.Element {
   );
 }
 
-function EditorContent(props: AvatarEditorScreenViewProps): JSX.Element {
+function EditorContent(props: {
+  readonly editor: AvatarEditorScreenViewProps;
+}): JSX.Element {
   const heroConfig = createMemo<AvatarConfig>(() => ({
-    style: avatarStyleKey(props.draft),
-    seed: resolveAvatarSeed(props.draft, props.seedFallback),
-    options: props.draft.options,
+    style: avatarStyleKey(props.editor.draft),
+    seed: resolveAvatarSeed(props.editor.draft, props.editor.seedFallback),
+    options: props.editor.draft.options,
   }));
   return (
-    <Grid columns={{ base: 1, lg: 2 }} align="start" gap="lg">
-      <Card>
-        <AvatarHero size={HERO_SIZE}>
+    <Related relationship="settings">
+      <Task>
+        <PortraitPreview>
           <ProfileDiceBearAvatar
             config={heroConfig()}
-            fallbackSeed={props.seedFallback}
-            size={HERO_SIZE}
+            fallbackSeed={props.editor.seedFallback}
+            purpose="editor"
           />
-        </AvatarHero>
-        {props.notice}
-        <AvatarEditorSeedField
-          seed={props.draft.seed}
-          onSeedChange={(seed) => props.onDraftChange({ ...props.draft, seed })}
-          onRandomize={() => props.onRandomizeSeed()}
-          onCopy={() => props.onCopySeed()}
+        </PortraitPreview>
+        {props.editor.notice}
+        <PortraitSeed
+          testId={Handles.profileAvatarSeed}
+          seed={props.editor.draft.seed}
+          onSeedChange={(seed) =>
+            props.editor.onDraftChange({ ...props.editor.draft, seed })
+          }
+          onRandomize={() => props.editor.onRandomizeSeed()}
+          onCopy={() => props.editor.onCopySeed()}
         />
-      </Card>
-      <StackVertical gap="md">
-        <StyleAndTraits {...props} />
-      </StackVertical>
-    </Grid>
+      </Task>
+      <Section purpose="form">
+        <StyleAndTraits editor={props.editor} />
+      </Section>
+    </Related>
   );
 }
 
 function avatarEditorBreadcrumbs(
   props: Pick<AvatarEditorScreenViewProps, 'onBack'>
-): FormScreenProps['breadcrumbs'] {
+): readonly Ancestor[] {
   return [
     {
       name: <Trans>Profile</Trans>,
@@ -186,12 +195,12 @@ export function AvatarEditorScreenView(
   );
   return (
     <>
-      <ConfirmationModal
+      <Confirmation
+        consequence="destructive"
         visible={props.confirmingDiscard}
         title={<Trans>Discard changes?</Trans>}
         message={<Trans>You have unsaved avatar changes.</Trans>}
         confirmLabel={<Trans>Discard</Trans>}
-        variant="destructive"
         onConfirm={() => props.onConfirmDiscard()}
         onCancel={() => props.onKeepEditing()}
         confirmDataSet={{ testid: Handles.profileAvatarDiscardConfirm }}
@@ -201,28 +210,29 @@ export function AvatarEditorScreenView(
         when={opened()}
         fallback={<EditorLoading breadcrumbs={breadcrumbs()} />}
       >
-        <FormScreen
-          screenId="avatar-editor"
-          breadcrumbs={breadcrumbs()}
+        <Edit
+          subject="portrait"
+          route="avatar-editor"
+          trail={breadcrumbs()}
           cancel={{
             label: <Trans>Cancel</Trans>,
-            onClick: () => props.onBack(),
+            run: () => props.onBack(),
             dataSet: { testid: Handles.profileAvatarCancel },
           }}
-          submit={{
+          save={{
             label: <Trans>Save</Trans>,
-            loadingLabel: <Trans>Saving…</Trans>,
-            successLabel: t`Saved`,
-            errorLabel: t`Couldn't save`,
-            operation: () => props.onSave(),
-            get disabled() {
-              return !props.canSave;
+            pending: <Trans>Saving…</Trans>,
+            success: t`Saved`,
+            failure: t`Couldn't save`,
+            run: () => props.onSave(),
+            get allowed() {
+              return props.canSave;
             },
             dataSet: { testid: Handles.profileAvatarSave },
           }}
         >
-          <EditorContent {...props} />
-        </FormScreen>
+          <EditorContent editor={props} />
+        </Edit>
       </Show>
     </>
   );

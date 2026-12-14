@@ -22,8 +22,8 @@ import type {
   PuzzleRules,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -105,32 +105,30 @@ function mount(
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <ToastProvider>
-          <MutationClientContext value={options?.mutations ?? MUTATIONS}>
-            <IdProvider
-              createId={options?.createId ?? (() => 'id')}
-              random={() => 0.5}
-            >
-              <ContentGameProvider value={value}>
-                <ContentLibraryProvider
-                  value={{
-                    content: LIBRARY.content,
-                    play: options?.play ?? LIBRARY.play,
-                    isLoading: LIBRARY.isLoading,
-                    isFetching: LIBRARY.isFetching,
-                    get pages() {
-                      return unusedMember();
-                    },
-                  }}
-                >
-                  {ui()}
-                </ContentLibraryProvider>
-              </ContentGameProvider>
-            </IdProvider>
-          </MutationClientContext>
-        </ToastProvider>
-      </ThemeProvider>
+      <TaskContext scope="messages" viewport={{ width: 390, height: 844 }}>
+        <MutationClientContext value={options?.mutations ?? MUTATIONS}>
+          <IdProvider
+            createId={options?.createId ?? (() => 'id')}
+            random={() => 0.5}
+          >
+            <ContentGameProvider value={value}>
+              <ContentLibraryProvider
+                value={{
+                  content: LIBRARY.content,
+                  play: options?.play ?? LIBRARY.play,
+                  isLoading: LIBRARY.isLoading,
+                  isFetching: LIBRARY.isFetching,
+                  get pages() {
+                    return unusedMember();
+                  },
+                }}
+              >
+                {ui()}
+              </ContentLibraryProvider>
+            </ContentGameProvider>
+          </IdProvider>
+        </MutationClientContext>
+      </TaskContext>
     </ClockProvider>
   ));
 }

@@ -23,61 +23,51 @@ export const SPACE_EXAMPLE_LAUNCHER_GAMES: readonly SpaceLauncherGame[] = [
   {
     key: 'chess',
     name: 'Chess',
-    motif: 'checkered',
     players: { counts: [2], bots: true },
   },
   {
     key: 'connect-four',
     name: 'Connect Four',
-    motif: 'discs',
     players: { counts: [2], bots: true },
   },
   {
     key: 'battleship',
     name: 'Battleship',
-    motif: 'fleet',
     players: { counts: [2], bots: true },
   },
   {
     key: 'pong',
     name: 'Pong',
-    motif: 'court',
     players: { counts: [2], bots: true },
   },
   {
     key: 'quoridor',
     name: 'Quoridor',
-    motif: 'walls',
     players: { counts: [2, 4], bots: true },
   },
   {
     key: 'word-tiles',
     name: 'Word Tiles',
-    motif: 'letters',
     players: { counts: [2, 3, 4], bots: false },
   },
   {
     key: 'light-cycles',
     name: 'Light Cycles',
-    motif: 'trails',
     players: { counts: [2, 3, 4], bots: false },
   },
   {
     key: 'hearts',
     name: 'Hearts',
-    motif: 'cards',
     players: { counts: [4], bots: true },
   },
   {
     key: 'numberlink',
     name: 'Numberlink',
-    motif: 'paths',
     players: { counts: [1], bots: false },
   },
   {
     key: 'sokoban',
     name: 'Sokoban',
-    motif: 'crates',
     players: { counts: [1], bots: false },
   },
 ];
@@ -98,7 +88,6 @@ export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
     screen: 'puzzle',
     title: 'Play Chess puzzles',
     caption: 'Rated puzzles',
-    motif: 'checkered',
   },
   {
     key: 'chess:matchmaking',
@@ -106,7 +95,6 @@ export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
     screen: 'matchmaking',
     title: 'Chess matchmaking',
     caption: 'Find an opponent',
-    motif: 'checkered',
   },
   {
     key: 'light-cycles:matchmaking',
@@ -114,7 +102,6 @@ export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
     screen: 'matchmaking',
     title: 'Light Cycles matchmaking',
     caption: 'Find an opponent',
-    motif: 'trails',
   },
 ];
 

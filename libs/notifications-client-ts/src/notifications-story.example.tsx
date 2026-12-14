@@ -52,9 +52,10 @@ export function storyDefaultCard(
         onOpen={() => undefined}
         testID={testID}
         actionTestID={(action) => `${testID}-${action.id}`}
-        {...(interaction.sourceType === 'friend-request'
-          ? { showInlineActions: false, openLabel: 'Respond' }
-          : {})}
+        showInlineActions={interaction.sourceType !== 'friend-request'}
+        openLabel={
+          interaction.sourceType === 'friend-request' ? 'Respond' : undefined
+        }
       />
     );
   };

@@ -1,14 +1,12 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
+import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { dynamic, type JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Show } from 'solid-js';
 import type { MultiplayerPrivateSetup } from './use-multiplayer-private-setup';
 
 type SetupProps = {
@@ -19,7 +17,9 @@ type SetupProps = {
 export function MultiplayerSetupBoard(props: SetupProps): JSX.Element {
   const presentation = useGamePresentation();
   const sync = useSyncEngine();
-  const SetupBoard = dynamic(() => presentation(props.game.fen).SetupBoard);
+  const SetupBoard = dynamicComponent(
+    () => presentation(props.game.fen).SetupBoard
+  );
   return (
     <Show
       when={props.setup.choosing() && presentation(props.game.fen).SetupBoard}
@@ -42,23 +42,13 @@ export function MultiplayerSetupActions(props: {
   const sync = useSyncEngine();
   return (
     <Show when={props.setup.choosing()}>
-      <GameActions>
-        <Button
-          title={<Trans>Random setup</Trans>}
-          variant="outline"
-          intent="neutral"
-          dataSet={{ testid: 'multiplayer-setup-random' }}
-          disabled={!sync.status().online}
-          onClick={() => props.setup.random()}
-        />
-        <GameActionButton
-          title={<Trans>Choose this setup</Trans>}
-          variant="solid"
-          dataSet={{ testid: 'multiplayer-setup-choose' }}
-          disabled={!props.setup.complete() || !sync.status().online}
-          operation={() => props.onChoose(props.setup.draft())}
-        />
-      </GameActions>
+      <SetupDecision
+        task="commit"
+        offline={!sync.status().online}
+        complete={props.setup.complete()}
+        randomize={() => props.setup.random()}
+        choose={() => props.onChoose(props.setup.draft())}
+      />
     </Show>
   );
 }
@@ -76,14 +66,17 @@ function SetupCompleteness(props: {
   );
 }
 
-export function SetupStatusLine(props: SetupProps): JSX.Element {
+export function SetupStatusLine(props: {
+  readonly game: MultiplayerGame;
+  readonly setup: MultiplayerPrivateSetup;
+}): JSX.Element {
   const side = () => props.setup.side() ?? 'white';
   const allReady = () =>
     multiplayerSides(props.game).every((which) => props.setup.ready(which));
   return (
-    <P
-      variant="caption"
-      role="status"
+    <Narrative
+      purpose="instruction"
+      update="event"
       dataSet={{ testid: 'multiplayer-setup-status' }}
     >
       <Show
@@ -109,6 +102,6 @@ export function SetupStatusLine(props: SetupProps): JSX.Element {
           </Show>
         </Show>
       </Show>
-    </P>
+    </Narrative>
   );
 }

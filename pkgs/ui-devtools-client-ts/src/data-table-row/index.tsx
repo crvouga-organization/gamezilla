@@ -8,8 +8,8 @@ import type {
   DataTableColumnAlign,
   DataTableDensity,
 } from '@pkgs/ui-devtools-shared-ts/data-table-types';
-import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
+import { Membership } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
@@ -122,10 +122,10 @@ export function DataTableRow<T>(props: DataTableRowProps<T>): JSX.Element {
               class="box items-center justify-center"
               style={{ width: cssPx(DATA_TABLE_SELECTION_COL_WIDTH) }}
             >
-              <Checkbox
-                checked={selection().selected}
-                onToggle={selection().onToggle}
-                aria-label={t`Select row`}
+              <Membership
+                value={selection().selected}
+                change={selection().onToggle}
+                accessibleName={t`Select row`}
               />
             </div>
           </td>

@@ -15,7 +15,9 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
@@ -78,8 +80,8 @@ function Reading(props: {
 }): JSX.Element {
   return (
     <>
-      <span data-testid="loading">{String(props.loading)}</span>
-      <span data-testid="value">{JSON.stringify(props.value)}</span>
+      <Observation testId="loading">{String(props.loading)}</Observation>
+      <Observation testId="value">{JSON.stringify(props.value)}</Observation>
     </>
   );
 }
@@ -216,12 +218,12 @@ describe('a friend row trailing control', () => {
     const time = createHarnessClock();
     const db = mount([], () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
-        <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <FriendLiveSpaceJoin
             hostAccountId={FRIEND}
-            fallback={<span data-testid="chevron" />}
+            fallback={<Observation testId="chevron" />}
           />
-        </ThemeProvider>
+        </TaskContext>
       </ClockProvider>
     ));
     expect(screen.queryByTestId('chevron')).toBeNull();

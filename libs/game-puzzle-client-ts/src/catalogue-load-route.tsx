@@ -1,7 +1,7 @@
 import type { CatalogueSourceOffer } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { CatalogueGamesRoute } from './catalogue-games-route';

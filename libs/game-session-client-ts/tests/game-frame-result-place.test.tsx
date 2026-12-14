@@ -97,7 +97,7 @@ function resultPlacePart3(): void {
       },
       phase: 'cancelled' as const,
       result: null,
-      status: status({ description: 'Game cancelled.', emphasis: 'neutral' }),
+      status: status({ description: 'Game cancelled.', actor: 'none' }),
     }));
     expect(screen.getByTestId('game-session-result-headline').textContent).toBe(
       'The game was cancelled'

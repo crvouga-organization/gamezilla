@@ -1,10 +1,11 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { t } from '@lingui/core/macro';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GameLobbyDock } from '@pkgs/game-ui-client-ts/game-lobby';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { P, SwapText } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { frameStartLine } from './game-frame-setup-copy';
@@ -69,17 +70,17 @@ export function FrameReadinessButton(props: StartProps): JSX.Element {
   return (
     <Show when={startsAtOnce(props) ? null : props.start.readiness}>
       {(readiness) => (
-        <GameActionButton
-          title={
+        <GameCommand
+          intent="readiness"
+          ready={readiness().ready}
+          label={
             <Show when={readiness().ready} fallback={<Trans>I'm ready</Trans>}>
               <Trans>I'm not ready</Trans>
             </Show>
           }
           dataSet={{ testid: 'game-session-ready' }}
-          variant={readiness().ready ? 'outline' : 'solid'}
-          size="lg"
           disabled={!readiness().ready && readiness().blocked}
-          operation={() =>
+          run={() =>
             readiness().ready
               ? props.onChoose({ operation: 'unready' })
               : props.onReady()
@@ -90,46 +91,57 @@ export function FrameReadinessButton(props: StartProps): JSX.Element {
   );
 }
 
-function StartButton(props: StartProps): JSX.Element {
+function StartButton(props: { readonly session: StartProps }): JSX.Element {
   return (
     <Show
       when={
-        props.start.canStart &&
-        (!mustGetReady(props.start) || startsAtOnce(props))
+        props.session.start.canStart &&
+        (!mustGetReady(props.session.start) || startsAtOnce(props.session))
       }
     >
-      <GameActionButton
-        title={
+      <GameCommand
+        intent="start"
+        label={
           <Show
-            when={props.offline === true}
+            when={props.session.offline === true}
             fallback={<Trans>Start game</Trans>}
           >
             <Trans>Start when back online</Trans>
           </Show>
         }
         dataSet={{ testid: 'game-session-start' }}
-        variant="solid"
-        size="lg"
-        operation={() =>
-          props.onStart?.() ?? props.onChoose({ operation: 'start' })
+        run={() =>
+          props.session.onStart?.() ??
+          props.session.onChoose({ operation: 'start' })
         }
-        disabled={props.start.reason !== null && !startsAtOnce(props)}
+        disabled={
+          props.session.start.reason !== null && !startsAtOnce(props.session)
+        }
       />
     </Show>
   );
 }
 
-function ReadinessCommand(props: StartProps): JSX.Element {
+function ReadinessCommand(props: {
+  readonly session: StartProps;
+}): JSX.Element {
   return (
     <Show
-      when={mustArrange(props)}
-      fallback={<FrameReadinessButton {...props} />}
+      when={mustArrange(props.session)}
+      fallback={
+        <FrameReadinessButton
+          start={props.session.start}
+          onChoose={props.session.onChoose}
+          onReady={props.session.onReady}
+          onStart={props.session.onStart}
+          onArrange={props.session.onArrange}
+          offline={props.session.offline}
+        />
+      }
     >
-      <Button
-        title={<Trans>Arrange your setup</Trans>}
-        variant="solid"
-        size="lg"
-        onClick={() => props.onArrange?.()}
+      <Action
+        label={<Trans>Arrange your setup</Trans>}
+        run={() => props.session.onArrange?.()}
         dataSet={{ testid: 'game-session-setup-arrange' }}
       />
     </Show>
@@ -160,50 +172,59 @@ type StartFacts = StartProps & {
   readonly watching?: boolean | undefined;
 };
 
-function StartStatus(props: StartFacts): JSX.Element {
+function StartStatus(props: { readonly session: StartFacts }): JSX.Element {
   return (
     <Show
       when={
-        props.watching !== true &&
-        !(props.start.hostStarts && !mustGetReady(props.start))
+        props.session.watching !== true &&
+        !(props.session.start.hostStarts && !mustGetReady(props.session.start))
       }
       fallback={
         <>
-          <P variant="bodyBold" role="status" testId="game-session-host-starts">
+          <Narrative
+            purpose="instruction"
+            update="event"
+            testId="game-session-host-starts"
+          >
             <Trans>Waiting for the host to start.</Trans>
-          </P>
-          <P variant="caption" tone="secondary" testId="game-session-startable">
-            <SwapText>
-              <Show
-                when={props.start.reason !== null}
-                fallback={<Trans>Everyone is ready.</Trans>}
-              >
-                {startLine(props.start, props.invitedTo)}
-              </Show>
-            </SwapText>
-          </P>
+          </Narrative>
+          <Narrative
+            purpose="metadata"
+            testId="game-session-startable"
+            liveValue
+          >
+            <Show
+              when={props.session.start.reason !== null}
+              fallback={<Trans>Everyone is ready.</Trans>}
+            >
+              {startLine(props.session.start, props.session.invitedTo)}
+            </Show>
+          </Narrative>
         </>
       }
     >
-      <P variant="bodyBold" role="status" testId="game-session-startable">
-        <SwapText>
-          {startLine(
-            props.start,
-            props.invitedTo,
-            props.offline,
-            startsAtOnce(props)
-          )}
-        </SwapText>
-      </P>
-      <Show when={props.start.hostStarts}>
-        <P variant="caption" tone="secondary" testId="game-session-host-starts">
+      <Narrative
+        purpose="instruction"
+        update="event"
+        testId="game-session-startable"
+        liveValue
+      >
+        {startLine(
+          props.session.start,
+          props.session.invitedTo,
+          props.session.offline,
+          startsAtOnce(props.session)
+        )}
+      </Narrative>
+      <Show when={props.session.start.hostStarts}>
+        <Narrative purpose="metadata" testId="game-session-host-starts">
           <Show
-            when={mustGetReady(props.start)}
+            when={mustGetReady(props.session.start)}
             fallback={<Trans>Waiting for the host to start.</Trans>}
           >
             <Trans>The host starts the game once you're ready.</Trans>
           </Show>
-        </P>
+        </Narrative>
       </Show>
     </Show>
   );
@@ -232,10 +253,10 @@ export function FrameStartView(
   }
 ): JSX.Element {
   return (
-    <GameLobbyDock status={<StartStatus {...props} />}>
+    <PreparationStep task="start" progress={<StartStatus session={props} />}>
       {props.seat}
-      <StartButton {...props} />
-      <ReadinessCommand {...props} />
-    </GameLobbyDock>
+      <StartButton session={props} />
+      <ReadinessCommand session={props} />
+    </PreparationStep>
   );
 }

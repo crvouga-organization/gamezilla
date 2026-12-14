@@ -12,14 +12,15 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { queryRegion } from '@pkgs/sync-engine-client-ts/query-region';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -64,34 +65,31 @@ export function RecommendedFriendCard(props: {
     usernameLabel(moderation(), props.person.username, props.person.userId);
   const why = (): string => props.person.reasons.map(label).join(' · ');
   return (
-    <MenuRow
-      leading={
+    <Entry
+      behavior="perform"
+      identity={
         <DeviceAvatar
           avatarConfig={parseAvatarConfig(props.person.avatarConfig)}
           seedFallback={props.person.userId}
           name={name()}
-          size="md"
+          purpose="directory"
         />
       }
       title={name() || props.person.userId}
-      caption={
+      description={
         why() === '' ? undefined : (
-          <Text variant="inherit" lines={1}>
-            {why()}
-          </Text>
+          <Phrase purpose="participant">{why()}</Phrase>
         )
       }
-      hideChevron
-      onClick={props.onOpen}
-      accessory={
-        <Button
-          title={props.sent ? t`Request sent` : t`Add friend`}
-          size="sm"
-          intent="neutral"
-          variant="outline"
-          icon={UserPlusIcon}
+      run={props.onOpen}
+      secondaryAction={
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={props.sent ? t`Request sent` : t`Add friend`}
+          task="invite"
           disabled={props.sent}
-          onClick={props.onAdd}
+          run={props.onAdd}
           dataSet={{ testid: `recommended-friend-add-${props.person.userId}` }}
         />
       }
@@ -112,11 +110,11 @@ export function RecommendedFriendsView(props: {
 }): JSX.Element {
   return (
     <Show when={props.people.length > 0}>
-      <StackVertical gap="sm" testId="recommended-friends-section">
-        <H2 size="subtitle">
+      <Section purpose="collection" testId="recommended-friends-section">
+        <Heading purpose="section">
           <Trans>People you may know</Trans>
-        </H2>
-        <MenuList>
+        </Heading>
+        <Collection scope="sequence">
           <For each={props.people}>
             {(person) => (
               <RecommendedFriendCard
@@ -127,8 +125,8 @@ export function RecommendedFriendsView(props: {
               />
             )}
           </For>
-        </MenuList>
-      </StackVertical>
+        </Collection>
+      </Section>
     </Show>
   );
 }

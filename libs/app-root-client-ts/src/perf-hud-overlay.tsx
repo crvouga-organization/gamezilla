@@ -1,5 +1,5 @@
+import { PerformanceMonitor } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { PerfHudOverlayView } from './perf-hud-overlay-view';
 import { usePerfHudPreference } from './perf-hud-preference';
 import { createPerfSnapshot } from './perf-sampler-context';
 
@@ -7,7 +7,7 @@ export function PerfHudOverlay(): JSX.Element {
   const { enabled, setEnabled } = usePerfHudPreference();
   const snap = createPerfSnapshot(enabled);
   return (
-    <PerfHudOverlayView
+    <PerformanceMonitor
       visible={enabled()}
       snap={snap()}
       onHide={() => setEnabled(false)}

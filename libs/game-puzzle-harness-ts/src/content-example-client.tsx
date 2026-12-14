@@ -11,22 +11,24 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { examplePuzzleContent } from './example-app-rules';
 
 function CountingEditor(props: PuzzleEditorProps): JSX.Element {
   return (
-    <TextInput
+    <Field
+      meaning="text"
       label="Target"
       value={props.definition.slice(7)}
-      maxlength={1}
+      limit={1}
       disabled={props.disabled}
-      onChangeText={(value) => props.onChange(`target:${value}`)}
+      onEdit={(value) => props.onChange(`target:${value}`)}
     />
   );
 }
@@ -36,21 +38,23 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
     examplePuzzleContent.rules.apply(props.definition, props.state, action)
       .accepted;
   return (
-    <StackVertical gap="md">
-      <P role="status">{props.state}</P>
-      <Button
-        title="Take one step"
+    <Section purpose="form">
+      <Narrative purpose="body" update="event">
+        {props.state}
+      </Narrative>
+      <Action
+        label="Take one step"
         disabled={props.disabled || !canStep('step1')}
-        onClick={() => props.onAction('step1')}
+        run={() => props.onAction('step1')}
         dataSet={{ testid: 'counting-step-one' }}
       />
-      <Button
-        title="Take two steps"
+      <Action
+        label="Take two steps"
         disabled={props.disabled || !canStep('step2')}
-        onClick={() => props.onAction('step2')}
+        run={() => props.onAction('step2')}
         dataSet={{ testid: 'counting-step-two' }}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -64,11 +68,10 @@ export const countingContentClient: PuzzleContentClient = {
 function ExampleBack(): JSX.Element {
   const back = useSpacesNavBack();
   return (
-    <Button
-      title="Back"
-      intent="neutral"
-      variant="ghost"
-      onClick={() => back()?.()}
+    <Action
+      purpose="support"
+      label="Back"
+      run={() => back()?.()}
       dataSet={{ testid: Handles.navBack }}
     />
   );
@@ -88,17 +91,17 @@ function ExampleChoices(props: {
   onChoose: (section: ContentSection) => void;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" dataSet={{ testid: Handles.gameChoices }}>
+    <Section purpose="actions" dataSet={{ testid: Handles.gameChoices }}>
       <For each={SECTIONS}>
         {(entry) => (
-          <Button
-            title={entry.title}
-            onClick={() => props.onChoose(entry.section)}
+          <Action
+            label={entry.title}
+            run={() => props.onChoose(entry.section)}
             dataSet={{ testid: Handles.gameChoice(entry.screen) }}
           />
         )}
       </For>
-    </StackVertical>
+    </Section>
   );
 }
 
