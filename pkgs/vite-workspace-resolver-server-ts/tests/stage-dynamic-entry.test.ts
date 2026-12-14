@@ -49,6 +49,26 @@ test('stages nothing when the build has no such dynamic entry', () => {
   expect(dynamicEntryStages({ bundle, entry: '/src/absent.tsx' })).toEqual([]);
 });
 
+test('HTML starts a bounded prefix of the opening in evaluation order', () => {
+  const build = {
+    ...bundle,
+    'vendor.js': chunk('vendor.js', { code: 'v'.repeat(300_000) }),
+    'packages.js': chunk('packages.js', { code: 'é'.repeat(150_000) }),
+    'opening.js': chunk('opening.js', { code: 'app' }),
+  };
+  const tags = openingPreloads({
+    bundle: build,
+    entries: ['/src/main.tsx'],
+    base: '/app/',
+    html: '<link rel="modulepreload" href="/app/startup.js">',
+    stages: ['vendor.js', 'vendor.js', 'packages.js', 'opening.js'],
+  });
+  expect(tags.map((tag) => tag.attrs?.['href'])).toEqual([
+    '/app/main.js',
+    '/app/vendor.js',
+  ]);
+});
+
 test('preloads the actual import even if its implementation appears first', () => {
   const entry = '/src/search.tsx';
   const build = {

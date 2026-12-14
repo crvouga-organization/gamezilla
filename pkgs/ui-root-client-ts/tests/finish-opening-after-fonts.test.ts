@@ -34,6 +34,8 @@ test('the route stays hidden until body and heading faces load', async () => {
     new Set(['400', '600', '700'])
   );
   expect(requested.some((font) => font.includes('Fredoka'))).toBe(true);
+  expect(requested.some((font) => font.includes('Nunito Sans'))).toBe(true);
+  expect(requested.every((font) => !font.includes(','))).toBe(true);
   body.resolve([]);
   await flush();
   expect(revealed).toBe(false);
@@ -96,6 +98,23 @@ test('a font download that never answers reveals the app with fallback text', as
   time.clock.advance(1);
   expect(revealed).toBe(true);
   stop?.();
+});
+
+test('a late font does not schedule a second reveal after the deadline', async () => {
+  const time = createHarnessClock();
+  const held = Promise.withResolvers<FontFace[]>();
+  let reveals = 0;
+  finishOpeningAfterFonts({
+    fonts: { ready: Promise.resolve(document.fonts), load: () => held.promise },
+    timers: time.timers,
+    finish: () => {
+      reveals += 1;
+    },
+  });
+  time.clock.advance(OPENING_FONT_WAIT_MS);
+  held.resolve([]);
+  await flush();
+  expect(reveals).toBe(1);
 });
 
 test('a cancelled handoff stops its wait for slow fonts', () => {

@@ -1,11 +1,6 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
-import {
-  assertSnakeCaseIdent,
-  identByteLength,
-  isSnakeCase,
-  MAX_IDENT_BYTES,
-} from './snake-case';
+import { assertSnakeCaseIdent } from './snake-case';
 import type {
   IndexDef,
   PackagePrefixedIndexName,
@@ -21,10 +16,6 @@ const MAX_PHYSICAL_IDENT_LENGTH = 63;
 
 function isFingerprintName(name: string): name is PackagePrefixedIndexName {
   return FINGERPRINT_NAME_SHAPE.test(name);
-}
-
-function isSchemaIdentName(name: string): name is SchemaIdent {
-  return isSnakeCase(name) && identByteLength(name) <= MAX_IDENT_BYTES;
 }
 
 function isPhysicalIdentName(name: string): name is PhysicalIdent {
@@ -91,9 +82,6 @@ export function fingerprintForPartialIndexDef(
 
 export function asSchemaIdent(name: string, path = 'ident'): SchemaIdent {
   assertSnakeCaseIdent(name, path);
-  if (!isSchemaIdentName(name)) {
-    throw new Error(`${path}: identifier '${name}' is not a schema identifier`);
-  }
   return name;
 }
 

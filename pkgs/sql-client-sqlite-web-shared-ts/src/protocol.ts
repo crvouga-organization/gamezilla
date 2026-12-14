@@ -16,6 +16,10 @@ export type SqliteWorkerOps = {
     readonly args: SqlWire;
     readonly result: RunResult;
   };
+  readonly runBatch: {
+    readonly args: { readonly statements: readonly SqlWire[] };
+    readonly result: null;
+  };
   readonly exportBytes: {
     readonly args: Record<string, never>;
     readonly result: Uint8Array;
@@ -37,6 +41,7 @@ export type SqliteWorkerOps = {
 export type SqliteWorkerOpenResult = {
   readonly persistent: boolean;
   readonly vfs: string;
+  readonly supportsRunBatch?: true;
 };
 
 export type SqliteWorkerRequest<O extends SqliteWorkerOp = SqliteWorkerOp> = {

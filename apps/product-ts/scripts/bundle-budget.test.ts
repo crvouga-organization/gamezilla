@@ -41,6 +41,31 @@ test('a bundle inside every budget passes', () => {
   expect(bundleBudgetViolations(WITHIN, HTML)).toEqual([]);
 });
 
+test('the navigation budget catches growth across many chunks without charging startup twice', () => {
+  const html = `${HTML}
+    <meta name="staged:navigation" content="/assets/a.js,/assets/base.css /assets/b.js /assets/a.js">
+    <meta name="staged:later" content="/assets/lazy-e.js">`;
+  const files = [
+    ...WITHIN,
+    {
+      path: 'assets/a.js',
+      bytes: 500_000,
+      imports: ['assets/c.js', 'assets/vendor-b.js'],
+    },
+    { path: 'assets/b.js', bytes: 600_000, imports: ['assets/c.js'] },
+    { path: 'assets/c.js', bytes: 550_000 },
+  ];
+  const violations = (bytes: number) =>
+    bundleBudgetViolations(
+      [...files, { path: 'assets/base.css', bytes }],
+      html
+    );
+  expect(violations(50_000)).toEqual([]);
+  const [violation] = violations(50_001);
+  expect(violation).toContain('navigation code');
+  expect(violation).toContain('exceeds the 1700000 byte budget by 1');
+});
+
 test('growth of the opening document, the application chunk or a deferred chunk each names its budget and the overshoot', () => {
   const grown = WITHIN.map((file) =>
     file.path === 'assets/vendor-b.js' ? { ...file, bytes: 900_000 } : file
@@ -141,6 +166,31 @@ test('startup code counts the opening document, boot chunks, and their preloaded
       v.includes('exceeds the 2000000 byte budget by 60000')
     )
   ).toBe(true);
+});
+
+test('opening stages count every group, stylesheet and static dependency once, even after chunk renames', () => {
+  const html = `${HTML}
+    <meta name="opening-stages" content="/assets/vendor-b.js /assets/new-boot.js,/assets/boot.css /assets/late.js">
+    <meta name="staged:navigation" content="/assets/lazy-e.js,/assets/late.js">
+    <meta name="staged:game-plugins" content="/assets/board.js">`;
+  const files = [
+    ...WITHIN,
+    {
+      path: 'assets/new-boot.js',
+      bytes: 20_000,
+      imports: ['assets/vendor-b.js', 'assets/support.js'],
+    },
+    { path: 'assets/boot.css', bytes: 10_000 },
+    { path: 'assets/late.js', bytes: 8_000, imports: ['assets/support.js'] },
+    { path: 'assets/support.js', bytes: 7_000, imports: ['assets/leaf.js'] },
+    { path: 'assets/leaf.js', bytes: 5_000 },
+    { path: 'assets/board.js', bytes: 500_000 },
+  ];
+  expect(openingDocumentPaths(html)).toEqual(openingDocumentPaths(HTML));
+  expect(startupCodeBudgetBytes(files, html)).toBe(2_010_000);
+  expect(bundleBudgetViolations(files, html)).toEqual([
+    expect.stringContaining('exceeds the 2000000 byte budget by 10000'),
+  ]);
 });
 
 test('startup shell modules defer non-opening modals, banners and command palette commands', () => {

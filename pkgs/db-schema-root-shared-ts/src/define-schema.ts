@@ -70,27 +70,30 @@ export type DefineSchemaOptions = {
   readonly tableNamePolicy?: TableNamePolicy;
 };
 
-function assertMatchesTableNamePolicy(
-  tableName: string,
-  domains: readonly string[]
-): void {
+function validatedDomains(domains: readonly string[]): ReadonlySet<string> {
   if (domains.length === 0) {
     throw new Error('tableNamePolicy.domains: must be a non-empty array');
   }
+  const names = new Set<string>();
   for (const domain of domains) {
     if (typeof domain !== 'string' || domain.length === 0) {
       throw new Error('tableNamePolicy.domains: each domain must be a string');
     }
     assertSnakeCaseIdent(domain, `tableNamePolicy.domains`);
+    names.add(domain);
   }
-  const ok = domains.some(
-    (d) => tableName === d || tableName.startsWith(`${d}_`)
-  );
-  if (!ok) {
-    throw new Error(
-      `tables.${tableName}: must equal or start with one of [${domains.join(', ')}] (got '${tableName}')`
-    );
+  return names;
+}
+
+function matchesDomain(
+  tableName: string,
+  domains: ReadonlySet<string>
+): boolean {
+  if (domains.has(tableName)) return true;
+  for (let i = 1; i < tableName.length; i++) {
+    if (tableName[i] === '_' && domains.has(tableName.slice(0, i))) return true;
   }
+  return false;
 }
 
 function assertAllTablesMatchPolicy(
@@ -98,8 +101,15 @@ function assertAllTablesMatchPolicy(
   policy: TableNamePolicy | undefined
 ): void {
   if (policy === undefined) return;
-  for (const tableName of Object.keys(tables)) {
-    assertMatchesTableNamePolicy(tableName, policy.domains);
+  const tableNames = Object.keys(tables);
+  if (tableNames.length === 0) return;
+  const domains = validatedDomains(policy.domains);
+  for (const tableName of tableNames) {
+    if (!matchesDomain(tableName, domains)) {
+      throw new Error(
+        `tables.${tableName}: must equal or start with one of [${policy.domains.join(', ')}] (got '${tableName}')`
+      );
+    }
   }
 }
 

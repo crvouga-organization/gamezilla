@@ -324,7 +324,8 @@ async function runTransaction<T>(
   fn: (tx: SqlClient) => Promise<T>,
   logger: Logger
 ): Promise<T> {
-  const txId = parseTxId(await transport.request('beginTx', {}));
+  const begin = await transport.request('beginTx', {});
+  const txId = parseTxId(begin);
   const tx: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
@@ -347,6 +348,14 @@ async function runTransaction<T>(
     prepare,
     transaction: async (innerFn) => innerFn(tx),
   };
+  if (recordOf(begin)['supportsRunBatch'] === true) {
+    tx.runBatch = async (statements) => {
+      await transport.request('txRunBatch', {
+        txId,
+        statements: statements.map(serializeSql),
+      });
+    };
+  }
   try {
     const result = await fn(tx);
     await transport.request('commitTx', { txId });

@@ -8,7 +8,7 @@ import type { Value } from '@pkgs/sql-root-shared-ts/sql';
 import type { OwnerLane, RunExclusive } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
-import { sqlFromWire } from './sql-wire';
+import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
 
 type StmtPayload = {
   readonly stmtId: string;
@@ -20,15 +20,6 @@ function hasField<K extends string>(
   key: K
 ): value is Record<K, unknown> {
   return typeof value === 'object' && value !== null && key in value;
-}
-
-function isSqlWire(value: unknown): value is SqlWire {
-  return (
-    hasField(value, 'sql') &&
-    typeof value.sql === 'string' &&
-    hasField(value, 'values') &&
-    Array.isArray(value.values)
-  );
 }
 
 function isStmtPayload(value: unknown): value is StmtPayload {
@@ -150,38 +141,41 @@ async function handleBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  let txId = '';
-  await new Promise<void>((resolveBegin, rejectBegin) => {
-    void deps
-      .runExclusive(async () => {
-        try {
-          const c = await deps.ensureOpen();
-          const id = deps.nextTxId();
-          const gate = Promise.withResolvers<void>();
-          deps.setTxGate(gate.promise);
-          await c.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
-          const origin = requestOrigin(request);
-          const activeTx: ActiveTx = {
-            txId: id,
-            client: deps.createBypassClient(c),
-            ...(origin !== undefined ? { origin } : {}),
-            idleTimerId: null,
-            resolveGate: gate.resolve,
-            rejectGate: gate.reject,
-          };
-          deps.setActiveTx(activeTx);
-          deps.touchTxIdle(activeTx);
-          txId = id;
-          resolveBegin();
-          await deps.getTxGate();
-        } catch (error: unknown) {
-          rejectBegin(error);
-          throw error;
-        }
-      }, 'transaction')
-      .catch(rejectBegin);
-  });
-  return { id: request.id, ok: true, result: { txId } };
+  const result = await new Promise<{ txId: string; supportsRunBatch?: true }>(
+    (resolveBegin, rejectBegin) => {
+      void deps
+        .runExclusive(async () => {
+          try {
+            const c = await deps.ensureOpen();
+            const id = deps.nextTxId();
+            const gate = Promise.withResolvers<void>();
+            deps.setTxGate(gate.promise);
+            await c.run(sqlFromWire({ sql: 'BEGIN', values: [] }));
+            const origin = requestOrigin(request);
+            const activeTx: ActiveTx = {
+              txId: id,
+              client: deps.createBypassClient(c),
+              ...(origin !== undefined ? { origin } : {}),
+              idleTimerId: null,
+              resolveGate: gate.resolve,
+              rejectGate: gate.reject,
+            };
+            deps.setActiveTx(activeTx);
+            deps.touchTxIdle(activeTx);
+            resolveBegin({
+              txId: id,
+              ...(activeTx.client.runBatch && { supportsRunBatch: true }),
+            });
+            await deps.getTxGate();
+          } catch (error: unknown) {
+            rejectBegin(error);
+            throw error;
+          }
+        }, 'transaction')
+        .catch(rejectBegin);
+    }
+  );
+  return { id: request.id, ok: true, result };
 }
 
 async function handleQuery(
@@ -271,6 +265,18 @@ async function handleTxRun(
   return { id: request.id, ok: true, result };
 }
 
+async function handleTxRunBatch(
+  deps: OwnerHandlerDeps,
+  request: RpcRequest
+): Promise<RpcResponse> {
+  const payload = checkedPayload(request, isTxIdPayload);
+  const { client } = requireTx(deps, payload.txId);
+  if (client.runBatch === undefined || !hasField(payload, 'statements'))
+    throw new Error('SQLite transaction batch unavailable');
+  await client.runBatch(sqlBatchFromWire(payload.statements));
+  return { id: request.id, ok: true, result: null };
+}
+
 export async function handleOwnerRequest(
   deps: OwnerHandlerDeps,
   request: RpcRequest
@@ -311,6 +317,7 @@ async function dispatchNonStatementRequest(
     case 'beginTx':
     case 'txQuery':
     case 'txRun':
+    case 'txRunBatch':
     case 'commitTx':
     case 'rollbackTx':
       return dispatchTxRequest(deps, request);
@@ -353,6 +360,8 @@ async function dispatchTxRequest(
       return handleTxQuery(deps, request);
     case 'txRun':
       return handleTxRun(deps, request);
+    case 'txRunBatch':
+      return handleTxRunBatch(deps, request);
     case 'commitTx':
       return finishTx(deps, request, 'COMMIT', true);
     case 'rollbackTx':
