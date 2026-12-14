@@ -95,7 +95,8 @@ export async function secretExists(name: string): Promise<boolean> {
 export async function setSecretIn(
   env: string,
   name: string,
-  value: string
+  value: string,
+  token?: string
 ): Promise<void> {
   const kind = isVariable(name) ? 'variable' : 'secret';
   const remoteName = kind === 'secret' ? githubSecretName(name) : name;
@@ -104,12 +105,19 @@ export async function setSecretIn(
     const ghEnv = githubEnvFor(env);
     if (ghEnv !== null) args.push('--env', ghEnv);
   }
-  const result = runGh(args, value);
-  if (result.status !== 0) {
-    throw new Error(
-      `gh ${kind} set ${remoteName} failed (${String(result.status)}): ${result.stderr.trim()}`
-    );
-  }
+  const child = Bun.spawn(['gh', ...args], {
+    cwd: REPO_ROOT,
+    env: {
+      ...process.env,
+      GH_PROMPT_DISABLED: '1',
+      ...(token ? { GH_TOKEN: token } : {}),
+    },
+    stdin: new Blob([value]),
+    stdout: 'ignore',
+    stderr: 'ignore',
+  });
+  if ((await child.exited) !== 0)
+    throw new Error('Could not write GitHub ' + kind + ' ' + remoteName);
 }
 
 export async function setSecret(name: string, value: string): Promise<void> {

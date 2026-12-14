@@ -1,9 +1,7 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process
-import { join } from 'node:path';
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
+// @io-wall-ok process filesystem
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
-import { ok, warn } from '@libs/secrets-server-ts/fmt';
 import { fieldOf, stringOf } from '@libs/secrets-server-ts/json-shape';
 import {
   exportOwnSecretsLive,
@@ -12,110 +10,120 @@ import {
 import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
 import { TURBO_TEAM, TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
-import { capture, run, which } from '@pkgs/os-server-ts/command';
+import { command } from '@pkgs/os-server-ts/setup-command';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { storeCacheToken } from './cache-token-file';
 
-const REPO_ROOT = join(import.meta.dirname, '../../..');
-const TOKEN_NAME = `${NAMESPACE} turbo remote cache (${TURBO_TEAM})`;
-
-type VercelToken = { readonly id: string; readonly name: string };
-
-function vercel(args: readonly string[]): string {
-  const result = capture('vercel', [...args, '--non-interactive']);
-  if (result.status !== 0)
-    throw new Error(
-      `vercel ${args.join(' ')} exited ${String(result.status)}: ${result.stderr.trim()}`
-    );
-  return result.stdout;
-}
-
-function isVercelToken(value: unknown): value is VercelToken {
-  return (
-    typeof fieldOf(value, 'id') === 'string' &&
-    typeof fieldOf(value, 'name') === 'string'
-  );
-}
-
-function parseTokenList(data: unknown): readonly VercelToken[] {
-  const tokens = fieldOf(data, 'tokens');
-  if (Array.isArray(tokens) && tokens.every(isVercelToken)) return tokens;
-  throw new Error('vercel tokens list returned no token list');
-}
-
-function listTokens(): readonly VercelToken[] {
-  const data: unknown = JSON.parse(vercel(['tokens', 'list', '--json']));
-  return parseTokenList(data);
-}
-
-function createToken(): { readonly id: string; readonly value: string } {
-  const created: unknown = JSON.parse(
-    vercel(['tokens', 'create', TOKEN_NAME, '--json', '--scope', TURBO_TEAM])
-  );
-  const value = stringOf(fieldOf(created, 'bearerToken')).trim();
-  const id = stringOf(fieldOf(fieldOf(created, 'token'), 'id'));
-  if (value === '' || id === '')
-    throw new Error('vercel tokens create returned no token');
-  return { id, value };
-}
-
-function revokeToken(id: string): void {
-  vercel(['tokens', 'remove', id]);
-}
-
-async function writeToken(value: string): Promise<void> {
-  const shared = new Map(await exportOwnSecretsLive(SHARED_SECRETS_ENV));
-  const error = await validateSecretOrError(TURBO_TOKEN, {
-    env: secretsEnv(LOCAL_SECRETS_ENV),
-    secretValue: value,
-    secrets: shared,
+const name = NAMESPACE + ' turbo remote cache (' + TURBO_TEAM + ')';
+function vercel(...args: string[]) {
+  return command(['vercel', ...args, '--non-interactive'], {
+    failure:
+      'Vercel request failed. Check VERCEL_TOKEN and team access, or supply an existing cache token.',
   });
-  if (error !== null) throw new Error(`TURBO_TOKEN: ${error}`);
-  await setSecretIn(SHARED_SECRETS_ENV, TURBO_TOKEN.name, value);
-  ok(TURBO_TOKEN.name, 'written to GitHub repository secrets');
 }
-
-async function main(): Promise<number> {
-  const login = !process.argv.includes('--no-login');
-  if (process.argv.includes('--stdin')) {
-    await writeToken((await Bun.stdin.text()).trim());
-    return finish(login);
-  }
-  if (!which('vercel')) {
-    console.error('turbo-token-rotate: the Vercel CLI is not on PATH');
-    return 1;
-  }
-  const account = capture('vercel', ['whoami']);
-  if (account.status !== 0) {
-    console.error('turbo-token-rotate: run `vercel login` first');
-    return 1;
-  }
-  ok('vercel', `logged in as ${account.stdout.trim()}`);
-
-  const earlier = listTokens().filter((token) => token.name === TOKEN_NAME);
-  const token = createToken();
-  ok('vercel', `created token "${TOKEN_NAME}"`);
+async function mint() {
+  const tokens = fieldOf(
+    JSON.parse(await vercel('tokens', 'list', '--json')),
+    'tokens'
+  );
+  if (!Array.isArray(tokens))
+    throw new SetupError('Check the Vercel CLI version.');
+  const earlier = tokens
+    .filter((t) => fieldOf(t, 'name') === name)
+    .map((t) => stringOf(fieldOf(t, 'id')));
+  const result: unknown = JSON.parse(
+    await vercel('tokens', 'create', name, '--json', '--scope', TURBO_TEAM)
+  );
+  const value = stringOf(fieldOf(result, 'bearerToken')).trim();
+  const id = stringOf(fieldOf(fieldOf(result, 'token'), 'id'));
+  if (!value || !id)
+    throw new SetupError('Check the new token on Vercel before retrying.');
+  return { value, id, earlier };
+}
+export async function rotate(value: string, github: string, local: boolean) {
+  const created = value ? undefined : await mint();
+  const token = created?.value ?? value;
   try {
-    await writeToken(token.value);
-  } catch (error) {
-    revokeToken(token.id);
-    warn('vercel', 'revoked the token it could not write');
-    throw error;
+    const error = await validateSecretOrError(TURBO_TOKEN, {
+      env: secretsEnv(LOCAL_SECRETS_ENV),
+      secretValue: token,
+      secrets: await exportOwnSecretsLive(SHARED_SECRETS_ENV),
+    });
+    if (error !== null) throw new SetupError('Invalid token.');
+    await setSecretIn(SHARED_SECRETS_ENV, TURBO_TOKEN.name, token, github);
+  } catch {
+    if (created) await vercel('tokens', 'remove', created.id);
+    throw new SetupError(
+      'Token was not saved. Verify Vercel scope and GitHub secret access.'
+    );
   }
-  for (const { id } of earlier) {
-    revokeToken(id);
-    ok('vercel', `revoked earlier token ${id}`);
+  try {
+    if (local) storeCacheToken(token);
+    for (const id of created?.earlier ?? [])
+      await vercel('tokens', 'remove', id);
+  } catch {
+    return {
+      failed: true,
+      message:
+        'GitHub updated. Check local configuration and remove earlier tokens at Vercel before another rotation.',
+    };
   }
-
-  return finish(login);
+  return { failed: false, message: 'GitHub cache token updated.' };
 }
 
-function finish(login: boolean): number {
-  if (!login) return 0;
-  if (process.stdin.isTTY !== true) {
-    warn('turbo login', 'no terminal; run `turbo login` yourself');
-    return 0;
-  }
-  run('turbo', ['login'], { cwd: REPO_ROOT });
-  return 0;
+export function rotationTool() {
+  return {
+    agent: {
+      inputs: {
+        github: 'string',
+        token: 'string',
+        rotate: 'boolean',
+        local: 'boolean',
+      },
+      notes:
+        'Supply token or set rotate to true. local also updates this host.',
+      writes:
+        'Update GitHub cache token. Rotation revokes prior managed tokens.',
+    } as const,
+    title: 'Remote cache token',
+    view: () =>
+      '<p>Save a token for ' +
+      escape(TURBO_TEAM) +
+      ' in GitHub. Automatic rotation uses the host Vercel CLI and revokes older tokens named ' +
+      escape(name) +
+      ' after saving.</p><label><a href="https://vercel.com/account/tokens" target="_blank">Existing Vercel token</a><input type="password" name="token"></label><label><input type="checkbox" name="rotate">Create and rotate automatically instead</label><label>Optional GitHub token when signed out<input type="password" name="github"></label><label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>',
+    async submit(form: FormData) {
+      const token = field(form, 'token');
+      if (Boolean(token) === form.has('rotate'))
+        throw new SetupError('Provide a token or choose automatic rotation.');
+      const result = await rotate(
+        token,
+        field(form, 'github'),
+        form.has('local')
+      );
+      return {
+        done: true,
+        failed: result.failed,
+        data: { message: result.message },
+        html: '<p>' + escape(result.message) + '</p>',
+      };
+    },
+  };
 }
 
-process.exit(await main());
+if (import.meta.main) {
+  const stdin = process.argv.includes('--stdin');
+  if (
+    stdin ||
+    process.argv.includes('--no-login') ||
+    process.argv.includes('--apply')
+  ) {
+    if (stdin && process.stdin.isTTY)
+      throw new SetupError('Pipe machine input to --stdin.');
+    const token = stdin ? (await Bun.stdin.text()).trim() : '';
+    if (stdin && !token) throw new SetupError('Missing token.');
+    const result = await rotate(token, '', process.argv.includes('--local'));
+    process.stdout.write(result.message + '\n');
+    if (result.failed) process.exitCode = 1;
+  } else throw new SetupError('Automation requires --apply or --stdin.');
+}

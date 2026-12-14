@@ -1,6 +1,7 @@
 // @io-wall-ok clock environment process
 import { formatDurationMs } from './dev-links';
 import { healthyStack } from './dev-reuse-health';
+import { startDevTools } from './dev-tools';
 
 const stack = await healthyStack(
   process.cwd(),
@@ -13,6 +14,7 @@ if (stack) {
   process.stdout.write(
     `Product: ${webOrigin}/ (already running, checked in ${formatDurationMs(ms)})\nStorybook: ${storyOrigin}/ (already running)\n`
   );
+  await startDevTools()?.exited;
 } else {
   process.exitCode = 1;
 }

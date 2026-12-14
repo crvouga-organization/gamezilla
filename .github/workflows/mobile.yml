@@ -32,6 +32,10 @@ on:
       - '.github/workflows/mobile.yml'
   workflow_dispatch:
     inputs:
+      testflight_only:
+        description: Run iOS and internal TestFlight only
+        type: boolean
+        default: false
       promote_play_version_code:
         description: Optional internal versionCode to explicitly promote to Google Play production
         required: false
@@ -43,6 +47,7 @@ env:
 jobs:
   mobile-android:
     name: mobile:android
+    if: github.event_name != 'workflow_dispatch' || !inputs.testflight_only
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
@@ -246,7 +251,7 @@ jobs:
         run: node .github/actions/mobile-release/upload-ios.mjs
   mobile-play-promote:
     name: mobile:play-promote
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.promote_play_version_code != ''
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: mobile-production

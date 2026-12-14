@@ -61,7 +61,7 @@ function readSimDevice(value: unknown): SimDeviceJson {
   };
 }
 
-function readDeviceList(json: unknown): Record<string, SimDeviceJson[]> {
+export function readDeviceList(json: unknown): Record<string, SimDeviceJson[]> {
   const devices = requireRecord(
     requireRecord(json, 'simctl device list')['devices'],
     'simctl devices'

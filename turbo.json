@@ -1823,10 +1823,6 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
-    "//#task:gh": {
-      "cache": false,
-      "passThroughEnv": ["*"]
-    },
     "//#task:i18n:extract": {
       "cache": false,
       "passThroughEnv": ["*"]
