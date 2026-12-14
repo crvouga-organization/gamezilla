@@ -1,0 +1,25 @@
+{
+  "name": "@libs/ui-identity-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./artwork": "./artwork.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@libs/product-brand-shared-ts": "workspace:*",
+    "@libs/product-identity-shared-ts": "workspace:*",
+    "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "sharp": "0.35.5",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

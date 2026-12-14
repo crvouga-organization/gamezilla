@@ -71,6 +71,7 @@
     "@pkgs/quint-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/ui-evidence-server-ts": "workspace:*",
+    "@libs/ui-identity-harness-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
     "@pkgs/ui-tools-server-ts": "workspace:*",

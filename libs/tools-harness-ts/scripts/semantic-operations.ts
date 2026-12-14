@@ -103,3 +103,27 @@ function exampleImport(node: ts.ImportDeclaration) {
     ? 'fixture'
     : 'invalid';
 }
+
+export function toolContract(node: ts.Node, name: string) {
+  const bindings =
+    ts.isImportDeclaration(node) && node.importClause?.namedBindings;
+  if (!bindings || !ts.isNamedImports(bindings)) return false;
+  if (
+    /^@(?:libs\/ui-identity-harness-ts\/artwork|pkgs\/ui-evidence-server-ts\/(?:proof|comparison|graph|faults|capture))$/.test(
+      name
+    )
+  )
+    return true;
+  return (
+    bindings.elements.length > 0 &&
+    bindings.elements.every((field) => {
+      const key = (field.propertyName ?? field.name).text;
+      if (name === '@pkgs/ui-root-shared-ts/shadows')
+        return key === 'pairingAllowed';
+      return (
+        name === '@pkgs/ui-root-shared-ts/component-id' &&
+        (key === 'OBSERVATION_FIELDS' || key === 'OBSERVATION_SUBJECTS')
+      );
+    })
+  );
+}
