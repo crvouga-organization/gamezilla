@@ -1,64 +1,243 @@
 #!/usr/bin/env bun
+
 // @io-wall-ok process
-import { simulatorsTool } from './apps/product-ts/scripts/open-sims';
-import { inspectionTool } from './libs/infra-server-ts/scripts/inspect';
-import { seedTool } from './libs/secrets-server-ts/scripts/secrets-seed';
-import { rotationTool } from './libs/secrets-server-ts/scripts/turbo-token-rotate';
-import { workspaceTool } from './libs/secrets-server-ts/scripts/workspace-auth';
-import { mobileSetup } from './libs/tools-harness-ts/scripts/mobile-release-setup';
-import { reports } from './libs/tools-harness-ts/scripts/tool-reports';
 import {
+  type AgentTool,
   escape,
   field,
-  type Options,
   SetupError,
-  serveSetup,
-} from './pkgs/os-server-ts/src/setup-web';
-import { postgresTool } from './pkgs/postgres-local-shared-ts/scripts/psql';
+  type Tool,
+} from './pkgs/os-server-ts/src/tool-form';
 
-type Entry = readonly [string, string, () => Options | Promise<Options>];
-async function secrets(env: string) {
-  const tool = await seedTool(['--env', env]);
-  if (!tool) throw new SetupError('Check the selected environment.');
-  return tool;
-}
+type Entry = readonly [string, string, () => Promise<AgentTool>];
 const groups: Record<string, readonly Entry[]> = {
   'Mobile releases': [
-    ['ios', 'TestFlight', () => mobileSetup(['ios'])],
-    ['android', 'Android and Play', () => mobileSetup(['android'])],
-    ['links', 'App links', () => mobileSetup(['links'])],
-    ['mobile:status', 'Release readiness', reports.mobile],
+    [
+      'ios',
+      'TestFlight',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/mobile-release-setup')
+        ).iosTool(),
+    ],
+    [
+      'android',
+      'Android and Play',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/mobile-setup/android')
+        ).androidTool(),
+    ],
+    [
+      'links',
+      'App links',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/mobile-setup/links')
+        ).linksTool(),
+    ],
+    [
+      'mobile:status',
+      'Release readiness',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/mobile')
+        ).default(),
+    ],
   ],
   Operations: [
-    ['obs', 'Explore traces', reports.obs],
-    ['alerts', 'Open alerts', reports.alerts],
-    ['health', 'Production diagnostics', reports.health],
-    ['inspect', 'Inspect storage', inspectionTool],
-    ['feedback', 'Bug reports', reports.feedback],
-    ['billing:feedback', 'Cancellation feedback', reports.billing],
+    [
+      'obs',
+      'Explore traces',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tool-traces')
+        ).observationTool(),
+    ],
+    [
+      'alerts',
+      'Open alerts',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/alerts')
+        ).default(),
+    ],
+    [
+      'health',
+      'Production diagnostics',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/health')
+        ).default(),
+    ],
+    [
+      'inspect',
+      'Inspect storage',
+      async () =>
+        (
+          await import('./libs/infra-server-ts/scripts/inspect')
+        ).inspectionTool(),
+    ],
+    [
+      'feedback',
+      'Bug reports',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/feedback')
+        ).default(),
+    ],
+    [
+      'billing:feedback',
+      'Cancellation feedback',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/billing')
+        ).default(),
+    ],
   ],
   Development: [
-    ['psql', 'Local PostgreSQL', postgresTool],
-    ['sims:open', 'Open simulators', simulatorsTool],
-    ['gh', 'GitHub Actions', reports.actions],
-    ['git:hygiene', 'Branch review', reports.branches],
-    ['cache:explain', 'Cache impact', reports.cache],
+    [
+      'psql',
+      'Local PostgreSQL',
+      async () =>
+        (
+          await import('./pkgs/postgres-local-shared-ts/scripts/psql')
+        ).postgresTool(),
+    ],
+    [
+      'sims:open',
+      'Open simulators',
+      async () =>
+        (await import('./apps/product-ts/scripts/open-sims')).simulatorsTool(),
+    ],
+    [
+      'gh',
+      'GitHub Actions',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/open-actions')
+        ).default(),
+    ],
+    [
+      'git:hygiene',
+      'Branch review',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/branches')
+        ).default(),
+    ],
+    [
+      'cache:explain',
+      'Cache impact',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/cache')).default(),
+    ],
   ],
   'Evidence and architecture': [
-    ['infra:map', 'Infrastructure map', reports.infra],
-    ['deps:cycles', 'Runtime cycles', reports.cycles],
-    ['deps:graph', 'Package dependencies', reports.dependencies],
-    ['ci:stats', 'CI statistics', reports.stats],
-    ['proof', 'Verification evidence', reports.proof],
-    ['conformance', 'Conformance', reports.conformance],
-    ['p10:coverage', 'Engineering rules', reports.coverage],
-    ['cloc', 'Lines of code', reports.lines],
+    [
+      'infra:map',
+      'Infrastructure map',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/infra')).default(),
+    ],
+    [
+      'deps:unused',
+      'Unused dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/unused')
+        ).default(),
+    ],
+    [
+      'verify:coverage',
+      'Test coverage',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/tests')).default(),
+    ],
+    [
+      'deps:cycles',
+      'Runtime cycles',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/cycles')
+        ).default(),
+    ],
+    [
+      'deps:graph',
+      'Package dependencies',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/dependencies')
+        ).default(),
+    ],
+    [
+      'ci:stats',
+      'CI statistics',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/stats')).default(),
+    ],
+    [
+      'proof',
+      'Verification evidence',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/proof')).default(),
+    ],
+    [
+      'conformance',
+      'Conformance',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/conformance')
+        ).default(),
+    ],
+    [
+      'p10:coverage',
+      'Engineering rules',
+      async () =>
+        (
+          await import('./libs/tools-harness-ts/scripts/tools/coverage')
+        ).default(),
+    ],
+    [
+      'cloc',
+      'Lines of code',
+      async () =>
+        (await import('./libs/tools-harness-ts/scripts/tools/lines')).default(),
+    ],
   ],
   'Access and secrets': [
-    ['workspace:auth', 'Workspace access', workspaceTool],
-    ['secrets:seed', 'Development secrets', () => secrets('dev')],
-    ['secrets:prd', 'Production secrets', () => secrets('prd')],
-    ['secrets:turbo-token', 'Remote cache token', rotationTool],
+    [
+      'workspace:auth',
+      'Workspace access',
+      async () =>
+        (
+          await import('./libs/secrets-server-ts/scripts/workspace-auth')
+        ).workspaceTool(),
+    ],
+    [
+      'secrets:seed',
+      'Development secrets',
+      async () =>
+        (
+          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+        ).seedTool('dev'),
+    ],
+    [
+      'secrets:prd',
+      'Production secrets',
+      async () =>
+        (
+          await import('./libs/secrets-server-ts/scripts/secrets-seed')
+        ).seedTool('prd'),
+    ],
+    [
+      'secrets:turbo-token',
+      'Remote cache token',
+      async () =>
+        (
+          await import('./libs/secrets-server-ts/scripts/turbo-token-rotate')
+        ).rotationTool(),
+    ],
   ],
 };
 export async function selectTool(id: string) {
@@ -92,8 +271,8 @@ function menu() {
       .join('')
   );
 }
-export function dashboard(): Options {
-  let active: Options | undefined;
+export function dashboard(): Tool {
+  let active: Tool | undefined;
   return {
     title: 'Workspace tools',
     view: () =>
@@ -105,7 +284,25 @@ export function dashboard(): Options {
     },
   };
 }
+export function listTools() {
+  return Object.entries(groups).flatMap(([group, entries]) =>
+    entries.map(([id, title]) => ({ group, id, title }))
+  );
+}
 if (import.meta.main) {
-  const id = process.argv[2];
-  await serveSetup(id ? await selectTool(id) : dashboard());
+  const args = process.argv.slice(2);
+  if (args.length) {
+    const { agentRequest } = await import(
+      './libs/tools-harness-ts/scripts/tool-agent'
+    );
+    const result = await agentRequest(args, {
+      list: listTools,
+      select: selectTool,
+    });
+    process.stdout.write(JSON.stringify({ version: 1, ...result }) + '\n');
+    process.exitCode = result.ok ? 0 : 1;
+  } else {
+    const { serveSetup } = await import('./pkgs/os-server-ts/src/setup-web');
+    await serveSetup(dashboard());
+  }
 }

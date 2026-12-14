@@ -5,7 +5,7 @@ import {
   confirmAppleTeam,
   findApp,
 } from './mobile-release-asc-check';
-import { inviteInternalTester } from './mobile-setup/testers';
+import { inviteInternalTester } from './mobile-release-testflight';
 
 const bundle = 'app.example.mobile';
 const prefix = 'AB12345678';

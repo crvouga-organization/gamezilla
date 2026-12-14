@@ -24,9 +24,32 @@ function asks(text: string) {
   return shell.test(commands);
 }
 
+const desktopLauncher =
+  /['"](?:xdg-open|start_ui_server)['"]|\bstart_ui_server\s*\(|['"]bun['"],\s*['"]x['"],\s*['"]open['"]/;
 function scriptInput(path: string, text: string) {
   return (
-    hasInput(path, text) || login.test(text.replace(/['"]\s*,\s*['"]/g, ' '))
+    desktopLauncher.test(text) ||
+    hasInput(path, text) ||
+    login.test(text.replace(/['"]\s*,\s*['"]/g, ' '))
+  );
+}
+
+function competingTool(path: string, text: string) {
+  if (path === 'tools.ts') return false;
+  if (/['"][^'"]*\/setup-web(?:\.ts)?['"]/.test(text)) return true;
+  return (
+    path.includes('/scripts/tools/') &&
+    /(?:from\s*|import\s*\(\s*)['"](?:\.\/|[^'"]*\/scripts\/tools\/)/.test(text)
+  );
+}
+
+function isScript(path: string, text: string) {
+  return (
+    /(?:^|\/)(?:scripts|bin|workspace|cli)\/|\.(?:py|ps1)$/.test(path) ||
+    /(?:process|Bun)\.stdin|readFileSync\s*\(\s*0\b|\/dev\/tty|setRawMode|\.question\s*\(|\b(?:prompt|confirm)\(\s*[\x22\x27\x60]/.test(
+      text
+    ) ||
+    text.startsWith('#!')
   );
 }
 
@@ -37,17 +60,16 @@ export function terminalViolations(path: string, text: string): string[] {
     )
   )
     return [];
+  if (competingTool(path, text))
+    return [
+      path +
+        ' must register with Tools and import only shared helpers, without starting a server or loading another tool.',
+    ];
   const command =
     /(?:\.sh$|\.bash$|^\.github\/.*\.ya?ml$|^mise-tasks\/|package\.json$|mise\.toml$)/.test(
       path
     );
-  const script =
-    command ||
-    /(?:^|\/)(?:scripts|bin|workspace|cli)\/|\.(?:py|ps1)$/.test(path) ||
-    /(?:process|Bun)\.stdin|readFileSync\s*\(\s*0\b|\/dev\/tty|setRawMode|\.question\s*\(|\b(?:prompt|confirm)\(\s*[\x22\x27\x60]/.test(
-      text
-    ) ||
-    text.startsWith('#!');
+  const script = command || isScript(path, text);
   if (
     packages.test(text) ||
     (script && scriptInput(path, text)) ||

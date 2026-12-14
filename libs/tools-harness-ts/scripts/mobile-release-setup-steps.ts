@@ -1,20 +1,20 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/setup-web';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   appleClient,
   configureIdentifier,
   confirmAppleTeam,
   findApp,
-} from '../mobile-release-asc-check';
+} from './mobile-release-asc-check';
 import {
   MOBILE_RELEASE_SPEC as spec,
   updateIdentityAppleBundleId,
   MOBILE_VALIDATORS as validate,
-} from '../mobile-release-config';
-import { internal, type Project, protect } from './github';
-import { backup, signing } from './signing';
-import { inviteInternalTester } from './testers';
+} from './mobile-release-config';
+import { internal, type Project, protect } from './mobile-release-setup-io';
+import { backup, signing } from './mobile-release-signing';
+import { inviteInternalTester } from './mobile-release-testflight';
 
 export function iosForm(p: Project) {
   const identity = p.identity;

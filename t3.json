@@ -6,6 +6,11 @@
       "name": "Localhost",
       "command": "./libs/tools-harness-ts/workspace/run.sh",
       "icon": "play"
+    },
+    {
+      "name": "Tools",
+      "command": "bun run tools",
+      "icon": "configure"
     }
   ]
 }

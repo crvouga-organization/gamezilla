@@ -8,4 +8,4 @@ if ! "$WORKSPACE_PATH/libs/tools-harness-ts/workspace/setup.sh" </dev/null >/dev
   exit 1
 fi
 workspace_activate_tools
-exec bun "$WORKSPACE_PATH/libs/secrets-server-ts/scripts/workspace-auth.ts" "$@"
+exec bun "$WORKSPACE_PATH/libs/secrets-server-ts/scripts/workspace-auth.ts" --apply

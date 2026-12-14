@@ -10,9 +10,9 @@ import {
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { SetupError } from '@pkgs/os-server-ts/setup-web';
-import type { AppleClient } from '../mobile-release-asc-check';
-import type { Project } from './github';
+import { SetupError } from '@pkgs/os-server-ts/tool-form';
+import type { AppleClient } from './mobile-release-asc-check';
+import type { Project } from './mobile-release-setup-io';
 
 export function backup(p: Project, team: string) {
   return join(p.vault, 'ios-' + team);

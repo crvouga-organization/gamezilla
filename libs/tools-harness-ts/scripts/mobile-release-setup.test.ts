@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import { parseMobileIdentityJson } from './mobile-release-config';
-import { mobileSetup } from './mobile-release-setup';
-import type { Project } from './mobile-setup/github';
+import { iosTool } from './mobile-release-setup';
+import type { Project } from './mobile-release-setup-io';
+import { androidTool } from './mobile-setup/android';
+import { linksTool } from './mobile-setup/links';
+import { agentRequest } from './tool-agent';
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -48,8 +51,8 @@ function fixture() {
 
 test('app links require explicit approval and a valid fingerprint before writing', async () => {
   const { writes, connect } = fixture();
-  const app = mobileSetup(['links'], connect);
-  await expect(app.submit(form({ scope: 'ios' }))).rejects.toThrow('Select');
+  const app = linksTool(connect);
+  expect(app.view()).not.toContain('TestFlight');
   await app.submit(form({ scope: 'links', github: 'private-value' }));
   expect(app.view()).toContain('&lt;Example&gt;');
   expect(app.view()).not.toContain('private-value');
@@ -69,17 +72,40 @@ test('app links require explicit approval and a valid fingerprint before writing
 
 test('mobile forms reject missing credentials and invalid projects before external calls', async () => {
   const { writes, connect } = fixture();
-  const ios = mobileSetup(['ios'], connect);
+  const ios = iosTool(connect);
   await ios.submit(form({ scope: 'ios' }));
   expect(ios.view()).toContain('app.example.mobile');
   expect(ios.view()).toContain(
     'https://appstoreconnect.apple.com/access/integrations/api'
   );
   await expect(ios.submit(form({}))).rejects.toThrow('key or certificate');
-  const android = mobileSetup(['android'], connect);
+  const android = androidTool(connect);
   await android.submit(form({ scope: 'android' }));
   await expect(
     android.submit(form({ save: 'yes', apply: 'yes', project: '--bad' }))
   ).rejects.toThrow('Invalid project');
   expect(writes).toEqual([]);
+});
+
+test('headless app links share the production write and validation', async () => {
+  const { writes, connect } = fixture();
+  const registry = { list: () => [], select: async () => linksTool(connect) };
+  const args = ['--run', 'links', '--stdin', '--apply'];
+  const fingerprint = Array(32).fill('AB').join(':');
+  expect(
+    (await agentRequest(args, registry, async () => ({ fingerprint: 'bad' })))
+      .ok
+  ).toBeFalse();
+  expect(writes).toHaveLength(0);
+  const result = await agentRequest(args, registry, async () => ({
+    fingerprint,
+    github: 'private',
+  }));
+  expect(result).toEqual({
+    ok: true,
+    data: { updated: 'PLAY_APP_SIGNING_CERTIFICATES' },
+  });
+  expect(writes).toEqual([
+    ['PLAY_APP_SIGNING_CERTIFICATES', fingerprint, 'production'],
+  ]);
 });

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { registerDevSimulator } from '@pkgs/dev-owner-server-ts/dev-owner-resources';
 // @io-wall-ok process platform filesystem
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, SetupError, serveSetup } from '@pkgs/os-server-ts/setup-web';
+import { escape, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { SIM_SPEC } from './sim-spec';
 import { readDeviceList } from './simctl';
 
@@ -48,6 +48,12 @@ export async function openDevices(ids: string[]) {
 
 export function simulatorsTool() {
   return {
+    agent: {
+      inputs: { device: 'strings' },
+      required: ['device'],
+      notes: SIM_SPEC.map((s) => s.id).join(', '),
+      writes: 'Open iOS simulators on this Mac.',
+    } as const,
     title: 'Open iOS simulators',
     view: () =>
       '<p>Open on the Mac running this command.</p>' +
@@ -61,12 +67,11 @@ export function simulatorsTool() {
       ).join('') +
       '<button>Open selected simulators</button>',
     async submit(data: FormData) {
+      const opened = await openDevices(data.getAll('device').map(String));
       return {
         done: true,
-        html:
-          '<p>Opened ' +
-          escape(await openDevices(data.getAll('device').map(String))) +
-          '</p>',
+        data: { opened },
+        html: '<p>Opened ' + escape(opened) + '</p>',
       };
     },
   };
@@ -74,6 +79,5 @@ export function simulatorsTool() {
 
 if (import.meta.main) {
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
-  if (args.length) await openDevices(args);
-  else await serveSetup(simulatorsTool());
+  await openDevices(args);
 }

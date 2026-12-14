@@ -1,6 +1,7 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { type Page, SetupError, startSetup } from '../src/setup-web';
+import { startSetup } from '../src/setup-web';
+import { type Page, SetupError } from '../src/tool-form';
 
 async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
   const app = startSetup({

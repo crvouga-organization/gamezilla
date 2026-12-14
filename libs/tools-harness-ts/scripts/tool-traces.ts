@@ -1,6 +1,6 @@
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { field, SetupError } from '@pkgs/os-server-ts/setup-web';
-import { renderReport } from './tool-output';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { reportPage } from './tool-output';
 
 const operations = [
   'last',
@@ -64,6 +64,20 @@ function addFilters(args: string[], data: FormData, op: string) {
 }
 export function observationTool() {
   return {
+    agent: {
+      inputs: {
+        operation: operations,
+        identifier: 'string',
+        second: 'string',
+        time: 'string',
+        duration: 'string',
+        prod: 'boolean',
+        errors: 'boolean',
+      },
+      required: ['operation'],
+      notes:
+        'Use identifier for searches, traces, people and services. span and diff require second. person requires time. Example duration 30m. platform uses Cloudflare.',
+    } as const,
     title: 'Explore traces',
     view: () =>
       '<label>Query<select name="operation">' +
@@ -71,13 +85,18 @@ export function observationTool() {
       '</select></label><label>Identifier, search term, person, test or service<input name="identifier" maxlength="160"></label><label>Span ID or comparison trace ID<input name="second"></label><label>Time for person or user<input name="time" placeholder="7pm MST"></label><label>Optional time window<input name="duration" placeholder="30m"></label><label><input type="checkbox" name="errors">Only errors for latest activity</label><label><input type="checkbox" name="prod">Use production traces</label><p>Platform queries always use the configured Cloudflare account.</p><button>Search</button>',
     async submit(data: FormData) {
       const result = await command(
-        ['bun', 'libs/secrets-server-ts/scripts/obs.ts', ...traceArgs(data)],
+        [
+          'bun',
+          'libs/secrets-server-ts/scripts/obs.ts',
+          ...traceArgs(data),
+          '--json',
+        ],
         {
           failure:
             'No matching activity or store unavailable. Check the query, trace source and permissions.',
         }
       );
-      return { done: true, html: renderReport(result) };
+      return reportPage(result);
     },
   };
 }

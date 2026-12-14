@@ -6,6 +6,6 @@
 
 Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
 
-Open `bun run tools` or `bun run tools ios` for TestFlight.
-For remote use, forward the same loopback port over SSH
-(`ssh -L 8765:127.0.0.1:8765 host`) and set `SETUP_PORT=8765`.
+Select **Tools** in T3 Code (runs `bun run tools`). Open its private
+link on your Mac via Tailscale. Choose TestFlight for iOS releases.
+Agents use `bun run tools --help` for JSON.

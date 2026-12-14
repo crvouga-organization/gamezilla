@@ -1,5 +1,6 @@
 // @io-wall-ok process environment
-import { command, SetupError } from './setup-command';
+import { command } from './setup-command';
+import { SetupError } from './tool-form';
 
 export type Tailnet = { host: string; login: string };
 
@@ -27,32 +28,35 @@ export function tailnetIdentity(status: string): Tailnet {
   return { host, login };
 }
 
+export function servesHost(status: string, host: string) {
+  try {
+    const web = record(record(JSON.parse(status))['Web']);
+    return Object.hasOwn(web, host + ':443');
+  } catch {
+    return false;
+  }
+}
+
 export async function toolRemote() {
   const mode = process.env['TOOLS_REMOTE'];
   if (mode === 'local') return;
   if (mode && mode !== 'tailscale')
     throw new SetupError('TOOLS_REMOTE must be local or tailscale.');
+  let status: string | undefined;
   if (!mode) {
-    if (
-      process.env['SETUP_PORT'] ||
-      (!process.env['T3CODE_HOME'] &&
-        !process.cwd().replaceAll('\\', '/').includes('/.t3/worktrees/'))
-    )
-      return;
-    if (!Bun.which('tailscale')) return;
-    const status = await command([
-      'tailscale',
-      'serve',
-      'status',
-      '--json',
-    ]).catch(() => '');
-    if (!status.includes('.ts.net:443')) return;
+    if (!autoRemote()) return;
+    status = await command(['tailscale', 'serve', 'status', '--json']).catch(
+      () => ''
+    );
+    if (!status) return;
   }
-  return tailnetIdentity(
+  const identity = tailnetIdentity(
     await command(['tailscale', 'status', '--json'], {
       failure: 'Connect to Tailscale first or use TOOLS_REMOTE=local.',
     })
   );
+  if (status !== undefined && !servesHost(status, identity.host)) return;
+  return identity;
 }
 
 async function publish(program: string[], port: string) {
@@ -88,13 +92,24 @@ export async function serveTailnet(port: string) {
       'Private HTTPS unavailable. Check Tailscale Serve permissions or use TOOLS_REMOTE=local with SSH forwarding.'
     );
   const stop = () => child.kill();
-  process.once('exit', stop);
+  const events = ['exit', 'SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+  for (const event of events) process.once(event, stop);
   return {
     exited: child.exited,
     async stop() {
-      process.off('exit', stop);
+      for (const event of events) process.off(event, stop);
       stop();
       await child.exited;
     },
   };
+}
+
+function autoRemote() {
+  if (
+    process.env['SETUP_PORT'] ||
+    (!process.env['T3CODE_HOME'] &&
+      !process.cwd().replaceAll('\\', '/').includes('/.t3/worktrees/'))
+  )
+    return false;
+  return Boolean(Bun.which('tailscale'));
 }

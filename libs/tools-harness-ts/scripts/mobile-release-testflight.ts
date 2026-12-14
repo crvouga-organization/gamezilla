@@ -1,4 +1,4 @@
-import type { AppleClient } from '../mobile-release-asc-check';
+import type { AppleClient } from './mobile-release-asc-check';
 
 type Group = Awaited<ReturnType<AppleClient['list']>>[number];
 

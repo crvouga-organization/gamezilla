@@ -43,8 +43,9 @@ Only the current production deployment, built from `main`, is supported.
 
 ## Temporary tool links
 
-Treat each link as a password. Open it once within 30 minutes. Use SSH
-loopback forwarding for remote hosts. Never publish the port. Use `bun run tools`
-for forms and reports or `bun run tools obs` for a single tool. Automation can call mobileSetup, use --apply for auth
-or rotation, pipe a value with --stdin for secrets, pass simulator IDs or
-supply SQL with -c. Cancellation leaves completed writes in place.
+Treat links as passwords. Open once within 30 minutes. T3 worktrees with
+Tailscale Serve on 443 use temporary owner-only HTTPS on another port.
+Linux can use noninteractive sudo for Serve. Never publish the port.
+Use `TOOLS_REMOTE=local` for loopback. For SSH, set `SETUP_PORT=8765`
+and forward `ssh -L 8765:127.0.0.1:8765 host`. Automation can use --apply,
+--stdin, SQL -c or simulator IDs. Cancellation leaves completed writes.

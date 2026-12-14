@@ -1,26 +1,11 @@
 // @io-wall-ok network timers
 import css from './pico';
-import { reportSetup, SetupError, setupPort } from './setup-command';
+import { reportSetup, setupPort } from './setup-command';
 import { session, token } from './setup-session';
-import { type Tailnet, toolRemote, serveTailnet } from './tool-tailnet';
+import { escape, SetupError, type Tool } from './tool-form';
+import { serveTailnet, type Tailnet, toolRemote } from './tool-tailnet';
 
-export { SetupError } from './setup-command';
-export const escape = (value: string) => Bun.escapeHTML(value);
-export const field = (form: FormData, key: string) => {
-  const value = form.get(key);
-  return typeof value === 'string' ? value.trim() : '';
-};
-
-export type Page = {
-  html: string;
-  done?: boolean;
-  failed?: boolean;
-  download?: Blob;
-};
-export type Options = {
-  title: string;
-  view: () => string;
-  submit: (data: FormData) => Promise<Page>;
+type Options = Tool & {
   port?: number;
   ttl?: number;
   now?: () => number;
@@ -28,7 +13,7 @@ export type Options = {
 
 const headers = {
   'Cache-Control': 'no-store',
-  'Referrer-Policy': 'same-origin',
+  'Referrer-Policy': 'origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Resource-Policy': 'same-origin',
@@ -36,10 +21,12 @@ const headers = {
     "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
-function document(title: string, html: string, csrf: string) {
+function document(title: string, html: string, csrf: string, action = '') {
   const control = '<input type="hidden" name="_csrf" value="' + csrf + '">';
   const form =
-    '<form method="post" autocomplete="off" enctype="multipart/form-data">' +
+    '<form method="post" action="' +
+    action +
+    '" autocomplete="off" enctype="multipart/form-data">' +
     control;
   const content = csrf
     ? form +
@@ -71,9 +58,11 @@ const redirect = (s: Session) =>
   });
 type Finish = (code: number, delay: number) => void;
 
-function claim(s: Session, secure: boolean) {
+function claim({ s, options, remote }: Context) {
   s.claimed = true;
-  const res = redirect(s);
+  const res = remote
+    ? document(options.title, options.view(), s.csrf, s.path)
+    : redirect(s);
   res.headers.set(
     'Set-Cookie',
     s.cookie +
@@ -81,12 +70,12 @@ function claim(s: Session, secure: boolean) {
       s.path +
       '; Max-Age=' +
       Math.ceil(s.ttl / 1000) +
-      (secure ? '; Secure' : '')
+      (remote ? '; Secure' : '')
   );
   return res;
 }
 
-function resultPage(s: Session, options: Options, finish: Finish) {
+function resultPage({ s, options, finish }: Context, direct = false) {
   if (s.busy) return reject(409);
   if (s.outcome === undefined)
     return document(options.title, s.message + options.view(), s.csrf);
@@ -94,9 +83,13 @@ function resultPage(s: Session, options: Options, finish: Finish) {
     return document(
       options.title,
       s.message +
-        '<p><a href="' +
-        s.path +
-        '/bundle">Download signed bundle within two minutes</a></p>',
+        (direct
+          ? '<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="' +
+            s.csrf +
+            '"><button name="_download" value="yes">Download signed bundle within two minutes</button></form>'
+          : '<p><a href="' +
+            s.path +
+            '/bundle">Download signed bundle within two minutes</a></p>'),
       ''
     );
   finish(s.outcome, 250);
@@ -141,24 +134,24 @@ async function submit(
   listener: Bun.Server<undefined>
 ) {
   const { s, options, finish } = ctx;
-  if (s.busy || s.outcome !== undefined) return reject(409);
-  if (request.headers.get('origin') !== origin(listener.url, ctx.remote))
-    return reject(403);
-  if (
-    !/^multipart\/form-data;/i.test(request.headers.get('content-type') ?? '')
-  )
-    return reject(415);
+  if (s.busy || !acceptsSubmission(s)) return reject(409);
+  const invalid = validatePost(request, origin(listener.url, ctx.remote));
+  if (invalid) return invalid;
   s.busy = true;
   try {
     const data = await request.formData().catch(() => null);
     if (!data || data.get('_csrf') !== s.csrf) return reject(403);
     if (s.expired()) return reject(410);
+    if (s.download)
+      return data.has('_download') ? download(s, finish) : reject(409);
     listener.timeout(request, 0);
     await apply(s, data, options, finish);
-    return redirect(s);
   } finally {
     s.busy = false;
   }
+  return s.authorized(request.headers.get('cookie'))
+    ? redirect(s)
+    : resultPage(ctx, true);
 }
 
 function origin(url: URL, remote?: Tailnet) {
@@ -189,8 +182,10 @@ function route(
   if (!validToolRequest(request, listener.url, ctx.remote)) return reject(403);
   if (s.expired()) return reject(410);
   if (!s.claimed && url.pathname === s.entry && request.method === 'GET')
-    return claim(s, !!ctx.remote);
-  if (!s.authorized(request.headers.get('cookie'))) return reject(404);
+    return claim(ctx);
+  const canSubmit = ctx.remote && s.claimed && request.method === 'POST';
+  if (!canSubmit && !s.authorized(request.headers.get('cookie')))
+    return reject(404);
   return authorized(ctx, request, listener);
 }
 
@@ -199,24 +194,15 @@ function authorized(
   request: Request,
   listener: Bun.Server<undefined>
 ) {
-  const { s, options, finish } = ctx;
+  const { s, finish } = ctx;
   const path = new URL(request.url).pathname;
   if (s.download && path === s.path + '/bundle' && request.method === 'GET') {
-    const file = s.download;
-    s.download = undefined;
-    finish(0, 500);
-    return new Response(file, {
-      headers: {
-        ...headers,
-        'Content-Disposition': 'attachment; filename="app-release.aab"',
-        'Content-Type': 'application/octet-stream',
-      },
-    });
+    return download(s, finish);
   }
   if (path !== s.path) return reject(404);
   if (request.method === 'POST') return submit(ctx, request, listener);
   if (request.method !== 'GET') return reject(405);
-  return resultPage(s, options, finish);
+  return resultPage(ctx);
 }
 
 export function startSetup(options: Options, remote?: Tailnet) {
@@ -274,4 +260,31 @@ export async function serveSetup(options: Options) {
   } finally {
     app.close(1);
   }
+}
+
+function download(s: Session, finish: Finish) {
+  if (!s.download) return reject(404);
+  const file = s.download;
+  s.download = undefined;
+  finish(0, 500);
+  return new Response(file, {
+    headers: {
+      ...headers,
+      'Content-Disposition': 'attachment; filename="app-release.aab"',
+      'Content-Type': 'application/octet-stream',
+    },
+  });
+}
+
+function validatePost(request: Request, expected: string) {
+  if (request.headers.get('origin') !== expected) return reject(403);
+  if (
+    !/^multipart\/form-data;/i.test(request.headers.get('content-type') ?? '')
+  )
+    return reject(415);
+  return;
+}
+
+function acceptsSubmission(s: Session) {
+  return s.outcome === undefined || !!s.download;
 }

@@ -3,11 +3,11 @@ import { chmodSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { SetupError } from '@pkgs/os-server-ts/setup-web';
+import { SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   parseMobileIdentityJson,
   MOBILE_RELEASE_SPEC as spec,
-} from '../mobile-release-config';
+} from './mobile-release-config';
 
 export const internal = spec.envs.internal;
 export type Project = Awaited<ReturnType<typeof project>>;

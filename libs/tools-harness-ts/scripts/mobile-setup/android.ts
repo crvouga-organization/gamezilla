@@ -4,12 +4,18 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import { escape, field, SetupError } from '@pkgs/os-server-ts/setup-web';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   MOBILE_RELEASE_SPEC as spec,
   MOBILE_VALIDATORS as validate,
 } from '../mobile-release-config';
-import { internal, type Project, protect } from './github';
+import {
+  internal,
+  type Project,
+  project,
+  protect,
+} from '../mobile-release-setup-io';
+import { confirmed, connected, save } from './connection';
 
 const client = join(import.meta.dirname, '../../../../apps/product-client-ts');
 export function androidForm(p: Project) {
@@ -198,7 +204,16 @@ export async function android(p: Project, data: FormData) {
     (file
       ? '<p>Upload the signed bundle under Testing → Internal testing → Create release.</p>'
       : '');
-  return { done: true, html, ...(file ? { download: Bun.file(file) } : {}) };
+  return {
+    done: true,
+    data: {
+      packageId: p.identity.androidPackageId,
+      bundlePath: file,
+      serviceAccount: email,
+    },
+    html,
+    ...(file ? { download: Bun.file(file) } : {}),
+  };
 }
 
 async function generate(p: Project, path: string, passFile: string) {
@@ -237,4 +252,35 @@ async function generate(p: Project, path: string, passFile: string) {
   chmodSync(path, 0o600);
   writeFileSync(passFile, password + '\n', { flag: 'wx', mode: 0o600 });
   return password;
+}
+
+export function androidTool(connect = project) {
+  return connected(
+    'Android and Play',
+    (p) => ({
+      view: () => androidForm(p) + save,
+      async submit(data) {
+        confirmed(data);
+        return android(p, data);
+      },
+    }),
+    connect,
+    {
+      inputs: {
+        key: ['generate', 'reuse'],
+        password: 'string',
+        project: 'string',
+        google: 'string',
+        protect: 'boolean',
+        replace: 'boolean',
+        build: 'boolean',
+        create: 'boolean',
+        apply: 'boolean',
+      },
+      writes:
+        'Save Android signing settings. apply enables Play infrastructure changes including production.',
+      notes:
+        'Specify key or set apply with project. replace allows overwriting credentials. build creates a signed bundle. protect creates missing environments. github and google are optional access tokens.',
+    }
+  );
 }

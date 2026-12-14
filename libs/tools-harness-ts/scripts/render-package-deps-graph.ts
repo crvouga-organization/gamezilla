@@ -5,8 +5,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { serveSetup } from '@pkgs/os-server-ts/setup-web';
-import { reports } from './tool-reports';
 import {
   type PackageEdges,
   packageEdges,
@@ -23,17 +21,6 @@ type CliValues = {
   readonly package?: string;
 };
 
-function isDataReport(values: CliValues): boolean {
-  return Boolean(
-    values.package !== undefined ||
-      values.all ||
-      values.output ||
-      values.summary ||
-      values.json ||
-      values.declared
-  );
-}
-
 function writeDataReport(values: CliValues, graph: PackageEdges): void {
   const data =
     values.json && !values.package && !values.summary
@@ -46,7 +33,7 @@ function writeDataReport(values: CliValues, graph: PackageEdges): void {
   } else process.stdout.write(`${json}\n`);
 }
 
-async function main() {
+function main() {
   const { values } = parseArgs({
     options: {
       json: { type: 'boolean' },
@@ -59,7 +46,6 @@ async function main() {
   });
   if (values.all && values.declared)
     throw new Error('Select either --all or --declared');
-  if (!isDataReport(values)) return serveSetup(reports.dependencies());
   const graph = packageEdges(
     REPO_ROOT,
     values.declared ? 'declared' : values.all ? 'all' : 'src'
@@ -67,4 +53,4 @@ async function main() {
   writeDataReport(values, graph);
 }
 
-await main();
+main();

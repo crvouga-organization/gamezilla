@@ -45,13 +45,16 @@ describe('renderConfigs', () => {
   });
 
   // regression: workspace-actions-minimal
-  test('T3 exposes only the Localhost action', () => {
+  test('T3 exposes Localhost and one Tools launcher', () => {
     const file = files.find((entry) => entry.path === 't3.json');
     expect(file).toBeDefined();
     const config: unknown = JSON.parse(present(file, 'file').content);
     expect(config).toMatchObject({
       defaultThreadEnvMode: 'worktree',
-      scripts: [{ name: 'Localhost', command: hookCommand('run') }],
+      scripts: [
+        { name: 'Localhost', command: hookCommand('run') },
+        { name: 'Tools', command: 'bun run tools', icon: 'configure' },
+      ],
     });
     expect(hasNoExtraHookFlags(config)).toBe(true);
   });

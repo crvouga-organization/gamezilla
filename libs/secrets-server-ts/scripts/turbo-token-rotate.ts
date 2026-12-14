@@ -11,13 +11,8 @@ import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { SHARED_SECRETS_ENV } from '@libs/secrets-shared-ts/shared-secrets';
 import { TURBO_TEAM, TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import {
-  escape,
-  field,
-  SetupError,
-  serveSetup,
-} from '@pkgs/os-server-ts/setup-web';
-import { storeCacheToken } from './workspace-auth';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
+import { storeCacheToken } from './cache-token-file';
 
 const name = NAMESPACE + ' turbo remote cache (' + TURBO_TEAM + ')';
 function vercel(...args: string[]) {
@@ -78,6 +73,18 @@ export async function rotate(value: string, github: string, local: boolean) {
 
 export function rotationTool() {
   return {
+    agent: {
+      inputs: {
+        github: 'string',
+        token: 'string',
+        rotate: 'boolean',
+        local: 'boolean',
+      },
+      notes:
+        'Supply token or set rotate to true. local also updates this host.',
+      writes:
+        'Update GitHub cache token. Rotation revokes prior managed tokens.',
+    } as const,
     title: 'Remote cache token',
     view: () =>
       '<p>Save a token for ' +
@@ -97,6 +104,7 @@ export function rotationTool() {
       return {
         done: true,
         failed: result.failed,
+        data: { message: result.message },
         html: '<p>' + escape(result.message) + '</p>',
       };
     },
@@ -111,13 +119,11 @@ if (import.meta.main) {
     process.argv.includes('--apply')
   ) {
     if (stdin && process.stdin.isTTY)
-      throw new SetupError(
-        'Pipe machine input to --stdin or omit it for browser setup.'
-      );
+      throw new SetupError('Pipe machine input to --stdin.');
     const token = stdin ? (await Bun.stdin.text()).trim() : '';
     if (stdin && !token) throw new SetupError('Missing token.');
     const result = await rotate(token, '', process.argv.includes('--local'));
     process.stdout.write(result.message + '\n');
     if (result.failed) process.exitCode = 1;
-  } else await serveSetup(rotationTool());
+  } else throw new SetupError('Automation requires --apply or --stdin.');
 }

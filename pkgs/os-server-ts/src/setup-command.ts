@@ -1,5 +1,5 @@
 // @io-wall-ok process environment
-export class SetupError extends Error {}
+import { SetupError } from './tool-form';
 export function setupPort() {
   const port = Number(process.env['SETUP_PORT'] ?? 0);
   if (!Number.isInteger(port) || port < 0 || port > 65535)
@@ -19,6 +19,9 @@ export type CommandOptions = {
   reportExit?: boolean;
 };
 export async function command(args: string[], opts: CommandOptions = {}) {
+  return (await commandResult(args, opts)).output;
+}
+export async function commandResult(args: string[], opts: CommandOptions = {}) {
   const child = Bun.spawn(args, {
     ...(opts.cwd ? { cwd: opts.cwd } : {}),
     env: {
@@ -47,5 +50,5 @@ export async function command(args: string[], opts: CommandOptions = {}) {
       opts.failure ??
         'Command failed. Check the tool installation and account permissions.'
     );
-  return output.trim();
+  return { output: output.trim(), status };
 }

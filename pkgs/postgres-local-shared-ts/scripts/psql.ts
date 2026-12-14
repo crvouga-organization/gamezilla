@@ -1,12 +1,7 @@
 // @io-wall-ok process
 
 import { command } from '@pkgs/os-server-ts/setup-command';
-import {
-  escape,
-  field,
-  SetupError,
-  serveSetup,
-} from '@pkgs/os-server-ts/setup-web';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   POSTGRES_DATABASE,
   POSTGRES_PASSWORD,
@@ -53,6 +48,11 @@ export async function queryLocal(sql: string) {
 
 export function postgresTool() {
   return {
+    agent: {
+      inputs: { sql: 'string' },
+      required: ['sql'],
+      writes: 'Run SQL as the local database administrator.',
+    } as const,
     title: 'Local PostgreSQL',
     view: () =>
       '<p>Local database on port ' +
@@ -62,6 +62,7 @@ export function postgresTool() {
       const output = await queryLocal(field(data, 'sql'));
       return {
         done: true,
+        data: output,
         html:
           '<h2>Query complete</h2><pre>' +
           escape(output.slice(0, 200000)) +
@@ -74,9 +75,7 @@ export function postgresTool() {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  if (args.length) {
-    if (args.length !== 2 || !['-c', '--command'].includes(args[0] ?? ''))
-      throw new SetupError('Use -c SQL');
-    process.stdout.write((await queryLocal(args[1] ?? '')) + '\n');
-  } else await serveSetup(postgresTool());
+  if (args.length !== 2 || !['-c', '--command'].includes(args[0] ?? ''))
+    throw new SetupError('Use -c SQL');
+  process.stdout.write((await queryLocal(args[1] ?? '')) + '\n');
 }

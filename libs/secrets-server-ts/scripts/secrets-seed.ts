@@ -17,12 +17,7 @@ import {
   isSharedSecret,
   SHARED_SECRETS_ENV,
 } from '@libs/secrets-shared-ts/shared-secrets';
-import {
-  escape,
-  field,
-  SetupError,
-  serveSetup,
-} from '@pkgs/os-server-ts/setup-web';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 
 type SeedArgs = {
   readonly env: SecretsEnv;
@@ -114,27 +109,25 @@ export async function seed(
   }
 }
 
-export async function seedTool(argv: string[]) {
-  const args = parseArgs(argv.filter((a) => a !== '--stdin'));
+export async function seedTool(env: string) {
+  const args = parseArgs(['--env', env]);
   const stored = await exportSecretsMapLive(args.env.env);
   const targets = selectSecrets(args, stored).filter(
     (s) => args.force || !stored.get(s.name)?.trim()
   );
-  if (argv.includes('--stdin')) {
-    if (process.stdin.isTTY)
-      throw new SetupError(
-        'Pipe machine input to --stdin or omit it for browser setup.'
-      );
-    if (args.names.length !== 1)
-      throw new SetupError('Use --stdin with one name.');
-    if (!targets.length) return;
-    const form = new FormData();
-    form.set(args.names[0] ?? '', await Bun.stdin.text());
-    await seed(args, form);
-    return;
-  }
   const completed = new Set<string>();
   return {
+    agent: {
+      inputs: {
+        _token: 'string',
+        ...Object.fromEntries(targets.map((s) => [s.name, 'string' as const])),
+      },
+      notes: 'Supply missing values. _token overrides GitHub authentication.',
+      writes:
+        'Save ' +
+        args.env.githubEnvironment +
+        ' values. Shared entries may target production or the repository.',
+    } as const,
     title: 'GitHub secrets and variables',
     view: () =>
       '<p>' +
@@ -163,12 +156,23 @@ export async function seedTool(argv: string[]) {
       if (targets.length) await seed(args, data, completed);
       return {
         done: true,
+        data: { saved: [...completed] },
         html: '<p>Saved ' + completed.size + ' values.</p>',
       };
     },
   };
 }
 if (import.meta.main) {
-  const tool = await seedTool(process.argv.slice(2));
-  if (tool) await serveSetup(tool);
+  const argv = process.argv.slice(2);
+  if (!argv.includes('--stdin'))
+    throw new SetupError('Automation requires --stdin and one name.');
+  const args = parseArgs(argv.filter((a) => a !== '--stdin'));
+
+  if (process.stdin.isTTY)
+    throw new SetupError('Pipe machine input to --stdin.');
+  if (args.names.length !== 1)
+    throw new SetupError('Use --stdin with one name.');
+  const form = new FormData();
+  form.set(args.names[0] ?? '', await Bun.stdin.text());
+  await seed(args, form);
 }

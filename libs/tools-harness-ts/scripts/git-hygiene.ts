@@ -50,7 +50,7 @@ function authenticatedGithubCli(): string {
     if (status.exitCode === 0) return candidate;
   }
   throw new Error(
-    'Run bun run workspace:auth or configure GH_TOKEN. Existing Windows logins are supported.'
+    'Run bun run tools or configure GH_TOKEN. Existing Windows logins are supported.'
   );
 }
 

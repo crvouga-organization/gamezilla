@@ -5,12 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ENV_FILES } from '@libs/infra-shared-ts/envs';
 import { command } from '@pkgs/os-server-ts/setup-command';
-import {
-  escape,
-  field,
-  SetupError,
-  serveSetup,
-} from '@pkgs/os-server-ts/setup-web';
+import { escape, field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import type {
   EnvBundle,
   PgVars,
@@ -164,6 +159,11 @@ export async function inspectReport(name: string, db = ':memory:') {
 
 export function inspectionTool() {
   return {
+    agent: {
+      inputs: { report: reports().map((r) => r.name) },
+      required: ['report'],
+      notes: 'Available reports depend on host storage credentials.',
+    } as const,
     title: 'Inspect storage',
     view() {
       const rows = reports();
@@ -186,7 +186,11 @@ export function inspectionTool() {
     },
     async submit(data: FormData) {
       const report = await inspectReport(field(data, 'report'));
-      return { done: true, html: '<pre>' + escape(report) + '</pre>' };
+      return {
+        done: true,
+        data: report,
+        html: '<pre>' + escape(report) + '</pre>',
+      };
     },
   };
 }
@@ -205,7 +209,5 @@ if (import.meta.main) {
     printAttachSummary(plan);
   } else if (values.report)
     writeLine(await inspectReport(values.report, values.db));
-  else if (values.headless)
-    writeLine(JSON.stringify(reports().map((q) => q.name)));
-  else await serveSetup(inspectionTool());
+  else writeLine(JSON.stringify(reports().map((q) => q.name)));
 }

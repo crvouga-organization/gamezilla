@@ -3,6 +3,8 @@ import { terminalViolations } from './terminal-input';
 
 test('setup entry points cannot collect human input on a terminal', () => {
   for (const [path, text] of [
+    ['scripts/browser.ts', 'Bun.spawn(["xdg-open",url])'],
+    ['scripts/db.ts', 'CALL start_ui_server();'],
     ['scripts/setup.ts', 'import {select} from "@clack/prompts"'],
     ['scripts/auth.ts', 'process.stdin.setRawMode(true)'],
     ['src/util.ts', 'confirm("Continue?")'],
@@ -31,4 +33,18 @@ test('piped machine data and native HTML inputs remain available', () => {
     ['scripts/check.sh', 'read -r -a tools <<< "$TOOLS"'],
   ] as const)
     expect(terminalViolations(path, text)).toEqual([]);
+});
+
+test('Tools owns the only web launcher and report modules cannot import siblings', () => {
+  const server = "import {serveSetup} from '@pkgs/os-server-ts/setup-web'";
+  expect(terminalViolations('tools.ts', server)).toEqual([]);
+  expect(terminalViolations('scripts/another.ts', server)).toHaveLength(1);
+  const file = 'libs/tools-harness-ts/scripts/tools/one.ts';
+  expect(terminalViolations(file, "import other from './other'")).toHaveLength(
+    1
+  );
+  expect(terminalViolations(file, "await import('./other')")).toHaveLength(1);
+  expect(
+    terminalViolations(file, "import {report} from '../tool-reports'")
+  ).toEqual([]);
 });

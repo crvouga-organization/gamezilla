@@ -1,5 +1,22 @@
-#!/usr/bin/env bun
-import { serveSetup } from '@pkgs/os-server-ts/setup-web';
-import { reports } from './tool-reports';
+import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { escape } from '@pkgs/os-server-ts/tool-form';
 
-await serveSetup(reports.actions());
+const repo = PRODUCT.external.sourceRepository;
+const actionsUrl = 'https://github.com/' + escape(repo) + '/actions';
+export default () => ({
+  agent: { inputs: {} },
+  title: 'GitHub Actions',
+  view: () =>
+    '<p><a href="' +
+    actionsUrl +
+    '" target="_blank">Open ' +
+    escape(repo) +
+    ' workflows</a></p><button>Finish</button>',
+  async submit() {
+    return {
+      done: true,
+      data: { url: actionsUrl },
+      html: '<a href="' + actionsUrl + '">GitHub Actions</a>',
+    };
+  },
+});
