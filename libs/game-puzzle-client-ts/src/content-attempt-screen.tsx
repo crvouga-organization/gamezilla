@@ -166,15 +166,13 @@ function useAttemptStanding(props: {
 
 function useAttemptPlay(
   props: { attempt: ContentAttempt; source: AttemptSource },
-  standing: Pick<
-    ReturnType<typeof useAttemptStanding>,
-    'writer' | 'read' | 'progress' | 'packComplete'
-  >
-): (action: string) => void {
+  standing: ReturnType<typeof useAttemptStanding>
+) {
   const game = useContentGame();
   const played = createPlayedAction();
-  useContentAttemptCues({
+  const prompt = useContentAttemptCues({
     shown: () => ({
+      game: game.id,
       attemptId: props.attempt.id,
       definition: props.source.definition,
       read: standing.read(),
@@ -185,10 +183,16 @@ function useAttemptPlay(
     played,
     cues: game.client.cues,
   });
-  return (action) => {
-    played.note(action);
+  const play = (action: string, hint = false) => {
+    played.note(action, hint);
     standing.writer.execute({ kind: 'play', action });
   };
+  const hint = useContentAttemptHint({
+    definition: () => props.source.definition,
+    standing,
+    play: (action) => play(action, true),
+  });
+  return { prompt, play, hint };
 }
 
 function AttemptSupport(props: {
@@ -352,12 +356,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const position = useContentPositionChoice(() => props.attempt);
   const heading = useAttemptHeading(props, data);
   const standing = useAttemptStanding(props);
-  const play = useAttemptPlay(props, standing);
-  const hint = useContentAttemptHint({
-    definition: () => props.source.definition,
-    standing,
-    play,
-  });
+  const { prompt, play, hint } = useAttemptPlay(props, standing);
   const slots: AttemptSlotInput = {
     active: props,
     ...standing,
@@ -371,6 +370,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   return (
     <PuzzlePackStageScreenView
       status="ready"
+      prompt={prompt()}
       place={contentPlaceOf('attempt', nav.place())}
       onOpen={nav.open}
       figures={standing.figures()}

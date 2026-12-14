@@ -44,7 +44,8 @@ function moveQuery(
 ) {
   return {
     concept: 'movePlayed',
-    topic,
+    topic: topic.startsWith('opening ') ? 'opening' : topic,
+    mistake: move?.side === context.side && isRegretted(move.grade),
     viewerToMove: context.viewerToMove && (!move || move.ply === context.ply),
     ownMove: move?.side === context.side,
     strong: move?.grade === 'great' || move?.grade === 'brilliant',

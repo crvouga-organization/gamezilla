@@ -7,6 +7,7 @@ import { ELEMENT_LAYOUT_EVENT } from '../measure';
 import { observeElementResize } from '../observe-element-resize';
 import { useUiCue } from '../theme-context/index';
 import { TypingDots } from '../typing-dots/index';
+import styles from './speech-bubble.module.css';
 
 const BUBBLE_LINE_HEIGHT = 24;
 const DEFAULT_NUMBER_OF_LINES = 2;
@@ -15,6 +16,8 @@ const INK = 'var(--ui-color-text)';
 
 export type SpeechBubbleProps = {
   text: string;
+  /** Verbatim recording. Context stays available even if the board moves on. */
+  caption?: string | null | undefined;
   /**
    * Optional strip rendered above the message body. Use null to keep the
    * strip empty, so the words stay put when a header arrives later.
@@ -107,10 +110,33 @@ function WholeMessageToggle(props: {
   );
 }
 
+function BubbleWords(
+  props: Pick<SpeechBubbleProps, 'text' | 'caption'>
+): JSX.Element {
+  return (
+    <Show when={props.caption} fallback={props.text}>
+      {(words) => (
+        <>
+          <span class={styles['caption']} data-speech-caption>
+            {words()}
+          </span>
+          <Show when={props.text && props.text !== words()}>
+            <br />
+            <span class={styles['detail']} data-speech-detail>
+              {props.text}
+            </span>
+          </Show>
+        </>
+      )}
+    </Show>
+  );
+}
+
 type SpeechBubbleCut = Parameters<typeof WholeMessageToggle>[0]['cut'];
 
 function SpeechBubbleText(props: {
   text: string;
+  caption: string | null;
   loading: boolean;
   lines: number;
   fixed: boolean;
@@ -121,7 +147,7 @@ function SpeechBubbleText(props: {
 }): JSX.Element {
   return (
     <Show
-      when={props.loading && props.text.trim().length === 0}
+      when={props.loading && !props.caption && props.text.trim().length === 0}
       fallback={
         <div
           class={
@@ -151,7 +177,7 @@ function SpeechBubbleText(props: {
                 : {}),
             }}
           >
-            {props.text}
+            <BubbleWords text={props.text} caption={props.caption} />
           </p>
           <Show when={props.fixed}>
             <WholeMessageToggle
@@ -177,19 +203,17 @@ function SpeechBubbleText(props: {
  * a line never moves the lines already shown. */
 export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
   const lines = () => props.numberOfLines ?? DEFAULT_NUMBER_OF_LINES;
-  const room = () => lines() * BUBBLE_LINE_HEIGHT;
   const fixed = () => props.fixedHeight === true;
   const [words, setWords] = createSignal<HTMLElement | undefined>();
   const cut = createWordsCut({
     words,
-    text: () => props.text,
-    room: () => (fixed() ? room() : null),
+    text: () => `${props.caption ?? ''}\n${props.text}`,
+    room: () => (fixed() ? lines() * BUBBLE_LINE_HEIGHT : null),
   });
   const [opened, setOpened] = createSignal(() => {
     void props.text;
     return false;
   });
-  const open = () => fixed() && cut() && opened();
 
   return (
     <div
@@ -215,7 +239,7 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
         </Show>
         <div
           data-speech-room
-          class="box shrink-0 justify-start"
+          class={['box shrink-0 justify-start', styles['room']]}
           style={{
             [fixed() ? 'height' : 'min-height']:
               `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
@@ -223,12 +247,13 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
         >
           <SpeechBubbleText
             text={props.text}
+            caption={props.caption ?? null}
             loading={props.loading === true}
             lines={lines()}
             fixed={fixed()}
-            open={open()}
+            open={fixed() && cut() && opened()}
             cut={cut()}
-            setWords={(element) => setWords(element)}
+            setWords={setWords}
             onToggle={() => setOpened((now) => !now)}
           />
         </div>

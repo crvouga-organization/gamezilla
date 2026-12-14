@@ -7,10 +7,8 @@ import {
   IDLE_MOMENT,
 } from '@pkgs/turn-game-client-ts/game-cue-moments';
 import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
-import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { gameSessionDrawToAnswer } from './game-frame-play';
 import { awayOpponent } from './use-frame-play';
 import type { GameSessionScreenModel } from './use-game-session-screen';
@@ -83,21 +81,9 @@ export function sessionMoment(facts: SessionFacts): GameCueMoment {
 export function useSessionCues(
   model: GameSessionScreenModel,
   watchers: Accessor<number>
-): Accessor<GameArrival | null> {
-  const say = useCoachCue(() => model.current()?.id ?? '');
-  createEffect(model.current, (game, before) => {
-    if (!game || game.id !== before?.id || untrack(model.mySide) === null)
-      return;
-    if (before.status === 'configuring' && game.status === 'active')
-      say({ concept: 'gameStarted' });
-    if (before.status === 'active' && game.status === 'completed') {
-      say({
-        concept: 'gameEnded',
-        outcome: sessionEnding(game, untrack(model.mySide)),
-      });
-    }
-  });
-  return useGameCues(
+) {
+  const [sample, setSample] = createSignal<GameCueMoment>();
+  const arrival = useGameCues(
     createMemo(() =>
       sessionMoment({
         game: model.current(),
@@ -109,6 +95,27 @@ export function useSessionCues(
         opponentAway: awayOpponent(model) !== null,
         watchers: watchers(),
       })
-    )
+    ),
+    (now, cues) => {
+      if (
+        model.simulation.active() &&
+        cues.some(
+          (cue) =>
+            cue === 'serve' ||
+            cue === 'point' ||
+            cue === 'crash' ||
+            cue === 'bounce-paddle'
+        )
+      )
+        setSample(now);
+    }
   );
+  const position = () => {
+    const game = model.current();
+    const shown = sample();
+    return model.simulation.active() && shown && shown.gameId === game?.id
+      ? shown.position
+      : game?.fen;
+  };
+  return { arrival, position };
 }
