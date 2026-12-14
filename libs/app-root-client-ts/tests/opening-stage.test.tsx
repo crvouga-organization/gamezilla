@@ -40,6 +40,9 @@ function openDocument() {
           <OpeningStage>
             <Observation subject="navigation">Tabs</Observation>
           </OpeningStage>
+          <OpeningStage>
+            <Observation>Directory</Observation>
+          </OpeningStage>
         </OpeningContent>
       </BrowserOpening>
     ),
@@ -58,11 +61,12 @@ function openDocument() {
   return { shell, root, frames, nextTask, dispose };
 }
 
-test('a staged mount waits for a paint and the opening stays up until it lands', async () => {
+test('sibling stages share the next paint and the opening waits for both', async () => {
   const opening = openDocument();
   try {
     opening.nextTask();
     expect(opening.root.querySelector('nav')).toBeNull();
+    expect(opening.root.textContent).not.toContain('Directory');
     expect(opening.shell.isConnected).toBe(true);
     await drain();
     opening.frames.paint();
@@ -70,6 +74,7 @@ test('a staged mount waits for a paint and the opening stays up until it lands',
     await drain();
     opening.nextTask();
     expect(opening.root.querySelector('nav')?.textContent).toBe('Tabs');
+    expect(opening.root.textContent).toContain('Directory');
     opening.nextTask();
     expect(opening.shell.isConnected).toBe(false);
   } finally {

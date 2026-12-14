@@ -59,8 +59,6 @@ function createRevealGate(
   readonly request: () => void;
   readonly stage: (run: () => void) => void;
 } {
-  const nextTurn = (): Promise<void> => afterFirstRender(timers, frames);
-  let last = Promise.resolve();
   let waiting = 0;
   let requested = false;
   const request = (): void => {
@@ -69,7 +67,7 @@ function createRevealGate(
   };
   const stage = (run: () => void): void => {
     waiting += 1;
-    last = last.then(nextTurn).then(() => {
+    void afterFirstRender(timers, frames).then(() => {
       waiting -= 1;
       run();
       if (waiting === 0 && requested) timers.setTimeout(request, 0);
