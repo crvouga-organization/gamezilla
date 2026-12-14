@@ -80,8 +80,7 @@ async function generate(p: Project, apple: AppleClient, team: string) {
 
 export async function signing(
   p: Project,
-  apple: AppleClient,
-  team: string,
+  { apple, team, bundle }: { apple: AppleClient; team: string; bundle: string },
   source: 'reuse' | 'generate' | { bytes: Buffer; password: string }
 ) {
   const { bytes, password } =
@@ -105,25 +104,58 @@ export async function signing(
       failure: 'Check the .p12 file, password and OpenSSL version.',
     });
   const cert = new X509Certificate(await inspect(['-clcerts', '-nokeys']));
-  const key = createPrivateKey(await inspect(['-nocerts', '-nodes']));
+  const privatePem = await inspect(['-nocerts', '-nodes']);
+  const key = createPrivateKey(privatePem);
   checkCertificate(cert, key, team);
-  if (source !== 'generate') {
-    const records = await apple.list(
-      'certificates?filter[serialNumber]=' +
-        encodeURIComponent(cert.serialNumber)
-    );
-    if (
-      !records.some(
-        (row) =>
-          row.attributes['certificateContent'] === cert.raw.toString('base64')
-      )
-    )
-      throw new SetupError('Certificate is missing on this Apple team.');
-  }
   return {
-    IOS_DISTRIBUTION_P12_B64: bytes.toString('base64'),
+    IOS_APP_STORE_PROFILE_B64: await appStoreProfile(apple, bundle, cert),
+    IOS_DISTRIBUTION_P12_B64: await exportForKeychain(
+      p,
+      privatePem,
+      cert,
+      password
+    ),
     IOS_P12_PASSWORD: password,
   };
+}
+
+async function exportForKeychain(
+  p: Project,
+  privatePem: string,
+  cert: X509Certificate,
+  password: string
+) {
+  p.prepareVault();
+  const dir = mkdtempSync(join(p.vault, 'export-'));
+  try {
+    const output = join(dir, 'distribution.p12');
+    await command(
+      [
+        'openssl',
+        'pkcs12',
+        '-export',
+        '-keypbe',
+        'PBE-SHA1-3DES',
+        '-certpbe',
+        'PBE-SHA1-3DES',
+        '-macalg',
+        'sha1',
+        '-passout',
+        'env:CERT_PASS',
+        '-out',
+        output,
+      ],
+      {
+        input: privatePem + '\n' + cert.toString(),
+        env: { CERT_PASS: password },
+        failure:
+          'Could not export the distribution certificate for macOS Keychain.',
+      }
+    );
+    return readFileSync(output).toString('base64');
+  } finally {
+    removeTree(dir);
+  }
 }
 
 const openssl = (args: string[], input = '') =>
@@ -148,4 +180,52 @@ function checkCertificate(
     throw new SetupError(
       'Expected a current distribution certificate and key for the selected team.'
     );
+}
+
+async function appStoreProfile(
+  apple: AppleClient,
+  bundle: string,
+  cert: X509Certificate
+) {
+  const serial = cert.serialNumber.replace(/^0+(?=.)/, '');
+  const records = await apple.list(
+    'certificates?filter[serialNumber]=' + encodeURIComponent(serial)
+  );
+  const certificate = records.find(
+    (row) =>
+      row.attributes['certificateContent'] === cert.raw.toString('base64')
+  );
+  if (!certificate)
+    throw new SetupError('Certificate is missing on this Apple team.');
+  const [identifier] = await apple.list(
+    'bundleIds?filter[identifier]=' + encodeURIComponent(bundle)
+  );
+  if (!identifier || identifier.attributes['identifier'] !== bundle)
+    throw new SetupError('Check the bundle ID on this Apple team.');
+  const name = 'Internal ' + identifier.id + ' ' + certificate.id;
+  const [existing] = await apple.list(
+    'profiles?filter[profileType]=IOS_APP_STORE&filter[profileState]=ACTIVE&filter[name]=' +
+      encodeURIComponent(name)
+  );
+  const profile =
+    existing ??
+    (await apple.create(
+      'profiles',
+      { name, profileType: 'IOS_APP_STORE' },
+      {
+        bundleId: { data: { type: 'bundleIds', id: identifier.id } },
+        certificates: { data: [{ type: 'certificates', id: certificate.id }] },
+      }
+    ));
+  const content = profile.attributes['profileContent'];
+  if (
+    profile.attributes['name'] !== name ||
+    profile.attributes['profileState'] !== 'ACTIVE' ||
+    typeof content !== 'string' ||
+    !content
+  )
+    throw new SetupError(
+      'Check the App Store distribution profile in Apple Developer.'
+    );
+  return content;
 }

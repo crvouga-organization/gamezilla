@@ -1,12 +1,12 @@
 # Product monorepo
 
-> **Source available, not open source.** Copyright © 2026 Chris Vouga. All
-> rights reserved. See [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
-> [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
+Source available, not open source. © 2026 Chris Vouga. All rights reserved.
+[License](LICENSE) · [Notices](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-`bun install` · `bun dev` · `bun verify` · `specs/`
+`bun install` · `bun dev` · `bun verify` · `bun run tools --help`
 
-JSON · `bun run tools --help`
-T3 Code > Localhost > Tools. Save mobile drafts and reconnect to restore fields.
+T3 Code → Localhost → Tools
 
-UI audit · `bun libs/tools-harness-ts/scripts/semantic-audit.ts`
+Play on any phone | iPhone beta · open your invite after installing
+---|---
+![Play](.github/assets/phone.png) | ![TestFlight](.github/assets/testflight.png)

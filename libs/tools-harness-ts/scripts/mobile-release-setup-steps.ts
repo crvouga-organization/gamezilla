@@ -117,9 +117,7 @@ export async function checkBundle(t: Pick<Team, 'apple' | 'bundle'>) {
       'Apple has not returned a valid App ID prefix. Check the registered identifier in Apple Developer.'
     );
   const enabled = await t.apple.list(
-    'bundleIds/' +
-      encodeURIComponent(match.id) +
-      '/bundleIdCapabilities?limit=200'
+    'bundleIds/' + encodeURIComponent(match.id) + '/bundleIdCapabilities'
   );
   const has = (type: string) =>
     enabled.some((row) => row.attributes['capabilityType'] === type);
@@ -271,8 +269,7 @@ async function prepareSigning(p: Project, t: Team, data: FormData) {
   if (source === 'generate') await protect(p, internal, data.has('protect'));
   const cert = await signing(
     p,
-    t.apple,
-    t.team,
+    t,
     source === 'generate' || source === 'reuse'
       ? source
       : {

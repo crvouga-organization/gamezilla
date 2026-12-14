@@ -11,6 +11,7 @@ export const MOBILE_RELEASE_SPEC = {
     'ASC_KEY_P8_B64',
     'IOS_DISTRIBUTION_P12_B64',
     'IOS_P12_PASSWORD',
+    'IOS_APP_STORE_PROFILE_B64',
   ] as const,
   androidVars: [
     'ANDROID_KEY_ALIAS',

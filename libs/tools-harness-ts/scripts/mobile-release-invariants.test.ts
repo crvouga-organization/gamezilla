@@ -89,6 +89,12 @@ test('mobile workflow gates store credentials away from pull requests', () => {
     )
   ).toBe(true);
   expect(testflight).toContain('testFlightInternalTestingOnly -bool YES');
+  expect(testflight).toContain('CODE_SIGN_STYLE=Manual');
+  expect(testflight).toContain('CODE_SIGN_IDENTITY=Apple Distribution');
+  expect(testflight).toContain('PROVISIONING_PROFILE_SPECIFIER');
+  expect(testflight).toContain('provisioningProfiles -json');
+  expect(testflight).not.toContain('-allowProvisioningUpdates');
+  expect(workflow).toContain('secrets.IOS_APP_STORE_PROFILE_B64');
 
   const playInternal = readText(
     '.github/actions/mobile-release/play-internal.mjs'
@@ -157,7 +163,7 @@ test('mobile release infrastructure is declared in OpenTofu with draft-app Play 
   expect(playInternal).toContain("setInternalRelease('draft')");
 });
 
-test('mobile builds cancel superseded runs without serializing whole main pushes', () => {
+test('main iOS tests finish while superseded PR builds are cancelled', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   expect(valueAt(workflow, 'concurrency')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'concurrency')).toEqual({
@@ -167,7 +173,7 @@ test('mobile builds cancel superseded runs without serializing whole main pushes
   });
   expect(valueAt(workflow, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
     group: 'mobile-ios-${{ github.event.pull_request.number || github.ref }}',
-    'cancel-in-progress': true,
+    'cancel-in-progress': "${{ github.ref != 'refs/heads/main' }}",
   });
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'concurrency')).toEqual({
     group: 'mobile-play-internal',

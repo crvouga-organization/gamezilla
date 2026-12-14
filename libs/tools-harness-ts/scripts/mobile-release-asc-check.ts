@@ -195,9 +195,7 @@ export async function configureIdentifier(
     });
   }
   const capabilities = await apple.list(
-    'bundleIds/' +
-      encodeURIComponent(identifier.id) +
-      '/bundleIdCapabilities?limit=200'
+    'bundleIds/' + encodeURIComponent(identifier.id) + '/bundleIdCapabilities'
   );
   const missing = ['ASSOCIATED_DOMAINS', 'IN_APP_PURCHASE'].filter(
     (capability) =>
