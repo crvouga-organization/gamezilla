@@ -136,7 +136,7 @@
     "@pkgs/sync-engine-snapshots-client-ts": 70,
     "@pkgs/tts-root-client-ts": 51,
     "@pkgs/tts-root-shared-ts": 79,
-    "@pkgs/turn-game-client-ts": 51,
+    "@pkgs/turn-game-client-ts": 60,
     "@pkgs/turn-game-shared-ts": 137,
     "@pkgs/ui-records-client-ts": 62,
     "@pkgs/ui-root-client-ts": 84,

@@ -48,8 +48,6 @@
   },
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/device-shared-ts": "workspace:*",
-    "@pkgs/game-sensory-client-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/tailwind-shared-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",

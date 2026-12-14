@@ -340,7 +340,7 @@ function createTouchTrackedModel(args: {
     boardPx: args.boardPx,
     cues: args.cues,
     onIllegal: () => {
-      if (touch) args.cues.feel?.('refused');
+      if (touch && args.props.sound === false) args.cues.feel?.('refused');
     },
   });
   return {
