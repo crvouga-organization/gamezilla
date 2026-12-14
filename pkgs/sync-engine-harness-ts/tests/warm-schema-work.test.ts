@@ -4,6 +4,40 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
 
+test('the first install shares one transaction across all three schemas', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  try {
+    const transactions = spyOn(db, 'transaction');
+    await migrateLocalSchema(db, exampleLocalSchema);
+    expect(transactions).toHaveBeenCalledTimes(1);
+    await migrateLocalSchema(db, exampleLocalSchema);
+    expect(transactions).toHaveBeenCalledTimes(1);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a failed domain install rolls back the framework and outbox tables', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  try {
+    await db.run(sql`CREATE VIEW notes AS SELECT 1 AS id`);
+    await expect(migrateLocalSchema(db, exampleLocalSchema)).rejects.toThrow(
+      /notes/
+    );
+    expect(
+      await db.query(sql<{ name: string }>`SELECT name FROM sqlite_master
+        WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
+    ).toEqual([]);
+    await db.run(sql`DROP VIEW notes`);
+    await migrateLocalSchema(db, exampleLocalSchema);
+    expect(await db.query(sql<{ id: string }>`SELECT id FROM notes`)).toEqual(
+      []
+    );
+  } finally {
+    await db.disconnect();
+  }
+});
+
 // regression: sync-warm-boot-redundant-ddl
 test.each([false, true])(
   'warm boot issues DDL only for existing retired tables (legacy=%s)',
