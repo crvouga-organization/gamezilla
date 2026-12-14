@@ -232,11 +232,7 @@ function NotificationsBadgedArt(props: IconProps): JSX.Element {
     <BadgedIcon
       badge={unread === undefined ? undefined : unreadBadge(unread())}
     >
-      <NotificationsArt
-        size={props.size}
-        color={props.color}
-        strokeWidth={props.strokeWidth}
-      />
+      <NotificationsArt size={props.size} />
     </BadgedIcon>
   );
 }
@@ -332,6 +328,15 @@ type NavigationProps<T extends Route> = {
   | { scope: 'workspace' }
 );
 
+function readInboxUnread(routes: readonly Route[]): number {
+  for (const route of routes) {
+    if (typeof route.destination === 'object') {
+      return route.destination.inbox()();
+    }
+  }
+  return 0;
+}
+
 export function Navigation<T extends Route>(
   props: NavigationProps<T>
 ): JSX.Element {
@@ -359,16 +364,8 @@ export function Navigation<T extends Route>(
       };
     })
   );
-  const inboxUnread = (): number => {
-    for (const route of props.routes) {
-      if (typeof route.destination === 'object') {
-        return route.destination.inbox()();
-      }
-    }
-    return 0;
-  };
   return (
-    <InboxUnreadContext value={inboxUnread}>
+    <InboxUnreadContext value={() => readInboxUnread(props.routes)}>
       <Show
         when={props.scope === 'application' && props}
         fallback={

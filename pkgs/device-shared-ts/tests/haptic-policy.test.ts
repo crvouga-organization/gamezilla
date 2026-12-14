@@ -9,6 +9,7 @@ import {
   createRecordingHaptics,
   isRecordingHaptics,
   noopHaptics,
+  triggerHaptic,
 } from '@pkgs/device-shared-ts/haptics';
 
 type Trigger = { readonly kind: HapticKind; readonly at: number };
@@ -36,7 +37,7 @@ function replay(triggers: readonly Trigger[]): readonly Trigger[] {
   for (const trigger of triggers) {
     now = trigger.at;
     const before = recording.calls.length;
-    policed[trigger.kind]();
+    triggerHaptic(policed, trigger.kind);
     if (recording.calls.length > before) delivered.push(trigger);
   }
   return delivered;
@@ -123,4 +124,22 @@ test('over every ordering of up to four triggers, delivery never repeats faster 
       expect(delivered[0]).toBe(script[0]);
     }
   }
+});
+
+test('impact obeys the selection quiet window and warning obeys the outcome repeat window', () => {
+  expect(
+    replay([
+      { kind: 'impact', at: 0 },
+      { kind: 'impact', at: SELECTION_QUIET_MS - 1 },
+      { kind: 'impact', at: SELECTION_QUIET_MS },
+      { kind: 'warning', at: SELECTION_QUIET_MS },
+      { kind: 'warning', at: SELECTION_QUIET_MS + OUTCOME_REPEAT_MS - 1 },
+      { kind: 'warning', at: SELECTION_QUIET_MS + OUTCOME_REPEAT_MS },
+    ]).map((t) => `${t.kind}@${t.at}`)
+  ).toEqual([
+    'impact@0',
+    `impact@${SELECTION_QUIET_MS}`,
+    `warning@${SELECTION_QUIET_MS}`,
+    `warning@${SELECTION_QUIET_MS + OUTCOME_REPEAT_MS}`,
+  ]);
 });

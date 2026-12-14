@@ -1,5 +1,9 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
-import type { HapticKind, HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import {
+  type HapticKind,
+  type HapticsPort,
+  triggerHaptic,
+} from '@pkgs/device-shared-ts/haptics';
 import { SONIC_LAYER_NAMES } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type { PlaySoundOptions } from '@pkgs/sounds-shared-ts/sound-engine';
 import type { SoundId } from '@pkgs/sounds-shared-ts/sound-id';
@@ -115,7 +119,7 @@ export function createPolicedCuePort(
       play(UI_SOUND_THEME[cue], options);
       const haptic = UI_HAPTIC_THEME[cue];
       if (haptic !== undefined && haptics !== undefined) {
-        (haptics[haptic] ?? haptics.selection)();
+        triggerHaptic(haptics, haptic);
       }
     },
     weight: cueWeight,

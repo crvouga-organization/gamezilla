@@ -1,6 +1,10 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import {
+  type HapticKind,
+  type HapticsPort,
+  triggerHaptic,
+} from '@pkgs/device-shared-ts/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineProvider,
@@ -36,10 +40,9 @@ function CueBridge(props: {
   const clock = useClock();
   const inheritedHaptics = useOptionalHaptics();
   const reducedMotion = useOptionalReducedMotion();
-  const fireHaptic = (kind: keyof HapticsPort) => () => {
+  const fireHaptic = (kind: HapticKind) => () => {
     if (reducedMotion?.() === true) return;
-    const target = props.haptics ?? inheritedHaptics;
-    (target[kind] ?? target.selection)();
+    triggerHaptic(props.haptics ?? inheritedHaptics, kind);
   };
   const guardedHaptics: HapticsPort = {
     selection: fireHaptic('selection'),

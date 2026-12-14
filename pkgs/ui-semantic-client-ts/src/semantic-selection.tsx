@@ -239,6 +239,43 @@ import { createSignal } from 'solid-js';
 import { Region } from './semantic-section';
 import { Surface } from './semantic-surface';
 
+function OngoingBarPopover(props: {
+  title: string;
+  label: string;
+  placement: 'bar' | 'dock';
+  testId?: string | undefined;
+  name: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  return (
+    <Popover
+      label={props.name}
+      size="lg"
+      placement="bottom-end"
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      trigger={(trigger) => (
+        <LiveSpacePill
+          title={props.title}
+          label={props.label}
+          placement={props.placement}
+          testId={props.testId}
+          aria-expanded={trigger['aria-expanded']}
+          aria-haspopup={trigger['aria-haspopup']}
+          aria-controls={trigger['aria-controls']}
+          onOpen={trigger.onPress}
+        />
+      )}
+    >
+      <Region purpose="switcher">
+        <List>{props.choices(() => props.onOpenChange(false))}</List>
+      </Region>
+    </Popover>
+  );
+}
+
 export function Ongoing(props: {
   title: string;
   label: string;
@@ -253,29 +290,16 @@ export function Ongoing(props: {
         <Show
           when={placement === 'dock'}
           fallback={
-            <Popover
-              label={props.name}
-              size="lg"
-              placement="bottom-end"
+            <OngoingBarPopover
+              title={props.title}
+              label={props.label}
+              placement={placement}
+              testId={props.testId}
+              name={props.name}
               open={open()}
               onOpenChange={setOpen}
-              trigger={(trigger) => (
-                <LiveSpacePill
-                  title={props.title}
-                  label={props.label}
-                  placement={placement}
-                  testId={props.testId}
-                  aria-expanded={trigger['aria-expanded']}
-                  aria-haspopup={trigger['aria-haspopup']}
-                  aria-controls={trigger['aria-controls']}
-                  onOpen={trigger.onPress}
-                />
-              )}
-            >
-              <Region purpose="switcher">
-                <List>{props.choices(() => setOpen(false))}</List>
-              </Region>
-            </Popover>
+              choices={props.choices}
+            />
           }
         >
           <>

@@ -1,7 +1,11 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
-import type { HapticKind, HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import {
+  type HapticKind,
+  type HapticsPort,
+  triggerHaptic,
+} from '@pkgs/device-shared-ts/haptics';
 import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
 import { SONIC_LAYER_NAMES } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type { SoundId } from '@pkgs/sounds-shared-ts/sound-id';
@@ -131,7 +135,7 @@ export function createGameCuePort(args: {
       args.play(GAME_CUE_SOUNDS[cue]);
       const haptic = GAME_CUE_HAPTICS[cue];
       if (haptic !== undefined && args.haptics !== undefined) {
-        args.haptics[haptic]();
+        triggerHaptic(args.haptics, haptic);
       }
     },
     ambience: (theme) =>
@@ -184,22 +188,17 @@ export function GameSensoryProvider(
   const clock = useClock();
   const inheritedHaptics = useOptionalHaptics();
   const reducedMotion = useOptionalReducedMotion();
+  const fireHaptic = (kind: HapticKind) => () => {
+    if (reducedMotion?.() !== true) {
+      triggerHaptic(props.haptics ?? inheritedHaptics, kind);
+    }
+  };
   const guardedHaptics: HapticsPort = {
-    selection: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).selection();
-      }
-    },
-    success: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).success();
-      }
-    },
-    error: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).error();
-      }
-    },
+    selection: fireHaptic('selection'),
+    impact: fireHaptic('impact'),
+    warning: fireHaptic('warning'),
+    success: fireHaptic('success'),
+    error: fireHaptic('error'),
   };
   const port = createArbitratedGameCuePort({
     clock,

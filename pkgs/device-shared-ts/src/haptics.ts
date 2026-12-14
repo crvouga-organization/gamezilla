@@ -13,6 +13,18 @@ export type HapticsPort = {
   readonly error: () => void;
 };
 
+export function triggerHaptic(port: HapticsPort, kind: HapticKind): void {
+  if (kind === 'impact') {
+    (port.impact ?? port.selection)();
+    return;
+  }
+  if (kind === 'warning') {
+    (port.warning ?? port.error)();
+    return;
+  }
+  port[kind]();
+}
+
 export function noopHaptics(): HapticsPort {
   return {
     selection: () => {},
