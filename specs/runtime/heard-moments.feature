@@ -24,18 +24,18 @@ Feature: The app lets a person hear what happens around them
       When Alice sends Bob a friend request from Bob's profile
       Then Alice does not hear a new notification arrive
 
-  Rule: A missing connection and its return are heard, but choosing to work offline is not
+  Rule: Ordinary play stays quiet through connection changes
 
-    Scenario: A missing connection is heard
+    Scenario: Losing the connection is silent
       Given Alice has turned sounds on
       When Alice loses the connection
-      Then Alice hears the connection is missing
+      Then Alice does not hear the connection is missing
 
-    Scenario: The connection coming back is heard
+    Scenario: The connection coming back is silent
       Given Alice has turned sounds on
       And Alice has been offline for 10 seconds
       When the connection comes back
-      Then Alice hears the connection is back
+      Then Alice does not hear the connection is back
 
     Scenario: Choosing to work offline is not heard as a missing connection
       Given Alice has turned sounds on

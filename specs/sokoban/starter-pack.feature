@@ -10,6 +10,12 @@ Feature: Play the Sokoban starter pack
       When Bob starts the first starter puzzle
       Then Bob sees the first starter puzzle's starting position
 
+    Scenario: A guest can finish a starter puzzle without a connection
+      Given Bob's phone has no connection
+      And Bob is playing the first starter puzzle
+      When Bob completes that puzzle
+      Then Bob is offered the second starter puzzle as the next puzzle
+
     Scenario: The starter pack can be played without a connection
       Given Bob's phone has no connection
       When Bob starts the first starter puzzle
