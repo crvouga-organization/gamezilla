@@ -212,6 +212,9 @@
           "file": "populate.yml"
         },
         {
+          "file": "tools-ui.yml"
+        },
+        {
           "file": "typecheck-cache.yml"
         }
       ]
