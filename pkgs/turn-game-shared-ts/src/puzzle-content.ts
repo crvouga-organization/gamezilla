@@ -108,6 +108,7 @@ export type PuzzleContent = {
   ) => PuzzleValidation;
   readonly statistics?: (definition: string, state: string) => PuzzleStatistics;
 
+  readonly starterPacks?: readonly BundledPuzzlePack[];
   readonly starter?: BundledPuzzlePack;
 };
 

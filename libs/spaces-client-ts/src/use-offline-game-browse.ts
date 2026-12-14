@@ -117,10 +117,18 @@ export function useOfflineGameBrowse(
   const { local, choose } = stored;
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
-  const live = (): boolean => engine.status().online && synced();
+  const chooseGame = (game: SelectedGameId): void => {
+    if (session?.readOnly) return;
+    const online = engine.status().online;
+    if (online && synced()) choose({ kind: 'room' });
+    else {
+      choose(game === null ? { kind: 'list' } : { kind: 'game', game });
+      if (online) return;
+    }
+    dispatch(SelectGame({ game }));
+  };
   usePromoteStoredBrowse(stored, selectedGame);
   return {
-    live,
     shownGame: () => {
       if (session?.following) return selectedGame();
       const choice = local();
@@ -128,23 +136,7 @@ export function useOfflineGameBrowse(
       if (choice.kind === 'game') return choice.game;
       return selectedGame();
     },
-    chooseGame: (game: SelectedGameId) => {
-      if (session?.readOnly) return;
-      if (!live()) {
-        choose(game === null ? { kind: 'list' } : { kind: 'game', game });
-        return;
-      }
-      choose({ kind: 'room' });
-      dispatch(SelectGame({ game }));
-    },
-    showList: () => {
-      if (session?.readOnly) return;
-      if (!live()) {
-        choose({ kind: 'list' });
-        return;
-      }
-      choose({ kind: 'room' });
-      dispatch(SelectGame({ game: null }));
-    },
+    chooseGame,
+    showList: () => chooseGame(null),
   };
 }

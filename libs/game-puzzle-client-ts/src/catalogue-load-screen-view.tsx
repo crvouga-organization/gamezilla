@@ -121,8 +121,8 @@ function CatalogueLoadContent(
       <Show when={props.link === 'offline' && props.stage !== 'denied'}>
         <Notice dataSet={{ testid: 'puzzle-load-offline' }}>
           <Trans>
-            You are offline. The last status is shown. Reconnect to check or
-            save the {props.copy.sourceName}, start loading, or stop loading.
+            Showing the last saved status. Connect to check or save the{' '}
+            {props.copy.sourceName}, start loading, or stop loading.
           </Trans>
         </Notice>
       </Show>

@@ -479,17 +479,17 @@ test('space home shows one Quick action per game and launches it directly', asyn
   const { room } = await mountMenu({ kv });
 
   expect(screen.getByText('Quick actions')).toBeTruthy();
-  expect(screen.getByText('Play Board Tactics puzzles')).toBeTruthy();
+  expect(screen.getByText('Play Board Tactics vs bots')).toBeTruthy();
   expect(screen.queryByText('Board Tactics matchmaking')).toBeNull();
-  expect(screen.getByText('Neon Trails matchmaking')).toBeTruthy();
+  expect(screen.getByText('Play Neon Trails vs bots')).toBeTruthy();
 
-  fireEvent.click(screen.getByText('Play Board Tactics puzzles'));
+  fireEvent.click(screen.getByText('Play Board Tactics vs bots'));
 
   await waitFor(() => {
     expect(GamesRoomAttr.selected.from(room.state.read())).toBe(
       'example-board'
     );
-    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('puzzle');
+    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('vs-bot');
   });
 });
 

@@ -231,6 +231,15 @@ export function spaceQuickActions(
       taken += 1;
     }
   };
+  if (present === 1) {
+    const playable = ({ action }: Candidate) =>
+      action.kind === 'puzzle-packs' ||
+      (action.kind === 'vs-bot' && !action.requiresConnection);
+    pick(recent.filter(playable), MAX_RECENT_PICKS);
+    pick(offering(primaries, 'puzzle-packs'), 2);
+    pick(offering(primaries, 'vs-bot').filter(playable), MAX_QUICK_ACTIONS);
+    return [...picked.values()];
+  }
   pick(togetherCandidates(primaries, recent, present), MAX_TOGETHER_PICKS);
   pick(recent, MAX_RECENT_PICKS);
   pick(defaultCandidates(primaries), MAX_QUICK_ACTIONS);

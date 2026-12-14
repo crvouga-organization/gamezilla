@@ -1,7 +1,8 @@
 @domain:spaces
 Feature: Use your own space without a connection
-  When a person is offline, they want to keep using their own spaces, so
-  losing the connection never stops what they can do on their own.
+  A space starts on its host's device. Creating, opening and renaming
+  it work immediately. Joining another host needs a connection. Explain
+  that requirement at Join and keep the lobby available for local play.
 
   Rule: Starting a space works with or without a connection
     No counter-example: the hosting limit applies equally online and offline.

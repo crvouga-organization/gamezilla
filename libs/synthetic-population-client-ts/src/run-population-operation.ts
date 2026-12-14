@@ -47,7 +47,7 @@ export type PopulationOperationDeps = {
 };
 
 const MESSAGES: Readonly<Record<PopulationOperationFailure, string>> = {
-  offline: 'You are offline. Reconnect and try again.',
+  offline: 'Connect to run this operation.',
   not_found: 'That Synthetic User no longer exists. Refresh and try again.',
   conflict: 'The settings changed elsewhere. Refresh and try again.',
   refused: 'The change was not accepted. Refresh and try again.',

@@ -5,6 +5,16 @@ purpose: >-
   an opponent and the matched games it starts, puzzles, history and review. Each game adds only its own rules and
   board; a scenario here holds for every game that offers what it shows.
 terms:
+  - term: Word Tiles
+    from: word-tiles
+  - term: Sokoban
+    from: sokoban
+  - term: Numberlink
+    from: numberlink
+  - term: starter pack
+    from: sokoban
+  - term: pack
+    from: puzzles
   - term: game
     definition: >-
       Something a space plays together, chosen by its host, such as chess or

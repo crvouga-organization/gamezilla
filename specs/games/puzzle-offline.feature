@@ -1,10 +1,14 @@
 @domain:games
 Feature: Puzzles offline
-  When a device goes offline before it ever had puzzles of the game, a solver
-  wants to be told that puzzles need a connection instead of waiting forever,
-  so they know why; puzzles arrive by themselves once the connection is back.
+  Warehouse basics in Sokoban, Crossroads in Numberlink and Three-rack
+  relay in Word Tiles come with the app. They can be played before
+  visiting a puzzle library or receiving any puzzles from another person.
+  Saved attempts count toward the same pack when its online copy arrives.
 
-  Rule: A solver can finish puzzles and move on without a connection
+  Rated puzzle feeds are separate. An empty feed explains that it needs
+  a connection and fills automatically when the connection returns.
+
+  Rule: A rated feed with no saved puzzles recovers on reconnect
 
     Background:
       Given Alice is signed in

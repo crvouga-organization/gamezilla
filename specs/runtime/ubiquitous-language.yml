@@ -2,11 +2,15 @@
 # (from: <domain>); the shared kernel needs no borrowing. See the context map.
 context: App
 purpose: >-
-  The app itself, as a person holds it: it opens, even offline, onto the
-  tabs and Settings, keeps each person's place and choices, and carries on
-  through lost connections and updates.
+  The app opens from the device, keeps each person's place and choices,
+  and adds shared features as they become available. Ordinary play stays
+  quiet as the connection changes.
 
 terms:
+  - term: chess
+    from: chess
+  - term: bot
+    from: games
   - term: recovery copy
     definition: >-
       A separate copy of what people saved that the team keeps to recover

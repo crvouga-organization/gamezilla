@@ -163,8 +163,7 @@ function CancellationFeedbackMessages(props: {
       <Show when={!props.online}>
         <P role="status">
           <Trans>
-            You are offline. Saved feedback will be shared when your connection
-            returns.
+            Your saved feedback will be shared when the connection returns.
           </Trans>
         </P>
       </Show>

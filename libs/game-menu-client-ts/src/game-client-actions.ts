@@ -49,9 +49,14 @@ export function buildGameClientActions(
   game: GameClient
 ): readonly GameClientAction[] {
   const featured = new Set(game.quickActions ?? []);
-  return actionEntries(game).map((entry) =>
-    featured.has(entry.kind) ? { ...entry, featured: true } : entry
-  );
+  return actionEntries(game).map((entry) => ({
+    ...entry,
+    ...(featured.has(entry.kind) && { featured: true }),
+    ...(entry.kind === 'vs-bot' &&
+      game.shared.registration?.rules.setup !== undefined && {
+        requiresConnection: true,
+      }),
+  }));
 }
 
 export function assertQuickActions(game: GameClient): void {

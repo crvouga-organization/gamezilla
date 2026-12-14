@@ -227,9 +227,11 @@ function useContentStart(input: {
   return { started, fetching };
 }
 
-/** One shared content experience for both independent and turn-based games. */
-export function ContentExperience(props: ContentExperienceProps): JSX.Element {
-  const content = useContentLibrary(() => props.gameId);
+function useExperienceState(props: ContentExperienceProps) {
+  const content = useContentLibrary(
+    () => props.gameId,
+    () => props.content
+  );
   const play = useContentAttempts(() => props.gameId);
   const nav = useContentNavigation(
     () => props.gameId,
@@ -244,6 +246,13 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     pages,
     subject: nav.subject,
   });
+  return { content, play, nav, pages, started, fetching };
+}
+
+/** One shared content experience for both independent and turn-based games. */
+export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+  const { content, play, nav, pages, started, fetching } =
+    useExperienceState(props);
   const game = contentGameValue(props, nav);
   const { room, current, openRoom, back } = useRoomNavigation(props, nav);
   return (
@@ -294,6 +303,7 @@ function useRoomNavigation(
 ) {
   const identity = useMyId();
   const inSpace = useHasSpaceRoomSession();
+  const engine = useSyncEngine();
   const room = createMemo(() =>
     inSpace && props.section === 'play'
       ? props.client.useRoomPack?.(identity)
@@ -319,5 +329,10 @@ function useRoomNavigation(
     setVisiting(false);
     if (active.seat >= 0 && !active.disabled) active.leave();
   };
-  return { room, current, openRoom, back };
+  return {
+    room: () => (engine.status().online ? room() : undefined),
+    current,
+    openRoom,
+    back,
+  };
 }

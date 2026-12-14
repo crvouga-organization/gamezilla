@@ -9,6 +9,7 @@ import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/com
 import { designSystemViteSetup } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
+import { offlinePlay } from '@pkgs/vite-workspace-resolver-server-ts/offline-play';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
 import { preloadDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/preload-dynamic-entry';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
@@ -135,6 +136,8 @@ export default defineConfig(({ mode }) => {
     analyze,
     mode === 'mobile' ? mobileBootEntries : []
   );
+  if (mode !== 'mobile')
+    plugins.push(offlinePlay(resolve(clientDir, 'public')));
   if (mode === 'mobile') {
     plugins.push(
       ...mobileBootEntries.map(preloadDynamicEntry),

@@ -6,7 +6,8 @@
 context: Shared kernel
 purpose: >-
   The people who use the product, the devices and app they use it on, and
-  whether those devices can reach everyone else.
+  what each device can do on its own. Play starts on the device.
+  A connection adds sharing, opponents and more content.
 
 terms:
   - term: person
@@ -42,6 +43,13 @@ terms:
       be opened again ("reopens"), and it still has everything it had.
     forms: [app, the app's, app's, reopens, reopen, reopened]
     avoid: [frontend, website, web app, application]
+
+  - term: play on this device
+    definition: >-
+      The ordinary way to play. A person can open the installed app, start
+      a space, play a bot or a starter puzzle, leave and continue on that
+      device. None of those choices waits for sign-in, a server response
+      or a check for updates. The same choices work while connected.
 
   - term: connection
     definition: >-

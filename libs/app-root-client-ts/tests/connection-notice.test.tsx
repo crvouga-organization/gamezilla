@@ -4,7 +4,6 @@ import {
   resolveConnectionCause,
 } from '@libs/app-root-client-ts/connection-cause';
 import { ConnectionStatusIndicator } from '@libs/app-root-client-ts/connection-notice';
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
@@ -45,7 +44,7 @@ test('connection loss changes only the contents of a reserved header slot', () =
   expect(
     view.container.querySelector('[data-component="StatusIconSlot"]')
   ).toBe(slot);
-  expect(view.noticeText()).toContain('kept on this device');
+  expect(view.noticeText()).toContain('On this device');
   expect(view.container.querySelector('[role="alert"]')).toBeNull();
   expect(view.container.querySelector('[data-component="Notice"]')).toBeNull();
   view.setCause('connected');
@@ -55,23 +54,15 @@ test('connection loss changes only the contents of a reserved header slot', () =
   expect(slot?.children.length).toBe(0);
 });
 
-test('an offline device is told it is offline, not that the product is out of reach', () => {
+test('local play stays quiet through a network loss, outage and retry', () => {
   const view = mountIndicator('deviceOffline');
-  expect(view.noticeText()).toContain('You’re offline');
-  expect(view.noticeText()).not.toContain(`${PRODUCT_NAME} can’t be reached`);
-});
-
-test('the product out of reach says it is not the person’s doing and nothing is lost', () => {
-  const view = mountIndicator('unreachable');
-  expect(view.noticeText()).toContain(
-    `${PRODUCT_NAME} can’t be reached right now`
-  );
-  expect(view.noticeText()).toContain('This isn’t something you did');
-  expect(view.noticeText()).toContain('kept on this device');
-  view.setCause('checking');
-  expect(view.noticeText()).toContain(
-    `${PRODUCT_NAME} can’t be reached right now`
-  );
+  for (const cause of ['deviceOffline', 'unreachable', 'checking'] as const) {
+    view.setCause(cause);
+    expect(view.noticeText()).toBe(
+      'On this device. Changes sync when connected.'
+    );
+    expect(view.container.querySelector('[role="alert"]')).toBeNull();
+  }
 });
 
 test('the cause separates the work-offline choice, the device and the product', () => {

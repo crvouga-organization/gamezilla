@@ -25,7 +25,7 @@ test('online, the row says turning it on pauses multiplayer', () => {
   mountSettings(false);
   expect(screen.getByText('Work offline')).toBeTruthy();
   expect(
-    screen.getByText('Disconnects multiplayer; changes wait on this device')
+    screen.getByText('Pause sync and multiplayer on this device')
   ).toBeTruthy();
   const toggle = screen.getByRole('switch', { name: 'Work offline' });
   expect(toggle.getAttribute('aria-checked')).toBe('false');
@@ -34,9 +34,7 @@ test('online, the row says turning it on pauses multiplayer', () => {
 // regression: work-offline-silent-on-multiplayer
 test('offline, the row says multiplayer is paused', () => {
   mountSettings(true);
-  expect(
-    screen.getByText('Multiplayer is off; changes wait on this device')
-  ).toBeTruthy();
+  expect(screen.getByText('Sync and multiplayer are paused')).toBeTruthy();
   const toggle = screen.getByRole('switch', { name: 'Work offline' });
   expect(toggle.getAttribute('aria-checked')).toBe('true');
 });
@@ -46,7 +44,7 @@ test('the switch sits in its own Connection group that says what it ends', () =>
   mountSettings(false);
   expect(screen.getByText('Connection')).toBeTruthy();
   expect(
-    screen.getByText('Disconnects multiplayer; changes wait on this device')
+    screen.getByText('Pause sync and multiplayer on this device')
   ).toBeTruthy();
   expect(screen.queryByText('Look, sound and connection')).toBeNull();
 });

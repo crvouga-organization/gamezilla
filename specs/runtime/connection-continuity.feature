@@ -2,7 +2,10 @@
 Feature: Keep using the app while a connection is missing
   When a connection stops being useful, a person wants to keep their place and use what is already on their device, so an unfinished choice never prevents them from carrying on.
 
-  Rule: A missing connection is shown without taking away the person's place
+  Rule: Connection changes leave local play alone
+    A quiet device symbol can show where changes are kept. Details belong
+    in Settings. No warning, sound or interruption accompanies a local move.
+    Only a choice that needs another person or service explains what must wait.
     No counter-example: a missing connection never chooses another place for the person.
 
     @regression:missing-connection-notice
