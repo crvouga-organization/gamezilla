@@ -105,7 +105,7 @@ export function TextLink(props: TextLinkProps): JSX.Element {
       aria-label={props['aria-label']}
       onClick={(event) => {
         if (isModifiedClick(event)) return;
-        cue('forward');
+        cue(props.tone === 'destructive' ? 'press-destructive' : 'forward');
         if (props.onPress === undefined) return;
         event.preventDefault();
         props.onPress();

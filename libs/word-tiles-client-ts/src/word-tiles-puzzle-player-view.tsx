@@ -17,10 +17,17 @@ import {
 import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
 import { BlankChoice, WordPlay } from '@pkgs/game-board-ui-client-ts/letters';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import {
   assignBlank,
@@ -30,6 +37,10 @@ import {
   pressCell,
 } from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
+import {
+  notifyDraftPlacementChange,
+  useWordRejectedCue,
+} from './word-tiles-draft';
 import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import { previewCandidate } from './word-tiles-preview';
 import { PuzzleBonusContext } from './word-tiles-puzzle-bonus-context';
@@ -93,6 +104,43 @@ function createPuzzleFrame(props: PuzzleBoardProps) {
   return { relay, current };
 }
 
+function usePuzzleBoardCues(
+  candidate: Accessor<Candidate>,
+  preview: Accessor<ReturnType<typeof previewCandidate> | null>
+) {
+  const cues = useGameCuePort();
+  useWordRejectedCue(candidate, preview, cues);
+  createEffect(candidate, (next, previous) => {
+    if (previous !== undefined)
+      notifyDraftPlacementChange(previous, next, cues);
+  });
+  return cues;
+}
+
+function solvedPuzzlePosition(
+  puzzle: PuzzleBoardProps['puzzle'],
+  position: ReturnType<typeof framePosition>,
+  played: string
+) {
+  const board = position.board.split('');
+  for (const tile of placementOf(puzzle, played) ?? [])
+    board[tile.cell] = tile.blank ? tile.letter.toLowerCase() : tile.letter;
+  return { ...position, board: board.join('') };
+}
+
+function submitPuzzleCandidate(
+  candidate: Candidate,
+  ids: readonly number[],
+  cues: ReturnType<typeof usePuzzleBoardCues>,
+  onAction: PuzzleBoardProps['onAction']
+): void {
+  const proposal = candidateProposal(candidate);
+  const action = proposal === null ? null : puzzleAction(proposal, ids);
+  if (action === null) return;
+  if (candidate.placed.length === 7) cues.feel?.('combo');
+  onAction(action);
+}
+
 function createPuzzleBoard(props: PuzzleBoardProps) {
   const recent = lastMove.use();
   const { relay, current } = createPuzzleFrame(props);
@@ -106,6 +154,7 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   const preview = createMemo(() =>
     previewCandidate(framePosition(current()), candidate(), props.lexicon)
   );
+  const cues = usePuzzleBoardCues(candidate, preview);
   const progress = () => puzzleProgress(props.state);
   const target = () => props.puzzle.target;
   const complete = () =>
@@ -119,11 +168,9 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
     (!props.puzzle.nextRacks || relay() !== null);
   const shownPosition = createMemo(() => {
     const position = framePosition(current());
-    if (props.puzzle.nextRacks || !complete()) return position;
-    const board = position.board.split('');
-    for (const tile of placementOf(props.puzzle, progress().played ?? '') ?? [])
-      board[tile.cell] = tile.blank ? tile.letter.toLowerCase() : tile.letter;
-    return { ...position, board: board.join('') };
+    return props.puzzle.nextRacks || !complete()
+      ? position
+      : solvedPuzzlePosition(props.puzzle, position, progress().played ?? '');
   });
   const cells = createDraftCells(shownPosition, candidate, editable, () => {
     const last = relay()?.moves.at(-1);
@@ -132,11 +179,8 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
       : null;
   });
   const tiles = createMemo(() => rackTiles(candidate(), editable()));
-  const submit = () => {
-    const proposal = candidateProposal(candidate());
-    const action = proposal === null ? null : puzzleAction(proposal, ids());
-    if (action !== null) props.onAction(action);
-  };
+  const submit = () =>
+    submitPuzzleCandidate(candidate(), ids(), cues, props.onAction);
   return {
     relay,
     finished,

@@ -101,7 +101,7 @@ describe('viewport-read', () => {
   });
 });
 
-describe('platform-sniffing and direct-haptics', () => {
+describe('platform-sniffing', () => {
   test('user agent, platform and touch-point checks are refused', () => {
     expect(rulesHit('const ios = /iPhone/.test(navigator.userAgent);')).toEqual(
       ['platform-sniffing']
@@ -114,16 +114,73 @@ describe('platform-sniffing and direct-haptics', () => {
     ]);
   });
 
-  test('vibration goes through the haptics port', () => {
+  test('reading a language is not sniffing', () => {
+    expect(rulesHit('const l = navigator.language;')).toEqual([]);
+  });
+});
+
+describe('direct-haptics vibration', () => {
+  test('vibration stays inside haptic owners', () => {
     expect(rulesHit('navigator.vibrate(10);')).toEqual(['direct-haptics']);
     expect(rulesHit('navigator.vibrate?.(10);')).toEqual(['direct-haptics']);
     expect(
       rulesHit('navigator.vibrate(10);', { pkgDir: 'pkgs/device-client-ts' })
     ).toEqual([]);
   });
+});
 
-  test('reading a language is not sniffing', () => {
-    expect(rulesHit('const l = navigator.language;')).toEqual([]);
+describe('direct-haptics imports', () => {
+  test('low-level haptic imports stay inside haptic owners', () => {
+    expect(
+      rulesHit("import { useHaptics } from '@pkgs/device-client-ts/solid';")
+    ).toEqual(['direct-haptics']);
+    expect(
+      rulesHit(
+        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
+        { pkgDir: 'pkgs/chess-board-root-client-ts' }
+      )
+    ).toEqual(['direct-haptics']);
+    expect(
+      rulesHit(
+        "import { HapticsProvider } from '@pkgs/device-client-ts/solid';",
+        { pkgDir: 'pkgs/ui-root-client-ts' }
+      )
+    ).toEqual(['direct-haptics']);
+    expect(
+      rulesHit(
+        "import { createVibrationHaptics } from '@pkgs/device-shared-ts/haptics';"
+      )
+    ).toEqual(['direct-haptics']);
+    expect(
+      rulesHit(
+        "import { createPolicedHaptics } from '@pkgs/device-shared-ts/haptic-policy';"
+      )
+    ).toEqual(['direct-haptics']);
+  });
+
+  test('approved haptic owners and type-only imports are allowed', () => {
+    expect(
+      rulesHit(
+        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
+        { pkgDir: 'pkgs/design-system-client-ts' }
+      )
+    ).toEqual([]);
+    expect(
+      rulesHit(
+        "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
+        { pkgDir: 'pkgs/game-sensory-client-ts' }
+      )
+    ).toEqual([]);
+    expect(
+      rulesHit(
+        "import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';"
+      )
+    ).toEqual([]);
+    expect(
+      rulesHit(
+        "import { type HapticsPort } from '@pkgs/device-shared-ts/haptics';"
+      )
+    ).toEqual([]);
   });
 });
 
@@ -311,7 +368,7 @@ describe('messages and scope', () => {
       exceptions: [],
     });
     expect(line).toMatch(
-      /^libs\/example-client-ts\/src\/a\.ts:2: \[direct-haptics\] .+ — use .+HapticsPort/
+      /^libs\/example-client-ts\/src\/a\.ts:2: \[direct-haptics\] .+ — use a semantic cue/
     );
   });
 

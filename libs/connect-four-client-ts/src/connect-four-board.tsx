@@ -6,6 +6,7 @@ import {
   ROWS,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { FourInLine } from '@pkgs/game-board-ui-client-ts/four-in-line';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {
@@ -31,6 +32,7 @@ type BoardProps = {
 };
 
 export function ConnectFourBoard(props: BoardProps): JSX.Element {
+  const cues = useGameCuePort();
   const confirming = confirmDrop.use();
   const recent = markLastDisc.use();
   const follow = animateDrops.use();
@@ -40,7 +42,10 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
     props.interactive && game().result === 0
       ? {
           kind: confirming() ? ('confirm' as const) : ('play' as const),
-          commit: props.onDrop,
+          commit: (column: number) => {
+            cues.feel?.('drop');
+            props.onDrop(column);
+          },
           drawOffered: props.drawToAnswer === true,
         }
       : { kind: 'observe' as const }
@@ -54,6 +59,8 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
       control={control()}
       preferences={{ lastDisc: recent(), followDrops: follow() }}
       suggested={props.suggested}
+      onAim={() => cues.feel?.('select')}
+      onRefuseDrop={() => cues.play('refused')}
     />
   );
 }

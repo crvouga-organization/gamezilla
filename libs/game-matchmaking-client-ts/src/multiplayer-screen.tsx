@@ -39,8 +39,16 @@ import { searchYou } from './multiplayer-search-you';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
 import { useDeadlineSettle } from './use-deadline-settle';
-import { useLowOnTime, useLowOnTimeWarning } from './use-low-on-time';
-import { type SimulationReport, useMatchedCues } from './use-matched-cues';
+import {
+  useClockCountdown,
+  useLowOnTime,
+  useLowOnTimeWarning,
+} from './use-low-on-time';
+import {
+  type SimulationReport,
+  useMatchedCues,
+  useRatingChangeCue,
+} from './use-matched-cues';
 import { useMatchedGameReady } from './use-matched-game-ready';
 import { useMultiplayerControls } from './use-multiplayer-controls';
 import { useMultiplayerData } from './use-multiplayer-data';
@@ -144,6 +152,14 @@ function LowOnTimeWarning(props: {
     game: () => props.game,
     myId: () => props.myId,
     low,
+  });
+  useClockCountdown({
+    game: () => props.game,
+    myId: () => props.myId,
+  });
+  useRatingChangeCue({
+    game: () => props.game,
+    myId: () => props.myId,
   });
   return null;
 }

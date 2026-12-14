@@ -45,12 +45,11 @@ test('a cue sounds the sound its theme names and triggers optional haptics', () 
   port.play('win');
   port.play('refused');
   expect(heard).toEqual(['gameplay.victory', 'gameplay.invalidMove']);
-  const winHaptic = GAME_CUE_HAPTICS.win;
-  const refusedHaptic = GAME_CUE_HAPTICS.refused;
-  if (winHaptic === undefined || refusedHaptic === undefined) {
-    throw new Error('Expected haptic mappings for win and refused');
-  }
-  expect(haptics.calls).toEqual([winHaptic, refusedHaptic]);
+  expect(Object.keys(GAME_CUE_HAPTICS)).toHaveLength(GAME_CUES.length);
+  expect(haptics.calls).toEqual([
+    GAME_CUE_HAPTICS.win,
+    GAME_CUE_HAPTICS.refused,
+  ]);
 });
 
 test('the same cue within the cooldown sounds once, a different cue still sounds', () => {
@@ -100,4 +99,36 @@ test('cues of the same layer in one tick all sound, in order, while a higher lay
   port.play('your-turn');
   await Promise.resolve();
   expect(heard).toEqual(['gameplay.drop', 'gameplay.land', 'gameplay.victory']);
+});
+
+test('every game cue has a haptic mapping', () => {
+  expect(Object.keys(GAME_CUE_HAPTICS).sort()).toEqual([...GAME_CUES].sort());
+});
+
+test('feel emits immediate haptics without sound and respects cooldown independently', () => {
+  const { clock } = createHarnessClock();
+  const heard: string[] = [];
+  const haptics = createRecordingHaptics();
+  const port = createArbitratedGameCuePort({
+    clock,
+    play: (sound) => heard.push(sound),
+    haptics,
+  });
+  port.feel?.('check');
+  port.feel?.('check');
+  expect(heard).toEqual([]);
+  expect(haptics.calls).toEqual([GAME_CUE_HAPTICS.check]);
+  clock.advance(GAME_CUE_COOLDOWN_MS);
+  port.feel?.('check');
+  expect(haptics.calls).toEqual([
+    GAME_CUE_HAPTICS.check,
+    GAME_CUE_HAPTICS.check,
+  ]);
+  port.play('move');
+  port.feel?.('move');
+  expect(haptics.calls).toEqual([
+    GAME_CUE_HAPTICS.check,
+    GAME_CUE_HAPTICS.check,
+    GAME_CUE_HAPTICS.move,
+  ]);
 });

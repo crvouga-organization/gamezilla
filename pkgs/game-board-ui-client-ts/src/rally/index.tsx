@@ -131,6 +131,7 @@ function PaddleSlider(props: {
     >
       {(controls) => (
         <RangeControl
+          cue="none"
           orientation="vertical"
           paddle={props.side === 'white' ? 'player1' : 'player2'}
           overlay

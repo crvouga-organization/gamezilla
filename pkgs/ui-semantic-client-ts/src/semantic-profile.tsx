@@ -72,6 +72,7 @@ function profileNavigation(
       onClick: row.onClick,
       disabled: row.disabled,
       type: row.tone ?? 'default',
+      cue: row.cue,
       endsGroup: row.endsGroup,
       dataSet: row.dataSet,
       overflow: 'always',

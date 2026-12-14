@@ -1,8 +1,12 @@
 import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
-import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
+import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
 
 import { assertKvRecord } from './assert-kv-record';
 import type { KvRecord } from './interface';
+
+export function kvKeyword<const S extends string>(key: S): S & Keyword {
+  return asKeyword(key);
+}
 
 export type KvStateCodec<T> = {
   decode: (record: KvRecord) => T | undefined;

@@ -14,6 +14,10 @@ import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
 } from '@pkgs/sounds-shared-ts/ports';
+import {
+  type GameCuePort,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 
@@ -28,6 +32,18 @@ const BOARD_SOUND_KEYS = [
 ] as const;
 
 type BoardSoundKey = (typeof BOARD_SOUND_KEYS)[number];
+
+const BOARD_HAPTIC_CUES: Readonly<
+  Record<BoardSoundKey, Parameters<GameCuePort['play']>[0]>
+> = {
+  move: 'move',
+  capture: 'capture',
+  check: 'check',
+  castle: 'castle',
+  promote: 'promote',
+  illegal: 'refused',
+  gameEnd: 'game-end',
+};
 
 type Bank = {
   readonly players: Readonly<Record<BoardSoundKey, AudioPlayerHandle>>;
@@ -114,9 +130,12 @@ function cancelBoardSounds(
 }
 
 export function createChessBoardSounds(
-  enabled: Accessor<boolean>
+  enabled: Accessor<boolean>,
+  cues?: GameCuePort
 ): ChessMoveSoundPlayer & { readonly cancel: () => void } {
   const port = useAudioPlaybackPort();
+  const fallbackCues = useGameCuePort();
+  const hapticCues = cues ?? fallbackCues;
   const preference = useOptionalSoundsPreference();
   const effectiveEnabled = (): boolean =>
     enabled() &&
@@ -146,6 +165,7 @@ export function createChessBoardSounds(
   });
   const play = (key: BoardSoundKey): void => {
     if (audible()) handles[key].play();
+    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_HAPTIC_CUES[key]);
   };
   return {
     cancel,

@@ -90,6 +90,10 @@ function useRelayInput(
     }
     props.send({ type: 'move', direction });
   }
+  const refuseTap = (revision: number) => {
+    cue.play('refused');
+    setRefused(revision);
+  };
   const controls = { board, seat, frame, step };
   const tap = (target: number) => {
     if (props.disabled) return;
@@ -98,7 +102,7 @@ function useRelayInput(
       if (!props.run.players[robot]) props.send({ type: 'join', seat: robot });
       return;
     }
-    tapFloor(props, target, { ...controls, solved }, setRefused);
+    tapFloor(props, target, { ...controls, solved }, refuseTap);
   };
   useRelayCues(props, board);
   return {

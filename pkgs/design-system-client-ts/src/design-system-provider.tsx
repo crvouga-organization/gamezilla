@@ -1,6 +1,12 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
-import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';
-import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
+import {
+  HapticsProvider,
+  useOptionalHaptics,
+} from '@pkgs/device-client-ts/solid';
+import {
+  createGatedHaptics,
+  type HapticsPort,
+} from '@pkgs/device-shared-ts/haptics';
 import {
   AudioPlaybackProvider,
   SoundEngineProvider,
@@ -19,6 +25,10 @@ import {
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import {
+  HapticsPreferenceProvider,
+  useOptionalHapticsPreference,
+} from './haptics-preference';
 import { createPolicedCuePort } from './ui-sound-theme';
 
 export type DesignSystemProviderProps = ThemeProviderProps & {
@@ -36,29 +46,21 @@ function CueBridge(props: {
   const clock = useClock();
   const inheritedHaptics = useOptionalHaptics();
   const reducedMotion = useOptionalReducedMotion();
-  const guardedHaptics: HapticsPort = {
-    selection: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).selection();
-      }
-    },
-    success: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).success();
-      }
-    },
-    error: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).error();
-      }
-    },
-  };
+  const hapticsPref = useOptionalHapticsPreference();
+  const guardedHaptics = createGatedHaptics(
+    () => props.haptics ?? inheritedHaptics,
+    () => reducedMotion?.() !== true && hapticsPref?.enabled() !== false
+  );
   const port = createPolicedCuePort(
     (sound, options) => engine?.().play(sound, options),
     clock,
     guardedHaptics
   );
-  return <UiCueProvider value={port}>{props.children}</UiCueProvider>;
+  return (
+    <HapticsProvider value={guardedHaptics}>
+      <UiCueProvider value={port}>{props.children}</UiCueProvider>
+    </HapticsProvider>
+  );
 }
 
 function EngineLayer(props: {
@@ -79,6 +81,17 @@ function EngineLayer(props: {
   );
 }
 
+function HapticsPreferenceLayer(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const existing = useOptionalHapticsPreference();
+  return (
+    <Show when={existing === undefined} fallback={props.children}>
+      <HapticsPreferenceProvider>{props.children}</HapticsPreferenceProvider>
+    </Show>
+  );
+}
+
 function PreferenceLayer(props: {
   readonly audioAvailable: boolean;
   readonly haptics?: HapticsPort | undefined;
@@ -86,26 +99,28 @@ function PreferenceLayer(props: {
 }): JSX.Element {
   const existing = useOptionalSoundsPreference();
   return (
-    <Show
-      when={existing === undefined}
-      fallback={
-        <EngineLayer
-          audioAvailable={props.audioAvailable}
-          haptics={props.haptics}
-        >
-          {props.children}
-        </EngineLayer>
-      }
-    >
-      <SoundsPreferenceProvider>
-        <EngineLayer
-          audioAvailable={props.audioAvailable}
-          haptics={props.haptics}
-        >
-          {props.children}
-        </EngineLayer>
-      </SoundsPreferenceProvider>
-    </Show>
+    <HapticsPreferenceLayer>
+      <Show
+        when={existing === undefined}
+        fallback={
+          <EngineLayer
+            audioAvailable={props.audioAvailable}
+            haptics={props.haptics}
+          >
+            {props.children}
+          </EngineLayer>
+        }
+      >
+        <SoundsPreferenceProvider>
+          <EngineLayer
+            audioAvailable={props.audioAvailable}
+            haptics={props.haptics}
+          >
+            {props.children}
+          </EngineLayer>
+        </SoundsPreferenceProvider>
+      </Show>
+    </HapticsPreferenceLayer>
   );
 }
 

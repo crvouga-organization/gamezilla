@@ -11,6 +11,7 @@ import {
   QuoridorPosition,
   QuoridorTurn,
 } from '@pkgs/quoridor-board-client-ts/position';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type {
   GameFrameAction,
   GameFrameBoardSession,
@@ -64,6 +65,7 @@ type SurfaceProps = {
   selection: ReturnType<typeof createBoardSelection>;
 };
 function PlayingSurface(props: SurfaceProps): JSX.Element {
+  const gameCues = useGameCuePort();
   const game = () => props.board.state.game();
   const tool = () => props.board.state.tool();
   const transition = createQuoridorTransition(
@@ -82,9 +84,10 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       lastMove={transition().move}
       onWallPreview={props.selection.setDirectPreview}
       onWall={props.selection.chooseWall}
-      onIllegalPawn={() =>
-        props.board.state.setRefusal(moveGuidance(legalMoves()))
-      }
+      onIllegalPawn={() => {
+        gameCues.play('refused');
+        props.board.state.setRefusal(moveGuidance(legalMoves()));
+      }}
       pawn={quoridorCellName(game().pawns[game().turn] ?? 0)}
       interactive={
         props.board.interactive &&

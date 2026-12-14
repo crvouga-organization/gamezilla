@@ -12,6 +12,7 @@ import { useBodyScrolled } from '../screen-base-scroll-edge';
 import type { ScreenBaseProps } from '../screen-base-types';
 import { useScreenFocus } from '../screen-focus/index';
 import { ScreenTitleProvider } from '../screen-title-context/index';
+import { useUiCue } from '../theme-context/index';
 import { useBreadcrumbClick } from '../use-breadcrumb-click';
 import type { ScreenTitleScrollProps } from '../use-screen-title-scroll';
 import { useScreenTitleScroll } from '../use-screen-title-scroll';
@@ -26,6 +27,7 @@ type ShellProps = ScreenBaseProps & {
 function CompactShell(props: ShellProps): JSX.Element {
   const globalTrailing = useAppFrameGlobalTrailing();
   const resolveClick = useBreadcrumbClick();
+  const cue = useUiCue();
   const headerLayout = createMemo(() => deriveHeaderLayout(props.breadcrumbs));
   const [root, setRoot] = createSignal<HTMLDivElement>();
   useScreenFocus(root, () => props.screenId);
@@ -36,7 +38,10 @@ function CompactShell(props: ShellProps): JSX.Element {
     edgeZone: { edge: 'left', sizePx: EDGE_BACK_ZONE_PX },
     onDismiss: () => {
       const crumb = headerLayout().backCrumb;
-      if (crumb !== undefined) resolveClick(crumb)?.();
+      if (crumb !== undefined) {
+        cue('back');
+        resolveClick(crumb)?.();
+      }
     },
   });
   return (

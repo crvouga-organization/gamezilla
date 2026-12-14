@@ -15,6 +15,8 @@ export type RangeControlProps = {
   disabled?: boolean;
   onInput: (value: number) => void;
   onCommit?: () => void;
+  /** Sound and haptic cues emitted while adjusting ('none' suppresses slider cues). */
+  cue?: 'default' | 'none' | undefined;
   /**
    * `vertical` stands the control upright, `min` at the top, filling the
    * height its row gives it: for a value that moves up and down (a paddle).
@@ -48,14 +50,14 @@ function useSliderCues(props: RangeControlProps): {
       if (value !== lastTicked) {
         lastTicked = value;
         adjusting = true;
-        cue('tick');
+        if (props.cue !== 'none') cue('tick');
       }
       props.onInput(value);
     },
     commit: () => {
       if (adjusting) {
         adjusting = false;
-        cue('commit');
+        if (props.cue !== 'none') cue('commit');
       }
       props.onCommit?.();
     },

@@ -2,6 +2,7 @@ import {
   type Card,
   isCard,
   parseCards,
+  QUEEN_OF_SPADES,
   writeCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
@@ -15,6 +16,7 @@ import {
   HeartsDeal,
   type Passing,
 } from '@pkgs/hearts-board-client-ts/deal';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
@@ -22,7 +24,7 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal } from 'solid-js';
 import {
   cardName,
   passActionTo,
@@ -194,6 +196,7 @@ function playAction(
 }
 
 function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
+  const cues = useGameCuePort();
   const position = createMemo(() => props.position);
   const commitment = createMemo(() => props.commitment);
   const syncKey = createMemo(() => props.syncKey);
@@ -219,15 +222,20 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
   const choose = (card: string): void => {
     if (!props.interactive || sending()) return;
     if (!isPassing(props.position)) {
-      if (!confirmPlay()) props.onAction(card);
-      else if (isCard(card)) setPicked((now) => (now === card ? null : card));
+      if (!confirmPlay()) {
+        cues.feel?.('card-play');
+        props.onAction(card);
+      } else if (isCard(card)) setPicked((now) => (now === card ? null : card));
       return;
     }
     if (isCard(card)) setSelected((now) => togglePassCard(now, card));
   };
   const playPicked = (): void => {
     const card = picked();
-    if (card !== null && held().includes(card)) props.onAction(card);
+    if (card !== null && held().includes(card)) {
+      cues.feel?.('card-play');
+      props.onAction(card);
+    }
   };
   return { chosen, choose, sending, setSending, picked, playPicked };
 }
@@ -341,6 +349,14 @@ function useTable(props: GameBoardProps) {
  * one they refuse says why. A watcher sees the table and no hand.
  */
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
+  const cues = useGameCuePort();
+  createEffect(
+    () =>
+      decodeHearts(props.position)?.plays.includes(QUEEN_OF_SPADES) ?? false,
+    (hasQueen, before) => {
+      if (before === false && hasQueen) cues.feel?.('danger');
+    }
+  );
   const table = useTable(props);
   const { review, view, nameOf, players } = table;
   return (
