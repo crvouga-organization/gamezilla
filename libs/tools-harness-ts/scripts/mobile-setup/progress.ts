@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 import { Database } from 'bun:sqlite';
-import { existsSync } from 'node:fs';
+import { chmodSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import { MOBILE_VALIDATORS as validate } from '../mobile-release-config';
@@ -13,24 +13,33 @@ type Checkpoint = {
   step: string;
 };
 
-function withProgress<T>(p: Project, use: (db: Database) => T) {
+function withProgress<T>(
+  p: Pick<Project, 'vault' | 'prepareVault'>,
+  use: (db: Database) => T
+) {
   try {
     p.prepareVault();
-    const db = new Database(join(p.vault, 'testflight.sqlite'), {
+    const path = join(p.vault, 'testflight.sqlite');
+    const db = new Database(path, {
       create: true,
     });
     try {
+      chmodSync(path, 0o600);
       db.run(
         'CREATE TABLE IF NOT EXISTS progress (repo TEXT PRIMARY KEY, team TEXT, bundle TEXT, issuer TEXT, step TEXT)'
       );
       db.run(
         'CREATE TABLE IF NOT EXISTS drafts (repo TEXT, task TEXT, name TEXT, value TEXT, PRIMARY KEY(repo, task, name))'
       );
+      db.run(
+        'CREATE TABLE IF NOT EXISTS uploads (scope TEXT, slot TEXT, sealed BLOB, PRIMARY KEY(scope, slot))'
+      );
       return use(db);
     } finally {
       db.close();
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof SetupError) throw error;
     throw new SetupError(
       'Cannot access saved mobile progress. Check the signing folder permissions and free space on this host.'
     );
@@ -69,7 +78,7 @@ export function saveProgress(p: Project, saved?: Checkpoint) {
 }
 
 const fields = {
-  ios: ['team', 'bundle', 'issuer', 'keyId', 'group', 'sign'],
+  ios: ['team', 'bundle', 'issuer', 'keyId', 'group', 'email', 'sign'],
   reuse: ['team'],
   android: ['project', 'key'],
   links: ['fingerprint'],
@@ -90,6 +99,7 @@ export function drafts(p: Project, task: Task) {
     });
   return {
     values,
+    fields: fields[task].join(','),
     save(data: FormData) {
       for (const name of fields[task]) {
         if (!data.has(name)) continue;
@@ -119,6 +129,43 @@ export function drafts(p: Project, task: Task) {
           db.run('DELETE FROM drafts WHERE repo=? AND task=?', [p.repo, task])
         );
       for (const name of fields[task]) delete values[name];
+    },
+  };
+}
+
+export function uploads(
+  p: Pick<Project, 'vault' | 'prepareVault'>,
+  id: string
+) {
+  return {
+    save(name: string, seal: () => Buffer) {
+      withProgress(p, (db) =>
+        db.run('INSERT OR REPLACE INTO uploads VALUES (?,?,?)', [
+          id,
+          name,
+          seal(),
+        ])
+      );
+    },
+    read(name: string) {
+      return withProgress(
+        p,
+        (db) =>
+          db
+            .query<{ sealed: Uint8Array }, [string, string]>(
+              'SELECT sealed FROM uploads WHERE scope=? AND slot=?'
+            )
+            .get(id, name)?.sealed
+      );
+    },
+    remove(name?: string) {
+      withProgress(p, (db) =>
+        db.run('DELETE FROM uploads WHERE scope=? AND (? IS NULL OR slot=?)', [
+          id,
+          name ?? null,
+          name ?? null,
+        ])
+      );
     },
   };
 }
