@@ -1,4 +1,3 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
 import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
 import { GamesRoomAttr, ShowGameScreen } from '@libs/spaces-shared-ts/games';
@@ -35,7 +34,6 @@ import {
   type StoredBrowse,
   useOfflineGameBrowse,
 } from './use-offline-game-browse';
-import { useSpaceCan, useSpaceRoleKnown } from './use-space-can';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
@@ -210,13 +208,6 @@ function useBackToGames(
   return { hostChooses, onBackToGames };
 }
 
-function useGameChooser(spaceId: () => string) {
-  return {
-    canSelectGame: useSpaceCan(spaceId, PERMISSION.spacesSelectGame),
-    roleKnown: useSpaceRoleKnown(spaceId),
-  };
-}
-
 /**
  * The body of `/space/:id`: the game choice ({@link SpaceHomeScreenView})
  * until the host picks a game, then that game's own menu. Wired to the
@@ -236,8 +227,8 @@ export function GamesMainMenu(props: {
   );
   const { recentActionKeys, onSelectAction } = useSelectSpaceAction(chooseGame);
   const sessionUi = useSpaceSessionUi();
-  const { canSelectGame, roleKnown } = useGameChooser(() => sessionUi.spaceId);
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
+  const canSelectGame = () => viewerCan.chooseGame;
   const offline = (): boolean =>
     !engine.status().online || origin().phase !== 'available';
   const { hostChooses, onBackToGames } = useBackToGames(
@@ -258,7 +249,7 @@ export function GamesMainMenu(props: {
           games={games}
           offline={offline()}
           can={viewerCan}
-          roleKnown={roleKnown()}
+          roleKnown={viewerCan.roleKnown}
           onSelectGame={chooseGame}
           recentActionKeys={recentActionKeys()}
           onSelectAction={onSelectAction}

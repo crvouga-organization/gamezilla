@@ -46,6 +46,7 @@
           "pattern": "^#[0-9a-f]{6}$"
         },
         "backgroundColor": {
+          "description": "Resolved launch canvas from the UI palette.",
           "type": "string",
           "pattern": "^#[0-9a-f]{6}$"
         },
@@ -55,7 +56,7 @@
           "pattern": "^(mailto:|https://)"
         },
         "markSvg": {
-          "description": "Trusted SVG source for the product mark. Header, install icons and launch images derive from it.",
+          "description": "Resolved SVG from @pkgs/ui-root-shared-ts/app-icon. Build configuration replaces legacy external artwork.",
           "type": "string",
           "pattern": "^\\s*<svg[\\s>][\\s\\S]*</svg>\\s*$"
         }

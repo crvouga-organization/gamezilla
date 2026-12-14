@@ -1,4 +1,4 @@
-import { sequentialFocusOrder } from '@pkgs/a11y-shared-ts/focus';
+import { sequentialFocusOrder, tabIndexOf } from '@pkgs/a11y-shared-ts/focus';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -46,7 +46,11 @@ export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
   );
 }
 
-type LiveScreen = { readonly root: HTMLElement; readonly id: () => string };
+type LiveScreen = {
+  readonly root: HTMLElement;
+  readonly id: () => string;
+  readonly tracked: Tracked;
+};
 
 type ScreenFocusMemory = {
   readonly places: Map<string, number>;
@@ -114,22 +118,34 @@ function handOver(memory: ScreenFocusMemory): void {
   const index = memory.places.get(screen.id());
   const place =
     index === undefined ? undefined : sequentialFocusOrder(screen.root)[index];
-  const target = focusableElement(place) ?? titleOf(screen.root);
-  target.focus({ preventScroll: true });
+  const target = focusableElement(place);
+  if (target === undefined || index === undefined) {
+    titleOf(screen.root).focus({ preventScroll: true });
+    return;
+  }
+  screen.tracked.restoring = { target, index };
+  try {
+    target.focus({ preventScroll: true });
+  } finally {
+    screen.tracked.restoring = undefined;
+  }
 }
 
 type Tracked = {
   last: number | undefined;
   holding: boolean;
+  restoring?: { target: Element; index: number } | undefined;
 };
 
 function trackKeyboard(root: HTMLElement, tracked: Tracked): () => void {
   const onFocusIn = (event: FocusEvent): void => {
     tracked.holding = true;
+    const target = event.target;
+    if (!(target instanceof Element) || (tabIndexOf(target) ?? -1) < 0) return;
     const index =
-      event.target instanceof Element
-        ? sequentialFocusOrder(root).indexOf(event.target)
-        : -1;
+      tracked.restoring?.target === target
+        ? tracked.restoring.index
+        : sequentialFocusOrder(root).indexOf(target);
     if (index >= 0) tracked.last = index;
   };
   const onFocusOut = (event: FocusEvent): void => {
@@ -157,7 +173,7 @@ export function useScreenFocus(
       if (!isActive || element === undefined) return undefined;
       const tracked: Tracked = { last: undefined, holding: false };
       const detach = trackKeyboard(element, tracked);
-      const screen: LiveScreen = { root: element, id: screenId };
+      const screen: LiveScreen = { root: element, id: screenId, tracked };
       memory.live.push(screen);
       queueMicrotask(() => handOver(memory));
       return () => {

@@ -340,7 +340,7 @@ function webPlayerOf(
 
 export function createWebAudioPlaybackPort(
   options: WebAudioPlaybackOptions
-): AudioPlaybackPort {
+): AudioPlaybackPort & { readonly prepareContext: () => void } {
   const engine = createEngineAccessor(options);
   const effects = createEffectChannel();
   const music = createEffectChannel();
@@ -349,8 +349,18 @@ export function createWebAudioPlaybackPort(
   const gestures =
     options.gestures ??
     (typeof document === 'undefined' ? undefined : document);
-  if (gestures !== undefined) onFirstGesture(gestures, engine);
+  if (gestures !== undefined) {
+    onFirstGesture(gestures, () => {
+      const context = engine()?.context;
+      if (context?.state === 'suspended') {
+        void context.resume().catch(() => undefined);
+      }
+    });
+  }
   return {
+    prepareContext: () => {
+      if (shown()) engine();
+    },
     createPlayer: (source, kind) => {
       const channel =
         kind === 'speech' ? undefined : kind === 'music' ? music : effects;

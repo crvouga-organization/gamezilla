@@ -157,7 +157,17 @@ export function preloadOpening(document: Document, name = 'opening-stages') {
       ?.content.split(' ')
       .filter(Boolean)
       .map((stage) => stage.split(',')) ?? [];
+  if (urls.length === 0) return [];
+  const existing = new Set(
+    [
+      ...document.head.querySelectorAll<HTMLLinkElement>(
+        'link[rel="modulepreload"],link[rel="preload"][as="style"]'
+      ),
+    ].map((link) => link.getAttribute('href'))
+  );
   for (const url of urls.flat()) {
+    if (existing.has(url)) continue;
+    existing.add(url);
     const link = document.createElement('link');
     if (url.endsWith('.css')) {
       link.rel = 'preload';

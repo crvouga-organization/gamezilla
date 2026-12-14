@@ -15,6 +15,7 @@ import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
   APP_SUB_CLIENTS,
   onAppGamePluginsLoaded,
+  preloadNavigation,
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
@@ -36,13 +37,6 @@ const clientEnv = wallClientEnv({
   ...(platform && { platform }),
   room: wallSpaceRoomTransport(http.fetch),
   offline,
-});
-bootBrowserObservability({
-  monotonicNow: monotonicClock.now,
-  env: clientEnv,
-  offline,
-  timeOriginMs: performance.timeOrigin,
-  startWhen: (start) => start(),
 });
 
 const root = document.getElementById('root');
@@ -71,11 +65,23 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 function AppBoot() {
   const opening = useBrowserOpening();
+  opening?.afterReveal(preloadNavigation);
+  opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
     if (opening) opening.afterReveal(platform.notifyAppReady);
     else platform.notifyAppReady();
   }
   prepareOfflinePlay(opening, offline, clientEnv.network);
+  bootBrowserObservability({
+    monotonicNow: monotonicClock.now,
+    env: clientEnv,
+    offline,
+    timeOriginMs: performance.timeOrigin,
+    startWhen: (start) => {
+      if (opening) opening.afterReveal(start);
+      else start();
+    },
+  });
   return <client.App />;
 }
 const dispose = renderApplication(

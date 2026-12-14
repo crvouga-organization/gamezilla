@@ -73,6 +73,7 @@ function AppStatus(): JSX.Element {
 function PrefetchAfterOpening(props: {
   readonly installPerfAssertions: boolean;
   readonly onOpened: () => void;
+  readonly onPrefetched: () => void;
 }): JSX.Element {
   const subs = useAppSubs();
   const pool = useSyncEnginePool();
@@ -102,6 +103,7 @@ function PrefetchAfterOpening(props: {
         subs.prefetch(),
       ]).then(() => {
         reportAppPrefetched();
+        if (!disposed) props.onPrefetched();
       });
     };
     opening.afterReveal(start);
@@ -137,10 +139,10 @@ function useOriginAvailabilityLifecycle(
 function ProductAppBody(props: {
   readonly host: AppHostCapabilities;
   readonly children: JSX.Element;
-  readonly openingActive: () => boolean;
   readonly onOpened: () => void;
 }): JSX.Element {
   const subs = useAppSubs();
+  const [prefetched, setPrefetched] = createSignal(false);
   return (
     <AppProvidersOuter host={props.host}>
       <Show when={props.host.persistHref}>
@@ -161,11 +163,12 @@ function ProductAppBody(props: {
                     <PrefetchAfterOpening
                       installPerfAssertions={props.host.installPerfAssertions}
                       onOpened={props.onOpened}
+                      onPrefetched={() => setPrefetched(true)}
                     />
                     <DeferredFallback value={() => <BootLoadingShell />}>
                       <PersistentTabDeck
                         prewarmReady={() =>
-                          !props.openingActive() && props.host.prewarmTabs
+                          prefetched() && props.host.prewarmTabs
                         }
                       >
                         {props.children}
@@ -213,7 +216,6 @@ export function ProductApp(props: ProductAppProps): JSX.Element {
             <OpeningStage>
               <ProductAppBody
                 host={host()}
-                openingActive={openingActive}
                 onOpened={() => setOpeningActive(false)}
               >
                 <ScreenQueryOpening

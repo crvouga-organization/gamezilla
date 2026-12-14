@@ -1,14 +1,18 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type { SpaceViewerCan } from '@pkgs/space-ui-client-ts/visit';
-import { useSpaceCan } from './use-space-can';
+import { useSpaceAccess } from './use-space-can';
 
 export function useSpaceViewerCan(
   spaceId: string | (() => string)
-): SpaceViewerCan {
-  const chooseGame = useSpaceCan(spaceId, PERMISSION.spacesSelectGame);
-  const setUpGame = useSpaceCan(spaceId, PERMISSION.gameSessionConfigure);
-  const managePeople = useSpaceCan(spaceId, PERMISSION.spacesManageMembers);
+): SpaceViewerCan & { readonly roleKnown: boolean } {
+  const { can, roleKnown } = useSpaceAccess(spaceId);
+  const chooseGame = can(PERMISSION.spacesSelectGame);
+  const setUpGame = can(PERMISSION.gameSessionConfigure);
+  const managePeople = can(PERMISSION.spacesManageMembers);
   return {
+    get roleKnown() {
+      return roleKnown();
+    },
     get chooseGame() {
       return chooseGame();
     },

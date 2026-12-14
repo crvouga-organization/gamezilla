@@ -15,12 +15,12 @@ import { technicalKey } from '@libs/product-identity-shared-ts/technical-names';
 import {
   APP_SUB_CLIENTS,
   onAppGamePluginsLoaded,
+  preloadNavigation,
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
-  afterFirstRender,
   BrowserOpening,
   useBrowserOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
@@ -61,6 +61,8 @@ const client = createClient(env, {
 
 function AppBoot(): JSX.Element {
   const opening = useBrowserOpening();
+  opening?.afterReveal(preloadNavigation);
+  opening?.afterReveal(() => env.audio.prepareForInteraction?.());
   prepareOfflinePlay(opening, offline, env.network);
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
@@ -102,6 +104,4 @@ function renderAppBoot(root: HTMLElement): void {
   if (import.meta.hot) import.meta.hot.dispose(dispose);
 }
 
-void afterFirstRender(wallTimers, wallWebAnimationFramePort()).then(() => {
-  renderAppBoot(root);
-});
+renderAppBoot(root);

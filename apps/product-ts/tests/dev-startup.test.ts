@@ -35,7 +35,8 @@ function paintsImmediatelyWhileVitePrepares(): void {
       app === 'product-client-ts' ? 'application' : 'site'
     ).render(source(`apps/${app}/index.html`));
     expect(html).toContain('data-startup-shell');
-    expect(html).toContain('startup-shell-name');
+    expect(html).toContain('startup-shell-logo');
+    expect(html).not.toContain('startup-shell-name');
     expect(html).not.toContain('startup-shell-caption');
     expect(openingThemeIssues(html)).toEqual([]);
     expect(html).toContain('<script>');

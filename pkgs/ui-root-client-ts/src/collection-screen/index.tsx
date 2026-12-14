@@ -1,6 +1,6 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { ScreenBase } from '../screen-base/index';
 import type { ScreenBaseProps } from '../screen-base-types';
 import styles from '../screen-layouts.module.css';
@@ -39,8 +39,7 @@ export type CollectionScreenProps = Pick<
 export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
   const controls = createScreenSlot(() => props.controls);
   const mode = useLayoutMode();
-  const aside = (): JSX.Element | undefined =>
-    mode() === 'wide' ? props.aside : undefined;
+  const aside = createMemo(() => (mode() === 'wide' ? props.aside : undefined));
   return (
     <ScreenBase
       screenId={props.screenId}

@@ -44,5 +44,9 @@ export const PROFILE_CLIENT = defineSubClient({
     },
   ],
   session: SessionProvider,
-  prefetch: prefetchAvatarStyles,
+  prefetch: () =>
+    Promise.all([
+      prefetchAvatarStyles(),
+      ProfileScreen.preload().then(() => ProfileEditScreen.preload()),
+    ]),
 });
