@@ -66,12 +66,12 @@ final class GoogleSignInTests: XCTestCase {
         }
         let interactive = XCTNSPredicateExpectation(predicate: ready, object: google)
         XCTAssertEqual(XCTWaiter.wait(for: [interactive], timeout: 10), .completed, app.debugDescription)
-        let center = CGVector(dx: 0.5, dy: 0.5)
-        google.coordinate(withNormalizedOffset: center).tap()
+        print("Google sign-in frame: \(google.frame), viewport: \(web.firstMatch.frame)")
+        google.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
         let leftPicker = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: google)
         if XCTWaiter.wait(for: [leftPicker], timeout: 3) == .timedOut,
            google.exists, google.isEnabled, google.isHittable {
-            google.tap()
+            google.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
         }
 
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")

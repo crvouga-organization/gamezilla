@@ -119,6 +119,20 @@ jobs:
         run: |
           set -euo pipefail
           device=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          cat > App/public/sign-in-trace.js <<'JS'
+          const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
+          for (const type of ['pointerdown', 'click']) {
+            document.addEventListener(type, event => {
+              const button = event.target.closest('button')
+              const google = button?.getAttribute('aria-label') === 'Sign in with Google'
+              trace(type + (google ? '-google' : button ? '-button' : '-other'))
+            }, true)
+          }
+          window.addEventListener('error', () => trace('error'))
+          window.addEventListener('unhandledrejection', () => trace('rejection'))
+          trace('ready')
+          JS
+          sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b &
           boot_pid=$!

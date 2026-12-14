@@ -70,6 +70,14 @@ Bun.serve({
   tls: { cert: Bun.file(cert), key: Bun.file(key) },
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (
+      /^\/trace\/(ready|error|rejection|(pointerdown|click)-(google|button|other))$/.test(
+        path
+      )
+    ) {
+      process.stdout.write(path + '\n');
+      return new Response(null, { status: 204 });
+    }
     if (path === '/verified')
       return new Response(null, { status: session.verified ? 204 : 409 });
     const response = await app.fetch(request);
