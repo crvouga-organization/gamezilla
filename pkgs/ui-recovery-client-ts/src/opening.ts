@@ -159,15 +159,20 @@ export function preloadOpening(document: Document, name = 'opening-stages') {
       .map((stage) => stage.split(',')) ?? [];
   for (const url of urls.flat()) {
     const link = document.createElement('link');
-    link.rel = 'modulepreload';
+    if (url.endsWith('.css')) {
+      link.rel = 'preload';
+      link.as = 'style';
+    } else link.rel = 'modulepreload';
     link.crossOrigin = '';
     link.href = url;
     document.head.append(link);
   }
   return urls.map((stage) =>
-    stage.map((url) => ({
-      url,
-      evaluate: () => import(/* @vite-ignore */ url),
-    }))
+    stage
+      .filter((url) => !url.endsWith('.css'))
+      .map((url) => ({
+        url,
+        evaluate: () => import(/* @vite-ignore */ url),
+      }))
   );
 }

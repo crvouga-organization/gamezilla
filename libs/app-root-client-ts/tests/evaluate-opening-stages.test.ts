@@ -65,3 +65,19 @@ test('chunks named together for a later load share a task', async () => {
   time.clock.advance(0);
   await done;
 });
+
+test('staged styles start downloading with scripts without being imported as scripts', async () => {
+  const page = documentNaming('/games.js,/games.css');
+  const time = createHarnessClock();
+  const evaluated: string[] = [];
+  const done = evaluateOpeningStages(page, time.timers, async (url) => {
+    evaluated.push(url);
+  });
+  const style = page.querySelector<HTMLLinkElement>('link[rel="preload"]');
+  expect(style?.as).toBe('style');
+  expect(style?.getAttribute('href')).toBe('/games.css');
+  await drain();
+  expect(evaluated).toEqual(['/games.js']);
+  time.clock.advance(0);
+  await done;
+});
