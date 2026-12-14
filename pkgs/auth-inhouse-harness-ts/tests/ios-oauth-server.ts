@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem network process clock
+// @io-wall-ok network clock
 import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
 import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
 import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
@@ -24,7 +24,7 @@ const google = simulatedGoogle({
 const [scheme, cert, key] = process.argv.slice(2);
 if (!scheme || !cert || !key)
   throw new Error('Expected scheme and simulator TLS files');
-let id = 0;
+const session = { id: 0, exchanged: false, verified: false };
 const app = new Hono();
 app.use(
   '*',
@@ -40,7 +40,7 @@ app.route(
   createAuthApp({
     getSql: () => sql,
     clock,
-    createId: () => 'sim-' + String(++id),
+    createId: () => 'sim-' + String(++session.id),
     secret: 'local-simulator-auth-secret-0123456789',
     baseURL: origin,
     publicPathPrefix: '/api',
@@ -52,8 +52,18 @@ app.route(
   })
 );
 app.all('*', (c) => google(c.req.raw));
-let exchanged = false;
-let verified = false;
+async function observeSession(request: Request, response: Response) {
+  const body = await response.clone().text();
+  if (request.method === 'POST' && body.includes(ALICE_EMAIL))
+    session.exchanged = true;
+  if (
+    session.exchanged &&
+    request.method === 'GET' &&
+    request.headers.has('authorization') &&
+    body.includes(ALICE_EMAIL)
+  )
+    session.verified = true;
+}
 Bun.serve({
   hostname: '127.0.0.1',
   port: 18443,
@@ -61,23 +71,14 @@ Bun.serve({
   async fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === '/verified')
-      return new Response(null, { status: verified ? 204 : 409 });
+      return new Response(null, { status: session.verified ? 204 : 409 });
     const response = await app.fetch(request);
     if (
       path === '/api/auth/session' &&
       response.ok &&
       request.method !== 'OPTIONS'
     ) {
-      const body = await response.clone().text();
-      if (request.method === 'POST' && body.includes(ALICE_EMAIL))
-        exchanged = true;
-      if (
-        exchanged &&
-        request.method === 'GET' &&
-        request.headers.has('authorization') &&
-        body.includes(ALICE_EMAIL)
-      )
-        verified = true;
+      await observeSession(request, response);
     }
     if (path.startsWith('/api/auth/'))
       process.stdout.write(
