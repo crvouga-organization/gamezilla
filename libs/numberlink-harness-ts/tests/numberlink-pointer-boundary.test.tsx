@@ -133,7 +133,6 @@ test.each(['pointerup', 'lostpointercapture', 'pointercancel', 'blur'])(
         const WindowEvent = eventConstructor(window);
         window.dispatchEvent(new WindowEvent('blur'));
       } else {
-        // A release below the previous segment must not retract the match.
         pointer(end, 125, 300);
       }
       expect(actions).toHaveLength(1);

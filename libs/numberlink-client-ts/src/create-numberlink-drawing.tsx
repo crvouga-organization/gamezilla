@@ -148,7 +148,6 @@ function createDrawingStroke(
     const definition = ports.definition();
     const at = cellAt(index, definition.width);
     const place = reachedEndPlace(definition, current, at);
-    // A clamped edge cell can lie behind the tip even as the pointer moves away.
     if (
       place === 'beyond' ||
       (outside && place !== 'open') ||
