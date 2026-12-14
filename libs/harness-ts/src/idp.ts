@@ -56,6 +56,7 @@ export type HarnessIdp = {
   readonly origin: string;
   readonly runtime: OAuthRuntime;
   readonly fetch: ServerHttp;
+  readonly settled: () => Promise<void>;
   addAccount(account: HarnessIdpAccount): void;
 };
 
@@ -159,12 +160,25 @@ function createHarnessIdp(
     deterministicCredentials: reproducibleCredentials(),
     ...options,
   });
+  const pending = new Set<Promise<Response>>();
   return {
     provider,
     origin,
     runtime,
-    fetch: async (input, init) =>
-      await runtime.fetch(new Request(requestHref(input), init)),
+    fetch: async (input, init) => {
+      const response = Promise.resolve(
+        runtime.fetch(new Request(requestHref(input), init))
+      );
+      pending.add(response);
+      try {
+        return await response;
+      } finally {
+        pending.delete(response);
+      }
+    },
+    settled: async () => {
+      if (pending.size > 0) await Promise.allSettled(pending);
+    },
     addAccount: (account) => {
       const handle = account.handle.trim().toLowerCase();
       const givenName = titleCase(handle);
