@@ -83,7 +83,9 @@ function PackPreviewList(props: {
                   status={item.published ? 'published' : 'draft'}
                 />
               }
-              run={item.available ? () => props.onSelect(item.id) : undefined}
+              whenAvailable={
+                item.available ? () => props.onSelect(item.id) : undefined
+              }
             />
           )}
         </For>
