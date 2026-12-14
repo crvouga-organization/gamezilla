@@ -1,4 +1,3 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
 import { NoteActivity } from '@libs/spaces-shared-ts/space-activity';
 import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
@@ -19,7 +18,6 @@ import {
 } from './space-management-context';
 import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
-import { useSpaceCan } from './use-space-can';
 import type { SpaceFeedLine } from './use-space-feed-words';
 import { useSpaceRoomDispatch } from './use-space-room-selector';
 
@@ -79,18 +77,18 @@ export function SpaceScreenOverlays(props: {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly canManage: boolean;
+  readonly canRename: boolean;
   readonly overlays: SpaceOverlays;
   readonly feed: {
     readonly items: () => readonly SpaceFeedItem[];
     readonly describe: (item: SpaceFeedItem) => SpaceFeedLine;
   };
 }): JSX.Element {
-  const canRename = useSpaceCan(() => props.spaceId, PERMISSION.spacesRename);
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
   const page = () => shownPage(props.overlays.page(), props.canManage);
   const editing = () =>
-    page()?.area === 'settings' && canRename() && renaming();
+    page()?.area === 'settings' && props.canRename && renaming();
   return (
     <>
       <Show when={!editing() && page()}>
@@ -101,7 +99,7 @@ export function SpaceScreenOverlays(props: {
             page={current()}
             onNavigate={props.overlays.navigate}
             onClose={() => props.overlays.navigate(null)}
-            onRename={canRename() ? () => setRenaming(true) : undefined}
+            onRename={props.canRename ? () => setRenaming(true) : undefined}
             canManage={props.canManage}
           />
         )}
@@ -113,11 +111,15 @@ export function SpaceScreenOverlays(props: {
           onClose={props.overlays.closeActivity}
         />
       </Show>
-      <RenameSpaceModal
-        spaceId={props.spaceId}
-        visible={editing()}
-        onClose={() => setRenaming(false)}
-      />
+      <DecisionSubject subject={editing() ? props.spaceId : null}>
+        {(spaceId, pending) => (
+          <RenameSpaceModal
+            spaceId={spaceId}
+            visible={pending()}
+            onClose={() => setRenaming(false)}
+          />
+        )}
+      </DecisionSubject>
       <DecisionSubject subject={props.overlays.removing()}>
         {(person, pending) => (
           <RemoveSpacePersonModal

@@ -1,11 +1,62 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   SpaceLauncher,
   type SpaceLauncherAction,
 } from '@pkgs/space-ui-client-ts/space-launcher';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { renderUi } from './render';
 import { GUEST, HOST_CAN } from './space-test-fixtures';
+
+test('the host can use a shortcut before the game grid and artwork paint', () => {
+  const { clock, timers } = createHarnessClock();
+  let next: ((time: number) => void) | undefined;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      next = callback;
+      return 1;
+    },
+    cancel: () => {
+      next = undefined;
+    },
+  };
+  const onAction = mock();
+  const { container } = renderUi(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <SpaceLauncher
+        can={HOST_CAN}
+        hostName="bob"
+        present={1}
+        games={[
+          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+        ]}
+        quickActions={[
+          {
+            key: 'chess:puzzle',
+            gameKey: 'chess',
+            screen: 'puzzle',
+            title: 'Solve a puzzle',
+          },
+        ]}
+        onAction={onAction}
+      />
+    </ClockProvider>
+  ));
+  const shortcut = screen.getByRole('button', { name: 'Solve a puzzle' });
+  fireEvent.click(shortcut);
+  expect(onAction).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Chess')).toBeNull();
+  expect(container.querySelector('[data-component="GameTile"]')).toBeNull();
+  next?.(clock.now());
+  clock.advance(0);
+  flush();
+  expect(screen.getByText('Chess')).toBeDefined();
+  expect(screen.getByRole('button', { name: 'Solve a puzzle' })).toBe(shortcut);
+  expect(shortcut.querySelector('[data-component="GameTile"]')).toBeDefined();
+});
 
 function hoistedAWatchingGuestSeesOnePlayerIn() {
   renderUi(() => (

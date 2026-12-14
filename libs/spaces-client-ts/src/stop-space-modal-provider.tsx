@@ -1,7 +1,7 @@
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
-import { useSpaceCardData } from './use-space-card-data';
+import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useStopSpace } from './use-stop-space';
 
 const StopSpaceConfirmModal = deferredComponent(
@@ -40,8 +40,6 @@ export function StopSpaceModalProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const [pending, setPending] = createSignal<PendingStop | null>(null);
-  const stopSpace = useStopSpace();
-  const space = useSpaceCardData(() => pending()?.spaceId ?? '');
 
   const requestStopSpace = (
     spaceId: string,
@@ -58,14 +56,20 @@ export function StopSpaceModalProvider(props: {
   return (
     <Ctx value={modals}>
       {props.children}
-      <Show when={pending() !== null}>
-        <StopSpaceConfirmModal
-          visible={pending() !== null}
-          onClose={() => setPending(() => null)}
-          operation={() => stopSpace(pending()?.spaceId ?? '')}
-          spaceName={space().title || undefined}
-          onSuccess={() => pending()?.onSuccess?.()}
-        />
+      <Show when={pending()}>
+        {(request) => {
+          const stopSpace = useStopSpace();
+          const title = useSpaceDisplayTitle(() => request().spaceId);
+          return (
+            <StopSpaceConfirmModal
+              visible={pending() !== null}
+              onClose={() => setPending(() => null)}
+              operation={() => stopSpace(request().spaceId)}
+              spaceName={title() || undefined}
+              onSuccess={() => pending()?.onSuccess?.()}
+            />
+          );
+        }}
       </Show>
     </Ctx>
   );

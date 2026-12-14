@@ -152,13 +152,19 @@ function localRows(
   return [];
 }
 
-function localData(viewerRole: ViewerRole): SyncEngine {
+function localData(
+  viewerRole: ViewerRole,
+  onWatch?: (sql: string) => void
+): SyncEngine {
   return syncEngineDouble({
-    watch: watchRows((query: Sql<unknown>) => ({
-      rows: () => localRows(query, viewerRole),
-      hydrated: () => true,
-      subscribe: () => () => undefined,
-    })),
+    watch: watchRows((query: Sql<unknown>) => {
+      onWatch?.(query.sql);
+      return {
+        rows: () => localRows(query, viewerRole),
+        hydrated: () => true,
+        subscribe: () => () => undefined,
+      };
+    }),
     mutationFeedback: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,
     status: {
@@ -210,6 +216,7 @@ async function mountLiveTile(args: {
   readonly role: ViewerRole;
   readonly room: Room | null;
   readonly actions?: SpaceCardQuickActions | undefined;
+  readonly onWatch?: (sql: string) => void;
 }): Promise<HTMLElement> {
   const store = new SecureStorageStore({
     getItem: () => Promise.resolve(args.viewer),
@@ -240,7 +247,7 @@ async function mountLiveTile(args: {
       >
         <IdProvider createId={() => args.viewer} random={() => 0.5}>
           <SecureStorageStoreProvider value={store}>
-            <SyncEngineProvider value={localData(args.role)}>
+            <SyncEngineProvider value={localData(args.role, args.onWatch)}>
               <ModerationProvider rules={shippedModerationRules()}>
                 <GamesRegistryProvider value={GAMES}>
                   <SpaceOpenRoomsStoreProvider>
@@ -259,6 +266,22 @@ async function mountLiveTile(args: {
   flush();
   return container;
 }
+
+test('a space card observes its metadata and permission policy once each', async () => {
+  const queries: string[] = [];
+  await mountLiveTile({
+    viewer: HOST,
+    role: 'host',
+    room: null,
+    onWatch: (sql) => queries.push(sql),
+  });
+  expect(
+    queries.filter((sql) => /SELECT id, title, host_id/.test(sql))
+  ).toHaveLength(1);
+  expect(
+    queries.filter((sql) => /FROM\s+client_config\b/.test(sql))
+  ).toHaveLength(1);
+});
 
 test('a desktop space card shows the game being played, who is in it, when it started, and host quick actions', async () => {
   const room = await roomWith({

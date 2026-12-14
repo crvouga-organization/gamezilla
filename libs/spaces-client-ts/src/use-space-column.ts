@@ -43,21 +43,29 @@ export type SpaceColumn = {
   readonly isLoading: Accessor<boolean>;
 };
 
-export function useSpaceColumn(
-  spaceId: string | Accessor<string>,
-  field: SpaceFieldColumn
-): SpaceColumn {
+export function useSpaceColumns(spaceId: string | Accessor<string>) {
   const resolveId = (): string =>
     typeof spaceId === 'string' ? spaceId : spaceId();
   const query = createQuery(() => spaceRowByIdSql(resolveId()));
   const row = createMemo(() => query.rows()[0] ?? null);
-  const value = createMemo(() => {
-    const current = row();
-    if (current === null) return null;
-    const column = current[field];
-    return typeof column === 'string' ? column : null;
-  });
-  return { value, isLoading: query.isLoading };
+  const column = (field: SpaceFieldColumn) =>
+    createMemo(() => {
+      const value = row()?.[field];
+      return typeof value === 'string' ? value : null;
+    });
+  return {
+    column,
+    title: () => row()?.title ?? null,
+    isLoading: query.isLoading,
+  };
+}
+
+export function useSpaceColumn(
+  spaceId: string | Accessor<string>,
+  field: SpaceFieldColumn
+): SpaceColumn {
+  const { column, isLoading } = useSpaceColumns(spaceId);
+  return { value: column(field), isLoading };
 }
 
 export type SpaceTitleColumn = {
@@ -68,9 +76,6 @@ export type SpaceTitleColumn = {
 export function useSpaceTitle(
   spaceId: string | Accessor<string>
 ): SpaceTitleColumn {
-  const resolveId = (): string =>
-    typeof spaceId === 'string' ? spaceId : spaceId();
-  const query = createQuery(() => spaceRowByIdSql(resolveId()));
-  const value = createMemo(() => query.rows()[0]?.title ?? null);
-  return { value, isLoading: query.isLoading };
+  const { title, isLoading } = useSpaceColumns(spaceId);
+  return { value: createMemo(title), isLoading };
 }
