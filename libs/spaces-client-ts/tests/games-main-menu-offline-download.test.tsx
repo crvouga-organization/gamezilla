@@ -49,19 +49,13 @@ import {
   NavigationSession,
   TaskContext,
 } from '@pkgs/ui-semantic-client-ts/testing';
-
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import {
-  type ComponentProps,
-  createEffect,
-  createSignal,
-  Errored,
-  flush,
-} from 'solid-js';
+import { createEffect, createSignal, Errored, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
+import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
   settledQuerySubscription,
@@ -74,29 +68,6 @@ afterEach(cleanup);
 const SPACE_ID = '33333333-3333-4333-8333-333333333333';
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const noop = (): void => undefined;
-
-function stubAuthPort(): ComponentProps<typeof AuthClientProvider>['port'] {
-  const resolve = () => Promise.resolve();
-  return {
-    provider: 'test',
-    session: {
-      getSnapshot: () => ({ isHydrated: true, session: null, error: null }),
-      subscribe: () => () => undefined,
-      refresh: resolve,
-    },
-    signIn: resolve,
-    requestEmailLink: resolve,
-    signInWithEmailLink: resolve,
-    signOut: resolve,
-    signOutEverywhere: resolve,
-    listIdentities: () => Promise.resolve([]),
-    prepareLink: resolve,
-    linkProvider: resolve,
-    unlinkProvider: () => Promise.resolve([]),
-    createSeparateAccount: resolve,
-    getFreshToken: () => Promise.resolve(null),
-  };
-}
 
 function createOriginDouble(initial: OriginAvailabilityPhase): {
   readonly availability: OriginAvailability;

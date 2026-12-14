@@ -55,6 +55,14 @@ function EntryDock(props: {
   );
 }
 
+function entryConnection(session: FramePlaceProps) {
+  return session.connection === 'needed' &&
+    session.quickStart &&
+    session.canCreate
+    ? 'offline-local'
+    : session.connection;
+}
+
 /**
  * Play Bots before any game, and for a new game once one is over. Opening
  * it creates nothing, so leaving it leaves nothing behind: Start game
@@ -73,13 +81,7 @@ export function PlayBotsEntryPlace(props: {
       status={props.session.status}
       error={props.session.error}
       phase={props.session.phase}
-      connection={
-        props.session.connection === 'needed' &&
-        props.session.quickStart &&
-        props.session.canCreate
-          ? 'offline-local'
-          : props.session.connection
-      }
+      connection={entryConnection(props.session)}
       screenId="vs-bot"
       dock={
         <Show when={props.session.canCreate}>
