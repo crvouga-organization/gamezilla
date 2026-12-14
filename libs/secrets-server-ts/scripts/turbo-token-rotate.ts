@@ -87,11 +87,13 @@ export function rotationTool() {
     } as const,
     title: 'Remote cache token',
     view: () =>
-      '<p>Save a token for ' +
-      escape(TURBO_TEAM) +
-      ' in GitHub. Automatic rotation uses the host Vercel CLI and revokes older tokens named ' +
-      escape(name) +
-      ' after saving.</p><label><a href="https://vercel.com/account/tokens" target="_blank">Existing Vercel token</a><input type="password" name="token"></label><label><input type="checkbox" name="rotate">Create and rotate automatically instead</label><label>Optional GitHub token when signed out<input type="password" name="github"></label><label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>',
+      `<h3>1. Choose one way to update the token</h3>
+      <label><input type="checkbox" name="rotate">Create and rotate automatically</label>
+      <p>This uses the host’s Vercel CLI. After saving, it revokes older tokens named <code>${escape(name)}</code>.</p>
+      <label>Or paste a Vercel token<small>Open <a href="https://vercel.com/account/tokens" target="_blank">Access Tokens</a>. Choose scope <code>${escape(TURBO_TEAM)}</code>, set an expiration and copy the new token.</small><input type="password" name="token"></label>
+      <h3>2. Save to GitHub</h3>
+      <label>GitHub token (optional)<small>Leave blank if this host is signed in. Otherwise use a <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">token with secret write access</a>.</small><input type="password" name="github"></label>
+      <label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>`,
     async submit(form: FormData) {
       const token = field(form, 'token');
       if (Boolean(token) === form.has('rotate'))

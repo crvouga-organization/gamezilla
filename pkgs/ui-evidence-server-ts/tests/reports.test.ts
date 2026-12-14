@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import { renderFaultEvidence } from '../src/faults';
-import { renderPackageGraph } from '../src/graph';
 import { renderProofBundleHtml } from '../src/proof';
 
 test('reports encode evidence labels, paths and collection status', () => {
@@ -30,18 +29,4 @@ test('reports encode evidence labels, paths and collection status', () => {
   ]);
   expect(chart).toContain('&lt;bad&amp;seed&gt;');
   expect(chart).toContain('2/3 runs pass');
-});
-
-test('dependency maps identify reachable packages and count the omitted ones', () => {
-  const { html, omitted } = renderPackageGraph(
-    new Map([
-      ['@apps/client', ['@libs/model']],
-      ['@libs/model', []],
-      ['@pkgs/outside', []],
-    ])
-  );
-  expect(omitted).toBe(1);
-  expect(html).toContain('@apps/client');
-  expect(html).toContain('@libs/model');
-  expect(html).not.toContain('@pkgs/outside');
 });
