@@ -8,6 +8,7 @@
   "type": "module",
   "exports": {
     "./activity-indicator": "./src/activity-indicator.ts",
+    "./app-icon": "./src/app-icon.ts",
     "./aria-boolean": "./src/aria-boolean.ts",
     "./arrays-equal-as-sets": "./src/arrays-equal-as-sets.ts",
     "./breakpoints": "./src/breakpoints.ts",
@@ -57,7 +58,6 @@
     "./sizes": "./src/sizes.ts",
     "./testing": "./src/startup-shell-check.ts",
     "./surface-stack-store": "./src/surface-stack-store.ts",
-    "./svg-data-uri": "./src/svg-data-uri.ts",
     "./token-names": "./src/token-names.ts",
     "./tones": "./src/tones.ts",
     "./tooltip-coordinator": "./src/tooltip-coordinator.ts",

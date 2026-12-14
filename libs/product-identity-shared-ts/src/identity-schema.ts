@@ -49,3 +49,22 @@ export function parseProductIdentity(value: unknown): ProductIdentity {
     throw new Error(`PRODUCT_IDENTITY_JSON: ${z.prettifyError(result.error)}`);
   return result.data;
 }
+
+const configurationSchema = productIdentitySchema.extend({
+  brand: productIdentitySchema.shape.brand
+    .partial({ markSvg: true, backgroundColor: true })
+    .transform(
+      ({ markSvg: _mark, backgroundColor: _canvas, ...brand }) => brand
+    ),
+});
+
+export type IdentityConfiguration = z.infer<typeof configurationSchema>;
+
+export function parseIdentityConfiguration(
+  value: unknown
+): IdentityConfiguration {
+  const result = configurationSchema.safeParse(value);
+  if (!result.success)
+    throw new Error(`PRODUCT_IDENTITY_JSON: ${z.prettifyError(result.error)}`);
+  return result.data;
+}

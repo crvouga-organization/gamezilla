@@ -12,7 +12,6 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@libs/product-brand-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@types/bun": "catalog:",

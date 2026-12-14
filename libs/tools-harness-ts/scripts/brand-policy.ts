@@ -1,5 +1,5 @@
 // @io-wall-ok locale
-import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
+import type { IdentityConfiguration } from '@libs/product-identity-shared-ts/identity-schema';
 
 export const IDENTITY_DIR = 'libs/product-identity/';
 
@@ -21,7 +21,7 @@ export type BrandViolation = {
 };
 
 export function brandTokens(
-  ...identities: readonly ProductIdentity[]
+  ...identities: readonly IdentityConfiguration[]
 ): string[] {
   const values = identities.flatMap((identity) => [
     identity.brand.name,
