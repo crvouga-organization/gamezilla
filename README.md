@@ -4,10 +4,9 @@
 > rights reserved. See [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
 > [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
 
-Run `bun install`, `bun dev` or `bun verify`. See `specs/`.
+`bun install` · `bun dev` · `bun verify` · `specs/`
 
-T3 Code → **Localhost** → **Tools** → TestFlight via Tailscale.
-Refresh after edits. Tools reloads and clears inputs.
-Agents use `bun run tools --help` for JSON.
+T3 Code > Localhost > Tools > TestFlight via Tailscale.
+Refresh after edits. Inputs reset. JSON `bun run tools --help`.
 
-Audit UI contracts with `bun libs/tools-harness-ts/scripts/semantic-audit.ts`.
+UI audit `bun libs/tools-harness-ts/scripts/semantic-audit.ts`

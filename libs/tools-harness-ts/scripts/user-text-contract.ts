@@ -35,8 +35,6 @@ export const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
   'libs/friends-client-ts/src/search-friend-result-row.tsx': HANDLE,
   'libs/search-client-ts/src/search-results-list.tsx': HANDLE,
   'libs/spaces-client-ts/src/use-space-card-data.ts': HANDLE,
-  'libs/profile-client-ts/src/profile-screen-view.tsx':
-    'only the length picks a text size',
   'libs/spaces-client-ts/src/rename-space-modal.tsx':
     'fills the input the host edits their own title in',
   'libs/spaces-client-ts/src/space-share-add-people.tsx':
