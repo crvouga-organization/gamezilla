@@ -7,12 +7,17 @@ export function startDevTools() {
     stderr: 'inherit',
   });
   const stop = () => child.kill();
+  const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+  let stopping = false;
+  const markStopping = () => { stopping = true; };
+  for (const signal of signals) process.once(signal, markStopping);
   process.once('exit', stop);
   void child.exited.then((code) => {
     process.off('exit', stop);
-    if (code === 1)
+    for (const signal of signals) process.off(signal, markStopping);
+    if (code === 1 && !stopping)
       process.stdout.write(
-        'Tools unavailable or expired. Relaunch Localhost for a fresh link.\n'
+        'Tools unavailable. Relaunch Localhost for a fresh link.\n'
       );
   });
   return child;

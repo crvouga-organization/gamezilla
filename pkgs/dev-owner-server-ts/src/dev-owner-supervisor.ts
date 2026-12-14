@@ -141,6 +141,7 @@ function createBootStop(root: string, boot: string) {
     stop: (reason: string): void => {
       stopping ??= collect(reason);
     },
+    requested: () => stopping !== undefined,
     settle: (): Promise<void> => stopping ?? collect('command exited'),
   };
 }
@@ -190,7 +191,8 @@ async function runBoot(
       ? watchLauncherParent(parent, stopper.stop)
       : undefined;
   try {
-    return await done;
+    const code = await done;
+    return stopper.requested() ? 0 : code;
   } finally {
     launcherWatch?.();
     await stopper.settle();

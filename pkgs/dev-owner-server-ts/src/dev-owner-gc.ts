@@ -237,8 +237,8 @@ function pidAlive(pid: number): boolean {
   }
 }
 
-async function waitForRowsExit(rows: readonly OwnedProcess[]): Promise<void> {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
+async function waitForRowsExit(rows: readonly OwnedProcess[], attempts = 40): Promise<void> {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     if (!rows.some((row) => pidAlive(row.pid))) return;
     await Bun.sleep(50);
   }
@@ -263,7 +263,19 @@ export async function gcDevOwner(
     stopDevResources(root, eligible, report);
     return;
   }
-  signalRows(rows, 'SIGTERM', snapshot, report);
+  // Let each supervisor finish its own two-second shutdown before escalating.
+  // Killing the supervisor alongside its children makes a restart look like a crash.
+  if (intentional && onlyBoot === undefined) {
+    const boots = ownerBootRecords(root);
+    const supervisors = rows.filter((row) =>
+      boots.some((boot) => sameProcess(boot.supervisor, row))
+    );
+    if (supervisors.length) {
+      signalRows(supervisors, 'SIGTERM', snapshot, report);
+      await waitForRowsExit(supervisors, 70);
+    }
+  }
+  signalRows(rows, 'SIGTERM', processSnapshot(), report);
   await waitForRowsExit(rows);
   const remaining = processSnapshot();
   const targets = [
