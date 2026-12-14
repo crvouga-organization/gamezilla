@@ -179,7 +179,7 @@ try {
       '--cwd',
       'libs/secrets-server-ts',
       '-e',
-      'import { PRODUCT, parseProductIdentity } from "@libs/product-identity-shared-ts/product-identity"; const expected=parseProductIdentity(JSON.parse(process.env.PRODUCT_IDENTITY_JSON)); if(JSON.stringify(PRODUCT)!==JSON.stringify(expected)) throw new Error("configured identity did not reach child");',
+      'import { PRODUCT } from "@libs/product-identity-shared-ts/product-identity"; import { requireConfiguredIdentity } from "@libs/product-brand-shared-ts/identity-input"; requireConfiguredIdentity(process.env.PRODUCT_IDENTITY_JSON, PRODUCT); if(!PRODUCT.brand.markSvg) throw new Error("configured identity did not reach child");',
     ],
     'configured command supplies identity before product imports'
   );

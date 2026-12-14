@@ -29,3 +29,7 @@ export function appIcon(surface: IconSurface = 'rounded'): string {
 }
 
 export const APP_ICON_SVG = appIcon();
+
+export function svgToDataUri(svg: string): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}

@@ -1,31 +1,11 @@
 import {
-  type ProductIdentity,
-  parseProductIdentity,
+  type IdentityConfiguration,
+  parseIdentityConfiguration,
 } from '@libs/product-identity-shared-ts/identity-schema';
-import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 
-export function resolveIdentity(input: unknown): ProductIdentity {
-  if (
-    typeof input !== 'object' ||
-    !input ||
-    !('brand' in input) ||
-    typeof input.brand !== 'object' ||
-    !input.brand ||
-    Array.isArray(input.brand)
-  )
-    return parseProductIdentity(input);
-  return parseProductIdentity({
-    ...input,
-    brand: {
-      ...input.brand,
-      markSvg: APP_ICON_SVG,
-      backgroundColor: COLOR_PALETTE.background,
-    },
-  });
-}
-
-export function identityInput(value: string | undefined): ProductIdentity {
+export function identityInput(
+  value: string | undefined
+): IdentityConfiguration {
   if (value === undefined || value.trim() === '')
     throw new Error(
       'PRODUCT_IDENTITY_JSON is required from external configuration; set the GitHub repository variable before identity:configure'
@@ -36,15 +16,18 @@ export function identityInput(value: string | undefined): ProductIdentity {
   } catch {
     throw new Error('PRODUCT_IDENTITY_JSON must contain a valid JSON document');
   }
-  return resolveIdentity(parsed);
+  return parseIdentityConfiguration(parsed);
 }
 
 export function requireConfiguredIdentity(
   value: string | undefined,
-  loaded: ProductIdentity
+  loaded: IdentityConfiguration
 ): void {
   const desired = identityInput(value);
-  if (JSON.stringify(desired) !== JSON.stringify(loaded))
+  if (
+    JSON.stringify(desired) !==
+    JSON.stringify(parseIdentityConfiguration(loaded))
+  )
     throw new Error(
       'Build identity differs from external configuration; run identity:configure before deployment'
     );
@@ -53,7 +36,7 @@ export function requireConfiguredIdentity(
 export function configuredIdentity(
   injected: string | undefined,
   repository: () => string | undefined
-): ProductIdentity {
+): IdentityConfiguration {
   const value =
     injected === undefined || injected.trim() === '' ? repository() : injected;
   return identityInput(value);

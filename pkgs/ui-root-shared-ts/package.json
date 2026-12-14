@@ -58,7 +58,6 @@
     "./sizes": "./src/sizes.ts",
     "./testing": "./src/startup-shell-check.ts",
     "./surface-stack-store": "./src/surface-stack-store.ts",
-    "./svg-data-uri": "./src/svg-data-uri.ts",
     "./token-names": "./src/token-names.ts",
     "./tones": "./src/tones.ts",
     "./tooltip-coordinator": "./src/tooltip-coordinator.ts",

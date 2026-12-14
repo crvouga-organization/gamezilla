@@ -3,7 +3,6 @@ import {
   configuredIdentity,
   identityInput,
   requireConfiguredIdentity,
-  resolveIdentity,
 } from '@libs/product-brand-shared-ts/identity-input';
 import fixtureInput from '@libs/product-identity/fixtures/verification-identity.json' with {
   type: 'json',
@@ -11,7 +10,7 @@ import fixtureInput from '@libs/product-identity/fixtures/verification-identity.
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
-const verificationIdentity = () => resolveIdentity(fixtureInput);
+const verificationIdentity = () => identityInput(JSON.stringify(fixtureInput));
 
 test('configured identity is required, rather than silently using the verification fixture', () => {
   // regression: committed-brand-rebuild
@@ -75,21 +74,4 @@ test('external configuration can come from the repository without overriding inj
   expect(reads).toBe(1);
   expect(() => configuredIdentity('{broken', repository)).toThrow('valid JSON');
   expect(reads).toBe(1);
-});
-
-test('configured builds reconcile legacy artwork without changing product registrations', () => {
-  const desired = verificationIdentity();
-  const legacy = {
-    ...desired,
-    brand: {
-      ...desired.brand,
-      markSvg: '<svg></svg>',
-      backgroundColor: '#ffffff',
-    },
-  };
-  const raw = JSON.stringify(legacy);
-  expect(configuredIdentity(undefined, () => raw)).toEqual(desired);
-  expect(identityInput(JSON.stringify(fixtureInput))).toEqual(desired);
-  expect(() => requireConfiguredIdentity(raw, desired)).not.toThrow();
-  expect(() => requireConfiguredIdentity(raw, legacy)).toThrow('differs');
 });

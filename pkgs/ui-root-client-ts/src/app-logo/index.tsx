@@ -1,9 +1,8 @@
-import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
+import { APP_ICON_SVG, svgToDataUri } from '@pkgs/ui-root-shared-ts/app-icon';
 import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
-import { svgToDataUri } from '@pkgs/ui-root-shared-ts/svg-data-uri';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useThemeTokens } from '../theme-context/index';

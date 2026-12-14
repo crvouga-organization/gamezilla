@@ -17,8 +17,7 @@
   },
   "dependencies": {
     "@libs/product-identity-shared-ts": "workspace:*",
-    "@pkgs/ui-evidence-shared-ts": "workspace:*",
-    "@pkgs/ui-root-shared-ts": "workspace:*"
+    "@pkgs/ui-evidence-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@libs/product-identity": "workspace:*",
