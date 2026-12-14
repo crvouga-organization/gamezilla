@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C0C0000000000000000000B1 /* ClockShared in Frameworks */ = {isa = PBXBuildFile; productRef = C0C0000000000000000000D1 /* ClockShared */; };
+		C0C0000000000000000000B2 /* SemanticUI in Frameworks */ = {isa = PBXBuildFile; productRef = C0C0000000000000000000D2 /* SemanticUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +73,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0C0000000000000000000B1 /* ClockShared in Frameworks */,
+				C0C0000000000000000000B2 /* SemanticUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +144,7 @@
 			name = "apple-client";
 			packageProductDependencies = (
 				C0C0000000000000000000D1 /* ClockShared */,
+				C0C0000000000000000000D2 /* SemanticUI */,
 			);
 			productName = AppleClient;
 			productReference = C0C000000000000000000011 /* AppleClient.app */;
@@ -225,6 +228,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../pkgs/clock-shared-swift" */,
+				C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0C000000000000000000003 /* Products */;
@@ -526,6 +530,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../pkgs/clock-shared-swift";
 		};
+		C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../pkgs/ui-semantic-client-swift";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -533,6 +541,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C0C0000000000000000000C1 /* XCLocalSwiftPackageReference "../../pkgs/clock-shared-swift" */;
 			productName = ClockShared;
+		};
+		C0C0000000000000000000D2 /* SemanticUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0C0000000000000000000C2 /* XCLocalSwiftPackageReference "../../pkgs/ui-semantic-client-swift" */;
+			productName = SemanticUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

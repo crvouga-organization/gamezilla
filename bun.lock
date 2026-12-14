@@ -160,6 +160,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/clock-shared-swift": "workspace:*",
+        "@pkgs/ui-semantic-client-swift": "workspace:*",
       },
     },
     "apps/product-client-ts": {
@@ -270,6 +271,7 @@
       },
       "devDependencies": {
         "@apps/harness-ts": "workspace:*",
+        "@apps/product-client-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/billing-harness-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
@@ -3477,7 +3479,6 @@
       "devDependencies": {
         "@libs/product-identity": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
-        "@pkgs/ui-root-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -8555,6 +8556,10 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-semantic-client-swift": {
+      "name": "@pkgs/ui-semantic-client-swift",
+      "version": "0.0.0",
+    },
     "pkgs/ui-testing-bun-webview-harness-ts": {
       "name": "@pkgs/ui-testing-bun-webview-harness-ts",
       "version": "0.0.0",
@@ -10244,6 +10249,8 @@
     "@pkgs/ui-root-harness-ts": ["@pkgs/ui-root-harness-ts@workspace:pkgs/ui-root-harness-ts"],
 
     "@pkgs/ui-root-shared-ts": ["@pkgs/ui-root-shared-ts@workspace:pkgs/ui-root-shared-ts"],
+
+    "@pkgs/ui-semantic-client-swift": ["@pkgs/ui-semantic-client-swift@workspace:pkgs/ui-semantic-client-swift"],
 
     "@pkgs/ui-testing-bun-webview-harness-ts": ["@pkgs/ui-testing-bun-webview-harness-ts@workspace:pkgs/ui-testing-bun-webview-harness-ts"],
 

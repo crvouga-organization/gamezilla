@@ -136,7 +136,7 @@
 }
 
 @container (max-width: 8rem) {
-  .tags > :is([data-testid$="-committed"], [data-testid$="-stand-in"]) {
+  .tags > [data-seat-event] {
     position: absolute;
     bottom: calc(100% + var(--ui-leading-sm) + var(--ui-space-2));
     left: 50%;

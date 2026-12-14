@@ -32,7 +32,7 @@ const RULES: readonly LiteralRule[] = [
     name: 'raw font shorthand',
     properties: /^font$/,
     literal: new RegExp(`${LENGTH.source}|(?<![\\w.-])[1-9]00\\b`),
-    instead: 'the `--ui-text-<style>-*` variables',
+    instead: 'the `--ui-text-*` variables',
   },
   {
     name: 'raw radius',

@@ -4,11 +4,11 @@ import type {
   DataTableColumn,
   DataTableOrderDir,
 } from '@pkgs/ui-devtools-shared-ts/data-table-types';
+import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { Trash2Icon } from '@pkgs/ui-root-client-ts/icons';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import { ExampleRoot } from '../../../ui-root-client-ts/storybook/fixtures/example-root';
 
 type DemoRow = {
   readonly id: string;

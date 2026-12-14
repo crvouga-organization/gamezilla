@@ -9,6 +9,7 @@
     },
     "src": {
       "dependsOn": [
+        "@libs/app-config-shared-ts#src",
         "@libs/app-root-client-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@libs/runtime-client-ts#src",
@@ -18,9 +19,13 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/dev-owner-server-ts#src",
         "@pkgs/device-capacitor-client-ts#src",
         "@pkgs/feedback-client-ts#src",
         "@pkgs/http-client-shared-ts#src",
+        "@pkgs/object-store-node-fs-server-ts#src",
+        "@pkgs/os-server-ts#src",
+        "@pkgs/os-shared-ts#src",
         "@pkgs/polyfill-shared-ts#src",
         "@pkgs/ui-root-client-ts#src"
       ]

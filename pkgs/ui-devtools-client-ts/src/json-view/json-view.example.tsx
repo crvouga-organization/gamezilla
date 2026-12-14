@@ -2,9 +2,9 @@ import {
   JsonView,
   type JsonViewProps,
 } from '@pkgs/ui-devtools-client-ts/json-view';
+import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
-import { ExampleRoot } from '../../../ui-root-client-ts/storybook/fixtures/example-root';
 
 const SAMPLE_PAYLOAD = {
   user: {

@@ -74,5 +74,8 @@
   },
   "category": "client",
   "gameRegistry": true,
-  "language": "typescript"
+  "language": "typescript",
+  "exports": {
+    "./static-web-server": "./scripts/static-web-server.ts"
+  }
 }

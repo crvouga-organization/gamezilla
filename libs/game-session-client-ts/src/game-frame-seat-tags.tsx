@@ -21,14 +21,20 @@ export function PlaySeatTags(props: {
         <Badge
           intent="warning"
           label={<Trans>Stand-in bot</Trans>}
-          dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
+          dataSet={{
+            'seat-event': 'true',
+            testid: `game-session-${props.seat.side}-stand-in`,
+          }}
         />
       </Show>
       <Show when={props.seat.committed}>
         <Badge
           intent="success"
           label={<Trans>Chosen</Trans>}
-          dataSet={{ testid: `game-session-${props.seat.side}-committed` }}
+          dataSet={{
+            'seat-event': 'true',
+            testid: `game-session-${props.seat.side}-committed`,
+          }}
         />
       </Show>
       <Show when={props.seat.choosing}>
@@ -60,7 +66,10 @@ export function ChipSeatTags(props: {
         <Badge
           intent="warning"
           label={<Trans>Stand-in bot</Trans>}
-          dataSet={{ testid: `game-session-${props.seat.side}-stand-in` }}
+          dataSet={{
+            'seat-event': 'true',
+            testid: `game-session-${props.seat.side}-stand-in`,
+          }}
         />
       </Show>
     </Show>

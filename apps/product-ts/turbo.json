@@ -178,6 +178,7 @@
     "src": {
       "dependsOn": [
         "@apps/product-api-ts#src",
+        "@apps/product-client-ts#src",
         "@libs/app-config-shared-ts#src",
         "@libs/app-env-client-ts#src",
         "@libs/app-root-client-ts#src",

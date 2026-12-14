@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { evaluatePackageSrp } from '@libs/srp-lint-harness-ts/evaluate';
 import { WORKSPACE_SRP_RATCHET } from '@libs/srp-lint-harness-ts/ratchet';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { macrosOutsideCatalog } from '../catalog/lingui-scope';
 import {
   ALLOWED_MARKDOWN_BYTES,
   byteBudgetErrors,
@@ -26,7 +27,6 @@ import {
   DATA_TRANSPORT_PACKAGES,
 } from './data-transport-owners';
 import { isSourceOf } from './languages';
-import { macrosOutsideCatalog } from './lingui-scope';
 import {
   listFiles,
   REPO_ROOT,
@@ -281,7 +281,7 @@ function sourceRules(input: PackageInput): boolean[] {
     wordsOk(pkg, files ?? []),
     clean(
       pkg,
-      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to libs/tools-harness-ts/scripts/lingui-scope.ts",
+      "Lingui macros outside the catalog sources render hashed ids in production — add the package's src dir to libs/tools-harness-ts/catalog/lingui-scope.ts",
       macrosOutsideCatalog(
         sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
       )
