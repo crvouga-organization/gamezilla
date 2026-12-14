@@ -2,16 +2,16 @@
 // @io-wall-ok filesystem process
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { deliveryOf, scriptsOf } from '@libs/infra-shared-ts/infra-delivery';
+import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
+import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { deliveryOf, scriptsOf } from '../src/infra-delivery';
-import { buildInfraModel } from '../src/infra-model';
 import { renderInfraMap } from '../src/infra-render';
 import { systemOverview } from '../src/infra-system';
-import { workerAppOf } from '../src/infra-worker-app';
 
-const PKG_DIR = join(import.meta.dirname, '..');
+const PKG_DIR = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
 const REPO_ROOT = join(PKG_DIR, '..', '..');
-const OUT_DIR = join(PKG_DIR, '.cache');
+const OUT_DIR = join(import.meta.dirname, '..', '.cache');
 const OUT_HTML = join(OUT_DIR, 'infra-map.html');
 const WORKFLOWS = '.github/workflows';
 const WRANGLER = 'apps/product-ts/wrangler.toml';

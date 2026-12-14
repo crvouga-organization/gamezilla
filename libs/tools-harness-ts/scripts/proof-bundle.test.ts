@@ -129,7 +129,7 @@ function visualFixtures(root: string): void {
   file(root, '.cache/evidence/raw.patch', 'RAW-DIFF-MUST-STAY-OUT');
   file(root, '.cache/architecture/dependency-graph.svg');
   file(root, 'tmp/package-deps-graph.html');
-  file(root, 'libs/infra-shared-ts/.cache/infra-map.html');
+  file(root, 'libs/infra-report-shared-ts/.cache/infra-map.html');
   json(root, '.cache/evidence/before/axe.json', { homepage: [] });
   json(root, '.cache/evidence/after/axe.json', {
     'a & b#': [{ id: '<color-contrast>', impact: 'serious', nodes: 2 }],
@@ -196,7 +196,7 @@ function expectRenderedProof(html: string): void {
     'Story &lt;missing&gt;',
     'href="../architecture/dependency-graph.svg"',
     'href="../../tmp/package-deps-graph.html"',
-    'href="../../libs/infra-shared-ts/.cache/infra-map.html"',
+    'href="../../libs/infra-report-shared-ts/.cache/infra-map.html"',
   ])
     expect(html).toContain(text);
   expect(html).not.toContain('<script>');

@@ -1,11 +1,10 @@
-import type { LayoutEdge } from '@libs/infra-report-shared-ts/infra-layout';
-import type { Card } from '@libs/infra-report-shared-ts/infra-render-graph';
-import {
-  moduleAnchor,
-  plural,
-  resourceAnchor,
-} from '@libs/infra-report-shared-ts/infra-render-text';
-import type { NodeModel, StackModel } from './infra-model-types';
+import type {
+  NodeModel,
+  StackModel,
+} from '@libs/infra-shared-ts/infra-model-types';
+import type { LayoutEdge } from './infra-layout';
+import type { Card } from './infra-render-graph';
+import { moduleAnchor, plural, resourceAnchor } from './infra-render-text';
 
 export type CardGraph = {
   readonly cards: readonly Card[];

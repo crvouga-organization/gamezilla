@@ -1,14 +1,13 @@
 import {
-  logoSprite,
-  logoTile,
-} from '@libs/infra-report-shared-ts/infra-render-logo';
-import {
-  esc,
-  plural,
-  slug,
-} from '@libs/infra-report-shared-ts/infra-render-text';
-import { providerLogoOfTitle, providerTitle } from './infra-kinds';
-import type { EnvModel, InfraModel, StackModel } from './infra-model-types';
+  providerLogoOfTitle,
+  providerTitle,
+} from '@libs/infra-shared-ts/infra-kinds';
+import type {
+  EnvModel,
+  InfraModel,
+  StackModel,
+} from '@libs/infra-shared-ts/infra-model-types';
+import { logoSprite, logoTile } from './infra-render-logo';
 import { renderProviders } from './infra-render-providers';
 import {
   renderEndpoints,
@@ -19,6 +18,7 @@ import {
 import { PAGE_STYLE } from './infra-render-style';
 import { SYSTEM_STYLE } from './infra-render-style-system';
 import { renderSystem } from './infra-render-system';
+import { esc, plural, slug } from './infra-render-text';
 import type { SystemOverview } from './infra-system';
 
 export type RenderOptions = {
