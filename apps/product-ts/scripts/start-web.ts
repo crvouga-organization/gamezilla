@@ -80,25 +80,33 @@ export function browserTestOutput(
     : null;
 }
 
-export async function startWeb(args: {
+type WebOptions = {
   readonly dataDir: string;
   readonly instanceId: string;
   readonly origin: string;
   readonly apiOrigin: string;
   readonly frozen: boolean;
   readonly testHooks: boolean;
-}): Promise<ChildProcess> {
+};
+
+function apiEnvironment(args: WebOptions) {
+  const proxyApi = args.instanceId === 'dev' && !args.frozen;
+  return {
+    VITE_API_URL: proxyApi ? '' : args.apiOrigin,
+    LOCAL_API_PROXY: proxyApi ? args.apiOrigin : '',
+    VITE_LOCAL_PREVIEW_API_ORIGIN: args.apiOrigin,
+  };
+}
+
+export async function startWeb(args: WebOptions): Promise<ChildProcess> {
   const useNode = existsSync(PRODUCT_VITE_BIN);
   const cwd = useNode ? join(REPO_ROOT, 'apps/product-ts') : REPO_ROOT;
-  const proxyApi = args.instanceId === 'dev' && !args.frozen;
   const env = {
     ...localProcessEnv(process.env),
     LOCALHOST_STACK: '1',
     NODE_COMPILE_CACHE: join(REPO_ROOT, '.cache/vite-node-compile'),
     VITE_PORT: new URL(args.origin).port,
-    VITE_API_URL: proxyApi ? '' : args.apiOrigin,
-    LOCAL_API_PROXY: proxyApi ? args.apiOrigin : '',
-    VITE_LOCAL_PREVIEW_API_ORIGIN: args.apiOrigin,
+    ...apiEnvironment(args),
     ...(args.frozen ? { PRODUCT_DEV_FROZEN: '1' } : {}),
     ...(args.testHooks ? { VITE_TEST_HOOKS: '1' } : {}),
   };

@@ -63,6 +63,16 @@ export async function apiHealthy(
   );
 }
 
+function attendedStorybook(root: string, pid: unknown): boolean {
+  const rows = processSnapshot();
+  const owner = rows.find((row) => row.pid === pid && row.root === root);
+  if (!owner?.boot) return false;
+  return ownerBootRecords(root).some(
+    (boot) =>
+      boot.id === owner.boot && boot.root === root && bootAttended(boot, rows)
+  );
+}
+
 export async function healthyStack(
   root: string,
   webPort: string | undefined,
@@ -90,18 +100,7 @@ export async function healthyStack(
   if (story['status'] !== 'ready' || story['localUrl'] !== storyOrigin)
     return false;
 
-  const rows = processSnapshot();
-  const owner = rows.find(
-    (row) => row.pid === story['pid'] && row.root === root
-  );
-  if (
-    !owner?.boot ||
-    !ownerBootRecords(root).some(
-      (boot) =>
-        boot.id === owner.boot && boot.root === root && bootAttended(boot, rows)
-    )
-  )
-    return false;
+  if (!attendedStorybook(root, story['pid'])) return false;
 
   async function check(timeoutMs: number) {
     const signal = AbortSignal.timeout(timeoutMs);
