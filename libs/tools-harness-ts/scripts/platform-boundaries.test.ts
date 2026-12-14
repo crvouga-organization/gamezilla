@@ -101,7 +101,7 @@ describe('viewport-read', () => {
   });
 });
 
-describe('platform-sniffing and direct-haptics', () => {
+describe('platform-sniffing', () => {
   test('user agent, platform and touch-point checks are refused', () => {
     expect(rulesHit('const ios = /iPhone/.test(navigator.userAgent);')).toEqual(
       ['platform-sniffing']
@@ -114,12 +114,23 @@ describe('platform-sniffing and direct-haptics', () => {
     ]);
   });
 
-  test('vibration and low-level haptics stay inside haptic owners', () => {
+  test('reading a language is not sniffing', () => {
+    expect(rulesHit('const l = navigator.language;')).toEqual([]);
+  });
+});
+
+describe('direct-haptics vibration', () => {
+  test('vibration stays inside haptic owners', () => {
     expect(rulesHit('navigator.vibrate(10);')).toEqual(['direct-haptics']);
     expect(rulesHit('navigator.vibrate?.(10);')).toEqual(['direct-haptics']);
     expect(
       rulesHit('navigator.vibrate(10);', { pkgDir: 'pkgs/device-client-ts' })
     ).toEqual([]);
+  });
+});
+
+describe('direct-haptics imports', () => {
+  test('low-level haptic imports stay inside haptic owners', () => {
     expect(
       rulesHit("import { useHaptics } from '@pkgs/device-client-ts/solid';")
     ).toEqual(['direct-haptics']);
@@ -145,6 +156,9 @@ describe('platform-sniffing and direct-haptics', () => {
         "import { createPolicedHaptics } from '@pkgs/device-shared-ts/haptic-policy';"
       )
     ).toEqual(['direct-haptics']);
+  });
+
+  test('approved haptic owners and type-only imports are allowed', () => {
     expect(
       rulesHit(
         "import { useOptionalHaptics } from '@pkgs/device-client-ts/solid';",
@@ -167,10 +181,6 @@ describe('platform-sniffing and direct-haptics', () => {
         "import { type HapticsPort } from '@pkgs/device-shared-ts/haptics';"
       )
     ).toEqual([]);
-  });
-
-  test('reading a language is not sniffing', () => {
-    expect(rulesHit('const l = navigator.language;')).toEqual([]);
   });
 });
 

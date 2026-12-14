@@ -1,10 +1,10 @@
 import ts from 'typescript';
 import { DESIGN_SYSTEM_PACKAGES } from './design-vocabulary';
-import { directHapticsImports } from './direct-haptics-imports';
 import {
   chainMatches,
   collect,
   declaredNames,
+  directHapticsImports,
   GLOBAL_RECEIVERS,
   globalChain,
   importsMatching,
