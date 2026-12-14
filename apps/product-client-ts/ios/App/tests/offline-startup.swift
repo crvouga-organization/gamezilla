@@ -43,3 +43,28 @@ final class OfflineStartupTests: XCTestCase {
         XCTAssertLessThan(warmAfterLaunch, 20, app.debugDescription)
     }
 }
+
+final class AuthReturnTests: XCTestCase {
+    func testSignInReturnsOnlyToTheInitiatingSession() throws {
+        let web = "https://www.example.test/sso-callback"
+        let raw = "https://api.example.test/api/auth/oauth/launch?provider=google&callbackUrl=https%3A%2F%2Fwww.example.test%2Fsso-callback&linkTicket=abc%3D"
+        let nonce = try XCTUnwrap(UUID(uuidString: "7633BDA9-7822-4303-8831-A81EEB9C53DE"))
+        func start(_ url: String) -> AuthReturn? {
+            AuthReturn(raw: url, api: "api.example.test", host: "www.example.test", scheme: "example", nonce: nonce)
+        }
+        let flow = try XCTUnwrap(start(raw))
+        let items = try XCTUnwrap(URLComponents(url: flow.launch, resolvingAgainstBaseURL: false)?.queryItems)
+        let callback = try XCTUnwrap(items.first(where: { $0.name == "callbackUrl" })?.value)
+        XCTAssertEqual(callback, "example:///sso-callback/" + nonce.uuidString)
+        XCTAssertEqual(items.first(where: { $0.name == "linkTicket" })?.value, "abc=")
+        for query in ["?code=one%2Btime", "?error=cancelled"] {
+            XCTAssertEqual(flow.response(try XCTUnwrap(URL(string: callback + query))), web + query)
+        }
+        for url in [web, callback + "old?code=old", "example://other/sso-callback?code=wrong", callback + "?code=x#other"] {
+            XCTAssertNil(flow.response(try XCTUnwrap(URL(string: url))))
+        }
+        XCTAssertNil(start(raw + "&callbackUrl=other"))
+        XCTAssertNil(start(raw.replacingOccurrences(of: "www.", with: "other.")))
+        XCTAssertNil(start(raw.replacingOccurrences(of: "api.example", with: "other.example")))
+    }
+}
