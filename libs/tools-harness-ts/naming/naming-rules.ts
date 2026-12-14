@@ -146,6 +146,8 @@ const CAPACITOR_IOS_SEGMENTS = new Set([
     'Assets.xcassets',
     'Assets.xcassets/AppIcon.appiconset',
     'Assets.xcassets/Splash.imageset',
+    'Base.lproj',
+    'Base.lproj/LaunchScreen.storyboard',
   ].map((segment) => 'App/App/' + segment),
 ]);
 
