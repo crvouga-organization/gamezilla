@@ -33,7 +33,23 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
   const random = useRandom();
   return (
     <WordTilesBoardView
-      {...props}
+      onBrowse={props.onBrowse}
+      simulation={props.simulation}
+      position={props.position}
+      lastAction={props.lastAction}
+      orientation={props.orientation}
+      interactive={props.interactive}
+      sound={props.sound}
+      syncKey={props.syncKey}
+      onAction={props.onAction}
+      testId={props.testId}
+      setup={props.setup}
+      hand={props.hand}
+      committed={props.committed}
+      commitment={props.commitment}
+      drawToAnswer={props.drawToAnswer}
+      arrival={props.arrival}
+      suggested={props.suggested}
       lexicon={lexicon.state()}
       onRetryLexicon={lexicon.retry}
       random={random}

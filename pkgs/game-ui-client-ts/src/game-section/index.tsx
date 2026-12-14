@@ -30,7 +30,7 @@ export type GameSectionProps = {
    * among its body, where it reads as one more item of the body.
    */
   media?: JSX.Element | undefined;
-  dataSet?: ComponentDataSet;
+  dataSet?: ComponentDataSet | undefined;
 };
 
 type ScreenSlot = ReturnType<typeof createScreenSlot>;

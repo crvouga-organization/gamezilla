@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';

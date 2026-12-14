@@ -85,6 +85,7 @@ export type IconButtonProps = {
   /** Popup semantics for menu triggers. */
   'aria-haspopup'?: 'menu' | 'dialog' | 'listbox' | true | undefined;
   'aria-expanded'?: boolean | undefined;
+  'aria-pressed'?: boolean | undefined;
   /** From `createFocusTarget()`: lets the screen move focus to this button. */
   focusTarget?: FocusTarget | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
@@ -263,6 +264,7 @@ function IconButtonFace(
       aria-label={resolveAriaLabel(label(), props['aria-label'])}
       aria-haspopup={ariaHasPopup(props['aria-haspopup'])}
       aria-expanded={ariaExpanded(props['aria-expanded'])}
+      aria-pressed={ariaExpanded(props['aria-pressed'])}
       aria-describedby={
         tooltip !== null && props.tooltipMode !== 'none'
           ? tooltip.id

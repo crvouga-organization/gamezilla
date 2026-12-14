@@ -2,16 +2,15 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { AuthLinkRequiredError } from '@pkgs/auth-root-client-ts/auth-link-required-error';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ModalButton, ModalFooter } from '@pkgs/ui-root-client-ts/modal-parts';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { authFlowErrorMessage } from './auth-flow-messages';
-import { SignInIdleBody, SignInIdleFooter } from './sign-in-idle-content';
 import { SignInLinkRequiredContent } from './sign-in-link-required';
+import { SignInModalBody } from './sign-in-modal-body';
 import type { SignInPhase } from './use-sign-in-modal-lifecycle';
 
 export type SignInModalViewProps = {
@@ -68,7 +67,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
             onSeparate={props.onSeparate}
             onContinueWithEmail={props.onContinueWithEmail}
             idleBody={
-              <SignInIdleBody
+              <SignInModalBody
                 methodsLoading={props.methodsLoading}
                 providers={props.providers}
                 signInUnavailableReason={props.signInUnavailableReason}
@@ -76,7 +75,6 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
                 onPress={props.onSignIn}
               />
             }
-            idleFooter={<SignInIdleFooter onClose={props.onClose} />}
           />
         </Surface>
       ))}
@@ -93,13 +91,14 @@ function SignInPhaseContent(props: {
   onSeparate: (token: string) => void;
   onContinueWithEmail: () => void;
   idleBody: JSX.Element;
-  idleFooter: JSX.Element;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Switch>
       <Match when={props.face === 'idle'}>
-        {props.idleBody}
-        <ModalFooter>{props.idleFooter}</ModalFooter>
+        <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
+          {props.idleBody}
+        </Prompt>
       </Match>
       <Match when={props.face === 'loading'}>
         <SignInLoadingContent />
@@ -176,23 +175,18 @@ function SignInErrorContent(props: {
     return error === null ? null : authFlowErrorMessage(i18n(), error);
   };
   return (
-    <StackVertical testId={Handles.authSignInFailed}>
-      <StateArea outcome>
-        <Failure
-          scope="page"
-          title={t`Sign-in failed`}
-          body={message() ?? t`Sign-in was cancelled or didn't finish.`}
-          retry={{ label: t`Try again`, onClick: props.onRetry }}
-        />
-      </StateArea>
-      <ModalFooter>
-        <ModalButton
-          label={t`Close`}
-          variant="cancel"
-          onClick={props.onClose}
-        />
-      </ModalFooter>
-    </StackVertical>
+    <Section purpose="unit" testId={Handles.authSignInFailed}>
+      <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
+        <StateArea outcome>
+          <Failure
+            scope="page"
+            title={t`Sign-in failed`}
+            body={message() ?? t`Sign-in was cancelled or didn't finish.`}
+            retry={{ label: t`Try again`, onClick: props.onRetry }}
+          />
+        </StateArea>
+      </Prompt>
+    </Section>
   );
 }
 
@@ -201,12 +195,11 @@ function StateArea(props: {
   outcome?: boolean;
 }): JSX.Element {
   return (
-    <StackVertical
-      justify="center"
-      minHeight="state"
+    <Section
+      purpose="pending"
       testId={props.outcome ? Handles.authSignInOutcome : undefined}
     >
       {props.children}
-    </StackVertical>
+    </Section>
   );
 }

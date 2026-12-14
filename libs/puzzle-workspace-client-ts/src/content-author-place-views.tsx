@@ -1,8 +1,7 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -32,14 +31,14 @@ function DoneButton(props: { view: View }): JSX.Element {
 export function ContentAuthorDetailsView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical width="full" maxWidth="prose" gap="md">
-      <Card dataSet={{ testid: 'content-author-details' }}>
+    <Section purpose="draft">
+      <Task dataSet={{ testid: 'content-author-details' }}>
         <ContentDraftMetadata
           body={props.view.body}
           disabled={props.view.metadataDisabled}
           onChange={props.view.onChangeBody}
         />
-      </Card>
+      </Task>
       <Action
         scope="step"
         purpose="alternative"
@@ -47,7 +46,7 @@ export function ContentAuthorDetailsView(props: { view: View }): JSX.Element {
         run={() => props.view.onOpen({ screen: 'board' })}
         dataSet={{ testid: 'content-details-done' }}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -58,7 +57,7 @@ export function ContentAuthorDetailsView(props: { view: View }): JSX.Element {
  */
 export function ContentAuthorBoardView(props: { view: View }): JSX.Element {
   return (
-    <StackVertical gap="md" dataSet={{ testid: 'content-author-stage' }}>
+    <Section purpose="workflow" dataSet={{ testid: 'content-author-stage' }}>
       {props.view.stage}
       <Show
         when={props.view.kind === 'puzzle' && props.view.playable === false}
@@ -71,19 +70,14 @@ export function ContentAuthorBoardView(props: { view: View }): JSX.Element {
           <Trans>Cannot be played yet. Fix the board.</Trans>
         </Phrase>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
 /** `preview`: the draft as a solver sees it; nothing here changes it. */
 export function ContentAuthorPreviewView(props: { view: View }): JSX.Element {
   return (
-    <StackVertical
-      width="full"
-      maxWidth="prose"
-      gap="lg"
-      dataSet={{ testid: 'content-author-preview' }}
-    >
+    <Section purpose="article" dataSet={{ testid: 'content-author-preview' }}>
       {props.view.preview}
       <Show
         when={
@@ -95,7 +89,7 @@ export function ContentAuthorPreviewView(props: { view: View }): JSX.Element {
       >
         <DoneButton view={props.view} />
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -106,28 +100,18 @@ export function ContentAuthorPreviewView(props: { view: View }): JSX.Element {
  */
 export function ContentAuthorPublishView(props: { view: View }): JSX.Element {
   return (
-    <StackVertical
-      width="full"
-      maxWidth="prose"
-      gap="md"
-      dataSet={{ testid: 'content-author-publish' }}
-    >
+    <Section purpose="draft" dataSet={{ testid: 'content-author-publish' }}>
       {props.view.publication}
-    </StackVertical>
+    </Section>
   );
 }
 
 /** `copies`: the draft's kept copies; choosing one continues from it. */
 export function ContentAuthorCopiesView(props: { view: View }): JSX.Element {
   return (
-    <StackVertical
-      width="full"
-      maxWidth="prose"
-      gap="lg"
-      dataSet={{ testid: 'content-author-copies' }}
-    >
+    <Section purpose="article" dataSet={{ testid: 'content-author-copies' }}>
       {props.view.keptCopies}
       <DoneButton view={props.view} />
-    </StackVertical>
+    </Section>
   );
 }

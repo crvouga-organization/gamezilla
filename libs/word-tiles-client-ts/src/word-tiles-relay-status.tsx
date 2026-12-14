@@ -1,9 +1,8 @@
 import type { Relay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
@@ -35,7 +34,7 @@ function RelayDetails(props: { run: Relay }) {
     <Show
       when={props.run.finished}
       fallback={
-        <StackVertical gap="none">
+        <Section purpose="unit">
           <Narrative purpose="annotation">
             {next()
               ? t`Up next · ${next()}`
@@ -49,7 +48,7 @@ function RelayDetails(props: { run: Relay }) {
               )
               .join(' · ') || t`Play once per rack. Words stay on the board.`}
           </Narrative>
-        </StackVertical>
+        </Section>
       }
     >
       <For each={props.run.moves}>
@@ -86,8 +85,8 @@ export function RelayStatus(props: RelayProps) {
       }
     >
       {(run) => (
-        <StackHorizontal gap="sm" align="center">
-          <StackVertical grow gap="none">
+        <Section purpose="heading">
+          <Section purpose="relay">
             <Narrative
               purpose="instruction"
               update="event"
@@ -96,7 +95,7 @@ export function RelayStatus(props: RelayProps) {
               {heading(run(), props.target)}
             </Narrative>
             <RelayDetails run={run()} />
-          </StackVertical>
+          </Section>
           <Show
             when={run().finished && run().total >= props.target}
             fallback={
@@ -112,7 +111,7 @@ export function RelayStatus(props: RelayProps) {
           >
             <Action label={t`Library`} run={props.onReturnToLibrary} />
           </Show>
-        </StackHorizontal>
+        </Section>
       )}
     </Show>
   );

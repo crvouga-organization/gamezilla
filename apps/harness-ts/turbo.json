@@ -11,7 +11,6 @@
         "@libs/harness-ts#src",
         "@libs/runtime-harness-ts#src",
         "@libs/sub-shared-ts#src",
-        "@pkgs/assert-crash-browser-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-inhouse-client-ts#src",
         "@pkgs/clock-client-ts#src",
@@ -32,7 +31,9 @@
         "@pkgs/sync-engine-client-ts#src",
         "@pkgs/sync-engine-server-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
+        "@pkgs/ui-recovery-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
+        "@pkgs/ui-shell-client-ts#src",
         "@pkgs/uuid-client-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]

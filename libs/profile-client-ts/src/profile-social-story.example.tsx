@@ -9,7 +9,7 @@ import type {
   UserFriendsListResult,
   UserProfileViewResult,
 } from '@libs/profile-shared-ts/social-result-queries';
-import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
+import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { DeviceAvatar } from './device-avatar';
 import {
@@ -117,13 +117,13 @@ export function storyActivity(): readonly ActivityFeedItem[] {
 }
 
 export const STORY_ACTIVITY_ART: ActivityArt = {
-  game: (gameId) => <MonogramTile name={gameId} seed={gameId} size="md" />,
+  game: (gameId) => <Emblem subject="game" gameId={gameId} />,
   user: (userId, name) => (
     <DeviceAvatar
       avatarConfig={createDefaultAvatarConfig(userId)}
       seedFallback={userId}
       name={name}
-      size="md"
+      purpose="directory"
     />
   ),
 };

@@ -4,12 +4,13 @@ import {
   deferredComponent,
 } from '@pkgs/async-root-client-ts/deferred-component';
 import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading } from 'solid-js';
 
 function Screen(props: { readonly name: string }): JSX.Element {
-  return <h1>{props.name}</h1>;
+  return <Observation subject="route">{props.name}</Observation>;
 }
 
 function controlledModule() {
@@ -48,12 +49,10 @@ function renderUnderErrorBoundary(
   render(() => (
     <Errored
       fallback={(error, reset) => (
-        <button type="button" onClick={reset}>
-          {errorMessage(error())}
-        </button>
+        <SampleAction run={reset}>{errorMessage(error())}</SampleAction>
       )}
     >
-      <Loading fallback={<p>Loading</p>}>
+      <Loading fallback={<Observation>Loading</Observation>}>
         <Deferred name="Profile" />
       </Loading>
     </Errored>
@@ -65,7 +64,7 @@ describe('deferredComponent', () => {
     const module = controlledModule();
     const Deferred = deferredComponent(module.load, 'Screen');
     render(() => (
-      <Loading fallback={<p>Loading</p>}>
+      <Loading fallback={<Observation>Loading</Observation>}>
         <Deferred name="Space" />
       </Loading>
     ));
@@ -83,7 +82,7 @@ describe('deferredComponent', () => {
     module.arrive();
     await prefetched;
     render(() => (
-      <Loading fallback={<p>Loading</p>}>
+      <Loading fallback={<Observation>Loading</Observation>}>
         <Deferred name="Settings" />
       </Loading>
     ));
@@ -116,7 +115,9 @@ test('under DeferredFallback renders loading screen immediately without suspendi
   const module = controlledModule();
   const Deferred = deferredComponent(module.load, 'Screen');
   render(() => (
-    <DeferredFallback value={() => <p>Downloading screen…</p>}>
+    <DeferredFallback
+      value={() => <Observation>Downloading screen…</Observation>}
+    >
       <Deferred name="Account" />
     </DeferredFallback>
   ));
@@ -146,7 +147,9 @@ test('inline deferred slots with an explicit empty fallback never render the rou
   });
   render(() => (
     <DeferredFallback
-      value={() => <p data-testid="boot-loading">Opening saved data…</p>}
+      value={() => (
+        <Observation testId="boot-loading">Opening saved data…</Observation>
+      )}
     >
       <Slot name="FriendRequests" />
     </DeferredFallback>

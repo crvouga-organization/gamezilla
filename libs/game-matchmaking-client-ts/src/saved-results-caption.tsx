@@ -1,7 +1,7 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { SavedResultsNotice } from '@pkgs/sync-engine-client-ts/query-region';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';

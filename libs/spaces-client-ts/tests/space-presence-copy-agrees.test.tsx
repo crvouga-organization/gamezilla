@@ -2,7 +2,6 @@ import { afterEach, expect, test } from 'bun:test';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { MiniplayerSpaceSummary } from '@libs/spaces-client-ts/miniplayer-space-summary';
-import { SpaceCardView } from '@libs/spaces-client-ts/space-card-view';
 import type { SpaceJoinConnection } from '@libs/spaces-client-ts/space-join-screen-view';
 import { SpaceJoinScreenView } from '@libs/spaces-client-ts/space-join-screen-view';
 import type { SpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
@@ -11,6 +10,7 @@ import {
   useSpaceOpenRoomsRegistry,
 } from '@libs/spaces-client-ts/space-open-rooms-store';
 import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
+import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
 import { useSpaceCardData } from '@libs/spaces-client-ts/use-space-card-data';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -27,8 +27,8 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -170,29 +170,29 @@ async function onDevice(
   const time = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <StaticAppRouterProvider
-          router={{
-            push: () => undefined,
-            replace: () => undefined,
-            back: () => undefined,
-            canGoBack: () => false,
-          }}
-        >
-          <IdProvider createId={() => viewer} random={() => 0.5}>
-            <SecureStorageStoreProvider value={store}>
-              <SyncEngineProvider value={localData()}>
-                <ModerationProvider rules={shippedModerationRules()}>
-                  <SpaceOpenRoomsStoreProvider>
-                    <HeldRoom room={room} />
-                    {ui()}
-                  </SpaceOpenRoomsStoreProvider>
-                </ModerationProvider>
-              </SyncEngineProvider>
-            </SecureStorageStoreProvider>
-          </IdProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        destination={{
+          push: () => undefined,
+          replace: () => undefined,
+          back: () => undefined,
+          canGoBack: () => false,
+        }}
+      >
+        <IdProvider createId={() => viewer} random={() => 0.5}>
+          <SecureStorageStoreProvider value={store}>
+            <SyncEngineProvider value={localData()}>
+              <ModerationProvider rules={shippedModerationRules()}>
+                <SpaceOpenRoomsStoreProvider>
+                  <HeldRoom room={room} />
+                  {ui()}
+                </SpaceOpenRoomsStoreProvider>
+              </ModerationProvider>
+            </SyncEngineProvider>
+          </SecureStorageStoreProvider>
+        </IdProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
@@ -202,7 +202,7 @@ async function onDevice(
 
 function LobbyCard(): JSX.Element {
   const space = useSpaceCardData(() => SPACE);
-  return <SpaceCardView space={space()} onOpen={() => undefined} />;
+  return <SpacesList spaces={[space()]} onOpenSpace={() => undefined} />;
 }
 
 function JoinScreen(props: {

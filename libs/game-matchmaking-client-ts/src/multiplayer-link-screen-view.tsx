@@ -1,12 +1,13 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import {
   Empty,
   type EmptyStateAction,
   Failure,
   Loading,
-} from '@pkgs/ui-root-client-ts/semantic-state';
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -43,7 +44,7 @@ function SpaceLimitWithWayToSpaces(props: {
   return (
     <Empty
       scope="page"
-      icon={props.denial.icon}
+      subject={props.denial.subject}
       title={props.denial.title}
       body={props.denial.body}
       action={forward() ?? spaces()}
@@ -53,42 +54,49 @@ function SpaceLimitWithWayToSpaces(props: {
   );
 }
 
-function Opening(props: MultiplayerLinkScreenViewProps): JSX.Element {
+function Opening(props: {
+  readonly match: MultiplayerLinkScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <ContentScreen
-      screenId="multiplayer-link"
-      breadcrumbs={[{ name: <Trans>Multiplayer</Trans> }]}
+    <Page
+      purpose="document"
+      route="multiplayer-link"
+      trail={[{ name: <Trans>Multiplayer</Trans> }]}
       dataSet={{ testid: 'multiplayer-link-screen' }}
     >
       <Switch fallback={<Loading scope="page" />}>
-        <Match when={props.status === 'limited' ? props.denial : undefined}>
+        <Match
+          when={
+            props.match.status === 'limited' ? props.match.denial : undefined
+          }
+        >
           {(denial) => (
             <SpaceLimitWithWayToSpaces
               denial={denial()}
-              onGoToSpaces={props.onGoToSpaces}
+              onGoToSpaces={props.match.onGoToSpaces}
             />
           )}
         </Match>
-        <Match when={props.status === 'failed'}>
+        <Match when={props.match.status === 'failed'}>
           <Failure
             scope="page"
             title={t`Couldn’t open multiplayer`}
             body={t`Your space didn’t open this time. Nothing you had is lost. Try again, or go to Spaces.`}
             retry={{
               label: t`Try again`,
-              onClick: () => props.onRetry(),
+              onClick: () => props.match.onRetry(),
               dataSet: { testid: 'multiplayer-link-retry' },
             }}
             secondary={{
               label: t`Go to Spaces`,
-              onClick: () => props.onGoToSpaces(),
+              onClick: () => props.match.onGoToSpaces(),
             }}
             dataSet={{ testid: 'multiplayer-link-failed' }}
           />
         </Match>
       </Switch>
-    </ContentScreen>
+    </Page>
   );
 }
 
@@ -103,9 +111,9 @@ export function MultiplayerLinkScreenView(
   return (
     <Show
       when={props.status === 'unavailable'}
-      fallback={<Opening {...props} />}
+      fallback={<Opening match={props} />}
     >
-      <ContentScreen screenId="multiplayer-link-unavailable" breadcrumbs={[]}>
+      <Page purpose="document" route="multiplayer-link-unavailable" trail={[]}>
         <Failure
           scope="page"
           title={<Trans>This game is unavailable.</Trans>}
@@ -119,7 +127,7 @@ export function MultiplayerLinkScreenView(
             onClick: () => props.onGoToSpaces(),
           }}
         />
-      </ContentScreen>
+      </Page>
     </Show>
   );
 }

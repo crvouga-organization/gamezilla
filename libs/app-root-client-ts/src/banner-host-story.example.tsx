@@ -1,8 +1,8 @@
-import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 
 export const withBannerHost = createJSXDecorator((Story) => (
-  <DismissibleBannerPortalProvider>
+  <ExampleContext subject="notifications">
     <Story />
-  </DismissibleBannerPortalProvider>
+  </ExampleContext>
 ));

@@ -1,5 +1,4 @@
 import styles from '@pkgs/game-ui-client-ts/game-menu-screen/game-menu-screen.module.css';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { MainMenuItem } from '@pkgs/ui-root-client-ts/main-menu-item-row';
@@ -7,16 +6,35 @@ import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import {
+  type StateSubject,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For } from 'solid-js';
-import { GameTile, type GameTileMotif } from '../game-tile/index';
+import { GameTile, gameMotif } from '../game-tile/index';
+
+const destinations = {
+  puzzles: 'puzzle',
+  statistics: 'stats',
+  study: 'theme',
+  history: 'history',
+  sharedPlay: 'friends',
+  practiceBot: 'automation',
+  matchmaking: 'matchmaking',
+  settings: 'settings',
+  instructions: 'rules',
+  play: 'games',
+  findPlayers: 'search',
+  buildPuzzle: 'theme',
+} as const satisfies Record<string, StateSubject>;
 
 export type GameMenuChoice = Pick<
   MainMenuItem,
   'key' | 'title' | 'caption' | 'dataSet'
 > & {
-  icon: IconComponent;
+  destination: keyof typeof destinations;
   onClick: () => void;
 };
 
@@ -25,8 +43,7 @@ export type GameMenuScreenProps = {
   screenId: string;
   /** The game's name. */
   title: JSX.Element;
-  /** The game's picture. */
-  motif: GameTileMotif;
+  gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
   /** Destinations in display order, all with equal visual emphasis. */
@@ -37,7 +54,7 @@ export type GameMenuScreenProps = {
 function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
   const confirmNavigation = useConfirmNavigation();
   const cue = useUiCue();
-  const Artwork = dynamic(() => props.choice.icon);
+
   return (
     <SdkButton
       type="button"
@@ -48,7 +65,10 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
       }}
       {...dataAttrs({ component: 'GameMenuChoice', ...props.choice.dataSet })}
     >
-      <Artwork size="2xl" />
+      <Subject
+        subject={destinations[props.choice.destination]}
+        use="destination"
+      />
       <span class={`${styles['words']} text textHeading`}>
         {props.choice.title}
       </span>
@@ -68,7 +88,7 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
       dataSet={{ component: 'GameMenuScreen', ...props.dataSet }}
     >
       <header class={styles['hero']} data-layout="hero">
-        <GameTile motif={props.motif} size="hero" />
+        <GameTile motif={gameMotif(props.gameId)} size="hero" />
         <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
       </header>
       <ul class={styles['grid']}>

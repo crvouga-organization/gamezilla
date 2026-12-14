@@ -1,10 +1,11 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { createHeldValue } from '@pkgs/game-ui-client-ts/held-value';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -74,11 +75,15 @@ export function SpaceManagement(props: Props): JSX.Element {
   const presenceOnly = () =>
     session?.following || (props.page.area === 'people' && session?.paused);
   const [removing, setRemoving] = createSignal<SpacePerson | null>(null);
-  const removed = createHeldValue(removing);
   return (
     <>
       <SpaceManagementView
-        {...props}
+        page={props.page}
+        onNavigate={props.onNavigate}
+        onClose={props.onClose}
+        spaceName={props.spaceName}
+        onRename={props.onRename}
+        canManage={props.canManage}
         presenceOnly={presenceOnly()}
         people={
           <SpaceMemberRoster
@@ -102,16 +107,16 @@ export function SpaceManagement(props: Props): JSX.Element {
           />
         }
       />
-      <Show when={removed()} keyed>
-        {(person) => (
+      <DecisionSubject subject={removing()}>
+        {(person, pending) => (
           <RemoveSpacePersonModal
             spaceId={props.spaceId}
             person={person}
-            visible={removing() !== null}
+            visible={pending()}
             onClose={() => setRemoving(null)}
           />
         )}
-      </Show>
+      </DecisionSubject>
     </>
   );
 }

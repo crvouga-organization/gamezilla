@@ -26,7 +26,9 @@
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/sync-engine-snapshots-client-ts#src",
         "@pkgs/turn-game-client-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-devtools-client-ts#src",
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

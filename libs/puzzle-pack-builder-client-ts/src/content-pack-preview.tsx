@@ -5,18 +5,18 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ArrowLeftIcon } from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -45,15 +45,16 @@ function PackPreviewList(props: {
       fallback={
         <Empty
           scope="page"
-          icon={PuzzleArt}
+          subject="puzzle"
           title={t`This pack has no puzzles yet`}
           body={t`Open Puzzles to add a published puzzle or create a new draft.`}
         />
       }
     >
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Pack preview</Trans>}
-        footer={
+        note={
           <Trans>
             People can choose any puzzle. Only published editions can be
             included when you publish this pack.
@@ -62,16 +63,17 @@ function PackPreviewList(props: {
       >
         <For each={props.items}>
           {(item, index) => (
-            <MenuRow
+            <Entry
+              behavior="open"
               dataSet={{ testid: `content-preview-puzzle-${item.id}` }}
-              leading={
+              identity={
                 <Phrase purpose="sequence">{String(index() + 1)}</Phrase>
               }
               title={
                 item.title ||
                 (item.available ? t`Untitled draft` : t`Unavailable puzzle`)
               }
-              caption={
+              description={
                 item.published || !item.available
                   ? undefined
                   : t`Draft, not yet in a published pack`
@@ -81,13 +83,11 @@ function PackPreviewList(props: {
                   status={item.published ? 'published' : 'draft'}
                 />
               }
-              onClick={
-                item.available ? () => props.onSelect(item.id) : undefined
-              }
+              run={item.available ? () => props.onSelect(item.id) : undefined}
             />
           )}
         </For>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -106,7 +106,7 @@ export function ContentPackPreviewView(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="lg" dataSet={{ testid: 'content-pack-preview' }}>
+    <Section purpose="chapter" dataSet={{ testid: 'content-pack-preview' }}>
       <Show
         when={props.previewed}
         fallback={
@@ -115,7 +115,7 @@ export function ContentPackPreviewView(props: {
       >
         {(puzzle) => (
           <>
-            <StackVertical gap="xs">
+            <Section purpose="sequence">
               <Narrative purpose="metadata">
                 {t`Puzzle ${puzzle().position} of ${props.items.length}`}
               </Narrative>
@@ -125,20 +125,20 @@ export function ContentPackPreviewView(props: {
               >
                 {puzzle().title || t`Untitled draft`}
               </Heading>
-            </StackVertical>
+            </Section>
             {puzzle().board}
             <Action
               scope="step"
               purpose="alternative"
               label={t`Back to the pack`}
-              icon={ArrowLeftIcon}
+              task="return"
               run={() => props.onBack()}
               dataSet={{ testid: 'content-preview-back' }}
             />
           </>
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 

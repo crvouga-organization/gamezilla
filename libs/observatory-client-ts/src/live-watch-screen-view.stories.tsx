@@ -1,15 +1,16 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
+import {
+  SETTINGS_FRAME_HTML as FRAME_HTML,
+  SPACES_FRAME_HTML,
+} from '@pkgs/ui-devtools-client-ts/testing/examples';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LiveWatchScreenView } from './live-watch-screen-view';
 import {
-  FRAME_HTML,
   face,
   OBSERVED_AT,
   ONLINE_NOW,
   onlineEntry,
-  SPACES_FRAME_HTML,
 } from './online-now.example';
 
 const NIGHTOWL = present(ONLINE_NOW[1], 'ONLINE_NOW[1]');
@@ -116,7 +117,7 @@ export const Denied: Story = {
     state: { kind: 'loading' },
     canControl: false,
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Not available',
       dataSet: {
         testid: 'observatory-watch-denied',

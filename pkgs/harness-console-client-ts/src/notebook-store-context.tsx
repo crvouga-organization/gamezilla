@@ -13,7 +13,7 @@ import { createNotebookStore } from './notebook-store';
 const Ctx = createContext<NotebookStore | null>(null);
 
 export function NotebookStoreProvider(
-  props: ParentProps<{ readonly store?: ObjectStore }>
+  props: ParentProps<{ readonly store?: ObjectStore | undefined }>
 ): JSX.Element {
   const store = createMemo(() =>
     createNotebookStore(props.store ?? new ObjectStoreImplInMemory())

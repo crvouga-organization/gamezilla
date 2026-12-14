@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { SpaceDetailPhases } from '@libs/spaces-client-ts/space-detail-phases';
 import type { SpacePresence } from '@libs/spaces-shared-ts/resolve-space-presence';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
@@ -16,12 +17,12 @@ function mountPhases() {
     <SpaceDetailPhases
       presence={presence()}
       stage={(live) => (
-        <div data-testid="stage" data-live={live() ? 'yes' : 'no'}>
+        <Observation testId="stage" subject="stage" live={live()}>
           rows
-        </div>
+        </Observation>
       )}
-      stopped={<div data-testid="stopped" />}
-      join={<div data-testid="join" />}
+      stopped={<Observation testId="stopped" />}
+      join={<Observation testId="join" />}
     />
   ));
   const show = (next: SpacePresence): void => {

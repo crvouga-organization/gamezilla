@@ -1,11 +1,11 @@
 import { requestPersonalDataExportMutation } from '@libs/account-privacy-shared-ts/request-personal-data-export-mutation';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { type Accessor, createSignal } from 'solid-js';
 import { privacyDenial } from './privacy-denial';
 import type { ExportPhase } from './privacy-export-state';

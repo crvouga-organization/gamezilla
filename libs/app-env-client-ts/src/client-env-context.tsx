@@ -2,7 +2,7 @@ import { ModerationProvider } from '@libs/moderation-client-ts/moderation-contex
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { ExternalUrlProvider } from '@pkgs/ui-root-client-ts/external-url';
+import { ExternalUrlProvider } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createContext, untrack, useContext } from 'solid-js';

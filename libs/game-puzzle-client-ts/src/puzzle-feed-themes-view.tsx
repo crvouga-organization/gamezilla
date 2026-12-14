@@ -1,13 +1,13 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { SearchArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Subset } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Subset } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
@@ -64,7 +64,7 @@ function ThemeOptions(props: {
       fallback={
         <Empty
           scope="section"
-          icon={SearchArt}
+          subject="search"
           title={<Trans>No matching themes</Trans>}
           body={<Trans>Try another word.</Trans>}
         />
@@ -107,8 +107,8 @@ export function PuzzleFeedThemesView(props: {
       themes().choices.includes(theme)
     );
   return (
-    <MenuSection title={<Trans>Themes</Trans>}>
-      <StackVertical gap="lg" padding="md">
+    <Collection scope="topic" title={<Trans>Themes</Trans>}>
+      <Section purpose="topics">
         <Field
           meaning="search"
           value={query()}
@@ -124,7 +124,7 @@ export function PuzzleFeedThemesView(props: {
           shown={shown}
           chosen={chosen}
         />
-      </StackVertical>
-    </MenuSection>
+      </Section>
+    </Collection>
   );
 }

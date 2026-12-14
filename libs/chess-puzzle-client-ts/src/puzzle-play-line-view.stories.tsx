@@ -34,7 +34,6 @@ const meta = {
   },
   args: {
     ...PUZZLE_PLAY_STORY_ARGS,
-    boardSizing: 'width',
     canGoForward: true,
     correct: true,
     coach: {

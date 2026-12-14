@@ -1,4 +1,4 @@
-import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
+import type { ChessBoardProps } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 
 export type ExampleConfig = ChessBoardProps & {
   readonly motionCapabilities?: {

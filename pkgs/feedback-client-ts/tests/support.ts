@@ -1,6 +1,12 @@
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 import type {
+  CompressedVideo,
+  ScreenshotOptions,
+  VideoCompressionInput,
+  VideoCompressionOptions,
+} from '@pkgs/feedback-shared-ts/evidence';
+import type {
   BugReportFiles,
   BugReportSubmission,
   ScreenshotFile,
@@ -8,12 +14,6 @@ import type {
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { BugReportController } from '../src/controller';
 import type { ChosenFile } from '../src/draft-files';
-import type {
-  CompressedVideo,
-  ScreenshotOptions,
-  VideoCompressionInput,
-  VideoCompressionOptions,
-} from '../src/ports';
 import type { SendOutcome } from '../src/sender';
 import { BugReportStorage } from '../src/storage';
 

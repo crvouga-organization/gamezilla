@@ -7,7 +7,7 @@ import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createContext, createEffect, Show, useContext } from 'solid-js';
 import styles from '../game-ui.module.css';
 import componentStyles from './game-screen.module.css';
 
@@ -234,4 +234,51 @@ export function GameLayout(props: GameLayoutProps): JSX.Element {
       </div>
     </Show>
   );
+}
+
+export const ReplayHost = createContext<{
+  readonly active: () => boolean;
+  readonly register: () => () => void;
+} | null>(null);
+
+export function useReplayHost() {
+  const host = useContext(ReplayHost);
+  if (host)
+    createEffect(
+      () => host,
+      (current) => current.register()
+    );
+}
+
+const denseBoards = new Set([
+  'connect-four',
+  'light-cycles',
+  'light-cycles-3',
+  'light-cycles-4',
+  'word-tiles',
+  'word-tiles-3',
+  'word-tiles-4',
+]);
+export function playPolicy(
+  activity:
+    | 'play'
+    | 'result'
+    | 'record'
+    | 'study'
+    | 'match'
+    | 'practice'
+    | 'puzzle'
+    | 'lesson',
+  game: string | undefined
+) {
+  const session =
+    activity === 'play' || activity === 'record' || activity === 'result';
+  const tight = session && game !== undefined && denseBoards.has(game);
+  const spacing =
+    activity === 'lesson' ? 'narrow' : tight ? 'narrowest' : undefined;
+  return {
+    spacing,
+    retain:
+      activity === 'lesson' || activity === 'study' || activity === 'puzzle',
+  } as const;
 }

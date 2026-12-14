@@ -1,4 +1,4 @@
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import type { CatalogueSourceUpload } from './catalogue-load-client';
 import type { CatalogueSourceStatus } from './catalogue-load-places';

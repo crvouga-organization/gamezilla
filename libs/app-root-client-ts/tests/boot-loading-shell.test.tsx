@@ -1,10 +1,5 @@
 import { expect, test } from 'bun:test';
 import { BootLoadingShell } from '@libs/app-root-client-ts/boot-loading-shell';
-import {
-  BrowserOpening,
-  OpeningContent,
-  useBrowserOpening,
-} from '@libs/app-root-client-ts/browser-opening';
 import { IdentityBootScreenView } from '@libs/app-root-client-ts/identity-boot-screen-view';
 import { OpeningRoute } from '@libs/app-root-client-ts/opening-route';
 import { setupI18n } from '@lingui/core';
@@ -20,9 +15,18 @@ import {
   resolveScreenQueryOpening,
   ScreenQueryOpening,
 } from '@pkgs/sync-engine-client-ts/screen-query-opening';
-import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
-import { SpinnerProvider } from '@pkgs/ui-root-client-ts/spinner-context';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
+import { Loading as Waiting } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  LaunchContext,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
+
+import {
+  BrowserOpening,
+  OpeningContent,
+  useBrowserOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
 import { render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Loading, Show, useContext } from 'solid-js';
@@ -32,9 +36,9 @@ function PassiveActivity(props: {
 }): JSX.Element {
   const opening = useBrowserOpening();
   return (
-    <SpinnerProvider quietActivity={opening?.quietActivity}>
+    <LaunchContext opening={opening?.quietActivity}>
       {props.children}
-    </SpinnerProvider>
+    </LaunchContext>
   );
 }
 
@@ -50,11 +54,11 @@ function openDocument(content: () => JSX.Element) {
     () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <I18nProvider i18n={i18n}>
-          <ThemeProvider>
+          <TaskContext scope="content">
             <BrowserOpening root={root} timers={time.timers} frames={frames}>
               <PassiveActivity>{content()}</PassiveActivity>
             </BrowserOpening>
-          </ThemeProvider>
+          </TaskContext>
         </I18nProvider>
       </ClockProvider>
     ),
@@ -79,12 +83,12 @@ test('the app stays hidden behind the canvas until its route commits, then shows
   const { view, shell, dispose, settle } = openDocument(() => (
     <Show when={ready()} fallback={<BootLoadingShell />}>
       <OpeningContent>
-        <button data-testid="space-start" onClick={() => setWorking(true)}>
+        <SampleAction testId="space-start" run={() => setWorking(true)}>
           New space
-        </button>
-        <LoadingState caption="Reading your spaces" />
+        </SampleAction>
+        <Waiting scope="page" caption="Reading your spaces" />
         <Show when={working()}>
-          <LoadingState caption="Starting space" />
+          <Waiting scope="page" caption="Starting space" />
         </Show>
       </OpeningContent>
     </Show>
@@ -146,7 +150,7 @@ test('work deferred out of the opening starts only once the app has replaced it'
       <AfterReveal onReveal={() => revealed.push(shell.isConnected)} />
       <Show when={ready()}>
         <OpeningContent>
-          <p>Spaces</p>
+          <Observation>Spaces</Observation>
         </OpeningContent>
       </Show>
     </>
@@ -170,11 +174,11 @@ test('a wait after the opening shows the activity indicator, never bare text (re
   const view = render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <I18nProvider i18n={i18n}>
-        <ThemeProvider>
-          <SpinnerProvider>
+        <TaskContext scope="content">
+          <LaunchContext>
             <BootLoadingShell />
-          </SpinnerProvider>
-        </ThemeProvider>
+          </LaunchContext>
+        </TaskContext>
       </I18nProvider>
     </ClockProvider>
   ));
@@ -205,7 +209,9 @@ test('the first route stays behind the shell until its deferred module commits',
   try {
     flush();
     expect(shell.isConnected).toBe(true);
-    module.resolve({ default: () => <h1>Profile</h1> });
+    module.resolve({
+      default: () => <Observation subject="route">Profile</Observation>,
+    });
     await waitFor(() => {
       settle();
       expect(shell.isConnected).toBe(false);
@@ -233,7 +239,7 @@ test('Profile waits for its first query snapshot inside the tab deck', async () 
       read();
       return answered ? 'Taylor' : 'Loading Profile';
     };
-    return <h1>{name()}</h1>;
+    return <Observation subject="route">{name()}</Observation>;
   }
   const { view, shell, dispose, settle } = openDocument(() => (
     <Loading fallback={<BootLoadingShell />}>

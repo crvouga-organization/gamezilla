@@ -1,9 +1,9 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { TabStrip } from '@pkgs/ui-devtools-client-ts/tab-strip';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal } from 'solid-js';
+import { TabStrip } from '../src/tab-strip/index';
 import { renderUi } from './render';
 
 function mustAt<T>(items: readonly T[], index: number): T {

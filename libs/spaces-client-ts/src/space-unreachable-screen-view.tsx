@@ -1,10 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Recovery } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { SpaceRecoveryState } from './space-recovery-state';
 
 export type SpaceUnreachableScreenViewProps = {
   /** Custom title, or the localized "<host>'s space" fallback. */
@@ -24,19 +23,16 @@ export function SpaceUnreachableScreenView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <ContentScreen
-      screenId="space-unreachable"
-      breadcrumbs={[
+    <Page
+      purpose="unavailable"
+      route="space-unreachable"
+      trail={[
         { name: <Trans>Spaces</Trans>, href: '/' },
         { name: t`Can't reach this space right now` },
       ]}
-      width="full"
-      titlePlacement="content"
     >
-      <SpaceRecoveryState
-        icon={XIcon}
-        tone="destructive"
-        role="alert"
+      <Recovery
+        cause="unreachable"
         title={t`Can't reach this space right now`}
         body={t`${props.title} didn't answer. Check your connection and try again, or go back to Spaces.`}
         testId={Handles.spaceUnreachable}
@@ -54,7 +50,7 @@ export function SpaceUnreachableScreenView(
           run={() => props.onRetry()}
           dataSet={{ testid: Handles.spaceUnreachableRetry }}
         />
-      </SpaceRecoveryState>
-    </ContentScreen>
+      </Recovery>
+    </Page>
   );
 }

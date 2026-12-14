@@ -32,7 +32,6 @@
     "@libs/runtime-client-ts": "workspace:*",
     "@libs/runtime-shared-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
-    "@pkgs/assert-crash-browser-client-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/device-capacitor-client-ts": "workspace:*",
@@ -40,8 +39,8 @@
     "@pkgs/feedback-client-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",
     "@pkgs/polyfill-shared-ts": "workspace:*",
-    "@pkgs/tailwind-shared-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-recovery-client-ts": "workspace:*",
+    "@pkgs/ui-shell-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "capacitor-secure-storage-plugin": "0.15.0",
     "solid-js": "catalog:"
@@ -65,7 +64,6 @@
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
-    "@tailwindcss/vite": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "rollup-plugin-visualizer": "catalog:",
@@ -74,5 +72,8 @@
   },
   "category": "client",
   "gameRegistry": true,
-  "language": "typescript"
+  "language": "typescript",
+  "exports": {
+    "./static-web-server": "./scripts/static-web-server.ts"
+  }
 }

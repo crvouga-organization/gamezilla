@@ -10,7 +10,7 @@ import { useClock } from '@pkgs/clock-client-ts/solid';
 import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { crashRecovery } from './crash-recovery';
@@ -60,7 +60,7 @@ function useCrashCopy(copyError: (text: string) => Promise<void>): {
   readonly copy: (text: string) => Promise<void>;
 } {
   const { t } = useLingui();
-  const toast = useToast();
+  const report = useOutcome();
   const [copying, setCopying] = createSignal(false);
   let mounted = true;
   onCleanup(() => {
@@ -70,12 +70,14 @@ function useCrashCopy(copyError: (text: string) => Promise<void>): {
     setCopying(true);
     try {
       await copyError(text);
-      if (mounted) toast.success(t`Error details copied`);
+      if (mounted)
+        report({ result: 'completed', message: t`Error details copied` });
     } catch {
       if (mounted) {
-        toast.error(
-          t`Couldn’t copy. You can select the error details instead.`
-        );
+        report({
+          result: 'failed',
+          message: t`Couldn’t copy. You can select the error details instead.`,
+        });
       }
     } finally {
       if (mounted) setCopying(false);

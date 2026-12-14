@@ -1,3 +1,4 @@
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -13,7 +14,6 @@ import {
   STORY_COPIES,
   StoryCopies,
 } from './content-author-story.example';
-import { ContentLoadMore } from './content-load-more';
 
 const meta = {
   id: 'screens-puzzle-packs-builder-copies',
@@ -144,7 +144,7 @@ export const ManyCopies: Story = {
             disabled={false}
             onSelect={fn()}
             more={
-              <ContentLoadMore
+              <Continuation
                 page={{ hasMore: () => true, more: fn() }}
                 loadedCount={MANY_COPIES.length}
                 label="Loading more draft copies"

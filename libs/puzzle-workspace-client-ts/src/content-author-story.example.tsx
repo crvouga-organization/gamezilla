@@ -152,7 +152,21 @@ function storyPublication(
 ): JSX.Element {
   return (
     <ContentPublicationControlsView
-      {...publication}
+      kind={publication.kind}
+      validation={publication.validation}
+      validationMessage={publication.validationMessage}
+      proven={publication.proven}
+      waitingOn={publication.waitingOn}
+      pending={publication.pending}
+      copyState={publication.copyState}
+      publishDenial={publication.publishDenial}
+      published={publication.published}
+      disabled={publication.disabled}
+      onValidate={publication.onValidate}
+      onPublish={publication.onPublish}
+      onViewPublication={publication.onViewPublication}
+      onOpenWaiting={publication.onOpenWaiting}
+      playable={publication.playable}
       before={
         args.kind === 'pack'
           ? undefined
@@ -174,10 +188,10 @@ function storyPublication(
   );
 }
 
-export function renderAuthorStory(
+function authorState(
   args: ContentAuthorScreenViewProps,
-  options: AuthorStoryOptions = {}
-): JSX.Element {
+  options: AuthorStoryOptions
+) {
   const [withdrawing, setWithdrawing] = createSignal(false);
   const [copying, setCopying] = createSignal(false);
   const publication = publicationProps(args.kind, {
@@ -189,9 +203,50 @@ export function renderAuthorStory(
     chosen ??= options.slots?.() ?? {};
     return chosen[key];
   };
+
+  const confirms = () => (
+    <>
+      <StoryConfirms
+        title={args.body.title}
+        withdrawing={withdrawing}
+        copying={copying}
+        setWithdrawing={setWithdrawing}
+        setCopying={setCopying}
+      />
+      {options.confirms?.()}
+    </>
+  );
+  return { publication, slot, setCopying, setWithdrawing, confirms };
+}
+export function renderAuthorStory(
+  args: ContentAuthorScreenViewProps,
+  options: AuthorStoryOptions = {}
+): JSX.Element {
+  const { publication, slot, setCopying, setWithdrawing, confirms } =
+    authorState(args, options);
   return (
     <ContentAuthorScreenView
-      {...args}
+      status={args.status}
+      denial={args.denial}
+      documentId={args.documentId}
+      draftId={args.draftId}
+      kind={args.kind}
+      body={args.body}
+      save={args.save}
+      conflicted={args.conflicted}
+      metadataDisabled={args.metadataDisabled}
+      disabled={args.disabled}
+      place={args.place}
+      onOpen={args.onOpen}
+      playable={args.playable}
+      previewable={args.previewable}
+      copies={args.copies}
+      onChangeBody={args.onChangeBody}
+      onSaveAgain={args.onSaveAgain}
+      onOpenWaiting={args.onOpenWaiting}
+      onViewPublication={args.onViewPublication}
+      onReturnToLibrary={args.onReturnToLibrary}
+      onLeave={args.onLeave}
       standing={contentBuilderStanding({
         ...publication,
         waitingOn: publication.waitingOn ?? [],
@@ -210,18 +265,7 @@ export function renderAuthorStory(
       publication={storyPublication(args, options, publication, () =>
         setWithdrawing(true)
       )}
-      confirms={
-        <>
-          <StoryConfirms
-            title={args.body.title}
-            withdrawing={withdrawing}
-            copying={copying}
-            setWithdrawing={setWithdrawing}
-            setCopying={setCopying}
-          />
-          {options.confirms?.()}
-        </>
-      }
+      confirms={confirms()}
     />
   );
 }

@@ -1,0 +1,81 @@
+import type { Accessor } from 'solid-js';
+
+export const FAST_SLIDE_MS = 80;
+export type ChessBoardLook = {
+  readonly coordinates: Accessor<boolean>;
+  readonly lastMove: Accessor<boolean>;
+  readonly legalMoves: Accessor<boolean>;
+  readonly autoQueen: Accessor<boolean>;
+  readonly animation: Accessor<string>;
+};
+
+export type ChessStaging = {
+  readonly animated: boolean;
+  readonly moveMs: number | null | undefined;
+};
+
+export type ChessSlide = {
+  readonly animations: boolean;
+  readonly durationMs: number | undefined;
+};
+
+export function chessSlide(speed: string, staged: ChessStaging): ChessSlide {
+  if (speed === 'off') return { animations: false, durationMs: undefined };
+  const own = staged.moveMs ?? undefined;
+  if (speed === 'fast')
+    return {
+      animations: staged.animated,
+      durationMs: Math.min(own ?? FAST_SLIDE_MS, FAST_SLIDE_MS),
+    };
+  return { animations: staged.animated, durationMs: own };
+}
+
+export type ChessBoardLookProps = {
+  readonly showCoordinates: boolean;
+  readonly highlightLastMove: boolean;
+  readonly highlightLegalMoves: boolean;
+  readonly autoPromoteQueen: boolean;
+  readonly animations: boolean;
+  readonly animationDurationMs: number | undefined;
+};
+
+export function chessBoardLookProps(
+  look: ChessBoardLook,
+  staged: ChessStaging
+): ChessBoardLookProps {
+  const slide = chessSlide(look.animation(), staged);
+  return {
+    showCoordinates: look.coordinates(),
+    highlightLastMove: look.lastMove(),
+    highlightLegalMoves: look.legalMoves(),
+    autoPromoteQueen: look.autoQueen(),
+    animations: slide.animations,
+    animationDurationMs: slide.durationMs,
+  };
+}
+
+export type ChessActivity =
+  | 'study'
+  | 'practice'
+  | 'solve'
+  | 'review'
+  | 'match'
+  | 'lesson';
+export function guidancePolicy(
+  activity: ChessActivity,
+  viewport: 'mobile' | 'compact' | 'wide'
+) {
+  if (activity === 'solve')
+    return {
+      enabled: viewport !== 'mobile',
+      placement: 'after',
+      detail: viewport === 'wide' ? 'full' : 'keyboard',
+    } as const;
+  if (activity === 'lesson')
+    return { enabled: true, placement: 'after', detail: 'keyboard' } as const;
+  return {
+    enabled: activity === 'match' ? true : undefined,
+    placement: undefined,
+    detail: undefined,
+  } as const;
+}

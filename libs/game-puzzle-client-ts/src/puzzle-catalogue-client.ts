@@ -5,7 +5,7 @@ import {
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Href } from '@pkgs/ui-root-shared-ts/href';
+import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { createComponent, lazy } from 'solid-js';
 import type { CatalogueLoadCopy } from './catalogue-load-client';
 import type { GamePuzzlesClient } from './puzzle-client';

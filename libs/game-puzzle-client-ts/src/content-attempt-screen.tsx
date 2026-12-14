@@ -8,7 +8,6 @@ import type {
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { contentPlaceOf } from '@libs/puzzle-draft-client-ts/content-places';
@@ -20,8 +19,9 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { dynamic, type JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { ContentAttemptControls } from './content-attempt-controls';
 import { useContentAttemptHint } from './content-attempt-hint';
 import {
@@ -199,7 +199,7 @@ function AttemptSupport(props: {
   onAction: (action: string) => void;
 }): JSX.Element {
   const game = useContentGame();
-  const Support = dynamic(() => game.client.Support);
+  const Support = dynamicComponent(() => game.client.Support);
   return (
     <Show when={props.state}>
       {(state) => (
@@ -244,7 +244,7 @@ function AttemptPlayer(props: {
           positionId: props.positionId,
         }))
       : undefined;
-  const Player = dynamic(() => game.client.Player);
+  const Player = dynamicComponent(() => game.client.Player);
   return (
     <Show when={props.state}>
       {(state) => (
@@ -261,19 +261,8 @@ function AttemptPlayer(props: {
   );
 }
 
-type AttemptSlots = {
-  readonly player: JSX.Element;
-  readonly support: JSX.Element;
-  readonly wayOn: JSX.Element;
-  readonly replay: JSX.Element;
-  readonly controls: JSX.Element;
-  readonly keptPositions: JSX.Element;
-  readonly confirms: JSX.Element;
-};
-
 type AttemptSlotInput = {
-  readonly attempt: ContentAttempt;
-  readonly source: AttemptSource;
+  readonly active: ActiveAttempt;
   readonly writer: ReturnType<typeof useAttemptStanding>['writer'];
   readonly progress: ReturnType<typeof useAttemptStanding>['progress'];
   readonly positionId: () => string;
@@ -285,16 +274,14 @@ type AttemptSlotInput = {
   readonly hint: ReturnType<typeof useContentAttemptHint>;
 };
 
-function attemptPlaySlots(
-  input: AttemptSlotInput
-): Pick<AttemptSlots, 'player' | 'support' | 'wayOn' | 'replay'> {
+function attemptPlaySlots(input: AttemptSlotInput) {
   return {
     get player() {
       return (
         <AttemptPlayer
-          attempt={input.attempt}
+          attempt={input.active.attempt}
           positionId={input.positionId()}
-          source={input.source}
+          source={input.active.source}
           state={input.progress()?.state}
           disabled={input.rulesChanged()}
           onAction={input.play}
@@ -304,8 +291,8 @@ function attemptPlaySlots(
     get support() {
       return (
         <AttemptSupport
-          attempt={input.attempt}
-          source={input.source}
+          attempt={input.active.attempt}
+          source={input.active.source}
           state={input.progress()?.state}
           disabled={input.rulesChanged()}
           onAction={input.play}
@@ -315,7 +302,7 @@ function attemptPlaySlots(
     get wayOn() {
       return (
         <ContentAttemptNext
-          attempt={input.attempt}
+          attempt={input.active.attempt}
           complete={input.progress()?.complete ?? false}
         />
       );
@@ -326,9 +313,7 @@ function attemptPlaySlots(
   };
 }
 
-function attemptControlSlots(
-  input: AttemptSlotInput
-): Pick<AttemptSlots, 'controls' | 'keptPositions' | 'confirms'> {
+function attemptControlSlots(input: AttemptSlotInput) {
   return {
     get controls() {
       return (
@@ -344,7 +329,7 @@ function attemptControlSlots(
     get keptPositions() {
       return (
         <ContentKeptPositions
-          attempt={input.attempt}
+          attempt={input.active.attempt}
           disabled={input.writer.pending()}
           onSelect={input.position.select}
         />
@@ -358,10 +343,8 @@ function attemptControlSlots(
   };
 }
 
-function AttemptBody(props: {
-  attempt: ContentAttempt;
-  source: AttemptSource;
-}): JSX.Element {
+type ActiveAttempt = { attempt: ContentAttempt; source: AttemptSource };
+function AttemptBody(props: ActiveAttempt): JSX.Element {
   const game = useContentGame();
   const nav = useContentPlace();
   const data = useContentLibraryState();
@@ -376,18 +359,15 @@ function AttemptBody(props: {
     play,
   });
   const slots: AttemptSlotInput = {
-    get attempt() {
-      return props.attempt;
-    },
-    get source() {
-      return props.source;
-    },
+    active: props,
     ...standing,
     restart,
     position,
     play,
     hint,
   };
+  const activity = attemptPlaySlots(slots);
+  const decisions = attemptControlSlots(slots);
   return (
     <PuzzlePackStageScreenView
       status="ready"
@@ -395,7 +375,8 @@ function AttemptBody(props: {
       onOpen={nav.open}
       figures={standing.figures()}
       figuresPlacement={game.client.frame.figuresPlacement}
-      {...heading}
+      attempt={heading.attempt}
+      pack={heading.pack}
       playtest={props.attempt.mode === 'playtest'}
       saving={standing.writer.pending()}
       changeError={standing.writer.error()}
@@ -410,8 +391,13 @@ function AttemptBody(props: {
           <ContentAttemptNextButton attempt={props.attempt} complete />
         ) : undefined
       }
-      {...attemptPlaySlots(slots)}
-      {...attemptControlSlots(slots)}
+      player={activity.player}
+      replay={activity.replay}
+      support={activity.support}
+      wayOn={activity.wayOn}
+      controls={decisions.controls}
+      keptPositions={decisions.keptPositions}
+      confirms={decisions.confirms}
       onRetryChange={standing.writer.retry}
       onNextPack={game.openPacks}
       onReturnToLibrary={() => game.open({ kind: 'library' })}

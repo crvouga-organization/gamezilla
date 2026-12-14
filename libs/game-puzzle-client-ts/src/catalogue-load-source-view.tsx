@@ -1,17 +1,23 @@
+import { SourceMaterial } from '@pkgs/game-board-ui-client-ts/composition';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { FilePicker } from '@pkgs/ui-root-client-ts/file-picker';
-import { FileIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { dynamic, type JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  Alert,
+  Alerts,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, Show } from 'solid-js';
 import type {
   CatalogueLoadCopy,
   CatalogueSourceUpload,
@@ -42,19 +48,21 @@ function SourceUpload(props: {
   const percent = () => Math.floor(props.upload.progress * 100);
   return (
     <>
-      <StackVertical role="status" testId="puzzle-source-saving">
-        <ProgressBar
-          label={t`Uploading ${props.sourceName}`}
-          progress={props.upload.progress}
-          dataSet={{ testid: 'puzzle-source-progress' }}
-          description={
+      <Section purpose="feedback" testId="puzzle-source-saving">
+        <Progress
+          scope="job"
+          state="active"
+          name={t`Uploading ${props.sourceName}`}
+          fraction={props.upload.progress}
+          summary={
             <Trans>
               {format.count(percent())}% of the {props.sourceName} is uploaded
               so far. Keep this screen open until the upload finishes.
             </Trans>
           }
+          dataSet={{ testid: 'puzzle-source-progress' }}
         />
-      </StackVertical>
+      </Section>
       <Show when={props.upload.stoppable}>
         <Action
           scope="step"
@@ -113,27 +121,24 @@ function SourceMissingNotice(props: {
   );
 }
 
-function SourceChoice(props: CatalogueLoadSourceViewProps): JSX.Element {
-  const { t } = useLingui();
-  const FileLabel = dynamic(() => props.copy.fileLabel);
-  const FileHint = dynamic(() => props.copy.fileHint);
-  const save = useSourceSave(props);
+function SourceChoice(props: {
+  readonly catalogue: CatalogueLoadSourceViewProps;
+}): JSX.Element {
+  const FileLabel = dynamicComponent(() => props.catalogue.copy.fileLabel);
+  const FileHint = dynamicComponent(() => props.catalogue.copy.fileHint);
+  const save = useSourceSave(props.catalogue);
   return (
     <>
       <SourceMissingNotice
-        source={props.source}
-        sourceName={props.copy.sourceName}
+        source={props.catalogue.source}
+        sourceName={props.catalogue.copy.sourceName}
       />
-      <FilePicker
+      <SourceMaterial
         label={<FileLabel />}
-        accept={props.copy.fileAccept}
-        chooseLabel={t`Choose file`}
-        emptyLabel={t`No file chosen`}
-        fileName={props.source.chosen}
-        hint={props.source.chosen === null ? <FileHint /> : undefined}
-        onSelect={(file) => props.onSelectFile(file)}
-        dataSet={{ testid: 'puzzle-load-file' }}
-        fileDataSet={{ testid: 'puzzle-source-chosen' }}
+        formats={props.catalogue.copy.fileAccept}
+        selected={props.catalogue.source.chosen}
+        guidance={<FileHint />}
+        select={(file) => props.catalogue.onSelectFile(file)}
       />
       <Action
         scope="step"
@@ -159,14 +164,14 @@ function SourceFiles(props: {
         (!choosingFile(props.source) && props.source.chosen !== null)
       }
     >
-      <MenuSection>
+      <Collection scope="topic">
         <Show when={props.source.filename} keyed>
           {(filename) => (
-            <MenuRow
-              leading={<FileIcon size="md" />}
-              iconTone="info"
+            <Entry
+              behavior="read"
+              topic="source"
               title={<Trans>Saved {props.sourceName}</Trans>}
-              caption={filename}
+              description={filename}
               dataSet={{ testid: 'puzzle-source-saved' }}
             />
           )}
@@ -180,46 +185,56 @@ function SourceFiles(props: {
           keyed
         >
           {(chosen) => (
-            <MenuRow
-              leading={<FileIcon size="md" />}
-              iconTone="info"
+            <Entry
+              behavior="read"
+              topic="source"
               title={<Trans>Chosen {props.sourceName}</Trans>}
-              caption={chosen}
+              description={chosen}
               dataSet={{ testid: 'puzzle-source-chosen' }}
             />
           )}
         </Show>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
 
-function SourceCheck(props: CatalogueLoadSourceViewProps): JSX.Element {
+function SourceCheck(props: {
+  readonly catalogue: Pick<
+    CatalogueLoadSourceViewProps,
+    'source' | 'link' | 'copy'
+  >;
+}): JSX.Element {
   return (
     <>
       <Show
-        when={props.source.status === 'unknown' && props.link === 'offline'}
+        when={
+          props.catalogue.source.status === 'unknown' &&
+          props.catalogue.link === 'offline'
+        }
       >
         <Narrative
           purpose="metadata"
           dataSet={{ testid: 'puzzle-source-check-offline' }}
         >
           <Trans>
-            Checking for the saved {props.copy.sourceName} waits for the
-            connection.
+            Checking for the saved {props.catalogue.copy.sourceName} waits for
+            the connection.
           </Trans>
         </Narrative>
       </Show>
-      <Show when={props.source.status === 'checking'}>
+      <Show when={props.catalogue.source.status === 'checking'}>
         <Loading
           scope="section"
           dataSet={{ testid: 'puzzle-source-checking' }}
           caption={
-            <Trans>Checking for the saved {props.copy.sourceName}…</Trans>
+            <Trans>
+              Checking for the saved {props.catalogue.copy.sourceName}…
+            </Trans>
           }
         />
       </Show>
-      <Show when={props.source.checkError} keyed>
+      <Show when={props.catalogue.source.checkError} keyed>
         {(error) => (
           <Alert severity="error" dataSet={{ testid: 'puzzle-source-error' }}>
             {error}
@@ -230,38 +245,45 @@ function SourceCheck(props: CatalogueLoadSourceViewProps): JSX.Element {
   );
 }
 
-function SourceReady(props: CatalogueLoadSourceViewProps): JSX.Element {
+function SourceReady(props: {
+  readonly catalogue: Pick<
+    CatalogueLoadSourceViewProps,
+    'link' | 'copy' | 'onDone'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <>
       <Alert severity="neutral" dataSet={{ testid: 'puzzle-source-ready' }}>
         <Show
-          when={props.link === 'offline'}
+          when={props.catalogue.link === 'offline'}
           fallback={
             <Trans>
-              The {props.copy.sourceName} is saved. Choose Done to start loading
-              its puzzles.
+              The {props.catalogue.copy.sourceName} is saved. Choose Done to
+              start loading its puzzles.
             </Trans>
           }
         >
           <Trans>
-            The {props.copy.sourceName} is saved. Loading its puzzles can start
-            once you are back online.
+            The {props.catalogue.copy.sourceName} is saved. Loading its puzzles
+            can start once you are back online.
           </Trans>
         </Show>
       </Alert>
       <Action
         scope="step"
-        purpose={props.link === 'offline' ? 'alternative' : 'primary'}
+        purpose={props.catalogue.link === 'offline' ? 'alternative' : 'primary'}
         label={t`Done`}
-        run={() => props.onDone()}
+        run={() => props.catalogue.onDone()}
         dataSet={{ testid: 'puzzle-source-done' }}
       />
     </>
   );
 }
 
-function SourceRecheck(props: CatalogueLoadSourceViewProps): JSX.Element {
+function SourceRecheck(props: {
+  readonly catalogue: Pick<CatalogueLoadSourceViewProps, 'link' | 'onRecheck'>;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Action
@@ -269,8 +291,8 @@ function SourceRecheck(props: CatalogueLoadSourceViewProps): JSX.Element {
       purpose="alternative"
       dataSet={{ testid: 'puzzle-source-recheck' }}
       label={t`Check for a saved file again`}
-      disabled={props.link === 'offline'}
-      run={() => props.onRecheck()}
+      disabled={props.catalogue.link === 'offline'}
+      run={() => props.catalogue.onRecheck()}
     />
   );
 }
@@ -288,12 +310,12 @@ export function CatalogueLoadSourceView(
   const recheckOffered = () =>
     status() === 'check-failed' || status() === 'saved' || choosing();
   return (
-    <StackVertical gap="lg" testId="puzzle-source-place">
+    <Section purpose="chapter" testId="puzzle-source-place">
       <SourceFiles source={props.source} sourceName={props.copy.sourceName} />
-      <SourceCheck {...props} />
+      <SourceCheck catalogue={props} />
       <Show when={status() !== 'checking'}>
         <Show when={status() === 'saved'}>
-          <SourceReady {...props} />
+          <SourceReady catalogue={props} />
         </Show>
         <Alerts scope="page" lifetime="event">
           <Show when={props.source.saveError} keyed>
@@ -308,7 +330,7 @@ export function CatalogueLoadSourceView(
           </Show>
         </Alerts>
         <Show when={choosing()}>
-          <SourceChoice {...props} />
+          <SourceChoice catalogue={props} />
         </Show>
         <Show when={props.source.upload}>
           {(upload) => (
@@ -320,9 +342,9 @@ export function CatalogueLoadSourceView(
           )}
         </Show>
         <Show when={recheckOffered()}>
-          <SourceRecheck {...props} />
+          <SourceRecheck catalogue={props} />
         </Show>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

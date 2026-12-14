@@ -4,6 +4,7 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   CoachWords,
@@ -32,12 +33,11 @@ import {
   STANDINGS,
   status,
 } from './game-frame-story.example';
-import type { FrameCoach } from './game-frame-view-types';
+import type { FrameCoach, FrameTable } from './game-frame-view-types';
 import {
   type GameReplayPlayer,
   GameReplayScreenView,
 } from './game-replay-screen-view';
-import { PlayBotsScreenView } from './play-bots-screen-view';
 import { useLiveCoach } from './use-live-coach';
 
 const SIDES: readonly CoachReviewSide[] = [
@@ -52,7 +52,7 @@ const PLAYERS: readonly GameReplayPlayer[] = [
     bot: false,
     local: false,
     sideLabel: 'White',
-    swatch: { mark: '○' },
+    participant: { gameId: games.chess, side: 'white' as const },
     winner: true,
     you: true,
   },
@@ -62,7 +62,7 @@ const PLAYERS: readonly GameReplayPlayer[] = [
     bot: true,
     local: false,
     sideLabel: 'Black',
-    swatch: { mark: '●' },
+    participant: { gameId: games.chess, side: 'black' as const },
     winner: false,
     you: false,
   },
@@ -113,7 +113,10 @@ function replayMoves(moves: readonly RecordedMove[]) {
   return moves.map((move, index) => ({
     label: move.label,
     sideLabel: index % 2 === 0 ? 'White' : 'Black',
-    swatch: { mark: index % 2 === 0 ? '○' : '●' },
+    participant: {
+      gameId: games.chess,
+      side: index % 2 === 0 ? ('white' as const) : ('black' as const),
+    },
   }));
 }
 export function renderCoachReview(
@@ -187,8 +190,14 @@ export const COACHED_GAME_ARGS = {
   onHint: fn(),
 };
 
-const WHITE = { sideLabel: 'White', swatch: { mark: '○' } };
-const BLACK = { sideLabel: 'Black', swatch: { mark: '●' } };
+const WHITE = {
+  sideLabel: 'White',
+  participant: { gameId: games.chess, side: 'white' as const },
+};
+const BLACK = {
+  sideLabel: 'Black',
+  participant: { gameId: games.chess, side: 'black' as const },
+};
 
 export function renderCoachedGame(
   game: {
@@ -200,21 +209,37 @@ export function renderCoachedGame(
 ): JSX.Element {
   return (
     <FrameStory
-      {...frameArgs()}
-      {...FRAME_PLAYING}
-      view={PlayBotsScreenView}
-      title={game.title}
-      boardFit="square"
-      status={status({ lineup: 'White: avery. Black: Bot (medium).' })}
-      table={{
-        shape: 'strip',
-        near: playSeat({ ...AVERY, ...WHITE }, { deciding: true }),
-        others: [playSeat({ ...BOT, ...BLACK })],
+      session={frameArgs()}
+      mode="vs-bot"
+      stage={FRAME_PLAYING}
+      changes={{
+        get title() {
+          return game.title;
+        },
+        playfield: 'square-grid',
+        get status() {
+          return status({ lineup: 'White: avery. Black: Bot (medium).' });
+        },
+        get table(): FrameTable {
+          return {
+            shape: 'strip',
+            near: playSeat({ ...AVERY, ...WHITE }, { deciding: true }),
+            others: [playSeat({ ...BOT, ...BLACK })],
+          };
+        },
+        get play() {
+          return { ...FRAME_NO_PLAY, canResign: true };
+        },
+        get record() {
+          return { ...record(game.moves), moveHeading: '', movers: [] };
+        },
+        get coach() {
+          return coach;
+        },
+        get board() {
+          return game.board;
+        },
       }}
-      play={{ ...FRAME_NO_PLAY, canResign: true }}
-      record={{ ...record(game.moves), moveHeading: '', movers: [] }}
-      coach={coach}
-      board={game.board}
     />
   );
 }
@@ -323,7 +348,7 @@ export function renderLiveCoachedGame(
 ): JSX.Element {
   return (
     <TurnGamesProvider rules={game.games} presentations={[game.presentation]}>
-      <LiveCoachedGame {...args} game={game} />
+      <LiveCoachedGame from={args.from} everyMs={args.everyMs} game={game} />
     </TurnGamesProvider>
   );
 }
@@ -345,35 +370,45 @@ export function renderCoachedResult(
   };
   return (
     <FrameStory
-      {...frameArgs()}
-      {...FRAME_OVER}
-      view={PlayBotsScreenView}
-      title={game.title}
-      boardFit="square"
-      status={status({
-        lineup: 'White: avery. Black: Bot (medium).',
-        description: 'Checkmate.',
-      })}
-      table={{
-        shape: 'strip',
-        near: playSeat({ ...AVERY, ...WHITE }),
-        others: [playSeat({ ...BOT, ...BLACK })],
+      session={frameArgs()}
+      mode="vs-bot"
+      stage={FRAME_OVER}
+      changes={{
+        title: game.title,
+        playfield: 'square-grid',
+        get status() {
+          return status({
+            lineup: 'White: avery. Black: Bot (medium).',
+            description: 'Checkmate.',
+          });
+        },
+        table: {
+          shape: 'strip',
+          near: playSeat({ ...AVERY, ...WHITE }),
+          others: [playSeat({ ...BOT, ...BLACK })],
+        },
+        get result() {
+          return {
+            headline: 'You won',
+            note: null,
+            scoreLabel: null,
+            standings: STANDINGS.map((row) =>
+              row.you
+                ? row
+                : { ...row, name: BOT.plainName, holder: BOT.holder }
+            ),
+          };
+        },
+        record: { ...record(moves), moveHeading: '', movers: [] },
+        coachReview: coachReview,
+        get board() {
+          return game.board({
+            position: positionAt(game.moves, game.moves.length),
+            lastAction: game.moves.at(-1)?.action ?? null,
+            suggested: null,
+          });
+        },
       }}
-      result={{
-        headline: 'You won',
-        note: null,
-        scoreLabel: null,
-        standings: STANDINGS.map((row) =>
-          row.you ? row : { ...row, name: BOT.plainName, holder: BOT.holder }
-        ),
-      }}
-      record={{ ...record(moves), moveHeading: '', movers: [] }}
-      coachReview={coachReview}
-      board={game.board({
-        position: positionAt(game.moves, game.moves.length),
-        lastAction: game.moves.at(-1)?.action ?? null,
-        suggested: null,
-      })}
     />
   );
 }

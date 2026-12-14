@@ -51,7 +51,15 @@ function preferenceTable(
 ): JSX.Element {
   return (
     <GamePreferencesDevice saved={saved}>
-      {renderGameTable(lightCyclesTrioClient.presentation, TRIO, args, context)}
+      {renderGameTable(
+        {
+          gameId: 'light-cycles',
+          presentation: lightCyclesTrioClient.presentation,
+        },
+        TRIO,
+        args,
+        context
+      )}
     </GamePreferencesDevice>
   );
 }

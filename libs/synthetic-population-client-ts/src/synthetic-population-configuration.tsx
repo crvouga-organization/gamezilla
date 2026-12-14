@@ -5,9 +5,10 @@ import {
 } from '@libs/synthetic-population-shared-ts/config';
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 
@@ -118,16 +119,17 @@ export function SyntheticPopulationConfiguration(props: {
     preferredVersion: t`Version accepting new assignments`,
   };
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={<Trans>Configuration</Trans>}
-      footer={
+      note={
         <Trans>
           Capacity is bounded by each worker's resource limit. An empty version
           allows every healthy version to accept assignments.
         </Trans>
       }
     >
-      <StackVertical padding="lg" gap="lg">
+      <Section purpose="configuration">
         <For each={[...numericFields, 'preferredVersion'] as const}>
           {(field) => (
             <Field
@@ -145,7 +147,7 @@ export function SyntheticPopulationConfiguration(props: {
             />
           )}
         </For>
-      </StackVertical>
-    </MenuSection>
+      </Section>
+    </Collection>
   );
 }

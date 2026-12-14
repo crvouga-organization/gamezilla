@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { AppStage } from '@pkgs/ui-devtools-client-ts/app-stage';
+import { AppStage } from '../src/app-stage/index';
 import { renderUi } from './render';
 
 // regression: app-stage-hidden-view-flashes-phone-layout

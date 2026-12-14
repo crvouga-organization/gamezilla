@@ -27,6 +27,7 @@ import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import { alwaysOnLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { render } from '@solidjs/testing-library';
 import { authClientPortDouble } from './auth-client-port-double';
@@ -93,7 +94,7 @@ async function recovery(onSessionRefresh?: () => void) {
                 >
                   <AuthClientProvider port={recoveringPort(onSessionRefresh)}>
                     <AuthBridge>
-                      <div />
+                      <Observation />
                     </AuthBridge>
                   </AuthClientProvider>
                 </ConfigServiceProvider>

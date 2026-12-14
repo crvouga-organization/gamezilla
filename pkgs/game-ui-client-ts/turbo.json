@@ -8,7 +8,8 @@
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-root-client-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

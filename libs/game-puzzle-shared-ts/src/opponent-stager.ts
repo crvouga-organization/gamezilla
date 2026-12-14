@@ -2,7 +2,7 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { OpponentStagePlan } from './opponent-stage';
 import {
   PUZZLE_OPPONENT_UNLOCK_BUFFER_MS,
-  PUZZLE_PIECE_MOVE_MS,
+  PUZZLE_REPLY_WINDOW_MS,
   planOpponentStage,
 } from './opponent-stage';
 import type { PuzzleGame } from './puzzle-setup';
@@ -147,7 +147,8 @@ class PuzzleOpponentStagerImpl implements PuzzleOpponentStager {
 
   private runAnimate(stage: AnimatePlan): void {
     this.setPhase({ position: stage.fromPosition, locked: true });
-    const moveMs = PUZZLE_PIECE_MOVE_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS;
+    const unlockAfterMs =
+      PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS;
     const handles = stage.frames.map((frame) =>
       this.timers.setTimeout(() => {
         this.setPhase({ position: frame.position, locked: true });
@@ -158,7 +159,7 @@ class PuzzleOpponentStagerImpl implements PuzzleOpponentStager {
       this.timers.setTimeout(() => {
         this.cancelTimers = null;
         this.setPhase(null);
-      }, lastAtMs + moveMs)
+      }, lastAtMs + unlockAfterMs)
     );
     this.cancelTimers = () => {
       for (const handle of handles) this.timers.clearTimeout(handle);

@@ -3,6 +3,7 @@ import type {
   ProductHarnessEmulator,
   ProductHarnessEmulatorElement,
 } from '@pkgs/harness-console-shared-ts/ports';
+import { openNotificationSession } from '@pkgs/ui-shell-client-ts/notification-session';
 
 export const NOTIFICATIONS_EMULATOR_ID = 'notifications';
 const NOTIFICATIONS_EMULATOR_TITLE = 'Notifications';
@@ -44,42 +45,9 @@ export function notifyingEmulators(
 export function openNotificationsEmulator(
   emulators: () => readonly HarnessEmulator[]
 ): ProductHarnessEmulatorElement & { readonly element: HTMLElement } {
-  const element = document.createElement('div');
-  element.style.width = '100%';
-  element.style.height = '100%';
-  let close: (() => void) | null = null;
-  let disposed = false;
-  const load = async (): Promise<void> => {
-    const [{ createNotificationHarness }, { mountNotifications }] =
-      await Promise.all([
-        import('@crvouga/mockingbird-notifications'),
-        import('@crvouga/mockingbird-notifications/ui'),
-      ]);
-    if (disposed) return;
-    const harness = createNotificationHarness({
-      services: notifyingEmulators(emulators()),
-    });
-    const ui = mountNotifications(element, {
-      harness,
-      title: NOTIFICATIONS_EMULATOR_TITLE,
-    });
-    close = () => {
-      ui.destroy();
-      harness.close();
-    };
-  };
-  void load().catch((error: unknown) => {
-    element.textContent = `The notification screens could not be loaded: ${
-      error instanceof Error ? error.message : String(error)
-    }`;
-  });
-  return {
-    element,
-    dispose: () => {
-      disposed = true;
-      close?.();
-    },
-  };
+  return openNotificationSession(NOTIFICATIONS_EMULATOR_TITLE, () =>
+    notifyingEmulators(emulators())
+  );
 }
 
 export function sessionEmulators(args: {

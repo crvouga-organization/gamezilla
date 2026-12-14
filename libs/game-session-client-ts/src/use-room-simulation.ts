@@ -79,14 +79,7 @@ function useSimulationLink(
       rules,
       clock,
       timers,
-      ...(framePort === undefined
-        ? {}
-        : {
-            frames: {
-              requestAnimationFrame: framePort.request,
-              cancelAnimationFrame: framePort.cancel,
-            },
-          }),
+      ...(framePort === undefined ? {} : { frames: framePort }),
       ...(visibilityPort === undefined ? {} : { visibility: visibilityPort }),
       createId,
       changed: (next) => {

@@ -1,11 +1,12 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
@@ -32,9 +33,10 @@ export function PuzzleLinkScreenView(
   props: PuzzleLinkScreenViewProps
 ): JSX.Element {
   return (
-    <ContentScreen
-      screenId="puzzle-link"
-      breadcrumbs={[{ name: <Trans>Puzzle</Trans> }]}
+    <Page
+      purpose="document"
+      route="puzzle-link"
+      trail={[{ name: <Trans>Puzzle</Trans> }]}
       dataSet={{ testid: Handles.chessPuzzleLinkScreen }}
     >
       <Switch
@@ -43,12 +45,12 @@ export function PuzzleLinkScreenView(
         }
       >
         <Match when={props.status === 'denied' && props.denial} keyed>
-          {(denial) => <DenialSurfaceView denial={denial} />}
+          {(denial) => <Restriction denial={denial} />}
         </Match>
         <Match when={props.status === 'offline'}>
           <Empty
             scope="page"
-            icon={WifiOffIcon}
+            subject="offline"
             title={<Trans>You're offline</Trans>}
             body={
               <Trans>Puzzles need a connection. Reconnect and try again.</Trans>
@@ -63,7 +65,7 @@ export function PuzzleLinkScreenView(
         <Match when={props.status === 'unavailable'}>
           <Empty
             scope="page"
-            icon={PuzzleArt}
+            subject="puzzle"
             title={<Trans>This puzzle is no longer available</Trans>}
             body={
               <Trans>
@@ -78,6 +80,6 @@ export function PuzzleLinkScreenView(
           />
         </Match>
       </Switch>
-    </ContentScreen>
+    </Page>
   );
 }

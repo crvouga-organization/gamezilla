@@ -7,8 +7,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { useGameMotif } from '../game-motif';
-import { GameTile } from '../game-tile/index';
+import { GameTile, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
 export type GameModeFact = {
@@ -34,7 +33,7 @@ export type GameModeCardProps = {
  * `GameModeCard` -- what is about to be played, at the head of a lobby or a
  * search: the mode over the game's name, a line on the game, and what is
  * agreed (players, clock, rated or not) as a row of tiles. The game's
- * picture (`GameMotifContext`) stands beside its name, so the lobby opens
+ * picture (`GameSubject`) stands beside its name, so the lobby opens
  * with the same face as the game's menu. It only reads; nothing on it is
  * pressed.
  *

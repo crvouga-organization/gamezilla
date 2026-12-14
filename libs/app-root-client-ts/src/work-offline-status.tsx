@@ -1,8 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useOfflinePreference } from './offline-preference';
@@ -12,14 +12,14 @@ export function WorkOfflineStatus(): JSX.Element {
   const { offline } = useOfflinePreference();
   return (
     <Show when={offline()}>
-      <StackHorizontal align="center">
+      <Section purpose="indicator">
         <Status
           subject="participant"
           label={<Trans>Working offline</Trans>}
           meaning="neutral"
           dataSet={{ testid: Handles.statusWorkOffline }}
         />
-      </StackHorizontal>
+      </Section>
     </Show>
   );
 }

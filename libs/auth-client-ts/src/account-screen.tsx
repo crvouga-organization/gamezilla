@@ -1,4 +1,4 @@
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { useHasAuthSession } from './access-facts';
 import { AccountScreenView } from './account-screen-view';

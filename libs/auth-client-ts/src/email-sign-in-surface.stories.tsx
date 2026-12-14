@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AuthClientProvider } from './auth-client-provider';
@@ -58,7 +58,12 @@ const meta = {
     );
     return (
       <AuthClientProvider port={port}>
-        <EmailSignInSurface {...args} />
+        <EmailSignInSurface
+          visible={args.visible}
+          onClose={args.onClose}
+          start={args.start}
+          pendingLink={args.pendingLink}
+        />
       </AuthClientProvider>
     );
   },

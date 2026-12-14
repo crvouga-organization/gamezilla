@@ -1,19 +1,22 @@
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
 import { feedbackContextProviders } from '@pkgs/feedback-shared-ts/context';
 import { createDebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
+import type {
+  ScreenshotPort,
+  VideoCompressionPort,
+} from '@pkgs/feedback-shared-ts/evidence';
 import type { DiagnosticProvider } from '@pkgs/feedback-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import {
+  enableSubjectActions,
+  type SubjectActions,
+} from '@pkgs/ui-shell-client-ts/subject';
 import type { renderBugReportSurface } from './bug-report-surface';
-import { type ContextMenuControl, installContextMenu } from './context-menu';
 import { BugReportController } from './controller';
 import { installDebugRecording } from './debug-recording';
-import type {
-  BrowserPort,
-  ConnectionPort,
-  ScreenshotPort,
-  VideoCompressionPort,
-} from './ports';
+import type { ConnectionPort } from './ports';
 import {
   BUG_REPORT_REQUEST_EVENT,
   registerBugReports,
@@ -125,9 +128,9 @@ function createSurfaceLoader(
 function mountSurfaceWhenNeeded(args: {
   readonly options: MountBugReportsOptions;
   readonly controller: BugReportController;
-  readonly contextMenu: ContextMenuControl | undefined;
+  readonly subjectActions: SubjectActions | undefined;
 }) {
-  const { options, controller, contextMenu } = args;
+  const { options, controller, subjectActions } = args;
   options.host.setAttribute('data-feedback-root', '');
   const loader = createSurfaceLoader(
     options.loadSurface ?? (() => import('./bug-report-surface'))
@@ -140,12 +143,12 @@ function mountSurfaceWhenNeeded(args: {
     if (disposed || unmountSurface !== null) return;
     unmountSurface = module.renderBugReportSurface(options.host, controller, {
       ...options,
-      contextMenu,
+      subjectActions,
     });
   };
   const ensureMounted = (): void => {
     if (disposed || mounted) return;
-    if (!controller.state().open && !contextMenu?.state().open) return;
+    if (!controller.state().open && !subjectActions?.active()) return;
     mounted = true;
     const ready = loader.current();
     if (ready !== null) {
@@ -157,7 +160,7 @@ function mountSurfaceWhenNeeded(args: {
     });
   };
   const unsubscribeController = controller.subscribe(ensureMounted);
-  const unsubscribeMenu = contextMenu?.subscribe(ensureMounted);
+  const unsubscribeMenu = subjectActions?.subscribe(ensureMounted);
   ensureMounted();
   return {
     prepare: () => void loader.load().catch(() => undefined),
@@ -183,14 +186,18 @@ function installRuntime(args: {
   const { window, document, timers } = options;
   const onRequest = (event: Event): void =>
     void controller.open(requestedSubject(event));
-  const contextMenu =
+  const subjectActions =
     options.browser &&
-    installContextMenu({
+    enableSubjectActions({
       document,
       browser: options.browser,
       onReport: (subject) => void controller.open(subject),
     });
-  const surface = mountSurfaceWhenNeeded({ options, controller, contextMenu });
+  const surface = mountSurfaceWhenNeeded({
+    options,
+    controller,
+    subjectActions,
+  });
   const cleanups: readonly (() => void)[] = [
     listenForRequests(document, onRequest, shortcut(open)),
     installThreeFingerPress({ target: document, timers, onPress: open }),
@@ -207,7 +214,7 @@ function installRuntime(args: {
     flushWhenOnline(options.connection, controller),
     registerBugReports(document, { controller }),
     surface.dispose,
-    () => contextMenu?.dispose(),
+    () => subjectActions?.dispose(),
   ];
   return { cleanups, surface };
 }

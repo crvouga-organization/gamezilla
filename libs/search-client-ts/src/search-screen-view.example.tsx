@@ -10,19 +10,15 @@ import {
   serializeDefaultAvatarConfig,
 } from '@libs/profile-shared-ts/avatar-config';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  HighlightedText,
-  rangesOfMatch,
-} from '@pkgs/ui-root-client-ts/highlighted-text';
-import { CheckIcon, UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P, Text } from '@pkgs/ui-root-client-ts/text';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 
@@ -54,47 +50,39 @@ function StoryRelationPill(props: { readonly username: string }): JSX.Element {
   return (
     <Switch>
       <Match when={relation() === 'incoming'}>
-        <StackHorizontal gap="sm">
-          <Button
-            title="Accept"
-            variant="solid"
-            size="sm"
-            onClick={() => undefined}
+        <Section purpose="decisions" scope="item">
+          <Action scope="item" label="Accept" run={() => undefined} />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label="Decline"
+            run={() => undefined}
           />
-          <Button
-            title="Decline"
-            intent="neutral"
-            variant="outline"
-            size="sm"
-            onClick={() => undefined}
-          />
-        </StackHorizontal>
+        </Section>
       </Match>
       <Match when={relation() === 'friends'}>
-        <StackHorizontal align="center" gap="xs">
-          <CheckIcon size="sm" tone="success" />
-          <Text variant="label" tone="success">
+        <Section purpose="attribute">
+          <Signal event="accepted" />
+          <Phrase purpose="outcome" meaning="success">
             Friends
-          </Text>
-        </StackHorizontal>
+          </Phrase>
+        </Section>
       </Match>
       <Match when={relation() === 'requested'}>
-        <Button
-          title="Cancel request"
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          onClick={() => undefined}
+        <Action
+          scope="item"
+          purpose="alternative"
+          label="Cancel request"
+          run={() => undefined}
         />
       </Match>
       <Match when={relation() === 'add'}>
-        <Button
-          title="Add friend"
-          intent="neutral"
-          variant="outline"
-          size="sm"
-          icon={UserPlusIcon}
-          onClick={() => undefined}
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="invite"
+          label="Add friend"
+          run={() => undefined}
         />
       </Match>
     </Switch>
@@ -109,41 +97,25 @@ export function StoryUserRow(props: {
   const handle = () =>
     usernameText(moderation(), props.user.username, props.user.userId);
   const name = (): string => `@${handle()}`;
-  const ranges = () => rangesOfMatch(name(), props.query);
   return (
-    <StackHorizontal align="center" gap="sm" paddingY="sm">
+    <Section purpose="member">
       <DeviceAvatar
         avatarConfig={parseAvatarConfig(props.user.avatarConfig)}
         seedFallback={props.user.userId}
         name={handle()}
-        size="md"
+        purpose="directory"
       />
-      <StackVertical grow shrink gap="xs">
-        <Show
-          when={ranges().length > 0}
-          fallback={
-            <P variant="body" lines={1}>
-              {name()}
-            </P>
-          }
-        >
-          <HighlightedText
-            text={name()}
-            ranges={ranges()}
-            variant="body"
-            boldVariant="bodyBold"
-            numberOfLines={1}
-          />
-        </Show>
+      <Section purpose="details">
+        <MatchedParticipant label={name()} query={props.query} />
         <Show when={STORY_RELATIONS[handle()] === 'requested'}>
-          <Badge label="Request sent" intent="info" />
+          <Status label="Request sent" meaning="info" />
         </Show>
         <Show when={STORY_RELATIONS[handle()] === 'incoming'}>
-          <Badge label="Asked you" intent="info" />
+          <Status label="Asked you" meaning="info" />
         </Show>
-      </StackVertical>
+      </Section>
       <StoryRelationPill username={handle()} />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -159,18 +131,19 @@ function StoryRequesterRow(props: {
   const handle = () =>
     usernameText(moderation(), props.person.username, props.person.userId);
   return (
-    <MenuRow
-      leading={
+    <Entry
+      behavior="open"
+      identity={
         <DeviceAvatar
           avatarConfig={parseAvatarConfig(props.person.avatarConfig)}
           seedFallback={props.person.userId}
           name={handle()}
-          size="sm"
+          purpose="candidate"
         />
       }
       title={`@${handle()}`}
-      caption="Wants to be friends"
-      onClick={() => undefined}
+      description="Wants to be friends"
+      run={() => undefined}
     />
   );
 }
@@ -186,77 +159,77 @@ export function StorySuggestions(): JSX.Element {
   const handle = (person: UserSearchResult): string =>
     usernameLabel(moderation(), person.username, person.userId);
   return (
-    <StackVertical gap="sm">
-      <H2 size="subtitle">People you may know</H2>
-      <MenuList>
+    <Section purpose="description">
+      <Heading purpose="section">People you may know</Heading>
+      <Collection scope="sequence">
         <For each={STORY_SUGGESTIONS}>
           {(each) => (
-            <MenuRow
-              leading={
+            <Entry
+              behavior="open"
+              identity={
                 <DeviceAvatar
                   avatarConfig={parseAvatarConfig(each.person.avatarConfig)}
                   seedFallback={each.person.userId}
                   name={handle(each.person)}
-                  size="md"
+                  purpose="directory"
                 />
               }
               title={handle(each.person)}
-              caption={each.why}
-              hideChevron
-              onClick={() => undefined}
-              accessory={
-                <Button
-                  title="Add friend"
-                  intent="neutral"
-                  variant="outline"
-                  size="sm"
-                  icon={UserPlusIcon}
-                  onClick={() => undefined}
+              description={each.why}
+              run={() => undefined}
+              secondaryAction={
+                <Action
+                  scope="item"
+                  purpose="alternative"
+                  task="invite"
+                  label="Add friend"
+                  run={() => undefined}
                 />
               }
             />
           )}
         </For>
-      </MenuList>
-    </StackVertical>
+      </Collection>
+    </Section>
   );
 }
 
 export function StoryRequestsAside(): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title="Friend requests"
-      footer="You sent 1 request that is still waiting."
+      note="You sent 1 request that is still waiting."
     >
       <For each={STORY_REQUESTERS}>
         {(person) => <StoryRequesterRow person={person} />}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }
 
 export function StoryRequestsEntry(): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   return (
-    <MenuList>
-      <MenuRow
+    <Collection scope="sequence">
+      <Entry
+        behavior="disclose"
         title="Friend requests"
         value={
-          <Badge
+          <Status
             label={String(STORY_REQUESTERS.length)}
-            intent="brand"
-            tone="solid"
-            size="sm"
+            meaning="unread"
+            subject="count"
           />
         }
         expanded={expanded()}
-        onClick={() => setExpanded((now) => !now)}
+        run={() => setExpanded((now) => !now)}
       />
       <Show when={expanded()}>
         <For each={STORY_REQUESTERS}>
           {(person) => <StoryRequesterRow person={person} />}
         </For>
       </Show>
-    </MenuList>
+    </Collection>
   );
 }

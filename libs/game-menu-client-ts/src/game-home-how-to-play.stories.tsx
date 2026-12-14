@@ -8,6 +8,7 @@ import type {
 } from '@libs/how-to-play-client-ts/lesson';
 import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
 import { type LessonAttempt, startLesson } from '@libs/spaces-shared-ts/games';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -25,6 +26,7 @@ const meta = {
   component: GameHomeScreenView,
   tags: ['autodocs'],
   parameters: { appRouter: true, catalogLesson: true },
+  args: { gameId: games.quoridor },
   argTypes: { gameId: { type: 'string', control: 'select' } },
   render: (args, context) => {
     const [place, setPlace] = createSignal<GameMenuPlace>(
@@ -39,7 +41,6 @@ const meta = {
           <GameHomeScreenView
             gameId={game.id}
             title={game.title}
-            tile={game.motif}
             subtitle={game.caption}
             lesson={game.lesson}
             cues={game.puzzleContent?.cues ?? game.presentation?.cues}
@@ -152,7 +153,6 @@ function GameHowToPlay(props: {
     <GameHomeScreenView
       gameId={props.game.id}
       title={props.game.title}
-      tile={props.game.motif}
       subtitle={props.game.caption}
       lesson={props.game.lesson}
       cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}

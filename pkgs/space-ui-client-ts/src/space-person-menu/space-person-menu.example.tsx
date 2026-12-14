@@ -13,13 +13,11 @@ import {
 const PERSON = { kind: 'person' } as const;
 
 const PEOPLE: readonly SpacePerson[] = [
-  { ...PERSON, id: 'you', name: 'ana', initials: 'A', you: true, host: true },
+  { ...PERSON, id: 'you', name: 'ana', you: true, host: true },
   {
     ...PERSON,
     id: 'bob',
     name: 'bob',
-    initials: 'B',
-    tintKey: 'bob',
     status: 'notReady',
   },
   { id: 'bot-1', kind: 'bot', name: 'Bot 1', status: 'ready' },

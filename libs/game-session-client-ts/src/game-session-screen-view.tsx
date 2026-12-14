@@ -1,7 +1,9 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
+import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
+import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import type { CoachReview } from './coach-review-view';
 import type { FrameReviewHandlers } from './game-frame-moves-view';
@@ -83,17 +85,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly canFlip?: boolean | undefined;
   /** The game's own private setup board, while the viewer arranges theirs. */
   readonly setupBoard?: JSX.Element;
-  /** Public render state on the board stage, for automated observers. */
-  readonly boardState?: Readonly<Record<string, string>> | undefined;
-  /** The game's square fit (`GameFrame.boardFit`); absent for width alone. */
-  readonly boardFit?: 'square' | undefined;
-  /** Where the board sits on one column (`GameFrame.boardAlign`); absent: centred. */
-  readonly boardAlign?: 'start' | undefined;
-  /**
-   * The board is its own workspace (`GameFrame.boardWorkspace`): the
-   * fixed view holds its box like any board's but never narrows it.
-   */
-  readonly boardWorkspace?: boolean | undefined;
+  readonly playfield?: PlayfieldKind | undefined;
+  readonly boardState?: SessionPosition | undefined;
   readonly people?: FramePeople | undefined;
   /** Every choice about the game, as the room accepts it. */
   readonly onChoose: (input: GameSessionInput) => Promise<void>;

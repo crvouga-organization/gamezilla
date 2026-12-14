@@ -28,8 +28,6 @@ import {
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
-import { spaceDataSet } from '../space-data-set';
-import { useSpacePersonWords } from '../space-people-row/space-person-words';
 import {
   type SpacePersonActionEntry,
   type SpacePersonActionId,
@@ -44,6 +42,7 @@ import type {
   SpacePhase,
   SpaceViewerCan,
 } from '../space-types';
+import { spaceDataSet, useSpacePersonWords } from '../space-types';
 
 const SPACE_PERSON_MENU_WIDTH = 280;
 

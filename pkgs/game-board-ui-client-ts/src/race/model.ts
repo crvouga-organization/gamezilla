@@ -1,0 +1,127 @@
+import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import type {
+  TrailCrash,
+  TrailHeading,
+  TrailRider,
+  TrailRiderIndex,
+  TrailSlot,
+} from '../trail-arena/types';
+
+export type Rider = 'white' | 'black' | 'red' | 'blue';
+export type Names = Readonly<
+  Record<Rider, { readonly name: string; readonly mark: string }>
+>;
+type Point = { readonly x: number; readonly y: number; readonly seat: Rider };
+export type Race = {
+  readonly seats: readonly Rider[];
+  readonly width: number;
+  readonly height: number;
+  readonly round: number;
+  readonly phase: 'countdown' | 'running' | 'round-over' | 'completed';
+  readonly targetScore: number;
+  readonly overtime?: boolean | undefined;
+  readonly scores: readonly number[];
+  readonly trails: string;
+  readonly crashes: readonly Point[];
+  readonly riders: readonly (Point & {
+    readonly heading: TrailHeading;
+    readonly turns: readonly TrailHeading[];
+    readonly alive: boolean;
+  })[];
+};
+
+export type RacePreferences = {
+  readonly camera: 'arena' | 'follow';
+  readonly riderSize: 'automatic' | 'regular' | 'large';
+  readonly turnPreview: boolean;
+};
+export type RaceSummary = {
+  readonly title: string;
+  readonly detail?: string | undefined;
+};
+export type TrailRaceProps = {
+  readonly state: Race;
+  readonly names: Names;
+  readonly barriers:
+    | readonly {
+        readonly x: number;
+        readonly y: number;
+        readonly width: number;
+        readonly height: number;
+      }[]
+    | undefined;
+  readonly gates:
+    | { readonly column: number; readonly row: number; readonly length: number }
+    | undefined;
+  readonly controls: readonly Rider[];
+  readonly canSteer: (side: Rider) => boolean;
+  readonly onSteer: (slot: TrailSlot, heading: TrailHeading) => void;
+  readonly preferences: RacePreferences;
+  readonly activity:
+    | 'watching'
+    | 'elsewhere'
+    | 'away'
+    | 'finished'
+    | 'round-over'
+    | 'crashed'
+    | 'countdown'
+    | 'riding';
+  readonly report: RaceSummary | undefined;
+  readonly guidance: string;
+  readonly description: string;
+  readonly testId: string;
+};
+
+export function racePlan(
+  mode: LayoutMode,
+  preference: RacePreferences['riderSize']
+) {
+  const desktop = mode === 'wide';
+  return {
+    showKeys: desktop,
+    heads:
+      preference === 'automatic'
+        ? desktop
+          ? ('regular' as const)
+          : ('large' as const)
+        : preference,
+  };
+}
+function riderIndex(index: number): TrailRiderIndex {
+  if (index === 0 || index === 1 || index === 2 || index === 3) return index;
+  throw new RangeError(
+    `A Light Cycles arena shows up to four riders, got index ${index}`
+  );
+}
+
+export function trailRiders(
+  state: Race,
+  controlled: readonly Rider[],
+  names: Names,
+  turnPreview: boolean
+): readonly TrailRider[] {
+  return state.riders.map((rider, index) => ({
+    index: riderIndex(index),
+    x: rider.x,
+    y: rider.y,
+    heading: rider.heading,
+    next: turnPreview ? (rider.turns[0] ?? rider.heading) : rider.heading,
+    alive: rider.alive,
+    mark: names[rider.seat].mark,
+    controlSlot:
+      rider.seat === controlled[0]
+        ? 0
+        : rider.seat === controlled[1]
+          ? 1
+          : null,
+    label: names[rider.seat].name,
+  }));
+}
+
+export function trailCrashes(state: Race): readonly TrailCrash[] {
+  return state.crashes.map((crash) => ({
+    index: riderIndex(state.seats.indexOf(crash.seat)),
+    x: crash.x,
+    y: crash.y,
+  }));
+}

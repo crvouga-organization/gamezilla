@@ -1,10 +1,9 @@
 import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
-import { TileBoard } from '@pkgs/game-board-ui-client-ts/tile-board';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { RedoIcon, UndoIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { P } from '@pkgs/ui-root-client-ts/text';
-import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
+import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -20,74 +19,67 @@ export function StoryCountingPlayer(props: {
   disabled?: boolean;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
-      <P role="status">{props.state}</P>
-      <Button title="Take one step" disabled={props.disabled} />
-      <Button title="Take two steps" disabled={props.disabled} />
-    </StackVertical>
+    <Section purpose="form">
+      <Narrative purpose="body" update="event">
+        {props.state}
+      </Narrative>
+      <Action
+        run={() => undefined}
+        label="Take one step"
+        disabled={props.disabled}
+      />
+      <Action
+        run={() => undefined}
+        label="Take two steps"
+        disabled={props.disabled}
+      />
+    </Section>
   );
 }
-
-const TRACK_COLUMNS = 4;
 
 export function StoryCountingPreview(props: {
   definition: string;
 }): JSX.Element {
   const target = () =>
     Math.max(1, Number(/^target:(\d+)$/.exec(props.definition)?.[1] ?? 1));
-  const rows = () => Math.ceil((target() + 1) / TRACK_COLUMNS);
-  return (
-    <TileBoard
-      label={`Count from 0 to ${target()}`}
-      testId="story-counting-preview"
-      columns={TRACK_COLUMNS}
-      rows={rows()}
-      tiles={Array.from({ length: rows() * TRACK_COLUMNS }, (_, index) => ({
-        terrain: index <= target() ? ('open' as const) : ('none' as const),
-        marked: index === target(),
-        label: String(index),
-      }))}
-      pieces={[{ id: 'counter', column: 0, row: 0, glyph: '0', tone: 'actor' }]}
-      disabled
-    />
-  );
+  return <CountingTrack target={target()} testId="story-counting-preview" />;
 }
-
 export function StoryCountingEditor(props: {
   target: string;
   disabled?: boolean;
 }): JSX.Element {
   return (
-    <TextInput
+    <Field
+      meaning="number"
       label="Target"
       value={props.target}
-      maxlength={1}
+      limit={1}
       disabled={props.disabled}
-      onChangeText={() => undefined}
+      onEdit={() => undefined}
     />
   );
 }
 
 export function StoryDraftHistory(props: { disabled?: boolean }): JSX.Element {
   return (
-    <StackHorizontal gap="sm" wrap>
-      <Button
-        title="Undo"
-        icon={UndoIcon}
-        intent="neutral"
-        variant="ghost"
-        size="sm"
+    <Section purpose="commands">
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="undo"
+        run={() => undefined}
+        label="Undo"
         disabled={props.disabled}
       />
-      <Button
-        title="Redo"
-        icon={RedoIcon}
-        intent="neutral"
-        variant="ghost"
-        size="sm"
+      <Action
+        scope="item"
+        purpose="alternative"
+        task="redo"
+        run={() => undefined}
+        label="Redo"
         disabled
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -98,28 +90,27 @@ export function StoryPlaytest(props: {
   started?: boolean;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm">
-      <Button
-        title={
+    <Section purpose="description">
+      <Action
+        run={() => undefined}
+        label={
           props.again === true && props.next !== true
             ? 'Playtest again'
             : 'Start playtest'
         }
-        intent={props.next === true ? 'primary' : 'neutral'}
-        variant={props.next === true ? 'solid' : 'outline'}
-        size={props.next === true ? 'lg' : 'sm'}
-        fullWidth={props.next === true}
+        purpose={props.next ? 'primary' : 'alternative'}
+        scope={props.next ? 'step' : 'item'}
         disabled={props.disabled}
         dataSet={{ testid: 'content-start-playtest' }}
       />
       <Show when={props.started}>
-        <Button
-          title="Open playtest"
-          intent="neutral"
-          variant="outline"
+        <Action
+          purpose="alternative"
+          run={() => undefined}
+          label="Open playtest"
           dataSet={{ testid: 'content-open-playtest' }}
         />
       </Show>
-    </StackVertical>
+    </Section>
   );
 }

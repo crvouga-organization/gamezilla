@@ -4,13 +4,13 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import {
-  ThemeProvider,
-  UiCueProvider,
-} from '@pkgs/ui-root-client-ts/theme-context';
-import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-slow-loading';
+  FeedbackRecorder,
+  reachPendingState,
+  TaskContext,
+  TaskSession,
+  type UiCue,
+} from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -33,9 +33,9 @@ function renderModals(input: {
   const heard = input.cues ?? [];
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <UiCueProvider value={(cue) => heard.push(cue)}>
-          <SurfaceStackProvider>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <FeedbackRecorder record={(cue) => heard.push(cue)}>
+          <TaskSession>
             <FriendUserDangerModals
               username={USERNAME}
               removeOpen={input.removeOpen}
@@ -45,9 +45,9 @@ function renderModals(input: {
               onRemove={input.onRemove}
               onBlock={input.onBlock}
             />
-          </SurfaceStackProvider>
-        </UiCueProvider>
-      </ThemeProvider>
+          </TaskSession>
+        </FeedbackRecorder>
+      </TaskContext>
     </ClockProvider>
   ));
   return harness;
@@ -143,7 +143,7 @@ for (const kind of ['remove', 'block'] as const) {
         ? Handles.friendRemoveConfirm(USERNAME)
         : Handles.friendBlockConfirm(USERNAME);
     fireEvent.click(screen.getByTestId(id));
-    harness.clock.advance(LOADING_FACE_DELAY_MS);
+    reachPendingState(harness.clock);
     await textShown(kind === 'remove' ? 'Removing friend…' : 'Blocking user…');
     expect(screen.queryByTestId(id)).toBeNull();
     expect(calls).toBe(1);

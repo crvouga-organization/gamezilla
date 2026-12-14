@@ -1,8 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type {
-  CodeToken,
-  CodeTokenKind,
-} from '@pkgs/ui-root-shared-ts/code-editor-types';
+import type { QueryToken } from '@pkgs/ui-devtools-client-ts/notebook';
 import type { SqlDialect } from './sql-dialect';
 import { sqlKeywordSet } from './sql-dialect';
 
@@ -11,14 +8,14 @@ export type SqlStatementKind = 'rows' | 'changes';
 const ROWS_HEAD =
   /^(select|with|values|pragma|explain|show|table|returning)\b/i;
 
-type Scanned = { readonly token: CodeToken; readonly end: number };
+type Scanned = { readonly token: QueryToken; readonly end: number };
 
 export function tokenizeSql(
   src: string,
   dialect: SqlDialect
-): readonly CodeToken[] {
+): readonly QueryToken[] {
   const keywords = sqlKeywordSet(dialect);
-  const out: CodeToken[] = [];
+  const out: QueryToken[] = [];
   let i = 0;
   for (let step = 0; step < src.length && i < src.length; step++) {
     const next = nextToken(src, i, keywords);
@@ -32,7 +29,11 @@ export function tokenizeSql(
   return out;
 }
 
-function scanned(kind: CodeTokenKind, start: number, end: number): Scanned {
+function scanned(
+  kind: QueryToken['kind'],
+  start: number,
+  end: number
+): Scanned {
   return { token: { kind, start, end }, end };
 }
 
@@ -66,7 +67,7 @@ function tryCommentToken(src: string, i: number): Scanned | null {
 function tryQuotedToken(src: string, i: number): Scanned | null {
   const ch = present(src[i], 'src[i]');
   if (ch !== "'" && ch !== '"' && ch !== '`') return null;
-  const kind: CodeTokenKind = ch === "'" ? 'string' : 'identifier';
+  const kind: QueryToken['kind'] = ch === "'" ? 'string' : 'identifier';
   return scanned(kind, i, consumeQuoted(src, i, ch));
 }
 
@@ -93,7 +94,9 @@ function tryWordToken(
   if (!isIdentStart(ch)) return null;
   const end = consumeIdent(src, i);
   const word = src.slice(i, end).toLowerCase();
-  const kind: CodeTokenKind = keywords.has(word) ? 'keyword' : 'identifier';
+  const kind: QueryToken['kind'] = keywords.has(word)
+    ? 'keyword'
+    : 'identifier';
   return scanned(kind, i, end);
 }
 

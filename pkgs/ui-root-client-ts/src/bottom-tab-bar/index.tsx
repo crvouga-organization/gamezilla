@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { For, Show } from 'solid-js';
+import { dynamicComponent, For, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
 import { Bar } from '../app-bar/index';
 import { Badge } from '../badge/index';
@@ -51,7 +51,7 @@ function isModifiedClick(event: MouseEvent): boolean {
 }
 
 function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
-  const Icon = dynamic(() => props.item.icon);
+  const Icon = dynamicComponent(() => props.item.icon);
   return (
     <>
       <span
@@ -184,26 +184,28 @@ function BottomTabBarButton(props: { item: BottomTabBarItem }): JSX.Element {
  */
 export function BottomTabBar(props: BottomTabBarProps): JSX.Element {
   return (
-    <div
-      class={[styles['tabBarDock'], 'safeBottom']}
-      {...dataAttrs({ component: 'BottomTabBar', ...props.dataSet })}
-    >
-      {props.dock}
-      <Bar as="nav" label={props['aria-label']}>
-        <div class={styles['tabBarItems']}>
-          <For each={props.items}>
-            {(item) => (
-              <Show
-                when={item.href}
-                fallback={<BottomTabBarButton item={item} />}
-                keyed
-              >
-                {(href) => <BottomTabBarLink item={item} href={href} />}
-              </Show>
-            )}
-          </For>
-        </div>
-      </Bar>
-    </div>
+    <>
+      <div class={styles['tabBarLive']}>{props.dock}</div>
+      <div
+        class={[styles['tabBarDock'], 'safeBottom']}
+        {...dataAttrs({ component: 'BottomTabBar', ...props.dataSet })}
+      >
+        <Bar as="nav" label={props['aria-label']}>
+          <div class={styles['tabBarItems']}>
+            <For each={props.items}>
+              {(item) => (
+                <Show
+                  when={item.href}
+                  fallback={<BottomTabBarButton item={item} />}
+                  keyed
+                >
+                  {(href) => <BottomTabBarLink item={item} href={href} />}
+                </Show>
+              )}
+            </For>
+          </div>
+        </Bar>
+      </div>
+    </>
   );
 }

@@ -1,15 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { ConnectionCause } from '@libs/app-root-client-ts/connection-cause';
-import { ConnectionStatusIndicator } from '@libs/app-root-client-ts/connection-notice';
-import {
-  CONNECTION_SETTLE_MS,
-  createSettledConnectionCause,
-} from '@libs/app-root-client-ts/connection-settle';
+import { useConnectionNoticeLabel } from '@libs/app-root-client-ts/connection-copy';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  CONNECTION_SETTLE_MS,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
+import { ConnectionHealth } from '@pkgs/ui-shell-client-ts/opening';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -19,8 +19,14 @@ afterEach(cleanup);
 function SettledIndicator(props: {
   readonly cause: () => ConnectionCause;
 }): JSX.Element {
-  const settled = createSettledConnectionCause(props.cause);
-  return <ConnectionStatusIndicator cause={settled()} />;
+  const describe = useConnectionNoticeLabel();
+  return (
+    <ConnectionHealth
+      cause={props.cause()}
+      describe={describe}
+      testId={Handles.statusConnectionMissing}
+    />
+  );
 }
 
 function mountSettled(initial: ConnectionCause) {
@@ -28,9 +34,9 @@ function mountSettled(initial: ConnectionCause) {
   const [cause, writeCause] = createSignal<ConnectionCause>(initial);
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <SettledIndicator cause={cause} />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const setCause = (next: ConnectionCause): void => {

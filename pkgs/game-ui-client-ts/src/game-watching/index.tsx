@@ -90,3 +90,33 @@ export function GameWatchingFooter(
     </div>
   );
 }
+
+import { plural } from '@lingui/core/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+
+function frameWatchersLabel(count: number): string {
+  return plural(count, {
+    one: '# person watching',
+    other: '# people watching',
+  });
+}
+export function Viewers(props: { count: number }) {
+  return (
+    <Show when={props.count > 0}>
+      <GameWatcherCount
+        value={props.count}
+        label={frameWatchersLabel(props.count)}
+        dataSet={{ testid: 'game-session-watchers' }}
+      />
+    </Show>
+  );
+}
+export function WatchingMatch() {
+  return (
+    <GameWatchingFooter
+      title={<Trans>You're watching</Trans>}
+      detail={<Trans>Moves appear as they are played.</Trans>}
+      dataSet={{ testid: 'game-session-watching' }}
+    />
+  );
+}

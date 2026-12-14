@@ -1,15 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { CoachLine } from '@pkgs/game-coach-client-ts/coach-line';
+import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
 import {
-  type GameResultPlayer,
-  GameResultPlayers,
-} from '@pkgs/game-ui-client-ts/game-result/game-result-players';
-import {
-  GameResultCard,
-  type GameResultCardProps,
-} from '@pkgs/game-ui-client-ts/game-stage-overlay';
+  type Competitor,
+  Outcome,
+  type SessionVerdict,
+} from '@pkgs/game-ui-client-ts/game-result/completion';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { reviewRead } from './coach-review-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameResultView } from './game-frame-result-view';
@@ -22,22 +19,12 @@ import type { FramePlaceProps } from './game-session-screen-view';
 
 type Props = FramePlaceProps;
 
-function frameResultTone(
-  result: FrameResult | null
-): GameResultCardProps['tone'] {
-  const standings = result?.standings ?? [];
-  const own = standings.find((standing) => standing.you);
-  if (own === undefined) return 'neutral';
-  const first = standings.filter((standing) => standing.place === 1);
-  if (standings.length > 1 && first.length === standings.length) return 'drawn';
-  return own.place === 1 ? 'won' : 'lost';
-}
-
-function resultTip(tone: GameResultCardProps['tone']) {
-  if (tone === 'won') return t`Which choice made the difference for you?`;
-  if (tone === 'lost')
+function resultTip(verdict: SessionVerdict) {
+  if (verdict === 'won') return t`Which choice made the difference for you?`;
+  if (verdict === 'lost')
     return t`Pick one moment you’d play differently next time.`;
-  if (tone === 'drawn') return t`Where was the best chance to break the tie?`;
+  if (verdict === 'drawn')
+    return t`Where was the best chance to break the tie?`;
   return t`What stood out to you in that game?`;
 }
 
@@ -48,14 +35,13 @@ function drawn(result: Props['result']): boolean {
   );
 }
 
-function eyebrow(props: Props): string | undefined {
-  if (props.phase === 'cancelled') return t`Cancelled`;
-  if (props.result === null) return undefined;
-  const tone = frameResultTone(props.result);
-  if (tone === 'won') return t`Victory`;
-  if (tone === 'lost') return t`Defeat`;
-  if (drawn(props.result)) return t`Draw`;
-  return t`Final result`;
+function sessionVerdict(session: Props): SessionVerdict {
+  if (session.phase === 'cancelled') return 'cancelled';
+  if (session.result === null) return 'pending';
+  const own = session.result.standings.find((row) => row.you);
+  if (drawn(session.result)) return own ? 'drawn' : 'observedDraw';
+  if (!own) return 'observed';
+  return own.place === 1 ? 'won' : 'lost';
 }
 
 function outcomeReason(props: Props): string {
@@ -85,13 +71,13 @@ function duelScore(standing: FrameStanding, tied: boolean): string {
 function duelists(
   result: FrameResult,
   people: FramePeople | undefined
-): readonly [GameResultPlayer, GameResultPlayer] | null {
+): readonly [Competitor, Competitor] | null {
   const [one, two] = [...result.standings].sort(
     (a, b) => Number(b.you) - Number(a.you)
   );
   if (!one || !two || result.standings.length !== 2) return null;
   const tied = one.place === two.place;
-  const player = (standing: FrameStanding): GameResultPlayer => ({
+  const player = (standing: FrameStanding): Competitor => ({
     id: standing.id,
     name: (
       <FrameHolderName
@@ -104,7 +90,7 @@ function duelists(
       <FrameHolderAvatar
         holder={standing.holder}
         plainName={standing.name}
-        size="lg"
+        purpose="result"
         people={people}
       />
     ),
@@ -114,65 +100,55 @@ function duelists(
   return [player(one), player(two)];
 }
 
-/**
- * How the game ended, beside the final board (under it on a phone, heading
- * the rail beside a wide one), never over it: the whole final position
- * stays in view. A phone folds the standings behind their own control.
- */
-export function FrameOutcomeCard(props: Props): JSX.Element {
-  const tone = () => frameResultTone(props.result);
+export function FrameOutcomeCard(props: {
+  readonly session: Props;
+}): JSX.Element {
+  const verdict = createMemo(() => sessionVerdict(props.session));
   const title = (): string =>
-    props.result?.headline ??
-    (props.phase === 'cancelled'
+    props.session.result?.headline ??
+    (props.session.phase === 'cancelled'
       ? t`The game was cancelled`
-      : (props.status?.description ?? t`Game finished`));
+      : (props.session.status?.description ?? t`Game finished`));
   return (
-    <GameResultCard
-      tone={tone()}
-      eyebrow={eyebrow(props)}
+    <Outcome
+      activity="session"
+      verdict={verdict()}
       title={title()}
-      caption={outcomeCaption(props)}
-      titleDataSet={{ testid: 'game-session-result-headline' }}
-      dataSet={{ testid: 'game-session-outcome' }}
-    >
-      <Show
-        when={props.coachReview}
-        fallback={
-          <Show when={props.result}>
-            <CoachLine
-              message={resultTip(tone())}
-              hushed
-              fixedHeight={false}
-              numberOfLines={1}
-            />
-          </Show>
-        }
-      >
-        {(review) => (
-          <CoachLine
-            message={review().summary.message}
-            mood={review().summary.mood}
-            contextKey={`${review().id}:result`}
-            about="game"
-            hushed={!reviewRead(review())}
-          />
-        )}
-      </Show>
-      <Show when={props.result}>
-        {(result) => (
-          <>
-            <Show when={duelists(result(), props.people)}>
-              {(players) => (
-                <GameResultPlayers
-                  players={players()}
-                  aria-label={t`Final score`}
-                />
-              )}
+      explanation={outcomeCaption(props.session)}
+      titleId="game-session-result-headline"
+      testId="game-session-outcome"
+      players={
+        props.session.result === null
+          ? undefined
+          : duelists(props.session.result, props.session.people)
+      }
+      review={
+        <Show
+          when={props.session.coachReview}
+          fallback={
+            <Show when={props.session.result}>
+              <Guidance message={resultTip(verdict())} purpose="outcome" />
             </Show>
-            <FrameResultView result={result()} people={props.people} />
-          </>
-        )}
-      </Show>
-    </GameResultCard>
+          }
+        >
+          {(review) => (
+            <Guidance
+              message={review().summary.message}
+              mood={review().summary.mood}
+              contextKey={`${review().id}:result`}
+              purpose="summary"
+              settled={reviewRead(review())}
+            />
+          )}
+        </Show>
+      }
+      standings={
+        <Show when={props.session.result}>
+          {(result) => (
+            <FrameResultView result={result()} people={props.session.people} />
+          )}
+        </Show>
+      }
+    />
   );
 }

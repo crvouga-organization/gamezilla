@@ -6,12 +6,11 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import { resolveCatalogNeighbor } from '@pkgs/ui-root-shared-ts/catalog-item';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo } from 'solid-js';
+import { createMemo, dynamicComponent } from 'solid-js';
 
 const NAV_VISUAL_SIZE = 36;
 const NAV_HIT_SIZE = 44;
@@ -20,8 +19,6 @@ export type CatalogDetailNavProps = {
   items: readonly CatalogItem[];
   currentId: string;
   onNavigate: (id: string) => void;
-  /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
-  dataSet?: ComponentDataSet | undefined;
 };
 
 function NavButton(props: {
@@ -30,7 +27,7 @@ function NavButton(props: {
   target: CatalogItem | null;
   onNavigate: (id: string) => void;
 }): JSX.Element {
-  const NavIcon = dynamic(() => props.icon);
+  const NavIcon = dynamicComponent(() => props.icon);
   return (
     <SdkButton
       class={[
@@ -61,6 +58,7 @@ function NavButton(props: {
   );
 }
 
+/** Navigate between neighboring catalog entries in the current ordering. */
 export function CatalogDetailNav(props: CatalogDetailNavProps): JSX.Element {
   const { t } = useLingui();
   const neighbor = createMemo(() =>
@@ -78,7 +76,7 @@ export function CatalogDetailNav(props: CatalogDetailNavProps): JSX.Element {
   return (
     <nav
       class="box flex-row items-center justify-between gap-2 py-1"
-      {...dataAttrs({ component: 'CatalogDetailNav', ...props.dataSet })}
+      {...dataAttrs({ component: 'CatalogDetailNav' })}
     >
       <NavButton
         label={t`Previous`}

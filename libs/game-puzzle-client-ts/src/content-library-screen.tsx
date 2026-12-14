@@ -28,8 +28,8 @@ import {
   type ContentPages,
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, createMemo, dynamicComponent } from 'solid-js';
 import { shippedPacks } from './content-packs';
 import {
   type ContentLibraryAttempt,
@@ -260,7 +260,7 @@ export function ContentLibraryScreen(): JSX.Element {
     text: useContentText(),
   });
   const preview = game.client.Preview;
-  const Preview = dynamic(() => preview);
+  const Preview = dynamicComponent(() => preview);
   const openEdition = (revisionId: string): void =>
     game.open({ kind: 'edition', revisionId, packRevisionId: null });
   const player = useContentPlay();

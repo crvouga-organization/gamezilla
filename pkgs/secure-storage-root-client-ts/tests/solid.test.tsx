@@ -5,6 +5,7 @@ import {
 } from '@pkgs/secure-storage-root-client-ts/solid';
 import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
@@ -29,12 +30,12 @@ function createMemoryStorage(
 function Item(props: { readonly storageKey: string }): JSX.Element {
   const item = createSecureStorageItem(untrack(() => props.storageKey));
   return (
-    <output>
+    <Observation subject="result">
       {item.isHydrated() ? 'hydrated' : 'loading'}:{item.value() ?? 'null'}
-      <button type="button" onClick={() => void item.setValue('written')}>
+      <SampleAction run={() => void item.setValue('written')}>
         write
-      </button>
-    </output>
+      </SampleAction>
+    </Observation>
   );
 }
 

@@ -1,9 +1,11 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
 import type { CatalogItem } from '@pkgs/ui-root-shared-ts/catalog-item';
 import { groupCatalogItems } from '@pkgs/ui-root-shared-ts/catalog-item';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -50,12 +52,16 @@ function CatalogGroupBlock(props: {
   onSelect: (id: string) => void;
 }): JSX.Element {
   return (
-    <MenuSection title={props.category ?? undefined}>
+    <Collection scope="topic" title={props.category ?? undefined}>
       <For each={props.items}>
         {(item) => (
-          <MenuRow title={item.label} onClick={() => props.onSelect(item.id)} />
+          <Entry
+            behavior="open"
+            title={item.label}
+            run={() => props.onSelect(item.id)}
+          />
         )}
       </For>
-    </MenuSection>
+    </Collection>
   );
 }

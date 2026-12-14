@@ -8,7 +8,6 @@ const BOARD: SpaceActionGame = {
   id: 'board',
   title: 'Board Tactics',
   players: 2,
-  motif: 'checkered',
   actions: [
     { kind: 'puzzles', screen: 'puzzle', featured: true },
     { kind: 'matchmaking', screen: 'matchmaking', featured: true },
@@ -22,7 +21,6 @@ const RACE: SpaceActionGame = {
   id: 'race',
   title: 'Neon Trails',
   players: 2,
-  motif: 'trails',
   actions: [
     { kind: 'matchmaking', screen: 'matchmaking', featured: true },
     { kind: 'vs-bot', screen: 'vs-bot' },
@@ -34,7 +32,6 @@ const CARDS: SpaceActionGame = {
   id: 'cards',
   title: 'Cards',
   players: 4,
-  motif: 'cards',
   actions: [{ kind: 'vs-human', screen: 'vs-human' }],
 };
 
@@ -42,7 +39,6 @@ const PATHS: SpaceActionGame = {
   id: 'paths',
   title: 'Path Finder',
   players: 1,
-  motif: 'paths',
   actions: [{ kind: 'puzzle-packs', screen: 'puzzle-library', featured: true }],
 };
 
@@ -50,7 +46,6 @@ const DISCS: SpaceActionGame = {
   id: 'discs',
   title: 'Discs',
   players: 2,
-  motif: 'discs',
   actions: [{ kind: 'matchmaking', screen: 'matchmaking', featured: true }],
 };
 

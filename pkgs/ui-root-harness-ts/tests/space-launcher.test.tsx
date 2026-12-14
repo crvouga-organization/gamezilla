@@ -17,13 +17,11 @@ function hoistedAWatchingGuestSeesOnePlayerIn() {
         {
           key: 'chess',
           name: 'Chess',
-          motif: 'checkered',
           players: { counts: [2], bots: true },
         },
         {
           key: 'hearts',
           name: 'Hearts',
-          motif: 'cards',
           players: { counts: [4], bots: true },
         },
       ]}
@@ -45,13 +43,11 @@ function hoistedAGuestSuggestsAGameThatFits() {
         {
           key: 'a',
           name: 'Alpha',
-          motif: 'cards',
           players: { counts: [4], bots: true },
         },
         {
           key: 'b',
           name: 'Beta',
-          motif: 'trails',
           players: { counts: [2], bots: false },
         },
       ]}
@@ -77,20 +73,17 @@ function hoistedTheHostPicksAnyGameMorePeople() {
         {
           key: 'duel',
           name: 'Duel',
-          motif: 'checkered',
           players: { counts: [2], bots: false },
           testId: 'tile-duel',
         },
         {
           key: 'solo',
           name: 'Alone',
-          motif: 'paths',
           players: { counts: [1], bots: false },
         },
         {
           key: 'four',
           name: 'Four',
-          motif: 'cards',
           players: { counts: [4], bots: false },
         },
       ]}
@@ -122,13 +115,11 @@ function hoistedAHostWhoOnlyChoosesSeesBotsFillSeats() {
         {
           key: 'duel',
           name: 'Duel',
-          motif: 'checkered',
           players: { counts: [2], bots: true },
         },
         {
           key: 'four',
           name: 'Four',
-          motif: 'cards',
           players: { counts: [4], bots: false },
         },
       ]}
@@ -153,7 +144,6 @@ function hoistedWhereGuestsCannotSuggestTheirTilesOnly() {
         {
           key: 'b',
           name: 'Beta',
-          motif: 'trails',
           players: { counts: [2], bots: false },
         },
       ]}
@@ -179,7 +169,6 @@ function hoistedHostSeesQuickActionsAndLaunchesThem() {
         {
           key: 'chess',
           name: 'Chess',
-          motif: 'checkered',
           players: { counts: [2], bots: true },
         },
       ]}
@@ -190,7 +179,6 @@ function hoistedHostSeesQuickActionsAndLaunchesThem() {
           screen: 'puzzle',
           title: 'Play Chess puzzles',
           caption: 'Rated puzzles',
-          motif: 'checkered',
           testId: 'quick-chess-puzzle',
         },
       ]}
@@ -214,7 +202,6 @@ function hoistedGuestDoesNotSeeQuickActions() {
         {
           key: 'chess',
           name: 'Chess',
-          motif: 'checkered',
           players: { counts: [2], bots: true },
         },
       ]}
@@ -224,7 +211,6 @@ function hoistedGuestDoesNotSeeQuickActions() {
           gameKey: 'chess',
           screen: 'puzzle',
           title: 'Play Chess puzzles',
-          motif: 'checkered',
         },
       ]}
     />

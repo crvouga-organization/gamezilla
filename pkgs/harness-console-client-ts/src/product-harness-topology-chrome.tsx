@@ -1,18 +1,16 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { MonitorIcon, ServerIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import {
+  Action,
+  Command,
+  useOutcome,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createSignal, For, Show } from 'solid-js';
 import { InspectorRow } from './inspector-row';
 import { createLiveReading } from './live-reading';
-
-const ICON_SIZE = 'sm';
-const GLYPH_SIZE = 'sm';
 
 type NodeRow = {
   readonly id: string;
@@ -27,23 +25,14 @@ function NodeRowView(props: {
   return (
     <InspectorRow
       label={props.row.id}
-      leading={
-        <Show
-          when={props.row.kind === 'client'}
-          fallback={<ServerIcon size={GLYPH_SIZE} />}
-        >
-          <MonitorIcon size={GLYPH_SIZE} />
-        </Show>
-      }
+      leading={<Signal event={props.row.kind} />}
       trailing={
-        <IconButton
+        <Command
+          intent="remove-instance"
           label={`Remove ${props.row.id}`}
-          size={ICON_SIZE}
           disabled={props.busy}
-          onClick={() => props.onRemove(props.row)}
-        >
-          <XIcon size={GLYPH_SIZE} />
-        </IconButton>
+          run={() => props.onRemove(props.row)}
+        />
       }
     />
   );
@@ -74,7 +63,7 @@ function TopologyAddButtons(props: {
   readonly onAddServer: () => void;
 }) {
   return (
-    <StackHorizontal align="center" gap="sm">
+    <Section purpose="heading">
       <Action
         scope="item"
         label="Add client"
@@ -87,7 +76,7 @@ function TopologyAddButtons(props: {
         disabled={props.busy}
         run={props.onAddServer}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
@@ -107,7 +96,7 @@ function TopologyNodeList(props: {
         />
       }
     >
-      <StackVertical>
+      <Section purpose="unit">
         <For each={props.rows}>
           {(row) => (
             <NodeRowView
@@ -117,7 +106,7 @@ function TopologyNodeList(props: {
             />
           )}
         </For>
-      </StackVertical>
+      </Section>
     </Show>
   );
 }
@@ -127,7 +116,7 @@ export function ProductHarnessTopologySurface(props: {
   readonly open: boolean;
   readonly onClose: () => void;
 }) {
-  const toast = useToast();
+  const report = useOutcome();
   const [busy, setBusy] = createSignal(false);
   const rows = useTopologyRows(() => props.session);
 
@@ -136,7 +125,7 @@ export function ProductHarnessTopologySurface(props: {
     void work()
       .catch((err: unknown) => {
         const reason = err instanceof Error ? err.message : String(err);
-        toast.error(`${failed}: ${reason}`);
+        report({ result: 'failed', message: `${failed}: ${reason}` });
       })
       .finally(() => setBusy(false));
   };
@@ -161,7 +150,7 @@ export function ProductHarnessTopologySurface(props: {
         name="Harness instances"
         taskId="product-harness-topology"
       >
-        <StackVertical gap="lg">
+        <Section purpose="chapter">
           <TopologyAddButtons
             busy={busy()}
             onAddClient={() =>
@@ -172,7 +161,7 @@ export function ProductHarnessTopologySurface(props: {
             }
           />
           <TopologyNodeList rows={rows()} busy={busy()} onRemove={remove} />
-        </StackVertical>
+        </Section>
       </Surface>
     </>
   );

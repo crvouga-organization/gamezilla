@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
-import { preloadSpaceCards } from '@libs/spaces-client-ts/space-card-details';
 import { SpacesLobbyView } from '@libs/spaces-client-ts/spaces-lobby-view';
 import {
   HOSTED_SPACE,
@@ -8,7 +7,9 @@ import {
 import { StoppedSpacesView } from '@libs/spaces-client-ts/stopped-spaces-section';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 beforeAll(() => preloadSpaceCards());
@@ -16,7 +17,7 @@ afterEach(cleanup);
 
 function mount(spaces: typeof STOPPED_SPACES, stopped: typeof STOPPED_SPACES) {
   return renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
       <SpacesLobbyView
         status="ready"
         hostedCount={spaces.length}
@@ -26,7 +27,7 @@ function mount(spaces: typeof STOPPED_SPACES, stopped: typeof STOPPED_SPACES) {
         }
         onOpenSpace={() => undefined}
       />
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 

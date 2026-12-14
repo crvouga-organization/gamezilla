@@ -20,7 +20,6 @@
     "@libs/app-root-client-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/game-catalog-shared-ts": "workspace:*",
-    "@libs/observatory-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/runtime-client-ts": "workspace:*",
     "@libs/runtime-shared-ts": "workspace:*",
@@ -62,6 +61,7 @@
     "@pkgs/pubsub-websocket-server-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
+    "@pkgs/ui-evidence-client-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

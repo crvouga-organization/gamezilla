@@ -1,7 +1,7 @@
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { SyntheticUserEventsScreenView } from './synthetic-user-events-screen-view';
 import { useSyntheticUser, useSyntheticUserEvents } from './use-synthetic-user';

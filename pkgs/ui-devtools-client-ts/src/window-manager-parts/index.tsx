@@ -4,9 +4,8 @@ import type {
   WindowFrame,
   WindowRect,
 } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-
 import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { For, Show, untrack } from 'solid-js';
 import { useWindowManager } from '../window-manager-context';

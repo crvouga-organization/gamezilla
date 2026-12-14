@@ -1,15 +1,15 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { PUZZLE_PIECE_MOVE_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
+import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { BoardWait } from '@pkgs/game-ui-client-ts/board-fit';
+import { AttemptPosition } from '@pkgs/game-coach-client-ts/review';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { dynamic, type JSX } from '@solidjs/web';
-import { type Accessor, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { type Accessor, dynamicComponent, Show } from 'solid-js';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import {
@@ -38,37 +38,33 @@ import { PuzzleResultFeedback, usePuzzleResult } from './use-puzzle-result';
 import { usePuzzleShare } from './use-puzzle-share';
 
 function PuzzlePlayerBoardSlot(props: {
-  size: number;
+  available: boolean;
   p: PuzzlePlayerChromeModel;
   line: ReturnType<typeof usePuzzleLine>;
   timing: PuzzleReadinessTiming | undefined;
 }): JSX.Element {
   const { client } = usePuzzleGame();
-  const Board = dynamic(() => client.Board);
+  const Board = dynamicComponent(() => client.Board);
   const p = props.p;
   const browse = () =>
-    client.directBoard &&
+    client.supportsMoveBrowsing &&
     !p.isSpectator() &&
     (p.status() !== 'solving' || !p.atFrontier())
       ? props.line().nav.onNavigate
       : undefined;
   observePuzzleBoard(props.timing, () => ({
     id:
-      props.size > 0 && p.status() !== 'loading' && p.boardPosition()
+      props.available && p.status() !== 'loading' && p.boardPosition()
         ? p.puzzleId()
         : null,
     interactive: p.attempt.interactive(),
   }));
   return (
-    <Show
-      when={(p.boardPosition()?.length ?? 0) > 0}
-      fallback={<BoardWait size={props.size} />}
-    >
+    <AttemptPosition known={(p.boardPosition()?.length ?? 0) > 0}>
       <Board
         mode="play"
         onBrowse={browse()}
         testId="chess-puzzle-board"
-        size={props.size}
         position={p.boardPosition() ?? ''}
         orientation={p.orientation()}
         interactive={
@@ -79,8 +75,8 @@ function PuzzlePlayerBoardSlot(props: {
         committed={[]}
         commitment={null}
         syncKey={p.layoutKey() + p.recommendBump()}
-        animated
-        moveMs={PUZZLE_PIECE_MOVE_MS}
+        progression="turn"
+        replyWindowMs={PUZZLE_REPLY_WINDOW_MS}
         marks={p.marks()}
         suggestions={p.suggestions()}
         lastAction={
@@ -92,7 +88,7 @@ function PuzzlePlayerBoardSlot(props: {
           p.isSpectator() ? p.onRecommendAction(action) : p.onMove(action)
         }
       />
-    </Show>
+    </AttemptPosition>
   );
 }
 
@@ -101,8 +97,13 @@ function boardSlotFor(
   timing: PuzzleReadinessTiming | undefined,
   line: ReturnType<typeof usePuzzleLine>
 ) {
-  return (size: Accessor<number>): JSX.Element => (
-    <PuzzlePlayerBoardSlot line={line} size={size()} p={p} timing={timing} />
+  return (available: Accessor<boolean>): JSX.Element => (
+    <PuzzlePlayerBoardSlot
+      line={line}
+      available={available()}
+      p={p}
+      timing={timing}
+    />
   );
 }
 
@@ -154,7 +155,6 @@ function PuzzleLegend(props: {
   return (
     <PuzzleRecommendationLegend
       entries={props.p.recommendationEntries}
-      colorFor={props.p.recommendationColorFor}
       myId={props.myId}
       onClearMine={props.p.onClearMyRecommendation}
     />
@@ -187,7 +187,7 @@ function PuzzlePlayerChrome(props: {
   const themes = puzzleGame.client.themes;
   return (
     <PuzzleStageScreenView
-      boardSizing={puzzleGame.client.boardSizing}
+      supportsMoveBrowsing={puzzleGame.client.supportsMoveBrowsing === true}
       statusKind={p.statusKind()}
       solverSide={solverSide()}
       correct={correct()}
@@ -280,7 +280,7 @@ export function PuzzlePlayScreen(): JSX.Element {
   };
   const probe = (
     <>
-      <PuzzleTestLoadingStatus {...state.testLoadingStatus()} />
+      <PuzzleTestLoadingStatus selection={state.testLoadingStatus()} />
       <PuzzleReadinessProbe timing={timing} />
     </>
   );

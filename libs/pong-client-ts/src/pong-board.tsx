@@ -6,7 +6,28 @@ import { PongBoardView, type PongBoardViewProps } from './pong-board-view';
 /** The court, releasing its controls when it closes. */
 export function PongBoard(props: PongBoardViewProps): JSX.Element {
   usePongInputRelease(() => props.simulation);
-  return <PongBoardView {...props} />;
+  return (
+    <PongBoardView
+      onBrowse={props.onBrowse}
+      simulation={props.simulation}
+      position={props.position}
+      lastAction={props.lastAction}
+      orientation={props.orientation}
+      interactive={props.interactive}
+      sound={props.sound}
+      syncKey={props.syncKey}
+      onAction={props.onAction}
+      testId={props.testId}
+      setup={props.setup}
+      hand={props.hand}
+      committed={props.committed}
+      commitment={props.commitment}
+      drawToAnswer={props.drawToAnswer}
+      arrival={props.arrival}
+      suggested={props.suggested}
+      seats={props.seats}
+    />
+  );
 }
 
 function usePongInputRelease(

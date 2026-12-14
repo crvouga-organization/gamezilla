@@ -1,5 +1,4 @@
 import { StoryCountingPlayer } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -102,7 +101,12 @@ function render(
 ) {
   return (
     <ContentEditionScreenView
-      {...args}
+      edition={args.edition}
+      available={args.available}
+      canEdit={args.canEdit}
+      playDenial={args.playDenial}
+      onEditWorkingDraft={args.onEditWorkingDraft}
+      onReturnToLibrary={args.onReturnToLibrary}
       startAttempt={
         <StoryStartAttempt
           continuing={args.edition?.id === PUZZLE.id && args.canEdit}
@@ -262,7 +266,7 @@ export const NumberedPack: Story = {
 export const PlayDenied: Story = {
   args: {
     playDenial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Sign in to play community puzzles',
       body: 'Your attempts are saved to your account.',
       action: { label: 'Sign in', onPress: fn() },

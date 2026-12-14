@@ -1,13 +1,12 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
-  StepTrack,
-  type StepTrackStep,
-} from '@pkgs/ui-root-client-ts/step-track';
+  type MilestoneTask,
+  Workflow,
+} from '@pkgs/ui-records-client-ts/authoring';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
@@ -85,27 +84,33 @@ const ORDER: readonly PublicationStep[] = [
 function stateOf(
   step: PublicationStep,
   next: PublicationStep
-): StepTrackStep['state'] {
+): MilestoneTask['state'] {
   if (step === next) return 'current';
   return ORDER.indexOf(step) < ORDER.indexOf(next) ? 'done' : 'upcoming';
 }
 
-function NextLine(props: PublicationStepsProps): JSX.Element {
+function NextLine(props: {
+  readonly publication: PublicationStepsProps;
+}): JSX.Element {
   const { t } = useLingui();
   const line = (): string => {
-    const count = props.waitingOn.length;
-    if (props.next === 'puzzles')
+    const count = props.publication.waitingOn.length;
+    if (props.publication.next === 'puzzles')
       return count === 1
         ? t`1 puzzle is still a draft. Publish it, then the pack.`
         : t`${count} puzzles are still drafts. Publish them, then the pack.`;
-    if (correctionFirst(props))
+    if (correctionFirst(props.publication))
       return t`Next: fix the draft as the editor says, then playtest.`;
-    if (props.next === 'playtest')
+    if (props.publication.next === 'playtest')
       return t`Next: finish a playtest to show the puzzle can be solved.`;
-    if (props.next === 'publish' && props.refused === true) return '';
-    if (props.next === 'publish')
+    if (
+      props.publication.next === 'publish' &&
+      props.publication.refused === true
+    )
+      return '';
+    if (props.publication.next === 'publish')
       return t`Ready: publish to share it with everyone who plays.`;
-    return props.validation === 'invalid'
+    return props.publication.validation === 'invalid'
       ? t`Next: make the changes it needs, then validate again.`
       : t`Next: validate the draft, then publish it.`;
   };
@@ -121,13 +126,18 @@ function NextLine(props: PublicationStepsProps): JSX.Element {
   );
 }
 
-function OpenWaiting(props: PublicationStepsProps): JSX.Element {
+function OpenWaiting(props: {
+  readonly publication: Pick<
+    PublicationStepsProps,
+    'waitingOn' | 'onOpenWaiting'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Action
       scope="workflow"
-      label={t`Finish ${props.waitingOn[0] ?? ''}`}
-      run={() => props.onOpenWaiting?.()}
+      label={t`Finish ${props.publication.waitingOn[0] ?? ''}`}
+      run={() => props.publication.onOpenWaiting?.()}
       dataSet={{ testid: 'content-open-waiting' }}
     />
   );
@@ -143,7 +153,7 @@ function publishStepNote(
 function publishState(
   props: PublicationStepsProps,
   next: PublicationStep
-): StepTrackStep['state'] {
+): MilestoneTask['state'] {
   if (props.progress?.complete) return 'done';
   if (next === 'publish' && props.refused === true && fixLead(props) !== null)
     return 'upcoming';
@@ -200,7 +210,7 @@ function useLead(
     const [step, where] = lead().split(':');
     const fix = where === 'details' || where === 'board' ? where : null;
     return untrack((): JSX.Element => {
-      if (step === 'puzzles') return <OpenWaiting {...props} />;
+      if (step === 'puzzles') return <OpenWaiting publication={props} />;
       const onFix = props.onFix;
       if (fix !== null && onFix !== undefined)
         return (
@@ -268,12 +278,12 @@ function ProgressStatus(props: {
           </Narrative>
         }
       >
-        <StackHorizontal
-          align="center"
+        <Section
+          purpose="indicator"
           dataSet={{ testid: 'content-publication-status' }}
         >
           <ContentStatusChip status="published" />
-        </StackHorizontal>
+        </Section>
       </Show>
     </Show>
   );
@@ -292,7 +302,7 @@ function puzzlesOrPlaytestStep(
   next: PublicationStep,
   actions: TrackActions,
   labels: StepLabels
-): StepTrackStep {
+): MilestoneTask {
   if (props.kind === 'pack')
     return {
       key: 'puzzles',
@@ -317,7 +327,7 @@ function validateStep(
   next: PublicationStep,
   actions: TrackActions,
   labels: StepLabels
-): StepTrackStep {
+): MilestoneTask {
   const valid = props.validation === 'valid';
   return {
     key: 'validate',
@@ -344,7 +354,7 @@ function publishStep(
   next: PublicationStep,
   actions: TrackActions,
   labels: StepLabels
-): StepTrackStep {
+): MilestoneTask {
   return {
     key: 'publish',
     label: labels.publish,
@@ -359,7 +369,7 @@ function trackSteps(
   next: PublicationStep,
   actions: TrackActions,
   labels: StepLabels
-): StepTrackStep[] {
+): MilestoneTask[] {
   return [
     puzzlesOrPlaytestStep(props, next, actions, labels),
     validateStep(props, next, actions, labels),
@@ -388,37 +398,30 @@ export function PublicationSteps(props: PublicationStepsProps): JSX.Element {
       return t`Publish`;
     },
   };
-  const steps = (): StepTrackStep[] =>
+  const steps = (): MilestoneTask[] =>
     trackSteps(props, next(), actions, labels);
   return (
-    <StackVertical gap="md">
-      <StackVertical minHeight="lead">
-        <StackHorizontal gap="md" wrap align="center">
-          {lead()}
-          <Show
-            when={props.progress === undefined}
-            fallback={<ProgressStatus progress={props.progress} />}
-          >
-            <NextLine {...props} />
-          </Show>
-        </StackHorizontal>
-      </StackVertical>
-      <StepTrack
-        label={t`Steps to publish`}
-        stateNames={{
-          done: t`Done`,
-          current:
-            props.progress?.currentLabel ??
-            heldStateName(props, {
-              fix: t`Fix first`,
-              held: t`Locked`,
-              next: t`Next`,
-            }),
-          upcoming: t`Locked`,
-        }}
-        steps={steps()}
-        dataSet={{ testid: 'content-publication-steps' }}
-      />
-    </StackVertical>
+    <Workflow
+      objective={t`Steps to publish`}
+      progress={
+        props.progress?.currentLabel ??
+        heldStateName(props, {
+          fix: t`Fix first`,
+          held: t`Locked`,
+          next: t`Next`,
+        })
+      }
+      milestones={steps()}
+      next={lead()}
+      explanation={
+        <Show
+          when={props.progress === undefined}
+          fallback={<ProgressStatus progress={props.progress} />}
+        >
+          <NextLine publication={props} />
+        </Show>
+      }
+      testId="content-publication-steps"
+    />
   );
 }

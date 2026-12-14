@@ -12,6 +12,7 @@ import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { fireEvent } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
@@ -32,21 +33,40 @@ async function board(
   overrides: Partial<GameBoardProps>,
   played: string[] = []
 ) {
+  const initialState: GameBoardProps = {
+    position: heartsRules.initial(),
+    orientation: 'white',
+    interactive: true,
+    sound: false,
+    syncKey: 0,
+    setup: null,
+    hand: CLUBS,
+    committed: [],
+    commitment: null,
+    testId: 'hearts',
+    onAction: (action) => played.push(action),
+  };
+  const state = mergeProps(initialState, overrides);
   const view = renderBoard(
     () => (
       <HeartsBoard
-        position={heartsRules.initial()}
-        orientation="white"
-        interactive
-        sound={false}
-        syncKey={0}
-        setup={null}
-        hand={CLUBS}
-        committed={[]}
-        commitment={null}
-        testId="hearts"
-        onAction={(action) => played.push(action)}
-        {...overrides}
+        onBrowse={state.onBrowse}
+        simulation={state.simulation}
+        position={state.position}
+        lastAction={state.lastAction}
+        orientation={state.orientation}
+        interactive={state.interactive}
+        sound={state.sound}
+        syncKey={state.syncKey}
+        onAction={state.onAction}
+        testId={state.testId}
+        setup={state.setup}
+        hand={state.hand}
+        committed={state.committed}
+        commitment={state.commitment}
+        drawToAnswer={state.drawToAnswer}
+        arrival={state.arrival}
+        suggested={state.suggested}
       />
     ),
     { width: 390, height: 844 },

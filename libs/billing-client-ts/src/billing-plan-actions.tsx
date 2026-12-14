@@ -1,20 +1,14 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  CreditCardIcon,
-  KeyRoundIcon,
-  RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { PaymentHandoff } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { BillingDeparture } from './billing-departure';
 
 import { billingFailureIn } from './billing-request-error';
 import type { BillingView } from './billing-view-model';
@@ -124,7 +118,7 @@ function RestoreButton(props: {
       scope="step"
       purpose="alternative"
       operation={button}
-      icon={RefreshCwIcon}
+      task="refresh"
     />
   );
 }
@@ -156,10 +150,10 @@ function ManageButton(props: {
         scope="step"
         purpose={delinquent() ? 'primary' : 'alternative'}
         operation={manage}
-        icon={CreditCardIcon}
+        task="billing"
         dataSet={{ testid: Handles.billingManage }}
       />
-      <BillingDeparture button={manage} />
+      <PaymentHandoff operation={manage} />
     </>
   );
 }
@@ -187,7 +181,7 @@ export function CheckAgainButton(props: {
     <Action
       scope="step"
       label={t`Check again`}
-      icon={RefreshCwIcon}
+      task="refresh"
       run={() => props.actions.checkAgain()}
       dataSet={{ testid: Handles.billingCheckAgain }}
     />
@@ -202,7 +196,7 @@ export function BillingPlanActions(props: {
   const subscribe = useSubscribeButton(props);
   return (
     <>
-      <StackVertical gap="sm">
+      <Section purpose="actions">
         <Show
           when={props.view.checkAgain && props.view.notice !== 'unconfirmed'}
         >
@@ -221,7 +215,7 @@ export function BillingPlanActions(props: {
             <Action
               scope="step"
               label={label()}
-              icon={KeyRoundIcon}
+              task="unlock"
               run={() => props.actions.unlock()}
               dataSet={{ testid: Handles.billingUnlock }}
             />
@@ -230,8 +224,8 @@ export function BillingPlanActions(props: {
         <Show when={props.view.manage && props.view.state === 'delinquent'}>
           <ManageButton view={props.view} actions={props.actions} />
         </Show>
-      </StackVertical>
-      <BillingDeparture button={subscribe} />
+      </Section>
+      <PaymentHandoff operation={subscribe} />
     </>
   );
 }

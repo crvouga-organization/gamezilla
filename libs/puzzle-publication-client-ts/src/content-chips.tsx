@@ -1,9 +1,8 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -105,11 +104,7 @@ export function ContentStatusChip(props: {
 
 /** A row's chips, on one wrapping line under its title. */
 export function ContentChips(props: { children: JSX.Element }): JSX.Element {
-  return (
-    <StackHorizontal gap="xs" wrap align="center">
-      {props.children}
-    </StackHorizontal>
-  );
+  return <Section purpose="attributes">{props.children}</Section>;
 }
 
 /** A row's description, then its chips on a line of their own. */
@@ -118,13 +113,13 @@ export function ContentRowCaption(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <StackVertical gap="xs">
+    <Section purpose="sequence">
       <Show when={props.description}>
         {(description) => (
           <Narrative purpose="description">{description()}</Narrative>
         )}
       </Show>
       <ContentChips>{props.children}</ContentChips>
-    </StackVertical>
+    </Section>
   );
 }

@@ -10,10 +10,14 @@ import {
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  COMPARISON_VIEWPORT,
+  composeComparison,
+  type Shot,
+} from '@pkgs/ui-evidence-server-ts/comparison';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import {
-  COMPARISON_VIEWPORT,
   COMPETITOR_CATALOG,
   competitorScreens,
 } from '../storybook/competitor-screens';
@@ -22,74 +26,6 @@ import { storybookNetwork } from '../storybook/network';
 const repoRoot = resolve(import.meta.dirname, '../../..');
 const harness = join(repoRoot, 'pkgs/ui-root-harness-ts');
 const outDir = join(harness, '.cache/competitor-screen-comparison');
-const LABEL_HEIGHT = 36;
-const GAP = 16;
-const PADDING = 16;
-const PANEL = COMPARISON_VIEWPORT.width;
-const BACKGROUND = { r: 24, g: 24, b: 27, alpha: 1 };
-
-type Shot = {
-  readonly buffer: Buffer;
-  readonly width: number;
-  readonly height: number;
-};
-
-function fit(shot: Shot, height: number): Promise<Buffer> {
-  return sharp(shot.buffer)
-    .resize(PANEL, height, {
-      fit: 'contain',
-      background: BACKGROUND,
-    })
-    .png()
-    .toBuffer();
-}
-
-function label(text: string): Promise<Buffer> {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PANEL}" height="${LABEL_HEIGHT}">
-    <text x="0" y="24" fill="#f4f4f5" font-family="sans-serif" font-size="16">${text
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')}</text>
-  </svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
-}
-
-async function compose(
-  ours: Shot,
-  theirs: Shot,
-  ourLabel: string,
-  theirLabel: string
-): Promise<Buffer> {
-  const height = Math.max(ours.height, theirs.height, 1);
-  const [ourPanel, theirPanel, ourCaption, theirCaption] = await Promise.all([
-    fit(ours, height),
-    fit(theirs, height),
-    label(ourLabel),
-    label(theirLabel),
-  ]);
-  const width = PADDING * 2 + PANEL * 2 + GAP;
-  const canvasHeight = PADDING * 2 + LABEL_HEIGHT + height;
-  return sharp({
-    create: {
-      width,
-      height: canvasHeight,
-      channels: 4,
-      background: BACKGROUND,
-    },
-  })
-    .composite([
-      { input: ourCaption, left: PADDING, top: PADDING },
-      { input: theirCaption, left: PADDING + PANEL + GAP, top: PADDING },
-      { input: ourPanel, left: PADDING, top: PADDING + LABEL_HEIGHT },
-      {
-        input: theirPanel,
-        left: PADDING + PANEL + GAP,
-        top: PADDING + LABEL_HEIGHT,
-      },
-    ])
-    .png()
-    .toBuffer();
-}
-
 const STORYBOOK_WAIT_MS = 180_000;
 const STORYBOOK_POLL_MS = 500;
 const STORYBOOK_MAX_POLLS = STORYBOOK_WAIT_MS / STORYBOOK_POLL_MS;
@@ -237,7 +173,7 @@ async function readScreenshot(file: string): Promise<Shot> {
   const meta = await image.metadata();
   return {
     buffer: await image.png().toBuffer(),
-    width: meta.width ?? PANEL,
+    width: meta.width ?? COMPARISON_VIEWPORT.width,
     height: meta.height ?? COMPARISON_VIEWPORT.height,
   };
 }
@@ -267,7 +203,7 @@ async function comparisonSection(
     captureStory(page, baseUrl, screen.story),
     readScreenshot(screen.screenshot),
   ]);
-  const png = await compose(ours, theirs, 'Ours', screen.label);
+  const png = await composeComparison(ours, theirs, 'Ours', screen.label);
   writeFileSync(join(outDir, file), png);
   return [
     `## ${screen.label}`,

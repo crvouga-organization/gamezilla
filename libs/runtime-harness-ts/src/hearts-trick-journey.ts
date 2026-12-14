@@ -8,7 +8,6 @@ import type { JourneyHost } from './journey-types';
 const BOARD = 'game-session-board';
 const TURN_LINE = `${BOARD}-center`;
 const LOOK_MS = 1_000;
-const LOOK_ROUNDS = Math.ceil(JOURNEY_WAIT_MS / (2 * LOOK_MS));
 
 async function handShown(ui: Driver): Promise<Card[]> {
   const shown: Card[] = [];
@@ -35,11 +34,12 @@ async function shows(ui: Driver, text: string): Promise<boolean> {
 }
 
 async function awaitPersonToPlay(ui: Driver): Promise<void> {
-  for (let round = 0; round < LOOK_ROUNDS; round += 1) {
-    if (await shows(ui, 'Your turn.')) return;
-    if (await shows(ui, 'You took the trick')) return;
-  }
-  throw new Error('Hearts never asked Alice to play a card');
+  await ui
+    .get(TURN_LINE)
+    .wait(
+      { text: ['Your turn.', 'You took the trick'], exact: false },
+      { timeoutMs: JOURNEY_WAIT_MS }
+    );
 }
 
 export async function passThreeHeartsCards(ui: Driver): Promise<void> {
@@ -73,7 +73,8 @@ export async function playHeartsFirstTrick(host: JourneyHost): Promise<void> {
 }
 
 async function awaitFirstTrickTaken(ui: Driver): Promise<void> {
-  for (let round = 0; round < LOOK_ROUNDS; round += 1) {
+  const rounds = Math.ceil(JOURNEY_WAIT_MS / (2 * LOOK_MS));
+  for (let round = 0; round < rounds; round += 1) {
     await awaitPersonToPlay(ui);
     if ((await cardsPlayed(ui)) >= 4) return;
     await shows(ui, ' to play.');

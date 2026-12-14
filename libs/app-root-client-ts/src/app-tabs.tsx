@@ -7,7 +7,7 @@ export type AppTabSpec = {
   readonly name: string;
   readonly href: string;
   readonly label: string;
-  readonly Icon: SubTab['Icon'];
+  readonly destination: SubTab['destination'];
   readonly testID: string;
   readonly alsoActiveUnder?: readonly string[] | undefined;
   readonly showInSpaceBar?: boolean | undefined;
@@ -20,7 +20,7 @@ export function useAppTabs(): Accessor<readonly AppTabSpec[]> {
       name: tab.name,
       href: tab.href,
       label: tab.label(),
-      Icon: tab.Icon,
+      destination: tab.destination,
       testID: tab.testID,
       alsoActiveUnder: tab.alsoActiveUnder,
       showInSpaceBar: tab.showInSpaceBar,

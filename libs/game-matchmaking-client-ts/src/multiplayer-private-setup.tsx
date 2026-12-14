@@ -1,20 +1,17 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { GameActions, GameSection } from '@pkgs/game-ui-client-ts/game-section';
+import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
+import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-
-import { dynamic, type JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent, For, Show } from 'solid-js';
 import type { MultiplayerPrivateSetup } from './use-multiplayer-private-setup';
 
 function SetupChooser(props: {
@@ -25,7 +22,9 @@ function SetupChooser(props: {
   readonly onChoose: (setup: string) => Promise<void>;
 }): JSX.Element {
   const presentation = useGamePresentation();
-  const SetupBoard = dynamic(() => presentation(props.game.fen).SetupBoard);
+  const SetupBoard = dynamicComponent(
+    () => presentation(props.game.fen).SetupBoard
+  );
   return (
     <>
       <Show when={presentation(props.game.fen).SetupBoard}>
@@ -37,22 +36,13 @@ function SetupChooser(props: {
           testId="multiplayer-setup"
         />
       </Show>
-      <GameActions>
-        <Action
-          purpose="alternative"
-          label={<Trans>Random setup</Trans>}
-          dataSet={{ testid: 'multiplayer-setup-random' }}
-          disabled={props.offline}
-          run={() => props.setup.random()}
-        />
-        <GameActionButton
-          title={<Trans>Choose this setup</Trans>}
-          variant="solid"
-          dataSet={{ testid: 'multiplayer-setup-choose' }}
-          disabled={!props.setup.complete() || props.offline}
-          operation={() => props.onChoose(props.setup.draft())}
-        />
-      </GameActions>
+      <SetupDecision
+        task="commit"
+        offline={props.offline}
+        complete={props.setup.complete()}
+        randomize={() => props.setup.random()}
+        choose={() => props.onChoose(props.setup.draft())}
+      />
     </>
   );
 }
@@ -124,14 +114,7 @@ export function MultiplayerPrivateSetupPanel(props: {
   const offline = () => !sync.status().online;
   return (
     <Show when={props.setup.has() && awaitingSetups(props.game)}>
-      <GameSection
-        title={<Trans>Private setups</Trans>}
-        description={
-          <Trans>
-            Each side chooses a private setup before the first move.
-          </Trans>
-        }
-      >
+      <GameInformation topic="private-setup">
         <Show when={props.setup.choosing()}>
           <SetupChooser
             game={props.game}
@@ -143,7 +126,7 @@ export function MultiplayerPrivateSetupPanel(props: {
         </Show>
         <SetupStatusLine game={props.game} setup={props.setup} />
         <MultiplayerSetupReadiness game={props.game} setup={props.setup} />
-      </GameSection>
+      </GameInformation>
     </Show>
   );
 }
@@ -154,19 +137,14 @@ function MultiplayerSetupReadiness(props: {
 }): JSX.Element {
   const presentation = useGamePresentation();
   return (
-    <StackHorizontal
-      wrap
-      align="center"
-      gap="lg"
-      role="list"
+    <Section
+      purpose="participants"
       dataSet={{ testid: 'multiplayer-setup-readiness' }}
     >
       <For each={multiplayerSides(props.game)}>
         {(which) => (
-          <StackHorizontal
-            align="center"
-            gap="xs"
-            role="listitem"
+          <Section
+            purpose="participant"
             dataSet={{ testid: `multiplayer-setup-readiness-${which}` }}
           >
             <Narrative purpose="metadata">
@@ -183,9 +161,9 @@ function MultiplayerSetupReadiness(props: {
             >
               <Status meaning="success" label={<Trans>Ready</Trans>} />
             </Show>
-          </StackHorizontal>
+          </Section>
         )}
       </For>
-    </StackHorizontal>
+    </Section>
   );
 }

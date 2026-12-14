@@ -77,11 +77,13 @@ Then(
   'the game session {actor} was setting up is cancelled',
   async (w, actor: string) => {
     const original = before(w).current;
-    expect(original?.status).toBe('configuring');
+    if (!original) throw new Error('Missing original game session');
+    expect(original.status).toBe('configuring');
     await w.s.apply(switchSpaceGame, actor, gameOf(w).shared.id);
     const seen = await w.s.until((s) => gameSessionView(s, actor), {
-      pred: (shown) => shown.current?.status === 'cancelled',
+      pred: (shown) => shown.cancelledId === original.id,
     });
-    expect(seen.current?.id).toBe(original?.id);
+    expect(seen.cancelledId).toBe(original.id);
+    expect(seen.current).toBeNull();
   }
 );

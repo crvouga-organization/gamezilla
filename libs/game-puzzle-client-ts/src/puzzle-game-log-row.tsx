@@ -1,9 +1,8 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { CircleCheckIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -52,18 +51,14 @@ export type PuzzleGameLogRowProps = {
  * did to the player's rating. A row of the game log panel.
  */
 export function PuzzleGameLogRow(props: PuzzleGameLogRowProps): JSX.Element {
-  const timeLabel = useRelativeTimeLabel(() => props.entry.at);
+  const timeLabel = useEventTime(() => props.entry.at);
   const solved = () => props.entry.outcome === 'solved';
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       dataSet={{ testid: `chess-game-log-row-${props.entry.puzzleId}` }}
-      onClick={props.onClick}
-      iconTone={solved() ? 'success' : 'danger'}
-      leading={
-        <Show when={solved()} fallback={<XIcon size="md" tone="destructive" />}>
-          <CircleCheckIcon size="md" tone="success" />
-        </Show>
-      }
+      run={props.onClick}
+      topic={solved() ? 'solved' : 'unsolved'}
       title={
         <Phrase
           purpose="citation"
@@ -75,7 +70,7 @@ export function PuzzleGameLogRow(props: PuzzleGameLogRowProps): JSX.Element {
           </Phrase>
         </Phrase>
       }
-      caption={timeLabel()}
+      description={timeLabel()}
       value={<GameLogChange entry={props.entry} />}
     />
   );

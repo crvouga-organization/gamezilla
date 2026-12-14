@@ -3,7 +3,6 @@ import { createMemo } from 'solid-js';
 import type { SpacePresenceFace } from './space-presence-strip-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import { useConnectedSpaceRoster } from './use-connected-space-roster';
-import { useSpaceParticipantColors } from './use-space-participant-colors';
 import { useSpacePeople } from './use-space-people';
 
 function useSpaceParticipants() {
@@ -16,17 +15,13 @@ function useSpaceParticipants() {
   );
 }
 
-export function useSpacePresenceFaces(
-  spaceId: () => string
-): () => readonly SpacePresenceFace[] {
-  const colors = useSpaceParticipantColors(spaceId);
+export function useSpacePresenceFaces(): () => readonly SpacePresenceFace[] {
   const clients = useSpaceParticipants();
   const people = useSpacePeople(() => clients().map((client) => client.id));
   return createMemo((): readonly SpacePresenceFace[] =>
     clients().map((actor) => ({
       actor,
       person: people().find((person) => person.id === actor.id) ?? null,
-      color: colors.colorForParticipant(actor.id),
     }))
   );
 }

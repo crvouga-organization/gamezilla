@@ -1,8 +1,7 @@
-import { DenialModalView } from '@libs/permissions-client-ts/denial-modal-view';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticPopulationBulkCommand } from '@libs/synthetic-population-shared-ts/config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -30,7 +29,7 @@ export function EverySyntheticUserDialogs(props: {
       fallback={
         <Show when={props.denial}>
           {(denial) => (
-            <DenialModalView
+            <Refusal
               denial={denial()}
               visible={props.asking !== null}
               onDismiss={() => props.onClose()}

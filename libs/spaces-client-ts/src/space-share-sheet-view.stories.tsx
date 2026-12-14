@@ -1,6 +1,5 @@
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -27,7 +26,7 @@ function addPeople(
       candidates={[{ ...MORGAN, searchText: MORGAN.name }]}
       searching={false}
       adding={false}
-      searchDenied={denied?.()}
+      access={denied ? { allowed: false, notice: denied() } : { allowed: true }}
       onPick={onPickPerson}
       outcome={outcome}
       onRetry={onRetryAdd}
@@ -41,7 +40,19 @@ function withSlots(
     readonly addPeople?: () => JSX.Element;
   }
 ): JSX.Element {
-  return <SharingExample {...args} addPeople={slots.addPeople?.()} />;
+  return (
+    <SharingExample
+      onCopyLink={args.onCopyLink}
+      canManage={args.canManage}
+      peopleStatus={args.peopleStatus}
+      people={args.people}
+      hostId={args.hostId}
+      viewerId={args.viewerId}
+      onRemovePerson={args.onRemovePerson}
+      onClose={args.onClose}
+      addPeople={slots.addPeople?.()}
+    />
+  );
 }
 
 function RemovingJordan(props: {
@@ -49,7 +60,17 @@ function RemovingJordan(props: {
 }): JSX.Element {
   return (
     <>
-      <SharingExample {...props.args} addPeople={addPeople()} />
+      <SharingExample
+        onCopyLink={props.args.onCopyLink}
+        canManage={props.args.canManage}
+        peopleStatus={props.args.peopleStatus}
+        people={props.args.people}
+        hostId={props.args.hostId}
+        viewerId={props.args.viewerId}
+        onRemovePerson={props.args.onRemovePerson}
+        onClose={props.args.onClose}
+        addPeople={addPeople()}
+      />
       <RemoveSpacePersonStep
         visible
         name={JORDAN.name}
@@ -164,10 +185,10 @@ export const SearchDenied: Story = {
     withSlots(args, {
       addPeople: () =>
         addPeople(() => (
-          <DenialSurfaceView
-            variant="compact"
+          <Restriction
+            scope="task"
             denial={{
-              icon: KeyRoundIcon,
+              subject: 'permission',
               title: 'Sign in to find people',
               body: 'Searching people needs an account. Copy the link to invite anyone now.',
               action: { label: 'Sign in', onPress: fn() },

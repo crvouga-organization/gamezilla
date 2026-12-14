@@ -7,7 +7,7 @@ import {
 } from '@libs/moderation-shared-ts/user-written';
 import type { UserProfileViewResult } from '@libs/profile-shared-ts/social-result-queries';
 import type { ComponentProps } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileScreenView } from './profile-screen-view';
@@ -60,8 +60,8 @@ const meta = {
     onRetry: fn(),
   },
   render: (args) => (
-    <ProfileScreenView
-      {...args}
+    <ProfileExample
+      account={args}
       friendsPlaying={<StoryFriendsPlaying />}
       friendsStats={<StoryFriendsStats count={STORY_FRIEND_COUNT} />}
       friendsCount={<StoryFriendsCount count={STORY_FRIEND_COUNT} />}
@@ -83,8 +83,8 @@ export const Ready: Story = {};
 
 export const NoFriends: Story = {
   render: (args) => (
-    <ProfileScreenView
-      {...args}
+    <ProfileExample
+      account={args}
       friendsStats={<StoryFriendsStats count={0} />}
       friendsCount={<StoryFriendsCount count={0} />}
       friendsActions={<StoryFriendsActions />}
@@ -130,7 +130,7 @@ export const Failed: Story = {
 
 /** A profile composed without the friends sub has no friends row: a real state. */
 export const WithoutFriendsSlots: Story = {
-  render: (args) => <ProfileScreenView {...args} />,
+  render: (args) => <ProfileExample account={args} />,
 };
 
 /** A synthetic account's name carries the server-controlled Bot badge. */
@@ -162,8 +162,8 @@ export const UsernameChangeRefused: Story = {
 /** An avatar change that showed at once and was then refused is told here. */
 export const RefusedAvatarChange: Story = {
   render: (args) => (
-    <ProfileScreenView
-      {...args}
+    <ProfileExample
+      account={args}
       notice={
         <RefusedChangeCard
           refusal={{
@@ -196,8 +196,8 @@ export const LongName: Story = {
     },
   },
   render: (args) => (
-    <ProfileScreenView
-      {...args}
+    <ProfileExample
+      account={args}
       friendsStats={<StoryFriendsStats count={1284} />}
       friendsCount={<StoryFriendsCount count={1284} />}
       friendsActions={<StoryFriendsActions />}
@@ -226,6 +226,46 @@ export const OpenEditProfile: Story = {
 };
 
 type ProfileArgs = ComponentProps<typeof ProfileScreenView>;
+type ProfileContext = Pick<
+  ProfileArgs,
+  | 'notice'
+  | 'profileView'
+  | 'friendsCount'
+  | 'friendsStats'
+  | 'friendsActions'
+  | 'friendsPlaying'
+  | 'onSelectTab'
+  | 'tabsContent'
+>;
+function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
+  const profile = merge(() => input.account, input);
+  return (
+    <ProfileScreenView
+      status={profile.status}
+      identity={profile.identity}
+      standInName={profile.standInName}
+      usernameChange={profile.usernameChange}
+      notice={profile.notice}
+      friendsStats={profile.friendsStats}
+      friendsCount={profile.friendsCount}
+      friendsActions={profile.friendsActions}
+      friendsPlaying={profile.friendsPlaying}
+      matchActivity={profile.matchActivity}
+      leaderboard={profile.leaderboard}
+      profileView={profile.profileView}
+      tabsContent={profile.tabsContent}
+      onSelectTab={profile.onSelectTab}
+      onOpenFriends={profile.onOpenFriends}
+      onOpenPrivacy={profile.onOpenPrivacy}
+      onShareProfile={profile.onShareProfile}
+      onChangeAvatar={profile.onChangeAvatar}
+      onEditProfile={profile.onEditProfile}
+      onOpenSettings={profile.onOpenSettings}
+      onChooseUsername={profile.onChooseUsername}
+      onRetry={profile.onRetry}
+    />
+  );
+}
 
 function SocialProfile(props: {
   readonly args: ProfileArgs;
@@ -240,8 +280,8 @@ function SocialProfile(props: {
   );
   const count = () => props.friendCount ?? STORY_FRIEND_COUNT;
   return (
-    <ProfileScreenView
-      {...props.args}
+    <ProfileExample
+      account={props.args}
       profileView={props.view}
       friendsCount={<StoryFriendsCount count={count()} />}
       friendsStats={<StoryFriendsStats count={count()} />}

@@ -1,4 +1,4 @@
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import type { RequestLeaveSpaceOptions } from './leave-space-modal-provider';
 import { MiniplayerOpenSpacePressable } from './miniplayer-open-space-pressable';
@@ -30,16 +30,15 @@ export function ActiveSpaceSheetRowView(props: {
   readonly exit: JSX.Element;
 }): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="md" minHeight="row">
+    <Section purpose="switcher">
       <MiniplayerOpenSpacePressable
         spaceId={props.spaceId}
-        paddingStart="lg"
         onAfterOpen={props.onOpen}
       >
         {props.summary}
       </MiniplayerOpenSpacePressable>
-      <StackVertical paddingEnd="lg">{props.exit}</StackVertical>
-    </StackHorizontal>
+      <Section purpose="switchActions">{props.exit}</Section>
+    </Section>
   );
 }
 

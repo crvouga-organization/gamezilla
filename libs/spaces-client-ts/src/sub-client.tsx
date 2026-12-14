@@ -6,7 +6,6 @@ import {
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
 import type { JSX } from '@solidjs/web';
 import { preloadSpaceRoomComposer } from './games-bootstrap-from-plugins';
 import {
@@ -86,7 +85,7 @@ export function createSpacesClient(options: {
         alsoActiveUnder: ['/space'],
         order: 0,
         label: spacesTabLabel,
-        Icon: GamesArt,
+        destination: 'spaces',
         testID: Handles.tabSpaces,
       },
     ],

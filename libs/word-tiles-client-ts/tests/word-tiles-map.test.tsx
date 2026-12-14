@@ -12,39 +12,37 @@ import {
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 
 function renderMatch() {
   const { clock, timers } = createHarnessClock();
   return render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <WordTilesBoardView
-            position={encodePosition({
-              ...newPosition(2, STORY_LEXICON_KEY),
-              board: CAT_AND_TOE,
-            })}
-            orientation="white"
-            interactive
-            sound={false}
-            syncKey={0}
-            testId="board-fixture"
-            setup={null}
-            hand="11,0,82,98,25,77,69"
-            committed={[]}
-            commitment={null}
-            onAction={() => {
-              throw new Error('Locating must not submit a turn');
-            }}
-            lexicon={STORY_LEXICON}
-            onRetryLexicon={() => undefined}
-            random={() => 0.5}
-          />
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <WordTilesBoardView
+          position={encodePosition({
+            ...newPosition(2, STORY_LEXICON_KEY),
+            board: CAT_AND_TOE,
+          })}
+          orientation="white"
+          interactive
+          sound={false}
+          syncKey={0}
+          testId="board-fixture"
+          setup={null}
+          hand="11,0,82,98,25,77,69"
+          committed={[]}
+          commitment={null}
+          onAction={() => {
+            throw new Error('Locating must not submit a turn');
+          }}
+          lexicon={STORY_LEXICON}
+          onRetryLexicon={() => undefined}
+          random={() => 0.5}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

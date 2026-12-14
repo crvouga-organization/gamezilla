@@ -8,8 +8,8 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';

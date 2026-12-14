@@ -1,6 +1,7 @@
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
 import {
   liveSpacePillShown,
   ownSpaceCard,
@@ -84,7 +85,7 @@ function tapWhenVisible(
 }
 
 async function tapNavBack({ ui }: StatsRouteContext): Promise<void> {
-  await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+  await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
 }
 
 const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
@@ -182,7 +183,7 @@ export const openPuzzleStatsPlace = scenarioAction({
     const mark = ui.get(STATS_PLACE_MARK[place]);
     if (await mark.isVisible()) return;
     if (!(await ui.get(Handles.chessStatsElo).isVisible()))
-      await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+      await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
     await ui.get(STATS_PLACE_ROW[place]).tap({ timeoutMs: WAIT_MS });
     await mark.expect.visible({ timeoutMs: WAIT_MS });
   },
@@ -201,18 +202,18 @@ export const leaveGamePuzzleStats = scenarioAction({
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     if (await statsPlaceShown(s, actorId)) {
-      await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+      await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
       await ui
         .get(Handles.chessStatsElo)
         .expect.visible({ timeoutMs: WAIT_MS });
     }
-    await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+    await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
     await pollUntil(
       s,
       async () => {
         if (await ui.get(Handles.gameChoice('puzzle')).isVisible()) return true;
         if (await ui.get(HISTORY_HUB_MARK).isVisible())
-          await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+          await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
         return null;
       },
       { maxMs: WAIT_MS, stepMs: POLL_MS, description: "the game's choices" }

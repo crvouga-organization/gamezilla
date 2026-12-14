@@ -1,8 +1,3 @@
-import {
-  FriendsArt,
-  HistoryArt,
-  MatchmakingArt,
-} from '@pkgs/ui-root-client-ts/illustration';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameMenuScreen } from './index';
@@ -16,14 +11,14 @@ const meta = {
   args: {
     screenId: 'game-home',
     title: 'Connect Four',
-    motif: 'discs',
+    gameId: 'connect-four',
     subtitle: 'Drop discs and line up four',
     choices: [
       {
         key: 'multiplayer',
         title: 'Find an opponent',
         caption: 'Meet another Connect Four player',
-        icon: MatchmakingArt,
+        destination: 'matchmaking',
         dataSet: { testid: 'choice-multiplayer' },
         onClick: fn(),
       },
@@ -31,7 +26,7 @@ const meta = {
         key: 'game-session',
         title: 'Play with friends or bots',
         caption: 'With the people in this space, or bots',
-        icon: FriendsArt,
+        destination: 'sharedPlay',
         dataSet: { testid: 'choice-game-session' },
         onClick: fn(),
       },
@@ -39,7 +34,7 @@ const meta = {
         key: 'history',
         title: 'History and stats',
         caption: 'Review your games, wins and draws',
-        icon: HistoryArt,
+        destination: 'history',
         dataSet: { testid: 'choice-history' },
         onClick: fn(),
       },

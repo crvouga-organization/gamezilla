@@ -1,5 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 
 export type ClientSqlScreenViewProps = {
@@ -16,14 +16,16 @@ export function ClientSqlScreenView(
   props: ClientSqlScreenViewProps
 ): JSX.Element {
   return (
-    <ScreenBase
-      screenId="client-sql"
-      breadcrumbs={[
+    <Page
+      purpose="workbench"
+      route="client-sql"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Client SQL</Trans> },
       ]}
-      content={() => props.notebook}
-    />
+    >
+      {props.notebook}
+    </Page>
   );
 }

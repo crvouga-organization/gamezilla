@@ -1,12 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { LogOutIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-
-const ROW_ICON_SIZE = 'md';
 
 /**
  * A destructive row in the account's danger zone at the foot of the screen,
@@ -19,11 +17,11 @@ export function SignOutEverywhereRow(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuRow
+    <Entry
+      behavior="perform"
       title={t`Sign out of all devices`}
-      leading={<LogOutIcon size={ROW_ICON_SIZE} />}
-      onClick={() => props.onOpen()}
-      hideChevron
+      topic="signOut"
+      run={() => props.onOpen()}
       dataSet={{ testid: Handles.accountSignOutEverywhere }}
     />
   );

@@ -2,6 +2,7 @@ import {
   COLOR_PALETTE,
   COLOR_PALETTES,
   COLOR_REFERENCES,
+  colorTokenNames,
   LIGHT_COLOR_OVERRIDES,
 } from './color-palette.ts';
 import type { ColorScheme, ColorTokenName } from './colors-types';
@@ -12,8 +13,6 @@ import {
   THEME_PREFERENCE_STORAGE_KEY,
   THEME_PREFERENCE_VALUE_ATTR,
 } from './colors-types.ts';
-import designTokens from './design-tokens.json' with { type: 'json' };
-import { tokenNames } from './design-tokens.ts';
 import { documentMetrics } from './document-metrics.ts';
 import { renderElevations } from './shadows.ts';
 
@@ -25,9 +24,7 @@ export {
   THEME_PREFERENCE_VALUE_ATTR,
 };
 
-export const COLOR_TOKEN_NAMES: ColorTokenName[] = tokenNames(
-  designTokens.color
-);
+export const COLOR_TOKEN_NAMES: ColorTokenName[] = colorTokenNames;
 
 function percent(fraction: number): string {
   return `${Math.round(fraction * 1000) / 10}%`;

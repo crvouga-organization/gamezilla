@@ -1,5 +1,4 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PEOPLE } from './game-frame-story.example';
@@ -195,7 +194,7 @@ export const Denied: Story = {
   args: {
     records: [],
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'Join this space to see its games',
       body: 'Games in a space are for the people in it.',
       action: { label: 'Join space', onPress: fn() },

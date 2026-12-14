@@ -4,9 +4,12 @@ import {
   listedDifficulty,
 } from '@libs/game-puzzle-shared-ts/content-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Field, ResponseField } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Choice } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Field,
+  ResponseField,
+} from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 
 function difficultyOptions(labels: Readonly<Record<string, string>>) {
@@ -24,7 +27,7 @@ export function ContentDraftMetadata(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Field
         meaning="text"
         label={t`Title`}
@@ -62,6 +65,6 @@ export function ContentDraftMetadata(props: {
         change={(difficulty) => props.onChange({ ...props.body, difficulty })}
         dataSet={{ testid: 'content-difficulty' }}
       />
-    </StackVertical>
+    </Section>
   );
 }

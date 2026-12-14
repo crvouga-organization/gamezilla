@@ -1,6 +1,8 @@
-import { SPACE_STORY_VIEWPOINTS } from '@pkgs/space-ui-client-ts/fixtures/space-story-viewpoint';
-import { BREAKPOINT_MIN_DESKTOP } from '@pkgs/ui-root-shared-ts/breakpoints';
-import { viewports } from './preview-options';
+import { SPACE_STORY_VIEWPOINTS } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
+import {
+  supportsPreview,
+  viewports,
+} from '@pkgs/ui-root-client-ts/testing/examples/conditions';
 
 type StoryEntry = {
   readonly id: string;
@@ -12,8 +14,9 @@ export function supportsStoryViewport(
   story: Pick<StoryEntry, 'tags'>,
   width: number
 ): boolean {
-  return (
-    !story.tags?.includes('viewport-desktop') || width >= BREAKPOINT_MIN_DESKTOP
+  return supportsPreview(
+    story.tags?.includes('viewport-desktop') === true,
+    width
   );
 }
 

@@ -1,7 +1,4 @@
-import {
-  GameTile,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
+import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
@@ -11,6 +8,7 @@ import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, Match, Show, Switch, untrack } from 'solid-js';
@@ -20,7 +18,7 @@ import {
   spaceGameFitDimmed,
   spaceGameFitWithBots,
 } from '../space-game-fit';
-import { useSpaceSessionStatus } from '../space-shell';
+
 import type { SpaceGame, SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
@@ -30,7 +28,6 @@ export type SpaceLauncherAction = {
   readonly screen: string;
   readonly title: string;
   readonly caption?: string | undefined;
-  readonly motif: GameTileMotif;
   readonly testId?: string | undefined;
 };
 
@@ -208,7 +205,7 @@ function ActionCard(props: {
       }}
     >
       <span class={styles['actionArt']}>
-        <GameTile motif={props.action.motif} size="md" />
+        <GameTile motif={gameMotif(props.action.gameKey)} size="md" />
       </span>
       <span class={styles['actionWords']}>
         <span class={`text textBodyBold ${styles['actionTitle']}`}>
@@ -317,10 +314,7 @@ function SpaceLauncherGamesSection(props: {
   );
 }
 
-export type SpaceLauncherGame = Pick<
-  SpaceGame,
-  'key' | 'name' | 'motif' | 'players'
-> & {
+export type SpaceLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'> & {
   suggestedBy?: { name: string; you?: boolean | undefined } | undefined;
   testId?: string | undefined;
 };
@@ -459,7 +453,7 @@ export function SpaceLauncherTile(props: {
       onClick={onClick}
     >
       <span class={styles['art']}>
-        <GameTile motif={props.game.motif} size="cover" />
+        <GameTile motif={gameMotif(props.game.key)} size="cover" />
       </span>
       <span class={styles['words']}>
         <span class={`text textBodyBold ${styles['name']}`}>

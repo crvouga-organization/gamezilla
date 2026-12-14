@@ -160,9 +160,9 @@ function createPrecisionCenter(
           '--word-tile-gutter-y',
           `${element.offsetHeight - element.clientHeight}px`
         );
-        center();
       };
       untrack(fit);
+      untrack(center);
       return observeElementResize(element, fit);
     }
   );
@@ -186,19 +186,18 @@ function createBoardView(props: WordTileBoardProps) {
   };
   const [viewport, setViewport] = createSignal<HTMLDivElement>();
   const cue = useUiCue();
-  createEffect(
-    () =>
-      !props.readOnly && props.dropBoardId && props.onMoveTile
-        ? viewport()
-        : undefined,
-    (clip) => {
-      const board = root();
-      if (!clip || !board) return undefined;
-      return bindWordPointers(clip, (event) =>
-        startTileMove(board, event, { board: props, cue })
-      );
-    }
+  const movable = createMemo(() =>
+    !props.readOnly && props.dropBoardId && props.onMoveTile
+      ? viewport()
+      : undefined
   );
+  createEffect(movable, (clip) => {
+    const board = root();
+    if (!clip || !board) return undefined;
+    return bindWordPointers(clip, (event) =>
+      startTileMove(board, event, { board: props, cue })
+    );
+  });
   createPrecisionCenter(viewport, root, enlarged, focusIndex);
   const view = {
     enlarged,

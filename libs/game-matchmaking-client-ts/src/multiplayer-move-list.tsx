@@ -1,10 +1,10 @@
 import { t } from '@lingui/core/macro';
 import {
-  GameMoveList,
-  type GameMoveListEntry,
-} from '@pkgs/game-ui-client-ts/game-move-list';
+  MoveRecord,
+  type RecordedMove,
+} from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -25,26 +25,23 @@ type ListProps = {
  * shows.
  */
 export function MultiplayerMoveList(props: ListProps): JSX.Element {
-  const moves = createMemo((): readonly GameMoveListEntry[] =>
+  const moves = createMemo((): readonly RecordedMove[] =>
     props.moves.moves.map((move) => ({
       ply: move.ply,
       label: move.san,
-      swatch: move.swatch,
+      participant: move.participant,
       accessibleName: t`Show the position after ${move.name}`,
       testId: `multiplayer-move-${String(move.ply)}`,
     }))
   );
   return (
     <>
-      <GameMoveList
-        layout="table"
-        aria-label={t`Moves played`}
-        perTurn={1}
+      <MoveRecord
+        source="match"
         current={props.moves.shownPly}
         moves={moves()}
         onSelect={props.onChoose}
         heading={props.moves.heading}
-        stripKey={t`Moves`}
         dataSet={{ testid: 'multiplayer-move-list' }}
       />
       <Show when={props.moves.moves.length === 0}>

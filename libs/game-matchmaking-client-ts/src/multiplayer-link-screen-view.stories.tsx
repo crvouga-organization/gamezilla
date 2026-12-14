@@ -1,4 +1,3 @@
-import { HouseIcon } from '@pkgs/ui-root-client-ts/icons';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MultiplayerLinkScreenView } from './multiplayer-link-screen-view';
@@ -32,7 +31,7 @@ export const SpaceLimited: Story = {
   args: {
     status: 'limited',
     denial: {
-      icon: HouseIcon,
+      subject: 'home',
       title: 'Get Plus to host more spaces',
       body: 'You can host one space at a time. Stop it to start another, or get Plus to host as many as you like.',
       action: { label: 'See plans', onPress: fn() },

@@ -1,21 +1,18 @@
 import type { PuzzleFeedConfig } from '@libs/game-puzzle-shared-ts/feed-config';
 import { puzzleFeedHasNarrowingFilters } from '@libs/game-puzzle-shared-ts/feed-config';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { PlayIcon, WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  SearchArt,
-  TimeControlArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import { PuzzleFeedSettingsView } from './puzzle-feed-settings-view';
 import type { PuzzleSetupViewProps } from './puzzle-play-screen-model';
 
@@ -51,18 +48,20 @@ function ExhaustedBody(props: { config: PuzzleFeedConfig }): JSX.Element {
   );
 }
 
-function ExhaustedState(props: PuzzleSetupViewProps): JSX.Element {
+function ExhaustedState(props: {
+  readonly setup: Pick<PuzzleSetupViewProps, 'feed' | 'onIncludeAllPuzzles'>;
+}): JSX.Element {
   return (
     <Empty
       scope="page"
-      icon={SearchArt}
+      subject="search"
       title={<Trans>No puzzles match your feed</Trans>}
-      body={<ExhaustedBody config={props.feed.config} />}
+      body={<ExhaustedBody config={props.setup.feed.config} />}
       action={
-        puzzleFeedHasNarrowingFilters(props.feed.config)
+        puzzleFeedHasNarrowingFilters(props.setup.feed.config)
           ? {
               label: <Trans>Include played puzzles</Trans>,
-              onClick: props.onIncludeAllPuzzles,
+              onClick: props.setup.onIncludeAllPuzzles,
             }
           : undefined
       }
@@ -71,13 +70,15 @@ function ExhaustedState(props: PuzzleSetupViewProps): JSX.Element {
   );
 }
 
-function StatusState(props: PuzzleSetupViewProps): JSX.Element {
+function StatusState(props: {
+  readonly setup: PuzzleSetupViewProps;
+}): JSX.Element {
   return (
     <Switch>
-      <Match when={props.stage === 'offline'}>
+      <Match when={props.setup.stage === 'offline'}>
         <Empty
           scope="page"
-          icon={WifiOffIcon}
+          subject="offline"
           title={<Trans>You're offline</Trans>}
           body={
             <Trans>
@@ -88,38 +89,92 @@ function StatusState(props: PuzzleSetupViewProps): JSX.Element {
           dataSet={{ testid: 'chess-puzzle-offline' }}
         />
       </Match>
-      <Match when={props.stage === 'limited' && props.denial} keyed>
-        {(denial) => <DenialSurfaceView denial={denial} />}
+      <Match when={props.setup.stage === 'limited' && props.setup.denial} keyed>
+        {(denial) => <Restriction denial={denial} />}
       </Match>
-      <Match when={props.stage === 'empty'}>
-        <ExhaustedState {...props} />
+      <Match when={props.setup.stage === 'empty'}>
+        <ExhaustedState setup={props.setup} />
       </Match>
     </Switch>
   );
 }
 
-function StartButton(props: PuzzleSetupViewProps): JSX.Element {
+function usePuzzleStart(setup: PuzzleSetupViewProps) {
+  const [requested, setRequested] = createSignal(false);
+  createEffect(
+    () => (requested() ? setup.stage : null),
+    (stage) => {
+      if (
+        stage === null ||
+        stage === 'waiting' ||
+        stage === 'offline' ||
+        stage === 'loading'
+      )
+        return;
+      setRequested(false);
+      if (stage === 'ready') setup.onStart();
+    }
+  );
+  return {
+    requested,
+    cancel: () => setRequested(false),
+    start: () => {
+      if (setup.stage === 'offline') setRequested(true);
+      else setup.onStart();
+    },
+  };
+}
+
+function StartButton(props: {
+  readonly setup: Pick<PuzzleSetupViewProps, 'stage' | 'allowanceLabel'>;
+  readonly intent: ReturnType<typeof usePuzzleStart>;
+}): JSX.Element {
   return (
-    <StackVertical gap="sm">
-      <Action
-        scope="step"
-        label={<Trans>Solve puzzles</Trans>}
-        icon={PlayIcon}
-        pending={props.stage === 'loading'}
-        disabled={props.stage !== 'ready'}
-        run={() => props.onStart()}
-        dataSet={{ testid: Handles.chessPuzzleStart }}
-      />
-      <Show when={props.allowanceLabel.length > 0}>
+    <Section purpose="actions">
+      <Show
+        when={!props.intent.requested()}
+        fallback={
+          <>
+            <Narrative purpose="guidance">
+              <Trans>Waiting for connection</Trans>
+            </Narrative>
+            <Action
+              task="cancel"
+              label={<Trans>Cancel</Trans>}
+              run={props.intent.cancel}
+              dataSet={{ testid: 'chess-puzzle-cancel-start' }}
+            />
+          </>
+        }
+      >
+        <Action
+          scope="step"
+          label={
+            props.setup.stage === 'offline' ? (
+              <Trans>Solve when online</Trans>
+            ) : (
+              <Trans>Solve puzzles</Trans>
+            )
+          }
+          task="play"
+          pending={props.setup.stage === 'loading'}
+          disabled={
+            props.setup.stage !== 'ready' && props.setup.stage !== 'offline'
+          }
+          run={props.intent.start}
+          dataSet={{ testid: Handles.chessPuzzleStart }}
+        />
+      </Show>
+      <Show when={props.setup.allowanceLabel.length > 0}>
         <Narrative
           purpose="guidance"
           meaning="inactive"
           testId="chess-puzzle-remaining-today"
         >
-          {props.allowanceLabel}
+          {props.setup.allowanceLabel}
         </Narrative>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -129,35 +184,39 @@ function StartButton(props: PuzzleSetupViewProps): JSX.Element {
  * the one button that starts solving. A watcher waits for the host.
  */
 export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
+  const intent = usePuzzleStart(props);
   return (
-    <StackVertical
-      grow
-      self="stretch"
-      testId={Handles.chessPuzzleSetup}
+    <Section
+      purpose="stage"
       dataSet={{ stage: props.stage }}
+      testId={Handles.chessPuzzleSetup}
     >
       {props.probe}
       {props.notices}
-      <EmbeddedScreen screenId="puzzle-setup" title={<Trans>Puzzles</Trans>}>
+      <Activity
+        purpose="task"
+        route="puzzle-setup"
+        title={<Trans>Puzzles</Trans>}
+      >
         <Show
           when={props.stage !== 'waiting'}
           fallback={
             <Empty
               scope="page"
-              icon={TimeControlArt}
+              subject="time-control"
               title={<Trans>Waiting for the host</Trans>}
               body={<Trans>The host hasn't started a puzzle yet.</Trans>}
               dataSet={{ testid: 'chess-puzzle-waiting-for-host' }}
             />
           }
         >
-          <StackVertical gap="xl">
-            <StatusState {...props} />
-            <StartButton {...props} />
+          <Section purpose="directory">
+            <StatusState setup={props} />
+            <StartButton setup={props} intent={intent} />
             <PuzzleFeedSettingsView feed={props.feed} />
-          </StackVertical>
+          </Section>
         </Show>
-      </EmbeddedScreen>
-    </StackVertical>
+      </Activity>
+    </Section>
   );
 }

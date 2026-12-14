@@ -2,7 +2,7 @@ import { NotificationCardDefault } from '@libs/notifications-client-ts/notificat
 import type { Notification } from '@libs/notifications-shared-ts/notification';
 import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 
 function accepterUsername(interaction: Notification): string {
@@ -34,13 +34,13 @@ export function FriendAcceptedNotificationCard(props: {
       interaction={props.interaction}
       actions={props.actions}
       onOpen={onOpen}
-      {...(accepterUsername(props.interaction).length > 0
-        ? {
-            testID: Handles.notificationsFriendAcceptedCard(
+      testID={
+        accepterUsername(props.interaction).length > 0
+          ? Handles.notificationsFriendAcceptedCard(
               accepterUsername(props.interaction)
-            ),
-          }
-        : {})}
+            )
+          : undefined
+      }
     />
   );
 }

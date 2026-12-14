@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 import { Errored } from 'solid-js';
 
@@ -25,11 +26,11 @@ test('spaces sub-client prefetch resolves the /space/:id route component before 
 
   let showedDeferredFallback = false;
   render(() => (
-    <Errored fallback={() => <div data-testid="rendered-sync" />}>
+    <Errored fallback={() => <Observation testId="rendered-sync" />}>
       <DeferredFallback
         value={() => {
           showedDeferredFallback = true;
-          return <div data-testid="deferred-loading" />;
+          return <Observation testId="deferred-loading" />;
         }}
       >
         {SpaceRoute !== undefined ? <SpaceRoute /> : null}

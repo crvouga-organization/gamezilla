@@ -1,17 +1,16 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  ArchiveArt,
-  FriendsArt,
-  ProfileArt,
-  RulesArt,
-  ThemeArt,
-} from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Alerts,
+  Failure,
+  Loading,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -34,94 +33,121 @@ export type ProfileEditScreenViewProps = {
   readonly onOpenAvatar: () => void;
 };
 
-function IdentityChoices(props: ProfileEditScreenViewProps): JSX.Element {
+function CurrentUsername(
+  props: Pick<ProfileEditScreenViewProps, 'status' | 'identity'>
+): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.status === 'loading'}>
+        <Loading scope="operation" />
+      </Match>
+      <Match when={props.status === 'ready' && props.identity}>
+        {(person) => (
+          <UserUsernameView
+            profileId={person().profileId}
+            username={person().username}
+            isBot={person().isBot}
+            purpose="account"
+          />
+        )}
+      </Match>
+    </Switch>
+  );
+}
+
+function IdentityChoices(props: {
+  readonly profile: Pick<
+    ProfileEditScreenViewProps,
+    'status' | 'identity' | 'onOpenUsername' | 'onOpenAvatar'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuSection title={<Trans>Player identity</Trans>}>
-      <MenuRow
+    <Collection scope="topic" title={<Trans>Player identity</Trans>}>
+      <Entry
+        behavior="open"
         title={t`Username`}
-        caption={t`How people find you`}
-        leading={<ProfileArt />}
-        valueArrives
+        description={t`How people find you`}
+        identity={<Subject subject="profile" />}
+        valueKind="pending"
         value={
-          <Switch>
-            <Match when={props.status === 'loading'}>
-              <Loading scope="operation" />
-            </Match>
-            <Match when={props.status === 'ready' && props.identity}>
-              {(person) => (
-                <UserUsernameView
-                  profileId={person().profileId}
-                  username={person().username}
-                  isBot={person().isBot}
-                  purpose="account"
-                />
-              )}
-            </Match>
-          </Switch>
+          <CurrentUsername
+            status={props.profile.status}
+            identity={props.profile.identity}
+          />
         }
-        onClick={props.onOpenUsername}
+        run={props.profile.onOpenUsername}
         dataSet={{ testid: Handles.profileEditUsername }}
       />
-      <MenuRow
+      <Entry
+        behavior="open"
         title={t`Avatar`}
-        caption={t`Choose your look and colors`}
-        leading={<ThemeArt />}
-        valueArrives
+        description={t`Choose your look and colors`}
+        identity={<Subject subject="theme" />}
+        valueKind="pending"
         value={
           <Switch>
-            <Match when={props.status === 'loading'}>
+            <Match when={props.profile.status === 'loading'}>
               <Loading scope="operation" />
             </Match>
-            <Match when={props.status === 'ready' && props.identity}>
+            <Match
+              when={props.profile.status === 'ready' && props.profile.identity}
+            >
               {(person) => (
                 <ProfileAvatarFigure>
                   <DeviceAvatar
                     avatarConfig={person().avatarConfig}
                     seedFallback={person().profileId}
-                    size="md"
+                    purpose="directory"
                   />
                 </ProfileAvatarFigure>
               )}
             </Match>
           </Switch>
         }
-        onClick={props.onOpenAvatar}
+        run={props.profile.onOpenAvatar}
         dataSet={{ testid: Handles.profileEditAvatar }}
       />
-    </MenuSection>
+    </Collection>
   );
 }
 
-function SocialChoices(props: ProfileEditScreenViewProps): JSX.Element {
+function SocialChoices(props: {
+  readonly profile: Pick<
+    ProfileEditScreenViewProps,
+    'onOpenDetails' | 'onOpenSocialPrivacy'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
       when={
-        props.onOpenDetails !== undefined ||
-        props.onOpenSocialPrivacy !== undefined
+        props.profile.onOpenDetails !== undefined ||
+        props.profile.onOpenSocialPrivacy !== undefined
       }
     >
-      <MenuSection title={<Trans>Social profile & privacy</Trans>}>
-        <Show when={props.onOpenDetails !== undefined}>
-          <MenuRow
+      <Collection scope="topic" title={<Trans>Social profile & privacy</Trans>}>
+        <Show when={props.profile.onOpenDetails !== undefined}>
+          <Entry
+            behavior="open"
             title={t`Location & play style`}
-            caption={t`Where you are and how you like to play`}
-            leading={<RulesArt />}
-            onClick={() => props.onOpenDetails?.()}
+            description={t`Where you are and how you like to play`}
+            identity={<Subject subject="rules" />}
+            run={() => props.profile.onOpenDetails?.()}
             dataSet={{ testid: 'profile-edit-details' }}
           />
         </Show>
-        <Show when={props.onOpenSocialPrivacy !== undefined}>
-          <MenuRow
+        <Show when={props.profile.onOpenSocialPrivacy !== undefined}>
+          <Entry
+            behavior="open"
             title={t`Social privacy`}
-            caption={t`Who can see you and add you`}
-            leading={<FriendsArt />}
-            onClick={() => props.onOpenSocialPrivacy?.()}
+            description={t`Who can see you and add you`}
+            identity={<Subject subject="friends" />}
+            run={() => props.profile.onOpenSocialPrivacy?.()}
             dataSet={{ testid: 'profile-social-privacy' }}
           />
         </Show>
-      </MenuSection>
+      </Collection>
     </Show>
   );
 }
@@ -132,14 +158,15 @@ export function ProfileEditScreenView(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <MenuScreen
-      screenId="profile-edit"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="profile-edit"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans> },
       ]}
     >
-      <IdentityChoices {...props} />
+      <IdentityChoices profile={props} />
       <Alerts scope="page" lifetime="condition">
         <Show when={props.status === 'failed'}>
           <Failure
@@ -150,16 +177,17 @@ export function ProfileEditScreenView(
           />
         </Show>
       </Alerts>
-      <SocialChoices {...props} />
-      <MenuSection title={<Trans>Account data</Trans>}>
-        <MenuRow
+      <SocialChoices profile={props} />
+      <Collection scope="topic" title={<Trans>Account data</Trans>}>
+        <Entry
+          behavior="open"
           title={t`Account privacy`}
-          caption={t`Export or delete your account`}
-          leading={<ArchiveArt />}
-          onClick={props.onOpenPrivacy}
+          description={t`Export or delete your account`}
+          identity={<Subject subject="archive" />}
+          run={props.onOpenPrivacy}
           dataSet={{ testid: 'profile-privacy' }}
         />
-      </MenuSection>
-    </MenuScreen>
+      </Collection>
+    </Page>
   );
 }

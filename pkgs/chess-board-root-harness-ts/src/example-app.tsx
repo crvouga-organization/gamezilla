@@ -1,3 +1,7 @@
+import {
+  attachExampleLayout,
+  createBoardHost,
+} from '@pkgs/chess-board-root-client-ts/testing/host';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { type Accessor, createSignal, flush, type Setter } from 'solid-js';
 import type { ExampleConfig } from './example-config';
@@ -7,7 +11,6 @@ import {
   required,
 } from './example-dom';
 import { createExampleEvidence } from './example-evidence';
-import { attachExampleLayout } from './example-layout';
 import { mountExample } from './example-mount';
 import { INITIAL } from './positions';
 import type { RecordingAudio } from './recording-audio';
@@ -89,8 +92,7 @@ export function createExampleApp(
   earlierCompletion?: EarlierCompletionSlot,
   suppliedAudio?: RecordingAudio
 ) {
-  const root = document.createElement('div');
-  document.body.append(root);
+  const root = createBoardHost();
   const [config, setConfig] = createSignal<ExampleConfig>({
     fen: INITIAL,
     size: 320,

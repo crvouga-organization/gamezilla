@@ -86,8 +86,7 @@ export function collectBrandPolicyErrors(
       path: artifact.path,
       generator:
         'bun run libs/tools-harness-ts/scripts/generate-brand-artifacts.ts',
-      freshnessTest:
-        'libs/product-brand-shared-ts/tests/brand-artifacts.test.ts',
+      freshnessTest: 'libs/tools-harness-ts/scripts/brand-artifacts.test.ts',
     })
   );
   const { exempt, problems } = verifiedArtifacts(

@@ -1,12 +1,13 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
@@ -116,7 +117,7 @@ function FixRoutes(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackHorizontal gap="sm" wrap>
+    <Section purpose="commands">
       <Action
         scope="item"
         purpose="alternative"
@@ -131,28 +132,43 @@ function FixRoutes(props: {
         run={() => props.onFix('board')}
         dataSet={{ testid: 'content-fix-board' }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
-function Finding(props: ContentPublicationControlsViewProps): JSX.Element {
+function Finding(props: {
+  readonly publication: Pick<
+    ContentPublicationControlsViewProps,
+    | 'validation'
+    | 'refused'
+    | 'refusalIssue'
+    | 'fixTarget'
+    | 'onFix'
+    | 'validationMessage'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   const refusalReason = useRefusalReason();
   return (
     <Show
-      when={props.validation === 'invalid'}
+      when={props.publication.validation === 'invalid'}
       fallback={
-        <Show when={props.refused === true}>
+        <Show when={props.publication.refused === true}>
           <Alert
             severity="warning"
             dataSet={{ testid: 'content-refusal-fixes' }}
           >
-            <StackVertical gap="sm">
-              {refusalReason(props.refusalIssue ?? null)}
-              <Show when={props.fixTarget === undefined && props.onFix}>
+            <Section purpose="actions">
+              {refusalReason(props.publication.refusalIssue ?? null)}
+              <Show
+                when={
+                  props.publication.fixTarget === undefined &&
+                  props.publication.onFix
+                }
+              >
                 {(onFix) => <FixRoutes onFix={onFix()} />}
               </Show>
-            </StackVertical>
+            </Section>
           </Alert>
         </Show>
       }
@@ -161,13 +177,18 @@ function Finding(props: ContentPublicationControlsViewProps): JSX.Element {
         severity="error"
         dataSet={{ testid: 'content-validation-finding' }}
       >
-        <StackVertical gap="sm">
-          {props.validationMessage ||
+        <Section purpose="actions">
+          {props.publication.validationMessage ||
             t`Complete the required details and validate again.`}
-          <Show when={props.fixTarget === undefined && props.onFix}>
+          <Show
+            when={
+              props.publication.fixTarget === undefined &&
+              props.publication.onFix
+            }
+          >
             {(onFix) => <FixRoutes onFix={onFix()} />}
           </Show>
-        </StackVertical>
+        </Section>
       </Alert>
     </Show>
   );
@@ -250,7 +271,7 @@ function PublishButton(props: {
         />
       }
     >
-      {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+      {(denial) => <Restriction denial={denial()} scope="task" />}
     </Show>
   );
 }
@@ -289,11 +310,14 @@ function PublishedEdition(props: {
   );
   return (
     <Show when={props.controls.publishDenial === undefined && stands()}>
-      <StackVertical gap="sm" testId="content-published-edition">
+      <Section purpose="preference" testId="content-published-edition">
         <Narrative purpose="label" meaning="inactive">
           <Trans>Published edition</Trans>
         </Narrative>
-        <StackHorizontal gap="sm" wrap align="center">
+        <Section purpose="quickActions">
+          <Show when={withdrawable()}>
+            <WithdrawEdition controls={props.controls} />
+          </Show>
           <Show
             when={
               !(
@@ -315,11 +339,8 @@ function PublishedEdition(props: {
               dataSet={{ testid: 'content-view-publication' }}
             />
           </Show>
-          <Show when={withdrawable()}>
-            <WithdrawEdition controls={props.controls} />
-          </Show>
-        </StackHorizontal>
-      </StackVertical>
+        </Section>
+      </Section>
     </Show>
   );
 }
@@ -365,7 +386,7 @@ export function ContentPublicationControlsView(
 ): JSX.Element {
   const actions = usePublicationActions(props);
   return (
-    <StackVertical gap="md">
+    <Section purpose="workflow">
       <PublicationSteps
         kind={props.kind}
         validation={props.validation}
@@ -398,13 +419,13 @@ export function ContentPublicationControlsView(
         fixTarget={props.fixTarget}
         publishNote={
           props.publishDenial === undefined ? undefined : (
-            <DenialSurfaceView denial={props.publishDenial} variant="compact" />
+            <Restriction denial={props.publishDenial} scope="task" />
           )
         }
       />
       <PublishedEdition controls={props} />
-      <Finding {...props} />
+      <Finding publication={props} />
       <PublicationPending pending={props.pending} copyState={props.copyState} />
-    </StackVertical>
+    </Section>
   );
 }

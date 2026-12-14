@@ -6,6 +6,7 @@ import {
   newQuoridor,
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { renderSquare } from '@pkgs/quoridor-board-client-ts/testing';
 
 // regression: quoridor-hill-turn-coordinate-only
 test('opening Hill turn wording names the hill to the active player and the mover to everyone else', () => {
@@ -22,7 +23,9 @@ test('opening Hill turn wording names the hill to the active player and the move
 
 // regression: quoridor-hill-destination-prominence
 test('the center destination has a star inside its goal mark until a pawn reaches it', () => {
-  const opening = quoridorBoardCells(newQuoridor('hill'), 'move', true);
+  const opening = quoridorBoardCells(newQuoridor('hill'), 'move', true).map(
+    renderSquare
+  );
   const goal = opening.find((cell) => cell.id === 'e5');
   expect(goal?.glyph).toBe('★');
   expect(goal?.label).toContain('Central hill');
@@ -44,9 +47,9 @@ test('the center destination has a star inside its goal mark until a pawn reache
     'i2',
     'e5',
   ]);
-  const occupied = quoridorBoardCells(won, 'move', false).find(
-    (cell) => cell.id === 'e5'
-  );
+  const occupied = quoridorBoardCells(won, 'move', false)
+    .map(renderSquare)
+    .find((cell) => cell.id === 'e5');
   expect(occupied?.glyph).toBe('●');
   expect(occupied?.identity).toBe('one');
   expect(occupied?.label).toContain('South red circle');

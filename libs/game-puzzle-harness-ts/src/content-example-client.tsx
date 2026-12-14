@@ -11,11 +11,10 @@ import {
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
@@ -39,7 +38,7 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
     examplePuzzleContent.rules.apply(props.definition, props.state, action)
       .accepted;
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Narrative purpose="body" update="event">
         {props.state}
       </Narrative>
@@ -55,7 +54,7 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
         run={() => props.onAction('step2')}
         dataSet={{ testid: 'counting-step-two' }}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -92,7 +91,7 @@ function ExampleChoices(props: {
   onChoose: (section: ContentSection) => void;
 }): JSX.Element {
   return (
-    <StackVertical gap="sm" dataSet={{ testid: Handles.gameChoices }}>
+    <Section purpose="actions" dataSet={{ testid: Handles.gameChoices }}>
       <For each={SECTIONS}>
         {(entry) => (
           <Action
@@ -102,7 +101,7 @@ function ExampleChoices(props: {
           />
         )}
       </For>
-    </StackVertical>
+    </Section>
   );
 }
 

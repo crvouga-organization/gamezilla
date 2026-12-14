@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';

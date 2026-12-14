@@ -54,7 +54,7 @@
   display: none;
 }
 
-[data-board-theme="warehouse"]:has(> div > [data-warehouse-blocked])
+[data-board-theme="warehouse"]:has(> div > [data-refused-move])
   [data-tone="actor"]
   > span {
   outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
@@ -63,7 +63,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-board-theme="warehouse"]:has(> div > [data-warehouse-blocked])
+  [data-board-theme="warehouse"]:has(> div > [data-refused-move])
     [data-tone="actor"]
     > span {
     animation: warehouse-stop var(--ui-duration-fast) var(--ui-easing-standard);

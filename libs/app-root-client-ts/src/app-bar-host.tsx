@@ -1,9 +1,10 @@
-import { usePathname, useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import {
+  usePathname,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Visit } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For } from 'solid-js';
 import { AppBarView } from './app-bar-view';
 import { useAppTabs } from './app-tabs';
 
@@ -27,36 +28,18 @@ export function AppBarHost(): JSX.Element {
  * buttons on compact layouts, matching the `SpaceBar` tools.
  */
 export function SpaceBarDestinations(): JSX.Element {
-  const mode = useLayoutMode();
   const router = useRouter();
   const tabs = useAppTabs();
   const shown = createMemo(() => tabs().filter((tab) => tab.showInSpaceBar));
   return (
     <For each={shown()}>
       {(tab) => (
-        <Show
-          when={mode() === 'wide'}
-          fallback={
-            <IconButton
-              label={tab.label}
-              size="lg"
-              tooltip="default"
-              onClick={() => router.push(tab.href)}
-              dataSet={{ testid: `${tab.testID}-space-bar` }}
-            >
-              <tab.Icon size="lg" />
-            </IconButton>
-          }
-        >
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={tab.label}
-            icon={tab.Icon}
-            run={() => router.push(tab.href)}
-            dataSet={{ testid: `${tab.testID}-space-bar` }}
-          />
-        </Show>
+        <Visit
+          label={tab.label}
+          run={() => router.push(tab.href)}
+          testId={`${tab.testID}-space-bar`}
+          destination={tab.destination}
+        />
       )}
     </For>
   );

@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { actionSlots } from '@libs/game-session-client-ts/use-rail-commands';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { useGameTableSeat } from '@pkgs/game-ui-client-ts/game-table-seat';
+import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, untrack } from 'solid-js';
 import {
@@ -15,14 +14,6 @@ import {
 import { over, precedes, shown, stage } from './frame-place-fixture';
 
 afterEach(cleanup);
-
-test('the command bar reserves enough room for readable labels at phone widths', () => {
-  expect(actionSlots(0)).toBe(0);
-  expect(actionSlots(320)).toBe(4);
-  expect(actionSlots(375)).toBe(5);
-  expect(actionSlots(390)).toBe(5);
-  expect(actionSlots(450)).toBe(6);
-});
 
 const REAL_TIME = record([], { turns: false });
 
@@ -284,7 +275,7 @@ function thePlacePart6(): void {
         record: REAL_TIME,
         status: status({
           description: 'Game in progress.',
-          emphasis: 'neutral',
+          actor: 'none',
         }),
       })
     );
@@ -305,7 +296,7 @@ function thePlacePart7(): void {
         status: status({
           description: 'Round 2 · first to 3',
           plainTurn: false,
-          emphasis: 'neutral',
+          actor: 'none',
         }),
       })
     );
@@ -342,7 +333,7 @@ function thePlacePart9(): void {
   // regression: hearts-seats-shown-twice
   test('a board that seats its players is lent each player once, with their ids, and no list of players repeats them', () => {
     const Seated = () => {
-      const lend = useGameTableSeat();
+      const lend = useParticipant();
       const player = lend?.('black');
       expect(untrack(() => player?.name)).toBe('jordan');
       expect(untrack(() => lend?.('blue').name)).toBeNull();

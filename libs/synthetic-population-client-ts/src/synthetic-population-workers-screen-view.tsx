@@ -1,13 +1,13 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { SyntheticPopulationOverview } from '@libs/synthetic-population-shared-ts/population-views';
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { DataTable } from '@pkgs/ui-root-client-ts/data-table';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import type { TableColumn } from '@pkgs/ui-root-client-ts/table';
+import type { Detail, Schema } from '@pkgs/ui-records-client-ts/register';
+import { Register, retrieval } from '@pkgs/ui-records-client-ts/register';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -74,7 +74,7 @@ function HealthBadge(props: { health: WorkerHealth }): JSX.Element {
       props.health
     ];
   return (
-    <StackHorizontal gap="xs">
+    <Section purpose="indicator">
       <Status
         subject="participant"
         label={label()}
@@ -86,159 +86,165 @@ function HealthBadge(props: { health: WorkerHealth }): JSX.Element {
               : 'destructive'
         }
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
-function useIdentityWorkerColumns(): readonly TableColumn<WorkerRow>[] {
+function useIdentityWorkerColumns(): Schema<WorkerRow> {
   const { t } = useLingui();
   const moment = useMomentLabel();
   return [
     {
       key: 'id',
-      header: t`Worker`,
-      primary: true,
+      label: t`Worker`,
+      meaning: 'identity',
       sortValue: (row) => row.id,
-      render: (row) => <Phrase purpose="identifier">{row.id}</Phrase>,
+      describe: (row) => <Phrase purpose="identifier">{row.id}</Phrase>,
     },
     {
       key: 'health',
-      header: t`Health`,
-      width: 'min',
+      label: t`Health`,
+      meaning: 'status',
       sortValue: (row) => row.health,
-      render: (row) => <HealthBadge health={row.health} />,
+      describe: (row) => <HealthBadge health={row.health} />,
     },
     {
       key: 'version',
-      header: t`Version`,
+      label: t`Version`,
+      meaning: 'description',
       sortValue: (row) => row.version,
-      render: (row) => row.version,
+      describe: (row) => row.version,
     },
     {
       key: 'heartbeat',
-      header: t`Last heartbeat`,
+      label: t`Last heartbeat`,
+      meaning: 'moment',
       sortValue: (row) => Date.parse(row.heartbeatAt),
-      render: (row) => moment(row.heartbeatAt),
+      describe: (row) => moment(row.heartbeatAt),
     },
   ];
 }
 
-function useLoadWorkerColumns(): readonly TableColumn<WorkerRow>[] {
+function useLoadWorkerColumns(): readonly Detail<WorkerRow>[] {
   const { t } = useLingui();
   return [
     {
       key: 'active',
-      header: t`Active Synthetic Users`,
-      align: 'end',
+      label: t`Active Synthetic Users`,
+      meaning: 'quantity',
       sortValue: (row) => row.active,
-      render: (row) => String(row.active),
+      describe: (row) => String(row.active),
     },
     {
       key: 'available',
-      header: t`Available capacity`,
-      align: 'end',
+      label: t`Available capacity`,
+      meaning: 'quantity',
       sortValue: (row) => row.available,
-      render: (row) => String(row.available),
+      describe: (row) => String(row.available),
     },
   ];
 }
 
-function useResourceWorkerColumns(): readonly TableColumn<WorkerRow>[] {
+function useResourceWorkerColumns(): readonly Detail<WorkerRow>[] {
   const { t, i18n } = useLingui();
   const unavailable = () => t`Unavailable`;
   const count = (value: number) => numberFormat(i18n().locale).format(value);
   return [
     {
       key: 'memory',
-      header: t`Resident memory`,
-      align: 'end',
+      label: t`Resident memory`,
+      meaning: 'quantity',
       sortValue: (row) => row.memoryBytes ?? -1,
-      render: (row) =>
+      describe: (row) =>
         row.memoryBytes === null
           ? unavailable()
           : `${count(Math.ceil(row.memoryBytes / 1048576))} MiB`,
     },
     {
       key: 'cpu',
-      header: t`Total CPU time`,
-      align: 'end',
+      label: t`Total CPU time`,
+      meaning: 'quantity',
       sortValue: (row) => row.cpuMilliseconds ?? -1,
-      render: (row) =>
+      describe: (row) =>
         row.cpuMilliseconds === null
           ? unavailable()
           : `${count(Math.round(row.cpuMilliseconds))} ms`,
     },
     {
       key: 'lease-failures',
-      header: t`Lease renewal failures`,
-      align: 'end',
+      label: t`Lease renewal failures`,
+      meaning: 'quantity',
       sortValue: (row) => row.leaseFailures,
-      render: (row) => String(row.leaseFailures),
+      describe: (row) => String(row.leaseFailures),
     },
   ];
 }
 
-function useWorkerColumns(): () => readonly TableColumn<WorkerRow>[] {
+function useWorkerColumns(): () => Schema<WorkerRow> {
   const identity = useIdentityWorkerColumns();
   const load = useLoadWorkerColumns();
   const resources = useResourceWorkerColumns();
   return () => [...identity, ...load, ...resources];
 }
 
-function WorkersTable(
-  props: SyntheticPopulationWorkersScreenViewProps
-): JSX.Element {
+function WorkersTable(props: {
+  readonly population: SyntheticPopulationWorkersScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
   const columns = useWorkerColumns();
-  const refresh = useRefreshAction(props);
+  const refresh = useRefreshAction(props.population);
   const rows = () =>
-    props.overview === undefined ? undefined : workerRows(props.overview);
+    props.population.overview === undefined
+      ? undefined
+      : workerRows(props.population.overview);
   const count = () => {
     const total = String(rows()?.length ?? 0);
     return rows() === undefined ? undefined : t`${total} workers`;
   };
   return (
-    <ContentScreen
-      screenId="synthetic-population-workers"
-      breadcrumbs={panelCrumbs([{ name: <Trans>Workers</Trans> }])}
+    <Page
+      purpose="directory"
+      route="synthetic-population-workers"
+      trail={panelCrumbs([{ name: <Trans>Workers</Trans> }])}
       actions={refresh()}
-      width="list"
     >
-      <DataTable
-        caption={t`Synthetic Population Workers`}
+      <Register
+        label={t`Synthetic Population Workers`}
         count={count()}
-        columns={columns()}
-        rows={rows()}
-        rowKey={(row) => row.id}
-        defaultSort={{ key: 'id', direction: 'ascending' }}
+        schema={columns()}
+        records={rows()}
+        identify={(row) => row.id}
+        order={{ key: 'id', direction: 'ascending' }}
         facts={
-          props.overview === undefined
+          props.population.overview === undefined
             ? []
             : [
                 {
                   label: t`Admission limit per worker`,
-                  value: String(props.overview.config.capacityPerWorker),
+                  value: String(
+                    props.population.overview.config.capacityPerWorker
+                  ),
                 },
               ]
         }
-        loading={props.loading}
-        loadingLabel={t`Reading Synthetic Population Workers…`}
-        failure={
-          props.failed
+        read={retrieval({
+          pending: props.population.loading,
+          label: t`Reading Synthetic Population Workers…`,
+          failure: props.population.failed
             ? {
                 title: t`Synthetic Population Workers could not be loaded.`,
                 body: t`Check your connection and try again.`,
-                onRetry: () => props.onRefresh(),
+                onRetry: () => props.population.onRefresh(),
               }
-            : undefined
-        }
+            : undefined,
+        })}
         empty={{
           title: t`No Synthetic Population Workers`,
           body: t`Workers appear here once they report a heartbeat.`,
         }}
         testId="synthetic-population-worker"
       />
-    </ContentScreen>
+    </Page>
   );
 }
 
@@ -253,7 +259,7 @@ export function SyntheticPopulationWorkersScreenView(
   props: SyntheticPopulationWorkersScreenViewProps
 ): JSX.Element {
   return (
-    <Show when={props.denial} fallback={<WorkersTable {...props} />}>
+    <Show when={props.denial} fallback={<WorkersTable population={props} />}>
       {(denial) => <SyntheticPopulationDenial denial={denial()} />}
     </Show>
   );

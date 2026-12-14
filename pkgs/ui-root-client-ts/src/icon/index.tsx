@@ -2,7 +2,8 @@ import type {
   ColorTone,
   IconSizeToken,
 } from '@pkgs/ui-root-shared-ts/token-names';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
+import { dynamicComponent } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 
 export type IconGlyphProps = {
@@ -34,7 +35,7 @@ export type IconGlyphProps = {
  * ```
  */
 export function Icon(props: IconGlyphProps): JSX.Element {
-  const Glyph = dynamic(() => props.icon);
+  const Glyph = dynamicComponent(() => props.icon);
   return (
     <Glyph
       size={props.size}

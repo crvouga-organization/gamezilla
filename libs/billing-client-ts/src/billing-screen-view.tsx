@@ -1,11 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -45,7 +44,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
     return formatMinorUnits(props.view.creditCents, currency, props.locale);
   };
   return (
-    <StackVertical gap="2xl" testId={Handles.billingScreen}>
+    <Section purpose="document" testId={Handles.billingScreen}>
       <Show
         when={props.view.state !== 'loading'}
         fallback={
@@ -63,7 +62,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           actions={props.actions}
           creditAmount={creditAmount()}
         />
-        <StackVertical gap="2xl">
+        <Section purpose="document">
           <Show when={props.view.showPricing}>
             <BillingPricing
               prices={prices()}
@@ -81,9 +80,9 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           </Narrative>
           <BillingManagement view={props.view} actions={props.actions} />
           {props.cancellationFeedback}
-        </StackVertical>
+        </Section>
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -95,9 +94,10 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
  */
 export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
   return (
-    <ContentScreen
-      screenId="billing"
-      breadcrumbs={[
+    <Page
+      purpose="document"
+      route="billing"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Billing</Trans> },
@@ -112,6 +112,6 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         cancellationFeedback={props.cancellationFeedback}
       />
       {props.welcome}
-    </ContentScreen>
+    </Page>
   );
 }

@@ -1,8 +1,7 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { slider } from '@ui-sdk/core/slider';
+import { createChange, definePrimitive } from '@ui-sdk/core';
 import { usePrimitive } from '@ui-sdk/solid/primitive';
-import { omit } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 import styles from './range-control.module.css';
 
@@ -63,25 +62,72 @@ function useSliderCues(props: RangeControlProps): {
   };
 }
 
+type RangeFacts = {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  disabled: boolean;
+  onValueChange: (value: number) => void;
+  onValueCommit: () => void;
+};
+function rangeState({ value, min, max, step, disabled }: RangeFacts) {
+  return { value, min, max, step, disabled };
+}
+const nativeRange = definePrimitive({
+  name: 'slider',
+  options: {
+    value: 'number',
+    min: 'number',
+    max: 'number',
+    step: 'number',
+    disabled: 'boolean',
+    onValueChange: 'callback',
+    onValueCommit: 'callback',
+  },
+  controlled: ['value'],
+  commits: ['value'],
+  state: rangeState,
+  sync: rangeState,
+  api: (context) => {
+    const change = createChange(context);
+    return {
+      setValue(value: unknown) {
+        const input = context.element('root');
+        if (
+          !(input instanceof HTMLInputElement) ||
+          input.disabled ||
+          typeof value !== 'number' ||
+          !Number.isFinite(value)
+        )
+          return;
+        const original = input.value;
+        input.valueAsNumber = value;
+        const next = input.valueAsNumber;
+        input.value = original;
+        if (next !== context.options().value)
+          change('value', next, { reason: 'imperative' });
+      },
+    };
+  },
+  agent: { actions: ['setValue'] },
+  slots: (slot) => ({ root: slot({}) }),
+});
 /** Native keyboard and pointer seeking with the shared control size and palette. */
 export function RangeControl(props: RangeControlProps) {
   const { input, commit } = useSliderCues(props);
-  const control = usePrimitive(slider, () => ({
+  const control = usePrimitive(nativeRange, () => ({
     value: props.value,
     min: props.min,
     max: Math.max(props.min, props.max),
     step: props.step ?? 1,
-    orientation: props.orientation ?? 'horizontal',
     disabled: props.disabled === true,
-    onValueChange: (value) => {
-      if (typeof value === 'number') input(value);
-    },
+    onValueChange: input,
     onValueCommit: commit,
   }));
-  const native = omit(control.slot('root'), 'role');
   return (
     <input
-      {...native}
+      {...control.slot('root')}
       class={
         props.orientation === 'vertical'
           ? `box accent-tint bg-transparent cursor-pointer ${styles['vertical']}`

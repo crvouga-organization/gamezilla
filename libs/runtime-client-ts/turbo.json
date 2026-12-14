@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@libs/account-privacy-client-ts#src",
-        "@libs/app-env-client-ts#src",
         "@libs/app-root-client-ts#src",
         "@libs/billing-client-ts#src",
         "@libs/friends-client-ts#src",
@@ -21,7 +20,8 @@
         "@libs/search-client-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/sub-client-ts#src",
-        "@libs/synthetic-population-client-ts#src"
+        "@libs/synthetic-population-client-ts#src",
+        "@pkgs/ui-shell-client-ts#src"
       ]
     }
   }

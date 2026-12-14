@@ -1,19 +1,20 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Card } from '@pkgs/ui-root-client-ts/card';
-import { RewardsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
 import {
   Heading,
   Narrative,
   Phrase,
-} from '@pkgs/ui-root-client-ts/semantic-content';
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Alert,
+  Alerts,
+  Subject,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Status,
   type StatusMeaning,
-} from '@pkgs/ui-root-client-ts/semantic-status';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+} from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -38,7 +39,7 @@ type PlanCardProps = {
 
 const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
   free: 'info',
-  paid: 'brand',
+  paid: 'membership',
 };
 
 function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
@@ -95,12 +96,12 @@ function PassingNotice(props: {
   return (
     <Alerts scope="page" lifetime="condition">
       <Show when={passes(props.view)}>
-        <StackVertical gap="sm">
+        <Section purpose="actions">
           <PlanNotice view={props.view} />
           <Show when={props.view.checkAgain}>
             <CheckAgainButton actions={props.actions} />
           </Show>
-        </StackVertical>
+        </Section>
       </Show>
     </Alerts>
   );
@@ -164,16 +165,16 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
 
 export function BillingPlanCard(props: PlanCardProps): JSX.Element {
   return (
-    <Card>
+    <Task>
       <Show
         when={props.view.state !== 'loading'}
         fallback={
           <BillingStatusLine view={props.view} formatDate={props.formatDate} />
         }
       >
-        <StackHorizontal align="center" gap="md">
-          <RewardsArt size="2xl" />
-          <StackVertical grow gap="xs">
+        <Section purpose="item">
+          <Subject subject="rewards" use="reward" />
+          <Section purpose="summary">
             <Heading purpose="topic">
               <PlanTitle tier={props.view.tier} />
             </Heading>
@@ -181,9 +182,9 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
               view={props.view}
               formatDate={props.formatDate}
             />
-          </StackVertical>
+          </Section>
           <TierChip tier={props.view.tier} />
-        </StackHorizontal>
+        </Section>
       </Show>
       <Show when={props.creditAmount}>
         {(amount) => (
@@ -199,6 +200,6 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         trialDays={props.trialDays}
         actions={props.actions}
       />
-    </Card>
+    </Task>
   );
 }

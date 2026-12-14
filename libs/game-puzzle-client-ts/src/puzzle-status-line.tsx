@@ -1,12 +1,7 @@
-import { SpectatorIndicator } from '@pkgs/game-ui-client-ts/spectator-indicator';
+import { type CoachMood, Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-
-import {
-  type CoachMood,
-  SpeakingAvatar,
-} from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';
@@ -17,11 +12,16 @@ function formatSignedDelta(delta: number): string {
   return delta > 0 ? `+${delta}` : String(delta);
 }
 
-function StatusLineTrailing(props: PuzzleStageScreenViewProps): JSX.Element {
+function StatusLineTrailing(props: {
+  readonly attempt: PuzzleStageScreenViewProps;
+}): JSX.Element {
   const change = (): number | null =>
-    typeof props.ratingChange === 'number' &&
-    !(puzzleShowsResult(props) && props.result.completion !== null)
-      ? props.ratingChange
+    typeof props.attempt.ratingChange === 'number' &&
+    !(
+      puzzleShowsResult(props.attempt) &&
+      props.attempt.result.completion !== null
+    )
+      ? props.attempt.ratingChange
       : null;
   return (
     <>
@@ -34,16 +34,16 @@ function StatusLineTrailing(props: PuzzleStageScreenViewProps): JSX.Element {
           />
         )}
       </Show>
-      <Show when={props.ratingChange === 'unrated'}>
+      <Show when={props.attempt.ratingChange === 'unrated'}>
         <Status
           meaning="neutral"
           label={<Trans>Unrated</Trans>}
           dataSet={{ testid: 'chess-puzzle-feed-unrated-label' }}
         />
       </Show>
-      <PuzzleClockLabel elapsedMs={props.elapsedMs} />
-      <Show when={props.spectator}>
-        <SpectatorIndicator />
+      <PuzzleClockLabel elapsedMs={props.attempt.elapsedMs} />
+      <Show when={props.attempt.spectator}>
+        <Audience subject="puzzle" />
       </Show>
     </>
   );
@@ -80,41 +80,37 @@ function statusMood(
  * finished after a wrong move has the coach say why it still counts as
  * failed, in the room the bubble already keeps, so the board never moves.
  */
-export function PuzzleStatusLine(
-  props: PuzzleStageScreenViewProps
-): JSX.Element {
+export function PuzzleStatusLine(props: {
+  readonly attempt: PuzzleStageScreenViewProps;
+}): JSX.Element {
   const { t } = useLingui();
-  const handles = () => props.coach.handles;
   const message = (): string =>
-    finishedAfterFailing(props)
+    finishedAfterFailing(props.attempt)
       ? t`This one counts as failed. Retry to solve it cleanly.`
-      : props.coach.message;
-  const mode = useLayoutMode();
-  const compact = (): boolean => mode() === 'compact';
+      : props.attempt.coach.message;
   return (
-    <SpeakingAvatar
+    <Guidance
       message={message()}
-      contextKey={props.coach.contextKey}
-      bubbleResolving={props.coachResolving}
-      speaker={props.speaker}
-      mood={props.coach.mood ?? statusMood(props.statusKind, props.correct)}
-      dataSet={handles() ? { testid: 'puzzle-assistant' } : undefined}
-      data-observation={handles()?.observation}
-      data-purpose={handles()?.purpose}
-      data-puzzle={handles()?.puzzleId}
-      header={
+      contextKey={props.attempt.coach.contextKey}
+      waiting={props.attempt.coachResolving}
+      speaker={props.attempt.speaker}
+      mood={
+        props.attempt.coach.mood ??
+        statusMood(props.attempt.statusKind, props.attempt.correct)
+      }
+      purpose="puzzle"
+      evidence={props.attempt.coach.handles}
+      subject={
         <PuzzleStatusHeader
-          kind={props.statusKind}
-          solutionShown={props.status === 'revealed'}
-          solverSide={props.solverSide ?? null}
-          correct={props.correct}
-          retryOpen={props.status === 'wrong'}
-          solvedLate={finishedAfterFailing(props)}
-          trailing={<StatusLineTrailing {...props} />}
+          kind={props.attempt.statusKind}
+          solutionShown={props.attempt.status === 'revealed'}
+          solverSide={props.attempt.solverSide ?? null}
+          correct={props.attempt.correct}
+          retryOpen={props.attempt.status === 'wrong'}
+          solvedLate={finishedAfterFailing(props.attempt)}
+          trailing={<StatusLineTrailing attempt={props.attempt} />}
         />
       }
-      numberOfLines={3}
-      fixedHeight={compact()}
     />
   );
 }

@@ -1,19 +1,16 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
-import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  CircleAlertIcon,
-  FeedbackIcon,
-  RefreshCwIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Main } from '@pkgs/ui-root-client-ts/landmarks';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+  Details,
+  Diagnostic,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Region,
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -40,23 +37,15 @@ export type CrashScreenViewProps = {
 function CrashDetails(props: { readonly message: string }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical width="full" gap="lg">
-      <Divider />
-      <Collapsible title={t`Error details`}>
-        <Surface kind="well" padding="lg" gap="md">
-          <ScrollView
-            maxHeight="sm"
-            flushEdge={false}
-            role="region"
-            aria-label={t`Error message`}
-          >
-            <CodeBlock wrap framed={false}>
-              {props.message}
-            </CodeBlock>
-          </ScrollView>
-        </Surface>
-      </Collapsible>
-    </StackVertical>
+    <Supplementary subject="evidence">
+      <Details purpose="diagnostics" title={t`Error details`}>
+        <Section purpose="diagnostics">
+          <Region purpose="diagnostics" name={t`Error message`}>
+            <Diagnostic context="details">{props.message}</Diagnostic>
+          </Region>
+        </Section>
+      </Details>
+    </Supplementary>
   );
 }
 
@@ -76,35 +65,40 @@ type CrashScreenDetailsProps = Pick<
   | 'onReportBug'
 >;
 
-function CrashScreenDetails(props: CrashScreenDetailsProps): JSX.Element {
+function CrashScreenDetails(props: {
+  readonly incident: CrashScreenDetailsProps;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <>
-      <Show when={props.reference}>
+      <Show when={props.incident.reference}>
         {(reference) => (
           <Narrative purpose="incident">
             <Trans>Reference: {reference()}</Trans>
           </Narrative>
         )}
       </Show>
-      <StackHorizontal wrap align="center" justify="center" gap="sm">
-        <Show when={props.recovery === 'retry'}>
+      <Section purpose="responses">
+        <Show when={props.incident.recovery === 'retry'}>
           <Action
             purpose="support"
             label={t`Reload app`}
-            icon={RefreshCwIcon}
-            run={() => props.onReload()}
+            task="reload"
+            run={() => props.incident.onReload()}
           />
         </Show>
-        <CrashCopyButton copying={props.copying} onCopy={props.onCopy} />
+        <CrashCopyButton
+          copying={props.incident.copying}
+          onCopy={props.incident.onCopy}
+        />
         <Action
           purpose="support"
           label={t`Send feedback`}
-          icon={FeedbackIcon}
-          run={() => props.onReportBug()}
+          task="report"
+          run={() => props.incident.onReportBug()}
         />
-      </StackHorizontal>
-      <CrashDetails message={props.message} />
+      </Section>
+      <CrashDetails message={props.incident.message} />
     </>
   );
 }
@@ -118,35 +112,25 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const title = useCrashTitle();
   return (
-    <Main>
-      <ScrollView
-        grow
-        flushEdge={false}
-        dataSet={{ component: 'RootErrorBoundary' }}
-      >
-        <Failure
-          scope="page"
-          icon={CircleAlertIcon}
-          title={title()}
-          body={
-            props.recovery === 'reload'
-              ? t`This screen could not be downloaded. Check your connection, then reload the app to get the current version. Anything already saved on this device is kept.`
-              : t`This screen ran into a problem. Anything already saved on this device is kept. Try again, or go to Spaces.`
-          }
-          retry={{
-            label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
-            onClick: () =>
-              props.recovery === 'reload'
-                ? props.onReload()
-                : props.onTryAgain(),
-          }}
-          secondary={{
-            label: t`Go to Spaces`,
-            onClick: () => props.onGoToSpaces(),
-          }}
-          details={<CrashScreenDetails {...props} />}
-        />
-      </ScrollView>
-    </Main>
+    <Failure
+      scope="application"
+      cause="failure"
+      title={title()}
+      body={
+        props.recovery === 'reload'
+          ? t`This screen could not be downloaded. Check your connection, then reload the app to get the current version. Anything already saved on this device is kept.`
+          : t`This screen ran into a problem. Anything already saved on this device is kept. Try again, or go to Spaces.`
+      }
+      retry={{
+        label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
+        onClick: () =>
+          props.recovery === 'reload' ? props.onReload() : props.onTryAgain(),
+      }}
+      secondary={{
+        label: t`Go to Spaces`,
+        onClick: () => props.onGoToSpaces(),
+      }}
+      details={<CrashScreenDetails incident={props} />}
+    />
   );
 }

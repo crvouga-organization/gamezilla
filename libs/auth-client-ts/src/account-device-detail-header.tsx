@@ -1,6 +1,6 @@
-import { Heading } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
 import { AccountDeviceListTitleText } from './account-device-list-title-text';
@@ -15,11 +15,11 @@ export function AccountDeviceDetailHeader(
   props: AccountDeviceDetailHeaderProps
 ): JSX.Element {
   return (
-    <StackHorizontal wrap align="center" gap="sm">
+    <Section purpose="identity">
       <Heading purpose="device">
         <AccountDeviceListTitleText device={props.device} />
       </Heading>
       <AccountDeviceCurrentBadge current={props.device.current} />
-    </StackHorizontal>
+    </Section>
   );
 }

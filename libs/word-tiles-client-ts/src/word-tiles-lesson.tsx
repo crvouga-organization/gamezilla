@@ -28,7 +28,12 @@ function Placement(props: PuzzlePlayerProps & { onLeave: () => void }) {
   const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
   return (
     <WordTilesPuzzlePlayerView
-      {...props}
+      definition={props.definition}
+      state={props.state}
+      disabled={props.disabled}
+      onAction={props.onAction}
+      pathPreview={props.pathPreview}
+      context={props.context}
       lexicon={lexicon.state()}
       onRetryLexicon={lexicon.retry}
       onReturnToLibrary={props.onLeave}

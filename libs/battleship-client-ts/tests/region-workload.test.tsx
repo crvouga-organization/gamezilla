@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { shotGridCells } from '@libs/battleship-client-ts/battleship-grid-cells';
-import { BattleshipTargetGrid } from '@libs/battleship-client-ts/battleship-target-grid';
+import { Waters } from '@pkgs/battleship-board-client-ts/waters';
 import userEvent from '@testing-library/user-event';
 import { byTestId, renderBoard } from './render';
 
@@ -14,7 +14,12 @@ test('aiming at J10 does not re-read the source board unnecessarily', async () =
   };
   const aimed: string[] = [];
   renderBoard(() => (
-    <BattleshipTargetGrid
+    <Waters
+      activity="target"
+      preferences={{ coordinates: true, guides: true }}
+      vessels={undefined}
+      activeCell={undefined}
+      cancelAim={undefined}
       label="Targeting"
       testId="workload"
       cells={readCells()}

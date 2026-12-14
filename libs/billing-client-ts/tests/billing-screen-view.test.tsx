@@ -13,10 +13,9 @@ import { present as requirePresent } from '@pkgs/assert-root-shared-ts/present';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import {
   inputFor,
@@ -39,17 +38,15 @@ function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
   return render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <ThemeProvider fixedLayout={{ width: 1024, height: 768 }}>
-          <SurfaceStackProvider>
-            <BillingScreenBody
-              view={view}
-              offer={PLUS_MEMBERSHIP_OFFER}
-              locale="en-US"
-              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-              actions={actions}
-            />
-          </SurfaceStackProvider>
-        </ThemeProvider>
+        <TaskContext viewport={{ width: 1024, height: 768 }}>
+          <BillingScreenBody
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="en-US"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={actions}
+          />
+        </TaskContext>
       </ClockProvider>
     </I18nProvider>
   ));
@@ -171,19 +168,18 @@ describe('billing screen layout', () => {
     render(() => (
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={harness.clock} timers={harness.timers}>
-          <ThemeProvider fixedLayout={{ width: 390, height: 640 }}>
-            <StaticAppRouterProvider router={STILL_ROUTER}>
-              <SurfaceStackProvider>
-                <BillingScreenView
-                  view={view}
-                  offer={PLUS_MEMBERSHIP_OFFER}
-                  locale="en-US"
-                  formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-                  actions={NO_ACTIONS}
-                />
-              </SurfaceStackProvider>
-            </StaticAppRouterProvider>
-          </ThemeProvider>
+          <TaskContext
+            viewport={{ width: 390, height: 640 }}
+            destination={STILL_ROUTER}
+          >
+            <BillingScreenView
+              view={view}
+              offer={PLUS_MEMBERSHIP_OFFER}
+              locale="en-US"
+              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+              actions={NO_ACTIONS}
+            />
+          </TaskContext>
         </ClockProvider>
       </I18nProvider>
     ));

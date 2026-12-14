@@ -303,6 +303,24 @@ function resolveExactAlias(
   );
 }
 
+function exportedSource(root: string, specifier: string) {
+  const match =
+    /^@(pkgs|libs|apps)\/([a-z0-9-]+)\/([a-z0-9-][a-z0-9-./]*)$/.exec(
+      specifier
+    );
+  if (!match) return undefined;
+  const dir = join(root, match[1] ?? '', match[2] ?? '');
+  const manifest = join(dir, 'package.json');
+  if (!existsSync(manifest)) return undefined;
+  const pkg: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
+  const entries = isRecord(pkg) ? pkg['exports'] : undefined;
+  const name = './' + match[3];
+  const target = isRecord(entries) ? entries[name] : undefined;
+  if (typeof target !== 'string' || !/\.[cm]?[jt]sx?$/.test(target))
+    return undefined;
+  return resolveExactTarget(join(dir, target));
+}
+
 export function resolveImport(args: {
   readonly specifier: string;
   readonly fromFile: string;
@@ -313,10 +331,12 @@ export function resolveImport(args: {
   if (specifier.startsWith('.')) {
     return tryFile(resolve(dirname(fromFile), specifier));
   }
-  return firstDefined(aliases, (alias) =>
-    alias.pattern.endsWith('/*')
-      ? resolveWildcardAlias(alias, specifier, repoRoot)
-      : resolveExactAlias(alias, specifier, repoRoot)
+  return (
+    firstDefined(aliases, (alias) =>
+      alias.pattern.endsWith('/*')
+        ? resolveWildcardAlias(alias, specifier, repoRoot)
+        : resolveExactAlias(alias, specifier, repoRoot)
+    ) ?? exportedSource(repoRoot, specifier)
   );
 }
 

@@ -146,3 +146,53 @@ export function GameSeatSwatch(props: GameSeatSwatchProps): JSX.Element {
     </span>
   );
 }
+
+import { gameMotif } from '../game-tile/index';
+
+const order = { white: 0, black: 1, red: 2, blue: 3 } as const;
+export type Participant = {
+  readonly gameId: string;
+  readonly side: keyof typeof order;
+};
+const standard = ['player1', 'player2', 'player3', 'player4'] as const;
+const letters = ['player2', 'player3', 'player4', 'player7'] as const;
+const pawns = ['pawn-one', 'pawn-two', 'pawn-three', 'pawn-four'] as const;
+const riders = ['trail-one', 'trail-two', 'trail-three', 'trail-four'] as const;
+const marks = ['●', '◆', '▲', '■'] as const;
+const initials = ['C', 'E', 'N', 'V'] as const;
+
+const discs = [
+  { color: 'disc-one', mark: '●' },
+  { color: 'disc-two', mark: '◆' },
+  { color: 'player3', mark: '▲' },
+  { color: 'player4', mark: '■' },
+] as const;
+const chess = ['○', '●', '◆', '▲'] as const;
+export function participantLook(player: Participant): GameSeatLook {
+  const i = order[player.side];
+  switch (gameMotif(player.gameId)) {
+    case 'discs':
+      return discs[i];
+    case 'trails':
+      return { color: riders[i], mark: initials[i] };
+    case 'walls':
+      return { color: pawns[i], mark: marks[i] };
+    case 'letters':
+      return { color: letters[i] };
+    case 'fleet':
+      return { color: i === 1 ? 'player7' : standard[i] };
+    case 'checkered':
+      return { mark: chess[i] };
+    default:
+      return { color: standard[i] };
+  }
+}
+
+export function Side(props: {
+  player: Participant;
+  label?: string | undefined;
+}) {
+  return (
+    <GameSeatSwatch look={participantLook(props.player)} label={props.label} />
+  );
+}

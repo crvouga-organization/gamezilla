@@ -8,8 +8,8 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 const PROMPT = 'Drop your disc in the middle column.';
 const step = {
@@ -58,11 +58,13 @@ function menu(options: {
   const { clock, timers } = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider fixedLayout={{ width: options.width, height: 900 }}>
+      <TaskContext
+        scope="content"
+        viewport={{ width: options.width, height: 900 }}
+      >
         <GameHomeScreenView
           gameId="test-game"
           title="Connect Four"
-          tile="discs"
           subtitle={TAGLINE}
           lesson={options.lesson}
           choices={options.choices ?? PLAY_CHOICES}
@@ -70,7 +72,7 @@ function menu(options: {
           place={options.place}
           onOpen={options.onOpen ?? (() => undefined)}
         />
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
 }
@@ -271,7 +273,7 @@ test('the game menu offers its destinations without a mode choice', () => {
 
 // regression: game-menu-puzzles-show-books
 test('both puzzle destinations show the puzzle-piece artwork', () => {
-  const reference = renderWithI18n(() => <PuzzleArt />);
+  const reference = renderWithI18n(() => <Subject subject="puzzle" />);
   const puzzleSource = reference.container
     .querySelector('img')
     ?.getAttribute('src');

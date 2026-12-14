@@ -1,4 +1,5 @@
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import type { PuzzleAttempt } from './puzzle-client';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
@@ -28,19 +29,22 @@ export function PuzzleTestProbes(props: {
   const next = (): string => a.nextAction() ?? '';
   return (
     <>
-      <VisuallyHidden testId="chess-puzzle-board-orientation">
+      <Supplement purpose="diagnostic" testId="chess-puzzle-board-orientation">
         {a.solverSide()}
-      </VisuallyHidden>
-      <VisuallyHidden testId="chess-puzzle-expected-uci">
+      </Supplement>
+      <Supplement purpose="diagnostic" testId="chess-puzzle-expected-uci">
         {a.interactive() ? next() : ''}
-      </VisuallyHidden>
-      <VisuallyHidden testId="chess-puzzle-test-debug">{`${a.status()}|${a.interactive() ? '1' : '0'}|${a.solveIdx()}|${a.line()}|${next()}|${a.hintStage()}|${a.rating()}|${a.themes().join(',')}`}</VisuallyHidden>
-      <VisuallyHidden testId="chess-puzzle-test-fen">
+      </Supplement>
+      <Supplement
+        purpose="diagnostic"
+        testId="chess-puzzle-test-debug"
+      >{`${a.status()}|${a.interactive() ? '1' : '0'}|${a.solveIdx()}|${a.line()}|${next()}|${a.hintStage()}|${a.rating()}|${a.themes().join(',')}`}</Supplement>
+      <Supplement purpose="diagnostic" testId="chess-puzzle-test-fen">
         {a.position() ?? ''}
-      </VisuallyHidden>
-      <VisuallyHidden testId="chess-puzzle-test-spectator">
+      </Supplement>
+      <Supplement purpose="diagnostic" testId="chess-puzzle-test-spectator">
         {watchProbe(a)}
-      </VisuallyHidden>
+      </Supplement>
     </>
   );
 }

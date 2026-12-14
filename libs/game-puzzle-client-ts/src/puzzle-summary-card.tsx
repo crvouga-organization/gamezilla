@@ -1,8 +1,7 @@
 import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { FlameIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleRatingDelta } from './puzzle-rating-delta';
@@ -10,13 +9,13 @@ import { PuzzleRatingDelta } from './puzzle-rating-delta';
 function SummaryMeta(props: { completion: PuzzleCompletion }): JSX.Element {
   return (
     <Show when={props.completion.streak > 1}>
-      <StackHorizontal>
+      <Section purpose="indication">
         <Status
           meaning="reward"
-          icon={FlameIcon}
+          signal="streak"
           label={<Trans>{props.completion.streak} streak</Trans>}
         />
-      </StackHorizontal>
+      </Section>
     </Show>
   );
 }
@@ -30,7 +29,7 @@ export type PuzzleSummaryCardProps = {
 /** The rating a finished puzzle made, and the streak it kept. */
 export function PuzzleSummaryCard(props: PuzzleSummaryCardProps): JSX.Element {
   return (
-    <StackHorizontal align="center" gap="md" shrink>
+    <Section purpose="outcome">
       <PuzzleRatingDelta
         ratingBefore={props.completion.ratingBefore}
         ratingAfter={props.completion.ratingAfter}
@@ -41,6 +40,6 @@ export function PuzzleSummaryCard(props: PuzzleSummaryCardProps): JSX.Element {
         failed={props.completion.outcome === 'failed'}
       />
       <SummaryMeta completion={props.completion} />
-    </StackHorizontal>
+    </Section>
   );
 }

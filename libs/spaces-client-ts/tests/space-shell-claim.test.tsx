@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import {
   ClaimSpaceShell,
   SpaceShellClaimFrame,
   type SpaceShellSlot,
-} from '@libs/spaces-client-ts/space-shell-claim';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+} from '@pkgs/space-ui-client-ts/testing';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, onSettled, Show } from 'solid-js';
@@ -14,9 +14,9 @@ import { createSignal, flush, onSettled, Show } from 'solid-js';
 afterEach(cleanup);
 
 const shell = (Content: SpaceShellSlot): JSX.Element => (
-  <StackVertical testId="shell">
+  <Section purpose="process" testId="shell">
     <Content />
-  </StackVertical>
+  </Section>
 );
 
 function shells(container: HTMLElement): number {
@@ -26,7 +26,9 @@ function shells(container: HTMLElement): number {
 test('an unclaimed screen is wrapped in the shell once', () => {
   const { container, getByTestId } = renderWithI18n(() => (
     <SpaceShellClaimFrame shell={shell}>
-      <Text testId="screen">{'Games'}</Text>
+      <Section purpose="process" testId="screen">
+        {'Games'}
+      </Section>
     </SpaceShellClaimFrame>
   ));
   expect(shells(container)).toBe(1);
@@ -47,7 +49,9 @@ test('a claiming screen is rendered bare from its first render', () => {
       }}
     >
       <ClaimSpaceShell />
-      <Text testId="screen">{'Chess'}</Text>
+      <Section purpose="process" testId="screen">
+        {'Chess'}
+      </Section>
     </SpaceShellClaimFrame>
   ));
   expect(shells(container)).toBe(0);
@@ -67,7 +71,9 @@ test('flipping the claim moves the screen without recreating it', () => {
         <Show when={claimed()}>
           <ClaimSpaceShell />
         </Show>
-        <Text testId="screen">{'History'}</Text>
+        <Section purpose="process" testId="screen">
+          {'History'}
+        </Section>
       </>
     );
   }

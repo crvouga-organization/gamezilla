@@ -6,19 +6,13 @@ import {
   windowPanels,
 } from '@pkgs/ui-devtools-shared-ts/window-layout';
 import type { WindowRect } from '@pkgs/ui-devtools-shared-ts/window-layout-geometry';
-import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
-import {
-  EllipsisIcon,
-  Maximize2Icon,
-  Minimize2Icon,
-  PlusIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import {
-  type OverflowMenuAction,
-  OverflowMenuButton,
-} from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { componentId, dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  type Option,
+  Options,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import styles from '../window-manager/window-manager.module.css';
@@ -44,8 +38,6 @@ export type WindowManagerWindowProps = {
   readonly rect: WindowRect;
 };
 
-const CONTROL_SIZE = 'xs';
-
 export function windowFrameStyle(rect: WindowRect): JSX.CSSProperties {
   const half = WINDOW_GAP / 2;
   return {
@@ -61,36 +53,31 @@ function MaximizeControl(props: { readonly windowId: string }): JSX.Element {
   const api = useWindowManager();
   const maximized = (): boolean => api.layout().maximized === props.windowId;
   return (
-    <IconButton
+    <Command
+      intent="maximize-window"
       label={maximized() ? t`Restore windows` : t`Maximize window`}
-      size={CONTROL_SIZE}
-      tooltipFloating
-      aria-pressed={maximized()}
+      maximized={maximized()}
       dataSet={{ 'window-part': 'maximize' }}
-      onClick={() =>
+      run={() =>
         api.dispatch(
           maximized()
             ? { type: 'restore' }
             : { type: 'maximize', window: props.windowId }
         )
       }
-    >
-      <Show when={maximized()} fallback={<Maximize2Icon size="sm" />}>
-        <Minimize2Icon size="sm" />
-      </Show>
-    </IconButton>
+    />
   );
 }
 
-function useReopenActions(): () => OverflowMenuAction[] {
+function useReopenActions(): () => Option[] {
   const api = useWindowManager();
   return () =>
     api.closed().map((panel) => ({
-      id: panel.id,
+      task: 'open',
+      panel: panel.id,
       label: panel.title,
-      icon: panel.icon,
       dataSet: { 'window-part': 'open', 'panel-id': panel.id },
-      onClick: () =>
+      run: () =>
         api.dispatch({ type: 'open', panel: panel.id }, { focus: true }),
     }));
 }
@@ -103,16 +90,10 @@ function WindowControls(props: {
   const api = useWindowManager();
   const menu = useWindowMenuActions(() => props.windowId);
   const reopen = useReopenActions();
-  const actions = (): readonly OverflowMenuAction[] => {
+  const actions = (): readonly Option[] => {
     const own = menu();
     if (props.room !== 'menu') return props.room === 'none' ? [] : own;
-    const last = own.length - 1;
-    return [
-      ...own.map((row, index) =>
-        index === last ? { ...row, endsGroup: true } : row
-      ),
-      ...reopen(),
-    ];
+    return [...own, ...reopen()];
   };
   const roomy = (): boolean => props.room === 'full';
   return (
@@ -120,10 +101,9 @@ function WindowControls(props: {
       class={`box flex-row items-center shrink-0 self-center gap-1 pr-1 ${styles['controls'] ?? ''}`}
     >
       <Show when={roomy() && api.closed().length > 0}>
-        <OverflowMenuButton
-          aria-label={t`Open a panel`}
-          icon={PlusIcon}
-          size={CONTROL_SIZE}
+        <Options
+          name={t`Open a panel`}
+          scope="panels"
           actions={reopen()}
           dataSet={{ 'window-part': 'open-menu' }}
         />
@@ -136,10 +116,9 @@ function WindowControls(props: {
         <MaximizeControl windowId={props.windowId} />
       </Show>
       <Show when={actions().length > 0}>
-        <OverflowMenuButton
-          aria-label={t`Window actions`}
-          icon={EllipsisIcon}
-          size={CONTROL_SIZE}
+        <Options
+          name={t`Window actions`}
+          scope="workspace"
           actions={actions()}
           dataSet={{ 'window-part': 'menu' }}
         />

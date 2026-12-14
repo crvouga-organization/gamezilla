@@ -1,8 +1,8 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { ClipboardCopy } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
-import { DeviceArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
-import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { AccountDeviceDetailBody } from './account-device-detail-body';
@@ -30,9 +30,10 @@ export function AccountDeviceDetailScreenView(
   props: AccountDeviceDetailScreenViewProps
 ): JSX.Element {
   return (
-    <MenuScreen
-      screenId="account-device-detail"
-      breadcrumbs={[
+    <Page
+      purpose="settings"
+      route="account-device-detail"
+      trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },
         {
@@ -46,7 +47,7 @@ export function AccountDeviceDetailScreenView(
         <Match when={props.status === 'missingId'}>
           <Empty
             scope="page"
-            icon={DeviceArt}
+            subject="device"
             title={<Trans>Device not found</Trans>}
             body={<Trans>This link is missing a device id.</Trans>}
           />
@@ -65,7 +66,7 @@ export function AccountDeviceDetailScreenView(
         <Match when={true}>
           <Empty
             scope="page"
-            icon={DeviceArt}
+            subject="device"
             title={<Trans>Device not found</Trans>}
             body={
               <Trans>
@@ -75,6 +76,6 @@ export function AccountDeviceDetailScreenView(
           />
         </Match>
       </Switch>
-    </MenuScreen>
+    </Page>
   );
 }

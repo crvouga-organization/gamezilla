@@ -8,7 +8,8 @@
     "test": "bun run ../../libs/tools-harness-ts/scripts/xcode-task.ts test"
   },
   "dependencies": {
-    "@pkgs/clock-shared-swift": "workspace:*"
+    "@pkgs/clock-shared-swift": "workspace:*",
+    "@pkgs/ui-semantic-client-swift": "workspace:*"
   },
   "category": "client",
   "language": "swift",

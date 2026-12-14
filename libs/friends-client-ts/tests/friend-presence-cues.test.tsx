@@ -6,8 +6,11 @@ import {
   presenceChange,
   watchFriendPresence,
 } from '@libs/friends-client-ts/watch-friend-presence';
-import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
-import { UiCueProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  FeedbackRecorder,
+  type UiCue,
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -30,9 +33,9 @@ function mountFriendsList() {
     return null;
   }
   render(() => (
-    <UiCueProvider value={(cue) => cues.push(cue)}>
+    <FeedbackRecorder record={(cue) => cues.push(cue)}>
       <Probe />
-    </UiCueProvider>
+    </FeedbackRecorder>
   ));
   return {
     cues,

@@ -1,5 +1,5 @@
 import { RefusedChangeCard } from '@libs/app-env-client-ts/refused-change-card';
-import { outlastLoadingDelay } from '@pkgs/ui-root-client-ts/story-time';
+import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AvatarEditorScreenView } from './avatar-editor-screen-view';
@@ -78,7 +78,18 @@ export const ConfirmDiscard: Story = {
 export const RefusedChange: Story = {
   render: (args) => (
     <AvatarEditorScreenView
-      {...args}
+      status={args.status}
+      draft={args.draft}
+      seedFallback={args.seedFallback}
+      canSave={args.canSave}
+      confirmingDiscard={args.confirmingDiscard}
+      onDraftChange={args.onDraftChange}
+      onRandomizeSeed={args.onRandomizeSeed}
+      onCopySeed={args.onCopySeed}
+      onBack={args.onBack}
+      onConfirmDiscard={args.onConfirmDiscard}
+      onKeepEditing={args.onKeepEditing}
+      onSave={args.onSave}
       notice={
         <RefusedChangeCard
           refusal={{

@@ -3,20 +3,14 @@ import {
   relayIssue,
   relaySymbols,
 } from '@libs/sokoban-shared-ts/relay-rules';
-import {
-  CellGridBoard,
-  type CellGridCell,
-} from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { CellGridPalette } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { WarehouseCanvas } from '@pkgs/sokoban-board-client-ts/workshop';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { DepotBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { createMemo, createSignal } from 'solid-js';
-import { artOf, useLegend } from './sokoban-relay-board';
+
 import { SokobanSizeControls } from './sokoban-size-controls';
 
 type EditorProps = {
@@ -68,69 +62,6 @@ function createDraft(initial: string[]) {
   };
 }
 
-type Draft = ReturnType<typeof createDraft>;
-function swatch(symbol: string) {
-  const art = artOf(symbol);
-  return {
-    tone: symbol === '#' ? ('occupied' as const) : ('open' as const),
-    ...(art ? { art } : {}),
-  };
-}
-function Canvas(props: { draft: Draft }) {
-  const { t } = useLingui();
-  const names = useLegend();
-  const d = () => props.draft;
-  const columns = () =>
-    Array.from({ length: d().width() }, (_, i) => String.fromCharCode(65 + i));
-  const cells = createMemo((): CellGridCell[] =>
-    d()
-      .rows()
-      .join('')
-      .split('')
-      .map((symbol, i) => ({
-        ...swatch(symbol),
-        id: String(i),
-        glyph: '',
-        enabled: true,
-        label:
-          (columns()[i % d().width()] ?? '') +
-          String(1 + Math.floor(i / d().width())) +
-          ' ' +
-          (names()[symbol] ?? ''),
-      }))
-  );
-  return (
-    <>
-      <WarehouseCanvas>
-        <CellGridBoard
-          boardTheme="sokoban"
-          label={t`Co-op draft`}
-          testId="relay-draft"
-          cellTestId={(id) => 'relay-cell-' + id}
-          columnLabels={columns()}
-          rowLabels={d()
-            .rows()
-            .map((_, i) => String(i + 1))}
-          cells={cells()}
-          onActivate={d().paint}
-        />
-      </WarehouseCanvas>
-      <CellGridPalette
-        boardTheme="sokoban"
-        label={t`Paint with`}
-        items={relaySymbols.map((key) => ({
-          key,
-          label: names()[key] ?? key,
-          ...swatch(key),
-        }))}
-        selected={d().tool()}
-        onSelect={d().setTool}
-        disabled={false}
-      />
-    </>
-  );
-}
-
 export function RelayEditor(props: EditorProps) {
   const { t } = useLingui();
   const draft = createDraft(props.initial);
@@ -155,8 +86,14 @@ export function RelayEditor(props: EditorProps) {
       valid: t`Saving replaces this space’s custom board and starts a shared playtest. Check that it can be solved.`,
     })[issue() ?? 'valid'];
   return (
-    <StackVertical gap="sm">
-      <Canvas draft={draft} />
+    <Section purpose="play">
+      <DepotBuilder
+        rows={draft.rows()}
+        allowed={relaySymbols}
+        tool={draft.tool()}
+        choose={draft.setTool}
+        paint={draft.paint}
+      />
       <SokobanSizeControls
         board={{ width: draft.width(), height: draft.height() }}
         disabled={props.disabled}
@@ -165,7 +102,7 @@ export function RelayEditor(props: EditorProps) {
       <Narrative purpose="body" update="event">
         {feedback()}
       </Narrative>
-      <StackHorizontal wrap gap="sm" justify="center">
+      <Section purpose="responses">
         <Action
           purpose="alternative"
           label={t`Undo edit`}
@@ -179,7 +116,7 @@ export function RelayEditor(props: EditorProps) {
           disabled={props.disabled || !!issue()}
           run={() => props.save(draft.rows())}
         />
-      </StackHorizontal>
-    </StackVertical>
+      </Section>
+    </Section>
   );
 }

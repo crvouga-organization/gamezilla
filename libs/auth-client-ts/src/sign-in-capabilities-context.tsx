@@ -1,3 +1,4 @@
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { JSX } from '@solidjs/web';
 import { createContext, useContext } from 'solid-js';
 
@@ -45,4 +46,10 @@ export function SignInCapabilitiesProvider(props: {
 
 export function useSignInCapabilities(): SignInCapabilities {
   return useContext(Ctx);
+}
+
+export function useEmailSignIn(start: () => void) {
+  const capabilities = useSignInCapabilities();
+  const method = { start, testId: Handles.authMethodEmail };
+  return () => (capabilities.email ? method : undefined);
 }

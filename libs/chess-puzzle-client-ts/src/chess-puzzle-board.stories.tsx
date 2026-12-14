@@ -42,7 +42,6 @@ const meta = {
     renderPuzzlePlayScene(
       {
         ...PUZZLE_PLAY_STORY_ARGS,
-        boardSizing: 'width',
         ...viewOverride(context.parameters['view']),
       },
       context,

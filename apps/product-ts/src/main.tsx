@@ -1,11 +1,6 @@
 // @io-wall-ok clock network
 
-import { afterNextPaint } from '@libs/app-root-client-ts/after-next-paint';
 import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
-import {
-  BrowserOpening,
-  useBrowserOpening,
-} from '@libs/app-root-client-ts/browser-opening';
 import {
   createClient,
   deferredModule,
@@ -23,7 +18,12 @@ import {
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { renderApplication } from '@pkgs/ui-root-client-ts/workspace-entry';
+import {
+  afterFirstRender,
+  BrowserOpening,
+  useBrowserOpening,
+} from '@pkgs/ui-shell-client-ts/opening';
+import { renderApplication } from '@pkgs/ui-shell-client-ts/workspace-entry';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
 import './polyfill-entry';
@@ -100,6 +100,6 @@ function renderAppBoot(root: HTMLElement): void {
   if (import.meta.hot) import.meta.hot.dispose(dispose);
 }
 
-void afterNextPaint(wallTimers, wallWebAnimationFramePort()).then(() => {
+void afterFirstRender(wallTimers, wallWebAnimationFramePort()).then(() => {
   renderAppBoot(root);
 });

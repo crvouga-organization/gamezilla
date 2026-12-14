@@ -8,6 +8,7 @@ import {
   MORGAN as MORGAN_PERSON,
   ROBIN as ROBIN_PERSON,
 } from '@libs/spaces-client-ts/spaces-story.example';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { fn } from 'storybook/test';
@@ -43,23 +44,35 @@ const SPACE_PEOPLE: ReadonlyMap<string, SpacePerson> = new Map([
 ]);
 
 export const STORY_PEOPLE: FramePeople = {
-  avatar: (person, size) => {
+  avatar: (person, purpose) => {
     const known = SPACE_PEOPLE.get(person);
     return known === undefined ? undefined : (
-      <SpacePersonAvatar person={known} size={size} />
+      <SpacePersonAvatar person={known} purpose={purpose} />
     );
   },
 };
 
 const LOOKS = {
-  white: { sideLabel: 'Red circle', swatch: { color: 'disc-one', mark: '●' } },
+  white: {
+    sideLabel: 'Red circle',
+    participant: { gameId: games.connectFour, side: 'white' },
+  },
   black: {
     sideLabel: 'Yellow diamond',
-    swatch: { color: 'disc-two', mark: '◆' },
+    participant: { gameId: games.connectFour, side: 'black' },
   },
-  red: { sideLabel: 'Third seat', swatch: { color: 'player2', mark: '▲' } },
-  blue: { sideLabel: 'Fourth seat', swatch: { color: 'player3', mark: '■' } },
-} as const satisfies Record<GameSide, Pick<FrameSeat, 'sideLabel' | 'swatch'>>;
+  red: {
+    sideLabel: 'Third seat',
+    participant: { gameId: games.connectFour, side: 'red' },
+  },
+  blue: {
+    sideLabel: 'Fourth seat',
+    participant: { gameId: games.connectFour, side: 'blue' },
+  },
+} as const satisfies Record<
+  GameSide,
+  Pick<FrameSeat, 'sideLabel' | 'participant'>
+>;
 
 export function person(name: keyof typeof PEOPLE): FrameHolder {
   return { kind: 'person', person: PEOPLE[name] };
@@ -150,8 +163,8 @@ export function status(over: Partial<FrameStatus> = {}): FrameStatus {
     lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
     description: 'Red circle to move.',
     plainTurn: true,
-    emphasis: 'yours',
-    tone: 'neutral',
+    actor: 'viewer',
+    ready: false,
     sending: false,
     minutes: 0,
     increment: 0,
@@ -291,7 +304,7 @@ export const FRAME_PLAYING: Partial<GameSessionScreenViewProps> = {
 
 export const FRAME_HELD: Partial<GameSessionScreenViewProps> = {
   ...FRAME_PLAYING,
-  status: status({ emphasis: 'neutral' }),
+  status: status({ actor: 'none' }),
   table: {
     shape: 'strip',
     near: playSeat(AVERY),
@@ -305,7 +318,7 @@ export const FRAME_OVER: Partial<GameSessionScreenViewProps> = {
   viewerSide: 'white',
   status: status({
     description: 'Red circle wins by four in a row.',
-    emphasis: 'neutral',
+    actor: 'none',
   }),
   table: { shape: 'strip', near: playSeat(AVERY), others: [playSeat(JORDAN)] },
   play: FRAME_NO_PLAY,

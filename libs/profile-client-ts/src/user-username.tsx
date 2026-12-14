@@ -1,5 +1,4 @@
-import type { IdentityPurpose } from '@pkgs/ui-root-client-ts/semantic-identity';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { IdentityPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useProfileColumn, useProfileUsername } from './use-profile-column';
@@ -11,8 +10,7 @@ export type UserUsernameProps = {
   purpose?: IdentityPurpose | undefined;
   /** When true, prefix with `@` (never on a masked alias). Default true. */
   withAt?: boolean | undefined;
-  /** Only `testid` is written (as `data-testid` on the name). */
-  dataSet?: ComponentDataSet | undefined;
+  testId?: string | undefined;
 };
 
 /**
@@ -30,7 +28,7 @@ export function UserUsername(props: UserUsernameProps): JSX.Element {
           profileId={id}
           withAt={props.withAt ?? true}
           purpose={props.purpose}
-          dataSet={props.dataSet}
+          testId={props.testId}
         />
       )}
     </Show>
@@ -52,7 +50,7 @@ function UserUsernameInner(props: InnerProps): JSX.Element {
       isBot={kind.value() === 'synthetic'}
       withAt={props.withAt}
       purpose={props.purpose}
-      dataSet={props.dataSet}
+      testId={props.testId}
     />
   );
 }

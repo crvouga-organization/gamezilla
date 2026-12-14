@@ -5,7 +5,7 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   useLocalSearchParams,
   useRouter,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import {

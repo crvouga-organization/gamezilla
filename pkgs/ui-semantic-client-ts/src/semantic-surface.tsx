@@ -1,0 +1,402 @@
+import {
+  type ClockContextValue,
+  ClockProvider,
+} from '@pkgs/clock-client-ts/solid';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import {
+  ConfirmationModal,
+  type ConfirmationModalProps,
+} from '@pkgs/ui-root-client-ts/confirmation-modal';
+import { VictoryArt } from '@pkgs/ui-root-client-ts/illustration';
+import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
+import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+import {
+  ModalBody,
+  ModalButton,
+  ModalFooter,
+  ModalHeader,
+} from '@pkgs/ui-root-client-ts/modal-parts';
+import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
+import {
+  MutationModal,
+  type MutationModalProps,
+} from '@pkgs/ui-root-client-ts/mutation-modal';
+import {
+  OVERLAY_PORTAL_Z_INDEX,
+  OverlayPortalProvider,
+} from '@pkgs/ui-root-client-ts/overlay-portal';
+import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
+import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
+import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import type { JSX } from '@solidjs/web';
+import { render } from '@solidjs/web';
+import { createMemo, Show, untrack } from 'solid-js';
+import {
+  type Consequence,
+  confirmationPolicy,
+  type SurfacePurpose,
+  surfacePlan,
+} from './interaction-policy';
+import { Section } from './semantic-section';
+import type { DenialView } from './semantic-state';
+import type { Tracking } from './structure-policy';
+
+export type SurfaceProps = {
+  purpose: SurfacePurpose;
+  visible: boolean;
+  title: JSX.Element;
+  onClose: () => void;
+  name?: string | undefined;
+  taskId?: string | undefined;
+  closeDataSet?: Tracking | undefined;
+  dataSet?: Tracking | undefined;
+  children: JSX.Element;
+  step?: { initial: boolean; active: boolean };
+  pending?: boolean | undefined;
+};
+
+export function Surface(props: SurfaceProps): JSX.Element {
+  const plan = () => surfacePlan[props.purpose];
+  return (
+    <ResponsiveSurface
+      visible={props.visible}
+      onClose={props.onClose}
+      title={props.title}
+      label={props.name}
+      kind={plan().kind}
+      size={plan().size}
+      presentation={plan().presentation}
+      height={plan().height}
+      maxHeight={plan().maxHeight}
+      closable={!props.pending}
+      stackId={props.taskId}
+      cues={
+        props.step === undefined
+          ? undefined
+          : {
+              get open() {
+                return props.step?.initial ? 'modal-open' : undefined;
+              },
+              get close() {
+                return untrack(() => props.step?.active)
+                  ? undefined
+                  : 'modal-close';
+              },
+            }
+      }
+      closeDataSet={props.closeDataSet}
+      dataSet={props.dataSet}
+    >
+      <Show when={props.purpose === 'credentials'} fallback={props.children}>
+        <ModalBody>{props.children}</ModalBody>
+      </Show>
+    </ResponsiveSurface>
+  );
+}
+
+type Decision = Pick<
+  ConfirmationModalProps,
+  | 'visible'
+  | 'title'
+  | 'message'
+  | 'confirmLabel'
+  | 'cancelLabel'
+  | 'onConfirm'
+  | 'onCancel'
+  | 'dataSet'
+  | 'confirmDataSet'
+  | 'cancelDataSet'
+> & {
+  consequence: 'change' | 'destructive';
+};
+
+export type ChangeRequest = Pick<
+  MutationModalProps,
+  | 'title'
+  | 'onClose'
+  | 'operation'
+  | 'submitLabel'
+  | 'cancelLabel'
+  | 'submitDisabled'
+  | 'loadingLabel'
+  | 'successTitle'
+  | 'successBody'
+  | 'errorTitle'
+  | 'onError'
+  | 'onSuccess'
+  | 'submitDataSet'
+  | 'cancelDataSet'
+  | 'successDataSet'
+  | 'errorDataSet'
+  | 'dismissDataSet'
+> &
+  (
+    | {
+        consequence: Consequence;
+        message: JSX.Element;
+        subject?: JSX.Element;
+        children?: never;
+      }
+    | {
+        consequence: 'change';
+        children: JSX.Element;
+        subject?: never;
+        message?: never;
+      }
+  );
+
+export type ChangeProps = ChangeRequest &
+  Pick<MutationModalProps, 'visible' | 'dataSet'> & { taskId?: string };
+
+export function Confirmation(props: Decision): JSX.Element {
+  return (
+    <ConfirmationModal
+      visible={props.visible}
+      title={props.title}
+      message={props.message}
+      confirmLabel={props.confirmLabel}
+      cancelLabel={props.cancelLabel}
+      variant={confirmationPolicy(props.consequence).variant}
+      onConfirm={props.onConfirm}
+      onCancel={props.onCancel}
+      dataSet={props.dataSet}
+      confirmDataSet={props.confirmDataSet}
+      cancelDataSet={props.cancelDataSet}
+    />
+  );
+}
+
+/** A fallible operation owns its wait, cancel, retry and result states. */
+export function Change(props: ChangeProps): JSX.Element {
+  const policy = createMemo(() => confirmationPolicy(props.consequence));
+  return (
+    <MutationModal
+      visible={props.visible}
+      onClose={props.onClose}
+      stackId={props.taskId}
+      title={props.title}
+      message={props.message}
+      subject={props.subject}
+      variant={policy().variant}
+      successCue={policy().successCue}
+      operation={props.operation}
+      submitLabel={props.submitLabel}
+      cancelLabel={props.cancelLabel}
+      submitDisabled={props.submitDisabled}
+      loadingLabel={props.loadingLabel}
+      successTitle={props.successTitle}
+      successBody={props.successBody}
+      errorTitle={props.errorTitle}
+      onError={props.onError}
+      onSuccess={props.onSuccess}
+      dataSet={props.dataSet}
+      submitDataSet={props.submitDataSet}
+      cancelDataSet={props.cancelDataSet}
+      dismissDataSet={props.dismissDataSet}
+      successDataSet={props.successDataSet}
+      errorDataSet={props.errorDataSet}
+      form={'children' in props}
+      children={props.children}
+    />
+  );
+}
+
+type Resolution =
+  | {
+      outcome: 'cancel' | 'acknowledge';
+      label: JSX.Element;
+      leave: () => void;
+      dataSet?: Tracking;
+      choices?: never;
+    }
+  | {
+      outcome: 'choose';
+      choices: JSX.Element;
+      label?: never;
+      leave?: never;
+      dataSet?: never;
+    };
+
+export function Prompt(
+  props: Resolution & { children: JSX.Element }
+): JSX.Element {
+  return (
+    <>
+      <ModalBody>{props.children}</ModalBody>
+      <ModalFooter>
+        <Show
+          when={props.outcome === 'choose'}
+          fallback={
+            <ModalButton
+              label={props.label}
+              variant={props.outcome === 'cancel' ? 'cancel' : 'default'}
+              onClick={() => props.leave?.()}
+              dataSet={props.dataSet}
+            />
+          }
+        >
+          {props.choices}
+        </Show>
+      </ModalFooter>
+    </>
+  );
+}
+
+export function Milestone(props: {
+  visible: boolean;
+  title: JSX.Element;
+  continueLabel: JSX.Element;
+  onContinue: () => void;
+  dataSet?: Tracking;
+  continueId: string;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <ModalRoot
+      visible={props.visible}
+      onRequestClose={props.onContinue}
+      stackId="plus-welcome"
+      dataSet={props.dataSet}
+    >
+      <ModalBackdrop onClick={props.onContinue}>
+        <ModalContent size="small">
+          <ModalHeader title={props.title} />
+          <Prompt
+            outcome="acknowledge"
+            label={props.continueLabel}
+            leave={props.onContinue}
+            dataSet={{ testid: props.continueId }}
+          >
+            <Section purpose="description">
+              <Section purpose="celebration">
+                <VictoryArt size="2xl" />
+              </Section>
+              {props.children}
+            </Section>
+          </Prompt>
+        </ModalContent>
+      </ModalBackdrop>
+    </ModalRoot>
+  );
+}
+
+/** Explains a denied request and lets the person take a recovery action or return to their work. */
+export function Refusal(props: {
+  denial: DenialView;
+  visible: boolean;
+  onDismiss: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const testId = (): string =>
+    props.denial.dataSet['testid'] ?? 'permission-denial';
+  return (
+    <Surface
+      purpose="denial"
+      visible={props.visible}
+      onClose={() => props.onDismiss()}
+      title={props.denial.title}
+      dataSet={{ component: 'DenialModal', ...props.denial.dataSet }}
+    >
+      <ModalBody message={props.denial.body} />
+      <ModalFooter>
+        <Show when={props.denial.action}>
+          {(forward) => (
+            <ModalButton
+              label={forward().label}
+              onClick={() => {
+                const run = forward().onPress;
+                props.onDismiss();
+                run();
+              }}
+              dataSet={{ testid: `${testId()}-action` }}
+            />
+          )}
+        </Show>
+        <ModalButton
+          label={props.denial.action === undefined ? t`OK` : t`Not now`}
+          variant={props.denial.action === undefined ? 'default' : 'cancel'}
+          onClick={() => props.onDismiss()}
+          dataSet={{ testid: `${testId()}-dismiss` }}
+        />
+      </ModalFooter>
+    </Surface>
+  );
+}
+
+export function renderReport(
+  host: HTMLElement,
+  services: {
+    time: ClockContextValue;
+    i18n: Parameters<typeof I18nProvider>[0]['i18n'];
+  },
+  content: () => JSX.Element
+): () => void {
+  host.setAttribute('data-feedback-root', '');
+  host.className = 'box fixed inset-0 pointer-events-none';
+  host.style.setProperty('z-index', String(OVERLAY_PORTAL_Z_INDEX));
+  return render(
+    () => (
+      <I18nProvider i18n={services.i18n}>
+        <ClockProvider
+          clock={services.time.clock}
+          timers={services.time.timers}
+        >
+          <ThemeProvider transparent manageDocumentTheme={false}>
+            <OverlayPortalProvider>
+              <SurfaceStackProvider>
+                <ToastProvider>{content()}</ToastProvider>
+              </SurfaceStackProvider>
+            </OverlayPortalProvider>
+          </ThemeProvider>
+        </ClockProvider>
+      </I18nProvider>
+    ),
+    host
+  );
+}
+
+import { Popover } from '@pkgs/ui-root-client-ts/popover';
+import { createSignal } from 'solid-js';
+import { Action } from './semantic-action';
+
+export function SessionOptions(props: {
+  name: string;
+  resumeLabel: string;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const close = () => setOpen(false);
+  return (
+    <Popover
+      label={props.name}
+      size="md"
+      placement="top-end"
+      testId="game-session-stage-menu"
+      open={open()}
+      onOpenChange={setOpen}
+      trigger={(trigger) => (
+        <Action
+          purpose="alternative"
+          task="more"
+          label={props.name}
+          run={trigger.onPress}
+          opens={trigger['aria-haspopup']}
+          expanded={trigger['aria-expanded']}
+          controls={trigger['aria-controls']}
+          dataSet={{ testid: 'game-session-commands' }}
+        />
+      )}
+    >
+      <Section purpose="workflow">
+        {props.choices(close)}
+        <Action
+          label={props.resumeLabel}
+          run={close}
+          dataSet={{ testid: 'game-session-resume' }}
+        />
+      </Section>
+    </Popover>
+  );
+}

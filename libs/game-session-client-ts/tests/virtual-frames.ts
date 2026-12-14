@@ -1,5 +1,5 @@
-import type { FrameScheduler } from '@libs/game-session-client-ts/simulation-presentation-session';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { FrameScheduler } from '@pkgs/game-sensory-client-ts/live-position';
 
 export function virtualFrames(time: {
   readonly clock: Clock;
@@ -17,7 +17,7 @@ export function virtualFrames(time: {
     for (const callback of due) callback(at);
   };
   return {
-    requestAnimationFrame: (callback) => {
+    request: (callback) => {
       callbacks.set(++next, callback);
       if (timer === null) {
         const now = time.clock.now();
@@ -26,7 +26,7 @@ export function virtualFrames(time: {
       }
       return next;
     },
-    cancelAnimationFrame: (handle) => {
+    cancel: (handle) => {
       callbacks.delete(handle);
       if (callbacks.size === 0 && timer !== null) {
         time.timers.clearTimeout(timer);

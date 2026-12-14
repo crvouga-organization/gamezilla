@@ -70,7 +70,6 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
     },
   ],
   seats: {
-    look: (side) => ({ color: side === 'white' ? 1 : 7 }),
     stat: (position, side) => {
       const incoming =
         battle(position).shots[otherSide(requireTwoPlayerSide(side))];

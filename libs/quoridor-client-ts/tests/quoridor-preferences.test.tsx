@@ -24,7 +24,8 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -59,7 +60,7 @@ async function mountBoard(saved: Readonly<Record<string, boolean>> = {}) {
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={deviceKv(saved)}>
-        <ThemeProvider>
+        <TaskContext scope="content">
           {createQuoridorBoard({
             get position() {
               return encodeQuoridor(game());
@@ -75,7 +76,7 @@ async function mountBoard(saved: Readonly<Record<string, boolean>> = {}) {
             testId: 'pref',
             onAction: (action) => actions.push(action),
           }).Board()}
-        </ThemeProvider>
+        </TaskContext>
       </KvProvider>
     </ClockProvider>
   ));

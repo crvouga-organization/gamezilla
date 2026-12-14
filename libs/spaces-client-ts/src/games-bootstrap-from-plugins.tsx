@@ -4,7 +4,7 @@ import type {
 } from '@libs/spaces-shared-ts/game';
 import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
 import { useClock } from '@pkgs/clock-client-ts/solid';
-import { GameSensoryProvider } from '@pkgs/game-sensory-client-ts/game-sound-theme';
+import { GameFeedback } from '@pkgs/game-sensory-client-ts/feedback';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
@@ -92,7 +92,7 @@ export function GamesBootstrapFromPlugins(
     <SpaceModuleProvider value={spaceRoomModule}>
       <GamesRegistryProvider value={props.clients}>
         <TurnGamesProvider rules={rules()} presentations={presentations()}>
-          <GameSensoryProvider>{props.children}</GameSensoryProvider>
+          <GameFeedback>{props.children}</GameFeedback>
         </TurnGamesProvider>
       </GamesRegistryProvider>
     </SpaceModuleProvider>

@@ -1,38 +1,31 @@
 import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Details } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
-/**
- * The board's size, set once and then out of the way: one closed line
- * ("Board size · 7 × 6") after the board on a phone; open under the tools
- * beside the board where there is room. Resizing can remove pieces, so a
- * new size applies only when chosen.
- */
+/** Resizing can remove pieces. Only apply the new dimensions when confirmed. */
 export function SokobanSizeControls(props: {
   board: Pick<SokobanBoard, 'width' | 'height'>;
   disabled: boolean;
   onResize: (columns: number, rows: number) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const mode = useLayoutMode();
   const [columns, setColumns] = createSignal(() => String(props.board.width));
   const [rows, setRows] = createSignal(() => String(props.board.height));
   const whole = (text: string): number =>
     /^\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : Number.NaN;
   return (
-    <DisclosureCard
+    <Details
+      purpose="configuration"
       title={t`Board size · ${props.board.width} × ${props.board.height}`}
-      defaultOpen={mode() === 'wide'}
       toggleTestId="sokoban-size-toggle"
       dataSet={{ testid: 'sokoban-size' }}
     >
-      <StackHorizontal gap="sm" align="end">
+      <Section purpose="editor">
         <Field
           meaning="dimension"
           label={t`Columns`}
@@ -58,7 +51,7 @@ export function SokobanSizeControls(props: {
           run={() => props.onResize(whole(columns()), whole(rows()))}
           dataSet={{ testid: 'sokoban-resize' }}
         />
-      </StackHorizontal>
-    </DisclosureCard>
+      </Section>
+    </Details>
   );
 }

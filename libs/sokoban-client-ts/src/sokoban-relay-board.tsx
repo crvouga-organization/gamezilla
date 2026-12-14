@@ -13,23 +13,12 @@ import {
   stepRelay,
 } from '@libs/sokoban-shared-ts/relay-rules';
 import type { SokobanDirection } from '@libs/sokoban-shared-ts/sokoban-types';
-import {
-  TileBoard,
-  type TileBoardPiece,
-  type TileBoardTile,
-} from '@pkgs/game-board-ui-client-ts/tile-board';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useWarehouseGestures } from '@pkgs/sokoban-board-client-ts/gestures';
-import { relayArt } from '@pkgs/sokoban-board-client-ts/relay';
-import {
-  type Target,
-  WarehouseTargets,
-} from '@pkgs/sokoban-board-client-ts/view-tools';
+import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 
 export type Controls = { repeat: boolean; tap: boolean };
@@ -39,105 +28,6 @@ export type RelayProps = Controls & {
   disabled: boolean;
   send: (action: RelayAction) => void;
 };
-
-export function useLegend() {
-  const { t } = useLingui();
-  return (): Record<string, string> => ({
-    '1': t`Robot 1`,
-    '2': t`Robot 2`,
-    ' ': t`Floor`,
-    '#': t`Wall`,
-    '.': t`Goal`,
-    $: t`Crate`,
-    '~': t`Ice`,
-    H: t`Heavy`,
-    '0': t`Portal A`,
-    '9': t`Portal B`,
-    '!': t`Switch`,
-    '|': t`Gate`,
-    open: t`Open gate`,
-    D: t`Lock`,
-    k: t`Key`,
-  });
-}
-
-function hasArt(key: string): key is keyof typeof relayArt {
-  return Object.hasOwn(relayArt, key);
-}
-export function artOf(key: string) {
-  return hasArt(key) ? relayArt[key] : undefined;
-}
-
-function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
-  const piece = (
-    id: string,
-    at: number,
-    key: string,
-    tone: TileBoardPiece['tone']
-  ) => ({
-    id,
-    column: at % board.width,
-    row: Math.floor(at / board.width),
-    tone,
-    glyph: key,
-    art: artOf(key),
-  });
-  return [
-    ...frame.boxes.map((at, i) =>
-      piece(
-        'crate' + String(i),
-        at,
-        board.cargo[i]?.symbol ?? '$',
-        board.floor[at] === '.' ? 'settled' : 'object'
-      )
-    ),
-    ...frame.bots.map((at, i) =>
-      piece(
-        'robot' + String(i),
-        at,
-        (seat === i ? 'self' : '') + String(i + 1),
-        'actor'
-      )
-    ),
-  ];
-}
-
-function floorAt(tile: string, used: boolean, on: boolean) {
-  if (used || '12$~H'.includes(tile)) return ' ';
-  return tile === '|' && on ? 'open' : tile;
-}
-
-function tiles(
-  board: Depot,
-  frame: Frame,
-  names: Record<string, string>
-): TileBoardTile[] {
-  const on = powered(board, frame);
-  const occupants = new Map(
-    frame.boxes.map((at, i) => [at, board.cargo[i]?.symbol])
-  );
-  frame.bots.forEach((at, i) => occupants.set(at, String(i + 1)));
-  const used = new Set(frame.used);
-  return board.floor.split('').map((tile, i) => {
-    const key = floorAt(tile, used.has(i), on);
-    const art = artOf(key);
-    const occupant = occupants.get(i);
-    const label = [
-      String.fromCharCode(65 + (i % board.width)) +
-        String(Math.floor(i / board.width) + 1),
-      names[key],
-      occupant && names[occupant],
-    ]
-      .filter(Boolean)
-      .join(' ');
-    return {
-      label,
-      terrain: tile === '#' ? 'solid' : 'open',
-      marked: !!art,
-      ...(art ? { markArt: art } : {}),
-    };
-  });
-}
 
 function nearby(
   at: number,
@@ -154,15 +44,12 @@ function nearby(
 
 function useRelayCues(props: RelayProps, board: () => Depot) {
   const cue = useGameCuePort();
-  const uiCue = useUiCue();
+
   createEffect(
     () => ({ run: props.run, identity: props.identity, depot: board() }),
     ({ run, identity, depot }, prior) => {
       if (identity !== prior?.identity) return;
       const previous = prior.run;
-      const seat = run.players.indexOf(identity);
-      if (seat >= 0 && seat !== previous.players.indexOf(identity))
-        uiCue('tick');
       if (
         run.level === previous.level &&
         run.frame.moves > previous.frame.moves
@@ -214,19 +101,10 @@ function useRelayInput(props: RelayProps) {
     }
     tapFloor(props, target, { ...controls, solved }, setRefused);
   };
-  const gestures = useWarehouseGestures({
-    puzzle: board,
-    revision: () => props.run.revision,
-    columns: () => board().width,
-    rows: () => board().floor.length / board().width,
-    step,
-    tap,
-  });
   useRelayCues(props, board);
   return {
     ...controls,
     tap,
-    gestures,
     count,
     solved,
     blocked: () => refused() === props.run.revision,
@@ -235,39 +113,22 @@ function useRelayInput(props: RelayProps) {
 
 export function RelayBoard(props: RelayProps) {
   const { t } = useLingui();
-  const legend = useLegend();
-  const { board, seat, frame, step, gestures, tap, count, solved, blocked } =
+  const { board, frame, step, tap, count, solved, blocked } =
     useRelayInput(props);
-  const cells = createMemo(() => tiles(board(), frame(), legend()));
-  const targets = useRelayTargets(props, { board, frame, seat, solved }, cells);
-  const actors = createMemo(() => pieces(board(), frame(), seat()));
   return (
-    <StackVertical align="center" gap="sm">
-      <TileBoard
-        boardTheme="warehouse"
-        label={t`Co-op warehouse`}
-        testId="relay-board"
+    <Section purpose="setup">
+      <RelayFloor
+        board={board()}
+        frame={frame()}
+        players={props.run.players}
+        identity={props.identity}
+        revision={props.run.revision}
+        powered={powered(board(), frame())}
         disabled={props.disabled}
-        columns={board().width}
-        rows={board().floor.length / board().width}
-        tiles={cells()}
-        pieces={actors()}
-        bindPointerInput={gestures.bind}
+        solved={solved()}
+        walkEnabled={props.tap}
         onDirection={step}
-        onTile={tap}
-        boardTool={
-          <WarehouseTargets
-            columns={board().width}
-            rows={board().floor.length / board().width}
-            targets={targets()}
-            tap={tap}
-          />
-        }
-        inputDescription={
-          props.disabled
-            ? t`Read-only warehouse`
-            : t`Tap an available robot to join. Tap a floor square to walk or an adjacent crate to push. Swipe, use arrows or WASD.`
-        }
+        onSquare={tap}
       />
       <Narrative purpose="label" update="event">
         {solved()
@@ -276,51 +137,10 @@ export function RelayBoard(props: RelayProps) {
             ? t`Blocked. Check the path or wait for your partner.`
             : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`}
       </Narrative>
-    </StackVertical>
+    </Section>
   );
 }
 
-function useRelayTargets(
-  props: RelayProps,
-  input: Pick<
-    ReturnType<typeof useRelayInput>,
-    'board' | 'frame' | 'seat' | 'solved'
-  >,
-  cells: () => TileBoardTile[]
-) {
-  const { t } = useLingui();
-  const { board, seat, frame, solved } = input;
-  return createMemo(() => {
-    if (props.disabled) return [];
-    const robots = frame().bots.flatMap<Target>((index, i) => {
-      return props.run.players[i]
-        ? []
-        : [{ index, label: t`Take robot ${i + 1}`, kind: 'join' as const }];
-    });
-    const at = frame().bots[seat()];
-    if (at === undefined || !props.tap || solved()) return robots;
-    const width = board().width;
-    const moves = [at - width, at + width, at - 1, at + 1].flatMap((index) => {
-      const tile = cells()[index];
-      if (
-        tile?.terrain !== 'open' ||
-        frame().bots.includes(index) ||
-        !nearby(at, index, width)
-      )
-        return [];
-      return [
-        {
-          index,
-          label: tile.label,
-          kind: frame().boxes.includes(index)
-            ? ('push' as const)
-            : ('walk' as const),
-        },
-      ];
-    });
-    return [...robots, ...moves];
-  });
-}
 function tapFloor(
   props: RelayProps,
   target: number,

@@ -1,0 +1,501 @@
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { JSX } from '@solidjs/web';
+import { Show, useContext } from 'solid-js';
+import { GameFact, GameFacts } from './game-facts/index';
+import { GameLayout, GameScreen, playPolicy } from './game-screen/index';
+import { GameSection } from './game-section/index';
+import { CurrentGame } from './game-tile/index';
+
+type Topic =
+  | {
+      topic:
+        | 'standings'
+        | 'rules'
+        | 'private-setup'
+        | 'match-moves'
+        | 'session-moves';
+    }
+  | { topic: 'progress'; subject: JSX.Element };
+const chapters = {
+  standings: { testid: 'profile-match-leaderboard' },
+  rules: { testid: 'game-session-setup-options' },
+  'private-setup': undefined,
+  'session-moves': {
+    component: 'GameSessionReview',
+    testid: 'game-session-record',
+  },
+  'match-moves': undefined,
+  progress: { testid: 'puzzle-attempt-panel' },
+};
+function chapterName(request: Topic): JSX.Element {
+  switch (request.topic) {
+    case 'rules':
+      return <Trans>Options</Trans>;
+    case 'standings':
+      return <Trans>Match leaderboard</Trans>;
+    case 'match-moves':
+    case 'session-moves':
+      return <Trans>Moves</Trans>;
+    case 'private-setup':
+      return <Trans>Private setups</Trans>;
+    case 'progress':
+      return request.subject;
+  }
+}
+/** Associate supplemental information with its topic in the current game. */
+export function GameInformation(
+  props: Topic & { children: JSX.Element }
+): JSX.Element {
+  return (
+    <GameSection
+      title={chapterName(props)}
+      description={
+        props.topic === 'private-setup' ? (
+          <Trans>
+            Each side chooses a private setup before the first move.
+          </Trans>
+        ) : undefined
+      }
+      dataSet={chapters[props.topic]}
+    >
+      {props.children}
+    </GameSection>
+  );
+}
+
+type Play =
+  | {
+      activity: 'play';
+      mode: 'vs-human' | 'vs-bot';
+      name: JSX.Element;
+      facts: JSX.Element;
+    }
+  | { activity: 'result' | 'lesson'; name: JSX.Element; facts: JSX.Element }
+  | { activity: 'record' }
+  | {
+      activity: 'puzzle';
+      name: JSX.Element;
+      facts: JSX.Element;
+      attempt: {
+        id: string;
+        sourceId: string;
+        packRevisionId?: string | null | undefined;
+      };
+      place: string;
+    }
+  | {
+      activity: 'match';
+      stage: string;
+      name: JSX.Element;
+      clock: string | undefined;
+      target: string | undefined;
+    }
+  | { activity: 'study'; name: JSX.Element; finish: () => void }
+  | { activity: 'practice'; startMove: number; review: () => void };
+
+function playRoute(request: Play): string {
+  switch (request.activity) {
+    case 'play':
+      return request.mode + '-play';
+    case 'result':
+      return 'game-session-result';
+    case 'record':
+      return 'game-session-stage-moves';
+    case 'lesson':
+      return 'game-lesson';
+    case 'match':
+      return 'matchmaking-' + request.stage;
+    case 'puzzle':
+      return 'puzzle-pack-stage';
+    case 'study':
+      return 'chess-study';
+    case 'practice':
+      return 'connect-four-practice';
+  }
+}
+function playTitle(req: Play): JSX.Element {
+  if (req.activity === 'record') return <Trans>Moves</Trans>;
+  if (req.activity === 'practice') return <Trans>Practice vs bot</Trans>;
+  return req.name;
+}
+function playSource(req: Play) {
+  if (req.activity === 'match')
+    return { testid: 'multiplayer-screen', stage: req.stage };
+  if (req.activity === 'puzzle')
+    return {
+      testid: 'content-attempt',
+      attemptid: req.attempt.id,
+      sourceid: req.attempt.sourceId,
+      packrevisionid: req.attempt.packRevisionId ?? '',
+      place: req.place,
+    };
+  return undefined;
+}
+function factsFor(request: Play): JSX.Element {
+  if (request.activity === 'match')
+    return (
+      <GameFacts>
+        <GameFact label={<Trans>Rated</Trans>} />
+        <Show
+          when={request.clock}
+          fallback={
+            <Show when={request.target}>
+              {(target) => (
+                <GameFact label={target()} testId="multiplayer-target" />
+              )}
+            </Show>
+          }
+        >
+          {(clock) => (
+            <GameFact label={clock()} testId="multiplayer-time-control" />
+          )}
+        </Show>
+      </GameFacts>
+    );
+  return 'facts' in request ? request.facts : undefined;
+}
+function nextTask(request: Play): JSX.Element {
+  switch (request.activity) {
+    case 'practice':
+      return (
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={<Trans>Replay</Trans>}
+          run={request.review}
+          dataSet={{ testid: 'rematch-exit' }}
+        />
+      );
+    case 'study':
+      return (
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={<Trans>Done</Trans>}
+          run={request.finish}
+        />
+      );
+    default:
+      return undefined;
+  }
+}
+/** Organize the current activity according to the game and phase of play. */
+export function GameActivity(
+  props: Play & { children: JSX.Element }
+): JSX.Element {
+  const game = useContext(CurrentGame);
+  const plan = () => playPolicy(props.activity, game?.());
+  return (
+    <GameScreen
+      screenId={playRoute(props)}
+      title={playTitle(props)}
+      keepTitle={plan().retain}
+      compactInset={plan().spacing}
+      subtitle={
+        props.activity === 'practice' ? (
+          <Trans>From move {props.startMove} · Game unchanged</Trans>
+        ) : undefined
+      }
+      actions={nextTask(props)}
+      facts={factsFor(props)}
+      dataSet={playSource(props)}
+    >
+      {props.children}
+    </GameScreen>
+  );
+}
+type Guidance = {
+  objective: JSX.Element;
+  explanation: JSX.Element;
+  children: JSX.Element;
+} & ({ task: 'study' } | { task: 'lesson'; commands: JSX.Element });
+/** Combine play with guidance for the current decision. */
+export function GuidedPlay(props: Guidance): JSX.Element {
+  return (
+    <GameLayout
+      panel
+      stageAlign="center"
+      setup={props.objective}
+      aside={props.explanation}
+      controls={props.task === 'lesson' ? props.commands : undefined}
+    >
+      {props.children}
+    </GameLayout>
+  );
+}
+
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { createContext, untrack } from 'solid-js';
+import { GameBoardStage, playfieldPlan } from './game-board-stage/index';
+import {
+  FixedGameSession,
+  StageDetails,
+  useStageReady,
+} from './game-session-layout/fixed-game-session';
+
+const Briefing = createContext<{ information: JSX.Element; preparing: boolean }>();
+type PlayfieldKind =
+  | 'square-grid'
+  | 'card-table'
+  | 'board-and-rack'
+  | 'board-and-reserves';
+export type SessionPosition = {
+  readonly position: string;
+  readonly status: string;
+  readonly turn: string;
+  readonly outcome: string;
+  readonly ply: number;
+  readonly canMove: boolean;
+};
+type MatchPosition = {
+  id: string;
+  canMove: boolean;
+  current: boolean;
+  daily: boolean;
+  revision: number;
+  position: string;
+  shown: string;
+  outcome: string;
+  reason: string;
+};
+type ContestBoard = {
+  participants: number;
+  players: JSX.Element;
+  field?: PlayfieldKind | undefined;
+  feedback?: JSX.Element;
+} & (
+  | {
+      source: 'session';
+      state: SessionPosition | undefined;
+      operations: JSX.Element;
+    }
+  | { source: 'match'; state?: MatchPosition | undefined; preparation?: JSX.Element }
+);
+type Arena =
+  | ContestBoard
+  | { source: 'practice' }
+  | { source: 'puzzle'; rules: JSX.Element };
+function sessionData(state: SessionPosition | undefined) {
+  const testid = 'game-session-public';
+  if (!state) return { testid };
+  return {
+    testid,
+    state: JSON.stringify(state),
+    fen: state.position,
+    status: state.status,
+    turn: state.turn,
+    outcome: state.outcome,
+    ply: String(state.ply),
+    canmove: String(state.canMove),
+  };
+}
+function boardData(arena: Arena) {
+  if (arena.source === 'session') return sessionData(arena.state);
+  if (arena.source !== 'match' || !arena.state) return undefined;
+  const game = arena.state;
+  return {
+    testid: 'multiplayer-game',
+    'game-id': game.id,
+    'can-move': String(game.canMove),
+    'board-takes-moves': String(game.canMove && game.current),
+    daily: String(game.daily),
+    revision: String(game.revision),
+    fen: game.position,
+    'shown-position': game.shown,
+    outcome: game.outcome,
+    reason: game.reason,
+  };
+}
+function boardKind(arena: Arena) {
+  if (arena.source === 'puzzle') return 'puzzle' as const;
+  return arena.source === 'practice' ? undefined : arena.field;
+}
+function participants(arena: Arena): JSX.Element {
+  if (arena.source === 'puzzle') return arena.rules;
+  return arena.source === 'practice' ? undefined : arena.players;
+}
+/** Present the active position with the instructions supplied by its play session. */
+export function Playfield(
+  props: Arena & { children: JSX.Element }
+): JSX.Element {
+  const briefing = useContext(Briefing);
+  const ready = useStageReady(untrack(() => briefing?.preparing === true));
+  const plan = () => playfieldPlan(boardKind(props));
+  return (
+    <GameBoardStage
+      seatCount={'participants' in props ? props.participants : undefined}
+      information={briefing?.information}
+      viewportFit={plan().fit}
+      workspace={plan().workspace}
+      dataSet={boardData(props)}
+      players={participants(props)}
+      feedback={'feedback' in props ? props.feedback : undefined}
+      tools={props.source === 'session' ? props.operations : undefined}
+    >
+      {props.source === 'match' ? props.preparation : undefined}
+      <Show when={ready()}>{props.children}</Show>
+    </GameBoardStage>
+  );
+}
+
+type Round =
+  | {
+      task: 'play';
+      mode: 'vs-human' | 'vs-bot';
+      phase: string;
+      canFlip: boolean;
+      coach: JSX.Element;
+      turnExplained: boolean;
+      review: (() => void) | undefined;
+    }
+  | {
+      task: 'review';
+      phase: string;
+      coach: JSX.Element;
+      turnExplained: boolean;
+      lookup: JSX.Element;
+      next: JSX.Element;
+    }
+  | {
+      task: 'result';
+      phase: string;
+      coach: JSX.Element;
+      outcome: JSX.Element;
+      next: JSX.Element;
+    }
+  | { task: 'match'; canFlip: boolean; review: (() => void) | undefined }
+  | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
+  | { task: 'preparation' | 'practice' }
+  | {
+      task: 'puzzle';
+      outcome: JSX.Element;
+      next: JSX.Element;
+      progress: JSX.Element;
+      packComplete: boolean;
+      acknowledged: boolean;
+      onAcknowledge: (acknowledged: boolean) => void;
+    };
+type Session = Round & {
+  children: JSX.Element;
+  notices?: JSX.Element;
+  status?: JSX.Element;
+  commands: JSX.Element;
+  history?: JSX.Element;
+};
+function sessionMark(round: Round) {
+  if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
+  if (round.task === 'puzzle') return { 'puzzle-attempt': 'true' };
+  if (!('phase' in round)) return undefined;
+  const table = {
+    component: 'GameSessionContent',
+    testid: 'game-session-content',
+    phase: round.phase,
+  };
+  if (round.task !== 'play') return table;
+  return {
+    ...table,
+    component: round.mode === 'vs-human' ? table.component : 'PlayBotsContent',
+    'can-flip': String(round.canFlip),
+  };
+}
+function moveAccess(round: Round) {
+  if (!('review' in round) || !round.review) return undefined;
+  const testId =
+    round.task === 'match'
+      ? 'multiplayer-all-moves'
+      : round.mode === 'vs-human'
+        ? 'game-session-all-moves'
+        : 'play-bots-all-moves';
+  return { testId, label: <Trans>All moves</Trans>, onPress: round.review };
+}
+function sessionActivity(task: Round['task']) {
+  if (task === 'puzzle') return 'puzzle' as const;
+  if (task === 'match' || task === 'match-result') return 'match' as const;
+  if (task === 'play' || task === 'result') return 'play' as const;
+  return undefined;
+}
+function historyContent(request: Session, label: string): JSX.Element {
+  if (request.task !== 'review') return request.history;
+  return (
+    <>
+      {request.history}
+      <StageDetails label={label} task="seek" testId="game-session-go-to-move">
+        {request.lookup}
+      </StageDetails>
+    </>
+  );
+}
+/** Coordinate the current task, turn feedback, commands, review and result for one session. */
+export function PlaySession(props: Session): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <FixedGameSession
+      activity={sessionActivity(props.task)}
+      dataSet={sessionMark(props)}
+      status={props.status}
+      statusSpokenOnly={'turnExplained' in props && props.turnExplained}
+      notices={props.notices}
+      history={historyContent(props, t`Go to move`)}
+      allMoves={moveAccess(props)}
+      coach={'coach' in props ? props.coach : undefined}
+      primaryAction={'next' in props ? props.next : undefined}
+      actions={props.commands}
+      sheet={'outcome' in props ? props.outcome : undefined}
+      sheetActions={props.task === 'puzzle' ? props.progress : undefined}
+      dismissOnBackdrop={props.task !== 'puzzle'}
+      dialogLabel={
+        props.task === 'puzzle'
+          ? props.packComplete
+            ? t`Pack complete`
+            : t`Puzzle solved`
+          : undefined
+      }
+      initialResultDismissed={
+        props.task === 'puzzle' ? props.acknowledged : undefined
+      }
+      onResultDismissedChange={(acknowledged) => {
+        if (props.task === 'puzzle') props.onAcknowledge(acknowledged);
+      }}
+    >
+      {(information) => (
+        <Briefing value={{information, preparing: props.task === 'preparation'}}>{props.children}</Briefing>
+      )}
+    </FixedGameSession>
+  );
+}
+/** Keep the play session available while its initial position is being prepared. */
+export function PendingPlayfield(props: {
+  preparation?: JSX.Element;
+}): JSX.Element {
+  const information = useContext(Briefing);
+  return (
+    <>
+      {information?.information}
+      {props.preparation}
+    </>
+  );
+}
+
+import { Viewers, WatchingMatch } from './game-watching/index';
+import { SpectatorIndicator } from './spectator-indicator/index';
+
+type AudienceSubject =
+  | { subject: 'match' | 'lesson' | 'puzzle' }
+  | { subject: 'viewers'; count: number };
+/** Describe who is watching or following the current game. */
+export function Audience(props: AudienceSubject) {
+  const count = () => (props.subject === 'viewers' ? props.count : 0);
+  return (
+    <Show
+      when={props.subject !== 'viewers'}
+      fallback={<Viewers count={count()} />}
+    >
+      <Show when={props.subject === 'match'} fallback={<SpectatorIndicator />}>
+        <WatchingMatch />
+      </Show>
+    </Show>
+  );
+}
+
+export { SessionTerms } from './game-facts/index';

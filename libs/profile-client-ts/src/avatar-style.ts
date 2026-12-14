@@ -4,36 +4,50 @@ import {
   loadAllAvatarStyles,
   loadAvatarStyle,
   loadedAvatarStyle,
+  styleKeyOrDefault,
 } from '@libs/profile-shared-ts/dicebear-styles';
 import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import { createBoundedCache } from '@pkgs/ui-root-shared-ts/bounded-cache';
-import { createRoot, createSignal } from 'solid-js';
+import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
+import { type Accessor, createRoot, createSignal } from 'solid-js';
 
 const AVATAR_RENDERER = deferredModule(
   () => import('@libs/profile-shared-ts/profile-dicebear')
 );
 
-const [arrivals, setArrivals] = createRoot(() => createSignal(0));
-const arrived = (): void => {
-  setArrivals((count) => count + 1);
-};
+const arrivals = new WeakMap<Promise<unknown>, Accessor<boolean>>();
+function awaitArtwork(asset: Promise<unknown>, styleKey?: string) {
+  let ready = arrivals.get(asset);
+  if (!ready) {
+    const [settled, finish] = createRoot(() => createSignal(false));
+    ready = settled;
+    arrivals.set(asset, ready);
+    void asset.then(
+      () => finish(true),
+      () => {
+        if (styleKey === undefined) return;
+        unavailable.set(styleKey, true);
+        finish(true);
+      }
+    );
+  }
+  ready();
+}
 
 const unavailable = createBoundedCache<string, true>(64);
 
 export function avatarStyle(key: string): AvatarStyle | undefined {
-  arrivals();
   const style = loadedAvatarStyle(key);
-  if (style === undefined && !unavailable.has(key)) {
-    loadAvatarStyle(key).then(arrived, () => {
-      unavailable.set(key, true);
-      arrived();
-    });
+  const id = styleKeyOrDefault(key);
+  if (style === undefined && !unavailable.has(id)) {
+    awaitArtwork(loadAvatarStyle(id), id);
   }
   return style;
 }
 
 export function avatarStyleSettled(key: string): boolean {
-  return avatarStyle(key) !== undefined || unavailable.has(key);
+  return (
+    avatarStyle(key) !== undefined || unavailable.has(styleKeyOrDefault(key))
+  );
 }
 
 export function renderAvatarSvg(
@@ -43,7 +57,7 @@ export function renderAvatarSvg(
   const style = avatarStyle(config.style);
   const renderer = AVATAR_RENDERER.peek();
   if (renderer === undefined) {
-    AVATAR_RENDERER.load().then(arrived, () => undefined);
+    awaitArtwork(AVATAR_RENDERER.load());
   }
   return style === undefined || renderer === undefined
     ? undefined
@@ -52,5 +66,4 @@ export function renderAvatarSvg(
 
 export async function prefetchAvatarStyles(): Promise<void> {
   await Promise.all([loadAllAvatarStyles(), AVATAR_RENDERER.load()]);
-  arrived();
 }

@@ -12,6 +12,7 @@ import {
 } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { resolveWebAudioSource } from '@pkgs/sounds-shared-ts/web-audio-playback-port';
+import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -30,9 +31,9 @@ function reflectsPortStatusChanges(): void {
     const player = createAudioPlayer('sfx.mp3');
     const status = createAudioPlayerStatus(player);
     return (
-      <button type="button" onClick={() => void player.play()}>
+      <SampleAction run={() => void player.play()}>
         {status().playing ? 'playing' : 'paused'}
-      </button>
+      </SampleAction>
     );
   }
   const { unmount } = render(() => (
@@ -57,15 +58,10 @@ function honoursMutePreference(): void {
     const engine = useSoundEngine();
     return (
       <>
-        <button
-          type="button"
-          onClick={() => engine.play(engine.Sounds.navigation.click)}
-        >
+        <SampleAction run={() => engine.play(engine.Sounds.navigation.click)}>
           play
-        </button>
-        <button type="button" onClick={() => prefs.setMuted(true)}>
-          mute
-        </button>
+        </SampleAction>
+        <SampleAction run={() => prefs.setMuted(true)}>mute</SampleAction>
       </>
     );
   }

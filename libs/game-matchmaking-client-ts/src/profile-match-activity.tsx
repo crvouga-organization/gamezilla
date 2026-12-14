@@ -32,7 +32,7 @@ export function SyncedMatchActivity(props: {
           const game = describeGame(entry.gameId);
           return {
             game: game.name,
-            motif: game.motif,
+            gameId: game.id,
             result: entry.result,
             started: entry.startedAt,
           };

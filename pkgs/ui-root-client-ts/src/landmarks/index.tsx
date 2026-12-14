@@ -1,5 +1,6 @@
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import { createContext, useContext } from 'solid-js';
 
 export type LandmarkProps = {
   children?: JSX.Element | undefined;
@@ -28,6 +29,11 @@ export function Nav(props: LandmarkProps): JSX.Element {
   );
 }
 
+export const MainScope = createContext(false);
+export function useWithinMain() {
+  return useContext(MainScope);
+}
+
 /** The primary content of the screen. One per screen. */
 export function Main(props: LandmarkProps): JSX.Element {
   return (
@@ -39,7 +45,7 @@ export function Main(props: LandmarkProps): JSX.Element {
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
     >
-      {props.children}
+      <MainScope value={true}>{props.children}</MainScope>
     </main>
   );
 }

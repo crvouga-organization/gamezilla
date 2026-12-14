@@ -21,12 +21,10 @@
     "@libs/spaces-client-ts": "workspace:*",
     "@lingui/core": "catalog:",
     "@pkgs/async-root-client-ts": "workspace:*",
-    "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/sokoban-board-client-ts": "workspace:*",
-    "@pkgs/space-ui-client-ts": "workspace:*",
     "@pkgs/turn-game-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

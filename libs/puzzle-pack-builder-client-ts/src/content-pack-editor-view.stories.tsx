@@ -5,7 +5,7 @@ import {
   type AuthorStoryOptions,
   renderAuthorStory,
 } from '@libs/puzzle-workspace-client-ts/content-author-story.example';
-import { ContentLoadMore } from '@libs/puzzle-workspace-client-ts/content-load-more';
+import { Continuation } from '@pkgs/ui-records-client-ts/listing';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -51,7 +51,11 @@ function renderInBuilder(
       slots: () => ({
         stage: (
           <ContentPackEditorView
-            {...args}
+            readable={args.readable}
+            count={args.count}
+            candidates={args.candidates}
+            addDisabled={args.addDisabled}
+            onAdd={args.onAdd}
             order={
               <StoryPackOrder puzzles={puzzles} disabled={args.addDisabled} />
             }
@@ -130,7 +134,7 @@ export const MorePublished: Story = {
   render: (args) =>
     renderInBuilder(args, {
       loadMore: (
-        <ContentLoadMore
+        <Continuation
           page={{ hasMore: () => true, more: fn() }}
           loadedCount={MANY_CANDIDATES.length}
           label="Load more published puzzles"

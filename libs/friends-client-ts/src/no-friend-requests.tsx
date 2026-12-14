@@ -1,15 +1,19 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 
 export function NoFriendRequests(): JSX.Element {
   return (
-    <MenuList>
-      <MenuRow
+    <Collection scope="sequence">
+      <Entry
+        behavior="read"
         title={<Trans>Friend requests</Trans>}
         value={<Trans>None</Trans>}
       />
-    </MenuList>
+    </Collection>
   );
 }

@@ -1,26 +1,19 @@
 import type { GlobalMenuIdentity } from '@libs/app-env-client-ts/global-menu-identity-context';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import {
-  useSoundMenuAction,
-  useThemeMenuAction,
-} from '@pkgs/design-system-client-ts/design-system-commands';
+import { usePreferenceTasks } from '@pkgs/design-system-client-ts/design-system-commands';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { SettingsIcon, UserIcon } from '@pkgs/ui-root-client-ts/icons';
-import type {
-  OverflowMenuAction,
-  OverflowMenuHeader,
-} from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
+import {
+  type Option,
+  Options,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Portrait,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
-
-const CONNECTIVITY_DOT_SIZE = 'lg';
-const TRIGGER_AVATAR_SIZE = 'sm';
-const HEADER_AVATAR_SIZE = 'md';
 
 import { useConnectivityStatusLabel } from './connection-copy';
 
@@ -28,100 +21,86 @@ export type AppHeaderGlobalMenuViewProps = {
   /** Who is signed in on this device, as the identity publisher shows it. */
   readonly identity: GlobalMenuIdentity;
   /** The connection in one dot: online, offline, syncing or a sync issue. */
-  readonly connectivity: StatusDotStatus;
+  readonly connectivity: Availability;
   /** Open the row's screen. */
   readonly onNavigate: (href: string) => void;
 };
 
 export function connectivityMenuAction(row: {
   readonly label: string;
-  readonly status: StatusDotStatus;
+  readonly status: Availability;
   readonly statusLabel: string;
   readonly onClick: () => void;
-}): OverflowMenuAction {
+}): Option {
   return {
-    id: 'connectivity',
+    task: 'connectivity',
     label: row.label,
-    subtitle: row.statusLabel,
-    leading: <StatusDot status={row.status} size={CONNECTIVITY_DOT_SIZE} />,
-    onClick: row.onClick,
+    description: row.statusLabel,
+    status: row.status,
+    run: row.onClick,
   };
 }
 
 function useGlobalMenuActions(
   props: AppHeaderGlobalMenuViewProps
-): Accessor<readonly OverflowMenuAction[]> {
+): Accessor<readonly Option[]> {
   const { t } = useLingui();
   const connectivityStatusLabel = useConnectivityStatusLabel();
-  const themeAction = useThemeMenuAction();
-  const soundAction = useSoundMenuAction({ testid: Handles.globalMenuSound });
+  const preferences = usePreferenceTasks();
   const go = (href: string) => () => props.onNavigate(href);
   return createMemo(() => [
     {
-      id: 'account',
+      task: 'account',
       label: t`Account`,
-      icon: UserIcon,
-      cue: 'forward',
-      onClick: go('/more/account'),
+      run: go('/more/account'),
       dataSet: { testid: Handles.globalMenuAccount },
     },
     {
-      id: 'settings',
+      task: 'settings',
       label: t`Settings`,
-      icon: SettingsIcon,
-      cue: 'forward',
-      onClick: go('/more'),
-      endsGroup: true,
+      run: go('/more'),
       dataSet: { testid: Handles.globalMenuSettings },
     },
-    themeAction(),
-    soundAction(),
-    {
-      ...connectivityMenuAction({
-        label: t`Connection status`,
-        status: props.connectivity,
-        statusLabel: connectivityStatusLabel(props.connectivity),
-        onClick: go('/more/troubleshooting'),
-      }),
-      cue: 'forward',
-    },
+    ...preferences(),
+    connectivityMenuAction({
+      label: t`Connection status`,
+      status: props.connectivity,
+      statusLabel: connectivityStatusLabel(props.connectivity),
+      onClick: go('/more/troubleshooting'),
+    }),
   ]);
-}
-
-function DefaultAccountFace(props: {
-  readonly size: AvatarSizeName;
-}): JSX.Element {
-  return <Avatar size={props.size} you />;
 }
 
 function accountFace(
   identity: GlobalMenuIdentity,
-  size: AvatarSizeName
+  purpose: PortraitPurpose
 ): JSX.Element {
   const render = identity.avatar;
-  if (render === null) return <DefaultAccountFace size={size} />;
-  return render(size);
+  if (render === null) return <Portrait subject="self" purpose={purpose} />;
+  return render(purpose);
 }
 
-function useGlobalMenuHeader(
-  props: AppHeaderGlobalMenuViewProps
-): Accessor<OverflowMenuHeader> {
+function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
+  title: string;
+  description?: string | undefined;
+  portrait: JSX.Element;
+}> {
   const { t } = useLingui();
   return createMemo(() => {
     const current = props.identity;
     const { usernameLabel, email } = current;
-    const avatar = accountFace(current, HEADER_AVATAR_SIZE);
+    const portrait = accountFace(current, 'owner');
     if (usernameLabel !== null && usernameLabel.length > 0) {
       return {
         title: usernameLabel,
-        subtitle: email ?? undefined,
-        avatar,
+        description: email ?? undefined,
+        portrait,
       };
     }
     if (email !== null && email.length > 0) {
-      return { title: email, avatar };
+      return { title: email, portrait };
     }
-    return { title: t`Account`, avatar };
+    return { title: t`Account`, portrait };
   });
 }
 
@@ -132,17 +111,13 @@ export function AppHeaderGlobalMenuView(
   const { t } = useLingui();
   const actions = useGlobalMenuActions(props);
   const header = useGlobalMenuHeader(props);
-  const face = createMemo(() =>
-    accountFace(props.identity, TRIGGER_AVATAR_SIZE)
-  );
+  const face = createMemo(() => accountFace(props.identity, 'account'));
   return (
-    <OverflowMenuButton
-      placement="bottom-end"
-      tooltipPlacement="bottom-end"
+    <Options
+      scope="account"
       actions={actions()}
-      header={header()}
-      trigger={face()}
-      aria-label={t`Account menu`}
+      account={{ ...header(), identity: face() }}
+      name={t`Account menu`}
       dataSet={{ testid: Handles.statusCurrentUser }}
     />
   );

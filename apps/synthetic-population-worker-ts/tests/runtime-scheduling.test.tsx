@@ -3,6 +3,7 @@ import { recordedUi } from '@apps/synthetic-population-worker-ts/recorded-ui';
 import type { SessionOutput } from '@apps/synthetic-population-worker-ts/session-messages';
 import { SessionRuntime } from '@apps/synthetic-population-worker-ts/session-runtime';
 import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
+import { CountingMatch } from '@pkgs/ui-evidence-client-ts/testing/game';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { SolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { workerFixture } from './worker-fixture';
@@ -36,28 +37,7 @@ function countingDriver(
     clock: f.clock,
     harness: {
       createRoot: () => () => (
-        <div
-          data-testid="multiplayer-game"
-          data-game-id="friday-counting"
-          data-fen="count:0"
-          data-shown-position="count:0"
-          data-outcome="ongoing"
-          data-can-move="true"
-        >
-          <div data-testid="multiplayer-seat-near" data-side="black">
-            <span data-testid="multiplayer-colour">Second side</span>
-          </div>
-          <div data-testid="multiplayer-board">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.1"
-              data-testid="multiplayer-board-black-control"
-              onInput={() => inputs.push(f.clock.now())}
-            />
-          </div>
-        </div>
+        <CountingMatch record={() => inputs.push(f.clock.now())} />
       ),
     },
   });

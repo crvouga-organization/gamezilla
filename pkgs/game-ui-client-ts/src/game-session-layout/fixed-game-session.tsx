@@ -1,16 +1,33 @@
+import {
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { HistoryIcon, ListIcon } from '@pkgs/ui-root-client-ts/icons';
+import { bindElementTargets } from '@pkgs/ui-root-client-ts/element-targets';
+import {
+  HistoryIcon,
+  ListChecksIcon,
+  ListIcon,
+} from '@pkgs/ui-root-client-ts/icons';
+import {
+  createMeasure,
+  type MeasureTarget,
+} from '@pkgs/ui-root-client-ts/measure';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { children, createSignal, Show } from 'solid-js';
-import { GameCommandBar } from '../game-action-bar/index';
+import { children, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import {
+  CommandSpace,
+  GameCommandBar,
+  useCommandSpace,
+} from '../game-action-bar/index';
 import { GameActions } from '../game-section/index';
 import styles from './fixed-stage.module.css';
 import {
@@ -28,6 +45,8 @@ export type GameSessionAllMoves = {
 };
 
 export type FixedGameSessionProps = {
+  readonly activity?: 'play' | 'match' | 'puzzle' | undefined;
+
   readonly children: (information: JSX.Element) => JSX.Element;
   readonly status?: JSX.Element;
   /** The coach's words already say it: `status` is for a listener only. */
@@ -40,11 +59,9 @@ export type FixedGameSessionProps = {
   readonly actions?: JSX.Element;
   readonly notices?: JSX.Element;
   readonly sheet?: JSX.Element;
-  readonly sheetPrimaryAction?: JSX.Element;
   readonly sheetActions?: JSX.Element;
-  readonly sheetFooter?: JSX.Element;
   readonly dismissOnBackdrop?: boolean;
-  readonly dialogLabel?: string;
+  readonly dialogLabel?: string | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
@@ -94,6 +111,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       <Show
         when={
           ('status' in props.source &&
+            props.source.activity !== 'puzzle' &&
             props.source.statusSpokenOnly !== true) ||
           (props.outcome.present() && !props.dialog.open())
         }
@@ -142,7 +160,6 @@ type SheetSlots = {
   readonly outcome: ReturnType<typeof createScreenSlot>;
   readonly dialog: ReturnType<typeof createGameResultDialog>;
   readonly primary: ReturnType<typeof createScreenSlot>;
-  readonly sheetPrimary: ReturnType<typeof createScreenSlot>;
   readonly sheetActions: ReturnType<typeof createScreenSlot>;
   readonly actions: JSX.Element;
   readonly alerts: JSX.Element;
@@ -156,21 +173,18 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
         label={props.source.dialogLabel}
         dismissOnBackdrop={props.source.dismissOnBackdrop}
         outcome={props.outcome.content()}
-        footer={props.source.sheetFooter}
         alerts={<Show when={props.dialog.open()}>{props.alerts}</Show>}
         primaryAction={
           <Show when={props.dialog.open()}>
-            {props.sheetPrimary.present()
-              ? props.sheetPrimary.content()
-              : props.primary.present()
-                ? props.primary.content()
-                : undefined}
+            <Show when={props.primary.present()}>
+              {props.primary.content()}
+            </Show>
           </Show>
         }
         actions={
           <Show when={props.dialog.open()}>
             <Show
-              when={'sheetActions' in props.source}
+              when={props.source.activity === 'puzzle'}
               fallback={<GameActions>{props.actions}</GameActions>}
             >
               <Show when={props.sheetActions.present()}>
@@ -220,30 +234,90 @@ function StageControls(props: StageControlsProps): JSX.Element {
  * over and under the board. The result is a dialog, and alerts float.
  */
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
-  const outcome = createScreenSlot(() => props.sheet);
-  const dialog = createGameResultDialog(outcome.present, {
+  const stage = createMeasure('resize');
+  const { layout } = useThemeLayout();
+  const frame = useOptionalFramePort();
+  const width = () =>
+    stage.width() || (frame?.synchronizedWithPaint ? layout().width : 0);
+  return (
+    <CommandSpace value={width}>
+      <SessionContent session={props} target={stage.target} />
+    </CommandSpace>
+  );
+}
+
+function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
+  return createGameResultDialog(present, {
     get initialDismissed() {
       return props.initialResultDismissed;
     },
     onDismissChange: (dismissed) => props.onResultDismissedChange?.(dismissed),
   });
+}
+
+export function useStageReady(live: boolean) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  if (!live || !frame?.synchronizedWithPaint || !timers) return () => true;
+  const [ready, setReady] = createSignal(false);
+  let stop = () => frame.cancel(request);
+  const request = frame.request(() => {
+    const timer = timers.setTimeout(() => setReady(true), 0);
+    stop = () => timers.clearTimeout(timer);
+  });
+  onCleanup(() => stop());
+  return ready;
+}
+
+function SessionStage(props: StageInformationProps): JSX.Element {
+  const activity = untrack(() => props.source.activity);
+  const ready = useStageReady(activity === 'play' || activity === 'match');
+  return (
+    <div
+      class={styles['stage']}
+      data-game-slot="stage"
+      aria-busy={ready() ? undefined : 'true'}
+    >
+      <Show when={ready()}>
+        {props.source.children(
+          <StageInformation
+            source={props.source}
+            outcome={props.outcome}
+            dialog={props.dialog}
+          />
+        )}
+      </Show>
+    </div>
+  );
+}
+
+function SessionContent(content: {
+  session: FixedGameSessionProps;
+  target: MeasureTarget;
+}): JSX.Element {
+  const props = untrack(() => content.session);
+  const space = useCommandSpace();
+  const outcome = createScreenSlot(() => props.sheet);
+  const dialog = sessionResult(props, outcome.present);
   const primary = createScreenSlot(() => props.primaryAction);
-  const sheetPrimary = createScreenSlot(() => props.sheetPrimaryAction);
   const sheetActions = createScreenSlot(() => props.sheetActions);
   const actions = children(() => props.actions);
   const alerts = children(() => props.notices);
   return (
     <div
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']}`}
+      ref={bindElementTargets({ measureTarget: content.target })}
       data-game-fixed="true"
+      data-bottom-actions={
+        props.activity === 'match' ||
+        (props.activity === 'play' && !space.separated())
+          ? ''
+          : undefined
+      }
       {...dataAttrs({ component: 'GameSessionLayout', ...props.dataSet })}
     >
       <StageCoach>{props.coach}</StageCoach>
-      <div class={styles['stage']} data-game-slot="stage">
-        {props.children(
-          <StageInformation source={props} outcome={outcome} dialog={dialog} />
-        )}
-      </div>
+      <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
         open={dialog.open()}
         primary={primary}
@@ -254,7 +328,6 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
         outcome={outcome}
         dialog={dialog}
         primary={primary}
-        sheetPrimary={sheetPrimary}
         sheetActions={sheetActions}
         actions={actions()}
         alerts={alerts()}
@@ -275,7 +348,7 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
 export function StageDetails(props: {
   label: string;
   testId: string;
-  icon?: IconComponent | undefined;
+  task?: 'history' | 'seek';
   children: JSX.Element;
 }): JSX.Element {
   const [open, setOpen] = createSignal(false);
@@ -283,7 +356,7 @@ export function StageDetails(props: {
     <>
       <Button
         title={props.label}
-        icon={props.icon ?? HistoryIcon}
+        icon={props.task === 'seek' ? ListChecksIcon : HistoryIcon}
         size="sm"
         variant="outline"
         intent="neutral"

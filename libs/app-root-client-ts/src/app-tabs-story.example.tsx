@@ -1,9 +1,3 @@
-import {
-  GamesArt,
-  NotificationsArt,
-  ProfileArt,
-  SearchArt,
-} from '@pkgs/ui-root-client-ts/illustration';
 import type { AppTabSpec } from './app-tabs';
 
 export const STORY_APP_TABS: readonly AppTabSpec[] = [
@@ -11,7 +5,7 @@ export const STORY_APP_TABS: readonly AppTabSpec[] = [
     name: 'Spaces',
     href: '/',
     label: 'Spaces',
-    Icon: GamesArt,
+    destination: 'spaces',
     testID: 'tab-spaces',
     alsoActiveUnder: ['/space'],
   },
@@ -19,21 +13,21 @@ export const STORY_APP_TABS: readonly AppTabSpec[] = [
     name: 'Search',
     href: '/search',
     label: 'Search',
-    Icon: SearchArt,
+    destination: 'search',
     testID: 'tab-search',
   },
   {
     name: 'Notifications',
     href: '/notifications',
     label: 'Notifications',
-    Icon: NotificationsArt,
+    destination: { inbox: () => () => 0 },
     testID: 'tab-notifications',
   },
   {
     name: 'ProfileTab',
     href: '/profile',
     label: 'Profile',
-    Icon: ProfileArt,
+    destination: 'profile',
     testID: 'tab-profile',
     alsoActiveUnder: ['/more'],
   },

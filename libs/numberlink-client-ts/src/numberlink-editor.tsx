@@ -4,20 +4,18 @@ import type {
   NumberlinkDefinition,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { PAIR_COLORS } from '@libs/numberlink-shared-ts/numberlink-types';
+import { ComposePosition } from '@pkgs/game-board-ui-client-ts/composition';
+import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EditorWorkbench } from '@pkgs/ui-root-client-ts/editor-workbench';
-import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Field, Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { NumberlinkBoard } from './numberlink-board';
 import { NumberlinkPlacementTarget } from './numberlink-placement-target';
 import { TerrainTools } from './numberlink-terrain-tools';
 import {
@@ -42,7 +40,7 @@ function PairTools(props: {
     purple: t`Purple`,
   });
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <Field
         meaning="digits"
         label={t`Pair label`}
@@ -68,7 +66,7 @@ function PairTools(props: {
         disabled={props.disabled}
         change={(color) => props.editor.editPair({ ...props.pair, color })}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -86,7 +84,7 @@ function RemoveEndpoints(props: {
       <Action
         scope="turn"
         purpose="alternative"
-        icon={XIcon}
+        task="clear"
         label={<Trans>Clear endpoints</Trans>}
         disabled={props.disabled || props.editor.board()?.pairs.length === 0}
         run={() => setAll(true)}
@@ -130,18 +128,20 @@ function BoardSettings(props: {
   const { t } = useLingui();
   return (
     <>
-      <NumberStepper
+      <Quantity
+        meaning="count"
         label={t`Columns`}
-        dataSet={{ testid: 'numberlink-columns' }}
+        testId="numberlink-columns"
         value={props.board.width}
         min={2}
         max={20}
         disabled={props.disabled}
         onChange={(n) => props.editor.resize('width', n)}
       />
-      <NumberStepper
+      <Quantity
+        meaning="count"
         label={t`Rows`}
-        dataSet={{ testid: 'numberlink-rows' }}
+        testId="numberlink-rows"
         value={props.board.height}
         min={2}
         max={20}
@@ -214,16 +214,15 @@ function EditorCanvas(props: {
   const gesture = createPlacementGesture(() => props.editor);
   return (
     <>
-      <NumberlinkBoard
+      <PathPuzzle
+        task="edit"
         definition={props.board}
-        state={{ paths: [] }}
         disabled={props.disabled}
         onActivate={props.editor.place}
-        editing
-        onTraceStart={gesture.start}
-        onTraceMove={gesture.move}
-        onTraceEnd={() => gesture.release(false)}
-        onTraceCancel={(reason) =>
+        begin={gesture.start}
+        extend={gesture.move}
+        finish={() => gesture.release(false)}
+        interrupt={(reason) =>
           reason === 'stationary' ? gesture.release(true) : gesture.reset()
         }
         selectedCell={
@@ -282,16 +281,16 @@ function NumberlinkWorkbench(props: {
   disabled: boolean;
 }): JSX.Element {
   return (
-    <EditorWorkbench
-      narrowOrder="canvas-first"
-      canvas={
+    <ComposePosition
+      operation="define"
+      board={
         <EditorCanvas
           editor={props.editor}
           board={props.board}
           disabled={props.disabled}
         />
       }
-      tools={
+      rules={
         <EditorTools
           editor={props.editor}
           board={props.board}
@@ -305,7 +304,15 @@ function NumberlinkWorkbench(props: {
 /** Shared authoring owns saving, history, validation, playtesting and publication. */
 export function NumberlinkEditor(props: PuzzleEditorProps): JSX.Element {
   const createId = useCreateId();
-  return <NumberlinkEditorView {...props} createId={createId} />;
+  return (
+    <NumberlinkEditorView
+      definition={props.definition}
+      disabled={props.disabled}
+      onChange={props.onChange}
+      onChooseCopy={props.onChooseCopy}
+      createId={createId}
+    />
+  );
 }
 
 function UnreadableDraft(props: {
@@ -313,7 +320,7 @@ function UnreadableDraft(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <StackVertical gap="sm" align="start">
+    <Section purpose="validation">
       <Alert severity="error">
         <Trans>
           This draft cannot be opened. Choose an earlier saved copy to keep
@@ -330,7 +337,7 @@ function UnreadableDraft(props: {
           />
         )}
       </Show>
-    </StackVertical>
+    </Section>
   );
 }
 

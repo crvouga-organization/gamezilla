@@ -4,13 +4,12 @@ import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { captureEvidence } from '@pkgs/ui-shell-client-ts/evidence';
 import { browserDetails } from './browser-details';
 import { mountBugReports } from './mount-bug-reports';
 import type { ConnectionPort } from './ports';
 import { BUG_REPORT_REQUEST_EVENT } from './request-bug-report';
 import { browserPort } from './wall-browser';
-import { browserScreenshotPort } from './wall-screenshot';
-import { browserVideoCompressionPort } from './wall-video';
 
 const PREPARE_AFTER_MS = 8000;
 const browserConnection: ConnectionPort = {
@@ -98,7 +97,7 @@ export function mountBrowserBugReports(
   host: HTMLElement,
   early: EarlyBugReportEvents
 ) {
-  const screenshot = browserScreenshotPort(document);
+  const { screenshot, compressVideo } = captureEvidence(document);
   const bugReports = mountBugReports({
     window,
     document,
@@ -116,7 +115,7 @@ export function mountBrowserBugReports(
     timers: wallTimers,
     createId: () => crypto.randomUUID(),
     screenshot,
-    compressVideo: browserVideoCompressionPort(document),
+    compressVideo,
     connection: browserConnection,
     providers: browserDetails(window, options.build ?? 'unknown'),
     browser: browserPort(window),

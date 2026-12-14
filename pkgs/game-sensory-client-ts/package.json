@@ -7,13 +7,9 @@
   ],
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*/index.ts",
-      "./src/*/index.tsx",
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./feedback": "./src/feedback.ts",
+    "./live-position": "./src/live-position.ts",
+    "./testing": "./src/game-sound-theme.tsx"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",

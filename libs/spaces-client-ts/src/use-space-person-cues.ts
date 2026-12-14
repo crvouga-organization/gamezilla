@@ -1,4 +1,4 @@
-import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createEffect } from 'solid-js';
 
 export type PeopleReading = {
@@ -34,7 +34,7 @@ export function useSpacePersonCues(input: {
   readonly live: Accessor<boolean>;
   readonly selfId: Accessor<string | null>;
 }): void {
-  const cue = useUiCue();
+  const cue = useFeedback();
   let known: ReadonlySet<string> | undefined;
   createEffect(
     () => ({
@@ -45,8 +45,8 @@ export function useSpacePersonCues(input: {
     (reading) => {
       const watch = watchPeople(known, reading);
       known = watch.known;
-      if (watch.joined) cue('space-person-joined');
-      if (watch.left) cue('space-person-left');
+      if (watch.joined) cue('member-arrived');
+      if (watch.left) cue('member-departed');
     }
   );
 }

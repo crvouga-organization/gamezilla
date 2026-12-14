@@ -70,6 +70,7 @@
     "@pkgs/quint-server-ts": "workspace:*",
     "@pkgs/quint-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@pkgs/ui-evidence-server-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
     "@solidjs/web": "catalog:",

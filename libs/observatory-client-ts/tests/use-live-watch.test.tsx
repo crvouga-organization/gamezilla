@@ -5,6 +5,7 @@ import {
 } from '@libs/observatory-client-ts/use-live-watch';
 import { LIVE_WATCH_LEASE_MS } from '@libs/observatory-shared-ts/live-session';
 import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
+import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { availableAnswer, scriptedEngine } from './observatory-engine-double';
@@ -30,10 +31,10 @@ const BOB: OnlineNowEntry = {
 function Probe() {
   const watch = useLiveWatch(() => SESSION);
   return (
-    <div>
-      <p data-testid="state">{watch.state().kind}</p>
-      <button type="button" data-testid="retry" onClick={() => watch.retry()} />
-    </div>
+    <Observation>
+      <Observation testId="state">{watch.state().kind}</Observation>
+      <SampleAction testId="retry" run={() => watch.retry()} />
+    </Observation>
   );
 }
 

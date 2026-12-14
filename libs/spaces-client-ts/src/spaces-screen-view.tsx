@@ -1,16 +1,14 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type {
+  SpaceCardData,
+  SpaceCardQuickActions,
+} from '@pkgs/collab-ui-client-ts/space-directory';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
-import { PlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import type { ScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-types';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
-import type { SpaceCardData, SpaceCardQuickActions } from './space-card-view';
+import { createMemo } from 'solid-js';
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { SpacesLobbyView } from './spaces-lobby-view';
 
@@ -26,27 +24,11 @@ export type SpacesScreenViewProps = {
   /** A refused start / stop / leave, floated over the lobby. */
   readonly notice?: JSX.Element;
   readonly recommended?: JSX.Element | undefined;
-  readonly onStartSpace: ScreenBasePrimaryAction['operation'];
+  readonly onStartSpace: Creation['operation'];
   readonly onOpenSpace: (spaceId: string) => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
 };
-
-function StartSpaceButton(props: {
-  readonly action: ScreenBasePrimaryAction;
-}): JSX.Element {
-  const start = useOperation(props.action);
-  return (
-    <StackVertical paddingTop="sm" paddingBottom="sm">
-      <Action
-        scope="step"
-        operation={start}
-        icon={PlusIcon}
-        dataSet={props.action.dataSet}
-      />
-    </StackVertical>
-  );
-}
 
 /**
  * `/` (the Spaces tab), presentational: the lobby with its loading, empty
@@ -55,25 +37,25 @@ function StartSpaceButton(props: {
  */
 export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
   const { t } = useLingui();
-  const mode = useLayoutMode();
+
   const primaryAction = createMemo(
-    (): ScreenBasePrimaryAction => ({
+    (): Creation => ({
       labels: {
         idle: t`New space`,
         loading: t`Opening…`,
         error: t`Couldn't open`,
       },
       operation: () => props.onStartSpace(),
-      successCue: 'space-joined',
-      icon: PlusIcon,
+      result: 'joined-space',
+
       dataSet: { testid: Handles.spaceStart },
     })
   );
   return (
-    <CollectionScreen
-      screenId="spaces"
-      breadcrumbs={[{ name: <Trans>Spaces</Trans> }]}
-      primaryAction={mode() === 'wide' ? primaryAction() : undefined}
+    <Directory
+      route="spaces"
+      trail={[{ name: <Trans>Spaces</Trans> }]}
+      creation={primaryAction()}
     >
       <Alerts scope="session" lifetime="event">
         {props.notice}
@@ -87,9 +69,6 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
         onOpenSpace={props.onOpenSpace}
         cardActions={props.cardActions}
       />
-      <Show when={mode() === 'compact'}>
-        <StartSpaceButton action={primaryAction()} />
-      </Show>
-    </CollectionScreen>
+    </Directory>
   );
 }

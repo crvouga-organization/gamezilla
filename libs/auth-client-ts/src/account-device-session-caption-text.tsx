@@ -1,5 +1,5 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';

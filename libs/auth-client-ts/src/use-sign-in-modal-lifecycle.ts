@@ -14,7 +14,7 @@ import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscrip
 import {
   useOptionalRouter,
   usePathname,
-} from '@pkgs/ui-root-client-ts/app-router';
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { useFreshAuthToken } from './use-fresh-auth-token';

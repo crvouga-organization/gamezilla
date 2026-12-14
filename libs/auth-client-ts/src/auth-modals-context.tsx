@@ -5,7 +5,7 @@ import {
 import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   type Component,
@@ -14,6 +14,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  dynamicComponent,
   Show,
   useContext,
 } from 'solid-js';
@@ -40,7 +41,7 @@ function SignInModalSlot(props: {
   readonly signInModal: Component<SignInModalProps>;
   readonly connection: ReturnType<typeof useSignInModalConnection>;
 }): JSX.Element {
-  const SignInModal = dynamic(() => props.signInModal);
+  const SignInModal = dynamicComponent(() => props.signInModal);
   return (
     <Show when={props.connection.visible()}>
       <SignInModal

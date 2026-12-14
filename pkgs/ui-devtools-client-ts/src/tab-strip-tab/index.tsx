@@ -1,10 +1,10 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { iconPixels } from '@pkgs/ui-root-client-ts/create-icon';
 import { XIcon } from '@pkgs/ui-root-client-ts/icons';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TabsTab } from '@ui-sdk/solid/tabs';
-import { Show } from 'solid-js';
+import { dynamicComponent, Show } from 'solid-js';
 import styles from '../tab-strip/tab-strip.module.css';
 import type { TabStripItem } from '../tab-strip-types';
 
@@ -69,7 +69,7 @@ function TabStripClose(props: TabStripCloseProps): JSX.Element {
 function TabStripLabelButton(
   props: TabStripTabProps & { readonly closable: boolean }
 ): JSX.Element {
-  const Icon = dynamic(() => props.item.icon);
+  const Icon = dynamicComponent(() => props.item.icon);
   const labelClass = (): string =>
     props.active
       ? 'text textLabel line-clamp-1 shrink text-text pointer-events-none'

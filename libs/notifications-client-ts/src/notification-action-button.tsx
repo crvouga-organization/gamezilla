@@ -8,12 +8,12 @@ import {
   Action,
   type Operation,
   useOperation,
-} from '@pkgs/ui-root-client-ts/semantic-action';
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
 
 import type { JSX } from '@solidjs/web';
 import { inboxChoiceFailure } from './inbox-choice-failure';
 import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
-import { notificationActionCue } from './notification-action-cue';
+import { notificationOutcome } from './notification-outcome';
 
 export type NotificationActionEmphasis = 'primary' | 'secondary';
 
@@ -60,8 +60,8 @@ export function NotificationActionButton(
     get disabled() {
       return props.action.disabled === true;
     },
-    get successCue() {
-      return notificationActionCue(props.action);
+    get outcome() {
+      return notificationOutcome(props.action);
     },
   });
 

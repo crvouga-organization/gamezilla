@@ -8,7 +8,18 @@ export function AvatarEditorScreen(): JSX.Element {
   const editor = useAvatarEditor();
   return (
     <AvatarEditorScreenView
-      {...editor}
+      status={editor.status}
+      draft={editor.draft}
+      seedFallback={editor.seedFallback}
+      canSave={editor.canSave}
+      confirmingDiscard={editor.confirmingDiscard}
+      onDraftChange={editor.onDraftChange}
+      onRandomizeSeed={editor.onRandomizeSeed}
+      onCopySeed={editor.onCopySeed}
+      onBack={editor.onBack}
+      onConfirmDiscard={editor.onConfirmDiscard}
+      onKeepEditing={editor.onKeepEditing}
+      onSave={editor.onSave}
       notice={<AvatarRefusedChangeNotice />}
     />
   );

@@ -9,7 +9,7 @@ import {
 import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCoachCue } from '@pkgs/ui-root-client-ts/coach-voice';
+import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { gameSessionDrawToAnswer } from './game-frame-play';
 import { awayOpponent } from './use-frame-play';

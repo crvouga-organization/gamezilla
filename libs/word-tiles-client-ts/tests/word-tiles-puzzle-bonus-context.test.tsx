@@ -10,8 +10,8 @@ import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 
@@ -20,25 +20,23 @@ function renderPuzzlePlayer() {
   return render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <IdProvider createId={() => 'puzzle'} random={() => 0.5}>
-        <ThemeProvider>
-          <SurfaceStackProvider>
-            <WordTilesPuzzlePlayerView
-              definition={encodePuzzle({
-                ruleset: RULESET.id,
-                lexicon: STORY_LEXICON_KEY,
-                board: CAT_AND_TOE,
-                rack: 'AEST?RN',
-                target: 20,
-              })}
-              state={JSON.stringify({ v: 1, played: null, score: null })}
-              disabled={false}
-              lexicon={STORY_LEXICON}
-              onAction={() => undefined}
-              onRetryLexicon={() => undefined}
-              onReturnToLibrary={() => undefined}
-            />
-          </SurfaceStackProvider>
-        </ThemeProvider>
+        <TaskContext>
+          <WordTilesPuzzlePlayerView
+            definition={encodePuzzle({
+              ruleset: RULESET.id,
+              lexicon: STORY_LEXICON_KEY,
+              board: CAT_AND_TOE,
+              rack: 'AEST?RN',
+              target: 20,
+            })}
+            state={JSON.stringify({ v: 1, played: null, score: null })}
+            disabled={false}
+            lexicon={STORY_LEXICON}
+            onAction={() => undefined}
+            onRetryLexicon={() => undefined}
+            onReturnToLibrary={() => undefined}
+          />
+        </TaskContext>
       </IdProvider>
     </ClockProvider>
   ));

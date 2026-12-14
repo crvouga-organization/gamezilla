@@ -1,13 +1,14 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -110,7 +111,7 @@ function ExportRequestControl(props: {
             : undefined
         }
       >
-        {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+        {(denial) => <Restriction denial={denial()} scope="task" />}
       </Show>
     </>
   );
@@ -130,10 +131,10 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
     },
   });
   return (
-    <StackVertical gap="md">
+    <Section purpose="form">
       <ExportRequestControl choice={props} request={request} />
       <Show when={props.denial}>
-        {(denial) => <DenialSurfaceView denial={denial()} variant="compact" />}
+        {(denial) => <Restriction denial={denial()} scope="task" />}
       </Show>
       <ExportStatus row={props.row} phase={props.phase} />
       <Change
@@ -151,6 +152,6 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
         submitDataSet={{ testid: 'privacy-export-replace-confirm' }}
         dataSet={{ testid: 'privacy-export-replace-modal' }}
       />
-    </StackVertical>
+    </Section>
   );
 }

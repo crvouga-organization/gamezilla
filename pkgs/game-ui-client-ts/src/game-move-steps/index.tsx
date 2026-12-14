@@ -1,4 +1,4 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ChevronLeftIcon,
@@ -103,5 +103,169 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         onPress={toLast}
       />
     </GameActionBar>
+  );
+}
+
+import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Show } from 'solid-js';
+import { GameBoardStage } from '../game-board-stage/index';
+import { MoveRecord, type RecordedMove } from '../game-command/index';
+import styles from '../game-screen/game-screen.module.css';
+import { GameScreen, useReplayHost } from '../game-screen/index';
+import { FixedGameSession } from '../game-session-layout/fixed-game-session';
+
+type Position = {
+  readonly ply: number;
+  readonly onSeek: (ply: number) => void;
+};
+type ReviewNavigation = Position & { readonly total: number } & (
+    | { source: 'live'; following: boolean; returnLive: () => void }
+    | { source: 'replay' }
+  );
+
+function useSeek(props: ReviewNavigation) {
+  const status = useSpaceSessionStatus();
+  const seek = (ply: number) => {
+    const next = Math.min(props.total, Math.max(0, ply));
+    if (status?.readOnly || next === props.ply) return false;
+    props.onSeek(next);
+    return true;
+  };
+  useDocumentShortcuts({
+    enabled: () =>
+      props.source === 'replay' && props.total > 0 && !status?.readOnly,
+    onKeyDown: (event) => {
+      if (event.key === 'ArrowLeft') return seek(props.ply - 1);
+      if (event.key === 'ArrowRight') return seek(props.ply + 1);
+      if (event.key === 'Home') return seek(0);
+      if (event.key === 'End') return seek(props.total);
+      return undefined;
+    },
+  });
+  return seek;
+}
+
+export function ReviewMoves(props: ReviewNavigation): JSX.Element {
+  const { t } = useLingui();
+  const seek = useSeek(props);
+  return (
+    <GameMoveSteps
+      aria-label={t`Moves`}
+      testId={
+        props.source === 'live'
+          ? 'game-session-record-steps'
+          : 'game-history-review-steps'
+      }
+      shown={props.ply}
+      last={props.total}
+      atLast={props.source === 'live' ? props.following : undefined}
+      onLast={props.source === 'live' ? props.returnLive : undefined}
+      onSeek={props.source === 'live' ? props.onSeek : seek}
+      labels={{
+        first: t`Go to the start`,
+        back: t`Previous move`,
+        forward: t`Next move`,
+        last:
+          props.source === 'live'
+            ? t`Go to the latest move`
+            : t`Go to the final position`,
+      }}
+      testIds={
+        props.source === 'live'
+          ? {
+              first: 'game-session-review-first',
+              back: 'game-session-review-back',
+              forward: 'game-session-review-forward',
+              last: 'game-session-review-live',
+            }
+          : {
+              first: 'game-history-review-first',
+              back: 'game-history-review-back',
+              forward: 'game-history-review-forward',
+              last: 'game-history-review-last',
+            }
+      }
+    />
+  );
+}
+
+type ReplayProps = Position & {
+  readonly title: JSX.Element;
+  readonly description: JSX.Element;
+  readonly players: JSX.Element;
+  readonly board: JSX.Element;
+  readonly moves: readonly RecordedMove[];
+  readonly moveHeading: string;
+  readonly actions: JSX.Element;
+  readonly progress: JSX.Element;
+  readonly guidance: JSX.Element;
+  readonly analysis?: JSX.Element;
+  readonly hasReview: boolean;
+};
+
+function SharedControls(props: { children: JSX.Element }): JSX.Element {
+  const session = useSpaceSessionStatus();
+  return (
+    <Show when={session} keyed fallback={props.children}>
+      {(current) => (
+        <fieldset class={styles['sharedControls']} disabled={current.readOnly}>
+          {props.children}
+        </fieldset>
+      )}
+    </Show>
+  );
+}
+
+export function Replay(props: ReplayProps): JSX.Element {
+  useReplayHost();
+  return (
+    <GameScreen
+      screenId="game-replay"
+      title={props.title}
+      subtitle={props.description}
+      actions={<SharedControls>{props.actions}</SharedControls>}
+    >
+      <FixedGameSession
+        status={props.progress}
+        statusSpokenOnly={props.hasReview}
+        coach={<SharedControls>{props.guidance}</SharedControls>}
+        actions={
+          <Show when={props.moves.length > 0}>
+            <SharedControls>
+              <ReviewMoves
+                source="replay"
+                ply={props.ply}
+                total={props.moves.length}
+                onSeek={props.onSeek}
+              />
+              {props.analysis}
+            </SharedControls>
+          </Show>
+        }
+        history={
+          <Show when={props.moves.length > 0}>
+            <MoveRecord
+              source="replay"
+              current={props.ply}
+              moves={props.moves}
+              onSelect={props.onSeek}
+              heading={props.moveHeading || undefined}
+              ended
+              dataSet={{ testid: 'game-history-review-moves' }}
+            />
+          </Show>
+        }
+      >
+        {(information) => (
+          <GameBoardStage
+            information={information}
+            players={<SharedControls>{props.players}</SharedControls>}
+          >
+            <SharedControls>{props.board}</SharedControls>
+          </GameBoardStage>
+        )}
+      </FixedGameSession>
+    </GameScreen>
   );
 }

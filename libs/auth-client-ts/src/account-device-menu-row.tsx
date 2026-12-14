@@ -1,8 +1,10 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
-import { DeviceArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Entry,
+  EntryOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
 import { AccountDeviceListCaptionText } from './account-device-list-caption-text';
@@ -15,33 +17,32 @@ export type AccountDeviceMenuRowProps = {
   readonly onOpenDevice: (deviceId: string) => void;
 };
 
-const ROW_ICON_SIZE = 'md';
-
 export function AccountDeviceMenuRow(
   props: AccountDeviceMenuRowProps
 ): JSX.Element {
   return (
-    <MenuRow
+    <Entry
+      behavior="open"
       title={
         <AccountDeviceListTitleText device={props.device} context="directory" />
       }
-      caption={
-        <StackVertical>
+      description={
+        <Section purpose="unit">
           <AccountDeviceListCaptionText
             device={props.device}
             context="directory"
           />
           <AccountDeviceSessionCaptionText device={props.device} />
-        </StackVertical>
+        </Section>
       }
-      leading={<DeviceArt />}
-      trailing={
-        <StackHorizontal align="center" gap="sm">
+      identity={<Subject subject="device" />}
+      control={
+        <Section purpose="heading">
           <AccountDeviceCurrentBadge current={props.device.current} />
-          <ChevronRightIcon size={ROW_ICON_SIZE} />
-        </StackHorizontal>
+          <EntryOperation operation="visit" />
+        </Section>
       }
-      onClick={() => props.onOpenDevice(props.device.id)}
+      run={() => props.onOpenDevice(props.device.id)}
       dataSet={{ testid: Handles.accountDevice(props.device.id) }}
     />
   );

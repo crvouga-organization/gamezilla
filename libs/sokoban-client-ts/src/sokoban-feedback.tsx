@@ -1,8 +1,11 @@
 import type { SokobanPosition } from '@libs/sokoban-shared-ts/sokoban-types';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { useSokobanWords } from './use-sokoban-words';
@@ -34,11 +37,10 @@ export function SokobanRefusal(props: {
       <Match when={props.feedback?.kind === 'refusal' && props.feedback}>
         {(refused) => (
           <Narrative
-            purpose="annotation"
+            purpose="refusedMove"
             update="event"
             dataSet={{
               testid: 'sokoban-refusal',
-              'warehouse-blocked': 'true',
               code: refused().code,
             }}
           >
@@ -59,8 +61,8 @@ export function SokobanLive(props: {
   readonly complete: boolean;
 }): JSX.Element {
   return (
-    <VisuallyHidden
-      role="status"
+    <Supplement
+      purpose="announcement"
       testId="sokoban-counts"
       dataSet={{
         moves: String(props.position.moves),
@@ -73,6 +75,6 @@ export function SokobanLive(props: {
           <Trans>All crates are on goals</Trans>
         </Phrase>
       </Show>
-    </VisuallyHidden>
+    </Supplement>
   );
 }

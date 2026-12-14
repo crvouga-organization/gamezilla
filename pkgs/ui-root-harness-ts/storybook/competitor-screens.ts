@@ -7,8 +7,6 @@ export type CompetitorScreen = {
 
 export const COMPETITOR_CATALOG = 'docs/competitor-ui-catalog';
 
-export const COMPARISON_VIEWPORT = { width: 390, height: 844 } as const;
-
 export const competitorScreens: readonly CompetitorScreen[] = [
   {
     screenshot: 'chess-com-main-menu-1.png',

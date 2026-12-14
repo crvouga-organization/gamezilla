@@ -1,5 +1,5 @@
-import { H2 } from '@pkgs/ui-root-client-ts/heading';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanPreview } from './sokoban-player';
 import { TWO_CRATES } from './sokoban-player.example';
@@ -12,10 +12,10 @@ const meta = {
   parameters: { appRouter: true },
   args: { definition: TWO_CRATES },
   render: (args) => (
-    <StackVertical padding="md" gap="md">
-      <H2 size="heading">Two crates</H2>
-      <SokobanPreview {...args} />
-    </StackVertical>
+    <Section purpose="preview">
+      <Heading purpose="topic">Two crates</Heading>
+      <SokobanPreview definition={args.definition} />
+    </Section>
   ),
 } satisfies Meta<typeof SokobanPreview>;
 export default meta;

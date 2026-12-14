@@ -41,17 +41,15 @@ const GAME = {
     readonly suggested: string | null;
   }) => (
     <ChessGameBoard
-      {...shown}
+      position={shown.position}
+      lastAction={shown.lastAction}
+      suggested={shown.suggested}
       orientation="white"
       interactive={false}
       sound={false}
       syncKey={0}
       onAction={() => undefined}
       testId="review-board"
-      setup={null}
-      hand={null}
-      committed={[]}
-      commitment={null}
     />
   ),
 };
@@ -100,10 +98,6 @@ export function ChessCoachedGameStory(props: CoachedArgs): JSX.Element {
           syncKey={0}
           onAction={() => undefined}
           testId="coach-board"
-          setup={null}
-          hand={null}
-          committed={[]}
-          commitment={null}
         />
       ),
     },

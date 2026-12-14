@@ -1,6 +1,9 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  isFinished,
+  MULTIPLAYER_GAME_COLUMNS,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
@@ -165,12 +168,14 @@ function useOptimisticReconcile(
 }
 
 export function useShownMultiplayerGame(
-  current: Accessor<MultiplayerGame | null>
+  current: Accessor<MultiplayerGame | null>,
+  following: (game: MultiplayerGame) => boolean
 ): Accessor<MultiplayerGame | null> {
   return useShownInMode(
     current,
     (game) => game.id,
-    (game) => game.outcome !== 'ongoing'
+    (game) => game.outcome !== 'ongoing',
+    (game) => isFinished(game.outcome) && following(game)
   );
 }
 
@@ -203,7 +208,10 @@ export function useMultiplayerData(
   useOptimisticReconcile(rawSearch, rawGame, optimistic);
   const current = () =>
     applyOptimisticGame(rawGame(), optimistic?.game() ?? null);
-  const game = useShownMultiplayerGame(current);
+  const game = useShownMultiplayerGame(
+    current,
+    (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
+  );
   const search = () =>
     applyOptimisticSearch(rawSearch(), rawGame(), optimistic?.search() ?? null);
   return {

@@ -1,36 +1,27 @@
 import { t } from '@lingui/core/macro';
 import {
-  GameMoveList,
-  type GameMoveListEntry,
-} from '@pkgs/game-ui-client-ts/game-move-list';
-import { GameMoveSteps } from '@pkgs/game-ui-client-ts/game-move-steps';
-import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
-import { GameSeatSwatch } from '@pkgs/game-ui-client-ts/game-seat-swatch';
-import { GameSection } from '@pkgs/game-ui-client-ts/game-section';
+  GameActivity,
+  GameInformation,
+  PlaySession,
+} from '@pkgs/game-ui-client-ts/game-activity';
 import {
-  FixedGameSession,
-  StageDetails,
-} from '@pkgs/game-ui-client-ts/game-session-layout';
-import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
+  MoveRecord,
+  type RecordedMove,
+  TurnUpdate,
+} from '@pkgs/game-ui-client-ts/game-command';
+import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import {
-  ArrowLeftIcon,
-  ChevronsRightIcon,
-  ListChecksIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-root-client-ts/semantic-field';
-import { Selection } from '@pkgs/ui-root-client-ts/semantic-selection';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { CoachReviewCommands } from './coach-review-commands';
-import { CoachReviewPanel, gradeBadge } from './coach-review-view';
+import { CoachReviewPanel, notableGrade } from './coach-review-view';
 import { FrameNoticesView } from './game-frame-shell';
 import { FrameStage } from './game-frame-stage';
 import { FrameErrorView, FrameStatusView } from './game-frame-status-view';
@@ -40,7 +31,6 @@ import type {
   FramePlayProps,
 } from './game-session-screen-view';
 import { ReplayPrompt } from './session-coach';
-import { createRailCommands } from './use-rail-commands';
 
 export type FrameReviewHandlers = {
   readonly onSeek: (ply: number) => void;
@@ -100,45 +90,34 @@ function moveName(
     : t`Move ${ply} · ${move}, ${side}`;
 }
 
-function useMovesLayout(): () => 'turn' | 'table' {
-  const session = useSpaceSessionStatus();
-  const rail = createRailCommands();
-  return () =>
-    session?.readOnly === true && !rail.inline() ? 'turn' : 'table';
-}
-
 function RecordMoves(
-  props: RecordProps & { readonly onSelect: (ply: number) => void }
+  props: Pick<RecordProps, 'phase' | 'coachReview' | 'record'> & {
+    readonly onSelect: (ply: number) => void;
+  }
 ): JSX.Element {
-  const layout = useMovesLayout();
   const first = createMemo(() => firstListed(props.record));
-  const moves = createMemo((): readonly GameMoveListEntry[] =>
+  const moves = createMemo((): readonly RecordedMove[] =>
     props.record.moves.slice(first()).map((label, index) => {
       const ply = first() + index + 1;
       const mover = props.record.movers[ply - 1];
       return {
         ply,
         label,
-        swatch: mover?.swatch,
-        badge: gradeBadge(props.coachReview?.verdicts[ply - 1]),
+        participant: mover?.participant,
+        grade: notableGrade(props.coachReview?.verdicts[ply - 1]),
         accessibleName: moveName(ply, label, props.record, mover?.sideLabel),
         testId: `game-session-review-move-${ply}`,
       };
     })
   );
   return (
-    <GameMoveList
-      layout={layout()}
-      aria-label={t`Moves played`}
-      perTurn={1}
+    <MoveRecord
+      source="session"
       current={props.record.displayedPly}
       moves={moves()}
       onSelect={props.onSelect}
-      leading={<EarlierMoves count={first()} />}
+      earlier={<EarlierMoves count={first()} />}
       heading={props.record.moveHeading || undefined}
-      stripKey={t`Moves`}
-      turnLabel={(turn) => <Trans>Move {turn}</Trans>}
-      wrap
       ended={props.phase === 'completed' || props.phase === 'cancelled'}
     />
   );
@@ -146,57 +125,52 @@ function RecordMoves(
 
 function RecordOutline(props: { readonly record: FrameRecord }): JSX.Element {
   return (
-    <ScrollView
-      horizontal
-      hideScrollbar
-      role="group"
-      aria-label={t`Moves`}
+    <Region
+      purpose="moves"
+      name={t`Moves`}
       dataSet={{
-        'record-outline': 'true',
         testid: 'game-session-record-outline',
       }}
     >
-      <StackHorizontal gap="sm">
+      <Section purpose="navigation">
         <For each={props.record.outline ?? []}>
           {(step) => (
-            <StackHorizontal align="center" justify="between" gap="sm">
-              <StackHorizontal align="center" gap="sm">
+            <Section purpose="accessory">
+              <Section purpose="heading">
                 <Narrative purpose="metadata">{step.label}</Narrative>
                 <Narrative purpose={step.current ? 'label' : 'body'}>
                   {step.detail}
                 </Narrative>
-              </StackHorizontal>
+              </Section>
               <Show when={step.current}>
                 <Status
                   subject="participant"
                   label={<Trans>Now</Trans>}
-                  meaning="brand"
+                  meaning="current"
                 />
               </Show>
-            </StackHorizontal>
+            </Section>
           )}
         </For>
-      </StackHorizontal>
-    </ScrollView>
+      </Section>
+    </Region>
   );
 }
 
 /** The history strip opens a selected move on the review board. */
-export function FrameMovesCard(props: FramePlayProps): JSX.Element {
+export function FrameMovesCard(props: {
+  readonly session: FramePlayProps;
+}): JSX.Element {
   const review = (ply: number): void => {
-    props.onSeek(ply);
-    props.onOpenMoves();
+    props.session.onSeek(ply);
+    props.session.onOpenMoves();
   };
   return (
-    <Show when={props.record?.turns === true ? props.record : null}>
+    <Show
+      when={props.session.record?.turns === true ? props.session.record : null}
+    >
       {(record) => (
-        <GameSection
-          title={<Trans>Moves</Trans>}
-          dataSet={{
-            component: 'GameSessionReview',
-            testid: 'game-session-record',
-          }}
-        >
+        <GameInformation topic="session-moves">
           <Show
             when={recordPlayed(record())}
             fallback={
@@ -212,47 +186,43 @@ export function FrameMovesCard(props: FramePlayProps): JSX.Element {
               </Show>
             }
           >
-            <RecordMoves {...props} record={record()} onSelect={review} />
+            <RecordMoves
+              phase={props.session.phase}
+              coachReview={props.session.coachReview}
+              record={record()}
+              onSelect={review}
+            />
           </Show>
-        </GameSection>
+        </GameInformation>
       )}
     </Show>
   );
 }
 
-function RecordSteps(props: RecordProps): JSX.Element {
+function RecordSteps(props: {
+  readonly session: Pick<RecordProps, 'record' | 'onSeek' | 'onReturnLive'>;
+}): JSX.Element {
   return (
-    <GameMoveSteps
-      aria-label={t`Moves`}
-      testId="game-session-record-steps"
-      shown={props.record.displayedPly}
-      last={props.record.moves.length}
-      atLast={!recordReviewing(props.record)}
-      onSeek={(ply) => props.onSeek(ply)}
-      onLast={() => props.onReturnLive()}
-      labels={{
-        first: t`Go to the start`,
-        back: t`Previous move`,
-        forward: t`Next move`,
-        last: t`Go to the latest move`,
-      }}
-      testIds={{
-        first: 'game-session-review-first',
-        back: 'game-session-review-back',
-        forward: 'game-session-review-forward',
-        last: 'game-session-review-live',
-      }}
+    <ReviewMoves
+      source="live"
+      ply={props.session.record.displayedPly}
+      total={props.session.record.moves.length}
+      following={!recordReviewing(props.session.record)}
+      onSeek={(ply) => props.session.onSeek(ply)}
+      returnLive={() => props.session.onReturnLive()}
     />
   );
 }
 
-function ReviewJumpField(props: RecordProps): JSX.Element {
+function ReviewJumpField(props: {
+  readonly session: Pick<RecordProps, 'record' | 'onSeek'>;
+}): JSX.Element {
   const [jump, setJump] = createSignal(
-    untrack(() => String(props.record.displayedPly))
+    untrack(() => String(props.session.record.displayedPly))
   );
   return (
-    <StackHorizontal align="end" gap="sm">
-      <StackVertical grow>
+    <Section purpose="editor">
+      <Section purpose="field">
         <Field
           meaning="number"
           label={<Trans>Go to move number</Trans>}
@@ -260,34 +230,36 @@ function ReviewJumpField(props: RecordProps): JSX.Element {
           onEdit={setJump}
           dataSet={{ testid: 'game-session-review-ply' }}
         />
-      </StackVertical>
+      </Section>
       <Action
         purpose="alternative"
         label={<Trans>Go</Trans>}
-        icon={ChevronsRightIcon}
-        run={() => props.onSeek(Number(jump()))}
+        task="jump"
+        run={() => props.session.onSeek(Number(jump()))}
         dataSet={{ testid: 'game-session-review-seek' }}
       />
-    </StackHorizontal>
+    </Section>
   );
 }
 
-function RecordSelect(props: RecordProps): JSX.Element {
+function RecordSelect(props: {
+  readonly session: Pick<RecordProps, 'record' | 'onSelectRecord'>;
+}): JSX.Element {
   const options = createMemo(() => [
     { value: 'live', label: <Trans>Current game</Trans> },
-    ...props.record.earlier.map((id, index) => ({
+    ...props.session.record.earlier.map((id, index) => ({
       value: id,
       label: <Trans>Earlier game {index + 1}</Trans>,
     })),
   ]);
   return (
-    <Show when={props.record.earlier.length > 0}>
+    <Show when={props.session.record.earlier.length > 0}>
       <Selection
         purpose="answer"
         label={<Trans>Game</Trans>}
         options={options()}
-        value={props.record.selection}
-        change={(value) => props.onSelectRecord(String(value))}
+        value={props.session.record.selection}
+        change={(value) => props.session.onSelectRecord(String(value))}
         dataSet={{ testid: 'game-session-history' }}
       />
     </Show>
@@ -302,15 +274,11 @@ function turnOf(record: FrameRecord): { readonly side: string } | null {
 
 function ReviewingLine(props: { readonly record: FrameRecord }): JSX.Element {
   return (
-    <GameTurnPill
-      live
-      tone={recordReviewing(props.record) ? 'warning' : 'neutral'}
-      mark={
-        <Show when={props.record.movers[props.record.displayedPly - 1]?.swatch}>
-          {(look) => <GameSeatSwatch look={look()} />}
-        </Show>
-      }
-      dataSet={{ testid: 'game-session-reviewing' }}
+    <TurnUpdate
+      event="review"
+      historical={recordReviewing(props.record)}
+      mover={props.record.movers[props.record.displayedPly - 1]?.participant}
+      testId="game-session-reviewing"
       title={
         <Show
           when={props.record.displayedPly > 0}
@@ -347,21 +315,28 @@ function ReviewingLine(props: { readonly record: FrameRecord }): JSX.Element {
   );
 }
 
-function ReviewHistory(props: RecordProps): JSX.Element {
+function ReviewLookup(props: { readonly session: RecordProps }): JSX.Element {
   return (
     <>
-      <Show when={recordPlayed(props.record)}>
-        <RecordMoves {...props} onSelect={props.onSeek} />
+      {' '}
+      <RecordSelect session={props.session} />
+      <ReviewJumpField session={props.session} />
+      <FrameErrorView text={props.session.record.error} />
+    </>
+  );
+}
+
+function ReviewHistory(props: { readonly session: RecordProps }): JSX.Element {
+  return (
+    <>
+      <Show when={recordPlayed(props.session.record)}>
+        <RecordMoves
+          record={props.session.record}
+          phase={props.session.phase}
+          coachReview={props.session.coachReview}
+          onSelect={props.session.onSeek}
+        />
       </Show>
-      <StageDetails
-        label={t`Go to move`}
-        icon={ListChecksIcon}
-        testId="game-session-go-to-move"
-      >
-        <RecordSelect {...props} />
-        <ReviewJumpField {...props} />
-        <FrameErrorView text={props.record.error} />
-      </StageDetails>
     </>
   );
 }
@@ -370,45 +345,50 @@ function gameOver(phase: Props['phase']): boolean {
   return phase === 'completed' || phase === 'cancelled';
 }
 
-function ReviewActions(props: RecordProps): JSX.Element {
+function ReviewActions(props: { readonly session: RecordProps }): JSX.Element {
   return (
     <>
       <Show
-        when={!props.directBoard}
+        when={!props.session.directBoard}
         fallback={
           <Narrative purpose="annotation">
             <Trans>Tap either half of the board, or swipe it, to step.</Trans>
           </Narrative>
         }
       >
-        <RecordSteps {...props} />
+        <RecordSteps session={props.session} />
       </Show>
       <CoachReviewCommands
-        review={props.coachReview}
-        ply={props.record.displayedPly}
-        onSeek={props.onSeek}
+        review={props.session.coachReview}
+        ply={props.session.record.displayedPly}
+        onSeek={props.session.onSeek}
       />
     </>
   );
 }
 
-function MovesCoach(props: RecordProps): JSX.Element {
+function MovesCoach(props: {
+  readonly session: Pick<
+    RecordProps,
+    'phase' | 'coachReview' | 'record' | 'onSeek'
+  >;
+}): JSX.Element {
   return (
     <Show
-      when={gameOver(props.phase) ? props.coachReview : null}
+      when={gameOver(props.session.phase) ? props.session.coachReview : null}
       fallback={
         <ReplayPrompt
-          ply={props.record.displayedPly}
-          total={props.record.moves.length}
+          ply={props.session.record.displayedPly}
+          total={props.session.record.moves.length}
         />
       }
     >
       {(review) => (
         <CoachReviewPanel
           review={review()}
-          ply={props.record.displayedPly}
-          onSeek={props.onSeek}
-          opened={props.record.displayedPly === 0}
+          ply={props.session.record.displayedPly}
+          onSeek={props.session.onSeek}
+          opened={props.session.record.displayedPly === 0}
         />
       )}
     </Show>
@@ -421,52 +401,64 @@ function MovesCoach(props: RecordProps): JSX.Element {
  * plays: closing it returns the board to the game as it stands.
  */
 export function FrameMovesPlace(
-  props: RecordProps & { readonly onClose: () => void }
+  props: { readonly session: RecordProps } & { readonly onClose: () => void }
 ): JSX.Element {
   return (
-    <GameScreen
-      screenId="game-session-stage-moves"
-      title={<Trans>Moves</Trans>}
-      compactInset={props.table.compactInset}
-    >
-      <FixedGameSession
-        dataSet={{
-          component: 'GameSessionContent',
-          testid: 'game-session-content',
-          phase: props.phase,
-        }}
+    <GameActivity activity="record">
+      <PlaySession
+        task="review"
+        phase={props.session.phase}
+        lookup={<ReviewLookup session={props.session} />}
         notices={
-          <FrameNoticesView connection={props.connection} error={props.error} />
-        }
-        status={<ReviewingLine record={props.record} />}
-        statusSpokenOnly={gameOver(props.phase) && props.coachReview != null}
-        coach={<MovesCoach {...props} />}
-        primaryAction={
-          <Action
-            scope="choice"
-            label={
-              <Show
-                when={gameOver(props.phase)}
-                fallback={<Trans>Back to the game</Trans>}
-              >
-                <Trans>Back to the result</Trans>
-              </Show>
-            }
-            icon={ArrowLeftIcon}
-            run={() => props.onClose()}
-            dataSet={{ testid: 'game-session-back-to-live' }}
+          <FrameNoticesView
+            connection={props.session.connection}
+            error={props.session.error}
           />
         }
-        actions={<ReviewActions {...props} />}
-        history={<ReviewHistory {...props} />}
+        status={<ReviewingLine record={props.session.record} />}
+        turnExplained={
+          gameOver(props.session.phase) && props.session.coachReview != null
+        }
+        coach={<MovesCoach session={props.session} />}
+        next={
+          <ReturnFromReview
+            phase={props.session.phase}
+            onClose={props.onClose}
+          />
+        }
+        commands={<ReviewActions session={props.session} />}
+        history={<ReviewHistory session={props.session} />}
       >
-        {(information) => (
-          <>
-            <FrameStage {...props} view="moves" information={information} />
-            <FrameStatusView status={props.status} spokenOnly />
-          </>
-        )}
-      </FixedGameSession>
-    </GameScreen>
+        <>
+          <FrameStage session={props.session} view="moves" />
+          <FrameStatusView
+            status={props.session.status}
+            context="already-reported"
+          />
+        </>
+      </PlaySession>
+    </GameActivity>
+  );
+}
+
+function ReturnFromReview(props: {
+  phase: Props['phase'];
+  onClose: () => void;
+}) {
+  return (
+    <Action
+      scope="choice"
+      label={
+        <Show
+          when={gameOver(props.phase)}
+          fallback={<Trans>Back to the game</Trans>}
+        >
+          <Trans>Back to the result</Trans>
+        </Show>
+      }
+      task="return"
+      run={() => props.onClose()}
+      dataSet={{ testid: 'game-session-back-to-live' }}
+    />
   );
 }

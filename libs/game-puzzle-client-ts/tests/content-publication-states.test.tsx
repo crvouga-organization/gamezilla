@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { ContentPublicationCopyState } from '@libs/puzzle-publication-client-ts/content-publication-copy-state';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { builder, mount, publication } from './content-publication-fixtures';
@@ -123,7 +124,7 @@ test("a failed publication says so in a toast, whose retry runs it again, under 
   mount(() =>
     builder({
       standing: { kind: 'publish' },
-      refusal: <span>Earlier publication was refused.</span>,
+      refusal: <Observation>Earlier publication was refused.</Observation>,
       publication: publication({
         validation: 'valid',
         proven: true,

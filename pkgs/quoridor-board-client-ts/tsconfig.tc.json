@@ -5,6 +5,7 @@
     "jsxImportSource": "@solidjs/web"
   },
   "include": [
+    "tests/**/*.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     "../ui-root-client-ts/src/css-modules.d.ts"

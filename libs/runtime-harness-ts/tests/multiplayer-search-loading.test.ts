@@ -127,7 +127,7 @@ test.each(['result', 'setup', 'result dialog'])(
           expect(state).toBe('visible');
           expect(options?.visibleOr).toEqual([
             'game-result-close',
-            Handles.navBack,
+            'multiplayer-game',
           ]);
           ready = true;
         },

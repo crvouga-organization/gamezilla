@@ -7,13 +7,12 @@ import { isDeferredDownloadError } from '@pkgs/async-root-client-ts/deferred-com
 import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
-import { WifiOffIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import {
@@ -111,13 +110,13 @@ function OfflineGameDownloadFallback(props: {
     props.onRetry();
   };
   return (
-    <ScrollView grow flushEdge={false}>
+    <Region purpose="recovery">
       <Show when={props.canSelectGame}>
         <DefineBackButton onPress={backToGames} label={t`Games`} />
       </Show>
       <Failure
         scope="page"
-        icon={WifiOffIcon}
+        cause="offline"
         title={t`Couldn’t open ${props.gameTitle}`}
         body={t`Connect to the internet to download this screen, then try again. Anything already saved on this device is kept.`}
         retry={{ label: t`Try again`, onClick: props.onRetry }}
@@ -127,7 +126,7 @@ function OfflineGameDownloadFallback(props: {
             : undefined
         }
       />
-    </ScrollView>
+    </Region>
   );
 }
 

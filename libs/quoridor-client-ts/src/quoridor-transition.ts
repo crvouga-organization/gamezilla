@@ -2,7 +2,7 @@ import {
   type Quoridor,
   quoridorCellName,
 } from '@libs/quoridor-shared-ts/quoridor';
-import type { BoardMove } from '@pkgs/quoridor-board-client-ts/surface';
+import type { BoardMove } from '@pkgs/quoridor-board-client-ts/position';
 import { type Accessor, createMemo } from 'solid-js';
 
 function nextMove(

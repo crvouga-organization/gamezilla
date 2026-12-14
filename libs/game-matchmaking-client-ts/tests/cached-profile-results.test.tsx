@@ -19,8 +19,9 @@ import { hashResultSnapshot } from '@pkgs/sync-engine-shared-ts/canonical';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
 import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -153,16 +154,14 @@ async function renderWhileOffline(db: Db) {
   const time = createHarnessClock();
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <SyncEngineProvider value={engine}>
-            <div data-waits-in-order>
-              <SyncedMatchActivity userId={ME} />
-              <SyncedMatchLeaderboard userId={ME} />
-            </div>
-          </SyncEngineProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <SyncEngineProvider value={engine}>
+          <Observation subject="sequence">
+            <SyncedMatchActivity userId={ME} />
+            <SyncedMatchLeaderboard userId={ME} />
+          </Observation>
+        </SyncEngineProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   const sightings: string[] = [];

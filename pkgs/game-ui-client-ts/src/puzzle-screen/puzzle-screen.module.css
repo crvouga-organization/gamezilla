@@ -56,7 +56,7 @@
 }
 
 @container puzzle-frame (width < 880px) {
-  .info [data-testid="chess-puzzle-feed-puzzle-themes"] {
+  .info [data-puzzle-topics] {
     display: none;
   }
   .workspace[data-board-sizing="width"]:not(

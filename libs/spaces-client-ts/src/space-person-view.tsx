@@ -1,11 +1,11 @@
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
 import {
   Identity,
   type IdentityPurpose,
-} from '@pkgs/ui-root-client-ts/semantic-identity';
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -19,8 +19,7 @@ export type SpacePerson = {
 /** A person's avatar; nothing when the person is not known yet. */
 export function SpacePersonAvatar(props: {
   readonly person: SpacePerson | null;
-  readonly size: AvatarSizeName;
-  readonly vividBackdrop?: boolean | undefined;
+  readonly purpose: PortraitPurpose;
 }): JSX.Element {
   return (
     <Show when={props.person} keyed>
@@ -29,8 +28,7 @@ export function SpacePersonAvatar(props: {
           avatarConfig={parseAvatarConfig(person.avatarConfig)}
           seedFallback={person.id}
           name={person.name}
-          size={props.size}
-          vividBackdrop={props.vividBackdrop ?? false}
+          purpose={props.purpose}
         />
       )}
     </Show>

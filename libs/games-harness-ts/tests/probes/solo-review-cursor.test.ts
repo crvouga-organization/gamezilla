@@ -129,15 +129,15 @@ test('selecting move one on the two-move solo line snaps, while stepping animate
     review.model.onSeek(1);
     expect(review.model.solveIdx()).toBe(1);
     expect(review.model.displayPosition()).toBe('solo-count:5w');
-    expect(review.model.animated()).toBe(false);
+    expect(review.model.progression()).toBe('jump');
     review.model.onNavigate('forward');
     expect(review.model.solveIdx()).toBe(2);
-    expect(review.model.animated()).toBe(true);
+    expect(review.model.progression()).toBe('step');
     review.model.onSeek(1);
-    expect(review.model.animated()).toBe(false);
+    expect(review.model.progression()).toBe('jump');
     review.model.onNavigate('start');
     expect(review.model.solveIdx()).toBe(0);
-    expect(review.model.animated()).toBe(false);
+    expect(review.model.progression()).toBe('jump');
   } finally {
     review.dispose();
   }

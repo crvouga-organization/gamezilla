@@ -7,12 +7,13 @@ import {
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, onCleanup } from 'solid-js';
 
 function Probe() {
   useClock();
-  return <span />;
+  return <Observation />;
 }
 
 function renderProbe() {
@@ -28,7 +29,7 @@ describe('ClockProvider (solid)', () => {
       const [now, setNow] = createSignal(clock.now());
       const handle = timers.setInterval(() => setNow(clock.now()), 1_000);
       onCleanup(() => timers.clearInterval(handle));
-      return <output>{now()}</output>;
+      return <Observation subject="result">{now()}</Observation>;
     }
     render(() => (
       <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -50,7 +51,7 @@ describe('ClockProvider (solid)', () => {
     function OptionalProbe() {
       frame = useOptionalFramePort();
       visibility = useOptionalVisibilityPort();
-      return <span data-testid="optional-probe" />;
+      return <Observation testId="optional-probe" />;
     }
     render(() => <OptionalProbe />);
     expect(screen.getByTestId('optional-probe')).toBeTruthy();

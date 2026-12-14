@@ -5,12 +5,12 @@ import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history'
 import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
+import type { CoachSpeaker } from '@pkgs/game-coach-client-ts/guidance';
+import type { PuzzleMoveNavProps } from '@pkgs/game-coach-client-ts/review';
 import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
-import type { SpeakingAvatarSpeaker } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
-import type { PuzzleMoveNavProps } from './puzzle-move-history-nav';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 export type PuzzlePlayCoach = {
@@ -85,8 +85,7 @@ export type PuzzleSetupViewProps = {
 };
 
 export type PuzzleStageScreenViewProps = {
-  /** Opt-in width-driven board, with coaching and help after it on phones. */
-  readonly boardSizing?: 'fit' | 'width' | undefined;
+  readonly supportsMoveBrowsing: boolean;
   readonly statusKind: PuzzleStatusKind;
   /** The solver's side as the game names it, once a position is shown. */
   readonly solverSide?: string | null | undefined;
@@ -99,7 +98,7 @@ export type PuzzleStageScreenViewProps = {
   /** The coach's words are still being chosen. */
   readonly coachResolving?: boolean | undefined;
   /** Reads the coach's line aloud; silent without. */
-  readonly speaker?: SpeakingAvatarSpeaker | undefined;
+  readonly speaker?: CoachSpeaker | undefined;
   /** Elapsed solve time; null hides the clock. */
   readonly elapsedMs: number | null;
   /** Watching someone else solve: the board and the status line only. */
@@ -109,8 +108,7 @@ export type PuzzleStageScreenViewProps = {
   readonly ratingChange: PuzzleShownRatingChange;
   /** Who suggested which move, while spectators suggest. */
   readonly legend?: JSX.Element;
-  /** The game's board at `size` px, on the board's screens. */
-  readonly board?: ((size: Accessor<number>) => JSX.Element) | undefined;
+  readonly board?: ((available: Accessor<boolean>) => JSX.Element) | undefined;
   readonly line: PuzzleLineModel;
   readonly status: SolveStatus;
   readonly hintStage: HintStage;

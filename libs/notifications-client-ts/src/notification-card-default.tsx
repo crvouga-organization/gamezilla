@@ -8,19 +8,11 @@ import { notificationTimeCritical } from '@libs/notifications-shared-ts/notifica
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Icon } from '@pkgs/ui-root-client-ts/icon';
-import { ClockIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-root-client-ts/semantic-status';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
-
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
-import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { InboxMessage } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -31,14 +23,6 @@ import {
 } from './notification-action-button';
 import { displayNotification } from './notification-display';
 
-const LEADING_SIZE = 'md';
-
-const UNREAD_DOT_SIZE = 'sm';
-
-function cardState(unread: boolean): ComponentDataSet {
-  return { 'inbox-state': unread ? 'waiting' : 'opened' };
-}
-
 function DefaultLeading(props: {
   readonly interaction: Notification;
 }): JSX.Element {
@@ -46,132 +30,15 @@ function DefaultLeading(props: {
     <Show
       when={props.interaction.avatar}
       keyed
-      fallback={<Avatar size={LEADING_SIZE} />}
+      fallback={<Portrait purpose="notification" subject="person" />}
     >
       {(avatar) => (
         <DeviceAvatar
           avatarConfig={parseAvatarConfig(avatar.avatarConfig ?? null)}
           seedFallback={avatar.fallbackLabel.replace(/^@/, '')}
           name={avatar.fallbackLabel}
-          size={LEADING_SIZE}
+          purpose="notification"
         />
-      )}
-    </Show>
-  );
-}
-
-function metaLine(parts: readonly (string | undefined)[]): string {
-  return parts
-    .filter((part): part is string => part !== undefined && part.length > 0)
-    .join(' · ');
-}
-
-function CardTitle(props: {
-  readonly title: string;
-  readonly inactive: boolean;
-}): JSX.Element {
-  return (
-    <Narrative
-      purpose="notification"
-      meaning={props.inactive ? 'inactive' : undefined}
-    >
-      {props.title}
-    </Narrative>
-  );
-}
-
-function TimeCriticalLine(props: { readonly text: string }): JSX.Element {
-  return (
-    <StackHorizontal
-      align="center"
-      gap="xs"
-      dataSet={{ 'inbox-urgency': 'time-critical' }}
-    >
-      <Icon icon={ClockIcon} size="sm" tone="warning" />
-      <Narrative purpose="reminder" meaning="warning">
-        {props.text}
-      </Narrative>
-    </StackHorizontal>
-  );
-}
-
-function CardMeta(props: { readonly interaction: Notification }): JSX.Element {
-  const relative = useRelativeTimeLabel(() => props.interaction.createdAt);
-  const meta = createMemo(() =>
-    metaLine([relative(), props.interaction.subtitle])
-  );
-  return (
-    <Narrative purpose="annotation" testId="notification-card-meta">
-      {meta()}
-    </Narrative>
-  );
-}
-
-function InteractionRowText(props: {
-  readonly interaction: Notification;
-  readonly inactive: boolean;
-  readonly showMeta: boolean;
-}): JSX.Element {
-  const body = (): string | undefined =>
-    props.interaction.body !== undefined && props.interaction.body.length > 0
-      ? props.interaction.body
-      : undefined;
-  return (
-    <StackVertical grow>
-      <CardTitle title={props.interaction.title} inactive={props.inactive} />
-      <Show when={props.showMeta}>
-        <CardMeta interaction={props.interaction} />
-      </Show>
-      <Show when={body()} keyed>
-        {(text) => (
-          <Show
-            when={notificationTimeCritical(props.interaction)}
-            fallback={<Narrative purpose="summary">{text}</Narrative>}
-          >
-            <TimeCriticalLine text={text} />
-          </Show>
-        )}
-      </Show>
-    </StackVertical>
-  );
-}
-
-function CardHeadline(props: {
-  readonly interaction: Notification;
-  readonly inactive: boolean;
-  readonly showMeta: boolean;
-  readonly onOpen: (() => void) | undefined;
-  readonly testId: string | undefined;
-  readonly dataSet: ComponentDataSet | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.onOpen}
-      keyed
-      fallback={
-        <InteractionRowText
-          interaction={props.interaction}
-          inactive={props.inactive}
-          showMeta={props.showMeta}
-        />
-      }
-    >
-      {(open) => (
-        <Pressable
-          direction="horizontal"
-          align="start"
-          grow
-          shape="control"
-          onPress={open}
-          testId={props.testId}
-          dataSet={props.dataSet}
-        >
-          <InteractionRowText
-            interaction={props.interaction}
-            inactive={props.inactive}
-            showMeta={props.showMeta}
-          />
-        </Pressable>
       )}
     </Show>
   );
@@ -179,13 +46,13 @@ function CardHeadline(props: {
 
 function UnavailableAnswer(props: { readonly reason: string }): JSX.Element {
   return (
-    <StackVertical>
+    <Section purpose="unit">
       <Status
         label={props.reason}
         meaning="neutral"
         dataSet={{ 'inbox-answer': 'unavailable' }}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
@@ -263,111 +130,15 @@ function CardMenu(props: {
   return (
     <Show when={props.cardTestID} keyed>
       {(cardTestID) => (
-        <StackVertical>
+        <Section purpose="unit">
           <InboxCardMenu
             cardTestId={cardTestID}
             onArchive={() => {
               void props.actions.archive(props.interaction.id);
             }}
           />
-        </StackVertical>
+        </Section>
       )}
-    </Show>
-  );
-}
-
-function openStepLabel(
-  inline: readonly NotificationAction[],
-  openLabel: string | undefined
-): string | undefined {
-  return inline.length === 0 ? openLabel : undefined;
-}
-
-function hasAnswerRow(
-  inline: readonly NotificationAction[],
-  openLabel: string | undefined,
-  onOpen: (() => void) | undefined
-): boolean {
-  return (
-    inline.length > 0 ||
-    (openStepLabel(inline, openLabel) !== undefined && onOpen !== undefined)
-  );
-}
-
-function CardActionsRow(props: {
-  readonly interaction: Notification;
-  readonly actions: NotificationCardActions;
-  readonly inline: readonly NotificationAction[];
-  readonly openLabel: string | undefined;
-  readonly onOpen: (() => void) | undefined;
-  readonly actionTestID?:
-    | ((action: NotificationAction) => string | undefined)
-    | undefined;
-  readonly beside?: boolean | undefined;
-  readonly trailing?: JSX.Element | undefined;
-}): JSX.Element {
-  return (
-    <Show when={hasAnswerRow(props.inline, props.openLabel, props.onOpen)}>
-      <StackHorizontal align="center" gap="sm" wrap={props.beside !== true}>
-        <CardAnswers
-          interaction={props.interaction}
-          actions={props.actions}
-          inline={props.inline}
-          actionTestID={props.actionTestID}
-        />
-        <CardOpenAnswer
-          label={openStepLabel(props.inline, props.openLabel)}
-          onOpen={props.onOpen}
-        />
-        {props.trailing}
-      </StackHorizontal>
-    </Show>
-  );
-}
-
-function UnreadGutter(props: { readonly unread: boolean }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <StackVertical paddingTop="md">
-      <Show
-        when={props.unread}
-        fallback={<StatusDot color="transparent" size={UNREAD_DOT_SIZE} />}
-      >
-        <StatusDot
-          status="unread"
-          size={UNREAD_DOT_SIZE}
-          label={t`Unread`}
-          dataSet={{ 'inbox-unread': 'true' }}
-        />
-      </Show>
-    </StackVertical>
-  );
-}
-
-function CardBody(props: {
-  readonly wide: boolean;
-  readonly headline: () => JSX.Element;
-  readonly answers: (beside: boolean) => JSX.Element;
-  readonly menu: () => JSX.Element;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.wide}
-      fallback={
-        <StackVertical grow shrink gap="sm">
-          <StackHorizontal align="start" gap="md">
-            {props.headline()}
-            {props.menu()}
-          </StackHorizontal>
-          {props.answers(false)}
-        </StackVertical>
-      }
-    >
-      <StackVertical grow shrink>
-        {props.headline()}
-      </StackVertical>
-      {props.answers(true)}
-      {props.menu()}
     </Show>
   );
 }
@@ -400,131 +171,55 @@ export type NotificationCardDefaultProps = {
   readonly openLabel?: string | undefined;
 };
 
-type CardMode = ReturnType<typeof useLayoutMode>;
-
-type CardView = {
-  readonly props: NotificationCardDefaultProps;
-  readonly shown: () => Notification;
-  readonly inline: () => readonly NotificationAction[];
-  readonly inactive: () => boolean;
-  readonly open: () => (() => void) | undefined;
-  readonly idOnWords: () => boolean;
-  readonly wordsTestId: () => string | undefined;
-  readonly openLabel: () => string | undefined;
-  readonly state: () => ComponentDataSet | undefined;
-  readonly mode: CardMode;
-  readonly metaOnAnswers: () => boolean;
-};
-
-function cardView(
-  props: NotificationCardDefaultProps,
-  moderation: ReturnType<typeof useModeration>,
-  mode: CardMode,
-  defaultOpenLabel: () => string
-): CardView {
-  const shown = createMemo(() =>
-    displayNotification(moderation(), props.interaction)
-  );
-  const inline = createMemo((): readonly NotificationAction[] =>
-    (props.showInlineActions ?? true) ? props.interaction.actions : []
-  );
-  const inactive = (): boolean => everyAnswerUnavailable(inline());
-  const open = (): (() => void) | undefined => props.onPress ?? props.onOpen;
-  const idOnWords = (): boolean =>
-    open() !== undefined && inline().length === 0;
-  const wordsTestId = (): string | undefined => {
-    if (props.testID === undefined || open() === undefined) return undefined;
-    return idOnWords() ? props.testID : `${props.testID}-open`;
-  };
-  const openLabel = (): string | undefined =>
-    props.interaction.category === 'action_required'
-      ? (props.openLabel ?? defaultOpenLabel())
-      : undefined;
-  const state = (): ComponentDataSet | undefined =>
-    props.testID === undefined
-      ? undefined
-      : cardState(props.interaction.isUnread);
-  const metaOnAnswers = (): boolean =>
-    mode() !== 'wide' && hasAnswerRow(inline(), openLabel(), open());
-  return {
-    props,
-    shown,
-    inline,
-    inactive,
-    open,
-    idOnWords,
-    wordsTestId,
-    openLabel,
-    state,
-    mode,
-    metaOnAnswers,
-  };
-}
-
-function cardHeadline(view: CardView): JSX.Element {
-  return (
-    <CardHeadline
-      interaction={view.shown()}
-      inactive={view.inactive()}
-      showMeta={!view.metaOnAnswers()}
-      onOpen={view.open()}
-      testId={view.wordsTestId()}
-      dataSet={view.idOnWords() ? view.state() : undefined}
-    />
-  );
-}
-
-function cardMenu(props: NotificationCardDefaultProps): JSX.Element {
-  return (
-    <CardMenu
-      interaction={props.interaction}
-      actions={props.actions}
-      cardTestID={props.testID}
-    />
-  );
-}
-
-function cardAnswers(view: CardView, beside: boolean): JSX.Element {
-  return (
-    <CardActionsRow
-      interaction={view.props.interaction}
-      actions={view.props.actions}
-      inline={view.inline()}
-      openLabel={view.openLabel()}
-      onOpen={view.open()}
-      actionTestID={view.props.actionTestID}
-      beside={beside}
-      trailing={
-        <Show when={view.metaOnAnswers()}>
-          <CardMeta interaction={view.shown()} />
-        </Show>
-      }
-    />
-  );
-}
-
 export function NotificationCardDefault(
   props: NotificationCardDefaultProps
 ): JSX.Element {
   const { t } = useLingui();
-  const view = cardView(props, useModeration(), useLayoutMode(), () => t`Open`);
-
+  const moderation = useModeration();
+  const shown = createMemo(() =>
+    displayNotification(moderation(), props.interaction)
+  );
+  const choices = createMemo((): readonly NotificationAction[] =>
+    (props.showInlineActions ?? true) ? props.interaction.actions : []
+  );
+  const open = () => props.onPress ?? props.onOpen;
+  const nextStep = () =>
+    choices().length === 0 && props.interaction.category === 'action_required'
+      ? (props.openLabel ?? t`Open`)
+      : undefined;
+  const response = () => {
+    if (choices().length > 0) return 'choices';
+    if (open() !== undefined && nextStep() !== undefined) return 'open';
+    return 'none';
+  };
   return (
-    <StackHorizontal
-      align={view.mode() === 'wide' ? 'center' : 'start'}
-      gap="md"
-      paddingY="md"
-      testId={view.idOnWords() ? undefined : props.testID}
-      dataSet={view.idOnWords() ? undefined : view.state()}
-    >
-      <UnreadGutter unread={view.shown().isUnread && !view.inactive()} />
-      {props.leading ?? <DefaultLeading interaction={view.shown()} />}
-      <CardBody
-        wide={view.mode() === 'wide'}
-        headline={() => cardHeadline(view)}
-        answers={(beside) => cardAnswers(view, beside)}
-        menu={() => cardMenu(props)}
-      />
-    </StackHorizontal>
+    <InboxMessage
+      message={shown()}
+      expired={everyAnswerUnavailable(choices())}
+      timeCritical={notificationTimeCritical(shown())}
+      unreadLabel={t`Unread`}
+      author={props.leading ?? <DefaultLeading interaction={shown()} />}
+      open={open()}
+      testId={props.testID}
+      response={response()}
+      answers={
+        <>
+          <CardAnswers
+            interaction={props.interaction}
+            actions={props.actions}
+            inline={choices()}
+            actionTestID={props.actionTestID}
+          />
+          <CardOpenAnswer label={nextStep()} onOpen={open()} />
+        </>
+      }
+      history={
+        <CardMenu
+          interaction={props.interaction}
+          actions={props.actions}
+          cardTestID={props.testID}
+        />
+      }
+    />
   );
 }

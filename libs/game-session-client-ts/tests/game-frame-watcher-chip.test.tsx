@@ -8,13 +8,14 @@ import type {
   FrameRecord,
 } from '@libs/game-session-client-ts/game-frame-view-types';
 import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
-import { PlayFriendScreenView } from '@libs/game-session-client-ts/play-friend-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { FrameScenario } from './frame-fixture';
 
 afterEach(cleanup);
 
@@ -24,7 +25,7 @@ function seat(side: GameSide, name: string): FramePlaySeat {
     sideLabel: name,
     holder: { kind: 'person', person: `${name}-id` },
     plainName: name,
-    swatch: { mark: '●' },
+    participant: { gameId: 'race', side: 'white' as const },
     clock: null,
     stat: { label: 'Wins', value: '0' },
     state: null,
@@ -64,8 +65,8 @@ function props(): GameSessionScreenViewProps {
       lineup: '',
       description: 'Round 1 · first to 3',
       plainTurn: false,
-      emphasis: 'neutral',
-      tone: 'neutral',
+      actor: 'none',
+      ready: false,
       sending: false,
       minutes: 0,
       increment: 0,
@@ -83,7 +84,7 @@ function props(): GameSessionScreenViewProps {
     result: null,
     next: FRAME_NO_NEXT,
     record: RECORD,
-    board: <div data-testid="arena" />,
+    board: <Observation testId="arena" />,
     quickStart: true,
     onChoose: resolved,
     onReady: resolved,
@@ -102,9 +103,12 @@ function mountPhone(viewerSide: GameSide | null): void {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <PlayFriendScreenView {...props()} viewerSide={viewerSide} />
-      </ThemeProvider>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <FrameScenario
+          session={() => ({ ...props(), viewerSide })}
+          mode="vs-human"
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 }

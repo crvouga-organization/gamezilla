@@ -16,11 +16,11 @@ import { PlayFriendScreenView } from '@libs/game-session-client-ts/play-friend-s
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { Show } from 'solid-js';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { createMemo, Show } from 'solid-js';
 
 export function playSeat(
   side: GameSide,
@@ -32,7 +32,7 @@ export function playSeat(
     sideLabel: `${name}'s side`,
     holder: { kind: 'person', person: `${name}-id` },
     plainName: name,
-    swatch: { mark: '●' },
+    participant: { gameId: 'race', side: 'white' as const },
     clock: null,
     stat: null,
     state: null,
@@ -68,7 +68,7 @@ export function setupSeat(
     sideLabel: side === 'white' ? 'First side' : 'Second side',
     holder,
     plainName,
-    swatch: { mark: side === 'white' ? '●' : '◆' },
+    participant: { gameId: 'race', side },
     clock: null,
     host: false,
     visiting: false,
@@ -120,8 +120,8 @@ export function status(over: Partial<FrameStatus> = {}): FrameStatus {
     lineup: 'First side: avery. Second side: jordan.',
     description: 'First side to move.',
     plainTurn: true,
-    emphasis: 'yours',
-    tone: 'neutral',
+    actor: 'viewer',
+    ready: false,
     sending: false,
     minutes: 0,
     increment: 0,
@@ -174,7 +174,7 @@ export function frameProps(
     result: null,
     next: FRAME_NO_NEXT,
     record: record(['1', '2', '3']),
-    board: <output data-testid="story-board" />,
+    board: <Observation testId="story-board" subject="result" />,
     quickStart: true,
     onChoose: resolved,
     onReady: resolved,
@@ -195,7 +195,7 @@ export function setupProps(
 ): GameSessionScreenViewProps {
   return frameProps({
     phase: 'configuring',
-    status: status({ description: 'Ready to start.', emphasis: 'neutral' }),
+    status: status({ description: 'Ready to start.', actor: 'none' }),
     setup: hostSetup(),
     play: { ...FRAME_NO_PLAY, canCancel: true },
     record: record([]),
@@ -208,6 +208,62 @@ const SCREEN_VIEWS = {
   'vs-bot': PlayBotsScreenView,
 };
 
+export function FrameScenario(input: {
+  readonly session: () => GameSessionScreenViewProps;
+  readonly mode: keyof typeof SCREEN_VIEWS;
+}) {
+  const View = SCREEN_VIEWS[input.mode];
+  const state = createMemo(input.session);
+  return (
+    <View
+      onSeek={state().onSeek}
+      onReturnLive={state().onReturnLive}
+      onSelectRecord={state().onSelectRecord}
+      onOpenHistory={state().onOpenHistory}
+      onReviewing={state().onReviewing}
+      title={state().title}
+      goal={state().goal}
+      ruleReminder={state().ruleReminder}
+      otherGame={state().otherGame}
+      denial={state().denial}
+      phase={state().phase}
+      viewerSide={state().viewerSide}
+      watchers={state().watchers}
+      connection={state().connection}
+      error={state().error}
+      stopped={state().stopped}
+      onReopen={state().onReopen}
+      status={state().status}
+      canCreate={state().canCreate}
+      quickStart={state().quickStart}
+      sides={state().sides}
+      opponents={state().opponents}
+      setup={state().setup}
+      table={state().table}
+      play={state().play}
+      result={state().result}
+      next={state().next}
+      record={state().record}
+      coach={state().coach}
+      coachReview={state().coachReview}
+      board={state().board}
+      directBoard={state().directBoard}
+      canFlip={state().canFlip}
+      setupBoard={state().setupBoard}
+      playfield={state().playfield}
+      boardState={state().boardState}
+      people={state().people}
+      onChoose={state().onChoose}
+      onReady={state().onReady}
+      onStartBots={state().onStartBots}
+      onChallenge={state().onChallenge}
+      onRandomSetup={state().onRandomSetup}
+      onBack={state().onBack}
+      confirm={state().confirm}
+    />
+  );
+}
+
 export function mountFrame(
   props: () => GameSessionScreenViewProps,
   width: 390 | 1440 = 390,
@@ -215,21 +271,19 @@ export function mountFrame(
   inSpace: boolean | 'mirror' = false
 ) {
   const time = createHarnessClock();
-  const View = SCREEN_VIEWS[mode];
+
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width, height: width === 390 ? 844 : 900 }}>
-        <SurfaceStackProvider>
-          <Show when={inSpace !== false} fallback={<View {...props()} />}>
-            <SpaceSessionStatusProvider
-              content={null}
-              readOnly={inSpace === 'mirror'}
-            >
-              <View {...props()} />
-            </SpaceSessionStatusProvider>
-          </Show>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext viewport={{ width, height: width === 390 ? 844 : 900 }}>
+        <Show
+          when={inSpace !== false}
+          fallback={<FrameScenario session={props} mode={mode} />}
+        >
+          <VisitSession access={inSpace === 'mirror' ? 'mirror' : 'active'}>
+            <FrameScenario session={props} mode={mode} />
+          </VisitSession>
+        </Show>
+      </TaskContext>
     </ClockProvider>
   ));
 }

@@ -3,7 +3,7 @@ import { usernameText } from '@libs/moderation-shared-ts/display';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 
 export type UserSearchResultRowProps = {
@@ -18,15 +18,15 @@ export function UserSearchResultRow(
   const shownName = (): string =>
     usernameText(moderation(), props.user.username, props.user.userId);
   return (
-    <StackHorizontal align="center" gap="sm" paddingY="sm">
+    <Section purpose="member">
       <UserProfileAvatar
         profileId={props.user.userId}
         name={shownName()}
-        size="md"
+        purpose="directory"
       />
-      <StackVertical grow>
+      <Section purpose="workspace">
         <UserUsername profileId={props.user.userId} purpose="match" />
-      </StackVertical>
-    </StackHorizontal>
+      </Section>
+    </Section>
   );
 }

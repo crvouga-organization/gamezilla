@@ -164,6 +164,18 @@ async function showHub(
   for (let steps = 0; steps < 3; steps += 1) {
     if (await ui.get(stage.home).isVisible()) return;
     await waitUntilSaved(device, stage);
+    if (stage.root === ATTEMPT.root) {
+      if (!(await ui.get('game-result-close').isVisible())) {
+        await ui.get(Handles.navBack).tap(device);
+      }
+      const home = ui.get(stage.home);
+      await home.wait('visible', { ...device, visibleOr: ['game-result-close'] });
+      if (await ui.get('game-result-close').isVisible()) {
+        await ui.get('game-result-close').tap(device);
+      }
+      await home.expect.visible(device);
+      return;
+    }
     await ui.get(Handles.navBack).tap(device);
     await ui.get(stage.root).expect.visible(device);
   }

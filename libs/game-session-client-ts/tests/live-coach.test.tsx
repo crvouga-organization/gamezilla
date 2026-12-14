@@ -131,7 +131,6 @@ function presentationWith(coach: GameCoach): GamePresentation<JSX.Element> {
       players: fixedPlayers(2),
       options: [],
       seats: {
-        look: () => ({ color: 1, mark: 'Pawn' }),
         stat: () => null,
         facts: () => [],
         out: () => false,

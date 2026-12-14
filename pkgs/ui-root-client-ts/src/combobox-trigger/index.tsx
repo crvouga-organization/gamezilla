@@ -48,8 +48,8 @@ function SingleSummary<T extends ComboboxValue>(props: {
 }): JSX.Element {
   return (
     <>
-      <Show when={props.selected?.preview !== undefined}>
-        <div class="box shrink-0">{props.selected?.preview}</div>
+      <Show when={props.selected?.preview}>
+        {(preview) => <div class="box shrink-0">{preview()}</div>}
       </Show>
       <label
         class={[

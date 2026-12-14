@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SpaceJoinScreenView } from './space-join-screen-view';
@@ -34,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 /** A live space with guests: what it is playing, who hosts, who is there, and Join. */
 export const Live: Story = {
   args: {
-    space: { ...JOINED_SPACE, gameTitle: 'Chess', gameMotif: 'checkered' },
+    space: { ...JOINED_SPACE, gameTitle: 'Chess', gameId: games.chess },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -1,5 +1,4 @@
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { BoardMotionProvider } from '@pkgs/chess-board-root-client-ts/board-motion-context';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import {
@@ -16,6 +15,7 @@ import type {
   SpacePerson,
 } from '@pkgs/space-ui-client-ts/space-types';
 import type { JSX } from '@solidjs/web';
+import { BoardMotionProvider } from '../board-motion-context';
 import { ChessBoard } from './index';
 
 type ChessMoment = {
@@ -51,16 +51,12 @@ export function spaceChessPeople(role: SpaceStorySeat): readonly SpacePerson[] {
       name: 'bob',
       host: true,
       you: role === 'host',
-      initials: 'B',
-      tintKey: 'bob',
     },
     {
       id: 'you',
       kind: 'person',
       name: 'ana',
       you: role === 'guest',
-      initials: 'A',
-      tintKey: 'you',
     },
   ];
 }

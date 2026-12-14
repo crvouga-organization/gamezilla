@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
 
@@ -7,8 +9,8 @@ afterEach(cleanup);
 const WIDTHS = [390, 1440];
 
 const YOU = {
-  avatar: <span data-testid="you-avatar" />,
-  name: <span data-testid="you-name">River</span>,
+  avatar: <Observation testId="you-avatar" />,
+  name: <Observation testId="you-name">River</Observation>,
 };
 
 test('an untimed game has no clock row and no fake clock', () => {
@@ -47,7 +49,7 @@ test('a search is a state on the board place, over the person and their clock, w
         search: {
           players: 2,
           gameName: 'Chess',
-          motif: 'checkered',
+          gameId: games.chess,
           timeControl: '5+3',
           seconds: 9,
         },
@@ -84,7 +86,7 @@ test('an untimed search says untimed once and shows no clock on the seat', () =>
       search: {
         players: 2,
         gameName: 'Chess',
-        motif: 'checkered',
+        gameId: games.chess,
         timeControl: null,
         seconds: 1,
       },

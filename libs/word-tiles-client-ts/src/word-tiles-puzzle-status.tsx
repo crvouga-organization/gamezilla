@@ -1,11 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
-
-import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import { Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
@@ -74,38 +71,27 @@ export function PuzzleLexiconNotice(props: {
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;
 }) {
-  const layout = useThemeLayout();
-  const notice = () => (
-    <Show when={!props.hidden}>
-      <Alert
-        severity={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
-      >
-        <Narrative purpose="body" update="event">
-          {props.lexicon.status === 'loading'
-            ? t`Loading the word list. Your tiles are kept.`
-            : t`The word list could not load. Your tiles are kept. Retry to check and play your word.`}
-        </Narrative>
-        <Show when={props.lexicon.status === 'unavailable'}>
-          <StackHorizontal gap="sm">
-            <Action
-              label={t`Retry word list`}
-              run={() => props.onRetryLexicon()}
-            />
-          </StackHorizontal>
-        </Show>
-      </Alert>
-    </Show>
-  );
   return (
-    <Show
-      when={layout.breakpoint() === 'mobile'}
-      fallback={
-        <Alerts scope="page" lifetime="condition">
-          {notice()}
-        </Alerts>
-      }
-    >
-      {notice()}
-    </Show>
+    <Alerts scope="prerequisite" lifetime="condition">
+      <Show when={!props.hidden}>
+        <Alert
+          severity={props.lexicon.status === 'unavailable' ? 'warning' : 'info'}
+        >
+          <Narrative purpose="body" update="event">
+            {props.lexicon.status === 'loading'
+              ? t`Loading the word list. Your tiles are kept.`
+              : t`The word list could not load. Your tiles are kept. Retry to check and play your word.`}
+          </Narrative>
+          <Show when={props.lexicon.status === 'unavailable'}>
+            <Section purpose="navigation">
+              <Action
+                label={t`Retry word list`}
+                run={() => props.onRetryLexicon()}
+              />
+            </Section>
+          </Show>
+        </Alert>
+      </Show>
+    </Alerts>
   );
 }

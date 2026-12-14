@@ -24,6 +24,9 @@ function defineAimConfirmationCheck() {
       page,
       'screens-games-battleship-board--opening'
     );
+    const confirmation = page.getByTestId('game-session-board-confirmation');
+    await expect(confirmation).toBeVisible();
+    const region = await confirmation.boundingBox();
     let aim = (cell: string) => page.getByTestId(cell);
     const lockOn = page.getByTestId('game-session-board-lock-on');
     await test.step('Lock on with touch and move the lock from J9 to J10', async () => {
@@ -33,13 +36,13 @@ function defineAimConfirmationCheck() {
       await expect(lockOn).toHaveText(
         'Locking on J10. Tap it again to cancel.'
       );
-      await expect(
-        page.getByTestId('game-session-board-confirmation').getByRole('button')
-      ).toHaveCount(0);
+      await expect(confirmation.getByRole('button')).toHaveCount(0);
     });
     await test.step('Tap J10 again to cancel, then lock on with the keyboard', async () => {
       await aim('j10').tap();
       await expect(lockOn).toHaveCount(0);
+      await expect(confirmation).toBeVisible();
+      expect(await confirmation.boundingBox()).toEqual(region);
       await expect(page.getByTestId('game-session-board-hint')).toHaveText(
         'Tap a cell to fire'
       );
@@ -54,13 +57,15 @@ function defineAimConfirmationCheck() {
       await expect(lockOn).toContainText('Locking on J10');
     });
     await test.step('The lock runs out, fires once and keeps the pending coordinate', async () => {
+      const before = await lockOn.boundingBox();
       await outlastLockOn(page);
       await expect(aim('j10')).toHaveAccessibleName(
         'J10: fired, waiting for the result'
       );
-      await expect(page.getByTestId('game-session-board-firing')).toContainText(
-        'Firing at J10'
-      );
+      const firing = page.getByTestId('game-session-board-firing');
+      await expect(firing).toContainText('Firing at J10');
+      expect(before).not.toBeNull();
+      expect((await firing.boundingBox())?.y).toBe(before?.y);
       await expect(page.getByText('Shots so far')).toHaveCount(0);
       await expect(page.getByTestId('game-session-status')).toContainText(
         'Sending choice…'

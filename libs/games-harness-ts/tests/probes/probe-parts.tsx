@@ -5,7 +5,7 @@ import {
   type FrameSeatCount,
   fixedPlayers,
   type GameFrame,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import {
@@ -75,9 +75,7 @@ export function probeFrame(rules: GameRules): GameFrame<JSX.Element> {
     drawOffers: true,
     players: fixedPlayers(seatCount(sides.length)),
     options: [],
-    seats: lookOnlySeats((side) => ({
-      color: seatCount(sides.indexOf(side) + 1),
-    })),
+    seats: standardSeats(),
     createBoard: boardOnly(buttonBoard(rules)),
     turnStatus: () => null,
     result: (_position, winner) => ({

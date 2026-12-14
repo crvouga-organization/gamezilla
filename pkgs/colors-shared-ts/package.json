@@ -3,11 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./convert": "./src/convert.ts",
+    "./luminance": "./src/luminance.ts",
+    "./ops": "./src/ops.ts",
+    "./types": "./src/types.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",

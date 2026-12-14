@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Confirmation } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';

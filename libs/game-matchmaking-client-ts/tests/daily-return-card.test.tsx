@@ -26,7 +26,7 @@ test.each([true, false])(
               figures: 'Score 0 – 10',
             },
           }}
-          placement="inline"
+          scope="matchmaking"
           finishFirst={false}
           onReturn={open}
         />

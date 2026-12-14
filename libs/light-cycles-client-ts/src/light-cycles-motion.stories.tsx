@@ -36,7 +36,7 @@ function renderMotion(
         ? lightCyclesTrioClient
         : lightCyclesQuadClient;
   return renderGameTable(
-    client.presentation,
+    { gameId: 'light-cycles', presentation: client.presentation },
     LIGHT_CYCLES_SEATS[count],
     {
       ...args,

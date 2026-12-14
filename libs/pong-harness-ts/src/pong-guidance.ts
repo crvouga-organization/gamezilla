@@ -1,8 +1,8 @@
 import type { PongPaddle, readPongCourt } from './pong-view';
 
-type Court = Awaited<ReturnType<typeof readPongCourt>>;
+export type GuidanceCourt = Pick<Awaited<ReturnType<typeof readPongCourt>>, 'ball' | 'faces' | 'height' | 'radius'>;
 
-function landing(court: Court, previous: Court['ball'], side: PongPaddle) {
+function landing(court: GuidanceCourt, previous: GuidanceCourt['ball'], side: PongPaddle) {
   const dx = court.ball.x - previous.x;
   const distance = court.faces[side] - court.ball.x;
   if (dx === 0 || distance / dx < 0) return court.ball.y;
@@ -13,8 +13,8 @@ function landing(court: Court, previous: Court['ball'], side: PongPaddle) {
 }
 
 export function pongGuidance(
-  court: Court,
-  previous: Court['ball'],
+  court: GuidanceCourt,
+  previous: GuidanceCourt['ball'],
   winner: PongPaddle
 ): Readonly<Record<PongPaddle, number>> {
   const target = (side: PongPaddle) => {

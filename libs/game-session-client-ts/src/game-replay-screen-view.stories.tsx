@@ -1,8 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  SpaceSessionStatusProvider,
-  SpaceShell,
-} from '@pkgs/space-ui-client-ts/space-shell';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -16,8 +13,8 @@ import {
   type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
 
-const RED = { color: 'disc-one', mark: '●' } as const;
-const YELLOW = { color: 'disc-two', mark: '◆' } as const;
+const RED = { gameId: games.connectFour, side: 'white' } as const;
+const YELLOW = { gameId: games.connectFour, side: 'black' } as const;
 
 const PLAYERS: readonly GameReplayPlayer[] = [
   {
@@ -26,7 +23,7 @@ const PLAYERS: readonly GameReplayPlayer[] = [
     bot: false,
     local: false,
     sideLabel: 'Red circle',
-    swatch: RED,
+    participant: RED,
     winner: true,
     you: true,
   },
@@ -36,7 +33,7 @@ const PLAYERS: readonly GameReplayPlayer[] = [
     bot: false,
     local: false,
     sideLabel: 'Yellow diamond',
-    swatch: YELLOW,
+    participant: YELLOW,
     winner: false,
     you: false,
   },
@@ -45,15 +42,26 @@ const PLAYERS: readonly GameReplayPlayer[] = [
 const MOVES: readonly GameReplayMove[] = WON_MOVES.map((column, index) => ({
   label: String(column + 1),
   ...(index % 2 === 0
-    ? { sideLabel: 'Red circle', swatch: RED }
-    : { sideLabel: 'Yellow diamond', swatch: YELLOW }),
+    ? { sideLabel: 'Red circle', participant: RED }
+    : { sideLabel: 'Yellow diamond', participant: YELLOW }),
 }));
 
 function atPly(args: GameReplayScreenViewProps) {
   const moves = WON_MOVES.slice(0, args.ply);
   return (
     <GameReplayScreenView
-      {...args}
+      onStudy={args.onStudy}
+      players={args.players}
+      outcome={args.outcome}
+      endedAt={args.endedAt}
+      ply={args.ply}
+      moves={args.moves}
+      moveHeading={args.moveHeading}
+      review={args.review}
+      reportOpen={args.reportOpen}
+      people={args.people}
+      onSeek={args.onSeek}
+      onBack={args.onBack}
       position={`fixture:${String(args.ply)}`}
       board={
         <ConnectFourStoryBoard
@@ -206,8 +214,8 @@ const LONG_MOVES: readonly GameReplayMove[] = LONG_COLUMNS.map(
   (column, index) => ({
     label: String(column + 1),
     ...(index % 2 === 0
-      ? { sideLabel: 'Red circle', swatch: RED }
-      : { sideLabel: 'Yellow diamond', swatch: YELLOW }),
+      ? { sideLabel: 'Red circle', participant: RED }
+      : { sideLabel: 'Yellow diamond', participant: YELLOW }),
   })
 );
 
@@ -221,7 +229,18 @@ export const LongGame: Story = {
   },
   render: (args) => (
     <GameReplayScreenView
-      {...args}
+      onStudy={args.onStudy}
+      players={args.players}
+      outcome={args.outcome}
+      endedAt={args.endedAt}
+      ply={args.ply}
+      moves={args.moves}
+      moveHeading={args.moveHeading}
+      review={args.review}
+      reportOpen={args.reportOpen}
+      people={args.people}
+      onSeek={args.onSeek}
+      onBack={args.onBack}
       position={`fixture:long:${String(args.ply)}`}
       board={<ConnectFourStoryBoard moves={LONG_COLUMNS.slice(0, args.ply)} />}
     />
@@ -230,13 +249,7 @@ export const LongGame: Story = {
 
 /** A following device can focus the board without the replay title covering it. */
 export const FollowingDevice: Story = {
-  render: (args) => (
-    <SpaceSessionStatusProvider readOnly following content={null}>
-      <SpaceShell spaceName="Game replay" stage="fixed" onBack={args.onBack}>
-        {atPly(args)}
-      </SpaceShell>
-    </SpaceSessionStatusProvider>
-  ),
+  globals: { spaceViewpoint: 'hostMirror' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const focus = canvas.getByRole('button', { name: 'Focus board' });

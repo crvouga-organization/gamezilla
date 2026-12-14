@@ -6,8 +6,8 @@ import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import {
   createSolidDomDriver,
   type SolidDomDriver,
@@ -42,20 +42,18 @@ function setupBoardDriver(initial: string) {
       createRoot: () => () => (
         <I18nProvider i18n={i18n}>
           <ClockProvider clock={time.clock} timers={time.timers}>
-            <ThemeProvider>
-              <SurfaceStackProvider>
-                <BattleshipSetupBoard
-                  setup={setup()}
-                  side="white"
-                  locked={false}
-                  testId="setup"
-                  onChange={(next) => {
-                    changes.push(next);
-                    setSetup(next);
-                  }}
-                />
-              </SurfaceStackProvider>
-            </ThemeProvider>
+            <TaskContext>
+              <BattleshipSetupBoard
+                setup={setup()}
+                side="white"
+                locked={false}
+                testId="setup"
+                onChange={(next) => {
+                  changes.push(next);
+                  setSetup(next);
+                }}
+              />
+            </TaskContext>
           </ClockProvider>
         </I18nProvider>
       ),

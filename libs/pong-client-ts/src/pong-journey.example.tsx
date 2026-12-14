@@ -8,9 +8,9 @@ import {
 } from '@libs/pong-shared-ts/pong-state';
 import { createPongStep } from '@libs/pong-shared-ts/pong-step';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Text } from '@pkgs/ui-root-client-ts/text';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
@@ -70,27 +70,29 @@ export function PongJourney(props: {
     setState(court);
   };
   return (
-    <StackVertical gap="md" grow>
-      <StackVertical grow>
+    <Section purpose="process">
+      <Section purpose="workspace">
         {props.children(
           () => pongPositionCodec.encode(state()),
           journeyControls(stale, advance)
         )}
-      </StackVertical>
-      <Text testId="pong-journey-returns">
+      </Section>
+      <Narrative purpose="body" testId="pong-journey-returns">
         {state().feedback.paddles} returns
-      </Text>
-      <Text testId="pong-journey-points">{state().feedback.points} points</Text>
-      <Button
-        onClick={() => {
+      </Narrative>
+      <Narrative purpose="body" testId="pong-journey-points">
+        {state().feedback.points} points
+      </Narrative>
+      <Action
+        run={() => {
           for (let i = 0; i < 180; i++) advance();
         }}
-        title="Advance three seconds"
+        label="Advance three seconds"
       />
-      <Button
-        onClick={() => setStale(!stale())}
-        title={stale() ? 'Restore connection' : 'Disconnect'}
+      <Action
+        run={() => setStale(!stale())}
+        label={stale() ? 'Restore connection' : 'Disconnect'}
       />
-    </StackVertical>
+    </Section>
   );
 }

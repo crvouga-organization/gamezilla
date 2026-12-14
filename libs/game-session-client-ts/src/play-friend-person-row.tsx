@@ -1,11 +1,9 @@
-import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
+import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+
 import type { JSX } from '@solidjs/web';
 import { FrameChoiceRow, type FrameChoices } from './game-frame-choice';
 import { FramePersonAvatar, FramePersonName } from './game-frame-people';
 import type { FrameInvitee, FramePeople } from './game-frame-view-types';
-
-const PERSON_AVATAR_SIZE = 'lg';
 
 /**
  * One person of the space to play, as Play a Friend lists them: their
@@ -30,7 +28,7 @@ export function PlayFriendPersonRow(props: {
         <FramePersonAvatar
           person={props.invitee.person}
           plainName={props.invitee.plainName}
-          size={PERSON_AVATAR_SIZE}
+          purpose="opponent"
           people={props.people}
         />
       }
@@ -44,7 +42,7 @@ export function PlayFriendPersonRow(props: {
       caption={props.caption}
       mark={
         props.invitee.disabled ? undefined : (
-          <MenuRowActionMark icon={UserPlusIcon} />
+          <EntryOperation operation="invite" />
         )
       }
       disabled={props.invitee.disabled}

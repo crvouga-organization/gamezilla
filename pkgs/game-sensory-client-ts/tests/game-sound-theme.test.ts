@@ -8,7 +8,7 @@ import {
   GAME_CUE_COOLDOWN_MS,
   GAME_CUE_HAPTICS,
   GAME_CUE_SOUNDS,
-} from '@pkgs/game-sensory-client-ts/game-sound-theme';
+} from '@pkgs/game-sensory-client-ts/testing';
 import { isSoundId } from '@pkgs/sounds-shared-ts/sound-id';
 import {
   GAME_AMBIENCE_THEMES,

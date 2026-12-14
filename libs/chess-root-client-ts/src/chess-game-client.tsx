@@ -10,7 +10,6 @@ export const chessGameClient = defineGameClient({
   shared: chessGameShared,
   title: 'Chess',
   caption: 'Puzzles, stats, and game sessions',
-  tile: 'checkered',
   subtitle: () => <Trans>Choose how you want to play.</Trans>,
   lesson: chessLesson,
   loadBoardAssets: loadChessBoard,

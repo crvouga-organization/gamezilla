@@ -1,4 +1,81 @@
 // @io-wall-ok build
+export const OBSERVATION_FIELDS = [
+  'access-end',
+  'action',
+  'alive',
+  'answering',
+  'attemptid',
+  'battleship-rounds',
+  'billing-available',
+  'code',
+  'complete',
+  'control',
+  'correct',
+  'credit-cents',
+  'debugger-client',
+  'documentid',
+  'draws',
+  'harness-part',
+  'inbox-answer',
+  'inbox-state',
+  'inbox-unread',
+  'inbox-urgency',
+  'kind',
+  'leave',
+  'left',
+  'losses',
+  'moves',
+  'mutation',
+  'notice',
+  'offer',
+  'outcome',
+  'packrevisionid',
+  'panel-id',
+  'period-end',
+  'phase',
+  'place',
+  'policyVersion',
+  'proven',
+  'pushes',
+  'puzzle',
+  'reason',
+  'removed',
+  'revisionid',
+  'round',
+  'score',
+  'screen',
+  'sensitive',
+  'solved',
+  'sourceid',
+  'stage',
+  'state',
+  'status',
+  'steering',
+  'target',
+  'testid',
+  'tool',
+  'unshared',
+  'view-id',
+  'window-action',
+  'window-part',
+  'wins',
+] as const;
+export const OBSERVATION_SUBJECTS = [
+  'CoachReviewReport',
+  'DenialModal',
+  'FriendsRowsSection',
+  'GameHistoryScreen',
+  'GameSessionContent',
+  'LocalDatabaseBootErrorScreen',
+  'RootErrorBoundary',
+] as const;
+
+export type ObservationData = Readonly<
+  Partial<Record<(typeof OBSERVATION_FIELDS)[number], string>>
+> & {
+  readonly component?: (typeof OBSERVATION_SUBJECTS)[number];
+};
+
 export type ComponentDataSet = Record<string, string>;
 
 export type ComponentDataAttrs = Record<`data-${string}`, string>;

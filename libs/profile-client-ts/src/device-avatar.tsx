@@ -1,6 +1,8 @@
 import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
-import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
+import {
+  Portrait,
+  type PortraitPurpose,
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';
@@ -9,19 +11,13 @@ export type DeviceAvatarProps = {
   avatarConfig: AvatarConfig | null;
   /** Profile or member `entityId` for legacy empty `config.seed` only. */
   seedFallback: string;
-  size: AvatarSizeName;
+  purpose: PortraitPurpose;
   /**
    * The name others see, when known. Without a persisted avatar the face
    * shows its initials on a plate tinted by `seedFallback`, so people without
    * pictures still read apart.
    */
   name?: string | null | undefined;
-  /**
-   * Empty placeholder only: frosted light plate + light person
-   * glyph for vivid backgrounds (e.g. space card), matching other
-   * chrome on that surface.
-   */
-  vividBackdrop?: boolean | undefined;
 };
 
 /**
@@ -31,39 +27,24 @@ export type DeviceAvatarProps = {
  * `seedFallback` only when persisted config has an empty legacy seed.
  */
 export function DeviceAvatar(props: DeviceAvatarProps): JSX.Element {
-  const initials = (): string | undefined => {
-    const letters = avatarInitials(props.name ?? '');
-    return letters.length > 0 ? letters : undefined;
-  };
   return (
     <Show
       when={props.avatarConfig}
       keyed
       fallback={
-        <Show
-          when={props.vividBackdrop}
-          fallback={
-            <Avatar
-              size={props.size}
-              initials={initials()}
-              tintKey={props.seedFallback}
-            />
-          }
-        >
-          <Avatar
-            size={props.size}
-            initials={initials()}
-            background="onTintScrim"
-            foreground="onPrimary"
-          />
-        </Show>
+        <Portrait
+          subject="person"
+          purpose={props.purpose}
+          name={props.name}
+          id={props.seedFallback}
+        />
       }
     >
       {(config) => (
         <ProfileDiceBearAvatar
           config={config}
           fallbackSeed={props.seedFallback}
-          size={props.size}
+          purpose={props.purpose}
         />
       )}
     </Show>

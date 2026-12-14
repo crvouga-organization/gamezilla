@@ -2,10 +2,10 @@ import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
+import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Errored, onSettled } from 'solid-js';
-import { OpeningContent } from './browser-opening';
 import { CrashScreen } from './crash-screen';
 
 type RecoveryProps = {
@@ -46,14 +46,14 @@ function CrashRecovery(
   onSettled(() => announceCrash(normalized(), logger));
   return (
     <OpeningContent>
-      <ToastProvider>
+      <InteractionHost scope="recovery">
         <CrashScreen
           error={normalized()}
           reset={props.reset}
           goToSpaces={props.goToSpaces}
           copyError={props.copyError}
         />
-      </ToastProvider>
+      </InteractionHost>
     </OpeningContent>
   );
 }

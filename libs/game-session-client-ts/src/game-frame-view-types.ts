@@ -1,16 +1,14 @@
-import type { CoachLineProps } from '@pkgs/game-coach-client-ts/coach-line';
-import type { GameActionItem } from '@pkgs/game-ui-client-ts/game-action-bar';
+import type { Commentary } from '@pkgs/game-coach-client-ts/guidance';
+import type {
+  NextActor,
+  TurnOperation,
+} from '@pkgs/game-ui-client-ts/game-command';
 import type {
   GamePlayerState,
   GameSeatStat,
-} from '@pkgs/game-ui-client-ts/game-player-parts';
-import type { GameSeatLook } from '@pkgs/game-ui-client-ts/game-seat-swatch';
+  Participant,
+} from '@pkgs/game-ui-client-ts/participants';
 import type {
-  GameTurnPillEmphasis,
-  GameTurnPillTone,
-} from '@pkgs/game-ui-client-ts/game-turn-pill';
-import type {
-  GameFrameCompactInset,
   GameOptionGroup,
   GameOutlineStep,
 } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -18,7 +16,7 @@ import type {
   BotDifficulty,
   GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { AvatarSizeName } from '@pkgs/ui-root-client-ts/avatar';
+import type { PortraitPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import type { FrameStartReason } from './game-frame-start-reason';
 
@@ -39,7 +37,7 @@ export type FramePeople = {
     | ((person: string, player?: boolean) => JSX.Element)
     | undefined;
   readonly avatar?:
-    | ((person: string, size: AvatarSizeName) => JSX.Element)
+    | ((person: string, purpose: PortraitPurpose) => JSX.Element)
     | undefined;
 };
 
@@ -50,7 +48,7 @@ export type FrameSeat = {
   readonly sideLabel: string;
   readonly holder: FrameHolder;
   readonly plainName: string;
-  readonly swatch: GameSeatLook;
+  readonly participant: Participant;
   readonly clock: FrameClock | null;
 };
 
@@ -68,7 +66,6 @@ export type FramePlaySeat = FrameSeat & {
 
 export type FrameTable = {
   readonly shape: 'strip' | 'rail' | 'none' | 'board';
-  readonly compactInset?: GameFrameCompactInset | undefined;
   readonly near: FramePlaySeat | null;
   readonly others: readonly FramePlaySeat[];
 };
@@ -147,8 +144,8 @@ export type FrameStatus = {
   readonly lineup: string;
   readonly description: string;
   readonly plainTurn: boolean;
-  readonly emphasis: GameTurnPillEmphasis;
-  readonly tone: GameTurnPillTone;
+  readonly actor: NextActor;
+  readonly ready: boolean;
   readonly sending: boolean;
   readonly minutes: number;
   readonly increment: number;
@@ -176,16 +173,12 @@ export type FramePlay = {
   readonly heldOfferDraw: boolean;
   readonly heldResign: boolean;
   readonly canCancel: boolean;
-  readonly boardActions: readonly GameActionItem[];
-  readonly leadingBoardActions: readonly GameActionItem[];
-  readonly sessionActions: readonly GameActionItem[];
+  readonly boardActions: readonly TurnOperation[];
+  readonly sessionActions: readonly TurnOperation[];
 };
 
 export type FrameCoach = {
-  readonly line: Pick<
-    CoachLineProps,
-    'message' | 'contextKey' | 'move' | 'mood' | 'thinking' | 'hushed'
-  >;
+  readonly line: Commentary;
   readonly canHint: boolean;
   readonly onHint: () => void;
 };
@@ -218,7 +211,7 @@ export type FrameNext = {
   readonly reviewable: boolean;
 };
 
-export type FrameMover = Pick<FrameSeat, 'sideLabel' | 'swatch'>;
+export type FrameMover = Pick<FrameSeat, 'sideLabel' | 'participant'>;
 
 export type FrameRecord = {
   readonly earlier: readonly string[];
@@ -228,9 +221,7 @@ export type FrameRecord = {
   readonly perTurn: number;
   readonly movers: readonly FrameMover[];
   readonly moveHeading?: string | undefined;
-  readonly firstTurnSample?:
-    | readonly { readonly label: string; readonly swatch: GameSeatLook }[]
-    | undefined;
+
   readonly displayedPly: number;
   readonly error: string;
   readonly history: boolean;

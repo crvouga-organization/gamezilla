@@ -4,7 +4,8 @@ import {
   type ShownPackPuzzle,
 } from '@libs/game-puzzle-client-ts/content-pack-overview';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -32,9 +33,9 @@ const DOCKS = [
 
 function mount(content: () => JSX.Element): void {
   renderWithI18n(() => (
-    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       {content()}
-    </ThemeProvider>
+    </TaskContext>
   ));
 }
 

@@ -176,6 +176,9 @@
   z-index: 1;
   pointer-events: none;
 }
+.confirmationSlot > * {
+  min-block-size: inherit;
+}
 .confirmationSlot:has(p) {
   background: var(--ui-color-background);
 }

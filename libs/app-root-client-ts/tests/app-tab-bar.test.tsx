@@ -7,7 +7,6 @@ import {
   requiredOwned,
 } from '@pkgs/a11y-shared-ts/aria-rules';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
-import { SettingsIcon, UserIcon } from '@pkgs/ui-root-client-ts/icons';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { renderChrome } from './render-chrome';
@@ -18,7 +17,7 @@ const TABS = [
     href: '/',
     order: 0,
     label: () => 'Spaces',
-    Icon: SettingsIcon,
+    destination: 'spaces' as const,
     testID: 'tab-spaces',
   },
   {
@@ -26,7 +25,7 @@ const TABS = [
     href: '/profile',
     order: 1,
     label: () => 'Profile',
-    Icon: UserIcon,
+    destination: 'profile' as const,
     testID: 'tab-profile',
   },
 ];

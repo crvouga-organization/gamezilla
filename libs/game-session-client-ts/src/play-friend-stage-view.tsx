@@ -1,23 +1,18 @@
 import { t } from '@lingui/core/macro';
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { BoardViewActions } from '@pkgs/space-ui-client-ts/space-shell';
 import {
-  ArrowLeftRightIcon,
-  CheckIcon,
-  CrownIcon,
-  FlagIcon,
-  PlayIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
+  GameCommand,
+  GameResponse,
+  TurnActions,
+} from '@pkgs/game-ui-client-ts/game-command';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Perspective } from '@pkgs/space-ui-client-ts/visit';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { compactChoices, FrameGameMenu } from './game-frame-commands-view';
+import { FrameGameMenu, sessionFacts } from './game-frame-commands-view';
 import {
   FrameDrawOfferLine,
   FrameStageConditionLine,
@@ -30,7 +25,6 @@ import {
   GameSessionBoardLayout,
 } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
-import { createRailCommands } from './use-rail-commands';
 
 type Props = FramePlayProps;
 
@@ -41,32 +35,18 @@ function moverName(props: Props): string | null {
   return seats.length === 1 ? (seats[0]?.plainName ?? null) : null;
 }
 
-function realTime(props: Props): boolean {
-  return props.record !== null && !props.record.turns;
-}
-
-function lineSpokenOnly(props: Props): boolean {
-  const status = props.status;
-  if (status === null || !status.plainTurn || status.sending) return false;
-  if (status.tone !== 'neutral') return false;
-  return realTime(props);
-}
-
-function PlayLine(props: Props): JSX.Element {
+function PlayLine(props: { readonly session: Props }): JSX.Element {
   const status = (): Props['status'] => {
-    const line = props.status;
+    const line = props.session.status;
     if (line === null || !line.plainTurn) return line;
-    if (line.emphasis === 'yours')
-      return { ...line, description: t`Your turn.` };
-    const name = moverName(props);
+    if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
+    const name = moverName(props.session);
     return name === null ? line : { ...line, description: t`${name} to move.` };
   };
   return (
     <FrameStatusView
       status={status()}
-      arena={realTime(props)}
-      quiet
-      spokenOnly={lineSpokenOnly(props)}
+      context={props.session.record?.turns === false ? 'real-time' : 'play'}
     />
   );
 }
@@ -81,23 +61,25 @@ export function commandsOffered(props: Props): boolean {
   );
 }
 
-function HeldActions(props: Props): JSX.Element {
+function HeldActions(props: {
+  readonly session: Pick<Props, 'play'>;
+}): JSX.Element {
   return (
     <>
-      <Show when={props.play.heldOfferDraw}>
+      <Show when={props.session.play.heldOfferDraw}>
         <Action
           purpose="alternative"
           label={<Trans>Offer draw</Trans>}
-          icon={ArrowLeftRightIcon}
+          task="exchange"
           disabled
           dataSet={{ testid: 'game-session-offer-draw-held' }}
         />
       </Show>
-      <Show when={props.play.heldResign}>
+      <Show when={props.session.play.heldResign}>
         <Action
           purpose="alternative"
           label={<Trans>Resign</Trans>}
-          icon={FlagIcon}
+          task="resign"
           disabled
           dataSet={{ testid: 'game-session-resign-held' }}
         />
@@ -106,138 +88,110 @@ function HeldActions(props: Props): JSX.Element {
   );
 }
 
-function LivePrimaryAction(props: Props): JSX.Element {
+function LivePrimaryAction(props: {
+  readonly session: Pick<Props, 'play' | 'onChoose'>;
+}): JSX.Element {
   return (
     <Show
-      when={props.play.canAnswerDraw}
+      when={props.session.play.canAnswerDraw}
       fallback={
-        <Show when={props.play.canClaimWin}>
-          <GameActionButton
-            title={<Trans>Claim the win</Trans>}
-            icon={CrownIcon}
-            variant="solid"
+        <Show when={props.session.play.canClaimWin}>
+          <GameCommand
+            intent="claim-win"
+            label={<Trans>Claim the win</Trans>}
             dataSet={{ testid: 'game-session-claim-win' }}
-            operation={() => props.onChoose({ operation: 'claimWin' })}
+            run={() => props.session.onChoose({ operation: 'claimWin' })}
           />
         </Show>
       }
     >
-      <GameActionButton
-        title={
+      <GameCommand
+        intent="accept-draw"
+        label={
           <Trans>
-            Accept<VisuallyHidden> draw</VisuallyHidden>
+            Accept<Supplement purpose="description"> draw</Supplement>
           </Trans>
         }
-        icon={CheckIcon}
-        variant="solid"
         dataSet={{ testid: 'game-session-agree' }}
-        operation={() => props.onChoose({ operation: 'agree' })}
+        run={() => props.session.onChoose({ operation: 'agree' })}
       />
     </Show>
   );
 }
 
-function StoppedActions(props: Props): JSX.Element {
-  const rail = createRailCommands();
+function StoppedActions(props: { readonly session: Props }): JSX.Element {
   return (
-    <GameActionBar items={[]} aria-label={t`Game actions`} width="content">
+    <TurnActions scope="session" name={t`Game actions`}>
       <Action
         label={<Trans>Reopen game</Trans>}
-        icon={PlayIcon}
-        run={() => props.onReopen?.()}
+        task="play"
+        run={() => props.session.onReopen?.()}
         dataSet={{ testid: 'game-session-reopen' }}
       />
-      <Show when={commandsOffered(props)}>
-        <FrameGameMenu {...props} rail={rail} />
+      <Show when={commandsOffered(props.session)}>
+        <FrameGameMenu session={props.session} />
       </Show>
-    </GameActionBar>
+    </TurnActions>
   );
 }
 
-function PlayActions(props: Props): JSX.Element {
+function PlayActions(props: { readonly session: Props }): JSX.Element {
   return (
     <Show
-      when={!(props.stopped && props.onReopen !== undefined)}
-      fallback={<StoppedActions {...props} />}
+      when={!(props.session.stopped && props.session.onReopen !== undefined)}
+      fallback={<StoppedActions session={props.session} />}
     >
-      <LiveActions {...props} />
+      <LiveActions session={props.session} />
     </Show>
   );
 }
 
-function MatchActions(
-  props: Props & { readonly rail: ReturnType<typeof createRailCommands> }
-): JSX.Element {
-  const rail = props.rail;
+function LiveActions(props: { readonly session: Props }): JSX.Element {
   return (
-    <>
-      <Show when={props.play.canOfferDraw && !rail.inline()}>
-        <GameActionButton
-          title={<Trans>Offer draw</Trans>}
-          icon={ArrowLeftRightIcon}
-          dataSet={{
-            testid: compactChoices(props, rail).menu
-              ? 'game-session-offer-draw'
-              : 'game-session-offer',
-          }}
-          operation={() => props.onChoose({ operation: 'offer' })}
+    <TurnActions
+      scope="session"
+      name={t`Game actions`}
+      operations={props.session.play.sessionActions}
+      dataSet={{ answering: String(props.session.play.canAnswerDraw) }}
+    >
+      <LivePrimaryAction session={props.session} />
+      <Show when={props.session.play.canAnswerDraw}>
+        <GameCommand
+          intent="decline-draw"
+          label={
+            <Trans>
+              Decline<Supplement purpose="description"> draw</Supplement>
+            </Trans>
+          }
+          dataSet={{ testid: 'game-session-reject' }}
+          run={() => props.session.onChoose({ operation: 'reject' })}
         />
+      </Show>
+      <HeldActions session={props.session} />
+      <Show
+        when={commandsOffered(props.session)}
+        fallback={
+          <Perspective
+            viewer="player"
+            reversible={props.session.canFlip === true}
+          />
+        }
+      >
+        <FrameGameMenu session={props.session} />
       </Show>
       <Show
         when={
-          props.play.canResign && !props.play.canAnswerDraw && !rail.inline()
+          props.session.viewerSide === null && commandsOffered(props.session)
         }
       >
-        <Action
-          purpose="request-removal"
-          label={<Trans>Resign</Trans>}
-          icon={FlagIcon}
-          run={() => props.onConfirm('resign')}
-          dataSet={{
-            testid: compactChoices(props, rail).menu
-              ? 'game-session-resign-now'
-              : 'game-session-resign',
-          }}
-        />
+        <Perspective viewer="spectator" />
       </Show>
-    </>
-  );
-}
-
-function LiveActions(props: Props): JSX.Element {
-  const rail = createRailCommands();
-  return (
-    <GameActionBar
-      aria-label={t`Game actions`}
-      items={props.play.sessionActions}
-      width="content"
-      dataSet={{ answering: String(props.play.canAnswerDraw) }}
-    >
-      <LivePrimaryAction {...props} />
-      <Show when={props.play.canAnswerDraw}>
-        <GameActionButton
-          title={
-            <Trans>
-              Decline<VisuallyHidden> draw</VisuallyHidden>
-            </Trans>
-          }
-          icon={XIcon}
-          dataSet={{ testid: 'game-session-reject' }}
-          operation={() => props.onChoose({ operation: 'reject' })}
-        />
-      </Show>
-      <HeldActions {...props} />
-      <Show
-        when={commandsOffered(props)}
-        fallback={<BoardViewActions canFlip={props.canFlip} focus />}
-      >
-        <FrameGameMenu {...props} rail={rail} />
-      </Show>
-      <Show when={props.viewerSide === null && commandsOffered(props)}>
-        <BoardViewActions focus />
-      </Show>
-      <MatchActions {...props} rail={rail} />
-    </GameActionBar>
+      <GameResponse
+        facts={sessionFacts(props.session)}
+        offer={() => props.session.onChoose({ operation: 'offer' })}
+        resign={() => props.session.onConfirm('resign')}
+      />
+    </TurnActions>
   );
 }
 
@@ -254,26 +208,38 @@ function WatchingBoardLine(props: {
   );
 }
 
-function StageStatusLine(props: Props): JSX.Element {
+function StageStatusLine(props: { readonly session: Props }): JSX.Element {
   return (
     <>
-      <Show when={props.connection === 'offline-local'}>
+      <Show when={props.session.connection === 'offline-local'}>
         <Narrative purpose="annotation" update="event">
           <Trans>You're offline. Your local game can continue.</Trans>
         </Narrative>
       </Show>
       <Show
-        when={props.phase === 'active' && props.viewerSide === null}
+        when={
+          props.session.phase === 'active' && props.session.viewerSide === null
+        }
         fallback={
           <Show
-            when={!frameStageHeldUp(props)}
-            fallback={<FrameStageConditionLine {...props} />}
+            when={!frameStageHeldUp(props.session)}
+            fallback={
+              <FrameStageConditionLine
+                stopped={props.session.stopped}
+                connection={props.session.connection}
+                play={props.session.play}
+                people={props.session.people}
+              />
+            }
           >
             <Show
-              when={props.play.drawOffered}
-              fallback={<PlayLine {...props} />}
+              when={props.session.play.drawOffered}
+              fallback={<PlayLine session={props.session} />}
             >
-              <FrameDrawOfferLine play={props.play} people={props.people} />
+              <FrameDrawOfferLine
+                play={props.session.play}
+                people={props.session.people}
+              />
             </Show>
           </Show>
         }
@@ -284,12 +250,12 @@ function StageStatusLine(props: Props): JSX.Element {
           testId="game-session-watching"
         >
           <Show
-            when={props.status?.plainTurn ? props.status : null}
-            fallback={<WatchingBoardLine status={props.status} />}
+            when={props.session.status?.plainTurn ? props.session.status : null}
+            fallback={<WatchingBoardLine status={props.session.status} />}
           >
             {(line) => (
               <Show
-                when={moverName(props)}
+                when={moverName(props.session)}
                 fallback={<Trans>You're watching. {line().description}</Trans>}
               >
                 {(name) => <Trans>You're watching. {name()} to move.</Trans>}
@@ -302,13 +268,20 @@ function StageStatusLine(props: Props): JSX.Element {
   );
 }
 
-export function PlayFriendStagePlace(props: Props): JSX.Element {
+export function PlayFriendStagePlace(props: {
+  readonly session: Props;
+}): JSX.Element {
   return (
     <GameSessionBoardLayout
-      {...props}
-      facts={<FrameFacts {...props} />}
-      statusLine={<StageStatusLine {...props} />}
-      actions={<PlayActions {...props} />}
+      session={props.session}
+      facts={
+        <FrameFacts
+          status={props.session.status}
+          watchers={props.session.watchers}
+        />
+      }
+      statusLine={<StageStatusLine session={props.session} />}
+      actions={<PlayActions session={props.session} />}
     />
   );
 }

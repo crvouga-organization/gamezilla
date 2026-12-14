@@ -28,7 +28,8 @@ import { createRoomConnectionKey } from '@pkgs/room-root-client-ts/room-connecti
 import { createRoomSnapshot } from '@pkgs/room-root-client-ts/room-signals';
 import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
 import { useCreateId, useRandom } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 

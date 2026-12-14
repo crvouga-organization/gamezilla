@@ -460,12 +460,8 @@ export function packageBoundaryViolations(
   const production = src.filter(
     (file) => !/\.test\.[cm]?[jt]sx?$/.test(file.path)
   );
-  const legacyPath = join(pkgDir, 'legacy-private-imports.txt');
-  const legacy = existsSync(legacyPath)
-    ? readFileSync(legacyPath, 'utf8').split(/\r?\n/).filter(Boolean)
-    : [];
   return [
-    ...privatePackageImports({ dir, files: modules, workspace, legacy }),
+    ...privatePackageImports({ dir, files: modules, workspace }),
     ...categoryViolations(manifest, {
       tier,
       neutral: new Set(

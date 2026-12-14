@@ -6,11 +6,9 @@ import {
 } from '@libs/profile-shared-ts/social-types';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -41,19 +39,17 @@ function mountSocialPrivacy(
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider fixedLayout={viewport}>
-        <SurfaceStackProvider>
-          <StaticAppRouterProvider router={router}>
-            <TestViewportProvider value={viewport}>
-              <SocialPrivacyScreenView
-                settings={DEFAULT_SOCIAL_PRIVACY}
-                onPatch={onPatch}
-                onOpenAccountPrivacy={() => undefined}
-              />
-            </TestViewportProvider>
-          </StaticAppRouterProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext
+        viewport={viewport}
+        destination={router}
+        collection={viewport}
+      >
+        <SocialPrivacyScreenView
+          settings={DEFAULT_SOCIAL_PRIVACY}
+          onPatch={onPatch}
+          onOpenAccountPrivacy={() => undefined}
+        />
+      </TaskContext>
     </ClockProvider>
   ));
 

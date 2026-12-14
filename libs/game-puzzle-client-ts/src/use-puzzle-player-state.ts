@@ -375,7 +375,6 @@ function frozenPlayerModel(args: {
     clockRunning: clock.running,
     recommendationEntries: recommendations.entries,
     suggestions: recommendations.suggestions,
-    recommendationColorFor: recommendations.colorFor,
     onRecommendAction: recommend.onRecommendAction,
     onClearMyRecommendation: recommend.onClearMyRecommendation,
     recommendBump: recommend.recommendBump,

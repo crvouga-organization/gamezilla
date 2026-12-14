@@ -1,10 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
-
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BootLoadingShell } from './boot-loading-shell';
-import { OpeningContent } from './browser-opening';
 
 export type IdentityBootScreenViewProps = {
   /** `pending` while the local identity binds; `stuck` past its deadline. */

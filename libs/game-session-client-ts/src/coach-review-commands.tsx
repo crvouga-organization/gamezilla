@@ -1,6 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { LightbulbIcon } from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { CoachReview } from './coach-review-view';
@@ -20,7 +19,7 @@ function BetterMoveButton(props: {
           <Trans>Move played</Trans>
         </Show>
       }
-      icon={LightbulbIcon}
+      task="hint"
       disabled={!pointed() && !verdict()?.better}
       run={() => {
         const shown = verdict();

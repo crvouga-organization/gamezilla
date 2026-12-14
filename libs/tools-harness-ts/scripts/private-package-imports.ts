@@ -1,6 +1,5 @@
 import { posix } from 'node:path';
 import { type PathConditions, resolveExports } from 'resolve-pkg-maps';
-import { isProductionSource } from './production-source';
 import { sourceImports } from './source-imports';
 
 type File = { readonly path: string; readonly text: string };
@@ -38,8 +37,6 @@ function privateNamedImport(
 type ImportScan = {
   readonly dir: string;
   readonly workspace: ReadonlyMap<string, WorkspaceExports>;
-  readonly legacy: readonly string[];
-  readonly remaining: Set<string>;
   readonly named: Map<string, boolean>;
   readonly violations: Set<string>;
 };
@@ -73,13 +70,6 @@ function owningPackage(target: string): string {
   return installed?.[1] ?? target.split('/').slice(0, 2).join('/');
 }
 
-function isLegacyEdge(scan: ImportScan, file: File, edge: string): boolean {
-  return (
-    scan.legacy.includes(edge) &&
-    !(file.path.startsWith('src/') && isProductionSource(file.path))
-  );
-}
-
 function checkRelativeImport(
   scan: ImportScan,
   file: File,
@@ -88,11 +78,6 @@ function checkRelativeImport(
   const target = posix.join(scan.dir, posix.dirname(file.path), specifier);
   const owner = owningPackage(target);
   if (owner === scan.dir || !scan.workspace.has(`@${owner}`)) return;
-  const edge = `${file.path} -> ${target}`;
-  if (isLegacyEdge(scan, file, edge)) {
-    scan.remaining.delete(edge);
-    return;
-  }
   scan.violations.add(
     `${file.path}: ${specifier} reaches into @${owner}; import a declared package export`
   );
@@ -102,13 +87,10 @@ export function privatePackageImports(options: {
   readonly dir: string;
   readonly files: readonly File[];
   readonly workspace: ReadonlyMap<string, WorkspaceExports>;
-  readonly legacy: readonly string[];
 }): readonly string[] {
   const scan: ImportScan = {
     dir: options.dir,
     workspace: options.workspace,
-    legacy: options.legacy,
-    remaining: new Set(options.legacy),
     named: new Map<string, boolean>(),
     violations: new Set<string>(),
   };
@@ -119,10 +101,5 @@ export function privatePackageImports(options: {
       else checkNamedImport(scan, file, specifier);
     }
   }
-  return [
-    ...scan.violations,
-    ...[...scan.remaining].map(
-      (edge) => `remove stale legacy private import: ${edge}`
-    ),
-  ];
+  return [...scan.violations];
 }

@@ -21,10 +21,10 @@ export async function readSpaceView(
   gameId: string
 ): Promise<SpaceView> {
   await bringToFront(s, actor);
-  if (await visible(s, actor, [Handles.spaceHostOffline]))
-    return 'host offline';
   if (await visible(s, actor, [GAME_CHOICES])) return 'game';
   if (await visible(s, actor, [gameTile(s, gameId)])) return 'choice';
+  if (await visible(s, actor, [Handles.spaceHostOffline]))
+    return 'host offline';
   return 'elsewhere';
 }
 

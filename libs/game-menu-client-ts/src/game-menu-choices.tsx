@@ -89,7 +89,6 @@ function matchmakingScreen(
     screen: SHARED_GAME_SCREEN.matchmakingHome,
     Screen: () => (
       <MultiplayerScreen
-        motif={game.tile}
         gameId={game.shared.id}
         title={game.title}
         onBack={back}
@@ -107,11 +106,8 @@ function playScreens(
   const back = navigation.showChoices;
   const id = game.shared.id;
   const history = offers('history')
-    ? {
-        onHistory: () =>
-          navigation.show(gameHistoryScreen(historyHub(game, offers))),
-      }
-    : {};
+    ? () => navigation.showHistory(gameHistoryScreen(historyHub(game, offers)))
+    : undefined;
   return [
     ...(offers('matchmaking') ? [matchmakingScreen(game, navigation)] : []),
     ...(offers('vs-human')
@@ -124,7 +120,7 @@ function playScreens(
                 title={game.title}
                 onBack={back}
                 onBackFromBoard={navigation.backFromBoard}
-                {...history}
+                onHistory={history}
               />
             ),
           },
@@ -140,7 +136,7 @@ function playScreens(
                 title={game.title}
                 onBack={back}
                 onBackFromBoard={navigation.backFromBoard}
-                {...history}
+                onHistory={history}
               />
             ),
           },
@@ -200,7 +196,7 @@ function contentHistory(game: GameClient, offers: Offers): boolean {
   );
 }
 
-function gameHistoryScreen(hub: boolean): string {
+function gameHistoryScreen(hub: boolean) {
   return hub ? SHARED_GAME_SCREEN.historyGames : SHARED_GAME_SCREEN.historyHome;
 }
 

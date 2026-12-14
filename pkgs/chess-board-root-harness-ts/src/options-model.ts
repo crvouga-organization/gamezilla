@@ -1,19 +1,10 @@
-import { defaultBoardTheme } from '@pkgs/chess-board-root-shared-ts/board-theme';
+import { identifyColors } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import type { BoardWorld } from './board-world';
 import { readOptions } from './options-reads';
 import {
   identifyPreparedPosition,
   PREPARED_OPTIONS,
 } from './prepared-positions';
-
-function identifyColors(dark: string, light: string): string {
-  const theme = defaultBoardTheme();
-  if (dark === theme.darkSquare && light === theme.lightSquare)
-    return 'default';
-  if (dark === 'green' && light === '#f0d9b5') return 'green and cream';
-  if (dark === '#b58863' && light === '#f0d9b5') return 'brown and cream';
-  return 'unrecognized ' + dark + '/' + light;
-}
 
 const BROAD_MIN_WIDTH = 196;
 const SUPPORTED_MAX_WIDTH = 16384;

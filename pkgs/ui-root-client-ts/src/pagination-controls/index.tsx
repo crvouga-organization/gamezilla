@@ -4,7 +4,7 @@ import { buildPaginationWindow } from '@pkgs/ui-root-shared-ts/build-pagination-
 import { colorVar } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   Pagination,
   PaginationFirst,
@@ -13,7 +13,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@ui-sdk/solid/pagination';
-import { For, Show } from 'solid-js';
+import { dynamicComponent, For, Show } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import {
   ChevronLeftIcon,
@@ -66,7 +66,7 @@ function NavButton(props: {
   readonly step: typeof PaginationPrevious;
   readonly icon: IconComponent;
 }): JSX.Element {
-  const NavIcon = dynamic(() => props.icon);
+  const NavIcon = dynamicComponent(() => props.icon);
   return (
     <props.step
       render={(attrs) => <button {...attrs} disabled={props.disabled} />}

@@ -2,12 +2,12 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import {
   DEFAULT_WORKSPACE_SCOPES,
   workspaceExportsResolver,
 } from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
-import tailwindcss from '@tailwindcss/vite';
 import type { StorybookConfig } from 'storybook-solidjs-vite';
 import { configureDocgen } from './docgen';
 import { previewAnnotations } from './entrypoints';
@@ -78,7 +78,7 @@ const config: StorybookConfig = {
         repoRoot: root,
         scopes: DEFAULT_WORKSPACE_SCOPES,
       }),
-      tailwindcss(),
+      compileDesignSystem(),
     ];
     config.optimizeDeps = {
       ...config.optimizeDeps,

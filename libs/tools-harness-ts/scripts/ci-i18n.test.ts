@@ -2,15 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  LINGUI_CATALOG_SOURCES,
+  macrosOutsideCatalog,
+  underCatalogSource,
+} from '../catalog/lingui-scope';
+import {
   BABEL_CONFIG_RELS,
   linguiCommand,
   scratchConfigSource,
 } from './ci-i18n';
-import {
-  LINGUI_CATALOG_SOURCES,
-  macrosOutsideCatalog,
-  underCatalogSource,
-} from './lingui-scope';
 import { readTurboTasks } from './turbo-config';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');

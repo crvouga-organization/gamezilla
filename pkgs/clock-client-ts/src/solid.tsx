@@ -10,6 +10,7 @@ import {
 } from 'solid-js';
 
 export type FramePort = {
+  readonly synchronizedWithPaint?: boolean;
   readonly request: (callback: (timestampMs: number) => void) => number;
   readonly cancel: (handle: number) => void;
 };

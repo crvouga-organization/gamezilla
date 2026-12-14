@@ -1,65 +1,46 @@
 import { chessPuzzleLastMove } from '@libs/chess-puzzle-shared-ts/last-move';
 import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
+import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import {
-  chessBoardLookProps,
-  useChessBoardLook,
-} from './chess-board-preferences';
-import { puzzleBoardArrows } from './puzzle-board-arrows';
-import { puzzleBoardFeedback } from './puzzle-board-feedback';
+import { useChessBoardLook } from './chess-board-preferences';
 
-function PlayBoard(props: PuzzleBoardProps): JSX.Element {
-  const mode = useLayoutMode();
-  const layout = useThemeLayout();
+function PlayBoard(input: { board: PuzzleBoardProps }): JSX.Element {
   const look = useChessBoardLook();
-  const shown = () => chessBoardLookProps(look, props);
   return (
-    <ChessBoard
-      guidancePlacement="after"
-      dataSet={{ testid: props.testId }}
-      onBrowse={props.onBrowse}
-      fen={props.position}
-      fenSyncKey={props.syncKey}
-      orientation={requireTwoPlayerSide(props.orientation)}
-      interactive={props.interactive}
-      onMove={(move) => props.onAction(formatUci(move))}
-      {...shown()}
-      sound={undefined}
-      autoPromoteQueen={false}
-      showGuidance={layout.breakpoint() !== 'mobile'}
-      guidanceDetail={mode() === 'wide' ? 'full' : 'keyboard'}
-      lastMove={chessPuzzleLastMove(props.lastAction)}
-      cellFeedback={puzzleBoardFeedback(props.marks)}
-      arrows={puzzleBoardArrows({
-        solution: props.marks.solution,
-        suggestions: props.suggestions,
-      })}
+    <ChessPosition
+      activity="solve"
+      preferences={look}
+      progression={input.board.progression}
+      replyWindowMs={input.board.replyWindowMs}
+      testId={input.board.testId}
+      onBrowse={input.board.onBrowse}
+      fen={input.board.position}
+      fenSyncKey={input.board.syncKey}
+      orientation={requireTwoPlayerSide(input.board.orientation)}
+      interactive={input.board.interactive}
+      onMove={(move) => input.board.onAction(formatUci(move))}
+      lastMove={chessPuzzleLastMove(input.board.lastAction)}
+      marks={input.board.marks}
+      suggestions={input.board.suggestions}
     />
   );
 }
 
-function ReviewBoard(props: PuzzleBoardProps): JSX.Element {
+function ReviewBoard(input: { board: PuzzleBoardProps }): JSX.Element {
   const look = useChessBoardLook();
-  const shown = () =>
-    chessBoardLookProps(look, { animated: props.animated, moveMs: null });
   return (
-    <ChessBoard
-      fitSquare
-      dataSet={{ testid: props.testId }}
-      onBrowse={props.onBrowse}
-      fen={props.position}
-      fenSyncKey={props.syncKey}
-      orientation={requireTwoPlayerSide(props.orientation)}
-      interactive={false}
-      {...shown()}
-      sound={undefined}
-      autoPromoteQueen={false}
+    <ChessPosition
+      activity="review"
+      preferences={look}
+      progression={input.board.progression}
+      testId={input.board.testId}
+      onBrowse={input.board.onBrowse}
+      fen={input.board.position}
+      fenSyncKey={input.board.syncKey}
+      orientation={requireTwoPlayerSide(input.board.orientation)}
     />
   );
 }
@@ -74,8 +55,8 @@ function ReviewBoard(props: PuzzleBoardProps): JSX.Element {
  */
 export function ChessPuzzleBoard(props: PuzzleBoardProps): JSX.Element {
   return (
-    <Show when={props.mode === 'play'} fallback={<ReviewBoard {...props} />}>
-      <PlayBoard {...props} />
+    <Show when={props.mode === 'play'} fallback={<ReviewBoard board={props} />}>
+      <PlayBoard board={props} />
     </Show>
   );
 }

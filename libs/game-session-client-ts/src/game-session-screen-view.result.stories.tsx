@@ -25,7 +25,7 @@ import {
   WATCHED_LINEUP,
   WON_MOVES,
 } from './game-frame-story.example';
-import { PlayBotsScreenView } from './play-bots-screen-view';
+import type { FrameTable } from './game-frame-view-types';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
 const DRAWN_MOVES = '000000111111222222433333344444555555666666'
@@ -52,7 +52,7 @@ export const YouWin: Story = {};
 
 /** Play Bots: beating the bot, with the bot's name and picture in the standings. */
 export const BotOpponent: Story = {
-  render: (args) => onBoard(WON_MOVES, PlayBotsScreenView)(args),
+  render: (args) => onBoard(WON_MOVES, 'vs-bot')(args),
   args: {
     table: { shape: 'strip', near: playSeat(AVERY), others: [playSeat(BOT)] },
     result: {
@@ -125,7 +125,7 @@ export const YouPlacedSecond: Story = {
 export const Draw: Story = {
   render: (args) => onBoard(DRAWN_MOVES)(args),
   args: {
-    status: status({ description: 'Game drawn.', emphasis: 'neutral' }),
+    status: status({ description: 'Game drawn.', actor: 'none' }),
     record: record(DRAWN_MOVES.map((column) => String(column + 1))),
     result: {
       headline: 'The game was drawn',
@@ -144,7 +144,7 @@ export const WatcherSeesResult: Story = {
     status: status({
       lineup: WATCHED_LINEUP,
       description: 'Red circle wins by four in a row.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
     table: {
       shape: 'strip',
@@ -174,7 +174,7 @@ export const Cancelled: Story = {
   args: {
     phase: 'cancelled',
     record: record(MID_GAME_RECORD),
-    status: status({ description: 'Game cancelled.', emphasis: 'neutral' }),
+    status: status({ description: 'Game cancelled.', actor: 'none' }),
     next: { plays: true, canCreate: true, reviewable: false },
     result: null,
   },
@@ -242,44 +242,58 @@ export const FinishFromGameMenu: Story = {
     const [finished, setFinished] = createSignal(false);
     return (
       <FrameStory
-        {...args}
-        phase={finished() ? 'completed' : 'active'}
-        play={finished() ? FRAME_NO_PLAY : args.play}
-        status={status({
-          description: finished()
-            ? 'Yellow diamond wins by resignation.'
-            : 'Yellow diamond to move.',
-          emphasis: 'neutral',
-        })}
-        table={{
-          shape: 'strip',
-          near: playSeat(AVERY),
-          others: [playSeat(JORDAN, { deciding: !finished() })],
+        session={args}
+        changes={{
+          get phase() {
+            return finished() ? 'completed' : 'active';
+          },
+          get play() {
+            return finished() ? FRAME_NO_PLAY : args.play;
+          },
+          get status() {
+            return status({
+              description: finished()
+                ? 'Yellow diamond wins by resignation.'
+                : 'Yellow diamond to move.',
+              actor: 'none',
+            });
+          },
+          get table(): FrameTable {
+            return {
+              shape: 'strip',
+              near: playSeat(AVERY),
+              others: [playSeat(JORDAN, { deciding: !finished() })],
+            };
+          },
+          get next() {
+            return { plays: true, canCreate: true, reviewable: true };
+          },
+          get result() {
+            return finished()
+              ? {
+                  headline: 'You lost',
+                  note: 'You resigned.',
+                  scoreLabel: null,
+                  standings: [
+                    { ...STANDINGS[1], place: 1 },
+                    { ...STANDINGS[0], place: 2 },
+                  ],
+                }
+              : null;
+          },
+          onChoose: async (input) => {
+            await args.onChoose(input);
+            if (input.operation === 'resign') setFinished(true);
+          },
+          get board() {
+            return (
+              <ConnectFourStoryBoard
+                moves={OPPONENT_TURN_MOVES}
+                interactive={false}
+              />
+            );
+          },
         }}
-        next={{ plays: true, canCreate: true, reviewable: true }}
-        result={
-          finished()
-            ? {
-                headline: 'You lost',
-                note: 'You resigned.',
-                scoreLabel: null,
-                standings: [
-                  { ...STANDINGS[1], place: 1 },
-                  { ...STANDINGS[0], place: 2 },
-                ],
-              }
-            : null
-        }
-        onChoose={async (input) => {
-          await args.onChoose(input);
-          if (input.operation === 'resign') setFinished(true);
-        }}
-        board={
-          <ConnectFourStoryBoard
-            moves={OPPONENT_TURN_MOVES}
-            interactive={false}
-          />
-        }
       />
     );
   },
@@ -295,7 +309,7 @@ export const LostOnTime: Story = {
     record: record(MID_GAME_RECORD),
     status: status({
       description: 'Yellow diamond wins by time.',
-      emphasis: 'neutral',
+      actor: 'none',
       minutes: 5,
       increment: 3,
     }),
@@ -338,7 +352,7 @@ export const WonOpponentAway: Story = {
     record: record(MID_GAME_RECORD),
     status: status({
       description: 'Red circle wins by opponent staying away.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
   },
 };
@@ -356,7 +370,7 @@ export const FourPlayerResult: Story = {
       lineup:
         'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: robin.',
       description: 'Yellow diamond wins on points.',
-      emphasis: 'neutral',
+      actor: 'none',
     }),
     table: {
       shape: 'rail',

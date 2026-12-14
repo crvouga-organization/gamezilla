@@ -311,11 +311,18 @@ function stylesheetViolations(
   file: DesignSource,
   profile: DesignProfile
 ): string[] {
-  if (profile === 'design-system' && file.path === 'src/tokens.css') return [];
   const code = file.text.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
     comment.replace(/[^\n]/g, ' ')
   );
-  const out = rawColorViolations(file.path, code.split('\n'));
+  const out = [...code.matchAll(/\[\s*data-testid\b/gi)].map(
+    (match) =>
+      file.path +
+      ':' +
+      code.slice(0, match.index).split('\n').length +
+      ': test identifiers cannot select presentation'
+  );
+  if (profile === 'design-system' && file.path === 'src/tokens.css') return out;
+  out.push(...rawColorViolations(file.path, code.split('\n')));
   out.push(...literalViolations(file.path, code));
   out.push(
     ...materialViolations(
@@ -358,13 +365,34 @@ const PRODUCT_PACKAGES = [
 ];
 
 export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
+  'libs/infra-report-shared-ts',
+  'pkgs/tailwind-shared-ts',
+  'pkgs/ui-root-shared-ts',
+  'pkgs/ui-evidence-client-ts',
+  'pkgs/ui-evidence-server-ts',
+  'pkgs/ui-evidence-shared-ts',
+  'pkgs/colors-shared-ts',
   'pkgs/ui-root-client-ts',
+  'pkgs/ui-records-client-ts',
+  'pkgs/ui-semantic-client-ts',
+  'pkgs/ui-semantic-client-swift',
+  'pkgs/ui-recovery-client-ts',
+  'pkgs/ui-shell-client-ts',
+  'pkgs/ui-devtools-client-ts',
+  'pkgs/ui-catalog-client-ts',
+  'pkgs/chess-board-root-client-ts',
+  'pkgs/chess-board-root-shared-ts',
+  'pkgs/sokoban-board-client-ts',
+  'pkgs/quoridor-board-client-ts',
+  'pkgs/hearts-board-client-ts',
+  'pkgs/battleship-board-client-ts',
   'pkgs/design-system-client-ts',
   'pkgs/game-sensory-client-ts',
   'pkgs/game-coach-client-ts',
   'pkgs/game-ui-client-ts',
   'pkgs/game-board-ui-client-ts',
   'pkgs/space-ui-client-ts',
+  'pkgs/collab-ui-client-ts',
 ]);
 
 export function designProfile(pkg: string): DesignProfile | null {

@@ -1,10 +1,9 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 
@@ -68,17 +67,18 @@ export function SyntheticUserControls(props: {
   const [asking, setAsking] = createSignal<SyntheticUserCommand | null>(null);
   return (
     <Show when={props.canControl}>
-      <MenuSection
+      <Collection
+        scope="topic"
         title={<Trans>Control panel</Trans>}
-        footer={
+        note={
           <Trans>
             A paused Synthetic User finishes an ongoing game and starts nothing
             new until resumed.
           </Trans>
         }
       >
-        <StackVertical padding="lg">
-          <Grid columns={3} gap="sm">
+        <Section purpose="inspector">
+          <Related relationship="statistics">
             <For each={COMMANDS}>
               {(command) => (
                 <Action
@@ -90,9 +90,9 @@ export function SyntheticUserControls(props: {
                 />
               )}
             </For>
-          </Grid>
-        </StackVertical>
-      </MenuSection>
+          </Related>
+        </Section>
+      </Collection>
       <For each={COMMANDS}>
         {(command) => (
           <Change

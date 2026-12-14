@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@libs/moderation-shared-ts#src",
-        "@libs/permissions-client-ts#src",
         "@libs/search-shared-ts#src",
         "@libs/sub-client-ts#src",
         "@libs/test-ids-shared-ts#src",
@@ -17,7 +16,8 @@
         "@pkgs/kv-root-shared-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/solid-context-client-ts#src",
-        "@pkgs/ui-root-client-ts#src"
+        "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src"
       ]
     }
   }

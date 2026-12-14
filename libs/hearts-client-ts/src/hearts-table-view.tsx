@@ -30,10 +30,9 @@ import {
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
-  CardTableCard,
-  CardTablePosition,
-  CardTableSeat,
-} from '@pkgs/game-board-ui-client-ts/card-table';
+  Participant,
+  PlayingCard,
+} from '@pkgs/hearts-board-client-ts/deal';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -49,14 +48,7 @@ import {
   suitName,
 } from './hearts-copy';
 
-const POSITIONS: readonly CardTablePosition[] = [
-  'bottom',
-  'left',
-  'top',
-  'right',
-];
-
-export function tableCard(card: Card): CardTableCard {
+export function tableCard(card: Card): PlayingCard {
   return {
     id: card,
     rank: rankText(card),
@@ -123,14 +115,14 @@ export function tableSeats(
   >,
   player?: (side: GameSide) => JSX.Element | undefined,
   view: TableView = { dealPoints: true }
-): readonly CardTableSeat[] {
+): readonly Participant[] {
   const position = decodeHearts(board.position);
   if (position === null) return [];
   const near = seatOfSide(board.orientation);
   const trick = shownTrick(position);
   const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
-  return POSITIONS.map((place, offset) => {
+  return ([0, 1, 2, 3] as const).map((offset) => {
     const seat = seatAfter(near, offset);
     const side = sideOfSeat(seat);
     const index = trick === null ? -1 : (seat - trick.leader + 4) % 4;
@@ -138,7 +130,7 @@ export function tableSeats(
     const name = heartsSeatName(side);
     const facts = seatFacts(position, seat, view);
     return {
-      position: place,
+      turnOffset: offset,
       name: offset === 0 && board.hand !== null ? t`${name} (you)` : name,
       facts,
       status: seatStatus(position, seat, board.committed),
@@ -331,11 +323,12 @@ export function tableCenter(
   return playCenter(view, position, summary);
 }
 
-function penaltyMark(card: Card, format?: HeartsFormat) {
+function penaltyValue(card: Card, format?: HeartsFormat) {
   const points = cardPoints(card, format);
   if (points === 0) return undefined;
   return {
-    mark: `+${points}`,
+    kind: 'penalty' as const,
+    value: points,
     label: plural(points, {
       one: '# penalty point',
       other: '# penalty points',
@@ -372,8 +365,8 @@ export function handCards(
     const reason = refusal(card);
     return {
       ...tableCard(card),
-      points: view.penaltyMarks
-        ? penaltyMark(card, position?.format)
+      result: view.penaltyMarks
+        ? penaltyValue(card, position?.format)
         : undefined,
       enabled: passing
         ? board.interactive && board.commitment === null

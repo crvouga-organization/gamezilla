@@ -48,37 +48,6 @@ export const PUZZLE_NAV_INTENT = {
 export type PuzzleNavIntent =
   (typeof PUZZLE_NAV_INTENT)[keyof typeof PUZZLE_NAV_INTENT];
 
-export function puzzleNavIntentFromKey(key: string): PuzzleNavIntent | null {
-  switch (key) {
-    case 'ArrowLeft':
-    case 'ArrowUp':
-      return PUZZLE_NAV_INTENT.back;
-    case 'ArrowRight':
-    case 'ArrowDown':
-      return PUZZLE_NAV_INTENT.forward;
-    case 'Home':
-      return PUZZLE_NAV_INTENT.start;
-    case 'End':
-      return PUZZLE_NAV_INTENT.end;
-    default:
-      return null;
-  }
-}
-
-export const PUZZLE_SWIPE_THRESHOLD_PX = 24;
-
-export function puzzleNavIntentFromSwipe(args: {
-  dx: number;
-  dy: number;
-  thresholdPx?: number;
-}): PuzzleNavIntent | null {
-  const threshold = args.thresholdPx ?? PUZZLE_SWIPE_THRESHOLD_PX;
-  if (!Number.isFinite(args.dx) || !Number.isFinite(args.dy)) return null;
-  if (Math.abs(args.dx) < threshold) return null;
-  if (Math.abs(args.dx) <= Math.abs(args.dy)) return null;
-  return args.dx < 0 ? PUZZLE_NAV_INTENT.forward : PUZZLE_NAV_INTENT.back;
-}
-
 export function resolvePuzzleNavTarget(args: {
   intent: PuzzleNavIntent;
   solveIdx: number;
@@ -110,9 +79,11 @@ function navTarget(
   }
 }
 
-export function isPuzzleSeekAnimated(
+export function puzzleProgression(
+  intent: PuzzleNavIntent,
   fromSolveIdx: number,
   toSolveIdx: number
-): boolean {
-  return Math.abs(toSolveIdx - fromSolveIdx) === 1;
+): 'step' | 'jump' {
+  if (intent === 'start' || intent === 'end') return 'jump';
+  return Math.abs(toSolveIdx - fromSolveIdx) === 1 ? 'step' : 'jump';
 }

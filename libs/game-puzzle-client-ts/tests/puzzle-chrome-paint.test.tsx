@@ -1,19 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
 import { HistoryPlyCluster } from '@libs/game-puzzle-client-ts/puzzle-move-history-ply';
-import { PuzzleRatingBadge } from '@libs/game-puzzle-client-ts/puzzle-rating-badge';
+import { PuzzleRating } from '@libs/game-puzzle-client-ts/puzzle-rating';
 import { PuzzleStatusHeader } from '@libs/game-puzzle-client-ts/puzzle-status-header';
 import { setupI18n } from '@lingui/core';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, render, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
 test('the rating badge paints from its intent, not token names', () => {
   // regression: puzzle-rating-chip-token-as-css
-  render(() => (
-    <PuzzleRatingBadge rating={1500} intent="brand" testId="chip" />
-  ));
+  render(() => <PuzzleRating rating={1500} current testId="chip" />);
   const chip = screen.getByTestId('chip');
   expect(chip.getAttribute('data-component')).toBe('Badge');
   expect(chip.getAttribute('data-intent')).toBe('brand');
@@ -59,9 +58,9 @@ test('a two-line status prompt grows its row instead of overlapping the coach', 
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   render(() => (
     <I18nProvider i18n={i18n}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 640 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 640 }}>
         <PuzzleStatusHeader kind="started" solverSide="White" />
-      </ThemeProvider>
+      </TaskContext>
     </I18nProvider>
   ));
   const row = screen.getByTestId('chess-puzzle-status-row');

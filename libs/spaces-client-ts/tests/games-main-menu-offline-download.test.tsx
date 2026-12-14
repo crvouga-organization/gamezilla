@@ -44,9 +44,12 @@ import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-s
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { AppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import {
+  NavigationSession,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
+
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -277,7 +280,7 @@ function SpaceRouteProviders(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <AppRouterProvider documentHistory={false}>
+    <NavigationSession history="memory">
       <SpacesNavProvider>
         <GamesRegistryProvider value={[props.game]}>
           <SpaceSessionUiProvider
@@ -294,9 +297,9 @@ function SpaceRouteProviders(props: {
                   const err = error();
                   props.outerErrors.push(err);
                   return (
-                    <div data-testid="root-crash">
+                    <Observation testId="root-crash">
                       {err instanceof Error ? err.message : String(err)}
-                    </div>
+                    </Observation>
                   );
                 }}
               >
@@ -306,7 +309,7 @@ function SpaceRouteProviders(props: {
           </SpaceSessionUiProvider>
         </GamesRegistryProvider>
       </SpacesNavProvider>
-    </AppRouterProvider>
+    </NavigationSession>
   );
 }
 
@@ -322,43 +325,41 @@ function SpaceTestTree(props: {
 }): JSX.Element {
   return (
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <IdProvider createId={() => USER_ID} random={() => 0.5}>
-            <LoggerProvider
-              value={createLogger({ name: 'test', now: props.time.clock.now })}
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <IdProvider createId={() => USER_ID} random={() => 0.5}>
+          <LoggerProvider
+            value={createLogger({ name: 'test', now: props.time.clock.now })}
+          >
+            <ConfigServiceProvider
+              value={{ getApiUrl: () => 'https://api.example' }}
             >
-              <ConfigServiceProvider
-                value={{ getApiUrl: () => 'https://api.example' }}
-              >
-                <SecureStorageStoreProvider value={props.store}>
-                  <AuthClientProvider port={stubAuthPort()}>
-                    <OriginAvailabilityProvider value={props.origin}>
-                      <SyncEngineProvider value={props.engine}>
-                        <SpaceOpenRoomsStoreProvider>
-                          <HeldRoom room={props.room} />
-                          <SpaceRoomProvider spaceId={SPACE_ID}>
-                            <props.Router>
-                              {(route) => (
-                                <SpaceRouteProviders
-                                  game={props.game}
-                                  outerErrors={props.outerErrors}
-                                >
-                                  {route.children}
-                                </SpaceRouteProviders>
-                              )}
-                            </props.Router>
-                          </SpaceRoomProvider>
-                        </SpaceOpenRoomsStoreProvider>
-                      </SyncEngineProvider>
-                    </OriginAvailabilityProvider>
-                  </AuthClientProvider>
-                </SecureStorageStoreProvider>
-              </ConfigServiceProvider>
-            </LoggerProvider>
-          </IdProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+              <SecureStorageStoreProvider value={props.store}>
+                <AuthClientProvider port={stubAuthPort()}>
+                  <OriginAvailabilityProvider value={props.origin}>
+                    <SyncEngineProvider value={props.engine}>
+                      <SpaceOpenRoomsStoreProvider>
+                        <HeldRoom room={props.room} />
+                        <SpaceRoomProvider spaceId={SPACE_ID}>
+                          <props.Router>
+                            {(route) => (
+                              <SpaceRouteProviders
+                                game={props.game}
+                                outerErrors={props.outerErrors}
+                              >
+                                {route.children}
+                              </SpaceRouteProviders>
+                            )}
+                          </props.Router>
+                        </SpaceRoomProvider>
+                      </SpaceOpenRoomsStoreProvider>
+                    </SyncEngineProvider>
+                  </OriginAvailabilityProvider>
+                </AuthClientProvider>
+              </SecureStorageStoreProvider>
+            </ConfigServiceProvider>
+          </LoggerProvider>
+        </IdProvider>
+      </TaskContext>
     </ClockProvider>
   );
 }
@@ -444,7 +445,6 @@ function deferredGame(
     caption: 'Push every crate onto a goal',
     players: 1,
     bots: false,
-    motif: 'crates',
     MainMenu: () => <Menu />,
   };
 }
@@ -481,7 +481,7 @@ test('retrying an offline module import failure opens the game once connected wi
     fail
       ? Promise.reject(new TypeError('Importing a module script failed.'))
       : Promise.resolve({
-          Menu: () => <div data-testid="game-ready">Game ready</div>,
+          Menu: () => <Observation testId="game-ready">Game ready</Observation>,
         })
   );
   const mounted = await mountSpaceGames({
@@ -530,7 +530,7 @@ test('online module download failures and ordinary errors still reach the root b
 function readyGame(): GameClientDefinition {
   return deferredGame(() =>
     Promise.resolve({
-      Menu: () => <div data-testid="game-ready">Game ready</div>,
+      Menu: () => <Observation testId="game-ready">Game ready</Observation>,
     })
   );
 }

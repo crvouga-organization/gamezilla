@@ -1,5 +1,4 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { DataTable } from '@pkgs/ui-devtools-client-ts/data-table';
 import { createMemoryPageLoader } from '@pkgs/ui-devtools-shared-ts/create-memory-page-loader';
 import {
   pageCacheKey,
@@ -16,6 +15,7 @@ import type {
 } from '@pkgs/ui-devtools-shared-ts/data-table-types';
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
+import { DataTable } from '../src/data-table/index';
 import { renderUi } from './render';
 
 type Row = { id: string; name: string; score: number };

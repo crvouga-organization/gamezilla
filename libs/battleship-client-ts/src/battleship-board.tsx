@@ -13,53 +13,45 @@ import {
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import { t } from '@lingui/core/macro';
 import {
+  FleetEncounter,
+  FleetPosition,
+  type FleetRosterShip,
+} from '@pkgs/battleship-board-client-ts/encounter';
+import {
+  useShotHistory,
+  Waters,
+} from '@pkgs/battleship-board-client-ts/waters';
+import {
   createTimedValue,
   useClock,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
-import type { FleetRosterShip } from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
-import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage';
+
 import {
   useGameAmbience,
   useGameCuePort,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  type GameSide,
-  requireTwoPlayerSide,
-} from '@pkgs/turn-game-shared-ts/game-rules';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
   createSignal,
   onCleanup,
-  Show,
   untrack,
 } from 'solid-js';
-import {
-  BattlePanels,
-  type BoardView,
-  createView,
-  LockOnStatus,
-} from './battleship-board-panels';
-import { COLUMN_LABELS, ROW_LABELS, sideName } from './battleship-copy';
+import { panelLabels, sideName } from './battleship-copy';
 import {
   enemyFleetRoster,
   ownFleetRoster,
   ownShipOverlays,
   sunkTargetShipOverlays,
 } from './battleship-fleet-art';
-import {
-  createShotGrid,
-  fleetGridCells,
-  shotGridCells,
-} from './battleship-grid-cells';
+import { fleetGridCells, shotGridCells } from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
-import { createRoundAim, markAim, RoundHint } from './battleship-target-grid';
+import { createRoundAim, markAim } from './battleship-target-grid';
 
 function createAim(props: GameBoardProps, round: () => Round) {
   const [pending, setPending] = createSignal<{
@@ -87,36 +79,15 @@ export type BattleshipBoardProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
 };
 
-function watersOf(
-  side: GameSide,
-  seats: readonly GameFrameSeat[] | undefined
-): string {
-  const name = seats?.find((seat) => seat.side === side)?.name?.trim();
-  if (name === undefined || name === '') {
-    const fleet = sideName(side);
-    return t`${fleet} waters`;
-  }
-  return t`${name}’s waters`;
-}
-
-function panelLabels(
-  viewer: GameSide | null,
-  orientation: GameSide,
-  seats: readonly GameFrameSeat[] | undefined
-): Record<BoardView, string> {
-  if (viewer !== null) return { own: t`Your fleet`, target: t`Targeting` };
-  const rival = otherSide(requireTwoPlayerSide(orientation));
-  return { own: watersOf(orientation, seats), target: watersOf(rival, seats) };
-}
-
-function BattleshipPreviewWaters(props: GameBoardProps): JSX.Element {
+function BattleshipPreviewWaters(props: {
+  readonly battle: Pick<GameBoardProps, 'position' | 'orientation' | 'testId'>;
+}): JSX.Element {
   const aids = useBoardAids();
   const shots = createMemo(
     () =>
-      (
-        readBattleshipPosition(props.position) ??
-        decodeBattleshipPosition(BATTLESHIP_PREFIX)
-      ).shots[otherSide(requireTwoPlayerSide(props.orientation))]
+      playBattle(props.battle.position).shots[
+        otherSide(requireTwoPlayerSide(props.battle.orientation))
+      ]
   );
   const cells = createMemo(() =>
     shotGridCells({
@@ -127,36 +98,28 @@ function BattleshipPreviewWaters(props: GameBoardProps): JSX.Element {
   );
   const sunk = createMemo(() => sunkTargetShipOverlays(shots()));
   return (
-    <CellGridBoard
-      battleshipSurface="target"
-      battleshipShips={sunk()}
-      fill
-      label={t`${sideName(props.orientation)} waters`}
-      testId={props.testId}
-      cellTestId={(cell) => `${props.testId}-${cell}`}
-      columnLabels={COLUMN_LABELS}
-      rowLabels={ROW_LABELS}
-      coordinates={aids().coordinates}
+    <Waters
+      activity="review"
+      vessels={sunk()}
       cells={cells()}
+      preferences={aids()}
+      testId={props.battle.testId}
+      label={t`${sideName(props.battle.orientation)} waters`}
     />
   );
 }
 
-/**
- * Two boards: the viewer's own waters (their fleet, from their own setup
- * only, and the shots fired at it) and the rival's (only the public shots).
- * A watcher sees both as public shot boards, named by player. As a preview
- * (`useGameBoardPreview`) it is one side's waters alone.
- */
+/** Compare the viewer's own waters and private fleet with public shots at the rival. Spectators see public shots for both sides. */
 export function BattleshipBoard(props: BattleshipBoardProps): JSX.Element {
-  const preview = useGameBoardPreview();
   return (
-    <Show when={preview()} fallback={<BattleshipPlayBoard {...props} />}>
-      <BattleshipPreviewWaters {...props} />
-    </Show>
+    <FleetPosition publicRecord={<BattleshipPreviewWaters battle={props} />}>
+      <ActivePosition battle={props} />
+    </FleetPosition>
   );
 }
-
+function ActivePosition(props: { battle: BattleshipBoardProps }): JSX.Element {
+  return playBoard(untrack(() => props.battle));
+}
 function playBattle(position: GameBoardProps['position']) {
   return (
     readBattleshipPosition(position) ??
@@ -335,15 +298,6 @@ function createPlayTargeting(
       else lock.toggle(cell);
     },
   });
-  const { view, setView } = createView(
-    props,
-    battle,
-    interactive,
-    patterns.cancel
-  );
-  const confirming = () =>
-    (interactive() || queue.queueable() || aim.aiming() !== null) &&
-    (view() === 'target' || queue.queued() !== null);
   return {
     aim,
     round,
@@ -357,9 +311,6 @@ function createPlayTargeting(
       if (lock.locked() === cell || queue.queued() === cell) patterns.cancel();
       else patterns.aim(cell);
     },
-    view,
-    setView,
-    confirming,
   };
 }
 
@@ -370,7 +321,7 @@ function createOwnGrids(
   incoming: () => readonly Shot[],
   animate: () => boolean
 ) {
-  const own = createShotGrid(() => {
+  const own = useShotHistory(() => {
     const mine = fleet();
     return mine === null
       ? shotGridCells({ shots: incoming(), interactive: false, aiming: null })
@@ -411,7 +362,7 @@ function createPlayGrids(
   const animate = shotAnimation.use();
   const targetShips = createMemo(() => sunkTargetShipOverlays(outgoing()));
   const targetRoster = createMemo(() => enemyFleetRoster(outgoing()));
-  const targetCells = createShotGrid(
+  const targetCells = useShotHistory(
     () =>
       shotGridCells({
         shots: outgoing(),
@@ -443,47 +394,7 @@ function createPlayGrids(
   };
 }
 
-function PlayConfirmation(props: {
-  testId: string;
-  targeting: PlayTargeting;
-}): JSX.Element {
-  return (
-    <Show when={props.targeting.confirming()}>
-      <LockOnStatus
-        locked={props.targeting.locked()}
-        remaining={props.targeting.remaining()}
-        firing={props.targeting.aim.aiming()}
-        queueing={props.targeting.queueable()}
-        queued={props.targeting.queued()}
-        testId={props.testId}
-      />
-    </Show>
-  );
-}
-
-function PatternStatus(props: {
-  targeting: PlayTargeting;
-  testId: string;
-  enabled: boolean;
-}): JSX.Element {
-  return (
-    <Show
-      when={
-        props.targeting.patterns.available() &&
-        props.enabled &&
-        props.targeting.view() === 'target'
-      }
-    >
-      <RoundHint
-        testId={props.testId}
-        anchor={props.targeting.patterns.anchor()}
-        spent={props.targeting.spent()}
-      />
-    </Show>
-  );
-}
-
-function BattleshipPlayBoard(props: BattleshipBoardProps): JSX.Element {
+function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
   const interactive = () => props.interactive && battle().winner === null;
   const targeting = createPlayTargeting(props, battle, interactive);
@@ -496,41 +407,39 @@ function BattleshipPlayBoard(props: BattleshipBoardProps): JSX.Element {
       ? 'battleship-ocean'
       : null
   );
+  const preferences = useBoardAids();
   return (
-    <StackVertical gap="xs" testId={props.testId}>
-      <PatternStatus
-        targeting={targeting}
-        testId={props.testId}
-        enabled={seated() && !battle().winner}
-      />
-      <BattlePanels
-        testId={props.testId}
-        labels={grids.labels()}
-        view={targeting.view()}
-        onView={targeting.setView}
-        own={grids.own()}
-        ownShips={grids.ownShips()}
-        ownRoster={grids.ownRoster()}
-        target={grids.aimCells()}
-        targetShips={grids.targetShips()}
-        targetRoster={grids.targetRoster()}
-        activeTarget={
-          targeting.aim.aiming() ?? targeting.locked() ?? targeting.queued()
-        }
-        cancelAim={targeting.patterns.cancel}
-        onAim={targeting.aimAt}
-        ships={props.setup !== null}
-        seated={seated()}
-        inspect={
-          !interactive() &&
-          !targeting.queueable() &&
-          targeting.aim.aiming() === null
-        }
-        finished={battle().winner !== null}
-        confirmation={() => (
-          <PlayConfirmation testId={props.testId} targeting={targeting} />
-        )}
-      />
-    </StackVertical>
+    <FleetEncounter
+      preferences={preferences()}
+      interactive={interactive()}
+      won={battle().winner === props.orientation}
+      anchor={targeting.patterns.anchor()}
+      patterns={
+        targeting.patterns.available()
+          ? targeting.patterns.choices()
+          : undefined
+      }
+      locked={targeting.locked()}
+      remaining={targeting.remaining()}
+      firing={targeting.aim.aiming()}
+      queueing={targeting.queueable()}
+      queued={targeting.queued()}
+      testId={props.testId}
+      labels={grids.labels()}
+      own={grids.own()}
+      ownShips={grids.ownShips()}
+      ownRoster={grids.ownRoster()}
+      target={grids.aimCells()}
+      targetShips={grids.targetShips()}
+      targetRoster={grids.targetRoster()}
+      activeTarget={
+        targeting.aim.aiming() ?? targeting.locked() ?? targeting.queued()
+      }
+      cancelAim={targeting.patterns.cancel}
+      onAim={targeting.aimAt}
+      ships={props.setup !== null}
+      seated={seated()}
+      finished={battle().winner !== null}
+    />
   );
 }

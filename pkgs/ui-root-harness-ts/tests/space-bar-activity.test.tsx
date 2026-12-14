@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
-import type { SpaceActivityPill } from '@pkgs/space-ui-client-ts/space-types';
+import type { SpaceUpdate } from '@pkgs/space-ui-client-ts/space-types';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
@@ -8,7 +8,7 @@ import { renderUi } from './render';
 const HOST = { role: 'host' } as const;
 
 function bar(
-  props: { onActivity?: () => void; activity?: SpaceActivityPill | null },
+  props: { onActivity?: () => void; activity?: SpaceUpdate | null },
   width = 390
 ) {
   const { container } = renderUi(
@@ -49,7 +49,7 @@ test('a space that offers no activity has no button for it', () => {
 
 test('the button grows into a pill that says what just happened, and folds back', () => {
   const open = mock();
-  const [pill, setPill] = createSignal<SpaceActivityPill | null>(null);
+  const [pill, setPill] = createSignal<SpaceUpdate | null>(null);
   const { container } = renderUi(
     () => (
       <SpaceShell
@@ -71,7 +71,7 @@ test('the button grows into a pill that says what just happened, and folds back'
   expect(button.getAttribute('data-open')).toBe('false');
   expect(view.getByRole('status').textContent).toBe('');
 
-  setPill({ id: '7:0', text: 'Bob joined', tone: 'arrival' });
+  setPill({ id: '7:0', text: 'Bob joined', event: 'arrived' });
   flush();
   expect(button.getAttribute('data-open')).toBe('true');
   expect(button.getAttribute('data-tone')).toBe('arrival');

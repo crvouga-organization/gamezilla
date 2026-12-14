@@ -5,13 +5,13 @@ import {
   timeControlKey,
 } from '@libs/game-matchmaking-shared-ts/time-control';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Grid } from '@pkgs/ui-root-client-ts/grid';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
-import { SpeedIcon, SpeedName } from './speed-name';
+import { SpeedName } from './speed-name';
 import { timeControlChoiceText, timeControlWords } from './time-control-name';
 
 function SpeedSection(props: {
@@ -20,18 +20,18 @@ function SpeedSection(props: {
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
   return (
-    <MenuSection
+    <Collection
+      scope="topic"
       title={
-        <StackHorizontal align="center" gap="xs">
-          <SpeedIcon speed={props.speed} />
+        <Pace subject="clock" speed={props.speed}>
           <SpeedName speed={props.speed} />
-        </StackHorizontal>
+        </Pace>
       }
-      footer={
+      note={
         props.speed === 'daily' ? <Trans>Max time per move</Trans> : undefined
       }
     >
-      <Grid columns={3} gap="sm">
+      <Related relationship="statistics">
         <For each={TIME_CONTROLS.filter((c) => c.speed === props.speed)}>
           {(control) => (
             <Action
@@ -45,8 +45,8 @@ function SpeedSection(props: {
             />
           )}
         </For>
-      </Grid>
-    </MenuSection>
+      </Related>
+    </Collection>
   );
 }
 

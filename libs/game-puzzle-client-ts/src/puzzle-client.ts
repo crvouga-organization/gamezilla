@@ -22,20 +22,14 @@ export type PuzzleSuggestion = {
   readonly by: string;
   readonly from: string;
   readonly to: string;
-  readonly color: string;
+  readonly contributors: readonly string[];
 };
 
 export type PuzzleBoardProps = GameBoardProps & {
-  readonly size: number;
   /** Solving (moves, marks, suggestions) or reviewing a line (read-only). */
   readonly mode: 'play' | 'review';
-  /** In review: whether this position change slides (one step) or snaps. */
-  readonly animated: boolean;
-  /**
-   * How long one move's slide takes, in ms (the platform stages the line's
-   * moves to it); `null` for the board's own pace.
-   */
-  readonly moveMs: number | null;
+  readonly progression: 'turn' | 'step' | 'jump';
+  readonly replyWindowMs?: number | undefined;
   readonly marks: PuzzleBoardMarks;
   readonly suggestions: readonly PuzzleSuggestion[];
   /**
@@ -89,9 +83,8 @@ export type PuzzleFeedback = {
 };
 
 export type GamePuzzlesClient = {
-  readonly directBoard?: boolean | undefined;
+  readonly supportsMoveBrowsing?: boolean | undefined;
   readonly Study?: (props: GameStudyProps) => JSX.Element;
-  readonly boardSizing?: 'fit' | 'width' | undefined;
   readonly Board: (props: PuzzleBoardProps) => JSX.Element;
   readonly coach?: (attempt: PuzzleAttempt) => PuzzleCoachLine | null;
   readonly Companion?: (props: {

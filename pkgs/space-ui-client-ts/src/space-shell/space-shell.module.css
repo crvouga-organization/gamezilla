@@ -133,6 +133,11 @@
 @container space-bar (max-width: 600px) {
   .spaceBarTools {
     gap: var(--ui-space-none);
+    min-width: 0;
+  }
+  .spaceBarTools:not(:has([data-action="end"], [data-action="leave"]))::after {
+    content: "";
+    flex: 0 0 var(--ui-control-size-md);
   }
 }
 
@@ -214,12 +219,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ui-color-text);
-}
-
-@container space-bar (max-width: 600px) {
-  .spaceBarTools {
-    min-width: 0;
-  }
 }
 
 .shell:has([data-action="focus-board"][aria-pressed="true"]) [data-game-fixed] {

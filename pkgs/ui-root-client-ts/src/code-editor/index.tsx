@@ -14,12 +14,13 @@ import type {
 } from '@pkgs/ui-root-shared-ts/code-editor-types';
 import { colorVar } from '@pkgs/ui-root-shared-ts/colors-types';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { spacingScale } from '@pkgs/ui-root-shared-ts/scale';
+import { spacingScale } from '@pkgs/ui-root-shared-ts/css-px';
 import type { JSX } from '@solidjs/web';
 import { Textarea } from '@ui-sdk/solid/textarea';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import { useThemeTokens } from '../theme-context/index';
 import { useDocumentShortcuts } from '../use-document-shortcuts';
+import { VisuallyHidden } from '../visually-hidden/index';
 import styles from './code-editor.module.css';
 
 const TOKEN_CLASS: Record<CodeTokenKind, string | undefined> = {
@@ -76,6 +77,8 @@ type FieldProps = Pick<
   | 'onSelectionChange'
   | 'placeholder'
   | 'editable'
+  | 'suggestions'
+  | 'help'
   | 'aria-label'
   | 'ref'
 > & {
@@ -88,34 +91,44 @@ function EditorField(props: FieldProps): JSX.Element {
   const emitSelection = (el: HTMLTextAreaElement): void => {
     props.onSelectionChange?.(readSelection(el));
   };
+  const help = createUniqueId();
   return (
-    <Textarea
-      ref={props.ref}
-      class={styles['field']}
-      style={props.style}
-      value={props.value}
-      readonly={props.editable === false}
-      autofocus={props.focusOnMount}
-      autocapitalize="off"
-      autocomplete="off"
-      autocorrect="off"
-      spellcheck="false"
-      placeholder={props.placeholder}
-      aria-label={props['aria-label']}
-      onValueChange={(value) => props.onChangeText(value)}
-      onInput={(event) => emitSelection(event.currentTarget)}
-      render={(attrs) => (
-        <textarea
-          {...attrs}
-          onSelect={(event) => emitSelection(event.currentTarget)}
-        />
-      )}
-      onKeyUp={(event) => emitSelection(event.currentTarget)}
-      onClick={(event) => emitSelection(event.currentTarget)}
-      onFocus={() => props.onFocusChange(true)}
-      onBlur={() => props.onFocusChange(false)}
-      data-component="CodeEditorField"
-    />
+    <>
+      <Show when={props.help}>
+        <VisuallyHidden id={help}>{props.help}</VisuallyHidden>
+      </Show>
+      <Textarea
+        ref={props.ref}
+        class={styles['field']}
+        style={props.style}
+        value={props.value}
+        readonly={props.editable === false}
+        autofocus={props.focusOnMount}
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        placeholder={props.placeholder}
+        aria-label={props['aria-label']}
+        onValueChange={(value) => props.onChangeText(value)}
+        onInput={(event) => emitSelection(event.currentTarget)}
+        render={(attrs) => (
+          <textarea
+            {...attrs}
+            aria-describedby={props.help ? help : undefined}
+            aria-autocomplete={props.suggestions ? 'list' : undefined}
+            aria-controls={props.suggestions?.list}
+            aria-activedescendant={props.suggestions?.active}
+            onSelect={(event) => emitSelection(event.currentTarget)}
+          />
+        )}
+        onKeyUp={(event) => emitSelection(event.currentTarget)}
+        onClick={(event) => emitSelection(event.currentTarget)}
+        onFocus={() => props.onFocusChange(true)}
+        onBlur={() => props.onFocusChange(false)}
+        data-component="CodeEditorField"
+      />
+    </>
   );
 }
 
@@ -175,7 +188,12 @@ export function CodeEditor(props: CodeEditorProps): JSX.Element {
           editable={props.editable}
           aria-label={props['aria-label']}
           style={layer()}
-          onFocusChange={setFocused}
+          help={props.help}
+          suggestions={props.suggestions}
+          onFocusChange={(active) => {
+            setFocused(active);
+            props.onFocusChange?.(active);
+          }}
         />
       </div>
       <Show when={props.trailing}>{props.trailing}</Show>

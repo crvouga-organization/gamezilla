@@ -31,7 +31,18 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
       onClose={() => props.onClose()}
       spaceName={HOSTED_SPACE.title}
       people={<SpaceMemberRosterView members={MEMBERS} />}
-      sharing={<SpaceSharingPanel {...props} />}
+      sharing={
+        <SpaceSharingPanel
+          onCopyLink={props.onCopyLink}
+          canManage={props.canManage}
+          addPeople={props.addPeople}
+          peopleStatus={props.peopleStatus}
+          people={props.people}
+          hostId={props.hostId}
+          viewerId={props.viewerId}
+          onRemovePerson={props.onRemovePerson}
+        />
+      }
     />
   );
 }
@@ -39,9 +50,9 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
 export function PeopleExample(
   props: SpaceMemberRosterViewProps & {
     readonly onClose: () => void;
-    readonly settings?: boolean;
-    readonly guest?: boolean;
-    readonly presenceOnly?: boolean;
+    readonly settings?: boolean | undefined;
+    readonly guest?: boolean | undefined;
+    readonly presenceOnly?: boolean | undefined;
     readonly onRename?: (() => void) | undefined;
   }
 ): JSX.Element {
@@ -63,7 +74,8 @@ export function PeopleExample(
       presenceOnly={props.presenceOnly}
       people={
         <SpaceMemberRosterView
-          {...props}
+          participants={props.participants}
+          members={props.members}
           onRemove={
             props.presenceOnly || props.guest ? undefined : props.onRemove
           }

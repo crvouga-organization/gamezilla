@@ -4,7 +4,7 @@ import {
   Empty,
   Failure,
   Loading,
-} from '@pkgs/ui-root-client-ts/semantic-state';
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 

@@ -27,7 +27,7 @@ const GESTURE_PACKAGES: ReadonlySet<string> = new Set([
   'hearts-board-client-ts',
 ]);
 
-const DESIGN_SYSTEM_PREFIX = '@pkgs/ui-root-client-ts/';
+const auditedImports = COVERED_PACKAGES.map((name) => '@pkgs/' + name + '/');
 
 const INTERACTION_HANDLERS: ReadonlySet<string> = new Set([
   'onClick',
@@ -144,8 +144,6 @@ const SILENT: Readonly<Record<string, string>> = {
     'keyboard and assistive clicks dispatch the same square action as a tap, so only the action owner plays its cue',
   'battleship-board-client-ts/navigable-grid/bind.ts':
     'setup cues ship selection, drops and refusals, while the targeting grid cues a lock and cancellation discards the gesture',
-  'quoridor-board-client-ts/surface.tsx':
-    'the game cues committed pawn and wall moves. The Quoridor board voices refusals',
   'hearts-board-client-ts/input.ts':
     'a dragged card is dropped by clicking it, which the card table voices; pan, pinch, wheel and zoom keys only move the view',
 };
@@ -191,7 +189,8 @@ function rootIdentifier(tag: ts.JsxTagNameExpression): string {
 
 function isDesignSystemModule(specifier: string): boolean {
   return (
-    specifier.startsWith('.') || specifier.startsWith(DESIGN_SYSTEM_PREFIX)
+    specifier.startsWith('.') ||
+    auditedImports.some((prefix) => specifier.startsWith(prefix))
   );
 }
 
@@ -436,4 +435,28 @@ describe('the boards of single games are scanned like the shared ones', () => {
     );
     expect(voiced.cued).toBe(true);
   });
+});
+test('nested board callbacks belong to the audited component that consumes input', () => {
+  const component = auditSource(
+    'sokoban-board-client-ts/editor.tsx',
+    parseText(
+      'editor.tsx',
+      [
+        "import { CellGridPalette as Tools } from '@pkgs/game-board-ui-client-ts/cell-grid-palette';",
+        "import { Button } from '@ui-sdk/solid';",
+        'const el=<><Tools onSelect={select}/><Button onPress={submit}/><button onClick={cancel}/></>',
+      ].join('\n')
+    )
+  );
+  expect(component.handlers).toEqual([
+    'onPress on <Button>',
+    'onClick on <button>',
+  ]);
+  for (const name of ['cell-grid-palette', 'cell-grid-board']) {
+    const owner = AUDITS.find(
+      (a) => a.file === 'game-board-ui-client-ts/' + name + '/index.tsx'
+    );
+    expect(owner?.cued).toBe(true);
+    expect(owner?.handlers.length).toBeGreaterThan(0);
+  }
 });

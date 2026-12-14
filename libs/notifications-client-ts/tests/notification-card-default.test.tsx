@@ -8,8 +8,8 @@ import { TIME_CRITICAL_PRIORITY } from '@libs/notifications-shared-ts/notificati
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -54,19 +54,17 @@ function mountCard(interaction: Notification) {
   };
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider>
-        <SurfaceStackProvider>
-          <ModerationProvider rules={shippedModerationRules()}>
-            <NotificationCardDefault
-              interaction={interaction}
-              actions={actions}
-              onOpen={() => undefined}
-              testID={CARD}
-              actionTestID={(action) => `${CARD}-${action.id}`}
-            />
-          </ModerationProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <NotificationCardDefault
+            interaction={interaction}
+            actions={actions}
+            onOpen={() => undefined}
+            testID={CARD}
+            actionTestID={(action) => `${CARD}-${action.id}`}
+          />
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return actions;
@@ -133,22 +131,20 @@ test('a card that waits on you without answers says its next step', () => {
   const opened = mock(() => undefined);
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <ThemeProvider>
-        <SurfaceStackProvider>
-          <ModerationProvider rules={shippedModerationRules()}>
-            <NotificationCardDefault
-              interaction={invite([])}
-              actions={{
-                performAction: () => Promise.resolve(),
-                markRead: () => Promise.resolve(),
-                archive: () => Promise.resolve(),
-              }}
-              onOpen={opened}
-              testID={CARD}
-            />
-          </ModerationProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <NotificationCardDefault
+            interaction={invite([])}
+            actions={{
+              performAction: () => Promise.resolve(),
+              markRead: () => Promise.resolve(),
+              archive: () => Promise.resolve(),
+            }}
+            onOpen={opened}
+            testID={CARD}
+          />
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(screen.getByRole('button', { name: 'Open' }));

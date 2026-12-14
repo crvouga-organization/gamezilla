@@ -6,8 +6,9 @@ import {
   deferredComponent,
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
+import { GameReference } from '@pkgs/collab-ui-client-ts/space-directory';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useLocalSearchParams } from '@pkgs/ui-root-client-ts/app-router';
+import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -29,27 +30,22 @@ const PROFILE_MATCH_ACTIVITY = deferredModule(
 const PROFILE_MATCH_LEADERBOARD = deferredModule(
   () => import('./profile-match-leaderboard')
 );
-const ProfileGameArt = deferredComponent(
-  () => import('./profile-game-art'),
-  'ProfileGameArt',
-  { fallback: () => null }
-);
 const ReturnToGameInSpace = deferredComponent(
   () => import('./return-to-game-offer'),
   'ReturnToGameInSpace',
   { fallback: () => null }
 );
-const DeferredReturnToGameDock = deferredComponent(
+const DeferredReturnToActiveGame = deferredComponent(
   () => import('./return-to-game-offer'),
-  'ReturnToGameDock',
+  'ReturnToActiveGame',
   { fallback: () => null }
 );
 
-function ReturnToGameDock(): JSX.Element {
+function ReturnToActiveGame(): JSX.Element {
   const { game } = useUnfinishedGame();
   return (
     <Show when={game() !== null}>
-      <DeferredReturnToGameDock />
+      <DeferredReturnToActiveGame />
     </Show>
   );
 }
@@ -116,7 +112,7 @@ function createMatchProfileSlots(loadRules: () => Promise<TurnGames>) {
     leaderboard: (userId?: string) => (
       <ProfileMatchLeaderboard userId={userId} />
     ),
-    gameArt: (gameId: string) => <ProfileGameArt gameId={gameId} />,
+    gameArt: (gameId: string) => <GameReference gameId={gameId} />,
   };
 }
 
@@ -151,6 +147,6 @@ export function createMultiplayerLinkClient(rules: MultiplayerRulesSource) {
         </ProfileScreenSlotsProvider>
       </SpaceOfferProvider>
     ),
-    tabsDock: ReturnToGameDock,
+    tabsDock: ReturnToActiveGame,
   });
 }

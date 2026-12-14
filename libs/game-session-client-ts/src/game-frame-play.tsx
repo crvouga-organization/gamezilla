@@ -1,10 +1,6 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import type { GameActionItem } from '@pkgs/game-ui-client-ts/game-action-bar';
-import {
-  useBoardView,
-  useLiveBoardControls,
-  useSpaceSessionStatus,
-} from '@pkgs/space-ui-client-ts/space-shell';
+import type { TurnOperation } from '@pkgs/game-ui-client-ts/game-command';
+import { usePerspective } from '@pkgs/space-ui-client-ts/visit';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
@@ -17,6 +13,7 @@ import type {
   GameSimulationControls,
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { type JSX, mergeProps } from '@solidjs/web';
 import {
   type Accessor,
@@ -80,8 +77,6 @@ type BoardState = {
   readonly onAction: (action: string) => void;
 };
 
-type FrameBoardPresentation = ReturnType<typeof useGamePresentation>;
-
 function frameBoardSimulationProps(
   model: GameSessionScreenModel,
   review: GameSessionReview
@@ -128,15 +123,12 @@ function frameBoardOwnProps(
 
 function frameBoardSeats(
   model: GameSessionScreenModel,
-  presentation: FrameBoardPresentation,
   names: ReturnType<typeof useSeatNames>
 ) {
   const game = model.current();
   if (game === null) return [];
-  const frame = presentation(game.fen).frame;
   return game.sides.map((side) => ({
     side,
-    look: frame.seats.look(side),
     name: names[side](),
   }));
 }
@@ -171,7 +163,6 @@ export function useDeviceBoardProps(
   canFlip: () => boolean = () => false
 ): GameFrameBoardProps {
   const session = useSpaceSessionStatus();
-  const view = useBoardView();
   if (!session) return board;
   const canSendLive = () => !(session.liveReadOnly ?? session.readOnly);
   const simulation = createMemo<GameSimulationControls | undefined>(() => {
@@ -197,13 +188,14 @@ export function useDeviceBoardProps(
       onRelease: controls.onRelease,
     };
   });
-  useLiveBoardControls(() => (simulation()?.sides.length ?? 0) > 0);
+  const orientation = usePerspective(
+    () => board.orientation,
+    canFlip,
+    () => (simulation()?.sides.length ?? 0) > 0
+  );
   return mergeProps(board, {
     get orientation() {
-      if (!canFlip() || !view?.flipped()) return board.orientation;
-      return board.orientation === 'white'
-        ? ('black' as const)
-        : ('white' as const);
+      return orientation();
     },
     get interactive() {
       return !session.readOnly && board.interactive;
@@ -222,7 +214,6 @@ function useFrameBoardProps(
   review: GameSessionReview,
   state: BoardState
 ): GameFrameBoardProps {
-  const presentation = useGamePresentation();
   const names = useSeatNames(model);
   return mergeProps(
     frameBoardSimulationProps(model, review),
@@ -230,7 +221,7 @@ function useFrameBoardProps(
     frameBoardOwnProps(model, review),
     {
       get seats() {
-        return frameBoardSeats(model, presentation, names);
+        return frameBoardSeats(model, names);
       },
     }
   );
@@ -311,27 +302,22 @@ export function frameActionItems(
   actions: readonly GameFrameAction[],
   testId: string
 ) {
-  const boardActions: GameActionItem[] = [];
-  const leadingBoardActions: GameActionItem[] = [];
-  const sessionActions: GameActionItem[] = [];
-  const groups = {
-    'after-board': boardActions,
-    'before-board': leadingBoardActions,
-    session: sessionActions,
-  };
+  const boardActions: TurnOperation[] = [];
+  const sessionActions: TurnOperation[] = [];
   for (const action of actions) {
-    groups[action.placement ?? 'after-board'].push({
+    const group =
+      action.intent === 'take-control' ? sessionActions : boardActions;
+    group.push({
       id: action.id,
       label: action.label,
-      icon: action.icon,
-      testId: `${testId}-${action.id}`,
-      onPress: action.run,
-      disabled: !action.enabled,
-      emphasis: action.emphasis,
-      pressed: action.pressed,
+      intent: action.intent,
+      testId: testId + '-' + action.id,
+      run: action.run,
+      enabled: action.enabled,
+      selected: action.selected,
     });
   }
-  return { boardActions, leadingBoardActions, sessionActions };
+  return { boardActions, sessionActions };
 }
 
 export function useBoardLineStatus(

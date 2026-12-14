@@ -8,7 +8,12 @@ import {
 import { restoreNetwork } from '@libs/harness-ts/actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import { cutConnection } from '@libs/harness-ts/platform';
-import { choose, chosen, current, toldOf } from './game-session-set-up-world';
+import {
+  choose,
+  chosen,
+  current,
+  expectConnectionNeeded,
+} from './game-session-set-up-world';
 import {
   backToGameSessions,
   before,
@@ -24,7 +29,7 @@ Given(
   async (w, actor: string) => {
     await cutConnection(w, actor);
     await choose(w, actor, { operation: 'claim', side: 'black' });
-    await toldOf(w, actor, 'connection needed');
+    await expectConnectionNeeded(w, actor);
     await w.s.apply(restoreNetwork);
     await w.s.until((s) => gameSessionView(s, actor), {
       pred: (seen) => seen.connected,

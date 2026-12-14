@@ -8,9 +8,8 @@ import {
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { t } from '@lingui/core/macro';
-import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { GamePlayerRail } from '@pkgs/game-ui-client-ts/game-player-rail';
+import { Playfield } from '@pkgs/game-ui-client-ts/game-activity';
+import { Players } from '@pkgs/game-ui-client-ts/participants';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameFrameBoardProps } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -45,7 +44,6 @@ type BoardProps = {
   /** The viewer's own dealt hand in this game, if it deals hands. */
   readonly ownHand: string | null;
   readonly preparation?: JSX.Element;
-  readonly information?: JSX.Element;
   /** A refused move, drawn on the board. */
   readonly feedback?: JSX.Element;
   /** Hears the board's own words about live play, for the status line. */
@@ -66,7 +64,7 @@ function Seats(props: {
     ...multiplayerSides(props.game).filter((side) => side !== props.near),
   ];
   return (
-    <GamePlayerRail aria-label={t`Players`}>
+    <Players scope="match">
       <For each={sides()}>
         {(side) => (
           <MultiplayerSeat
@@ -80,28 +78,26 @@ function Seats(props: {
           />
         )}
       </For>
-    </GamePlayerRail>
+    </Players>
   );
 }
 
 function gameMark(
   props: BoardProps & { readonly canMove: boolean },
   shown: string
-): Record<string, string> {
+) {
   return {
-    testid: 'multiplayer-game',
-    'game-id': props.game.id,
-    'can-move': String(props.canMove),
-    'board-takes-moves': String(props.canMove && props.view.earlier() === null),
-    daily: String(isDailyTimeControl(props.game.time_control)),
-    revision: String(props.game.revision),
-    fen: props.game.fen,
-    'shown-position': shown,
+    id: props.game.id,
+    canMove: props.canMove,
+    current: props.view.earlier() === null,
+    daily: isDailyTimeControl(props.game.time_control),
+    revision: props.game.revision,
+    position: props.game.fen,
+    shown,
     outcome: props.game.outcome,
     reason: props.game.reason ?? '',
   };
 }
-
 type StageProps = BoardProps & {
   readonly viewer: MultiplayerViewer;
   readonly ownSide: MultiplayerSide;
@@ -125,22 +121,10 @@ const drawToAnswer = (props: StageProps): boolean =>
   Boolean(props.game.draw_offer_by) &&
   props.game.draw_offer_by !== props.myId;
 
-function stageSeats(
-  props: StageProps,
-  presentation: ReturnType<typeof useGamePresentation>
-) {
-  const frame = presentation(props.game.fen).frame;
-  return multiplayerSides(props.game).map((side) => ({
-    side,
-    look: frame.seats.look(side),
-  }));
-}
-
 function useStageBoardProps(
   props: StageProps,
   nearSide: () => MultiplayerSide
 ): GameFrameBoardProps {
-  const presentation = useGamePresentation();
   return {
     get position() {
       return boardPosition(props);
@@ -179,7 +163,7 @@ function useStageBoardProps(
       return multiplayerSideOf(props.game, props.myId);
     },
     get seats() {
-      return stageSeats(props, presentation);
+      return multiplayerSides(props.game).map((side) => ({ side }));
     },
     onAction: (action) => {
       void props.onMove(action);
@@ -196,14 +180,13 @@ function BoardStage(props: StageProps): JSX.Element {
   const lookup = useGamePresentation();
   const presentation = () => lookup(props.game.fen);
   return (
-    <GameBoardStage
-      seatCount={multiplayerSides(props.game).length}
-      workspace={presentation().frame.boardWorkspace}
-      viewportFit={presentation().frame.boardFit}
-      align={presentation().frame.boardAlign}
-      information={props.information}
+    <Playfield
+      source="match"
+      preparation={props.preparation}
+      participants={multiplayerSides(props.game).length}
       feedback={props.feedback}
-      dataSet={gameMark(props, shown())}
+      field={presentation().frame.playfield}
+      state={gameMark(props, shown())}
       players={
         <Seats
           game={props.game}
@@ -215,13 +198,12 @@ function BoardStage(props: StageProps): JSX.Element {
         />
       }
     >
-      {props.preparation}
       <MultiplayerFrameBoard
-        presentation={presentation()}
+        game={presentation()}
         board={board}
         onLine={props.onBoardLine}
       />
-    </GameBoardStage>
+    </Playfield>
   );
 }
 
@@ -259,7 +241,21 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
       : props.game.turn === props.myId);
   return (
     <BoardStage
-      {...props}
+      game={props.game}
+      room={props.room}
+      myId={props.myId}
+      connected={props.connected}
+      moving={props.moving}
+      syncKey={props.syncKey}
+      arrival={props.arrival}
+      view={props.view}
+      onMove={props.onMove}
+      ownSetup={props.ownSetup}
+      ownHand={props.ownHand}
+      preparation={props.preparation}
+      feedback={props.feedback}
+      onBoardLine={props.onBoardLine}
+      onSimulation={props.onSimulation}
       viewer={viewer()}
       ownSide={ownSide()}
       canMove={canMove()}

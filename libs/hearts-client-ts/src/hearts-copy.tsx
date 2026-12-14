@@ -2,7 +2,7 @@ import type { Card, Suit } from '@libs/hearts-shared-ts/hearts-cards';
 import { suitOf } from '@libs/hearts-shared-ts/hearts-cards';
 import type { PassDirection } from '@libs/hearts-shared-ts/hearts-position';
 import { t } from '@lingui/core/macro';
-import type { CardSuit } from '@pkgs/game-board-ui-client-ts/card-table';
+import type { CardSuit } from '@pkgs/hearts-board-client-ts/deal';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 export function heartsSeatName(side: GameSide): string {

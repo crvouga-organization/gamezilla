@@ -1,5 +1,5 @@
 import type { BugReportSubject } from '@pkgs/feedback-shared-ts/types';
-import type { Command } from '@pkgs/ui-root-client-ts/types';
+import type { SearchableTask } from '@pkgs/ui-shell-client-ts/tasks';
 import type { BugReportController } from './controller';
 import { isBugReportSubject } from './stored-guards';
 
@@ -25,7 +25,7 @@ export function requestedSubject(event: Event): BugReportSubject | undefined {
 export function bugReportCommand(labels: {
   title: string;
   category: string;
-}): Command {
+}): SearchableTask {
   return {
     id: 'bug-report-open',
     title: labels.title,

@@ -65,7 +65,9 @@ export function PuzzleBuilder(props: BuilderInput) {
   );
   return (
     <BuilderWorkspace
-      {...props}
+      document={props.document}
+      initial={props.initial}
+      onReturnToLibrary={props.onReturnToLibrary}
       workspace={workspace}
       publication={publication}
       stage={

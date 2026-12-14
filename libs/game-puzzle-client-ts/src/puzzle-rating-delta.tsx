@@ -1,8 +1,10 @@
 import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Heading, Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 
@@ -26,21 +28,21 @@ export type PuzzleRatingDeltaProps = {
 
 export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
   return (
-    <StackHorizontal align="baseline" gap="sm" shrink>
-      <StackHorizontal>
+    <Section purpose="rating">
+      <Section purpose="stat">
         <Narrative purpose="metadata">
           <Trans>Your rating</Trans>
         </Narrative>
-      </StackHorizontal>
-      <StackHorizontal>
+      </Section>
+      <Section purpose="stat">
         <Heading purpose="standing" testId="chess-puzzle-summary-rating">
           {formatPuzzleRating({
             rating: props.displayRating,
             provisional: props.provisional,
           })}
         </Heading>
-      </StackHorizontal>
-      <StackHorizontal shrink={!props.rated}>
+      </Section>
+      <Section purpose="delta" rated={props.rated}>
         <Narrative
           purpose="result"
           movement={{
@@ -56,7 +58,7 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
             <Trans>Unrated · already played</Trans>
           )}
         </Narrative>
-      </StackHorizontal>
-    </StackHorizontal>
+      </Section>
+    </Section>
   );
 }

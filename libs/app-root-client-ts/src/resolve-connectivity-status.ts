@@ -1,5 +1,5 @@
 import type { SyncConnectionState } from '@pkgs/sync-engine-client-ts/sync-status';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 export function resolveConnectivityStatus(args: {
   readonly browserOnline: boolean;
@@ -8,7 +8,7 @@ export function resolveConnectivityStatus(args: {
   readonly syncError: boolean;
   readonly connection: SyncConnectionState;
   readonly hasSynced: boolean;
-}): StatusDotStatus {
+}): Availability {
   if (args.workingOffline) return 'offline';
   const live =
     args.connection === 'connected' &&

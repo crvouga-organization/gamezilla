@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -115,5 +116,75 @@ export function MoveStripSlot(props: {
     >
       {props.label}
     </span>
+  );
+}
+
+const GLYPHS = {
+  brilliant: { letter: '!!' },
+  great: { letter: '!' },
+  inaccuracy: { letter: '?!' },
+  mistake: { letter: '?' },
+  blunder: { letter: '??' },
+  best: {
+    path: 'M12 4.6l2.2 4.8 5.2.6-3.9 3.5 1.1 5.1L12 16l-4.6 2.6 1.1-5.1L4.6 10l5.2-.6z',
+  },
+  excellent: { path: 'M5.8 12.6l4.1 4.1 8.3-9' },
+  good: { path: 'M5.8 12.6l4.1 4.1 8.3-9' },
+  book: {
+    path: 'M12 8.2c-1.8-1.5-4-1.9-6.4-1.8v9.8c2.4-.1 4.6.3 6.4 1.8 1.8-1.5 4-1.9 6.4-1.8V6.4c-2.4-.1-4.6.3-6.4 1.8zm0 0V18',
+  },
+  forced: { path: 'M6 12h11.4M12.8 7.2l4.8 4.8-4.8 4.8' },
+  miss: { path: 'M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6' },
+};
+export type MoveGrade = keyof typeof GLYPHS;
+
+function gradeSymbol(grade: MoveGrade) {
+  const glyph = GLYPHS[grade];
+  return 'letter' in glyph ? (
+    <text x="12" y="17" text-anchor="middle">
+      {glyph.letter}
+    </text>
+  ) : (
+    <path d={glyph.path} data-filled={String(grade === 'best')} />
+  );
+}
+
+export function useMoveGradeLabel(): (grade: MoveGrade) => string {
+  const { t } = useLingui();
+  return (grade) => {
+    const labels: Readonly<Record<MoveGrade, string>> = {
+      brilliant: t`Brilliant`,
+      great: t`Great`,
+      best: t`Best`,
+      excellent: t`Excellent`,
+      good: t`Good`,
+      book: t`Book`,
+      forced: t`Forced`,
+      inaccuracy: t`Inaccuracy`,
+      mistake: t`Mistake`,
+      miss: t`Miss`,
+      blunder: t`Blunder`,
+    };
+    return labels[grade];
+  };
+}
+
+/** The round mark a reviewed move wears; its word always stands beside it. */
+export function MoveGradeMark(props: {
+  readonly grade: MoveGrade;
+  /** `sm` sits inside a move in a list. Defaults to `md`. */
+  readonly size?: 'sm' | 'md' | undefined;
+}): JSX.Element {
+  return (
+    <svg
+      class={styles['mark']}
+      data-grade={props.grade}
+      data-size={props.size ?? 'md'}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="12" />
+      {gradeSymbol(props.grade)}
+    </svg>
   );
 }

@@ -1,11 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
-import { AppThemeProvider } from '@libs/app-root-client-ts/app-theme-provider';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
@@ -23,11 +25,11 @@ test('a saved light preference applies through ThemeProvider while reduced motio
   const motion = createMotionPreference(true);
   const view = render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TestViewportProvider value={{ width: 320, height: 480 }}>
-        <AppThemeProvider kv={kv} motion={motion}>
-          <p>Shell</p>
-        </AppThemeProvider>
-      </TestViewportProvider>
+      <TaskSession scope="content" collection={{ width: 320, height: 480 }}>
+        <AppPreferences kv={kv} motion={motion}>
+          <Observation>Shell</Observation>
+        </AppPreferences>
+      </TaskSession>
     </ClockProvider>
   ));
   const host = view

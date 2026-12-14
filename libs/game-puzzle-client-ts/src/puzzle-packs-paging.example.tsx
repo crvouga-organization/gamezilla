@@ -64,7 +64,24 @@ export function PagedPacksExample(): JSX.Element {
   );
   return (
     <PuzzlePacksHomeScreenView
-      {...LIBRARY_STORY_ARGS}
+      status={LIBRARY_STORY_ARGS.status}
+      place={LIBRARY_STORY_ARGS.place}
+      onOpen={LIBRARY_STORY_ARGS.onOpen}
+      title={LIBRARY_STORY_ARGS.title}
+      create={LIBRARY_STORY_ARGS.create}
+      canCreatePuzzle={LIBRARY_STORY_ARGS.canCreatePuzzle}
+      onCreate={LIBRARY_STORY_ARGS.onCreate}
+      drafts={LIBRARY_STORY_ARGS.drafts}
+      attempts={LIBRARY_STORY_ARGS.attempts}
+      playtests={LIBRARY_STORY_ARGS.playtests}
+      renderPreview={LIBRARY_STORY_ARGS.renderPreview}
+      syncing={LIBRARY_STORY_ARGS.syncing}
+      onOpenEdition={LIBRARY_STORY_ARGS.onOpenEdition}
+      onPlay={LIBRARY_STORY_ARGS.onPlay}
+      onOpenDraft={LIBRARY_STORY_ARGS.onOpenDraft}
+      onOpenAttempt={LIBRARY_STORY_ARGS.onOpenAttempt}
+      onMoreOwned={LIBRARY_STORY_ARGS.onMoreOwned}
+      onMoreAttempts={LIBRARY_STORY_ARGS.onMoreAttempts}
       bundledPacks={MANY_STARTER_PACKS}
       published={published()}
       more={{

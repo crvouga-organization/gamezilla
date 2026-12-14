@@ -16,7 +16,7 @@ import type {
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-coach';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCoachCue } from '@pkgs/ui-root-client-ts/coach-voice';
+import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import {
   type Accessor,
   createEffect,

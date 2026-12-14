@@ -4,7 +4,7 @@ import { HarnessConsoleApp } from '@pkgs/harness-console-client-ts/app';
 import type { HarnessConsolePorts } from '@pkgs/harness-console-shared-ts/ports';
 import { HttpClientProvider } from '@pkgs/http-client-client-ts/solid';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import { Application } from '@pkgs/ui-root-client-ts/semantic-application';
+import { Application } from '@pkgs/ui-shell-client-ts/workspace-entry';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { JSX } from '@solidjs/web';

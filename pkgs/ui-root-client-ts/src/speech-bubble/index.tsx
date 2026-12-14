@@ -52,7 +52,7 @@ function createWordsCut(args: {
       const read = (): void => {
         setCut(words.scrollHeight > room + 1);
       };
-      read();
+      if (typeof ResizeObserver === 'undefined') read();
       words.addEventListener(ELEMENT_LAYOUT_EVENT, read);
       const stop = observeElementResize(words, read);
       return () => {

@@ -1,4 +1,4 @@
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   EXPORT_DOWNLOADABLE_MS,
   exportReadyByMs,

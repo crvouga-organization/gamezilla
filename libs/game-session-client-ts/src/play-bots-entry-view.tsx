@@ -1,52 +1,53 @@
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
-import { t } from '@lingui/core/macro';
-import { GameActionButton } from '@pkgs/game-ui-client-ts/game-action-button';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
-  GameLobbyDock,
-  GameModeCard,
-  GameOpponentCard,
-} from '@pkgs/game-ui-client-ts/game-lobby';
+  PlayConditions,
+  PracticeOpponent,
+  PreparationStep,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FramePlaceProps } from './game-session-screen-view';
 
-function EntryDock(props: FramePlaceProps): JSX.Element {
-  const setUp = () => props.onChoose({ operation: 'create', mode: 'vs-bot' });
+function EntryDock(props: {
+  readonly session: Pick<
+    FramePlaceProps,
+    'onChoose' | 'quickStart' | 'onStartBots'
+  >;
+}): JSX.Element {
+  const setUp = () =>
+    props.session.onChoose({ operation: 'create', mode: 'vs-bot' });
   return (
-    <GameLobbyDock>
+    <PreparationStep task="practice">
       <Show
-        when={props.quickStart}
+        when={props.session.quickStart}
         fallback={
-          <GameActionButton
-            title={<Trans>Set up bot game</Trans>}
-            variant="solid"
-            size="lg"
-            operation={setUp}
+          <GameCommand
+            intent="setup-bots"
+            label={<Trans>Set up bot game</Trans>}
+            run={setUp}
             dataSet={{ testid: 'game-session-create' }}
           />
         }
       >
-        <GameActionButton
-          title={<Trans>Start game</Trans>}
-          variant="solid"
-          size="lg"
-          operation={() => props.onStartBots()}
+        <GameCommand
+          intent="start"
+          label={<Trans>Start game</Trans>}
+          run={() => props.session.onStartBots()}
           dataSet={{ testid: 'game-session-start' }}
         />
-        <GameActionButton
-          title={<Trans>Change options</Trans>}
-          size="lg"
-          operation={setUp}
+        <GameCommand
+          intent="change-options"
+          label={<Trans>Change options</Trans>}
+          run={setUp}
           dataSet={{ testid: 'game-session-create' }}
         />
       </Show>
-    </GameLobbyDock>
+    </PreparationStep>
   );
 }
 
@@ -57,51 +58,41 @@ function EntryDock(props: FramePlaceProps): JSX.Element {
  * and starts it, in one press. Someone who may not start a game is told
  * the host does.
  */
-export function PlayBotsEntryPlace(props: FramePlaceProps): JSX.Element {
+export function PlayBotsEntryPlace(props: {
+  readonly session: FramePlaceProps;
+}): JSX.Element {
   return (
     <FrameLobbyPage
-      {...props}
+      status={props.session.status}
+      error={props.session.error}
+      phase={props.session.phase}
+      connection={props.session.connection}
       screenId="vs-bot"
       dock={
-        <Show when={props.canCreate}>
-          <EntryDock {...props} />
+        <Show when={props.session.canCreate}>
+          <EntryDock session={props.session} />
         </Show>
       }
     >
       <GameSetupMode />
-      <GameModeCard
-        eyebrow={
-          <>
-            <Trans>Play against bots</Trans>
-            {'\u00a0· '}
-            <Phrase purpose="citation" testId="play-bots-unrated">
-              <Trans>Unrated</Trans>
-            </Phrase>
-          </>
-        }
-        title={props.title}
-        summary={props.goal}
-        dataSet={{ testid: 'play-bots-mode' }}
+      <PlayConditions
+        play="bots"
+        phase="entry"
+        name={props.session.title}
+        goal={props.session.goal}
       />
-      <Show when={props.canCreate}>
-        <GameOpponentCard
-          avatar={<Avatar kind="bot" size="lg" />}
-          name={<Trans>Bots</Trans>}
-          caption={<Trans>They take every other seat.</Trans>}
-          line={
-            props.quickStart
-              ? t`Ready when you are. Start the game and we play.`
-              : t`Set up your side first, then we play.`
-          }
-          dataSet={{ testid: 'play-bots-opponent' }}
+      <Show when={props.session.canCreate}>
+        <PracticeOpponent
+          opponent="team"
+          quickStart={props.session.quickStart}
         />
       </Show>
-      <Show when={!props.canCreate}>
+      <Show when={!props.session.canCreate}>
         <Alert severity="neutral">
           <Trans>Waiting for the host to start a game.</Trans>
         </Alert>
       </Show>
-      {props.otherGame}
+      {props.session.otherGame}
     </FrameLobbyPage>
   );
 }

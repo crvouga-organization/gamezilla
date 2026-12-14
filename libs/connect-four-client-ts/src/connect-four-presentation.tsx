@@ -6,7 +6,7 @@ import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component
 import {
   boardOnly,
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -22,7 +22,17 @@ const ConnectFourBoard = deferredComponent(
  * Connect Four as every game screen mounts it: the drop board, with a
  * column drop sent as the action naming that column.
  */
-export function ConnectFourGameBoard(props: GameBoardProps): JSX.Element {
+export function ConnectFourGameBoard(
+  props: Pick<
+    GameBoardProps,
+    | 'position'
+    | 'suggested'
+    | 'interactive'
+    | 'drawToAnswer'
+    | 'testId'
+    | 'onAction'
+  >
+): JSX.Element {
   return (
     <ConnectFourBoard
       position={props.position}
@@ -58,19 +68,10 @@ export const connectFourPresentation: GameClientPresentation = {
   sideLabel: (side) => (side === 'white' ? t`Red circle` : t`Yellow diamond`),
   moveHeading: () => t`Column`,
   frame: {
-    compactInset: 'narrowest',
-    firstTurnSample: [
-      { label: '4', look: { color: 'disc-one', mark: '●' } },
-      { label: '4', look: { color: 'disc-two', mark: '◆' } },
-    ],
     drawOffers: true,
     players: fixedPlayers(2),
     options: [],
-    seats: lookOnlySeats((side) =>
-      side === 'white'
-        ? { color: 'disc-one', mark: '●' }
-        : { color: 'disc-two', mark: '◆' }
-    ),
+    seats: standardSeats(),
     createBoard: boardOnly(ConnectFourGameBoard),
     turnStatus: () => null,
     result: (_position, winner) => ({

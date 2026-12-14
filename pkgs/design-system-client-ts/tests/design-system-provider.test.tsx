@@ -2,12 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { DesignSystemProvider } from '@pkgs/design-system-client-ts/design-system-provider';
-import {
-  SoundPreferenceRows,
-  useSoundMenuAction,
-} from '@pkgs/design-system-client-ts/sound-controls';
-import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/ui-sound-theme';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
@@ -16,13 +10,17 @@ import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
 import { BottomTabBar } from '@pkgs/ui-root-client-ts/bottom-tab-bar';
 import { HouseIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { TextLink } from '@pkgs/ui-root-client-ts/text-link';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { Options } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
+import { usePreferenceTasks } from '../src/design-system-commands';
+import { DesignSystemProvider } from '../src/design-system-provider';
+import { SoundPreferenceRows } from '../src/sound-controls';
+import { UI_SOUND_THEME } from '../src/ui-sound-theme';
 
 function Controls(): JSX.Element {
   const cue = useUiCue();
@@ -234,19 +232,15 @@ describe('DesignSystemProvider cues', () => {
 });
 
 describe('DesignSystemProvider controls', () => {
-  test('SoundPreferenceRows and useSoundMenuAction stay synchronized', async () => {
+  test('SoundPreferenceRows and usePreferenceTasks stay synchronized', async () => {
     function PairedControls(): JSX.Element {
-      const action = useSoundMenuAction();
+      const action = usePreferenceTasks();
       return (
         <>
           <MenuSection title="Preferences" description="On this device">
             <SoundPreferenceRows />
           </MenuSection>
-          <OverflowMenuButton
-            actions={[action()]}
-            trigger={<span>Menu</span>}
-            aria-label="Sound menu"
-          />
+          <Options scope="entry" actions={action()} name="Sound menu" />
         </>
       );
     }

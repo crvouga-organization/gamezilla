@@ -9,7 +9,8 @@ import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render'
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
@@ -56,7 +57,7 @@ test('a forced Hill pass has one action and no contradictory move guidance', () 
   let session: GameFrameBoardSession<JSX.Element> | undefined;
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
+      <TaskContext scope="content">
         {(() => {
           session = createQuoridorBoard({
             position: encodeQuoridor(game),
@@ -73,7 +74,7 @@ test('a forced Hill pass has one action and no contradictory move guidance', () 
           });
           return session.Board();
         })()}
-      </ThemeProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   expect(present(session, 'session').actions()).toEqual([]);

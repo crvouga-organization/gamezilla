@@ -1,5 +1,4 @@
-import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/space-types';
-import { avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
+import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
 
 export type SpaceScreenFace = {
   readonly id: string;
@@ -19,7 +18,6 @@ export function spaceScreenPeople(
 ): readonly SpaceShellPerson[] {
   const people = input.faces.map((face): SpaceShellPerson => {
     const name = face.name ?? '';
-    const initials = avatarInitials(name);
     return {
       id: face.id,
       kind: 'person',
@@ -27,8 +25,6 @@ export function spaceScreenPeople(
       you: face.id === input.myId,
       host: face.id === input.hostId,
       status: input.idle.has(face.id) ? 'away' : undefined,
-      initials: initials.length > 0 ? initials : undefined,
-      tintKey: face.id,
       svg: face.svg,
     };
   });

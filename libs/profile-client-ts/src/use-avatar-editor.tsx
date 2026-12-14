@@ -10,7 +10,7 @@ import {
 import { patchAvatarMutation } from '@libs/profile-shared-ts/patch-avatar-mutation';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
-import { useToast } from '@pkgs/ui-root-client-ts/toaster';
+import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { createAvatarDraft } from './avatar-draft';
@@ -42,12 +42,12 @@ function usePersistedConfig() {
 
 function useSeedCopy(seed: Accessor<string>) {
   const env = useOptionalClientEnv();
-  const toast = useToast();
+  const report = useOutcome();
   const { t } = useLingui();
   return () => {
     void (env?.clipboard.writeText(seed()) ?? Promise.resolve()).then(
-      () => toast.success(t`Seed copied`),
-      () => toast.error(t`Couldn't copy the seed`)
+      () => report({ result: 'completed', message: t`Seed copied` }),
+      () => report({ result: 'failed', message: t`Couldn't copy the seed` })
     );
   };
 }

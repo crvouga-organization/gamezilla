@@ -1,6 +1,6 @@
 import { useHaptics } from '@pkgs/device-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { useCoachCue } from '@pkgs/ui-root-client-ts/coach-voice';
+import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { Accessor } from 'solid-js';
 import type { PuzzleFeedback } from './puzzle-client';
 

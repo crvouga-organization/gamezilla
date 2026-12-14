@@ -1,6 +1,5 @@
 import { StoryCountingPlayer } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ArrowRightIcon, KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -18,7 +17,32 @@ import {
 function render(args: PuzzlePackStageScreenViewProps) {
   return (
     <PuzzlePackStageScreenView
-      {...args}
+      status={args.status}
+      denial={args.denial}
+      place={args.place}
+      onOpen={args.onOpen}
+      attempt={args.attempt}
+      pack={args.pack}
+      playtest={args.playtest}
+      saving={args.saving}
+      changeError={args.changeError}
+      complete={args.complete}
+      packComplete={args.packComplete}
+      solvedBefore={args.solvedBefore}
+      rulesChanged={args.rulesChanged}
+      unopenable={args.unopenable}
+      unreadable={args.unreadable}
+      replay={args.replay}
+      next={args.next}
+      support={args.support}
+      wayOn={args.wayOn}
+      keptPositions={args.keptPositions}
+      figures={args.figures}
+      figuresPlacement={args.figuresPlacement}
+      confirms={args.confirms}
+      onRetryChange={args.onRetryChange}
+      onNextPack={args.onNextPack}
+      onReturnToLibrary={args.onReturnToLibrary}
       player={
         <StoryCountingPlayer
           state={args.complete ? '7 of 7' : '3 of 7'}
@@ -91,7 +115,7 @@ export const Gone: Story = { args: { status: 'gone' } };
 export const Denied: Story = {
   args: {
     denial: {
-      icon: KeyRoundIcon,
+      subject: 'permission',
       title: 'This attempt belongs to someone else',
       dataSet: { testid: 'permission-denial', reason: 'not_granted' },
     },
@@ -152,15 +176,11 @@ export const PackWithFigures: Story = {
 
 function StoryNextPuzzle(): JSX.Element {
   return (
-    <Button
-      title="Next puzzle"
-      icon={ArrowRightIcon}
-      aria-label="Next puzzle: Count to nine"
-      intent="primary"
-      variant="solid"
-      size="md"
-      keyHint="N"
-      onClick={fn()}
+    <Action
+      task="next-puzzle"
+      label="Next puzzle"
+      name="Next puzzle: Count to nine"
+      run={fn()}
       dataSet={{ testid: 'content-board-next-puzzle' }}
     />
   );

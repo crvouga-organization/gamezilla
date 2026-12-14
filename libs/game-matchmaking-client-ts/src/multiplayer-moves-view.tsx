@@ -1,21 +1,16 @@
 import { t } from '@lingui/core/macro';
-import { GameActionBar } from '@pkgs/game-ui-client-ts/game-action-bar';
+import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
-import { CopyToClipboardField } from '@pkgs/ui-root-client-ts/copy-to-clipboard-field';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsLeftIcon,
-  ChevronsRightIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative, Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Surface } from '@pkgs/ui-root-client-ts/semantic-surface';
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-
-import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type {
@@ -35,15 +30,9 @@ function Reviewing(props: StepsProps): JSX.Element {
   return (
     <Show when={props.moves.reviewing}>
       {(reviewing) => (
-        <StackHorizontal
-          align="center"
-          justify="between"
-          gap="sm"
-          width="full"
-          testId="multiplayer-reviewing"
-        >
+        <Section purpose="accessory" testId="multiplayer-reviewing">
           <Narrative purpose="outcome" update="event">
-            <VisuallyHidden>
+            <Supplement purpose="description">
               <Show
                 when={reviewing().after}
                 fallback={
@@ -60,7 +49,7 @@ function Reviewing(props: StepsProps): JSX.Element {
                   </Trans>
                 )}
               </Show>
-            </VisuallyHidden>
+            </Supplement>
             <Phrase purpose="reference" repeated>
               <Show
                 when={reviewing().after}
@@ -75,57 +64,61 @@ function Reviewing(props: StepsProps): JSX.Element {
             purpose="alternative"
             label={
               <Trans>
-                Return<VisuallyHidden> to current position</VisuallyHidden>
+                Return
+                <Supplement purpose="description">
+                  {' '}
+                  to current position
+                </Supplement>
               </Trans>
             }
-            icon={ChevronsRightIcon}
+            task="jump"
             run={props.commands.returnToCurrent}
             dataSet={{ testid: 'multiplayer-return-to-current' }}
           />
-        </StackHorizontal>
+        </Section>
       )}
     </Show>
   );
 }
 
-function ReviewStart(props: StepsProps): JSX.Element {
+function ReviewStart(props: { readonly match: StepsProps }): JSX.Element {
   return (
     <Action
       scope="item"
       purpose="alternative"
       label={
         <Trans>
-          <VisuallyHidden>Go to the </VisuallyHidden>Start
+          <Supplement purpose="description">Go to the </Supplement>Start
         </Trans>
       }
-      icon={ChevronsLeftIcon}
-      disabled={props.moves.shownPly === 0}
-      run={props.commands.goToStart}
+      task="first"
+      disabled={props.match.moves.shownPly === 0}
+      run={props.match.commands.goToStart}
       dataSet={{ testid: 'multiplayer-review-start' }}
     />
   );
 }
 
-function ReviewCurrent(props: StepsProps): JSX.Element {
+function ReviewCurrent(props: { readonly match: StepsProps }): JSX.Element {
   return (
     <Action
       scope="item"
       purpose="alternative"
       label={
         <Trans>
-          <VisuallyHidden>Return to the </VisuallyHidden>Current
-          <VisuallyHidden> position</VisuallyHidden>
+          <Supplement purpose="description">Return to the </Supplement>Current
+          <Supplement purpose="description"> position</Supplement>
         </Trans>
       }
-      icon={ChevronsRightIcon}
-      disabled={props.moves.reviewing === null}
-      run={props.commands.returnToCurrent}
+      task="jump"
+      disabled={props.match.moves.reviewing === null}
+      run={props.match.commands.returnToCurrent}
       dataSet={{ testid: 'multiplayer-review-current' }}
     />
   );
 }
 
-function ReviewSteps(props: StepsProps): JSX.Element {
+function ReviewSteps(props: { readonly match: StepsProps }): JSX.Element {
   return (
     <>
       <Action
@@ -133,12 +126,12 @@ function ReviewSteps(props: StepsProps): JSX.Element {
         purpose="alternative"
         label={
           <Trans>
-            Back<VisuallyHidden> one move</VisuallyHidden>
+            Back<Supplement purpose="description"> one move</Supplement>
           </Trans>
         }
-        icon={ChevronLeftIcon}
-        disabled={props.moves.shownPly === 0}
-        run={props.commands.stepBack}
+        task="previous"
+        disabled={props.match.moves.shownPly === 0}
+        run={props.match.commands.stepBack}
         dataSet={{ testid: 'multiplayer-review-back' }}
       />
       <Action
@@ -146,12 +139,12 @@ function ReviewSteps(props: StepsProps): JSX.Element {
         purpose="alternative"
         label={
           <Trans>
-            Forward<VisuallyHidden> one move</VisuallyHidden>
+            Forward<Supplement purpose="description"> one move</Supplement>
           </Trans>
         }
-        icon={ChevronRightIcon}
-        disabled={props.moves.reviewing === null}
-        run={props.commands.stepForward}
+        task="next"
+        disabled={props.match.moves.reviewing === null}
+        run={props.match.commands.stepForward}
         dataSet={{ testid: 'multiplayer-review-forward' }}
       />
     </>
@@ -163,42 +156,42 @@ function GameRecord(props: {
   readonly copy: (text: string) => Promise<void>;
 }): JSX.Element {
   return (
-    <StackVertical gap="md">
-      <CopyToClipboardField
+    <Section purpose="form">
+      <Transfer
+        purpose="record"
         label={<Trans>Game record</Trans>}
-        helperText={t`Copy the complete game record.`}
-        copiedLabel={t`Game record copied`}
         value={props.record.record}
         copy={props.copy}
+        explanation={t`Copy the complete game record.`}
+        acknowledgement={t`Game record copied`}
         dataSet={{ testid: 'multiplayer-game-record' }}
-        triggerDataSet={{ testid: 'multiplayer-copy-game-record' }}
+        copyDataSet={{ testid: 'multiplayer-copy-game-record' }}
       />
-      <CopyToClipboardField
+      <Transfer
+        purpose="position"
         label={<Trans>Final position</Trans>}
-        copiedLabel={t`Final position copied`}
         value={props.record.finalPosition}
         copy={props.copy}
+        acknowledgement={t`Final position copied`}
         dataSet={{ testid: 'multiplayer-final-position' }}
-        triggerDataSet={{ testid: 'multiplayer-copy-final-position' }}
+        copyDataSet={{ testid: 'multiplayer-copy-final-position' }}
       />
-    </StackVertical>
+    </Section>
   );
 }
 
 function MoveSteps(props: StepsProps): JSX.Element {
   return (
-    <ArrowKeyGroup
-      aria-label={t`Moves. The left and right arrow keys step through them.`}
-      onPrevious={props.commands.stepBack}
-      onNext={props.commands.stepForward}
-      testId="multiplayer-moves"
+    <TurnActions
+      scope="review"
+      name={t`Moves`}
+      previous={props.commands.stepBack}
+      next={props.commands.stepForward}
     >
-      <GameActionBar aria-label={t`Moves`} items={[]}>
-        <ReviewStart {...props} />
-        <ReviewSteps {...props} />
-        <ReviewCurrent {...props} />
-      </GameActionBar>
-    </ArrowKeyGroup>
+      <ReviewStart match={props} />
+      <ReviewSteps match={props} />
+      <ReviewCurrent match={props} />
+    </TurnActions>
   );
 }
 
@@ -227,7 +220,7 @@ export function MultiplayerMovesView(props: {
       closeDataSet={{ testid: 'multiplayer-moves-close' }}
       dataSet={{ screen: 'matchmaking-moves' }}
     >
-      <StackVertical gap="md">
+      <Section purpose="workflow">
         <Show when={props.game.moves}>
           {(moves) => (
             <>
@@ -246,7 +239,7 @@ export function MultiplayerMovesView(props: {
             <GameRecord record={record()} copy={props.commands.copy} />
           )}
         </Show>
-      </StackVertical>
+      </Section>
     </Surface>
   );
 }

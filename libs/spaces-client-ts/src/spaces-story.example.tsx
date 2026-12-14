@@ -1,8 +1,7 @@
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
-import { resolveParticipantColor } from '@pkgs/collab-root-shared-ts/participant-color';
-import type { SpaceCardData } from './space-card-view';
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import type { SpaceHomeGame } from './space-home-screen-view';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import type { SpacePerson } from './space-person-view';
@@ -173,7 +172,6 @@ export function faces(people: readonly SpacePerson[]): SpacePresenceFace[] {
   return people.map((p, index) => ({
     actor: { id: p.id, clientId: `client-${String(index + 1)}` },
     person: p,
-    color: resolveParticipantColor(p.id),
   }));
 }
 
@@ -200,7 +198,6 @@ export const GAMES: readonly SpaceHomeGame[] = [
     title: 'Chess',
     players: 2,
     bots: true,
-    motif: 'checkered',
     actions: [
       { kind: 'puzzles', screen: 'puzzle', featured: true },
       { kind: 'matchmaking', screen: 'matchmaking', featured: true },
@@ -212,7 +209,6 @@ export const GAMES: readonly SpaceHomeGame[] = [
     title: 'Hearts',
     players: 4,
     bots: true,
-    motif: 'cards',
     actions: [
       { kind: 'vs-human', screen: 'vs-human' },
       { kind: 'vs-bot', screen: 'vs-bot' },
@@ -223,7 +219,6 @@ export const GAMES: readonly SpaceHomeGame[] = [
     title: 'Light Cycles',
     players: 4,
     bots: true,
-    motif: 'trails',
     actions: [{ kind: 'matchmaking', screen: 'matchmaking', featured: true }],
   },
   {
@@ -231,7 +226,6 @@ export const GAMES: readonly SpaceHomeGame[] = [
     title: 'Numberlink',
     players: 1,
     bots: false,
-    motif: 'paths',
     actions: [
       { kind: 'puzzle-packs', screen: 'puzzle-library', featured: true },
     ],

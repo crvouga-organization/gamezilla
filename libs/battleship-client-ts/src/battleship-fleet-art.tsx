@@ -8,19 +8,17 @@ import type {
 } from '@libs/battleship-shared-ts/battleship-fleet';
 import { sunkShipCells } from '@libs/battleship-shared-ts/battleship-intel';
 import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
-import { t } from '@lingui/core/macro';
-import type { FleetRosterShip } from '@pkgs/game-board-ui-client-ts/battleship-fleet-roster';
-import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
-import type { CellGridEdge } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import type { FleetRosterShip } from '@pkgs/battleship-board-client-ts/encounter';
+import type { Boundary, Vessel } from '@pkgs/battleship-board-client-ts/waters';
 import { shipName } from './battleship-copy';
 import type { Draft, PlacementPreview } from './battleship-draft';
 
 export function hullEdges(
   cells: readonly string[],
   cell: string
-): readonly CellGridEdge[] {
+): readonly Boundary[] {
   const across = cells[0]?.slice(1) === cells.at(-1)?.slice(1);
-  const edges: CellGridEdge[] = across ? ['top', 'bottom'] : ['left', 'right'];
+  const edges: Boundary[] = across ? ['top', 'bottom'] : ['left', 'right'];
   if (cell === cells[0]) edges.push(across ? 'left' : 'top');
   if (cell === cells.at(-1)) edges.push(across ? 'right' : 'bottom');
   return edges;
@@ -38,9 +36,9 @@ function parseCellCoords(cell: string): {
 
 function shipOverlayFromPlaced(
   ship: PlacedShip,
-  state: BattleshipShipOverlayItem['state'],
+  state: Vessel['state'],
   selected = false
-): BattleshipShipOverlayItem {
+): Vessel {
   const bow = parseCellCoords(ship.bow);
   return {
     ship: ship.ship,
@@ -56,7 +54,7 @@ function shipOverlayFromPlaced(
 export function ownShipOverlays(
   fleet: Fleet | null,
   shots: readonly Shot[]
-): readonly BattleshipShipOverlayItem[] {
+): readonly Vessel[] {
   if (fleet === null) return [];
   const hits = new Set(
     shots.filter((shot) => shot.outcome !== 'miss').map((shot) => shot.cell)
@@ -69,9 +67,9 @@ export function ownShipOverlays(
 
 export function sunkTargetShipOverlays(
   shots: readonly Shot[]
-): readonly BattleshipShipOverlayItem[] {
+): readonly Vessel[] {
   const sunk = sunkShipCells(shots);
-  const overlays: BattleshipShipOverlayItem[] = [];
+  const overlays: Vessel[] = [];
   for (const [ship, cells] of sunk) {
     const sorted = [...cells]
       .map((cell) => parseCellCoords(cell))
@@ -96,8 +94,8 @@ export function draftShipOverlays(
   draft: Draft,
   selected: ShipId | null,
   testId?: string
-): readonly BattleshipShipOverlayItem[] {
-  const placed: BattleshipShipOverlayItem[] = [];
+): readonly Vessel[] {
+  const placed: Vessel[] = [];
   for (const ship of draft.values()) {
     placed.push({
       ...shipOverlayFromPlaced(ship, 'afloat', ship.ship === selected),
@@ -109,9 +107,9 @@ export function draftShipOverlays(
 }
 
 export function withPlacementPreview(
-  placed: readonly BattleshipShipOverlayItem[],
+  placed: readonly Vessel[],
   preview: PlacementPreview | null
-): readonly BattleshipShipOverlayItem[] {
+): readonly Vessel[] {
   const first = preview?.cells[0];
   if (!first || !preview.ship || !preview.orientation) return placed;
   const origin = parseCellCoords(first);
@@ -164,10 +162,4 @@ export function enemyFleetRoster(
       sunk: isSunk,
     };
   });
-}
-
-export function fleetSummaryLabel(ships: readonly FleetRosterShip[]): string {
-  const afloat = ships.filter((ship) => !ship.sunk).length;
-  const total = ships.length;
-  return t`${afloat}/${total} afloat`;
 }

@@ -10,8 +10,9 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { renderSquare } from '@pkgs/quoridor-board-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
@@ -21,29 +22,27 @@ function mountBoard() {
   const actions: string[] = [];
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <ThemeProvider>
-        <SurfaceStackProvider>
-          {createQuoridorBoard({
-            get position() {
-              return encodeQuoridor(game());
-            },
-            orientation: 'white',
-            interactive: true,
-            sound: false,
-            syncKey: 0,
-            setup: null,
-            hand: null,
-            committed: [],
-            commitment: null,
-            testId: 'precision',
-            onAction: (action) => {
-              actions.push(action);
-              const next = playQuoridor(game(), action);
-              if (next) setGame(next);
-            },
-          }).Board()}
-        </SurfaceStackProvider>
-      </ThemeProvider>
+      <TaskContext>
+        {createQuoridorBoard({
+          get position() {
+            return encodeQuoridor(game());
+          },
+          orientation: 'white',
+          interactive: true,
+          sound: false,
+          syncKey: 0,
+          setup: null,
+          hand: null,
+          committed: [],
+          commitment: null,
+          testId: 'precision',
+          onAction: (action) => {
+            actions.push(action);
+            const next = playQuoridor(game(), action);
+            if (next) setGame(next);
+          },
+        }).Board()}
+      </TaskContext>
     </ClockProvider>
   ));
   fireEvent.click(view.getByTestId('precision-coordinates'));
@@ -107,7 +106,7 @@ test('Classic goal row and Hill center do not use the heavy physical outline', (
       playQuoridor(newQuoridor(mode), 'd4h'),
       "playQuoridor(newQuoridor(mode), 'd4h')"
     );
-    const cells = quoridorBoardCells(game, 'move', true);
+    const cells = quoridorBoardCells(game, 'move', true).map(renderSquare);
     const goals = cells.filter((cell) => cell.goal);
     expect(goals).toHaveLength(mode === 'classic' ? 9 : 1);
     expect(goals.every((cell) => cell.outlined === false)).toBe(true);

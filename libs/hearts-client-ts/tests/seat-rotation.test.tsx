@@ -2,9 +2,9 @@ import { afterEach, expect, test } from 'bun:test';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
-  GameTableSeat,
-  GameTableSeats,
-} from '@pkgs/game-ui-client-ts/game-table-seat';
+  TableParticipant,
+  TableParticipants,
+} from '@pkgs/game-ui-client-ts/participants';
 import {
   GAME_SIDES,
   type GameSide,
@@ -25,10 +25,16 @@ test('every rotation keeps each literal player and score in its own seat', () =>
   };
   const [orientation, setOrientation] = createSignal<GameSide>('white');
   renderBoard(() => (
-    <GameTableSeats
+    <TableParticipants
       seat={(side) => ({
         name: names[gameSideOf(side)],
-        content: <GameTableSeat name={names[gameSideOf(side)]} />,
+        content: (
+          <TableParticipant
+            side={side}
+            nearest={false}
+            identification={names[gameSideOf(side)]}
+          />
+        ),
       })}
     >
       <HeartsBoard
@@ -44,7 +50,7 @@ test('every rotation keeps each literal player and score in its own seat', () =>
         testId="rotation"
         onAction={() => undefined}
       />
-    </GameTableSeats>
+    </TableParticipants>
   ));
   for (const side of [...GAME_SIDES, ...GAME_SIDES].reverse()) {
     setOrientation(side);

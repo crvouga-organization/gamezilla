@@ -12,9 +12,7 @@ import {
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
 import {
-  type FrameBoardPaint,
   type GameFrame,
   type GameFrameAction,
   type GameFrameBoardProps,
@@ -23,6 +21,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';
@@ -34,13 +33,6 @@ const LightCyclesBoardView = deferredComponent(
 );
 
 type PositionReader = (position: string) => LightCyclesState | null;
-
-const RIDER_COLORS: Readonly<Record<GameSide, FrameBoardPaint>> = {
-  white: 'trail-one',
-  black: 'trail-two',
-  red: 'trail-three',
-  blue: 'trail-four',
-};
 
 function roundWins(state: LightCyclesState | null, side: GameSide): number {
   if (state === null) return 0;
@@ -61,9 +53,8 @@ function rideHere(
   return [
     {
       id: 'ride-here',
-      placement: 'session',
+      intent: 'take-control',
       label: t`Ride from this device`,
-      icon: 'play',
       enabled: true,
       run: () => claim(),
     },
@@ -193,10 +184,6 @@ function lightCyclesSeats(
   readPosition: PositionReader
 ): GameFrame<JSX.Element>['seats'] {
   return {
-    look: (side) => ({
-      color: RIDER_COLORS[side],
-      mark: LIGHT_CYCLES_RIDERS[side].mark,
-    }),
     stat: (position, side) => ({
       label: t`Wins`,
       value: String(roundWins(readPosition(position), side)),
@@ -219,7 +206,6 @@ export function lightCyclesFrame(
   const sides = LIGHT_CYCLES_SEATS[count];
   const readPosition = positionReader();
   return {
-    compactInset: 'narrowest',
     drawOffers: false,
     players: lightCyclesPlayers(count),
     options: lightCyclesOptions(readPosition),

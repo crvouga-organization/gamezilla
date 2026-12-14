@@ -1,10 +1,14 @@
 import { behaviorStatechart } from '@libs/synthetic-population-shared-ts/behavior-statechart';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Divider } from '@pkgs/ui-root-client-ts/divider';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import {
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -132,10 +136,9 @@ function Indented(props: {
 }): JSX.Element {
   return Array.from({ length: props.depth }).reduce<JSX.Element>(
     (content) => (
-      <StackHorizontal gap="md">
-        <Divider orientation="vertical" />
-        <StackVertical grow>{content}</StackVertical>
-      </StackHorizontal>
+      <Supplementary subject="statechart">
+        <Section purpose="workspace">{content}</Section>
+      </Supplementary>
     ),
     props.children
   );
@@ -150,7 +153,8 @@ function BehaviorStateRow(props: {
     props.active()?.has(props.row.node.path.join('.')) ?? false;
   return (
     <Indented depth={props.row.depth}>
-      <MenuRow
+      <Entry
+        behavior="read"
         title={props.row.node.key}
         value={selected() ? t`Current` : ''}
         selected={selected()}
@@ -170,24 +174,26 @@ export function SyntheticUserStatechart(props: {
     activeBehaviorPaths(props.snapshot, props.activity)
   );
   return (
-    <MenuSection title={<Trans>Behavior Statechart</Trans>}>
+    <Collection scope="topic" title={<Trans>Behavior Statechart</Trans>}>
       <For each={BEHAVIOR_ROWS}>
         {(row) => <BehaviorStateRow row={row} active={active} />}
       </For>
       <Show when={props.snapshot}>
         {(snapshot) => (
           <>
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Active state</Trans>}
               value={snapshot().state}
             />
-            <MenuRow
+            <Entry
+              behavior="read"
               title={<Trans>Available transitions</Trans>}
               value={snapshot().transitions.join(', ')}
             />
           </>
         )}
       </Show>
-    </MenuSection>
+    </Collection>
   );
 }

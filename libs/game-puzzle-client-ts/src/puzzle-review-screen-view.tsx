@@ -1,11 +1,10 @@
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
+import { AttemptHistory } from '@pkgs/game-coach-client-ts/review';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { PuzzleArt } from '@pkgs/ui-root-client-ts/illustration';
-import { Empty, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { Show } from 'solid-js';
 
 export type PuzzleReviewStatus =
   | 'unselected'
@@ -27,34 +26,6 @@ export type PuzzleReviewScreenViewProps = {
   readonly onBackToLog: () => void;
 };
 
-function ReviewTitle(props: {
-  outcome: PuzzleOutcomeKind | null | undefined;
-}): JSX.Element {
-  return (
-    <Switch fallback={<Trans>Puzzle review</Trans>}>
-      <Match when={props.outcome === 'solved'}>
-        <Trans>Solved</Trans>
-      </Match>
-      <Match when={props.outcome === 'failed'}>
-        <Trans>Failed</Trans>
-      </Match>
-      <Match when={props.outcome === 'abandoned'}>
-        <Trans>Abandoned</Trans>
-      </Match>
-    </Switch>
-  );
-}
-
-const HELD_LINE = '\u00a0';
-
-function ReviewSubtitle(props: { rating: number }): JSX.Element {
-  return (
-    <Show when={props.rating > 0} fallback={HELD_LINE}>
-      <Trans>Puzzle rated {props.rating}</Trans>
-    </Show>
-  );
-}
-
 /**
  * Puzzle review, presentational: a stage that replays one logged puzzle on
  * its board, titled by how the attempt went, with the line to step through
@@ -71,7 +42,7 @@ export function PuzzleReviewScreenView(
       fallback={
         <Empty
           scope="page"
-          icon={PuzzleArt}
+          subject="puzzle"
           title={<Trans>No puzzle selected</Trans>}
           body={<Trans>Pick one from the game log.</Trans>}
           action={{
@@ -82,11 +53,10 @@ export function PuzzleReviewScreenView(
         />
       }
     >
-      <GameReviewScreen
-        screenId="puzzle-review"
-        nested={props.nested}
-        title={<ReviewTitle outcome={props.outcome} />}
-        subtitle={<ReviewSubtitle rating={props.puzzleRating} />}
+      <AttemptHistory
+        scope={props.nested ? 'statistics' : 'review'}
+        outcome={props.outcome}
+        rating={props.puzzleRating}
       >
         <Show
           when={props.status !== 'loading'}
@@ -97,7 +67,7 @@ export function PuzzleReviewScreenView(
             fallback={
               <Empty
                 scope="page"
-                icon={PuzzleArt}
+                subject="puzzle"
                 title={<Trans>Puzzle unavailable</Trans>}
                 body={
                   <Trans>
@@ -116,7 +86,7 @@ export function PuzzleReviewScreenView(
             {props.board}
           </Show>
         </Show>
-      </GameReviewScreen>
+      </AttemptHistory>
     </Show>
   );
 }

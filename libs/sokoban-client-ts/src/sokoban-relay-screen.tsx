@@ -10,12 +10,16 @@ import {
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useSpaceSessionStatus } from '@pkgs/space-ui-client-ts/space-shell';
-import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
-import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Details,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Activity,
+  useSpaceSessionStatus,
+} from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import { createSignal, For, Show } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
@@ -64,11 +68,11 @@ function useShifts() {
     [t`Closing time`, t`Clear the lock before lining up to move the weight.`],
   ];
 }
-function Seats(props: RelayProps) {
+function Seats(props: { readonly game: RelayProps }) {
   const { t } = useLingui();
-  const seat = () => props.run.players.indexOf(props.identity);
+  const seat = () => props.game.run.players.indexOf(props.game.identity);
   return (
-    <StackHorizontal justify="center" gap="sm" align="center">
+    <Section purpose="session">
       <Narrative purpose="annotation">
         {seat() === -1
           ? t`Tap a free robot to join`
@@ -76,7 +80,7 @@ function Seats(props: RelayProps) {
       </Narrative>
       <Show when={seat() >= 0}>
         <Narrative purpose="annotation">
-          {props.run.players[1 - seat()]
+          {props.game.run.players[1 - seat()]
             ? t`Partner · Robot ${2 - seat()}`
             : t`Tap robot ${2 - seat()} to switch`}
         </Narrative>
@@ -84,11 +88,11 @@ function Seats(props: RelayProps) {
           scope="item"
           purpose="alternative"
           label={t`Leave seat`}
-          disabled={props.disabled}
-          run={() => props.send({ type: 'leave' })}
+          disabled={props.game.disabled}
+          run={() => props.game.send({ type: 'leave' })}
         />
       </Show>
-    </StackHorizontal>
+    </Section>
   );
 }
 function ShiftPicker(props: RelayProps & { edit: () => void }) {
@@ -98,15 +102,15 @@ function ShiftPicker(props: RelayProps & { edit: () => void }) {
     i === -1 ? t`Custom` : String(i + 1) + ' · ' + (titles()[i]?.[0] ?? '');
   const levels = () => [...shifts.keys(), ...(props.run.custom ? [-1] : [])];
   return (
-    <DisclosureCard
+    <Details
+      purpose="alternatives"
       title={t`Choose a shift · ${props.run.solved.length} solved`}
-      defaultOpen={false}
     >
-      <StackVertical gap="sm">
+      <Section purpose="progress">
         <Narrative purpose="annotation">
           <Trans>Changing shifts restarts the board for everyone.</Trans>
         </Narrative>
-        <StackHorizontal gap="xs" wrap>
+        <Section purpose="tools">
           <For each={levels()}>
             {(i) => (
               <Action
@@ -123,9 +127,9 @@ function ShiftPicker(props: RelayProps & { edit: () => void }) {
             label={t`Build from this shift`}
             run={props.edit}
           />
-        </StackHorizontal>
-      </StackVertical>
-    </DisclosureCard>
+        </Section>
+      </Section>
+    </Details>
   );
 }
 function Play(props: RelayProps & { edit: () => void }) {
@@ -133,10 +137,17 @@ function Play(props: RelayProps & { edit: () => void }) {
 
   const next = () => props.run.level + 1;
   return (
-    <StackVertical gap="sm">
-      <Seats {...props} />
-      <RelayBoard {...props} />
-      <StackHorizontal gap="sm" justify="center" wrap>
+    <Section purpose="play">
+      <Seats game={props} />
+      <RelayBoard
+        repeat={props.repeat}
+        tap={props.tap}
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+      />
+      <Section purpose="responses">
         <Action
           purpose="alternative"
           label={t`Undo`}
@@ -161,9 +172,17 @@ function Play(props: RelayProps & { edit: () => void }) {
             run={() => props.send({ type: 'select', level: next() })}
           />
         </Show>
-      </StackHorizontal>
-      <ShiftPicker {...props} />
-    </StackVertical>
+      </Section>
+      <ShiftPicker
+        repeat={props.repeat}
+        tap={props.tap}
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+        edit={props.edit}
+      />
+    </Section>
   );
 }
 
@@ -175,10 +194,11 @@ function RelayPlay(props: RelayProps) {
   const title = () =>
     current() ? t`${props.run.level + 1} · ${current()?.[0]}` : t`Custom shift`;
   return (
-    <EmbeddedScreen
-      screenId="sokoban-relay"
+    <Activity
+      purpose="task"
+      route="sokoban-relay"
       title={draft() ? t`Build a shift` : title()}
-      subtitle={
+      description={
         draft()
           ? t`Choose a tool, then paint a square.`
           : (current()?.[1] ?? t`Deliver all the crates together.`)
@@ -188,7 +208,15 @@ function RelayPlay(props: RelayProps) {
         when={draft()}
         keyed
         fallback={
-          <Play {...props} edit={() => setDraft(relayRows(props.run))} />
+          <Play
+            repeat={props.repeat}
+            tap={props.tap}
+            run={props.run}
+            identity={props.identity}
+            disabled={props.disabled}
+            send={props.send}
+            edit={() => setDraft(relayRows(props.run))}
+          />
         }
       >
         {(initial) => (
@@ -205,24 +233,32 @@ function RelayPlay(props: RelayProps) {
           />
         )}
       </Show>
-    </EmbeddedScreen>
+    </Activity>
   );
 }
 function RelaySetup(props: RelayProps) {
   const { t } = useLingui();
   const watching = () => props.disabled || props.run.players.every(Boolean);
   return (
-    <EmbeddedScreen
-      screenId="sokoban-relay-setup"
+    <Activity
+      purpose="task"
+      route="sokoban-relay-setup"
       title={watching() ? t`Watching the shift` : t`Choose a robot`}
-      subtitle={
+      description={
         watching()
           ? t`Follow the shared warehouse.`
           : t`Tap a free robot to start. Invite a partner to this space or switch robots between moves.`
       }
     >
-      <RelayBoard {...props} />
-    </EmbeddedScreen>
+      <RelayBoard
+        repeat={props.repeat}
+        tap={props.tap}
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+      />
+    </Activity>
   );
 }
 
@@ -234,8 +270,27 @@ function usePlaying(props: RelayProps) {
 export function RelayView(props: RelayProps) {
   const playing = usePlaying(props);
   return (
-    <Show when={playing()} fallback={<RelaySetup {...props} />}>
-      <RelayPlay {...props} />
+    <Show
+      when={playing()}
+      fallback={
+        <RelaySetup
+          repeat={props.repeat}
+          tap={props.tap}
+          run={props.run}
+          identity={props.identity}
+          disabled={props.disabled}
+          send={props.send}
+        />
+      }
+    >
+      <RelayPlay
+        repeat={props.repeat}
+        tap={props.tap}
+        run={props.run}
+        identity={props.identity}
+        disabled={props.disabled}
+        send={props.send}
+      />
     </Show>
   );
 }
@@ -274,8 +329,26 @@ export function RelayScreen(props: { identity: string }) {
       playing={playing()}
       leavePlay={() => controls.send({ type: 'leave' })}
       playBackLabel={t`Choose a robot`}
-      setup={() => <RelaySetup {...controls} />}
-      play={() => <RelayPlay {...controls} />}
+      setup={() => (
+        <RelaySetup
+          repeat={controls.repeat}
+          tap={controls.tap}
+          run={controls.run}
+          identity={controls.identity}
+          disabled={controls.disabled}
+          send={controls.send}
+        />
+      )}
+      play={() => (
+        <RelayPlay
+          repeat={controls.repeat}
+          tap={controls.tap}
+          run={controls.run}
+          identity={controls.identity}
+          disabled={controls.disabled}
+          send={controls.send}
+        />
+      )}
     />
   );
 }

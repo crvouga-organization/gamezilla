@@ -10,7 +10,10 @@ afterEach(cleanup);
 const move = (ply: number): GameMoveListEntry => ({
   ply,
   label: String(ply),
-  swatch: { mark: ply % 2 === 1 ? '●' : '◆' },
+  participant: {
+    gameId: 'connect-four',
+    side: ply % 2 === 1 ? 'white' : 'black',
+  },
   accessibleName: `Move ${String(ply)}`,
   testId: `move-${String(ply)}`,
 });

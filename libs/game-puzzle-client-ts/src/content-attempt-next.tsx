@@ -3,12 +3,7 @@ import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  LayoutGridIcon,
-} from '@pkgs/ui-root-client-ts/icons';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { nextPackAfter } from './content-packs';
@@ -85,8 +80,6 @@ export function useNextPack(packRevisionId: () => string | null) {
   });
 }
 
-const NEXT_PUZZLE_SHORTCUTS = ['n'] as const;
-
 /**
  * On the board of a solved pack puzzle, the one filled command: straight
  * onto the pack's next unfinished puzzle's board.
@@ -107,10 +100,8 @@ export function ContentAttemptNextButton(props: {
         {(item) => (
           <Action
             label={t`Next puzzle`}
-            icon={ArrowRightIcon}
+            task="advance"
             name={t`Next puzzle: ${item().title}`}
-            keyHint="N"
-            shortcuts={NEXT_PUZZLE_SHORTCUTS}
             disabled={player.starting() !== null}
             run={() =>
               player.play(item().revisionId, props.attempt.pack_revision_id)
@@ -134,9 +125,7 @@ function NextPackButton(): JSX.Element {
     <Action
       scope="step"
       label={t`Next pack`}
-      icon={ArrowRightIcon}
-      keyHint="N"
-      shortcuts={NEXT_PUZZLE_SHORTCUTS}
+      task="next-puzzle"
       run={() =>
         game.openPacks ? game.openPacks() : game.open({ kind: 'library' })
       }
@@ -155,7 +144,7 @@ function PackOverviewButton(props: { attempt: ContentAttempt }): JSX.Element {
           scope="step"
           purpose="alternative"
           label={t`Pack overview`}
-          icon={LayoutGridIcon}
+          task="coordinates"
           dataSet={{ testid: 'content-return-pack' }}
           run={() =>
             game.open({
@@ -178,7 +167,7 @@ function ReturnToBuilderButton(props: { documentId: string }): JSX.Element {
       scope="step"
       purpose="alternative"
       label={t`Return to builder`}
-      icon={ArrowLeftIcon}
+      task="return"
       run={() => game.open({ kind: 'builder', documentId: props.documentId })}
       dataSet={{ testid: 'content-return-builder' }}
     />
@@ -215,9 +204,7 @@ export function ContentAttemptNext(props: {
           <Action
             scope="step"
             label={t`Next puzzle: ${item().title}`}
-            icon={ArrowRightIcon}
-            keyHint="N"
-            shortcuts={NEXT_PUZZLE_SHORTCUTS}
+            task="next-puzzle"
             disabled={player.starting() !== null}
             run={() =>
               player.play(item().revisionId, props.attempt.pack_revision_id)

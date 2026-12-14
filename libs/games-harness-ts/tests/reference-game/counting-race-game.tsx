@@ -17,7 +17,7 @@ import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
 import {
   boardOnly,
   fixedPlayers,
-  lookOnlySeats,
+  standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -361,7 +361,6 @@ export const COUNTING_RACE_CLIENT: GameClient<typeof COUNTING_RACE_SHARED> = {
   shared: COUNTING_RACE_SHARED,
   title: 'Counting race',
   caption: 'Count to seven first',
-  tile: 'paths',
   subtitle: () => 'Take turns counting on.',
   presentation: {
     canFlip: false,
@@ -373,7 +372,7 @@ export const COUNTING_RACE_CLIENT: GameClient<typeof COUNTING_RACE_SHARED> = {
       drawOffers: true,
       players: fixedPlayers(2),
       options: [],
-      seats: lookOnlySeats((side) => ({ color: side === 'white' ? 1 : 2 })),
+      seats: standardSeats(),
       createBoard: boardOnly(Board),
       turnStatus: () => null,
       result: (_position, winner) => ({

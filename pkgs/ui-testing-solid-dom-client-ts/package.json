@@ -4,11 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./dom-layout": "./src/dom-layout.ts",
+    "./dom-tree-layout": "./src/dom-tree-layout.ts",
+    "./multi-app-solid-dom-session": "./src/multi-app-solid-dom-session.ts",
+    "./solid-dom-driver": "./src/solid-dom-driver.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
@@ -17,6 +16,8 @@
   },
   "dependencies": {
     "@pkgs/clock-shared-ts": "workspace:*",
+    "@pkgs/ui-root-client-ts": "workspace:*",
+    "@pkgs/ui-evidence-shared-ts": "workspace:*",
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@pkgs/ui-testing-solid-dom-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
@@ -28,7 +29,6 @@
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
-    "@pkgs/ui-root-client-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "happy-dom": "catalog:",

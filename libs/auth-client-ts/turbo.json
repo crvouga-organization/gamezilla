@@ -26,7 +26,7 @@
         "@pkgs/sync-engine-client-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src",
-        "@pkgs/ui-root-client-ts#src",
+        "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src",
         "@pkgs/uuid-shared-ts#src"
       ]

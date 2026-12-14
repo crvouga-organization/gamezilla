@@ -8,6 +8,7 @@ import {
   ContentEdgePaddingProvider,
   SURFACE_BOTTOM_PADDING_STEP,
 } from '../content-edge-padding/index';
+import { surfaceEdge } from '../layout-props';
 import { ModalBackdrop } from '../modal-backdrop/index';
 import { ModalContent, useModalContentMaxHeight } from '../modal-content/index';
 import { ModalRoot, type ModalRootProps } from '../modal-root/index';
@@ -18,7 +19,6 @@ import {
   useConfirmNavigation,
 } from '../pending-navigation';
 import type { PresenceCues } from '../presence';
-import { surfaceEdge } from '../private-surface-policy';
 import { ResponsiveSurfaceHeader } from '../responsive-surface-header/index';
 import { ScrollView } from '../scroll-view/index';
 import { useLayoutMode } from '../use-layout-mode';

@@ -8,22 +8,16 @@ import {
   type WordTilesPuzzle,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { t } from '@lingui/core/macro';
-import { WordTileBoard } from '@pkgs/game-board-ui-client-ts/word-tile-board';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { newCandidate } from './word-tiles-candidate';
-import {
-  boardCells,
-  COLUMN_LABELS,
-  ROW_LABELS,
-  squareText,
-} from './word-tiles-cells';
+import { boardCells } from './word-tiles-cells';
 import {
   framePosition,
   WordTilesPuzzlePlayerView,
@@ -39,7 +33,12 @@ export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
   });
   return (
     <WordTilesPuzzlePlayerView
-      {...props}
+      definition={props.definition}
+      state={props.state}
+      disabled={props.disabled}
+      onAction={props.onAction}
+      pathPreview={props.pathPreview}
+      context={props.context}
       onReturnToLibrary={openLibrary}
       lexicon={lexicon.state()}
       onRetryLexicon={lexicon.retry}
@@ -76,22 +75,17 @@ function PreviewBoard(props: { puzzle: WordTilesPuzzle }): JSX.Element {
     boardCells(framePosition(props.puzzle), empty, false)
   );
   return (
-    <StackVertical gap="sm">
-      <WordTileBoard
-        readOnly
-        measure="compact"
-        label={t`Puzzle board, fifteen columns and fifteen rows`}
+    <Section purpose="play">
+      <WordPosition
+        task="review"
         testId="word-tiles-puzzle-preview"
-        columnLabels={COLUMN_LABELS}
-        rowLabels={ROW_LABELS}
         cells={cells()}
-        squareText={squareText}
       />
       <Narrative purpose="body">
         {props.puzzle.nextRacks
           ? t`Three racks: ${[props.puzzle.rack, ...props.puzzle.nextRacks].join(' · ')}. Target: ${props.puzzle.target} points.`
           : t`Rack: ${props.puzzle.rack.replaceAll('?', '·')}. Target: ${props.puzzle.target} points.`}
       </Narrative>
-    </StackVertical>
+    </Section>
   );
 }

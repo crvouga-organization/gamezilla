@@ -1,9 +1,8 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -19,7 +18,7 @@ function HistoryPoint(props: {
   readonly index: number;
 }): JSX.Element {
   return (
-    <Surface kind="well" align="center" paddingX="sm" paddingY="xs">
+    <Section purpose="sample">
       <Narrative
         purpose="value"
         testId={Handles.chessStatsRatingHistoryPoint(props.index)}
@@ -29,7 +28,7 @@ function HistoryPoint(props: {
       <Narrative purpose="measurement" movement={{ delta: props.entry.delta }}>
         {signedDelta(props.entry.delta)}
       </Narrative>
-    </Surface>
+    </Section>
   );
 }
 
@@ -54,16 +53,16 @@ export function PuzzleRatingHistory(
   );
   return (
     <Show when={latest().length > 0}>
-      <StackVertical gap="sm" self="stretch">
+      <Section purpose="progress">
         <Narrative purpose="annotation">
           <Trans>Rating after each puzzle</Trans>
         </Narrative>
-        <StackHorizontal wrap gap="sm">
+        <Section purpose="metrics">
           <For each={latest()}>
             {(entry, index) => <HistoryPoint entry={entry} index={index()} />}
           </For>
-        </StackHorizontal>
-      </StackVertical>
+        </Section>
+      </Section>
     </Show>
   );
 }

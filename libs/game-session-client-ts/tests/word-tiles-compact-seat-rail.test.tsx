@@ -9,7 +9,9 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, screen, within } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -24,7 +26,7 @@ function seat(
     sideLabel: side,
     holder: { kind: 'person', person: side },
     plainName: own ? 'Avery with a very long player name' : `Player ${side}`,
-    swatch: { mark: '●' },
+    participant: { gameId: 'race', side: 'white' as const },
     clock,
     stat: { label: 'Score', value: own ? '9999' : '1234' },
     state: null,
@@ -66,10 +68,18 @@ function mount(
   };
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: compact ? 320 : 1440, height: 740 }}>
-        <FramePlayersView {...common} />
-        <div data-testid="word-board" />
-      </ThemeProvider>
+      <TaskContext
+        scope="content"
+        viewport={{ width: compact ? 320 : 1440, height: 740 }}
+      >
+        <FramePlayersView
+          table={common.table}
+          people={common.people}
+          onChoose={common.onChoose}
+          viewerSide={common.viewerSide}
+        />
+        <Observation testId="word-board" />
+      </TaskContext>
     </ClockProvider>
   ));
 }

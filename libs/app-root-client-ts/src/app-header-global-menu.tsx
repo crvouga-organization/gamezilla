@@ -1,5 +1,5 @@
 import { useGlobalMenuIdentity } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
 import { createConnectivity } from './use-connectivity';

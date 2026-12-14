@@ -1,15 +1,15 @@
-import { ChessBoard } from '@pkgs/chess-board-root-client-ts/chess-board';
+import { ChessSample } from '@pkgs/chess-board-root-client-ts/testing';
 import {
   BOARD_PERF_BUDGETS,
   generatePlyFens,
   measureSync,
-} from '@pkgs/chess-board-root-shared-ts/chess-board-bench';
+} from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { Experiment } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal } from 'solid-js';
 
 export type BenchResultLine = {
   readonly label: string;
@@ -64,20 +64,6 @@ function mountTwenty(
   );
 }
 
-function BenchToolbar(props: {
-  readonly onScrub: () => void;
-  readonly onMountTwenty: () => void;
-  readonly onReset: () => void;
-}): JSX.Element {
-  return (
-    <div class="flex flex-wrap gap-2">
-      <Action label="Scrub 200 plies" run={() => props.onScrub()} />
-      <Action label="Mount 20 boards" run={() => props.onMountTwenty()} />
-      <Action label="Reset" run={() => props.onReset()} />
-    </div>
-  );
-}
-
 export function ChessBoardBenchPage(): JSX.Element {
   const clock = useClock();
   const timers = useTimers();
@@ -89,46 +75,37 @@ export function ChessBoardBenchPage(): JSX.Element {
   };
 
   return (
-    <div data-component="ChessBoardBenchPage" class="flex flex-col gap-3 p-3">
-      <BenchToolbar
-        onScrub={() => {
-          void scrubPlies(clock, timers, setFen, pushLine);
-        }}
-        onMountTwenty={() => mountTwenty(clock, setBoardCount, pushLine)}
-        onReset={() => {
+    <Experiment
+      trials={[
+        {
+          label: 'Scrub 200 plies',
+          run: () => {
+            void scrubPlies(clock, timers, setFen, pushLine);
+          },
+        },
+        {
+          label: 'Mount 20 boards',
+          run: () => mountTwenty(clock, setBoardCount, pushLine),
+        },
+      ]}
+      reset={{
+        label: 'Reset',
+        run: () => {
           setBoardCount(1);
           setFen(undefined);
           setLines([]);
-        }}
-      />
-      <p class="text textCaption">
-        Budgets: mount {BOARD_PERF_BUDGETS.mountScriptingMs}ms, INP{' '}
-        {BOARD_PERF_BUDGETS.inpMs}ms, long task {BOARD_PERF_BUDGETS.longTaskMs}
-        ms.
-      </p>
-      <div class="flex flex-wrap gap-2">
-        <For each={[...Array(boardCount()).keys()]}>
-          {() => (
-            <ChessBoard
-              size={160}
-              fen={fen()}
-              interactive={false}
-              sound={false}
-            />
-          )}
-        </For>
-      </div>
-      <Show when={lines().length > 0}>
-        <ul class="text textCaption">
-          <For each={[...lines()]}>
-            {(line) => (
-              <li>
-                {line.label}: {line.detail}
-              </li>
-            )}
-          </For>
-        </ul>
-      </Show>
-    </div>
+        },
+      }}
+      constraints={
+        <>
+          Budgets: mount {BOARD_PERF_BUDGETS.mountScriptingMs}ms, INP{' '}
+          {BOARD_PERF_BUDGETS.inpMs}ms, long task{' '}
+          {BOARD_PERF_BUDGETS.longTaskMs}ms.
+        </>
+      }
+      copies={boardCount()}
+      sample={() => <ChessSample fen={fen()} />}
+      results={lines()}
+    />
   );
 }

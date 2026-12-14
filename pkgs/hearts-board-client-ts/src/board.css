@@ -1,3 +1,7 @@
+[data-game-fixed="true"] [data-game-board-content]:has([data-hearts-table]) {
+  margin-block-start: 0;
+}
+
 [data-hearts-table] [data-table-felt] {
   isolation: isolate;
   background: var(--deck-felt);
@@ -203,6 +207,8 @@
 }
 [data-hearts-table] [data-table-felt] > div[data-trick] {
   column-gap: var(--ui-space-1);
+  justify-content: center;
+  min-inline-size: calc(3 * var(--card-w) + 2 * var(--ui-space-1) + 1rem);
 }
 [data-hearts-table] [data-component="GameTableSeat"] > * {
   min-height: 0;
@@ -222,6 +228,7 @@
 [data-hearts-table]
   section[data-position]:is([data-position="top"], [data-position="bottom"]) {
   width: min(100%, 17rem);
+  min-block-size: calc(3 * var(--ui-leading-xs) + var(--ui-space-3));
   max-width: none;
   padding: var(--ui-space-1) var(--ui-space-3);
 }
@@ -237,6 +244,7 @@
   section[data-position]:is([data-position="top"], [data-position="bottom"])
   > span:last-child {
   flex: 0 1 auto;
+  min-block-size: 3lh;
   align-items: flex-end;
 }
 @container card-table not (min-width: 26rem) {
@@ -279,7 +287,7 @@
   }
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 36px;
-    min-height: 16rem;
+    min-height: 17rem;
     row-gap: var(--ui-space-1);
   }
   [data-hearts-table] div:has(> p[aria-live] + button) {
@@ -420,7 +428,7 @@
   background: var(--deck-trim);
   color: var(--deck-rail);
 }
-[data-hearts-viewport]:has([data-trick-pile]) section[data-position="top"] {
+[data-hearts-viewport] section[data-position="top"] {
   max-width: calc(100% - 7rem);
 }
 [data-review-caption] {

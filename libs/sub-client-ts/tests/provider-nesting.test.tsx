@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { composeSubClients } from '@libs/sub-client-ts/compose-client';
-import { render } from '@solidjs/web';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { render } from '@solidjs/testing-library';
 import { createContext, useContext } from 'solid-js';
 
 test('tab icons and session children mount under all contributed providers', () => {
@@ -20,7 +21,7 @@ test('tab icons and session children mount under all contributed providers', () 
     ),
   });
   const { Chrome, Session } = composeSubClients([first, second]);
-  const Child = () => <span>{useContext(Inner)}</span>;
+  const Child = () => <Observation>{useContext(Inner)}</Observation>;
   const root = document.createElement('div');
   const dispose = render(
     () => (
@@ -30,8 +31,8 @@ test('tab icons and session children mount under all contributed providers', () 
         </Session>
       </Chrome>
     ),
-    root
-  );
+    { container: root }
+  ).unmount;
   try {
     expect(root.textContent).toBe('outer-inner');
   } finally {

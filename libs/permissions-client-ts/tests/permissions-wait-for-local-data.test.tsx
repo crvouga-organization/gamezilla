@@ -15,6 +15,7 @@ import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-clie
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
@@ -126,12 +127,14 @@ function Probe() {
   const permissions = usePermissions();
   return (
     <>
-      <p data-testid="loading">{String(permissions.isLoading())}</p>
-      <p data-testid="remaining">
+      <Observation testId="loading">
+        {String(permissions.isLoading())}
+      </Observation>
+      <Observation testId="remaining">
         {String(permissions.remaining('puzzle.rated.solve'))}
-      </p>
+      </Observation>
       <Gated action={ACTION.puzzleRatedSolve} onDenied={() => undefined}>
-        <span>Start rated puzzle</span>
+        <Observation>Start rated puzzle</Observation>
       </Gated>
     </>
   );

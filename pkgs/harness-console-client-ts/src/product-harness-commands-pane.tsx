@@ -1,11 +1,11 @@
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
-import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
-import { Action, useOperation } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Narrative } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Empty } from '@pkgs/ui-root-client-ts/semantic-state';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert, Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import { For, Show } from 'solid-js';
 
@@ -15,7 +15,7 @@ export function ProductHarnessCommandsPane(props: {
   const commands = () => props.session.listCommands();
 
   return (
-    <ScrollView grow padding="md" gap="md">
+    <Region purpose="commands">
       <Alert severity="neutral">
         {
           'Faults, partitions, clock skew and snapshots live in the command palette (⌘K).'
@@ -41,7 +41,7 @@ export function ProductHarnessCommandsPane(props: {
           )}
         </For>
       </Show>
-    </ScrollView>
+    </Region>
   );
 }
 
@@ -67,20 +67,14 @@ function CommandRow(props: {
   });
 
   return (
-    <Surface
-      kind="panel"
-      direction="horizontal"
-      align="center"
-      gap="md"
-      padding="md"
-    >
-      <StackVertical grow gap="xs">
+    <Section purpose="executable">
+      <Section purpose="summary">
         <Narrative purpose="outcome">{props.label}</Narrative>
         <Narrative purpose="command" meaning="inactive">
           {props.commandId}
         </Narrative>
-      </StackVertical>
+      </Section>
       <Action scope="item" purpose="alternative" operation={mutation} />
-    </Surface>
+    </Section>
   );
 }

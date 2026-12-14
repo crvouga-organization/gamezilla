@@ -6,7 +6,10 @@ import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
 import { artifactProtection } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
-import { designSystemViteSetup } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
+import {
+  compileDesignSystem,
+  designSystemViteSetup,
+} from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { devFastReload } from '@pkgs/vite-workspace-resolver-server-ts/dev-fast-reload';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
@@ -18,7 +21,6 @@ import {
 } from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, type PluginOption } from 'vite';
 
@@ -33,21 +35,10 @@ const linguiConfig = getConfig({
 
 const DEV_PORT = 8081;
 
-const designSystem = designSystemViteSetup({
-  documentFragments: {
-    'browser-opening.html': resolve(
-      repoRoot,
-      'pkgs/ui-root-client-ts/src/browser-opening.html'
-    ),
-    'browser-opening.css': resolve(
-      repoRoot,
-      'pkgs/ui-root-client-ts/src/browser-opening.css'
-    ),
-  },
-  preloadDisplayFont: true,
-});
-
-function productPlugins(analyze: boolean): PluginOption[] {
+function productPlugins(
+  analyze: boolean,
+  designSystem: ReturnType<typeof designSystemViteSetup>
+): PluginOption[] {
   const plugins: PluginOption[] = [
     compactDesignTokens(),
     splitIllustrations(),
@@ -63,7 +54,7 @@ function productPlugins(analyze: boolean): PluginOption[] {
       repoRoot,
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
     }),
-    tailwindcss(),
+    compileDesignSystem(),
     linguiMacro({ descriptorFields: 'all', linguiConfig }),
     solid(),
   ];
@@ -80,7 +71,7 @@ function productPlugins(analyze: boolean): PluginOption[] {
   return plugins;
 }
 
-function productServer() {
+function productServer(designSystem: ReturnType<typeof designSystemViteSetup>) {
   return {
     port: DEV_PORT,
     strictPort: true,
@@ -90,8 +81,7 @@ function productServer() {
         './src/root.ts',
         './src/main.tsx',
         '../../pkgs/feedback-client-ts/src/wall.ts',
-        '../../pkgs/tailwind-shared-ts/src/tailwind.css',
-        '../../pkgs/ui-root-client-ts/src/hosts.css',
+        ...designSystem.warmup,
         '../../libs/runtime-shared-ts/src/app-subs.ts',
         '../../libs/spaces-client-ts/src/spaces-screen.tsx',
       ],
@@ -119,7 +109,11 @@ function productOptimizeDeps() {
 
 export default defineConfig(({ mode }) => {
   const analyze = process.env['ANALYZE'] === '1';
-  const plugins = productPlugins(analyze);
+  const designSystem = designSystemViteSetup({
+    repoRoot,
+    subject: mode === 'mobile' ? 'installed' : 'application',
+  });
+  const plugins = productPlugins(analyze, designSystem);
   if (mode === 'mobile') plugins.push(mobileHtml(process.env['VITE_API_URL']));
   return {
     root: clientDir,
@@ -130,7 +124,7 @@ export default defineConfig(({ mode }) => {
       ...designSystem.define,
       'import.meta.env.MODE': JSON.stringify(mode),
     },
-    server: productServer(),
+    server: productServer(designSystem),
     preview: {
       port: DEV_PORT,
       strictPort: true,

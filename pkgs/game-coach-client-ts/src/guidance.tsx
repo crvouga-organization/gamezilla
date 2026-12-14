@@ -1,0 +1,189 @@
+import {
+  type CoachMood,
+  SpeakingAvatar,
+  type SpeakingAvatarProps,
+  type SpeakingAvatarSpeaker,
+} from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import {
+  CoachLine,
+  type CoachLineMove,
+  type CoachLineProps,
+} from './coach-line/index';
+import { instructionPlan } from './coaching-policy';
+
+export type { CoachLineMove as AssessedMove };
+export type Commentary = Pick<
+  CoachLineProps,
+  'message' | 'contextKey' | 'move' | 'mood' | 'thinking' | 'hushed'
+>;
+
+export type { CoachMood, SpeakingAvatarSpeaker as CoachSpeaker };
+
+type Observation = {
+  readonly observation: string;
+  readonly purpose: string;
+  readonly puzzleId: string;
+};
+type Prompt = Pick<
+  SpeakingAvatarProps,
+  'message' | 'speaker' | 'mood' | 'contextKey'
+> & { subject: JSX.Element };
+type Instruction =
+  | (Prompt & { purpose: 'lesson' })
+  | (Prompt & {
+      purpose: 'puzzle';
+      waiting: boolean | undefined;
+      evidence?: Observation | undefined;
+    });
+
+function InstructionPrompt(props: { instruction: Instruction }): JSX.Element {
+  const mode = useLayoutMode();
+  const plan = () => instructionPlan(props.instruction.purpose, mode());
+  const evidence = () =>
+    props.instruction.purpose === 'puzzle'
+      ? props.instruction.evidence
+      : undefined;
+  return (
+    <SpeakingAvatar
+      numberOfLines={plan().lines}
+      fixedHeight={plan().reserve}
+      mood={props.instruction.mood}
+      contextKey={props.instruction.contextKey}
+      speaker={props.instruction.speaker}
+      message={props.instruction.message}
+      header={props.instruction.subject}
+      bubbleResolving={
+        props.instruction.purpose === 'puzzle' && props.instruction.waiting
+      }
+      dataSet={
+        props.instruction.purpose === 'lesson'
+          ? { testid: 'practice-prompt' }
+          : evidence()
+            ? { testid: 'puzzle-assistant' }
+            : undefined
+      }
+      data-observation={evidence()?.observation}
+      data-purpose={evidence()?.purpose}
+      data-puzzle={evidence()?.puzzleId}
+    />
+  );
+}
+
+type Reminder =
+  | { purpose: 'goal'; message: string; boardProvidesGoal: boolean }
+  | { purpose: 'question' | 'outcome'; message: string };
+type CommentaryRequest =
+  | { purpose: 'move'; commentary: Commentary }
+  | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
+      purpose: 'assessment';
+    })
+  | (Pick<Commentary, 'message' | 'contextKey' | 'mood'> & {
+      purpose: 'summary';
+      settled: boolean;
+    })
+  | (Pick<
+      Commentary,
+      'message' | 'contextKey' | 'mood' | 'thinking' | 'move'
+    > & { purpose: 'analysis' });
+
+type GuidanceProps =
+  | Instruction
+  | Reminder
+  | CommentaryRequest
+  | { purpose: 'completion'; message: string };
+
+function ReminderPrompt(props: { reminder: Reminder }): JSX.Element {
+  const mode = useLayoutMode();
+  const goal = () => props.reminder.purpose === 'goal';
+  const supplied = () =>
+    props.reminder.purpose === 'goal' && props.reminder.boardProvidesGoal;
+  return (
+    <Show when={!supplied() || mode() === 'wide'}>
+      <CoachLine
+        hushed
+        message={props.reminder.message}
+        about={goal() ? 'game' : undefined}
+        numberOfLines={props.reminder.purpose === 'outcome' ? 1 : 2}
+        fixedHeight={goal()}
+        dataSet={goal() ? { 'coach-hint': '' } : undefined}
+      />
+    </Show>
+  );
+}
+
+function Assessment(props: { assessment: CommentaryRequest }): JSX.Element {
+  const line = (): Commentary =>
+    props.assessment.purpose === 'move'
+      ? props.assessment.commentary
+      : props.assessment;
+  const whole = () =>
+    props.assessment.purpose === 'summary' ||
+    props.assessment.purpose === 'assessment';
+  return (
+    <CoachLine
+      message={line().message}
+      contextKey={line().contextKey}
+      thinking={line().thinking}
+      mood={line().mood}
+      move={line().move}
+      about={whole() ? 'game' : undefined}
+      hushed={
+        props.assessment.purpose === 'summary'
+          ? !props.assessment.settled
+          : line().hushed
+      }
+      dataSet={
+        props.assessment.purpose === 'assessment'
+          ? { testid: 'coach-review-headline' }
+          : props.assessment.purpose === 'analysis'
+            ? { testid: 'coach-review-line' }
+            : undefined
+      }
+    />
+  );
+}
+
+function isCommentary(request: GuidanceProps): request is CommentaryRequest {
+  return (
+    request.purpose === 'move' ||
+    request.purpose === 'analysis' ||
+    request.purpose === 'summary' ||
+    request.purpose === 'assessment'
+  );
+}
+
+/** Present coaching for the current decision using the available advice. */
+export function Guidance(props: GuidanceProps): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.purpose === 'completion' && props}>
+        {(done) => (
+          <SpeakingAvatar message={done().message} mood="pleased" hushed />
+        )}
+      </Match>
+      <Match
+        when={
+          (props.purpose === 'goal' ||
+            props.purpose === 'question' ||
+            props.purpose === 'outcome') &&
+          props
+        }
+      >
+        {(reminder) => <ReminderPrompt reminder={reminder()} />}
+      </Match>
+      <Match
+        when={
+          (props.purpose === 'puzzle' || props.purpose === 'lesson') && props
+        }
+      >
+        {(instruction) => <InstructionPrompt instruction={instruction()} />}
+      </Match>
+      <Match when={isCommentary(props) && props}>
+        {(assessment) => <Assessment assessment={assessment()} />}
+      </Match>
+    </Switch>
+  );
+}

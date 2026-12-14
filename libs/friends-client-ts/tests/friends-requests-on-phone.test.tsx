@@ -7,10 +7,10 @@ import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { StaticAppRouterProvider } from '@pkgs/ui-root-client-ts/app-router';
-import { TestViewportProvider } from '@pkgs/ui-root-client-ts/test-viewport';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -30,37 +30,35 @@ function renderFriends(size: { width: number; height: number }): HTMLElement {
   const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <ThemeProvider fixedLayout={size}>
-        <StaticAppRouterProvider router={router}>
-          <ModerationProvider rules={shippedModerationRules()}>
-            <TestViewportProvider value={size}>
-              <FriendsListScreenView
-                status="ready"
-                friends={[
-                  {
-                    userId: 'casey',
-                    username: markWritten('username', 'casey'),
-                    avatarConfig: null,
-                    friendsSince: '2024-01-01T00:00:00.000Z',
-                  },
-                ]}
-                aside={<span data-testid="requests-column">column</span>}
-                requests={
-                  <FriendRequestsEntryView
-                    incomingIds={ASKERS}
-                    request={(id) => (
-                      <span data-testid={`asker-${id}`}>{id}</span>
-                    )}
-                  />
-                }
-                onOpenFriend={() => undefined}
-                onFindFriends={() => undefined}
-                onRetry={() => undefined}
-              />
-            </TestViewportProvider>
-          </ModerationProvider>
-        </StaticAppRouterProvider>
-      </ThemeProvider>
+      <TaskContext scope="content" viewport={size} destination={router}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <TaskSession scope="content" collection={size}>
+            <FriendsListScreenView
+              status="ready"
+              friends={[
+                {
+                  userId: 'casey',
+                  username: markWritten('username', 'casey'),
+                  avatarConfig: null,
+                  friendsSince: '2024-01-01T00:00:00.000Z',
+                },
+              ]}
+              aside={<Observation testId="requests-column">column</Observation>}
+              requests={
+                <FriendRequestsEntryView
+                  incomingIds={ASKERS}
+                  request={(id) => (
+                    <Observation testId={`asker-${id}`}>{id}</Observation>
+                  )}
+                />
+              }
+              onOpenFriend={() => undefined}
+              onFindFriends={() => undefined}
+              onRetry={() => undefined}
+            />
+          </TaskSession>
+        </ModerationProvider>
+      </TaskContext>
     </ClockProvider>
   ));
   return container;

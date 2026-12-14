@@ -5,12 +5,7 @@ import {
   NEW_MULTIPLAYER_RATING,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
 import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import {
-  GAME_TILE_MOTIFS,
-  type GameTileMotif,
-} from '@pkgs/game-ui-client-ts/game-tile';
 import {
   useGamePresentation,
   useTurnGames,
@@ -44,13 +39,11 @@ function ratingForSearch(
 
 export function useMultiplayerSearch(
   search: Accessor<MultiplayerSearchRow | null>,
-  motif: Accessor<GameTileMotif>,
   ratings?: Accessor<readonly MultiplayerRatingRow[]>
 ): Accessor<MultiplayerSearchView | null> {
   const offlineSince = useOfflineSince();
   const rules = useTurnGames();
   const presentation = useGamePresentation();
-  const registry = useGamesRegistry();
   const waiting = () => {
     const row = search();
     return row?.standing === 'waiting' ? row : null;
@@ -74,13 +67,10 @@ export function useMultiplayerSearch(
     const game = rules.forControl(row.time_control ?? '');
     const shown = presentation(game.initial());
     const waited = seconds();
-    const entryMotif = registry.find((entry) => entry.id === game.id)?.motif;
-    const resolvedMotif =
-      GAME_TILE_MOTIFS.find((candidate) => candidate === entryMotif) ?? motif();
     return {
       players: gameSides(game).length,
       gameName: shown.name(),
-      motif: resolvedMotif,
+      gameId: game.id,
       goal: shown.goal?.(),
       timeControl:
         timeControlOf(row.time_control) === null

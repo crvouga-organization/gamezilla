@@ -1,5 +1,5 @@
 import { BOOT_GLOBAL_MENU_IDENTITY } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,
@@ -10,9 +10,9 @@ import { STORY_SIGNED_IN_IDENTITY } from './account-face-story.example';
 import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
 
 const withHeaderEnd = createJSXDecorator((Story) => (
-  <StackVertical minHeight="screen" align="end" paddingX="md" paddingTop="sm">
+  <ExampleContext subject="account">
     <Story />
-  </StackVertical>
+  </ExampleContext>
 ));
 
 const meta = {

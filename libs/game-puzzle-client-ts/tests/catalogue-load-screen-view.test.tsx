@@ -1,107 +1,19 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
-import type {
-  CatalogueLoadCopy,
-  CatalogueLoadJob,
-} from '@libs/game-puzzle-client-ts/catalogue-load-client';
-import {
-  CatalogueLoadScreenView,
-  type CatalogueLoadScreenViewProps,
-} from '@libs/game-puzzle-client-ts/catalogue-load-screen-view';
+import type { CatalogueLoadScreenViewProps } from '@libs/game-puzzle-client-ts/catalogue-load-screen-view';
 import type { CatalogueSourceView } from '@libs/game-puzzle-client-ts/catalogue-load-view';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import {
+  CHOSEN,
+  JOB,
+  loader,
+  MISSING,
+  SAVED,
+  UPLOADING,
+} from './catalogue-load-fixture';
 
 afterEach(cleanup);
-
-const COPY: CatalogueLoadCopy = {
-  title: () => 'Load chess puzzles',
-  subtitle: () => 'Upload a missing Lichess file, then load its puzzles.',
-  sourceName: 'Lichess file',
-  fileLabel: () => 'Lichess puzzle database',
-  fileAccept: '.csv',
-  fileHint: () => 'Choose a .csv or .csv.zst file.',
-};
-
-const SAVED: CatalogueSourceView = {
-  status: 'saved',
-  filename: 'lichess.csv',
-  chosen: null,
-  checkError: null,
-  saveError: null,
-  upload: null,
-};
-const MISSING: CatalogueSourceView = {
-  ...SAVED,
-  status: 'missing',
-  filename: null,
-};
-const CHOSEN: CatalogueSourceView = {
-  ...MISSING,
-  status: 'chosen',
-  chosen: 'alice-lichess.csv',
-};
-const UPLOADING: CatalogueSourceView = {
-  ...CHOSEN,
-  status: 'uploading',
-  upload: { progress: 0.5, sentBytes: 50, totalBytes: 100, stoppable: true },
-};
-
-const JOB: CatalogueLoadJob = {
-  status: 'adding',
-  source: 'lichess.csv',
-  progress: 0.25,
-  processed: 5,
-  added: 3,
-  updated: 0,
-  broken: 2,
-  duplicates: 0,
-  error: null,
-  updatedAt: '2023-11-14T22:10:00.000Z',
-  finishedAt: null,
-};
-
-const BASE: CatalogueLoadScreenViewProps = {
-  frame: { kind: 'embedded' },
-  copy: COPY,
-  stage: 'ready',
-  place: { screen: 'load' },
-  onOpen: () => undefined,
-  link: 'live',
-  pool: 7,
-  job: null,
-  source: SAVED,
-  onSelectFile: () => undefined,
-  onSave: async () => undefined,
-  onRecheck: () => undefined,
-  onStart: async () => undefined,
-  onStop: async () => undefined,
-};
-
-function mount(ui: () => JSX.Element): void {
-  const time = createHarnessClock();
-  renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
-        <SurfaceStackProvider>
-          <ToastProvider>{ui()}</ToastProvider>
-        </SurfaceStackProvider>
-      </ThemeProvider>
-    </ClockProvider>
-  ));
-}
-
-function loader(props: Partial<CatalogueLoadScreenViewProps> = {}): void {
-  mount(() => <CatalogueLoadScreenView {...BASE} {...props} />);
-}
 
 const shown = (id: string): boolean => screen.queryByTestId(id) !== null;
 const disabled = (id: string): boolean =>
@@ -146,7 +58,7 @@ describe('the loader says where it stands', () => {
       place: { screen: 'status' },
       link: 'offline',
       denial: {
-        icon: KeyRoundIcon,
+        subject: 'permission',
         title: 'Only the puzzle team can load puzzles',
         dataSet: { testid: 'permission-denial', reason: 'not_granted' },
       },
@@ -405,14 +317,17 @@ describe('the confirmed stop', () => {
 
   test('an upload that ends before the answer closes the question, and the dialog survives the place changing', () => {
     const [saving, setSaving] = createSignal(true);
-    mount(() => (
-      <CatalogueLoadScreenView
-        {...BASE}
-        stage={saving() ? 'saving' : 'ready'}
-        place={saving() ? { screen: 'source' } : { screen: 'load' }}
-        source={saving() ? UPLOADING : SAVED}
-      />
-    ));
+    loader({
+      get stage() {
+        return saving() ? 'saving' : 'ready';
+      },
+      get place(): CatalogueLoadScreenViewProps['place'] {
+        return saving() ? { screen: 'source' } : { screen: 'load' };
+      },
+      get source() {
+        return saving() ? UPLOADING : SAVED;
+      },
+    });
     fireEvent.click(screen.getByTestId('puzzle-load-stop'));
     expect(modal()).not.toBeNull();
     setSaving(false);

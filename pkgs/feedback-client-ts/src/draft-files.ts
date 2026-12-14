@@ -10,8 +10,8 @@ import {
   pictureType,
   SCREENSHOT_TYPE,
 } from '@pkgs/feedback-shared-ts/bug-report';
+import type { VideoCompressionPort } from '@pkgs/feedback-shared-ts/evidence';
 import type { BugReportNotice } from './copy';
-import type { VideoCompressionPort } from './ports';
 import type { BugReportStorage, Draft } from './storage';
 
 export type ChosenFile = {

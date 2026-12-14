@@ -1,7 +1,7 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { StatusDotStatus } from '@pkgs/ui-root-client-ts/status-dot';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { Accessor } from 'solid-js';
 import {
   type ConnectionCause,
@@ -65,9 +65,7 @@ export function useConnectionExplanation(): (cause: ConnectionCause) => string {
   };
 }
 
-export function useConnectivityStatusLabel(): (
-  status: StatusDotStatus
-) => string {
+export function useConnectivityStatusLabel(): (status: Availability) => string {
   const { t } = useLingui();
   return (status) => {
     if (status === 'online') return t`Online`;

@@ -2,7 +2,10 @@ import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { DriverKey } from '@pkgs/ui-testing-root-shared-ts/keys';
-import { moveChipText } from './puzzle-screen-observations';
+import {
+  moveChipText,
+  readPuzzleHighlightedMove,
+} from './puzzle-screen-observations';
 import { POLL_MS, stripProbe, WAIT_MS } from './puzzle-screen-shared';
 import { openPuzzleStatsPlace, readListedRows } from './puzzle-stats-records';
 
@@ -59,11 +62,8 @@ export async function readPuzzleReviewHighlight(
   s: ProductHarness,
   actorId: string
 ): Promise<number | null> {
-  const ui = await actorUi(s, actorId);
-  const node = ui.get(Handles.chessPuzzleMovePlySelected);
-  if (!(await node.isVisible())) return null;
-  const index = Number.parseInt(stripProbe(await node.text()), 10);
-  return Number.isFinite(index) ? index + 1 : null;
+  const move = await readPuzzleHighlightedMove(s, actorId);
+  return move === null ? null : move.index + 1;
 }
 
 export const openPuzzleReviewFromLog = scenarioAction({

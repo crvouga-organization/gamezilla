@@ -34,6 +34,7 @@
     "@libs/sub-client-ts": "workspace:*",
     "@libs/synthetic-population-client-ts": "workspace:*",
     "@pkgs/sounds-shared-ts": "workspace:*",
+    "@pkgs/ui-shell-client-ts": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {

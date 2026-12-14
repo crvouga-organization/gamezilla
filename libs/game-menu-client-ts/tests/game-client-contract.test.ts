@@ -24,7 +24,6 @@ test('a puzzle-only client needs its player and no turn-game presentation', () =
     shared,
     title: 'Race puzzle',
     caption: 'Reach seven',
-    tile: 'paths',
     subtitle: () => 'Count on.',
     puzzleContent: { cues: () => [], Player, frame: contentFrame },
   });
@@ -40,7 +39,6 @@ test("a puzzle-only game's menu offers playing, building and history apart, with
     shared: defineGame({ id: 'race-puzzle', puzzleContent: content }),
     title: 'Race puzzle',
     caption: 'Reach seven',
-    tile: 'paths',
     subtitle: () => 'Count on.',
     puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
   };
@@ -124,7 +122,6 @@ test('puzzle rendering agrees with standalone and combined registrations', () =>
     shared: standalone,
     title: 'Race puzzle',
     caption: '',
-    tile: 'paths',
     subtitle: () => '',
   } as const;
   expectTypeOf(missingStandalonePlayer).not.toExtend<
@@ -213,7 +210,6 @@ test('defineGameClient derives actions from capabilities and rejects unsupported
     shared,
     title: 'Race puzzle',
     caption: 'Reach seven',
-    tile: 'paths',
     subtitle: () => 'Count on.',
     quickActions: ['puzzle-packs'],
     puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
@@ -231,7 +227,6 @@ test('defineGameClient derives actions from capabilities and rejects unsupported
       shared,
       title: 'Race puzzle',
       caption: 'Reach seven',
-      tile: 'paths',
       subtitle: () => 'Count on.',
       quickActions: ['matchmaking'],
       puzzleContent: {

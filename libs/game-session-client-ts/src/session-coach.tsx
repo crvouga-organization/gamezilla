@@ -1,48 +1,53 @@
 import { t } from '@lingui/core/macro';
-import { CoachLine } from '@pkgs/game-coach-client-ts/coach-line';
-import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';
-import { createRailCommands, RAIL_COACH_LINES } from './use-rail-commands';
 
-export function SessionCoach(props: FramePlaceProps): JSX.Element {
-  const mode = useLayoutMode();
-  const rail = createRailCommands();
-  const boardGuides = () =>
-    props.boardWorkspace === true && mode() === 'compact';
+export function SessionCoach(props: {
+  readonly session: Pick<
+    FramePlaceProps,
+    | 'play'
+    | 'record'
+    | 'ruleReminder'
+    | 'goal'
+    | 'mode'
+    | 'viewerSide'
+    | 'coach'
+    | 'playfield'
+  >;
+}): JSX.Element {
   const guidance = () => {
-    if (props.play.canAnswerDraw)
+    if (props.session.play.canAnswerDraw)
       return t`Accept the draw to end the game, or decline to keep playing.`;
-    if (boardGuides()) return undefined;
-    if (props.record?.moves.length && props.ruleReminder)
-      return props.ruleReminder;
-    return props.goal;
+    if (props.session.record?.moves.length && props.session.ruleReminder)
+      return props.session.ruleReminder;
+    return props.session.goal;
   };
   return (
     <Show
-      when={props.mode === 'vs-bot' && props.viewerSide !== null && props.coach}
+      when={
+        props.session.mode === 'vs-bot' &&
+        props.session.viewerSide !== null &&
+        props.session.coach
+      }
       fallback={
         <Show when={guidance()}>
           {(message) => (
-            <CoachLine
-              hushed
-              about="game"
-              fixedHeight
+            <Guidance
+              purpose="goal"
               message={message()}
-              numberOfLines={2}
-              dataSet={{ 'coach-hint': '' }}
+              boardProvidesGoal={
+                props.session.playfield !== undefined &&
+                props.session.playfield !== 'square-grid' &&
+                !props.session.play.canAnswerDraw
+              }
             />
           )}
         </Show>
       }
     >
-      {(coach) => (
-        <CoachLine
-          {...coach().line}
-          numberOfLines={rail.inline() ? RAIL_COACH_LINES : undefined}
-        />
-      )}
+      {(coach) => <Guidance purpose="move" commentary={coach().line} />}
     </Show>
   );
 }
@@ -60,12 +65,7 @@ export function ReplayPrompt(props: {
   };
   return (
     <Show when={props.total > 0}>
-      <CoachLine
-        hushed
-        fixedHeight={false}
-        numberOfLines={2}
-        message={question()}
-      />
+      <Guidance purpose="question" message={question()} />
     </Show>
   );
 }

@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { openingDocument } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 
 const CLIENT_DIR = join(import.meta.dirname, '..');
 
@@ -25,7 +26,10 @@ export function collectExternalScriptSrcs(html: string): string[] {
 }
 
 export function bannedIndexHtmlScripts(): string[] {
-  const html = readFileSync(join(CLIENT_DIR, 'index.html'), 'utf8');
+  const entry = readFileSync(join(CLIENT_DIR, 'index.html'), 'utf8');
+  const html = openingDocument(join(CLIENT_DIR, '../..'), 'application').render(
+    entry
+  );
   const allow = new Set(INDEX_HTML_SCRIPT_ALLOWLIST);
   return collectExternalScriptSrcs(html).filter((src) => !allow.has(src));
 }

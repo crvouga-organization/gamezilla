@@ -163,3 +163,23 @@ export function Spinner(props: SpinnerProps): JSX.Element {
     </Show>
   );
 }
+
+const activityScale = {
+  operation: 'sm',
+  identity: 'md',
+  preview: 'lg',
+} as const;
+export function PendingActivity(
+  props: Pick<SpinnerProps, 'label' | 'decorative' | 'dataSet'> & {
+    scope: keyof typeof activityScale;
+  }
+): JSX.Element {
+  return (
+    <Spinner
+      size={activityScale[props.scope]}
+      label={props.label}
+      decorative={props.decorative}
+      dataSet={props.dataSet}
+    />
+  );
+}

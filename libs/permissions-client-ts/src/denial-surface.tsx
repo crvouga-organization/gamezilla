@@ -1,25 +1,26 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
-import { ClockIcon, KeyRoundIcon } from '@pkgs/ui-root-client-ts/icons';
+import type { StateSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  type DenialView,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
-import { DenialSurfaceView, type DenialView } from './denial-surface-view';
 import { useUnlock } from './unlock';
 import { denialReasonTitle, resetsInLabel, unlockCopy } from './unlock-copy';
 import { usePermissions } from './use-permissions';
 
 export type DenialSurfaceProps = {
   readonly decision: Decision;
-  /** The surface's glyph; defaults to a clock (quota) or a key. */
-  readonly icon?: IconComponent | undefined;
-  readonly variant?: 'fill' | 'compact' | undefined;
+  readonly subject?: StateSubject | undefined;
+  readonly scope?: 'page' | 'task' | undefined;
   /** `data-testid` for spec / harness handles; the CTA is `<testId>-action`. */
   readonly testId?: string;
 };
 
 type DenialContent = {
-  readonly icon: () => IconComponent;
+  readonly subject: () => StateSubject;
   readonly title: () => string;
   readonly body: () => string | undefined;
   readonly action: () =>
@@ -30,7 +31,7 @@ type DenialContent = {
 
 function useDenialContent(props: {
   readonly decision: Decision;
-  readonly icon?: IconComponent | undefined;
+  readonly subject?: StateSubject | undefined;
   readonly testId?: string | undefined;
 }): DenialContent {
   const permissions = usePermissions();
@@ -51,9 +52,9 @@ function useDenialContent(props: {
     return { label, run: () => unlock.run(props.decision) };
   });
   return {
-    icon: () =>
-      props.icon ??
-      (props.decision.reason === 'quota_exhausted' ? ClockIcon : KeyRoundIcon),
+    subject: () =>
+      props.subject ??
+      (props.decision.reason === 'quota_exhausted' ? 'quota' : 'permission'),
     title: () =>
       unlockCopy(entry()?.titleKey) ?? denialReasonTitle(props.decision.reason),
     body,
@@ -68,14 +69,14 @@ function useDenialContent(props: {
 
 export function useDenialView(props: {
   readonly decision: Decision;
-  readonly icon?: IconComponent | undefined;
+  readonly subject?: StateSubject | undefined;
   readonly testId?: string | undefined;
 }): Accessor<DenialView> {
   const content = useDenialContent(props);
   return createMemo(() => {
     const forward = content.action();
     return {
-      icon: content.icon(),
+      subject: content.subject(),
       title: content.title(),
       body: content.body(),
       action:
@@ -95,5 +96,5 @@ export function useDenialView(props: {
  */
 export function DenialSurface(props: DenialSurfaceProps): JSX.Element {
   const denial = useDenialView(props);
-  return <DenialSurfaceView denial={denial()} variant={props.variant} />;
+  return <Restriction denial={denial()} scope={props.scope} />;
 }

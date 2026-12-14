@@ -1,7 +1,6 @@
 // @io-wall-ok clock network
 
 import { bootBrowserObservability } from '@libs/app-root-client-ts/boot-browser-observability';
-import { BrowserOpening } from '@libs/app-root-client-ts/browser-opening';
 import {
   createClient,
   deferredModule,
@@ -18,7 +17,8 @@ import {
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { renderApplication } from '@pkgs/ui-root-client-ts/browser-entry';
+import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
+import { BrowserOpening } from '@pkgs/ui-shell-client-ts/opening';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();

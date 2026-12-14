@@ -1,10 +1,9 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { GameLobbyScreen } from '@pkgs/game-ui-client-ts/game-lobby';
+import { Preparation } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Change } from '@pkgs/ui-root-client-ts/semantic-confirmation';
-
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, Show } from 'solid-js';
@@ -220,11 +219,11 @@ export function FrameLobbyPage(
   }
 ): JSX.Element {
   return (
-    <GameLobbyScreen screenId={props.screenId} dock={props.dock} measure="menu">
-      <StackVertical
-        gap="lg"
-        testId="game-session-content"
+    <Preparation activity="table" id={props.screenId} next={props.dock}>
+      <Section
+        purpose="chapter"
         dataSet={{ component: 'GameSessionContent', phase: props.phase }}
+        testId="game-session-content"
       >
         <FramePageNoticesView
           connection={props.connection}
@@ -232,8 +231,8 @@ export function FrameLobbyPage(
           beforeGame={props.phase === 'none' || props.phase === 'configuring'}
         />
         {props.children}
-        <FrameStatusView status={props.status} spokenOnly />
-      </StackVertical>
-    </GameLobbyScreen>
+        <FrameStatusView status={props.status} context="already-reported" />
+      </Section>
+    </Preparation>
   );
 }

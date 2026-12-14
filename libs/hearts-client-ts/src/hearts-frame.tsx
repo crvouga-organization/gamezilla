@@ -7,7 +7,6 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   boardOnly,
-  type FramePlayerColor,
   fixedPlayers,
   type GameFrame,
   standingsByScore,
@@ -22,12 +21,9 @@ const HeartsBoard = deferredComponent(
   'HeartsBoard'
 );
 
-const SEAT_COLORS: readonly FramePlayerColor[] = [1, 2, 3, 4];
-
 export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
-  boardSeats: true,
-  boardWorkspace: true,
+  playfield: 'card-table',
   players: fixedPlayers(4),
   options: [
     {
@@ -52,7 +48,6 @@ export const heartsFrame: GameFrame<JSX.Element> = {
     return t`Classic · Play to 100`;
   },
   seats: {
-    look: (side) => ({ color: SEAT_COLORS[GAME_SIDES.indexOf(side)] ?? 1 }),
     stat: (position, side) => {
       const score = decodeHearts(position)?.scores[seatOfSide(side)];
       return score === undefined

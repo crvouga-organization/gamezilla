@@ -36,6 +36,7 @@ describe('turbo verify/deploy graph invariants', () => {
       '$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-vocabulary.ts',
       '$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-composition.ts',
       '$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-boundary.ts',
+      '$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-operations.ts',
       '$TURBO_ROOT$/pkgs/tailwind-shared-ts/src/lint.css',
       '$TURBO_ROOT$/pkgs/tailwind-shared-ts/src/tailwind.css',
       '$TURBO_ROOT$/pkgs/ui-root-client-ts/src/theme.css',

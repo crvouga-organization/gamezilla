@@ -1,20 +1,17 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
-import { FriendsArt } from '@pkgs/ui-root-client-ts/illustration';
-import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { People } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { FriendsCountPlaceholder } from './friends-count-placeholder';
 import { FriendsProfileRoute } from './friends-profile-routes';
 import { useFriends } from './use-friends';
 import { useFriendsProfileNavigation } from './use-friends-profile-chrome';
-
-const FACE_SIZE = 'sm';
-const FACES_SHOWN = 4;
 
 /**
  * How many friends, as the number the profile's identity shows beside the
@@ -46,27 +43,23 @@ export function ProfileFriendsStats(): JSX.Element {
   const friendsState = useFriends();
 
   return (
-    <MenuRow
-      leading={<FriendsArt />}
+    <Entry
+      behavior="open"
+      identity={<Subject subject="friends" />}
       title={<Trans>All friends</Trans>}
-      valueArrives
+      valueKind="pending"
       value={
         <Show when={friendsState.friends().length > 0}>
-          <AvatarGroup
-            size={FACE_SIZE}
-            maxVisible={FACES_SHOWN}
-            total={friendsState.friends().length}
-            ringColor="surface"
-          >
-            <For each={friendsState.friends().slice(0, FACES_SHOWN)}>
-              {(friend) => (
-                <FriendProfileAvatar profile={friend} size={FACE_SIZE} />
-              )}
-            </For>
-          </AvatarGroup>
+          <People
+            audience="friends"
+            people={friendsState.friends()}
+            member={(friend, purpose) => (
+              <FriendProfileAvatar profile={friend} purpose={purpose} />
+            )}
+          />
         </Show>
       }
-      onClick={() => navigate(FriendsProfileRoute.Friends)}
+      run={() => navigate(FriendsProfileRoute.Friends)}
       dataSet={{ testid: Handles.profileFriendsStats }}
     />
   );

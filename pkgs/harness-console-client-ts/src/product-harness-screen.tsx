@@ -5,32 +5,27 @@ import {
 } from '@pkgs/harness-console-shared-ts/harness-windows';
 import type {
   ProductHarnessEmulatorElement,
-  ProductHarnessPaletteCommand,
   ProductHarnessSession,
 } from '@pkgs/harness-console-shared-ts/ports';
-import { CommandPalette } from '@pkgs/ui-root-client-ts/command-palette';
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
-import { EmbeddedFrame } from '@pkgs/ui-root-client-ts/embedded-frame';
-import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
-import { RegisterCommand } from '@pkgs/ui-root-client-ts/register-command';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
+import { InspectSession } from '@pkgs/ui-devtools-client-ts/inspector';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  InteractionHost,
+  TaskScope,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { TaskSearch, useFindTask } from '@pkgs/ui-shell-client-ts/tasks';
 import {
   PreviewShell,
   type PreviewShellProps,
-} from '@pkgs/ui-root-client-ts/semantic-preview';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
+} from '@pkgs/ui-shell-client-ts/workspace-entry';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createMemo,
   createSignal,
-  For,
   Match,
-  onCleanup,
   Show,
   Switch,
   untrack,
@@ -72,16 +67,12 @@ export function ProductHarnessScreen(props: {
       </Match>
       <Match when={readyState()}>
         {(state) => (
-          <OverlayPortalProvider>
-            <SurfaceStackProvider>
-              <ToastProvider>
-                <ReadyProductHarnessScreen
-                  session={state().session}
-                  nav={props.nav}
-                />
-              </ToastProvider>
-            </SurfaceStackProvider>
-          </OverlayPortalProvider>
+          <InteractionHost scope="application">
+            <ReadyProductHarnessScreen
+              session={state().session}
+              nav={props.nav}
+            />
+          </InteractionHost>
         )}
       </Match>
     </Switch>
@@ -89,11 +80,7 @@ export function ProductHarnessScreen(props: {
 }
 
 function CenteredState(props: { readonly children: JSX.Element }) {
-  return (
-    <Surface kind="canvas" grow align="center" justify="center" padding="lg">
-      {props.children}
-    </Surface>
-  );
+  return <Section purpose="gateway">{props.children}</Section>;
 }
 
 type HarnessControls = 'nodes' | 'snapshots';
@@ -122,13 +109,12 @@ function emulatorViews(session: ProductHarnessSession): EmulatorView[] {
 function EmulatorDashboard(props: {
   readonly emulator: EmulatorView;
 }): JSX.Element {
-  const from = props.emulator.from;
-  if (typeof from === 'string')
-    return <EmbeddedFrame title={props.emulator.title} src={from} />;
-  const opened = from();
-  onCleanup(opened.dispose);
   return (
-    <EmbeddedFrame title={props.emulator.title}>{opened.element}</EmbeddedFrame>
+    <InspectSession
+      name={props.emulator.title}
+      source="emulator"
+      connect={props.emulator.from}
+    />
   );
 }
 
@@ -232,10 +218,10 @@ function SessionInspector(props: {
   const dashboard = () =>
     props.emulators.find((item) => item.id === props.context.nav().show);
   return (
-    <CommandRegistryProvider
-      enableDefaultShortcuts={props.active && selected()?.kind !== 'client'}
+    <TaskScope
+      subject="console"
+      active={props.active && selected()?.kind !== 'client'}
     >
-      <ProductHarnessPaletteRegistrations commands={commands()} />
       <Show when={selected() || dashboard()}>
         <Action label="Instances" run={() => props.show(HARNESS_APP_VIEW)} />
       </Show>
@@ -263,7 +249,8 @@ function SessionInspector(props: {
         controls={controls()}
         onClose={() => setControls(null)}
       />
-    </CommandRegistryProvider>
+      <TaskSearch subject="console" tasks={commands()} />
+    </TaskScope>
   );
 }
 
@@ -284,7 +271,6 @@ function SessionOverlays(props: {
         open={props.controls === 'snapshots'}
         onClose={props.onClose}
       />
-      <CommandPalette />
     </>
   );
 }
@@ -294,37 +280,16 @@ function SessionTools(
     readonly onOpen: (tool: Exclude<HarnessHomeTool, 'commands'>) => void;
   }
 ) {
-  const palette = useCommandPalette();
+  const findTask = useFindTask();
   return (
     <HarnessHome
       panels={props.panels}
       emulators={props.emulators}
       onShow={props.onShow}
       onOpen={(tool) => {
-        if (tool === 'commands') palette.open();
+        if (tool === 'commands') findTask();
         else props.onOpen(tool);
       }}
     />
-  );
-}
-
-function ProductHarnessPaletteRegistrations(props: {
-  readonly commands: readonly ProductHarnessPaletteCommand[];
-}) {
-  return (
-    <For each={props.commands}>
-      {(cmd) => (
-        <RegisterCommand
-          id={cmd.id}
-          title={cmd.title}
-          {...(cmd.subtitle !== undefined ? { subtitle: cmd.subtitle } : {})}
-          {...(cmd.category !== undefined ? { category: cmd.category } : {})}
-          {...(cmd.keywords !== undefined
-            ? { keywords: [...cmd.keywords] }
-            : {})}
-          run={cmd.run}
-        />
-      )}
-    </For>
   );
 }

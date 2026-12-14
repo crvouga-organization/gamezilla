@@ -1,5 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Failure } from '@pkgs/ui-root-client-ts/semantic-state';
+import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';

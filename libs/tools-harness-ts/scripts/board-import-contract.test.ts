@@ -7,14 +7,14 @@ test('puzzle board composition and deterministic story motion use public contrac
     permittedBoardImport(
       'chess-puzzle-board.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/chess-board-frame'
+      '@pkgs/chess-board-root-client-ts/position'
     )
   ).toBe(true);
   expect(
     permittedBoardImport(
       'chess-puzzle-story.example.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/board-motion-context'
+      '@pkgs/chess-board-root-client-ts/testing'
     )
   ).toBe(true);
 });
@@ -23,8 +23,29 @@ test('internal board modules and production motion overrides stay forbidden', ()
   expect(
     permittedBoardImport(
       'chess-puzzle-board.tsx',
+      true,
+      '@pkgs/chess-board-root-shared-ts/chess-board-types'
+    )
+  ).toBe(false);
+  for (const part of [
+    'chess-board',
+    'chess-board-frame',
+    'chess-board-sounds',
+    'board-motion-context',
+  ]) {
+    expect(
+      permittedBoardImport(
+        'chess-puzzle-board.tsx',
+        false,
+        '@pkgs/chess-board-root-client-ts/' + part
+      )
+    ).toBe(false);
+  }
+  expect(
+    permittedBoardImport(
+      'chess-puzzle-board.tsx',
       false,
-      '@pkgs/chess-board-root-client-ts/board-motion-context'
+      '@pkgs/chess-board-root-client-ts/testing'
     )
   ).toBe(false);
   expect(

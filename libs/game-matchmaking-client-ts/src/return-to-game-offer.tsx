@@ -13,14 +13,12 @@ import {
 } from '@libs/spaces-client-ts/use-game-screen';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import {
-  ReturnToGame,
-  type ReturnToGamePlacement,
+  type GameReturnScope,
+  ResumeGame,
 } from '@pkgs/game-ui-client-ts/return-to-game';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
-import { useRouter } from '@pkgs/ui-root-client-ts/app-router';
-import { Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
@@ -62,64 +60,33 @@ function useRefusedSeek() {
 type OfferProps = {
   /** Which game waits. */
   readonly game: UnfinishedGame;
-  readonly placement: ReturnToGamePlacement;
-  /** Said as what must be finished first, in place of seeking. */
+  readonly scope: GameReturnScope;
   readonly finishFirst: boolean;
   readonly onReturn: () => void;
 };
 
-/** The words of one offer, by the game that waits. Presentational. */
 export function ReturnOffer(props: OfferProps): JSX.Element {
-  const { t } = useLingui();
-  const custom = () => props.game.kind === 'custom';
-  const daily = () => (props.game.kind === 'matched' ? props.game.daily : null);
-  const live = () =>
-    props.game.kind === 'matched' ? props.game.live : undefined;
-  const title = () => {
-    if (props.finishFirst)
-      return custom()
-        ? t`Finish your game first`
-        : t`Finish your matched game first`;
-    return custom()
-      ? t`Your game is under way`
-      : t`Your matched game is waiting for you`;
-  };
+  const opponent = () =>
+    props.game.kind === 'matched'
+      ? (props.game.daily ?? props.game.live)
+      : undefined;
   return (
     <Show
-      when={daily()}
+      when={opponent()}
       fallback={
-        <Show
-          when={live()}
-          fallback={
-            <ReturnToGame
-              title={title()}
-              action={
-                custom()
-                  ? t`Return to your game`
-                  : t`Return to your matched game`
-              }
-              placement={props.placement}
-              kind={props.game.kind}
-              testId={RETURN_TO_GAME}
-              onReturn={props.onReturn}
-            />
-          }
-        >
-          {(match) => (
-            <LiveReturnCard
-              match={match()}
-              placement={props.placement}
-              finishFirst={props.finishFirst}
-              onReturn={props.onReturn}
-            />
-          )}
-        </Show>
+        <ResumeGame
+          scope={props.scope}
+          required={props.finishFirst}
+          kind={props.game.kind}
+          testId={RETURN_TO_GAME}
+          onReturn={props.onReturn}
+        />
       }
     >
       {(match) => (
-        <DailyReturnCard
+        <MatchReturn
           match={match()}
-          placement={props.placement}
+          scope={props.scope}
           finishFirst={props.finishFirst}
           onReturn={props.onReturn}
         />
@@ -128,71 +95,48 @@ export function ReturnOffer(props: OfferProps): JSX.Element {
   );
 }
 
-function LiveReturnCard(
-  props: Omit<OfferProps, 'game'> & { match: LiveMatchPreview }
+function MatchReturn(
+  props: Omit<OfferProps, 'game'> & {
+    match: LiveMatchPreview | DailyMatchPreview;
+  }
 ): JSX.Element {
-  const { t } = useLingui();
   const name = useShownName(() => props.match.playerId);
-  const turn = () => {
-    if (props.match.myTurn) return t`Your move`;
-    return name() ? t`Waiting for ${name()}` : '';
+  const clock = () =>
+    'timeControl' in props.match
+      ? { pace: 'live' as const, timeControl: props.match.timeControl }
+      : {
+          pace: 'daily' as const,
+          figures: props.match.figures,
+          lastMove: props.match.lastMove,
+        };
+  const rival = {
+    get name() {
+      return props.match.playerId ? name() : '';
+    },
+    get profile() {
+      return (
+        <UserProfileAvatar
+          profileId={props.match.playerId || null}
+          purpose="invitation"
+        />
+      );
+    },
+    get game() {
+      return props.match.game;
+    },
+    get myTurn() {
+      return props.match.myTurn;
+    },
+    get clock() {
+      return clock();
+    },
   };
-  const title = () =>
-    props.match.playerId && name()
-      ? t`${props.match.game} with ${name()}`
-      : props.match.game;
   return (
-    <ReturnToGame
-      title={title()}
-      turn={turn()}
-      leading={
-        <UserProfileAvatar profileId={props.match.playerId || null} size="lg" />
-      }
-      caption={[
-        props.match.timeControl,
-        props.finishFirst && t`Finish your matched game first`,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-      action={t`Return to your matched game`}
-      placement={props.placement}
+    <ResumeGame
       kind="matched"
-      testId={RETURN_TO_GAME}
-      onReturn={props.onReturn}
-    />
-  );
-}
-
-function DailyReturnCard(
-  props: Omit<OfferProps, 'game'> & { match: DailyMatchPreview }
-): JSX.Element {
-  const { t } = useLingui();
-  const name = useShownName(() => props.match.playerId);
-  const turn = () => {
-    if (props.match.myTurn) return t`Your move`;
-    return name() ? t`Waiting for ${name()}` : '';
-  };
-  const title = () =>
-    props.match.playerId && name()
-      ? t`${props.match.game} with ${name()}`
-      : props.match.game;
-  return (
-    <ReturnToGame
-      title={title()}
-      turn={turn()}
-      leading={
-        <UserProfileAvatar profileId={props.match.playerId || null} size="lg" />
-      }
-      caption={[
-        props.match.figures,
-        props.match.lastMove && t`Last move: ${props.match.lastMove}`,
-        props.finishFirst && t`Finish your matched game first`,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-      action={t`Return to your matched game`}
-      placement={props.placement}
-      kind="matched"
+      required={props.finishFirst}
+      scope={props.scope}
+      rival={rival}
       testId={RETURN_TO_GAME}
       onReturn={props.onReturn}
     />
@@ -256,7 +200,7 @@ function useSpaceReturn(
  * Docked above the tab bar, wherever the person is outside a space: the
  * way back to their unfinished game, on every device of theirs.
  */
-export function ReturnToGameDock(): JSX.Element {
+export function ReturnToActiveGame(): JSX.Element {
   const { game } = useUnfinishedGame();
   const seek = useRefusedSeek();
   const onReturn = useTabReturn(game, seek.hear);
@@ -265,7 +209,7 @@ export function ReturnToGameDock(): JSX.Element {
       {(waiting) => (
         <ReturnOffer
           game={waiting}
-          placement="dock"
+          scope="application"
           finishFirst={seek.told()}
           onReturn={onReturn}
         />
@@ -299,14 +243,12 @@ export function ReturnToGameInSpace(): JSX.Element {
   return (
     <Show when={shown()} keyed>
       {(waiting) => (
-        <Alerts scope="turn" lifetime="event">
-          <ReturnOffer
-            game={waiting}
-            placement="inline"
-            finishFirst={seek.told()}
-            onReturn={onReturn}
-          />
-        </Alerts>
+        <ReturnOffer
+          game={waiting}
+          scope="space"
+          finishFirst={seek.told()}
+          onReturn={onReturn}
+        />
       )}
     </Show>
   );

@@ -19,6 +19,7 @@ export {
   GameResultDialog,
   type GameResultDialogState,
   ShowResultButton,
+  useLessonResult,
 } from './game-result-dialog';
 
 export type GameSessionLayoutProps = {

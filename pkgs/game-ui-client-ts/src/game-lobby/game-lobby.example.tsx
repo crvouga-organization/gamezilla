@@ -1,3 +1,4 @@
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
 import {
   GameLobbyDock,
@@ -5,7 +6,7 @@ import {
   GameModeCard,
   GameOpponentCard,
 } from '@pkgs/game-ui-client-ts/game-lobby';
-import { GameMotifContext } from '@pkgs/game-ui-client-ts/game-motif';
+import { GameSubject } from '@pkgs/game-ui-client-ts/game-subject';
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
@@ -84,7 +85,7 @@ export default function GameLobbyExample(
           </GameLobbyDock>
         }
       >
-        <GameMotifContext value={() => 'discs'}>
+        <GameSubject gameId={games.connectFour}>
           <GameModeCard
             eyebrow="Game session"
             title="Connect Four"
@@ -99,7 +100,7 @@ export default function GameLobbyExample(
               { id: 'rating', label: 'Rating', value: 'Unrated' },
             ]}
           />
-        </GameMotifContext>
+        </GameSubject>
         <Show when={props.opponent === true}>
           <OpponentExample />
         </Show>

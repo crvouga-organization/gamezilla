@@ -1,5 +1,5 @@
+import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
-import type { SpaceCardData } from './space-card-view';
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 import { useJoinableLiveSpaceIds } from './use-joinable-live-space-ids';

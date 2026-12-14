@@ -2,22 +2,21 @@ import type {
   ContentBody,
   ContentKind,
 } from '@libs/game-puzzle-shared-ts/content-types';
-import type { DenialView } from '@libs/permissions-client-ts/denial-surface-view';
-import { DenialSurfaceView } from '@libs/permissions-client-ts/denial-surface-view';
 import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EditorStageScreen } from '@pkgs/ui-root-client-ts/editor-stage-screen';
-import { Action } from '@pkgs/ui-root-client-ts/semantic-action';
-import { Alert, Alerts } from '@pkgs/ui-root-client-ts/semantic-alert';
-import { Phrase } from '@pkgs/ui-root-client-ts/semantic-content';
-import { Failure, Loading } from '@pkgs/ui-root-client-ts/semantic-state';
-
+import { Authoring } from '@pkgs/ui-records-client-ts/authoring';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
-  Stack,
-  StackHorizontal,
-  StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
+  Alert,
+  Alerts,
+  Failure,
+  Loading,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -95,7 +94,9 @@ export type ContentAuthorScreenViewProps = {
   readonly onLeave: () => void;
 };
 
-function SaveLine(props: ContentAuthorScreenViewProps): JSX.Element {
+function SaveLine(props: {
+  readonly workspace: Pick<ContentAuthorScreenViewProps, 'save'>;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Phrase
@@ -103,44 +104,49 @@ function SaveLine(props: ContentAuthorScreenViewProps): JSX.Element {
       update="event"
       testId="content-draft-save-status"
     >
-      {props.save.saving
+      {props.workspace.save.saving
         ? t`Saving…`
-        : props.save.dirty
+        : props.workspace.save.dirty
           ? t`Unsaved changes`
           : t`Saved on this device.`}
     </Phrase>
   );
 }
 
-function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
+function AuthorNotices(props: {
+  readonly workspace: Pick<
+    ContentAuthorScreenViewProps,
+    'conflicted' | 'place' | 'onOpen'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <>
-      <Show when={props.conflicted}>
+      <Show when={props.workspace.conflicted}>
         <Alert
           severity="warning"
           dataSet={{ testid: 'content-author-conflict' }}
         >
           <Show
-            when={props.place.screen === 'copies'}
+            when={props.workspace.place.screen === 'copies'}
             fallback={
-              <StackVertical gap="sm">
+              <Section purpose="description">
                 <Trans>
                   Another device saved a different copy of this draft. Choose
                   the copy to keep working from before publishing.
                 </Trans>
-                <Show when={props.place.screen !== 'board'}>
-                  <StackHorizontal>
+                <Show when={props.workspace.place.screen !== 'board'}>
+                  <Section purpose="action">
                     <Action
                       scope="item"
                       purpose="alternative"
                       label={t`Open draft copies`}
-                      run={() => props.onOpen({ screen: 'copies' })}
+                      run={() => props.workspace.onOpen({ screen: 'copies' })}
                       dataSet={{ testid: 'content-author-open-copies' }}
                     />
-                  </StackHorizontal>
+                  </Section>
                 </Show>
-              </StackVertical>
+              </Section>
             }
           >
             <Trans>
@@ -154,22 +160,37 @@ function AuthorNotices(props: ContentAuthorScreenViewProps): JSX.Element {
   );
 }
 
-function AuthorAlerts(props: ContentAuthorScreenViewProps): JSX.Element {
+function AuthorAlerts(props: {
+  readonly workspace: Pick<
+    ContentAuthorScreenViewProps,
+    'save' | 'onSaveAgain' | 'place' | 'refused' | 'refusal'
+  >;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Alerts scope="page" lifetime="event">
-      <Show when={props.save.error}>
+      <Show when={props.workspace.save.error}>
         {(error) => (
           <Failure
             scope="section"
             title={t`Your changes are still here`}
             body={error()}
-            retry={{ label: t`Save again`, onClick: props.onSaveAgain }}
+            retry={{
+              label: t`Save again`,
+              onClick: props.workspace.onSaveAgain,
+            }}
           />
         )}
       </Show>
-      <Show when={!(props.place.screen === 'publish' && props.refused)}>
-        {props.refusal}
+      <Show
+        when={
+          !(
+            props.workspace.place.screen === 'publish' &&
+            props.workspace.refused
+          )
+        }
+      >
+        {props.workspace.refusal}
       </Show>
     </Alerts>
   );
@@ -189,48 +210,43 @@ function usePlaceName(props: ContentAuthorScreenViewProps): () => string {
   };
 }
 
-function AuthorPlace(props: ContentAuthorScreenViewProps): JSX.Element {
+function AuthorPlace(props: {
+  readonly workspace: ContentAuthorScreenViewProps;
+}): JSX.Element {
   return (
     <Switch>
-      <Match when={props.place.screen === 'details'}>
-        <ContentAuthorDetailsView view={props} />
+      <Match when={props.workspace.place.screen === 'details'}>
+        <ContentAuthorDetailsView view={props.workspace} />
       </Match>
-      <Match when={props.place.screen === 'board'}>
-        <ContentAuthorBoardView view={props} />
+      <Match when={props.workspace.place.screen === 'board'}>
+        <ContentAuthorBoardView view={props.workspace} />
       </Match>
-      <Match when={props.place.screen === 'preview'}>
-        <ContentAuthorPreviewView view={props} />
+      <Match when={props.workspace.place.screen === 'preview'}>
+        <ContentAuthorPreviewView view={props.workspace} />
       </Match>
-      <Match when={props.place.screen === 'publish'}>
-        <ContentAuthorPublishView view={props} />
+      <Match when={props.workspace.place.screen === 'publish'}>
+        <ContentAuthorPublishView view={props.workspace} />
       </Match>
-      <Match when={props.place.screen === 'copies'}>
-        <ContentAuthorCopiesView view={props} />
+      <Match when={props.workspace.place.screen === 'copies'}>
+        <ContentAuthorCopiesView view={props.workspace} />
       </Match>
     </Switch>
   );
 }
 
-function AuthorStatus(props: ContentAuthorScreenViewProps): JSX.Element {
-  const name = usePlaceName(props);
+function AuthorStatus(props: {
+  readonly workspace: ContentAuthorScreenViewProps;
+}): JSX.Element {
+  const name = usePlaceName(props.workspace);
   return (
     <>
       <Phrase purpose="citation" testId="content-author-stage-step">
         {name()}
       </Phrase>
       {' · '}
-      <SaveLine {...props} />
+      <SaveLine workspace={props.workspace} />
     </>
   );
-}
-
-function authorDataSet(props: ContentAuthorScreenViewProps) {
-  return {
-    testid: 'content-author',
-    documentid: props.documentId,
-    draftid: props.draftId ?? '',
-    place: props.place.screen,
-  };
 }
 
 function AuthorTitle(props: { title: string }): JSX.Element {
@@ -243,61 +259,43 @@ function AuthorTitle(props: { title: string }): JSX.Element {
 }
 
 function AuthorShell(
-  props: ContentAuthorScreenViewProps & {
+  props: { readonly draft: ContentAuthorScreenViewProps } & {
     screen: ContentBuilderPlace['screen'];
   }
 ): JSX.Element {
-  const { t } = useLingui();
   const board = () => props.screen === 'board';
   const back = () => {
-    if (board()) return props.onLeave();
+    if (board()) return props.draft.onLeave();
     if (
-      props.kind === 'pack' &&
-      props.place.screen === 'preview' &&
-      props.place.puzzleId !== null
+      props.draft.kind === 'pack' &&
+      props.draft.place.screen === 'preview' &&
+      props.draft.place.puzzleId !== null
     )
-      return props.onOpen({ screen: 'preview', puzzleId: null });
-    props.onOpen({ screen: 'board' });
+      return props.draft.onOpen({ screen: 'preview', puzzleId: null });
+    props.draft.onOpen({ screen: 'board' });
   };
   return (
     <>
-      <AuthorAlerts {...props} />
-      <EditorStageScreen
-        screenId={`${props.kind === 'pack' ? 'puzzle-pack-builder' : 'puzzle-builder'}-${props.place.screen}`}
-        dataSet={authorDataSet(props)}
-        back={{
-          label: t`Back`,
-          onPress: back,
-          testId: board() ? 'content-author-leave' : 'content-author-back',
-        }}
-        title={<AuthorTitle title={props.body.title} />}
-        settings={
-          board()
-            ? {
-                label: t`Details`,
-                onPress: () => props.onOpen({ screen: 'details' }),
-                testId: 'content-author-open-details',
-              }
-            : undefined
-        }
-        status={<AuthorStatus {...props} />}
-        notices={<AuthorNotices {...props} />}
-        commandsLabel={t`Building commands`}
-        commands={
-          <Show when={board()}>
-            <Stack
-              direction={{ base: 'vertical', md: 'horizontal' }}
-              gap="sm"
-              justify="between"
-            >
-              {props.history}
-              <ContentAuthorActions view={props} />
-            </Stack>
-          </Show>
+      <AuthorAlerts workspace={props.draft} />
+      <Authoring
+        kind={props.draft.kind}
+        id={props.draft.documentId}
+        revision={props.draft.draftId}
+        step={props.draft.place.screen}
+        return={back}
+        details={() => props.draft.onOpen({ screen: 'details' })}
+        title={<AuthorTitle title={props.draft.body.title} />}
+        state={<AuthorStatus workspace={props.draft} />}
+        issues={<AuthorNotices workspace={props.draft} />}
+        changes={
+          <>
+            {props.draft.history}
+            <ContentAuthorActions view={props.draft} />
+          </>
         }
       >
-        <AuthorPlace {...props} />
-      </EditorStageScreen>
+        <AuthorPlace workspace={props.draft} />
+      </Authoring>
     </>
   );
 }
@@ -325,13 +323,13 @@ function AuthorDenied(props: {
     <Show
       when={props.denial.action === undefined}
       fallback={
-        <StackVertical gap="lg" align="center">
-          <DenialSurfaceView denial={props.denial} />
+        <Section purpose="denial">
+          <Restriction denial={props.denial} />
           <ReturnToPuzzles onReturnToLibrary={props.onReturnToLibrary} />
-        </StackVertical>
+        </Section>
       }
     >
-      <DenialSurfaceView
+      <Restriction
         denial={{
           ...props.denial,
           action: {
@@ -403,7 +401,7 @@ export function ContentAuthorScreenView(
       </Match>
       <Match when={props.status === 'ready'}>
         <Show when={props.place.screen} keyed>
-          {(screen) => <AuthorShell {...props} screen={screen} />}
+          {(screen) => <AuthorShell draft={props} screen={screen} />}
         </Show>
         {props.confirms}
       </Match>
