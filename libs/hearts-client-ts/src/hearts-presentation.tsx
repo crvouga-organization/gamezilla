@@ -4,6 +4,7 @@ import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
 import { HEARTS_REASON } from '@libs/hearts-shared-ts/hearts-rules';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { heartsCoachTip } from './hearts-coach';
 import { heartsRefusal, heartsSeatName } from './hearts-copy';
 import { heartsFrame } from './hearts-frame';
 
@@ -20,6 +21,7 @@ function everyScoreLevel(position: string): boolean {
 
 export const heartsPresentation: GameClientPresentation = {
   canFlip: false,
+  coachTip: heartsCoachTip,
   cues: heartsCues,
   name: () => t`Hearts`,
   ruleReminder: () => t`Follow the suit that was led if you can.`,

@@ -16,17 +16,15 @@
   &[data-mood="concerned"] {
     rotate: 4deg;
   }
-  animation: var(--coach-move, none) var(--ui-duration-wobble)
-    var(--ui-easing-standard);
-  &[data-nod="odd"] {
-    --coach-move: coach-nod-odd;
+  &[data-mood="surprised"],
+  &[data-mood="alarmed"] {
+    rotate: -4deg;
   }
-  &[data-nod="even"] {
-    --coach-move: coach-nod-even;
+  &[data-mood="pleased"] {
+    rotate: 3deg;
   }
-  &[data-mood="pleased"],
-  &[data-mood="delighted"] {
-    --coach-offset: -4%;
+  &[data-speaking="true"] {
+    rotate: 0deg;
   }
 }
 
@@ -244,56 +242,161 @@
   }
 }
 
-.face[data-blink="odd"] .glow {
-  animation: coach-blink-odd calc(var(--ui-duration-fast) * 2)
-    var(--ui-easing-standard);
+.face[data-motion="full"] {
+  .glow {
+    animation: coach-blink calc(var(--ui-duration-breathe) * 8)
+      var(--ui-easing-standard) infinite;
+  }
+  &[data-speaking="false"] .eye {
+    animation: coach-look calc(var(--ui-duration-breathe) * 6)
+      var(--ui-easing-standard) infinite;
+  }
+  &[data-mood="thinking"][data-speaking="false"] .eye {
+    animation: coach-consider calc(var(--ui-duration-breathe) * 2)
+      var(--ui-easing-standard) infinite;
+  }
+  &[data-speaking="true"] .mouth {
+    animation: coach-talk var(--ui-duration-celebrate) var(--ui-easing-standard)
+      infinite;
+  }
+  &[data-speaking="true"] .glow {
+    filter: brightness(1.28);
+  }
 }
 
-.face[data-blink="even"] .glow {
-  animation: coach-blink-even calc(var(--ui-duration-fast) * 2)
-    var(--ui-easing-standard);
+.face[data-speaking="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 7% 32% auto;
+  height: 9%;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-avatar-top);
+  filter: brightness(1.25);
 }
 
-.face[data-speaking="true"] .mouth {
-  animation: coach-talk calc(var(--ui-duration-fast) * 6)
-    var(--ui-easing-standard) infinite;
+.face[data-motion="full"][data-hushed="false"]:is(
+    [data-mood="delighted"],
+    [data-mood="pleased"]
+  )
+  .sparks {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 3%;
+    width: 22%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: var(--ui-color-avatar-top);
+    clip-path: polygon(
+      50% 0,
+      63% 36%,
+      100% 50%,
+      63% 64%,
+      50% 100%,
+      37% 64%,
+      0 50%,
+      37% 36%
+    );
+    animation: coach-glint var(--ui-duration-breathe) var(--ui-easing-standard)
+      both;
+  }
+
+  &::after {
+    left: 74%;
+    top: 10%;
+    width: 18%;
+    animation-delay: var(--ui-duration-fast);
+  }
+}
+
+@keyframes coach-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(35deg) scale(1.2);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(90deg) scale(0.9);
+  }
 }
 
 @keyframes coach-talk {
-  18%,
+  0%,
+  46%,
+  90%,
+  100% {
+    scale: 1 0.25;
+  }
+  13%,
+  56% {
+    scale: 0.82 1.26;
+  }
+  23%,
   68% {
-    scale: 0.96 0.58;
+    scale: 1 0.58;
   }
-  35%,
-  85% {
-    scale: 1 1;
+  36%,
+  76% {
+    scale: 1.04 1.14;
   }
+}
+
+@keyframes coach-look {
+  0%,
+  34%,
+  57%,
+  100% {
+    translate: none;
+  }
+  36%,
   48% {
-    scale: 0.98 0.78;
+    translate: 27% 13%;
+  }
+  50%,
+  54% {
+    translate: 9% 10%;
   }
 }
 
-@keyframes coach-blink-odd {
-  50% {
-    scale: 1 0.08;
+@keyframes coach-consider {
+  0%,
+  21%,
+  92%,
+  100% {
+    translate: none;
+  }
+  30%,
+  53% {
+    translate: -48% 11%;
+  }
+  61%,
+  82% {
+    translate: 0 18%;
   }
 }
 
-@keyframes coach-blink-even {
-  50% {
-    scale: 1 0.08;
+@keyframes coach-blink {
+  0%,
+  22%,
+  24%,
+  68%,
+  70%,
+  71%,
+  73%,
+  100% {
+    scale: 1;
   }
-}
-
-@keyframes coach-nod-odd {
-  45% {
-    transform: translateY(var(--coach-offset, 3%));
-  }
-}
-
-@keyframes coach-nod-even {
-  45% {
-    transform: translateY(var(--coach-offset, 3%));
+  23%,
+  69%,
+  72% {
+    scale: 1 0.06;
   }
 }
 
@@ -305,8 +408,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .face,
-  .face * {
+  .face *,
+  .face *::before,
+  .face *::after {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.face[data-motion="reduced"],
+.face[data-motion="reduced"] * {
+  transition: none;
 }

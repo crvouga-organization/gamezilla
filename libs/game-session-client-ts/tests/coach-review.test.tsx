@@ -163,7 +163,11 @@ test('delayed review rechecks the current game, position, grade and tactical evi
   });
   expect(currentReviewQuery('old', 1, current)).toBeNull();
   expect(currentReviewQuery('g', 2, current)).toBeNull();
-  expect(currentReviewQuery('g', 1, review())).toBeNull();
+  expect(currentReviewQuery('g', 2, review())).toBeNull();
+  expect(currentReviewQuery('g', 1, review())).toMatchObject({
+    perspective: 'player',
+    mistake: false,
+  });
   expect(currentReviewQuery('g', 1, current)).toMatchObject({
     missedCapture: true,
     missedMate: false,

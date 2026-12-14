@@ -211,6 +211,7 @@ export function PuzzleLine(props: LineProps): JSX.Element {
 
 /** Enable position navigation when the study is ready and supports browsing. */
 export function StudyPosition(props: {
+  readonly coach?: JSX.Element;
   readonly supportsMoveBrowsing: boolean;
   readonly ready: boolean;
   readonly scope: 'statistics' | 'review';
@@ -235,6 +236,7 @@ export function StudyPosition(props: {
   );
   return (
     <GameReviewStage
+      coach={props.coach}
       nested={props.scope === 'statistics'}
       actions={props.actions}
       steps={<ReviewDecisions nav={props.navigation} />}

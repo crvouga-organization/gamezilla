@@ -16,7 +16,6 @@ import type {
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-coach';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { useCoachCue } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import {
   type Accessor,
   createEffect,
@@ -135,32 +134,27 @@ function reviewMove(
   });
 }
 
+type Observation = CoachResponse & { readonly at: string };
+
 function useCoachSession(
   guided: Accessor<Guided | null>,
   hint: Accessor<Hint | null>,
   store: ConstructorParameters<typeof CoachSession>[0]
-): Accessor<CoachResponse | null> {
+): Accessor<Observation | null> {
   const timers = useTimers();
   const rules = useTurnGames();
-  const [said, setSaid] = createSignal<CoachResponse | null>(null);
+  const [said, setSaid] = createSignal<Observation | null>(null);
   const session = new CoachSession(store, encouragement);
-  const say = useCoachCue(() => {
-    const position = guided();
-    return position ? positionKey(position) : '';
-  });
   let talkingOf = '';
   const meet = (found: Guided): void => {
     if (talkingOf === found.game.id) return;
     talkingOf = found.game.id;
     const greeting =
       lastOwnPly(found) === 0 ? found.guide.greet(store.read().habits) : null;
-    setSaid(session.begin(found.game.id, greeting));
+    const opening = session.begin(found.game.id, greeting);
+    setSaid(opening ? { ...opening, at: positionKey(found) } : null);
   };
-  const judge = (
-    found: Guided,
-    verdicts: readonly MoveVerdict[],
-    moved: boolean
-  ): void => {
+  const judge = (found: Guided, verdicts: readonly MoveVerdict[]): void => {
     if (!samePosition(found, untrack(guided))) return;
     const heard = session.onMove({
       ply: found.game.moves.length,
@@ -172,19 +166,16 @@ function useCoachSession(
       foundHint: tookHint(found, untrack(hint)),
     });
     if (heard === 'nothing new') return;
-    setSaid(heard === 'nothing to say' ? null : heard);
-    if (!moved || heard === 'nothing to say') return;
-    if (heard.speech) say(heard.speech);
+    setSaid(
+      heard === 'nothing to say' ? null : { ...heard, at: positionKey(found) }
+    );
   };
-  createEffect(guided, (found, before) => {
+  createEffect(guided, (found) => {
     if (found === null) return undefined;
-    const moved =
-      before?.game.id === found.game.id &&
-      found.game.moves.length > before.game.moves.length;
     meet(found);
     if (found.game.moves.length === 0) return undefined;
     return reviewMove(timers, rules, found, (verdicts) =>
-      judge(found, verdicts, moved)
+      judge(found, verdicts)
     );
   });
   return said;
@@ -197,17 +188,31 @@ const HINT_MOODS: readonly CoachMood[] = ['thinking', 'curious', 'pleased'];
 function hintLine(hint: Hint): Line {
   return {
     message: hint.suggestion.steps[hint.step] ?? '',
+    prompt: {
+      scope: 'bot',
+      key: `${hint.at}:hint:${hint.step}`,
+      query: { concept: 'hint', revealed: fullyShown(hint) },
+    },
     contextKey: `${hint.at}:hint:${hint.step}`,
     mood: fullyShown(hint) ? 'pleased' : (HINT_MOODS[hint.step] ?? 'curious'),
   };
 }
 
-function saidLine(found: Coached, said: CoachResponse): Line {
+function saidLine(found: Coached, said: Observation): Line {
   const { message, mood, topic, verdict } = said;
   return {
     message,
     mood,
-    contextKey: `${found.game.id}:${verdict?.ply ?? ownTurns(found)}:${topic}`,
+    contextKey: `${said.at}:${topic}`,
+    prompt: {
+      scope: 'bot',
+      key: `${positionKey(found)}:${said.at}:${topic}`,
+      query:
+        said.at !== positionKey(found)
+          ? { concept: 'observing' }
+          : (said.speech ?? { concept: 'gameStarted' }),
+      idle: myTurn(found) ? { concept: 'botIdle' } : undefined,
+    },
     move: verdict,
   };
 }
@@ -217,6 +222,15 @@ function outlookLine({ game, side, guide }: Guided): Line {
   return {
     ...standingWords(outlook, game.id, ownTurns({ game, side })),
     contextKey: `${game.id}:${outlook.topic}`,
+    prompt: {
+      scope: 'bot',
+      key: `${positionKey({ game, side })}:${outlook.topic}`,
+      query:
+        game.turn === side
+          ? { concept: 'movePlayed', topic: outlook.topic }
+          : { concept: 'observing' },
+      idle: game.turn === side ? { concept: 'botIdle' } : undefined,
+    },
     hushed: true,
   };
 }

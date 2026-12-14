@@ -91,6 +91,7 @@ export function PuzzleStatusLine(props: {
   return (
     <Guidance
       message={message()}
+      prompt={props.attempt.spectator ? undefined : props.attempt.coach.prompt}
       contextKey={props.attempt.coach.contextKey}
       waiting={props.attempt.coachResolving}
       speaker={props.attempt.speaker}

@@ -11,6 +11,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { quoridorCoachTip } from './quoridor-coach';
 import { quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
@@ -30,6 +31,7 @@ function sideLabel(side: GameSide, hill: boolean): string {
 function presentation(hill: boolean): GameClientPresentation {
   return {
     canFlip: false,
+    coachTip: quoridorCoachTip,
     cues: quoridorCues,
     name: () => (hill ? t`Quoridor: King of the Hill` : t`Classic Quoridor`),
     ruleReminder: () =>

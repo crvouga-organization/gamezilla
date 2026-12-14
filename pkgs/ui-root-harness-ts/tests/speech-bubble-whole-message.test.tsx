@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
+import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
@@ -68,4 +69,42 @@ test('a bubble that grows with its words needs nothing to open', () => {
   layOut(words, 72);
   expect(words.style.overflow).not.toBe('hidden');
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('during speech the recording leads and the latest board detail remains expandable', () => {
+  const [caption, setCaption] = createSignal<string | null>(
+    'What could they take?'
+  );
+  const [text, setText] = createSignal(WRONG_MOVE);
+  renderUi(
+    () => (
+      <SpeechBubble
+        text={text()}
+        caption={caption()}
+        numberOfLines={1}
+        header="Your turn"
+        fixedHeight
+      />
+    ),
+    { width: 320, height: 560 }
+  );
+  const words = screen.getByRole('status');
+  const spoken = screen.getByText('What could they take?');
+  expect(spoken).toHaveAttribute('data-speech-caption');
+  expect(screen.getByText(WRONG_MOVE)).toHaveAttribute('data-speech-detail');
+  layOut(words, 96);
+  fireEvent.click(screen.getByRole('button', WHOLE));
+  flush();
+  expect(words.style.overflow).not.toBe('hidden');
+  setText('Check the open file.');
+  flush();
+  expect(screen.getByText('What could they take?')).toBe(spoken);
+  expect(screen.getByText('Check the open file.')).toHaveAttribute(
+    'data-speech-detail'
+  );
+  expect(screen.getByText('Your turn')).toBeVisible();
+  setCaption(null);
+  flush();
+  expect(screen.queryByText('What could they take?')).toBeNull();
+  expect(screen.getByText('Check the open file.')).toBe(words);
 });

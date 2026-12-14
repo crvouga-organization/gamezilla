@@ -32,6 +32,14 @@ function review(pgn: string): ReadonlyMap<string, ChessVerdict> {
   return verdicts;
 }
 
+test('a capture on the last destination is a recapture only after an exchange', () => {
+  const quiet = review('1. e4 b5 2. Bxb5');
+  expect(quiet.get('white Bxb5')?.retakes).toBe(false);
+  const exchange = review('1. e4 d5 2. exd5 Qxd5');
+  expect(exchange.get('black Qxd5')?.retakes).toBe(true);
+  expect(exchange.get('white exd5')?.retakes).toBe(false);
+});
+
 test("walking into Scholar's mate is the blunder, and the mate is the best move", () => {
   const verdicts = review('1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#');
   expect(verdicts.get('white e4')?.grade).toBe('book');

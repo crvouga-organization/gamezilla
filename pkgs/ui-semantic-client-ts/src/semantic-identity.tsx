@@ -181,7 +181,7 @@ export function People<T>(props: {
 export {
   type CoachQuery,
   CoachVoiceProvider,
-  useCoachCue,
+  useCoachBusy,
 } from '@pkgs/ui-root-client-ts/coach-voice';
 
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';

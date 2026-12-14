@@ -22,6 +22,7 @@ export type CoachLineMove = {
 
 export type CoachLineProps = Pick<
   SpeakingAvatarProps,
+  | 'prompt'
   | 'message'
   | 'contextKey'
   | 'speaker'
@@ -91,6 +92,7 @@ export function CoachLine(props: CoachLineProps): JSX.Element {
   return (
     <div class={styles['line']} data-component="CoachLine">
       <SpeakingAvatar
+        prompt={props.prompt}
         message={props.message}
         contextKey={props.contextKey}
         speaker={props.speaker}
