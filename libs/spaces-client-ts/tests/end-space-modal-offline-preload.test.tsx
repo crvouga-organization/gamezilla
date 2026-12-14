@@ -1,6 +1,6 @@
-import { afterEach, expect, test } from 'bun:test';
-import { LeaveSpaceModalProvider } from '@libs/spaces-client-ts/leave-space-modal-provider';
-import { StopSpaceModalProvider } from '@libs/spaces-client-ts/stop-space-modal-provider';
+import { afterEach, expect, spyOn, test } from 'bun:test';
+import * as leave from '@libs/spaces-client-ts/leave-space-modal-provider';
+import * as stop from '@libs/spaces-client-ts/stop-space-modal-provider';
 import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
@@ -11,20 +11,39 @@ afterEach(cleanup);
 
 test('closed leave and stop dialogs mount without opening space data subscriptions', () => {
   const screen = render(() => (
-    <StopSpaceModalProvider>
-      <LeaveSpaceModalProvider>
+    <stop.StopSpaceModalProvider>
+      <leave.LeaveSpaceModalProvider>
         <Observation testId="app">Ready</Observation>
-      </LeaveSpaceModalProvider>
-    </StopSpaceModalProvider>
+      </leave.LeaveSpaceModalProvider>
+    </stop.StopSpaceModalProvider>
   ));
   expect(screen.getByTestId('app').textContent).toBe('Ready');
 });
 
-test('spaces sub-client defines prefetch so end/leave modals are loaded before going offline', () => {
-  const client = createSpacesClient({
-    registry: { games: [], clients: [] },
-  });
-  expect(client.prefetch).toBeDefined();
+test('only offline prefetch loads the leave and stop dialogs when entering a space', async () => {
+  const leaveLoad = spyOn(leave, 'prefetchLeaveSpaceConfirmModal');
+  const stopLoad = spyOn(stop, 'prefetchStopSpaceConfirmModal');
+  try {
+    const client = createSpacesClient({ registry: { games: [], clients: [] } });
+    const screen = client.routes.find(
+      (r) => r.path === '/space/:id'
+    )?.component;
+    if (
+      !screen ||
+      !('preload' in screen) ||
+      typeof screen.preload !== 'function'
+    )
+      throw new Error('The space route must be preloadable');
+    await screen.preload();
+    expect(leaveLoad).not.toHaveBeenCalled();
+    expect(stopLoad).not.toHaveBeenCalled();
+    await client.prefetch?.();
+    expect(leaveLoad).toHaveBeenCalledTimes(1);
+    expect(stopLoad).toHaveBeenCalledTimes(1);
+  } finally {
+    leaveLoad.mockRestore();
+    stopLoad.mockRestore();
+  }
 });
 
 test('spaces sub-client prefetch resolves the /space/:id route component before going offline', async () => {

@@ -9,9 +9,9 @@ import {
 const SEED = 1;
 
 test.each([
-  [2445, 87, 'beforeCommit'],
-  [5068, 97, 'afterCommit'],
-  [5068, 107, 'beforeCommit'],
+  [2445, 84, 'beforeCommit'],
+  [5068, 94, 'afterCommit'],
+  [5068, 104, 'beforeCommit'],
 ] as const)(
   'a crash while settling seed %i at boundary %i %s restarts the device',
   async (seed, at, when) => {
