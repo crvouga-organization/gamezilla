@@ -128,6 +128,19 @@ test('expired sessions reject authenticated submissions', async () => {
   }
 });
 
+test('an idle dashboard expires cleanly and closes its listener', async () => {
+  const app = startSetup({
+    title: 'Dashboard',
+    port: 0,
+    ttl: 10,
+    expiryCode: 0,
+    view: () => '',
+    submit: async () => ({ content: '' }),
+  });
+  expect(await app.finished).toBe(0);
+  await expect(fetch(app.url)).rejects.toThrow();
+});
+
 test('expiration automatically closes the listener', async () => {
   const app = startSetup({
     title: 'Temporary',

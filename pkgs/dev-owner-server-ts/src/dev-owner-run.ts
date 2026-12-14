@@ -45,7 +45,7 @@ export async function openOwnerRun(rootPath: string): Promise<{
   return {
     env,
     async close() {
-      await gcDevOwner(root, true, boot);
+      await gcDevOwner(root, true, { onlyBoot: boot });
       watchdog.kill('SIGTERM');
     },
   };

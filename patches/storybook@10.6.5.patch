@@ -1,0 +1,13 @@
+diff --git a/dist/_node-chunks/chunk-VNKXU76C.js b/dist/_node-chunks/chunk-VNKXU76C.js
+--- a/dist/_node-chunks/chunk-VNKXU76C.js
++++ b/dist/_node-chunks/chunk-VNKXU76C.js
+@@ -731,6 +731,9 @@
+ }, typescriptLoaderRegistration = null, typescriptLoaderRegistrationError = null;
+ function registerTypescriptLoader() {
+   return typescriptLoaderRegistration ??= (async () => {
++    // This workspace's configuration uses erasable TypeScript and explicit extensions.
++    // Use Node's native loader where available, avoiding deprecated module.register().
++    if (process.features.typescript) return;
+     let typescriptLoaderUrl = importMetaResolve("storybook/internal/bin/loader");
+     nodeModule.register(typescriptLoaderUrl, import.meta.url);
+   })().catch(async (error) => {

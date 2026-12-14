@@ -27,6 +27,7 @@ export type TtsClientOptions = {
 export type RecordingRequest = TtsSynthesizeRequest & {
   readonly signal?: AbortSignal;
   readonly localOnly?: boolean;
+  readonly available?: ReadonlySet<string> | undefined;
 };
 
 function trimBaseUrl(url: string): string {
@@ -88,6 +89,26 @@ export class TtsClient {
     return open();
   }
 
+  async localRecordings(
+    signal: AbortSignal
+  ): Promise<ReadonlySet<string> | undefined> {
+    if (
+      !['localhost', '127.0.0.1', '[::1]'].includes(new URL(this.base).hostname)
+    )
+      return undefined;
+    const res = await this.fetchFn(`${this.base}/api/tts/recordings`, {
+      signal,
+    });
+    if (!res.ok) return undefined;
+    const files: unknown = await res.json();
+    if (
+      !Array.isArray(files) ||
+      !files.every((file) => typeof file === 'string')
+    )
+      return undefined;
+    return new Set(files);
+  }
+
   async preloadRecording(req: RecordingRequest) {
     const hash = await ttsCacheKey({
       providerId: ttsProviderIdForVoice(req.voice),
@@ -97,7 +118,10 @@ export class TtsClient {
     });
     const contentType = ttsContentTypeFor(req.format);
     const cached = await this.cache.contains(hash);
-    if (!cached && req.localOnly)
+    if (
+      !cached &&
+      (req.localOnly || req.available?.has(`${hash}.${req.format}`) === false)
+    )
       throw new TtsClientError('Recording not downloaded', 0);
     if (!cached) await this.download(hash, req);
     return async (): Promise<TtsSynthesizeResponse> => {

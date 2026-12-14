@@ -38,4 +38,4 @@ if (!boot) throw new Error('Watchdog requires a registered boot');
 const report = ownerLog(root);
 await watchUntilUnattended(root, (rows) => bootAttended(boot, rows));
 report(`[watch] boot=${id} lost its supervisor or launcher; collecting it\n`);
-await gcDevOwner(root, true, id, report);
+await gcDevOwner(root, true, { onlyBoot: id, report });

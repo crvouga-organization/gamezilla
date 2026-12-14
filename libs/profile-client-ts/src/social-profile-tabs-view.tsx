@@ -23,7 +23,7 @@ import {
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { NO_MATCHES_YET, profileWinRate } from './profile-bio-meta-view';
 import { useProfileScreenSlots } from './profile-screen-slots';
@@ -167,28 +167,24 @@ function StatsSummary(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.view}>
-      {(view) => (
-        <Summary
-          state="ready"
-          label={t`Match stats`}
-          figures={[
-            {
-              label: <Trans>Matches</Trans>,
-              value: String(view().matchesCount ?? 0),
-            },
-            {
-              label: <Trans>Wins</Trans>,
-              value: String(view().winsCount ?? 0),
-            },
-            {
-              label: <Trans>Win rate</Trans>,
-              value: profileWinRate(view()) ?? NO_MATCHES_YET,
-            },
-          ]}
-        />
-      )}
-    </Show>
+    <Summary
+      state="ready"
+      label={t`Match stats`}
+      figures={[
+        {
+          label: <Trans>Matches</Trans>,
+          value: String(props.view?.matchesCount ?? NO_MATCHES_YET),
+        },
+        {
+          label: <Trans>Wins</Trans>,
+          value: String(props.view?.winsCount ?? NO_MATCHES_YET),
+        },
+        {
+          label: <Trans>Win rate</Trans>,
+          value: profileWinRate(props.view) ?? NO_MATCHES_YET,
+        },
+      ]}
+    />
   );
 }
 
@@ -249,11 +245,16 @@ function StatsTabContent(props: {
   );
 }
 
+type ActivityFeed = ReturnType<typeof useUserActivityFeed>;
+
 function ActivityTabContent(props: {
+  readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
 }): JSX.Element {
-  const feed = useUserActivityFeed(() => props.userId);
+  const feed =
+    untrack(() => props.activityFeed) ??
+    useUserActivityFeed(() => props.userId);
   const slots = useProfileScreenSlots();
   const feedRegion = createMemo(() => queryRegion(feed(), (val) => val));
   const feedData = () => {
@@ -368,6 +369,7 @@ export function SocialProfileTabsView(
 
 /** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
 export function SocialProfileTabs(props: {
+  readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
   readonly activeTab: ProfileTabKey;
@@ -385,6 +387,7 @@ export function SocialProfileTabs(props: {
       profileView={props.profileView}
       activity={
         <ActivityTabContent
+          activityFeed={props.activityFeed}
           userId={props.userId}
           isOwnProfile={props.isOwnProfile}
         />

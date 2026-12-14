@@ -164,10 +164,7 @@ function TabsPanelItem<V extends string>(props: {
     <TabsPanel
       keepMounted
       value={props.item.value}
-      class={spaced([
-        'box focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2',
-        isSelected() ? undefined : 'hidden',
-      ])}
+      class="box [&[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2"
       data-component={componentId('TabPanel')}
       tabindex={0}
     >
@@ -247,10 +244,10 @@ export function Tabs<V extends string = string>(
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
       >
-        <For each={props.items}>
+        <For each={props.items} keyed={(item) => item.value}>
           {(item) => (
             <TabsTabItem
-              item={item}
+              item={item()}
               selectedValue={selected()}
               variant={variant()}
               equal={even()}
@@ -259,10 +256,10 @@ export function Tabs<V extends string = string>(
           )}
         </For>
       </TabsList>
-      <For each={props.items}>
+      <For each={props.items} keyed={(item) => item.value}>
         {(item) => (
           <TabsPanelItem
-            item={item}
+            item={item()}
             selectedValue={selected()}
             keepMounted={props.keepMounted === true}
             render={props.children}

@@ -394,6 +394,7 @@ function ProfileDetails(props: {
       />
       <Show when={props.profile.status !== 'loading'}>
         <ProfileBioMetaView
+          reserveStats={props.profile.tabsContent !== undefined}
           view={props.profile.profileView ?? null}
           hideFriendsCount={props.profile.friendsCount !== undefined}
           onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}

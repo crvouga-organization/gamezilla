@@ -56,7 +56,7 @@ async function admit(root: string, report: Report): Promise<Database | null> {
   if (acquire(lease)) return lease;
   if (heldByAbandonedBoot(root)) {
     report('[dev] Stopping the boot an earlier launch left behind.\n');
-    await gcDevOwner(root, false, undefined, report);
+    await gcDevOwner(root, false, { report });
     for (let poll = 0; poll < LEASE_RELEASE_POLLS; poll += 1) {
       if (acquire(lease)) return lease;
       await Bun.sleep(LEASE_RELEASE_POLL_MS);
@@ -134,13 +134,14 @@ function createBootStop(root: string, boot: string) {
   const report = ownerLog(root);
   const collect = (reason: string) => {
     report(`[dev] boot=${boot} stopping: ${reason}\n`);
-    return gcDevOwner(root, true, boot, report);
+    return gcDevOwner(root, true, { onlyBoot: boot, report });
   };
   let stopping: Promise<void> | undefined;
   return {
     stop: (reason: string): void => {
       stopping ??= collect(reason);
     },
+    requested: () => stopping !== undefined,
     settle: (): Promise<void> => stopping ?? collect('command exited'),
   };
 }
@@ -190,7 +191,8 @@ async function runBoot(
       ? watchLauncherParent(parent, stopper.stop)
       : undefined;
   try {
-    return await done;
+    const code = await done;
+    return stopper.requested() ? 0 : code;
   } finally {
     launcherWatch?.();
     await stopper.settle();
@@ -220,7 +222,7 @@ export async function superviseDev(
   }
   try {
     if (logPath && !options.appendLog) writeFileSync(logPath, '');
-    await gcDevOwner(root, false, undefined, report);
+    await gcDevOwner(root, false, { report });
     return await runBoot(root, command, args, options);
   } finally {
     lease.close();

@@ -2,6 +2,7 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { errorChainMessageMatches } from '@pkgs/sync-engine-shared-ts/error-cause-chain';
 
 import type { TableChangeBus } from './table-change-bus';
 
@@ -132,7 +133,15 @@ async function refreshWatch<T extends Record<string, unknown>>(
   try {
     applyRead(watch, await watch.args.db.query(watch.args.query));
   } catch (error) {
+    if (watch.closed) return;
     scheduleRetry(watch);
+    if (
+      errorChainMessageMatches(
+        error,
+        /^SQLite (page released|worker terminated)$/
+      )
+    )
+      return;
     throw error;
   } finally {
     watch.reading = false;
