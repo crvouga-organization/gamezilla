@@ -12,6 +12,7 @@ import {
   protect,
 } from './mobile-release-setup-io';
 import {
+  checkBundle,
   inspectTeam,
   iosForm,
   keyForm,
@@ -22,6 +23,11 @@ import {
   review,
 } from './mobile-release-setup-steps';
 import { confirmed, connected } from './mobile-setup/connection';
+import {
+  type Draft,
+  loadProgress,
+  saveProgress,
+} from './mobile-setup/progress';
 
 async function complete(
   p: Project,
@@ -84,21 +90,21 @@ async function existing(p: Project, data: FormData) {
 export function iosTool(connect = project) {
   return connected(
     'TestFlight',
-    (p, initial) => {
+    (p, draft, initial) => {
       const scope = field(initial, 'scope');
       if (scope === 'reuse')
         return {
-          view: () => ({ task: 'reuse-signing' }),
+          view: () => ({ task: 'reuse-signing', team: draft.team ?? '' }),
           submit: (data) => existing(p, data),
         };
       if (scope !== 'ios')
         throw new SetupError('Select a TestFlight operation.');
-      return enrollment(p);
+      return enrollment(p, draft);
     },
     connect,
     {
+      task: 'ios',
       ...iosAgent(connect),
-      testFlight: true,
     }
   );
 }
@@ -110,54 +116,163 @@ function teamSelection(data: FormData) {
   return next;
 }
 
-function enrollment(p: Project) {
-  let team: Awaited<ReturnType<typeof inspectTeam>> | undefined;
-  let selection: { team: string; bundle: string } | undefined;
-  let prefix = '';
-  let id = '';
-  function view() {
-    if (!selection) return iosForm(p);
-    if (!team) return keyForm(p, selection.team);
-    if (!prefix) return review(team);
-    if (!id) return recordForm(p, team);
-    return releaseForm(p, team, id);
-  }
-  async function submit(data: FormData) {
-    if (!prefix && data.has('changeTeam')) {
-      selection = undefined;
-      team = undefined;
-      return { content: '' };
-    }
-    if (!selection) {
-      selection = teamSelection(data);
-      return { content: '' };
-    }
-    if (!team) {
-      data.set('team', selection.team);
-      data.set('bundle', selection.bundle);
-      team = await inspectTeam(p, data);
-      return { content: '' };
-    }
-    if (!prefix) {
-      if (!data.has('verified'))
-        throw new SetupError('Verify the account before registration.');
-      prefix = await register(p, team);
-      id = (await findApp(team.apple, team.bundle))?.id ?? '';
-      return { content: '' };
-    }
-    if (!id) {
-      id = await requireApp(team);
-      return { content: '' };
-    }
-    confirmSigning(data);
-    return complete(p, await release(p, team, prefix, data), data);
-  }
+type Team = Awaited<ReturnType<typeof inspectTeam>>;
+type Progress = NonNullable<ReturnType<typeof loadProgress>>;
+type Enrollment = {
+  saved?: Progress | undefined;
+  team?: Team | undefined;
+  status?: Awaited<ReturnType<typeof checkBundle>> | undefined;
+  prefix: string;
+  id: string;
+};
 
-  return { view, submit };
+const notice = (message: string) => ({
+  content: { task: 'notice', message } as const,
+});
+
+function enrollment(p: Project, draft: Draft) {
+  const state: Enrollment = { saved: loadProgress(p), prefix: '', id: '' };
+  return {
+    view: () => enrollmentView(p, state, draft),
+    async submit(data: FormData) {
+      if (data.has('changeTeam')) {
+        saveProgress(p);
+        state.saved = state.team = state.status = undefined;
+        state.prefix = state.id = '';
+        return notice(
+          'Saved progress cleared. Choose your personal team. Existing Apple registrations are unchanged.'
+        );
+      }
+      if (!state.saved) {
+        const saved = {
+          ...teamSelection(data),
+          issuer: '',
+          step: 'Team and bundle ID entered',
+        };
+        saveProgress(p, saved);
+        state.saved = saved;
+        return notice('Team ID format checked. Next, connect your Apple key.');
+      }
+      if (!state.team) return connectTeam(p, state, data, state.saved);
+      if (!state.prefix) return verifyRegistration(p, state, data, state.team);
+      if (!state.id) {
+        state.id = await requireApp(p, state.team);
+        checkpoint(p, state, 'App record found');
+        return notice('App found. Choose how to sign your build.');
+      }
+      confirmSigning(data);
+      const signing = await release(p, state.team, state.prefix, data);
+      const result = await complete(p, signing, data);
+      try {
+        saveProgress(p);
+      } catch {
+        result.warnings = [
+          'Signing settings were saved, but the local checkpoint could not be cleared. Use saved credentials for your next build.',
+        ];
+      }
+      return result;
+    },
+  };
 }
 
-async function requireApp(team: Awaited<ReturnType<typeof inspectTeam>>) {
+function checkpoint(p: Project, state: Enrollment, step: string) {
+  if (!state.saved) throw new SetupError('Choose a personal team first.');
+  const saved = { ...state.saved, step };
+  saveProgress(p, saved);
+  state.saved = saved;
+}
+
+function enrollmentView(p: Project, state: Enrollment, draft: Draft) {
+  const { team, saved, prefix, status, id } = state;
+  if (!saved) return iosForm(p, draft);
+  const checkpoint = { step: saved.step, bundle: saved.bundle };
+  const request =
+    !team || !status
+      ? keyForm(p, saved.team, draft.issuer ?? saved.issuer, draft.keyId)
+      : !prefix
+        ? review(p, team, status)
+        : id
+          ? releaseForm(p, team, id, draft)
+          : recordForm(p, team);
+  return { ...request, checkpoint };
+}
+async function connectTeam(
+  p: Project,
+  state: Enrollment,
+  data: FormData,
+  saved: Progress
+) {
+  data.set('team', saved.team);
+  data.set('bundle', saved.bundle);
+  const team = await inspectTeam(p, data);
+  const status = await checkBundle(team);
+  const next = {
+    ...saved,
+    issuer: team.issuer,
+    step: status.prefix ? 'Bundle ID found' : 'Apple key checked',
+  };
+  saveProgress(p, next);
+  state.saved = next;
+  state.team = team;
+  state.status = status;
+  return notice(
+    'Apple accepted the key. Review the account below before making changes.'
+  );
+}
+
+function needsRegistration(status: Enrollment['status']) {
+  return !status?.prefix || status.missing.length > 0;
+}
+
+async function verifyRegistration(
+  p: Project,
+  state: Enrollment,
+  data: FormData,
+  team: Team
+) {
+  if (data.has('recheck')) {
+    state.status = await checkBundle(team);
+    checkpoint(
+      p,
+      state,
+      state.status.prefix ? 'Bundle ID found' : 'Apple key checked'
+    );
+    return notice(
+      'Checked Apple again. No changes were made. Review the result below.'
+    );
+  }
+  if (!data.has('verified'))
+    throw new SetupError('Verify the account before registration.');
+  if (needsRegistration(state.status)) await register(p, team);
+  const status = await checkBundle(team);
+  state.status = status;
+  if (needsRegistration(status))
+    throw new SetupError(
+      'Apple has not confirmed the ID and both capabilities yet. Wait a moment, then use “Check Apple again” before retrying.'
+    );
+  checkpoint(p, state, 'Bundle ID and capabilities verified');
+  const app = await matchingApp(p, team);
+  state.prefix = status.prefix;
+  state.id = app?.id ?? '';
+  if (app) checkpoint(p, state, 'App record found');
+  return notice(
+    app
+      ? 'Bundle ID verified and app found. Continue to signing.'
+      : 'Bundle ID verified. Create the separate app record in App Store Connect.'
+  );
+}
+
+async function matchingApp(p: Project, team: Team) {
   const app = await findApp(team.apple, team.bundle);
+  if (app && app.attributes['name'] !== p.identity.brandName)
+    throw new SetupError(
+      'This bundle ID belongs to an app with a different name. Check your personal team and app record before continuing.'
+    );
+  return app;
+}
+
+async function requireApp(p: Project, team: Team) {
+  const app = await matchingApp(p, team);
   if (!app)
     throw new SetupError(
       'Apple has not returned this app yet. Check the team and bundle ID, then try again.'
@@ -200,6 +315,7 @@ function iosAgent(connect: typeof project) {
       both: 'boolean',
     },
     required: ['scope', 'team'],
+    readOnlyScope: 'review',
     writes:
       'ios registers the identifier and configures signing and GitHub. build requests TestFlight. both allows Play fallback.',
     notes:
@@ -221,6 +337,7 @@ async function runIos(connect: typeof project, data: FormData) {
         owner: t.owner,
         evidence: t.evidence,
         bundle: t.bundle,
+        registration: await checkBundle(t),
       },
     };
   if (
@@ -234,7 +351,7 @@ async function runIos(connect: typeof project, data: FormData) {
   data.set('save', 'on');
   confirmSigning(data);
   const prefix = await register(p, t);
-  if (!(await findApp(t.apple, t.bundle)))
+  if (!(await matchingApp(p, t)))
     throw new SetupError(
       'Identifier registered. Create the iOS app in https://appstoreconnect.apple.com/apps with this bundle ID before retrying.'
     );

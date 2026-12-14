@@ -6,7 +6,7 @@
 
 `bun install` · `bun dev` · `bun verify` · `specs/`
 
-T3 Code > Localhost > Tools > TestFlight via Tailscale.
-Refresh after edits. Inputs reset. JSON `bun run tools --help`.
+JSON · `bun run tools --help`
+T3 Code > Localhost > Tools. Save mobile drafts and reconnect to restore fields.
 
-UI audit `bun libs/tools-harness-ts/scripts/semantic-audit.ts`
+UI audit · `bun libs/tools-harness-ts/scripts/semantic-audit.ts`

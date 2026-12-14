@@ -17,6 +17,7 @@ import {
   type ToolView,
 } from './operation';
 import { renderSafe } from './report';
+import { workspaceReport } from './workspace';
 
 function directory(data: Request<'directory'>) {
   return (
@@ -53,6 +54,34 @@ function bundle(data: Request<'download'>) {
 }
 
 export function render(data: ToolDocument): string {
+  if (typeof data !== 'string' && data.task === 'outcome') {
+    const status = {
+      failed:
+        '<p role="alert"><strong>Action required.</strong> Review the result below before retrying.</p>',
+      download:
+        '<p role="status"><strong>Completed.</strong> Your download is ready.</p>',
+      done: '<p role="status"><strong>Completed.</strong> This session has ended.</p>',
+      continue: '',
+    };
+    return (
+      status[data.state] +
+      taskBody(data.content) +
+      data.warnings
+        .map((text) => '<p role="alert">' + escape(text) + '</p>')
+        .join('')
+    );
+  }
+  if (typeof data !== 'string' && data.task === 'working') {
+    if (!/^\/s\/[0-9a-f]{24}$/.test(data.path))
+      throw new Error('Invalid setup session path');
+    return (
+      '<section role="status"><strong>In progress</strong><progress aria-label="Working"></progress>' +
+      escape(data.message) +
+      ' This page updates automatically. Please wait.</section><a href="' +
+      data.path +
+      '">Check status</a>'
+    );
+  }
   if (typeof data !== 'string' && data.task === 'operation')
     return '<h2>' + escape(data.title) + '</h2>' + operation(data.body);
   return operation(data);
@@ -68,12 +97,29 @@ function operation(data: ToolView): string {
     '">' +
     escape(data.repo) +
     '</a></p>' +
-    taskBody(data.operation)
+    taskBody(data.operation) +
+    '<p><small>Continue or save to keep setup fields on this host. Drafts exclude credentials, files and approvals. After restarting, reconnect and reattach private files.</small></p><button name="_disconnect" value="yes" formnovalidate>Change connection</button>'
   );
 }
 function taskBody(data: ToolContent): string {
   if (typeof data === 'string')
     return data ? '<p>' + escape(data) + '</p>' : '';
+  switch (data.task) {
+    case 'summary':
+    case 'inspection':
+    case 'report':
+    case 'trace':
+    case 'count-lines':
+    case 'line-totals':
+    case 'release-directory':
+      return workspaceReport(data);
+    default:
+      return standard(data);
+  }
+}
+function standard(
+  data: Exclude<ToolContent, string | Parameters<typeof workspaceReport>[0]>
+) {
   switch (data.task) {
     case 'directory':
       return directory(data);
@@ -102,6 +148,13 @@ type Workspace = Exclude<
         | 'download'
         | 'result'
         | 'directory'
+        | 'summary'
+        | 'inspection'
+        | 'report'
+        | 'trace'
+        | 'count-lines'
+        | 'line-totals'
+        | 'release-directory'
         | 'execute';
     }
 >;

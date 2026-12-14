@@ -1,15 +1,13 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment
-import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+// @io-wall-ok filesystem environment platform
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ENV_FILES } from '@libs/infra-shared-ts/envs';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { command } from '@pkgs/os-server-ts/setup-command';
+import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import type {
   EnvBundle,
-  HelperQuery,
   PgVars,
   SecretsEnvName,
   WiredS3,
@@ -26,63 +24,7 @@ import {
 } from './inspect-sql.ts';
 import { writeLine } from './stdout-line';
 
-const DEFAULT_DB_PATH = '.local/inspect.duckdb';
-const INSPECT_SHORTHAND = 'bun run inspect';
-const UI_URL = 'http://localhost:4213';
 const SECRET_KEY_RE = /secret|password|token|key/i;
-
-type CliFlags = {
-  readonly dryRun: boolean;
-  readonly headless: boolean;
-  readonly dbPath: string;
-};
-
-function parseCli(argv: readonly string[]): CliFlags {
-  const { values } = parseArgs({
-    args: [...argv],
-    options: {
-      'dry-run': { type: 'boolean', default: false },
-      headless: { type: 'boolean', default: false },
-      db: { type: 'string' },
-    },
-    strict: true,
-    allowPositionals: false,
-  });
-  return {
-    dryRun: values['dry-run'] === true,
-    headless: values.headless === true,
-    dbPath: resolve(values.db ?? DEFAULT_DB_PATH),
-  };
-}
-
-function printLoadError(message: string): void {
-  console.error(message);
-  console.error('');
-  console.error(
-    'Likely fix (export DATABASE_URL and/or S3_* in your environment):'
-  );
-  console.error(`  ${INSPECT_SHORTHAND}`);
-}
-
-function writeInitSqlFile(sql: string): {
-  readonly tmpDir: string;
-  readonly initPath: string;
-} {
-  const tmpDir = mkdtempSync(join(tmpdir(), 'inspect-'));
-  const initPath = join(tmpDir, 'init.sql');
-  writeFileSync(initPath, sql, { encoding: 'utf8', mode: 0o600 });
-  chmodSync(initPath, 0o600);
-  return { tmpDir, initPath };
-}
-
-function ensureDuckdbOnPath(): void {
-  const probe = spawnSync('duckdb', ['--version'], { encoding: 'utf8' });
-  if (probe.error !== undefined || probe.status !== 0) {
-    console.error('`duckdb` not found on PATH.');
-    console.error('Install the pinned version: mise install');
-    process.exit(1);
-  }
-}
 
 function printDryRun(sql: string, envNames: readonly string[]): void {
   writeLine('-- init.sql');
@@ -92,31 +34,6 @@ function printDryRun(sql: string, envNames: readonly string[]): void {
     const note = SECRET_KEY_RE.test(name) ? ' (secret)' : '';
     writeLine(`  ${name}${note}`);
   }
-}
-
-function printHelperNames(queries: readonly HelperQuery[]): void {
-  writeLine('Helper queries seeded into catalog:');
-  for (const q of queries) writeLine(`  - ${q.name}: ${q.description}`);
-  writeLine('Run `FROM helper_queries;` in the UI to see full SQL.');
-}
-
-function registerCleanup(tmpDir: string): void {
-  const cleanup = (): void => {
-    try {
-      removeTree(tmpDir);
-    } catch (error) {
-      console.error(`[inspect] could not remove ${tmpDir}: ${String(error)}`);
-    }
-  };
-  process.on('exit', cleanup);
-  process.on('SIGINT', () => {
-    cleanup();
-    process.exit(130);
-  });
-  process.on('SIGTERM', () => {
-    cleanup();
-    process.exit(143);
-  });
 }
 
 function buildChildEnv(input: {
@@ -169,35 +86,6 @@ function planResources(bundles: readonly EnvBundle[]): {
   return { s3Stores, postgresEnvs };
 }
 
-async function launchDuckdb(input: {
-  readonly initPath: string;
-  readonly dbPath: string;
-  readonly headless: boolean;
-  readonly childEnv: NodeJS.ProcessEnv;
-}): Promise<number> {
-  mkdirSync(dirname(input.dbPath), { recursive: true });
-  const args = ['-init', input.initPath, input.dbPath];
-  if (!input.headless) args.push('-ui');
-
-  const child = spawn('duckdb', args, {
-    stdio: 'inherit',
-    env: input.childEnv,
-  });
-  return await new Promise<number>((resolveExit) => {
-    child.on('error', (err) => {
-      console.error(`Failed to spawn duckdb: ${err.message}`);
-      resolveExit(1);
-    });
-    child.on('exit', (code, signal) => {
-      if (signal !== null) {
-        resolveExit(signal === 'SIGINT' ? 130 : 1);
-        return;
-      }
-      resolveExit(code ?? 1);
-    });
-  });
-}
-
 function printAttachSummary(input: {
   readonly s3Stores: readonly WiredS3[];
   readonly postgresEnvs: readonly { readonly envName: SecretsEnvName }[];
@@ -219,53 +107,95 @@ function printAttachSummary(input: {
   }
 }
 
-async function main(): Promise<number> {
-  const flags = parseCli(process.argv.slice(2));
-
-  const activeEnv = (process.env['SECRETS_ENV'] ?? '').trim();
-  const envNames = activeEnv.length > 0 ? [activeEnv] : Object.keys(ENV_FILES);
-  const bundles = loadEnvs(envNames, process.env);
-
-  const { s3Stores, postgresEnvs } = planResources(bundles);
-  if (s3Stores.length === 0 && postgresEnvs.length === 0) {
-    printLoadError(
-      `No usable Postgres or S3 credentials found in environment for ${envNames.join(', ')}.`
-    );
-    return 1;
-  }
-
-  const { sql, queries } = renderInitSql({
-    postgresEnvs: postgresEnvs.map((p) => p.envName),
-    s3Stores,
-    headless: flags.headless,
+function resources() {
+  const active = process.env['SECRETS_ENV']?.trim();
+  const names = active ? [active] : Object.keys(ENV_FILES);
+  const plan = planResources(loadEnvs(names, process.env));
+  const init = renderInitSql({
+    postgresEnvs: plan.postgresEnvs.map((p) => p.envName),
+    s3Stores: plan.s3Stores,
   });
-  const childEnv = buildChildEnv({ s3Stores, postgresEnvs });
-
-  if (flags.dryRun) {
-    printDryRun(sql, collectEnvNames(childEnv));
-    printAttachSummary({ s3Stores, postgresEnvs });
-    return 0;
-  }
-
-  ensureDuckdbOnPath();
-  const { tmpDir, initPath } = writeInitSqlFile(sql);
-  registerCleanup(tmpDir);
-
-  printHelperNames(queries);
-  printAttachSummary({ s3Stores, postgresEnvs });
-  if (flags.headless) writeLine(`Headless UI server: ${UI_URL}`);
-
-  return await launchDuckdb({
-    initPath,
-    dbPath: flags.dbPath,
-    headless: flags.headless,
-    childEnv,
-  });
+  return { plan, init };
 }
 
-const exitCode = await main().catch((err: unknown) => {
-  const message = err instanceof Error ? err.message : String(err);
-  console.error(message);
-  return 1;
-});
-process.exit(exitCode);
+function reports() {
+  return resources().init.queries.filter((q) =>
+    /^(pg_.*_(schemas_tables_sizes|top10_largest)|s3_.*_prefix_bytes)$/.test(
+      q.name
+    )
+  );
+}
+
+export async function inspectReport(name: string, db = ':memory:') {
+  const query = reports().find((q) => q.name === name);
+  if (!query)
+    throw new SetupError(
+      'Select an available report. Check the host database and S3 configuration.'
+    );
+  const { plan, init } = resources();
+  if (db !== ':memory:') mkdirSync(dirname(resolve(db)), { recursive: true });
+  return command(
+    [
+      'duckdb',
+      '-batch',
+      '-bail',
+      '-csv',
+      '-init',
+      process.platform === 'win32' ? 'NUL' : '/dev/null',
+      db === ':memory:' ? db : resolve(db),
+    ],
+    {
+      env: Object.fromEntries(
+        Object.entries(buildChildEnv(plan)).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string'
+        )
+      ),
+      input: init.sql + '\n' + query.sql + ';\n',
+      failure:
+        'Check DuckDB, extension access and read permissions for the selected source.',
+    }
+  );
+}
+
+export function inspectionTool() {
+  return {
+    agent: {
+      inputs: { report: reports().map((r) => r.name) },
+      required: ['report'],
+      notes: 'Available reports depend on host storage credentials.',
+    } as const,
+    title: 'Inspect storage',
+    view() {
+      const rows = reports();
+      return {
+        task: 'inspection',
+        reports: rows.map(({ name, description }) => ({ name, description })),
+      } as const;
+    },
+    async submit(data: FormData) {
+      const report = await inspectReport(field(data, 'report'));
+      return {
+        done: true,
+        data: report,
+        content: { task: 'result', text: report } as const,
+      };
+    },
+  };
+}
+if (import.meta.main) {
+  const { values } = parseArgs({
+    options: {
+      'dry-run': { type: 'boolean' },
+      headless: { type: 'boolean' },
+      db: { type: 'string' },
+      report: { type: 'string' },
+    },
+  });
+  if (values['dry-run']) {
+    const { plan, init } = resources();
+    printDryRun(init.sql, collectEnvNames(buildChildEnv(plan)));
+    printAttachSummary(plan);
+  } else if (values.report)
+    writeLine(await inspectReport(values.report, values.db));
+  else writeLine(JSON.stringify(reports().map((q) => q.name)));
+}

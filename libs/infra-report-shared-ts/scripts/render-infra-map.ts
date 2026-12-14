@@ -98,13 +98,19 @@ const workflows = deliveryOf(
 const app = workerAppOf(WRANGLER, Bun.TOML.parse(repo.get(WRANGLER) ?? ''));
 const model = buildInfraModel(sources);
 
-const html = renderInfraMap(model, {
-  digest: digestOf([sources, repo]),
-  system: systemOverview(model, workflows, app),
-});
+if (process.argv.includes('--overview')) {
+  process.stdout.write(
+    JSON.stringify(systemOverview(model, workflows, app), null, 2) + '\n'
+  );
+} else {
+  const html = renderInfraMap(model, {
+    digest: digestOf([sources, repo]),
+    system: systemOverview(model, workflows, app),
+  });
 
-mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(OUT_HTML, html);
-process.stdout.write(
-  `wrote ${slashPath(relative(REPO_ROOT, OUT_HTML))} (${html.length} bytes)\n`
-);
+  mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(OUT_HTML, html);
+  process.stdout.write(
+    `wrote ${slashPath(relative(REPO_ROOT, OUT_HTML))} (${html.length} bytes)\n`
+  );
+}
