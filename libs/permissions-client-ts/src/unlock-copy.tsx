@@ -43,14 +43,6 @@ const CTA: Readonly<Record<string, () => string>> = {
   signup: () => t`Sign in`,
 };
 
-const CTA_ROUTE: Readonly<Record<string, string>> = {
-  billing: '/more/billing',
-};
-
-export function unlockCtaRoute(target: string): string | undefined {
-  return CTA_ROUTE[target];
-}
-
 const REASON_TITLE: Readonly<Record<DenialReason, () => string>> = {
   quota_exhausted: () => t`You've used this for now`,
   limit_reached: () => t`You've reached your limit`,
