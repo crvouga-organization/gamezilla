@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { LOGOS } from '@libs/infra-report-shared-ts/infra-logos';
 import { drainWorklist } from '@libs/infra-shared-ts/bounded-worklist';
 import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
 import type {
@@ -9,14 +8,15 @@ import type {
   NodeModel,
   StackModel,
 } from '@libs/infra-shared-ts/infra-model-types';
-import { renderInfraMap } from '@libs/infra-shared-ts/infra-render';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
+import { LOGOS } from '../src/infra-logos';
+import { renderInfraMap } from '../src/infra-render';
 import { systemOf } from './infra-system-sources';
 
-const PKG = join(import.meta.dirname, '..');
+const PKG = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 const SKIP = new Set(['.terraform', 'node_modules', '.cache']);
 

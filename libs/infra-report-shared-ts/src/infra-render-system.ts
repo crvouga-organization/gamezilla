@@ -1,6 +1,6 @@
-import { logoSvg } from '@libs/infra-report-shared-ts/infra-render-logo';
-import { esc } from '@libs/infra-report-shared-ts/infra-render-text';
-import type { DeliveryWorkflow } from './infra-delivery';
+import type { DeliveryWorkflow } from '@libs/infra-shared-ts/infra-delivery';
+import { logoSvg } from './infra-render-logo';
+import { esc } from './infra-render-text';
 import type {
   SystemChip,
   SystemLane,

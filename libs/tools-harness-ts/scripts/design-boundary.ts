@@ -14,10 +14,6 @@ export const STANDALONE_SURFACES: readonly StandaloneSurface[] = [
     why: 'the fatal-error overlay renders when the app and its stylesheets failed to load, so it carries its own look',
   },
   {
-    path: /^libs\/infra-shared-ts\/src\/infra-render-style(?:-system)?\.ts$/,
-    why: 'standalone HTML reports for operators, outside the app',
-  },
-  {
     path: /^libs\/product-brand-shared-ts\/src\/synthetic-identity\.ts$/,
     why: 'artwork for synthetic test identities',
   },

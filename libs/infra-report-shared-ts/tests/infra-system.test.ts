@@ -8,11 +8,11 @@ import {
   deliveryOf,
 } from '@libs/infra-shared-ts/infra-delivery';
 import { buildInfraModel } from '@libs/infra-shared-ts/infra-model';
-import { renderInfraMap } from '@libs/infra-shared-ts/infra-render';
 import { workerAppOf } from '@libs/infra-shared-ts/infra-worker-app';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { z } from 'zod';
+import { renderInfraMap } from '../src/infra-render';
 import {
   APP,
   INFRA_SCRIPTS,
@@ -22,7 +22,7 @@ import {
   WRANGLER_DOC,
 } from './infra-system-sources';
 
-const PKG = join(import.meta.dirname, '..');
+const PKG = join(import.meta.dirname, '..', '..', 'infra-shared-ts');
 const SOURCE = /(\.tf|\.json|\.tftpl|\.hcl|\.rego)$/;
 
 type Listed = {

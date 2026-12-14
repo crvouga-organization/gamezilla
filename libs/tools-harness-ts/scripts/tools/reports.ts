@@ -27,7 +27,7 @@ export const infrastructureMap = report(
   '<p>Review delivery workflows, services and infrastructure connections.</p>',
   () => [
     'bun',
-    'libs/infra-shared-ts/scripts/render-infra-map.ts',
+    'libs/infra-report-shared-ts/scripts/render-infra-map.ts',
     '--overview',
   ]
 );
