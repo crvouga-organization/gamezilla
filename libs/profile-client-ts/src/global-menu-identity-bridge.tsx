@@ -17,7 +17,7 @@ import {
 } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { useMyProfileId } from './public-use-my-profile-id';
-import { useProfileColumn, useProfileUsername } from './use-profile-column';
+import { useProfileFields } from './use-profile-column';
 
 function PublishIdentity(props: {
   readonly profileId: string | null;
@@ -64,17 +64,15 @@ function PublishIdentity(props: {
 function PublishFromProfile(props: {
   readonly profileId: string;
 }): JSX.Element {
-  const username = useProfileUsername(() => props.profileId);
-  const avatarConfigRaw = useProfileColumn(
-    () => props.profileId,
-    'avatarConfig'
-  );
+  const profile = useProfileFields(() => props.profileId);
+  const username = createMemo(profile.username);
+  const avatarConfigRaw = createMemo(() => profile.column('avatarConfig'));
   return (
     <PublishIdentity
       profileId={props.profileId}
-      username={username.value}
-      avatarConfigRaw={avatarConfigRaw.value}
-      isLoading={() => username.isLoading() || avatarConfigRaw.isLoading()}
+      username={username}
+      avatarConfigRaw={avatarConfigRaw}
+      isLoading={profile.isLoading}
     />
   );
 }

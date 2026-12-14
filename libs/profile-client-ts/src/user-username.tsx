@@ -1,7 +1,7 @@
 import type { IdentityPurpose } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
-import { useProfileColumn, useProfileUsername } from './use-profile-column';
+import { createMemo, Show } from 'solid-js';
+import { useProfileFields } from './use-profile-column';
 import { UserUsernameView } from './user-username-view';
 
 export type UserUsernameProps = {
@@ -41,13 +41,13 @@ type InnerProps = Omit<UserUsernameProps, 'profileId' | 'withAt'> & {
 };
 
 function UserUsernameInner(props: InnerProps): JSX.Element {
-  const username = useProfileUsername(() => props.profileId);
-  const kind = useProfileColumn(() => props.profileId, 'accountKind');
+  const profile = useProfileFields(() => props.profileId);
+  const username = createMemo(profile.username);
   return (
     <UserUsernameView
       profileId={props.profileId}
-      username={username.value()}
-      isBot={kind.value() === 'synthetic'}
+      username={username()}
+      isBot={profile.column('accountKind') === 'synthetic'}
       withAt={props.withAt}
       purpose={props.purpose}
       testId={props.testId}

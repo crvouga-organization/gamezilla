@@ -1,7 +1,7 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { MenuList } from '../menu-list/index';
 import styles from '../screen-layouts.module.css';
 import {
@@ -46,7 +46,10 @@ function MenuSectionRows(
     'children' | 'separator' | 'footer' | 'footerInside' | 'ownPanel'
   >
 ): JSX.Element {
-  const hasFooter = () => props.footer !== undefined && props.footer !== null;
+  const footer = createMemo(() =>
+    props.ownPanel && props.footerInside ? undefined : props.footer
+  );
+  const hasFooter = () => footer() !== undefined && footer() !== null;
   return (
     <>
       <Show
@@ -63,13 +66,13 @@ function MenuSectionRows(
                 placement: 'inside',
               })}
             >
-              {props.footer}
+              {footer()}
             </p>
           </Show>
         </MenuList>
       </Show>
       <Show when={props.footerInside !== true && hasFooter()}>
-        <p class="text textCaption px-1">{props.footer}</p>
+        <p class="text textCaption px-1">{footer()}</p>
       </Show>
     </>
   );
@@ -77,7 +80,11 @@ function MenuSectionRows(
 
 export function MenuSection(props: MenuSectionProps): JSX.Element {
   const layout = useMenuSectionLayout();
-  const hasTitle = () => props.title !== undefined && props.title !== null;
+  const title = createMemo(() => props.title);
+  const description = createMemo(() =>
+    layout() === 'aside' ? props.description : undefined
+  );
+  const hasTitle = () => title() !== undefined && title() !== null;
   const rows = (): JSX.Element => (
     <MenuSectionRows
       separator={props.separator}
@@ -97,9 +104,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
           <Show when={hasTitle()}>
-            <h3 class="text textSectionLabel line-clamp-1 px-1">
-              {props.title}
-            </h3>
+            <h3 class="text textSectionLabel line-clamp-1 px-1">{title()}</h3>
           </Show>
           {rows()}
         </section>
@@ -115,12 +120,10 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
       >
         <div class={styles['sectionAsideLabel']}>
           <Show when={hasTitle()}>
-            <h3 class="text textBody font-semibold">{props.title}</h3>
+            <h3 class="text textBody font-semibold">{title()}</h3>
           </Show>
-          <Show
-            when={props.description !== undefined && props.description !== null}
-          >
-            <p class="text textCaption">{props.description}</p>
+          <Show when={description() !== undefined && description() !== null}>
+            <p class="text textCaption">{description()}</p>
           </Show>
         </div>
         <div class="box gap-2 min-w-0">{rows()}</div>
