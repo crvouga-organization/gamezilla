@@ -6,7 +6,7 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import { RenameSpaceModal } from './rename-space-modal';
 import { SpaceActivitySheet } from './space-activity-sheet';
@@ -73,7 +73,7 @@ function useCloseOnHandoff(overlays: SpaceOverlays, closeRename: () => void) {
   );
 }
 
-export function SpaceScreenOverlays(props: {
+type SpaceScreenOverlaysProps = {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly canManage: boolean;
@@ -83,15 +83,22 @@ export function SpaceScreenOverlays(props: {
     readonly items: () => readonly SpaceFeedItem[];
     readonly describe: (item: SpaceFeedItem) => SpaceFeedLine;
   };
-}): JSX.Element {
+};
+
+export function SpaceScreenOverlays(
+  props: SpaceScreenOverlaysProps
+): JSX.Element {
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
   const page = () => shownPage(props.overlays.page(), props.canManage);
-  const editing = () =>
-    page()?.area === 'settings' && props.canRename && renaming();
+  const renameSpaceId = createMemo(() =>
+    renaming() && props.canRename && page()?.area === 'settings'
+      ? props.spaceId
+      : null
+  );
   return (
     <>
-      <Show when={!editing() && page()}>
+      <Show when={renameSpaceId() === null && page()}>
         {(current) => (
           <SpaceManagement
             spaceId={props.spaceId}
@@ -111,7 +118,7 @@ export function SpaceScreenOverlays(props: {
           onClose={props.overlays.closeActivity}
         />
       </Show>
-      <DecisionSubject subject={editing() ? props.spaceId : null}>
+      <DecisionSubject subject={renameSpaceId()}>
         {(spaceId, pending) => (
           <RenameSpaceModal
             spaceId={spaceId}
