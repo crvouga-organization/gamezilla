@@ -68,6 +68,10 @@
         "release-data": {
           "beforeSetup": 100,
           "beforeProduction": 40
+        },
+        "release-coach-audio": {
+          "beforeSetup": 100,
+          "beforeProduction": 60
         }
       },
       "workflows": [
@@ -78,6 +82,7 @@
             "release-build",
             "release-integrity",
             "release-data",
+            "release-coach-audio",
             "release-indexes",
             "release-promote",
             "release-promote-migration"
