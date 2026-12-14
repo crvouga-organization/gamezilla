@@ -2,6 +2,7 @@
 import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@libs/app-config-shared-ts/local-preview-api-origin';
 import { apiHost } from '@libs/product-identity-shared-ts/brand-hosts';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { loopbackBrowserOrigin } from './loopback-browser-origin';
 
 type ViteEnv = {
   readonly DEV?: boolean;
@@ -39,19 +40,6 @@ function coerceDevBundleApiOrigin(origin: string): string {
   if (productionApiUrlTigerExceptionEnabled()) return origin;
   if (!isProductionApiHostname(new URL(origin).hostname)) return origin;
   return DEFAULT_LOCAL_PREVIEW_API_ORIGIN;
-}
-
-function loopbackBrowserOrigin(): string | null {
-  if (typeof window === 'undefined') return null;
-  const origin = new URL(window.location.origin);
-  if (
-    origin.hostname !== 'localhost' &&
-    origin.hostname !== '127.0.0.1' &&
-    origin.hostname !== '[::1]'
-  ) {
-    return null;
-  }
-  return origin.origin;
 }
 
 export function getServerBaseUrl(): string {

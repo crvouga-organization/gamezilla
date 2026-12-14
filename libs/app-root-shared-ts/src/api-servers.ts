@@ -2,7 +2,7 @@
 import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@libs/app-config-shared-ts/local-preview-api-origin';
 import { apiHost } from '@libs/product-identity-shared-ts/brand-hosts';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { getServerBaseUrl as browserApiUrl } from './api-url';
+import { loopbackBrowserOrigin } from './loopback-browser-origin';
 
 export const PRODUCTION_API_HTTP_HOSTNAMES: readonly string[] = [apiHost()];
 
@@ -66,7 +66,10 @@ function coerceDevBundleApiOrigin(origin: string): string {
 
 function readViteApiUrlOrigin(): string {
   const raw = import.meta.env['VITE_API_URL'];
-  if (raw === '' && isViteDevelopmentBundle()) return browserApiUrl();
+  if (raw === '' && isViteDevelopmentBundle()) {
+    const local = loopbackBrowserOrigin();
+    if (local) return local;
+  }
   assert.nonEmptyString(
     raw,
     'VITE_API_URL is required; run `bun run dev` (with secret store) or set apps/product-client-ts/.env.local'
