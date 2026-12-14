@@ -37,5 +37,5 @@ export function useOwnProfile() {
       joinedAt: current?.created_at ?? null,
     };
   });
-  return { status, identity, standInName };
+  return { profileId, status, identity, standInName };
 }

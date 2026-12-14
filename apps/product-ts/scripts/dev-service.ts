@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { devStackOptions } from './dev-options';
 import { resolveDevRepoRoot } from './dev-repo-root';
+import { apiHealthy } from './dev-reuse-health';
 import {
   type RunningService,
   type ServiceContext,
@@ -140,6 +141,18 @@ async function runFrontDoor(plan: StackPlan): Promise<never> {
       ),
     { includePopulation: false }
   );
+  if (services.server && services.web && !plan.options.frozenWeb) {
+    const origin = services.web.origin;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      if (
+        await apiHealthy(origin, AbortSignal.timeout(2000)).catch(() => false)
+      )
+        break;
+      if (attempt === 5)
+        throw new Error(`API unreachable through ${origin}/api/health`);
+      await Bun.sleep(200 * attempt);
+    }
+  }
   const manifest = developmentManifest(plan, services, Date.now());
   const manifestPath = writeManifest(REPO_ROOT, manifest);
   say('stack', `addresses — ${manifestPath}`);

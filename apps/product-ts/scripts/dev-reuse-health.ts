@@ -42,6 +42,37 @@ async function probe(url: string, signal: AbortSignal): Promise<boolean> {
   return response.ok;
 }
 
+export async function apiHealthy(
+  origin: string,
+  signal: AbortSignal
+): Promise<boolean> {
+  const response = await fetch(`${origin}/api/health`, {
+    signal,
+    redirect: 'error',
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    return false;
+  }
+  const body: unknown = await response.json().catch(() => null);
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'status' in body &&
+    body.status === 'ok'
+  );
+}
+
+function attendedStorybook(root: string, pid: unknown): boolean {
+  const rows = processSnapshot();
+  const owner = rows.find((row) => row.pid === pid && row.root === root);
+  if (!owner?.boot) return false;
+  return ownerBootRecords(root).some(
+    (boot) =>
+      boot.id === owner.boot && boot.root === root && bootAttended(boot, rows)
+  );
+}
+
 export async function healthyStack(
   root: string,
   webPort: string | undefined,
@@ -69,28 +100,23 @@ export async function healthyStack(
   if (story['status'] !== 'ready' || story['localUrl'] !== storyOrigin)
     return false;
 
-  const rows = processSnapshot();
-  const owner = rows.find(
-    (row) => row.pid === story['pid'] && row.root === root
-  );
+  if (!attendedStorybook(root, story['pid'])) return false;
+
+  async function check(timeoutMs: number) {
+    const signal = AbortSignal.timeout(timeoutMs);
+    const healthy = await Promise.all([
+      probe(`${manifest.webOrigin}/`, signal),
+      probe(`${storyOrigin}/`, signal),
+      apiHealthy(manifest.webOrigin, signal),
+      apiHealthy(manifest.apiOrigin, signal),
+      ...plan.ports.apiNodes.map((port) => apiHealthy(origin(port), signal)),
+    ]);
+    return healthy.every(Boolean);
+  }
   if (
-    !owner?.boot ||
-    !ownerBootRecords(root).some(
-      (boot) =>
-        boot.id === owner.boot && boot.root === root && bootAttended(boot, rows)
-    )
+    !(await check(650).catch(() => false)) &&
+    !(await check(2500).catch(() => false))
   )
     return false;
-
-  const signal = AbortSignal.timeout(650);
-  const healthy = await Promise.all([
-    probe(`${manifest.webOrigin}/`, signal),
-    probe(`${storyOrigin}/`, signal),
-    probe(`${manifest.apiOrigin}/api/health`, signal),
-    ...plan.ports.apiNodes.map((port) =>
-      probe(`${origin(port)}/api/health`, signal)
-    ),
-  ]);
-  if (!healthy.every(Boolean)) return false;
   return { webOrigin: manifest.webOrigin, storyOrigin };
 }

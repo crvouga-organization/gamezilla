@@ -61,6 +61,20 @@ async function discard(root: string, launchers: ChildProcess[]) {
   removeTree(root, { whenLocked: 'leave' });
 }
 
+test('an intentional restart lets the old launcher finish successfully', async () => {
+  const root = rootDir();
+  const launcher = launch(root);
+  try {
+    await until(() => existsSync(ready(root)));
+    const exited = exitOf(launcher);
+    await gcDevOwner(root, true, { report: () => {} });
+    expect(await exited).toBe(0);
+    expect(owned(root)).toEqual([]);
+  } finally {
+    await discard(root, [launcher]);
+  }
+}, 30000);
+
 // regression: dev-owner-orphaned-supervisor
 test('a supervisor whose launcher is killed stops its boot without the watchdog', async () => {
   const root = rootDir();

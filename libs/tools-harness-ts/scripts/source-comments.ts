@@ -138,6 +138,15 @@ function forbiddenComments(
     if (isJavaScriptType(path, node) || isStorybookDocumentation(path, node))
       documentation.add(node.pos);
   }
+  function recordImportDirective(node: ts.CallExpression): void {
+    if (node.expression.kind !== ts.SyntaxKind.ImportKeyword) return;
+    const argument = node.arguments[0];
+    if (!argument || ts.isStringLiteralLike(argument)) return;
+    ts.forEachTrailingCommentRange(text, argument.pos, (start, end) => {
+      if (text.slice(start, end) === '/* @vite-ignore */')
+        documentation.add(start);
+    });
+  }
   function checkTokenComments(node: ts.Node): void {
     ts.forEachTrailingCommentRange(text, node.pos, check);
     ts.forEachLeadingCommentRange(text, node.pos, check);
@@ -145,7 +154,8 @@ function forbiddenComments(
   walkSyntaxTree(
     file,
     (node) => {
-      if (ts.isJSDoc(node)) recordDocumentation(node);
+      if (ts.isCallExpression(node)) recordImportDirective(node);
+      else if (ts.isJSDoc(node)) recordDocumentation(node);
       else if (!isJsxText(node) && ts.isToken(node)) checkTokenComments(node);
     },
     (node) => (isDocumentationLeaf(node) ? [] : node.getChildren(file))

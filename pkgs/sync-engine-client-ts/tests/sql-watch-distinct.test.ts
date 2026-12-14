@@ -204,3 +204,41 @@ test('retries back off to a ceiling while the database keeps failing', async () 
     console.warn = warn;
   }
 });
+
+test('SQLite handoff retries canceled reads and still reports query failures', async () => {
+  const { clock, timers } = createHarnessClock();
+  const warn = console.warn;
+  const reports: string[] = [];
+  console.warn = (message) => {
+    reports.push(String(message));
+  };
+  const failures = [
+    'SQLite page released',
+    'SQLite worker terminated',
+    'query failed',
+  ];
+  const watch = createSqlWatch({
+    db: {
+      query: async () => {
+        const failure = failures.shift();
+        if (failure) throw new Error(failure);
+        return [];
+      },
+    },
+    bus: createTableChangeBus(),
+    query: sql<Row>`SELECT id, value FROM people`,
+    timers,
+  });
+  try {
+    await settle();
+    for (const multiplier of [1, 2, 4]) {
+      clock.advance(WATCH_RETRY_FIRST_MS * multiplier);
+      await settle();
+    }
+    expect(watch.getHydrated()).toBe(true);
+    expect(reports).toEqual(['SQL watch refresh failed: query failed']);
+  } finally {
+    watch.close();
+    console.warn = warn;
+  }
+});

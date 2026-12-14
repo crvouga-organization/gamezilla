@@ -58,9 +58,15 @@ export function WithScreenBasePrimaryAction(
 ): JSX.Element {
   return (
     <Show when={props.config} fallback={props.children(undefined)}>
-      {(config) =>
-        props.children(config().lifecycle ?? useScreenBasePrimaryAction(config))
-      }
+      {(config) => (
+        <Show
+          keyed
+          when={config().lifecycle}
+          fallback={props.children(useScreenBasePrimaryAction(config))}
+        >
+          {(lifecycle) => props.children(lifecycle)}
+        </Show>
+      )}
     </Show>
   );
 }
