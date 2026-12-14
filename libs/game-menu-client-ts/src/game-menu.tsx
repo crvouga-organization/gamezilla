@@ -121,6 +121,7 @@ function useGameChoiceModel(props: {
 }
 
 function GameChoices(props: {
+  onChoose: (screen: string, settings?: boolean) => void;
   game: GameClient;
   offers: Offers;
   navigation: VisitedGameScreen;
@@ -145,7 +146,7 @@ function GameChoices(props: {
         cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
         progress={model.progress}
         choices={model.choices()}
-        onChoose={(screen) => props.navigation.show(screen)}
+        onChoose={props.onChoose}
         place={model.nav.place()}
         onOpen={model.open}
       />
@@ -223,17 +224,26 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
+  let requested = false;
+  const takePuzzleStart = () => {
+    const start = requested;
+    requested = false;
+    return start;
+  };
   const screens = createMemo(
     () =>
       new Map(
-        sharedScreens(props.menu.game, offers, navigation).map((entry) => [
-          entry.screen,
-          entry.Screen,
-        ])
+        sharedScreens(props.menu.game, offers, navigation, takePuzzleStart).map(
+          (entry) => [entry.screen, entry.Screen]
+        )
       )
   );
   const choices = () => (
     <GameChoices
+      onChoose={(screen, settings) => {
+        requested = !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
+        navigation.show(screen);
+      }}
       game={props.menu.game}
       offers={offers}
       navigation={navigation}

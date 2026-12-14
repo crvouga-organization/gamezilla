@@ -38,6 +38,7 @@ async function areFriends(
           )
         )
       )
+    ORDER BY id ASC
     LIMIT 1
   `);
   return rows.length > 0;

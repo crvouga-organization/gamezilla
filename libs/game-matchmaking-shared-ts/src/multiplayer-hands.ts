@@ -32,19 +32,20 @@ async function writeHands(
   const iso = new Date(nowMs).toISOString();
   const sides = multiplayerSides(game);
   if (sides.length > 0) {
-    const rows = sides.map((side) => [
-      JSON.stringify([game.id, side]),
-      game.id,
-      multiplayerOwner(game, side),
-      side,
-      change.hands.hand(change.hidden, side),
-      iso,
-      iso,
-      null,
-    ]);
     await tx.run(sql`INSERT INTO chess_multiplayer_hands
       (id, game_id, owner_id, side, hand, created_at, updated_at, deleted_at)
-      VALUES ${bulk(rows)}
+      VALUES ${bulk(
+        sides.map((side) => [
+          JSON.stringify([game.id, side]),
+          game.id,
+          multiplayerOwner(game, side),
+          side,
+          change.hands.hand(change.hidden, side),
+          iso,
+          iso,
+          null,
+        ])
+      )}
       ON CONFLICT (id) DO UPDATE SET hand = excluded.hand, updated_at = excluded.updated_at`);
   }
   await tx.run(sql`INSERT INTO chess_multiplayer_hidden

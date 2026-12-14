@@ -15,7 +15,7 @@ import { SECRETS_RANGE_ENV } from './secrets-scan-range';
 import { turboChildEnv } from './turbo-ci-run';
 import { writePlatformCacheKey } from './turbo-platform-key';
 import { configureBatches } from './unit-batch';
-import { readLatestRunSummary, SLOW_RUNNER_MULTIPLIER } from './verify-budget';
+import { SLOW_RUNNER_MULTIPLIER } from './verify-budget';
 import { packShardEvidence } from './verify-evidence-pack';
 import { preserveInterruptedModels } from './verify-interrupted-models';
 import { copyModelEvidence } from './verify-model-evidence';
@@ -166,7 +166,7 @@ export async function runShard(
   const plannedMisses = shard.tasks.filter((task) => !task.hit).length;
   const staged = await stageShard(plan, shard, env);
   const { execution, executionMs } = await runStaged(staged, shard, env);
-  const summary = staged.execute.length ? readLatestRunSummary(ROOT) : null;
+  const summary = execution.summary ?? null;
   const { results, verdict, budgetOverruns } = collectResults({
     plan,
     shard,

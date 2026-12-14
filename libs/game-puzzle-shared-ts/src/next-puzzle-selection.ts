@@ -100,11 +100,11 @@ function buildHistoryCondition(
               earlier.activity_order < failed_try.activity_order
               OR (
                 earlier.activity_order = failed_try.activity_order
-                AND earlier.at < failed_try.at
+                AND earlier."at" < failed_try."at"
               )
               OR (
                 earlier.activity_order = failed_try.activity_order
-                AND earlier.at = failed_try.at
+                AND earlier."at" = failed_try."at"
                 AND earlier.id < failed_try.id
               )
             )
@@ -152,9 +152,64 @@ export function buildPuzzleFilterConditions(
   return conditions;
 }
 
-function whereFromConditions(conditions: SqlFragment[]): SqlFragment {
-  if (conditions.length === 0) return empty;
-  return sql<void>`WHERE ${join(conditions, ' AND ')}`;
+function themeAnd(themes: readonly string[]) {
+  if (themes.length === 0) return empty;
+  return sql`AND (${join(
+    themes.map((theme) => sql`instr(themes, ${`"${theme}"`}) > 0`),
+    ' OR '
+  )})`;
+}
+
+function historyAnd(ownerId: string, historyFilter: PuzzleFeedHistoryFilter) {
+  if (ownerId.length === 0 || historyFilter === 'any') return empty;
+  if (historyFilter === 'neverSeen') {
+    return sql`AND id NOT IN (
+      SELECT puzzle_id FROM chess_puzzle_interactions WHERE owner_id = ${ownerId}
+    )`;
+  }
+  if (historyFilter === 'seen') {
+    return sql`AND id IN (
+      SELECT puzzle_id FROM chess_puzzle_interactions WHERE owner_id = ${ownerId}
+    )`;
+  }
+  return sql`AND id IN (
+    SELECT failed_try.puzzle_id
+    FROM chess_puzzle_interactions AS failed_try
+    WHERE failed_try.owner_id = ${ownerId}
+      AND failed_try.kind = ${PUZZLE_INTERACTION_KIND.failed}
+      AND NOT EXISTS (
+        SELECT 1
+        FROM chess_puzzle_interactions AS earlier
+        WHERE earlier.owner_id = failed_try.owner_id
+          AND earlier.puzzle_id = failed_try.puzzle_id
+          AND earlier.kind IN (
+            ${PUZZLE_INTERACTION_KIND.solved},
+            ${PUZZLE_INTERACTION_KIND.failed},
+            ${PUZZLE_INTERACTION_KIND.abandoned}
+          )
+          AND (
+            earlier.activity_order < failed_try.activity_order
+            OR (
+              earlier.activity_order = failed_try.activity_order
+              AND earlier."at" < failed_try."at"
+            )
+            OR (
+              earlier.activity_order = failed_try.activity_order
+              AND earlier."at" = failed_try."at"
+              AND earlier.id < failed_try.id
+            )
+          )
+      )
+  )`;
+}
+
+function currentPuzzleAnd(currentPuzzleId: string | null) {
+  if (currentPuzzleId === null || currentPuzzleId.length === 0) return empty;
+  return sql`AND id != ${currentPuzzleId}`;
+}
+
+function qualityAnd() {
+  return sql`AND popularity >= ${PUZZLE_MIN_POPULARITY} AND nb_plays >= ${PUZZLE_MIN_PLAYS}`;
 }
 
 const CANDIDATE_ORDER = sql<void>`ORDER BY popularity DESC, nb_plays DESC, id ASC`;
@@ -177,13 +232,18 @@ export function capPuzzleCandidateOffset(
 export function buildPuzzleCandidatesSql(
   args: BuildPuzzleCandidatesSqlArgs
 ): Sql<PuzzleCandidateRow> {
+  const themes: readonly string[] = args.themes;
   const pickOffset = args.pickOffset ?? 0;
-  const whereClause = whereFromConditions(buildPuzzleFilterConditions(args));
   if (args.halfWindow === null) {
     return sql<PuzzleCandidateRow>`
       SELECT id, rating
       FROM chess_puzzles
-      ${whereClause}
+      WHERE deleted_at IS NULL
+        AND ${puzzleNamespaceCondition(args.namespace)}
+        ${qualityAnd()}
+        ${historyAnd(args.ownerId, args.historyFilter)}
+        ${themeAnd(themes)}
+        ${currentPuzzleAnd(args.currentPuzzleId)}
       ORDER BY ABS(rating - ${args.rating}) ASC, popularity DESC,
         nb_plays DESC, id ASC
       LIMIT ${PUZZLE_CANDIDATE_LIMIT}
@@ -192,7 +252,14 @@ export function buildPuzzleCandidatesSql(
   return sql<PuzzleCandidateRow>`
     SELECT id, rating
     FROM chess_puzzles
-    ${whereClause}
+    WHERE deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      ${qualityAnd()}
+      AND rating >= ${Math.max(0, args.rating - args.halfWindow)}
+      AND rating <= ${args.rating + args.halfWindow}
+      ${historyAnd(args.ownerId, args.historyFilter)}
+      ${themeAnd(themes)}
+      ${currentPuzzleAnd(args.currentPuzzleId)}
     ${CANDIDATE_ORDER}
     LIMIT ${PUZZLE_CANDIDATE_LIMIT}
     OFFSET ${pickOffset}
@@ -213,26 +280,12 @@ export type BuildExhaustedPuzzleCandidatesArgs = {
 export function buildExhaustedPuzzleCandidatesSql(
   args: BuildExhaustedPuzzleCandidatesArgs
 ): Sql<PuzzleExhaustedCandidateRow> {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-    ...qualityConditions(),
-  ];
-  const themes = buildThemeCondition(args.themes);
-  if (themes !== null) conditions.push(themes);
-  if (args.currentPuzzleId !== null && args.currentPuzzleId.length > 0) {
-    conditions.push(sql<void>`id != ${args.currentPuzzleId}`);
-  }
+  const themes: readonly string[] = args.themes;
   return sql<PuzzleExhaustedCandidateRow>`
-    WITH eligible AS (
-      SELECT id, rating
-      FROM chess_puzzles
-      ${whereFromConditions(conditions)}
-    ),
-    played AS (
+    WITH played AS (
       SELECT
         puzzle_id,
-        MAX(at) AS last_at,
+        MAX("at") AS last_at,
         MAX(activity_order) AS last_order
       FROM chess_puzzle_interactions
       WHERE owner_id = ${args.ownerId}
@@ -243,9 +296,14 @@ export function buildExhaustedPuzzleCandidatesSql(
       e.rating,
       p.last_at,
       p.last_order
-    FROM eligible e
+    FROM chess_puzzles e
     INNER JOIN played p ON p.puzzle_id = e.id
-    ORDER BY p.last_order ASC, p.last_at ASC, e.id ASC
+    WHERE e.deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      ${qualityAnd()}
+      ${themeAnd(themes)}
+      ${currentPuzzleAnd(args.currentPuzzleId)}
+    ORDER BY p.last_order ASC, p.last_at ASC, e.id ASC, p.puzzle_id ASC
     LIMIT ${PUZZLE_CANDIDATE_LIMIT}
   `;
 }
@@ -255,11 +313,30 @@ export type PuzzleCountRow = { readonly value: number };
 export function buildPuzzleMatchedCountSql(
   args: BuildPuzzleFilterArgs
 ): Sql<PuzzleCountRow> {
-  const whereClause = whereFromConditions(buildPuzzleFilterConditions(args));
+  const themes: readonly string[] = args.themes;
+  if (args.halfWindow === null) {
+    return sql<PuzzleCountRow>`
+      SELECT COUNT(*) AS value
+      FROM chess_puzzles
+      WHERE deleted_at IS NULL
+        AND ${puzzleNamespaceCondition(args.namespace)}
+        ${qualityAnd()}
+        ${historyAnd(args.ownerId, args.historyFilter)}
+        ${themeAnd(themes)}
+        ${currentPuzzleAnd(args.currentPuzzleId)}
+    `;
+  }
   return sql<PuzzleCountRow>`
     SELECT COUNT(*) AS value
     FROM chess_puzzles
-    ${whereClause}
+    WHERE deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      ${qualityAnd()}
+      AND rating >= ${Math.max(0, args.rating - args.halfWindow)}
+      AND rating <= ${args.rating + args.halfWindow}
+      ${historyAnd(args.ownerId, args.historyFilter)}
+      ${themeAnd(themes)}
+      ${currentPuzzleAnd(args.currentPuzzleId)}
   `;
 }
 
@@ -279,20 +356,21 @@ export function buildPuzzleBandCountSql(args: {
   readonly rating: number;
   readonly halfWindow: number | null;
 }): Sql<PuzzleCountRow> {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-  ];
-  if (args.halfWindow !== null) {
-    conditions.push(
-      sql<void>`rating >= ${Math.max(0, args.rating - args.halfWindow)}`,
-      sql<void>`rating <= ${args.rating + args.halfWindow}`
-    );
+  if (args.halfWindow === null) {
+    return sql<PuzzleCountRow>`
+      SELECT COUNT(*) AS value
+      FROM chess_puzzles
+      WHERE deleted_at IS NULL
+        AND ${puzzleNamespaceCondition(args.namespace)}
+    `;
   }
   return sql<PuzzleCountRow>`
     SELECT COUNT(*) AS value
     FROM chess_puzzles
-    ${whereFromConditions(conditions)}
+    WHERE deleted_at IS NULL
+      AND ${puzzleNamespaceCondition(args.namespace)}
+      AND rating >= ${Math.max(0, args.rating - args.halfWindow)}
+      AND rating <= ${args.rating + args.halfWindow}
   `;
 }
 

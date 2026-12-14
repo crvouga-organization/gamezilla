@@ -83,3 +83,120 @@ describe('explore vacuity detection', () => {
     }
   });
 });
+
+const virtual = defineRuntime({
+  default: true,
+  name: 'virtual',
+  create: () => virtualTimeRuntime(),
+});
+
+test('failed initialization releases every session resource exactly once', async () => {
+  const released: number[] = [];
+  const system = defineSystem({
+    name: 'broken',
+    runtimes: [virtual],
+    create(session) {
+      session.onDispose(() => {
+        released.push(1);
+        throw new Error('cleanup');
+      });
+      session.onDispose(() => {
+        released.push(2);
+      });
+      return {};
+    },
+    properties: [
+      defineProperty<object>({
+        name: 'boot',
+        check() {
+          throw new Error('invalid initial state');
+        },
+      }),
+    ],
+  });
+  const error = await system
+    .run({ seed: 1 })
+    .catch((reason: unknown) => reason);
+  expect(error).toBeInstanceOf(AggregateError);
+  if (error instanceof AggregateError)
+    expect(error.errors.map(String)).toEqual([
+      expect.stringContaining('invalid initial state'),
+      'Error: cleanup',
+    ]);
+  expect(released).toEqual([1, 2]);
+});
+
+test('a failing walk replays with its original entropy and counts the failing transition', async () => {
+  const draws: number[] = [];
+  const system = defineSystem({
+    name: 'seed replay',
+    runtimes: [virtual],
+    create(session) {
+      return { draw: session.ports.random };
+    },
+    actions: [
+      defineAction({
+        name: 'draw',
+        act(s: { draw: () => number }) {
+          draws.push(s.draw());
+        },
+      }),
+    ],
+    properties: [
+      defineProperty<{ draw: () => number }>({
+        name: 'after draw',
+        check(_s, _model, action) {
+          if (action) throw new Error('failure');
+        },
+      }),
+    ],
+  });
+  for (const seed of [71, '71', 9007199254740993n]) {
+    await using run = await system.run({ seed });
+    const walk = await run.randomActions({ steps: 3 });
+    expect(walk.count).toBe(1);
+    expect(walk.violations).toHaveLength(1);
+    const replay = await system.replay(walk);
+    expect(replay.failures[0]?.error).toBe(walk.violations[0]?.error);
+    expect(draws.at(-1)).toBe(draws.at(-2));
+  }
+  expect(new Set(draws).size).toBe(3);
+});
+
+test('shrinking cannot substitute an unrelated exception for the defect', async () => {
+  const system = defineSystem({
+    name: 'shrink',
+    runtimes: [virtual],
+    create: () => ({}),
+    actions: [
+      defineAction({
+        name: 'write',
+        sample: () => () => 9,
+        act(_s: object, n: number) {
+          throw new Error(n === 0 ? 'invalid input' : 'lost write');
+        },
+      }),
+    ],
+  });
+  const error = await system
+    .explore({ episodes: 5, steps: 3 })
+    .catch((reason: unknown) => reason);
+  expect(error).toBeInstanceOf(ExploreFailedError);
+  if (error instanceof ExploreFailedError) {
+    expect(error.report.episodes).toBe(1);
+    expect(error.report.failures[0]?.repro.steps).toEqual([
+      { action: 'write', args: [9] },
+    ]);
+  }
+});
+
+test('walk and replay count the same distinct observed states and actions', async () => {
+  await using run = await app.run({ seed: 123 });
+  const walk = await run.randomActions({ actions: [inc], steps: 4 });
+  expect(walk.coverage.states.size).toBe(5);
+  expect(walk.transitions[0]?.before).toEqual({ n: 0, values: {} });
+  expect((await app.replay(walk)).coverage).toEqual({
+    states: 5,
+    actions: { inc: 4 },
+  });
+});

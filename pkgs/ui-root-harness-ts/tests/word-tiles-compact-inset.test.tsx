@@ -7,10 +7,10 @@ import { renderUi } from './render';
 afterEach(cleanup);
 
 // regression: word-tiles-320-precision-width-clipped
-test('compact precision screens opt in to a four-pixel inset through the game shell', () => {
+test('compact precision screens get a four-pixel inset through the game shell', () => {
   renderUi(
     () => (
-      <GameScreen screenId="precision" title="Word Tiles" compactInset="narrow">
+      <GameScreen screenId="precision" title="Word Tiles">
         <span data-testid="workspace">Board workspace</span>
       </GameScreen>
     ),

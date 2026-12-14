@@ -79,14 +79,14 @@ function menu(options: {
 
 // regression: game-menu-tagline-repeats-rules
 test.each([390, 1440])(
-  'at %ipx the menu omits its subtitle, and how to play is a direct row',
+  'at %ipx the menu shows its subtitle once, and how to play is a direct row',
   (width) => {
     const view = menu({
       width,
       lesson: LESSON,
       place: { screen: 'home' },
     });
-    expect(view.queryByText(TAGLINE)).toBeNull();
+    expect(view.getAllByText(TAGLINE)).toHaveLength(1);
     expect(view.queryByText(PROMPT)).toBeNull();
 
     expect(view.getByTestId('game-choice-how-to-play')).toBeTruthy();
@@ -257,7 +257,7 @@ test('a game that says nothing about how to play offers no such row', () => {
   });
 
   expect(view.queryByTestId('game-choice-how-to-play')).toBeNull();
-  expect(view.queryByText(TAGLINE)).toBeNull();
+  expect(view.getAllByText(TAGLINE)).toHaveLength(1);
   view.unmount();
 });
 

@@ -4183,6 +4183,7 @@
       },
       "devDependencies": {
         "@libs/spaces-shared-ts": "workspace:*",
+        "@pkgs/game-ui-client-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -4699,6 +4700,7 @@
         "@solidjs/web": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
+        "node-sql-parser": "catalog:",
         "postcss": "8.5.31",
         "resolve-pkg-maps": "catalog:",
         "sharp": "0.35.5",
@@ -8876,6 +8878,9 @@
   "trustedDependencies": [
     "ffmpeg-static",
   ],
+  "patchedDependencies": {
+    "vitefu@1.1.3": "patches/vitefu@1.1.3.patch",
+  },
   "overrides": {
     "adm-zip": "^0.6.1",
     "browserslist": "4.28.8",

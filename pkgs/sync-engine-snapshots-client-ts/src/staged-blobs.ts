@@ -236,9 +236,9 @@ export async function deleteStagedBlobs(
   if (blobIds.length === 0) return;
   const ids = join(blobIds.map((id) => sql`${id}`));
   await tx.run(
-    sql`DELETE FROM sync_engine_staged_blob_chunks WHERE blob_id IN (${ids})`
+    sql`DELETE FROM sync_engine_staged_blob_chunks WHERE sync_engine_staged_blob_chunks.blob_id IN (${ids})`
   );
   await tx.run(
-    sql`DELETE FROM sync_engine_staged_blobs WHERE blob_id IN (${ids})`
+    sql`DELETE FROM sync_engine_staged_blobs WHERE sync_engine_staged_blobs.blob_id IN (${ids})`
   );
 }

@@ -54,6 +54,7 @@ export function PuzzleReviewScreenView(
       }
     >
       <AttemptHistory
+        available={props.status === 'ready'}
         scope={props.nested ? 'statistics' : 'review'}
         outcome={props.outcome}
         rating={props.puzzleRating}

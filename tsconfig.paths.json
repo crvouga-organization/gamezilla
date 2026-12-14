@@ -2,6 +2,9 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
+      "@libs/product-identity-shared-ts/*": [
+        "./libs/product-identity-shared-ts/src/*"
+      ],
       "@libs/pong-client-ts/*": ["./libs/pong-client-ts/src/*"],
       "@libs/pong-shared-ts/*": ["./libs/pong-shared-ts/src/*"],
       "@libs/light-cycles-shared-ts/*": ["./libs/light-cycles-shared-ts/src/*"],

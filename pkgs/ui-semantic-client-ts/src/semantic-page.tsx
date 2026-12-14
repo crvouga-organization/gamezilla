@@ -157,6 +157,7 @@ function DirectoryBody(
         </>
       }
     >
+      {content()}
       <Show when={plan().localCreation && props.bound?.lifecycle}>
         {(lifecycle) => (
           <Section purpose="creation">
@@ -170,7 +171,6 @@ function DirectoryBody(
           </Section>
         )}
       </Show>
-      {content()}
     </CollectionScreen>
   );
 }

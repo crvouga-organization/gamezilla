@@ -15,7 +15,7 @@ export async function showKnownPerson(
   const rows = await actorLocalSql(s, actorId)?.query(
     sql<{
       readonly id: string;
-    }>`SELECT id FROM profile WHERE username = ${actorUsername(s, username)} LIMIT 1`
+    }>`SELECT id FROM profile WHERE username = ${actorUsername(s, username)} ORDER BY id ASC LIMIT 1`
   );
   const id = rows?.[0]?.id;
   if (id === undefined) return false;

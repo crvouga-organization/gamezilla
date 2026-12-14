@@ -360,6 +360,9 @@ function AttemptStageSession(props: {
   return (
     <PlaySession
       task="puzzle"
+      solved={solved()}
+      description={props.attempt.attempt.description}
+      history={<Show when={!device?.readOnly}>{props.attempt.support}</Show>}
       packComplete={props.attempt.packComplete === true}
       notices={<ChangeNotSaved attempt={props.attempt} />}
       acknowledged={props.resultDismissed}
@@ -390,7 +393,6 @@ function AttemptStageSession(props: {
           fallback={<Unopenable attempt={props.attempt} />}
         >
           {props.attempt.player}
-          <Show when={!device?.readOnly}>{props.attempt.support}</Show>
         </Show>
       </Playfield>
     </PlaySession>

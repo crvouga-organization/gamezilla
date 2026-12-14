@@ -1,41 +1,21 @@
-import { expect, mock, test } from 'bun:test';
-import type { AuthBridgeRefreshDeps } from '@libs/auth-client-ts/auth-bridge-refresh';
+import { expect, test } from 'bun:test';
+import {
+  AuthBridgeRefresh,
+  type AuthBridgeRefreshDeps,
+} from '@libs/auth-client-ts/auth-bridge-refresh';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SIGNED_OUT_NOTICE_KEY,
 } from '@libs/auth-shared-ts/auth-storage-keys';
+import { SessionCapabilityStore } from '@libs/auth-shared-ts/session-capability';
 import { parseSignedOutNotice } from '@libs/auth-shared-ts/signed-out-notice';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
-import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
+import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import {
   createSecureStorageStore,
   writeSecureStorageItem,
 } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-
-await mock.module('./collect-device-snapshot', () => ({
-  collectDeviceSnapshot: () => ({}),
-}));
-
-const { AuthBridgeRefresh } = await import(
-  '@libs/auth-client-ts/auth-bridge-refresh'
-);
-const { SessionCapabilityStore } = await import(
-  '@libs/auth-shared-ts/session-capability'
-);
-
-class InMemorySecureStorage implements SecureStorage {
-  private readonly map = new Map<string, string>();
-  async getItem(key: string): Promise<string | null> {
-    return this.map.get(key) ?? null;
-  }
-  async setItem(key: string, value: string): Promise<void> {
-    this.map.set(key, value);
-  }
-  async deleteItem(key: string): Promise<void> {
-    this.map.delete(key);
-  }
-}
 
 const syncTimers: Timers = {
   setTimeout: (fn) => {
@@ -123,7 +103,7 @@ function refreshSession(deps: AuthBridgeRefreshDeps): Promise<void> {
 }
 
 test('a sign-in that ends without the person asking here: an ended session leaves a notice naming the changes it had not shared', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);
   const counted: string[] = [];
   const deps = makeDeps(store, {
@@ -139,14 +119,14 @@ test('a sign-in that ends without the person asking here: an ended session leave
 });
 
 test('a sign-in that ends without the person asking here: a device that cannot count its changes still tells the person', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);
   await refreshSession(makeDeps(store));
   expect(noticeIn(store)).toEqual({ unshared: 0 });
 });
 
 test('a sign-in that ends without the person asking here: a sign-out the person asked for here leaves no notice', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);
   const deps = makeDeps(store, { signOutIntentRef: { current: true } });
   await refreshSession(deps);
@@ -155,7 +135,7 @@ test('a sign-in that ends without the person asking here: a sign-out the person 
 });
 
 test('a sign-in that ends without the person asking here: a refused sign-in that never became the session leaves no notice', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await writeSecureStorageItem(store, LAST_LOCAL_ACCOUNT_ID_KEY, GUEST_ID);
   await new AuthBridgeRefresh(makeDeps(store)).runRefresh({
     token: 'new-sign-in',
@@ -167,7 +147,7 @@ test('a sign-in that ends without the person asking here: a refused sign-in that
 });
 
 test('a sign-in that ends without the person asking here: signing in again clears the notice', async () => {
-  const store = createSecureStorageStore(new InMemorySecureStorage());
+  const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);
   await refreshSession(makeDeps(store));
   expect(noticeIn(store)).not.toBeNull();

@@ -122,7 +122,7 @@ type ScopedState = {
 
 type Wait = ScopedState & { caption?: JSX.Element };
 type Activity = {
-  scope: 'operation' | 'identity' | 'preview';
+  scope: 'operation' | 'identity' | 'preview' | 'sync';
   dataSet?: Tracking | undefined;
 } & (
   | { label?: string | undefined; announcedByParent?: never }
@@ -132,6 +132,7 @@ type Activity = {
 function isActivity(state: Wait | Activity): state is Activity {
   return (
     state.scope === 'operation' ||
+    state.scope === 'sync' ||
     state.scope === 'identity' ||
     state.scope === 'preview'
   );

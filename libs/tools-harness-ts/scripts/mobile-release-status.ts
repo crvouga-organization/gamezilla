@@ -64,10 +64,15 @@ function hasMainOnlyPolicy(rawPoliciesJson: string): boolean {
   const root = asMap(JSON.parse(rawPoliciesJson));
   const policies = root?.get('branch_policies');
   if (!Array.isArray(policies) || policies.length !== 1) return false;
-  return asMap(policies[0])?.get('name') === 'main';
+  const rule = asMap(policies[0]);
+  return (
+    root?.get('total_count') === 1 &&
+    rule?.get('name') === 'main' &&
+    rule.get('type') === 'branch'
+  );
 }
 
-function readEnvironmentState(
+export function readEnvironmentState(
   repo: string,
   envName: string
 ): GitHubEnvironmentState {
@@ -88,7 +93,12 @@ function readEnvironmentState(
   ]);
   return {
     exists: true,
-    mainOnlyPolicy: policyRes.ok && hasMainOnlyPolicy(policyRes.stdout),
+    mainOnlyPolicy:
+      asMap(envMap?.get('deployment_branch_policy'))?.get(
+        'custom_branch_policies'
+      ) === true &&
+      policyRes.ok &&
+      hasMainOnlyPolicy(policyRes.stdout),
     adminsBypass: envMap?.get('can_admins_bypass') === true,
     variables: listNames([
       'variable',

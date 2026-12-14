@@ -9,7 +9,13 @@ import { AttemptPosition } from '@pkgs/game-coach-client-ts/review';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, dynamicComponent, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import {
@@ -268,10 +274,29 @@ function PuzzleSetup(props: {
 /**
  * The puzzle feed's mode in a space: Setup (what the feed serves, and
  * Start) until a puzzle is placed, then Play (the board, the line and the
- * result). Back from Play puts the puzzle away; back from Setup leaves.
+ * result). Back from Play puts a finished puzzle away and leaves an
+ * unfinished one waiting; back from Setup leaves.
  */
-export function PuzzlePlayScreen(): JSX.Element {
+export function PuzzlePlayScreen(
+  props: { takeStart?: () => boolean } = {}
+): JSX.Element {
   const state = usePuzzlePlayScreenState();
+  let requested = props.takeStart?.() === true;
+  createEffect(
+    () =>
+      [state.activePuzzleId(), state.attemptSeed(), state.pickState()] as const,
+    ([active, seed, stage]) => {
+      if (!requested) return;
+      if (active !== null || seed > 0) {
+        requested = false;
+        return;
+      }
+
+      if (stage === 'loading') return;
+      requested = false;
+      if (stage === 'ready') untrack(state.start);
+    }
+  );
   const timing = usePuzzleReadinessTiming();
   const moveOn = (): void => {
     const from = state.activePuzzleId();

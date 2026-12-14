@@ -82,21 +82,22 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
           nested={props.nested}
           onBackToLog={props.onBackToLog}
           board={
-            <>
-              <Show when={exercise()}>
-                <Action
-                  scope="item"
-                  purpose="alternative"
-                  label={t`Practice again`}
-                  run={() => setStudying(true)}
-                />
-              </Show>
-              <PuzzleReviewBoard
-                fen={entity.fen}
-                moves={entity.movesStr}
-                reviewCursor={props.reviewCursor}
-              />
-            </>
+            <PuzzleReviewBoard
+              scope={props.nested ? 'statistics' : 'review'}
+              actions={
+                <Show when={exercise()}>
+                  <Action
+                    scope="item"
+                    purpose="alternative"
+                    label={t`Practice again`}
+                    run={() => setStudying(true)}
+                  />
+                </Show>
+              }
+              fen={entity.fen}
+              moves={entity.movesStr}
+              reviewCursor={props.reviewCursor}
+            />
           }
         />
       }

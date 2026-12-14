@@ -20,9 +20,12 @@ const sources = {
 
 function installedDocument(html: string) {
   return html
-    .replace(
-      /<link[^>]+(?:rel="(?:apple-touch-startup-image|manifest|apple-touch-icon)"|href="\/pwa\/)[^>]*>/g,
-      ''
+    .replace(/<link\b[^<>]*>/g, (link) =>
+      /\s(?:rel="(?:apple-touch-startup-image|manifest|apple-touch-icon)"|href="\/pwa\/)/.test(
+        link
+      )
+        ? ''
+        : link
     )
     .replace(
       'shrink-to-fit=no',

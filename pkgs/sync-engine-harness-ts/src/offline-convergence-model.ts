@@ -193,28 +193,72 @@ export async function runOnlineReference(args: {
   });
 }
 
-const PIECE = /<[^>]+>/g;
+type Workload = Parameters<typeof runOnlineReference>[0];
 
-export function normalizeNotes(
-  notes: Readonly<Record<string, string>>
-): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const id of Object.keys(notes).sort()) {
-    const note = requiredValue(notes[id], `notes for ${id}`);
-    out[id] = [...(note.match(PIECE) ?? [])].sort();
+function expectedNotes({
+  devices,
+  writes,
+}: Workload): Record<string, string[]> {
+  const expected: Record<string, string[]> = {};
+  for (const [n, step] of writes.entries()) {
+    if (step.kind === 'refused') continue;
+    const device = requiredValue(
+      MODEL_DEVICES[step.device % devices],
+      'model device'
+    );
+    const key = 'shared-' + String(step.note);
+    (expected[key] ??= []).push('<' + device.id + '#' + String(n) + '>');
   }
-  return out;
+  for (const values of Object.values(expected)) values.sort();
+  return expected;
+}
+
+function matchesNotes(
+  notes: Readonly<Record<string, string>>,
+  expected: Record<string, string[]>
+): boolean {
+  if (Object.keys(notes).length !== Object.keys(expected).length) return false;
+  for (const [key, pieces] of Object.entries(expected)) {
+    const body = notes[key];
+    if (body === undefined) return false;
+    const tokens = body.match(/<[^<>]+>/g) ?? [];
+    if (tokens.join('') !== body || tokens.sort().join('') !== pieces.join(''))
+      return false;
+  }
+  return true;
 }
 
 export function divergentNodes(
-  actual: FaultSweepOutcome,
-  reference: FaultSweepOutcome
+  actual: Pick<FaultSweepOutcome, 'notes'>,
+  workload: Workload
 ): string[] {
-  const expected = JSON.stringify(
-    normalizeNotes(requiredValue(reference.notes['server'], 'server notes'))
-  );
-  return Object.entries(actual.notes)
-    .filter(([, notes]) => JSON.stringify(normalizeNotes(notes)) !== expected)
-    .map(([node]) => node)
-    .sort();
+  const expected = expectedNotes(workload);
+  const nodes = [
+    'server',
+    ...MODEL_DEVICES.slice(0, workload.devices).map((d) => d.id),
+  ];
+  const missing = nodes.filter((node) => !Object.hasOwn(actual.notes, node));
+  for (const [node, notes] of Object.entries(actual.notes)) {
+    if (!nodes.includes(node) || !matchesNotes(notes, expected))
+      missing.push(node);
+  }
+  return missing.sort();
+}
+
+export function onlineConformance() {
+  const verified = new Set<string>();
+  return async (workload: Workload): Promise<void> => {
+    const key = JSON.stringify(workload);
+    if (verified.has(key)) return;
+    const reference = await runOnlineReference(workload);
+    const failures = [
+      ...reference.violations,
+      ...divergentNodes(reference, workload),
+    ];
+    if (failures.length)
+      throw new Error(
+        'Online reference violated the write model: ' + failures.join(', ')
+      );
+    if (verified.size < 200) verified.add(key);
+  };
 }

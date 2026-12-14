@@ -159,12 +159,12 @@ test('storybook integration: co-op robot seats and shared undo live on the same 
 }) => {
   await openSokoban(page, 'relay--together');
   const board = page.getByTestId('relay-board');
-  await board.getByRole('button', { name: 'Take robot 1' }).tap();
+  await expect(page.getByText('You · Mover 1')).toBeVisible();
   await expect(board.locator('[data-target="actor"]')).toHaveCount(0);
   await board.getByRole('button', { name: 'C2 Floor' }).tap();
   await board.getByRole('button', { name: 'D2 Floor Crate' }).tap();
-  await board.getByRole('button', { name: 'Take robot 2' }).tap();
-  await expect(page.getByText('You · Robot 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Switch mover' }).tap();
+  await expect(page.getByText('You · Mover 2')).toBeVisible();
   await expect(page.getByText(/2 moves/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).tap();
   await expect(page.getByText(/1 moves/)).toBeVisible();

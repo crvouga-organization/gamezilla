@@ -51,7 +51,7 @@ export async function readPending(
         JOIN sync_engine_staged_blobs b ON b.blob_id = l.blob_id
         WHERE l.mutation_id = sync_engine_mutations.id AND b.state <> ${'ready'}
       )
-    ORDER BY seq ASC
+    ORDER BY seq ASC, id ASC
     LIMIT ${limit}
   `);
   for (const row of rows) {

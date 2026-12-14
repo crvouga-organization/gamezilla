@@ -17,7 +17,7 @@ async function releaseChunk(
   await db.transaction(async (tx) => {
     await tx.run(sql`
       DELETE FROM sync_engine_staged_mutation_blobs
-      WHERE mutation_id IN (${ids})
+      WHERE sync_engine_staged_mutation_blobs.mutation_id IN (${ids})
     `);
     const stillRows = await querySqlChunks(
       linked.map((row) => row.blob_id),
@@ -55,6 +55,7 @@ export async function collectOrphanBlobs(
         SELECT 1 FROM sync_engine_staged_mutation_blobs l
         WHERE l.blob_id = b.blob_id
       )
+    ORDER BY b.id
     LIMIT 50
   `);
   if (orphans.length === 0) return;

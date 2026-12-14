@@ -7,7 +7,14 @@ import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, For, Show } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  For,
+  Show,
+  useContext,
+} from 'solid-js';
 import {
   PUZZLE_NAV_INTENT,
   type PuzzleNavIntent,
@@ -137,26 +144,31 @@ type LineProps = {
   | { activity: 'review'; nav: PuzzleMoveNavProps }
 );
 
+const HasStudyControls = createContext<Accessor<boolean>>(() => false);
+
 function ReviewedMoves(props: LineProps) {
+  const separate = useContext(HasStudyControls);
   const swipe = createMemo(() =>
     props.nav ? puzzleSwipeHandlers(props.nav.onNavigate) : undefined
   );
   const recorded = () => props.length > 0;
   return (
     <Section purpose="history" testId="chess-puzzle-moves">
-      <Section purpose="accessory">
-        <Narrative purpose="navigation" testId="chess-puzzle-moves-label">
-          <Trans>Moves</Trans>
-        </Narrative>
-        <Show when={recorded() && props.nav}>
-          {(navigation) => (
-            <Section purpose="attribute">
-              <PuzzleMoveNav side="leading" nav={navigation()} />
-              <PuzzleMoveNav side="trailing" nav={navigation()} />
-            </Section>
-          )}
-        </Show>
-      </Section>
+      <Show when={!separate()}>
+        <Section purpose="accessory">
+          <Narrative purpose="navigation" testId="chess-puzzle-moves-label">
+            <Trans>Moves</Trans>
+          </Narrative>
+          <Show when={recorded() && props.nav}>
+            {(navigation) => (
+              <Section purpose="attribute">
+                <PuzzleMoveNav side="leading" nav={navigation()} />
+                <PuzzleMoveNav side="trailing" nav={navigation()} />
+              </Section>
+            )}
+          </Show>
+        </Section>
+      </Show>
       <MoveStrip
         testId="chess-puzzle-move-history"
         overflow="wrap"
@@ -201,7 +213,9 @@ export function PuzzleLine(props: LineProps): JSX.Element {
 export function StudyPosition(props: {
   readonly supportsMoveBrowsing: boolean;
   readonly ready: boolean;
-  readonly onNavigate: (intent: PuzzleNavIntent) => void;
+  readonly scope: 'statistics' | 'review';
+  readonly actions?: JSX.Element;
+  readonly navigation: PuzzleMoveNavProps;
   readonly moves: JSX.Element;
   readonly children: JSX.Element;
   readonly testId: string;
@@ -212,20 +226,28 @@ export function StudyPosition(props: {
       if (event.metaKey || event.ctrlKey || event.altKey) return undefined;
       const intent = puzzleNavIntentFromKey(event.key);
       if (intent === null) return undefined;
-      props.onNavigate(intent);
+      props.navigation.onNavigate(intent);
       return true;
     },
   });
-  const swipe = createMemo(() => puzzleSwipeHandlers(props.onNavigate));
+  const swipe = createMemo(() =>
+    puzzleSwipeHandlers(props.navigation.onNavigate)
+  );
   return (
-    <BoardFit
-      height="bounded"
+    <GameReviewStage
+      nested={props.scope === 'statistics'}
+      actions={props.actions}
+      steps={<ReviewDecisions nav={props.navigation} />}
       testId={props.testId}
       pointer={props.supportsMoveBrowsing ? undefined : swipe()}
-      footer={props.moves}
+      footer={
+        <HasStudyControls value={() => props.scope === 'review'}>
+          {props.moves}
+        </HasStudyControls>
+      }
     >
       {() => props.children}
-    </BoardFit>
+    </GameReviewStage>
   );
 }
 
@@ -257,7 +279,6 @@ export function Attempt(props: AttemptProps): JSX.Element {
       info={props.status ?? true}
       legend={props.legend}
       actions={props.actions}
-      stickyActions={plan().persistent}
       timeline={props.record}
     >
       <Show
@@ -291,7 +312,11 @@ export function AttemptPosition(props: {
   );
 }
 
-import { GameReviewScreen } from '@pkgs/game-ui-client-ts/game-review-screen';
+import {
+  GameReviewScreen,
+  GameReviewStage,
+} from '@pkgs/game-ui-client-ts/game-review-screen';
+import { GameScreen } from '@pkgs/game-ui-client-ts/game-screen';
 import { Sparkline } from '@pkgs/ui-root-client-ts/sparkline';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Match, Switch } from 'solid-js';
@@ -388,18 +413,32 @@ function ReviewSubtitle(props: { rating: number }): JSX.Element {
 /** Summarize performance or review an individual attempt and its outcome. */
 export function AttemptHistory(props: {
   scope: 'statistics' | 'review';
+  available: boolean;
   rating: number;
   outcome: 'solved' | 'failed' | 'abandoned' | null | undefined;
   children: JSX.Element;
 }) {
   return (
-    <GameReviewScreen
-      screenId="puzzle-review"
-      nested={props.scope === 'statistics'}
-      title={<ReviewTitle outcome={props.outcome} />}
-      subtitle={<ReviewSubtitle rating={props.rating} />}
+    <Show
+      when={props.scope === 'review' && props.available}
+      fallback={
+        <GameReviewScreen
+          screenId="puzzle-review"
+          nested={props.scope === 'statistics'}
+          title={<ReviewTitle outcome={props.outcome} />}
+          subtitle={<ReviewSubtitle rating={props.rating} />}
+        >
+          {props.children}
+        </GameReviewScreen>
+      }
     >
-      {props.children}
-    </GameReviewScreen>
+      <GameScreen
+        screenId="puzzle-review"
+        title={<ReviewTitle outcome={props.outcome} />}
+        facts={<ReviewSubtitle rating={props.rating} />}
+      >
+        {props.children}
+      </GameScreen>
+    </Show>
   );
 }

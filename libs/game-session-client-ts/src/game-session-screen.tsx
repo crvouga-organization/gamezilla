@@ -4,6 +4,7 @@ import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
+import { useSpaceScreenChrome } from '@libs/spaces-client-ts/space-screen-chrome';
 import {
   DefineBackButton,
   useGameChoicesName,
@@ -77,7 +78,7 @@ function useFramePresentationFacts(model: FrameProps['model']) {
   const presentation = useGamePresentation();
   const shown = () => {
     const game = model.current();
-    return game === null ? undefined : presentation(game.fen);
+    return presentation(game?.fen ?? model.initialPosition());
   };
   return {
     name: (): string | undefined => shown()?.name(),
@@ -208,6 +209,7 @@ type FrameScreenViewProps = {
 };
 
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
+  const chrome = useSpaceScreenChrome();
   const frame = props.frame;
   const model = frame.model;
   return (
@@ -227,6 +229,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       status={frame.status()}
       canCreate={model.canCreate()}
       quickStart={model.quickStart()}
+      onShare={chrome.onShare}
+      entry={model.entry()}
       sides={model.sides()}
       opponents={frame.opponents()}
       setup={frame.setup()}

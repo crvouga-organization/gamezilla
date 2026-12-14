@@ -11,13 +11,10 @@ import {
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -35,24 +32,24 @@ function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
   const choose = (mode: PuzzleFeedMode): void =>
     props.feed.feed.onChange({ mode });
   return (
-    <Collection scope="topic" title={<Trans>Target rating</Trans>}>
-      <Entry
-        behavior="choose"
-        title={<Trans>Automatic</Trans>}
-        description={<Trans>Your rating ({rating()}), plus an offset.</Trans>}
-        selected={props.feed.feed.config.mode === 'auto'}
-        run={() => choose('auto')}
-        dataSet={{ testid: Handles.chessPuzzleFeedModeSegment('auto') }}
-      />
-      <Entry
-        behavior="choose"
-        title={<Trans>Custom</Trans>}
-        description={<Trans>A fixed rating you choose.</Trans>}
-        selected={props.feed.feed.config.mode === 'custom'}
-        run={() => choose('custom')}
-        dataSet={{ testid: Handles.chessPuzzleFeedModeSegment('custom') }}
-      />
-    </Collection>
+    <Choice
+      purpose="preference"
+      label={<Trans>Rating</Trans>}
+      value={props.feed.feed.config.mode}
+      change={choose}
+      options={[
+        {
+          key: 'auto',
+          label: t`Automatic (${rating()})`,
+          testid: Handles.chessPuzzleFeedModeSegment('auto'),
+        },
+        {
+          key: 'custom',
+          label: t`Custom`,
+          testid: Handles.chessPuzzleFeedModeSegment('custom'),
+        },
+      ]}
+    />
   );
 }
 

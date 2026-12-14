@@ -95,6 +95,7 @@ export class BearerAuthResolver {
       LEFT JOIN auth_users u ON u.id = ea.user_id
       WHERE ea.provider = ${this.authServer.provider}
         AND ea.external_id = ${externalUserId}
+      ORDER BY ea.id ASC, u.id ASC
       LIMIT 1
     `);
     const row = rows[0];

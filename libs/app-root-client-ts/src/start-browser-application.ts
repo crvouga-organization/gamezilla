@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/identity-values';
 import { reportLaunch } from '@pkgs/ui-recovery-client-ts/opening';
 
 export type BrowserApplicationStarter = {

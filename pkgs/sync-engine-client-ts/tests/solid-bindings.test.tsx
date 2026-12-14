@@ -98,7 +98,7 @@ function createFakeEngine() {
 
 function Rows(props: { readonly owner: () => string }) {
   const result = createQuery(
-    () => sql<Row>`SELECT id FROM notes WHERE owner_id = ${props.owner()}`
+    () => sql<Row>`SELECT id FROM notes WHERE notes.id = ${props.owner()}`
   );
   return (
     <Observation>

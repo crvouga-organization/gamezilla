@@ -11,7 +11,7 @@ import styles from '../game-ui.module.css';
 import { GameBoardPreviewContext } from './board-presentation';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
-import { createViewportSquareFit } from './viewport-fit';
+import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
 
 export {
   GameBoardPreviewContext,
@@ -47,13 +47,7 @@ export type GameBoardStageProps = {
    * its centre. Absent: centred.
    */
   align?: 'start' | undefined;
-  /**
-   * The board is a workspace that lays itself out (Word Tiles' rack, board
-   * and view controls; Quoridor's board with its wall tools): never
-   * narrowed to fit its room. A fixed stage gives it the same box as any
-   * board, insets it from the screen's edges like the seats over it, and
-   * it scrolls inside its box when taller (`data-board-workspace`).
-   */
+  /** A composite board lays out its own tools inside the fixed board area. */
   workspace?: boolean | undefined;
   /** The status and the moves, over everything; beside the board when wide. */
   information?: JSX.Element;
@@ -79,6 +73,7 @@ function createBoardFit(
     createMemo(() => (workspace() ? undefined : content())),
     setNarrowed
   );
+  createCompositeFit(surface, content);
   return { setRoot, setSurface, setContent, limit, room, narrowed };
 }
 

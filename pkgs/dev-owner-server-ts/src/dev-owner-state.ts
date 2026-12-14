@@ -191,15 +191,18 @@ export function isOwnerBoot(value: unknown): value is OwnerBoot {
 export function ownerRecords<T>(
   root: string,
   prefix: string,
-  isValid: (value: unknown) => value is T
+  isValid: (value: unknown) => value is T,
+  names?: ReadonlySet<string>
 ): T[] {
-  mkdirSync(ownerDir(root), { recursive: true });
-  return readdirSync(ownerDir(root))
+  const dir = ownerDir(root);
+  mkdirSync(dir, { recursive: true });
+  return readdirSync(dir)
+    .filter((name) => !names || names.has(name))
     .filter((name) => name.startsWith(prefix) && name.endsWith('.json'))
     .flatMap((name) => {
       try {
         const value: unknown = JSON.parse(
-          readFileSync(join(ownerDir(root), name), 'utf8')
+          readFileSync(join(dir, name), 'utf8')
         );
         return isValid(value) ? [value] : [];
       } catch {
@@ -211,8 +214,13 @@ export function ownerRecords<T>(
 export const ownerBootRecords = (root: string) =>
   ownerRecords(root, 'boot-', isOwnerBoot);
 
-export const ownerProcessRecords = (root: string) =>
-  ownerRecords(root, 'pid-', isOwnedProcess);
+export function ownerProcessRecords(
+  root: string,
+  rows?: readonly OwnedProcess[]
+) {
+  const names = rows && new Set(rows.map((row) => `pid-${row.pid}.json`));
+  return ownerRecords(root, 'pid-', isOwnedProcess, names);
+}
 
 function ownerRecordMatches(
   previous: OwnedProcess | undefined,
@@ -228,7 +236,7 @@ function ownerRecordMatches(
 }
 
 export function recordOwned(root: string, rows = processSnapshot()): void {
-  const existing = ownerProcessRecords(root);
+  const existing = ownerProcessRecords(root, rows);
   for (const row of rows) {
     if (row.root !== root || row.pid <= 1 || row.command.startsWith('ps '))
       continue;

@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readTlcManifest } from '@pkgs/sync-engine-harness-ts/formal-tools';
 import { z } from 'zod';
+import { MUTANTS } from '../scripts/mutation-evidence';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');
 const REPO_DIR = join(PACKAGE_DIR, '../..');
@@ -38,17 +40,6 @@ const leanSchema = z.object({
   theorems: z.array(z.object({ name: z.string() })),
 });
 
-const tlaSchema = z.object({
-  checks: z.array(
-    z.object({
-      config: z.string(),
-      properties: z.array(z.string()).optional(),
-      violates: z.string().optional(),
-      expect: z.enum(['pass', 'violation']),
-    })
-  ),
-});
-
 type Invariant = z.infer<typeof invariantSchema>;
 
 function readJson<T>(path: string, schema: z.ZodType<T>): T {
@@ -63,10 +54,7 @@ const leanManifest = readJson(
   join(PACKAGE_DIR, 'formal/lean/manifest.json'),
   leanSchema
 );
-const tlaManifest = readJson(
-  join(PACKAGE_DIR, 'formal/tla/manifest.json'),
-  tlaSchema
-);
+const tlaManifest = readTlcManifest();
 
 function evidenceFiles(invariant: Invariant): readonly string[] {
   return [
@@ -127,11 +115,24 @@ test('every TLA+ property the assurance case cites is a passing check in the mod
   }
 });
 
-test('every cited mutant is killed by the test that claims to kill it', () => {
+test('each cited mutant has an executable violation check or a matching injection target', () => {
   for (const invariant of assurance.invariants) {
     for (const mutant of invariant.mutants) {
       expect(mutant.description.length).toBeGreaterThan(0);
-      expect(existsSync(join(REPO_DIR, mutant.killedBy))).toBe(true);
+      const registered = mutant.id.startsWith('model-')
+        ? [...tlaManifest.checks, ...tlaManifest.nightly].some(
+            (check) =>
+              check.expect === 'violation' &&
+              !!check.violates &&
+              mutant.killedBy ===
+                'pkgs/sync-engine-harness-ts/formal/tla/' + check.config
+          )
+        : MUTANTS.some(
+            (target) =>
+              target.id === mutant.id &&
+              mutant.killedBy === 'pkgs/sync-engine-harness-ts/' + target.test
+          );
+      expect(registered, mutant.id).toBe(true);
     }
   }
 });

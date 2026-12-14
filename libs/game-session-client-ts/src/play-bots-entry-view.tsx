@@ -1,19 +1,23 @@
 import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import {
   PlayConditions,
   PracticeOpponent,
-  PreparationStep,
 } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import type { FramePlaceProps } from './game-session-screen-view';
 
 function EntryDock(props: {
+  readonly level: BotDifficulty | undefined;
   readonly session: Pick<
     FramePlaceProps,
     'onChoose' | 'quickStart' | 'onStartBots'
@@ -37,7 +41,7 @@ function EntryDock(props: {
         <GameCommand
           intent="start"
           label={<Trans>Start game</Trans>}
-          run={() => props.session.onStartBots()}
+          run={() => props.session.onStartBots(props.level)}
           dataSet={{ testid: 'game-session-start' }}
         />
         <GameCommand
@@ -61,6 +65,9 @@ function EntryDock(props: {
 export function PlayBotsEntryPlace(props: {
   readonly session: FramePlaceProps;
 }): JSX.Element {
+  const [level, setLevel] = createSignal<BotDifficulty>('medium');
+  const levels = () => props.session.entry?.levels ?? [];
+  const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   return (
     <FrameLobbyPage
       status={props.session.status}
@@ -70,7 +77,7 @@ export function PlayBotsEntryPlace(props: {
       screenId="vs-bot"
       dock={
         <Show when={props.session.canCreate}>
-          <EntryDock session={props.session} />
+          <EntryDock session={props.session} level={selected()} />
         </Show>
       }
     >
@@ -82,6 +89,25 @@ export function PlayBotsEntryPlace(props: {
         goal={props.session.goal}
       />
       <Show when={props.session.canCreate}>
+        <Show when={props.session.quickStart && selected()}>
+          {(value) => (
+            <Choice
+              purpose="preference"
+              label={<Trans>Difficulty</Trans>}
+              value={value()}
+              change={setLevel}
+              options={levels().map((key) => ({
+                key,
+                label:
+                  key === 'easy'
+                    ? t`Easy`
+                    : key === 'medium'
+                      ? t`Medium`
+                      : t`Hard`,
+              }))}
+            />
+          )}
+        </Show>
         <PracticeOpponent
           opponent="team"
           quickStart={props.session.quickStart}

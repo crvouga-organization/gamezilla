@@ -55,6 +55,8 @@ export function PuzzleReviewBoard(props: {
   fen: string;
   moves: string;
   reviewCursor: PuzzleReviewCursor;
+  scope: 'statistics' | 'review';
+  actions?: JSX.Element;
 }): JSX.Element {
   const puzzle = createMemo(
     (): ReviewedPuzzle => ({ fen: props.fen, moves: props.moves }),
@@ -63,7 +65,12 @@ export function PuzzleReviewBoard(props: {
   return (
     <Show when={puzzle()} keyed>
       {(reviewed) => (
-        <PuzzleReview puzzle={reviewed} reviewCursor={props.reviewCursor} />
+        <PuzzleReview
+          scope={props.scope}
+          actions={props.actions}
+          puzzle={reviewed}
+          reviewCursor={props.reviewCursor}
+        />
       )}
     </Show>
   );
@@ -102,6 +109,8 @@ function ReviewFooter(props: {
 function PuzzleReview(props: {
   puzzle: ReviewedPuzzle;
   reviewCursor: PuzzleReviewCursor;
+  scope: 'statistics' | 'review';
+  actions?: JSX.Element;
 }): JSX.Element {
   const { fen, moves } = props.puzzle;
   const model = usePuzzleReviewBoard(fen, moves, props.reviewCursor);
@@ -126,7 +135,13 @@ function PuzzleReview(props: {
     <StudyPosition
       ready={model.ready()}
       supportsMoveBrowsing={client.supportsMoveBrowsing === true}
-      onNavigate={model.onNavigate}
+      navigation={{
+        canGoBack: model.canGoBack(),
+        canGoForward: model.canGoForward(),
+        onNavigate: model.onNavigate,
+      }}
+      scope={props.scope}
+      actions={props.actions}
       testId={Handles.chessPuzzleBoardFrame}
       moves={<ReviewFooter model={model} writing={writing} />}
     >

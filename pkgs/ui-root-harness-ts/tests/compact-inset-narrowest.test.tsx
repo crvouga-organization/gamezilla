@@ -6,22 +6,18 @@ import { renderUi } from './render';
 
 afterEach(cleanup);
 
-test('the narrowest inset is marked for its sub-360px rule and leaves the fixed insets alone', () => {
+test('game screens use the shared compact inset even on sub-360px screens', () => {
   renderUi(
     () => (
-      <GameScreen
-        screenId="precision"
-        title="Connect Four"
-        compactInset="narrowest"
-      >
+      <GameScreen screenId="precision" title="Connect Four">
         <span data-testid="workspace">Board workspace</span>
       </GameScreen>
     ),
     { width: 320 }
   );
   const board = screen.getByTestId('workspace');
-  expect(board.closest('[data-compact-inset="narrowest"]')).not.toBeNull();
-  expect(board.closest('.px-ui-xs')).toBeNull();
+  expect(board.closest('[data-game-column]')).not.toBeNull();
+  expect(board.closest('.px-ui-xs')).not.toBeNull();
   expect(board.closest('.px-ui-lg')).toBeNull();
 });
 

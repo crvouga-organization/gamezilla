@@ -2,7 +2,7 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { VirtualClock } from './clock';
 import { createVirtualClock } from './clock';
-import { createRuntime } from './create-runtime';
+import { createRuntime, disposeHooks } from './create-runtime';
 import { createNetwork } from './network';
 import type { Network, NetworkFaults } from './network-state';
 import { RELIABLE_NETWORK } from './network-state';
@@ -134,9 +134,12 @@ function makeVirtualSession(
     async dispose() {
       if (world.lifecycle.disposed) return;
       world.lifecycle.disposed = true;
-      for (const fn of world.disposeHooks) await fn();
-      for (const s of world.forks.values()) s.ports.network.unlisten();
-      world.scheduler.underlying.reset(world.startTime);
+      try {
+        await disposeHooks(world.disposeHooks);
+      } finally {
+        for (const s of world.forks.values()) s.ports.network.unlisten();
+        world.scheduler.underlying.reset(world.startTime);
+      }
     },
   };
   return session;

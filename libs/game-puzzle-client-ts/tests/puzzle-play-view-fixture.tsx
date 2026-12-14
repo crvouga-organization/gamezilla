@@ -119,7 +119,7 @@ export const SETUP: PuzzleSetupViewProps = {
 function mount(view: () => ReturnType<typeof PuzzleSetupView>, width: number) {
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext scope="content" viewport={{ width, height: 844 }}>
+      <TaskContext scope="task" viewport={{ width, height: 844 }}>
         {view()}
       </TaskContext>
     </ClockProvider>

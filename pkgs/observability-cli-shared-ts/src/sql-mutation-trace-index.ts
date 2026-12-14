@@ -15,12 +15,13 @@ export class SqlMutationTraceIndex implements MutationTraceIndex {
 
   async findTraceIds(mutationId: string): Promise<readonly string[]> {
     const rows = await this.db.query(sql<TraceIdRow>`
-      SELECT DISTINCT trace_id
+      SELECT MIN(id) AS id, trace_id
       FROM sync_engine_observability_events
       WHERE mutation_id = ${mutationId}
         AND trace_id IS NOT NULL
         AND deleted_at IS NULL
-      ORDER BY trace_id ASC
+      GROUP BY trace_id
+      ORDER BY trace_id ASC, id ASC
       LIMIT ${MAX_TRACE_IDS}
     `);
     return rows.map((row) => row.trace_id);

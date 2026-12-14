@@ -1,6 +1,6 @@
+import { isDbOpen } from '@pkgs/sync-engine-harness-ts/invariants';
 import {
   connect,
-  nudge,
   online,
 } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import {
@@ -10,6 +10,7 @@ import {
   restart,
   resumeNetwork,
 } from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+import { requireClient } from '@pkgs/sync-engine-harness-ts/regression-support';
 import {
   lastMutationId,
   outcome,
@@ -52,8 +53,10 @@ When('{device} signs back in', async (w, device: Device) => {
   await w.s.apply(resumeNetwork, person, 'sync');
   await w.s.apply(connect, person);
   await w.s.apply(online, person, true);
-  await w.s.apply(nudge, person).catch(() => undefined);
-  await w.s.advanceTime(5_000);
+  await w.s.until((s) => isDbOpen(requireClient(s, person).db), {
+    maxMs: 5_000,
+    pred: (open) => !open,
+  });
   await w.s.apply(restart, person, { preserveLocalDb: true });
   w.offline.set(device, false);
 });

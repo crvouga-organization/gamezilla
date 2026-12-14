@@ -234,7 +234,9 @@ function ContinuePack(props: { view: View }): JSX.Element {
               )
             }
             task="play"
-            run={() => props.view.onOpenEdition(pack().id)}
+            run={() =>
+              (props.view.onContinuePack ?? props.view.onOpenEdition)(pack().id)
+            }
             dataSet={{ testid: 'content-pack-continue' }}
           />
         </Task>

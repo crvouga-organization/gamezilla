@@ -52,7 +52,7 @@ export function CancellationFeedbackSection(): JSX.Element {
     LEFT JOIN billing_cancellation_feedback AS feedback
       ON feedback.subscription_id = membership.id AND feedback.deleted_at IS NULL
     WHERE membership.account_id = ${myId()} AND membership.deleted_at IS NULL
-    ORDER BY membership.updated_at DESC LIMIT 50
+    ORDER BY membership.updated_at DESC, membership.id ASC, feedback.id ASC LIMIT 50
   `
   );
   const row = createMemo(() =>

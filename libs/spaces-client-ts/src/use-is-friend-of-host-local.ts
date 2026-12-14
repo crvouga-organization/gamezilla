@@ -53,6 +53,7 @@ export function useIsFriendOfHostLocal(
             )
           )
         )
+      ORDER BY id ASC
       LIMIT 1
     `;
   });

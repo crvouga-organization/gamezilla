@@ -6,7 +6,7 @@ import {
   readTally,
   StartMatch,
 } from '@pkgs/room-root-harness-ts/game-room';
-import { serverCrashed } from '@pkgs/room-root-harness-ts/observations';
+import { inSync, serverCrashed } from '@pkgs/room-root-harness-ts/observations';
 import { readClient, readServer } from '@pkgs/room-root-harness-ts/read-state';
 import {
   addClient,
@@ -56,4 +56,42 @@ describe('room restart fault', () => {
       expect(readTally(await readClient(s, id))).toBe(2);
     }
   });
+});
+
+test('matching hashes do not establish convergence while a replica is crashed', async () => {
+  await using run = await exampleSystem.run({ seed: 'unavailable' });
+  await run.apply(addClient, { id: 'alice' });
+  await expectInSync(run);
+  await run.apply(crash, 'alice');
+  expect(await run.read(inSync)).toBe(false);
+  await expectInSync(run);
+});
+
+test('a replayed command must retain its original actor even when its sequence exists', async () => {
+  await using run = await exampleSystem.run({ seed: 'dedup-actor' });
+  await run.apply(addClient, { id: 'alice' });
+  await run.apply(dispatch, { clientId: 'alice', payload: AddOne({}) });
+  await expectInSync(run);
+  const kit = await run.read((s) => s.kit);
+  const snapshot = kit.storage.exportTopic(kit.topic);
+  const first = snapshot?.entries[0];
+  if (!first || !snapshot?.dedup) throw new Error('Missing committed command');
+  const original = { ...snapshot, dedup: snapshot.dedup };
+  try {
+    kit.storage.replaceTopic(kit.topic, {
+      ...original,
+      dedup: {
+        ...original.dedup,
+        forged: {
+          kind: 'committed',
+          entries: [{ ...first, actor: { id: 'other', clientId: 'other' } }],
+        },
+      },
+    });
+    expect(await kit.checkInvariants()).toMatchObject({
+      invariant: 'command-id-dedup-stable',
+    });
+  } finally {
+    kit.storage.replaceTopic(kit.topic, original);
+  }
 });

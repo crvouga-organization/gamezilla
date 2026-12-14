@@ -179,7 +179,7 @@ export class ExternalAccountRepository {
         external_id,
         metadata
       )
-      VALUES (
+      SELECT
         ${managed.id},
         ${managed.created_at},
         ${managed.updated_at},
@@ -187,8 +187,13 @@ export class ExternalAccountRepository {
         ${args.provider},
         ${args.externalId},
         ${metadataJson}
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM auth_external_accounts
+        WHERE user_id = ${args.userId}
+          AND provider = ${args.provider}
       )
-      ON CONFLICT DO NOTHING
+      ON CONFLICT (provider, external_id) DO NOTHING
     `);
   }
 

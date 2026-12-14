@@ -106,7 +106,7 @@ async function seedSolvedPuzzle(
     await c.db.run(sql`
       INSERT INTO chess_puzzle_interactions (
         id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci,
-        at, activity_order, created_at, updated_at
+        "at", activity_order, created_at, updated_at
       ) VALUES (
         ${`${c.env.actorId}|${puzzleId}|moved|${String(index)}`},
         ${c.env.actorId}, ${puzzleId}, ${1500}, ${'moved'},

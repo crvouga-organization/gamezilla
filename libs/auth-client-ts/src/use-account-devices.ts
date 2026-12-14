@@ -84,6 +84,7 @@ export function useAccountDevices(
     WHERE d.user_id = ${scopedAccountId()}
       AND d.deleted_at IS NULL
       AND (m.id IS NULL OR m.deleted_at IS NULL)
+    ORDER BY d.id ASC, m.id ASC
     LIMIT 500
   `
   );

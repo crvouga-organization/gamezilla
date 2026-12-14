@@ -1,3 +1,7 @@
+import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
+
+export type { RoomPuzzlePack };
+
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { Component } from 'solid-js';
 import { useContentGame } from './game-context';
@@ -48,6 +52,7 @@ export type PuzzleContentFrame = {
 };
 
 export type PuzzleContentClient = {
+  readonly useRoomPack?: (identity: () => string) => RoomPuzzlePack;
   readonly cues: GameCues;
   readonly livePathPreview?: true;
   readonly Player: Component<PuzzlePlayerProps>;

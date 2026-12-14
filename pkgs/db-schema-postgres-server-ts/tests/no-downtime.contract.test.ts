@@ -11,11 +11,23 @@ import type {
   PostgresSqlClient,
   SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 
 const CHUNK = 1000;
 
+const entryShape = defineTable({
+  domain: 'entries',
+  name: 'entries',
+  columns: {
+    label: 'text',
+    label_copy: 'text',
+    archived: 'boolean',
+    note: 'text',
+  },
+});
+
 function entries(columns: Parameters<typeof defineTable>[0]['columns']) {
+  if (entryShape.name !== 'entries') throw new Error('entries shape drifted');
   return registerTables([
     defineTable({ domain: 'entries', name: 'entries', columns }),
   ]);
@@ -25,12 +37,13 @@ async function insertRows(client: PostgresSqlClient, count: number) {
   const chunks = Math.ceil(count / CHUNK);
   for (let chunk = 0; chunk < chunks; chunk++) {
     const start = chunk * CHUNK;
-    const tuples = [];
-    for (let i = start; i < Math.min(start + CHUNK, count); i++) {
-      tuples.push(sql`(${`r${String(i).padStart(6, '0')}`}, ${`label-${i}`})`);
-    }
+    const end = Math.min(start + CHUNK, count);
+    const rows = Array.from({ length: end - start }, (_, offset) => {
+      const i = start + offset;
+      return [`r${String(i).padStart(6, '0')}`, `label-${i}`];
+    });
     await client.run(
-      sql`INSERT INTO entries (id, label) VALUES ${join(tuples, ', ')}`
+      sql`INSERT INTO entries (id, label) VALUES ${bulk(rows.map((row) => [row[0], row[1]]))}`
     );
   }
 }

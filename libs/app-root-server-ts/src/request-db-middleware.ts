@@ -189,18 +189,40 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 export const READINESS_PATH = '/api/health/ready';
 
-async function releaseRequestSqlClient(
-  c: AttachRequestDatabaseArgs['c'],
-  sqlClient: SqlClient
-): Promise<void> {
-  const closing = disconnectRequestSqlClient(sqlClient);
-  let waitUntil: ((work: Promise<unknown>) => void) | undefined;
+type WaitUntil = (work: Promise<unknown>) => void;
+
+function requestWaitUntil(
+  c: AttachRequestDatabaseArgs['c']
+): WaitUntil | undefined {
   try {
     const background = c.executionCtx;
-    waitUntil = (work) => background.waitUntil(work);
+    return (work) => background.waitUntil(work);
   } catch {
-    waitUntil = undefined;
+    return undefined;
   }
+}
+
+function afterResponseWork() {
+  const started: Promise<PromiseSettledResult<void>[]>[] = [];
+  return {
+    start: (work: () => Promise<void>): void => {
+      started.push(Promise.allSettled([work()]));
+    },
+    settled: async (): Promise<void> => {
+      for (const [outcome] of await Promise.all(started))
+        if (outcome?.status === 'rejected') throw outcome.reason;
+    },
+  };
+}
+
+async function releaseRequestSqlClient(
+  waitUntil: WaitUntil | undefined,
+  sqlClient: SqlClient,
+  followOns: ReturnType<typeof afterResponseWork>
+): Promise<void> {
+  const closing = followOns
+    .settled()
+    .finally(() => disconnectRequestSqlClient(sqlClient));
   if (waitUntil === undefined) {
     await closing;
     return;
@@ -217,6 +239,8 @@ async function attachRequestDatabase(
   const sqlClient = await openRequestSqlClient(options);
   const kv = new KvImplPostgres(sqlClient, clock.now);
   const sessionAuth = createSessionAuth(options);
+  const waitUntil = requestWaitUntil(c);
+  const followOns = afterResponseWork();
   const store = {
     objectStore: options.objectStore,
     http: options.http,
@@ -228,6 +252,7 @@ async function attachRequestDatabase(
     timers,
     createId,
     ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
+    ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
   };
   return await apiRequestAsyncLocalStorage.run(store, async () => {
     c.set('sqlClient', sqlClient);
@@ -243,7 +268,7 @@ async function attachRequestDatabase(
       }
       return await next();
     } finally {
-      await releaseRequestSqlClient(c, sqlClient);
+      await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
     }
   });
 }

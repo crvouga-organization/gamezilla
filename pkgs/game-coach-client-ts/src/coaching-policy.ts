@@ -132,7 +132,6 @@ export function puzzlePlan(facts: {
 }) {
   return {
     measure: facts.supportsMoveBrowsing ? 'width' : 'fit',
-    persistent: facts.task !== 'result',
     reveal: facts.task === 'correction',
   } as const;
 }

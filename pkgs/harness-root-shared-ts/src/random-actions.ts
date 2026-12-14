@@ -1,10 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { checkpoint } from './checkpoint';
+import { checkpoint, transitionCoverage } from './checkpoint';
 import type { AppliedAction, CatalogAction } from './effect';
 import { ACTION_TAG } from './effect';
 import { errorText } from './error-text';
-import { fingerprint } from './fingerprint';
-import { popMemoFrame, pushMemoFrame } from './memo';
+
 import { resolveActions } from './registry';
 import type { Rng } from './rng';
 import type {
@@ -30,8 +29,6 @@ type ProbedAction<S> = {
 type WalkStep = 'continue' | 'stop' | 'done';
 
 type WalkAccumulator = {
-  readonly actionCounts: Record<string, number>;
-  readonly states: Set<string>;
   readonly violations: { error: string }[];
 };
 
@@ -87,16 +84,11 @@ async function probeCatalog<S>(
   catalog: readonly CatalogAction<S>[],
   surface: S
 ): Promise<ProbedAction<S>[]> {
-  pushMemoFrame();
-  try {
-    const probed: ProbedAction<S>[] = [];
-    for (const action of catalog) {
-      probed.push({ action, weight: await enabledWeight(action, surface) });
-    }
-    return probed;
-  } finally {
-    popMemoFrame();
+  const probed: ProbedAction<S>[] = [];
+  for (const action of catalog) {
+    probed.push({ action, weight: await enabledWeight(action, surface) });
   }
+  return probed;
 }
 
 function elapseCandidate<S>(
@@ -151,7 +143,7 @@ async function sampleArgs<S>(
 ): Promise<readonly unknown[]> {
   if (picked.kind === 'elapse')
     return [present(picked.elapseMs, 'picked.elapseMs')];
-  if (picked.action.sample === undefined) return [];
+  if (picked.action.sample === undefined) return picked.action.args ?? [];
   const gen = await picked.action.sample(surface);
   return normalizeArgs(gen(fork(`args:${picked.action.name}:${count}`)));
 }
@@ -168,6 +160,7 @@ async function applyPicked<S>(args: {
   internal.step += 1;
   try {
     const result = await checkpoint({
+      observe: internal.system.observe,
       actionName,
       applyArgs,
       act: (s, ...a) => picked.action.act(s, ...a),
@@ -178,8 +171,7 @@ async function applyPicked<S>(args: {
     });
     internal.transitions.push(result.transition);
     internal.steps.push(result.step);
-    acc.actionCounts[actionName] = (acc.actionCounts[actionName] ?? 0) + 1;
-    acc.states.add(fingerprint(result.transition.after));
+
     if (result.violations.length > 0) {
       acc.violations.push({
         error: present(result.violations[0], 'result.violations[0]').message,
@@ -230,6 +222,8 @@ export async function randomActions<S>(
   opts: RandomActionsOptions<S> = {}
 ): Promise<RandomActionsReport> {
   const maxSteps = opts.steps ?? 40;
+  if (!Number.isSafeInteger(maxSteps) || maxSteps < 1)
+    throw new RangeError('randomActions needs positive integer steps');
   const walkRng = internal.rng.fork('randomActions');
   const clockNow = () => internal.session.ports.clock.now();
   const t0 = clockNow();
@@ -244,22 +238,25 @@ export async function randomActions<S>(
     stopOnViolation: opts.stopOnViolation ?? true,
     clockNow,
     t0,
-    acc: { actionCounts: {}, states: new Set<string>(), violations: [] },
+    acc: { violations: [] },
   };
 
   let count = 0;
   for (let index = 0; index < maxSteps; index += 1) {
     const outcome = await walkOnce(walk, count);
-    if (outcome !== 'continue') break;
+    if (outcome === 'done') break;
     count += 1;
+    if (outcome === 'stop') break;
   }
 
   return {
+    seed: internal.seed,
+    runtime: internal.runtimeName,
     count,
     steps: internal.steps.slice(),
     transitions: internal.transitions.slice(),
     args: internal.args,
-    coverage: { states: walk.acc.states, actions: walk.acc.actionCounts },
+    coverage: transitionCoverage(internal.transitions),
     violations: walk.acc.violations,
   };
 }

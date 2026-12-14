@@ -157,6 +157,16 @@ export const POLICY_PROBES: readonly Probe[] = [
     message: null,
   },
   {
+    path: 'pkgs/zz/tests/mock.test.ts',
+    source: "mock.module('./service', () => ({}));",
+    message: 'Module mocks bypass application code',
+  },
+  {
+    path: 'pkgs/zz/tests/noop.test.ts',
+    source: 'setHotAssertsEnabled(false);',
+    message: 'Tests must keep runtime assertions enabled',
+  },
+  {
     path: 'pkgs/zz/tests/skip.test.ts',
     source: "test.skip('x', () => {});",
     message: 'Skipped tests are banned',

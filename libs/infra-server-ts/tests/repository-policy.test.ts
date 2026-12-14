@@ -248,9 +248,18 @@ test('the repository is public only by its own declared edit, and is then scanne
     );
 });
 
-test('Actions has read defaults, allows workflow PR creation, and existing configuration is adopted', () => {
+// regression: actions-pull-request-approval-refused-by-owner
+test('Actions is not allowed to create or approve pull requests, and no workflow asks to', () => {
+  expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
+  const directory = join(TOFU, '../../../.github/workflows');
+  for (const file of readdirSync(directory))
+    expect(readFileSync(join(directory, file), 'utf8'), file).not.toMatch(
+      /pull-requests:\s*write|write-all/
+    );
+});
+
+test('Actions has read defaults and existing configuration is adopted', () => {
   expect(actions).toMatch(/default_workflow_permissions\s*=\s*"read"/);
-  expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*true/);
   expect(actions).not.toMatch(
     /resource "github_actions_(?:environment_)?secret"/
   );

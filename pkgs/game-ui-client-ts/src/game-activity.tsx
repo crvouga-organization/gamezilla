@@ -3,7 +3,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { GameFact, GameFacts } from './game-facts/index';
-import { GameLayout, GameScreen, playPolicy } from './game-screen/index';
+import { GameScreen, playPolicy } from './game-screen/index';
 import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
 
@@ -191,7 +191,6 @@ export function GameActivity(
       screenId={playRoute(props)}
       title={playTitle(props)}
       keepTitle={plan().retain}
-      compactInset={plan().spacing}
       subtitle={
         props.activity === 'practice' ? (
           <Trans>From move {props.startMove} · Game unchanged</Trans>
@@ -209,24 +208,43 @@ type Guidance = {
   objective: JSX.Element;
   explanation: JSX.Element;
   children: JSX.Element;
-} & ({ task: 'study' } | { task: 'lesson'; commands: JSX.Element });
-/** Combine play with guidance for the current decision. */
+  commands: JSX.Element;
+  task: 'study' | 'lesson';
+};
 export function GuidedPlay(props: Guidance): JSX.Element {
+  const { t } = useLingui();
   return (
-    <GameLayout
-      panel
-      stageAlign="center"
-      setup={props.objective}
-      aside={props.explanation}
-      controls={props.task === 'lesson' ? props.commands : undefined}
+    <FixedGameSession
+      coach={props.objective}
+      actions={
+        <>
+          {props.commands}
+          <StageDetails
+            task="seek"
+            label={props.task === 'lesson' ? t`How it works` : t`My lines`}
+            testId={
+              props.task === 'lesson' ? 'practice-details' : 'study-lines'
+            }
+          >
+            {props.explanation}
+          </StageDetails>
+        </>
+      }
     >
-      {props.children}
-    </GameLayout>
+      {(information) => (
+        <GameBoardStage information={information}>
+          {props.children}
+        </GameBoardStage>
+      )}
+    </FixedGameSession>
   );
 }
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
+import {
+  createScreenSlot,
+  useStageReady,
+} from '@pkgs/ui-root-client-ts/screen-slot';
 import { createContext, untrack } from 'solid-js';
 import { GameBoardStage, playfieldPlan } from './game-board-stage/index';
 import {
@@ -327,6 +345,9 @@ export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
   const briefing = useContext(Briefing);
+  const preparation = createScreenSlot(() =>
+    'preparation' in props ? props.preparation : undefined
+  );
   const ready = useStageReady(
     untrack(() => (briefing.preparing ? 'after-controls' : 'immediate'))
   );
@@ -342,8 +363,12 @@ export function Playfield(
       feedback={'feedback' in props ? props.feedback : undefined}
       tools={props.source === 'session' ? props.operations : undefined}
     >
-      {'preparation' in props && props.preparation}
-      <Show when={ready()}>{props.children}</Show>
+      <Show
+        when={preparation.present()}
+        fallback={<Show when={ready()}>{props.children}</Show>}
+      >
+        {preparation.content()}
+      </Show>
     </GameBoardStage>
   );
 }
@@ -378,6 +403,8 @@ type Round =
   | { task: 'preparation' | 'practice' }
   | {
       task: 'puzzle';
+      solved: boolean;
+      description: string | null | undefined;
       outcome: JSX.Element;
       next: JSX.Element;
       progress: JSX.Element;
@@ -435,6 +462,32 @@ function historyContent(request: Session, label: string): JSX.Element {
     </>
   );
 }
+
+import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
+
+function SessionCoach(props: { session: Round }): JSX.Element {
+  const { t } = useLingui();
+  const guidance = () => {
+    const round = props.session;
+    if (round.task !== 'puzzle')
+      return 'coach' in round ? round.coach : undefined;
+    return (
+      <SpeakingAvatar
+        message={
+          round.solved
+            ? t`Puzzle solved! Review the board or keep going.`
+            : round.description?.trim()
+              ? round.description
+              : t`Try a move. You can undo it or restart at any time.`
+        }
+        mood={round.solved ? 'pleased' : 'calm'}
+        numberOfLines={3}
+        fixedHeight
+      />
+    );
+  };
+  return <>{guidance()}</>;
+}
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
 export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
@@ -447,7 +500,7 @@ export function PlaySession(props: Session): JSX.Element {
       notices={props.notices}
       history={historyContent(props, t`Go to move`)}
       allMoves={moveAccess(props)}
-      coach={'coach' in props ? props.coach : undefined}
+      coach={<SessionCoach session={props} />}
       primaryAction={'next' in props ? props.next : undefined}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}
@@ -490,25 +543,6 @@ export function PendingPlayfield(props: {
   );
 }
 
-import { Viewers, WatchingMatch } from './game-watching/index';
-import { SpectatorIndicator } from './spectator-indicator/index';
-
-type AudienceSubject =
-  | { subject: 'match' | 'lesson' | 'puzzle' }
-  | { subject: 'viewers'; count: number };
-/** Describe who is watching or following the current game. */
-export function Audience(props: AudienceSubject) {
-  const count = () => (props.subject === 'viewers' ? props.count : 0);
-  return (
-    <Show
-      when={props.subject !== 'viewers'}
-      fallback={<Viewers count={count()} />}
-    >
-      <Show when={props.subject === 'match'} fallback={<SpectatorIndicator />}>
-        <WatchingMatch />
-      </Show>
-    </Show>
-  );
-}
-
 export { SessionTerms } from './game-facts/index';
+export { RoomPuzzleStage } from './room-puzzle';
+export { Audience } from './spectator-indicator/index';

@@ -17,7 +17,7 @@ export async function reobserveParsedPendingChoice(args: {
   }>`
     SELECT id, args, deleted_at FROM sync_engine_mutations
     WHERE client_id = ${args.clientId} AND name = ${args.mutationName}
-    ORDER BY seq DESC LIMIT 1
+    ORDER BY seq DESC, id ASC LIMIT 1
   `);
   const choice = pending[0];
   if (choice === undefined || choice.deleted_at !== null) return null;

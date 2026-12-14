@@ -1,7 +1,10 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-import type { TigerInvariant } from '@pkgs/sync-engine-shared-ts/tiger-invariants';
+import {
+  TIGER_INVARIANTS,
+  type TigerInvariant,
+} from '@pkgs/sync-engine-shared-ts/tiger-invariants';
 import type { InvariantViolation } from './invariant-tracker';
 import {
   checkCheckpointMonotonicPerScope,
@@ -21,7 +24,8 @@ export async function isDbOpen(db: SqlClient): Promise<boolean> {
   try {
     await db.query(sql<{ ok: number }>`SELECT 1 AS ok`);
     return true;
-  } catch {
+  } catch (error) {
+    if (!isClosedDatabaseError(error)) throw error;
     return false;
   }
 }
@@ -35,25 +39,17 @@ export async function checkSeqMonotonicity(
   }>`
     SELECT client_id, seq FROM sync_engine_mutations
     WHERE deleted_at IS NULL
-    ORDER BY client_id ASC, seq ASC
+    GROUP BY client_id, seq
+    HAVING COUNT(*) > 1 OR seq < 1 OR seq > 9007199254740991 OR seq IS NULL OR seq <> CAST(seq AS INTEGER)
+    LIMIT 1
   `);
-  let lastClient = '';
-  let lastSeq = -1;
-  for (const row of rows) {
-    if (row.client_id !== lastClient) {
-      lastClient = row.client_id;
-      lastSeq = row.seq;
-      continue;
-    }
-    if (row.seq <= lastSeq) {
-      return {
+  const row = rows[0];
+  return row === undefined
+    ? null
+    : {
         invariant: 'seq-monotonicity',
-        detail: `client=${row.client_id} seq ${row.seq} <= ${lastSeq}`,
+        detail: `client=${row.client_id} invalid or duplicate sequence ${row.seq}`,
       };
-    }
-    lastSeq = row.seq;
-  }
-  return null;
 }
 
 export async function checkRejectedNotPending(
@@ -75,27 +71,61 @@ export async function checkRejectedNotPending(
   };
 }
 
-export async function checkClientFrameworkInvariants(
-  db: SqlClient
-): Promise<InvariantViolation | null> {
-  const seq = await checkSeqMonotonicity(db);
-  if (seq !== null) return seq;
-  const rejected = await checkRejectedNotPending(db);
-  if (rejected !== null) return rejected;
-  const pushSeq = await checkPushSeqMonotonicPerTopic(db);
-  if (pushSeq !== null) return pushSeq;
-  return checkCheckpointMonotonicPerScope(db);
-}
+type Check = (
+  tx: SqlClient,
+  owner: SqlClient
+) => Promise<InvariantViolation | null>;
 
-export async function checkPostInSyncInvariants(
-  db: SqlClient
-): Promise<InvariantViolation | null> {
-  const markers = await checkOptimisticMarkersHealed(db);
-  if (markers !== null) return markers;
-  return checkHealedQueueDrained(db);
-}
-
-export type PostConvergeInvariant = Extract<
+const checks = {
+  'seq-monotonicity': { phase: 'checkpoint', check: checkSeqMonotonicity },
+  'permanent-vs-transient-verdicts': {
+    phase: 'checkpoint',
+    check: checkRejectedNotPending,
+  },
+  'push-seq-monotonic-per-topic': {
+    phase: 'checkpoint',
+    check: checkPushSeqMonotonicPerTopic,
+  },
+  'checkpoint-monotonic-per-scope': {
+    phase: 'checkpoint',
+    check: checkCheckpointMonotonicPerScope,
+  },
+  'optimistic-markers-healed-after-converge': {
+    phase: 'healed',
+    check: checkOptimisticMarkersHealed,
+  },
+  'healed-queue-drained': { phase: 'healed', check: checkHealedQueueDrained },
+} satisfies Record<
   TigerInvariant,
-  'optimistic-markers-healed-after-converge' | 'healed-queue-drained'
+  { phase: 'checkpoint' | 'healed'; check: Check }
 >;
+
+async function verify(
+  tx: SqlClient,
+  owner: SqlClient,
+  phase: 'checkpoint' | 'healed'
+): Promise<InvariantViolation | null> {
+  for (const name of TIGER_INVARIANTS) {
+    const rule = checks[name];
+    if (rule.phase !== phase) continue;
+    const violation = await rule.check(tx, owner);
+    if (violation !== null) {
+      if (violation.invariant !== name)
+        throw new Error(`Invariant ${name} reported ${violation.invariant}`);
+      return violation;
+    }
+  }
+  return null;
+}
+
+export function checkClientFrameworkInvariants(
+  db: SqlClient
+): Promise<InvariantViolation | null> {
+  return db.transaction((tx) => verify(tx, db, 'checkpoint'));
+}
+
+export function checkPostInSyncInvariants(
+  db: SqlClient
+): Promise<InvariantViolation | null> {
+  return verify(db, db, 'healed');
+}

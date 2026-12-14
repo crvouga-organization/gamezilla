@@ -6,7 +6,7 @@ import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import { run } from '@pkgs/os-server-ts/command';
 import type { ScreencastFrame } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-screencast';
-import ffmpeg from 'ffmpeg-static';
+import { ensureFfmpeg } from './ensure-ffmpeg';
 import type { Device } from './live-browser';
 import { EVIDENCE_DIR } from './live-browser';
 
@@ -46,9 +46,8 @@ async function putFrames(
 }
 
 function encodeBootVideo(directory: string, profile: Profile): void {
-  if (!ffmpeg) throw new Error('The hosted video encoder is unavailable');
   run(
-    ffmpeg,
+    ensureFfmpeg(),
     [
       '-hide_banner',
       '-loglevel',

@@ -31,9 +31,11 @@ import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, dynamicComponent } from 'solid-js';
 import { shippedPacks } from './content-packs';
+import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
   type ContentLibraryAttempt,
   type ContentLibraryDraft,
+  type ContentLibraryEdition,
   PuzzlePacksHomeScreenView,
 } from './puzzle-packs-home-screen-view';
 import { useContentCreate } from './use-content-create';
@@ -246,7 +248,74 @@ export function useLibraryLists(
   return { bundled, drafts, attempts, playtests, published };
 }
 
-export function ContentLibraryScreen(): JSX.Element {
+const ROOM_PACK = 'room-puzzles';
+function roomEdition(room: RoomPuzzlePack): ContentLibraryEdition {
+  return {
+    kind: 'pack',
+    id: ROOM_PACK,
+    document_id: ROOM_PACK,
+    title: room.title,
+    description: room.description,
+    difficulty: '',
+    progress: { completed: room.solved.length, total: room.items.length },
+  };
+}
+
+export function ContentLibraryScreen(
+  props: { room?: RoomPuzzlePack | undefined; onRoom?: () => void } = {}
+): JSX.Element {
+  const model = useLibraryHome(props);
+  return (
+    <PuzzlePacksHomeScreenView
+      gameId={model.game.id}
+      status={model.data.isLoading() ? 'loading' : 'ready'}
+      place={contentPlaceOf(model.game.section, model.nav.place())}
+      onOpen={model.nav.open}
+      title={model.game.title}
+      create={model.creation.state()}
+      createDenial={model.createDenial()}
+      canCreatePuzzle={model.game.client.authoring !== undefined}
+      onCreate={model.creation.create}
+      bundledPacks={model.packs()}
+      onContinuePack={model.resume}
+      personalDenial={model.personalDenial()}
+      drafts={model.lists.drafts()}
+      attempts={model.lists.attempts()}
+      playtests={model.lists.playtests()}
+      published={model.lists.published()}
+      syncing={model.data.isFetching()}
+      more={{
+        owned: model.pages.owned.hasMore(),
+        attempts: model.pages.attempts.hasMore(),
+        published: model.pages.published.hasMore(),
+      }}
+      renderPreview={
+        model.preview === undefined
+          ? undefined
+          : (definition) => <model.Preview definition={definition} />
+      }
+      onOpenEdition={model.openEdition}
+      onPlay={(revisionId) => model.player.play(revisionId, null)}
+      starting={model.player.starting() ?? undefined}
+      playFailure={model.player.failure()?.message}
+      onRetryPlay={model.player.retry}
+      onOpenDraft={(documentId) =>
+        model.game.open({ kind: 'builder', documentId })
+      }
+      onOpenAttempt={(attemptId) =>
+        model.game.open({ kind: 'attempt', attemptId })
+      }
+      onMoreOwned={model.pages.owned.more}
+      onMoreAttempts={model.pages.attempts.more}
+      onMorePublished={model.pages.published.more}
+    />
+  );
+}
+
+function useLibraryHome(props: {
+  room?: RoomPuzzlePack | undefined;
+  onRoom?: () => void;
+}) {
   const game = useContentGame();
   const nav = useContentPlace();
   const data = useContentLibraryState();
@@ -261,47 +330,57 @@ export function ContentLibraryScreen(): JSX.Element {
   });
   const preview = game.client.Preview;
   const Preview = dynamicComponent(() => preview);
-  const openEdition = (revisionId: string): void =>
-    game.open({ kind: 'edition', revisionId, packRevisionId: null });
-  const player = useContentPlay();
-  return (
-    <PuzzlePacksHomeScreenView
-      gameId={game.id}
-      status={data.isLoading() ? 'loading' : 'ready'}
-      place={contentPlaceOf(game.section, nav.place())}
-      onOpen={nav.open}
-      title={game.title}
-      create={creation.state()}
-      createDenial={createDenial()}
-      canCreatePuzzle={game.client.authoring !== undefined}
-      onCreate={creation.create}
-      bundledPacks={lists.bundled()}
-      personalDenial={personalDenial()}
-      drafts={lists.drafts()}
-      attempts={lists.attempts()}
-      playtests={lists.playtests()}
-      published={lists.published()}
-      syncing={data.isFetching()}
-      more={{
-        owned: pages.owned.hasMore(),
-        attempts: pages.attempts.hasMore(),
-        published: pages.published.hasMore(),
-      }}
-      renderPreview={
-        preview === undefined
-          ? undefined
-          : (definition) => <Preview definition={definition} />
-      }
-      onOpenEdition={openEdition}
-      onPlay={(revisionId) => player.play(revisionId, null)}
-      starting={player.starting() ?? undefined}
-      playFailure={player.failure()?.message}
-      onRetryPlay={player.retry}
-      onOpenDraft={(documentId) => game.open({ kind: 'builder', documentId })}
-      onOpenAttempt={(attemptId) => game.open({ kind: 'attempt', attemptId })}
-      onMoreOwned={pages.owned.more}
-      onMoreAttempts={pages.attempts.more}
-      onMorePublished={pages.published.more}
-    />
+  const packs = createMemo(() =>
+    props.room ? [roomEdition(props.room), ...lists.bundled()] : lists.bundled()
   );
+  const { openEdition, player, resume } = usePackActions(props);
+  return {
+    game,
+    nav,
+    data,
+    personalDenial,
+    createDenial,
+    creation,
+    pages,
+    lists,
+    preview,
+    Preview,
+    packs,
+    openEdition,
+    player,
+    resume,
+  };
+}
+
+function usePackActions(props: {
+  room?: RoomPuzzlePack | undefined;
+  onRoom?: () => void;
+}) {
+  const game = useContentGame();
+  const data = useContentLibraryState();
+  const openEdition = (revisionId: string): void => {
+    if (revisionId === ROOM_PACK && props.room) {
+      props.onRoom?.();
+      return;
+    }
+    game.open({ kind: 'edition', revisionId, packRevisionId: null });
+  };
+  const player = useContentPlay();
+  const resume = (packRevisionId: string) => {
+    if (packRevisionId === ROOM_PACK || !player.allowed()) {
+      openEdition(packRevisionId);
+      return;
+    }
+    const next = packProgress({
+      content: data.content(),
+      play: data.play(),
+      packRevisionId,
+    })?.next;
+    if (!next) {
+      openEdition(packRevisionId);
+      return;
+    }
+    player.play(next.revisionId, packRevisionId);
+  };
+  return { openEdition, player, resume };
 }

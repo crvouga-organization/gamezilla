@@ -30,7 +30,7 @@ export async function multiplayerTopicsByRow(
   const people = ownersByRow.map((owners) => [
     ...new Set(owners.filter((id) => id.length > 0)),
   ]);
-  const ids = [...new Set(people.flat())];
+  const ids: readonly string[] = [...new Set(people.flat())];
   const spaces =
     db === undefined || ids.length === 0
       ? []
@@ -62,7 +62,9 @@ export async function profileMatchPeerTopicsByRow(
     const value = row['id'];
     return typeof value === 'string' && value.length > 0 ? value : ctx.actorId;
   });
-  const ids = [...new Set(rowIds.filter((id) => id.length > 0))];
+  const ids: readonly string[] = [
+    ...new Set(rowIds.filter((id) => id.length > 0)),
+  ];
   if (ids.length === 0) return rows.map(() => []);
   const matches = await db.query(sql<ActiveMatchPeersRow>`
     SELECT p.owner_id, g.white_id, g.black_id, g.red_id, g.blue_id

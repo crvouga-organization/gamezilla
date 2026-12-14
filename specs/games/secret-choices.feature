@@ -92,15 +92,22 @@ Feature: Make secret choices at the same time
 
     Scenario: A participant back online makes their secret choice
       Given Alice, Bob, Carol and Dave have a four-player game session awaiting secret choices
-      And Bob is back online after his offline secret choice was refused
+      And Bob is back online after trying a secret choice offline
       When Bob makes his secret choice
       Then Alice, Carol and Dave see Bob has made his secret choice
 
-    Scenario: A participant without a connection cannot make a secret choice
+    Scenario: A guest without a connection cannot make a secret choice
       Given Alice, Bob, Carol and Dave have a four-player game session awaiting secret choices
       And Bob is offline
       When Bob makes his secret choice
-      Then Bob is told the game needs a connection
+      Then Bob's device shows play is waiting for a connection
+      And nobody has made a secret choice
+
+    Scenario: The host without a connection is told a secret choice needs one
+      Given Alice, Bob, Carol and Dave have a four-player game session awaiting secret choices
+      And Alice is offline
+      When Alice makes her secret choice
+      Then Alice is told the game needs a connection
       And nobody has made a secret choice
 
     Scenario: A person alone with three bots makes their secret choice offline

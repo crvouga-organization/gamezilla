@@ -11,27 +11,37 @@ export function watchMutationFeedback(
   mutationName: string,
   scope: MutationFeedbackScope = {}
 ): WatchSubscription<readonly MutationFeedback[]> {
-  const fields = Object.entries(scope).map(([key, value]) => {
+  for (const key of Object.keys(scope)) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key))
       throw new Error('Mutation feedback scope must name an argument field');
-    return sql`json_extract(args, ${`$.${key}`}) = ${value}`;
-  });
-  const matches = fields.length === 0 ? sql`1 = 1` : join(fields, ' AND ');
+  }
+  const keys: readonly string[] = Object.keys(scope);
   return watch(sql<MutationFeedback>`
-    SELECT m.id AS "mutationId",
-      CASE WHEN m.deleted_at IS NULL THEN 'pending'
-        WHEN r.id IS NOT NULL THEN 'rejected' ELSE 'confirmed' END AS status,
-      r.id AS "rejectionId", r.code, r.message
-    FROM (
+    WITH latest AS (
       SELECT id, client_id, deleted_at
       FROM sync_engine_mutations
       WHERE client_id = ${clientId} AND name = ${mutationName}
-        AND ${matches}
-      ORDER BY seq DESC
+        AND ${
+          keys.length === 0
+            ? sql`1 = 1`
+            : join(
+                keys.map(
+                  (key) =>
+                    sql`json_extract(args, ${`$.${key}`}) = ${scope[key]}`
+                ),
+                ' AND '
+              )
+        }
+      ORDER BY seq DESC, id DESC
       LIMIT 1
-    ) AS m
+    )
+    SELECT latest.id AS "mutationId",
+      CASE WHEN latest.deleted_at IS NULL THEN 'pending'
+        WHEN r.id IS NOT NULL THEN 'rejected' ELSE 'confirmed' END AS status,
+      r.id AS "rejectionId", r.code, r.message
+    FROM latest
     LEFT JOIN sync_engine_write_rejections AS r
-      ON r.mutation_id = m.id AND r.client_id = m.client_id
+      ON r.mutation_id = latest.id AND r.client_id = latest.client_id
       AND r.deleted_at IS NULL
     WHERE r.id IS NULL OR r.acknowledged = ${0}
   `);

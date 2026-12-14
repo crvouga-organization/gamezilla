@@ -240,14 +240,17 @@ function createRoomFitRead(
       return undefined;
     }
     const width = box.clientWidth;
+    const fixedCell = stage.closest('[data-game-fixed]') !== null;
     const limit = fit({
       width,
-      height: Math.min(
-        cell.clientHeight,
-        wholeHeight(cell, Math.floor, cell.clientHeight)
-      ),
+      height: fixedCell
+        ? box.clientHeight
+        : Math.min(
+            cell.clientHeight,
+            wholeHeight(cell, Math.floor, cell.clientHeight)
+          ),
       allowWrappedChrome: stage.dataset['viewportFit'] === 'square',
-      chrome: stageChrome(stage, box),
+      chrome: fixedCell ? 0 : stageChrome(stage, box),
       boardWidth: drawnBoardWidth(surface),
       boardHeight: boardContentHeight(surface),
       smallest: smallestIn(style),

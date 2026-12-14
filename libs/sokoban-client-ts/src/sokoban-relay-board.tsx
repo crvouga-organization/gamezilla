@@ -13,13 +13,10 @@ import {
   stepRelay,
 } from '@libs/sokoban-shared-ts/relay-rules';
 import type { SokobanDirection } from '@libs/sokoban-shared-ts/sokoban-types';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo } from 'solid-js';
 
 export type Controls = { repeat: boolean; tap: boolean };
 export type RelayProps = Controls & {
@@ -70,13 +67,15 @@ function useRelayCues(props: RelayProps, board: () => Depot) {
   );
 }
 
-function useRelayInput(props: RelayProps) {
+function useRelayInput(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
   const cue = useGameCuePort();
   const seat = () =>
     props.disabled ? -1 : props.run.players.indexOf(props.identity);
   const rows = createMemo(() => relayRows(props.run).join('\n'));
   const board = createMemo(() => readDepot(rows().split('\n')));
-  const [refused, setRefused] = createSignal(-1);
+  const setRefused = (revision: number) => props.onBlocked(revision);
   const frame = () => props.run.frame;
   const count = () => delivered(board(), frame());
   const solved = () => count() === frame().boxes.length;
@@ -105,39 +104,28 @@ function useRelayInput(props: RelayProps) {
   return {
     ...controls,
     tap,
-    count,
     solved,
-    blocked: () => refused() === props.run.revision,
   };
 }
 
-export function RelayBoard(props: RelayProps) {
-  const { t } = useLingui();
-  const { board, frame, step, tap, count, solved, blocked } =
-    useRelayInput(props);
+export function RelayBoard(
+  props: RelayProps & { onBlocked: (revision: number) => void }
+) {
+  const { board, frame, step, tap, solved } = useRelayInput(props);
   return (
-    <Section purpose="setup">
-      <RelayFloor
-        board={board()}
-        frame={frame()}
-        players={props.run.players}
-        identity={props.identity}
-        revision={props.run.revision}
-        powered={powered(board(), frame())}
-        disabled={props.disabled}
-        solved={solved()}
-        walkEnabled={props.tap}
-        onDirection={step}
-        onSquare={tap}
-      />
-      <Narrative purpose="label" update="event">
-        {solved()
-          ? t`All crates delivered!`
-          : blocked()
-            ? t`Blocked. Check the path or wait for your partner.`
-            : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().keys} keys`}
-      </Narrative>
-    </Section>
+    <RelayFloor
+      board={board()}
+      frame={frame()}
+      players={props.run.players}
+      identity={props.identity}
+      revision={props.run.revision}
+      powered={powered(board(), frame())}
+      disabled={props.disabled}
+      solved={solved()}
+      walkEnabled={props.tap}
+      onDirection={step}
+      onSquare={tap}
+    />
   );
 }
 

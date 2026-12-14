@@ -23,12 +23,14 @@ export class SimulationCommandOutbox {
       sequence: acknowledged ?? 0,
       outstanding: [],
     };
+    const next = Math.max(seat.sequence, acknowledged ?? 0) + 1;
     if (
       seat.outstanding.length >= this.capacity ||
-      !Number.isSafeInteger(seat.sequence + 1)
+      !Number.isSafeInteger(next) ||
+      next < 1
     )
       return null;
-    seat.sequence = Math.max(seat.sequence, acknowledged ?? 0) + 1;
+    seat.sequence = next;
     seat.outstanding.push(seat.sequence);
     this.seats.set(side, seat);
     return seat.sequence;

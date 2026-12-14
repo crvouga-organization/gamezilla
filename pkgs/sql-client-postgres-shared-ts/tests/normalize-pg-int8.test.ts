@@ -52,6 +52,18 @@ describe('normalizePgInt8Value', () => {
 });
 
 describe('normalizePgInt8Rows', () => {
+  test('preserves special column names, JSON keys and numeric text', () => {
+    const rows = normalizePgInt8Rows([
+      { ['__proto__']: 42n, doc: { ['__proto__']: { id: 1n }, text: '42' } },
+    ]);
+    expect(JSON.stringify(rows)).toBe(
+      '[{"__proto__":42,"doc":{"__proto__":{"id":1},"text":"42"}}]'
+    );
+    expect(Object.getPrototypeOf(present(rows[0], 'row').doc)).toBe(
+      Object.prototype
+    );
+  });
+
   test('coerces row fields so JSON.stringify and Math.max work', () => {
     const rows = normalizePgInt8Rows<Record<string, unknown>>([
       { n: 5n, label: 'ok' },

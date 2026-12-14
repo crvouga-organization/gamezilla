@@ -1,11 +1,7 @@
 // @io-wall-ok network environment
 
 import { join } from 'node:path';
-import { runLocalMigrate } from '@apps/product-api-ts/scripts/run-local-postgres-migrate';
-import { runLocalSeed } from '@apps/product-api-ts/scripts/run-local-postgres-seed';
-import { createServer as createGitHubServer } from '@crvouga/mockingbird-service-github/server';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
@@ -46,13 +42,24 @@ export async function startPostgres(args: {
   readonly url: string;
   stop(): Promise<void>;
 }> {
+  const [{ startMockingbirdPostgres }, { runLocalMigrate }] = await Promise.all(
+    [
+      import('@pkgs/postgres-mockingbird-server-ts/start'),
+      import('@apps/product-api-ts/scripts/run-local-postgres-migrate'),
+    ]
+  );
   const postgres = await startMockingbirdPostgres({
     port: args.port,
     dataDir: join(args.dataDir, 'postgres'),
   });
   try {
     await runLocalMigrate(postgres.url);
-    if (!args.skipLocalSeed) await runLocalSeed(postgres.url);
+    if (!args.skipLocalSeed) {
+      const { runLocalSeed } = await import(
+        '@apps/product-api-ts/scripts/run-local-postgres-seed'
+      );
+      await runLocalSeed(postgres.url);
+    }
   } catch (error) {
     await postgres.stop();
     throw error;
@@ -71,6 +78,9 @@ export async function startS3(args: { readonly port: number }): Promise<{
 const BUG_REPORT_REPOSITORY = { owner: 'localhost', name: 'bug-reports' };
 
 export async function startGitHub(args: { readonly port: number }) {
+  const { createServer: createGitHubServer } = await import(
+    '@crvouga/mockingbird-service-github/server'
+  );
   const server = await createGitHubServer({ port: args.port });
   const made = await fetch(`${server.url}/__admin/github/repositories`, {
     method: 'POST',

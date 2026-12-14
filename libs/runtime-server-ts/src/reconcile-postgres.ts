@@ -72,6 +72,7 @@ export type ReconcilePostgresDeps = {
   skipAdvisoryLock?: boolean;
   skipSqliteCompat?: boolean;
   skipIndexReconcile?: boolean;
+  reuseRecentIndexReconcile?: boolean;
   clock?: Clock;
   createId?: CreateId;
 };
@@ -187,12 +188,16 @@ export async function reconcilePostgres(
   const skipIndexReconcile =
     deps.skipIndexReconcile ?? deps.skipAdvisoryLock ?? false;
   const resolved = { ...deps, skipIndexReconcile };
+  const reconcileIndexes =
+    resolved.reuseRecentIndexReconcile && !skipIndexReconcile
+      ? reconcileWorkloadIndexesWhenDue
+      : reconcileWorkloadIndexes;
   await ensurePostgresSchema(resolved.sqlClient, resolved.dbScope);
   const fingerprint = schemaReconcileFingerprint(resolved);
   const check = await shouldSkipFullReconcile(resolved, fingerprint);
   if (check.skip) {
     resolved.logger.info('postgres schema fingerprint unchanged; skipping DDL');
-    await reconcileWorkloadIndexes(resolved);
+    await reconcileIndexes(resolved);
     return;
   }
   if (!resolved.skipSqliteCompat) {
@@ -215,5 +220,5 @@ export async function reconcilePostgres(
       [SCHEMA_MODE_FIELD]: resolved.skipIndexReconcile ? 'schema' : 'full',
     });
   }
-  await reconcileWorkloadIndexes(resolved);
+  await reconcileIndexes(resolved);
 }

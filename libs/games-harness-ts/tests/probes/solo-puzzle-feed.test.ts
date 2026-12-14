@@ -1,11 +1,17 @@
 import { expect, test } from 'bun:test';
 import {
+  goBackInGame,
+  openGameChoice,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
+import {
   closePuzzleFeedSettingsNoWait,
   includePlayedPuzzles,
   openPuzzleFeedSettings,
   readFeedHistoryLabel,
   setPuzzleFeedTheme,
 } from '@libs/game-session-harness-ts/puzzle-feed';
+import { isPuzzleSetupShown } from '@libs/game-session-harness-ts/puzzle-places';
 import { writeKnownPuzzlePool } from '@libs/game-session-harness-ts/puzzle-pool';
 import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
 import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
@@ -58,3 +64,24 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   await s.apply(openPuzzleFeedSettings, 'alice');
   expect(await s.read(readFeedHistoryLabel, 'alice')).toBe('Any');
 }, 120_000);
+
+test('Solve puzzles places the first puzzle directly and Back leaves setup open', async () => {
+  await using s = await openConformanceHarness();
+  const id = SOLO_COUNT_GAME.shared.id;
+  const puzzle = 'solo-count/two-twos';
+  await s.apply(signInWithGoogle, 'alice');
+  await s.apply(returnToTabs, 'alice');
+  await s.apply(writeKnownPuzzlePool, id, [{ id: puzzle }]);
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', id);
+  await s.apply(openGameChoice, 'alice', 'puzzle');
+  await s.until(
+    async (world) => (await readPuzzleOnBoard(world, 'alice')) === puzzle,
+    { maxMs: 10_000 }
+  );
+  await s.apply(goBackInGame, 'alice');
+  await s.until((world) => isPuzzleSetupShown(world, 'alice'), {
+    maxMs: 5_000,
+  });
+  expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
+});

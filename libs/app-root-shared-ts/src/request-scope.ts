@@ -21,6 +21,7 @@ export type ApiRequestAsyncStore = {
   readonly http: HttpClient;
   readonly createId: CreateId;
   readonly pubsub?: PubSub | undefined;
+  readonly afterResponse?: ((work: () => Promise<void>) => void) | undefined;
 };
 
 export const apiRequestAsyncLocalStorage =

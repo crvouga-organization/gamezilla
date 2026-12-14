@@ -2,7 +2,6 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleBoardFrame } from './puzzle-board-frame';
-import { PlayedMoves } from './puzzle-move-history';
 import { PuzzleLineMoves } from './puzzle-play-line-view';
 import {
   PuzzleResultInfo,
@@ -34,10 +33,7 @@ export function PuzzleStageScreenView(
         lead={<PuzzleAllowance label={props.allowanceLabel} />}
         positionNotice={<EarlierPosition attempt={props} />}
         info={
-          <Show
-            when={puzzleShowsResult(props)}
-            fallback={<PlayedMoves line={props.line} />}
-          >
+          <Show when={puzzleShowsResult(props)}>
             <PuzzleResultInfo attempt={props} />
           </Show>
         }

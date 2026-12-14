@@ -123,23 +123,25 @@ export function FrameOutcomeCard(props: {
           : duelists(props.session.result, props.session.people)
       }
       review={
-        <Show
-          when={props.session.coachReview}
-          fallback={
-            <Show when={props.session.result}>
-              <Guidance message={resultTip(verdict())} purpose="outcome" />
-            </Show>
-          }
-        >
-          {(review) => (
-            <Guidance
-              message={review().summary.message}
-              mood={review().summary.mood}
-              contextKey={`${review().id}:result`}
-              purpose="summary"
-              settled={reviewRead(review())}
-            />
-          )}
+        <Show when={props.session.mode === 'vs-bot'}>
+          <Show
+            when={props.session.coachReview}
+            fallback={
+              <Show when={props.session.result}>
+                <Guidance message={resultTip(verdict())} purpose="outcome" />
+              </Show>
+            }
+          >
+            {(review) => (
+              <Guidance
+                message={review().summary.message}
+                mood={review().summary.mood}
+                contextKey={`${review().id}:result`}
+                purpose="summary"
+                settled={reviewRead(review())}
+              />
+            )}
+          </Show>
         </Show>
       }
       standings={

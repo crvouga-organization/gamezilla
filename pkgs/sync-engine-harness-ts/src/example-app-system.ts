@@ -10,6 +10,7 @@ import { toKernelFaults } from './network';
 import { createSyncHarness, syncVirtual } from './scenario-boot';
 import type { SyncHarness } from './scenario-system';
 import { SYNC_POOL_ACTIONS } from './sync-actions';
+import { partitioned, pending } from './sync-observations';
 import { SYNC_PROPERTY_DEFS } from './sync-properties';
 
 export const EXAMPLE_DST_FAULTS_HOST = 'virtual-dst-faults';
@@ -28,6 +29,11 @@ export const EXAMPLE_DEFAULT_ARGS: SyncArgs = {
 export const exampleSystem = defineSystem<SyncHarness, SyncArgs>({
   name: 'sync.example',
   args: EXAMPLE_DEFAULT_ARGS,
+  observe: (s) => ({
+    clients: [...s.clients.values()].map((c) => [c.id, c.connection()]),
+    partitions: partitioned(s),
+    pending: pending(s),
+  }),
   sample: () => gen(arbSyncArgs()),
   create: (session, args) => createSyncHarness(session, exampleApp, args),
   properties: [...SYNC_PROPERTY_DEFS],

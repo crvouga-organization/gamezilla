@@ -30,6 +30,7 @@ import type { MultiplayerStage } from './use-multiplayer-stage';
 
 type PlayProps = MultiplayerPlaceFrame & {
   readonly title: string;
+  readonly goal?: string | undefined;
   readonly menuOpen: boolean;
   readonly onBrowse: () => void;
   /** The seats around the board on the live position, with its information. */

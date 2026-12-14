@@ -369,36 +369,36 @@ function Workspace(
       <GuidedPlay
         task="study"
         objective={<StudyStatus state={s} />}
-        explanation={
-          <Section purpose="workflow">
-            <Show
-              when={s.practice}
-              fallback={
-                <BranchControls
-                  open={props.open}
-                  book={props.book}
-                  deck={props.deck}
-                  root={props.root}
-                  state={s}
-                />
-              }
-            >
-              <DrillControls
+        commands={
+          <Show
+            when={s.practice}
+            fallback={
+              <BranchControls
                 open={props.open}
                 book={props.book}
                 deck={props.deck}
                 root={props.root}
                 state={s}
               />
-            </Show>
-            <StudyAside
+            }
+          >
+            <DrillControls
               open={props.open}
               book={props.book}
               deck={props.deck}
               root={props.root}
               state={s}
             />
-          </Section>
+          </Show>
+        }
+        explanation={
+          <StudyAside
+            open={props.open}
+            book={props.book}
+            deck={props.deck}
+            root={props.root}
+            state={s}
+          />
         }
       >
         <StudyBoard state={s} />

@@ -249,7 +249,7 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
       </Show>
       <Show when={syncing(props.device)}>
         <Loading
-          scope="operation"
+          scope="sync"
           label={t`Waiting for the space to sync…`}
           dataSet={{ testid: 'space-sync-indicator' }}
         />

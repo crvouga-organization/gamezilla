@@ -35,6 +35,10 @@ test('recommendedFriendsRunner scopes mutual_counts and shared_space_counts to c
   expect(maxInFlight).toBeGreaterThanOrEqual(2);
   const candidateSql = sqlStatements.find((s) => s.includes('mutual_counts'));
   expect(candidateSql).toBeDefined();
+  const edgeSection =
+    candidateSql
+      ?.split('mutual_edges AS (')[1]
+      ?.split('mutual_counts AS (')[0] ?? '';
   const mutualSection =
     candidateSql
       ?.split('mutual_counts AS (')[1]
@@ -43,7 +47,8 @@ test('recommendedFriendsRunner scopes mutual_counts and shared_space_counts to c
     candidateSql
       ?.split('shared_space_counts AS (')[1]
       ?.split('GROUP BY su2.user_id')[0] ?? '';
-  expect(mutualSection).toContain('candidate_profiles');
+  expect(edgeSection).toContain('candidate_profiles');
+  expect(mutualSection).toContain('FROM mutual_edges');
   expect(sharedSection).toContain('candidate_profiles');
 });
 

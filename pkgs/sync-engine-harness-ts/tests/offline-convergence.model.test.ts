@@ -4,8 +4,8 @@ import { FAULT_PROFILE_NAMES } from '@pkgs/sync-engine-harness-ts/fault-profiles
 import {
   arbConvergenceCommands,
   divergentNodes,
+  onlineConformance,
   runConvergenceModel,
-  runOnlineReference,
 } from '@pkgs/sync-engine-harness-ts/offline-convergence-model';
 import fc from 'fast-check';
 
@@ -14,6 +14,8 @@ const arbDevicesAndCommands = fc
   .chain((devices) =>
     fc.tuple(fc.constant(devices), arbConvergenceCommands(devices))
   );
+
+const verifyOnline = onlineConformance();
 
 for (const profile of FAULT_PROFILE_NAMES) {
   test(`devices that go offline under a ${profile} network end where always-online devices end`, async () => {
@@ -30,15 +32,45 @@ for (const profile of FAULT_PROFILE_NAMES) {
             commands,
           });
           expect(outcome.violations).toEqual([]);
-          const reference = await runOnlineReference({
-            seed,
-            devices,
-            writes,
-          });
-          expect(reference.violations).toEqual([]);
-          expect(divergentNodes(outcome, reference)).toEqual([]);
+          const workload = { seed, devices, writes };
+          await verifyOnline(workload);
+          expect(divergentNodes(outcome, workload)).toEqual([]);
         }
       )
     );
   }, 600_000);
 }
+
+test('convergence requires all replicas, exact writes and no rejected data', () => {
+  const workload = {
+    seed: 1,
+    devices: 2,
+    writes: [
+      { kind: 'append', device: 0, note: 0 },
+      { kind: 'refused', device: 0 },
+      { kind: 'append', device: 1, note: 0 },
+    ],
+  } as const;
+  const server = { 'shared-0': '<phone#0><laptop#2>' };
+  const phone = { 'shared-0': '<laptop#2><phone#0>' };
+  expect(
+    divergentNodes({ notes: { server, phone, laptop: phone } }, workload)
+  ).toEqual([]);
+  expect(divergentNodes({ notes: { server, phone } }, workload)).toEqual([
+    'laptop',
+  ]);
+  for (const body of [
+    '<phone#0>',
+    '<phone#0><laptop#2>junk',
+    '<phone#0><phone#0><laptop#2>',
+    '<phone#0><laptop#2><phone#1>',
+  ]) {
+    const corrupted = { 'shared-0': body };
+    expect(
+      divergentNodes(
+        { notes: { server: corrupted, phone: corrupted, laptop: corrupted } },
+        workload
+      )
+    ).toEqual(['laptop', 'phone', 'server']);
+  }
+});

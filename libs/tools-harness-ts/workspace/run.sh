@@ -6,7 +6,6 @@ WORKSPACE_LAUNCH_START_MS="$(workspace_now_ms)"
 export WORKSPACE_LAUNCH_START_MS
 export WORKSPACE_LAUNCH_LOG="$WORKSPACE_PATH/.cache/localhost-stack/dev.log"
 mkdir -p "$(dirname "$WORKSPACE_LAUNCH_LOG")"
-: > "$WORKSPACE_LAUNCH_LOG"
 exec 3>&1
 log_url="file://$(printf '%s' "$WORKSPACE_LAUNCH_LOG" | LC_ALL=C od -An -v -tu1 |
   awk '{
@@ -26,11 +25,19 @@ launch_failed() {
 }
 trap launch_failed EXIT
 exec 2>>"$WORKSPACE_LAUNCH_LOG"
+if [ "$#" -eq 0 ] && [ -f .cache/localhost-stack/dev.json ] &&
+  [ ! "$WORKSPACE_INSTALL_STAMP" -nt .cache/localhost-stack/dev.json ] &&
+  workspace_install_is_current && (workspace_activate_tools quiet &&
+    bun apps/product-ts/scripts/dev-reuse.ts); then
+  exit 0
+fi
+if [ "${1:-}" = --restart ]; then shift; fi
+: > "$WORKSPACE_LAUNCH_LOG"
 {
   prep_start_ms="$(workspace_now_ms)"
   workspace_prepare_launch
   prep_end_ms="$(workspace_now_ms)"
-  export WORKSPACE_PREP_MS="$((prep_end_ms - prep_start_ms))"
+  export WORKSPACE_PREP_MS="$((prep_end_ms - prep_start_ms - WORKSPACE_INSTALL_MS))"
   echo "==> stopping any stack this checkout already runs"
   stop_start_ms="$(workspace_now_ms)"
   bun libs/tools-harness-ts/scripts/kill-dev-stack.ts

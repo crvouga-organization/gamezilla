@@ -29,10 +29,12 @@ export async function markMutationBlobsInterrupted(
   const linked = await querySqlChunks(mutationIds, 200, (chunk) =>
     db.query(sql<{ blob_id: string }>`
       SELECT DISTINCT blob_id FROM sync_engine_staged_mutation_blobs
-      WHERE mutation_id IN (${join(chunk.map((id) => sql`${id}`))})
+      WHERE mutation_id IN (${join(chunk)})
     `)
   );
-  const blobIds = [...new Set(linked.map((row) => row.blob_id))];
+  const blobIds: readonly string[] = [
+    ...new Set(linked.map((row) => row.blob_id)),
+  ];
   const updatedAt = iso(nowMs);
   await runSqlChunks(blobIds, 200, async (chunk) => {
     await db.run(sql`

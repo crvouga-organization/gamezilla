@@ -272,3 +272,38 @@ test('a challenge only ever invites its person to the table its own create opene
     )
   );
 });
+
+test('local play applies the selected clock and fills the other seat before starting', async () => {
+  const { choices, sent, dispose } = friendChoices({});
+  try {
+    await choices.challenge(undefined, {
+      minutes: 3,
+      increment: 2,
+      local: true,
+    });
+    expect(operations(sent)).toEqual([
+      'create',
+      'clock',
+      'local',
+      'ready',
+      'start',
+    ]);
+    expect(sent[1]).toMatchObject({ minutes: 3, increment: 2 });
+    expect(sent[2]).toMatchObject({ side: 'black' });
+  } finally {
+    dispose();
+  }
+});
+test('a rejected clock cannot continue into an invitation', async () => {
+  const { choices, sent, dispose } = friendChoices({
+    answer: (choice) => (choice.operation === 'clock' ? 'refuse' : undefined),
+  });
+  try {
+    await expect(
+      choices.challenge('bob', { minutes: 5, increment: 0, local: false })
+    ).rejects.toThrow('refused');
+    expect(operations(sent)).toEqual(['create', 'clock']);
+  } finally {
+    dispose();
+  }
+});

@@ -66,11 +66,21 @@ export type MutationSettlement = {
 
 export function mutationSettlementQuery(mutationId: string) {
   return sql<SettlementRow>`
+    WITH choice AS (
+      SELECT id FROM sync_engine_mutations WHERE id = ${mutationId}
+      UNION ALL
+      SELECT ${mutationId} AS id
+      WHERE NOT EXISTS (
+        SELECT 1 FROM sync_engine_mutations WHERE id = ${mutationId}
+      )
+    )
     SELECT (m.id IS NOT NULL AND m.deleted_at IS NULL) AS pending,
       m.optimistic_writes, r.id AS rejection_id, r.code, r.message, r.meta
-    FROM (SELECT ${mutationId} AS id) AS choice
+    FROM choice
     LEFT JOIN sync_engine_mutations m ON m.id = choice.id
-    LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = choice.id AND r.deleted_at IS NULL
+    LEFT JOIN sync_engine_write_rejections r
+      ON r.mutation_id = choice.id AND r.deleted_at IS NULL
+    ORDER BY choice.id ASC, m.id ASC, r.id ASC
     LIMIT 1
   `;
 }

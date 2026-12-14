@@ -14,12 +14,13 @@ export async function projectFormedOpponentSearches(
   }
 ): Promise<void> {
   const iso = new Date(args.nowMs).toISOString();
+  const participantIds: readonly string[] = args.participantIds;
   await tx.run(sql`INSERT INTO chess_opponent_searches
     (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, created_at, updated_at, deleted_at)
     SELECT w.owner_id, w.owner_id, w.id, ${'matched'}, ${args.matchId}, w.joined_at,
       w.ended_at, w.formulas, ${args.timeControl}, ${iso}, ${iso}, ${null}
     FROM matchmaking_waiting w JOIN matchmaking_owners o ON o.id = w.owner_id AND o.current_id = w.id
-    WHERE w.id IN (${join(args.participantIds)})
+    WHERE w.id IN (${join(participantIds)})
     ON CONFLICT (id) DO UPDATE SET search_id = excluded.search_id, standing = excluded.standing,
       match_id = excluded.match_id, joined_at_ms = excluded.joined_at_ms,
       observed_at_ms = excluded.observed_at_ms, formulas = excluded.formulas,

@@ -75,8 +75,8 @@
   }
   & :global(.btn) {
     flex: 1 1 0;
-    height: 48px;
-    min-height: 48px;
+    height: 3.5rem;
+    min-height: 3.5rem;
     padding-block: var(--ui-space-0);
     padding-inline: var(--ui-space-1);
     border-radius: var(--ui-radius-control);
@@ -110,107 +110,93 @@
   }
 }
 
-@media (max-width: 879.98px) {
-  [data-game-fixed="true"]:not([data-puzzle-attempt])
-    .commandBar[data-layout="bar"]:has(> .primary):nth-child(n) {
-    flex-direction: row;
-    gap: var(--ui-space-1);
-    & > .primary {
-      flex: 1.4 1 0;
-      width: auto;
-      min-width: fit-content;
-      & :global(.btn) {
-        height: 48px;
-        min-height: 48px;
-        padding-block: var(--ui-space-0);
-        padding-inline: var(--ui-space-2);
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed]
+    [data-game-slot="controls"]
+    .commandBar[data-layout="bar"]
+    .row {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    & :global(.btn) {
+      min-width: 2.5rem;
+      container: game-action / inline-size;
+      & > span > div {
+        gap: 0;
       }
-      & :global(.btn) > span > div {
-        flex-direction: column;
-        gap: var(--ui-space-xs);
-      }
-      & :global(.btn) > span > div > p {
+      padding-inline: var(--ui-space-0);
+      & > span > div > p {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
         font-size: var(--ui-text-caption-size);
-        line-height: 1.2;
+        text-align: center;
+        line-height: 1.1;
       }
     }
-    & > .row {
-      flex: 3 1 auto;
+  }
+}
+
+@container game-column (width < 380px) {
+  [data-game-fixed]
+    [data-game-slot="controls"]
+    .commandBar[data-layout="bar"]
+    .row {
+    gap: 0;
+    & :global(.btn) {
+      min-width: 2.25rem;
+      padding-inline: 0;
+    }
+  }
+}
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  .commandBar[data-layout="bar"]:has(.primary:not(:empty)) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ui-space-1);
+    & .primary {
       width: auto;
+      flex: 1 1 32%;
+    }
+    & .primary :global(.btn) {
+      padding-inline: var(--ui-space-1);
+      & p {
+        font-size: var(--ui-text-caption-size);
+        line-height: 1.15;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+    & .row {
+      flex: 2 1 68%;
     }
   }
 }
 
-@container puzzle-frame (min-width: 880px) {
-  .commandBar[data-layout="bar"] .row:nth-child(n) {
-    flex-flow: column;
-    & :global([data-component="GameActions"]),
-    & :global([data-component="GameActionBar"]) {
-      display: contents;
-    }
-    & :global([data-component="PopoverAnchor"]) {
-      width: 100%;
-    }
-    & :global(.btn) {
-      flex: none;
-      justify-content: flex-start;
-      width: 100%;
-      min-height: 2.75rem;
-      padding-inline: var(--ui-space-3);
-    }
-    & :global(.btn) > span > div {
-      flex-direction: row;
-      gap: var(--ui-space-2);
-    }
-    & :global(.btn) > span > div > p {
-      font-size: var(--ui-text-body-size);
-      line-height: var(--ui-text-body-leading);
-    }
-    & :global(.btn[data-variant="outline"]) {
-      border-color: var(--ui-color-border);
-      background: var(--ui-color-surface);
-    }
+@container game-action (width < 4rem) {
+  [data-game-fixed]
+    [data-game-slot="controls"]
+    .commandBar[data-layout="bar"]
+    .row
+    :global(.btn)
+    > span
+    > div
+    > p {
+    font-size: var(--ui-font-size-xs);
   }
 }
-
-:global([data-component="AppFrame"][data-mode="wide"])
-  [data-game-fixed="true"]:not([data-space-session] [data-bottom-actions])
-  .commandBar[data-layout="bar"] {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: safe center;
-  gap: var(--ui-space-2);
-  & > .primary {
-    width: auto;
-    flex: none;
-    & :global(.btn) {
-      width: auto;
-    }
-  }
-  & > .row {
-    width: auto;
-    flex: var(--game-command-row-flex, 0 1 auto);
-    & :global(.btn) {
-      flex: var(--game-command-flex, none);
-    }
-  }
-}
-
-[data-space-session]
-  :is([data-bottom-actions], [data-view-actions])
-  .commandBar[data-layout="bar"]
-  .row {
-  max-width: 42rem;
-  margin-inline: auto;
-  & :global(.btn) {
-    flex: 1 1 0;
-    max-width: 9rem;
-  }
-  & :global(.btn[aria-pressed="true"]) {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    color: var(--ui-color-primary-strong);
+@container game-action (width < 2.5rem) {
+  .commandBar[data-layout="bar"] .row :global(.btn) > span > div:has(svg) > p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

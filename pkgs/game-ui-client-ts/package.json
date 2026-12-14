@@ -8,6 +8,7 @@
   "type": "module",
   "exports": {
     "./board-fit": "./src/board-fit/index.tsx",
+    "./fixtures/compact-inset-workspace": "./storybook/fixtures/compact-inset-workspace.tsx",
     "./fixtures/game-ids": "./storybook/fixtures/game-ids.ts",
     "./game-action-bar": "./src/game-action-bar/index.tsx",
     "./game-activity": "./src/game-activity.tsx",

@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import {
   privatePackageImports,
   type WorkspaceExports,
@@ -99,4 +101,34 @@ test('deployment reaches the worker operation through its package export', () =>
   expect(
     check("import { deployWorker } from '@libs/infra-server-ts/worker-deploy';")
   ).toEqual([]);
+});
+
+test.each([
+  'apps/product-ts',
+  'libs/infra-server-ts',
+  'pkgs/ui-catalog-client-ts',
+  'pkgs/ui-devtools-client-ts',
+])('former private imports in %s are rejected', (consumer) => {
+  const fixture = posix.join(
+    import.meta.dir,
+    'private-edge-fixtures',
+    posix.basename(consumer) + '.edges'
+  );
+  const cases = readFileSync(fixture, 'utf8').trim().split('\n');
+  for (const line of cases) {
+    const [path, target] = line.split(' -> ');
+    if (!path || !target) throw new Error('Malformed private import fixture');
+    const owner = target.split('/').slice(0, 2).join('/');
+    const specifier = posix.relative(
+      posix.join(consumer, posix.dirname(path)),
+      target
+    );
+    const violations = privatePackageImports({
+      dir: consumer,
+      files: [{ path, text: 'import ' + JSON.stringify(specifier) }],
+      workspace: new Map([['@' + owner, {}]]),
+    });
+    expect(violations, line).toHaveLength(1);
+    expect(violations[0]).toContain('reaches into @' + owner);
+  }
 });

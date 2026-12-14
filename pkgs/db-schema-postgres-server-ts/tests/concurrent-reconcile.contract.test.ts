@@ -34,7 +34,14 @@ async function connect(schema: string): Promise<PostgresSqlClient> {
   return result.sqlClient;
 }
 
+const notesShape = defineTable({
+  domain: 'notes',
+  name: 'notes',
+  columns: { title: 'text', pinned: 'boolean', body: 'text' },
+});
+
 function notes(columns: Parameters<typeof defineTable>[0]['columns']): Schema {
+  if (notesShape.name !== 'notes') throw new Error('notes shape drifted');
   return registerTables([
     defineTable({ domain: 'notes', name: 'notes', columns }),
   ]);

@@ -27,6 +27,7 @@ export function SpectatorIndicator(props: {
         <div
           class="box flex-row items-center gap-1 rounded-full px-2 h-6 bg-surface-muted"
           aria-label={t`Spectating; controls are disabled`}
+          data-spectating=""
           data-testid="spectator-indicator"
         >
           <EyeIcon size="sm" tone="secondary" />
@@ -41,5 +42,25 @@ export function SpectatorIndicator(props: {
         )}
       </Show>
     </>
+  );
+}
+
+import { Viewers, WatchingMatch } from '../game-watching/index';
+
+type AudienceSubject =
+  | { subject: 'match' | 'lesson' | 'puzzle' }
+  | { subject: 'viewers'; count: number };
+/** Describe who is watching or following the current game. */
+export function Audience(props: AudienceSubject) {
+  const count = () => (props.subject === 'viewers' ? props.count : 0);
+  return (
+    <Show
+      when={props.subject !== 'viewers'}
+      fallback={<Viewers count={count()} />}
+    >
+      <Show when={props.subject === 'match'} fallback={<SpectatorIndicator />}>
+        <WatchingMatch />
+      </Show>
+    </Show>
   );
 }

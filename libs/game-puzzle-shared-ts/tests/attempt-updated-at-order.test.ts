@@ -36,7 +36,7 @@ async function seed(db: SqlClient): Promise<void> {
   await db.run(sql`
     INSERT INTO puzzle_content_attempts (
       id, owner_id, game_id, activity_order, updated_at
-    ) VALUES ${bulk(rows)}
+    ) VALUES ${bulk(rows.map((row) => [row[0], row[1], row[2], row[3], row[4]]))}
   `);
 }
 

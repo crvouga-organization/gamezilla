@@ -1,6 +1,10 @@
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, {
+  bulk,
+  type RawValue,
+  type Sql,
+} from '@pkgs/sql-root-shared-ts/sql';
 import {
   type QueryTruncation,
   runQuery,
@@ -21,13 +25,141 @@ export const contentQueryPublishedAt = (index: number): string =>
 
 export async function insertRows(
   fixture: ContentFixture,
-  statement: Sql<unknown>,
-  rows: readonly Sql<unknown>[]
+  rows: readonly (readonly RawValue[])[],
+  write: (chunk: readonly (readonly RawValue[])[]) => Sql<unknown>
 ): Promise<void> {
   for (let start = 0; start < rows.length; start += 64)
-    await fixture.db.run(
-      sql`${statement} VALUES ${join(rows.slice(start, start + 64))}`
-    );
+    await fixture.db.run(write(rows.slice(start, start + 64)));
+}
+
+async function insertDocuments(
+  fixture: ContentFixture,
+  ids: readonly string[]
+): Promise<void> {
+  const rows = ids.map((id) => [
+    id,
+    'alice',
+    'pile',
+    'puzzle',
+    `${id}-edition`,
+    `${id}-edition`,
+    1,
+    'published',
+    stamp,
+    stamp,
+    null,
+  ]);
+  await insertRows(
+    fixture,
+    rows,
+    (chunk) => sql`
+      INSERT INTO puzzle_content_documents (
+        id, owner_id, game_id, kind, working_draft_id, published_revision_id,
+        publication_count, status, created_at, updated_at, deleted_at
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10]]))}
+    `
+  );
+}
+
+async function insertPublications(
+  fixture: ContentFixture,
+  ids: readonly string[]
+): Promise<void> {
+  const rows = ids.map((id, index) => [
+    id,
+    'alice',
+    'pile',
+    'puzzle',
+    `${id}-edition`,
+    1,
+    'published',
+    contentQueryPublishedAt(index),
+    stamp,
+    stamp,
+    null,
+  ]);
+  await insertRows(
+    fixture,
+    rows,
+    (chunk) => sql`
+      INSERT INTO puzzle_content_publications (
+        id, owner_id, game_id, kind, published_revision_id, publication_count,
+        status, published_at, created_at, updated_at, deleted_at
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10]]))}
+    `
+  );
+}
+
+async function insertRevisions(
+  fixture: ContentFixture,
+  ids: readonly string[]
+): Promise<void> {
+  const rows = ids.map((id) => [
+    `${id}-edition`,
+    id,
+    'alice',
+    'pile',
+    'puzzle',
+    1,
+    id,
+    '',
+    '',
+    'pile:3:white',
+    1,
+    stamp,
+    stamp,
+    null,
+  ]);
+  await insertRows(
+    fixture,
+    rows,
+    (chunk) => sql`
+      INSERT INTO puzzle_content_revisions (
+        id, document_id, owner_id, game_id, kind, edition, title, description,
+        difficulty, definition, rules_version, created_at, updated_at, deleted_at
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10], row[11], row[12], row[13]]))}
+    `
+  );
+}
+
+async function insertDrafts(
+  fixture: ContentFixture,
+  ids: readonly string[]
+): Promise<void> {
+  const drafts = ids.map((id) => ({ id: `${id}-edition`, documentId: id }));
+  for (let index = 0; index < ids.length; index++)
+    drafts.push({
+      id: `copy-${String(index).padStart(4, '0')}`,
+      documentId: 'p0000',
+    });
+  const rows = drafts.map((draft) => [
+    draft.id,
+    draft.documentId,
+    'alice',
+    null,
+    draft.documentId,
+    '',
+    '',
+    'pile:3:white',
+    false,
+    'valid',
+    '[]',
+    null,
+    stamp,
+    stamp,
+    null,
+  ]);
+  await insertRows(
+    fixture,
+    rows,
+    (chunk) => sql`
+      INSERT INTO puzzle_content_drafts (
+        id, document_id, owner_id, parent_id, title, description, difficulty,
+        definition, conflicted, validation_status, validation_issues,
+        validation_solution, created_at, updated_at, deleted_at
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10], row[11], row[12], row[13], row[14]]))}
+    `
+  );
 }
 
 export async function seedLargeContentCatalogue(
@@ -36,44 +168,10 @@ export async function seedLargeContentCatalogue(
   const ids = Array.from({ length: 1_025 }, (_, index) =>
     contentQueryId(index)
   );
-  await insertRows(
-    fixture,
-    sql`INSERT INTO puzzle_content_documents (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status, created_at, updated_at, deleted_at)`,
-    ids.map(
-      (id) =>
-        sql`(${id}, ${'alice'}, ${'pile'}, ${'puzzle'}, ${`${id}-edition`}, ${`${id}-edition`}, ${1}, ${'published'}, ${stamp}, ${stamp}, ${null})`
-    )
-  );
-  await insertRows(
-    fixture,
-    sql`INSERT INTO puzzle_content_publications (id, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, created_at, updated_at, deleted_at)`,
-    ids.map(
-      (id, index) =>
-        sql`(${id}, ${'alice'}, ${'pile'}, ${'puzzle'}, ${`${id}-edition`}, ${1}, ${'published'}, ${contentQueryPublishedAt(index)}, ${stamp}, ${stamp}, ${null})`
-    )
-  );
-  await insertRows(
-    fixture,
-    sql`INSERT INTO puzzle_content_revisions (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version, created_at, updated_at, deleted_at)`,
-    ids.map(
-      (id) =>
-        sql`(${`${id}-edition`}, ${id}, ${'alice'}, ${'pile'}, ${'puzzle'}, ${1}, ${id}, ${''}, ${''}, ${'pile:3:white'}, ${1}, ${stamp}, ${stamp}, ${null})`
-    )
-  );
-  const drafts = ids.map((id) => ({ id: `${id}-edition`, documentId: id }));
-  for (let index = 0; index < 1_025; index++)
-    drafts.push({
-      id: `copy-${String(index).padStart(4, '0')}`,
-      documentId: 'p0000',
-    });
-  await insertRows(
-    fixture,
-    sql`INSERT INTO puzzle_content_drafts (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted, validation_status, validation_issues, validation_solution, created_at, updated_at, deleted_at)`,
-    drafts.map(
-      (draft) =>
-        sql`(${draft.id}, ${draft.documentId}, ${'alice'}, ${null}, ${draft.documentId}, ${''}, ${''}, ${'pile:3:white'}, ${false}, ${'valid'}, ${'[]'}, ${null}, ${stamp}, ${stamp}, ${null})`
-    )
-  );
+  await insertDocuments(fixture, ids);
+  await insertPublications(fixture, ids);
+  await insertRevisions(fixture, ids);
+  await insertDrafts(fixture, ids);
 }
 
 export function contentQueryRunner(fixture: ContentFixture) {

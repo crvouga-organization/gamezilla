@@ -108,27 +108,29 @@ export function createAuthServerAdapter(
         }),
     deleteUser: async (externalUserId, tx) => {
       await tx.run(sql`
-        DELETE FROM idp_email_links WHERE email IN (
+        DELETE FROM idp_email_links WHERE idp_email_links.email IN (
           SELECT provider_user_id FROM idp_accounts
           WHERE user_id = ${externalUserId} AND provider = ${'email'}
         )
       `);
       await tx.run(
-        sql`DELETE FROM idp_sessions WHERE user_id = ${externalUserId}`
+        sql`DELETE FROM idp_sessions WHERE idp_sessions.user_id = ${externalUserId}`
       );
       await tx.run(
-        sql`DELETE FROM idp_accounts WHERE user_id = ${externalUserId}`
+        sql`DELETE FROM idp_accounts WHERE idp_accounts.user_id = ${externalUserId}`
       );
       await tx.run(
-        sql`DELETE FROM idp_link_tickets WHERE user_id = ${externalUserId}`
+        sql`DELETE FROM idp_link_tickets WHERE idp_link_tickets.user_id = ${externalUserId}`
       );
       await tx.run(
-        sql`DELETE FROM idp_pending_links WHERE target_user_id = ${externalUserId}`
+        sql`DELETE FROM idp_pending_links WHERE idp_pending_links.target_user_id = ${externalUserId}`
       );
       await tx.run(
-        sql`DELETE FROM idp_oauth_states WHERE user_id = ${externalUserId} OR link_user_id = ${externalUserId}`
+        sql`DELETE FROM idp_oauth_states WHERE idp_oauth_states.user_id = ${externalUserId} OR idp_oauth_states.link_user_id = ${externalUserId}`
       );
-      await tx.run(sql`DELETE FROM idp_users WHERE id = ${externalUserId}`);
+      await tx.run(
+        sql`DELETE FROM idp_users WHERE idp_users.id = ${externalUserId}`
+      );
     },
   };
 }

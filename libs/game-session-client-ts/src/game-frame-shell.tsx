@@ -1,5 +1,5 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { Preparation } from '@pkgs/game-ui-client-ts/game-subject';
+import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';

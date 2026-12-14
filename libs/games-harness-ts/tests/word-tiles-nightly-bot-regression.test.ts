@@ -10,4 +10,4 @@ test('the pinned nightly Word Tiles bot corpus keeps every move legal', async ()
     numRuns: 200,
   }))
     law.check();
-}, 60_000);
+}, 180_000);

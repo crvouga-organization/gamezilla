@@ -1,6 +1,16 @@
 language js
 
 or {
+  `mock.module($args)` as $mock where {
+    register_diagnostic(span=$mock, message="Module mocks bypass application code and leak between tests. Inject an infrastructure adapter through the tested entry point.", severity="error")
+  },
+  or {
+    `setHotAssertsEnabled(false)`,
+    `Assert.noop()`,
+    `Assert.withErrorMode('noop')`
+  } as $disabled where {
+    register_diagnostic(span=$disabled, message="Tests must keep runtime assertions enabled.", severity="error")
+  },
   `$call($args)` where {
     $call <: or {
       `test.skip`,

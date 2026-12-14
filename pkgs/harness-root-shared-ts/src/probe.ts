@@ -1,6 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Action } from './effect';
-import { memoRead, popMemoFrame, pushMemoFrame } from './memo';
 import type { Rng } from './rng';
 
 export class ActionNotEnabled extends Error {
@@ -65,30 +64,17 @@ export async function probeAll<S>(
     readonly result: ProbeResult;
   }[]
 > {
-  pushMemoFrame();
-  try {
-    const out: {
-      readonly action: Action<S, unknown[]>;
-      readonly result: ProbeResult;
-    }[] = [];
-    for (let i = 0; i < actions.length; i++) {
-      const action = present(actions[i], 'actions[i]');
-      const result = await probe(action, surface, {
-        drawArgs,
-        rng: rng.fork(`probe:${action.name}:${i}`),
-      });
-      out.push({ action, result });
-    }
-    return out;
-  } finally {
-    popMemoFrame();
+  const out: {
+    readonly action: Action<S, unknown[]>;
+    readonly result: ProbeResult;
+  }[] = [];
+  for (let i = 0; i < actions.length; i++) {
+    const action = present(actions[i], 'actions[i]');
+    const result = await probe(action, surface, {
+      drawArgs,
+      rng: rng.fork(`probe:${action.name}:${i}`),
+    });
+    out.push({ action, result });
   }
-}
-
-export async function readThroughMemo<S, A extends unknown[], T>(
-  fn: (s: S, ...args: A) => T | Promise<T>,
-  surface: S,
-  ...args: A
-): Promise<T> {
-  return memoRead(fn, surface, args);
+  return out;
 }

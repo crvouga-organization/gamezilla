@@ -2,6 +2,10 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  awaitingSetups,
+  setupReadySides,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
@@ -128,12 +132,31 @@ type SeatProps = {
   readonly connected?: boolean | undefined;
 };
 
+export function SetupReadiness(props: {
+  readonly side: MultiplayerSide;
+  readonly ready: boolean;
+}): JSX.Element {
+  return (
+    <Status
+      dataSet={{ testid: `multiplayer-setup-readiness-${props.side}` }}
+      meaning={props.ready ? 'success' : 'neutral'}
+      label={props.ready ? <Trans>Ready</Trans> : <Trans>Getting ready</Trans>}
+    />
+  );
+}
+
 function SeatTags(
   props: { readonly match: SeatProps } & { readonly profileId: string }
 ): JSX.Element {
   const frame = () => useGamePresentation()(props.match.game.fen).frame;
   return (
     <>
+      <Show when={awaitingSetups(props.match.game)}>
+        <SetupReadiness
+          side={props.match.side}
+          ready={setupReadySides(props.match.game).includes(props.match.side)}
+        />
+      </Show>
       <Show when={!props.match.own}>
         <AccountAutomationLabel profileId={props.profileId} />
       </Show>
@@ -213,7 +236,11 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
       }
       identity={{ gameId: presentation(props.game.fen).id, side: props.side }}
       sideName={gameSideLabel(props.position, props.side)}
-      score={frame().seats.stat(props.position, props.side)}
+      score={
+        awaitingSetups(props.game)
+          ? null
+          : frame().seats.stat(props.position, props.side)
+      }
       participation={seatState(frame(), props.position, props.side)}
       facts={<SeatTags match={props} profileId={profileId()} />}
       time={

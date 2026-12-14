@@ -72,7 +72,7 @@ export async function mintRoomTicket({
   await sqlClient.transaction(async (tx) => {
     await tx.run(sql`
       DELETE FROM auth_issued_room_tickets
-      WHERE expires_at <= ${retainedThrough}
+      WHERE auth_issued_room_tickets.expires_at <= ${retainedThrough}
     `);
     await tx.run(sql`
       INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
@@ -125,7 +125,7 @@ async function consumeRoomTicket(
   return sqlClient.transaction(async (tx) => {
     await tx.run(sql`
       DELETE FROM auth_consumed_room_tickets
-      WHERE expires_at <= ${retainedThrough}
+      WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
     `);
     const inserted = await tx.query(sql<{ id: string }>`
       INSERT INTO auth_consumed_room_tickets (id, expires_at)

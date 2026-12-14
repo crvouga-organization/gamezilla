@@ -134,6 +134,14 @@ function scriptViolations(name: string, script: string): string[] {
       `"${name}" loads Solid without the canonical compiler config — add --tsconfig-override ../../tsconfig.json so isolated runs resolve the same workspace modules`
     );
   if (!name.startsWith('test')) return out;
+  if (/(?:^|\s)(?:--only|--test-name-pattern|-t)(?:=|\s|$)/.test(script))
+    out.push(
+      '"' +
+        name +
+        '" filters individual tests and cannot prove full file execution'
+    );
+  if (SHARD_FLAG.test(script) && !UNIT_SHARDS.some((task) => name === task))
+    out.push('Unexpected shard in ' + name);
   if (harnessWithoutTimeout(script))
     out.push(
       `"${name}" preloads ${HARNESS_PRELOAD} without --timeout: bun applies the preload's default timeout to the first test file only, so pass PRODUCT_HARNESS_TIMEOUT_MS (--timeout 240000)`
@@ -156,6 +164,29 @@ function runsSpecs(script: string, specDomains: readonly string[]): boolean {
   return script.includes(SPEC_RUNNER) && specDomains.length > 0;
 }
 
+const UNIT_SHARDS = ['test', 'test:unit:1', 'test:unit:2'] as const;
+const SHARD_FLAG = /(?:^|\s)--shard(?:=|\s)/;
+
+function shardProblems(scripts: Readonly<Record<string, string>>): string[] {
+  const primary = scripts['test'] ?? '';
+  const extra = Object.keys(scripts).filter((name) =>
+    /^test:unit:\d+$/.test(name)
+  );
+  if (!SHARD_FLAG.test(primary) && !extra.length) return [];
+  const template = primary.replace('--shard=1/3', '--shard=INDEX/3');
+  if (
+    extra.length === 2 &&
+    template !== primary &&
+    UNIT_SHARDS.every(
+      (name, i) => scripts[name] === template.replace('INDEX', String(i + 1))
+    )
+  )
+    return [];
+  return [
+    'Unit shards must match the three scheduled tasks with identical file filters and distinct --shard indexes',
+  ];
+}
+
 function gateViolations(
   input: {
     readonly scripts: Readonly<Record<string, string>>;
@@ -163,7 +194,7 @@ function gateViolations(
   },
   testFiles: readonly string[]
 ): { readonly problems: string[]; readonly reached: ReadonlySet<string> } {
-  const problems: string[] = [];
+  const problems = shardProblems(input.scripts);
   const reached = new Set<string>();
   for (const name of gateScriptNames(input.scripts)) {
     const script = input.scripts[name];

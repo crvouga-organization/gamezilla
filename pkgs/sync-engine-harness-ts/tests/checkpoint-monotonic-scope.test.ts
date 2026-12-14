@@ -1,40 +1,48 @@
-import { expect, spyOn, test } from 'bun:test';
-import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { checkCheckpointMonotonicPerScope } from '@pkgs/sync-engine-harness-ts/invariant-tracker';
+import { expect, test } from 'bun:test';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { checkClientFrameworkInvariants } from '@pkgs/sync-engine-harness-ts/invariants';
 import { formatCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
-import { isLegacyWallClockCheckpoint } from '@pkgs/sync-engine-shared-ts/push-applied';
-
-function scopeClient(row: {
-  scope_hash: string;
-  last_checkpoint: string;
-}): SqlClient {
-  const client = createInMemorySqlClient();
-  spyOn(client, 'query').mockResolvedValue([row]);
-  return client;
-}
+import { pushHost } from './push-delivery-fixture';
 
 // regression: checkpoint-monotonic-production-ids
-test('scope checkpoints may advance but may not regress', async () => {
-  const later = formatCheckpoint(1_700_000_000_000, 2);
-  const earlier = formatCheckpoint(1_700_000_000_000, 1);
-  expect(isLegacyWallClockCheckpoint(later)).toBe(true);
-  expect(isLegacyWallClockCheckpoint(earlier)).toBe(true);
-
-  const advancingRow = { scope_hash: 'scope-1', last_checkpoint: earlier };
-  const advancingClient = scopeClient(advancingRow);
-  expect(await checkCheckpointMonotonicPerScope(advancingClient)).toBeNull();
-  advancingRow.last_checkpoint = later;
-  expect(await checkCheckpointMonotonicPerScope(advancingClient)).toBeNull();
-
-  const regressingRow = { scope_hash: 'scope-1', last_checkpoint: later };
-  const regressingClient = scopeClient(regressingRow);
-  expect(await checkCheckpointMonotonicPerScope(regressingClient)).toBeNull();
-  regressingRow.last_checkpoint = earlier;
-  expect(
-    await checkCheckpointMonotonicPerScope(regressingClient)
-  ).toMatchObject({
-    invariant: 'checkpoint-monotonic-per-scope',
-    detail: expect.stringContaining('regressed'),
-  });
+test('transaction snapshots retain scope and topic high water marks on the same client', async () => {
+  const { db, raw, engine } = await pushHost();
+  try {
+    const earlier = formatCheckpoint(1_700_000_000_000, 1);
+    const later = formatCheckpoint(1_700_000_000_000, 2);
+    const check = () => checkClientFrameworkInvariants(db);
+    await db.run(
+      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${earlier}`
+    );
+    expect(await check()).toBeNull();
+    await db.run(
+      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${later}`
+    );
+    expect(await check()).toBeNull();
+    await db.run(
+      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${earlier}`
+    );
+    expect(await check(), 'checkpoint-monotonic-per-scope').toMatchObject({
+      invariant: 'checkpoint-monotonic-per-scope',
+      detail: expect.stringContaining('regressed'),
+    });
+    await db.run(
+      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${later}`
+    );
+    for (const seq of ['0', '-1', ' ', '0x10', '1e2']) {
+      await db.run(
+        sql`UPDATE sync_engine_push_applied SET last_push_seq = ${seq}`
+      );
+      expect(await check()).toMatchObject({
+        invariant: 'push-seq-monotonic-per-topic',
+      });
+    }
+    await db.run(
+      sql`UPDATE sync_engine_push_applied SET last_push_seq = ${'2'}`
+    );
+    expect(await check()).toBeNull();
+  } finally {
+    await engine.disconnect();
+    raw.close();
+  }
 });

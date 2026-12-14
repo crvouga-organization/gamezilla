@@ -150,17 +150,21 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-export function preloadOpening(document: Document) {
+export function preloadOpening(document: Document, name = 'opening-stages') {
   const urls =
     document
-      .querySelector<HTMLMetaElement>('meta[name="opening-stages"]')
-      ?.content.split(' ') ?? [];
-  for (const url of urls) {
+      .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+      ?.content.split(' ')
+      .filter(Boolean)
+      .map((stage) => stage.split(',')) ?? [];
+  for (const url of urls.flat()) {
     const link = document.createElement('link');
     link.rel = 'modulepreload';
     link.crossOrigin = '';
     link.href = url;
     document.head.append(link);
   }
-  return urls.map((url) => ({ url, evaluate: () => import(url) }));
+  return urls.map((stage) =>
+    stage.map((url) => ({ url, evaluate: () => import(url) }))
+  );
 }

@@ -16,7 +16,7 @@ export function QuoridorTurn(props: {
       {props.training}
       {props.board}
       {props.commands}
-      <StackVertical dataSet={{ 'quoridor-notes': '' }}>
+      <StackVertical dataSet={{ 'quoridor-notes': '', 'board-guidance': '' }}>
         {props.guidance}
       </StackVertical>
     </StackVertical>
@@ -56,7 +56,8 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
 
 function availability(props: Interaction): Record<string, string> | undefined {
   if (props.task === 'access') return { 'quoridor-access': '' };
-  if (props.task === 'target') return { 'quoridor-coordinates': 'true' };
+  if (props.task === 'target')
+    return { 'quoridor-coordinates': 'true', 'board-input': '' };
   if (props.task === 'choices') return { 'quoridor-tools': 'true' };
   return undefined;
 }

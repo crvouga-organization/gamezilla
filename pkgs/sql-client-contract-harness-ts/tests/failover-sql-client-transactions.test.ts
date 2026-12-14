@@ -57,7 +57,7 @@ function registerBodyTransactionTests(): void {
       try {
         await tx.run(insert('a', 'dup'));
       } catch {
-        await tx.run(sql`UPDATE kv SET v = 'merged' WHERE k = 'a'`);
+        await tx.run(sql`UPDATE client_kv SET v = 'merged' WHERE k = 'a'`);
       }
       return tx.query(READ_ALL);
     });

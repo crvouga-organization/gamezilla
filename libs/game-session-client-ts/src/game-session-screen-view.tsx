@@ -2,7 +2,10 @@ import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import type { CoachReview } from './coach-review-view';
@@ -22,12 +25,13 @@ import type {
   FrameStatus,
   FrameTable,
 } from './game-frame-view-types';
+import type { FriendSettings } from './use-game-session-choices';
 
 export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** The moves view opened or closed, so the board can take step gestures. */
   readonly onReviewing?: ((reviewing: boolean) => void) | undefined;
   readonly title: JSX.Element;
-  /** How the game is won, in one sentence; absent before there is a game. */
+  /** How the game is won, in one sentence. */
   readonly goal?: string | undefined;
   readonly ruleReminder?: string | undefined;
   /**
@@ -59,6 +63,14 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * for no private setup, which its player arranges first.
    */
   readonly quickStart: boolean;
+  readonly onShare?: (() => void) | undefined;
+  readonly entry?:
+    | {
+        clock: boolean;
+        local: boolean;
+        levels: readonly BotDifficulty[];
+      }
+    | undefined;
   readonly sides: readonly GameSide[];
   /**
    * The other people in the space, each one press from a game with them,
@@ -95,12 +107,15 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * One press to a game against bots: creates the game when there is none
    * to start, makes its creator ready and starts it.
    */
-  readonly onStartBots: () => Promise<void>;
+  readonly onStartBots: (level?: BotDifficulty) => Promise<void>;
   /**
    * One press to a game with a person of the space: opens a table and
    * invites them to its open seat.
    */
-  readonly onChallenge: (person: string) => Promise<void>;
+  readonly onChallenge: (
+    person?: string,
+    settings?: FriendSettings
+  ) => Promise<void>;
   readonly onRandomSetup: () => Promise<void>;
   /** Put the finished game away: the result's way out when no next game starts. */
   readonly onBack: () => void;

@@ -3,85 +3,70 @@ import type {
   PuzzleFeedHistoryFilter,
 } from '@libs/game-puzzle-shared-ts/feed-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Collection,
-  Entry,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
 import type { PuzzleFeedSettingsModel } from './puzzle-play-screen-model';
 
-type Choice<Key extends string> = {
+type FeedOption<Key extends string> = {
   readonly key: Key;
-  readonly title: () => JSX.Element;
-  readonly caption: () => JSX.Element;
+  readonly title: () => string;
 };
 
-const HISTORY: readonly Choice<PuzzleFeedHistoryFilter>[] = [
+const HISTORY: readonly FeedOption<PuzzleFeedHistoryFilter>[] = [
   {
     key: 'neverSeen',
-    title: () => <Trans>Unseen</Trans>,
-    caption: () => <Trans>Only puzzles you have never played.</Trans>,
+    title: () => t`Unseen`,
   },
   {
     key: 'any',
-    title: () => <Trans>Any</Trans>,
-    caption: () => <Trans>Every puzzle, played or not.</Trans>,
+    title: () => t`Any`,
   },
   {
     key: 'seen',
-    title: () => <Trans>Seen</Trans>,
-    caption: () => <Trans>Only puzzles you have played before.</Trans>,
+    title: () => t`Seen`,
   },
   {
     key: 'failed',
-    title: () => <Trans>Failed</Trans>,
-    caption: () => <Trans>Only puzzles you failed, to try again.</Trans>,
+    title: () => t`Failed`,
   },
 ];
 
-const ADVANCE: readonly Choice<PuzzleAutoAdvance>[] = [
+const ADVANCE: readonly FeedOption<PuzzleAutoAdvance>[] = [
   {
     key: 'off',
-    title: () => <Trans>Wait for me</Trans>,
-    caption: () => <Trans>The next puzzle starts when you ask.</Trans>,
+    title: () => t`Manual`,
   },
   {
     key: 'after1s',
-    title: () => <Trans>Next after 1 s</Trans>,
-    caption: () => <Trans>A solve moves on after one second.</Trans>,
+    title: () => t`After 1 s`,
   },
   {
     key: 'immediate',
-    title: () => <Trans>Next immediately</Trans>,
-    caption: () => <Trans>A solve moves on at once.</Trans>,
+    title: () => t`Immediately`,
   },
 ];
 
 function ChoiceRows<Key extends string>(props: {
   readonly title: JSX.Element;
-  readonly choices: readonly Choice<Key>[];
+  readonly choices: readonly FeedOption<Key>[];
   readonly selected: Key;
   readonly testId: (key: Key) => string;
   readonly onChoose: (key: Key) => void;
 }): JSX.Element {
   return (
-    <Collection scope="topic" title={props.title}>
-      <For each={props.choices}>
-        {(choice) => (
-          <Entry
-            behavior="choose"
-            title={choice.title()}
-            description={choice.caption()}
-            selected={choice.key === props.selected}
-            run={() => props.onChoose(choice.key)}
-            dataSet={{ testid: props.testId(choice.key) }}
-          />
-        )}
-      </For>
-    </Collection>
+    <Choice
+      purpose="preference"
+      label={props.title}
+      value={props.selected}
+      change={props.onChoose}
+      options={props.choices.map((choice) => ({
+        key: choice.key,
+        label: choice.title(),
+        testid: props.testId(choice.key),
+      }))}
+    />
   );
 }
 
