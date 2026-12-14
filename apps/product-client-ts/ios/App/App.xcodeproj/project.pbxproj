@@ -10,7 +10,7 @@
         F10000000000000000000001 = {isa = PBXBuildFile; fileRef = F10000000000000000000002; };
         F10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "tests/offline-startup.swift"; sourceTree = SOURCE_ROOT; };
         F10000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "mobile-ui-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-        F10000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
+        F10000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000001,B34A0000000000000000000C,); runOnlyForDeploymentPostprocessing = 0; };
         F10000000000000000000005 = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F; proxyType = 1; remoteGlobalIDString = 504EC3031FED79650016851F; remoteInfo = App; };
         F10000000000000000000006 = {isa = PBXTargetDependency; target = 504EC3031FED79650016851F; targetProxy = F10000000000000000000005; };
         F10000000000000000000007 = {isa = PBXNativeTarget; buildConfigurationList = F10000000000000000000008; buildPhases = (F10000000000000000000004,); buildRules = (); dependencies = (F10000000000000000000006,); name = "mobile-ui-tests"; productName = "mobile-ui-tests"; productReference = F10000000000000000000003; productType = "com.apple.product-type.bundle.ui-testing"; };
@@ -32,6 +32,8 @@
 		B34A00000000000000000005 /* store-billing-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000004 /* store-billing-plugin.swift */; };
 		B34A00000000000000000007 /* native-sqlite-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000006 /* native-sqlite-plugin.swift */; };
 		B34A00000000000000000009 /* auth-session-plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A00000000000000000008 /* auth-session-plugin.swift */; };
+		B34A0000000000000000000B /* auth-return.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A0000000000000000000A /* auth-return.swift */; };
+		B34A0000000000000000000C /* auth-return.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34A0000000000000000000A /* auth-return.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +53,7 @@
 		B34A00000000000000000004 /* store-billing-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "store-billing-plugin.swift"; sourceTree = "<group>"; };
 		B34A00000000000000000006 /* native-sqlite-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "native-sqlite-plugin.swift"; sourceTree = "<group>"; };
 		B34A00000000000000000008 /* auth-session-plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "auth-session-plugin.swift"; sourceTree = "<group>"; };
+		B34A0000000000000000000A /* auth-return.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "auth-return.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,6 +97,7 @@
 				B34A00000000000000000004 /* store-billing-plugin.swift */,
 				B34A00000000000000000006 /* native-sqlite-plugin.swift */,
 				B34A00000000000000000008 /* auth-session-plugin.swift */,
+				B34A0000000000000000000A /* auth-return.swift */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
@@ -193,6 +197,7 @@
 				B34A00000000000000000005 /* store-billing-plugin.swift in Sources */,
 				B34A00000000000000000007 /* native-sqlite-plugin.swift in Sources */,
 				B34A00000000000000000009 /* auth-session-plugin.swift in Sources */,
+				B34A0000000000000000000B /* auth-return.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

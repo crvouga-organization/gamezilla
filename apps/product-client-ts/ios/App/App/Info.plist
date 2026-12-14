@@ -6,6 +6,8 @@
 	<string>$(MOBILE_WEB_HOST)</string>
 	<key>MobileAPIHost</key>
 	<string>$(MOBILE_API_HOST)</string>
+	<key>MobileAuthScheme</key>
+	<string>$(MOBILE_AUTH_SCHEME)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
