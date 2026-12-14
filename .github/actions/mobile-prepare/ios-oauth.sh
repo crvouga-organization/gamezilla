@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Sourced after the offline test has created the simulator's local database.
 bundle=$(awk '/^PRODUCT_BUNDLE_IDENTIFIER = / {print $3}' Mobile.xcconfig)
 scheme=$(awk '/^MOBILE_AUTH_SCHEME = / {print $3}' Mobile.xcconfig)
 container=$(xcrun simctl get_app_container "$device" "$bundle" data)
