@@ -65,23 +65,38 @@ export const UI_SOUND_THEME: Readonly<Record<UiCue, SoundId>> = {
 };
 
 export const UI_HAPTIC_THEME: Readonly<Partial<Record<UiCue, HapticKind>>> = {
-  'press-primary': 'selection',
+  'press-primary': 'impact',
+  tab: 'selection',
+  expand: 'selection',
+  collapse: 'selection',
+  'menu-open': 'selection',
   pick: 'selection',
   choose: 'selection',
   'toggle-on': 'selection',
+  'toggle-off': 'selection',
   'check-on': 'selection',
+  'check-off': 'selection',
   commit: 'selection',
+  'step-up': 'selection',
+  'step-down': 'selection',
+  'picker-open': 'selection',
   'picker-select': 'selection',
+  copy: 'selection',
+  'space-joined': 'impact',
+  'space-left': 'selection',
+  'space-person-joined': 'selection',
+  'space-person-left': 'selection',
+  'friend-request-declined': 'selection',
   success: 'success',
   'validation-success': 'success',
   confirm: 'success',
   'friend-request-accepted': 'success',
-  'space-left': 'selection',
-  'space-person-joined': 'selection',
-  'space-person-left': 'selection',
+  warning: 'warning',
+  'connection-lost': 'warning',
   error: 'error',
   'validation-error': 'error',
   'press-destructive': 'error',
+  delete: 'error',
 };
 
 function cueWeight(cue: UiCue): number {
@@ -100,7 +115,7 @@ export function createPolicedCuePort(
       play(UI_SOUND_THEME[cue], options);
       const haptic = UI_HAPTIC_THEME[cue];
       if (haptic !== undefined && haptics !== undefined) {
-        haptics[haptic]();
+        (haptics[haptic] ?? haptics.selection)();
       }
     },
     weight: cueWeight,

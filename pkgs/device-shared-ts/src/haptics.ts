@@ -1,13 +1,26 @@
-export type HapticKind = 'selection' | 'success' | 'error';
+export type HapticKind =
+  | 'selection'
+  | 'impact'
+  | 'warning'
+  | 'success'
+  | 'error';
 
 export type HapticsPort = {
   readonly selection: () => void;
+  readonly impact?: () => void;
+  readonly warning?: () => void;
   readonly success: () => void;
   readonly error: () => void;
 };
 
 export function noopHaptics(): HapticsPort {
-  return { selection: () => {}, success: () => {}, error: () => {} };
+  return {
+    selection: () => {},
+    impact: () => {},
+    warning: () => {},
+    success: () => {},
+    error: () => {},
+  };
 }
 
 export type RecordingHaptics = HapticsPort & {
@@ -37,6 +50,14 @@ export function recordHaptics(inner: HapticsPort): RecordingHaptics {
       calls.push('selection');
       inner.selection();
     },
+    impact: () => {
+      calls.push('impact');
+      (inner.impact ?? inner.selection)();
+    },
+    warning: () => {
+      calls.push('warning');
+      (inner.warning ?? inner.error)();
+    },
     success: () => {
       calls.push('success');
       inner.success();
@@ -58,6 +79,12 @@ export function createRecordingHaptics(): RecordingHaptics {
     selection: () => {
       calls.push('selection');
     },
+    impact: () => {
+      calls.push('impact');
+    },
+    warning: () => {
+      calls.push('warning');
+    },
     success: () => {
       calls.push('success');
     },
@@ -70,6 +97,8 @@ export function createRecordingHaptics(): RecordingHaptics {
 export const HAPTIC_PATTERNS: Readonly<Record<HapticKind, readonly number[]>> =
   {
     selection: [8],
+    impact: [12],
+    warning: [20, 30],
     success: [20],
     error: [30, 40, 30],
   };
@@ -84,6 +113,8 @@ export function createVibrationHaptics(vibrator: Vibrator): HapticsPort {
   };
   return {
     selection: () => fire('selection'),
+    impact: () => fire('impact'),
+    warning: () => fire('warning'),
     success: () => fire('success'),
     error: () => fire('error'),
   };

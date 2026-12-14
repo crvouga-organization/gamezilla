@@ -28,6 +28,21 @@ const STARTUP_STALL_RELOAD_KEY = technicalKey('startup-stall-reload', ':');
 const offline = wallOfflineNetworkController();
 const startupHttp = createWallOfflineHttp(offline, { fetch: globalHttpFetch });
 
+function revealNativeSplash(): void {
+  const cap: unknown = Reflect.get(globalThis, 'Capacitor');
+  if (typeof cap !== 'object' || cap === null) return;
+  const plugins: unknown = Reflect.get(cap, 'Plugins');
+  if (typeof plugins !== 'object' || plugins === null) return;
+  const chrome: unknown = Reflect.get(plugins, 'SystemChrome');
+  if (typeof chrome !== 'object' || chrome === null) return;
+  const reveal: unknown = Reflect.get(chrome, 'revealApp');
+  if (typeof reveal === 'function') {
+    void Promise.resolve(Reflect.apply(reveal, chrome, [])).catch(
+      () => undefined
+    );
+  }
+}
+
 function reloadWithCurrentModules(): void {
   void refreshStartupModulesOnWall(document).then(() => location.reload());
 }
@@ -43,7 +58,8 @@ function startApplication(): Promise<void> {
     clearRecoveryAttempted: () =>
       sessionStorage.removeItem(STARTUP_RECOVERY_KEY),
     reload: () => location.reload(),
-    showFailure: (error) =>
+    showFailure: (error) => {
+      revealNativeSplash();
       showBrowserStartupFailure({
         document,
         reload: reloadWithCurrentModules,
@@ -53,7 +69,8 @@ function startApplication(): Promise<void> {
           wallCreateId
         ),
         ...(import.meta.env.DEV ? { error } : {}),
-      }),
+      });
+    },
   });
 }
 

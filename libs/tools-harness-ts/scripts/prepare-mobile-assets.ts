@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 
 const client = resolve(import.meta.dirname, '../../../apps/product-client-ts');
 const bundle = resolve(client, 'dist-mobile');
@@ -25,22 +26,69 @@ async function icon(
   path: string,
   size: number,
   splash = false,
-  transparent = false
+  transparent = false,
+  markScale?: number
 ) {
   const dest = resolve(client, path);
   await mkdir(dirname(dest), { recursive: true });
   await writeFile(
     dest,
     await renderBrandImage(
-      { path, width: size, height: size, splash, transparent },
+      {
+        path,
+        width: size,
+        height: size,
+        splash,
+        transparent,
+        ...(markScale === undefined ? {} : { markScale }),
+      },
       PRODUCT
     )
   );
 }
 
+function srgbHexComponents(hex: string) {
+  const clean = hex.replace(/^#/, '');
+  return {
+    alpha: '1.000',
+    blue: '0x' + clean.slice(4, 6).toUpperCase(),
+    green: '0x' + clean.slice(2, 4).toUpperCase(),
+    red: '0x' + clean.slice(0, 2).toUpperCase(),
+  };
+}
+
 const catalog = 'ios/App/App/Assets.xcassets';
 await icon(catalog + '/AppIcon.appiconset/AppIcon-512@2x.png', 1024);
-await icon(catalog + '/Splash.imageset/splash.png', 1024, true);
+await icon(catalog + '/Splash.imageset/splash.png', 288, true, true, 1);
+const splashBgDir = resolve(client, catalog, 'SplashBackground.colorset');
+await mkdir(splashBgDir, { recursive: true });
+await writeFile(
+  resolve(splashBgDir, 'Contents.json'),
+  JSON.stringify(
+    {
+      colors: [
+        {
+          color: {
+            'color-space': 'srgb',
+            components: srgbHexComponents(COLOR_PALETTES.light.background),
+          },
+          idiom: 'universal',
+        },
+        {
+          appearances: [{ appearance: 'luminosity', value: 'dark' }],
+          color: {
+            'color-space': 'srgb',
+            components: srgbHexComponents(COLOR_PALETTES.dark.background),
+          },
+          idiom: 'universal',
+        },
+      ],
+      info: { author: 'xcode', version: 1 },
+    },
+    null,
+    2
+  ) + '\n'
+);
 for (const [density, size] of Object.entries({
   mdpi: 48,
   hdpi: 72,

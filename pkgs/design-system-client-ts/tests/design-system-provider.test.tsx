@@ -182,7 +182,7 @@ describe('DesignSystemProvider cues', () => {
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
     expect(audio.playedSources()).toContain(PRIMARY);
-    expect(haptics.calls).toEqual(['selection']);
+    expect(haptics.calls).toEqual(['impact']);
   });
 
   test('reducedMotion attenuates both sound playback and haptic feedback', async () => {

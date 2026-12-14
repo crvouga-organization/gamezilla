@@ -6,7 +6,10 @@ import { createMobilePlatform } from '@pkgs/ui-shell-client-ts/browser-entry';
 import { localLink } from './mobile-links';
 
 export async function createPlatformPorts(): Promise<
-  PlatformPorts & { notifyAppReady: () => void }
+  PlatformPorts & {
+    readonly notifyAppReady: () => void;
+    readonly revealApp: () => void;
+  }
 > {
   const origin = webOrigin();
   const platform = await createMobilePlatform(createCapacitorPlatform, {
@@ -19,5 +22,6 @@ export async function createPlatformPorts(): Promise<
     notifyAppReady: () => {
       void CapacitorUpdater.notifyAppReady();
     },
+    revealApp: platform.revealApp,
   };
 }

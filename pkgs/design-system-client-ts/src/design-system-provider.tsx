@@ -36,22 +36,17 @@ function CueBridge(props: {
   const clock = useClock();
   const inheritedHaptics = useOptionalHaptics();
   const reducedMotion = useOptionalReducedMotion();
+  const fireHaptic = (kind: keyof HapticsPort) => () => {
+    if (reducedMotion?.() === true) return;
+    const target = props.haptics ?? inheritedHaptics;
+    (target[kind] ?? target.selection)();
+  };
   const guardedHaptics: HapticsPort = {
-    selection: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).selection();
-      }
-    },
-    success: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).success();
-      }
-    },
-    error: () => {
-      if (reducedMotion?.() !== true) {
-        (props.haptics ?? inheritedHaptics).error();
-      }
-    },
+    selection: fireHaptic('selection'),
+    impact: fireHaptic('impact'),
+    warning: fireHaptic('warning'),
+    success: fireHaptic('success'),
+    error: fireHaptic('error'),
   };
   const port = createPolicedCuePort(
     (sound, options) => engine?.().play(sound, options),

@@ -144,8 +144,9 @@ export function swipeTransformCss(
   offset: number
 ): string {
   const signed = Math.max(0, offset) * swipeSign(direction);
-  const x = swipeAxis(direction) === 'x' ? Math.round(signed) : 0;
-  const y = swipeAxis(direction) === 'y' ? Math.round(signed) : 0;
+  const precise = Math.round(signed * 100) / 100 || 0;
+  const x = swipeAxis(direction) === 'x' ? precise : 0;
+  const y = swipeAxis(direction) === 'y' ? precise : 0;
   return `translate3d(${x}px, ${y}px, 0)`;
 }
 

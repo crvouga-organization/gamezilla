@@ -11,6 +11,7 @@ export type BrandImageArtifact = {
   readonly splash: boolean;
   readonly backgroundOnly?: boolean;
   readonly transparent?: boolean;
+  readonly markScale?: number;
 };
 
 function iconContainer(png: Buffer, size: number): Buffer {
@@ -31,12 +32,10 @@ export async function renderBrandImage(
   identity: ProductIdentity
 ): Promise<Buffer> {
   const side = Math.min(artifact.width, artifact.height);
-  const markSize = Math.max(
-    1,
-    Math.floor(
-      side * (artifact.path.endsWith('.ico') ? 1 : artifact.splash ? 0.28 : 0.8)
-    )
-  );
+  const scale =
+    artifact.markScale ??
+    (artifact.path.endsWith('.ico') ? 1 : artifact.splash ? 0.28 : 0.8);
+  const markSize = Math.max(1, Math.floor(side * scale));
   const mark = await sharp(Buffer.from(renderBrandMark(identity)), {
     svg: {
       stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,

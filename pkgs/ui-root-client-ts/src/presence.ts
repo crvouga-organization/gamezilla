@@ -93,7 +93,7 @@ export function endingStyleAttr(ending: boolean): '' | undefined {
 }
 
 const MAX_ANCESTOR_DEPTH = 32;
-const SETTLE_DURATION_MS = 180;
+const SETTLE_DURATION_MS = 150;
 const IGNORED_SELECTOR =
   'input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore]';
 
@@ -119,6 +119,7 @@ export type SwipeDismissOptions = {
 export type SwipeDismissAttrs = {
   readonly 'data-swiping'?: '' | undefined;
   readonly 'data-swipe-settling'?: '' | undefined;
+  readonly 'data-swipe-engaged'?: '' | undefined;
 };
 
 export type SwipeDismissHandle = {
@@ -135,6 +136,7 @@ type SwipeSignals = {
   readonly surface: Accessor<HTMLElement | undefined>;
   readonly setSwiping: Setter<boolean>;
   readonly setSettling: Setter<boolean>;
+  readonly setEngaged: Setter<boolean>;
   readonly setTransform: Setter<string | undefined>;
   readonly setProgress: Setter<number>;
 };
@@ -360,7 +362,9 @@ function finishDrag(
   drag.stopClickSuppress?.();
   drag.stopClickSuppress = suppressNextClick(hostEl.ownerDocument, timers);
   if (commit && shouldDismissSwipe(prev, buildConfig(options))) {
-    resetVisuals(rt, false);
+    clearSettleTimer(drag);
+    rt.signals.setSwiping(false);
+    rt.signals.setSettling(false);
     options.onDismiss();
     return;
   }
@@ -387,7 +391,10 @@ function applyPointerMove(
   );
   drag.state = next;
   if (next.phase !== 'dragging') return;
-  if (prevPhase !== 'dragging') capturePointerSafely(hostEl, event.pointerId);
+  if (prevPhase !== 'dragging') {
+    capturePointerSafely(hostEl, event.pointerId);
+    signals.setEngaged(true);
+  }
   const nextProgress = swipeProgress(
     next.offset,
     next.spanPx,
@@ -404,6 +411,11 @@ function attachDocListeners(rt: SwipeRuntime, hostEl: HTMLElement): void {
   const doc = hostEl.ownerDocument;
   const onMove = (event: PointerEvent): void =>
     applyPointerMove(rt, hostEl, event);
+  const onTouchMove = (event: TouchEvent): void => {
+    const touch = event.touches[0];
+    if (touch !== undefined && touchShouldBlockScroll(rt, touch, hostEl))
+      event.preventDefault();
+  };
   const onUp = (event: PointerEvent): void => {
     if (rt.drag.pointerId === event.pointerId) finishDrag(rt, hostEl, true);
   };
@@ -411,10 +423,12 @@ function attachDocListeners(rt: SwipeRuntime, hostEl: HTMLElement): void {
     if (rt.drag.pointerId === event.pointerId) finishDrag(rt, hostEl, false);
   };
   doc.addEventListener('pointermove', onMove);
+  doc.addEventListener('touchmove', onTouchMove, { passive: false });
   doc.addEventListener('pointerup', onUp);
   doc.addEventListener('pointercancel', onCancel);
   rt.drag.stopDocListeners = () => {
     doc.removeEventListener('pointermove', onMove);
+    doc.removeEventListener('touchmove', onTouchMove);
     doc.removeEventListener('pointerup', onUp);
     doc.removeEventListener('pointercancel', onCancel);
   };
@@ -466,16 +480,9 @@ function bindSwipeHost(rt: SwipeRuntime, hostEl: HTMLElement): () => void {
     });
     attachDocListeners(rt, hostEl);
   };
-  const onTouchMove = (event: TouchEvent): void => {
-    const touch = event.touches[0];
-    if (touch !== undefined && touchShouldBlockScroll(rt, touch, hostEl))
-      event.preventDefault();
-  };
   hostEl.addEventListener('pointerdown', onDown);
-  hostEl.addEventListener('touchmove', onTouchMove, { passive: false });
   return () => {
     hostEl.removeEventListener('pointerdown', onDown);
-    hostEl.removeEventListener('touchmove', onTouchMove);
     detachDocListeners(rt.drag);
     clearSettleTimer(rt.drag);
     rt.drag.stopClickSuppress?.();
@@ -494,11 +501,19 @@ export function useSwipeDismiss(
   const [surface, setSurface] = createSignal<HTMLElement | undefined>();
   const [swiping, setSwiping] = createSignal(false);
   const [settling, setSettling] = createSignal(false);
+  const [engaged, setEngaged] = createSignal(false);
   const [transform, setTransform] = createSignal<string | undefined>();
   const [progress, setProgress] = createSignal(0);
   const rt: SwipeRuntime = {
     drag: createActiveDrag(),
-    signals: { surface, setSwiping, setSettling, setTransform, setProgress },
+    signals: {
+      surface,
+      setSwiping,
+      setSettling,
+      setEngaged,
+      setTransform,
+      setProgress,
+    },
     options,
     timers,
   };
@@ -507,10 +522,28 @@ export function useSwipeDismiss(
     hostEl === undefined ? undefined : bindSwipeHost(rt, hostEl)
   );
 
+  createEffect(
+    () => options.enabled?.() !== false,
+    (isEnabled) => {
+      if (isEnabled) return;
+      detachDocListeners(rt.drag);
+      clearSettleTimer(rt.drag);
+      rt.drag.pointerId = null;
+      rt.drag.startTarget = null;
+      rt.drag.state = { phase: 'idle' };
+      setEngaged(false);
+      setSwiping(false);
+      setSettling(false);
+      setTransform(undefined);
+      setProgress(0);
+    }
+  );
+
   onCleanup(() => {
     detachDocListeners(rt.drag);
     clearSettleTimer(rt.drag);
     rt.drag.stopClickSuppress?.();
+    setEngaged(false);
   });
 
   const style = (): JSX.CSSProperties => {
@@ -527,6 +560,7 @@ export function useSwipeDismiss(
   const attrs = (): SwipeDismissAttrs => ({
     'data-swiping': swiping() ? '' : undefined,
     'data-swipe-settling': settling() ? '' : undefined,
+    'data-swipe-engaged': engaged() ? '' : undefined,
   });
 
   return {
