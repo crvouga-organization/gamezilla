@@ -18,7 +18,13 @@ import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
-import { children, createMemo, Show } from 'solid-js';
+import {
+  children,
+  createContext,
+  createMemo,
+  Show,
+  useContext,
+} from 'solid-js';
 import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
@@ -195,7 +201,10 @@ export function Directory(props: DirectoryProps): JSX.Element {
 }
 
 import { BadgedIcon } from '@pkgs/ui-root-client-ts/badged-icon';
-import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
+import type {
+  IconComponent,
+  IconProps,
+} from '@pkgs/ui-root-client-ts/create-icon';
 import {
   GamesArt,
   NotificationsArt,
@@ -215,6 +224,23 @@ function unreadBadge(count: number): string | undefined {
   return count > 99 ? '99+' : String(count);
 }
 
+const InboxUnreadContext = createContext<(() => number) | undefined>(undefined);
+
+function NotificationsBadgedArt(props: IconProps): JSX.Element {
+  const unread = useContext(InboxUnreadContext);
+  return (
+    <BadgedIcon
+      badge={unread === undefined ? undefined : unreadBadge(unread())}
+    >
+      <NotificationsArt
+        size={props.size}
+        color={props.color}
+        strokeWidth={props.strokeWidth}
+      />
+    </BadgedIcon>
+  );
+}
+
 function navigationArt(place: Place): IconComponent {
   switch (place) {
     case 'home':
@@ -226,14 +252,7 @@ function navigationArt(place: Place): IconComponent {
     case 'search':
       return SearchArt;
     default:
-      return (props) => {
-        const unread = place.inbox();
-        return (
-          <BadgedIcon badge={unreadBadge(unread())}>
-            <NotificationsArt size={props.size} />
-          </BadgedIcon>
-        );
-      };
+      return NotificationsBadgedArt;
   }
 }
 
@@ -340,31 +359,41 @@ export function Navigation<T extends Route>(
       };
     })
   );
-  return (
-    <Show
-      when={props.scope === 'application' && props}
-      fallback={
-        <Show when={location() === 'dock'} fallback={props.ongoing}>
-          <BottomTabBar
-            aria-label={t`Navigation`}
-            items={items()}
-            dock={props.ongoing}
-            dataSet={{ component: 'AppTabBar' }}
-          />
-        </Show>
+  const inboxUnread = (): number => {
+    for (const route of props.routes) {
+      if (typeof route.destination === 'object') {
+        return route.destination.inbox()();
       }
-    >
-      {(site) => (
-        <AppBar
-          leading={
-            <AppLogo name={site().product} markSrc={site().mark} size="lg" />
-          }
-          items={items()}
-          trailing={site().account}
-          live={site().ongoing}
-        />
-      )}
-    </Show>
+    }
+    return 0;
+  };
+  return (
+    <InboxUnreadContext value={inboxUnread}>
+      <Show
+        when={props.scope === 'application' && props}
+        fallback={
+          <Show when={location() === 'dock'} fallback={props.ongoing}>
+            <BottomTabBar
+              aria-label={t`Navigation`}
+              items={items()}
+              dock={props.ongoing}
+              dataSet={{ component: 'AppTabBar' }}
+            />
+          </Show>
+        }
+      >
+        {(site) => (
+          <AppBar
+            leading={
+              <AppLogo name={site().product} markSrc={site().mark} size="lg" />
+            }
+            items={items()}
+            trailing={site().account}
+            live={site().ongoing}
+          />
+        )}
+      </Show>
+    </InboxUnreadContext>
   );
 }
 
@@ -380,31 +409,35 @@ export function Visit(props: {
 }): JSX.Element {
   const mode = useLayoutMode();
   const symbol = createMemo(() => navigationArt(props.destination));
+  const inboxUnread = (): number =>
+    typeof props.destination === 'object' ? props.destination.inbox()() : 0;
   return (
-    <Show
-      when={namedCommand('destination', mode())}
-      fallback={
-        <IconButton
-          label={props.label}
+    <InboxUnreadContext value={inboxUnread}>
+      <Show
+        when={namedCommand('destination', mode())}
+        fallback={
+          <IconButton
+            label={props.label}
+            onClick={props.run}
+            size="lg"
+            tooltip="default"
+            dataSet={{ testid: props.testId }}
+          >
+            <Icon icon={symbol()} size="lg" />
+          </IconButton>
+        }
+      >
+        <Button
+          size="sm"
+          intent="neutral"
+          variant="outline"
+          title={props.label}
           onClick={props.run}
-          size="lg"
-          tooltip="default"
+          icon={symbol()}
           dataSet={{ testid: props.testId }}
-        >
-          <Icon icon={symbol()} size="lg" />
-        </IconButton>
-      }
-    >
-      <Button
-        size="sm"
-        intent="neutral"
-        variant="outline"
-        title={props.label}
-        onClick={props.run}
-        icon={symbol()}
-        dataSet={{ testid: props.testId }}
-      />
-    </Show>
+        />
+      </Show>
+    </InboxUnreadContext>
   );
 }
 

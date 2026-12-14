@@ -237,6 +237,7 @@ import { List } from '@pkgs/ui-root-client-ts/list';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { createSignal } from 'solid-js';
 import { Region } from './semantic-section';
+import { Surface } from './semantic-surface';
 
 export function Ongoing(props: {
   title: string;
@@ -249,29 +250,56 @@ export function Ongoing(props: {
   return (
     <LiveActivityHost
       control={(placement) => (
-        <Popover
-          label={props.name}
-          size="lg"
-          placement={placement === 'bar' ? 'bottom-end' : 'top-end'}
-          open={open()}
-          onOpenChange={setOpen}
-          trigger={(trigger) => (
+        <Show
+          when={placement === 'dock'}
+          fallback={
+            <Popover
+              label={props.name}
+              size="lg"
+              placement="bottom-end"
+              open={open()}
+              onOpenChange={setOpen}
+              trigger={(trigger) => (
+                <LiveSpacePill
+                  title={props.title}
+                  label={props.label}
+                  placement={placement}
+                  testId={props.testId}
+                  aria-expanded={trigger['aria-expanded']}
+                  aria-haspopup={trigger['aria-haspopup']}
+                  aria-controls={trigger['aria-controls']}
+                  onOpen={trigger.onPress}
+                />
+              )}
+            >
+              <Region purpose="switcher">
+                <List>{props.choices(() => setOpen(false))}</List>
+              </Region>
+            </Popover>
+          }
+        >
+          <>
             <LiveSpacePill
               title={props.title}
               label={props.label}
               placement={placement}
               testId={props.testId}
-              aria-expanded={trigger['aria-expanded']}
-              aria-haspopup={trigger['aria-haspopup']}
-              aria-controls={trigger['aria-controls']}
-              onOpen={trigger.onPress}
+              aria-expanded={open()}
+              aria-haspopup="dialog"
+              onOpen={() => setOpen(true)}
             />
-          )}
-        >
-          <Region purpose="switcher">
-            <List>{props.choices(() => setOpen(false))}</List>
-          </Region>
-        </Popover>
+            <Surface
+              purpose="activity"
+              visible={open()}
+              title={props.name}
+              onClose={() => setOpen(false)}
+            >
+              <Region purpose="switcher">
+                <List>{props.choices(() => setOpen(false))}</List>
+              </Region>
+            </Surface>
+          </>
+        </Show>
       )}
     />
   );
@@ -282,6 +310,7 @@ import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
 export type Topic<K extends string> = {
   readonly value: K;
   readonly label: string;
+  readonly badge?: string | number | undefined;
 };
 type TopicsProps<K extends string> = {
   readonly purpose: 'filter' | 'destinations';
@@ -289,6 +318,7 @@ type TopicsProps<K extends string> = {
   readonly topics: readonly Topic<K>[];
   readonly current: K;
   readonly choose: (value: K) => void;
+  readonly keepMounted?: boolean | undefined;
   readonly testId?: string;
   readonly children: (value: K) => JSX.Element;
 };
@@ -302,6 +332,7 @@ export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
       items={props.topics}
       value={props.current}
       onValueChange={props.choose}
+      keepMounted={props.keepMounted}
       testId={props.testId}
     >
       {props.children}

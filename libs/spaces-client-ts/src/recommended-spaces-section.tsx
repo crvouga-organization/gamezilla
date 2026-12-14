@@ -19,6 +19,7 @@ import {
 import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
@@ -88,26 +89,46 @@ function RecommendedSpaceRow(props: {
  */
 export function RecommendedSpacesView(props: {
   readonly spaces: readonly RecommendedSpace[];
+  readonly loading?: boolean | undefined;
   readonly onJoinSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
-    <Show when={props.spaces.length > 0}>
-      <Section purpose="collection" testId="recommended-spaces-section">
-        <Heading purpose="section">
-          <Trans>Recommended spaces</Trans>
-        </Heading>
-        <Collection scope="topic">
-          <For each={props.spaces}>
-            {(space) => (
-              <RecommendedSpaceRow
-                space={space}
-                onJoin={() => props.onJoinSpace(space.spaceId)}
-              />
-            )}
-          </For>
-        </Collection>
-      </Section>
-    </Show>
+    <Section purpose="collection" testId="recommended-spaces-section">
+      <Show
+        when={props.loading !== true || props.spaces.length > 0}
+        fallback={<Loading scope="section" />}
+      >
+        <Show
+          when={props.spaces.length > 0}
+          fallback={
+            <Empty
+              scope="section"
+              subject="games"
+              title={<Trans>Nothing to discover yet</Trans>}
+              body={
+                <Trans>
+                  Live spaces hosted by friends or nearby appear here.
+                </Trans>
+              }
+            />
+          }
+        >
+          <Heading purpose="section">
+            <Trans>Recommended spaces</Trans>
+          </Heading>
+          <Collection scope="topic">
+            <For each={props.spaces}>
+              {(space) => (
+                <RecommendedSpaceRow
+                  space={space}
+                  onJoin={() => props.onJoinSpace(space.spaceId)}
+                />
+              )}
+            </For>
+          </Collection>
+        </Show>
+      </Show>
+    </Section>
   );
 }
 
@@ -121,6 +142,10 @@ export function RecommendedSpacesSection(props: {
     return r.kind === 'ready' ? r.values.spaces : [];
   };
   return (
-    <RecommendedSpacesView spaces={items()} onJoinSpace={props.onJoinSpace} />
+    <RecommendedSpacesView
+      spaces={items()}
+      loading={region().kind === 'loading'}
+      onJoinSpace={props.onJoinSpace}
+    />
   );
 }

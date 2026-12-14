@@ -140,6 +140,7 @@ function SurfaceContent(props: {
   surface: ResponsiveSurfaceProps;
   scroll: boolean;
   showGrabHandle: boolean;
+  isBottomSheet: boolean;
 }): JSX.Element {
   const header = (): JSX.Element => (
     <ResponsiveSurfaceHeader
@@ -167,6 +168,9 @@ function SurfaceContent(props: {
           >
             {props.surface.children}
           </SurfaceBody>
+          <Show when={props.isBottomSheet}>
+            <div class="box shrink-0 safeBottom" aria-hidden="true" />
+          </Show>
         </>
       }
     >
@@ -186,6 +190,9 @@ function SurfaceContent(props: {
         paddingBottom="lg"
       >
         {props.surface.children}
+        <Show when={props.isBottomSheet}>
+          <div class="box shrink-0 safeBottom" aria-hidden="true" />
+        </Show>
       </ScrollView>
     </Show>
   );
@@ -195,6 +202,7 @@ function SurfaceChrome(props: {
   surface: ResponsiveSurfaceProps;
   maxHeight: number | undefined;
   showGrabHandle: boolean;
+  isBottomSheet: boolean;
 }): JSX.Element {
   const scroll = (): boolean => surfaceScrolls(props.surface);
   const shellStyle = (): JSX.CSSProperties =>
@@ -224,6 +232,7 @@ function SurfaceChrome(props: {
             surface={props.surface}
             scroll={scroll()}
             showGrabHandle={props.showGrabHandle}
+            isBottomSheet={props.isBottomSheet}
           />
         </div>
       </OnColorReset>
@@ -270,6 +279,7 @@ function SurfaceDialog(
               closable() &&
               props.dismissOnBackdrop !== false
             }
+            isBottomSheet={props.edge === 'bottom'}
           />
         </ModalContent>
       </ModalBackdrop>

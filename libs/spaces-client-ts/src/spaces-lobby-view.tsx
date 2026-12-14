@@ -4,15 +4,18 @@ import type {
   SpaceCardQuickActions,
 } from '@pkgs/collab-ui-client-ts/space-directory';
 import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { type Topic, Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { SpacesList } from './spaces-list';
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
+
+export type SpacesFilter = 'active' | 'discover' | 'stopped';
 
 export type SpacesLobbyViewProps = {
   /** `ready` only once the hosted count and the list have both answered. */
@@ -21,9 +24,15 @@ export type SpacesLobbyViewProps = {
   readonly hostedCount: number;
   /** Spaces to show, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** The viewer's stopped spaces, folded away until asked for. */
+  /** Selected filter chip (`Active`, `Discover`, `Stopped`). */
+  readonly filter?: SpacesFilter | undefined;
+  readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
+  readonly stoppedCount?: number | undefined;
+  readonly showDiscover?: boolean | undefined;
+  readonly showStopped?: boolean | undefined;
+  /** The viewer's stopped spaces, shown on the `Stopped` tab. */
   readonly stopped?: JSX.Element | undefined;
-  /** Recommended spaces surfaced below the viewer's spaces. */
+  /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
@@ -120,9 +129,7 @@ function HostedSpaces(props: {
 
 function EmptyLobbyBody(props: {
   readonly hostedCount: number;
-  readonly stopped?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
-  readonly recommended?: JSX.Element | undefined;
 }): JSX.Element {
   return (
     <Records purpose="space-directory">
@@ -134,21 +141,63 @@ function EmptyLobbyBody(props: {
       <Show when={props.hostedCount === 0}>
         <SpacesEmptyState />
       </Show>
-      <>{props.recommended}</>
-      {props.stopped}
     </Records>
   );
 }
 
+function ActiveSpacesPanel(props: {
+  readonly hostedCount: number;
+  readonly spaces: readonly SpaceCardData[];
+  readonly hosted: readonly SpaceCardData[];
+  readonly shared: readonly SpaceCardData[];
+  readonly onOpenSpace: (spaceId: string) => void;
+  readonly cardActions?: SpaceCardQuickActions | undefined;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.spaces.length > 0}
+      fallback={
+        <EmptyLobbyBody
+          hostedCount={props.hostedCount}
+          onOpenSpace={props.onOpenSpace}
+        />
+      }
+    >
+      <Records purpose="space-history">
+        <Section purpose="directory">
+          <HostedSpaces
+            count={props.hostedCount}
+            spaces={props.hosted}
+            onOpenSpace={props.onOpenSpace}
+            cardActions={props.cardActions}
+          />
+          <Show when={props.shared.length > 0}>
+            <SpacesGroup
+              title={<Trans>Shared with you</Trans>}
+              spaces={props.shared}
+              onOpenSpace={props.onOpenSpace}
+              cardActions={props.cardActions}
+            />
+          </Show>
+        </Section>
+      </Records>
+    </Show>
+  );
+}
+
 /**
- * The lobby body: the spaces the viewer hosts in their own group, then the
- * spaces shared with them (a friend's live space, one they were added to),
- * each group its own panel, then the viewer's stopped spaces in a section
- * that starts collapsed. It is loading until it has answered — never
- * "No spaces yet" before then, because an empty lobby is an answer, not a
- * guess.
+ * The lobby body: native filter tabs (`Active`, `Discover`, `Stopped`) over
+ * hosted, shared, recommended and stopped spaces so secondary sections never
+ * stack as accordions or load eagerly on launch.
  */
 export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
+  const { t } = useLingui();
+  const [localFilter, setLocalFilter] = createSignal<SpacesFilter>('active');
+  const currentFilter = (): SpacesFilter => props.filter ?? localFilter();
+  const chooseFilter = (next: SpacesFilter): void => {
+    setLocalFilter(next);
+    props.onFilterChange?.(next);
+  };
   const hosted = createMemo(() =>
     props.spaces.filter((space) => space.hostedByViewer)
   );
@@ -156,6 +205,48 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const shared = createMemo(() =>
     props.spaces.filter((space) => !space.hostedByViewer)
   );
+  const hasDiscover = (): boolean =>
+    props.showDiscover === true || props.recommended !== undefined;
+  const stoppedCount = (): number => props.stoppedCount ?? 0;
+  const hasStopped = (): boolean => {
+    if (props.showStopped === true || currentFilter() === 'stopped') return true;
+    if (props.stoppedCount !== undefined) return props.stoppedCount > 0;
+    return props.stopped !== undefined;
+  };
+  const topics = createMemo((): readonly Topic<SpacesFilter>[] => {
+    const items: Topic<SpacesFilter>[] = [
+      {
+        value: 'active',
+        label: t`Active`,
+        badge: props.spaces.length > 0 ? props.spaces.length : undefined,
+      },
+    ];
+    if (hasDiscover()) {
+      items.push({ value: 'discover', label: t`Discover` });
+    }
+    if (hasStopped()) {
+      items.push({
+        value: 'stopped',
+        label: t`Stopped`,
+        badge: stoppedCount() > 0 ? stoppedCount() : undefined,
+      });
+    }
+    return items;
+  });
+  const renderPanel = (tab: SpacesFilter): JSX.Element => {
+    if (tab === 'discover') return props.recommended;
+    if (tab === 'stopped') return props.stopped;
+    return (
+      <ActiveSpacesPanel
+        hostedCount={props.hostedCount}
+        spaces={props.spaces}
+        hosted={hosted()}
+        shared={shared()}
+        onOpenSpace={props.onOpenSpace}
+        cardActions={props.cardActions}
+      />
+    );
+  };
   return (
     <Show
       when={props.status === 'ready' && complete()}
@@ -167,36 +258,18 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
     >
       <Section purpose="process" testId={Handles.spacesListReady}>
         <Show
-          when={props.spaces.length > 0}
-          fallback={
-            <EmptyLobbyBody
-              hostedCount={props.hostedCount}
-              stopped={props.stopped}
-              onOpenSpace={props.onOpenSpace}
-              recommended={props.recommended}
-            />
-          }
+          when={topics().length > 1}
+          fallback={renderPanel('active')}
         >
-          <Records purpose="space-history">
-            <Section purpose="directory">
-              <HostedSpaces
-                count={props.hostedCount}
-                spaces={hosted()}
-                onOpenSpace={props.onOpenSpace}
-                cardActions={props.cardActions}
-              />
-              <Show when={shared().length > 0}>
-                <SpacesGroup
-                  title={<Trans>Shared with you</Trans>}
-                  spaces={shared()}
-                  onOpenSpace={props.onOpenSpace}
-                  cardActions={props.cardActions}
-                />
-              </Show>
-              <>{props.recommended}</>
-              {props.stopped}
-            </Section>
-          </Records>
+          <Topics<SpacesFilter>
+            purpose="filter"
+            label={t`Spaces filter`}
+            topics={topics()}
+            current={currentFilter()}
+            choose={chooseFilter}
+          >
+            {(tab) => renderPanel(tab)}
+          </Topics>
         </Show>
       </Section>
     </Show>

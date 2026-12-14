@@ -20,6 +20,7 @@ export type CommitProvenance = {
 
 export type AboutScreenViewProps = {
   readonly version: string;
+  readonly platform?: string | undefined;
   readonly buildMode: 'development' | 'production';
   /** `null` when the build carries no commit information. */
   readonly provenance: CommitProvenance | null;
@@ -117,7 +118,11 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
           value={props.version}
           dataSet={{ testid: Handles.aboutVersion }}
         />
-        <Entry behavior="read" title={t`Platform`} value="web" />
+        <Entry
+          behavior="read"
+          title={t`Platform`}
+          value={props.platform ?? 'web'}
+        />
         <Entry behavior="read" title={t`Build mode`} value={buildMode()} />
       </Collection>
 

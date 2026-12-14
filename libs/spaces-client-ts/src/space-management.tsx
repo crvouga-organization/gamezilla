@@ -22,7 +22,13 @@ import { useSpaceUserEntries } from './use-space-user-entries';
 
 type Props = Pick<
   SpaceManagementViewProps,
-  'page' | 'spaceName' | 'onNavigate' | 'onClose' | 'onRename' | 'canManage'
+  | 'visible'
+  | 'page'
+  | 'spaceName'
+  | 'onNavigate'
+  | 'onClose'
+  | 'onRename'
+  | 'canManage'
 > & { readonly spaceId: string };
 
 function spaceShareUrl(origin: string | undefined, spaceId: string): string {
@@ -78,6 +84,7 @@ export function SpaceManagement(props: Props): JSX.Element {
   return (
     <>
       <SpaceManagementView
+        visible={props.visible}
         page={props.page}
         onNavigate={props.onNavigate}
         onClose={props.onClose}

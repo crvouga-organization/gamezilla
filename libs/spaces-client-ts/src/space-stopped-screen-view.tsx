@@ -110,28 +110,20 @@ export function SpaceStoppedScreenView(
         stopped: Handles.spaceStopped,
       }}
     >
-      <Show
-        when={hasHistory()}
-        fallback={
-          <StoppedNotice
-            body={body()}
-            onBackToSpaces={() => props.onBackToSpaces()}
-          />
-        }
-      >
-        <Section purpose="archive">
-          <StoppedNotice
-            body={body()}
-            onBackToSpaces={() => props.onBackToSpaces()}
-          />
+      <Section purpose="archive">
+        <StoppedNotice
+          body={body()}
+          onBackToSpaces={() => props.onBackToSpaces()}
+        />
+        <Show when={hasHistory()}>
           <StoppedHistory
             lastGame={lastGame()}
             days={days()}
             earlier={props.earlier ?? 0}
             onShowEarlier={() => props.onShowEarlier?.()}
           />
-        </Section>
-      </Show>
+        </Show>
+      </Section>
     </ClosedSpace>
   );
 }

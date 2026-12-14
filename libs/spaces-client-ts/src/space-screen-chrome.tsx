@@ -6,6 +6,7 @@ import {
   resolveAvatarSeed,
 } from '@libs/profile-shared-ts/avatar-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   SpacePersonCapability,
@@ -93,7 +94,7 @@ function usePeople(
   const host = useSpaceHostMembershipDisplay(spaceId);
   const myId = useMyId();
   const idle = useIdleMemberIds();
-  const art = new Map<string, string>();
+  const art = createBoundedCache<string, string>(64);
   const svg = (person: SpacePerson): string | undefined => {
     const config = parseAvatarConfig(person.avatarConfig);
     if (config === null) return undefined;

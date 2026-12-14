@@ -261,7 +261,7 @@ export function useScrollRestoration(
   return {
     ref: setScrollerEl,
     onScroll: (event) => {
-      if (restoring) return;
+      if (restoring || !active()) return;
       const scroller = event.currentTarget;
       if (!(scroller instanceof HTMLElement)) return;
       lastTop = scroller.scrollTop;

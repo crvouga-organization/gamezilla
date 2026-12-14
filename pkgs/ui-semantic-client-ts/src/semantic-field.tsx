@@ -61,13 +61,22 @@ export function Field(props: FieldProps): JSX.Element {
     <TextInput
       type={plan().input}
       inputmode={plan().numeric ? 'numeric' : undefined}
+      enterkeyhint={
+        props.meaning === 'search'
+          ? 'search'
+          : props.onSubmit !== undefined
+            ? 'go'
+            : undefined
+      }
       grow={plan().grouped}
       autocomplete={
         props.meaning === 'email'
           ? 'email'
-          : props.meaning === 'link'
-            ? 'off'
-            : undefined
+          : props.meaning === 'username'
+            ? 'username'
+            : props.meaning === 'link'
+              ? 'off'
+              : undefined
       }
       autocorrect={plan().exact ? 'off' : undefined}
       autocapitalize={

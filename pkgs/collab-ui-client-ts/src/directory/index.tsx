@@ -21,7 +21,7 @@ function listings(
   Entry: typeof SpaceCardView
 ): JSX.Element {
   return (
-    <For keyed={false} each={directory.spaces}>
+    <For each={directory.spaces} keyed={(space) => space.spaceId}>
       {(space) => <Entry space={space()} directory={directory} />}
     </For>
   );

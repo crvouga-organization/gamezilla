@@ -4,7 +4,7 @@ import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useFirstSyncError } from '@libs/profile-client-ts/use-first-sync-error';
-import { FriendLiveSpaceJoin } from '@libs/spaces-client-ts/friend-live-space';
+import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
 import { useLiveSpacesByPerson } from '@libs/spaces-client-ts/use-live-spaces-by-person';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
@@ -84,10 +84,18 @@ function FriendsListContainer(): JSX.Element {
       )}
       playing={(friend) => live.byPerson().has(friend.userId)}
       friendTrailing={(friend) => (
-        <FriendLiveSpaceJoin
-          hostAccountId={friend.userId}
+        <Show
+          when={roomOf().get(friend.userId)}
           fallback={<EntryOperation operation="visit" />}
-        />
+        >
+          {(live) => (
+            <FriendLiveSpaceJoinView
+              action={live().room.action}
+              onPress={live().room.onJoin}
+              hostAccountId={friend.userId}
+            />
+          )}
+        </Show>
       )}
       onOpenFriend={navigation.onOpenFriend}
       onFindFriends={navigation.onFindFriends}

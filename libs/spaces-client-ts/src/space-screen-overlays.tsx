@@ -93,9 +93,10 @@ export function SpaceScreenOverlays(props: {
     page()?.area === 'settings' && canRename() && renaming();
   return (
     <>
-      <Show when={!editing() && page()}>
+      <Show when={page()}>
         {(current) => (
           <SpaceManagement
+            visible={!editing()}
             spaceId={props.spaceId}
             spaceName={props.spaceName}
             page={current()}

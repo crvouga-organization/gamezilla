@@ -1,36 +1,55 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Details } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SpacesList } from './spaces-list';
-import { useStoppedSpaces } from './use-stopped-spaces';
+import { useStoppedSpacesState } from './use-stopped-spaces';
 
 export function StoppedSpacesView(props: {
   readonly spaces: readonly SpaceCardData[];
+  readonly loading?: boolean | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
-  const { t } = useLingui();
-  const count = (): number => props.spaces.length;
   return (
-    <Show when={count() > 0}>
-      <Details
-        purpose="archive"
-        title={t`Stopped spaces (${count()})`}
-        dataSet={{ testid: Handles.spacesStopped }}
+    <Section purpose="collection" testId={Handles.spacesStopped}>
+      <Show
+        when={props.loading !== true || props.spaces.length > 0}
+        fallback={<Loading scope="section" />}
       >
-        <SpacesList spaces={props.spaces} onOpenSpace={props.onOpenSpace} />
-      </Details>
-    </Show>
+        <Show
+          when={props.spaces.length > 0}
+          fallback={
+            <Empty
+              scope="section"
+              subject="games"
+              title={<Trans>No stopped spaces</Trans>}
+              body={
+                <Trans>
+                  Spaces you stop stay archived here if you want to review them later.
+                </Trans>
+              }
+            />
+          }
+        >
+          <SpacesList spaces={props.spaces} onOpenSpace={props.onOpenSpace} />
+        </Show>
+      </Show>
+    </Section>
   );
 }
 
 export function StoppedSpacesSection(props: {
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
-  const spaces = useStoppedSpaces();
+  const stopped = useStoppedSpacesState();
   return (
-    <StoppedSpacesView spaces={spaces()} onOpenSpace={props.onOpenSpace} />
+    <StoppedSpacesView
+      spaces={stopped.spaces()}
+      loading={stopped.isLoading()}
+      onOpenSpace={props.onOpenSpace}
+    />
   );
 }

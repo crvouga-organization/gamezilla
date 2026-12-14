@@ -2,9 +2,10 @@ import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
 import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { spaced } from '../layout-classes';
+import { useScreenActive } from '../screen-focus/index';
 import type { ScrollFrameProps } from '../scroll-frame';
 import { scrollFlush, scrollFrameClass, scrollHandlers } from '../scroll-frame';
 import { useTestViewport } from '../test-viewport/index';
@@ -22,7 +23,7 @@ export type VirtualListProps<ItemT> = ScrollFrameProps & {
   renderItem: (item: ItemT, index: number) => JSX.Element;
   /** Estimated row height in px. Defaults to 56. */
   estimateSize?: number | ((index: number) => number) | undefined;
-  /** Rows rendered outside the viewport on each side. Defaults to 4. */
+  /** Rows rendered outside the viewport on each side. Defaults to 8. */
   overscan?: number | undefined;
   /** Gap between rows in px. */
   gap?: number | undefined;
@@ -105,26 +106,29 @@ function VirtualRow<ItemT>(props: {
   const data = createMemo(() => props.rows.items[index]);
   return (
     <Show when={data()} keyed>
-      {(row) => (
-        <div
-          role="listitem"
-          class={rowPanel(props.rows, row, index).class}
-          data-panel-place={rowPanel(props.rows, row, index).place}
-          data-index={index}
-          ref={(el) =>
-            queueMicrotask(() => props.rows.virtualizer.measureElement(el))
-          }
-          style={{
-            position: 'absolute',
-            top: '0',
-            left: '0',
-            width: '100%',
-            transform: `translateY(${props.item.start - (props.rows.origin?.() ?? 0)}px)`,
-          }}
-        >
-          {props.rows.renderItem(row, index)}
-        </div>
-      )}
+      {(row) => {
+        const panel = createMemo(() => rowPanel(props.rows, row, index));
+        return (
+          <div
+            role="listitem"
+            class={panel().class}
+            data-panel-place={panel().place}
+            data-index={index}
+            ref={(el) =>
+              queueMicrotask(() => props.rows.virtualizer.measureElement(el))
+            }
+            style={{
+              position: 'absolute',
+              top: '0',
+              left: '0',
+              width: '100%',
+              transform: `translateY(${props.item.start - (props.rows.origin?.() ?? 0)}px)`,
+            }}
+          >
+            {props.rows.renderItem(row, index)}
+          </div>
+        );
+      }}
     </Show>
   );
 }
@@ -174,7 +178,7 @@ function createVirtualizer<ItemT>(
     const sized = local.estimateSize;
     return {
       count: items.length,
-      overscan: local.overscan ?? 4,
+      overscan: local.overscan ?? 8,
       gap: local.gap ?? 0,
       getScrollElement,
       estimateSize: (index: number): number =>
@@ -215,7 +219,14 @@ export function VirtualList<ItemT>(
   props: VirtualListProps<ItemT>
 ): JSX.Element {
   const edge = useContentEdgePadding();
+  const active = useScreenActive();
   let scroller: HTMLDivElement | undefined;
+  let lastTop = 0;
+  createEffect(active, (isActive) => {
+    if (isActive && scroller !== undefined && lastTop > 0) {
+      scroller.scrollTop = lastTop;
+    }
+  });
   const testViewport = useTestViewport();
   const virtualizer = createVirtualizer(
     props,
@@ -241,6 +252,12 @@ export function VirtualList<ItemT>(
       aria-multiselectable={ariaBoolean(props['aria-multiselectable'])}
       tabindex={props.tabIndex}
       {...scrollHandlers(props)}
+      onScroll={(event) => {
+        if (active() && scroller !== undefined) {
+          lastTop = scroller.scrollTop;
+        }
+        props.onScroll?.(event);
+      }}
     >
       <div
         class={spaced(['scrollContent', flush().contentClass])}

@@ -21,7 +21,7 @@ function LiveMetrics(props: { readonly snap: PerfSnapshot }): JSX.Element {
     <Collection
       scope="topic"
       title={<Trans>Live metrics</Trans>}
-      note={<Trans>Sampled from this tab while the monitor is on.</Trans>}
+      note={<Trans>Sampled while the monitor is on.</Trans>}
       dataSet={{ testid: 'perf-live-metrics' }}
     >
       <Entry

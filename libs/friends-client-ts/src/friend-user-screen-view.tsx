@@ -207,6 +207,7 @@ function FriendUserShownView(props: {
       <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
       {props.relationship.notice}
       <ProfileBioMetaView
+        reserveStats={props.relationship.tabsContent !== undefined}
         view={props.relationship.profileView ?? null}
         onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
       />

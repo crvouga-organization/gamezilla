@@ -244,6 +244,7 @@ function PopoverPanelSlot(props: {
   rect: LayoutRect;
   label: string;
   size: PopoverSize | undefined;
+  anchorWidth: PopoverProps['anchorWidth'];
   placement: FloatingMenuPlacement | undefined;
   testId: string | undefined;
   ending: boolean;
@@ -256,7 +257,11 @@ function PopoverPanelSlot(props: {
       <PopoverPanel
         id={props.id}
         label={props.label}
-        width={WIDTH[props.size ?? 'md']}
+        width={
+          props.anchorWidth === 'fill'
+            ? Math.max(WIDTH[props.size ?? 'sm'], props.rect.width)
+            : WIDTH[props.size ?? 'md']
+        }
         anchor={props.rect}
         placement={props.placement ?? 'bottom-start'}
         testId={props.testId}
@@ -384,6 +389,7 @@ export function Popover(props: PopoverProps): JSX.Element {
             rect={rect()}
             label={props.label}
             size={props.size}
+            anchorWidth={props.anchorWidth}
             placement={props.placement}
             testId={props.testId}
             ending={presence.ending()}

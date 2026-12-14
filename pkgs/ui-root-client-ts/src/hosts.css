@@ -399,6 +399,14 @@
     scrollbar-gutter: auto;
   }
 
+  @media (pointer: coarse) {
+    .scroll,
+    .surfaceScrollShell .scroll,
+    .surfaceScrollShell > [data-component="ResponsiveSurfaceHeaderPad"] {
+      scrollbar-gutter: auto;
+    }
+  }
+
   .scrollHorizontal {
     scrollbar-gutter: auto;
     overflow-x: auto;

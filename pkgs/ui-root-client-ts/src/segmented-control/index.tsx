@@ -11,6 +11,7 @@ import { useUiCue } from '../theme-context/index';
 export type Segment<K extends string = string> = {
   key: K;
   label: string;
+  testid?: string | undefined;
 };
 
 export type SegmentedControlProps<K extends string = string> = {
@@ -61,7 +62,10 @@ function SegmentButton<K extends string>(props: {
       ]}
       data-component="Segment"
       data-key={props.segment.key}
-      data-testid={segmentTestId(props.groupTestId, props.segment.key)}
+      data-testid={
+        props.segment.testid ??
+        segmentTestId(props.groupTestId, props.segment.key)
+      }
       value={props.segment.key}
       disabled={props.disabled}
     >

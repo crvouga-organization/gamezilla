@@ -8,11 +8,12 @@ import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyRefusedChangeNotice } from './space-refused-change-notice';
 import { openSpaceDetail } from './space-routes';
-import { SpacesScreenView } from './spaces-screen-view';
+import { type SpacesFilter, SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
+import { useStoppedSpaceIds } from './use-stopped-space-ids';
 
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
@@ -57,15 +58,21 @@ export function SpacesScreen(): JSX.Element {
   const startSpace = useOpenNewSpace();
   const listReady = useSpacesListReady();
   const lobby = useSpacesLobby();
+  const stoppedIds = useStoppedSpaceIds();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
+  const [filter, setFilter] = createSignal<SpacesFilter>('active');
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
     null
   );
+  const [lastRenamingSpaceId, setLastRenamingSpaceId] = createSignal('');
   const cardActions: SpaceCardQuickActions = {
     onStop: (spaceId) => requestStopSpace(spaceId),
     onLeave: (spaceId) => requestLeaveSpace(spaceId),
-    onRename: (spaceId) => setRenamingSpaceId(spaceId),
+    onRename: (spaceId) => {
+      setLastRenamingSpaceId(spaceId);
+      setRenamingSpaceId(spaceId);
+    },
     onCopyLink: async (spaceId) => {
       await env?.clipboard.writeText(spaceShareUrl(env.origin(), spaceId));
     },
@@ -76,29 +83,35 @@ export function SpacesScreen(): JSX.Element {
         status={listReady() ? lobby.status() : 'loading'}
         hostedCount={lobby.hostedCount()}
         spaces={lobby.spaces()}
+        filter={filter()}
+        onFilterChange={setFilter}
+        showDiscover
+        stoppedCount={stoppedIds.spaceIds().length}
         stopped={
-          <StoppedSpacesSection
-            onOpenSpace={(spaceId) => openSpaceDetail(router, spaceId)}
-          />
+          filter() === 'stopped' ? (
+            <StoppedSpacesSection
+              onOpenSpace={(spaceId) => openSpaceDetail(router, spaceId)}
+            />
+          ) : undefined
         }
         notice={<LobbyRefusedChangeNotice />}
         recommended={
-          <RecommendedSpacesSection
-            onJoinSpace={(spaceId) => openSpaceDetail(router, spaceId)}
-          />
+          filter() === 'discover' ? (
+            <RecommendedSpacesSection
+              onJoinSpace={(spaceId) => openSpaceDetail(router, spaceId)}
+            />
+          ) : undefined
         }
         onStartSpace={startSpace}
         onOpenSpace={(spaceId) => openSpaceDetail(router, spaceId)}
         cardActions={cardActions}
       />
-      <Show when={renamingSpaceId()} keyed>
-        {(spaceId) => (
-          <RenameSpaceModal
-            spaceId={spaceId}
-            visible
-            onClose={() => setRenamingSpaceId(null)}
-          />
-        )}
+      <Show when={lastRenamingSpaceId() !== ''}>
+        <RenameSpaceModal
+          spaceId={lastRenamingSpaceId()}
+          visible={renamingSpaceId() !== null}
+          onClose={() => setRenamingSpaceId(null)}
+        />
       </Show>
     </>
   );
