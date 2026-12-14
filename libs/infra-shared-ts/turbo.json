@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@libs/infra-report-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
@@ -38,6 +39,7 @@
       ],
       "outputs": [".cache/infra-map.html"],
       "dependsOn": [
+        "@libs/infra-report-shared-ts#src",
         "@libs/tools-harness-ts#generate:identity",
         "@libs/observability-server-ts#generate:slo"
       ]

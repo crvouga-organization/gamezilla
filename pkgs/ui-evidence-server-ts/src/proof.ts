@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
-import type { ProofBundle } from './proof-bundle';
+import { escapeHtml } from './escape-html';
+import type { ProofBundle } from './proof-inputs';
 
 const STYLES = `
   :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #172723; background: #f1f5f2; }
@@ -34,15 +35,6 @@ const STYLES = `
   figcaption { font-size: .82rem; padding: .55rem .7rem; overflow-wrap: anywhere; }
   .muted { color: #49615a; }
 `;
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 function artifactUrl(path: string): string {
   return posix

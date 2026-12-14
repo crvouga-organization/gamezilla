@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import fc from 'fast-check';
 import type {
   Layout,
   LayoutEdge,
   LayoutNode,
   Placed,
-} from '@libs/infra-shared-ts/infra-layout';
-import { layoutLayered } from '@libs/infra-shared-ts/infra-layout';
-import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import fc from 'fast-check';
+} from '../src/infra-layout';
+import { layoutLayered } from '../src/infra-layout';
 
 const OPTIONS = { gapX: 40, gapY: 12, pad: 10 };
 

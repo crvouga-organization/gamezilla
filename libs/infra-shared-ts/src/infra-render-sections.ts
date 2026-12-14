@@ -1,9 +1,8 @@
-import { providerLogo as providerLogoFor } from './infra-kinds';
-import type { EnvModel, ModuleModel, StackModel } from './infra-model-types';
-import { moduleGraph, overviewGraph } from './infra-render-cards';
-import { renderGraph } from './infra-render-graph';
-import { logoRow, logoTile } from './infra-render-logo';
-import { resourceTable } from './infra-render-rows';
+import { renderGraph } from '@libs/infra-report-shared-ts/infra-render-graph';
+import {
+  logoRow,
+  logoTile,
+} from '@libs/infra-report-shared-ts/infra-render-logo';
 import {
   esc,
   inlineCode,
@@ -11,7 +10,11 @@ import {
   plural,
   slug,
   stackAnchor,
-} from './infra-render-text';
+} from '@libs/infra-report-shared-ts/infra-render-text';
+import { providerLogo as providerLogoFor } from './infra-kinds';
+import type { EnvModel, ModuleModel, StackModel } from './infra-model-types';
+import { moduleGraph, overviewGraph } from './infra-render-cards';
+import { resourceTable } from './infra-render-rows';
 
 const HOST_LABELS: Readonly<Record<string, string>> = {
   apex: 'Apex',
