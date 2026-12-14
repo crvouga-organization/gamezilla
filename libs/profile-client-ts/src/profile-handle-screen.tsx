@@ -14,7 +14,6 @@ export function ProfileHandleScreen(): JSX.Element {
   const leave = useLeaveProfileEditor();
   const profileId = useMyProfileId();
   const { row } = useProfileRow(profileId);
-  // Keep the user's spelling through optimistic writes and server rollbacks.
   const [draft, setDraft] = createSignal<string>();
   const value = () => {
     const saved = row()?.username;
