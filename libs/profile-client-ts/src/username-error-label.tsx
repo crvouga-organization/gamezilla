@@ -11,7 +11,7 @@ export function useUsernameErrorText(): (
   return (error) => {
     switch (error?.code) {
       case 'USERNAME_TAKEN':
-        return t`Username is taken`;
+        return t`Username is taken. Try another name.`;
       case 'USERNAME_COOLDOWN':
         return t`Username was changed recently`;
       case 'USERNAME_TOO_SHORT':

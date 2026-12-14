@@ -37,6 +37,7 @@ export type FieldProps = FieldValue &
     meaning: FieldMeaning;
     name?: string;
     limit?: number;
+    errorTestId?: string | undefined;
     error?: LocalizedString | undefined;
     help?: LocalizedString | undefined;
     initial?: boolean;
@@ -88,6 +89,7 @@ export function Field(props: FieldProps): JSX.Element {
       onSubmitEditing={props.onSubmit}
       disabled={props.disabled}
       invalid={props.invalid}
+      errorTestId={props.errorTestId}
       error={props.error}
       helperText={props.help}
       maxlength={props.limit}
@@ -102,6 +104,7 @@ export type ResponseProps = FieldValue &
   Identification & {
     meaning: ResponseMeaning;
     limit: number;
+    error?: LocalizedString | undefined;
     help?: LocalizedString;
     testId?: string;
   };
@@ -126,13 +129,13 @@ export function ResponseField(props: ResponseProps): JSX.Element {
     />
   );
   return (
-    <Show when={props.label} fallback={editor()}>
-      {(label) => (
-        <FormField label={label()} help={props.help}>
-          {editor}
-        </FormField>
-      )}
-    </Show>
+    <FormField
+      label={props.label ?? <span class="sr-only">{props.accessibleName}</span>}
+      help={props.help}
+      error={props.error}
+    >
+      {editor}
+    </FormField>
   );
 }
 
@@ -184,10 +187,10 @@ type EditProps = {
   readonly save: {
     readonly label: JSX.Element;
     readonly pending: JSX.Element;
-    readonly success: string;
+    readonly success?: string;
     readonly failure: string;
     readonly allowed: boolean;
-    readonly run: () => Promise<void>;
+    readonly run: () => Promise<void> | Promise<'handled'>;
     readonly dataSet?: Tracking;
   };
   readonly cancel: {

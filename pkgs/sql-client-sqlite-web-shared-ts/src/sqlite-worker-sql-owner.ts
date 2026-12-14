@@ -110,7 +110,8 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
         }),
       ]);
     } catch (error: unknown) {
-      recordCleanupFailure(this.logger, 'worker close', error);
+      if (!live.terminated)
+        recordCleanupFailure(this.logger, 'worker close', error);
     }
     this.timers.clearTimeout(timeout);
     this.closing.delete(live);

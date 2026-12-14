@@ -36,6 +36,7 @@ const prepMs = envMs('WORKSPACE_PREP_MS');
 const stopMs = envMs('WORKSPACE_STOP_MS');
 
 type ManifestSummary = {
+  readonly offline: boolean;
   readonly webOrigin?: string;
   readonly startedAtMs?: number;
 };
@@ -88,9 +89,11 @@ function numberProperty(value: object, key: string): number | undefined {
 function readManifestSummary(path: string): ManifestSummary | null {
   const value = asObject(readJsonFile(path));
   if (value === null) return null;
+  const nodes: unknown = Reflect.get(value, 'apiNodes');
   const webOrigin = stringProperty(value, 'webOrigin');
   const startedAtMs = numberProperty(value, 'startedAtMs');
   return {
+    offline: !Array.isArray(nodes) || nodes.length === 0,
     ...(webOrigin === undefined ? {} : { webOrigin }),
     ...(startedAtMs === undefined ? {} : { startedAtMs }),
   };
@@ -235,6 +238,8 @@ function announce(launch: LaunchState, withWeb: boolean): void {
   const product = appLink(manifest, launch.sinceMs);
   const storybook = storybookLink(storybookSummary, alive);
   captureLinkTimings(launch, product, storybook, storybookSummary);
+  if (product && manifest?.offline)
+    launch.productTiming = '(offline only — API unavailable, see Logs)';
   launch.links = { product, storybook };
   launch.ready = isLaunchReady(launch.links, manifest, launch.sinceMs, withWeb);
   linkPrinter.show(launch);

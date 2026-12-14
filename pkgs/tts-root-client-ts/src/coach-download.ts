@@ -3,7 +3,7 @@ import { DEFAULT_TTS_VOICE } from '@pkgs/tts-root-shared-ts/tts-voice';
 import type { TtsClient } from './tts-client';
 
 type OpenRecording = Awaited<ReturnType<TtsClient['preloadRecording']>>;
-type Loader = Pick<TtsClient, 'preloadRecording'>;
+type Loader = Pick<TtsClient, 'preloadRecording' | 'localRecordings'>;
 export type CoachDownload = {
   readonly saved: number;
   readonly total: number;
@@ -17,6 +17,9 @@ async function scan(
   update: (text: string, open: OpenRecording | null) => void
 ) {
   const remaining = [...lines].values();
+  const available = localOnly
+    ? undefined
+    : await runtime.localRecordings(signal).catch(() => undefined);
   async function worker() {
     for (const text of remaining) {
       if (signal.aborted) return;
@@ -27,6 +30,7 @@ async function scan(
           format: 'mp3',
           signal,
           localOnly,
+          available,
         })
         .catch(() => null);
       if (!signal.aborted) update(text, open);
@@ -77,7 +81,8 @@ export function createCoachDownload(
       await scan(runtime, lines, { signal, localOnly: true }, update);
       if (online && !signal.aborted) {
         const missing = [...lines].filter((text) => !ready.has(text));
-        await scan(runtime, missing, { signal, localOnly: false }, update);
+        if (missing.length)
+          await scan(runtime, missing, { signal, localOnly: false }, update);
       }
     }
     if (current === controller) {

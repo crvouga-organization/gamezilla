@@ -2,7 +2,7 @@ import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Textarea as SdkTextarea } from '@ui-sdk/solid/textarea';
 import { createEffect, createUniqueId, Show } from 'solid-js';
-import { useFormField } from '../form-field/index';
+import { fieldDescription, useFormField } from '../form-field/index';
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
 
@@ -90,13 +90,12 @@ export function Textarea(props: TextareaProps): JSX.Element {
   const invalid = (): boolean =>
     props.invalid === true || field?.invalid === true;
   useValidationCue(() => field === null && props.invalid === true);
-  const describedBy = (): string | undefined => {
-    const ids = spaced([
-      props['aria-describedby'] ?? field?.describedBy,
-      counted() ? countId : undefined,
-    ]);
-    return ids === '' ? undefined : ids;
-  };
+  const describedBy = () =>
+    fieldDescription(
+      props['aria-describedby'],
+      field?.describedBy,
+      counted() ? countId : undefined
+    );
   return (
     <div class="box gap-ui-xs" data-component={componentId('Textarea')}>
       <SdkTextarea

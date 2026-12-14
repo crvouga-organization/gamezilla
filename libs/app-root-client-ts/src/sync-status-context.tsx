@@ -16,7 +16,7 @@ export const BOOT_SYNC_STATUS: SyncEngineStatus = {
 const SyncStatusContext =
   defineContext<Accessor<SyncEngineStatus>>('SyncStatus');
 
-type SyncStatusPublisher = (status: SyncEngineStatus) => void;
+type SyncStatusPublisher = (read: Accessor<SyncEngineStatus>) => void;
 
 const SyncStatusPublisherContext = defineContext<SyncStatusPublisher>(
   'SyncStatusPublisher'
@@ -37,9 +37,13 @@ export function useSyncStatusPublisher(): SyncStatusPublisher {
 export function SyncStatusRoot(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
-  const [status, setStatus] = createSignal(BOOT_SYNC_STATUS);
+  const [source, setSource] = createSignal<{
+    read: Accessor<SyncEngineStatus>;
+  }>({ read: () => BOOT_SYNC_STATUS });
+  const publish: SyncStatusPublisher = (read) => setSource({ read });
+  const status = () => source().read();
   return (
-    <SyncStatusPublisherContext.Provider value={setStatus}>
+    <SyncStatusPublisherContext.Provider value={publish}>
       <SyncStatusProvider value={status}>{props.children}</SyncStatusProvider>
     </SyncStatusPublisherContext.Provider>
   );
@@ -55,13 +59,13 @@ export function SyncStatusLiveBridge(props: {
 }): JSX.Element {
   const publish = useSyncStatusPublisher();
   createEffect(
-    () => props.status(),
-    (status) => {
-      publish(status);
+    () => props.status,
+    (read) => {
+      publish(read);
     }
   );
   onCleanup(() => {
-    publish(BOOT_SYNC_STATUS);
+    publish(() => BOOT_SYNC_STATUS);
   });
   return <>{props.children}</>;
 }

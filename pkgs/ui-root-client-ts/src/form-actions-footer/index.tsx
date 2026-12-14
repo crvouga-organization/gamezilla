@@ -1,9 +1,13 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { children, createMemo, Show } from 'solid-js';
 import { Button } from '../button/index';
 import type { ButtonIntent } from '../button-face';
+import { ValidationMessage } from '../form-field/index';
+import type { MutationCompletion } from '../mutation-lifecycle';
+import { MutationOutcomeUnknownError } from '../mutation-outcome-unknown-error';
 import { useLayoutMode } from '../use-layout-mode';
 import {
   type UseMutationButtonResult,
@@ -12,7 +16,7 @@ import {
 
 export type FormSubmitAction = {
   label: JSX.Element;
-  operation: () => Promise<void>;
+  operation: () => MutationCompletion;
   loadingLabel?: JSX.Element | undefined;
   successLabel?: string | undefined;
   errorLabel?: string | undefined;
@@ -44,6 +48,7 @@ export function useFormActions(
   const submit = createMemo(() => props.submit);
   return useMutationButton({
     operation: () => submit().operation(),
+    inlineError: true,
     labels: {
       get idle() {
         return submit().label;
@@ -71,9 +76,8 @@ export function useFormActions(
  *
  * Lives at the end of a form body (pinned to the bottom via the screen
  * `footer` slot) instead of in the screen header. The submit button runs the
- * mutation through {@link useMutationButton}: it shows a spinner while the
- * save is pending, then a toast says "Saved" or "Couldn't save" with a Try
- * again; the button never changes its face. Stay on the screen after save;
+ * mutation through {@link useMutationButton}. Save failures stay above the
+ * controls so the draft can be corrected and submitted again. After success,
  * use Cancel (or breadcrumbs) to navigate away.
  *
  * The primary action comes first in reading and tab order. On phones
@@ -107,6 +111,27 @@ export function FormActionsFooter(props: FormActionsFooterProps): JSX.Element {
   );
 }
 
+function FormSaveError(props: {
+  submit: FormSubmitAction;
+  mutation: UseMutationButtonResult;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={
+        props.mutation.phase() === 'error' &&
+        !(props.mutation.error() instanceof MutationOutcomeUnknownError)
+      }
+    >
+      <div role="alert">
+        <ValidationMessage>
+          {props.submit.errorLabel ?? t`Couldn't save`}
+        </ValidationMessage>
+      </div>
+    </Show>
+  );
+}
+
 /** Controlled footer: native forms submit through their owning form event. */
 export function FormActionsFooterView(
   props: FormActionsFooterProps & {
@@ -117,48 +142,51 @@ export function FormActionsFooterView(
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';
   return (
-    <div
-      class={[
-        'box gap-2',
-        {
-          'flex-col items-stretch': compact(),
-          'flex-row-reverse': !compact(),
-        },
-      ]}
-      {...dataAttrs({
-        component: 'FormActionsFooter',
-        layout: compact() ? 'stacked' : 'row',
-        ...props.dataSet,
-      })}
-    >
-      <Button
-        {...props.mutation.buttonProps}
-        type="submit"
-        onClick={
-          props.submitMode === 'command'
-            ? props.mutation.buttonProps.onClick
-            : undefined
-        }
-        intent={props.submit.intent ?? 'primary'}
-        flex={compact() ? undefined : 1}
-        fullWidth={compact()}
-        dataSet={{ component: 'FormSubmitButton', ...props.submit.dataSet }}
-      />
-      <Show when={props.cancel}>
-        {(cancel) => (
-          <Button
-            title={cancel().label}
-            intent="neutral"
-            variant="outline"
-            onClick={() => cancel().onClick()}
-            disabled={cancel().disabled ?? false}
-            flex={compact() ? undefined : 1}
-            fullWidth={compact()}
-            dataSet={{ component: 'FormCancelButton', ...cancel().dataSet }}
-          />
-        )}
-      </Show>
-      <FormActionsFeedback submit={props.submit} mutation={props.mutation} />
+    <div class="box gap-2">
+      <FormSaveError submit={props.submit} mutation={props.mutation} />
+      <div
+        class={[
+          'box gap-2',
+          {
+            'flex-col items-stretch': compact(),
+            'flex-row-reverse': !compact(),
+          },
+        ]}
+        {...dataAttrs({
+          component: 'FormActionsFooter',
+          layout: compact() ? 'stacked' : 'row',
+          ...props.dataSet,
+        })}
+      >
+        <Button
+          {...props.mutation.buttonProps}
+          type="submit"
+          onClick={
+            props.submitMode === 'command'
+              ? props.mutation.buttonProps.onClick
+              : undefined
+          }
+          intent={props.submit.intent ?? 'primary'}
+          flex={compact() ? undefined : 1}
+          fullWidth={compact()}
+          dataSet={{ component: 'FormSubmitButton', ...props.submit.dataSet }}
+        />
+        <Show when={props.cancel}>
+          {(cancel) => (
+            <Button
+              title={cancel().label}
+              intent="neutral"
+              variant="outline"
+              onClick={() => cancel().onClick()}
+              disabled={cancel().disabled ?? false}
+              flex={compact() ? undefined : 1}
+              fullWidth={compact()}
+              dataSet={{ component: 'FormCancelButton', ...cancel().dataSet }}
+            />
+          )}
+        </Show>
+        <FormActionsFeedback submit={props.submit} mutation={props.mutation} />
+      </div>
     </div>
   );
 }

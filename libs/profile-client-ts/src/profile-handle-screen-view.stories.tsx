@@ -89,31 +89,45 @@ export const Saving: Story = {
   },
 };
 
-/** The name is taken: a toast says why the save was refused. */
+/** A server rejection belongs to the draft, alongside the rules. */
 export const Taken: Story = {
   args: {
     value: 'jordan_plays',
-    saveError: { code: 'USERNAME_TAKEN' },
-    onSave: fn(() => Promise.reject(new Error('Username is taken'))),
+    usernameChange: { status: 'rejected', code: 'USERNAME_TAKEN' },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Save' }));
-    await expect(await body.findByTestId('toast')).toHaveTextContent(
+    const field = await canvas.findByRole('textbox', { name: 'Username' });
+    await expect(field).toHaveValue('jordan_plays');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(
+      /Username is taken.*3 to 32/
+    );
+    await expect(canvas.getByRole('alert')).toHaveTextContent(
       'Username is taken'
     );
+    await expect(
+      within(canvasElement.ownerDocument.body).queryByTestId('toast')
+    ).toBeNull();
   },
 };
 
-/** The new name saved: a toast confirms it. */
-export const Saved: Story = {
-  args: { value: 'avery_plays', onSave: fn(() => Promise.resolve()) },
+/** A queued save cannot claim success. */
+export const Queued: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await expect(args.onSave).toHaveBeenCalledOnce();
-    await expect(await body.findByTestId('toast')).toHaveTextContent('Saved');
+    await expect(
+      within(canvasElement.ownerDocument.body).queryByTestId('toast')
+    ).toBeNull();
+  },
+};
+
+/** Only a confirmed change shows success. */
+export const Saved: Story = {
+  args: { value: 'avery_plays', usernameChange: { status: 'confirmed' } },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText('Saved')).toBeVisible();
   },
 };

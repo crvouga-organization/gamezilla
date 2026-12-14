@@ -237,8 +237,11 @@ function pidAlive(pid: number): boolean {
   }
 }
 
-async function waitForRowsExit(rows: readonly OwnedProcess[]): Promise<void> {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
+async function waitForRowsExit(
+  rows: readonly OwnedProcess[],
+  attempts = 40
+): Promise<void> {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     if (!rows.some((row) => pidAlive(row.pid))) return;
     await Bun.sleep(50);
   }
@@ -247,13 +250,18 @@ async function waitForRowsExit(rows: readonly OwnedProcess[]): Promise<void> {
 export async function gcDevOwner(
   checkout: string,
   intentional = false,
-  onlyBoot?: string,
-  report: Report = toStdout
+  options: {
+    onlyBoot?: string;
+    report?: Report;
+    stopFirst?: (command: string) => boolean;
+  } = {}
 ): Promise<void> {
+  const { onlyBoot, report = toStdout, stopFirst } = options;
   const root = realpathSync(checkout);
   const snapshot = processSnapshot();
   const rows = selectOwned(root, snapshot, intentional, onlyBoot);
-  const liveBoots = ownerBootRecords(root)
+  const boots = ownerBootRecords(root);
+  const liveBoots = boots
     .filter((boot) => bootAttended(boot, snapshot))
     .map((boot) => boot.id);
   const eligible = (id: string) =>
@@ -263,7 +271,24 @@ export async function gcDevOwner(
     stopDevResources(root, eligible, report);
     return;
   }
-  signalRows(rows, 'SIGTERM', snapshot, report);
+  let current = snapshot;
+  if (intentional && onlyBoot === undefined) {
+    const early = rows.filter((row) => stopFirst?.(row.command));
+    if (early.length) {
+      signalRows(early, 'SIGTERM', current, report);
+      await waitForRowsExit(early, 110);
+      current = processSnapshot();
+    }
+    const supervisors = rows.filter((row) =>
+      boots.some((boot) => sameProcess(boot.supervisor, row))
+    );
+    if (supervisors.length) {
+      signalRows(supervisors, 'SIGTERM', current, report);
+      await waitForRowsExit(supervisors, 70);
+      current = processSnapshot();
+    }
+  }
+  signalRows(rows, 'SIGTERM', current, report);
   await waitForRowsExit(rows);
   const remaining = processSnapshot();
   const targets = [

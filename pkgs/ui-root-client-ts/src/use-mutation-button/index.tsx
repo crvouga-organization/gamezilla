@@ -27,6 +27,7 @@ export type MutationButtonLabels = {
 export type UseMutationButtonParams = {
   operation: (allowDeparture: () => void) => MutationCompletion;
   labels: MutationButtonLabels;
+  inlineError?: boolean | undefined;
   onSuccess?: (() => void) | undefined;
   onError?: ((error: Error) => void) | undefined;
   onPhaseChange?: ((transition: MutationStateTransition) => void) | undefined;
@@ -81,18 +82,24 @@ export function ariaLabelForPhase(
 type OutcomeArgs = {
   lifecycle: UseMutationLifecycleResult;
   labels: () => MutationButtonLabels;
+  inlineError?: boolean | undefined;
   onSuccess: () => void;
   disabled: () => boolean;
 };
 
-function reportSuccess(args: OutcomeArgs, toast: Toaster): void {
+function reportSuccess(
+  args: OutcomeArgs,
+  toast: Toaster
+): ToastDismiss | undefined {
   const success = args.labels().success;
-  if (success !== undefined) toast.success(success, { cue: 'none' });
+  const dismiss =
+    success === undefined ? undefined : toast.success(success, { cue: 'none' });
   try {
     args.onSuccess();
   } finally {
     args.lifecycle.reset();
   }
+  return dismiss;
 }
 
 type FailureTexts = {
@@ -134,6 +141,7 @@ function useOutcomeToasts(args: OutcomeArgs): void {
     checkAgain: t`Check again`,
     tryAgain: t`Try again`,
   });
+  let success: ToastDismiss | undefined;
   let failure: ToastDismiss | undefined;
   const clearFailure = (): void => {
     failure?.();
@@ -144,12 +152,21 @@ function useOutcomeToasts(args: OutcomeArgs): void {
     () => args.lifecycle.phase(),
     (phase) => {
       untrack(() => {
-        if (phase === 'loading') clearFailure();
+        if (phase === 'loading') {
+          clearFailure();
+          success?.();
+          success = undefined;
+        }
         if (phase === 'success') {
           clearFailure();
-          reportSuccess(args, toast);
+          success = reportSuccess(args, toast);
         }
-        if (phase === 'error') failure = reportFailure(args, toast, texts());
+        if (
+          phase === 'error' &&
+          (!args.inlineError ||
+            args.lifecycle.error() instanceof MutationOutcomeUnknownError)
+        )
+          failure = reportFailure(args, toast, texts());
       });
     }
   );
@@ -224,6 +241,7 @@ export function useMutationButton(
   useOutcomeToasts({
     lifecycle,
     labels: () => params.labels,
+    inlineError: params.inlineError,
     onSuccess: () => params.onSuccess?.(),
     disabled: () => params.disabled ?? false,
   });

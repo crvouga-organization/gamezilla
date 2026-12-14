@@ -133,7 +133,7 @@ export const claimActorUsername = scenarioAction({
     await input.clear();
     await input.input(name);
     await ui.get(Handles.profileUsernameSave).tap({ timeoutMs: WAIT_MS });
-    await ui.get('toast').expect.text('Saved');
+    await ui.get(Handles.profileUsernameSaved).expect.text('Saved');
     await ui.get(Handles.profileUsernameCancel).tap({ timeoutMs: WAIT_MS });
   },
 });

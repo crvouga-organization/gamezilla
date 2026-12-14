@@ -133,8 +133,7 @@ export const SaveFailed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Save' }));
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByTestId('toast')).toHaveTextContent(
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
       "Couldn't save"
     );
     await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled();

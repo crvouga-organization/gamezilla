@@ -198,6 +198,7 @@ export const Handles = {
   profileUsernameInput: 'profile-username-input',
   profileUsernameSave: 'profile-username-save',
   profileUsernameCancel: 'profile-username-cancel',
+  profileUsernameSaved: 'profile-username-saved',
   profileUsernamePending: 'profile-username-pending',
   profileUsernameRefusal: 'profile-username-refusal',
   profileDisplayUsername: 'profile-display-username',

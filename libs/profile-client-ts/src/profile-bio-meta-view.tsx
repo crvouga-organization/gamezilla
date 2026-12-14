@@ -110,7 +110,10 @@ function StatTile(props: {
 
 export const NO_MATCHES_YET = '—';
 
-export function profileWinRate(view: UserProfileViewResult): string | null {
+export function profileWinRate(
+  view: UserProfileViewResult | null
+): string | null {
+  if (!view) return null;
   const { matchesCount, winsCount } = view;
   if (matchesCount === null || winsCount === null) return null;
   if (matchesCount === 0) return NO_MATCHES_YET;
@@ -118,20 +121,20 @@ export function profileWinRate(view: UserProfileViewResult): string | null {
 }
 
 function ProfileStatTiles(props: {
-  readonly view: UserProfileViewResult;
+  readonly view: UserProfileViewResult | null;
   readonly hideFriendsCount?: boolean | undefined;
   readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
 }): JSX.Element {
   const friends = () =>
-    props.hideFriendsCount === true ? null : props.view.friendsCount;
+    props.hideFriendsCount === true ? null : (props.view?.friendsCount ?? null);
   const wins = () =>
-    props.hideFriendsCount === true ? props.view.winsCount : null;
+    props.hideFriendsCount === true ? props.view?.winsCount : null;
   const winRate = () => profileWinRate(props.view);
   return (
     <Show
       when={
         friends() !== null ||
-        props.view.matchesCount !== null ||
+        props.view?.matchesCount !== null ||
         winRate() !== null
       }
     >
@@ -143,21 +146,21 @@ function ProfileStatTiles(props: {
             onPress={() => props.onSelectTab?.('friends')}
           />
         </Show>
-        <Show when={props.view.matchesCount !== null}>
+        <Show when={props.view?.matchesCount !== null}>
           <StatTile
             label={<Trans>Matches</Trans>}
-            value={String(props.view.matchesCount ?? 0)}
+            value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
             onPress={() => props.onSelectTab?.('matches')}
           />
         </Show>
         <Show when={wins() !== null}>
           <StatTile
             label={<Trans>Wins</Trans>}
-            value={String(wins() ?? 0)}
+            value={String(wins() ?? NO_MATCHES_YET)}
             onPress={() => props.onSelectTab?.('stats')}
           />
         </Show>
-        <Show when={winRate() !== null}>
+        <Show when={!props.view || winRate() !== null}>
           <StatTile
             label={<Trans>Win rate</Trans>}
             value={winRate() ?? NO_MATCHES_YET}
@@ -175,21 +178,22 @@ function ProfileStatTiles(props: {
  */
 export function ProfileBioMetaView(props: {
   readonly view: UserProfileViewResult | null;
+  readonly reserveStats?: boolean;
   readonly hideFriendsCount?: boolean | undefined;
   readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.view}>
-      {(view) => (
-        <Section purpose="chapter">
-          <ProfileAbout view={view()} />
-          <ProfileStatTiles
-            view={view()}
-            hideFriendsCount={props.hideFriendsCount}
-            onSelectTab={props.onSelectTab}
-          />
-        </Section>
-      )}
+    <Show when={props.view || props.reserveStats}>
+      <Section purpose="chapter">
+        <Show when={props.view}>
+          {(view) => <ProfileAbout view={view()} />}
+        </Show>
+        <ProfileStatTiles
+          view={props.view}
+          hideFriendsCount={props.hideFriendsCount}
+          onSelectTab={props.onSelectTab}
+        />
+      </Section>
     </Show>
   );
 }

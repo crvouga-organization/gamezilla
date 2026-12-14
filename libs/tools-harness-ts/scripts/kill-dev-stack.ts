@@ -5,5 +5,9 @@ import { gcDevOwner } from '@pkgs/dev-owner-server-ts/dev-owner-gc';
 
 await gcDevOwner(
   join(import.meta.dirname, '../../..'),
-  !process.argv.includes('--gc')
+  !process.argv.includes('--gc'),
+  {
+    stopFirst: (command) =>
+      command.endsWith('scripts/dev-service.ts population'),
+  }
 );

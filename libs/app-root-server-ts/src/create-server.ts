@@ -247,7 +247,7 @@ function createServerRouter(args: {
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
     .use('*', apiCors)
-    .route('/', createCoachAudioApp(env.blob))
+    .route('/', createCoachAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',
       createRequestDbMiddleware(secrets, {
