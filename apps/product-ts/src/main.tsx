@@ -64,8 +64,7 @@ const client = createClient(env, {
 
 function AppBoot(): JSX.Element {
   const opening = useBrowserOpening();
-  if (import.meta.env.PROD)
-    opening?.afterReveal(() => prepareOfflinePlay(offline));
+  prepareOfflinePlay(opening, offline, env.network);
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
     env,

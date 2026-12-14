@@ -1,9 +1,15 @@
 // @io-wall-ok network filesystem process
+
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { chromium, expect, type Page } from '@playwright/test';
+import {
+  rejectBrokenUpdate,
+  verifyUpdate,
+  waitForInstallation,
+} from './offline-play-updates.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const dist = join(root, 'apps/product-ts/dist');
@@ -17,18 +23,30 @@ const mime: Record<string, string> = {
   '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 };
-let brokenUpdate = false;
-let nextRelease = false;
-let disconnected = false;
-let visits = 0;
+type Release = 'current' | 'broken' | 'next';
+const fixture: { release: Release; disconnected: boolean; visits: number } = {
+  release: 'current',
+  disconnected: false,
+  visits: 0,
+};
+function readAsset(file: string, release: Release) {
+  const original = readFileSync(join(dist, file));
+  if (file !== '/offline-play.js' || release === 'current') return original;
+  const worker = original
+    .toString()
+    .replace('"version":"', '"version":"' + release + '-');
+  return release === 'broken'
+    ? worker.replace('"paths":[', '"paths":["/missing.js",')
+    : worker;
+}
 const server = createServer((req, res) => {
-  if (disconnected) {
+  if (fixture.disconnected) {
     req.socket.destroy();
     return;
   }
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   const file = path === '/' || path === '/more' ? '/index.html' : path;
-  if (file === '/index.html') visits++;
+  if (file === '/index.html') fixture.visits++;
   if (
     file !== '/index.html' &&
     file !== '/offline-play.js' &&
@@ -37,18 +55,7 @@ const server = createServer((req, res) => {
     res.writeHead(404).end();
     return;
   }
-  const original = readFileSync(join(dist, file));
-  const bytes =
-    nextRelease && file === '/offline-play.js'
-      ? original.toString().replace('"version":"', '"version":"next-')
-      : original;
-  const body =
-    brokenUpdate && file === '/offline-play.js'
-      ? bytes
-          .toString()
-          .replace('"version":"', '"version":"broken-')
-          .replace('"paths":[', '"paths":["/missing.js",')
-      : bytes;
+  const body = readAsset(file, fixture.release);
   res
     .writeHead(200, {
       'Content-Type': mime[extname(file)] ?? 'application/octet-stream',
@@ -101,35 +108,6 @@ async function board(page: Page, pairs: number) {
     })
     .toEqual([pairs, pairs, true]);
 }
-async function rejectBrokenUpdate(first: Page) {
-  brokenUpdate = true;
-  await first.evaluate(async () => {
-    const registration = await navigator.serviceWorker.ready;
-    const rejected = new Promise<void>((resolve) => {
-      registration.addEventListener(
-        'updatefound',
-        () => {
-          const worker = registration.installing;
-          worker?.addEventListener('statechange', () => {
-            if (worker.state === 'redundant') resolve();
-          });
-        },
-        { once: true }
-      );
-    });
-    await registration.update();
-    await rejected;
-  });
-  brokenUpdate = false;
-  assert.equal(
-    await first.evaluate(async () =>
-      (await caches.keys()).some((key) =>
-        key.startsWith('offline-play-broken-')
-      )
-    ),
-    false
-  );
-}
 async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await exact(page, 'New space').click();
   await expect(exact(page, 'Quick actions')).toBeVisible();
@@ -157,7 +135,7 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
 async function verifyConnected(resumed: Page, before: number) {
   await resumed.goto(base + '/more');
   assert.equal(
-    visits,
+    fixture.visits,
     before,
     'Reconnecting must still open the installed release locally'
   );
@@ -169,65 +147,7 @@ async function verifyConnected(resumed: Page, before: number) {
     resumed.getByText(/Ready to play\. Your bots/).first()
   ).toBeVisible();
 }
-async function verifyUpdate(page: Page) {
-  nextRelease = true;
-  await page.evaluate(async () =>
-    (await navigator.serviceWorker.ready).update().then(() => undefined)
-  );
-  await page.waitForFunction(
-    async () => !!(await navigator.serviceWorker.ready).waiting
-  );
-  const old = await page.evaluate(async () =>
-    (await caches.keys()).filter((key) => key.startsWith('offline-play-'))
-  );
-  assert.equal(
-    old.length,
-    2,
-    'Both releases must survive while the page is open'
-  );
-  await page.evaluate(async () =>
-    (await navigator.serviceWorker.ready).waiting?.postMessage(
-      'apply-game-update'
-    )
-  );
-  await page.waitForFunction(async () => {
-    const keys = (await caches.keys()).filter((key) =>
-      key.startsWith('offline-play-')
-    );
-    return keys.length === 1 && keys[0]?.startsWith('offline-play-next-');
-  });
-  nextRelease = false;
-}
-async function scenario(game: 'bot' | 'puzzle') {
-  disconnected = false;
-  const context = await browser.newContext({
-    viewport,
-    recordVideo: { dir: out, size: viewport },
-  });
-  const errors: string[] = [];
-  context.on('weberror', (e) => errors.push(e.error().message));
-  const first = await context.newPage();
-  await first.goto(base);
-  await first.waitForFunction(() =>
-    navigator.serviceWorker.controller?.scriptURL.endsWith('/offline-play.js')
-  );
-  if (game === 'bot') await rejectBrokenUpdate(first);
-  await first.close();
-  disconnected = true;
-  await context.setOffline(true);
-  const reopen = async (url: string) => {
-    const page = await context.newPage();
-    const response = await page.goto(url);
-    page.setDefaultTimeout(6500);
-    assert(response?.fromServiceWorker());
-    await verifyDisconnected(page);
-    return page;
-  };
-  const page = await reopen(base);
-  await startGame(page, game);
-  const url = page.url();
-  await page.close();
-  const resumed = await reopen(url);
+async function resumeGame(resumed: Page, game: 'bot' | 'puzzle') {
   if (game === 'bot') {
     await expect(exact(resumed, 'All moves')).toBeAttached();
     await board(resumed, 1);
@@ -246,11 +166,41 @@ async function scenario(game: 'bot' | 'puzzle') {
     await expect(exact(resumed, '2 of 4')).toBeVisible();
     await capture(resumed, 'next');
   }
-  disconnected = false;
+}
+async function scenario(game: 'bot' | 'puzzle') {
+  fixture.disconnected = false;
+  const context = await browser.newContext({
+    viewport,
+    recordVideo: { dir: out, size: viewport },
+  });
+  const errors: string[] = [];
+  context.on('weberror', (e) => errors.push(e.error().message));
+  const first = await context.newPage();
+  await first.goto(base);
+  await waitForInstallation(first);
+  if (game === 'bot') await rejectBrokenUpdate(first, fixture);
+  await first.close();
+  fixture.disconnected = true;
+  await context.setOffline(true);
+  const reopen = async (url: string) => {
+    const page = await context.newPage();
+    const response = await page.goto(url);
+    page.setDefaultTimeout(6500);
+    assert(response?.fromServiceWorker());
+    await verifyDisconnected(page);
+    return page;
+  };
+  const page = await reopen(base);
+  await startGame(page, game);
+  const url = page.url();
+  await page.close();
+  const resumed = await reopen(url);
+  await resumeGame(resumed, game);
+  fixture.disconnected = false;
   await context.setOffline(false);
-  const before = visits;
+  const before = fixture.visits;
   await verifyConnected(resumed, before);
-  if (game === 'puzzle') await verifyUpdate(resumed);
+  if (game === 'puzzle') await verifyUpdate(resumed, fixture);
   await context.close();
   assert.deepEqual(errors, []);
   process.stdout.write(

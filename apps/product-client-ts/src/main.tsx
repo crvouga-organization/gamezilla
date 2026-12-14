@@ -72,8 +72,7 @@ window.addEventListener('pagehide', () => {
 
 function AppBoot() {
   const opening = useBrowserOpening();
-  if (import.meta.env.PROD && import.meta.env.MODE !== 'mobile')
-    opening?.afterReveal(() => prepareOfflinePlay(offline));
+  prepareOfflinePlay(opening, offline, clientEnv.network);
   return <client.App />;
 }
 

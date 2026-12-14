@@ -227,8 +227,7 @@ function useContentStart(input: {
   return { started, fetching };
 }
 
-/** One shared content experience for both independent and turn-based games. */
-export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+function useExperienceState(props: ContentExperienceProps) {
   const content = useContentLibrary(
     () => props.gameId,
     () => props.content
@@ -247,6 +246,13 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     pages,
     subject: nav.subject,
   });
+  return { content, play, nav, pages, started, fetching };
+}
+
+/** One shared content experience for both independent and turn-based games. */
+export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+  const { content, play, nav, pages, started, fetching } =
+    useExperienceState(props);
   const game = contentGameValue(props, nav);
   const { room, current, openRoom, back } = useRoomNavigation(props, nav);
   return (

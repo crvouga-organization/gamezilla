@@ -1,3 +1,4 @@
+// @io-wall-ok network storage
 const prefix = 'offline-play-';
 const name = prefix + release.version;
 const paths = new Set(release.paths);

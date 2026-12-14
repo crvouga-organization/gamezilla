@@ -122,6 +122,30 @@ function localHost(props: DeviceControlProps): boolean {
   return props.runsRoom === true && !props.online && !spaceReadOnly(props);
 }
 
+function DeviceDetail(
+  props: DeviceControlProps & { readonly detail: string }
+): JSX.Element {
+  return (
+    <Show when={props.detail}>
+      <Text
+        variant="caption"
+        tone={props.failed ? 'destructive' : 'secondary'}
+        dataSet={
+          props.hostOffline
+            ? { testid: Handles.spaceHostOffline }
+            : { testid: 'space-device-notice' }
+        }
+      >
+        {props.detail}
+        <Show when={props.hostOffline}>
+          {' '}
+          · <Trans>Reconnecting automatically</Trans>
+        </Show>
+      </Text>
+    </Show>
+  );
+}
+
 function DeviceNotice(props: DeviceControlProps): JSX.Element {
   const copy = useControlCopy(props);
   const change = useControlChange(props);
@@ -152,23 +176,7 @@ function DeviceNotice(props: DeviceControlProps): JSX.Element {
               tone={waiting(props) ? 'warning' : 'info'}
             />
             <StackVertical grow shrink>
-              <Show when={copy.detail()}>
-                <Text
-                  variant="caption"
-                  tone={props.failed ? 'destructive' : 'secondary'}
-                  dataSet={
-                    props.hostOffline
-                      ? { testid: Handles.spaceHostOffline }
-                      : { testid: 'space-device-notice' }
-                  }
-                >
-                  {copy.detail()}
-                  <Show when={props.hostOffline}>
-                    {' '}
-                    · <Trans>Reconnecting automatically</Trans>
-                  </Show>
-                </Text>
-              </Show>
+              <DeviceDetail {...props} detail={copy.detail()} />
               <Show when={!waiting(props) && change()}>
                 <Text variant="caption" tone="info">
                   {change()}

@@ -1,50 +1,70 @@
-// @io-wall-ok network storage
-import { createSignal } from 'solid-js';
+// @io-wall-ok platform build
+import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
+import { createSignal, onCleanup } from 'solid-js';
+import type { Opening } from './browser-opening';
 import type { OfflineNetworkController } from './offline-network-controller';
+import { createOfflineNetworkState } from './offline-network-state';
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
 const [availability, setAvailability] = createSignal<Availability>();
 
 export { availability as offlinePlayStatus };
 
-export function prepareOfflinePlay(preference: OfflineNetworkController): void {
+async function installGames(workers: ServiceWorkerContainer): Promise<void> {
+  const current = () =>
+    workers.controller?.scriptURL.endsWith('/offline-play.js');
+  if (!current()) setAvailability('preparing');
+  try {
+    const registration = await workers.register('/offline-play.js', {
+      updateViaCache: 'none',
+    });
+    const installing = registration.installing;
+    if (installing) {
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'redundant' && !current())
+          setAvailability('unavailable');
+      });
+    } else if (registration.active) setAvailability('ready');
+  } catch {
+    if (!current()) setAvailability('unavailable');
+  }
+}
+
+export function prepareOfflinePlay(
+  opening: Opening | null,
+  preference: OfflineNetworkController,
+  physical: NetworkStatePort
+): void {
+  if (!import.meta.env.PROD || import.meta.env.MODE === 'mobile') return;
   if (!('serviceWorker' in navigator)) {
     setAvailability('unavailable');
     return;
   }
   const workers = navigator.serviceWorker;
-  const current = () =>
-    workers.controller?.scriptURL.endsWith('/offline-play.js');
-  const refresh = async (): Promise<void> => {
-    if (current()) setAvailability('ready');
-    if (preference.isOffline() || !navigator.onLine) {
-      if (!current()) setAvailability('unavailable');
-      return;
-    }
-    if (!current()) setAvailability('preparing');
-    try {
-      const registration = await workers.register('/offline-play.js', {
-        updateViaCache: 'none',
-      });
-      const installing = registration.installing;
-      if (installing) {
-        installing.addEventListener('statechange', () => {
-          if (installing.state === 'redundant' && !current())
-            setAvailability('unavailable');
-        });
-      }
-      if (registration.active && !installing) setAvailability('ready');
-    } catch {
-      if (!current()) setAvailability('unavailable');
-    }
-  };
-  workers.addEventListener('controllerchange', () =>
-    setAvailability(current() ? 'ready' : 'unavailable')
-  );
-  window.addEventListener('online', () => void refresh());
-  void preference.ready().then(() => {
-    preference.subscribe(() => void refresh());
-    void refresh();
+  const report = () =>
+    setAvailability(
+      workers.controller?.scriptURL.endsWith('/offline-play.js')
+        ? 'ready'
+        : 'unavailable'
+    );
+  let disposed = false;
+  let unsubscribe: (() => void) | undefined;
+  onCleanup(() => {
+    disposed = true;
+    unsubscribe?.();
+    workers.removeEventListener('controllerchange', report);
+  });
+  opening?.afterReveal(() => {
+    void preference.ready().then(() => {
+      if (disposed) return;
+      workers.addEventListener('controllerchange', report);
+      unsubscribe = createOfflineNetworkState(preference, physical).subscribe(
+        (state) => {
+          report();
+          if (state.isConnected !== false) void installGames(workers);
+        }
+      );
+    });
   });
 }
 
