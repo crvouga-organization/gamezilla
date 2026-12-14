@@ -23,7 +23,7 @@ import {
   BrowserOpening,
   useBrowserOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
-import { loadPlatformPorts } from './load-platform-ports';
+import { loadPlatformPorts, notifyAppReady } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
@@ -71,6 +71,8 @@ window.addEventListener('pagehide', () => {
 root.replaceChildren();
 function AppBoot() {
   const opening = useBrowserOpening();
+  if (opening) opening.afterReveal(notifyAppReady);
+  else notifyAppReady();
   prepareOfflinePlay(opening, offline, clientEnv.network);
   return <client.App />;
 }

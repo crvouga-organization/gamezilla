@@ -21,13 +21,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/product-client-ts/**'
-      - 'libs/*-client-ts/src/**'
-      - 'libs/*-shared-ts/src/**'
-      - 'pkgs/*-client-ts/src/**'
-      - 'pkgs/*-shared-ts/src/**'
+      - 'apps/product-client-ts/android/**'
+      - 'apps/product-client-ts/ios/**'
+      - 'apps/product-client-ts/capacitor.config.ts'
+      - 'apps/product-client-ts/package.json'
       - 'libs/tools-harness-ts/scripts/prepare-mobile-assets.ts'
-      - 'bun.lock'
       - '.github/actions/mobile-*/**'
       - '.github/workflows/mobile.yml'
   workflow_dispatch:

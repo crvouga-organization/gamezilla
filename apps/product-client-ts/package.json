@@ -26,6 +26,7 @@
     "@capacitor/ios": "9.1.0",
     "@capacitor/network": "9.0.2",
     "@capacitor/share": "9.0.2",
+    "@capgo/capacitor-updater": "9.1.2",
     "@libs/app-root-client-ts": "workspace:*",
     "@libs/product-brand-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
@@ -75,6 +76,7 @@
   "gameRegistry": true,
   "language": "typescript",
   "exports": {
+    "./package.json": "./package.json",
     "./static-web-server": "./scripts/static-web-server.ts"
   }
 }

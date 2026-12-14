@@ -24,6 +24,14 @@ export default {
     ctx: ExecutionContext
   ): Promise<Response> {
     const path = new URL(request.url).pathname;
+    if (
+      request.method === 'POST' &&
+      /^\/api\/mobile-update\/\d+\.\d+\.\d+$/.test(path)
+    ) {
+      return env.ASSETS.fetch(
+        new Request(new URL(path.slice(4) + '.json', request.url))
+      );
+    }
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }

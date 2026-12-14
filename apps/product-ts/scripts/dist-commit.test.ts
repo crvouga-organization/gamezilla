@@ -1,9 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { version } from '@apps/product-client-ts/package.json';
+import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { assertDistBuiltFor } from './dist-commit';
+import { packageMobileUpdate } from './mobile-update';
 
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
@@ -26,5 +30,31 @@ test('a deploy takes only a bundle built for its commit', () => {
   } finally {
     removeTree(built);
     removeTree(generic);
+  }
+});
+
+test('a mobile update identifies the native release and checksums the exact archive', async () => {
+  const mobile = dist(COMMIT);
+  const web = dist(COMMIT);
+  try {
+    await packageMobileUpdate(mobile, web, COMMIT);
+    const manifest = await Bun.file(
+      join(web, 'mobile-update', version + '.json')
+    ).json();
+    const zip = Bun.file(
+      join(web, 'assets', 'mobile-' + manifest.checksum + '.zip')
+    );
+    const checksum = createHash('sha256')
+      .update(await zip.bytes())
+      .digest('hex');
+    expect(manifest).toEqual({
+      version: version + '+' + COMMIT,
+      url: webOrigin() + '/assets/mobile-' + checksum + '.zip',
+      checksum,
+    });
+    expect(await zip.exists()).toBe(true);
+  } finally {
+    removeTree(mobile);
+    removeTree(web);
   }
 });

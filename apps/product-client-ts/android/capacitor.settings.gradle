@@ -18,5 +18,8 @@ project(':capacitor-network').projectDir = new File('../../../node_modules/.bun/
 include ':capacitor-share'
 project(':capacitor-share').projectDir = new File('../../../node_modules/.bun/@capacitor+share@9.0.2+cd3b4ff926ffd1db/node_modules/@capacitor/share/android')
 
+include ':capgo-capacitor-updater'
+project(':capgo-capacitor-updater').projectDir = new File('../../../node_modules/.bun/@capgo+capacitor-updater@9.1.2+cd3b4ff926ffd1db/node_modules/@capgo/capacitor-updater/android')
+
 include ':capacitor-secure-storage-plugin'
 project(':capacitor-secure-storage-plugin').projectDir = new File('../../../node_modules/.bun/capacitor-secure-storage-plugin@0.15.0+cd3b4ff926ffd1db/node_modules/capacitor-secure-storage-plugin/android')
