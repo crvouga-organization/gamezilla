@@ -3,6 +3,7 @@ import {
   ACTIVITY_REVOLUTION_MS,
   activityIndicatorMarkup,
 } from './activity-indicator';
+import { APP_ICON_SVG, LAUNCH_ICON_PERCENT } from './app-icon';
 import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
 import { readColor } from './design-tokens';
 import { COLOR_TOKEN_NAMES, colorValue } from './document-palette';
@@ -31,10 +32,14 @@ function productShellIssues(html: string): string[] {
   }
   const body = html.slice(start, end);
   const issues: string[] = [];
-  const name = /<h1 class="startup-shell-name">([^<]*)<\/h1>/.exec(body);
+  const name = /aria-label="Opening ([^"]+)"/.exec(body);
   if (name === null || (name[1] ?? '').trim() === '') {
-    issues.push('the opening document does not show the product name');
+    issues.push('the opening document does not announce the product name');
   }
+  if (!html.includes(`--ui-launch-canvas:${COLOR_PALETTE.background}`))
+    issues.push('the opening backdrop differs from the native launch canvas');
+  if (!html.includes(`--ui-launch-size:${LAUNCH_ICON_PERCENT}vmin`))
+    issues.push('the opening icon size differs from the launch artwork');
   if (!indicatorMatches(html, body)) {
     issues.push('the opening indicator differs from the design system');
   }
@@ -48,6 +53,7 @@ function harnessShellIssues(html: string): string[] {
 
 function colorIssues(html: string): string[] {
   const allowed = new Set([
+    ...(APP_ICON_SVG.match(COLOR) ?? []),
     ...Object.values(COLOR_PALETTES.dark),
     ...Object.values(COLOR_PALETTES.light),
     ...COLOR_TOKEN_NAMES.map((name) => colorValue(name, 'dark')),

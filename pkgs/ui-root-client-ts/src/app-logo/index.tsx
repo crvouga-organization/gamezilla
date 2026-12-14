@@ -1,3 +1,4 @@
+import { APP_ICON_SVG, svgToDataUri } from '@pkgs/ui-root-shared-ts/app-icon';
 import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -5,7 +6,8 @@ import { resolveColor } from '@pkgs/ui-root-shared-ts/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { useThemeTokens } from '../theme-context/index';
-import mark from './mark.svg?inline';
+
+const mark = svgToDataUri(APP_ICON_SVG);
 
 export type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -19,7 +21,7 @@ const LOGO_PX: Readonly<Record<AppLogoSize, number>> = {
 export type AppLogoProps = {
   /** Product wordmark supplied by the host. */
   name: string;
-  /** Host-configured artwork. The default is a neutral application mark. */
+  /** Host-configured artwork. Defaults to the shared app icon. */
   markSrc?: string | undefined;
   /** Semantic size of the mark (the wordmark scales proportionally). Defaults to `md`. */
   size?: AppLogoSize | undefined;
