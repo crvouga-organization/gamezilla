@@ -15,25 +15,28 @@ import {
 import { internal, type Project, protect } from './mobile-release-setup-io';
 import { backup, signing } from './mobile-release-signing';
 import { prepareTester } from './mobile-release-testflight';
+import type { Draft } from './mobile-setup/progress';
 
-export const personalTeam = `
+export const personalTeam = (team = '') => `
   <p>Open <a target="_blank" href="https://developer.apple.com/account#MembershipDetailsCard">Apple Developer → Membership details</a>. In the top right, select your own name. Scroll to <strong>Membership details</strong> and copy <strong>Team ID</strong>.</p>
-  <label>Personal Team ID<input name="team" required pattern="[A-Z0-9]{10}" title="Enter exactly 10 uppercase letters or digits" placeholder="AB12345678" autocapitalize="characters" spellcheck="false"><small>Use exactly 10 uppercase letters or digits.</small></label>
+  <label>Personal Team ID<input name="team" value="${escape(team)}" required pattern="[A-Z0-9]{10}" title="Enter exactly 10 uppercase letters or digits" placeholder="AB12345678" autocapitalize="characters" spellcheck="false"><small>Use exactly 10 uppercase letters or digits.</small></label>
   <details><summary>Membership still pending?</summary><p>Wait for Apple to activate your membership. If you already paid, avoid buying again. <a target="_blank" href="https://developer.apple.com/contact/topic/SC1101/subtopic/30006/solution/CONTACT.EML.GEN/details">Contact Apple about program enrollment</a>.</p></details>`;
 
-export function iosForm(p: Project) {
+export function iosForm(p: Project, draft: Draft = {}) {
   const identity = p.identity;
-  const bundle = validate.appleBundleId(identity.appleBundleId)
-    ? 'app.' + identity.namespace + '.mobile'
-    : identity.appleBundleId;
-  return `<h3>1. Find your personal team</h3>${personalTeam}
-    <details><summary>Bundle ID · <code>${escape(bundle)}</code></summary>
+  const bundle =
+    draft.bundle ??
+    (validate.appleBundleId(identity.appleBundleId)
+      ? 'app.' + identity.namespace + '.mobile'
+      : identity.appleBundleId);
+  return `<h3>1. Find your personal team</h3>${personalTeam(draft.team)}
+    <details ${draft.bundle && validate.appleBundleId(draft.bundle) ? 'open' : ''}><summary>Bundle ID · <code>${escape(bundle)}</code></summary>
     <p>Keep this value for a new app. For an existing app, match its entry in <a target="_blank" href="https://developer.apple.com/account/resources/identifiers/list/bundleId">Bundle IDs</a>.</p>
     <label>Bundle ID<input name="bundle" pattern="[A-Za-z][A-Za-z0-9\\x2d]*(?:[.][A-Za-z0-9\\x2d]+)+" title="Use a reverse domain such as app.example.mobile" required value="${escape(bundle)}"></label></details>
     <button>Continue to Team Keys</button>`;
 }
 
-export function keyForm(p: Project, team: string, issuer = '') {
+export function keyForm(p: Project, team: string, issuer = '', keyId = '') {
   return `<h3>2. Connect your Apple team</h3>
     <p>Open <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">App Store Connect → Team Keys</a>. Select your personal account for team <code>${escape(team)}</code>. If prompted, request access and wait for approval.</p>
     <details ${issuer ? '' : 'open'}><summary>In Apple · get your team key</summary>
@@ -46,7 +49,7 @@ export function keyForm(p: Project, team: string, issuer = '') {
     <label>Issuer ID<small>Copy <strong>Issuer ID</strong> above the <a target="_blank" href="https://appstoreconnect.apple.com/access/integrations/api">Team Keys list</a>. It has five groups separated by hyphens.</small>
     <input name="issuer" value="${escape(issuer)}" required pattern="[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
     <label>Private key file (.p8)<small>Choose AuthKey_XXXXXXXXXX.p8 from Downloads. The filename supplies the Key ID.</small><input type="file" name="pem" accept=".p8" required></label>
-    <details><summary>Renamed the file?</summary><label>Key ID<small>Copy the Key ID from that key’s row in Apple.</small><input name="keyId" pattern="[A-Z0-9]{6,20}" title="Use 6 to 20 uppercase letters or digits" spellcheck="false"></label></details>
+    <details ${keyId ? 'open' : ''}><summary>Renamed the file?</summary><label>Key ID<small>Copy the Key ID from that key’s row in Apple.</small><input name="keyId" value="${escape(keyId)}" pattern="[A-Z0-9]{6,20}" title="Use 6 to 20 uppercase letters or digits" spellcheck="false"></label></details>
     <p>Next, review the account holder and apps. This check makes no changes.</p>
     <button>Check team and app</button> <button name="changeTeam" value="yes" formnovalidate>Change team and clear saved progress</button>`;
 }
@@ -190,7 +193,12 @@ export function recordForm(p: Project, t: Team) {
     <button>Check for the new app</button>`;
 }
 
-export function releaseForm(p: Project, t: Team, appId: string) {
+export function releaseForm(
+  p: Project,
+  t: Team,
+  appId: string,
+  draft: Draft = {}
+) {
   const saved = existsSync(backup(p, t.team) + '.p12');
   return `<h3>5. Sign and distribute</h3>
     <p>For an iPhone test, choose a certificate, check <strong>Invite me</strong> and <strong>Start an internal TestFlight build</strong>, then review the GitHub changes.</p>
@@ -198,17 +206,21 @@ export function releaseForm(p: Project, t: Team, appId: string) {
     <h4>Signing certificate</h4>
     <p>${saved ? 'This host has a signing backup for your team.' : 'For your first build, choose a new distribution certificate. The signing files stay in a private folder on this host.'} <a target="_blank" href="https://developer.apple.com/account/resources/certificates/list">Review Apple certificates</a>.</p>
     <label>Signing method<select name="sign" required>
-    ${saved ? '<option value="reuse">Reuse the saved certificate</option>' : '<option value="" selected>Choose a signing method</option>'}
-    <option value="generate">Issue a new Apple Distribution certificate</option><option value="upload">Use an existing .p12 file</option></select></label>
-    <details><summary>Only for an existing .p12 file</summary>
+    ${saved ? '<option value="reuse">Reuse the saved certificate</option>' : '<option value="">Choose a signing method</option>'}
+    <option value="generate" ${saved ? 'disabled' : draft.sign === 'generate' ? 'selected' : ''}>Issue a new Apple Distribution certificate</option><option value="upload" ${draft.sign === 'upload' ? 'selected' : ''}>Use an existing .p12 file</option></select></label>
+    <details ${draft.sign === 'upload' ? 'open' : ''}><summary>Only for an existing .p12 file</summary>
     <label>Certificate<input type="file" name="cert" accept=".p12"></label><label>Certificate password<input type="password" name="password"></label></details>
-    <h4>Internal testing</h4>
-    <label><input type="checkbox" name="invite">Invite me to test on my iPhone</label>
-    <details><summary>Tester · ${escape(t.owner) || 'Enter your email'} · Internal</summary>
-    <p>Use an email listed in <a target="_blank" href="https://appstoreconnect.apple.com/access/users">Users and Access</a>. A new group gets automatic distribution.</p>
-    <label>Tester email<input type="email" name="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]+" title="Enter a full email address listed in Users and Access" value="${escape(t.owner)}"></label>
-    <label>Internal group<input name="group" value="Internal" maxlength="64"></label></details>
+    ${internalTesting(t.owner, draft.group)}
     <details><summary>What gets saved to GitHub?</summary><p>Replace ${spec.iosSecrets.join(', ')} and ${spec.iosVars.join(', ')} in mobile-internal, the production app prefix and the repository bundle ID.</p></details>`;
+}
+
+function internalTesting(owner: string, group = 'Internal') {
+  return `<h4>Internal testing</h4>
+    <label><input type="checkbox" name="invite">Invite me to test on my iPhone</label>
+    <details ${group !== 'Internal' ? 'open' : ''}><summary>Tester · ${escape(owner) || 'Enter your email'} · ${escape(group)}</summary>
+    <p>Use an email listed in <a target="_blank" href="https://appstoreconnect.apple.com/access/users">Users and Access</a>. A new group gets automatic distribution.</p>
+    <label>Tester email<input type="email" name="email" pattern="[^@ ]+@[^@ ]+[.][^@ ]+" title="Enter a full email address listed in Users and Access" value="${escape(owner)}"></label>
+    <label>Internal group<input name="group" value="${escape(group)}" maxlength="64"></label></details>`;
 }
 
 async function tester(t: Team, id: string, data: FormData) {

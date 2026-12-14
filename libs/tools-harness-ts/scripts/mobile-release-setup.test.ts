@@ -259,3 +259,89 @@ test('bundle inspection reports missing capabilities without creating Apple reso
     'Continue to app record'
   );
 });
+
+test('pausing and retrying restores fields per task and repo without credentials or consent', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'mobile-drafts-'));
+  try {
+    const { connect, writes } = fixture();
+    const p = { ...(await connect()), vault, prepareVault() {} };
+    const open = async (tool: ReturnType<typeof linksTool>) => {
+      await tool.submit(form({ github: 'private-github' }));
+      return tool;
+    };
+    const android = await open(androidTool(async () => p));
+    android.pause?.(
+      form({
+        project: 'draft-project',
+        key: 'generate',
+        google: 'private-google',
+        password: 'private-password',
+        replace: 'on',
+        build: 'on',
+      })
+    );
+    const restored = await open(androidTool(async () => p));
+    expect(restored.view()).toContain('value="draft-project"');
+    expect(restored.view()).toContain('value="generate" selected');
+    expect(restored.view()).not.toContain(' checked');
+    const links = await open(linksTool(async () => p));
+    const fingerprint = Array(32).fill('AA').join(':');
+    await expect(links.submit(form({ fingerprint }))).rejects.toThrow(
+      'Confirm'
+    );
+    expect(links.view()).toContain(fingerprint);
+    const other = await open(
+      linksTool(async () => ({ ...p, repo: 'other/example' }))
+    );
+    expect(other.view()).not.toContain(fingerprint);
+    const resume = await open(linksTool(async () => p));
+    expect(resume.view()).toContain(fingerprint);
+    expect(resume.view()).not.toContain('draft-project');
+    expect(writes).toHaveLength(0);
+    await resume.submit(form({ fingerprint, save: 'on' }));
+    expect(writes).toHaveLength(1);
+    expect((await open(linksTool(async () => p))).view()).not.toContain(
+      fingerprint
+    );
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+  } finally {
+    await removeTree(vault);
+  }
+});
+
+test('TestFlight saves partial steps before validation and rechecks identity after reconnect', async () => {
+  const vault = mkdtempSync(join(tmpdir(), 'ios-drafts-'));
+  try {
+    const p = { ...(await fixture().connect()), vault, prepareVault() {} };
+    const open = async () => {
+      const tool = iosTool(async () => p);
+      await tool.submit(form({ scope: 'ios' }));
+      return tool;
+    };
+    const tool = await open();
+    tool.pause?.(form({ team: 'AB12345678', bundle: 'app.example.other' }));
+    const next = await open();
+    expect(next.view()).toContain('value="AB12345678"');
+    expect(next.view()).toContain('value="app.example.other"');
+    await next.submit(
+      form({ team: 'AB12345678', bundle: 'app.example.other' })
+    );
+    const issuer = '12345678-1234-4123-8123-123456789abc';
+    await expect(
+      next.submit(form({ issuer, keyId: 'ABC1234567', pem: 'private-pem' }))
+    ).rejects.toThrow();
+    const retry = await open();
+    expect(retry.view()).toContain(issuer);
+    expect(retry.view()).toContain('ABC1234567');
+    expect(retry.view()).toContain('name="pem"');
+    await retry.submit(form({ changeTeam: 'yes' }));
+    expect((await open()).view()).not.toContain('value="AB12345678"');
+    expect(
+      readFileSync(join(vault, 'testflight.sqlite')).includes('private-')
+    ).toBeFalse();
+  } finally {
+    await removeTree(vault);
+  }
+});

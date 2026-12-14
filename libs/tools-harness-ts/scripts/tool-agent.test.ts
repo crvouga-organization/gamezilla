@@ -126,3 +126,19 @@ test('reports preserve negative findings and the failing exit status', async () 
   );
   expect(result).toMatchObject({ ok: false, data: { healthy: false } });
 });
+
+test('only the declared review scope can run without write permission', async () => {
+  const { registry, calls } = fixture();
+  const tool = await registry.select();
+  tool.agent.readOnlyScope = 'review';
+  tool.agent.inputs['scope'] = ['review', 'publish'];
+  const args = ['--run', 'fixture', '--stdin'];
+  for (const scope of ['publish', 'review']) {
+    const result = await agentRequest(args, registry, async () => ({
+      topic: 'alpha',
+      scope,
+    }));
+    expect(result.ok).toBe(scope === 'review');
+  }
+  expect(calls).toHaveLength(1);
+});
