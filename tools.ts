@@ -277,10 +277,11 @@ function menu(paused: Map<string, Tool>) {
     })),
   } as const;
 }
-export function dashboard(): Tool {
+export function dashboard(): Tool & { expiryCode: 0 } {
   const paused = new Map<string, Tool>();
   let active: Tool | undefined;
   return {
+    expiryCode: 0,
     get title() {
       return active?.title ?? 'Workspace tools';
     },

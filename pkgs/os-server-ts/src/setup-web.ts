@@ -9,6 +9,7 @@ import { serveTailnet, type Tailnet, toolRemote } from './tool-tailnet';
 type Options = Tool & {
   port?: number;
   ttl?: number;
+  expiryCode?: 0 | 1;
   now?: () => number;
 };
 
@@ -298,7 +299,7 @@ export function startSetup(options: Options, remote?: Tailnet) {
       return handle(ctx, request, listener);
     },
   });
-  let timer = setTimeout(() => close(1), s.ttl);
+  let timer = setTimeout(() => close(options.expiryCode ?? 1), s.ttl);
   return {
     url: origin(server.url, remote) + s.entry,
     finished: finished.promise,
