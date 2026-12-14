@@ -128,44 +128,44 @@ describe('brand artwork surfaces', () => {
   });
 });
 
-describe('brand artwork pixels', () => {
-  test('the launch tile matches the launcher gradient and controller inside its rounded corners', async () => {
-    const size = 4 * LAUNCH_ICON_PERCENT;
-    const icon = await renderBrandImage(
-      { path: 'icon.png', width: size, height: size, splash: false },
-      PRODUCT
-    );
-    const splash = await renderBrandImage(
-      { path: 'launch.png', width: 400, height: 800, splash: true },
-      PRODUCT
-    );
-    const tile = await sharp(splash)
-      .extract({
-        left: 200 - size / 2,
-        top: 400 - size / 2,
-        width: size,
-        height: size,
-      })
-      .raw()
-      .toBuffer();
-    const full = await sharp(icon).raw().toBuffer();
-    expect(tile.subarray(0, 3).toString('hex')).toBe(
-      COLOR_PALETTE.background.slice(1)
-    );
-    expect(full.subarray(0, 3)).not.toEqual(tile.subarray(0, 3));
-    const row = size * 3;
-    expect(
-      tile
-        .subarray((size / 4) * row, ((3 * size) / 4) * row)
-        .equals(full.subarray((size / 4) * row, ((3 * size) / 4) * row))
-    ).toBe(true);
-    const center = (size / 2) * row + row / 2;
-    expect(tile.subarray(center, center + 3).toString('hex')).toBe('ffffff');
-    expect(tile.subarray(row / 2, row / 2 + 3)).not.toEqual(
-      tile.subarray(-row / 2, -row / 2 + 3)
-    );
-  });
+test('the launch tile matches the launcher gradient and controller inside its rounded corners', async () => {
+  const size = 4 * LAUNCH_ICON_PERCENT;
+  const icon = await renderBrandImage(
+    { path: 'icon.png', width: size, height: size, splash: false },
+    PRODUCT
+  );
+  const splash = await renderBrandImage(
+    { path: 'launch.png', width: 400, height: 800, splash: true },
+    PRODUCT
+  );
+  const tile = await sharp(splash)
+    .extract({
+      left: 200 - size / 2,
+      top: 400 - size / 2,
+      width: size,
+      height: size,
+    })
+    .raw()
+    .toBuffer();
+  const full = await sharp(icon).raw().toBuffer();
+  expect(tile.subarray(0, 3).toString('hex')).toBe(
+    COLOR_PALETTE.background.slice(1)
+  );
+  expect(full.subarray(0, 3)).not.toEqual(tile.subarray(0, 3));
+  const row = size * 3;
+  expect(
+    tile
+      .subarray((size / 4) * row, ((3 * size) / 4) * row)
+      .equals(full.subarray((size / 4) * row, ((3 * size) / 4) * row))
+  ).toBe(true);
+  const center = (size / 2) * row + row / 2;
+  expect(tile.subarray(center, center + 3).toString('hex')).toBe('ffffff');
+  expect(tile.subarray(row / 2, row / 2 + 3)).not.toEqual(
+    tile.subarray(-row / 2, -row / 2 + 3)
+  );
+});
 
+describe('brand artwork pixels', () => {
   test('fine details drop out of the favicon but survive on the install icon', async () => {
     const identity = syntheticIdentity();
     const mark =

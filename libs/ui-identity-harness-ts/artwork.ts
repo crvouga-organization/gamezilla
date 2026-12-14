@@ -46,6 +46,16 @@ function iconLayer(artifact: BrandImageArtifact) {
   };
 }
 
+function canvasBackground(
+  artifact: BrandImageArtifact,
+  identity: ProductIdentity
+) {
+  if (artifact.transparent) return { r: 0, g: 0, b: 0, alpha: 0 };
+  return artifact.splash
+    ? COLOR_PALETTE.background
+    : identity.brand.backgroundColor;
+}
+
 export async function renderBrandImage(
   artifact: BrandImageArtifact,
   identity: ProductIdentity
@@ -76,11 +86,7 @@ export async function renderBrandImage(
       width: artifact.width,
       height: artifact.height,
       channels: 4,
-      background: artifact.transparent
-        ? { r: 0, g: 0, b: 0, alpha: 0 }
-        : artifact.splash
-          ? COLOR_PALETTE.background
-          : identity.brand.backgroundColor,
+      background: canvasBackground(artifact, identity),
     },
   }).composite(
     artifact.backgroundOnly && !shared
