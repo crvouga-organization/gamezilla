@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { field, SetupError } from '@pkgs/os-server-ts/tool-form';
 import {
   appleClient,
+  bundleCapabilities,
   configureIdentifier,
   confirmAppleTeam,
   findApp,
@@ -101,11 +102,7 @@ export async function checkBundle(t: Pick<Team, 'apple' | 'bundle'>) {
     throw new SetupError(
       'Apple has not returned a valid App ID prefix. Check the registered identifier in Apple Developer.'
     );
-  const enabled = await t.apple.list(
-    'bundleIds/' +
-      encodeURIComponent(match.id) +
-      '/bundleIdCapabilities?limit=200'
-  );
+  const enabled = await bundleCapabilities(t.apple, match.id);
   const has = (type: string) =>
     enabled.some((row) => row.attributes['capabilityType'] === type);
   const missing = [];
@@ -156,14 +153,7 @@ export function releaseForm(
     owner: draft.email ?? t.owner,
     id: appId,
     backup: saved,
-    sign:
-      draft.sign === 'upload'
-        ? 'upload'
-        : saved
-          ? 'reuse'
-          : draft.sign === 'generate'
-            ? 'generate'
-            : '',
+    sign: draft.sign === 'upload' ? 'upload' : saved ? 'reuse' : 'generate',
     group: draft.group ?? 'Internal',
     settings: [...spec.iosSecrets, ...spec.iosVars],
   };

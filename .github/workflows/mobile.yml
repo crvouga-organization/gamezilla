@@ -90,7 +90,8 @@ jobs:
     timeout-minutes: 25
     concurrency:
       group: mobile-ios-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: true
+      # Keep the active release candidate running while main advances.
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - *checkout
       - uses: ./.github/actions/mobile-prepare

@@ -65,6 +65,15 @@ function teamKey(pem: Buffer) {
   return key;
 }
 
+function operation(path: string, write: boolean) {
+  if (path.endsWith('/bundleIdCapabilities'))
+    return 'checking bundle capabilities';
+  if (path === 'bundleIdCapabilities') return 'enabling a bundle capability';
+  if (path === 'bundleIds') return 'registering the bundle ID';
+  if (path.startsWith('bundleIds?')) return 'looking up the bundle ID';
+  return write ? 'saving changes' : 'reading account settings';
+}
+
 export function appleClient(
   keyId: string,
   issuerId: string,
@@ -91,9 +100,9 @@ export function appleClient(
           ? 'Check the Key ID, Issuer ID, .p8 and system clock.'
           : response.status === 403
             ? 'Check team key permissions and Apple agreements.'
-            : 'Check the Apple portal before retrying. No existing certificate was revoked.';
+            : 'Check the current settings in Apple Developer before retrying.';
       throw new SetupError(
-        `App Store Connect returned HTTP ${response.status}. ${hint}`
+        `App Store Connect returned HTTP ${response.status} while ${operation(path, Boolean(data))}. ${hint}`
       );
     }
     if (response.status === 204) return;
@@ -168,6 +177,12 @@ export async function findApp(apple: AppleClient, bundleId: string) {
   return apps[0];
 }
 
+export function bundleCapabilities(apple: AppleClient, id: string) {
+  return apple.list(
+    'bundleIds/' + encodeURIComponent(id) + '/bundleIdCapabilities'
+  );
+}
+
 export async function configureIdentifier(
   apple: AppleClient,
   bundleId: string,
@@ -194,11 +209,7 @@ export async function configureIdentifier(
       platform: 'IOS',
     });
   }
-  const capabilities = await apple.list(
-    'bundleIds/' +
-      encodeURIComponent(identifier.id) +
-      '/bundleIdCapabilities?limit=200'
-  );
+  const capabilities = await bundleCapabilities(apple, identifier.id);
   const missing = ['ASSOCIATED_DOMAINS', 'IN_APP_PURCHASE'].filter(
     (capability) =>
       !capabilities.some(

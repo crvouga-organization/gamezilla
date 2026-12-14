@@ -157,7 +157,7 @@ test('mobile release infrastructure is declared in OpenTofu with draft-app Play 
   expect(playInternal).toContain("setInternalRelease('draft')");
 });
 
-test('mobile builds cancel superseded runs without serializing whole main pushes', () => {
+test('main iOS tests finish while superseded PR builds are cancelled', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   expect(valueAt(workflow, 'concurrency')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'concurrency')).toEqual({
@@ -167,7 +167,7 @@ test('mobile builds cancel superseded runs without serializing whole main pushes
   });
   expect(valueAt(workflow, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
     group: 'mobile-ios-${{ github.event.pull_request.number || github.ref }}',
-    'cancel-in-progress': true,
+    'cancel-in-progress': "${{ github.ref != 'refs/heads/main' }}",
   });
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'concurrency')).toEqual({
     group: 'mobile-play-internal',

@@ -213,6 +213,7 @@ test('bundle inspection reports missing capabilities without creating Apple reso
     async list(path: string) {
       if (path.startsWith('bundleIds?'))
         return [{ id: '1', attributes: { identifier: bundle, seedId: team } }];
+      expect(path).toBe('bundleIds/1/bundleIdCapabilities');
       return [{ id: '2', attributes: { capabilityType: 'IN_APP_PURCHASE' } }];
     },
     async create(): Promise<never> {
@@ -439,4 +440,30 @@ test('Apple uploads survive retries and restarts in the same vault', async () =>
   } finally {
     await removeTree(vault);
   }
+});
+
+test('TestFlight dispatch uses the CLI field flag and skips Android', async () => {
+  const p = await fixture().connect();
+  const calls: string[][] = [];
+  await dispatch(
+    {
+      ...p,
+      async gh(args) {
+        calls.push(args);
+        return args[1] === 'view' ? '      testflight_only:' : '';
+      },
+    },
+    false
+  );
+  expect(calls.at(-1)).toEqual([
+    'workflow',
+    'run',
+    'mobile.yml',
+    '--repo',
+    p.repo,
+    '--ref',
+    'main',
+    '-f',
+    'testflight_only=true',
+  ]);
 });

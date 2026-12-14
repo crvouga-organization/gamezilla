@@ -23,7 +23,7 @@ function fixture(ids: (typeof identifier)[], enabled: string[]) {
     },
     async list(path) {
       if (path === 'bundleIds?filter[identifier]=' + bundle) return ids;
-      if (path === 'bundleIds/abc/bundleIdCapabilities?limit=200')
+      if (path === 'bundleIds/abc/bundleIdCapabilities')
         return enabled.map((capabilityType) => ({
           id: capabilityType,
           attributes: { capabilityType },
@@ -47,6 +47,18 @@ test('Apple setup registers the confirmed bundle and enables only missing capabi
       attributes: { identifier: bundle, name: 'Example', platform: 'IOS' },
       relationships: undefined,
     },
+    {
+      type: 'bundleIdCapabilities',
+      attributes: { capabilityType: 'ASSOCIATED_DOMAINS' },
+      relationships: { bundleId: { data: { type: 'bundleIds', id: 'abc' } } },
+    },
+  ]);
+});
+
+test('a retry after registration adds only the remaining capability', async () => {
+  const { apple, writes } = fixture([identifier], ['IN_APP_PURCHASE']);
+  expect(await configureIdentifier(apple, bundle, 'Example', yes)).toBe(prefix);
+  expect(writes).toEqual([
     {
       type: 'bundleIdCapabilities',
       attributes: { capabilityType: 'ASSOCIATED_DOMAINS' },

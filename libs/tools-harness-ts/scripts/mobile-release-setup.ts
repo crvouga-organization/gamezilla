@@ -43,7 +43,7 @@ async function complete(
     } catch {
       failed = true;
       message +=
-        ' Build request unconfirmed. Check Actions before retrying. Older workflows require allowing both internal jobs.';
+        ' Build request unconfirmed. Check Mobile runs before retrying.';
     }
   }
   const actions =
@@ -190,7 +190,7 @@ function enrollment(
       if (!state.id) {
         state.id = await requireApp(p, state.team);
         checkpoint(p, state, 'App record found');
-        return notice('App found. Choose how to sign your build.');
+        return notice('App verified.');
       }
       confirmSigning(data);
       const message = await release(p, state.team, state.prefix, data);
@@ -322,7 +322,7 @@ async function requireApp(p: Project, team: Team) {
   const app = await matchingApp(p, team);
   if (!app)
     throw new SetupError(
-      'Apple has not returned this app yet. Check the team and bundle ID, then try again.'
+      'No app found for this bundle ID on the selected team. If you just clicked Create, wait a minute and check again. You only need one app record.'
     );
   return app.id;
 }

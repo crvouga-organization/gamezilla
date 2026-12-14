@@ -110,7 +110,7 @@ export async function signing(
   if (source !== 'generate') {
     const records = await apple.list(
       'certificates?filter[serialNumber]=' +
-        encodeURIComponent(cert.serialNumber)
+        encodeURIComponent(cert.serialNumber.replace(/^0+(?=.)/, ''))
     );
     if (
       !records.some(

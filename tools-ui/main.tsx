@@ -1,10 +1,4 @@
-import {
-  ArrowRight,
-  ArrowUpRightFromSquare,
-  Gear,
-  Moon,
-  Sun,
-} from '@gravity-ui/icons';
+import { ArrowRight, Copy, Gear, Moon, Sun } from '@gravity-ui/icons';
 import {
   Alert,
   Button,
@@ -25,7 +19,7 @@ import {
   Typography,
 } from '@heroui/react';
 import { NativeSelect } from '@heroui-pro/react/native-select';
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Screen } from '../pkgs/os-server-ts/src/setup-screen';
 import { useDraft } from './draft';
@@ -62,6 +56,7 @@ const secondary = {
   value: 'yes',
 } as const;
 const external = { target: '_blank', rel: 'noreferrer' };
+const portalLink = { ...external, className: 'gap-1.5 text-sm text-accent' };
 function Help({ title, children }: { title: string; children: ReactNode }) {
   const settings = title === 'Settings';
   return (
@@ -90,22 +85,23 @@ function Help({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 function Check({
-  name,
   children,
-  required = false,
-}: {
-  name: string;
+  ...props
+}: Pick<
+  ComponentProps<typeof Checkbox>,
+  'name' | 'value' | 'isRequired' | 'isSelected' | 'onChange'
+> & {
   children: ReactNode;
-  required?: boolean;
 }) {
   return (
-    <Checkbox name={name} value="yes" isRequired={required}>
-      <Checkbox.Control>
-        <Checkbox.Indicator />
-      </Checkbox.Control>
+    <Checkbox {...props}>
       <Checkbox.Content>
+        <Checkbox.Control>
+          <Checkbox.Indicator />
+        </Checkbox.Control>
         <Label>{children}</Label>
       </Checkbox.Content>
+      <FieldError />
     </Checkbox>
   );
 }
@@ -130,146 +126,121 @@ function Team({ team }: { team: string }) {
     </TextField>
   );
 }
-function Build() {
-  const [build, setBuild] = useState(false);
-  return (
-    <>
-      <Checkbox name="build" onChange={setBuild}>
-        <Checkbox.Control>
-          <Checkbox.Indicator />
-        </Checkbox.Control>
-        <Checkbox.Content>
-          <Label>Build for TestFlight from main</Label>
-        </Checkbox.Content>
-      </Checkbox>
-      {build && (
-        <Check name="both">
-          Allow Android distribution if iOS alone is unavailable
-        </Check>
-      )}
-    </>
-  );
-}
 function Save() {
   return (
     <>
-      <Check name="protect">
+      <Check name="protect" value="yes">
         Create missing GitHub environments for main only
       </Check>
-      <Check name="save" required>
+      <Check name="save" value="yes" isRequired>
         Allow replacing GitHub settings
       </Check>
       <Button {...submit}>Apply configuration</Button>
     </>
   );
 }
-function Signing({ screen }: { screen: Extract<Screen, { step: 'sign' }> }) {
-  const [sign, setSign] = useState(screen.sign);
+type SigningScreen = Extract<Screen, { step: 'sign' }>;
+function Signing({ screen }: { screen: SigningScreen }) {
+  const [upload, setUpload] = useState(screen.sign === 'upload');
+  const [options, setOptions] = useState(upload);
+  const [invite, setInvite] = useState(true);
+  const testflight =
+    'https://appstoreconnect.apple.com/apps/' +
+    encodeURIComponent(screen.id) +
+    '/testflight/ios';
+  const method = screen.backup ? 'reuse' : 'generate';
+  const input = useRef<HTMLInputElement>(null);
+  function change(selected: boolean) {
+    setUpload(selected);
+    if (input.current) {
+      input.current.value = selected ? 'upload' : method;
+      input.current.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
   return (
     <>
-      <Link
-        {...external}
-        href={
-          'https://appstoreconnect.apple.com/apps/' +
-          encodeURIComponent(screen.id) +
-          '/testflight/ios'
-        }
-      >
-        {s.brand} in TestFlight
+      <Link {...portalLink} href={testflight}>
+        {s.brand} in TestFlight <Link.Icon />
       </Link>
-      <NativeSelect fullWidth>
-        <Label htmlFor="sign">Signing method</Label>
-        <NativeSelect.Trigger
-          id="sign"
-          name="sign"
-          required
-          value={sign}
-          onChange={(e) => setSign(e.target.value)}
-        >
-          {screen.backup ? (
-            <NativeSelect.Option value="reuse">
-              Reuse saved certificate
-            </NativeSelect.Option>
-          ) : (
-            <>
-              <NativeSelect.Option value="">
-                Choose a method
-              </NativeSelect.Option>
-              <NativeSelect.Option value="generate">
-                Issue an Apple Distribution certificate
-              </NativeSelect.Option>
-            </>
-          )}
-          <NativeSelect.Option value="upload">Use my .p12</NativeSelect.Option>
-        </NativeSelect.Trigger>
-      </NativeSelect>
-      {sign === 'upload' && (
-        <>
-          <Upload saved={s.attachment} name="cert" />
-          <TextField name="password" type="password">
-            <Label>Certificate password</Label>
-            <Input />
-          </TextField>
-        </>
+      <Typography.Paragraph size="sm">
+        {upload
+          ? 'Use your .p12'
+          : screen.backup
+            ? 'Reuse your saved certificate'
+            : 'Create an Apple Distribution certificate'}
+        , save signing settings to GitHub and build iOS from main.
+      </Typography.Paragraph>
+      <input
+        type="hidden"
+        ref={input}
+        name="sign"
+        value={upload ? 'upload' : method}
+      />
+      <input type="hidden" name="build" value="yes" />
+      <Check name="invite" value="yes" isSelected={invite} onChange={setInvite}>
+        Invite {screen.owner} to test
+      </Check>
+      {invite && <input type="hidden" name="email" value={screen.owner} />}
+      {invite && <input type="hidden" name="group" value={screen.group} />}
+      {options && (
+        <SigningOptions screen={screen} upload={upload} change={change} />
       )}
-      <Invitation screen={screen} />
+      {upload && <Certificate />}
+      <Button {...submit} name="save" value="yes">
+        Start TestFlight build <ArrowRight />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        aria-expanded={options}
+        onPress={() => setOptions(!options)}
+      >
+        {options ? 'Hide signing options' : 'Signing options'}
+      </Button>
     </>
   );
 }
-function Invitation({ screen }: { screen: Extract<Screen, { step: 'sign' }> }) {
-  const [invite, setInvite] = useState(false);
+function Certificate() {
   return (
     <>
-      <Checkbox name="invite" onChange={setInvite}>
-        <Checkbox.Control>
-          <Checkbox.Indicator />
-        </Checkbox.Control>
-        <Checkbox.Content>
-          <Label>Invite me to test</Label>
-        </Checkbox.Content>
-      </Checkbox>
-      {invite && (
-        <>
-          <TextField
-            name="email"
-            type="email"
-            defaultValue={screen.owner}
-            isRequired
-          >
-            <Label>Tester email</Label>
-            <Input />
-            <Description>
-              Use an address in{' '}
-              <Link
-                {...external}
-                href="https://appstoreconnect.apple.com/access/users"
-              >
-                Users and Access
-              </Link>
-              .
-            </Description>
-            <FieldError />
-          </TextField>
-          <TextField
-            name="group"
-            defaultValue={screen.group}
-            isRequired
-            maxLength={64}
-          >
-            <Label>Internal group</Label>
-            <Input />
-            <FieldError />
-          </TextField>
-        </>
-      )}
-      <Build />
+      <Upload saved={s.attachment} name="cert" />
+      <TextField name="password" type="password" isRequired>
+        <Label>Certificate password</Label>
+        <Input />
+        <FieldError />
+      </TextField>
+    </>
+  );
+}
+function SigningOptions({
+  screen,
+  upload,
+  change,
+}: {
+  screen: SigningScreen;
+  upload: boolean;
+  change: (selected: boolean) => void;
+}) {
+  return (
+    <>
+      <Switch isSelected={upload} onChange={change}>
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Label>Use my own .p12 certificate</Label>
+        </Switch.Content>
+      </Switch>
+      <Check name="protect" value="yes">
+        Create missing main-only GitHub environments
+      </Check>
       <Help title="GitHub changes">
-        Mobile signing settings, production app prefix and repository bundle ID.
+        Updates mobile signing settings, production app prefix and repository
+        bundle ID.
         <Typography.Code className="break-words">
           {screen.settings.join(', ')}
         </Typography.Code>
       </Help>
-      <Save />
     </>
   );
 }
@@ -302,8 +273,9 @@ function TeamSetup() {
     return (
       <>
         <Team team={s.team} />
-        <Build />
-        <Button {...submit}>Verify and continue</Button>
+        <Button {...submit} name="build" value="yes">
+          Start TestFlight build
+        </Button>
       </>
     );
   return null;
@@ -313,12 +285,8 @@ function AppleKey() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-1">
-        <Link
-          {...external}
-          className="gap-1.5 text-sm text-accent"
-          href={teamKeys}
-        >
-          Open Team Keys <ArrowUpRightFromSquare width={14} />
+        <Link {...portalLink} href={teamKeys}>
+          Open Team Keys <Link.Icon />
         </Link>
         <Help title="Need a key?">
           <Typography.Paragraph size="sm">
@@ -371,10 +339,10 @@ function Review() {
         </Typography.Paragraph>
         <Typography.Code className="select-all">{s.bundle}</Typography.Code>
         <Description>{s.evidence}</Description>
-        <Link {...external} href={membership}>
-          Verify personal membership
+        <Link {...portalLink} href={membership}>
+          Verify personal membership <Link.Icon />
         </Link>
-        <Check name="verified" required>
+        <Check name="verified" value="yes" isRequired>
           This is my personal team and bundle ID.
         </Check>
         <Button {...submit}>
@@ -418,44 +386,73 @@ function Review() {
     );
   return null;
 }
+function useCopy() {
+  const [feedback, setFeedback] = useState('');
+  async function copy(label: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setFeedback(label + ' copied');
+    } catch {
+      setFeedback('Select the value and press ⌘C or Ctrl+C.');
+    }
+  }
+  return { feedback, copy };
+}
 function RecordSetup() {
-  if (s.step === 'record')
-    return (
-      <>
-        <Typography.Paragraph size="sm">
-          In{' '}
-          <Link {...external} href="https://appstoreconnect.apple.com/apps">
-            App Store Connect
-          </Link>{' '}
-          select your personal team, then + → New App.
-        </Typography.Paragraph>
-        <Typography.Paragraph size="sm">
-          iOS ·{' '}
-          <Typography.Code className="select-all">{s.brand}</Typography.Code> ·
-          Your listing language
-        </Typography.Paragraph>
-        <Typography.Paragraph size="sm">
-          Bundle ID{' '}
-          <Typography.Code className="select-all">{s.bundle}</Typography.Code>
-        </Typography.Paragraph>
-        <Typography.Paragraph size="sm">
-          SKU{' '}
-          <Typography.Code className="select-all">
-            {s.bundle}.ios
-          </Typography.Code>
-        </Typography.Paragraph>
-        <Typography.Paragraph size="sm">
-          Choose Create. If blocked, check{' '}
-          <Link {...external} href="https://appstoreconnect.apple.com/business">
-            agreements
-          </Link>
-          .
-        </Typography.Paragraph>
-        <Button {...submit}>Check for the new app</Button>
-      </>
-    );
+  const { feedback, copy } = useCopy();
   if (s.step === 'sign') return <Signing screen={s} />;
-  return null;
+  if (s.step !== 'record') return null;
+  const fields = [
+    ['Platform', 'iOS'],
+    ['Name', s.brand ?? ''],
+    ['Primary language', 'English (U.S.)'],
+    ['Bundle ID', s.bundle],
+    ['SKU', s.bundle],
+  ] as const;
+  return (
+    <>
+      <Link {...portalLink} href="https://appstoreconnect.apple.com/apps">
+        Open App Store Connect <Link.Icon />
+      </Link>
+      <Typography.Paragraph size="sm">
+        Choose your personal team <Typography.Code>{s.team}</Typography.Code>,
+        then <strong>+ → New App</strong>.
+      </Typography.Paragraph>
+      <div className="grid gap-3">
+        {fields.map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-col items-start gap-1">
+              <Description>{label}</Description>
+              <Typography.Code className="select-all break-all">
+                {value}
+              </Typography.Code>
+            </div>
+            {(label === 'Name' || label === 'Bundle ID' || label === 'SKU') && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                isIconOnly
+                aria-label={'Copy ' + label}
+                onPress={() => copy(label, value)}
+              >
+                <Copy />
+              </Button>
+            )}
+          </div>
+        ))}
+        {feedback && <Description role="status">{feedback}</Description>}
+      </div>
+      <Typography.Paragraph size="sm">
+        Click <strong>Create</strong> in Apple, then return here. Already
+        created it? Just check below.
+      </Typography.Paragraph>
+      <Button {...submit}>Check App Store Connect</Button>
+      <Link {...portalLink} href="https://appstoreconnect.apple.com/business">
+        Can’t create the app? Check agreements <Link.Icon />
+      </Link>
+    </>
+  );
 }
 function Home() {
   if (s.step === 'menu')
@@ -533,7 +530,7 @@ function Links() {
           </Description>
           <FieldError />
         </TextField>
-        <Check name="save" required>
+        <Check name="save" value="yes" isRequired>
           Replace production fingerprints
         </Check>
         <Button {...submit}>Save fingerprints</Button>
@@ -571,8 +568,12 @@ function Android() {
         )}
         {key && (
           <>
-            <Check name="replace">Replace existing upload credentials</Check>
-            <Check name="build">Build a signed bundle</Check>
+            <Check name="replace" value="yes">
+              Replace existing upload credentials
+            </Check>
+            <Check name="build" value="yes">
+              Build a signed bundle
+            </Check>
           </>
         )}
         <Publishing />
@@ -586,10 +587,10 @@ function Publishing() {
   return (
     <>
       <Switch name="apply" isSelected={publish} onChange={setPublish}>
-        <Switch.Control>
-          <Switch.Thumb />
-        </Switch.Control>
         <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
           <Label>Set up Google Play publishing</Label>
         </Switch.Content>
       </Switch>
@@ -629,7 +630,9 @@ function Publishing() {
             <Input />
             <Description>Leave blank to use host credentials.</Description>
           </TextField>
-          <Check name="create">Create this project using gcloud</Check>
+          <Check name="create" value="yes">
+            Create this project using gcloud
+          </Check>
           <Description>
             Applies to internal and production releases.
           </Description>
@@ -706,7 +709,7 @@ function Stage() {
     'Connect your Apple key',
     'Confirm your personal team',
     'Create the app record',
-    'Sign and distribute',
+    'Ready for TestFlight',
   ][step - 1];
   return (
     <div className="grid gap-3">
