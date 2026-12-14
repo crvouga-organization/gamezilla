@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import type { IconComponent } from './create-icon/index';
+import type { UiCue } from './theme-context/index';
 
 export type ActionBarAlign = 'start' | 'end';
 
@@ -16,6 +17,7 @@ export type ActionBarTextAction = {
   icon?: IconComponent | undefined;
   loading?: boolean | undefined;
   disabled?: boolean | undefined;
+  cue?: UiCue | undefined;
   overflow?: ActionBarOverflowPolicy | undefined;
   dataSet?: Record<string, string> | undefined;
 };
@@ -30,6 +32,7 @@ type ActionBarItemBase = {
   loading?: boolean | undefined;
   endsGroup?: boolean | undefined;
   tone?: 'default' | 'destructive' | undefined;
+  cue?: UiCue | undefined;
   priority?: number | undefined;
   overflow?: ActionBarOverflowPolicy | undefined;
   trailing?: JSX.Element | undefined;
@@ -195,6 +198,8 @@ export type ScreenBaseActionLike = {
   loading?: boolean | undefined;
   icon?: IconComponent | undefined;
   endsGroup?: boolean | undefined;
+  tone?: 'default' | 'destructive' | undefined;
+  cue?: UiCue | undefined;
   overflow?: ActionBarOverflowPolicy | undefined;
   dataSet?: Record<string, string> | undefined;
 };
@@ -212,6 +217,8 @@ export function screenBaseActionToActionBarItem(
     disabled: action.disabled,
     loading: action.loading,
     endsGroup: action.endsGroup,
+    tone: action.tone,
+    cue: action.cue,
     overflow: action.overflow,
     dataSet: action.dataSet,
   };

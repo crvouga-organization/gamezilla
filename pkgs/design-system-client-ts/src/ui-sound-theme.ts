@@ -1,9 +1,5 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
-import {
-  type HapticKind,
-  type HapticsPort,
-  triggerHaptic,
-} from '@pkgs/device-shared-ts/haptics';
+import type { HapticKind, HapticsPort } from '@pkgs/device-shared-ts/haptics';
 import { SONIC_LAYER_NAMES } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type { PlaySoundOptions } from '@pkgs/sounds-shared-ts/sound-engine';
 import type { SoundId } from '@pkgs/sounds-shared-ts/sound-id';
@@ -68,39 +64,60 @@ export const UI_SOUND_THEME: Readonly<Record<UiCue, SoundId>> = {
   'friend-offline': Sounds.social.friendOffline,
 };
 
+export const PASSIVE_UI_CUES = ['friend-online', 'friend-offline'] as const;
+
 export const UI_HAPTIC_THEME: Readonly<Partial<Record<UiCue, HapticKind>>> = {
-  'press-primary': 'impact',
   tab: 'selection',
+  forward: 'selection',
+  back: 'selection',
+  'page-forward': 'selection',
+  'page-back': 'selection',
+  'menu-open': 'selection',
+  'picker-open': 'selection',
+  'modal-close': 'selection',
   expand: 'selection',
   collapse: 'selection',
-  'menu-open': 'selection',
   pick: 'selection',
   choose: 'selection',
-  'toggle-on': 'selection',
-  'toggle-off': 'selection',
-  'check-on': 'selection',
-  'check-off': 'selection',
-  commit: 'selection',
+  'picker-select': 'selection',
+  tick: 'selection',
   'step-up': 'selection',
   'step-down': 'selection',
-  'picker-open': 'selection',
-  'picker-select': 'selection',
-  copy: 'selection',
-  'space-joined': 'impact',
-  'space-left': 'selection',
+  cancel: 'selection',
   'space-person-joined': 'selection',
   'space-person-left': 'selection',
-  'friend-request-declined': 'selection',
+  press: 'light',
+  'press-secondary': 'light',
+  'toggle-on': 'light',
+  'toggle-off': 'light',
+  'check-on': 'light',
+  'check-off': 'light',
+  commit: 'light',
+  'modal-open': 'light',
+  copy: 'light',
+  info: 'light',
+  toast: 'light',
+  archive: 'light',
+  retry: 'light',
+  'space-joined': 'light',
+  'space-left': 'light',
+  'friend-request-sent': 'light',
+  'friend-request-declined': 'light',
+  'press-primary': 'medium',
+  'drop-accepted': 'medium',
+  notification: 'medium',
+  'connection-restored': 'medium',
+  'press-destructive': 'heavy',
+  delete: 'heavy',
   success: 'success',
   'validation-success': 'success',
   confirm: 'success',
   'friend-request-accepted': 'success',
   warning: 'warning',
+  'drop-rejected': 'warning',
   'connection-lost': 'warning',
   error: 'error',
   'validation-error': 'error',
-  'press-destructive': 'error',
-  delete: 'error',
 };
 
 function cueWeight(cue: UiCue): number {
@@ -119,7 +136,7 @@ export function createPolicedCuePort(
       play(UI_SOUND_THEME[cue], options);
       const haptic = UI_HAPTIC_THEME[cue];
       if (haptic !== undefined && haptics !== undefined) {
-        triggerHaptic(haptics, haptic);
+        haptics[haptic]();
       }
     },
     weight: cueWeight,

@@ -2,8 +2,17 @@ import {
   decodePosition,
   type WordTilesPosition,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import {
+  type GameCuePort,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { type Candidate, newCandidate, rebase } from './word-tiles-candidate';
 import { previewCandidate, type WordTilesPreview } from './word-tiles-preview';
@@ -21,10 +30,41 @@ export type WordTilesDraft = {
   };
 };
 
+export function notifyDraftPlacementChange(
+  previous: Candidate,
+  next: Candidate,
+  cues: GameCuePort
+): void {
+  if (next.placed.length > previous.placed.length) cues.feel?.('place');
+  else if (next.placed.length < previous.placed.length) cues.feel?.('deselect');
+}
+
+export function useWordRejectedCue(
+  candidate: Accessor<Candidate>,
+  preview: Accessor<WordTilesPreview | null>,
+  cues: GameCuePort
+): void {
+  createEffect(
+    () => {
+      const current = preview();
+      return (
+        candidate().placed.length > 0 &&
+        current?.kind === 'score' &&
+        current.checked &&
+        !current.playable
+      );
+    },
+    (rejected, before) => {
+      if (before === false && rejected) cues.play('word-rejected');
+    }
+  );
+}
+
 export function createWordTilesDraft(
   props: GameBoardProps,
   lexicon: WordTilesDraft['lexicon']
 ): WordTilesDraft {
+  const cues = useGameCuePort();
   const position = createMemo(() => decodePosition(props.position));
   const syncKey = createMemo(() => props.syncKey);
   const [candidate, setCandidate] = createSignal<Candidate>((previous) => {
@@ -39,11 +79,17 @@ export function createWordTilesDraft(
       ? null
       : previewCandidate(decoded, candidate(), lexicon.state());
   });
+  useWordRejectedCue(candidate, preview, cues);
   return {
     props,
     position,
     candidate,
-    update: (change) => setCandidate(change),
+    update: (change) =>
+      setCandidate((previous) => {
+        const next = change(previous);
+        notifyDraftPlacementChange(previous, next, cues);
+        return next;
+      }),
     editable: () => props.hand !== null && position()?.ended === null,
     preview,
     lexicon,

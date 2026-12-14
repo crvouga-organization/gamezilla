@@ -92,7 +92,10 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
             aria-label={settings().label}
             title={settings().label}
             data-testid={settings().testid}
-            onClick={() => confirmNavigation(settings().open)}
+            onClick={() => {
+              cue('press-secondary');
+              confirmNavigation(settings().open);
+            }}
           >
             <SettingsIcon size="lg" />
           </SdkButton>

@@ -39,7 +39,10 @@ export function partitionScreenBaseActions(
   const iconItems: ActionBarItem[] = [];
   const textActions: ActionBarTextAction[] = [];
   actions.forEach((action, index) => {
-    const like: ScreenBaseActionLike = action;
+    const like: ScreenBaseActionLike = {
+      ...action,
+      tone: action.type === 'destructive' ? 'destructive' : undefined,
+    };
     const iconItem = screenBaseActionToActionBarItem(like, `action-${index}`);
     if (iconItem !== null) {
       iconItems.push({ ...iconItem, trailing: action.trailing });
@@ -52,6 +55,7 @@ export function partitionScreenBaseActions(
       intent: screenBaseActionIntent(action.type),
       loading: action.loading ?? false,
       disabled: action.disabled ?? false,
+      cue: action.cue,
       overflow: action.overflow,
       dataSet: action.dataSet,
     });

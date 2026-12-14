@@ -8,6 +8,10 @@ import {
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { type ConnectionStatus, Network } from '@capacitor/network';
 import {
+  buildHapticsPort,
+  type HapticsPort,
+} from '@pkgs/device-shared-ts/haptics';
+import {
   createInMemoryNetworkStatePort,
   networkStateNone,
 } from '@pkgs/device-shared-ts/network-state';
@@ -48,30 +52,35 @@ function applySystemBars(
     .catch(() => undefined);
 }
 
-function createCapacitorHaptics() {
-  return {
-    selection: () => {
-      void Haptics.selectionChanged().catch(() => undefined);
-    },
-    impact: () => {
-      void Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
-    },
-    warning: () => {
-      void Haptics.notification({ type: NotificationType.Warning }).catch(
-        () => undefined
-      );
-    },
-    success: () => {
-      void Haptics.notification({ type: NotificationType.Success }).catch(
-        () => undefined
-      );
-    },
-    error: () => {
-      void Haptics.notification({ type: NotificationType.Error }).catch(
-        () => undefined
-      );
-    },
-  };
+function createCapacitorHaptics(): HapticsPort {
+  let selectionChain = Promise.resolve();
+  const impact = {
+    light: ImpactStyle.Light,
+    medium: ImpactStyle.Medium,
+    heavy: ImpactStyle.Heavy,
+  } as const;
+  const notification = {
+    success: NotificationType.Success,
+    warning: NotificationType.Warning,
+    error: NotificationType.Error,
+  } as const;
+  return buildHapticsPort((kind) => {
+    if (kind === 'selection') {
+      selectionChain = selectionChain
+        .then(() => Haptics.selectionStart())
+        .then(() => Haptics.selectionChanged())
+        .then(() => Haptics.selectionEnd())
+        .catch(() => undefined);
+      return;
+    }
+    if (kind === 'light' || kind === 'medium' || kind === 'heavy') {
+      void Haptics.impact({ style: impact[kind] }).catch(() => undefined);
+      return;
+    }
+    void Haptics.notification({ type: notification[kind] }).catch(
+      () => undefined
+    );
+  });
 }
 
 async function createCapacitorDevice(

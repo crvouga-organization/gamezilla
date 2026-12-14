@@ -1,38 +1,52 @@
-export type HapticKind =
-  | 'selection'
-  | 'impact'
-  | 'warning'
-  | 'success'
-  | 'error';
+export const HAPTIC_KINDS = [
+  'selection',
+  'light',
+  'medium',
+  'heavy',
+  'success',
+  'warning',
+  'error',
+] as const;
 
-export type HapticsPort = {
-  readonly selection: () => void;
-  readonly impact?: () => void;
-  readonly warning?: () => void;
-  readonly success: () => void;
-  readonly error: () => void;
-};
+export type HapticKind = (typeof HAPTIC_KINDS)[number];
 
-export function triggerHaptic(port: HapticsPort, kind: HapticKind): void {
-  if (kind === 'impact') {
-    (port.impact ?? port.selection)();
-    return;
-  }
-  if (kind === 'warning') {
-    (port.warning ?? port.error)();
-    return;
-  }
-  port[kind]();
+export type HapticsPort = Readonly<Record<HapticKind, () => void>>;
+
+export function buildHapticsPort(
+  dispatch: (kind: HapticKind) => void
+): HapticsPort {
+  return {
+    selection: () => dispatch('selection'),
+    light: () => dispatch('light'),
+    medium: () => dispatch('medium'),
+    heavy: () => dispatch('heavy'),
+    success: () => dispatch('success'),
+    warning: () => dispatch('warning'),
+    error: () => dispatch('error'),
+  };
 }
+
+const NOOP = (): void => undefined;
 
 export function noopHaptics(): HapticsPort {
   return {
-    selection: () => {},
-    impact: () => {},
-    warning: () => {},
-    success: () => {},
-    error: () => {},
+    selection: NOOP,
+    light: NOOP,
+    medium: NOOP,
+    heavy: NOOP,
+    success: NOOP,
+    warning: NOOP,
+    error: NOOP,
   };
+}
+
+export function createGatedHaptics(
+  resolve: () => HapticsPort,
+  enabled: () => boolean
+): HapticsPort {
+  return buildHapticsPort((kind) => {
+    if (enabled()) resolve()[kind]();
+  });
 }
 
 export type RecordingHaptics = HapticsPort & {
@@ -58,26 +72,10 @@ export function recordHaptics(inner: HapticsPort): RecordingHaptics {
     clear: () => {
       calls.length = 0;
     },
-    selection: () => {
-      calls.push('selection');
-      inner.selection();
-    },
-    impact: () => {
-      calls.push('impact');
-      (inner.impact ?? inner.selection)();
-    },
-    warning: () => {
-      calls.push('warning');
-      (inner.warning ?? inner.error)();
-    },
-    success: () => {
-      calls.push('success');
-      inner.success();
-    },
-    error: () => {
-      calls.push('error');
-      inner.error();
-    },
+    ...buildHapticsPort((kind) => {
+      calls.push(kind);
+      inner[kind]();
+    }),
   };
 }
 
@@ -88,30 +86,20 @@ export function createRecordingHaptics(): RecordingHaptics {
     clear: () => {
       calls.length = 0;
     },
-    selection: () => {
-      calls.push('selection');
-    },
-    impact: () => {
-      calls.push('impact');
-    },
-    warning: () => {
-      calls.push('warning');
-    },
-    success: () => {
-      calls.push('success');
-    },
-    error: () => {
-      calls.push('error');
-    },
+    ...buildHapticsPort((kind) => {
+      calls.push(kind);
+    }),
   };
 }
 
 export const HAPTIC_PATTERNS: Readonly<Record<HapticKind, readonly number[]>> =
   {
-    selection: [8],
-    impact: [12],
-    warning: [20, 30],
-    success: [20],
+    selection: [6],
+    light: [10],
+    medium: [18],
+    heavy: [30],
+    success: [14, 45, 24],
+    warning: [22, 40, 14],
     error: [30, 40, 30],
   };
 
@@ -120,14 +108,7 @@ export type Vibrator = {
 };
 
 export function createVibrationHaptics(vibrator: Vibrator): HapticsPort {
-  const fire = (kind: HapticKind): void => {
+  return buildHapticsPort((kind) => {
     vibrator.vibrate(HAPTIC_PATTERNS[kind]);
-  };
-  return {
-    selection: () => fire('selection'),
-    impact: () => fire('impact'),
-    warning: () => fire('warning'),
-    success: () => fire('success'),
-    error: () => fire('error'),
-  };
+  });
 }

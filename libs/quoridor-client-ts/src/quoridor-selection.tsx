@@ -6,6 +6,7 @@ import {
 import type { RouteTrial } from '@libs/quoridor-shared-ts/quoridor-training';
 import { t } from '@lingui/core/macro';
 import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameAction } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -176,6 +177,7 @@ function createSelectionCommands(
   proposal: WallProposal
 ) {
   const cue = useFeedback();
+  const gameCues = useGameCuePort();
   const preference = quoridorConfirmWalls.use();
   const confirmWalls = () => props.training !== undefined || preference();
   const game = () => props.state.game();
@@ -210,6 +212,7 @@ function createSelectionCommands(
     if (reason === null) place(wall);
     else {
       cue('selection-cancelled');
+      gameCues.play('refused');
       props.state.setRefusal(quoridorWallMessage(reason, game().mode));
     }
   };
@@ -217,6 +220,8 @@ function createSelectionCommands(
 }
 
 export function createBoardSelection(props: BoardViewProps) {
+  const gameCues = useGameCuePort();
+  let lastDirect: string | null = null;
   const game = () => props.state.game();
   const tool = () => props.state.tool();
   const proposal = createWallProposal(props);
@@ -247,7 +252,11 @@ export function createBoardSelection(props: BoardViewProps) {
     cells,
     ...proposal,
     setDirectPreview: (wall: string | null) => {
-      if (wall !== null) props.state.setRefusal('');
+      if (wall !== null) {
+        props.state.setRefusal('');
+        if (wall !== lastDirect) gameCues.feel?.('select');
+      }
+      lastDirect = wall;
       proposal.setDirectPreview(wall);
     },
     message,

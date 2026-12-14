@@ -272,6 +272,16 @@ function menuRowHost(
   return row.onClick === undefined ? 'static' : 'action';
 }
 
+function isModifiedClick(event: MouseEvent): boolean {
+  return (
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
+}
+
 function menuRowCue(row: Pick<MenuRowProps, 'tone' | 'expanded'>): UiCue {
   if (row.expanded !== undefined) return row.expanded ? 'collapse' : 'expand';
   return row.tone === 'destructive' ? 'press-destructive' : 'press';
@@ -298,6 +308,7 @@ function MenuRowLink(
           event.preventDefault();
           return;
         }
+        if (isModifiedClick(event)) return;
         cue('forward');
         if (props.onClick === undefined) return;
         event.preventDefault();

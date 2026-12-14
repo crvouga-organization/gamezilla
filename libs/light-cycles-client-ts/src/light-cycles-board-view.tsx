@@ -1,12 +1,27 @@
-import { LIGHT_CYCLES_RIDERS } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import {
+  LIGHT_CYCLES_CONFIG,
+  LIGHT_CYCLES_RIDERS,
+  lightCyclesConfig,
+} from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   courseLayout,
   GATES,
 } from '@libs/light-cycles-shared-ts/light-cycles-course';
-import type { LightCyclesHeading } from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import {
+  isReversal,
+  type LightCyclesHeading,
+} from '@libs/light-cycles-shared-ts/light-cycles-heading';
+import {
+  type LightCyclesState,
+  plannedHeading,
+} from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  countdownCue,
+  type GameCuePort,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import type {
   GameBoardProps,
   GameSimulationControls,
@@ -20,7 +35,7 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createEffect, createMemo, Show, untrack } from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';
 import {
   lightCyclesCameraPreference,
@@ -30,6 +45,7 @@ import {
 import {
   arenaDescription,
   awayReport,
+  clearCells,
   roundReport,
   steeringOf,
   steeringText,
@@ -69,15 +85,30 @@ function isAway(simulation: GameSimulationControls | undefined): boolean {
   return simulation?.stale === true || simulation?.paused === true;
 }
 
+const config = lightCyclesConfig();
+
 function steerSlot(
   props: ArenaProps,
   slot: number,
-  heading: LightCyclesHeading
+  heading: LightCyclesHeading,
+  cues: GameCuePort
 ) {
   const simulation = props.board.simulation;
   const side = simulation?.sides[slot];
-  if (side !== undefined && isSteerable(props.state, simulation, side))
-    steer(simulation, props.state, side, heading);
+  if (side === undefined || !isSteerable(props.state, simulation, side)) return;
+  const rider = props.state.riders.find((one) => one.seat === side);
+  if (rider?.alive) {
+    const planned = plannedHeading(rider);
+    if (
+      isReversal(planned, heading) ||
+      rider.turns.length >= LIGHT_CYCLES_CONFIG.maxQueuedTurns
+    ) {
+      cues.play('refused');
+      return;
+    }
+    if (heading !== planned) cues.feel?.('select');
+  }
+  steer(simulation, props.state, side, heading);
 }
 
 function steeringSummary(
@@ -101,7 +132,51 @@ function arenaPreferences() {
   };
 }
 
+function useArenaCues(
+  props: ArenaProps,
+  controlled: () => readonly GameSide[],
+  cues: GameCuePort
+): void {
+  createEffect(
+    () =>
+      props.state.phase === 'countdown' && !isAway(props.board.simulation)
+        ? Math.max(
+            1,
+            Math.ceil(
+              (config.countdownTicks - props.state.phaseTick) / config.tickRate
+            )
+          )
+        : null,
+    (seconds) => {
+      const cue = seconds === null ? null : countdownCue(seconds);
+      if (cue !== null) untrack(() => cues.play(cue));
+    }
+  );
+  createEffect(
+    () => {
+      if (props.state.phase !== 'running') return null;
+      const primary = controlled()[0];
+      if (primary === undefined) return null;
+      const rider = props.state.riders.find((one) => one.seat === primary);
+      if (rider === undefined || !rider.alive) return null;
+      return clearCells(props.state, rider.x, rider.y, rider.heading);
+    },
+    (space, before) => {
+      if (
+        before !== null &&
+        before !== undefined &&
+        before > 2 &&
+        space !== null &&
+        space > 0 &&
+        space <= 2
+      )
+        untrack(() => cues.feel?.('danger'));
+    }
+  );
+}
+
 function Arena(props: ArenaProps): JSX.Element {
+  const cues = useGameCuePort();
   const view = arenaPreferences();
   const preferences = {
     get camera() {
@@ -121,6 +196,7 @@ function Arena(props: ArenaProps): JSX.Element {
       props.board.simulation,
       primarySide(props.board.simulation, controlled())
     );
+  useArenaCues(props, controlled, cues);
   return (
     <TrailRace
       state={props.state}
@@ -139,7 +215,7 @@ function Arena(props: ArenaProps): JSX.Element {
       canSteer={(side) =>
         isSteerable(props.state, props.board.simulation, side)
       }
-      onSteer={(slot, heading) => steerSlot(props, slot, heading)}
+      onSteer={(slot, heading) => steerSlot(props, slot, heading, cues)}
       barriers={courseLayout(props.state)?.blocks}
       gates={props.state.gates ? GATES : undefined}
       preferences={preferences}

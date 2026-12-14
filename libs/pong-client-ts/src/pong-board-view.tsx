@@ -3,6 +3,10 @@ import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
 import { t } from '@lingui/core/macro';
 import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
+import {
+  countdownCue,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type {
   GameBoardProps,
@@ -12,7 +16,13 @@ import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useOptionalRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
 import { useVariantDisplay } from './pong-variant';
@@ -136,6 +146,7 @@ function canMovePaddles(
 }
 
 function useServe(props: PongSceneProps, enabled: () => boolean) {
+  const cues = useGameCuePort();
   const server = createMemo(() => {
     if (
       !props.state.variant?.spin ||
@@ -148,11 +159,12 @@ function useServe(props: PongSceneProps, enabled: () => boolean) {
   });
   const serve = () => {
     const side = server();
-    if (side)
-      props.board.simulation?.onInput(side, {
-        kind: 'serve',
-        point: props.state.feedback.points,
-      });
+    if (!side) return;
+    cues.feel?.('select');
+    props.board.simulation?.onInput(side, {
+      kind: 'serve',
+      point: props.state.feedback.points,
+    });
   };
   return () => (server() ? serve : undefined);
 }
@@ -186,10 +198,58 @@ function paddleSession(props: PongSceneProps) {
   };
 }
 
+function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
+  const cues = useGameCuePort();
+  createEffect(
+    () =>
+      props.state.phase === 'countdown' && enabled()
+        ? Math.ceil(props.state.countdown / config.tickRate)
+        : null,
+    (seconds) => {
+      const cue = seconds === null ? null : countdownCue(seconds);
+      if (cue !== null) untrack(() => cues.play(cue));
+    }
+  );
+  let rallyHits = 0;
+  createEffect(
+    () => ({
+      phase: props.state.phase,
+      paddles: props.state.feedback.paddles,
+      points: props.state.feedback.points,
+    }),
+    (after, before) => {
+      if (
+        before === undefined ||
+        after.phase !== 'playing' ||
+        after.points > before.points
+      ) {
+        rallyHits = 0;
+        return;
+      }
+      const delta = Math.max(0, after.paddles - before.paddles);
+      if (delta === 0) return;
+      const nextHits = rallyHits + delta;
+      if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
+        untrack(() => cues.feel?.('combo'));
+      rallyHits = nextHits;
+    }
+  );
+  createEffect(
+    () =>
+      props.state.winner === null &&
+      Math.max(props.state.score.left, props.state.score.right) ===
+        props.state.targetScore - 1,
+    (matchPoint, before) => {
+      if (before === false && matchPoint) untrack(() => cues.feel?.('danger'));
+    }
+  );
+}
+
 function PongScene(props: PongSceneProps): JSX.Element {
   const enabled = createMemo(() =>
     canMovePaddles(props.board.simulation, props.state.phase)
   );
+  usePongSceneCues(props, enabled);
   const serve = useServe(props, enabled);
   const session = paddleSession(props);
   const stakes = useVariantDisplay(() => props.state);

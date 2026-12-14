@@ -171,7 +171,7 @@ function MutationErrorBody(props: {
               ? props.labels.submitLabel
               : t`Confirm this action`
           }
-          cue="none"
+          cue="retry"
           onClick={() => props.onRetry()}
           dataSet={props.ids.submitDataSet}
         />
