@@ -6,7 +6,6 @@ import {
   type BrandImageArtifact,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 
 const root = join(import.meta.dirname, '../../..');
 const client = 'apps/product-client-ts';
@@ -51,8 +50,7 @@ export function mobileImages(): BrandImageArtifact[] {
   return images;
 }
 
-function launchCanvas() {
-  const color = COLOR_PALETTE.background;
+function launchCanvas(color: string) {
   const channel = (start: number) => '0x' + color.slice(start, start + 2);
   return (
     JSON.stringify(
@@ -93,6 +91,6 @@ export async function generateMobileArtwork(identity: ProductIdentity) {
   for (const catalog of [ios, swift])
     await write(
       catalog + '/LaunchCanvas.colorset/Contents.json',
-      launchCanvas()
+      launchCanvas(identity.brand.backgroundColor)
     );
 }

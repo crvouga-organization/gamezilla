@@ -1,5 +1,3 @@
-import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
-import { renderBrandMark } from '@libs/product-brand-shared-ts/brand-mark';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import {
   APP_ICON_SVG,
@@ -8,6 +6,11 @@ import {
 } from '@pkgs/ui-root-shared-ts/app-icon';
 import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
 import sharp from 'sharp';
+
+export const BRAND_VISUALS = {
+  markSvg: APP_ICON_SVG,
+  backgroundColor: COLOR_PALETTE.background,
+} as const;
 
 export type BrandImageArtifact = {
   readonly path: string;
@@ -65,7 +68,7 @@ export async function renderBrandImage(
   const { svg, scale } = shared
     ? iconLayer(artifact)
     : {
-        svg: renderBrandMark(identity),
+        svg: identity.brand.markSvg,
         scale: artifact.path.endsWith('.ico')
           ? 1
           : artifact.splash
@@ -99,11 +102,4 @@ export async function renderBrandImage(
   return artifact.path.endsWith('.ico')
     ? iconContainer(png, artifact.width)
     : png;
-}
-
-export function identityDocuments(identity: ProductIdentity) {
-  return BRAND_ARTIFACTS.map((artifact) => ({
-    path: artifact.path,
-    text: artifact.render(identity, COLOR_PALETTE.background),
-  }));
 }

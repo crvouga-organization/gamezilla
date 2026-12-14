@@ -6,8 +6,7 @@ import {
   parseIdentityConfiguration,
   parseProductIdentity,
 } from '@libs/product-identity-shared-ts/identity-schema';
-import { APP_ICON_SVG } from '@pkgs/ui-root-shared-ts/app-icon';
-import { COLOR_PALETTE } from '@pkgs/ui-root-shared-ts/color-palette';
+import { BRAND_VISUALS } from '@libs/ui-identity-harness-ts/artwork';
 
 export function materializedIdentity(
   raw: string | undefined,
@@ -18,10 +17,6 @@ export function materializedIdentity(
     : identityInput(raw);
   return parseProductIdentity({
     ...input,
-    brand: {
-      ...input.brand,
-      markSvg: APP_ICON_SVG,
-      backgroundColor: COLOR_PALETTE.background,
-    },
+    brand: { ...input.brand, ...BRAND_VISUALS },
   });
 }
