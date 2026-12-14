@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { LeaveSpaceModalProvider } from '@libs/spaces-client-ts/leave-space-modal-provider';
+import { StopSpaceModalProvider } from '@libs/spaces-client-ts/stop-space-modal-provider';
 import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
@@ -6,6 +8,17 @@ import { cleanup, render } from '@solidjs/testing-library';
 import { Errored } from 'solid-js';
 
 afterEach(cleanup);
+
+test('closed leave and stop dialogs mount without opening space data subscriptions', () => {
+  const screen = render(() => (
+    <StopSpaceModalProvider>
+      <LeaveSpaceModalProvider>
+        <Observation testId="app">Ready</Observation>
+      </LeaveSpaceModalProvider>
+    </StopSpaceModalProvider>
+  ));
+  expect(screen.getByTestId('app').textContent).toBe('Ready');
+});
 
 test('spaces sub-client defines prefetch so end/leave modals are loaded before going offline', () => {
   const client = createSpacesClient({

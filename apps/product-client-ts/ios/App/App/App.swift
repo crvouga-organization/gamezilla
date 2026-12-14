@@ -1,14 +1,14 @@
 import Capacitor
 import SwiftUI
+import UIKit
 
 private struct SplashCoverView: View {
     var body: some View {
         ZStack {
-            Color("SplashBackground")
+            Color(uiColor: UIColor(named: "LaunchCanvas") ?? UIColor(red: 0.106, green: 0.102, blue: 0.122, alpha: 1.0))
             Image("Splash")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 96, height: 96)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)

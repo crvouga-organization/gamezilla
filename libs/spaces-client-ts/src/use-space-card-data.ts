@@ -5,13 +5,11 @@ import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
-import { useSpacePresence } from './public-use-space-presence';
 import { useOpenSpacePeople } from './use-open-space-presence';
 import { useIsSpaceOpenLocally } from './use-open-space-session-ids';
-import { useSpaceCan } from './use-space-can';
-import { SpaceField, useSpaceColumn } from './use-space-column';
-import { useSpaceDisplayTitle } from './use-space-display-title';
-import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
+import { useSpaceAccess } from './use-space-can';
+import { SpaceField } from './use-space-column';
+import { useSpaceIdentity } from './use-space-display-title';
 import { useSpaceHostUsername } from './use-space-host-username';
 import { useSpacePeople, useSpacePerson } from './use-space-people';
 
@@ -20,8 +18,10 @@ export type SpaceCardRead = SpaceCardData & {
   readonly loading: boolean;
 };
 
-function useSpaceCardPeople(spaceId: Accessor<string>) {
-  const hostId = useSpaceColumn(spaceId, SpaceField.hostMemberId);
+function useSpaceCardPeople(
+  spaceId: Accessor<string>,
+  hostId: Accessor<string | null>
+) {
   const present = useOpenSpacePeople(spaceId);
   const games = useGamesRegistry();
   const guestIds = createMemo(
@@ -29,7 +29,7 @@ function useSpaceCardPeople(spaceId: Accessor<string>) {
       present
         .people()
         .map((person) => person.id)
-        .filter((id) => id !== hostId.value()),
+        .filter((id) => id !== hostId()),
     { equals: (a, b) => a.join('\n') === b.join('\n') }
   );
   useSyncedProfiles(guestIds);
@@ -45,21 +45,21 @@ function useSpaceCardPeople(spaceId: Accessor<string>) {
   return {
     guests: useSpacePeople(guestIds),
     hostHere: createMemo(() =>
-      present.people().some((person) => person.id === hostId.value())
+      present.people().some((person) => person.id === hostId())
     ),
     gameTitle,
     gameId: () => game()?.id ?? null,
-    isLoading: () => hostId.isLoading() || present.isLoading(),
+    isLoading: present.isLoading,
   };
 }
 
 function useSpaceCardCapabilities(
-  spaceId: Accessor<string>,
+  can: ReturnType<typeof useSpaceAccess>['can'],
   stopped: Accessor<boolean>
 ) {
-  const stop = useSpaceCan(spaceId, PERMISSION.spacesStop);
-  const leave = useSpaceCan(spaceId, PERMISSION.spacesLeave);
-  const rename = useSpaceCan(spaceId, PERMISSION.spacesRename);
+  const stop = can(PERMISSION.spacesStop);
+  const leave = can(PERMISSION.spacesLeave);
+  const rename = can(PERMISSION.spacesRename);
   return () => {
     const canStop = !stopped() && stop();
     return {
@@ -73,22 +73,24 @@ function useSpaceCardCapabilities(
 export function useSpaceCardData(
   spaceId: Accessor<string>
 ): Accessor<SpaceCardRead> {
-  const stoppedAt = useSpaceColumn(spaceId, SpaceField.stoppedAt);
-  const createdAt = useSpaceColumn(spaceId, SpaceField.createdAt);
-  const title = useSpaceDisplayTitle(spaceId);
-  const host = useSpaceHostMembershipDisplay(spaceId);
+  const { title, host, space } = useSpaceIdentity(spaceId);
+  const stoppedAt = space.column(SpaceField.stoppedAt);
+  const createdAt = space.column(SpaceField.createdAt);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
   const hostUsername = useSpaceHostUsername(spaceId);
   const isOpen = useIsSpaceOpenLocally(spaceId);
-  const presence = useSpacePresence(spaceId);
-  const people = useSpaceCardPeople(spaceId);
+  const { presence, can } = useSpaceAccess(spaceId);
+  const people = useSpaceCardPeople(
+    spaceId,
+    space.column(SpaceField.hostMemberId)
+  );
   const myId = useMyId();
   const capabilitiesOf = useSpaceCardCapabilities(
-    spaceId,
-    () => stoppedAt.value() !== null
+    can,
+    () => stoppedAt() !== null
   );
   return createMemo((): SpaceCardRead => {
-    const stopped = stoppedAt.value() !== null;
+    const stopped = stoppedAt() !== null;
     const currentPresence = presence();
     const hostedByViewer = myId().length > 0 && host()?.profileId === myId();
     const capabilities = capabilitiesOf();
@@ -105,14 +107,11 @@ export function useSpaceCardData(
       guests: people.guests(),
       gameTitle: people.gameTitle(),
       gameId: people.gameId(),
-      startedAt: createdAt.value(),
+      startedAt: createdAt(),
       ...capabilities,
       stopped,
       loading:
-        stoppedAt.isLoading() ||
-        createdAt.isLoading() ||
-        hostUsername.isLoading() ||
-        people.isLoading(),
+        space.isLoading() || hostUsername.isLoading() || people.isLoading(),
     };
   });
 }

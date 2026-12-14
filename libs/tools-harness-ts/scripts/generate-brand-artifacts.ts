@@ -2,12 +2,11 @@
 // @io-wall-ok filesystem process
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import {
-  identityDocuments,
-  renderBrandImage,
-} from '@libs/ui-identity-harness-ts/artwork';
+import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
+import { generateMobileArtwork } from './mobile-artwork';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
@@ -15,10 +14,10 @@ function line(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
-for (const artifact of identityDocuments(PRODUCT)) {
+for (const artifact of BRAND_ARTIFACTS) {
   const path = join(ROOT, artifact.path);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, artifact.text);
+  writeFileSync(path, artifact.render(PRODUCT, PRODUCT.brand.backgroundColor));
   line(`wrote ${artifact.path}`);
 }
 
@@ -34,3 +33,5 @@ for (const { artifact, buffer } of renderedImages) {
   writeFileSync(path, buffer);
   line(`wrote ${artifact.path}`);
 }
+
+await generateMobileArtwork(PRODUCT);

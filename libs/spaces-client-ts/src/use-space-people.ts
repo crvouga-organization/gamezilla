@@ -1,30 +1,27 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { usernameText } from '@libs/moderation-shared-ts/display';
-import {
-  useProfileColumn,
-  useProfileUsername,
-} from '@libs/profile-client-ts/use-profile-column';
+import { writtenText } from '@libs/moderation-shared-ts/user-written';
+import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { SpacePerson } from './space-person-view';
 
 export function useSpacePerson(
   profileId: Accessor<string | null>
 ): Accessor<SpacePerson | null> {
-  const id = (): string => profileId() ?? '';
-  const username = useProfileUsername(id);
-  const avatarConfig = useProfileColumn(id, 'avatarConfig');
-  const kind = useProfileColumn(id, 'accountKind');
+  const profile = useProfileRow(profileId);
   const moderation = useModeration();
   return createMemo(() => {
     const current = profileId();
     if (current === null || current.length === 0) return null;
-    if (username.isLoading() || avatarConfig.isLoading() || kind.isLoading())
-      return null;
+    if (profile.isLoading()) return null;
+    const row = profile.row();
+    const username = writtenText('username', row?.username);
     return {
       id: current,
-      name: usernameText(moderation(), username.value(), current),
-      avatarConfig: avatarConfig.value(),
-      bot: kind.value() === 'synthetic',
+      name: usernameText(moderation(), username, current),
+      avatarConfig:
+        typeof row?.avatar_config === 'string' ? row.avatar_config : null,
+      bot: row?.account_kind === 'synthetic',
     };
   });
 }

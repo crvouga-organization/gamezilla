@@ -3,5 +3,6 @@
   "width": 432,
   "height": 432,
   "splash": false,
+  "foregroundOnly": true,
   "transparent": true
 }

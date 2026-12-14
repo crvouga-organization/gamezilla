@@ -41,6 +41,39 @@ function useFriendsListNavigation() {
   };
 }
 
+function FriendLiveStatusCell(props: {
+  readonly live: ReturnType<typeof roomsByFriend> extends Map<string, infer V>
+    ? V | undefined
+    : never;
+}): JSX.Element | null {
+  return (
+    <Show when={props.live}>
+      {(entry) => (
+        <FriendRoomStatusView room={entry().room} hosting={entry().hosting} />
+      )}
+    </Show>
+  );
+}
+
+function FriendLiveTrailing(props: {
+  readonly live: ReturnType<typeof roomsByFriend> extends Map<string, infer V>
+    ? V | undefined
+    : never;
+  readonly friendUserId: string;
+}): JSX.Element {
+  return (
+    <Show when={props.live} fallback={<EntryOperation operation="visit" />}>
+      {(entry) => (
+        <FriendLiveSpaceJoinView
+          action={entry().room.action}
+          onPress={entry().room.onJoin}
+          hostAccountId={props.friendUserId}
+        />
+      )}
+    </Show>
+  );
+}
+
 function FriendsListContainer(): JSX.Element {
   const engine = useSyncEngine();
   const firstSyncError = useFirstSyncError();
@@ -61,9 +94,6 @@ function FriendsListContainer(): JSX.Element {
   const waiting = createMemo(
     () => requests.incoming().length > 0 || requests.outgoing().length > 0
   );
-  const aside = createMemo(() =>
-    waiting() ? <FriendRequestsAside /> : undefined
-  );
   const status = () => {
     if (friendsState.isLoading() || live.isLoading()) return 'loading';
     return firstSyncError() ? 'failed' : 'ready';
@@ -73,29 +103,17 @@ function FriendsListContainer(): JSX.Element {
       status={status()}
       friends={ordered()}
       notice={<FriendsRefusedChangeNotice />}
-      aside={aside()}
+      aside={waiting() ? <FriendRequestsAside /> : undefined}
       requests={<FriendRequestsEntry />}
       friendStatus={(friend) => (
-        <Show when={roomOf().get(friend.userId)}>
-          {(live) => (
-            <FriendRoomStatusView room={live().room} hosting={live().hosting} />
-          )}
-        </Show>
+        <FriendLiveStatusCell live={roomOf().get(friend.userId)} />
       )}
       playing={(friend) => live.byPerson().has(friend.userId)}
       friendTrailing={(friend) => (
-        <Show
-          when={roomOf().get(friend.userId)}
-          fallback={<EntryOperation operation="visit" />}
-        >
-          {(live) => (
-            <FriendLiveSpaceJoinView
-              action={live().room.action}
-              onPress={live().room.onJoin}
-              hostAccountId={friend.userId}
-            />
-          )}
-        </Show>
+        <FriendLiveTrailing
+          live={roomOf().get(friend.userId)}
+          friendUserId={friend.userId}
+        />
       )}
       onOpenFriend={navigation.onOpenFriend}
       onFindFriends={navigation.onFindFriends}

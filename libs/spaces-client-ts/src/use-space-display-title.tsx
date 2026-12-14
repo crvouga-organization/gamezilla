@@ -9,8 +9,8 @@ import { resolveSpaceFallbackTitleParts } from '@libs/spaces-shared-ts/resolve-s
 import { resolveSpaceTitleUsername } from '@libs/spaces-shared-ts/resolve-space-title-username';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { type Accessor, createMemo } from 'solid-js';
-import { SpaceField, useSpaceColumn, useSpaceTitle } from './use-space-column';
-import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
+import { SpaceField, useSpaceColumns } from './use-space-column';
+import { useHostMembership } from './use-space-host-membership-display';
 
 export type SpaceTitleRead = {
   readonly known: Accessor<string | null>;
@@ -20,13 +20,18 @@ export type SpaceTitleRead = {
 export function useSpaceDisplayTitle(
   spaceId: string | Accessor<string>
 ): Accessor<string> {
+  return useSpaceIdentity(spaceId).title;
+}
+
+export function useSpaceIdentity(spaceId: string | Accessor<string>) {
   const { t } = useLingui();
-  const title = useSpaceTitleRead(spaceId);
-  return createMemo(() => {
-    const known = title.known();
+  const read = useSpaceTitleRead(spaceId);
+  const title = createMemo(() => {
+    const known = read.known();
     if (known !== null) return known;
-    return title.isLoading() ? '' : t`Space`;
+    return read.space.isLoading() ? '' : t`Space`;
   });
+  return { title, space: read.space, host: read.host };
 }
 
 export function useKnownSpaceTitle(
@@ -35,19 +40,19 @@ export function useKnownSpaceTitle(
   return useSpaceTitleRead(spaceId).known;
 }
 
-function useSpaceTitleRead(spaceId: string | Accessor<string>): SpaceTitleRead {
+function useSpaceTitleRead(spaceId: string | Accessor<string>) {
   const { t } = useLingui();
   const resolvedSpaceId = (): string =>
     typeof spaceId === 'function' ? spaceId() : spaceId;
-  const customTitle = useSpaceTitle(spaceId);
-  const host = useSpaceHostMembershipDisplay(spaceId);
+  const space = useSpaceColumns(spaceId);
+  const host = useHostMembership(space);
   const hostProfileId = createMemo(() => {
     const id = host()?.profileId;
     return id !== undefined && id.length > 0 ? id : null;
   });
   const myId = useMyId();
   const myDeviceId = useMyDeviceId();
-  const hostId = useSpaceColumn(spaceId, SpaceField.hostId);
+  const hostId = space.column(SpaceField.hostId);
   const hostRow = useProfileRow(hostProfileId);
   const myRow = useProfileRow(() => (myId().length > 0 ? myId() : null));
   const moderation = useModeration();
@@ -66,7 +71,7 @@ function useSpaceTitleRead(spaceId: string | Accessor<string>): SpaceTitleRead {
   const known = createMemo(() => {
     const title = spaceTitleText(
       moderation(),
-      customTitle.value(),
+      space.title(),
       resolvedSpaceId()
     );
     if (title !== null && title.length > 0) {
@@ -78,7 +83,7 @@ function useSpaceTitleRead(spaceId: string | Accessor<string>): SpaceTitleRead {
         myUsername: myUsername(),
         hostProfileId: hostProfileId() ?? '',
         myId: myId(),
-        hostId: hostId.value(),
+        hostId: hostId(),
         myDeviceId: myDeviceId(),
       })
     );
@@ -87,8 +92,5 @@ function useSpaceTitleRead(spaceId: string | Accessor<string>): SpaceTitleRead {
     }
     return null;
   });
-  return {
-    known,
-    isLoading: () => customTitle.isLoading() || hostId.isLoading(),
-  };
+  return { known, host, space };
 }

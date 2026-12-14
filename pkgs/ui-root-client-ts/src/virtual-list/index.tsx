@@ -2,7 +2,14 @@ import { ariaBoolean } from '@pkgs/ui-root-shared-ts/aria-boolean';
 import { componentDataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  For,
+  Show,
+  untrack,
+} from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { spaced } from '../layout-classes';
 import { useScreenActive } from '../screen-focus/index';
@@ -207,6 +214,50 @@ function fixedScrollerStyle(
   return fixedHeight === undefined ? undefined : { height: `${fixedHeight}px` };
 }
 
+function useActiveScrollRestore(
+  active: Accessor<boolean>,
+  getScroller: () => HTMLDivElement | undefined
+): () => void {
+  let lastTop = 0;
+  createEffect(active, (isActive) => {
+    const scroller = getScroller();
+    if (isActive && scroller !== undefined && lastTop > 0) {
+      scroller.scrollTop = lastTop;
+    }
+  });
+  return () => {
+    const scroller = getScroller();
+    if (active() && scroller !== undefined) {
+      lastTop = scroller.scrollTop;
+    }
+  };
+}
+
+function VirtualListContent<ItemT>(props: {
+  contentClass: string | undefined;
+  virtualizer: ListVirtualizer;
+  list: VirtualListProps<ItemT>;
+}): JSX.Element {
+  return (
+    <div
+      class={spaced(['scrollContent', props.contentClass])}
+      data-component="VirtualListContent"
+    >
+      {props.list.header}
+      <Show when={props.list.items.length > 0} fallback={props.list.empty}>
+        <VirtualRows
+          virtualizer={props.virtualizer}
+          items={props.list.items}
+          renderItem={props.list.renderItem}
+          panel={props.list.panel === true}
+          panelGroups={props.list.panelGroups}
+        />
+      </Show>
+      {props.list.footer}
+    </div>
+  );
+}
+
 /**
  * `VirtualList` -- windowed vertical list over `@tanstack/virtual-core`.
  *
@@ -221,12 +272,7 @@ export function VirtualList<ItemT>(
   const edge = useContentEdgePadding();
   const active = useScreenActive();
   let scroller: HTMLDivElement | undefined;
-  let lastTop = 0;
-  createEffect(active, (isActive) => {
-    if (isActive && scroller !== undefined && lastTop > 0) {
-      scroller.scrollTop = lastTop;
-    }
-  });
+  const recordScroll = useActiveScrollRestore(active, () => scroller);
   const testViewport = useTestViewport();
   const virtualizer = createVirtualizer(
     props,
@@ -253,28 +299,15 @@ export function VirtualList<ItemT>(
       tabindex={props.tabIndex}
       {...scrollHandlers(props)}
       onScroll={(event) => {
-        if (active() && scroller !== undefined) {
-          lastTop = scroller.scrollTop;
-        }
+        recordScroll();
         props.onScroll?.(event);
       }}
     >
-      <div
-        class={spaced(['scrollContent', flush().contentClass])}
-        data-component="VirtualListContent"
-      >
-        {props.header}
-        <Show when={props.items.length > 0} fallback={props.empty}>
-          <VirtualRows
-            virtualizer={virtualizer}
-            items={props.items}
-            renderItem={props.renderItem}
-            panel={props.panel === true}
-            panelGroups={props.panelGroups}
-          />
-        </Show>
-        {props.footer}
-      </div>
+      <VirtualListContent
+        contentClass={flush().contentClass}
+        virtualizer={virtualizer}
+        list={props}
+      />
     </div>
   );
 

@@ -7,10 +7,13 @@ import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Records, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { type Topic, Topics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import {
+  type Topic,
+  Topics,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import { SpacesList } from './spaces-list';
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
@@ -185,6 +188,43 @@ function ActiveSpacesPanel(props: {
   );
 }
 
+function useSpacesFilterTopics(
+  props: SpacesLobbyViewProps,
+  currentFilter: () => SpacesFilter
+): Accessor<readonly Topic<SpacesFilter>[]> {
+  const { t } = useLingui();
+  const hasDiscover = (): boolean =>
+    props.showDiscover === true || props.recommended !== undefined;
+  const stoppedCount = (): number => props.stoppedCount ?? 0;
+  const hasStopped = (): boolean => {
+    if (props.showStopped === true || currentFilter() === 'stopped') {
+      return true;
+    }
+    if (props.stoppedCount !== undefined) return props.stoppedCount > 0;
+    return props.stopped !== undefined;
+  };
+  return createMemo((): readonly Topic<SpacesFilter>[] => {
+    const items: Topic<SpacesFilter>[] = [
+      {
+        value: 'active',
+        label: t`Active`,
+        badge: props.spaces.length > 0 ? props.spaces.length : undefined,
+      },
+    ];
+    if (hasDiscover()) {
+      items.push({ value: 'discover', label: t`Discover` });
+    }
+    if (hasStopped()) {
+      items.push({
+        value: 'stopped',
+        label: t`Stopped`,
+        badge: stoppedCount() > 0 ? stoppedCount() : undefined,
+      });
+    }
+    return items;
+  });
+}
+
 /**
  * The lobby body: native filter tabs (`Active`, `Discover`, `Stopped`) over
  * hosted, shared, recommended and stopped spaces so secondary sections never
@@ -205,34 +245,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const shared = createMemo(() =>
     props.spaces.filter((space) => !space.hostedByViewer)
   );
-  const hasDiscover = (): boolean =>
-    props.showDiscover === true || props.recommended !== undefined;
-  const stoppedCount = (): number => props.stoppedCount ?? 0;
-  const hasStopped = (): boolean => {
-    if (props.showStopped === true || currentFilter() === 'stopped') return true;
-    if (props.stoppedCount !== undefined) return props.stoppedCount > 0;
-    return props.stopped !== undefined;
-  };
-  const topics = createMemo((): readonly Topic<SpacesFilter>[] => {
-    const items: Topic<SpacesFilter>[] = [
-      {
-        value: 'active',
-        label: t`Active`,
-        badge: props.spaces.length > 0 ? props.spaces.length : undefined,
-      },
-    ];
-    if (hasDiscover()) {
-      items.push({ value: 'discover', label: t`Discover` });
-    }
-    if (hasStopped()) {
-      items.push({
-        value: 'stopped',
-        label: t`Stopped`,
-        badge: stoppedCount() > 0 ? stoppedCount() : undefined,
-      });
-    }
-    return items;
-  });
+  const topics = useSpacesFilterTopics(props, currentFilter);
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
     if (tab === 'discover') return props.recommended;
     if (tab === 'stopped') return props.stopped;
@@ -257,10 +270,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       }
     >
       <Section purpose="process" testId={Handles.spacesListReady}>
-        <Show
-          when={topics().length > 1}
-          fallback={renderPanel('active')}
-        >
+        <Show when={topics().length > 1} fallback={renderPanel('active')}>
           <Topics<SpacesFilter>
             purpose="filter"
             label={t`Spaces filter`}

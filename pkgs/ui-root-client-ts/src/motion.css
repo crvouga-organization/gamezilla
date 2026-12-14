@@ -11,12 +11,12 @@
 
   .sheetBottomEnter {
     animation: ui-sheet-bottom-enter var(--ui-duration-normal)
-      cubic-bezier(0.32, 0.72, 0, 1) both;
+      var(--ui-easing-standard) both;
   }
 
   .sheetSideEnter {
     animation: ui-sheet-side-enter var(--ui-duration-normal)
-      cubic-bezier(0.32, 0.72, 0, 1) both;
+      var(--ui-easing-standard) both;
   }
 
   .scrimEnter {

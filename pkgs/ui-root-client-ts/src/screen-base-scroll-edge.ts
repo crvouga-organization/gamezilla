@@ -11,13 +11,16 @@ export function useBodyScrolled(
     const updateFromTarget = (target: HTMLElement): void => {
       if (target.scrollHeight <= target.clientHeight) return;
       const next = bodyScrolledPastTop(target);
-      if (next !== undefined) setScrolled((prev) => (prev === next ? prev : next));
+      if (next !== undefined)
+        setScrolled((prev) => (prev === next ? prev : next));
     };
     const onScroll = (event: Event): void => {
       const target = event.target;
       if (target instanceof HTMLElement) updateFromTarget(target);
     };
-    const initial = host.querySelector<HTMLElement>('.scroll, [data-component="VirtualList"]');
+    const initial = host.querySelector<HTMLElement>(
+      '.scroll, [data-component="VirtualList"]'
+    );
     if (initial !== null) updateFromTarget(initial);
     host.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () =>

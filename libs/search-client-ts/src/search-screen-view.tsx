@@ -306,12 +306,11 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
 
-  const aside = <SearchAside extra={props.aside} />;
   return (
     <Directory
       route="search"
       trail={[{ name: t`Find people` }]}
-      context={aside}
+      context={<SearchAside extra={props.aside} />}
       tools={
         <>
           <Field

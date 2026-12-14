@@ -51,17 +51,10 @@ function spaceShareUrl(origin: string | undefined, spaceId: string): string {
   return `/space/${spaceId}`;
 }
 
-/** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
-export function SpacesScreen(): JSX.Element {
-  const router = useRouter();
+function useSpacesCardActions() {
   const env = useOptionalClientEnv();
-  const startSpace = useOpenNewSpace();
-  const listReady = useSpacesListReady();
-  const lobby = useSpacesLobby();
-  const stoppedIds = useStoppedSpaceIds();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
-  const [filter, setFilter] = createSignal<SpacesFilter>('active');
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
     null
   );
@@ -77,6 +70,24 @@ export function SpacesScreen(): JSX.Element {
       await env?.clipboard.writeText(spaceShareUrl(env.origin(), spaceId));
     },
   };
+  return {
+    cardActions,
+    renamingSpaceId,
+    lastRenamingSpaceId,
+    clearRenaming: () => setRenamingSpaceId(null),
+  };
+}
+
+/** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
+export function SpacesScreen(): JSX.Element {
+  const router = useRouter();
+  const startSpace = useOpenNewSpace();
+  const listReady = useSpacesListReady();
+  const lobby = useSpacesLobby();
+  const stoppedIds = useStoppedSpaceIds();
+  const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
+    useSpacesCardActions();
+  const [filter, setFilter] = createSignal<SpacesFilter>('active');
   return (
     <>
       <SpacesScreenView
@@ -110,7 +121,7 @@ export function SpacesScreen(): JSX.Element {
         <RenameSpaceModal
           spaceId={lastRenamingSpaceId()}
           visible={renamingSpaceId() !== null}
-          onClose={() => setRenamingSpaceId(null)}
+          onClose={clearRenaming}
         />
       </Show>
     </>

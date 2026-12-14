@@ -28,7 +28,8 @@ export function StoppedSpacesView(props: {
               title={<Trans>No stopped spaces</Trans>}
               body={
                 <Trans>
-                  Spaces you stop stay archived here if you want to review them later.
+                  Spaces you stop stay archived here if you want to review them
+                  later.
                 </Trans>
               }
             />

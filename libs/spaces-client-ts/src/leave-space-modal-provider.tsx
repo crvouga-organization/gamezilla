@@ -4,7 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
 import { useLeaveSpace } from './use-leave-space';
 import { useSpaceCan } from './use-space-can';
-import { useSpaceCardData } from './use-space-card-data';
+import { useSpaceDisplayTitle } from './use-space-display-title';
 
 const LeaveSpaceConfirmModal = deferredComponent(
   () => import('./leave-space-confirm-modal'),
@@ -43,10 +43,6 @@ export function LeaveSpaceModalProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const [pending, setPending] = createSignal<PendingLeave | null>(null);
-  const leaveSpace = useLeaveSpace();
-  const spaceId = () => pending()?.spaceId ?? '';
-  const canStopSpace = useSpaceCan(spaceId, PERMISSION.spacesStop);
-  const space = useSpaceCardData(spaceId);
 
   const requestLeaveSpace = (
     nextSpaceId: string,
@@ -65,15 +61,23 @@ export function LeaveSpaceModalProvider(props: {
   return (
     <Ctx value={modals}>
       {props.children}
-      <Show when={pending() !== null}>
-        <LeaveSpaceConfirmModal
-          visible={pending() !== null}
-          onClose={() => setPending(() => null)}
-          operation={() => leaveSpace(spaceId())}
-          asHost={canStopSpace()}
-          spaceName={space().title || undefined}
-          onSuccess={() => pending()?.onSuccess?.()}
-        />
+      <Show when={pending()}>
+        {(request) => {
+          const leaveSpace = useLeaveSpace();
+          const spaceId = () => request().spaceId;
+          const canStopSpace = useSpaceCan(spaceId, PERMISSION.spacesStop);
+          const title = useSpaceDisplayTitle(spaceId);
+          return (
+            <LeaveSpaceConfirmModal
+              visible={pending() !== null}
+              onClose={() => setPending(() => null)}
+              operation={() => leaveSpace(spaceId())}
+              asHost={canStopSpace()}
+              spaceName={title() || undefined}
+              onSuccess={() => pending()?.onSuccess?.()}
+            />
+          );
+        }}
       </Show>
     </Ctx>
   );

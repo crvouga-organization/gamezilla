@@ -102,7 +102,7 @@ public final class ProductBridgeViewController: CAPBridgeViewController {
     }
 
     private func splashBackgroundColor() -> UIColor {
-        UIColor(named: "SplashBackground") ?? UIColor(red: 0.106, green: 0.102, blue: 0.122, alpha: 1.0)
+        UIColor(named: "LaunchCanvas") ?? UIColor(red: 0.106, green: 0.102, blue: 0.122, alpha: 1.0)
     }
 
     private func applySplashBackground() {

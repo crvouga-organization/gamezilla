@@ -2,7 +2,7 @@ import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import { resolveSpaceHostProfileId } from '@libs/spaces-shared-ts/resolve-space-host-profile-id';
 import { type Accessor, createMemo } from 'solid-js';
-import { SpaceField, useSpaceColumn } from './use-space-column';
+import { SpaceField, useSpaceColumns } from './use-space-column';
 
 export type SpaceHostMembershipDisplay = {
   readonly deviceId: string;
@@ -14,23 +14,21 @@ export type SpaceHostMembershipDisplay = {
 export function useSpaceHostMembershipDisplay(
   spaceId: string | Accessor<string>
 ): Accessor<SpaceHostMembershipDisplay | null> {
-  const hostMemberId = useSpaceColumn(spaceId, SpaceField.hostMemberId);
-  const hostAccountId = useSpaceColumn(spaceId, SpaceField.hostAccountId);
-  const hostId = useSpaceColumn(spaceId, SpaceField.hostId);
+  return useHostMembership(useSpaceColumns(spaceId));
+}
+
+export function useHostMembership(
+  space: ReturnType<typeof useSpaceColumns>
+): Accessor<SpaceHostMembershipDisplay | null> {
+  const hostMemberId = space.column(SpaceField.hostMemberId);
+  const hostAccountId = space.column(SpaceField.hostAccountId);
+  const hostId = space.column(SpaceField.hostId);
   const myDeviceId = useMyDeviceId();
   const myId = useMyId();
   const host = createMemo(() => {
-    if (
-      hostMemberId.isLoading() ||
-      hostAccountId.isLoading() ||
-      hostId.isLoading()
-    )
-      return null;
-    const deviceColumn = hostId.value();
-    let profileId = resolveSpaceHostProfileId(
-      hostMemberId.value(),
-      hostAccountId.value()
-    );
+    if (space.isLoading()) return null;
+    const deviceColumn = hostId();
+    let profileId = resolveSpaceHostProfileId(hostMemberId(), hostAccountId());
     if (
       profileId === null &&
       deviceColumn !== null &&

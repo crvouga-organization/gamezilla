@@ -4718,7 +4718,6 @@
       "name": "@libs/ui-identity-harness-ts",
       "version": "0.0.0",
       "devDependencies": {
-        "@libs/product-brand-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
         "@pkgs/ui-root-shared-ts": "workspace:*",
         "@types/bun": "catalog:",

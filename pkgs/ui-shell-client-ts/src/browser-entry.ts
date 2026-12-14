@@ -1,3 +1,4 @@
+// @io-wall-ok storage
 import '@pkgs/ui-root-client-ts/fonts';
 import '@pkgs/ui-root-client-ts/application.css';
 
@@ -29,7 +30,7 @@ function readThemePreference(): 'light' | 'dark' | 'system' {
       }
     }
   } catch {
-    // Ignore storage read failures when running in restricted environments.
+    return 'system';
   }
   return 'system';
 }

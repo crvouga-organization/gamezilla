@@ -2,14 +2,13 @@ import {
   deferredComponent,
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
+import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  type Component,
   createComponent,
   createSignal,
   onSettled,
 } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 export {
   hasSpaceCardFacts,
@@ -25,28 +24,19 @@ export const preloadSpaceCards = SPACE_CARD_ACTIONS.load;
 type CardActionsModule = NonNullable<
   ReturnType<typeof SPACE_CARD_ACTIONS.peek>
 >;
-type CardSlotName =
-  | 'SpaceCardFacts'
-  | 'SpaceCardActionsBar'
-  | 'SpaceCardActionsMenu';
 
-function createCardSlot<K extends CardSlotName>(name: K) {
-  const Deferred = deferredComponent(loadSpaceCardActions, name, {
-    fallback: () => null,
-  });
-  const Render = (
-    props: Parameters<CardActionsModule[K]>[0]
-  ): JSX.Element => {
+function createCardSlot<Props extends object>(
+  deferred: (props: Props) => JSX.Element,
+  pick: (mod: CardActionsModule) => (props: Props) => JSX.Element
+) {
+  const Render = (props: Props): JSX.Element => {
     const resolved = SPACE_CARD_ACTIONS.peek();
     if (resolved !== undefined) {
-      return createComponent(
-        resolved[name] as Component<typeof props>,
-        props
-      );
+      return createComponent(pick(resolved), props);
     }
-    return createComponent(Deferred as Component<typeof props>, props);
+    return createComponent(deferred, props);
   };
-  return Object.assign(Render as unknown as CardActionsModule[K], {
+  return Object.assign(Render, {
     preload: loadSpaceCardActions,
   });
 }
@@ -64,12 +54,23 @@ export function useSpaceCardsComplete(): Accessor<boolean> {
   return complete;
 }
 
-export const DeferredSpaceCardFacts = createCardSlot('SpaceCardFacts');
+export const DeferredSpaceCardFacts = createCardSlot(
+  deferredComponent(loadSpaceCardActions, 'SpaceCardFacts', {
+    fallback: () => null,
+  }),
+  (mod) => mod.SpaceCardFacts
+);
 
 export const DeferredSpaceCardActionsBar = createCardSlot(
-  'SpaceCardActionsBar'
+  deferredComponent(loadSpaceCardActions, 'SpaceCardActionsBar', {
+    fallback: () => null,
+  }),
+  (mod) => mod.SpaceCardActionsBar
 );
 
 export const DeferredSpaceCardActionsMenu = createCardSlot(
-  'SpaceCardActionsMenu'
+  deferredComponent(loadSpaceCardActions, 'SpaceCardActionsMenu', {
+    fallback: () => null,
+  }),
+  (mod) => mod.SpaceCardActionsMenu
 );

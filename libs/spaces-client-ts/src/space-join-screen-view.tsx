@@ -195,9 +195,7 @@ function SpaceJoinInvitationBody(props: {
           <Heading purpose="destination">{props.space.title}</Heading>
           <Section purpose="host">
             <Show when={props.space.host}>
-              {(host) => (
-                <SpacePersonAvatar person={host()} purpose="host" />
-              )}
+              {(host) => <SpacePersonAvatar person={host()} purpose="host" />}
             </Show>
             <Section purpose="name">
               <Narrative purpose="summary">

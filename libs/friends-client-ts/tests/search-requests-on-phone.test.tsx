@@ -8,6 +8,7 @@ import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation'
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -21,11 +22,13 @@ const router: AppRouter = {
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
-function renderSearch(
-  size: { width: number; height: number },
-  query = 'jor'
-): HTMLElement {
+function renderSearch(size: { width: number; height: number }, query = 'jor') {
   const harness = createHarnessClock();
+  let columns = 0;
+  function RequestsColumn() {
+    columns++;
+    return <Observation testId="requests-column">column</Observation>;
+  }
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext
@@ -44,7 +47,7 @@ function renderSearch(
             results: [],
           }}
           renderUserRow={() => null}
-          aside={<Observation testId="requests-column">column</Observation>}
+          aside={<RequestsColumn />}
           requests={<Observation testId="requests-entry">entry</Observation>}
           onQueryChange={() => undefined}
           onSelectRecent={() => undefined}
@@ -53,12 +56,13 @@ function renderSearch(
       </TaskContext>
     </ClockProvider>
   ));
-  return container;
+  return { container, columns: () => columns };
 }
 
 // regression: search-phone-hides-friend-requests
 test('a phone shows the friend requests entry under the search field', () => {
-  const container = renderSearch(PHONE);
+  const { container, columns } = renderSearch(PHONE);
+  expect(columns()).toBe(0);
   const entry = screen.getByTestId('requests-entry');
   const controls = container.querySelector(
     '[data-component="CollectionControls"]'
@@ -68,9 +72,34 @@ test('a phone shows the friend requests entry under the search field', () => {
 });
 
 test('a desktop lists them in the column instead, never twice', () => {
-  renderSearch(DESKTOP);
+  const { columns } = renderSearch(DESKTOP);
+  expect(columns()).toBe(1);
   expect(screen.getByTestId('requests-column')).toBeTruthy();
   expect(screen.queryByTestId('requests-entry')).toBe(null);
+});
+
+test('resizing search creates the requests column only when entering wide layout', () => {
+  const [width, setWidth] = createSignal(PHONE.width);
+  const { columns } = renderSearch({
+    get width() {
+      return width();
+    },
+    height: PHONE.height,
+  });
+  expect(columns()).toBe(0);
+  setWidth(DESKTOP.width);
+  flush();
+  expect(columns()).toBe(1);
+  expect(screen.getByTestId('requests-column')).toBeInTheDocument();
+  expect(screen.queryByTestId('requests-entry')).toBeNull();
+  setWidth(PHONE.width);
+  flush();
+  expect(screen.queryByTestId('requests-column')).toBeNull();
+  expect(screen.getByTestId('requests-entry')).toBeInTheDocument();
+  setWidth(DESKTOP.width);
+  flush();
+  expect(columns()).toBe(2);
+  expect(screen.getByTestId('requests-column')).toBeInTheDocument();
 });
 
 // regression: search-long-query-empty-heading-overflow

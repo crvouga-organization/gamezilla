@@ -136,6 +136,34 @@ function SheetGrabHandle(): JSX.Element {
   );
 }
 
+function StaticSurfaceContent(props: {
+  surface: ResponsiveSurfaceProps;
+  showGrabHandle: boolean;
+  isBottomSheet: boolean;
+  header: JSX.Element;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.showGrabHandle}>
+        <SheetGrabHandle />
+      </Show>
+      {props.header}
+      <SurfaceBody
+        bodyHeight={props.surface.bodyHeight}
+        fill={
+          props.surface.bodyHeight !== undefined ||
+          props.surface.scroll === false
+        }
+      >
+        {props.surface.children}
+      </SurfaceBody>
+      <Show when={props.isBottomSheet}>
+        <div class="box shrink-0 safeBottom" aria-hidden="true" />
+      </Show>
+    </>
+  );
+}
+
 function SurfaceContent(props: {
   surface: ResponsiveSurfaceProps;
   scroll: boolean;
@@ -154,24 +182,12 @@ function SurfaceContent(props: {
     <Show
       when={props.scroll}
       fallback={
-        <>
-          <Show when={props.showGrabHandle}>
-            <SheetGrabHandle />
-          </Show>
-          {header()}
-          <SurfaceBody
-            bodyHeight={props.surface.bodyHeight}
-            fill={
-              props.surface.bodyHeight !== undefined ||
-              props.surface.scroll === false
-            }
-          >
-            {props.surface.children}
-          </SurfaceBody>
-          <Show when={props.isBottomSheet}>
-            <div class="box shrink-0 safeBottom" aria-hidden="true" />
-          </Show>
-        </>
+        <StaticSurfaceContent
+          surface={props.surface}
+          showGrabHandle={props.showGrabHandle}
+          isBottomSheet={props.isBottomSheet}
+          header={header()}
+        />
       }
     >
       <div

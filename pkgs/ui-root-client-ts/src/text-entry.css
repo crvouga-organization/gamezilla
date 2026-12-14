@@ -5,10 +5,6 @@
 }
 
 @media (pointer: coarse) {
-  :root {
-    --ui-input-min-font-size: 16px;
-  }
-
   input:not(
     [type="checkbox"],
     [type="radio"],
@@ -23,6 +19,6 @@
   textarea,
   select,
   [contenteditable]:not([contenteditable="false"]) {
-    font-size: max(var(--ui-input-min-font-size, 16px), 1em);
+    font-size: max(var(--ui-font-size-base), 1em);
   }
 }

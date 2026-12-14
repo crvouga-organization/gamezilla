@@ -62,12 +62,33 @@ const STILL = {
   },
 };
 
+function Tabs(props: { readonly mounted: (() => void) | undefined }) {
+  props.mounted?.();
+  return (
+    <SocialProfileTabs
+      userId={STORY_IDENTITY.profileId}
+      isOwnProfile
+      activeTab="stats"
+      onTabChange={() => undefined}
+      profileView={SOCIAL_VIEW}
+    />
+  );
+}
+
 function mountProfile(
   friends: boolean,
   onChangeAvatar = () => {},
   viewport = PHONE,
-  social?: { readonly onOpenFriends?: () => void }
+  social?: {
+    readonly onOpenFriends?: () => void;
+    readonly onTabs?: () => void;
+    readonly onCount?: () => void;
+  }
 ): HTMLElement {
+  function Count() {
+    social?.onCount?.();
+    return <Observation testId={Handles.profileFriendsCount}>11</Observation>;
+  }
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <TaskContext
@@ -88,23 +109,11 @@ function mountProfile(
             }
             standInName={null}
             usernameChange={null}
-            friendsCount={
-              friends ? (
-                <Observation testId={Handles.profileFriendsCount}>
-                  11
-                </Observation>
-              ) : undefined
-            }
+            friendsCount={friends ? <Count /> : undefined}
             profileView={social === undefined ? null : SOCIAL_VIEW}
             tabsContent={
               social !== undefined ? (
-                <SocialProfileTabs
-                  userId={STORY_IDENTITY.profileId}
-                  isOwnProfile
-                  activeTab="stats"
-                  onTabChange={() => undefined}
-                  profileView={SOCIAL_VIEW}
-                />
+                <Tabs mounted={social.onTabs} />
               ) : undefined
             }
             onOpenFriends={social?.onOpenFriends}
@@ -210,6 +219,14 @@ test('the mobile tabbed profile omits the redundant destinations below the tabs'
   expect(
     screen.queryByRole('heading', { name: 'People and settings' }) === null
   ).toBe(true);
+});
+
+test('checking profile layout only constructs each active slot once', () => {
+  const onTabs = mock(() => {});
+  const onCount = mock(() => {});
+  mountProfile(true, undefined, PHONE, { onTabs, onCount });
+  expect(onTabs).toHaveBeenCalledTimes(1);
+  expect(onCount).toHaveBeenCalledTimes(1);
 });
 
 test('the social profile presents the friends count once above the tabs', () => {
