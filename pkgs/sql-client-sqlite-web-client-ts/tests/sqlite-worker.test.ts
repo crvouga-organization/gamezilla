@@ -1,11 +1,14 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
+import { createWebSqlClient } from '@pkgs/sql-client-sqlite-web-client-ts/web-sql-client';
 import {
   createMemorySqliteWorkerBackend,
   MEMORY_VFS_NAME,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/memory-backend';
 import type { Sqlite3Static } from '@pkgs/sql-client-sqlite-web-shared-ts/oo1-sql-client';
+import type { SqliteWorkerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
 import {
   createSqliteWorkerRpc,
   createSqliteWorkerSqlClient,
@@ -28,11 +31,24 @@ async function memoryBackend(): Promise<SqliteWorkerBackend> {
 
 function createFakeWorker(
   backend: SqliteWorkerBackend,
-  onTerminate?: () => void
+  onTerminate?: () => void,
+  trace?: { requests: SqliteWorkerRequest[]; legacy: boolean }
 ): SqliteWorkerHandle {
   const channel = new MessageChannel();
   const host = createSqliteWorkerHost(backend);
-  const detach = attachSqliteWorkerHost(channel.port2, host);
+  const detach = attachSqliteWorkerHost(channel.port2, {
+    handle: async (request) => {
+      trace?.requests.push(request);
+      const response = await host.handle(request);
+      if (trace?.legacy && request.op === 'open' && response.ok)
+        return {
+          ...response,
+          result: { persistent: false, vfs: MEMORY_VFS_NAME },
+        };
+      return response;
+    },
+    dispose: () => host.dispose(),
+  });
   const callerPort = channel.port1;
   callerPort.start();
   channel.port2.start();
@@ -75,13 +91,118 @@ afterAll(() => {
   for (const handle of allHandles) handle.terminate();
 });
 
+async function openBatchFixture(legacy = false) {
+  const requests: SqliteWorkerRequest[] = [];
+  const backend = await memoryBackend();
+  const logger = createNoopLogger();
+  const { timers } = createHarnessClock();
+  const client = createWebSqlClient('batch', {
+    timers,
+    logger,
+    wipeChannel: 'batch-wipe',
+    forceLeaderElection: true,
+    createOwner: ({ dbName }) =>
+      createSqliteWorkerSqlOwner({
+        dbName,
+        timers,
+        logger,
+        spawnWorker: () =>
+          createFakeWorker(backend, undefined, { requests, legacy }),
+      }),
+  });
+  await client.run(
+    sql`CREATE TABLE batch_rows (id INTEGER PRIMARY KEY, label TEXT)`
+  );
+  requests.length = 0;
+  return { client, requests, [Symbol.asyncDispose]: () => client.disconnect() };
+}
+
+function insertRow(id: number) {
+  return sql`INSERT INTO batch_rows (id, label) VALUES (${id}, ${"it's ? bound " + id})`;
+}
+
+test('a fresh schema sized transaction uses six bounded worker requests for 178 statements', async () => {
+  await using db = await openBatchFixture();
+  const statements = Array.from({ length: 178 }, (_, id) => insertRow(id));
+  await db.client.transaction((tx) => runSqlStatements(tx, statements));
+  expect(
+    db.requests.map((request) =>
+      request.op === 'runBatch'
+        ? request.args.statements.length
+        : request.op === 'run'
+          ? request.args.sql
+          : request.op
+    )
+  ).toEqual(['BEGIN', 32, 32, 32, 32, 32, 18, 'COMMIT']);
+  const rows = await db.client.query(
+    sql<{ label: string }>`SELECT label FROM batch_rows ORDER BY id`
+  );
+  expect(rows).toEqual(
+    statements.map((_, id) => ({ label: "it's ? bound " + id }))
+  );
+});
+
+test('the first batch error stops all later statements and rolls back earlier batches', async () => {
+  await using db = await openBatchFixture();
+  const statements = Array.from({ length: 75 }, (_, id) =>
+    insertRow(id === 34 ? 0 : id)
+  );
+  const failure = await rejectionOf(
+    db.client.transaction(async (tx) => {
+      try {
+        await runSqlStatements(tx, statements);
+      } catch (error) {
+        expect(
+          await tx.query(
+            sql<{ n: number }>`SELECT COUNT(*) AS n FROM batch_rows`
+          )
+        ).toEqual([{ n: 34 }]);
+        throw error;
+      }
+    })
+  );
+  expect(failure.message).toMatch(/unique/i);
+  expect(db.requests.map((request) => request.op)).toEqual([
+    'run',
+    'runBatch',
+    'runBatch',
+    'query',
+    'run',
+  ]);
+  expect(
+    await db.client.query(sql<{ id: number }>`SELECT id FROM batch_rows`)
+  ).toEqual([]);
+});
+
+test('a worker without the batch capability receives the original ordered requests', async () => {
+  await using db = await openBatchFixture(true);
+  await db.client.transaction((tx) =>
+    runSqlStatements(tx, [insertRow(1), insertRow(2)])
+  );
+  expect(db.requests.map((request) => request.op)).toEqual([
+    'run',
+    'run',
+    'run',
+    'run',
+  ]);
+  expect(
+    await db.client.query(
+      sql<{ id: number }>`SELECT id FROM batch_rows ORDER BY id`
+    )
+  ).toEqual([{ id: 1 }, { id: 2 }]);
+});
+
 describe('sqlite worker protocol (memory backend)', () => {
   test('open → run → query round-trips rows over the port', async () => {
     const handle = createFakeWorker(await memoryBackend());
     allHandles.push(handle);
     const rpc = createSqliteWorkerRpc(handle);
     const opened = await rpc.request('open', { dbName: 'user_test' });
-    expect(opened).toEqual({ persistent: false, vfs: MEMORY_VFS_NAME });
+    expect(opened).toEqual({
+      persistent: false,
+      vfs: MEMORY_VFS_NAME,
+      supportsRunBatch: true,
+    });
 
     const client = createSqliteWorkerSqlClient({
       rpc,
@@ -239,6 +360,7 @@ describe('createSqliteWorkerSqlOwner open and close', () => {
     expect(owner.getOpenInfo()).toEqual({
       persistent: false,
       vfs: MEMORY_VFS_NAME,
+      supportsRunBatch: true,
     });
     await client.run(sql`CREATE TABLE t (id INTEGER)`);
     expect(events).toEqual(['spawn:user_a']);

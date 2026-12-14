@@ -3,6 +3,7 @@ import type { Plugin } from 'vite';
 import {
   dynamicEntryPreloadTags,
   findEntryChunk,
+  modulePreloadTag,
   type PreloadChunk,
 } from './preload-dynamic-entry.ts';
 
@@ -135,6 +136,8 @@ export function deferredEntryStages(args: {
   return groups;
 }
 
+const EARLY_STAGE_BYTES = 512 * 1024;
+
 export function openingPreloads(args: {
   readonly bundle: Readonly<Record<string, BundleOutput>>;
   readonly entries: readonly string[];
@@ -143,7 +146,7 @@ export function openingPreloads(args: {
   readonly base: string;
 }) {
   const seen = new Set(args.stages.map((file) => args.base + file));
-  return args.entries.flatMap((entry) =>
+  const tags = args.entries.flatMap((entry) =>
     dynamicEntryPreloadTags({
       bundle: args.bundle,
       entry,
@@ -155,6 +158,17 @@ export function openingPreloads(args: {
       return true;
     })
   );
+  let remaining = EARLY_STAGE_BYTES;
+  for (const name of new Set(args.stages)) {
+    const url = args.base + name;
+    if (args.html.includes(`href="${url}"`)) continue;
+    const output = args.bundle[name];
+    if (output?.type !== 'chunk' || output.code === undefined) break;
+    remaining -= Buffer.byteLength(output.code);
+    if (remaining < 0) break;
+    tags.push(modulePreloadTag(url));
+  }
+  return tags;
 }
 
 function stageTag(name: string, content: string) {

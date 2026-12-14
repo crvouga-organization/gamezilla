@@ -74,8 +74,9 @@ export function spaceHomePeople(
 function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   const chrome = useSpaceScreenChrome();
   const actionCopy = useSpaceActionCopy();
-  const people = createMemo(() => spaceHomePeople(chrome.people));
-  const presentCount = createMemo(() => Math.max(1, people().length));
+  const presentCount = createMemo(() =>
+    Math.max(1, chrome.presentCount ?? chrome.people.length)
+  );
   const games = createMemo(() => spaceLauncherGames(props.games));
   const quickActions = createMemo(() =>
     props.can.chooseGame

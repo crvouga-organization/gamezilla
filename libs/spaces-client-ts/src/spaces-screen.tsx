@@ -40,8 +40,7 @@ function useOpenNewSpace(): Creation['operation'] {
   return async () => {
     const result = await startSpace();
     if (result.kind === 'limited') return 'declined';
-    openSpaceDetail(router, result.spaceId);
-    return undefined;
+    return () => openSpaceDetail(router, result.spaceId);
   };
 }
 

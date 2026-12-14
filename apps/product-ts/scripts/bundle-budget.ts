@@ -24,6 +24,18 @@ export function openingDocumentPaths(html: string): readonly string[] {
   return [...new Set([...html.matchAll(REFERENCE)].map((m) => m[1] ?? ''))];
 }
 
+function stagedDocumentPaths(html: string, name: string): readonly string[] {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    if (/\sname\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] !== name) continue;
+    const content = /\scontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] ?? '';
+    return content
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map((path) => path.replace(/^\//, ''));
+  }
+  return [];
+}
+
 const STATIC_CHUNK_IMPORT = /(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g;
 const VITE_MAP_DEPS_TABLE = /__vite__mapDeps.*?\(m\.f=\[([^\]]+)\]\)/s;
 const VITE_PRELOAD_CALL =
@@ -89,10 +101,10 @@ function startupClosureBytes(files: readonly BundleFile[]): number {
   return totalBytes(files, (path) => reached.has(path));
 }
 
-export function startupCodeBudgetBytes(
+function startupCodePaths(
   files: readonly BundleFile[],
   html: string
-): number {
+): ReadonlySet<string> {
   const bootEntries = files
     .filter((file) => STARTUP_BOOT_CHUNKS.some((re) => re.test(file.path)))
     .map((file) => file.path);
@@ -101,13 +113,34 @@ export function startupCodeBudgetBytes(
   );
   const seeds = [
     ...openingDocumentPaths(html),
+    ...stagedDocumentPaths(html, 'opening-stages'),
     ...bootEntries,
     ...preloaded,
   ].filter((path) => CODE_ASSET.test(path));
-  const reached = reachablePaths(files, seeds);
+  return reachablePaths(files, seeds);
+}
+
+export function startupCodeBudgetBytes(
+  files: readonly BundleFile[],
+  html: string
+): number {
+  const reached = startupCodePaths(files, html);
   return totalBytes(
     files,
     (path) => reached.has(path) && CODE_ASSET.test(path)
+  );
+}
+
+function navigationCodeBytes(files: readonly BundleFile[], html: string) {
+  const startup = startupCodePaths(files, html);
+  const navigation = reachablePaths(
+    files,
+    stagedDocumentPaths(html, 'staged:navigation')
+  );
+  return totalBytes(
+    files,
+    (path) =>
+      navigation.has(path) && !startup.has(path) && CODE_ASSET.test(path)
   );
 }
 
@@ -144,6 +177,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
     name: 'startup code: decoded bytes of every JS and CSS file loaded before the app is usable (startup-code-size SLO)',
     maxBytes: STARTUP_CODE_LIMIT,
     measure: startupCodeBudgetBytes,
+  },
+  {
+    name: 'navigation code: additional decoded JS and CSS staged for the first interaction',
+    maxBytes: 1_700_000,
+    measure: navigationCodeBytes,
   },
   {
     name: 'any single deferred chunk',

@@ -6,12 +6,13 @@ import {
   type SpaceLauncherAction,
 } from '@pkgs/space-ui-client-ts/space-launcher';
 import { fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 import { GUEST, HOST_CAN } from './space-test-fixtures';
 
-test('the host can use a shortcut before the game grid and artwork paint', () => {
+function checkShortcutPaint(roleKnown: boolean) {
   const { clock, timers } = createHarnessClock();
+  const [can, setCan] = createSignal(roleKnown ? HOST_CAN : GUEST);
   let next: ((time: number) => void) | undefined;
   const frame: FramePort = {
     synchronizedWithPaint: true,
@@ -27,7 +28,7 @@ test('the host can use a shortcut before the game grid and artwork paint', () =>
   const { container } = renderUi(() => (
     <ClockProvider clock={clock} timers={timers} frame={frame}>
       <SpaceLauncher
-        can={HOST_CAN}
+        can={can()}
         hostName="bob"
         present={1}
         games={[
@@ -45,6 +46,9 @@ test('the host can use a shortcut before the game grid and artwork paint', () =>
       />
     </ClockProvider>
   ));
+  expect(screen.queryByText('Chess')).toBeNull();
+  setCan(HOST_CAN);
+  flush();
   const shortcut = screen.getByRole('button', { name: 'Solve a puzzle' });
   fireEvent.click(shortcut);
   expect(onAction).toHaveBeenCalledTimes(1);
@@ -55,8 +59,14 @@ test('the host can use a shortcut before the game grid and artwork paint', () =>
   flush();
   expect(screen.getByText('Chess')).toBeDefined();
   expect(screen.getByRole('button', { name: 'Solve a puzzle' })).toBe(shortcut);
-  expect(shortcut.querySelector('[data-component="GameTile"]')).toBeDefined();
-});
+  expect(shortcut.querySelector('[data-component="GameTile"]')).not.toBeNull();
+}
+
+test('the host can use a shortcut before the game grid and artwork paint', () =>
+  checkShortcutPaint(true));
+
+test('a late host role cannot pull the entire game grid into the first paint', () =>
+  checkShortcutPaint(false));
 
 function hoistedAWatchingGuestSeesOnePlayerIn() {
   renderUi(() => (

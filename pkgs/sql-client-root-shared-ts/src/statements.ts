@@ -1,10 +1,15 @@
 import { type Sql, unsafe } from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { SqlClient, SqlTx } from './interface';
 
+export const SQL_BATCH_LIMIT = 32;
+
 export async function runSqlStatements(
-  tx: Pick<SqlTx, 'run'>,
+  tx: Pick<SqlTx, 'run' | 'runBatch'>,
   statements: readonly Sql<unknown>[]
 ): Promise<void> {
+  if (statements.length > 1 && tx.runBatch !== undefined)
+    return runSqlChunks(statements, SQL_BATCH_LIMIT, tx.runBatch.bind(tx));
   for (const statement of statements) {
     await tx.run(statement);
   }
