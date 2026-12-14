@@ -44,6 +44,92 @@ final class OfflineStartupTests: XCTestCase {
     }
 }
 
+final class GoogleSignInTests: XCTestCase {
+    @MainActor
+    func testGoogleAccountReturnsToNotifications() async throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let web = app.webViews
+        let tab = web.buttons["Notifications"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30), app.debugDescription)
+        tab.tap()
+        let signIn = web.buttons["Sign in"].firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 15), app.debugDescription)
+        signIn.tap()
+        let google = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Google'")).firstMatch
+        XCTAssertTrue(google.waitForExistence(timeout: 15), app.debugDescription)
+        let endpoint = try XCTUnwrap(URL(string: "https://127.0.0.1:18443/google-target"))
+        let viewport = web.firstMatch
+        var point: [Double] = []
+        for _ in 0..<20 {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            let (data, _) = try await URLSession.shared.data(from: endpoint)
+            let next = try JSONDecoder().decode([Double].self, from: data)
+            if next.count == 2 && next == point { break }
+            point = next
+        }
+        XCTAssertEqual(point.count, 2, "Google button center is obscured or outside the viewport")
+        let center = CGVector(dx: point[0], dy: point[1])
+        print("Google sign-in frame: \(google.frame), viewport: \(viewport.frame), rendered center: \(center)")
+        viewport.coordinate(withNormalizedOffset: center).tap()
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow", "Continue to Sign In"])
+        let browser = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        let auth = XCUIApplication(bundleIdentifier: "com.apple.AuthenticationServicesUI")
+        let owners = [springboard, app, auth, browser]
+        let alice = NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
+        var accepted = false
+        let deadline = ProcessInfo.processInfo.systemUptime + 35
+        var chooser: XCUIApplication?
+        repeat {
+            for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
+                if !accepted {
+                    let accept = owner.buttons.matching(prompt).firstMatch
+                    if accept.exists && accept.isHittable {
+                        accept.tap()
+                        accepted = true
+                    }
+                }
+                let account = owner.descendants(matching: .any).matching(alice).firstMatch
+                if account.exists && account.isHittable {
+                    account.tap()
+                    chooser = owner
+                    break
+                }
+            }
+            if chooser == nil {
+                if web.buttons["Try again"].firstMatch.exists {
+                    let messages = web.staticTexts.allElementsBoundByIndex.map { $0.label }.filter {
+                        !$0.contains("/") && !$0.contains("?") && $0.count < 100
+                    }
+                    XCTFail("Sign-in failed before account selection: \(messages)")
+                    return
+                }
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+            }
+        } while chooser == nil && ProcessInfo.processInfo.systemUptime < deadline
+        guard let chooser else {
+            for owner in owners where owner == app || owner == springboard || owner.state == .runningForeground {
+                let labels = owner.buttons.allElementsBoundByIndex.map { $0.label }.filter {
+                    !$0.contains("/") && !$0.contains("?") && $0.count < 60
+                }
+                print("Sign-in buttons in \(owner.label): \(labels)")
+            }
+            XCTFail("Google emulator chooser missing. Accepted iOS prompt: \(accepted). Google button visible: \(google.exists). Signing in: \(web.staticTexts["Signing in…"].firstMatch.exists)")
+            return
+        }
+        let consent = chooser.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Allow &'")).firstMatch
+        XCTAssertTrue(consent.waitForExistence(timeout: 15), "Google emulator did not request consent")
+        consent.tap()
+        let inbox = web.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'all caught up'")).firstMatch
+        XCTAssertTrue(inbox.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertFalse(signIn.exists)
+    }
+}
+
 final class AuthReturnTests: XCTestCase {
     func testSignInReturnsOnlyToTheInitiatingSession() throws {
         let web = "https://www.example.test/sso-callback"
@@ -55,12 +141,17 @@ final class AuthReturnTests: XCTestCase {
         let flow = try XCTUnwrap(start(raw))
         let items = try XCTUnwrap(URLComponents(url: flow.launch, resolvingAgainstBaseURL: false)?.queryItems)
         let callback = try XCTUnwrap(items.first(where: { $0.name == "callbackUrl" })?.value)
-        XCTAssertEqual(callback, "example:///sso-callback/" + nonce.uuidString)
+        XCTAssertEqual(callback, "example://sso-callback/" + nonce.uuidString)
         XCTAssertEqual(items.first(where: { $0.name == "linkTicket" })?.value, "abc=")
         for query in ["?code=one%2Btime", "?error=cancelled"] {
             XCTAssertEqual(flow.response(try XCTUnwrap(URL(string: callback + query))), web + query)
         }
-        for url in [web, callback + "old?code=old", "example://other/sso-callback?code=wrong", callback + "?code=x#other"] {
+        let normalized = "EXAMPLE://SSO-CALLBACK/" + nonce.uuidString + "?code=a%2Bb#"
+        XCTAssertEqual(flow.response(try XCTUnwrap(URL(string: normalized))), web + "?code=a%2Bb")
+        for url in [web, callback + "old?code=old", callback + "?code=x#other", callback,
+                    "example://other/" + nonce.uuidString + "?code=wrong",
+                    "example://user@sso-callback/" + nonce.uuidString + "?code=wrong",
+                    "example://sso-callback:80/" + nonce.uuidString + "?code=wrong"] {
             XCTAssertNil(flow.response(try XCTUnwrap(URL(string: url))))
         }
         XCTAssertNil(start(raw + "&callbackUrl=other"))
