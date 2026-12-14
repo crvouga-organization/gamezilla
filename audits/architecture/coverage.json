@@ -1,0 +1,679 @@
+{
+  "baseline": "1cf06641b9cca78d70db612f5bd7172283a0693a",
+  "totals": {
+    "paths": 17570,
+    "workspacePaths": 16912,
+    "sourceFiles": 11699,
+    "workspaces": 392,
+    "directlyCited": 77,
+    "structural": 315
+  },
+  "method": "Enumerate the NUL-delimited tree with git ls-tree -r --name-only -z at the baseline. Resolve the three workspace globs by direct-child manifests. Match the declared name to the scoped directory. Group all descendants including fixtures, binaries, generated content and native projects. Check every local dependency target including development, optional and peer workspace references. For the graph and category check use local edges in the dependencies field alone. Apply the longest matching library prefix in familyOf. Count a broad export only for the literal key ./*.",
+  "observations": [
+    "All 392 names matched. No missing workspace-protocol targets found. The 2,862 declared internal dependency edges admit a topological ordering and respect the category matrix. This says nothing about module cycles or runtime resolution. The categories are 157 isomorphic, 97 client, 73 harness and 65 server.",
+    "60 of 145 libraries have no family in that checker, including tools and support code. Some legitimately need no sub-specific restriction. 319 packages expose the broad export. Among them, 218 expose at least one TS or TSX subpath with no observed literal reference from outside the owner, including test and tooling references. See the separate surface scan in the ledger. This suggests where removal of public access might be inexpensive. It says nothing about relative imports inside a package. 391 manifests have lint, 390 have tc and 302 have a literal test script. Additional scripts and Swift checks have their own meaning.",
+    "The source subset comprises tracked workspace TS/JS and JSX variants, CSS, Java, Swift, Gradle, shell, Lean, TLA, Grit, Terraform and templates, and Rego. It includes 3,088 files with a .test. infix. Excluding names containing .test., .stories., .example., .spec. and directories named test, tests, storybook or fixtures leaves 6,854 implementation candidates. These still include tools, harnesses and native tests.",
+    "On that subset, look for quoted package strings with a known scoped name, excluding self. The 2,957 distinct ordered pairs are a source-navigation aid. Do not subtract the manifest count to infer missing dependencies. The scan looked for declaration names, duplicates, transaction and SQL strings, async calls, time and I/O, parse operations, casts and error handling. Selected paths were traced into consumers and existing tests. For the F06 clock count restrict further to non-harness TS/TSX under src. Counts and regexes locate assumptions. A finding requires a concrete source path or counterexample.",
+    "Only static inspection and local audit consistency checks were run. Application tests, solvers, apps, providers, devices, CI and deployed services were not exercised. The architectural assessment preceded the separate document preflight. Its findings do not rely on GitHub, production identity, access policies, deployed state, vendor entitlements, archives or incident data. Timing, user impact, exploitability, cost reductions and crash frequencies have not been measured. Dependency versions and policy wiring were in scope. A live advisory scan, code signing audit, per-asset inspection and proof of every game rule were outside this static examination."
+  ],
+  "subsystems": [
+    {
+      "subsystem": "Entry points",
+      "workspaces": 6,
+      "paths": 513,
+      "citedWorkspaces": 6,
+      "boundary": "All six processes expose different startup or shutdown edges. API early reporting, offline client, Swift welcome app, product build and release, synthetic sessions and harness teardown must work independently.",
+      "relatedFindings": ["F01", "F21", "F22", "F24", "F25b"]
+    },
+    {
+      "subsystem": "Composition",
+      "workspaces": 10,
+      "paths": 619,
+      "citedWorkspaces": 7,
+      "boundary": "Cold and full composition must include the same contract surface, with lazy game code, separate server authority and reliable retry after a failed load.",
+      "relatedFindings": ["F01", "F02", "F03", "F07"]
+    },
+    {
+      "subsystem": "Configuration and provisioning",
+      "workspaces": 18,
+      "paths": 515,
+      "citedWorkspaces": 6,
+      "boundary": "Configuration must bind one deployment and database. Local setup, secret resolution, workflow credentials, report generation and policy enforcement have different authority.",
+      "relatedFindings": ["F23", "F25a", "F25b", "F27", "F30"]
+    },
+    {
+      "subsystem": "Identity and session",
+      "workspaces": 13,
+      "paths": 356,
+      "citedWorkspaces": 2,
+      "boundary": "Remembered owner, token freshness, device and service identity have different lifetimes. Preserve guest-first play and cross-tab invalidation. Storage possession is insufficient as authentication.",
+      "relatedFindings": ["F06", "F08", "F21"]
+    },
+    {
+      "subsystem": "Permissions and moderation",
+      "workspaces": 9,
+      "paths": 172,
+      "citedWorkspaces": 2,
+      "boundary": "DMN and server decisions remain authoritative. Distinguish action registration, current scope checks and checking user-authored values before publication.",
+      "relatedFindings": ["F07", "F08", "F28"]
+    },
+    {
+      "subsystem": "Profile and privacy",
+      "workspaces": 7,
+      "paths": 217,
+      "citedWorkspaces": 5,
+      "boundary": "Trace username choice, export, deletion and retention through sync, SQL, objects and background completion. Coverage of tables cannot establish completeness of the data itself.",
+      "relatedFindings": ["F06", "F09", "F10", "F12"]
+    },
+    {
+      "subsystem": "Membership and payment",
+      "workspaces": 13,
+      "paths": 338,
+      "citedWorkspaces": 4,
+      "boundary": "Separate read verification, checkout, refund, subscription changes and reconciliation. Store capabilities and production enrollment remain unknown.",
+      "relatedFindings": ["F12", "F20", "F24"]
+    },
+    {
+      "subsystem": "Friends and notifications",
+      "workspaces": 9,
+      "paths": 314,
+      "citedWorkspaces": 3,
+      "boundary": "Invitation transitions can originate in an inbox or a regular mutation. Preserve recipient scope, blocking, replay, refusal and deduplication on both paths.",
+      "relatedFindings": ["F06", "F07", "F19a", "F34"]
+    },
+    {
+      "subsystem": "Spaces and collaboration",
+      "workspaces": 8,
+      "paths": 495,
+      "citedWorkspaces": 2,
+      "boundary": "Host, member, account and device differ. Preserve current presence decisions and separate committed state, live projection and private pending input by viewer.",
+      "relatedFindings": ["F08", "F17", "F29", "F31", "F33"]
+    },
+    {
+      "subsystem": "Search",
+      "workspaces": 5,
+      "paths": 39,
+      "citedWorkspaces": 1,
+      "boundary": "Recent queries depend on hydration. Search results must preserve offline, empty, denied and in-flight distinctions. User search shares authorization constraints, independent of display state.",
+      "relatedFindings": ["F04", "F08", "F35"]
+    },
+    {
+      "subsystem": "Feedback",
+      "workspaces": 4,
+      "paths": 94,
+      "citedWorkspaces": 1,
+      "boundary": "Admission must survive multi-worker races without depending on a healthy application boot. Attachments, quota and externally created issues have separate lifetimes.",
+      "relatedFindings": ["F12", "F22"]
+    },
+    {
+      "subsystem": "Synthetic activity",
+      "workspaces": 5,
+      "paths": 208,
+      "citedWorkspaces": 1,
+      "boundary": "Control, leases, generation ownership and worker termination must converge. Do not infer actual released capacity solely from the local abort signal.",
+      "relatedFindings": ["F08", "F21", "F23"]
+    },
+    {
+      "subsystem": "Realtime inspection",
+      "workspaces": 5,
+      "paths": 95,
+      "citedWorkspaces": 2,
+      "boundary": "Live session expiry and agent action replay touch account and device context. Keep viewer permissions, explicit retention and teardown of stream ownership.",
+      "relatedFindings": ["F08", "F09", "F21"]
+    },
+    {
+      "subsystem": "Telemetry and support",
+      "workspaces": 16,
+      "paths": 379,
+      "citedWorkspaces": 1,
+      "boundary": "Observer lifetime, diagnostics, signals, logging, SLOs, alert routing and read grants span browser, worker and infrastructure. No live signal-delivery claims.",
+      "relatedFindings": ["F21", "F23", "F27", "F30"]
+    },
+    {
+      "subsystem": "Game catalog and sessions",
+      "workspaces": 17,
+      "paths": 1292,
+      "citedWorkspaces": 5,
+      "boundary": "Catalog, offered capabilities, rules, menu and score consumers share game registration. Preserve game isolation, hidden state restrictions, semantic results and history.",
+      "relatedFindings": ["F01", "F15", "F16", "F18", "F29"]
+    },
+    {
+      "subsystem": "Puzzles and editing",
+      "workspaces": 14,
+      "paths": 808,
+      "citedWorkspaces": 3,
+      "boundary": "Builder, draft, pack, publication, training, study and ownership paths distinguish draft access, published content, complete revisions and intentionally windowed feeds.",
+      "relatedFindings": ["F03", "F04", "F13", "F14", "F28", "F35"]
+    },
+    {
+      "subsystem": "Game implementations",
+      "workspaces": 40,
+      "paths": 1270,
+      "citedWorkspaces": 0,
+      "boundary": "See the ten-game cross-check below. Shared law and result findings concern common machinery. Each game's legality, solving, bot strength and performance still require its own evidence.",
+      "relatedFindings": ["F15", "F16", "F17", "F18", "F29"]
+    },
+    {
+      "subsystem": "Coaching and media",
+      "workspaces": 14,
+      "paths": 310,
+      "citedWorkspaces": 0,
+      "boundary": "Coaching memory, player lifecycle, audio, generated speech and sensory effects have separate failure domains. Preserve local behavior on media failure. No vendor playback or synthesis run.",
+      "relatedFindings": ["F21", "F23", "F35"]
+    },
+    {
+      "subsystem": "Matchmaking and simulation",
+      "workspaces": 12,
+      "paths": 465,
+      "citedWorkspaces": 3,
+      "boundary": "Selection, seat allocation, private hands, live clocks, command acceptance, projections and rating must agree after concurrent retries. Preserve normal SQL turn play.",
+      "relatedFindings": ["F06", "F11", "F15", "F16", "F17", "F18"]
+    },
+    {
+      "subsystem": "Rooms and transport",
+      "workspaces": 20,
+      "paths": 385,
+      "citedWorkspaces": 4,
+      "boundary": "Bun, memory, browser and Durable Object adapters share replay obligations. Pubsub delivery is a signal. A missed signal must be repairable from authoritative state.",
+      "relatedFindings": ["F03", "F05", "F17", "F21", "F29", "F31", "F33"]
+    },
+    {
+      "subsystem": "Sync engine",
+      "workspaces": 6,
+      "paths": 560,
+      "citedWorkspaces": 3,
+      "boundary": "Local reads, choice queue, replay, snapshots, server operations and invalidation meet here. Check decoding, interest, ordering, acknowledgment and retry separately.",
+      "relatedFindings": ["F03", "F04", "F05", "F06", "F07", "F13", "F28"]
+    },
+    {
+      "subsystem": "Transactional delivery",
+      "workspaces": 3,
+      "paths": 106,
+      "citedWorkspaces": 2,
+      "boundary": "Retry a stable intent and use verified outcomes. A SQL rollback cannot reverse a completed provider action. Preserve claim fencing and liveness.",
+      "relatedFindings": ["F11", "F12", "F20", "F34"]
+    },
+    {
+      "subsystem": "SQL and databases",
+      "workspaces": 23,
+      "paths": 315,
+      "citedWorkspaces": 3,
+      "boundary": "Postgres, SQLite, compatibility functions, SQL fragments, CLI and entity stores differ in transaction and result guarantees. Keep query-plan analysis and parameter binding.",
+      "relatedFindings": ["F11", "F13", "F16", "F23", "F30"]
+    },
+    {
+      "subsystem": "Schemas and indexes",
+      "workspaces": 14,
+      "paths": 287,
+      "citedWorkspaces": 0,
+      "boundary": "Preserve migration history, retirement gates, physical compatibility, backfill, workload-driven indexes and independent due checks. No live schema was compared.",
+      "relatedFindings": ["F13", "F25b", "F30"]
+    },
+    {
+      "subsystem": "Key and object persistence",
+      "workspaces": 15,
+      "paths": 114,
+      "citedWorkspaces": 5,
+      "boundary": "KV, local storage, OPFS, filesystem, S3 and object prefixes cannot promise equivalent rollback, TTL or listing consistency. Separate disposable caches from pending intent.",
+      "relatedFindings": ["F10", "F22", "F31", "F32", "F33", "F35"]
+    },
+    {
+      "subsystem": "Network and platform",
+      "workspaces": 13,
+      "paths": 138,
+      "citedWorkspaces": 1,
+      "boundary": "HTTP, NDJSON, device bridges, filesystem and OS walls carry external data and cancellation. Keep platform dependencies at adapters and incremental parsing bounded.",
+      "relatedFindings": ["F05", "F21", "F24", "F29"]
+    },
+    {
+      "subsystem": "Experience and localization",
+      "workspaces": 37,
+      "paths": 1723,
+      "citedWorkspaces": 3,
+      "boundary": "Product identity, semantic controls, design tokens, UI shell, accessibility, evidence drivers and localization must agree on destinations, labels, focus and geometry.",
+      "relatedFindings": ["F19a", "F19b", "F24", "F35"]
+    },
+    {
+      "subsystem": "Primitive contracts",
+      "workspaces": 17,
+      "paths": 133,
+      "citedWorkspaces": 1,
+      "boundary": "Time, randomness, UUIDs, equality, messages, assertions, attribute codecs and async context are high fan-in. Prefer constrained inputs at effects and parsed values at entry.",
+      "relatedFindings": ["F06", "F21", "F29", "F31"]
+    },
+    {
+      "subsystem": "Harnesses and verification",
+      "workspaces": 19,
+      "paths": 4652,
+      "citedWorkspaces": 1,
+      "boundary": "Bun, native tooling, Vite, spec evidence, generated regressions, formal checks, architecture checks and Turbo need known ownership, real task reachability and independent oracles.",
+      "relatedFindings": ["F02", "F18", "F26", "F27", "F28"]
+    }
+  ],
+  "sharedContracts": [
+    {
+      "review": "Authority and secrets. persistentStorage reads and migrates browser storage and observes external writes. decideSpacePermission obtains a host and calls storedSpacePresence before the permission decision. F08 should simplify how identity reaches that call, leaving the fresh resource read intact. The storage API name does not establish confidentiality against code executing in that origin.",
+      "references": [
+        {
+          "path": "pkgs/secure-storage-web-client-ts/src/impl-web.ts",
+          "line": 15,
+          "symbol": "persistentStorage"
+        },
+        {
+          "path": "libs/spaces-shared-ts/src/space-permission.ts",
+          "line": 21,
+          "symbol": "decideSpacePermission"
+        },
+        {
+          "path": "libs/spaces-shared-ts/src/stored-space-presence.ts",
+          "line": 47,
+          "symbol": "storedSpacePresence"
+        }
+      ]
+    },
+    {
+      "review": "Read and presentation state. searchResultPhase orders searching, results, need for a connection and empty. F35 concerns the persistence of a prior list, independent of the result phase. TtsPlayerControllerImpl uses a request version across a seek and invalidates it on stop and disposal. That is a small existing model for F21 without a global scheduler.",
+      "references": [
+        {
+          "path": "libs/search-shared-ts/src/search-result-phase.ts",
+          "line": 7,
+          "symbol": "searchResultPhase"
+        },
+        {
+          "path": "pkgs/tts-root-client-ts/src/tts-player-controller.ts",
+          "line": 34,
+          "symbol": "TtsPlayerControllerImpl"
+        }
+      ]
+    },
+    {
+      "review": "Data and verification. logicalTypeMatch and isLosslessIntegerWiden make dialect-specific decisions. fingerprintSql addresses SQL workload identity. F30 concerns skipping installation work, a different equivalence relation. Preserve the formal and adapter checks rather than inferring compatibility from a common hash.",
+      "references": [
+        {
+          "path": "pkgs/db-schema-root-shared-ts/src/compatibility.ts",
+          "line": 112,
+          "symbol": "logicalTypeMatch"
+        },
+        {
+          "path": "pkgs/db-schema-root-shared-ts/src/compatibility.ts",
+          "line": 100,
+          "symbol": "isLosslessIntegerWiden"
+        },
+        {
+          "path": "pkgs/db-indexes-root-shared-ts/src/fingerprint.ts",
+          "line": 23,
+          "symbol": "fingerprintSql"
+        }
+      ]
+    },
+    {
+      "review": "Registration. assertParts, assertTurnGameCapabilities and assertPrivateState already reject many unsupported combinations. The capability type links matchmaking to history. Keep runtime checks on opaque plugins. The audit found no basis to replace game-specific legality checks with one universal position schema.",
+      "references": [
+        {
+          "path": "libs/game-session-shared-ts/src/game-definition.ts",
+          "line": 217,
+          "symbol": "assertParts"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/turn-game-capabilities.ts",
+          "line": 65,
+          "symbol": "assertTurnGameCapabilities"
+        },
+        {
+          "path": "pkgs/turn-game-shared-ts/src/game-rules.ts",
+          "line": 325,
+          "symbol": "assertPrivateState"
+        }
+      ]
+    }
+  ],
+  "games": [
+    {
+      "game": "Battleship",
+      "evidence": [
+        {
+          "path": "libs/battleship-shared-ts/src/battleship-rules.ts",
+          "line": 89,
+          "symbol": "battleshipSetupRules"
+        }
+      ],
+      "invariant": "Only the authority resolves private setups. Preserve separate preparation, public action and record."
+    },
+    {
+      "game": "Chess",
+      "evidence": [
+        {
+          "path": "libs/chess-rules-shared-ts/src/chess-rules.ts",
+          "line": 46,
+          "symbol": "chessPositionDraw"
+        }
+      ],
+      "invariant": "Keep rule-specific draws, board notation, established identifiers, study and puzzle handling separate from result wording."
+    },
+    {
+      "game": "Connect Four",
+      "evidence": [
+        {
+          "path": "libs/connect-four-shared-ts/src/connect-four-rules.ts",
+          "line": 15,
+          "symbol": "parseConnectFourColumn"
+        }
+      ],
+      "invariant": "Parsed input still needs position legality. Keep human, bot and record projections consistent."
+    },
+    {
+      "game": "Hearts",
+      "evidence": [
+        {
+          "path": "libs/hearts-shared-ts/src/hearts-hidden.ts",
+          "line": 68,
+          "symbol": "writeHidden"
+        }
+      ],
+      "invariant": "Hidden hands and shuffle continuation must survive recovery without entering public events. Preserve commitment restrictions."
+    },
+    {
+      "game": "Light Cycles",
+      "evidence": [
+        {
+          "path": "libs/light-cycles-shared-ts/src/light-cycles-game.ts",
+          "line": 150,
+          "symbol": "defineLightCyclesMode"
+        },
+        {
+          "path": "libs/light-cycles-shared-ts/src/light-cycles-codec.ts",
+          "line": 303,
+          "symbol": "lightCyclesCodec"
+        }
+      ],
+      "invariant": "Keep seat counts, simultaneous input, epoch, time and encoded continuation consistent across rollback."
+    },
+    {
+      "game": "Numberlink",
+      "evidence": [
+        {
+          "path": "libs/numberlink-shared-ts/src/numberlink-path-validation.ts",
+          "line": 20,
+          "symbol": "pathIssues"
+        }
+      ],
+      "invariant": "Preserve authored path validation and endpoint ownership without forcing turn-game matchmaking fields on puzzles."
+    },
+    {
+      "game": "Pong",
+      "evidence": [
+        {
+          "path": "libs/pong-shared-ts/src/pong-codec.ts",
+          "line": 143,
+          "symbol": "pongCodec"
+        }
+      ],
+      "invariant": "Verify fresh decoding outside interpolation and presentation. Preserve deterministic steps and low-latency control."
+    },
+    {
+      "game": "Quoridor",
+      "evidence": [
+        {
+          "path": "libs/quoridor-shared-ts/src/quoridor-walls.ts",
+          "line": 44,
+          "symbol": "wallRefusal"
+        }
+      ],
+      "invariant": "Keep reachability, legal walls and variant-specific rules authoritative."
+    },
+    {
+      "game": "Sokoban",
+      "evidence": [
+        {
+          "path": "libs/sokoban-shared-ts/src/relay-rules.ts",
+          "line": 148,
+          "symbol": "stepRelay"
+        }
+      ],
+      "invariant": "Keep independent relay frames and puzzle validation. A room transition and a catalog solution serve different purposes."
+    },
+    {
+      "game": "Word Tiles",
+      "evidence": [
+        {
+          "path": "libs/word-tiles-shared-ts/src/word-tiles-authority.ts",
+          "line": 137,
+          "symbol": "resolveProposal"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/multiplayer-hands.ts",
+          "line": 103,
+          "symbol": "saveMultiplayerHands"
+        }
+      ],
+      "invariant": "Separate private hands from public proposals and history. Preserve variant-specific player counts."
+    }
+  ],
+  "contexts": [
+    {
+      "context": "auth",
+      "features": 8,
+      "focus": "F06–F10, F12, F20, F28"
+    },
+    {
+      "context": "billing",
+      "features": 21,
+      "focus": "F06–F10, F12, F20, F28"
+    },
+    {
+      "context": "profile",
+      "features": 16,
+      "focus": "F06–F10, F12, F20, F28"
+    },
+    {
+      "context": "friends",
+      "features": 16,
+      "focus": "F07–F09, F19a, F22, F33–F35"
+    },
+    {
+      "context": "spaces",
+      "features": 28,
+      "focus": "F07–F09, F19a, F22, F33–F35"
+    },
+    {
+      "context": "feedback",
+      "features": 9,
+      "focus": "F07–F09, F19a, F22, F33–F35"
+    },
+    {
+      "context": "games",
+      "features": 115,
+      "focus": "F01, F15, F18, F19a–b, F35"
+    },
+    {
+      "context": "journeys",
+      "features": 21,
+      "focus": "F01, F15, F18, F19a–b, F35"
+    },
+    {
+      "context": "chess-board",
+      "features": 14,
+      "focus": "F01, F15, F18, F19a–b, F35"
+    },
+    {
+      "context": "battleship",
+      "features": 8,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "chess",
+      "features": 25,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "connect-four",
+      "features": 4,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "hearts",
+      "features": 8,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "quoridor",
+      "features": 8,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "word-tiles",
+      "features": 6,
+      "focus": "F15–F16, F29 and private-state boundaries"
+    },
+    {
+      "context": "light-cycles",
+      "features": 7,
+      "focus": "F16–F18, F29, F31, F33"
+    },
+    {
+      "context": "pong",
+      "features": 4,
+      "focus": "F16–F18, F29, F31, F33"
+    },
+    {
+      "context": "matchmaking",
+      "features": 11,
+      "focus": "F16–F18, F29, F31, F33"
+    },
+    {
+      "context": "room",
+      "features": 5,
+      "focus": "F16–F18, F29, F31, F33"
+    },
+    {
+      "context": "numberlink",
+      "features": 2,
+      "focus": "F04, F13–F14, F28"
+    },
+    {
+      "context": "puzzles",
+      "features": 11,
+      "focus": "F04, F13–F14, F28"
+    },
+    {
+      "context": "sokoban",
+      "features": 9,
+      "focus": "F04, F13–F14, F28"
+    },
+    {
+      "context": "db-indexes",
+      "features": 6,
+      "focus": "F03–F07, F11, F13, F23, F25b, F30"
+    },
+    {
+      "context": "sync-engine",
+      "features": 14,
+      "focus": "F03–F07, F11, F13, F23, F25b, F30"
+    },
+    {
+      "context": "runtime",
+      "features": 27,
+      "focus": "F03–F07, F11, F13, F23, F25b, F30"
+    },
+    {
+      "context": "developer-tools",
+      "features": 4,
+      "focus": "F02, F09, F21, F26"
+    },
+    {
+      "context": "observatory",
+      "features": 2,
+      "focus": "F02, F09, F21, F26"
+    },
+    {
+      "context": "synthetic-population",
+      "features": 12,
+      "focus": "F02, F09, F21, F26"
+    }
+  ],
+  "specificationScope": "Also counted 59 YAML files for vocabulary, journeys and configuration, 18 decision models and the product machine. Retain the separate business decision evidence. The tools workspace includes 3,248 known-bug JSON records. They are historical regression inputs. Counting them as current defects would misstate risk. The workspace source scan includes 61 Lean and 11 TLA files across billing, game session, schema, index, matchmaking, outbox, room and sync harnesses, plus 71 Grit files. No inference that a proof covers production code beyond its model and bindings.",
+  "remainingPaths": [
+    {
+      "scope": "specs",
+      "paths": 499,
+      "review": "Catalog and context reconciliation above. Selected scenarios linked in findings."
+    },
+    {
+      "scope": "docs/competitor-ui-catalog",
+      "paths": 77,
+      "review": "Reference imagery and metadata inventoried. No runtime guarantee inferred from appearance."
+    },
+    {
+      "scope": ".github",
+      "paths": 26,
+      "review": "14 workflows below, setup, visual-renderer, mobile-prepare and mobile-release actions, two assets and workflow/dependency configuration."
+    },
+    {
+      "scope": "mise-tasks",
+      "paths": 12,
+      "review": "check, ci-contracts, ci-stats, dev, nightly, obs, pr-load, setup, stop, verify, verify-full and verify-pr wrappers. Preserve setup, reproducibility and local equivalents."
+    },
+    {
+      "scope": "patches",
+      "paths": 2,
+      "review": "Storybook and vitefu patches are version-bound build inputs. No upstream or vendor code audit."
+    },
+    {
+      "scope": "Root-level files",
+      "paths": 32,
+      "review": "Package, lock and tool configuration, Turbo, TypeScript, lint, dead code, dependency alignment, i18n, editor and agent configuration, ignore and secret-scanner settings, notices, license and contributor/security documents."
+    },
+    {
+      "scope": "Other nested paths",
+      "paths": 10,
+      "review": "Two TypeScript project roots under libs and pkgs, four VS Code entries, two Serena entries, one Codex and one Gemini entry. Inventory only for editor and assistant preferences."
+    }
+  ],
+  "workflows": [
+    {
+      "files": [
+        ".github/workflows/factory-scope.yml",
+        ".github/workflows/verify-pr.yml"
+      ],
+      "role": "Scope and required completion status",
+      "scope": "F02, F26. No missing task can be silently credited."
+    },
+    {
+      "files": [
+        ".github/workflows/verify-merge-queue.yml",
+        ".github/workflows/verify-full.yml",
+        ".github/workflows/verify-nightly.yml"
+      ],
+      "role": "Reusable full graph, sharding, scheduled evidence",
+      "scope": "F18, F26, F28. Distinguish planned, cached and executed checks."
+    },
+    {
+      "files": [
+        ".github/workflows/ci-failure-issues.yml",
+        ".github/workflows/ci-watchdog.yml",
+        ".github/workflows/health.yml"
+      ],
+      "role": "Reports, failure routing, deadlines and health",
+      "scope": "F21, F26. Reports cannot substitute for a required gate."
+    },
+    {
+      "files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/infra.yml",
+        ".github/workflows/mobile.yml"
+      ],
+      "role": "Release ordering, recovery, plans, native signing and store lanes",
+      "scope": "F23–F25b, F27, F30. Preserve independent rollback and channel compatibility."
+    },
+    {
+      "files": [
+        ".github/workflows/populate.yml",
+        ".github/workflows/production-diagnostics.yml",
+        ".github/workflows/typecheck-cache.yml"
+      ],
+      "role": "Synthetic workloads, production inspection, typecheck acceleration",
+      "scope": "F08, F21, F23, F26. Keep privilege, freshness and cache identity explicit."
+    }
+  ],
+  "infrastructure": "Of 48 Terraform files, 44 are under shared OpenTofu and four under mobile infrastructure. Shared stacks cover bootstrap, edge, fleet, foundation and restore-drill. Modules cover alert routing, database, edge, naming, object store, observability, views, repository, secrets, state, synthetic monitoring and trace stack. Four Rego files were in the source inventory. F27 distinguishes report classification from the actual plan decision. A provider deployment, state mutation, disaster recovery drill or platform scanning result would require independent operational evidence."
+}

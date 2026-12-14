@@ -1,0 +1,275 @@
+{
+  "baseline": "1cf06641b9cca78d70db612f5bd7172283a0693a",
+  "priority": "First priority — require evidence before reporting success. Three paths illustrate the recurring risk. A store adapter can return without performing a requested action. An unidentified live release can be mistaken for an empty deployment history. A codec can pass a round trip without reading the bytes it wrote. Each path gives the next layer apparently valid evidence to proceed. Remove those paths first. Then reduce the number of places that can invent an identity, a timestamp, an application definition or a source of game truth.",
+  "scope": "Static architectural audit. The inventory covers all packages. Semantic traces concentrate on shared boundaries. No implementation or operational verification is implied.",
+  "ranking": "The ranking favors consequential false success and irreversible loss, then breadth of inherited protection, deletion of competing paths, fewer decisions per future edit and low migration risk. A cheap local deletion ranks below an equally cheap change that protects every deployment. Deep concurrency changes rank later when existing defenses limit exposure and the migration itself can lose data. This is ordinal judgment, without invented incident probabilities or savings. The phase column groups changes by verification boundary. Independent phases can proceed concurrently. A phase never requires completing every lower-numbered phase.",
+  "effortScale": "Cost scale. S changes one shared mechanism and a bounded set of callers. M changes a contract across several owners or adapters. L entails durable format, authority or multi-version rollout work. An asterisk marks an external assumption that could materially increase cost. Each linked finding gives the expected net complexity and leverage separately.",
+  "foundations": [
+    {
+      "decision": "Did this operation really finish?",
+      "sharedGuarantee": "F20 and F25a/b separate unsupported, unknown, accepted and verified outcomes in their own domains. F12 and F34 put receipts beside the right effect.",
+      "removableWork": "Empty provider methods, reinterpreting claim files, inventing a provider-style reconciliation callback for same-database work. No universal operation framework."
+    },
+    {
+      "decision": "What belongs to this app?",
+      "sharedGuarantee": "F01 derives boot and server composition from lightweight owner declarations. F02, F03 and F09 check ownership at that boundary.",
+      "removableWork": "Boot name lists, fake implementations, stub queries for finding output tables, hand-maintained sub-family exceptions and an independent privacy table inventory. Keep product requirements independent."
+    },
+    {
+      "decision": "Which value is trusted?",
+      "sharedGuarantee": "F05 decodes external envelopes, F29 passes the parsed object and F28 checks public text where it acquires that meaning.",
+      "removableWork": "Parallel success validators, reading defaults again in individual handlers and traversing private schema internals to infer business policy."
+    },
+    {
+      "decision": "Who chose this, and when?",
+      "sharedGuarantee": "F08 derives actor and scope. F06 pins choice time and distinguishes authority. F07 separates replicated and server-only definitions.",
+      "removableWork": "Optional-port probing throughout business logic, pseudo-local bodies and reassembling identity per operation. Current authorization and authoritative time still matter."
+    },
+    {
+      "decision": "Who can commit or replay?",
+      "sharedGuarantee": "F11 limits atomic SQL to transactions. F15–F17 define legal outcomes and one writer per match field.",
+      "removableWork": "Hand-written savepoint clients, string result interpretation and bidirectional merges of entire live snapshots. Keep explicit reconciliation for failed delivery."
+    },
+    {
+      "decision": "Which checks ran?",
+      "sharedGuarantee": "F26 ties policy to the current graph. F18 and F27 remove circular checks or shadow parsers.",
+      "removableWork": "String-against-itself tests, inferred evidence from a script name and tests of the cache in place of the underlying codec."
+    }
+  ],
+  "exclusions": "Avoid multiplying infrastructure. The existing internal dependency declarations are acyclic and respect platform categories. Keep the package structure where it carries authority or isolates native, game and harness dependencies. The evidence supports narrower exports and removal of concrete duplication. It does not justify merging hundreds of packages, replacing SQL with an ORM, adding an event store, introducing another state framework or creating a second CI planner.",
+  "acceptanceProbes": [
+    {
+      "edit": "Register a local body on a server-only operation, or call its body during rebase",
+      "rejectionPoint": "F07 definition and dispatch types",
+      "remainingEvidence": "Old envelopes pass the supported decoder and still reach the correct worker."
+    },
+    {
+      "edit": "Read the current user in a shared loader via its argument",
+      "rejectionPoint": "F04 type checking",
+      "remainingEvidence": "Captured state and database visibility can still vary. Exercise distinct authorized users and a denial."
+    },
+    {
+      "edit": "Add a table without a disposition, or give two exports one category",
+      "rejectionPoint": "F09 full registry construction",
+      "remainingEvidence": "Validate contribution contents against independent scenarios."
+    },
+    {
+      "edit": "Use the root pool for a settlement requiring one atomic transaction",
+      "rejectionPoint": "F11 parameter type, with minting confined to the adapter",
+      "remainingEvidence": "Verify driver ordering and interruption behavior."
+    },
+    {
+      "edit": "Return a successful void from an unsupported cancellation",
+      "rejectionPoint": "F20 provider capability and result type",
+      "remainingEvidence": "Obtain actual provider evidence. A fabricated typed receipt is still possible."
+    },
+    {
+      "edit": "Accept a response with an invalid optional acknowledgment sequence",
+      "rejectionPoint": "F05 transport decoder before writes",
+      "remainingEvidence": "Recovery still matters when valid storage operations are interrupted."
+    },
+    {
+      "edit": "Carry out a second live transition from stale SQL state",
+      "rejectionPoint": "F17 field ownership and conditional projection",
+      "remainingEvidence": "Reconciliation requires a durable committed room version."
+    },
+    {
+      "edit": "Mark a renamed check as covered by a similarly named task",
+      "rejectionPoint": "F26 catalog validation and selected-plan evidence",
+      "remainingEvidence": "Confirm the workflow requires the verdict on the relevant ref."
+    }
+  ],
+  "phasePolicy": "Each phase is a group of separable changes. Each finding is a suitable acceptance boundary. Land small cuts independently and keep unrelated progress moving when an external assumption is unresolved. The listed gates are proposed changes to existing checks, with no new mandatory workflow. Use a deliberately invalid input or implementation to demonstrate rejection at the identified boundary, then preserve the smallest representative case there. Delete a redundant parity test only once there is no second implementation to drift.",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Remove misleading evidence and stranded code",
+      "findings": ["F18", "F26", "F14", "F32"],
+      "order": "No prerequisites. Start with the decoder shortcut and stale task IDs. Remove the unused filter and cache only after checking declared exports, generated consumers and supported external usage.",
+      "acceptance": "A decoder that rejects its own newly emitted text fails the existing laws, even with a warm encoder. All budget IDs exist, a disconnected task cannot earn coverage and all required shards have evidence. A single puzzle eligibility relation produces the same IDs, counts, parameter ordering and bounded plans as the supported cases. The layered cache has either been removed with no lost consumer or is explicitly deferred with an identified dependency. A deferral earns no completion credit.",
+      "regressionPrevention": "raw-codec laws, the current plan/catalog check, SQL workload fixtures and package resolution. Compare frame costs, selection plans and the PR timeline before and after."
+    },
+    {
+      "phase": 2,
+      "name": "Block consequential false success and premature UI decisions",
+      "findings": ["F20", "F25a", "F19b", "F35"],
+      "order": "Four independent changes. Start the first two immediately. Nothing in the UI work blocks the release or provider changes.",
+      "acceptance": "An unsupported or unverified provider action cannot produce a completed settlement, including in store-only configuration. An existing version without a commit blocks normal promotion. Confirmed first release, safe forward promotion and authorized rollback still work. A field cannot be marked invalid without its explanation. A pending or failed history read cannot be mistaken for an editable empty collection.",
+      "regressionPrevention": "capability-specific provider contracts, promotion decision tables shared with catch-up, semantic DOM and geometry fixtures, and controlled delayed storage. Do not require remote calls or a live store to run the standard PR cases."
+    },
+    {
+      "phase": 3,
+      "name": "Decode before use and constrain shared reads",
+      "findings": ["F05", "F04", "F29"],
+      "order": "Introduce readers compatible with the current and previous supported forms before changing writers.",
+      "acceptance": "Missing tables, contradictory success payloads, malformed optional sequence fields and mismatched IDs produce zero acknowledgments or checkpoint advancement. A valid old message reaches its handler with defaults applied. A shared loader cannot directly access an actor from its input. Two identities sharing a database and parameters still undergo independent authorization on cache hits. Preserve bounded reconnect and interrupted settlement recovery.",
+      "regressionPrevention": "shared input types, existing malformed-wire and message fixtures and cache-scope tests. Compare request count, content hashes and decode cost. Allow additive fields that do not alter meaning."
+    },
+    {
+      "phase": 4,
+      "name": "Make registration and dependencies explicit",
+      "findings": ["F01", "F02", "F03"],
+      "order": "Close unknown library roles first. Establish one owner declaration, project the app variants, and remove the parallel lists. Query metadata can move independently.",
+      "acceptance": "A representative new sub registers once. Full and cold paths agree on session membership, topics and contract identity. A failed lazy import can be retried. No game implementations enter the critical boot bundle by accident. No fake query executes to discover its output. Full composition rejects missing foreign bases and prohibited imports fail through the actual resolver and package checker. Partial harnesses remain available.",
+      "regressionPrevention": "the composition and startup import suites, package role and export checks, immutable output declarations, exact emitted-key checks and existing bundle and first-interaction budgets. Keep the independent spec inventory to catch an owner missing everywhere."
+    },
+    {
+      "phase": 5,
+      "name": "Make execution authority explicit",
+      "findings": ["F08", "F06", "F07", "F28"],
+      "order": "The frozen choice time can land first. Migrate actor construction and both definition kinds, then require the new context before retiring moderation traversal.",
+      "acceptance": "Local, rebase and server replay see one logical creation instant under a ticking clock. A local context has no authoritative clock, a remembered owner cannot authorize a verified-only request and a server operation has no local body. Changing account mid-refresh publishes nothing into the new scope. Replaying a changed content policy yields the documented refusal. Public writers require checked values, including nested and transformed input. Preserve guest provisioning, offline startup and worker reauthorization.",
+      "regressionPrevention": "negative type cases in existing compilation tasks, actual dispatch through auth and permission harnesses, time-controlled replay and independent DMN/refusal cases. Remove the old optional ports and bypassable body after callers migrate."
+    },
+    {
+      "phase": 6,
+      "name": "Establish ownership of resources and storage",
+      "findings": ["F11", "F21", "F31", "F33"],
+      "order": "F02 helps constrain constructors. F29 supplies canonical payloads where needed. SQL ownership, lifecycle and local recovery are separable cuts.",
+      "acceptance": "Passing a pool to a transaction-only method fails type checking. The same savepoint interruption schedules give documented rollback and rejection results in Postgres and SQLite without increasing round trips on the successful fast path. No callback can request nested KV work on the narrowed handle. Two concurrent closes share teardown, and a suspended browser can resume without duplicate observers. A corrupt middle command cannot delete its neighbors or silently migrate as empty.",
+      "regressionPrevention": "existing driver and room contracts, controlled I/O ordering, generation guards, private constructors and reopen fixtures. Compare write counts, rebase work, restored position and retained command IDs."
+    },
+    {
+      "phase": 7,
+      "name": "Bind release inputs and results to the work performed",
+      "findings": ["F23", "F30", "F24", "F27", "F25b"],
+      "order": "Establish F23 before F25b. Keep F25a independent. A cache invalidation or a policy report change does not require native publication.",
+      "acceptance": "Conflicting database or worker bindings stop before a write. Changing one schema, compatibility statement or external role causes its relevant reconciliation even after a cache hit. An old binary rejects an incompatible bundle and keeps offline fallback. A formatting-only policy change does not change classification. Reversed claims cannot lower the release sequence and a failed data step cannot emit applied. A deployment recovery exercise can identify the last verified candidate.",
+      "regressionPrevention": "existing release graph fixtures, real policy evaluation on plan fixtures, migration compatibility, mobile packaging and prior-version bridge tests. Check unchanged SQL work, promotion queue time, deploy deadline and rollback independently."
+    },
+    {
+      "phase": 8,
+      "name": "Make privacy coverage and durable effects checkable",
+      "findings": ["F09", "F10", "F12", "F34"],
+      "order": "F01 before the privacy inventory, F20 before provider settlement, F11 before atomic action receipts. Verify export obligations before F10. Stage independent data readers first.",
+      "acceptance": "A new unclassified table, duplicate export category or missing required status reader stops full registration. An overlapping export or older expiry cannot affect a later request. One active payload authority remains after verified migration. Stop on either side of a provider response and require confirmed outcome or an unresolved receipt. Stop on either side of a SQL action commit and require an atomic action and receipt. No provider call occurs inside a replayable SQL body on the migrated path.",
+      "regressionPrevention": "the full-app partition check, existing privacy scenarios, provider doubles, outbox schedules and atomic interruption cases. Preserve legal holds, data minimization, deadlines and bounded retries. No cleanup based only on repository references."
+    },
+    {
+      "phase": 9,
+      "name": "Remove impossible game and match representations",
+      "findings": ["F15", "F16"],
+      "order": "Use F29 before migrating stored messages. Keep the old result reader at the compatibility boundary. Verify database rows and room inputs against the same match constructor.",
+      "acceptance": "No internal winner or reason is recovered from presentation text. A historical ambiguous record is distinguished from a draw. Missing required end times, duplicate ready seats, unknown sides and impossible clock configurations fail before authoritative transition. Confirm two-, three- and four-seat forms, private setup, hidden hands, unclocked play, cancellation, redaction and prior-version records remain supported where offered.",
+      "regressionPrevention": "exhaustive state handling, relational checks at ingress, row projection fixtures, existing per-game laws and session models. Retire the legacy writer only after the supported version window allows it."
+    },
+    {
+      "phase": 10,
+      "name": "Constrain navigation and query completeness",
+      "findings": ["F19a", "F13"],
+      "order": "Navigation can start independently. Require F03 and F05 for the new query outcome.",
+      "acceptance": "No duplicate or ambiguous internal destination is admitted, links round-trip, and an unapproved external destination cannot enter through mobile. Preserve callback, history, tab and unknown-route behavior. Permuting bucket order cannot change a successful complete result. Overflow never installs a complete checkpoint. Windowed reads remain ordered, bounded and usable offline.",
+      "regressionPrevention": "destination builders and composition assertions, existing deep-link journeys, SQL ordering checks including implicit limits and aggregate budget fixtures. Compare emitted bytes, query cost and boot imports."
+    },
+    {
+      "phase": 11,
+      "name": "Resolve the remaining cross-system races",
+      "findings": ["F17", "F22"],
+      "order": "F16 and F11 precede live projection. Feedback is independent of match changes and uses the F12 distinction between durable intent and remote observation. Establish the actual independent admission store first.",
+      "acceptance": "Interrupt after room acceptance, replay the same and conflicting intent, reorder projections, interleave privacy deletion and restore from retained history. SQL converges to one terminal outcome and at most one settlement per identity. No stale metadata update replaces gameplay. For feedback, race workers at the last quota slot and lose an issue-creation response. Require one admitted identity, bounded reservations and either a reconciled issue or an explicit unknown result. Preserve emergency intake during main-application outage.",
+      "regressionPrevention": "room adapter and model schedules, projection predicates, transaction uniqueness and deterministic intake fault cases. Compare command latency and production-like replay volume. Do not retire the former recovery path until retained-history recovery and compatibility have been demonstrated."
+    }
+  ],
+  "architecture": "Product and architecture. Preserve the conformance obligations for offline first launch and continued play, one-version-behind clients, English and UTC, supported browsers, keyboard and listening, touch and pointer, rotation and resize. Keep bounded sync, retries and tombstones, device ownership, denial by default for unregistered operations, server permission checks, private game projections and current content policy. Never infer access from link or cache membership. Keep full product dependencies out of shell and sub harnesses. Use the strict TypeScript configuration, familyMayDependOn, gameDomainViolations and determinism checks. Keep vendor parsers in their allowed layers and clocks, randomness, storage and network at their existing ports.",
+  "rollout": "Rollout. For stored, wire and native contracts, first accept supported old and new inputs, project both into one internal model, then change emission under the existing compatibility policy. A single writer must own every transition even during migration. Preserve a rollback-readable representation until the retirement gate passes. Refuse an unsafe cutover if rollback would misinterpret state. Retain outbox receipts and projection evidence for the actual retry horizon. No proposed deletion authorizes deleting customer data or dropping an active external contract.",
+  "budgetPolicy": "Verification cost. The source of truth is ci-budgets.json. Times are seconds. The lower of the stage, job, profile and remaining-time limits governs. Targets are planning ranges. Reaching the deadline cancels work. Plan against the target range.",
+  "budgetSeconds": [
+    {
+      "lane": "PR",
+      "target": "30–60",
+      "stopAndCeiling": "116 / 120",
+      "constraint": "Required factory-scope and verify:end, impacted tasks only"
+    },
+    {
+      "lane": "Merge queue",
+      "target": "60–600",
+      "stopAndCeiling": "— / 2,400",
+      "constraint": "Release profile, six shards, concurrency two, tighter reusable workflow and job limits"
+    },
+    {
+      "lane": "Release",
+      "target": "120–180",
+      "stopAndCeiling": "290 / 300",
+      "constraint": "Individual pre-setup and pre-production remaining-time requirements"
+    },
+    {
+      "lane": "Recovery, rollback",
+      "target": "5–60, 30–90",
+      "stopAndCeiling": "— / 180 each",
+      "constraint": "Separate authorized rollback and independent recovery"
+    },
+    {
+      "lane": "Nightly",
+      "target": "900–1,800",
+      "stopAndCeiling": "2,340 / 2,700",
+      "constraint": "Stricter than the 3,600 mandated maximum"
+    },
+    {
+      "lane": "Health, reporting",
+      "target": "300–1,800, 5–60",
+      "stopAndCeiling": "2,340 / 2,400 and — / 120",
+      "constraint": "Deadline and evidence completeness"
+    },
+    {
+      "lane": "Infrastructure, mobile",
+      "target": "60–600, 300–600",
+      "stopAndCeiling": "— / 1,800 each",
+      "constraint": "Preserve infrastructure cancellation policy and native gates"
+    },
+    {
+      "lane": "Diagnostics, operations, scanning",
+      "target": "20–180, 60–1,800, 60–1,800",
+      "stopAndCeiling": "Ceilings 480, 21,000, 3,600",
+      "constraint": "Preserve independent scopes and service limits"
+    }
+  ],
+  "throughput": "The throughput model budgets 500 deployments per day, 60 per peak hour, utilization at most 0.5, queue wait at most 120 seconds and a 30-second rollback allowance. Preserve 45 seconds for normal promotion, 240 for exceptional migration promotion in the same serialized group, 75 for indexes and 80 for data. Avoid new serialized network or verification steps. Retain main-only release context and evaluated OpenTofu policy.",
+  "verification": [
+    "Start with the affected workspace's existing type, unit, property or contract task. Modify the check closest to the boundary. Record the old and new task IDs, selected graph, actual elapsed time, query counts, payload or bundle sizes and relevant product latency on comparable inputs. Use existing limits. For a claimed simplification show which entry points, decisions, validators or duplicated writes disappeared.",
+    "Use the existing PR selector and full verification workflow. Keep the 60-second per-task selection threshold, prerequisite rules and browser, solver and formal exclusions from PR selection. Put expensive schedules in their existing eligible lanes. Add no extra PR dry run or unbounded matrix. Compare warm and cold work and the critical path. Replace redundant work or reduce cost if limits would be exceeded.",
+    "For changes to CI, run mise run ci-contracts as specified in contributing. Verify the affected selection, cache invalidation, failed or missing shard behavior and release evidence. Use the local release profile via bun run verify and conformance tasks for cross-cutting changes. Keep vulnerability, dependency, secret, environment, artifact size, version retirement, database evolution, infrastructure, workflow, typing and lint gates.",
+    "A change is complete only when the old unsafe path has been removed or constrained, the relevant refusal is observable and required positive behavior passes on the supported versions. A deferred task cannot serve as passing release evidence. Where static enforcement depends on resolver behavior, prove it on the real path. Where safety depends on storage, authorization or a provider, require independent runtime evidence. Do not infer hosted branch protection, release readiness or measured headroom from this audit."
+  ],
+  "references": [
+    {
+      "path": "specs/conformance.yaml"
+    },
+    {
+      "path": "tsconfig.base.json"
+    },
+    {
+      "path": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+      "line": 105,
+      "symbol": "familyMayDependOn"
+    },
+    {
+      "path": "libs/tools-harness-ts/scripts/package-game-rules.ts",
+      "line": 160,
+      "symbol": "gameDomainViolations"
+    },
+    {
+      "path": "libs/tools-harness-ts/scripts/determinism-policy.ts"
+    },
+    {
+      "path": "libs/tools-harness-ts/ci-budgets.json"
+    },
+    {
+      "path": ".github/workflows/verify-merge-queue.yml"
+    },
+    {
+      "path": "libs/tools-harness-ts/scripts/pr-selection.ts"
+    },
+    {
+      "path": ".github/workflows/verify-full.yml"
+    },
+    {
+      "path": "mise-tasks/ci-contracts"
+    },
+    {
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "path": "package.json"
+    }
+  ]
+}

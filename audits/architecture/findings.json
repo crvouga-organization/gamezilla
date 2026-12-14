@@ -1,0 +1,2093 @@
+{
+  "baseline": "1cf06641b9cca78d70db612f5bd7172283a0693a",
+  "status": "Proposed only. Static evidence establishes a failure mode, not production incidence. The stated guarantees apply after removal of the previous entry points.",
+  "findings": [
+    {
+      "id": "F20",
+      "bugClass": "Unsupported billing actions can report success",
+      "priority": 1,
+      "phase": 2,
+      "effort": "S–M*",
+      "objective": "Stop treating unsupported billing actions as completed settlements.",
+      "dependencies": "Independent. External completion support may dominate cost.",
+      "affectedSubsystems": [
+        "Composition",
+        "Membership and payment",
+        "Transactional delivery"
+      ],
+      "rootCause": "MembershipBilling requires every adapter to support every action. AppleMembershipBilling and GoogleMembershipBilling throw on web checkout, implement empty cancellation/refund methods and return empty payment/listing results. resolveCheckoutProvider can return a store ID. checkoutExecutor takes the selected provider. registerBillingPrivacyConsumers marks completion after cancellation and settlement, where empty payment history can satisfy the check. The interface permits a result contrary to deleted-account-payments.feature. No production provider selection or affected accounts were established.",
+      "evidence": [
+        {
+          "path": "pkgs/billing-root-shared-ts/src/membership.ts",
+          "line": 96,
+          "symbol": "MembershipBilling"
+        },
+        {
+          "path": "pkgs/billing-store-server-ts/src/apple-membership.ts",
+          "line": 213,
+          "symbol": "AppleMembershipBilling"
+        },
+        {
+          "path": "pkgs/billing-store-server-ts/src/google-membership.ts",
+          "line": 204,
+          "symbol": "GoogleMembershipBilling"
+        },
+        {
+          "path": "libs/app-root-shared-ts/src/env.ts",
+          "line": 144,
+          "symbol": "resolveCheckoutProvider"
+        },
+        {
+          "path": "libs/billing-server-ts/src/checkout-executor.ts",
+          "line": 166,
+          "symbol": "checkoutExecutor"
+        },
+        {
+          "path": "libs/billing-server-ts/src/account-privacy-consumers.ts",
+          "line": 13,
+          "symbol": "registerBillingPrivacyConsumers"
+        },
+        {
+          "path": "specs/billing/deleted-account-payments.feature"
+        },
+        {
+          "path": "libs/billing-server-ts/src/account-privacy-consumers.ts",
+          "line": 40,
+          "symbol": "provider.cancelMembership"
+        },
+        {
+          "path": "pkgs/billing-store-server-ts/src/apple-membership.ts",
+          "line": 421,
+          "symbol": "cancelMembership"
+        },
+        {
+          "path": "pkgs/billing-store-server-ts/src/google-membership.ts",
+          "line": 397,
+          "symbol": "cancelMembership"
+        },
+        {
+          "path": "libs/billing-server-ts/src/settle-deleted-payments.ts",
+          "line": 6,
+          "symbol": "settleDeletedAccountPayments"
+        },
+        {
+          "path": "libs/billing-server-ts/src/account-privacy-consumers.ts",
+          "line": 54,
+          "symbol": "cancellation_status"
+        }
+      ],
+      "observations": [
+        "With an existing customer link, the closure handler calls provider.cancelMembership. The Apple cancelMembership and Google cancelMembership methods immediately resolve. settleDeletedAccountPayments finds no unrefunded payment in an empty second read, then the caller can set cancellation_status to complete. That chain establishes local control flow only. A missing customer link already stops it."
+      ],
+      "before": "await cancel(): void + [] → complete",
+      "proposedChange": "separate verified membership reads from web checkout, listing and merchant-managed settlement. Represent store-managed actions explicitly. Select checkout only from capable adapters while retaining native verification, callbacks, portal links and existing accounts when web checkout is absent. Require confirmed nonrenewal and payment disposition, or an unresolved state with a supported follow-up. Exclude non-enumerable providers from bulk discovery and retain individual verification.",
+      "prevention": "Empty methods cannot satisfy a confirmation requiring provider, subscription and observation evidence. Native-only adapters cannot be passed to web checkout.",
+      "detection": "Run provider contracts by capability with store-only configuration, delayed confirmation and a post-deletion charge. Verify the privacy receipt stays pending until confirmed.",
+      "mitigation": "Preserve immediate access withdrawal, accurate instructions and escalated reconciliation for unsupported operations. Sending someone to a store cannot establish cancellation.",
+      "remainingRiskAndLeverage": "A provider can lack reliable confirmation. Establish a viable completion path before claiming coverage. Small to medium cost for honest types, potentially large for missing vendor support. Moderate simplification, highest leverage on consequential false success. Independent, precedes F12."
+    },
+    {
+      "id": "F25a",
+      "bugClass": "Unknown production ancestry can look like initial deployment",
+      "priority": 2,
+      "phase": 2,
+      "effort": "S",
+      "objective": "Require evidence before promoting over an existing release.",
+      "dependencies": "Independent. Keep rollback separate.",
+      "affectedSubsystems": ["Configuration and provisioning"],
+      "rootCause": "liveRelease can return a live version without a commit. promote skips the relation lookup when the commit is absent. decidePromotion treats absent commit as permission to promote. decideCatchUp refuses the same uncertainty. The second read checks for version changes. It cannot establish ancestry. History tests explicitly cover unnamed versions.",
+      "evidence": [
+        {
+          "path": "libs/infra-server-ts/src/promotion.ts",
+          "line": 87,
+          "symbol": "liveRelease"
+        },
+        {
+          "path": "libs/infra-server-ts/scripts/promote.ts",
+          "line": 284,
+          "symbol": "promote"
+        },
+        {
+          "path": "libs/infra-server-ts/src/promotion.ts",
+          "line": 26,
+          "symbol": "decidePromotion"
+        },
+        {
+          "path": "libs/infra-server-ts/src/production-catch-up.ts",
+          "line": 111,
+          "symbol": "decideCatchUp"
+        },
+        {
+          "path": "libs/infra-server-ts/tests/promotion-history.test.ts"
+        }
+      ],
+      "before": "{versionId?, commit?}",
+      "proposedChange": "empty | identified(version, commit) | unidentified(version). Require positive empty-history evidence for first deployment. Share one ordering decision across normal promotion and catch-up, keeping different bootstrap eligibility, pause holds, rollback intent and same-version schedule repair explicit.",
+      "prevention": "An unidentified live release cannot enter the initial publication branch.",
+      "detection": "Extend promotion-history.test.ts through both consumers. Assert zero traffic writes on unidentified, malformed, diverged or changed live state.",
+      "mitigation": "Resolve missing identity from existing verified release metadata or hold the candidate. Preserve the dedicated recovery path, canary, smoke checks and final recheck.",
+      "remainingRiskAndLeverage": "External changes after the last read remain possible. Retain serialized promotion and independent rollback. Small cost, moderate reduction in policy branches, very high leverage. Independent."
+    },
+    {
+      "id": "F18",
+      "bugClass": "The simulation codec cache can satisfy its own round-trip check",
+      "priority": 3,
+      "phase": 1,
+      "effort": "S",
+      "objective": "Remove the codec shortcut that makes a check agree with itself.",
+      "dependencies": "Independent. Measure frame costs.",
+      "affectedSubsystems": [
+        "Game catalog and sessions",
+        "Game implementations",
+        "Harnesses and verification",
+        "Matchmaking and simulation"
+      ],
+      "rootCause": "memoizedCodec returns the previous state on decoding the most recently encoded text. assertSimulation immediately decodes its encode. checkCodecRoundTrip similarly checks a second decoding step that can be a cache hit. Consider a codec that decodes a starting fixture, emits text tagged with a new version, and rejects that version on read. A same-instance decode of the new text can succeed via identity while a different process rejects it. This counterexample only needs the outer recognition check to accept the emitted prefix. Identity-based encode reuse also assumes immutable states. RollbackTimeline retains historical states while SimulationReplica receives external encodings.",
+      "evidence": [
+        {
+          "path": "pkgs/turn-game-shared-ts/src/game-simulation.ts",
+          "line": 158,
+          "symbol": "memoizedCodec"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-definition.ts",
+          "line": 147,
+          "symbol": "assertSimulation"
+        },
+        {
+          "path": "libs/game-session-harness-ts/src/game-simulation-laws.ts",
+          "line": 124,
+          "symbol": "checkCodecRoundTrip"
+        },
+        {
+          "path": "libs/game-simulation-shared-ts/src/rollback-timeline.ts",
+          "line": 50,
+          "symbol": "RollbackTimeline"
+        },
+        {
+          "path": "libs/game-simulation-shared-ts/src/simulation-replica.ts",
+          "line": 60,
+          "symbol": "SimulationReplica"
+        }
+      ],
+      "before": "encode(s) → decode(text) returns s",
+      "proposedChange": "register and verify the raw decoder and remove the reverse shortcut. If measured cost requires caching, cache only successful actual decodes, scoped to one codec. Keep encode reuse only for immutable snapshots.",
+      "prevention": "Removing encode-to-decode seeding prevents this shortcut from concealing unreadable output.",
+      "detection": "Exercise cold codec functions during registration and existing laws on initialization, fixtures and a replayed step. A deliberately unreadable encoder must fail. Compare prior state through uncached encoding after a step.",
+      "mitigation": "Reject invalid snapshots, resynchronize and keep the last valid frame. Preserve fixed ticks, seeds, input ordering and rollback windows.",
+      "remainingRiskAndLeverage": "Fixtures cannot prove all states round-trip or prevent numerical drift. Check Pong and Light Cycles frame and latency budgets. Small cost, small deletion, very high leverage on verification quality. Independent."
+    },
+    {
+      "id": "F05",
+      "bugClass": "Partial validation can acknowledge malformed offline work",
+      "priority": 4,
+      "phase": 3,
+      "effort": "S–M",
+      "objective": "Validate an entire response before accepting offline work.",
+      "dependencies": "Independent. F03 later closes the entity key set.",
+      "affectedSubsystems": [
+        "Network and platform",
+        "Rooms and transport",
+        "Sync engine"
+      ],
+      "rootCause": "isQueryResponse checks a status set. QueryResponse has two distinct successful shapes. settleResultSnapshot validates the domain result later, whereas entity settlement forwards tables into merge. validMutationResponse validates verdict coverage but omits optional metadata and topic sequences. applyUploadResult commits verdicts before recordPushApplied can reject an empty sequence. For example, an otherwise valid acknowledgment with an empty string in topicPushSeqs passes the verdict check. The local store can commit, then the sequence check can throw before the committed callback runs. The server also defines a second MutationVerdict while emitting optional metadata.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-client-ts/src/query-wire-validation.ts",
+          "line": 11,
+          "symbol": "isQueryResponse"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/v2.ts",
+          "line": 60,
+          "symbol": "QueryResponse"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/subscription-runtime-sweep.ts",
+          "line": 239,
+          "symbol": "settleResultSnapshot"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/valid-mutation-response.ts",
+          "line": 23,
+          "symbol": "validMutationResponse"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/mutation-upload-queue.ts",
+          "line": 210,
+          "symbol": "applyUploadResult"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/push-applied.ts",
+          "line": 117,
+          "symbol": "recordPushApplied"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/process-mutations-batch.ts",
+          "line": 21,
+          "symbol": "MutationVerdict"
+        }
+      ],
+      "before": "unknown → status check → typed response → late failure",
+      "proposedChange": "one shared, dependency-free decoder per wire union, called at the transport boundary. Accept exactly one successful payload matching the request, validate the checkpoint, hash, retry and version fields, row containers and result metadata, then use the existing product schema for result values. Validate every optional acknowledgement field, pending ID bijection and protocol-specific sequence rules before any fence or write. Use the shared verdict type on the server.",
+      "prevention": "Within the decoded path a missing success payload or malformed sequence cannot advance local acknowledgement.",
+      "detection": "Make the decoded batch the input to settlement. Add malformed variants and old supported envelopes to existing batch fixtures.",
+      "mitigation": "Keep the choice pending on invalid acknowledgement, bound retries and surface protocol incompatibility. Preserve additive fields, version negotiation, body limits and batching.",
+      "remainingRiskAndLeverage": "Valid but wrong data, ordering and storage failure remain. This does not make separate checkpoint and verdict commits atomic. Treat checkpoint loss as requiring reconciliation, and verify recovery after interruption between them. Small to medium cost, small net reduction from deleting parallel validators, very high leverage. F03 enables exact entity-table checking later."
+    },
+    {
+      "id": "F26",
+      "bugClass": "A green policy test can reference nonexistent CI work",
+      "priority": 5,
+      "phase": 1,
+      "effort": "S–M",
+      "objective": "Bind budgets and coverage evidence to actual tasks.",
+      "dependencies": "Remove stale entries first. Reuse the plan.",
+      "affectedSubsystems": ["Harnesses and verification"],
+      "rootCause": "Five of seven literal overrides in TASK_BUDGET_SECONDS name packages absent from the 392 manifests, including @pkgs/sql-client-postgres#test:contract. listed tasks get their own budget tests that same stale ID against the map. This demonstrates dead policy. Whether the active tasks need a different budget requires timing evidence. MAIN_VERIFY_TASKS, PR_TASKS and deferredReason also maintain overlapping sets. expand expands a caret dependency against every matching script without dependency adjacency. verdictsFromPlan separately checks actual planned IDs and hits. Structural reachability and executed evidence have different strength.",
+      "evidence": [
+        {
+          "path": "libs/tools-harness-ts/scripts/verify-budget.ts",
+          "line": 14,
+          "symbol": "TASK_BUDGET_SECONDS"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/verify-budget.test.ts",
+          "line": 55,
+          "symbol": "listed tasks get their own budget"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/turbo-ci-catalog.ts",
+          "line": 16,
+          "symbol": "MAIN_VERIFY_TASKS"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/ci-stage.ts",
+          "line": 15,
+          "symbol": "PR_TASKS"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/pr-selection.ts",
+          "line": 165,
+          "symbol": "deferredReason"
+        },
+        {
+          "path": "libs/tools-harness-ts/conformance/gating-tasks.ts",
+          "line": 14,
+          "symbol": "expand"
+        },
+        {
+          "path": "libs/tools-harness-ts/conformance/gate-verdicts.ts",
+          "line": 29,
+          "symbol": "verdictsFromPlan"
+        }
+      ],
+      "before": "Test a string against itself",
+      "proposedChange": "delete stale exceptions unless a measured, existing task needs one. Resolve named policy IDs against workspace manifests, effective Turbo tasks and explicit root/virtual IDs during the current catalog check. Use the existing dry-run edges when actual reachability matters. Keep intentional differences between PR, queue, deploy and nightly as projections of one catalog. Give deferred work an explicit destination and distinguish planned, deferred, restored for these inputs, executed and failed in the existing verdict.",
+      "prevention": "An unknown override or orphaned mandatory task cannot pass catalog validation. A broad structural expansion alone cannot stand in for evidence.",
+      "detection": "Replace the stale fixture with a real scoped task, a renamed task and disconnected packages sharing a script. Require the actual plan or input-bound evidence for a coverage claim.",
+      "mitigation": "Preserve narrow PR selection, cache provenance, mandatory failures on missing shard results, full merge queue, nightly model and browser lanes. No second Turbo dry run on the PR path.",
+      "remainingRiskAndLeverage": "Declared inputs can still be incomplete. A check only blocks merges where the workflow and repository policy require it. Small cost to remove stale IDs, medium to unify projections. Large reduction in repeated task knowledge, very high leverage. Independent. Retain the budgets in the roadmap."
+    },
+    {
+      "id": "F04",
+      "bugClass": "Shared caching accepts identity-dependent loaders",
+      "priority": 6,
+      "phase": 3,
+      "effort": "S",
+      "objective": "Make shared query loaders independent of request identity.",
+      "dependencies": "Independent. Four shared declarations.",
+      "affectedSubsystems": ["Puzzles and editing", "Search", "Sync engine"],
+      "rootCause": "sharedCacheKey includes database schema, name and canonical parameters. runDefinedQuery correctly authorizes before returning a hit and checks the topic sequence. But QueryDef permits a shared topic alongside a loader that can read actor, device or time. See puzzleContentOwned alongside puzzleContentPublished, and puzzleContentEditions beside draft copies. The other shared declarations are puzzleContentPackItems and puzzleContentPlatformPacks. The API permits a future scope error. No current disclosure was established.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-server-ts/src/run-query.ts",
+          "line": 208,
+          "symbol": "sharedCacheKey"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/run-query.ts",
+          "line": 292,
+          "symbol": "runDefinedQuery"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/queries-types.ts",
+          "line": 46,
+          "symbol": "QueryDef"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "line": 22,
+          "symbol": "puzzleContentOwned"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "line": 69,
+          "symbol": "puzzleContentPublished"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-detail-queries.ts",
+          "line": 15,
+          "symbol": "puzzleContentEditions"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-detail-queries.ts",
+          "line": 60,
+          "symbol": "puzzleContentPackItems"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-queries.ts",
+          "line": 101,
+          "symbol": "puzzleContentPlatformPacks"
+        }
+      ],
+      "before": "run(ctx, p) + optional sharedCacheTopic",
+      "proposedChange": "private by default, or a shared definition with load(db, p) and one required invalidation topic. Keep authorization as a separate per-request step with the full context. Derive the common entry channel from that topic where identical. Disallow the shared option on ordinary definitions. Verify schema identity, or bypass caching if isolation is ambiguous.",
+      "prevention": "Shared loaders cannot read identity or time through their argument.",
+      "detection": "Use the existing query harness with two allowed viewers, a denied viewer and a changed topic sequence. Check cold/warm equivalence and query counts.",
+      "mitigation": "Bypass shared reuse on uncertain scope or missing sequence, as already done for missing sequence.",
+      "remainingRiskAndLeverage": "Captured state, SQL functions, implicit database policies and missed topic increments can still vary results. Restrict this API to demonstrably viewer-independent relations. Small cost, small reduction in options, very high consequence per edit. Independent of F03, migrate the four queries together if convenient."
+    },
+    {
+      "id": "F14",
+      "bugClass": "Puzzle eligibility can fork between selection and counts",
+      "priority": 7,
+      "phase": 1,
+      "effort": "S",
+      "objective": "Remove the orphan eligibility builder and use one candidate relation.",
+      "dependencies": "Confirm external use and compare query plans.",
+      "affectedSubsystems": ["Puzzles and editing"],
+      "rootCause": "buildPuzzleFilterConditions and its history/theme helpers form an exported implementation with no other literal call site in the tree. historyAnd repeats the first-attempt ordering predicate. buildPuzzleCandidatesSql and buildPuzzleMatchedCountSql assemble similar conditions for windowed and unbounded paths. use-puzzle-feed-pool-stats.ts consumes the latter. A change to theme, quality, namespace or history has several plausible edit sites.",
+      "evidence": [
+        {
+          "path": "libs/game-puzzle-shared-ts/src/next-puzzle-selection.ts",
+          "line": 131,
+          "symbol": "buildPuzzleFilterConditions"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/next-puzzle-selection.ts",
+          "line": 163,
+          "symbol": "historyAnd"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/next-puzzle-selection.ts",
+          "line": 232,
+          "symbol": "buildPuzzleCandidatesSql"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/next-puzzle-selection.ts",
+          "line": 313,
+          "symbol": "buildPuzzleMatchedCountSql"
+        },
+        {
+          "path": "libs/game-puzzle-client-ts/src/use-puzzle-feed-pool-stats.ts"
+        }
+      ],
+      "before": "Two filter builders plus repeated branches",
+      "proposedChange": "remove the unused export and exclusive helpers after ruling out indirect use. Use one bound eligibility fragment per actual policy for count and selection. Keep ordering, offset and projection outside. Preserve intentionally different exhausted, broad pool and total counts.",
+      "prevention": "The shared predicate cannot differ between callers for identical inputs.",
+      "detection": "Compare count to unpaginated eligible IDs with equal timestamps, mixed history and zero candidates. Verify static SQL resolution and indexed plans.",
+      "mitigation": "Preserve deterministic tie breaks, seeds, quality thresholds and bounded fallback.",
+      "remainingRiskAndLeverage": "Parameters can still differ between screens and live data can change. Small cost, large local deletion, high return on a narrow surface. Independent. No general query builder needed."
+    },
+    {
+      "id": "F19b",
+      "bugClass": "Validation, announcement and layout can disagree",
+      "priority": 8,
+      "phase": 2,
+      "effort": "S",
+      "objective": "Bind invalid fields to their explained, accessible issue.",
+      "dependencies": "Independent. Preserve existing semantic controls.",
+      "affectedSubsystems": [
+        "Experience and localization",
+        "Profile and privacy",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "FieldProps accepts error, invalid and description separately. RenameSpaceModalView sets disabled and invalid from refusal and renders a sibling urgent narrative. The announcement is useful, but the field has no explicit link to that narrative. TextInput and FormField already derive invalid state and descriptions for bound errors. profile-handle-screen-view.tsx needs a rules description independently.",
+      "evidence": [
+        {
+          "path": "pkgs/ui-semantic-client-ts/src/semantic-field.tsx",
+          "line": 35,
+          "symbol": "FieldProps"
+        },
+        {
+          "path": "libs/spaces-client-ts/src/rename-space-modal-view.tsx",
+          "line": 24,
+          "symbol": "RenameSpaceModalView"
+        },
+        {
+          "path": "pkgs/ui-root-client-ts/src/text-input/index.tsx",
+          "line": 195,
+          "symbol": "TextInput"
+        },
+        {
+          "path": "pkgs/ui-root-client-ts/src/form-field/index.tsx",
+          "line": 123,
+          "symbol": "FormField"
+        },
+        {
+          "path": "libs/profile-client-ts/src/profile-handle-screen-view.tsx"
+        }
+      ],
+      "before": "Three flags and a sibling message",
+      "proposedChange": "pass one localized issue to the semantic field. For common alerts use a bound reference owning the message and ID. Keep ordinary help independently composable. Derive invalid state and the blocking part of submit availability from the same issue. Preserve unrelated reasons to disable a command.",
+      "prevention": "Remove the bare semantic invalid flag. Invalid fields must have a reason and description relationship. Use existing field layout so wrapping stays in flow.",
+      "detection": "Extend semantic DOM and geometry cases for correction, re-focus, long English copy, zoom, narrow viewport and keyboard. Require one announcement, valid references, reachable submit and no clipped error.",
+      "mitigation": "Retain focus and entered value and avoid duplicate live regions.",
+      "remainingRiskAndLeverage": "Types cannot guarantee actual screen-reader behavior, legibility or every viewport. Keep browser evidence and design-system boundaries. Small cost, moderate local deletion, high leverage across forms. Independent."
+    },
+    {
+      "id": "F29",
+      "bugClass": "A successful parse is treated as proof about the original payload",
+      "priority": 9,
+      "phase": 3,
+      "effort": "M",
+      "objective": "Dispatch the decoded value, including defaults and transformations.",
+      "dependencies": "Independent. Start with session commands.",
+      "affectedSubsystems": [
+        "Game catalog and sessions",
+        "Game implementations",
+        "Network and platform",
+        "Primitive contracts",
+        "Rooms and transport",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "createMessageTag keeps the original payload after a predicate and caches successful construction by identity. ChangeGameSession checks only parse success. gameSessionChoiceSchema defaults creation mode. A legacy message without that field can parse successfully while the original object lacks the property promised by the inferred output. createdGameSession still uses a fallback. GameSessionsChanged also caches a boolean while gameSessionSchema applies defaults and a transformation.",
+      "evidence": [
+        {
+          "path": "pkgs/message-shared-ts/src/message.ts",
+          "line": 73,
+          "symbol": "createMessageTag"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-commands.ts",
+          "line": 16,
+          "symbol": "ChangeGameSession"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-choice.ts",
+          "line": 8,
+          "symbol": "gameSessionChoiceSchema"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-handler.ts",
+          "line": 59,
+          "symbol": "createdGameSession"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-commands.ts",
+          "line": 85,
+          "symbol": "GameSessionsChanged"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-state.ts",
+          "line": 50,
+          "symbol": "gameSessionSchema"
+        }
+      ],
+      "before": "safeParse(raw).success → handle(raw)",
+      "proposedChange": "a decoding tag returns the canonical parsed payload once. Route and persist that value. Retain boolean guards only for identity-preserving validators, separate wire input from output, and avoid caching validation of mutable foreign objects. Preserve raw bytes where needed for signatures, deduplication or log integrity. Normalize only after verification.",
+      "prevention": "In the decoded path all consumers receive the same defaults. No reliance on user-defined narrowing to manufacture fields.",
+      "detection": "Compare current and legacy payloads through direct, serialized room, replay and outbox paths. Assert default values, rejection of malformed shapes and preserved deterministic event hashes under the agreed version.",
+      "mitigation": "Retain old wire readers and canonicalize in memory before changing anything durable.",
+      "remainingRiskAndLeverage": "A wrong decoder or mutable domain object remains possible. Avoid deep cloning trusted frames in the hot loop. Medium cost, large removal of repeated parsing, high leverage across message routers, simulation, outbox and session transitions. Independent. F15 and F16 benefit from this first."
+    },
+    {
+      "id": "F01",
+      "bugClass": "Three application definitions can drift",
+      "priority": 10,
+      "phase": 4,
+      "effort": "M",
+      "objective": "Derive lazy and full app definitions from one set of owners.",
+      "dependencies": "Preserve boot cost and split points.",
+      "affectedSubsystems": [
+        "Composition",
+        "Entry points",
+        "Game catalog and sessions"
+      ],
+      "rootCause": "A feature can work in the full API yet lack a session subscription, dependency or action in a cold client. APP_SUBS, BOOT_SUBS and MUTATION_SUBS independently enumerate product structure. Boot even lists SURFACED_MUTATION_NAMES by hand. app-subs-boot.test.ts detects key and list differences, but equality of names cannot establish equivalent functions. composeSubs and the lazy loadAppMutations both memoize rejected promises. loadBootGamePlugins already clears a failed load.",
+      "evidence": [
+        {
+          "path": "libs/runtime-shared-ts/src/app-subs.ts",
+          "line": 20,
+          "symbol": "APP_SUBS"
+        },
+        {
+          "path": "libs/runtime-shared-ts/src/app-subs-boot.ts",
+          "line": 118,
+          "symbol": "BOOT_SUBS"
+        },
+        {
+          "path": "libs/runtime-shared-ts/src/app-subs-mutations.ts",
+          "line": 23,
+          "symbol": "MUTATION_SUBS"
+        },
+        {
+          "path": "libs/runtime-shared-ts/src/app-subs-boot.ts",
+          "line": 88,
+          "symbol": "SURFACED_MUTATION_NAMES"
+        },
+        {
+          "path": "libs/runtime-shared-ts/tests/app-subs-boot.test.ts"
+        },
+        {
+          "path": "libs/sub-shared-ts/src/compose.ts",
+          "line": 200,
+          "symbol": "composeSubs"
+        },
+        {
+          "path": "libs/runtime-shared-ts/src/app-subs-mutations.ts",
+          "line": 49,
+          "symbol": "loadAppMutations"
+        },
+        {
+          "path": "libs/runtime-shared-ts/src/boot-game-plugins.ts",
+          "line": 31,
+          "symbol": "loadBootGamePlugins"
+        }
+      ],
+      "before": "Adding a query or sub means editing several lists",
+      "proposedChange": "export one lightweight per-sub declaration of tables, query references, session membership and topics, with a literal dynamic loader for mutation implementations. Compose the ordered declarations once. Supply game factories through the existing registry at full or deferred composition. Derive feedback names from the same lightweight mutation metadata. Put privacy and server guards in the full composition only. Give boot a narrow type that cannot be passed as an authoritative app.",
+      "prevention": "Remove the second and third lists, dummy mutation functions and redundant caches. One in-flight promise per composition shares work and clears on failure. Keep full game/plugin imports off the startup path.",
+      "detection": "During migration compare actual contract references where shared, registry keys, order, session queries and snapshots. Exercise fail-once then retry.",
+      "mitigation": "Keep local play available during deferred load failure. A browser may cache a failed chunk until refresh.",
+      "remainingRiskAndLeverage": "A common omission affects all consumers, so retain independent spec enrollment, bundle checks and full-server boot. Medium cost, large reduction in registrations and decisions, very high leverage across every sub. Independent."
+    },
+    {
+      "id": "F02",
+      "bugClass": "Package rules can silently lose their subject",
+      "priority": 11,
+      "phase": 4,
+      "effort": "S–M",
+      "objective": "Close the package-role gap and narrow exports on libraries that enforce access or execution.",
+      "dependencies": "Roles can start now. F01 cross-checks ownership.",
+      "affectedSubsystems": [
+        "Composition",
+        "Harnesses and verification",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "familyOf searches a hand-maintained prefix list. familyMayDependOn permits unknown families. For example, @libs/account-privacy-shared-ts and @libs/game-session-shared-ts have no matching family, although both contribute subs. The shell rule cannot identify them as subs. Separately, privatePackageImports respects package exports, but 319 manifests offer ./*, including package.json. A new internal file there becomes importable by default. Category, game and platform restrictions still apply.",
+      "evidence": [
+        {
+          "path": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "line": 72,
+          "symbol": "familyOf"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/package-boundaries.ts",
+          "line": 105,
+          "symbol": "familyMayDependOn"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/private-package-imports.ts",
+          "line": 86,
+          "symbol": "privatePackageImports"
+        },
+        {
+          "path": "libs/spaces-shared-ts/package.json"
+        }
+      ],
+      "observations": [
+        "In the workspace inventory, 60 libraries have no matched family. Of 5,207 wildcard-matched source subpaths, 2,346 appeared as quoted subpaths outside their owner, including tests. For the sync server this was 23 of 41, for shared game sessions 31 of 64, and for the shared turn-game package 12 of 12. That last package has little evident room for narrowing through removal of unseen paths. Search can miss generated imports and cannot tell which paths should be public."
+      ],
+      "before": "A new feature name can evade the shell/sub relation or acquire customers for a private helper",
+      "proposedChange": "derive sub owners from F01 or give each library an exhaustive role in the existing manifest reader. Include explicit support, platform, shell, fold and composition roles. Reject unknown roles at workspace intake. On packages owning enforcement, start with sync dispatch and SQL transactions, enumerate only consumed contract entry points and move internals behind relative imports. Preserve existing allowed test entry points, type-only RPC and game ports. Avoid a new barrel or an export list rewrite for every UI leaf.",
+      "prevention": "Package exports block undeclared named paths where the resolver honors them.",
+      "detection": "Feed the same role set into the existing source and declaration checks. Probe a newly named sub, shell import and internal import under TS, Bun and Vite resolution. A path alias can bypass runtime exports, so retain the source check.",
+      "mitigation": "Stage export narrowing after inventorying test, codegen and dynamic consumers.",
+      "remainingRiskAndLeverage": "A misclassified support package is still possible. Cross-check known sub owners against composition. Small cost for role closure, medium for selected export cuts. Moderate reduction in policy lists and dependency surface, very high leverage for autonomous edits. Roles can start now, derive ownership when F01 lands."
+    },
+    {
+      "id": "F06",
+      "bugClass": "Offline choice, rebase and replay have different clocks and capabilities",
+      "priority": 12,
+      "phase": 5,
+      "effort": "M",
+      "objective": "Give each choice a stable time and explicit execution context.",
+      "dependencies": "Freeze the timestamp independently. Finish the context with F07 and F08.",
+      "affectedSubsystems": [
+        "Friends and notifications",
+        "Identity and session",
+        "Matchmaking and simulation",
+        "Primitive contracts",
+        "Profile and privacy",
+        "Sync engine"
+      ],
+      "rootCause": "snapshotMutationEnv copies a clock function. writeQueuedMutation samples a creation time but passes that live function to the body. collectRunnablePending and applyReplayMutationInTxn replay from the persisted time. claimUsernameMutation reads time more than once and deliberately uses replay-time moderation. MutationEnv uses optional ports, and 52 lexical references to env.serverNow in 35 production files make clock availability a phase test. runGameCommand and confirmAccountDeletionMutation branch on it.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-client-ts/src/create-mutation-client.ts",
+          "line": 335,
+          "symbol": "snapshotMutationEnv"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/create-mutation-client.ts",
+          "line": 215,
+          "symbol": "writeQueuedMutation"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/merge.ts",
+          "line": 167,
+          "symbol": "collectRunnablePending"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/replay-mutation.ts",
+          "line": 161,
+          "symbol": "applyReplayMutationInTxn"
+        },
+        {
+          "path": "libs/profile-shared-ts/src/claim-username-mutation.ts",
+          "line": 74,
+          "symbol": "claimUsernameMutation"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/mutations-types.ts",
+          "line": 8,
+          "symbol": "MutationEnv"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-command.ts",
+          "line": 129,
+          "symbol": "runGameCommand"
+        },
+        {
+          "path": "libs/account-privacy-shared-ts/src/confirm-account-deletion-mutation.ts",
+          "line": 14,
+          "symbol": "confirmAccountDeletionMutation"
+        }
+      ],
+      "before": "env.now(), env.serverNow?.(), env.rooms?",
+      "proposedChange": "sample one logical creation instant per choice, persist it, and supply that same instant on local execution, retries and rebase. Pass a tagged local or authoritative context. Narrow the authoritative variant for decisions needing server time, room authority or verified recency. Keep authoritative clocks fresh at the decision point. Preserve the separate created/replayed content-rule policy. Use stored command IDs for replay-visible identity, fresh IDs only for intentionally new effects.",
+      "prevention": "Same choice time on all three paths, no accidental local access to authoritative ports through the typed context.",
+      "detection": "Extend existing replay schedules with a ticking clock and a rule change between enqueue and upload. Compare logical writes, allowing documented server-only changes.",
+      "mitigation": "Keep the existing refusal, rebase and retained-row behavior. Never use device time as proof of recency.",
+      "remainingRiskAndLeverage": "Database contents, fresh policy and server decisions may legitimately differ. A captured clock can bypass the interface, so keep existing determinism checks. Medium cost, large reduction in repeated phase inference, very high leverage. The frozen timestamp can land independently. Coordinate the context with F07 and F08."
+    },
+    {
+      "id": "F35",
+      "bugClass": "Editing persistent state before hydration can replace unseen history",
+      "priority": 13,
+      "phase": 2,
+      "effort": "S–M",
+      "objective": "Prevent read-dependent edits from using an unloaded default.",
+      "dependencies": "Independent. F08 helps with lifetime.",
+      "affectedSubsystems": [
+        "Coaching and media",
+        "Experience and localization",
+        "Game catalog and sessions",
+        "Key and object persistence",
+        "Matchmaking and simulation",
+        "Membership and payment",
+        "Puzzles and editing",
+        "Search"
+      ],
+      "rootCause": "createKvState immediately exposes the default and a setter. A write increments the generation, correctly suppressing a later stale read for replacement settings. But a functional update also runs against that default. useSearchHistory prepends a query to the previous array. If the read is still pending, a saved list [A, B] can become [C]. useStudyBook, useCoachMemory, useGameMark and createCheckoutReturn each construct their own readiness signal. The hook calls onHydrated even after a failed read, and persistence errors go to a logger.",
+      "evidence": [
+        {
+          "path": "pkgs/kv-root-client-ts/src/solid.tsx",
+          "line": 72,
+          "symbol": "createKvState"
+        },
+        {
+          "path": "libs/search-client-ts/src/use-search-history.ts",
+          "line": 20,
+          "symbol": "useSearchHistory"
+        },
+        {
+          "path": "libs/chess-puzzle-client-ts/src/study-book.ts",
+          "line": 101,
+          "symbol": "useStudyBook"
+        },
+        {
+          "path": "libs/game-session-client-ts/src/use-coach-memory.ts",
+          "line": 17,
+          "symbol": "useCoachMemory"
+        },
+        {
+          "path": "libs/game-matchmaking-client-ts/src/use-game-mark.ts",
+          "line": 15,
+          "symbol": "useGameMark"
+        },
+        {
+          "path": "libs/billing-client-ts/src/checkout-return.tsx",
+          "line": 48,
+          "symbol": "createCheckoutReturn"
+        },
+        {
+          "path": "libs/billing-client-ts/src/checkout-return.tsx",
+          "line": 38,
+          "symbol": "storedReturnFor"
+        }
+      ],
+      "before": "[default, unrestricted setter] + optional onHydrated",
+      "proposedChange": "separate replaceable preferences from read-dependent edits. Keep instant replacement for toggles. For collections, return loading, unavailable or ready with an editor. Decode a missing key as ready with the default and distinguish unreadable existing data. Move the ready signal and failure handling into the existing hook. Render immediately. If a search happens while loading, keep its query in the screen and apply the bounded history update once ready. Use explicit replacement for clear. Expose write failure to callers that promise durable saves.",
+      "prevention": "Consumers of the collection API cannot obtain a read-dependent editor over a placeholder. Removing per-screen hydration flags gives every such editor the same readiness semantics.",
+      "detection": "Delay the first get, edit, fail the get, clear during load, switch owners, dispose and reopen. Require preserved prior entries after a successful merge, no implicit overwrite after failure and no revival after clear.",
+      "mitigation": "Maintain usable memory-only behavior when persistence is intentionally off. Keep identity checks such as storedReturnFor and existing limits.",
+      "remainingRiskAndLeverage": "Concurrent mounts or tabs can still lose a write. Device-wide versus account-owned history is a product decision. The audit does not assume a change of ownership. Small to medium cost, moderate reduction in local state, high leverage across persistent UI. Independent. F08 helps bind owner-specific lifetimes."
+    },
+    {
+      "id": "F33",
+      "bugClass": "Corruption of one queued command can erase unrelated pending choices",
+      "priority": 14,
+      "phase": 6,
+      "effort": "M",
+      "objective": "Preserve pending intent when a queue cannot be decoded.",
+      "dependencies": "Use F29 where applicable.",
+      "affectedSubsystems": [
+        "Key and object persistence",
+        "Matchmaking and simulation",
+        "Rooms and transport",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "ClientRoomStorage returns an array on a queue read. softQueued returns null on the first malformed entry. loadQueued then deletes the whole record, a behavior required by wipesCorruptBlobs. WebClientStorage presents an invalid array as empty. hydrateLocal and createSpaceRoomStorage cannot distinguish no choices from failed recovery. The latter also migrates per-viewer pending commands. openMatchRoom binds the same kind of storage.",
+      "evidence": [
+        {
+          "path": "pkgs/room-root-shared-ts/src/core-storage.ts",
+          "line": 11,
+          "symbol": "ClientRoomStorage"
+        },
+        {
+          "path": "pkgs/room-root-client-ts/src/storage.ts",
+          "line": 83,
+          "symbol": "softQueued"
+        },
+        {
+          "path": "pkgs/room-root-client-ts/src/storage.ts",
+          "line": 151,
+          "symbol": "loadQueued"
+        },
+        {
+          "path": "pkgs/room-root-harness-ts/tests/key-value-storage.test.ts",
+          "line": 72,
+          "symbol": "wipesCorruptBlobs"
+        },
+        {
+          "path": "pkgs/room-adapter-web-shared-ts/src/client-storage.ts",
+          "line": 100,
+          "symbol": "WebClientStorage"
+        },
+        {
+          "path": "pkgs/room-root-client-ts/src/room-client.ts",
+          "line": 319,
+          "symbol": "hydrateLocal"
+        },
+        {
+          "path": "libs/spaces-client-ts/src/space-room-storage.ts",
+          "line": 6,
+          "symbol": "createSpaceRoomStorage"
+        },
+        {
+          "path": "libs/game-matchmaking-client-ts/src/use-match-room.ts",
+          "line": 50,
+          "symbol": "openMatchRoom"
+        }
+      ],
+      "before": "[valid A, unreadable B, valid C] → []",
+      "proposedChange": "separate rebuilding a cache from recovering intent. One version-aware queue decoder returns ready commands or blocked recovery with the verified prefix and the first unreadable position. An absent record is ready and empty. Preserve the original bounded record in place under its owner. Disallow ordinary append/overwrite and migration on a blocked queue until resolved. Never silently execute a suffix that might depend on a missing choice.",
+      "prevention": "Within these adapters decoding cannot delete pending data or present corruption as an empty queue. A blocked queue lacks a writable session.",
+      "detection": "Amend the existing wipe test to retain committed-cache reset and cover mixed versions, a corrupt middle record, legacy migration, restart and account switch on both adapters.",
+      "mitigation": "Allow online reading and resync. Reconcile by ID where possible, provide explicit recovery or informed discard, and honor sign-out, erasure and retention constraints. Report counts and positions without payloads.",
+      "remainingRiskAndLeverage": "Lost bytes, missing storage, incompatible old clients writing concurrently and ambiguous IDs remain. Some ephemeral inputs may have expired. Medium cost, small increase in explicit states, fewer divergent recovery paths, high leverage for offline trust. Independent, reuse F29 for the payloads it covers."
+    },
+    {
+      "id": "F23",
+      "bugClass": "Configuration precedence can silently retarget an operation",
+      "priority": 15,
+      "phase": 7,
+      "effort": "M",
+      "objective": "Bind environment, resource and variable ownership before writes.",
+      "dependencies": "Independent.",
+      "affectedSubsystems": [
+        "Coaching and media",
+        "Composition",
+        "Configuration and provisioning",
+        "SQL and databases",
+        "Synthetic activity",
+        "Telemetry and support"
+      ],
+      "rootCause": "selectMigrateDatabaseUrl takes the first plausible PostgreSQL URL. resolveDatabaseUrlForMigrate falls through live, injected, development and script sources. assertMigrateDatabasePolicy separately resolves environment and skips nonproduction checks for production. Existing assertNonProductionSecretsEnv covers a different question from positive target identity. At deploy time API_URL is both managed and marked for worker push, apiWorkerVars supplies the same name and workerSecretPayload resolves overlaps by skipping keys.",
+      "evidence": [
+        {
+          "path": "libs/runtime-server-ts/src/migrate.ts",
+          "line": 68,
+          "symbol": "selectMigrateDatabaseUrl"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/migrate.ts",
+          "line": 107,
+          "symbol": "resolveDatabaseUrlForMigrate"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/migrate.ts",
+          "line": 128,
+          "symbol": "assertMigrateDatabasePolicy"
+        },
+        {
+          "path": "pkgs/database-url-policy-shared-ts/src/database-url-policy.ts",
+          "line": 12,
+          "symbol": "assertNonProductionSecretsEnv"
+        },
+        {
+          "path": "libs/secrets-shared-ts/src/api-url.ts",
+          "line": 25,
+          "symbol": "API_URL"
+        },
+        {
+          "path": "libs/infra-shared-ts/src/env-file.ts",
+          "line": 145,
+          "symbol": "apiWorkerVars"
+        },
+        {
+          "path": "libs/secrets-server-ts/src/worker-secrets.ts",
+          "line": 18,
+          "symbol": "workerSecretPayload"
+        },
+        {
+          "path": "libs/runtime-server-ts/tests/migrate-database-url.test.ts"
+        },
+        {
+          "path": "pkgs/secret-string-shared-ts/src/secret-string.ts",
+          "line": 1,
+          "symbol": "SecretString"
+        }
+      ],
+      "before": "resolve URL and env separately, use first available value",
+      "proposedChange": "resolve one operation target from the declared environment, source mode and verified resource identity. Allow explicit local fallback in local mode. A supplied but invalid override is a configuration error. Production release data must use the selected environment's approved binding and verify database identity before writes. Derive public worker variables from the environment file and restrict secret payload construction to secret destinations. Model intentional aliases once, reject unexplained overlaps.",
+      "prevention": "A failed production lookup cannot select a development file in this resolver. A classified public value cannot silently shadow a secret.",
+      "detection": "Existing migrate-database-url.test.ts and environment fixtures should cover contradictory sources, missing binding, network failure, aliases and wrong database identity, with zero writes.",
+      "mitigation": "Keep local development, explicit authorized tooling exceptions, nonproduction protections and redacted diagnostics. Use SecretString until the I/O boundary.",
+      "remainingRiskAndLeverage": "A correctly named but misprovisioned environment or stale resource mapping still needs infrastructure verification. Avoid new per-request probes. Medium cost, large reduction in fallback combinations, high leverage. Independent, before F25b."
+    },
+    {
+      "id": "F30",
+      "bugClass": "A cached schema fingerprint covers less than the work it skips",
+      "priority": 16,
+      "phase": 7,
+      "effort": "M",
+      "objective": "Stop skipping reconciliation work outside the digest.",
+      "dependencies": "Independent. Measure the release path.",
+      "affectedSubsystems": [
+        "Composition",
+        "Configuration and provisioning",
+        "SQL and databases",
+        "Schemas and indexes",
+        "Telemetry and support"
+      ],
+      "rootCause": "schemaReconcileFingerprint hashes selected schema snapshots, scope, a compatibility flag, retired indexes and a manual version. reconcilePostgres can skip SQL installation, grants, provider reconciliation and storage tuning on a hit. ALL_DECLARED_TABLES also includes KV. installPostgresSqliteCompat consumes installation statements and grantObsRead depends on role presence. A change to compatibility SQL with unchanged table snapshots does not itself alter the key. A formerly absent role may later exist. Workload indexes already have a separate due path.",
+      "evidence": [
+        {
+          "path": "libs/runtime-server-ts/src/reconcile-postgres.ts",
+          "line": 80,
+          "symbol": "schemaReconcileFingerprint"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/reconcile-postgres.ts",
+          "line": 185,
+          "symbol": "reconcilePostgres"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/reconcile-declared-schemas.ts",
+          "line": 21,
+          "symbol": "ALL_DECLARED_TABLES"
+        },
+        {
+          "path": "pkgs/postgres-sqlite-compat-shared-ts/src/install.ts",
+          "line": 29,
+          "symbol": "installPostgresSqliteCompat"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/grant-obs-read.ts",
+          "line": 9,
+          "symbol": "grantObsRead"
+        }
+      ],
+      "before": "one remembered hash → skip heterogeneous effects",
+      "proposedChange": "derive the table set and table hash from the same declared schema list. Limit each skip to work whose inputs it covers. Include actual compatibility statement content in that key. Keep external-state checks such as role/grant readiness with their owning infrastructure reconciliation or an explicit bounded drift check. Require a provider contribution if its schema is covered by the shortcut. Preserve the index path separately.",
+      "prevention": "A changed declared input cannot be hidden by this cache when included in its digest.",
+      "detection": "Change compatibility statements, KV shape, provider state and role presence independently in existing reconciliation fixtures. Verify the relevant work runs, and an unchanged pass stays within its query and time budget.",
+      "mitigation": "Invalidate the former key once, use existing locks and safe plans, and retain schema-evolution, backfill and retirement checks. Avoid full catalog scans on every release.",
+      "remainingRiskAndLeverage": "A digest cannot detect manual database drift, implementation semantics outside its inputs or partial external failures. Retain bounded live verification. Medium cost, moderate simplification of invalidation, high leverage across migrations, auth, observability and data releases. Independent of F25b, coordinate the release timing measurements."
+    },
+    {
+      "id": "F03",
+      "bugClass": "Query dependencies discovered by pretending to run the query",
+      "priority": 17,
+      "phase": 4,
+      "effort": "M",
+      "objective": "Replace query discovery by execution with immutable output contracts.",
+      "dependencies": "Independent. F01 identifies full vs partial registries.",
+      "affectedSubsystems": [
+        "Composition",
+        "Puzzles and editing",
+        "Rooms and transport",
+        "Sync engine"
+      ],
+      "rootCause": "defineEntityQuery starts with no hydrated tables, records keys on the first run and asserts later agreement. resolveQueryHydrates executes with empty data and a fabricated identity. resolvePushQueryHydrates does this across the registry. Cache invalidation, held rows and findChannelExhaustivenessGaps consume the result. A branch depending on real rows or valid identity can fail at push attachment or disagree with the warm process. applyForeignTopics silently skips an absent base, useful in slices but ambiguous in the full app.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-query.ts",
+          "line": 73,
+          "symbol": "defineEntityQuery"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-query.ts",
+          "line": 142,
+          "symbol": "resolveQueryHydrates"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/attach-configured-push.ts",
+          "line": 61,
+          "symbol": "resolvePushQueryHydrates"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/channel-exhaustiveness.ts",
+          "line": 17,
+          "symbol": "findChannelExhaustivenessGaps"
+        },
+        {
+          "path": "libs/sub-shared-ts/src/compose.ts",
+          "line": 144,
+          "symbol": "applyForeignTopics"
+        },
+        {
+          "path": "libs/sub-shared-ts/src/boundaries.ts",
+          "line": 53,
+          "symbol": "foreignReads"
+        }
+      ],
+      "before": "run → remember Object.keys → discover subscriptions",
+      "proposedChange": "declare a nonempty tuple of existing table references and infer an exact output map from it. For a single table, accept a row loader and wrap it under that key. For multiple tables, return all declared buckets, including empty arrays. Keep tables read by joins distinct from tables emitted. Make foreign topic extensions required in full composition and explicitly optional in partial harnesses.",
+      "prevention": "Consumers receive immutable dependencies at construction. Remove lazy mutation of definitions and runtime stub discovery.",
+      "detection": "Keep a cheap exact key check for spreads and decoded data, reject unowned or missing topic bases in full composition. Retain workload extraction for SQL analysis and foreignReads, where examples still have value.",
+      "mitigation": "Preserve broad refresh if a legacy contract is unresolved during migration.",
+      "remainingRiskAndLeverage": "Table membership cannot prove row completeness, notification delivery or join coverage. Medium cost, moderate net reduction after removing discovery and duplicate fallbacks, high leverage across offline reads and push. Independent, use F01 for full vs slice selection."
+    },
+    {
+      "id": "F07",
+      "bugClass": "An operation can masquerade as an executable local mutation",
+      "priority": 18,
+      "phase": 5,
+      "effort": "M",
+      "objective": "Remove fake mutation bodies and unchecked dispatch.",
+      "dependencies": "Coordinate F06.",
+      "affectedSubsystems": [
+        "Composition",
+        "Entry points",
+        "Friends and notifications",
+        "Permissions and moderation",
+        "Sync engine"
+      ],
+      "rootCause": "Mutation includes a required bivariant run function and optional execution tag. toServerMutation satisfies it with a successful no-op. The local queue and rebase invoke the common method. Server applyOrAccept instead dispatches by kind. Registry erasure allows payload and handler to be separated. Existing executor matching, mutation-actions-contract.test.ts and authorizeAppMutation already check registration and fail closed on missing actions.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/mutations-types.ts",
+          "line": 65,
+          "symbol": "Mutation"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-mutation.ts",
+          "line": 210,
+          "symbol": "toServerMutation"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/replay-mutation.ts",
+          "line": 220,
+          "symbol": "applyOrAccept"
+        },
+        {
+          "path": "apps/product-api-ts/tests/mutation-actions-contract.test.ts"
+        },
+        {
+          "path": "libs/permissions-shared-ts/src/authorize-app-mutation.ts",
+          "line": 37,
+          "symbol": "authorizeAppMutation"
+        }
+      ],
+      "before": "server + run() resolving void",
+      "proposedChange": "a closed union of replicated definitions with a body and server operations with a result contract, expiration and optional serialization. Let the queue append both, execute only the replicated branch, and have rebase skip server work explicitly. Package each schema and typed handler in a closure that parses unknown input once. Keep the typed definition for callers. Make the erased registry expose dispatch, never an unchecked run(unknown).",
+      "prevention": "No fabricated success, impossible server/local field combinations excluded at construction, and no body call on a server operation without narrowing.",
+      "detection": "Negative type fixtures for crossed arguments and execution kinds, plus mixed-batch and server-operation recovery.",
+      "mitigation": "Preserve accepted vs completed outcomes, worker reauthorization, blob claims, serialized work and legacy wire names.",
+      "remainingRiskAndLeverage": "The right handler can still implement the wrong policy. Preserve independent permission declarations and DMN evidence. Medium cost, moderate reduction in conditionals, high leverage for every future mutation. Independent, share the F06 context migration."
+    },
+    {
+      "id": "F15",
+      "bugClass": "Results are reconstructed from English and loosely related flags",
+      "priority": 19,
+      "phase": 9,
+      "effort": "M",
+      "objective": "Replace result prose and contradictory session flags with one terminal value.",
+      "dependencies": "Use F29 for migration.",
+      "affectedSubsystems": [
+        "Game catalog and sessions",
+        "Game implementations",
+        "Matchmaking and simulation"
+      ],
+      "rootCause": "gameSessionOutcome renders winners and a reason to text. gameSessionWinners and the reason parser reverse that wording. game-session-status.tsx searches substrings including resignation and time. gameSessionSchema checks seat relationships but permits completed status with null end time or unknown outcome. finishGameSession maintains relationships procedurally. Records, review, feed, cues, space and local play depend on them.",
+      "evidence": [
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-outcome.ts",
+          "line": 10,
+          "symbol": "gameSessionOutcome"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-outcome.ts",
+          "line": 26,
+          "symbol": "gameSessionWinners"
+        },
+        {
+          "path": "libs/game-session-client-ts/src/game-session-status.tsx"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-state.ts",
+          "line": 50,
+          "symbol": "gameSessionSchema"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/game-session-play.ts",
+          "line": 20,
+          "symbol": "finishGameSession"
+        }
+      ],
+      "before": "\"white and red win by …\" → regex → winners",
+      "proposedChange": "use the existing game winner representation inside a completed result with a reason code and optional game-specific detail. Model configuring, active, completed and cancelled as exclusive variants. Derive text, cues and records. Use distinct participants with a person ID and nonperson cases without an empty ID. Keep legacy text conversion solely at historical and mixed-version boundaries.",
+      "prevention": "A wording edit cannot change winners on the typed path. Require completion time and validate winner membership and uniqueness.",
+      "detection": "Round-trip old single, shared, draw, cancellation, timeout and private-game fixtures. Run the session model and capability laws.",
+      "mitigation": "Show an unavailable result for unknown history instead of inferring a win or draw.",
+      "remainingRiskAndLeverage": "Rules still decide the correct winner. Historical text can be ambiguous. Preserve each projection's treatment of draws. Medium cost, large reduction in parsers and branching, very high leverage across games. Independent."
+    },
+    {
+      "id": "F21",
+      "bugClass": "Async work can outlive the session that owns it",
+      "priority": 20,
+      "phase": 6,
+      "effort": "M",
+      "objective": "Prevent stale work publishing after teardown.",
+      "dependencies": "Independent. Use local ownership.",
+      "affectedSubsystems": [
+        "Coaching and media",
+        "Composition",
+        "Entry points",
+        "Identity and session",
+        "Network and platform",
+        "Primitive contracts",
+        "Realtime inspection",
+        "Rooms and transport",
+        "Sync engine",
+        "Synthetic activity",
+        "Telemetry and support"
+      ],
+      "rootCause": "ManagedSession checks closure after the renew request but also awaits JSON before rearming a timer and posting control. Its abort path signals closure before thread termination finishes, while graceful release waits. sessionLifecycleMethods checks disposal before asynchronous wipe work, and wipeSession and disposeSession maintain different lists of cleanup steps. main.tsx releases the engine pool on page hide, startBrowserObservability removes observers with a once-per-window guard, and installDeviceExperience already distinguishes persisted restores. These owners independently decide when hiding, suspending and closing are equivalent.",
+      "evidence": [
+        {
+          "path": "apps/synthetic-population-worker-ts/src/managed-session.ts",
+          "line": 19,
+          "symbol": "ManagedSession"
+        },
+        {
+          "path": "apps/harness-ts/src/product-harness-session-api.ts",
+          "line": 111,
+          "symbol": "sessionLifecycleMethods"
+        },
+        {
+          "path": "apps/harness-ts/src/product-harness-session-teardown.ts",
+          "line": 158,
+          "symbol": "wipeSession"
+        },
+        {
+          "path": "apps/harness-ts/src/product-harness-session-teardown.ts",
+          "line": 174,
+          "symbol": "disposeSession"
+        },
+        {
+          "path": "apps/product-client-ts/src/main.tsx"
+        },
+        {
+          "path": "libs/app-root-client-ts/src/start-browser-observability.ts",
+          "line": 31,
+          "symbol": "startBrowserObservability"
+        },
+        {
+          "path": "pkgs/observability-root-client-ts/src/experience-device.ts",
+          "line": 196,
+          "symbol": "installDeviceExperience"
+        },
+        {
+          "path": "libs/synthetic-population-server-ts/src/lease-repository.ts",
+          "line": 6,
+          "symbol": "LeaseRepository"
+        },
+        {
+          "path": "libs/synthetic-population-server-ts/src/session-fencing.ts",
+          "line": 37,
+          "symbol": "authorizeSyntheticPopulationSession"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/sync-engine-pool.ts",
+          "line": 69,
+          "symbol": "assertGenerationCurrent"
+        }
+      ],
+      "before": "check closed → await → publish → remember cleanup",
+      "proposedChange": "give each owner one current generation and one idempotent close promise. Invalidate synchronously before the first await. Route all post-await publication through that owner. Capture resource cleanup at acquisition and run all disposers in dependency order even if one fails. Share the harness terminal path, keeping destructive wipe explicit. For browser suspension preserve or reattach the pool and observers on restore. For workers distinguish revoked from terminated capacity.",
+      "prevention": "Within that owner stale continuations cannot rearm timers or publish to a replacement. Concurrent close shares one teardown.",
+      "detection": "Use existing virtual timers with stop during response decoding, failed disposal, repeated wipe/dispose and persisted page hide/show. Require one close and restored observation without double registration.",
+      "mitigation": "Retain server-side LeaseRepository generation checks, authorizeSyntheticPopulationSession, bounded shutdown, durable checkpoints and offline work.",
+      "remainingRiskAndLeverage": "Cancellation cannot recall an already sent request. Each runtime owns different resources. Reuse the approach in assertGenerationCurrent, avoid a global lifecycle service. Medium cost, moderate reduction in booleans and divergent disposal, high leverage. Independent."
+    },
+    {
+      "id": "F12",
+      "bugClass": "Retried delivery can repeat irreversible effects",
+      "priority": 21,
+      "phase": 8,
+      "effort": "M",
+      "objective": "Keep provider effects outside retried SQL.",
+      "dependencies": "F20 required. F11 strengthens separation.",
+      "affectedSubsystems": [
+        "Feedback",
+        "Membership and payment",
+        "Profile and privacy",
+        "SQL and databases",
+        "Transactional delivery"
+      ],
+      "rootCause": "defineOutboxConsumer supplies both prepared execution and a fallback adapting a transaction into a preparation database. commitPreparedClaim already separates real preparation. registerMembershipRecheck uses it. In contrast, registerBillingPrivacyConsumers calls cancellation inside the handler, and settleDeletedAccountPayments reads, refunds and rereads with a transaction open. A lost commit cannot undo provider work. retryConflictingTransaction can rerun bodies.",
+      "evidence": [
+        {
+          "path": "pkgs/outbox-shared-ts/src/define-consumer.ts",
+          "line": 67,
+          "symbol": "defineOutboxConsumer"
+        },
+        {
+          "path": "pkgs/outbox-shared-ts/src/drain.ts",
+          "line": 218,
+          "symbol": "commitPreparedClaim"
+        },
+        {
+          "path": "libs/billing-server-ts/src/membership-recheck-consumer.ts",
+          "line": 174,
+          "symbol": "registerMembershipRecheck"
+        },
+        {
+          "path": "libs/billing-server-ts/src/account-privacy-consumers.ts",
+          "line": 13,
+          "symbol": "registerBillingPrivacyConsumers"
+        },
+        {
+          "path": "libs/billing-server-ts/src/settle-deleted-payments.ts",
+          "line": 6,
+          "symbol": "settleDeletedAccountPayments"
+        },
+        {
+          "path": "pkgs/sql-client-root-shared-ts/src/conflict-retry.ts",
+          "line": 42,
+          "symbol": "retryConflictingTransaction"
+        },
+        {
+          "path": "pkgs/outbox-harness-ts/tests/delivery-transaction-budget.test.ts"
+        }
+      ],
+      "before": "handler(tx) → provider operation → SQL completion",
+      "proposedChange": "discriminate SQL-only and prepared deliveries. Remove the adapter and fallback. Verify a durable, still-applicable closure intent before external work. Use stable intent, provider and payment IDs for deduplication where supported. Prepare externally, then recheck the intent version and record verified observations inside a short transaction. Reserve best-effort after-commit callbacks for disposable work.",
+      "prevention": "The dispatcher cannot run preparation through the transaction substitute. A commit retry need not repeat external work. Drop object storage from SQL-only handlers after F10 and remaining users migrate.",
+      "detection": "Extend delivery-transaction-budget.test.ts and provider fakes with lost acknowledgement, claim replacement and rollback.",
+      "mitigation": "Reconcile unknown outcomes before retrying non-idempotent work. Keep pending status, backoff, parking and causation.",
+      "remainingRiskAndLeverage": "Closures can still capture I/O. Preparation can repeat after a crash. Exactly-once provider delivery is outside local control. Medium cost, moderate reduction in recovery logic, high leverage. F20 supplies truthful outcomes. F11 strengthens separation."
+    },
+    {
+      "id": "F08",
+      "bugClass": "Identity can be reassembled inconsistently",
+      "priority": 22,
+      "phase": 5,
+      "effort": "M–L",
+      "objective": "Derive scope and capabilities from one identity snapshot.",
+      "dependencies": "Before the final F06 cut.",
+      "affectedSubsystems": [
+        "Composition",
+        "Identity and session",
+        "Permissions and moderation",
+        "Realtime inspection",
+        "Search",
+        "Spaces and collaboration",
+        "Synthetic activity"
+      ],
+      "rootCause": "appAuth decodes attributes independently. localSyncActor chooses actor from account/user and anonymity from token presence. serviceSyncActor also uses the anonymous flag. deviceMutationEnv stringifies storage reads, while localSyncActor assembles values from separate getters. AuthBridgeRefresh already distinguishes stored identity, refresh, anonymous provisioning and sign-out. A remembered offline owner is a real state that must survive the redesign.",
+      "evidence": [
+        {
+          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "line": 44,
+          "symbol": "appAuth"
+        },
+        {
+          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "line": 108,
+          "symbol": "localSyncActor"
+        },
+        {
+          "path": "libs/auth-shared-ts/src/auth-context.ts",
+          "line": 73,
+          "symbol": "serviceSyncActor"
+        },
+        {
+          "path": "libs/auth-shared-ts/src/device-mutation-env.ts",
+          "line": 7,
+          "symbol": "deviceMutationEnv"
+        },
+        {
+          "path": "libs/app-env-client-ts/src/create-local-sync-engine.ts",
+          "line": 86,
+          "symbol": "localSyncActor"
+        },
+        {
+          "path": "libs/auth-client-ts/src/auth-bridge-refresh.ts",
+          "line": 63,
+          "symbol": "AuthBridgeRefresh"
+        }
+      ],
+      "before": "{ accountId?, isAnon, token?, actorId, deviceId }",
+      "proposedChange": "take one immutable snapshot per bind with distinct local-only owner, device guest, verified account and internal service cases. Keep pending/failed refresh separate from identity. Derive sync actor, scope key and permission inputs once. Require a verified-session constructor for an authenticated request and a real device for device-scoped calls. Give background account work an explicit account-only input instead of an empty device.",
+      "prevention": "Remove independent setters for derived fields. A remembered account cannot satisfy a verified-only parameter. Reuse the existing session identity/epoch when publishing asynchronous refresh results.",
+      "detection": "Reject contradictory claims at the authoritative adapter. Exercise offline start, link, account switch during refresh, sign-out and service work in existing auth harnesses.",
+      "mitigation": "Retain the old owner's pending work under its own scope, disable privileged actions until verified and discard stale completions.",
+      "remainingRiskAndLeverage": "Revocation, external provider truth, storage durability and authorization still require runtime checks. No authorization bypass was established. Medium to large cost, large reduction in consumer choices, high leverage across sync, privacy, billing, spaces and synthetic workers. Independent, land before the final F06 context cut."
+    },
+    {
+      "id": "F19a",
+      "bugClass": "Navigation paths and entry policies drift",
+      "priority": 23,
+      "phase": 10,
+      "effort": "M",
+      "objective": "Build typed internal destinations and explicit external admission.",
+      "dependencies": "Independent. Coordinate lazy composition.",
+      "affectedSubsystems": [
+        "Composition",
+        "Entry points",
+        "Experience and localization",
+        "Friends and notifications",
+        "Identity and session"
+      ],
+      "rootCause": "SubRoute and Href are string-based. collectRoutes checks exact sub paths before buildRouteTable appends shell entries. matchAppRoute uses first match. settledOpeningPaths repeats patterns. AccountDevicesScreen interpolates a device path. localLink independently accepts two deep-link shapes.",
+      "evidence": [
+        {
+          "path": "libs/sub-client-ts/src/client.ts",
+          "line": 4,
+          "symbol": "SubRoute"
+        },
+        {
+          "path": "pkgs/ui-root-shared-ts/src/href.ts",
+          "line": 1,
+          "symbol": "Href"
+        },
+        {
+          "path": "libs/sub-client-ts/src/compose-client.tsx",
+          "line": 29,
+          "symbol": "collectRoutes"
+        },
+        {
+          "path": "libs/app-root-client-ts/src/route-table.ts",
+          "line": 104,
+          "symbol": "buildRouteTable"
+        },
+        {
+          "path": "libs/app-root-client-ts/src/match-route-path.ts",
+          "line": 21,
+          "symbol": "matchAppRoute"
+        },
+        {
+          "path": "libs/app-root-client-ts/src/opening-route.tsx",
+          "line": 10,
+          "symbol": "settledOpeningPaths"
+        },
+        {
+          "path": "libs/auth-client-ts/src/account-devices-screen.tsx",
+          "line": 13,
+          "symbol": "AccountDevicesScreen"
+        },
+        {
+          "path": "apps/product-client-ts/src/mobile-links.ts",
+          "line": 1,
+          "symbol": "localLink"
+        }
+      ],
+      "before": "push(constructedString)",
+      "proposedChange": "define a lightweight destination with literal pattern, typed parameter builder/parser, tab and opening semantics, and explicit external eligibility. Bind components lazily in the owning sub. Derive internal hrefs, match inputs, startup behavior and mobile subset from those definitions. Keep the shell ignorant of feature implementations.",
+      "prevention": "Typed calls require path parameters. Central encoding avoids inconsistent escaping.",
+      "detection": "At final fold reject normalized duplicates, renamed parameter collisions and unresolved literal/parameter overlaps. Round-trip destinations, aliases, query, hash and back behavior.",
+      "mitigation": "Preserve exact origin, credential rejection, narrow mobile allowlist, callback handling, dev-only exclusions and unknown-route recovery. New routes default to internal only.",
+      "remainingRiskAndLeverage": "Bookmarks and external links remain untrusted. Navigation does not grant access. Medium cost, large reduction in repeated strings, high leverage across screens, notifications and native clients. Can proceed independently alongside F01."
+    },
+    {
+      "id": "F09",
+      "bugClass": "A new table can disappear from privacy processing",
+      "priority": 24,
+      "phase": 8,
+      "effort": "M",
+      "objective": "Require a lifecycle disposition for each contributed table.",
+      "dependencies": "F01 in the full registry.",
+      "affectedSubsystems": [
+        "Composition",
+        "Profile and privacy",
+        "Realtime inspection"
+      ],
+      "rootCause": "SubManifest requires tables but makes privacy optional. composeSubs drops missing contributions. generateExport writes categories under arbitrary names and updateWithdrawalStatus treats absent checks as complete. observatoryLiveSessions contains account and device identifiers and frame data. OBSERVATORY_SUB has no contribution and LiveSessions has its own expiry logic. This demonstrates two lifecycle mechanisms, without deciding whether transient records belong in an export.",
+      "evidence": [
+        {
+          "path": "libs/sub-shared-ts/src/manifest.ts",
+          "line": 28,
+          "symbol": "SubManifest"
+        },
+        {
+          "path": "libs/sub-shared-ts/src/compose.ts",
+          "line": 200,
+          "symbol": "composeSubs"
+        },
+        {
+          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "line": 55,
+          "symbol": "generateExport"
+        },
+        {
+          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "line": 34,
+          "symbol": "updateWithdrawalStatus"
+        },
+        {
+          "path": "libs/observatory-shared-ts/src/tables.ts",
+          "line": 3,
+          "symbol": "observatoryLiveSessions"
+        },
+        {
+          "path": "libs/observatory-shared-ts/src/sub.ts",
+          "line": 8,
+          "symbol": "OBSERVATORY_SUB"
+        },
+        {
+          "path": "libs/observatory-server-ts/src/live-sessions.ts",
+          "line": 16,
+          "symbol": "LiveSessions"
+        },
+        {
+          "path": "specs/profile/personal-data-export.feature"
+        }
+      ],
+      "before": "add table → remember export, withdrawal, erase or expiry",
+      "proposedChange": "each owner partitions its actual table keys into covered by contribution, ephemeral with named expiry, operational/nonpersonal, or specifically retained with an existing preservation decision. Classify groups of enumerated keys together where homogeneous. Do not let a catch-all exemption cover a newly added key. For personal data, require snapshot and disposition. Name asynchronous withdrawal explicitly and require its status reader. Derive category identity from the owner or enforce unique stable public names.",
+      "prevention": "In full composition no registered table goes unclassified and no category overwrites another.",
+      "detection": "Compare the partition to registered tables and validate handler availability, including external stores named by those contributions. Retain person-level assertions in personal-data-export.feature and deletion scenarios.",
+      "mitigation": "Block completion on missing required evidence. Preserve legal holds, pseudonymization and scheduled cleanup.",
+      "remainingRiskAndLeverage": "Classification may be wrong, columns can change meaning and third parties can retain data. This enforces declaration and routing only. Medium cost, modest initial metadata growth, fewer independent inventories, high consequence. Use F01's full composition. No privacy data or handlers need enter the boot bundle."
+    },
+    {
+      "id": "F24",
+      "bugClass": "Mobile update compatibility rests on a manually maintained version",
+      "priority": 25,
+      "phase": 7,
+      "effort": "M",
+      "objective": "Tie mobile bundles and bridge results to binary capabilities.",
+      "dependencies": "Independent. Needs supported binary baselines.",
+      "affectedSubsystems": [
+        "Entry points",
+        "Experience and localization",
+        "Membership and payment",
+        "Network and platform"
+      ],
+      "rootCause": "CapacitorUpdater requests a package-version channel. packageMobileUpdate verifies build commit and hashes a ZIP, then writes a manifest by that version. mobile-update serves the corresponding file. NativeSqlitePlugin describes an independent Swift interface in NativeSqlitePlugin. The TS adapter defaults absent rows and change counts to empty or zero. A checksum proves which bytes were packaged. It cannot show the installed binary supports those methods or shapes. Android also has separate SystemChromePlugin and billing ports.",
+      "evidence": [
+        {
+          "path": "apps/product-client-ts/capacitor.config.ts",
+          "line": 19,
+          "symbol": "CapacitorUpdater"
+        },
+        {
+          "path": "apps/product-ts/scripts/mobile-update.ts",
+          "line": 11,
+          "symbol": "packageMobileUpdate"
+        },
+        {
+          "path": "apps/product-ts/src/worker.ts",
+          "line": 29,
+          "symbol": "mobile-update"
+        },
+        {
+          "path": "pkgs/device-capacitor-client-ts/src/wall-capacitor-sqlite.ts",
+          "line": 22,
+          "symbol": "NativeSqlitePlugin"
+        },
+        {
+          "path": "apps/product-client-ts/ios/App/App/native-sqlite-plugin.swift",
+          "line": 28,
+          "symbol": "NativeSqlitePlugin"
+        },
+        {
+          "path": "apps/product-client-ts/android/app/src/main/java/app/product/mobile/MainActivity.java",
+          "line": 15,
+          "symbol": "SystemChromePlugin"
+        },
+        {
+          "path": "apps/product-ts/scripts/dist-commit.test.ts"
+        },
+        {
+          "path": "apps/product-ts/tests/worker.test.ts"
+        },
+        {
+          "path": "pkgs/device-capacitor-client-ts/tests/wall-capacitor-sqlite.test.ts"
+        },
+        {
+          "path": "apps/product-client-swift/src/root-view.swift",
+          "line": 4,
+          "symbol": "RootView"
+        }
+      ],
+      "before": "same version → send bundle",
+      "proposedChange": "keep the existing versioned endpoint, but bind each channel to an immutable native capability contract for its supported platform builds. Start with method names, argument/result shapes and required plugin versions. Compare release needs against that baseline in the existing packaging task. Block incompatible publication to an old channel. Change channel only for a native compatibility change. Validate discriminated query/run responses and explicit plugin success at the bridge.",
+      "prevention": "Known missing capabilities cannot be published to a checked channel or interpreted as a successful empty read.",
+      "detection": "Exercise prior/current native fixtures, missing response members, retained asset retrieval and wrong channel in dist-commit.test.ts, worker.test.ts and wall-capacitor-sqlite.test.ts. Include native contract evidence on mobile builds.",
+      "mitigation": "Preserve bundled offline fallback, ready timeout, post-reveal notification and release rollback. Never clear the database on bridge mismatch.",
+      "remainingRiskAndLeverage": "Baseline drift and native behavioral differences remain. If a platform cannot be distinguished at selection, publish only the common compatible subset. Medium cost, small metadata increase, high leverage per release. Independent. The standalone RootView renders the welcome surface and is separate from this Capacitor bridge."
+    },
+    {
+      "id": "F32",
+      "bugClass": "One cache expiry can bless several different object versions",
+      "priority": 26,
+      "phase": 1,
+      "effort": "S",
+      "objective": "Retire the test-only layered cache if consumer checks agree.",
+      "dependencies": "Verify generated and external consumers first.",
+      "affectedSubsystems": ["Key and object persistence"],
+      "rootCause": "ObjectStoreImplLayered catches cache write failures in fillCaches then sets one expiry per key. A cache holding A can fail the write of B and be selected first on a fresh read. A slow read can also refill after deletion. The only tracked imports of this module found by literal search are in impl-layered.test.ts. The primary, prefix, filesystem, OPFS and S3 ports exist independently. No active product impact established.",
+      "evidence": [
+        {
+          "path": "pkgs/object-store-root-shared-ts/src/impl-layered.ts",
+          "line": 42,
+          "symbol": "ObjectStoreImplLayered"
+        },
+        {
+          "path": "pkgs/object-store-root-shared-ts/tests/impl-layered.test.ts"
+        }
+      ],
+      "before": "An available generic writable cache with TTL and stale fallback",
+      "proposedChange": "remove the unused implementation, factory and its dedicated tests after confirming the export has no required external or generated consumer. Keep primary and prefix contracts. If a retained consumer only needs immutable content caching, restrict that use to verified content keys and exclude mutable listings and deletion-sensitive reads.",
+      "prevention": "Removal eliminates this cache as a source of stale service inside this tree.",
+      "detection": "Check package resolution and the remaining object-store contract suite.",
+      "mitigation": "If a required consumer exists, route consistency-sensitive reads to primary and measure load before cutting over. Preserve approved offline availability.",
+      "remainingRiskAndLeverage": "Provider consistency, other caches and out-of-tree imports remain separate concerns. Small cost, large local deletion, limited present reach and high simplicity gain per edit. Independent. F02 reduces accidental reintroduction as a public API."
+    },
+    {
+      "id": "F11",
+      "bugClass": "Transaction ownership and ordering depend on the caller",
+      "priority": 27,
+      "phase": 6,
+      "effort": "M–L",
+      "objective": "Make transaction ownership and savepoint ordering explicit.",
+      "dependencies": "F02 helps protect constructors.",
+      "affectedSubsystems": [
+        "Matchmaking and simulation",
+        "SQL and databases",
+        "Sync engine",
+        "Transactional delivery"
+      ],
+      "rootCause": "SqlTx is a structural pick of query and run. A pooled client satisfies it outside a transaction. Conversely, transaction callbacks receive the entire lifecycle API. replaySavepoint simulates a client, starts a savepoint before awaiting it, overlaps rollback and release and optimizes the final successful record. invokeConsumerHandler implements its own savepoint. replayWithSavepoints additionally redoes successful writes. Safety depends on driver ordering. This does not establish that a current adapter reordered statements.",
+      "evidence": [
+        {
+          "path": "pkgs/sql-client-root-shared-ts/src/interface.ts",
+          "line": 38,
+          "symbol": "SqlTx"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/process-mutations-batch.ts",
+          "line": 148,
+          "symbol": "replaySavepoint"
+        },
+        {
+          "path": "pkgs/outbox-shared-ts/src/run-delivery.ts",
+          "line": 84,
+          "symbol": "invokeConsumerHandler"
+        },
+        {
+          "path": "pkgs/sync-engine-client-ts/src/replay-savepoint.ts",
+          "line": 43,
+          "symbol": "replayWithSavepoints"
+        }
+      ],
+      "before": "new MultiplayerGameRepository(anyClient)",
+      "proposedChange": "keep structural access for single statements, require an opaque transaction handle for atomic settlement, owner locks and outbox append. Mint it inside the existing callback. Offer one ordered savepoint primitive there. Keep redo and final-record optimization with their owners. Pipeline only through an adapter operation guaranteeing FIFO and failure semantics.",
+      "prevention": "A root client cannot satisfy those signatures. Callers cannot omit part of rollback or disconnect a borrowed handle.",
+      "detection": "Negative type fixture plus existing SQL adapter contracts with failure at open, body, rollback and release. Guard expired handles where escape is possible.",
+      "mitigation": "Abort the outer unit if recovery fails. Preserve request metadata, post-commit change buses, snapshot mode and conflict retry.",
+      "remainingRiskAndLeverage": "Types cannot prevent capturing an outer connection. External effects still escape rollback. Medium to large cost, moderate reduction in adapter code, high leverage. F02 helps confine constructors. Gate on query counts and latency. Avoid serializing unrelated reads."
+    },
+    {
+      "id": "F10",
+      "bugClass": "Personal exports have two storage authorities",
+      "priority": 28,
+      "phase": 8,
+      "effort": "S–M*",
+      "objective": "Remove the duplicate personal-export payload when permitted.",
+      "dependencies": "Verify archive, size and old-client obligations first.",
+      "affectedSubsystems": [
+        "Key and object persistence",
+        "Profile and privacy"
+      ],
+      "rootCause": "generateExport writes a JSON object, then stores the same detail and a rendered summary in SQL. downloadPersonalDataExport and useExportDownload deliver the SQL fields. The only tracked literal references to the export object prefix are its put and two deletes in that consumer file. expireReadyExport needs the store even to clear the SQL copy. SQL rollback cannot undo an object write.",
+      "evidence": [
+        {
+          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "line": 55,
+          "symbol": "generateExport"
+        },
+        {
+          "path": "libs/account-privacy-shared-ts/src/download-personal-data-export-query.ts",
+          "line": 11,
+          "symbol": "downloadPersonalDataExport"
+        },
+        {
+          "path": "libs/account-privacy-client-ts/src/use-export-download.ts",
+          "line": 13,
+          "symbol": "useExportDownload"
+        },
+        {
+          "path": "libs/account-privacy-server-ts/src/privacy-consumers.ts",
+          "line": 134,
+          "symbol": "expireReadyExport"
+        },
+        {
+          "path": "specs/profile/personal-data-export.feature"
+        }
+      ],
+      "before": "put(account key) → update row → expire both",
+      "proposedChange": "after confirming no external archive obligation or reader, keep the already served SQL snapshot as the only payload, condition completion and expiry on the specific request generation, and commit readiness with the expiry event. Derive the human-readable version from the canonical snapshot and fixed preparation time when legacy clients no longer need the column. Preserve the distinct authorized download query and minimal ordinary status projection.",
+      "prevention": "With the redundant store removed, new object orphans and cross-store readiness disagreement for this feature are impossible.",
+      "detection": "Reproduce the failed-persistence scenario in personal-data-export.feature against the remaining durable write, including overlapping requests, expiry and deletion. Confirm bounded payload and query costs.",
+      "mitigation": "Drain old expiry events and verify legacy object deletion before retiring the old port. If the object is mandatory, keep one immutable object per request plus a checked SQL reference and retryable cleanup. Never delete historical copies based solely on this scan.",
+      "remainingRiskAndLeverage": "Out-of-repository consumers are unknown. Snapshot completeness, room reads, old-client retention, storage limits and account deletion races still require verification. Small to medium cost, large local reduction in failure states, high leverage for privacy operations. Independent of F09. Reassess remaining external effects under F12."
+    },
+    {
+      "id": "F28",
+      "bugClass": "Runtime moderation and its audit share the same schema interpretation",
+      "priority": 29,
+      "phase": 5,
+      "effort": "M",
+      "objective": "Move moderation to field construction and checked content writers.",
+      "dependencies": "F06 and F07.",
+      "affectedSubsystems": [
+        "Entry points",
+        "Harnesses and verification",
+        "Permissions and moderation",
+        "Puzzles and editing",
+        "Sync engine"
+      ],
+      "rootCause": "userTextArg registers a cloned schema by object identity. definitionOf reads private schema internals. textSlots walks a fixed wrapper list and valuesAt splits dotted paths. The runtime and SLOTS both use that walker. The test also exempts identifier-shaped names. A transformation, wrapper, dotted key or property rename can change classification. content-types.ts contains real nested title and description inputs.",
+      "evidence": [
+        {
+          "path": "libs/moderation-shared-ts/src/moderated-args.ts",
+          "line": 37,
+          "symbol": "userTextArg"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-mutation.ts",
+          "line": 68,
+          "symbol": "definitionOf"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-mutation.ts",
+          "line": 109,
+          "symbol": "textSlots"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/define-mutation.ts",
+          "line": 134,
+          "symbol": "valuesAt"
+        },
+        {
+          "path": "apps/product-api-ts/tests/user-text-moderation.test.ts",
+          "line": 12,
+          "symbol": "SLOTS"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-types.ts"
+        }
+      ],
+      "before": "walk private schema tree → guess path → validate raw strings",
+      "proposedChange": "in the product layer attach moderation at the existing user-text field constructor. Have the product parser apply policy to the parsed field with the host's explicit content rules, or return typed text values that require a policy check before becoming publishable. Choose one representation. Use explicit opaque ID and private-text constructors for exceptions. Pass only a generic validation result across the package boundary. Keep shared infrastructure free of a Zod dependency.",
+      "prevention": "No reliance on private schema layout for annotated fields. Require checked values at the public content writers so an ordinary unannotated string will not compile there.",
+      "detection": "Keep the inventory until independent refusal cases exercise nested objects, arrays, transforms, server commands and renamed fields through actual dispatch, without deriving cases from the walker.",
+      "mitigation": "Fail on missing policy, retain replay-time rules for usernames, current display filtering and the existing refusal codes.",
+      "remainingRiskAndLeverage": "Determining whether new text is public remains semantic. An unchecked writer outside the narrowed surface can still miss a field. Medium cost, large reduction once traversal and exception strings retire, high leverage across profile, spaces and puzzles. F06 and F07 first. Avoid global mutable parse context."
+    },
+    {
+      "id": "F31",
+      "bugClass": "A common key-value interface overstates what callers can rely on",
+      "priority": 30,
+      "phase": 6,
+      "effort": "S–M",
+      "objective": "Restrict key-value operations to their actual guarantees.",
+      "dependencies": "Independent. Validate the checkpoint contract.",
+      "affectedSubsystems": [
+        "Key and object persistence",
+        "Primitive contracts",
+        "Rooms and transport",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "Kv exposes tx(fn: (tx: Kv) => …) including another tx method. KvImplWeb serializes through one instance. KvImplWebTx writes directly to local storage and rejects nesting. KvImplWebNamespaced and KvImplInMemory have similar queues. KvImplPostgres delegates to a SQL transaction. Two writes followed by an exception can have different results. replaceLiveState reads the committed manifest then updates a different key. A second browser instance can interleave. loadRecovery already allows an earlier checkpoint.",
+      "evidence": [
+        {
+          "path": "pkgs/kv-root-shared-ts/src/interface.ts",
+          "line": 6,
+          "symbol": "Kv"
+        },
+        {
+          "path": "pkgs/kv-web-client-ts/src/impl-kv-web.ts",
+          "line": 25,
+          "symbol": "KvImplWeb"
+        },
+        {
+          "path": "pkgs/kv-web-client-ts/src/impl-kv-web-tx.ts",
+          "line": 25,
+          "symbol": "KvImplWebTx"
+        },
+        {
+          "path": "pkgs/kv-web-client-ts/src/impl-kv-web-namespaced.ts",
+          "line": 25,
+          "symbol": "KvImplWebNamespaced"
+        },
+        {
+          "path": "pkgs/kv-root-shared-ts/src/impl-in-memory.ts",
+          "line": 12,
+          "symbol": "KvImplInMemory"
+        },
+        {
+          "path": "pkgs/kv-postgres-shared-ts/src/impl-postgres.ts",
+          "line": 28,
+          "symbol": "KvImplPostgres"
+        },
+        {
+          "path": "pkgs/room-root-client-ts/src/storage.ts",
+          "line": 171,
+          "symbol": "replaceLiveState"
+        },
+        {
+          "path": "pkgs/room-root-client-ts/src/room-client.ts",
+          "line": 254,
+          "symbol": "loadRecovery"
+        },
+        {
+          "path": "pkgs/kv-root-shared-ts/src/kv-contract.ts",
+          "line": 20,
+          "symbol": "runKvContractTests"
+        },
+        {
+          "path": "pkgs/room-root-harness-ts/tests/client-live-state.contract.test.ts"
+        }
+      ],
+      "before": "tx(async kv => { … kv.tx(…) })",
+      "proposedChange": "narrow the callback to get, put and zap. Expose only instance-local ordering on the common API, named accordingly. Share the web implementation by injecting the existing key prefix, preserving both physical key formats. Keep the sequence in the checkpoint and validate it against the retained history on restore. Treat this client checkpoint as a rebuildable hint. For an operation requiring atomic persistence, use a real transaction at the existing SQL boundary. Do not emulate cross-tab transactions with a promise.",
+      "prevention": "Nesting cannot be requested on the callback argument. The ordered adapter cannot satisfy an atomic-only API.",
+      "detection": "Exercise two independently constructed instances on the same storage, an interrupted write and reopening in runKvContractTests and client-live-state.contract.test.ts. Check reconstruction or safe resync under stale checkpoints.",
+      "mitigation": "On an incompatible hint reload committed history, preserving pending intent.",
+      "remainingRiskAndLeverage": "Same-sequence competing writers still need a room-specific freshness rule. If any client contract requires cross-writer atomic replacement, that path needs a store with the required semantics before narrowing. This change cannot prevent external mutation. Small to medium cost, moderate reduction in duplicate web adapters and capability confusion. Medium leverage. Independent of F11."
+    },
+    {
+      "id": "F34",
+      "bugClass": "A database action is retried like an external effect",
+      "priority": 31,
+      "phase": 8,
+      "effort": "M",
+      "objective": "Commit a SQL notification action with its step receipt.",
+      "dependencies": "F11 for transaction ownership.",
+      "affectedSubsystems": [
+        "Friends and notifications",
+        "Game catalog and sessions",
+        "Sync engine",
+        "Transactional delivery"
+      ],
+      "rootCause": "performActionExecutor passes a reconciliation function that always returns “not found”. reconcileStarted treats that as permission to try again. performStep records the result after execution. HandleFriendsNotificationsActionUseCase and registerMultiplayerNoticeActions each open their own transaction. A crash after that commit can force a second decision against a changed offer. acceptFriendRequestMutation already handles accepted requests and stable outbox IDs. Every future handler must otherwise reproduce that care. No duplicate friendship is asserted.",
+      "evidence": [
+        {
+          "path": "libs/notifications-server-ts/src/perform-action-executor.ts",
+          "line": 94,
+          "symbol": "performActionExecutor"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/operation-steps.ts",
+          "line": 51,
+          "symbol": "reconcileStarted"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/operation-steps.ts",
+          "line": 85,
+          "symbol": "performStep"
+        },
+        {
+          "path": "libs/friends-server-ts/src/handle-friends-notifications-action-use-case.ts",
+          "line": 8,
+          "symbol": "HandleFriendsNotificationsActionUseCase"
+        },
+        {
+          "path": "libs/game-session-server-ts/src/multiplayer-notices-consumer.ts",
+          "line": 149,
+          "symbol": "registerMultiplayerNoticeActions"
+        },
+        {
+          "path": "libs/friends-shared-ts/src/accept-friend-request-mutation.ts",
+          "line": 95,
+          "symbol": "acceptFriendRequestMutation"
+        },
+        {
+          "path": "libs/notifications-server-ts/src/action-registry.ts",
+          "line": 7,
+          "symbol": "NotificationActionContext"
+        }
+      ],
+      "before": "start step → commit action → record result",
+      "proposedChange": "for these same-database actions, reuse the operation step record inside the action transaction. Lock or conditionally claim its unique identity, read a completed result first, recheck the offer and domain permissions for fresh execution, perform the change, validate and size-bound the result, and persist both atomically. Pass a transaction to the two registered handlers in NotificationActionContext. Remove handler-owned transaction wrappers. Keep external steps on the existing provider path. Replaying a receipt still requires authenticated ownership and current disclosure permission.",
+      "prevention": "A committed SQL action cannot lack its matching step receipt within that database and retention period.",
+      "detection": "Interrupt before and after commit, race two workers on the same operation, and revoke an offer before first execution. Require zero partial writes, one mutation and the same recorded result for authorized retries.",
+      "mitigation": "Retain durable notification intent for required delivery, allow repeat invalidations and distinguish unknown historical attempts during migration.",
+      "remainingRiskAndLeverage": "Independent operation IDs can still target one offer. Domain transition checks remain necessary. Push and external delivery remain outside the transaction. Medium cost, moderate reduction in custom idempotency obligations, high leverage for future action handlers. F11 first. Complementary to F12."
+    },
+    {
+      "id": "F16",
+      "bugClass": "Match rows, room snapshots and legal domain states have separate shapes",
+      "priority": 32,
+      "phase": 9,
+      "effort": "M–L",
+      "objective": "Construct one validated match from declared row and room inputs.",
+      "dependencies": "F29 first. Share F15 only where appropriate.",
+      "affectedSubsystems": [
+        "Game catalog and sessions",
+        "Game implementations",
+        "Matchmaking and simulation",
+        "SQL and databases"
+      ],
+      "rootCause": "Compare multiplayerGames, MultiplayerGame, its column list, gameSchema and multiplayerGameFromRoom. MultiplayerGameRepository asks SQL for a hand-specified result type. Sql carries the caller's type. The generic cannot prove a projection contains every promised field. requirePlayers validates creation, whereas setupReadySides filters strings and counts entries and sideToMove falls back to white. Duplicate readiness or an unknown turn can be represented on read.",
+      "evidence": [
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/multiplayer-tables.ts",
+          "line": 4,
+          "symbol": "multiplayerGames"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-state.ts",
+          "line": 13,
+          "symbol": "MultiplayerGame"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/match-room.ts",
+          "line": 16,
+          "symbol": "gameSchema"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/match-intent.ts",
+          "line": 108,
+          "symbol": "multiplayerGameFromRoom"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-repository.ts",
+          "line": 57,
+          "symbol": "MultiplayerGameRepository"
+        },
+        {
+          "path": "pkgs/sql-root-shared-ts/src/sql.ts",
+          "line": 243,
+          "symbol": "Sql"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-creation.ts",
+          "line": 162,
+          "symbol": "requirePlayers"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-state.ts",
+          "line": 85,
+          "symbol": "setupReadySides"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/multiplayer-clock.ts",
+          "line": 50,
+          "symbol": "sideToMove"
+        }
+      ],
+      "before": "Optional colors, nullable clocks and CSV readiness throughout",
+      "proposedChange": "retain physical columns, derive selected keys from one checked row projection, normalize legacy fields at ingress and construct one domain match. Use registered sides for an ordered roster, readiness as a subset of those seats and explicit setup, running, paused and terminal clock cases. Support unclocked play, completed records, privacy placeholders and distinct two-seat rules.",
+      "prevention": "Only decoded matches reach decision functions. An unknown turn holder cannot silently become white on an active turn.",
+      "detection": "Check column coverage against the schema snapshot and exercise old records, missing columns, duplicate sides and clock relationships at SQL and room ingress.",
+      "mitigation": "Reconcile invalid records and preserve the last good view. Avoid per-frame validation.",
+      "remainingRiskAndLeverage": "This does not statically prove arbitrary joins. Cross-row ownership and correct moves remain runtime concerns. Medium to large cost, large reduction in mapping and special cases, high leverage. Share F15's result vocabulary only where semantics agree. No database rewrite required."
+    },
+    {
+      "id": "F27",
+      "bugClass": "Infrastructure reports reimplement part of the policy language",
+      "priority": 33,
+      "phase": 7,
+      "effort": "S–M",
+      "objective": "Stop interpreting Rego by regular expression.",
+      "dependencies": "Independent. Report impact only.",
+      "affectedSubsystems": [
+        "Configuration and provisioning",
+        "Harnesses and verification",
+        "Telemetry and support"
+      ],
+      "rootCause": "deletable owns the type set and distinguishes retired addresses, restore drills and imports. parseDeletable scans quoted strings between textual delimiters, buildInfraModel uses them for classification and DELETABLE uses a different regex. Formatting or expressing membership differently can change reports or the test oracle without changing the evaluated plan. evaluatePlanPolicy already evaluates actual plans with Conftest. Conftest remains the apply gate.",
+      "evidence": [
+        {
+          "path": "libs/infra-shared-ts/policy/stateful.rego",
+          "line": 5,
+          "symbol": "deletable"
+        },
+        {
+          "path": "libs/infra-shared-ts/src/infra-policy.ts",
+          "line": 1,
+          "symbol": "parseDeletable"
+        },
+        {
+          "path": "libs/infra-shared-ts/src/infra-model.ts",
+          "line": 295,
+          "symbol": "buildInfraModel"
+        },
+        {
+          "path": "libs/infra-server-ts/tests/plan-policy.property.test.ts",
+          "line": 32,
+          "symbol": "DELETABLE"
+        },
+        {
+          "path": "libs/infra-shared-ts/src/plan-policy.ts",
+          "line": 35,
+          "symbol": "evaluatePlanPolicy"
+        }
+      ],
+      "before": "Rego set plus two source parsers",
+      "proposedChange": "put the static type data in one policy data input consumed by both model and Conftest, or expose an evaluated type set from existing policy tooling at report generation. Choose the route requiring no new runtime dependency. Keep contextual exceptions and actual plan decisions in Rego. Label reporting as type-level classification.",
+      "prevention": "No policy syntax parsing in reporting or tests.",
+      "detection": "Retain independent allowed/denied examples for representative stateful resources, replacements, imports, retirement and drill-only scope. Require policy input present and nonempty where expected.",
+      "mitigation": "Fail closed on absent policy data and preserve plan validation, protected state, restore-copy integrity and provider drift checks.",
+      "remainingRiskAndLeverage": "The shared classification could itself be wrong. A static model cannot adjudicate a concrete plan. Small to medium cost, moderate local reduction, medium leverage. Independent. Keep OpenTofu as sole provisioning authority."
+    },
+    {
+      "id": "F25b",
+      "bugClass": "Claiming release work and finishing release work share a state",
+      "priority": 34,
+      "phase": 7,
+      "effort": "M",
+      "objective": "Separate release claim from applied result and fence advancement.",
+      "dependencies": "F23 first. Retain workflow serialization.",
+      "affectedSubsystems": [
+        "Composition",
+        "Configuration and provisioning",
+        "Entry points",
+        "Harnesses and verification",
+        "Schemas and indexes"
+      ],
+      "rootCause": "claimDataRelease uses a read then put. recordedSequence maps invalid and absent records to zero. release-claim.ts writes sequence and outcome. parseClaimRecord ignores sequence and translates claimed to applied. publishData correctly still runs data tasks, and release-data.ts emits applied only at their end. release-data: serializes this lane. The concern is what another caller or stale file can represent outside that coordination.",
+      "evidence": [
+        {
+          "path": "libs/runtime-server-ts/src/release-order.ts",
+          "line": 28,
+          "symbol": "claimDataRelease"
+        },
+        {
+          "path": "libs/runtime-server-ts/src/release-order.ts",
+          "line": 21,
+          "symbol": "recordedSequence"
+        },
+        {
+          "path": "libs/runtime-server-ts/scripts/release-claim.ts"
+        },
+        {
+          "path": "libs/infra-server-ts/src/release-outputs.ts",
+          "line": 16,
+          "symbol": "parseClaimRecord"
+        },
+        {
+          "path": "apps/product-ts/scripts/release.ts",
+          "line": 38,
+          "symbol": "publishData"
+        },
+        {
+          "path": "apps/product-ts/scripts/release-data.ts"
+        },
+        {
+          "path": ".github/workflows/deploy.yml",
+          "line": 337,
+          "symbol": "release-data:"
+        },
+        {
+          "path": "libs/runtime-server-ts/tests/release-order.test.ts"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/turbo-release-graph.test.ts"
+        },
+        {
+          "path": "libs/infra-server-ts/src/release-context.ts",
+          "line": 1,
+          "symbol": "requireReleaseWorkflow"
+        }
+      ],
+      "before": "Separate claim file plus generic applied result",
+      "proposedChange": "return a distinct claimed/superseded decision bound to sequence, target and candidate. Pass it directly if task separation permits. Otherwise verify the file against this invocation. Emit applied only from successful terminal dependencies. Make sequence advancement conditional in the existing store, allowing an identical retry, refusing indeterminate records. Protect the actual write interval using current serialization and migration locks.",
+      "prevention": "A claim cannot be mistaken for completion in typed callers. Conditional advancement prevents the high-water mark going backward. Work already running can continue.",
+      "detection": "Exercise reversed claims, same-run retry, stale output, failed data after claim and recovery in release-order.test.ts and turbo-release-graph.test.ts.",
+      "mitigation": "Resume idempotent migration work and retain schema-evolution, independent index reconciliation and superseded-job checks.",
+      "remainingRiskAndLeverage": "Conditional claims alone cannot fence out-of-band migrations. Preserve main-only requireReleaseWorkflow and current serialized budgets. Medium cost, small reduction in state translation, medium leverage given existing serialization. F23 first."
+    },
+    {
+      "id": "F13",
+      "bugClass": "Clipped entity snapshots can look complete",
+      "priority": 35,
+      "phase": 10,
+      "effort": "M",
+      "objective": "Distinguish complete aggregates from intentional windows.",
+      "dependencies": "F03 and F05 before rollout.",
+      "affectedSubsystems": [
+        "Composition",
+        "Harnesses and verification",
+        "Puzzles and editing",
+        "SQL and databases",
+        "Schemas and indexes",
+        "Sync engine"
+      ],
+      "rootCause": "enforceEntitySql adds a limit plus one per read. enforceQueryLimit throws only for default limits in strict mode. applyHardLimit spends one allowance across tables in object insertion order. A clipped aggregate can be hashed and returned as success. For a budget of two, two parents followed by one child yield no children. Swapping properties changes the result. puzzleContentEditions returns both revisions and publications. A new fan-out changes its size assumption. entitySyncViolations checks order presence, while skipLimit skips statements before the implicit limit is attached.",
+      "evidence": [
+        {
+          "path": "pkgs/sync-engine-server-ts/src/enforce-query-sql.ts",
+          "line": 14,
+          "symbol": "enforceEntitySql"
+        },
+        {
+          "path": "pkgs/sync-engine-server-ts/src/run-query.ts",
+          "line": 190,
+          "symbol": "enforceQueryLimit"
+        },
+        {
+          "path": "pkgs/sync-engine-shared-ts/src/apply-hard-limit.ts",
+          "line": 3,
+          "symbol": "applyHardLimit"
+        },
+        {
+          "path": "libs/game-puzzle-shared-ts/src/content-detail-queries.ts",
+          "line": 15,
+          "symbol": "puzzleContentEditions"
+        },
+        {
+          "path": "libs/runtime-shared-ts/tests/app-query-sync-rules.test.ts",
+          "line": 9,
+          "symbol": "entitySyncViolations"
+        },
+        {
+          "path": "libs/tools-harness-ts/scripts/sql-analyze-check.ts",
+          "line": 100,
+          "symbol": "skipLimit"
+        }
+      ],
+      "before": "slice across properties",
+      "proposedChange": "distinguish deliberately windowed queries from complete sets. Bound ordered root IDs first and fetch dependent rows within explicit limits. Reject complete-set overrun before hashing or installing a checkpoint. Reuse existing unique-key order analysis on effectively bounded SQL in the workload harness, preserving alias identity for joins.",
+      "prevention": "Eliminate insertion-order clipping for complete sets.",
+      "detection": "Exercise exactly at and above limit, tied keys, empty buckets and reversed properties on both engines, including tombstones.",
+      "mitigation": "Retain the previous usable snapshot, expose narrowing or continuation, and migrate intentional top-N behavior before tightening defaults. Maintain hard caps.",
+      "remainingRiskAndLeverage": "Cross-read consistency may require existing snapshot mode. Collations, null ordering and unsupported SQL shapes still need explicit checks. Medium cost, moderate reduction in ambiguous cache states, high leverage. F03 supplies output contracts. F05 must understand any new wire outcome first."
+    },
+    {
+      "id": "F17",
+      "bugClass": "Live commands span two independently committed authorities",
+      "priority": 36,
+      "phase": 11,
+      "effort": "L",
+      "objective": "Give the live room a single projection path into SQL.",
+      "dependencies": "F16 and F11. Prove retention and convergence.",
+      "affectedSubsystems": [
+        "Game catalog and sessions",
+        "Game implementations",
+        "Matchmaking and simulation",
+        "Rooms and transport",
+        "Spaces and collaboration"
+      ],
+      "rootCause": "runGameCommand checks a SQL receipt, then runLiveMatchCommand seeds and commands a room before SQL save and remember. updateGameRow updates by ID. SQL receipts compare game and kind. simulationMatchDecision overwrites selected incoming fields with live ones. isStaleUpdate protects revision, terminal status and readiness. synchronizeLockedLiveMatch can repair divergence. Locks, room deduplication and these guards cannot atomically commit both stores.",
+      "evidence": [
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-command.ts",
+          "line": 129,
+          "symbol": "runGameCommand"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/live-match-command.ts",
+          "line": 15,
+          "symbol": "runLiveMatchCommand"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/game-repository.ts",
+          "line": 29,
+          "symbol": "updateGameRow"
+        },
+        {
+          "path": "libs/game-session-shared-ts/src/simulation-match-definition.ts",
+          "line": 142,
+          "symbol": "simulationMatchDecision"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/match-room.ts",
+          "line": 79,
+          "symbol": "isStaleUpdate"
+        },
+        {
+          "path": "libs/game-matchmaking-shared-ts/src/synchronize-live-match-mutation.ts",
+          "line": 8,
+          "symbol": "synchronizeLockedLiveMatch"
+        }
+      ],
+      "before": "Two full snapshots merge by hand",
+      "proposedChange": "the live room owns simulation position, epoch, tick and decisions. SQL owns matching, durable history, settlement and privacy overlays. Keep ordinary turn play SQL-authoritative. Send narrow metadata updates to initialized live rooms. Project durable accepted receipts into SQL through one guarded method shared by completion and reconciliation. Bind the command ID to normalized intent, actor and game. Use a monotonic committed room token that advances for same-move changes. A move revision alone is insufficient.",
+      "prevention": "A metadata update cannot replace live play fields. Conditional projection and unique settlement identity prevent older or duplicate receipts from applying the same SQL transition twice within retention.",
+      "detection": "Check changed rows and mismatched command reuse. Interrupt after room acceptance before SQL commit. Require eventual agreement, single rating/notice and preserved deletion.",
+      "mitigation": "Reconcile on restart and before dependent work. Retain authorized seeding, locked participant/device checks, redaction and idempotent replay. Keep synchronous play latency.",
+      "remainingRiskAndLeverage": "Projection lag remains. Recovery requires retained records, canonical intent and stable IDs. Large cost, medium simplification after removing reverse full-state writes, high severity but lower return per effort. F16 first, F11 for settlement. Verify through existing adapter and room models."
+    },
+    {
+      "id": "F22",
+      "bugClass": "Feedback acceptance depends on process-local deduplication and remote side effects",
+      "priority": 37,
+      "phase": 11,
+      "effort": "M–L",
+      "objective": "Make early feedback admission durable across workers.",
+      "dependencies": "Reuse F12 outcome semantics. Requires independent storage.",
+      "affectedSubsystems": [
+        "Entry points",
+        "Feedback",
+        "Key and object persistence"
+      ],
+      "rootCause": "createBugReportIntake coalesces by ID in one map. receive checks prior receipt and counts before writing attachments, JSON and a record. GitHubBugReportRecords looks up issues using listing and search. objectStoreBugReportRecords writes the receipt and two limit markers separately. root-bug-report-boot.ts combines GitHub records and stored attachments. Two workers or a lost response can observe different completion and quota states.",
+      "evidence": [
+        {
+          "path": "pkgs/feedback-server-ts/src/bug-report-intake.ts",
+          "line": 209,
+          "symbol": "createBugReportIntake"
+        },
+        {
+          "path": "pkgs/feedback-server-ts/src/bug-report-intake.ts",
+          "line": 180,
+          "symbol": "receive"
+        },
+        {
+          "path": "pkgs/feedback-server-ts/src/github-bug-report-records.ts",
+          "line": 78,
+          "symbol": "GitHubBugReportRecords"
+        },
+        {
+          "path": "pkgs/feedback-server-ts/src/object-store-bug-reports.ts",
+          "line": 48,
+          "symbol": "objectStoreBugReportRecords"
+        },
+        {
+          "path": "apps/product-api-ts/src/root-bug-report-boot.ts"
+        },
+        {
+          "path": "pkgs/feedback-server-ts/tests/intake.test.ts"
+        }
+      ],
+      "before": "lookup → count → upload → create issue",
+      "proposedChange": "choose one atomic admission record scoped to the trusted reporter, stable report ID and content digest. Reserve applicable daily capacity and intent together. Use existing transactional storage where available, or the existing single-owner room/worker storage if this early boot path must survive SQL outage. Store immutable attachment keys, publish completion only after required parts exist, and reconcile a pending external issue by stable identity. Share the minimum admission semantics across real and local adapters. Keep the current intake independent of main application boot.",
+      "prevention": "One atomic writer prevents duplicate local reservations and acceptance of conflicting payloads under one identity.",
+      "detection": "Race independent intake instances in intake.test.ts, interrupt after each external write and check quota, receipts and recovery.",
+      "mitigation": "Keep bounded body parsing, reporter trust, retention and rate limits. Resume incomplete work, expire abandoned reservations safely and clean only unreferenced files. Reconcile ambiguous remote writes before retry.",
+      "remainingRiskAndLeverage": "External issue creation is not transactional. Strict global counts require one consistent admission domain. If an independent atomic store is unavailable, preserve emergency intake and explicitly treat the limit as best effort until that dependency is resolved. Medium to large cost, possible small increase in local state, fewer recovery paths, medium leverage. Apply F12's outcome discipline without forcing the product outbox into early boot."
+    }
+  ]
+}
