@@ -1,0 +1,167 @@
+export const practiceScript = {
+  puzzleStart: [
+    'What has to change to solve this?',
+    'Where are your options most limited?',
+    'Picture the finish first.',
+    'Which move would you try first?',
+    'Look for the part that has to come first.',
+  ],
+  chessPuzzle: [
+    'Start with checks and captures.',
+    'What did their last move leave open?',
+    'Look for a forcing move.',
+    'Which piece has the fewest defenders?',
+  ],
+  linkPuzzle: [
+    'Start with a pair near the edge.',
+    'Which pair has the least room?',
+    'Look for a gap only one path can use.',
+    'Which corners will be hard to reach?',
+  ],
+  cratePuzzle: [
+    'Where will you stand for the last push?',
+    'Work backward from the goals.',
+    'Check the corners before you push.',
+    'Which crate has the least room to turn?',
+  ],
+  tilePuzzle: [
+    'Look for letters you can build on.',
+    'Can a short word score twice?',
+    'Which letters fit together naturally?',
+  ],
+  puzzleProgress: [
+    'Good start. What comes next?',
+    'That works. Keep going.',
+    'You found the first part.',
+    'Now look at what changed.',
+  ],
+  pairConnected: [
+    'That pair is linked. Which one is next?',
+    'One path in place. Check the gaps.',
+    'Connected. What space is left?',
+  ],
+  pathCut: [
+    'That cut a path. Can you reroute it?',
+    'Which pair needs a new route?',
+    'Look for a way around that crossing.',
+  ],
+  push: [
+    'Can you still get behind that crate?',
+    'Leave room for the next push.',
+    'Check the far side before you push again.',
+  ],
+  crateHome: [
+    'One crate home. Check your way back.',
+    'On target! Which crate is next?',
+    'That push reached a goal.',
+  ],
+  wordPlayed: [
+    'A word down. What can you add?',
+    'Look for a new place to connect.',
+    'What new letters can you build on?',
+  ],
+  wrong: [
+    'What stopped that from working?',
+    'Try picturing the next move too.',
+    'Take a breath. What else fits?',
+    'Can you find another way in?',
+  ],
+  puzzleRetry: [
+    'This time, try a different idea.',
+    'Fresh start. What did you notice?',
+    "Let's use what you learned.",
+  ],
+  puzzleHint: [
+    'Start with the clue on the board.',
+    'Can you take it from the hint?',
+    'How does that clue change your plan?',
+  ],
+  solution: [
+    'Follow the line one step at a time.',
+    'Watch how the moves fit together.',
+    'Which step surprised you?',
+    'Try predicting each move as you go.',
+  ],
+  skip: [
+    'You can come back to this one.',
+    "Let's try a fresh position.",
+    'We can revisit this later.',
+  ],
+  puzzleIdle: [
+    'Stuck? Try working backward.',
+    'What can you rule out?',
+    'Which move gives you a new option?',
+    'Take your time. Try a second idea.',
+  ],
+  lessonStart: [
+    "Let's try this on the board.",
+    "I'll walk you through this one.",
+    'Ready to try it yourself?',
+    "Let's put the idea into practice.",
+  ],
+  challenge: [
+    'Try this one on your own.',
+    'What would you do here?',
+    'Your turn. See what you can find.',
+    'Give it a try before the hint.',
+  ],
+  lessonHint: [
+    "Here's a clue to get you started.",
+    'Use the hint to plan your move.',
+    'What does the hint point to?',
+  ],
+  lessonProgress: [
+    'Right. Now try the next step.',
+    "That's it. Keep going.",
+    'Now build on that move.',
+    'Good. What does that let you do?',
+  ],
+  lessonIdle: [
+    'What is the next step asking for?',
+    'Try one small part at a time.',
+    'Go back to the goal for a moment.',
+  ],
+  reviewStart: [
+    'Try to predict the next move.',
+    "Let's find the turning point.",
+    'What was your plan at the start?',
+    "Let's see how the position changed.",
+  ],
+  reviewEnd: [
+    'Which move would you play again?',
+    'Go back to the move that changed things.',
+    'What would you take into your next game?',
+  ],
+  reviewBetter: [
+    'Compare this move with the one played.',
+    'What does this alternative change?',
+    'Try their best reply to this idea.',
+  ],
+  puzzleReview: [
+    'Why does this step work?',
+    'What did that move make possible?',
+    'Can you predict the next step?',
+    'What would happen in a different order?',
+  ],
+  puzzleReviewEnd: [
+    'Can you repeat that without a clue?',
+    'Which step was the key?',
+    'Try tracing the solution backward.',
+  ],
+  botIdle: [
+    'What would the other side try next?',
+    'Pick two moves and compare the replies.',
+    'Take your time. What changed?',
+    'Can you improve your position safely?',
+  ],
+  hint: [
+    "Here's an idea to try.",
+    'See if you can finish the thought.',
+    'What would that move set up?',
+  ],
+  showMove: [
+    'Look at the move I marked.',
+    'Can you see why this move works?',
+    'Try the move on the board.',
+  ],
+} as const;

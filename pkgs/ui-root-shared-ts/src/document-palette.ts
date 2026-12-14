@@ -1,3 +1,4 @@
+import { LAUNCH_ICON_PERCENT } from './app-icon.ts';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
@@ -144,7 +145,11 @@ function documentSchemeDeclarations(
 }
 
 export function withDocumentPalette(css: string): string {
-  const all = materialVariables();
+  const all = [
+    ...materialVariables(),
+    ['--ui-launch-canvas', COLOR_PALETTE.background] as const,
+    ['--ui-launch-size', `${LAUNCH_ICON_PERCENT}vmin`] as const,
+  ];
   const chosen = growMaterials(css, all);
   const materials = all
     .filter(([name]) => chosen.has(name))

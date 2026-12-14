@@ -45,3 +45,22 @@ test('a failed generation is never cached', async () => {
   ).rejects.toThrow('429');
   expect(await store.listKeys()).toEqual([]);
 });
+
+test('a stopped build keeps what it made and the next one finishes the rest', async () => {
+  const store = new ObjectStoreImplInMemory();
+  let calls = 0;
+  const synthesize = async () => {
+    calls++;
+    return new Response(new Uint8Array([255, 251, 144, 0]), {
+      headers: { 'Content-Type': 'audio/mpeg' },
+    });
+  };
+  const key = () => 'fixture';
+  const first = await generateCoach(store, key, synthesize, () => calls >= 4);
+  expect(first.generated).toBeGreaterThanOrEqual(4);
+  expect(first.deferred).toBe(first.total - first.generated);
+  expect((await store.listKeys()).length).toBe(first.generated);
+  const second = await generateCoach(store, key, synthesize);
+  expect(second.generated).toBe(first.deferred);
+  expect(second.deferred).toBe(0);
+});

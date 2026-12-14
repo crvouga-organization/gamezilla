@@ -409,14 +409,71 @@ jobs:
             exit 1
           fi
       - if: steps.order.outputs.superseded != 'true'
-        name: Pre-generate missing coach audio
-        env:
-          ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
-        run: bun run coach:generate
-      - if: steps.order.outputs.superseded != 'true'
         name: Publish the schema and data this commit owns, unless a newer commit already did
         id: data
         run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local data
+
+  release-coach-audio:
+    name: Generate coach audio
+    needs: [release-integrity]
+    if: github.ref == 'refs/heads/main' && !inputs.rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    concurrency:
+      group: release-coach-audio-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read # read the workflow creation time
+      issues: read # check factory-paused kill switch
+    env:
+      SECRETS_ENV: prd
+      RELEASE_MINIMUM_BEFORE_SETUP: '100'
+      RELEASE_MINIMUM_BEFORE_PRODUCTION: '60'
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+      SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+      SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+      SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+      SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+    steps:
+      - *budget
+      - *pause-guard
+      - name: Skip a commit that main has already passed
+        id: order
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status 2>/dev/null) || status=unknown
+          if [[ "$status" == ahead ]]; then
+            echo "superseded=true" >> "$GITHUB_OUTPUT"
+            echo "Commit $GITHUB_SHA is already behind main; the newer commit generates the audio." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.order.outputs.superseded != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.order.outputs.superseded != 'true'
+        uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - if: steps.order.outputs.superseded != 'true'
+        name: Reserve time for the production operation
+        run: |
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          if (( remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
+            echo "::error::Release incomplete. ${remaining}s remain and ${RELEASE_MINIMUM_BEFORE_PRODUCTION}s are needed after setup."
+            exit 1
+          fi
+      - if: steps.order.outputs.superseded != 'true'
+        name: Pre-generate missing coach audio
+        env:
+          ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
+        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run coach:generate --stop-at="$(( RELEASE_DEADLINE - 30 ))"
 
   release-indexes:
     name: Reconcile workload indexes

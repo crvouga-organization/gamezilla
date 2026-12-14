@@ -12,5 +12,7 @@ final class RootViewAssetsTests: XCTestCase {
   @MainActor
   func testBrandMarkIsAvailable() {
     XCTAssertNotNil(UIImage(named: "brand-mark"))
+    XCTAssertNotNil(UIImage(named: "Splash"))
+    XCTAssertNotNil(UIColor(named: "LaunchCanvas"))
   }
 }

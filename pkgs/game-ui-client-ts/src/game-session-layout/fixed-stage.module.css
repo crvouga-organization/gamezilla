@@ -293,6 +293,9 @@
   & [data-component="SpeakingAvatar"] {
     padding-block: 0;
   }
+  & [data-speech-heading]:empty {
+    display: none;
+  }
   & [data-speech-heading] {
     block-size: var(--speech-heading, 2.25rem);
     overflow: hidden;
@@ -319,6 +322,19 @@
     & > :first-child {
       zoom: 0.8;
     }
+  }
+}
+@container stage-coach (height >= 5.75rem) and (height < 7.75rem) {
+  .coach [data-component="SpeakingAvatar"]:not(:has([data-spectating])) {
+    --speech-lines: 3;
+  }
+}
+@container stage-coach (height >= 5rem) and (height < 5.75rem) {
+  .coach
+    [data-component="SpeakingAvatar"]:not(
+      :has([data-speech-heading]:not(:empty))
+    ) {
+    --speech-lines: 3;
   }
 }
 @container stage-coach (height < 4.25rem) {

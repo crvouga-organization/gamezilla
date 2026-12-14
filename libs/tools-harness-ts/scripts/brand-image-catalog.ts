@@ -18,6 +18,7 @@ const brandImageArtifactShape = objectOf({
   width: isSafeInteger,
   height: isSafeInteger,
   splash: isBoolean,
+  foregroundOnly: optional(isBoolean),
   backgroundOnly: optional(isBoolean),
   transparent: optional(isBoolean),
 });

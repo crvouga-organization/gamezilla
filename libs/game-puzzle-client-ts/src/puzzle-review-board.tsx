@@ -1,6 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
+import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
 import { StudyPosition } from '@pkgs/game-coach-client-ts/review';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, onCleanup, Show } from 'solid-js';
@@ -56,6 +58,7 @@ export function PuzzleReviewBoard(props: {
   moves: string;
   reviewCursor: PuzzleReviewCursor;
   scope: 'statistics' | 'review';
+  coachingId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const puzzle = createMemo(
@@ -67,6 +70,7 @@ export function PuzzleReviewBoard(props: {
       {(reviewed) => (
         <PuzzleReview
           scope={props.scope}
+          coachingId={props.coachingId}
           actions={props.actions}
           puzzle={reviewed}
           reviewCursor={props.reviewCursor}
@@ -106,10 +110,47 @@ function ReviewFooter(props: {
   );
 }
 
+function ReviewQuestion(props: {
+  id: string | undefined;
+  model: PuzzleReviewBoardModel;
+  format: (label: string) => string;
+}): JSX.Element {
+  const { t } = useLingui();
+  const model = props.model;
+  const phase = () =>
+    !model.canGoBack() ? 'start' : model.canGoForward() ? 'step' : 'end';
+  const question = () => {
+    if (phase() === 'start')
+      return t`What would you try first? Predict the move before stepping forward.`;
+    const move = model.plies()[model.solveIdx() - 1];
+    if (!move) return t`Step through the line. Which move made the difference?`;
+    const label = props.format(move.label);
+    if (phase() === 'end')
+      return t`What made ${label} work? Step back and look for the setup.`;
+    return t`What changed after ${label}? Predict the next move.`;
+  };
+  return (
+    <Guidance
+      purpose="question"
+      message={question()}
+      prompt={
+        props.id && model.ready()
+          ? {
+              scope: 'puzzle-review',
+              key: `${props.id}:${model.solveIdx()}`,
+              query: { concept: 'puzzleReviewed', phase: phase() },
+            }
+          : undefined
+      }
+    />
+  );
+}
+
 function PuzzleReview(props: {
   puzzle: ReviewedPuzzle;
   reviewCursor: PuzzleReviewCursor;
   scope: 'statistics' | 'review';
+  coachingId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const { fen, moves } = props.puzzle;
@@ -133,6 +174,13 @@ function PuzzleReview(props: {
   const { client } = usePuzzleGame();
   return (
     <StudyPosition
+      coach={
+        <ReviewQuestion
+          id={props.coachingId}
+          model={model}
+          format={writing.format}
+        />
+      }
       ready={model.ready()}
       supportsMoveBrowsing={client.supportsMoveBrowsing === true}
       navigation={{

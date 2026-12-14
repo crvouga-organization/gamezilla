@@ -1,44 +1,69 @@
 import { puzzleAutoAdvanceDelayMs } from '@libs/game-puzzle-shared-ts/feed-config';
-import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
-import { PUZZLE_PLAY_STATUS } from '@libs/game-puzzle-shared-ts/play-attr';
+import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { type Accessor, createEffect, onCleanup } from 'solid-js';
+import { useCoachBusy } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
-export function usePuzzleAutoAdvance(args: {
-  status: Accessor<PuzzlePlayStatus | 'loading'>;
+const MAX_VOICE_WAIT_MS = 5000;
+
+type AdvanceOptions = {
+  status: Accessor<SolveStatus>;
   canDrive: Accessor<boolean>;
   onNext: () => void;
-}): void {
-  const timers = useTimers();
-  const [config] = usePuzzleFeedConfig();
-  let pending: ReturnType<typeof timers.setTimeout> | null = null;
-  const cancel = (): void => {
-    if (pending === null) return;
-    timers.clearTimeout(pending);
-    pending = null;
-  };
-  onCleanup(cancel);
+};
 
+export function usePuzzleAutoAdvance(args: AdvanceOptions): void {
+  const [config] = usePuzzleFeedConfig();
+  useAdvanceTimer(
+    args,
+    () => puzzleAutoAdvanceDelayMs(config().autoAdvance),
+    useCoachBusy()
+  );
+}
+
+export function useAdvanceTimer(
+  args: AdvanceOptions,
+  delay: Accessor<number | null>,
+  busy: Accessor<boolean>
+): void {
+  const timers = useTimers();
+  const [waiting, setWaiting] = createSignal(false);
   createEffect(
     () => ({
       status: args.status(),
       canDrive: args.canDrive(),
-      delayMs: puzzleAutoAdvanceDelayMs(config().autoAdvance),
+      delay: delay(),
     }),
     (now, before) => {
-      if (now.status !== PUZZLE_PLAY_STATUS.solved) {
-        cancel();
+      if (
+        !now.canDrive ||
+        now.status !== 'solved' ||
+        before?.status !== 'solving' ||
+        now.delay === null
+      )
         return;
-      }
-      if (before?.status !== PUZZLE_PLAY_STATUS.solving || !now.canDrive)
-        return;
-      if (now.delayMs === null) return;
-      cancel();
-      pending = timers.setTimeout(() => {
-        pending = null;
-        args.onNext();
-      }, now.delayMs);
+      let handle = timers.setTimeout(() => {
+        if (now.delay === 0 || !busy()) return args.onNext();
+        setWaiting(true);
+        handle = timers.setTimeout(() => {
+          if (!waiting()) return;
+          setWaiting(false);
+          args.onNext();
+        }, MAX_VOICE_WAIT_MS);
+      }, now.delay);
+      return () => {
+        timers.clearTimeout(handle);
+        setWaiting(false);
+      };
+    }
+  );
+  createEffect(
+    () => waiting() && !busy() && args.canDrive() && args.status() === 'solved',
+    (done) => {
+      if (!done) return;
+      setWaiting(false);
+      args.onNext();
     }
   );
 }

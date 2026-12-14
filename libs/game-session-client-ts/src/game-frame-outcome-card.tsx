@@ -100,6 +100,23 @@ function duelists(
   return [player(one), player(two)];
 }
 
+function resultPrompt(session: Props, result: SessionVerdict) {
+  const outcome =
+    result === 'won'
+      ? 'win'
+      : result === 'lost'
+        ? 'lose'
+        : result === 'drawn'
+          ? 'draw'
+          : null;
+  if (!outcome || session.viewerSide === null) return undefined;
+  return {
+    scope: 'bot',
+    key: session.gameKey + ':result',
+    query: { concept: 'gameEnded', outcome },
+  };
+}
+
 export function FrameOutcomeCard(props: {
   readonly session: Props;
 }): JSX.Element {
@@ -128,12 +145,17 @@ export function FrameOutcomeCard(props: {
             when={props.session.coachReview}
             fallback={
               <Show when={props.session.result}>
-                <Guidance message={resultTip(verdict())} purpose="outcome" />
+                <Guidance
+                  prompt={resultPrompt(props.session, verdict())}
+                  message={resultTip(verdict())}
+                  purpose="outcome"
+                />
               </Show>
             }
           >
             {(review) => (
               <Guidance
+                prompt={resultPrompt(props.session, verdict())}
                 message={review().summary.message}
                 mood={review().summary.mood}
                 contextKey={`${review().id}:result`}

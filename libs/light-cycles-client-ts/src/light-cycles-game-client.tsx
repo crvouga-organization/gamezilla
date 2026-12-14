@@ -9,6 +9,7 @@ import {
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { lightCyclesCoachTip } from './light-cycles-coach';
 import { decodeLightCycles } from './light-cycles-decode';
 import { lightCyclesFrame } from './light-cycles-frame';
 import { lightCyclesLesson } from './light-cycles-lesson';
@@ -35,6 +36,7 @@ const presentation = (name: () => string, riders: LightCyclesRiderCount) => ({
   goal: () =>
     t`Outlast the other riders. Avoid trails, barriers and solid edges. Marked gates lead to the opposite edge.`,
   canFlip: false,
+  coachTip: lightCyclesCoachTip,
   cues: lightCyclesCues,
   Board: LightCyclesBoardView,
   sideLabel: riderName,

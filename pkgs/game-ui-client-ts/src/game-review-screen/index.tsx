@@ -53,6 +53,7 @@ export function GameReviewScreen(props: GameReviewScreenProps): JSX.Element {
 export function GameReviewStage(
   props: BoardFitProps & {
     nested?: boolean | undefined;
+    coach?: JSX.Element;
     actions?: JSX.Element;
     steps?: JSX.Element;
   }
@@ -63,6 +64,7 @@ export function GameReviewStage(
       when={!props.nested}
       fallback={
         <>
+          {props.coach}
           {props.actions}
           <BoardFit {...props} height="bounded" />
         </>
@@ -70,11 +72,13 @@ export function GameReviewStage(
     >
       <FixedGameSession
         coach={
-          <SpeakingAvatar
-            message={t`Step through the moves. Can you spot the turning point?`}
-            fixedHeight
-            numberOfLines={3}
-          />
+          props.coach ?? (
+            <SpeakingAvatar
+              message={t`Step through the moves. Can you spot the turning point?`}
+              fixedHeight
+              numberOfLines={3}
+            />
+          )
         }
         history={props.footer}
         actions={

@@ -370,7 +370,7 @@ function ReviewActions(props: { readonly session: RecordProps }): JSX.Element {
 function MovesCoach(props: {
   readonly session: Pick<
     RecordProps,
-    'phase' | 'coachReview' | 'record' | 'onSeek'
+    'phase' | 'coachReview' | 'record' | 'onSeek' | 'boardTip'
   >;
 }): JSX.Element {
   return (
@@ -380,6 +380,7 @@ function MovesCoach(props: {
         <ReplayPrompt
           ply={props.session.record.displayedPly}
           total={props.session.record.moves.length}
+          tip={props.session.boardTip}
         />
       }
     >
