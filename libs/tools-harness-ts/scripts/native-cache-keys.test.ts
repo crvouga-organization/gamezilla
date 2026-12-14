@@ -14,6 +14,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
 
 const ROOT = join(import.meta.dirname, '../../..');
+const UI = 'pkgs/ui-semantic-client-swift';
 const LIB = 'pkgs/clock-shared-swift';
 const APP = 'apps/product-client-swift';
 
@@ -78,7 +79,7 @@ function copyToolchainScripts(root: string): void {
 function writeNativeFiles(root: string): void {
   const write = (path: string, text: string) =>
     writeFixtureFile(root, path, text);
-  for (const dir of [LIB, APP]) {
+  for (const dir of [LIB, UI, APP]) {
     write(
       `${dir}/package.json`,
       readFileSync(join(ROOT, dir, 'package.json'), 'utf8')
@@ -88,6 +89,9 @@ function writeNativeFiles(root: string): void {
       readFileSync(join(ROOT, dir, 'turbo.json'), 'utf8')
     );
   }
+  write(join(UI, 'Package.swift'), '// swift-tools-version: 6.0\n');
+  write(join(UI, 'src/welcome.swift'), 'import SwiftUI\n');
+  write(join(UI, 'tests/welcome-tests.swift'), 'import Testing\n');
   write(`${LIB}/Package.swift`, '// swift-tools-version: 6.0\n');
   write(`${LIB}/src/clock.swift`, 'public struct Clock {}\n');
   write(`${LIB}/tests/clock-tests.swift`, 'import Testing\n');
@@ -199,9 +203,19 @@ test('a native library change reruns its app, a test change does not, and other 
       join(root, LIB, 'tests/clock-tests.swift'),
       'import Testing\n\n'
     );
-    expect(changed(source, hashes(root))).toEqual([
+    const clockTests = hashes(root);
+    expect(changed(source, clockTests)).toEqual([
       '@pkgs/clock-shared-swift#tc',
       '@pkgs/clock-shared-swift#test',
+    ]);
+    writeFileSync(
+      join(root, UI, 'src/welcome.swift'),
+      'import SwiftUI\nstruct Landing {}\n'
+    );
+    expect(changed(clockTests, hashes(root))).toEqual([
+      '@apps/product-client-swift#test',
+      '@pkgs/ui-semantic-client-swift#tc',
+      '@pkgs/ui-semantic-client-swift#test',
     ]);
   } finally {
     removeTree(root, { whenLocked: 'leave' });
@@ -215,6 +229,8 @@ test('a native verdict never answers for another host or toolchain', () => {
       '@apps/product-client-swift#test',
       '@pkgs/clock-shared-swift#tc',
       '@pkgs/clock-shared-swift#test',
+      '@pkgs/ui-semantic-client-swift#tc',
+      '@pkgs/ui-semantic-client-swift#test',
     ];
     const base = hashes(root);
     writeFileSync(

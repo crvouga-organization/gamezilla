@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import {
   privatePackageImports,
   type WorkspaceExports,
@@ -23,25 +25,20 @@ const workspace = new Map<string, WorkspaceExports>([
     },
   ],
 ]);
-const legacy = 'tests/old.ts -> pkgs/widget-client-ts/private/helper';
-const apply = (path: string, text: string, entries: readonly string[] = []) =>
-  privatePackageImports({
-    dir,
-    files: [{ path, text }],
-    workspace,
-    legacy: entries,
-  });
+const apply = (path: string, text: string) =>
+  privatePackageImports({ dir, files: [{ path, text }], workspace });
 const access = 'import "../../../pkgs/widget-client-ts/private/helper"';
 
-test('only the exact outstanding fixture access may cross into another package', () => {
-  expect(apply('tests/old.ts', access, [legacy])).toEqual([]);
-  expect(apply('scripts/new.ts', access)).toHaveLength(1);
-  expect(
-    apply('src/new.ts', access, [legacy.replace('tests/old', 'src/new')])
-  ).toHaveLength(2);
-  expect(apply('tests/old.ts', '', [legacy])).toEqual([
-    `remove stale legacy private import: ${legacy}`,
-  ]);
+test('private paths are rejected in fixtures, scripts and production modules', () => {
+  for (const path of [
+    'tests/old.ts',
+    'scripts/new.ts',
+    'src/new.ts',
+    'src/old.example.tsx',
+    'src/old.stories.tsx',
+  ]) {
+    expect(apply(path, access)).toHaveLength(1);
+  }
   expect(apply('src/new.ts', 'import "./sub/../local"')).toEqual([]);
   expect(
     apply(
@@ -95,7 +92,6 @@ test('deployment reaches the worker operation through its package export', () =>
           { exports: { './worker-deploy': './scripts/worker-deploy.ts' } },
         ],
       ]),
-      legacy: [],
     });
   expect(
     check(
@@ -105,4 +101,34 @@ test('deployment reaches the worker operation through its package export', () =>
   expect(
     check("import { deployWorker } from '@libs/infra-server-ts/worker-deploy';")
   ).toEqual([]);
+});
+
+test.each([
+  'apps/product-ts',
+  'libs/infra-server-ts',
+  'pkgs/ui-catalog-client-ts',
+  'pkgs/ui-devtools-client-ts',
+])('former private imports in %s are rejected', (consumer) => {
+  const fixture = posix.join(
+    import.meta.dir,
+    'private-edge-fixtures',
+    posix.basename(consumer) + '.edges'
+  );
+  const cases = readFileSync(fixture, 'utf8').trim().split('\n');
+  for (const line of cases) {
+    const [path, target] = line.split(' -> ');
+    if (!path || !target) throw new Error('Malformed private import fixture');
+    const owner = target.split('/').slice(0, 2).join('/');
+    const specifier = posix.relative(
+      posix.join(consumer, posix.dirname(path)),
+      target
+    );
+    const violations = privatePackageImports({
+      dir: consumer,
+      files: [{ path, text: 'import ' + JSON.stringify(specifier) }],
+      workspace: new Map([['@' + owner, {}]]),
+    });
+    expect(violations, line).toHaveLength(1);
+    expect(violations[0]).toContain('reaches into @' + owner);
+  }
 });

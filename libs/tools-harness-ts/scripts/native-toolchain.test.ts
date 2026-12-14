@@ -141,6 +141,7 @@ describe('verification hosts', () => {
       '--filter=./libs/*',
       '--filter=./pkgs/*',
       '--filter=!@apps/product-client-swift',
+      '--filter=!@pkgs/ui-semantic-client-swift',
     ]);
   });
 
@@ -152,6 +153,7 @@ describe('verification hosts', () => {
     expect(hostFilters(manifests, 'macos')).toEqual([
       '--filter=@apps/product-client-swift',
       '--filter=@pkgs/clock-shared-swift',
+      '--filter=@pkgs/ui-semantic-client-swift',
     ]);
   });
 
@@ -162,6 +164,7 @@ describe('verification hosts', () => {
       '--filter=./pkgs/*',
       '--filter=!@apps/product-client-swift',
       '--filter=!@pkgs/clock-shared-swift',
+      '--filter=!@pkgs/ui-semantic-client-swift',
     ]);
     expect(ciVerifyArgs(manifests)).toEqual([
       ...MAIN_VERIFY_TASKS,

@@ -65,7 +65,6 @@ const ALLOWED_SAMPLE_PATHS = [
   'libs/sokoban-shared-ts/src/catalog/boxoban-levels-license.txt',
   'pkgs/ui-root-client-ts/src/social-sign-in-button/license.txt',
   'pkgs/sync-engine-harness-ts/api-reports/shared.txt',
-  'apps/product-ts/legacy-private-imports.txt',
   'docs/competitor-ui-catalog/screenshots.json',
   'docs/competitor-ui-catalog/barricade-clip.png',
   'docs/competitor-ui-catalog/chess-com-chessboard-animations.mov',

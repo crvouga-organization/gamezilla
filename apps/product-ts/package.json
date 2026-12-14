@@ -109,6 +109,7 @@
   },
   "devDependencies": {
     "@apps/harness-ts": "workspace:*",
+    "@apps/product-client-ts": "workspace:*",
     "@clack/prompts": "catalog:",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/billing-harness-ts": "workspace:*",

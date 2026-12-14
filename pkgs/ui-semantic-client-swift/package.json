@@ -1,0 +1,16 @@
+{
+  "name": "@pkgs/ui-semantic-client-swift",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "bun run ../../libs/tools-harness-ts/scripts/swift-task.ts tc",
+    "test": "bun run ../../libs/tools-harness-ts/scripts/swift-task.ts test"
+  },
+  "category": "client",
+  "language": "swift",
+  "platforms": [
+    "macos",
+    "ios"
+  ]
+}

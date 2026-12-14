@@ -39,10 +39,6 @@ const ALLOWED_TEXT_FILES: ReadonlySet<string> = new Set([
   'pkgs/sync-engine-harness-ts/api-reports/shared.txt',
   'pkgs/sync-engine-harness-ts/api-reports/solid.txt',
   'pkgs/sync-engine-harness-ts/api-reports/test.txt',
-  'apps/product-ts/legacy-private-imports.txt',
-  'libs/infra-server-ts/legacy-private-imports.txt',
-  'pkgs/ui-catalog-client-ts/legacy-private-imports.txt',
-  'pkgs/ui-devtools-client-ts/legacy-private-imports.txt',
 ]);
 
 type ConfigSpec = {
