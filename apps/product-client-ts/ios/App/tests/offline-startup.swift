@@ -44,6 +44,47 @@ final class OfflineStartupTests: XCTestCase {
     }
 }
 
+final class GoogleSignInTests: XCTestCase {
+    @MainActor
+    func testGoogleAccountReturnsToNotifications() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let web = app.webViews
+        let tab = web.buttons["Notifications"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30), app.debugDescription)
+        tab.tap()
+        let signIn = web.buttons["Sign in"].firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 15), app.debugDescription)
+        signIn.tap()
+        let google = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Google'")).firstMatch
+        XCTAssertTrue(google.waitForExistence(timeout: 15), app.debugDescription)
+        google.tap()
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let prompt = NSPredicate(format: "label IN %@", ["Continue", "Allow"])
+        for owner in [springboard, app] {
+            let accept = owner.alerts.buttons.matching(prompt).firstMatch
+            if accept.waitForExistence(timeout: 4) {
+                accept.tap()
+                break
+            }
+        }
+        let account = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS[c] 'Alice Tester' OR label CONTAINS[c] 'alice@gmail.com'")
+        ).firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: 20), "Google emulator account chooser did not appear")
+        account.tap()
+        let consent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Allow &'")).firstMatch
+        XCTAssertTrue(consent.waitForExistence(timeout: 15), "Google emulator did not request consent")
+        consent.tap()
+        let inbox = web.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'all caught up'")).firstMatch
+        XCTAssertTrue(inbox.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertFalse(signIn.exists)
+    }
+}
+
 final class AuthReturnTests: XCTestCase {
     func testSignInReturnsOnlyToTheInitiatingSession() throws {
         let web = "https://www.example.test/sso-callback"

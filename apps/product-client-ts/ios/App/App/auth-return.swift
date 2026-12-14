@@ -11,7 +11,8 @@ struct AuthReturn {
         let path = "/\(nonce.uuidString)"
         let callback = "\(scheme)://sso-callback\(path)"
         guard var url = URLComponents(string: raw),
-              url.scheme == "https", url.host == api, url.port == nil,
+              url.scheme == "https", let hostName = url.host,
+              hostName + (url.port.map { ":\($0)" } ?? "") == api,
               url.user == nil, url.password == nil, url.fragment == nil,
               url.percentEncodedPath == "/api/auth/oauth/launch",
               var items = url.queryItems,

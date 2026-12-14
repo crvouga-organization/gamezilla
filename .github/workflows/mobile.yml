@@ -5,6 +5,8 @@ on:
     paths:
       - 'apps/product-client-ts/android/**'
       - 'apps/product-client-ts/ios/**'
+      - 'pkgs/auth-inhouse-harness-ts/tests/ios-oauth-server.ts'
+      - 'pkgs/auth-inhouse-harness-ts/tests/simulated-google.ts'
       - 'apps/product-client-ts/src/wall-capacitor.ts'
       - 'apps/product-client-ts/src/load-platform-ports.ts'
       - 'pkgs/device-capacitor-client-ts/**'
@@ -95,7 +97,7 @@ jobs:
         with:
           tools: bun node
           identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          api-origin: https://offline.invalid
+          api-origin: https://127.0.0.1:18443
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/mobile-ios-derived
@@ -112,7 +114,7 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b &
           boot_pid=$!
-          xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf build-for-testing &
+          xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing &
           build_pid=$!
           boot_status=0
           wait "$boot_pid" || boot_status=$?
@@ -126,12 +128,18 @@ jobs:
             echo "iOS build-for-testing failed with status ${build_status}" >&2
             exit "$build_status"
           fi
-          xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" test-without-building
+          tests=(xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building)
+          "${tests[@]}" -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult"
+          source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
+          "${tests[@]}" -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
+          curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-tests-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/mobile.xcresult
+          path: |
+            ${{ runner.temp }}/mobile.xcresult
+            ${{ runner.temp }}/oauth.xcresult
           if-no-files-found: ignore
           include-hidden-files: true
           overwrite: true
