@@ -41,11 +41,10 @@ follows these rules will not be pursued.
 
 Only the current production deployment, built from `main`, is supported.
 
-## Temporary setup links
+## Temporary tool links
 
 Treat each link as a password. Open it once within 30 minutes. Use SSH
-loopback forwarding for remote hosts. Never publish the port. These rules
-cover mobile:setup, workspace:auth, secrets:seed, secrets:turbo-token,
-sims:open and psql. Automation can call mobileSetup, use --apply for auth
+loopback forwarding for remote hosts. Never publish the port. Use `bun run tools`
+for forms and reports or `bun run tools obs` for a single tool. Automation can call mobileSetup, use --apply for auth
 or rotation, pipe a value with --stdin for secrets, pass simulator IDs or
 supply SQL with -c. Cancellation leaves completed writes in place.

@@ -1,8 +1,5 @@
 #!/usr/bin/env bun
-// @io-wall-ok process
-import { spawnSync } from 'node:child_process';
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
+import { serveSetup } from '@pkgs/os-server-ts/setup-web';
+import { reports } from './tool-reports';
 
-const url = `https://github.com/${PRODUCT.external.sourceRepository}/actions`;
-const opened = spawnSync('bun', ['x', 'open', url], { stdio: 'inherit' });
-process.exit(opened.status ?? 1);
+await serveSetup(reports.actions());

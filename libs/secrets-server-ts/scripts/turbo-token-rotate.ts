@@ -76,6 +76,33 @@ export async function rotate(value: string, github: string, local: boolean) {
   return { failed: false, message: 'GitHub cache token updated.' };
 }
 
+export function rotationTool() {
+  return {
+    title: 'Remote cache token',
+    view: () =>
+      '<p>Save a token for ' +
+      escape(TURBO_TEAM) +
+      ' in GitHub. Automatic rotation uses the host Vercel CLI and revokes older tokens named ' +
+      escape(name) +
+      ' after saving.</p><label><a href="https://vercel.com/account/tokens" target="_blank">Existing Vercel token</a><input type="password" name="token"></label><label><input type="checkbox" name="rotate">Create and rotate automatically instead</label><label>Optional GitHub token when signed out<input type="password" name="github"></label><label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>',
+    async submit(form: FormData) {
+      const token = field(form, 'token');
+      if (Boolean(token) === form.has('rotate'))
+        throw new SetupError('Provide a token or choose automatic rotation.');
+      const result = await rotate(
+        token,
+        field(form, 'github'),
+        form.has('local')
+      );
+      return {
+        done: true,
+        failed: result.failed,
+        html: '<p>' + escape(result.message) + '</p>',
+      };
+    },
+  };
+}
+
 if (import.meta.main) {
   const stdin = process.argv.includes('--stdin');
   if (
@@ -92,29 +119,5 @@ if (import.meta.main) {
     const result = await rotate(token, '', process.argv.includes('--local'));
     process.stdout.write(result.message + '\n');
     if (result.failed) process.exitCode = 1;
-  } else
-    await serveSetup({
-      title: 'Remote cache token',
-      view: () =>
-        '<p>Save a token for ' +
-        escape(TURBO_TEAM) +
-        ' in GitHub. Automatic rotation uses the host Vercel CLI and revokes older tokens named ' +
-        escape(name) +
-        ' after saving.</p><label><a href="https://vercel.com/account/tokens" target="_blank">Existing Vercel token</a><input type="password" name="token"></label><label><input type="checkbox" name="rotate">Create and rotate automatically instead</label><label>Optional GitHub token when signed out<input type="password" name="github"></label><label><input type="checkbox" name="local">Also save to this host’s Turborepo config</label><button>Update token</button>',
-      async submit(form) {
-        const token = field(form, 'token');
-        if (Boolean(token) === form.has('rotate'))
-          throw new SetupError('Provide a token or choose automatic rotation.');
-        const result = await rotate(
-          token,
-          field(form, 'github'),
-          form.has('local')
-        );
-        return {
-          done: true,
-          failed: result.failed,
-          html: '<p>' + escape(result.message) + '</p>',
-        };
-      },
-    });
+  } else await serveSetup(rotationTool());
 }

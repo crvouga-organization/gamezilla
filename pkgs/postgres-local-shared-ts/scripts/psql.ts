@@ -51,29 +51,32 @@ export async function queryLocal(sql: string) {
   );
 }
 
+export function postgresTool() {
+  return {
+    title: 'Local PostgreSQL',
+    view: () =>
+      '<p>Local database on port ' +
+      String(POSTGRES_PORT) +
+      '. Queries run as the local database administrator. Changes take effect immediately.</p><label>SQL<textarea name="sql" rows="9" maxlength="65536" required>SELECT current_database();</textarea></label><button>Execute SQL</button>',
+    async submit(data: FormData) {
+      const output = await queryLocal(field(data, 'sql'));
+      return {
+        done: true,
+        html:
+          '<h2>Query complete</h2><pre>' +
+          escape(output.slice(0, 200000)) +
+          '</pre>' +
+          (output.length > 200000 ? '<p>Output truncated.</p>' : ''),
+      };
+    },
+  };
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   if (args.length) {
     if (args.length !== 2 || !['-c', '--command'].includes(args[0] ?? ''))
       throw new SetupError('Use -c SQL');
     process.stdout.write((await queryLocal(args[1] ?? '')) + '\n');
-  } else
-    await serveSetup({
-      title: 'Local PostgreSQL',
-      view: () =>
-        '<p>Local database on port ' +
-        String(POSTGRES_PORT) +
-        '. Queries run as the local database administrator. Changes take effect immediately.</p><label>SQL<textarea name="sql" rows="9" maxlength="65536" required>SELECT current_database();</textarea></label><button>Execute SQL</button>',
-      async submit(data) {
-        const output = await queryLocal(field(data, 'sql'));
-        return {
-          done: true,
-          html:
-            '<h2>Query complete</h2><pre>' +
-            escape(output.slice(0, 200000)) +
-            '</pre>' +
-            (output.length > 200000 ? '<p>Output truncated.</p>' : ''),
-        };
-      },
-    });
+  } else await serveSetup(postgresTool());
 }

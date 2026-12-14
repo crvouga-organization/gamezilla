@@ -114,8 +114,7 @@ export async function seed(
   }
 }
 
-async function main() {
-  const argv = process.argv.slice(2);
+export async function seedTool(argv: string[]) {
   const args = parseArgs(argv.filter((a) => a !== '--stdin'));
   const stored = await exportSecretsMapLive(args.env.env);
   const targets = selectSecrets(args, stored).filter(
@@ -135,7 +134,7 @@ async function main() {
     return;
   }
   const completed = new Set<string>();
-  await serveSetup({
+  return {
     title: 'GitHub secrets and variables',
     view: () =>
       '<p>' +
@@ -160,13 +159,16 @@ async function main() {
       (targets.length
         ? '<label>Optional <a target="_blank" href="https://github.com/settings/tokens">GitHub token</a> if the host is signed out<input type="password" name="_token"></label><button>Save supplied values</button>'
         : '<p>No missing fields.</p><button>Finish</button>'),
-    async submit(data) {
+    async submit(data: FormData) {
       if (targets.length) await seed(args, data, completed);
       return {
         done: true,
         html: '<p>Saved ' + completed.size + ' values.</p>',
       };
     },
-  });
+  };
 }
-if (import.meta.main) await main();
+if (import.meta.main) {
+  const tool = await seedTool(process.argv.slice(2));
+  if (tool) await serveSetup(tool);
+}

@@ -16,7 +16,7 @@ export type Page = {
   failed?: boolean;
   download?: Blob;
 };
-type Options = {
+export type Options = {
   title: string;
   view: () => string;
   submit: (data: FormData) => Promise<Page>;

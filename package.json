@@ -86,6 +86,7 @@
     "puzzles:seed-packs": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate:packs --only --",
     "secrets:seed": "bun run libs/secrets-server-ts/scripts/secrets-seed.ts",
     "secrets:turbo-token": "bun run libs/secrets-server-ts/scripts/turbo-token-rotate.ts",
+    "tools": "bun tools.ts",
     "workspace:auth": "bun libs/secrets-server-ts/scripts/workspace-auth.ts",
     "sims:open": "bun run apps/product-ts/scripts/open-sims.ts",
     "sounds:generate": "turbo run //#task:sounds:generate",

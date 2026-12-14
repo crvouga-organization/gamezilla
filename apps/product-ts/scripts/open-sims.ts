@@ -46,31 +46,34 @@ export async function openDevices(ids: string[]) {
   return selected.map((row) => row.name).join(', ');
 }
 
+export function simulatorsTool() {
+  return {
+    title: 'Open iOS simulators',
+    view: () =>
+      '<p>Open on the Mac running this command.</p>' +
+      SIM_SPEC.map(
+        (s) =>
+          '<label><input type="checkbox" name="device" value="' +
+          s.id +
+          '">' +
+          escape(s.name) +
+          '</label>'
+      ).join('') +
+      '<button>Open selected simulators</button>',
+    async submit(data: FormData) {
+      return {
+        done: true,
+        html:
+          '<p>Opened ' +
+          escape(await openDevices(data.getAll('device').map(String))) +
+          '</p>',
+      };
+    },
+  };
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
   if (args.length) await openDevices(args);
-  else
-    await serveSetup({
-      title: 'Open iOS simulators',
-      view: () =>
-        '<p>Open on the Mac running this command.</p>' +
-        SIM_SPEC.map(
-          (s) =>
-            '<label><input type="checkbox" name="device" value="' +
-            s.id +
-            '">' +
-            escape(s.name) +
-            '</label>'
-        ).join('') +
-        '<button>Open selected simulators</button>',
-      async submit(data) {
-        return {
-          done: true,
-          html:
-            '<p>Opened ' +
-            escape(await openDevices(data.getAll('device').map(String))) +
-            '</p>',
-        };
-      },
-    });
+  else await serveSetup(simulatorsTool());
 }

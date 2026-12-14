@@ -7,6 +7,7 @@ export type TurboTask = {
 export type TurboTasks = Readonly<Record<string, TurboTask>>;
 
 export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
+  tools: 'private browser workspace for people',
   'mobile:setup': 'ephemeral mobile release web form',
   'workspace:auth': 'workspace access web form or environment-based setup',
   obs: 'its stdout is the data agents parse (`--json`)',

@@ -16,6 +16,7 @@ export type CommandOptions = {
   env?: Record<string, string>;
   input?: string | Uint8Array;
   failure?: string;
+  reportExit?: boolean;
 };
 export async function command(args: string[], opts: CommandOptions = {}) {
   const child = Bun.spawn(args, {
@@ -41,7 +42,7 @@ export async function command(args: string[], opts: CommandOptions = {}) {
     child.exited,
     new Response(child.stdout).text(),
   ]);
-  if (status !== 0)
+  if (status !== 0 && !(opts.reportExit && status === 1 && output.trim()))
     throw new SetupError(
       opts.failure ??
         'Command failed. Check the tool installation and account permissions.'
