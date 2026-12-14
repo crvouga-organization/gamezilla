@@ -1,5 +1,5 @@
+import { walkDepthFirst } from '@pkgs/vite-exports-server-ts/depth-first';
 import type { Plugin } from 'vite';
-import { walkDepthFirst } from './depth-first.ts';
 
 export function staticModuleClosure(
   roots: readonly string[],

@@ -1,5 +1,5 @@
 import type { MutationUploadResult } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { captivePortal } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
+import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal';
 
 export type VerdictCorruption =
   | 'unknownStatus'
@@ -18,7 +18,7 @@ export const VERDICT_CORRUPTIONS: readonly VerdictCorruption[] = [
   'notOk',
 ];
 
-export const CAPTIVE_PORTAL_HTML = captivePortal();
+export const CAPTIVE_PORTAL_HTML = captivePortal('Sign in to Wi-Fi');
 
 type LooseVerdict = Record<string, unknown>;
 

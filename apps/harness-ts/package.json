@@ -62,6 +62,7 @@
     "@pkgs/sql-client-sqlite-web-server-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/vite-exports-server-ts": "workspace:*",
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@solidjs/vite-plugin": "catalog:",

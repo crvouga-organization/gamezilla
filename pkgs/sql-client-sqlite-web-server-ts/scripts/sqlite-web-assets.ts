@@ -17,7 +17,7 @@ import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import {
   DEFAULT_WORKSPACE_SCOPES,
   workspaceExportsResolver,
-} from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
+} from '@pkgs/vite-exports-server-ts/workspace';
 import { build, type Plugin, type UserConfig } from 'vite';
 
 const WORKER_BUNDLES = [

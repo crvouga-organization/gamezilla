@@ -53,6 +53,7 @@
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/gherkin-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
+    "@pkgs/vite-exports-server-ts": "workspace:*",
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "@types/bun": "catalog:",

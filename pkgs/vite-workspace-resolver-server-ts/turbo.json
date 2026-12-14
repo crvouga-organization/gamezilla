@@ -4,9 +4,9 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@pkgs/os-shared-ts#src",
         "@pkgs/tailwind-shared-ts#src",
-        "@pkgs/ui-root-shared-ts#src"
+        "@pkgs/ui-root-shared-ts#src",
+        "@pkgs/vite-exports-server-ts#src"
       ]
     }
   }

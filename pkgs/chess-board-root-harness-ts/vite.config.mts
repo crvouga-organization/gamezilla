@@ -1,8 +1,8 @@
 import { resolve } from 'node:path';
 import { getConfig } from '@lingui/conf';
+import { workspaceExportsResolver } from '@pkgs/vite-exports-server-ts/workspace';
 import { compileDesignSystem } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
-import { workspaceExportsResolver } from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vite';
 

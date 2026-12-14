@@ -165,6 +165,7 @@
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/tts-elevenlabs-server-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/vite-exports-server-ts": "workspace:*",
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "@types/better-sqlite3": "catalog:",

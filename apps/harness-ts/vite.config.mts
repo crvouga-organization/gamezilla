@@ -5,14 +5,14 @@ import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
 import {
+  DEFAULT_WORKSPACE_SCOPES,
+  workspaceExportsResolver,
+} from '@pkgs/vite-exports-server-ts/workspace';
+import {
   compileDesignSystem,
   designSystemViteSetup,
 } from '@pkgs/vite-workspace-resolver-server-ts/design-system-plugins';
 import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macro';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type PluginOption } from 'vite';

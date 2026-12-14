@@ -4,6 +4,10 @@ import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
 import { getConfig } from '@lingui/conf';
 import { feedbackDevPlugin } from '@pkgs/feedback-server-ts/vite';
 import { sqliteWebAssets } from '@pkgs/sql-client-sqlite-web-server-ts/sqlite-web-assets';
+import {
+  DEFAULT_WORKSPACE_SCOPES,
+  workspaceExportsResolver,
+} from '@pkgs/vite-exports-server-ts/workspace';
 import { artifactProtection } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { compactDesignTokens } from '@pkgs/vite-workspace-resolver-server-ts/compact-design-tokens';
 import {
@@ -15,10 +19,6 @@ import { linguiMacro } from '@pkgs/vite-workspace-resolver-server-ts/lingui-macr
 import { openingChunks } from '@pkgs/vite-workspace-resolver-server-ts/opening-chunks';
 import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/split-illustrations';
 import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
-import {
-  DEFAULT_WORKSPACE_SCOPES,
-  workspaceExportsResolver,
-} from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type PluginOption } from 'vite';

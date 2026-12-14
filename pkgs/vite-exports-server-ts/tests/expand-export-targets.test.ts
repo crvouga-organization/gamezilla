@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { expandExportTargets } from '@pkgs/vite-workspace-resolver-server-ts/vite-workspace-resolver';
+import { expandExportTargets } from '@pkgs/vite-exports-server-ts/workspace';
 
 const EXPORTS = {
   '.': './src/index.ts',

@@ -1,11 +1,11 @@
-// @io-wall-ok filesystem
-import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readUtf8IfPresent, wallOsFs } from '@pkgs/fs-server-ts/wall-os-fs';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { Plugin } from 'vite';
 import { walkDepthFirst } from './depth-first.ts';
 
 const CONDITIONS = ['browser', 'import', 'default'] as const;
+const { pathExists } = wallOsFs();
 
 type ExportTarget = unknown;
 
@@ -40,9 +40,9 @@ function readManifest(dir: string): PackageManifest | null {
   const cached = manifestCache.get(dir);
   if (cached !== undefined) return cached;
   const file = resolve(dir, 'package.json');
-  const manifest = existsSync(file)
-    ? toPackageManifest(parseManifestJson(readFileSync(file, 'utf8')))
-    : null;
+  const text = readUtf8IfPresent(file);
+  const manifest =
+    text === null ? null : toPackageManifest(parseManifestJson(text));
   manifestCache.set(dir, manifest);
   return manifest;
 }
@@ -133,7 +133,7 @@ export function workspaceExportsResolver(
       const subpath = rest === '' ? '.' : `.${rest}`;
       for (const target of expandExportTargets(manifest.exports, subpath)) {
         const abs = resolve(dir, target);
-        if (existsSync(abs)) {
+        if (pathExists(abs)) {
           const hit = slashPath(abs);
           resolvedCache.set(source, hit);
           return hit;

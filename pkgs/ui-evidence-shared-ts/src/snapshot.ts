@@ -54,10 +54,3 @@ export function serializeDomHtml(
     '</html>',
   ].join('');
 }
-
-export function captivePortal() {
-  return (
-    '<!doctype html><html><head><title>Sign in to Wi-Fi</title></head>' +
-    '<body><form action="/login"><button>Connect</button></form></body></html>'
-  );
-}

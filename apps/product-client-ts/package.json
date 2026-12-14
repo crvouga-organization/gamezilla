@@ -62,6 +62,7 @@
     "@pkgs/sql-client-sqlite-web-server-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",
     "@pkgs/ui-root-shared-ts": "workspace:*",
+    "@pkgs/vite-exports-server-ts": "workspace:*",
     "@pkgs/vite-workspace-resolver-server-ts": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "@types/bun": "catalog:",
