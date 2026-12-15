@@ -335,6 +335,7 @@ Object.assign(window, {
       const position = layer && end?.matrixTransform(layer.inverse());
       return {
         direct: line?.hasAttribute('data-direct') === true,
+        nativePair: board.hasAttribute('data-native-pair'),
         nativeStroke:
           line?.ownerSVGElement?.hasAttribute('data-buffered') === true,
         markerAligned: Boolean(

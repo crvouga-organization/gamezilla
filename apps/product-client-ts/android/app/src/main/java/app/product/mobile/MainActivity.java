@@ -44,7 +44,9 @@ public class MainActivity extends BridgeActivity {
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private WebMessagePort channel;
-        private Layer prefix, tail, tip;
+        private Layer prefix, tail, tip, originRing, targetRing;
+        private int ringColor;
+        private boolean highlighted;
         private int lastInk, lastBorder;
         private String lastPrefix;
         private boolean active;
@@ -68,6 +70,8 @@ public class MainActivity extends BridgeActivity {
             prefix = new Layer("Path", w, h, 0);
             tail = new Layer("Segment", 32, 32, 1);
             tip = new Layer("Tip", 64, 64, 2);
+            originRing = new Layer("Origin", 112, 112, 3);
+            targetRing = new Layer("Target", 112, 112, 3);
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
@@ -90,7 +94,11 @@ public class MainActivity extends BridgeActivity {
                 prefix.close();
                 tail.close();
                 tip.close();
-                prefix = tail = tip = null;
+                originRing.close();
+                targetRing.close();
+                prefix = tail = tip = originRing = targetRing = null;
+                highlighted = false;
+                ringColor = 0;
             }
             active = false;
             lastInk = lastBorder = 0;
@@ -131,9 +139,11 @@ public class MainActivity extends BridgeActivity {
         }
 
         void clearStroke() {
-            if (!active || prefix == null) return;
+            if ((!active && !highlighted) || prefix == null) return;
             try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
                 hide(t);
+                t.setVisibility(originRing.control, false).setVisibility(targetRing.control, false);
+                highlighted = false;
                 t.apply();
             }
         }
@@ -142,6 +152,30 @@ public class MainActivity extends BridgeActivity {
             t.setVisibility(prefix.control, false).setVisibility(tail.control, false)
                 .setVisibility(tip.control, false);
             active = false;
+        }
+
+        private void highlight(SurfaceControl.Transaction t, int columns, int rows, int color, String pair) {
+            String[] cells = pair.split(",");
+            if (cells.length != 3) return;
+            if (ringColor != color) {
+                Consumer<Canvas> ring = canvas -> {
+                    paint.setColor(color);
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(6);
+                    canvas.drawCircle(56, 56, 49, paint);
+                };
+                originRing.paintLayer(ring);
+                targetRing.paintLayer(ring);
+                ringColor = color;
+            }
+            float sx = getWidth() / (100f * columns), sy = getHeight() / (100f * rows);
+            for (int i = 1; i <= 2; i++) {
+                int cell = Integer.parseInt(cells[i]);
+                SurfaceControl layer = i == 1 ? originRing.control : targetRing.control;
+                t.setScale(layer, sx, sy).setPosition(layer, ((cell % columns) * 100 - 6) * sx,
+                    ((cell / columns) * 100 - 6) * sy).setVisibility(layer, true);
+            }
+            highlighted = true;
         }
 
         private void prepareInk(int ink, int border) {
@@ -203,6 +237,13 @@ public class MainActivity extends BridgeActivity {
             try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
                 int columns = Integer.parseInt(fields[0]), rows = Integer.parseInt(fields[1]);
                 if (columns < 1 || rows < 1) return;
+                if (fields[4].startsWith("pair,")) {
+                    int border = Color.BLACK | Integer.parseInt(fields[3]);
+                    prepareInk(Color.BLACK | Integer.parseInt(fields[2]), border);
+                    highlight(t, columns, rows, border, fields[4]);
+                    t.apply();
+                    return;
+                }
                 String[] coords = fields[4].split("[, ]");
                 if (coords.length < 2 || coords.length % 2 != 0) return;
                 int[] points = new int[coords.length];

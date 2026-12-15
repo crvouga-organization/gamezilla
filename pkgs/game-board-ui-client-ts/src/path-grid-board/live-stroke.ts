@@ -2,6 +2,18 @@ import { createEffect } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
+function activePair(root: Element) {
+  const endpoints = root.querySelectorAll(
+    '[data-shape="ring"][data-tracing="true"]'
+  );
+  const cells = Array.from(endpoints, (node) =>
+    node.closest('[data-cell]')?.getAttribute('data-cell')
+  );
+  return cells.length === 2 && cells.every((cell) => cell != null)
+    ? cells.join(',')
+    : undefined;
+}
+
 function strokeBuffer(
   board: PathGridBoardProps,
   path: SVGPolylineElement,
@@ -22,8 +34,19 @@ function strokeBuffer(
       })
     );
   }
+  const pair = activePair(root);
+  if (pair && send('pair,' + pair)) {
+    root.setAttribute('data-native-pair', '');
+    if (path.points.numberOfItems === 1) svg.setAttribute('data-buffered', '');
+  }
   function reset() {
-    if (!svg?.hasAttribute('data-buffered')) return;
+    if (!svg || !root) return;
+    if (
+      !svg.hasAttribute('data-buffered') &&
+      !root.hasAttribute('data-native-pair')
+    )
+      return;
+    root.removeAttribute('data-native-pair');
     svg.removeAttribute('data-buffered');
     send('');
   }

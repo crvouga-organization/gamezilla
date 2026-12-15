@@ -145,7 +145,7 @@
 .line {
   stroke: var(--path-color);
 }
-.endpoint[data-tracing="true"] {
+.board:not([data-native-pair]) .endpoint[data-tracing="true"] {
   outline: calc(2 * var(--ui-space-hairline)) solid var(--ui-color-text);
   outline-offset: var(--ui-space-hairline);
 }

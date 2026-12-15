@@ -41,6 +41,7 @@ function nativeStroke() {
   const resolveThemeColor = strokeColors();
   function disconnect() {
     current?.removeAttribute('data-native-stroke');
+    current?.removeAttribute('data-native-pair');
     current
       ?.querySelector('svg[data-buffered]')
       ?.removeAttribute('data-buffered');
