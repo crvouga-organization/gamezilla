@@ -76,10 +76,14 @@ public class NumberlinkDragTest {
     }
 
     private static final class InputTrace implements View.OnTouchListener {
+        private MainActivity activity;
         private final ArrayList<Long> delays = new ArrayList<>();
 
         @Override
         public boolean onTouch(View view, MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                Log.i("NumberlinkDrag", "Unbuffered at down: " + activity.requestedUnbufferedInput());
+            }
             if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 delays.add(SystemClock.uptimeMillis() - event.getEventTime());
             }
@@ -227,6 +231,7 @@ public class NumberlinkDragTest {
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
             InputTrace trace = new InputTrace();
+            scenario.onActivity(activity -> trace.activity = activity);
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
             Log.i("NumberlinkDrag", "Bridge " + read(scenario,
                 "({ platform: window.Capacitor?.getPlatform?.(), drawing: window.Capacitor?.isPluginAvailable?.('DrawingInput') })"));

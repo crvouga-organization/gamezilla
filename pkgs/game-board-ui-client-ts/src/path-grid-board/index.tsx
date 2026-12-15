@@ -424,6 +424,18 @@ function createPathSurface(props: PathGridBoardProps) {
   const controls = boardControls(props, (size) =>
     setFocus((cell) => (cell >= size ? 0 : cell))
   );
+  createEffect(tracing, (enabled) => {
+    const board = controls.host();
+    if (!enabled || !board) return undefined;
+    const announce = (active: boolean) =>
+      board.ownerDocument.dispatchEvent(
+        new CustomEvent('drawingboard', { detail: { board, active } })
+      );
+    announce(true);
+    return () => {
+      announce(false);
+    };
+  });
   createBoardKeyEntry(props, controls.host, () => {
     setInput('keyboard');
     controls.focusCell(focus());

@@ -213,6 +213,9 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
 }
 
 function startControl(board: HTMLElement, mode: ControlMode) {
+  document.dispatchEvent(
+    new CustomEvent('drawingboard', { detail: { board, active: false } })
+  );
   const line = controlLine(board, mode);
   const box = board.getBoundingClientRect();
   const dispatch: number[] = [];
