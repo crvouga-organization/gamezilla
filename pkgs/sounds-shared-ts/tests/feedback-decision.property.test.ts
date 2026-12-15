@@ -10,8 +10,7 @@ import {
   MAX_GLOBAL_VOICES,
 } from '../src/feedback-decision';
 import { createSoundEngine } from '../src/sound-engine';
-import type { FeedbackEventId } from '../src/sound-presets';
-import { sounds } from '../src/sounds.generated';
+import { type FeedbackEventId, sounds } from '../src/sounds.generated';
 
 function baseContext(
   overrides: Partial<FeedbackContext> = {}

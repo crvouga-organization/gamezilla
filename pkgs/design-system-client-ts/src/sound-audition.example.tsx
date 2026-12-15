@@ -1,10 +1,11 @@
 import { useOptionalSoundEngine } from '@pkgs/sounds-client-ts/solid';
 import type { FeedbackDecision } from '@pkgs/sounds-shared-ts/feedback-decision';
-import type {
-  FeedbackEventId,
-  SoundThemeId,
-} from '@pkgs/sounds-shared-ts/sound-presets';
-import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+import {
+  type FeedbackEventId,
+  type SoundId,
+  sounds,
+} from '@pkgs/sounds-shared-ts/sounds.generated';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';

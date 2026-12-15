@@ -10,8 +10,8 @@ import {
 } from './feedback-decision';
 import type { AudioPlaybackPort } from './ports';
 import { playAudioOrIgnoreAutoplayBlock } from './safe-audio-play';
-import type { FeedbackEventId, SoundBus, SoundThemeId } from './sound-presets';
-import { type SoundId, sounds } from './sounds.generated';
+import type { SoundBus, SoundThemeId } from './sound-presets';
+import { type FeedbackEventId, type SoundId, sounds } from './sounds.generated';
 
 export type SoundEngineOptions = {
   readonly muted?: (() => boolean) | undefined;

@@ -95,7 +95,6 @@ function formatClientHeader(hasSounds: boolean): readonly string[] {
     ? [
         'import {',
         '  buildSoundFamilies,',
-        '  type FeedbackEventId,',
         '  type SoundFamily,',
         '  type SoundFamilySpec,',
         '  type SoundThemeId,',
@@ -103,7 +102,6 @@ function formatClientHeader(hasSounds: boolean): readonly string[] {
       ]
     : [
         'import type {',
-        '  FeedbackEventId,',
         '  SoundFamily,',
         '  SoundThemeId,',
         "} from './sound-presets';",
@@ -195,7 +193,9 @@ export function generateClientSource(
     '',
     'const baseEvents = {',
     formatBaseEventLines(catalog),
-    '} as const satisfies Readonly<Record<FeedbackEventId, SoundId | null>>;',
+    '} as const satisfies Readonly<Record<string, SoundId | null>>;',
+    '',
+    'export type FeedbackEventId = keyof typeof baseEvents;',
     '',
     'type ThemeMap = Partial<Readonly<Record<FeedbackEventId, SoundId | null>>>;',
     '',

@@ -1,17 +1,23 @@
 import {
-  type FeedbackEventId,
   isSoundPresetName,
   SOUND_PRESET_NAMES,
   SOUND_THEME_IDS,
   type SoundPresetName,
   type SoundThemeId,
 } from '@pkgs/sounds-shared-ts/sound-presets';
-import { UI_CUES } from '@pkgs/sounds-shared-ts/ui-cues';
+import { UI_CUES, type UiCue } from '@pkgs/sounds-shared-ts/ui-cues';
 import {
   GAME_AMBIENCE_THEMES,
   GAME_CUES,
+  type GameAmbienceTheme,
+  type GameCue,
 } from '@pkgs/turn-game-shared-ts/game-cue';
 import { parseStrictYaml, type YamlLocation } from './yaml-strict';
+
+export type FeedbackEventId =
+  | `ui.${UiCue}`
+  | `game.${GameCue}`
+  | `ambience.${GameAmbienceTheme}`;
 
 export const REQUIRED_EVENTS: readonly FeedbackEventId[] = [
   ...UI_CUES.map((cue): FeedbackEventId => `ui.${cue}`),

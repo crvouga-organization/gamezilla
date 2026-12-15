@@ -1,6 +1,5 @@
 import {
   buildSoundFamilies,
-  type FeedbackEventId,
   type SoundFamily,
   type SoundFamilySpec,
   type SoundThemeId,
@@ -319,7 +318,9 @@ const baseEvents = {
   'ui.validation-error': 'ui.switch.error',
   'ui.validation-success': 'ui.switch.confirm',
   'ui.warning': 'ui.switch.error',
-} as const satisfies Readonly<Record<FeedbackEventId, SoundId | null>>;
+} as const satisfies Readonly<Record<string, SoundId | null>>;
+
+export type FeedbackEventId = keyof typeof baseEvents;
 
 type ThemeMap = Partial<Readonly<Record<FeedbackEventId, SoundId | null>>>;
 

@@ -35,7 +35,6 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/device-shared-ts#src",
-        "@pkgs/game-sensory-client-ts#src",
         "@pkgs/gherkin-shared-ts#src",
         "@pkgs/glicko2-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",

@@ -24,9 +24,7 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests"
   },
-  "dependencies": {
-    "@pkgs/turn-game-shared-ts": "workspace:*"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@pkgs/property-shared-ts": "workspace:*",
     "@types/bun": "catalog:",

@@ -23,11 +23,12 @@ import type {
   SoundEngine,
 } from '@pkgs/sounds-shared-ts/sound-engine';
 import { createSoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
-import type {
-  FeedbackEventId,
-  SoundThemeId,
-} from '@pkgs/sounds-shared-ts/sound-presets';
-import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+import type { SoundThemeId } from '@pkgs/sounds-shared-ts/sound-presets';
+import {
+  type FeedbackEventId,
+  type SoundId,
+  sounds,
+} from '@pkgs/sounds-shared-ts/sounds.generated';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

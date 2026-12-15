@@ -1,14 +1,4 @@
-import type {
-  GameAmbienceTheme,
-  GameCue,
-} from '@pkgs/turn-game-shared-ts/game-cue';
 import { SONIC_LAYERS, SONIC_MASTER, type SonicLayer } from './sonic-identity';
-import type { UiCue } from './ui-cues';
-
-export type FeedbackEventId =
-  | `ui.${UiCue}`
-  | `game.${GameCue}`
-  | `ambience.${GameAmbienceTheme}`;
 
 export const SOUND_THEME_IDS = ['dark', 'light'] as const;
 

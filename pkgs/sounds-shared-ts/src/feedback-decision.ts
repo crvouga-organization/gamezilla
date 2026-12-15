@@ -1,11 +1,10 @@
 import type {
-  FeedbackEventId,
   SoundBus,
   SoundFamily,
   SoundPresetName,
   SoundThemeId,
 } from './sound-presets';
-import { type SoundId, sounds } from './sounds.generated';
+import { type FeedbackEventId, type SoundId, sounds } from './sounds.generated';
 
 export type FeedbackOrigin =
   | 'local'

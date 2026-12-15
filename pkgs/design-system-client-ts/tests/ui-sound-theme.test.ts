@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { isSoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
+import { UI_CUES as SOUND_UI_CUES } from '@pkgs/sounds-shared-ts/ui-cues';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { UI_CUES } from '@pkgs/ui-root-client-ts/theme-context';
 import {
@@ -39,6 +40,7 @@ function playedThrough(theme?: 'dark' | 'light') {
 
 describe('the sound theme', () => {
   test('every cue of the design system maps to a valid generated sound family or intentional null silence', () => {
+    expect([...SOUND_UI_CUES].sort()).toEqual([...UI_CUES].sort());
     expect(Object.keys(UI_SOUND_THEME).sort()).toEqual([...UI_CUES].sort());
     for (const cue of UI_CUES) {
       const sound = UI_SOUND_THEME[cue];

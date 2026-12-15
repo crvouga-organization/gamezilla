@@ -1,5 +1,5 @@
-import type { FeedbackEventId, SoundThemeId } from './sound-presets';
-import { sounds } from './sounds.generated';
+import type { SoundThemeId } from './sound-presets';
+import { type FeedbackEventId, sounds } from './sounds.generated';
 
 const ALL_THEMES: readonly (SoundThemeId | undefined)[] = [
   undefined,
