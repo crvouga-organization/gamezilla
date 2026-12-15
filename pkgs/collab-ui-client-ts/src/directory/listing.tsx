@@ -179,10 +179,12 @@ export function SpaceCardView(props: Listing): JSX.Element {
                 />
               </Section>
             </Section>
-            <SpaceCardMetaLine
-              directory={props.directory}
-              space={props.space}
-            />
+            <Show when={!props.space.stopped || !props.space.hostedByViewer}>
+              <SpaceCardMetaLine
+                directory={props.directory}
+                space={props.space}
+              />
+            </Show>
             <Show when={hasSpaceCardFacts(props.space)}>
               <DeferredSpaceCardFacts space={props.space} />
             </Show>

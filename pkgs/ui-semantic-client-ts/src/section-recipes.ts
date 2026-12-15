@@ -150,6 +150,7 @@ export const recipes = {
   contained: { direction: 'vertical', paddingX: 'lg' },
   groupTitle: { direction: 'vertical', paddingBottom: 'sm' },
   collection: descriptionPlan,
+  directoryPanel: { direction: 'vertical', gap: 'sm', grow: true },
   play: descriptionPlan,
   accessory: {
     direction: 'horizontal',
@@ -323,8 +324,8 @@ export const recipes = {
   },
   fact: {
     direction: 'vertical',
-    kind: 'panel',
-    paddingX: 'md',
+    align: 'center',
+    paddingX: 'xs',
     paddingY: 'md',
     width: 'full',
   },
@@ -352,8 +353,6 @@ export const recipes = {
     align: 'center',
     gap: 'md',
   },
-  pages: indicationPlan,
-  page: { direction: 'vertical', grow: true, gap: 'md', paddingTop: 'lg' },
   quickActions: {
     direction: 'horizontal',
     gap: 'sm',

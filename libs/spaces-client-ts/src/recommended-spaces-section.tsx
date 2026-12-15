@@ -93,17 +93,17 @@ export function RecommendedSpacesView(props: {
   readonly onJoinSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
-    <Section purpose="collection" testId="recommended-spaces-section">
+    <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
         when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="section" />}
+        fallback={<Loading scope="directory" />}
       >
         <Show
           when={props.spaces.length > 0}
           fallback={
             <Empty
-              scope="section"
-              subject="games"
+              scope="directory"
+              subject="search"
               title={<Trans>Nothing to discover yet</Trans>}
               body={
                 <Trans>

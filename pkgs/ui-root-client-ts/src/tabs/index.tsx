@@ -34,6 +34,8 @@ export type TabsProps<V extends string = string> = {
   onValueChange?: ((value: V) => void) | undefined;
   /** Default `underline`. */
   variant?: TabsVariant | undefined;
+  /** Bound the selected panel to the remaining height for a nested scroller. */
+  fill?: boolean | undefined;
   /** The selected tab's panel. */
   children?: ((value: V) => JSX.Element) | undefined;
   /**
@@ -52,12 +54,12 @@ type TabLook = { readonly list: string; readonly tab: string };
 
 const LOOK: Readonly<Record<TabsVariant, TabLook>> = {
   underline: {
-    list: 'box flex-row border-b border-border',
-    tab: 'min-h-ui-control-lg px-ui-lg',
+    list: 'box flex-row shrink-0 overflow-x-auto scrollHideBar border-b border-border',
+    tab: 'min-h-ui-control-lg',
   },
   pill: {
-    list: 'box flex-row self-start gap-ui-xs p-ui-xs rounded-full bg-surface-muted',
-    tab: 'min-h-ui-control-sm px-ui-lg rounded-full border',
+    list: 'box flex-row shrink-0 overflow-x-auto scrollHideBar gap-ui-xs p-ui-xs rounded-full bg-surface-muted',
+    tab: 'min-h-ui-control-sm rounded-full border',
   },
 };
 
@@ -69,7 +71,9 @@ function tabClass(
   return spaced([
     'clickable flex-row items-center justify-center gap-ui-xs transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
     LOOK[variant].tab,
-    equal ? 'flex-1' : undefined,
+    equal ? 'flex-1 min-w-max' : 'shrink-0 px-ui-lg',
+    equal && variant === 'underline' ? 'px-ui-xs' : undefined,
+    equal && variant === 'pill' ? 'px-ui-sm' : undefined,
     selected ? 'text-text' : 'text-text-secondary clickableTint',
     variant === 'pill' && selected
       ? 'bg-surface-elevated border-border'
@@ -140,7 +144,9 @@ function TabsTabItem<V extends string>(props: {
       )}
       onKeyDown={(event) => onTabKeyDown(event.currentTarget, event)}
     >
-      <span class="text textLabel whitespace-nowrap">{props.item.label}</span>
+      <span class="text textLabel whitespace-nowrap text-inherit">
+        {props.item.label}
+      </span>
       <Show when={props.item.badge !== undefined}>
         <span class="box self-center">
           <Badge label={String(props.item.badge)} intent="neutral" size="sm" />
@@ -157,6 +163,7 @@ function TabsPanelItem<V extends string>(props: {
   value: V;
   selectedValue: V | undefined;
   keepMounted: boolean;
+  fill: boolean;
   render: ((value: V) => JSX.Element) | undefined;
 }): JSX.Element {
   const isSelected = (): boolean => props.value === props.selectedValue;
@@ -165,7 +172,10 @@ function TabsPanelItem<V extends string>(props: {
     <TabsPanel
       keepMounted
       value={props.value}
-      class="box [&[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2"
+      class={[
+        'box [&[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2',
+        { 'flex-1 min-h-0': props.fill },
+      ]}
       data-component={componentId('TabPanel')}
       tabindex={0}
     >
@@ -193,8 +203,7 @@ function TabsPanelItem<V extends string>(props: {
  * Variants:
  * - `underline` (default): the profile-tab look. A hairline track under the
  *   row and a 2px text-colored rule under the selected tab, whose label goes
- *   from secondary to full text color. On compact layouts the tabs share the
- *   width equally.
+ *   from secondary to full text color. Compact tabs share spare space and scroll when labels are long.
  * - `pill`: a segmented track; the selected tab is a raised pill.
  *
  * @example
@@ -225,7 +234,7 @@ export function Tabs<V extends string = string>(
     props.onValueChange?.(value);
   };
   const variant = (): TabsVariant => props.variant ?? 'underline';
-  const even = (): boolean => variant() === 'underline' && mode() === 'compact';
+  const even = (): boolean => mode() === 'compact';
   return (
     <SdkTabs<V>
       value={selected() ?? null}
@@ -234,13 +243,16 @@ export function Tabs<V extends string = string>(
       }}
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
-      class="box"
+      class={['box gap-4', { 'flex-1 min-h-0': props.fill }]}
       data-testid={props.testId}
       data-component={componentId('Tabs')}
       data-variant={variant()}
     >
       <TabsList
-        class={LOOK[variant()].list}
+        class={[
+          LOOK[variant()].list,
+          { 'self-start max-w-full': !even() && variant() === 'pill' },
+        ]}
         aria-orientation="horizontal"
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
@@ -263,6 +275,7 @@ export function Tabs<V extends string = string>(
             value={value}
             selectedValue={selected()}
             keepMounted={props.keepMounted === true}
+            fill={props.fill === true}
             render={props.children}
           />
         )}

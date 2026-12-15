@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { RecommendedSpacesView } from './recommended-spaces-section';
 import { SpacesScreenView } from './spaces-screen-view';
 import {
+  ARCHIVED_SPACES,
   FRIEND_SPACE,
   HOSTED_SPACE,
   JOINED_SPACE,
@@ -143,6 +144,58 @@ export const WithStoppedSpaces: Story = {
     await userEvent.click(tab);
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(await canvas.findByText('Chess with Robin')).toBeVisible();
+  },
+};
+
+/** The archive scrolls between the filters and the creation action. */
+export const LongArchive: Story = {
+  args: {
+    spaces: [],
+    hostedCount: 0,
+    stoppedCount: ARCHIVED_SPACES.length,
+  },
+  render: (args) => (
+    <SpacesScreenView
+      {...args}
+      recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
+      stopped={
+        <StoppedSpacesView
+          spaces={ARCHIVED_SPACES}
+          onOpenSpace={args.onOpenSpace}
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const start = await canvas.findByTestId(Handles.spaceStart);
+    await userEvent.click(await canvas.findByRole('tab', { name: /Discover/ }));
+    await expect(
+      await canvas.findByText('Nothing to discover yet')
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole('tab', { name: /Stopped/ }));
+    const archiveEnd = ARCHIVED_SPACES.at(-1);
+    if (!archiveEnd) throw new Error('Expected an archive');
+    const last = await canvas.findByTestId(
+      Handles.spaceLobbyCard(archiveEnd.spaceId)
+    );
+    const scroller = last.closest('[data-component="ScreenBodyScrollView"]');
+    if (!scroller) throw new Error('Missing archive scroller');
+    await expect(canvas.getByTestId(Handles.spaceStart)).toBe(start);
+    const tabs = canvas.getByRole('tablist');
+    await waitFor(() => {
+      scroller.scrollTop = scroller.scrollHeight;
+      const bounds = scroller.getBoundingClientRect();
+      expect(bounds.top).toBeGreaterThan(tabs.getBoundingClientRect().bottom);
+      expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        bounds.bottom + 1
+      );
+      if (start.closest('[data-mode="compact"]')) {
+        expect(bounds.bottom).toBeLessThanOrEqual(
+          start.getBoundingClientRect().top
+        );
+      }
+    });
   },
 };
 

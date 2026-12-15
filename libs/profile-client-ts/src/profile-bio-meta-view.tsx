@@ -138,36 +138,38 @@ function ProfileStatTiles(props: {
         winRate() !== null
       }
     >
-      <Related relationship="statistics">
-        <Show when={friends() !== null}>
-          <StatTile
-            label={<Trans>Friends</Trans>}
-            value={String(friends() ?? 0)}
-            onPress={() => props.onSelectTab?.('friends')}
-          />
-        </Show>
-        <Show when={props.view?.matchesCount !== null}>
-          <StatTile
-            label={<Trans>Matches</Trans>}
-            value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
-            onPress={() => props.onSelectTab?.('matches')}
-          />
-        </Show>
-        <Show when={wins() !== null}>
-          <StatTile
-            label={<Trans>Wins</Trans>}
-            value={String(wins() ?? NO_MATCHES_YET)}
-            onPress={() => props.onSelectTab?.('stats')}
-          />
-        </Show>
-        <Show when={!props.view || winRate() !== null}>
-          <StatTile
-            label={<Trans>Win rate</Trans>}
-            value={winRate() ?? NO_MATCHES_YET}
-            onPress={() => props.onSelectTab?.('stats')}
-          />
-        </Show>
-      </Related>
+      <Section purpose="results">
+        <Related relationship="statistics">
+          <Show when={friends() !== null}>
+            <StatTile
+              label={<Trans>Friends</Trans>}
+              value={String(friends() ?? 0)}
+              onPress={() => props.onSelectTab?.('friends')}
+            />
+          </Show>
+          <Show when={props.view?.matchesCount !== null}>
+            <StatTile
+              label={<Trans>Matches</Trans>}
+              value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
+              onPress={() => props.onSelectTab?.('matches')}
+            />
+          </Show>
+          <Show when={wins() !== null}>
+            <StatTile
+              label={<Trans>Wins</Trans>}
+              value={String(wins() ?? NO_MATCHES_YET)}
+              onPress={() => props.onSelectTab?.('stats')}
+            />
+          </Show>
+          <Show when={!props.view || winRate() !== null}>
+            <StatTile
+              label={<Trans>Win rate</Trans>}
+              value={winRate() ?? NO_MATCHES_YET}
+              onPress={() => props.onSelectTab?.('stats')}
+            />
+          </Show>
+        </Related>
+      </Section>
     </Show>
   );
 }

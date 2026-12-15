@@ -7,10 +7,9 @@ import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
-  Records,
+  DirectoryTopics,
   Section,
   type Topic,
-  Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -46,7 +45,7 @@ export type SpacesLobbyViewProps = {
 function SpacesEmptyState(): JSX.Element {
   return (
     <Empty
-      scope="page"
+      scope="directory"
       subject="games"
       title={<Trans>No spaces yet</Trans>}
       body={
@@ -136,7 +135,7 @@ function EmptyLobbyBody(props: {
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
-    <Records purpose="space-directory">
+    <>
       <HostedSpaces
         count={props.hostedCount}
         spaces={[]}
@@ -145,7 +144,7 @@ function EmptyLobbyBody(props: {
       <Show when={props.hostedCount === 0}>
         <SpacesEmptyState />
       </Show>
-    </Records>
+    </>
   );
 }
 
@@ -167,24 +166,22 @@ function ActiveSpacesPanel(props: {
         />
       }
     >
-      <Records purpose="space-history">
-        <Section purpose="directory">
-          <HostedSpaces
-            count={props.hostedCount}
-            spaces={props.hosted}
+      <Section purpose="directory">
+        <HostedSpaces
+          count={props.hostedCount}
+          spaces={props.hosted}
+          onOpenSpace={props.onOpenSpace}
+          cardActions={props.cardActions}
+        />
+        <Show when={props.shared.length > 0}>
+          <SpacesGroup
+            title={<Trans>Shared with you</Trans>}
+            spaces={props.shared}
             onOpenSpace={props.onOpenSpace}
             cardActions={props.cardActions}
           />
-          <Show when={props.shared.length > 0}>
-            <SpacesGroup
-              title={<Trans>Shared with you</Trans>}
-              spaces={props.shared}
-              onOpenSpace={props.onOpenSpace}
-              cardActions={props.cardActions}
-            />
-          </Show>
-        </Section>
-      </Records>
+        </Show>
+      </Section>
     </Show>
   );
 }
@@ -267,22 +264,22 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       when={props.status === 'ready' && complete()}
       fallback={
         <Section purpose="process">
-          <Loading scope="page" caption={<Trans>Loading your spaces…</Trans>} />
+          <Loading
+            scope="directory"
+            caption={<Trans>Loading your spaces…</Trans>}
+          />
         </Section>
       }
     >
       <Section purpose="process" testId={Handles.spacesListReady}>
-        <Show when={topics().length > 1} fallback={renderPanel('active')}>
-          <Topics<SpacesFilter>
-            purpose="filter"
-            label={t`Spaces filter`}
-            topics={topics()}
-            current={currentFilter()}
-            choose={chooseFilter}
-          >
-            {(tab) => renderPanel(tab)}
-          </Topics>
-        </Show>
+        <DirectoryTopics<SpacesFilter>
+          label={t`Spaces filter`}
+          topics={topics()}
+          current={currentFilter()}
+          choose={chooseFilter}
+        >
+          {(tab) => renderPanel(tab)}
+        </DirectoryTopics>
       </Section>
     </Show>
   );

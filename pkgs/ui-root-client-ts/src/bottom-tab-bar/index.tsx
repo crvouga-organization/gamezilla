@@ -63,13 +63,12 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
           },
         ]}
         data-current={props.item.current ? 'true' : 'false'}
-        data-lip=""
         data-slot="indicator"
       >
         <span class="box relative items-center justify-center">
           <Icon
             strokeWidth={props.item.current ? STROKE_CURRENT : STROKE_DEFAULT}
-            color={props.item.current ? 'onPrimary' : 'textSecondary'}
+            color={props.item.current ? 'text' : 'textSecondary'}
           />
           <Show when={props.item.badge}>
             {(badge) => (

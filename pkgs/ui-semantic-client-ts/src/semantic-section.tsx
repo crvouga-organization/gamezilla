@@ -440,6 +440,33 @@ type TopicsProps<K extends string> = {
   readonly children: (value: K) => JSX.Element;
 };
 
+/** Every directory filter owns one bounded scroller, even with a single view. */
+export function DirectoryTopics<K extends string>(
+  props: Omit<TopicsProps<K>, 'purpose'>
+): JSX.Element {
+  const panel = (value: K) => (
+    <ScreenBodyScrollView fill scrollScope={value}>
+      {props.children(value)}
+    </ScreenBodyScrollView>
+  );
+  return (
+    <Show when={props.topics.length > 1} fallback={panel(props.current)}>
+      <Tabs<K>
+        aria-label={props.label}
+        variant="pill"
+        fill
+        items={props.topics}
+        value={props.current}
+        onValueChange={props.choose}
+        keepMounted={props.keepMounted}
+        testId={props.testId}
+      >
+        {panel}
+      </Tabs>
+    </Show>
+  );
+}
+
 /** Mutually exclusive views with a shared selection and accessible keyboard navigation. */
 export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
   return (

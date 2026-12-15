@@ -290,27 +290,23 @@ function ProfileTabPanel(props: {
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <Section purpose="pages">
-      <Section purpose="page">
-        <Switch>
-          <Match when={props.tab === 'activity'}>{props.activity}</Match>
-          <Match when={props.tab === 'friends'}>{props.friends}</Match>
-          <Match when={props.tab === 'matches'}>
-            <MatchesTabContent
-              canView={props.profileView?.canViewMatches !== false}
-              matchActivity={props.matchActivity}
-            />
-          </Match>
-          <Match when={props.tab === 'stats'}>
-            <StatsTabContent
-              canView={props.profileView?.canViewStats !== false}
-              view={props.profileView}
-              leaderboard={props.leaderboard}
-            />
-          </Match>
-        </Switch>
-      </Section>
-    </Section>
+    <Switch>
+      <Match when={props.tab === 'activity'}>{props.activity}</Match>
+      <Match when={props.tab === 'friends'}>{props.friends}</Match>
+      <Match when={props.tab === 'matches'}>
+        <MatchesTabContent
+          canView={props.profileView?.canViewMatches !== false}
+          matchActivity={props.matchActivity}
+        />
+      </Match>
+      <Match when={props.tab === 'stats'}>
+        <StatsTabContent
+          canView={props.profileView?.canViewStats !== false}
+          view={props.profileView}
+          leaderboard={props.leaderboard}
+        />
+      </Match>
+    </Switch>
   );
 }
 
@@ -343,28 +339,26 @@ export function SocialProfileTabsView(
     { value: 'stats', label: t`Stats` },
   ];
   return (
-    <Section purpose="workflow">
-      <Topics<ProfileTabKey>
-        purpose="destinations"
-        label={t`Profile sections`}
-        current={props.activeTab}
-        choose={(next) => props.onTabChange(next)}
-        topics={items()}
-        keepMounted
-        testId="profile-tabs"
-      >
-        {(tab) => (
-          <ProfileTabPanel
-            tab={tab}
-            profileView={props.profileView}
-            activity={props.activity}
-            friends={props.friends}
-            matchActivity={props.matchActivity}
-            leaderboard={props.leaderboard}
-          />
-        )}
-      </Topics>
-    </Section>
+    <Topics<ProfileTabKey>
+      purpose="destinations"
+      label={t`Profile sections`}
+      current={props.activeTab}
+      choose={(next) => props.onTabChange(next)}
+      topics={items()}
+      keepMounted
+      testId="profile-tabs"
+    >
+      {(tab) => (
+        <ProfileTabPanel
+          tab={tab}
+          profileView={props.profileView}
+          activity={props.activity}
+          friends={props.friends}
+          matchActivity={props.matchActivity}
+          leaderboard={props.leaderboard}
+        />
+      )}
+    </Topics>
   );
 }
 

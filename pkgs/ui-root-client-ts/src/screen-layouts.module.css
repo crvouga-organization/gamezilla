@@ -52,6 +52,15 @@
   flex-shrink: 0;
   gap: var(--ui-space-2);
 }
+/* Keep the tab row stationary when a shorter panel replaces a long one.
+   Measure the actual scrolling area between the header and navigation. */
+[data-component="ScreenBodyScroll"]:has(.profileFrame) {
+  container-type: size;
+}
+.profileSections > [data-component="Tabs"] {
+  min-block-size: 100cqh;
+}
+
 .profileFrame {
   container-type: inline-size;
   align-self: stretch;
@@ -83,6 +92,13 @@
     display: none;
   }
 }
+@container (max-width: 39.99rem) {
+  .profile,
+  .profileSections,
+  .profileRail {
+    gap: var(--ui-space-lg);
+  }
+}
 @container (min-width: 40rem) {
   .profile[data-split="true"] {
     display: grid;
@@ -101,14 +117,6 @@
   }
 }
 .profile[data-identity-banner="true"] > .profileAside > .identity {
-  --ui-accent: var(--ui-color-primary);
-  --profile-banner-block-size: 4rem;
-  --profile-identity-inset-top: var(--ui-space-lg);
-  --profile-words-offset-top: calc(
-    var(--profile-banner-block-size) -
-    var(--profile-identity-inset-top) +
-    var(--ui-space-sm)
-  );
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -116,10 +124,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--ui-space-lg);
-  row-gap: var(--ui-space-sm);
-  align-items: start;
-  padding: var(--profile-identity-inset-top) var(--ui-space-lg)
-    var(--ui-space-lg);
+  row-gap: var(--ui-space-lg);
+  align-items: center;
+  padding: var(--ui-space-lg);
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
@@ -132,7 +139,7 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: -1;
-  block-size: var(--profile-banner-block-size);
+  block-size: var(--ui-space-xs);
   background: var(--ui-color-banner-accent);
 }
 .profile[data-identity-banner="true"]
@@ -150,9 +157,8 @@
   > .identityText {
   grid-column: 2;
   align-items: flex-start;
-  align-self: start;
+  align-self: center;
   gap: var(--ui-space-1);
-  margin-block-start: var(--profile-words-offset-top);
   overflow-wrap: anywhere;
   text-align: start;
 }
@@ -166,8 +172,6 @@
 }
 @container (min-width: 56rem) {
   .profile[data-identity-banner="true"] > .profileAside > .identity {
-    --profile-banner-block-size: 5rem;
-    --profile-identity-inset-top: var(--ui-space-xl);
     grid-template-columns: auto minmax(0, 1fr) auto;
     padding-inline: var(--ui-space-xl);
   }
@@ -177,9 +181,8 @@
     > .identityActions {
     grid-column: 3;
     grid-row: 1;
-    align-self: start;
+    align-self: center;
     justify-content: flex-end;
-    margin-block-start: var(--profile-words-offset-top);
   }
   .profile[data-rail="true"] {
     display: grid;

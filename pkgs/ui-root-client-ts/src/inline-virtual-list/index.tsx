@@ -123,10 +123,13 @@ function createInlineVirtualizer<ItemT>(
         host.scroller === null
           ? cb(fallback)
           : observeElementRect(instance, cb),
-      observeElementOffset: (instance, cb) =>
-        host.scroller === null
-          ? cb(0, false)
-          : observeElementOffset(instance, cb),
+      observeElementOffset: (instance, cb) => {
+        // The virtualizer writes its offset back when it attaches. Seed it
+        // from the shared page before waiting for the first scroll event.
+        cb(host.scroller?.scrollTop ?? 0, false);
+        if (host.scroller !== null) return observeElementOffset(instance, cb);
+        return undefined;
+      },
     };
   });
 }

@@ -56,8 +56,8 @@ export function StateBlock(props: StateBlockProps): JSX.Element {
           'items-center px-4': centered(),
           'justify-center': centered() && props.anchored !== true,
           'items-start justify-start': !centered(),
-          'flex-1 py-12': isFill() && centered(),
-          'py-8': !(isFill() && centered()),
+          'flex-1 min-h-min py-8': isFill() && centered(),
+          'py-4': !(isFill() && centered()),
         },
       ]}
       {...dataAttrs({
@@ -98,7 +98,7 @@ export type StateBlockIconProps = {
 };
 
 /**
- * Illustrations fill the 96px or 64px slot. System glyphs sit inside a hairline disc.
+ * Illustrations fill the 80px or 48px slot. System glyphs sit inside a hairline disc.
  */
 export function StateBlockIcon(props: StateBlockIconProps): JSX.Element {
   const isFill = (): boolean => (props.variant ?? 'fill') === 'fill';
@@ -108,7 +108,7 @@ export function StateBlockIcon(props: StateBlockIconProps): JSX.Element {
       class={[
         styles['icon'],
         'box shrink-0 items-center justify-center',
-        { 'size-24 mb-2': isFill(), 'size-16 mb-1': !isFill() },
+        { 'size-20 mb-2': isFill(), 'size-12 mb-1': !isFill() },
       ]}
       data-component="StateBlockIcon"
     >

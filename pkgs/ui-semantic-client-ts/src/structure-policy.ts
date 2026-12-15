@@ -176,7 +176,6 @@ const workspaceSections = {
     minHeight: 'row',
   },
   archive: { direction: 'vertical', gap: 'lg', paddingX: 'lg', paddingY: 'lg' },
-  creation: { direction: 'vertical', paddingTop: 'sm', paddingBottom: 'sm' },
   configuration: { direction: 'vertical', padding: 'lg', gap: 'lg' },
   simultaneousSessions: { direction: 'vertical', grow: true },
   preview: { direction: 'vertical', padding: 'md', gap: 'md' },
@@ -385,8 +384,6 @@ export function regionPlan(purpose: RegionPurpose): ScrollViewProps {
 
 const listings = {
   search: { fill: true, gap: 'xl', paddingBottom: 'xl' },
-  'space-directory': { fill: true, gap: 'xl' },
-  'space-history': { paddingBottom: 'xl' },
 } as const satisfies Record<string, ScrollViewProps>;
 export type ListingPurpose = keyof typeof listings;
 export function listingPlan(purpose: ListingPurpose): ScrollViewProps {
