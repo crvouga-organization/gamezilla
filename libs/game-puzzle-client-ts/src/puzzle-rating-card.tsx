@@ -1,6 +1,6 @@
 import { formatPuzzleRating } from '@libs/game-puzzle-shared-ts/rating';
 import type { PuzzleStats } from '@libs/game-puzzle-shared-ts/stats';
-import { RatingHistory } from '@pkgs/game-coach-client-ts/review';
+import { RatingHistory } from '@pkgs/game-companion-client-ts/review';
 
 import type { JSX } from '@solidjs/web';
 

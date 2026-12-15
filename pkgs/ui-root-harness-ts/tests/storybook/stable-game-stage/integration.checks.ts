@@ -36,7 +36,7 @@ async function expectFullWidth(page: Page, drawing: Locator) {
 async function dialogueLayout(page: Page) {
   const stage = page.locator('[data-game-fixed]');
   return {
-    coach: await rect(stage.locator('[data-game-slot="coach"]')),
+    companion: await rect(stage.locator('[data-game-slot="companion"]')),
     bubble: await rect(stage.locator('[data-component="SpeechBubble"]')),
     words: await rect(stage.locator('[data-speech-room]')),
     board: await rect(stage.locator('[data-game-board-content]')),
@@ -222,7 +222,7 @@ for (const viewport of [
         if (!story.includes('history-replay'))
           await expect(
             page.locator(
-              '[data-game-slot="coach"], [data-component="CoachLine"]'
+              '[data-game-slot="companion"], [data-component="CompanionLine"]'
             )
           ).toHaveCount(0);
         if (viewport.width === 390) {
@@ -301,8 +301,8 @@ for (const [width, height] of [
       const before = await dialogueLayout(page);
       await verifyPlayArea(page);
       for (const story of [
-        'screens-puzzles-stage--coach-thinking',
-        'screens-puzzles-stage--long-coach-line',
+        'screens-puzzles-stage--companion-thinking',
+        'screens-puzzles-stage--long-companion-line',
         'screens-puzzles-result--solved',
       ]) {
         await open(page, story);
@@ -310,7 +310,7 @@ for (const [width, height] of [
         await verifyPlayArea(page);
         expect(await rect(drawing)).toEqual(box);
         expect(await dialogueLayout(page)).toEqual(before);
-        if (story.endsWith('long-coach-line')) {
+        if (story.endsWith('long-companion-line')) {
           await checkExpansion(page, before);
         }
       }
@@ -353,14 +353,14 @@ async function verifyPlayArea(page: Page) {
   const stage = page.locator('[data-game-fixed]');
   const board = await rect(stage.locator('[data-game-board]'));
   const controls = await rect(stage.locator('[data-game-slot="controls"]'));
-  const coach = await rect(stage.locator('[data-game-slot="coach"]'));
+  const companion = await rect(stage.locator('[data-game-slot="companion"]'));
   const screen = await rect(page.locator('[data-game-column]'));
   const beside = controls.x >= board.x + board.width - 1;
   expect(beside || controls.y >= board.y + board.height - 1).toBe(true);
   expect(
     beside
-      ? coach.x >= board.x + board.width - 1
-      : coach.y + coach.height <= board.y + 1
+      ? companion.x >= board.x + board.width - 1
+      : companion.y + companion.height <= board.y + 1
   ).toBe(true);
   expect(controls.y + controls.height).toBeLessThanOrEqual(
     screen.y + screen.height + 1
@@ -410,5 +410,5 @@ test('a second client takes the free mover without disturbing the first', async 
   await expect(page.getByText('You · Mover 1 · Partner joined')).toBeVisible();
   await expect(page.getByText('You · Mover 2 · Partner joined')).toBeVisible();
   await expect(page.getByTestId('room-puzzle-seat')).toHaveCount(0);
-  await expect(page.locator('[data-game-slot="coach"]')).toHaveCount(0);
+  await expect(page.locator('[data-game-slot="companion"]')).toHaveCount(0);
 });

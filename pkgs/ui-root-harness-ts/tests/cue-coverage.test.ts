@@ -9,7 +9,7 @@ const PACKAGES_ROOT = join(import.meta.dir, '..', '..');
 
 const COVERED_PACKAGES = [
   'ui-root-client-ts',
-  'game-coach-client-ts',
+  'game-companion-client-ts',
   'game-ui-client-ts',
   'space-ui-client-ts',
   'game-board-ui-client-ts',
@@ -103,7 +103,7 @@ const SILENT: Readonly<Record<string, string>> = {
   'ui-root-client-ts/modal-backdrop/index.tsx':
     'a scrim press closes the modal, which plays modal-close as it leaves',
   'ui-root-client-ts/speaking-avatar/index.tsx':
-    'pressing the coach opens the settings dialog, whose ModalRoot plays modal-open',
+    'pressing the companion opens the settings dialog, whose ModalRoot plays modal-open',
   'ui-root-client-ts/tooltip/index.tsx': 'hover and focus are silent by policy',
   'ui-root-client-ts/text-input/index.tsx': 'typing is silent by policy',
   'ui-root-client-ts/textarea/index.tsx': 'typing is silent by policy',
@@ -114,7 +114,7 @@ const SILENT: Readonly<Record<string, string>> = {
     'the submit button is a Button, which cues the press that submits',
   'ui-root-client-ts/test-command-probe/index.tsx':
     'a test-only probe that is never mounted in the product',
-  'game-coach-client-ts/evaluation-graph/index.tsx':
+  'game-companion-client-ts/evaluation-graph/index.tsx':
     'a drag through the game would sound every move it passes, so scrubbing is silent',
   'game-board-ui-client-ts/direction-pad/index.tsx':
     'a press steers the game, which plays the cue of the move it makes',

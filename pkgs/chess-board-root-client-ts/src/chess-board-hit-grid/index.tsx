@@ -100,7 +100,7 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
               style={{ transform: cellTransform(square, props.orientation) }}
               data-testid={chessBoardSquareTestId(props.boardTestId, square)}
               data-square={square}
-              data-coach-cell={square}
+              data-companion-cell={square}
               aria-label={`${label()}${legal() ? ', Legal destination' : ''}`}
               aria-pressed={isSelected() ? 'true' : 'false'}
               tabindex={isCursor() ? 0 : -1}

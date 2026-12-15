@@ -40,7 +40,7 @@ function elevenLabsVoice<const N extends string, const V extends string>(
 }
 
 export const Voices = {
-  Coach: elevenLabsVoice('Coach', 'gOupLcAkjEnguROwi4oS', SOFT),
+  Companion: elevenLabsVoice('Companion', 'gOupLcAkjEnguROwi4oS', SOFT),
   David: elevenLabsVoice('David', 'Zv7P8CISODgj9wDHyyI9'),
   Sam: elevenLabsVoice('Sam', '7WggD3IoWTIPT19PNyrW'),
   Rachel: elevenLabsVoice('Rachel', '21m00Tcm4TlvDq8ikWAM'),
@@ -54,7 +54,7 @@ export type Voice = (typeof Voices)[keyof typeof Voices];
 export type VoiceProvider = Voice['provider'];
 export type VoiceName = Voice['name'];
 
-export const DEFAULT_TTS_VOICE: Voice = Voices.Coach;
+export const DEFAULT_TTS_VOICE: Voice = Voices.Companion;
 
 export const VOICE_PROVIDERS = ['eleven-labs'] as const satisfies readonly [
   VoiceProvider,

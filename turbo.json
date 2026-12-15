@@ -1758,7 +1758,7 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
-    "//#task:coach:generate": {
+    "//#task:companion:generate": {
       "cache": false
     },
     "//#task:ffmpeg:install": {
@@ -1904,7 +1904,7 @@
         "pkgs/collab-ui-client-ts/src/**/*.{ts,tsx}",
         "pkgs/design-system-client-ts/src/**/*.{ts,tsx}",
         "pkgs/game-board-ui-client-ts/src/**/*.{ts,tsx}",
-        "pkgs/game-coach-client-ts/src/**/*.{ts,tsx}",
+        "pkgs/game-companion-client-ts/src/**/*.{ts,tsx}",
         "pkgs/game-ui-client-ts/src/**/*.{ts,tsx}",
         "pkgs/quoridor-board-client-ts/src/**/*.{ts,tsx}",
         "pkgs/sokoban-board-client-ts/src/**/*.{ts,tsx}",

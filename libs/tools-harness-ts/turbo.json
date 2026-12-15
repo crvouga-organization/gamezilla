@@ -171,7 +171,7 @@
         "$TURBO_ROOT$/pkgs/collab-ui-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/pkgs/design-system-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/pkgs/game-board-ui-client-ts/src/**/*.{ts,tsx}",
-        "$TURBO_ROOT$/pkgs/game-coach-client-ts/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/pkgs/game-companion-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/pkgs/game-ui-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/pkgs/quoridor-board-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/pkgs/sokoban-board-client-ts/src/**/*.{ts,tsx}",

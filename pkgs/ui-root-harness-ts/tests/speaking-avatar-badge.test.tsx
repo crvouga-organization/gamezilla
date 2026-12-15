@@ -5,13 +5,13 @@ import { renderUi } from './render';
 
 const SILENT = () => ({ isLoading: () => false, isSpeaking: () => false });
 
-// regression: coach-mute-badge-covers-face
-test("the coach's sound badge covers at most half the head's edge", () => {
+// regression: companion-mute-badge-covers-face
+test("the companion's sound badge covers at most half the head's edge", () => {
   renderUi(() => <SpeakingAvatar message="Your move" speaker={SILENT} />, {
     width: 414,
     height: 714,
   });
-  const head = screen.getByRole('button', { name: 'Coach settings' });
+  const head = screen.getByRole('button', { name: 'Companion settings' });
   const art = head.querySelector('img');
   const badge = head.querySelector<HTMLElement>(
     '[data-component="SoundIndicator"]'

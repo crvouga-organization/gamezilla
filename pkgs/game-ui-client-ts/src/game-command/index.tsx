@@ -128,7 +128,7 @@ type TurnIntent =
   | 'suggest-move'
   | 'undo'
   | 'restart'
-  | 'coach-hint';
+  | 'companion-hint';
 export type TurnOperation = {
   readonly intent: TurnIntent;
   readonly id: string;
@@ -158,7 +158,7 @@ const symbols = {
   'suggest-move': 'move',
   undo: 'undo',
   restart: 'redo',
-  'coach-hint': LightbulbIcon,
+  'companion-hint': LightbulbIcon,
 } as const satisfies Record<TurnIntent, GameActionItem['icon']>;
 
 function turnItem(operation: TurnOperation): GameActionItem {

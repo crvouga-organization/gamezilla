@@ -1,7 +1,7 @@
 import type { PuzzleCompletion } from '@libs/game-puzzle-shared-ts/completion';
 import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
-import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
+import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type {
   GameBoardProps,
   GameStudyProps,
@@ -66,9 +66,9 @@ export type PuzzleAttempt = {
   readonly completion: Accessor<PuzzleCompletion | null>;
 };
 
-export type PuzzleCoachLine = {
+export type PuzzleCompanionLine = {
   readonly kind: string;
-  readonly mood: CoachMood;
+  readonly mood: CompanionMood;
   readonly purpose: string;
   readonly puzzleId: string;
   readonly positionKey: string;
@@ -86,7 +86,7 @@ export type GamePuzzlesClient = {
   readonly supportsMoveBrowsing?: boolean | undefined;
   readonly Study?: (props: GameStudyProps) => JSX.Element;
   readonly Board: (props: PuzzleBoardProps) => JSX.Element;
-  readonly coach?: (attempt: PuzzleAttempt) => PuzzleCoachLine | null;
+  readonly companion?: (attempt: PuzzleAttempt) => PuzzleCompanionLine | null;
   readonly Companion?: (props: {
     readonly attempt: PuzzleAttempt;
   }) => JSX.Element;

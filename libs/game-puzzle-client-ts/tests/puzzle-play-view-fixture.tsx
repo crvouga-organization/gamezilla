@@ -39,7 +39,7 @@ export const VIEW: PuzzleStageScreenViewProps = {
   supportsMoveBrowsing: true,
   statusKind: 'started',
   solverSide: 'White',
-  coach: { message: 'Something on the board is undefended.' },
+  companion: { message: 'Something on the board is undefended.' },
   elapsedMs: 12_000,
   spectator: false,
   allowanceLabel: '',
@@ -138,8 +138,8 @@ export function mountPlay(
         statusKind={state.statusKind}
         solverSide={state.solverSide}
         correct={state.correct}
-        coach={state.coach}
-        coachResolving={state.coachResolving}
+        companion={state.companion}
+        companionResolving={state.companionResolving}
         speaker={state.speaker}
         elapsedMs={state.elapsedMs}
         spectator={state.spectator}

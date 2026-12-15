@@ -5,11 +5,14 @@ import type {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { ReviewedOutcome } from '@pkgs/turn-game-shared-ts/game-coach';
+import type { ReviewedOutcome } from '@pkgs/turn-game-shared-ts/game-companion';
 import { createMemo } from 'solid-js';
 import { useSeatNames } from './game-session-status';
-import { type ReviewedGame, useCoachReading } from './use-coach-reading';
-import { useCoachReview } from './use-coach-review';
+import {
+  type ReviewedGame,
+  useCompanionReading,
+} from './use-companion-reading';
+import { useCompanionReview } from './use-companion-review';
 import type { GameSessionReview } from './use-game-session-review';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
@@ -49,7 +52,7 @@ export function useFrameReview(
       outcome: outcomeFor(game, model.mySide()),
     };
   };
-  const reading = useCoachReading(subject, () => CELEBRATION_MS);
+  const reading = useCompanionReading(subject, () => CELEBRATION_MS);
   const sides = createMemo(() =>
     (finished()?.sides ?? []).map((side) => ({
       side,
@@ -57,7 +60,7 @@ export function useFrameReview(
       you: side === model.mySide(),
     }))
   );
-  return useCoachReview(
+  return useCompanionReview(
     reading,
     () => finished()?.id ?? '',
     sides,

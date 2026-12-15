@@ -8,7 +8,7 @@
 @source "../../collab-ui-client-ts/src/**/*.{ts,tsx,html}";
 @source "../../design-system-client-ts/src/**/*.{ts,tsx,html}";
 @source "../../game-board-ui-client-ts/src/**/*.{ts,tsx,html}";
-@source "../../game-coach-client-ts/src/**/*.{ts,tsx,html}";
+@source "../../game-companion-client-ts/src/**/*.{ts,tsx,html}";
 @source "../../game-sensory-client-ts/src/**/*.{ts,tsx,html}";
 @source "../../game-ui-client-ts/src/**/*.{ts,tsx,html}";
 @source "../../hearts-board-client-ts/src/**/*.{ts,tsx,html}";

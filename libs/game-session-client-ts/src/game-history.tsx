@@ -37,8 +37,11 @@ import {
   GameReplayScreenView,
 } from './game-replay-screen-view';
 import { retryLines } from './retry-lines';
-import { type ReviewedGame, useCoachReading } from './use-coach-reading';
-import { useCoachReview } from './use-coach-review';
+import {
+  type ReviewedGame,
+  useCompanionReading,
+} from './use-companion-reading';
+import { useCompanionReview } from './use-companion-review';
 import { type GameHistoryRecord, useGameRecords } from './use-game-records';
 
 const PEOPLE: FramePeople = {
@@ -140,7 +143,7 @@ function reviewedOutcome(
   return outcome === 'cancelled' ? null : outcome;
 }
 
-function useRecordCoach(
+function useRecordCompanion(
   record: () => GameHistoryRecord,
   shown: {
     readonly game: () => GamePresentationAt;
@@ -148,7 +151,7 @@ function useRecordCoach(
     readonly seek: (ply: number) => void;
   }
 ) {
-  const reading = useCoachReading(() => ({
+  const reading = useCompanionReading(() => ({
     id: record().id,
     position: record().position,
     moves: record().moves,
@@ -164,7 +167,7 @@ function useRecordCoach(
       you: person === shown.myId(),
     }))
   );
-  return useCoachReview(reading, () => record().id, sides, shown.seek);
+  return useCompanionReview(reading, () => record().id, sides, shown.seek);
 }
 
 type RecordReviewProps = {
@@ -193,7 +196,7 @@ function useRecordReview(props: RecordReviewProps) {
     )
   );
   const replay = createMemo(() => replayMoves(props.record));
-  const coach = useRecordCoach(() => props.record, {
+  const companion = useRecordCompanion(() => props.record, {
     game,
     myId,
     seek: setPly,
@@ -209,7 +212,7 @@ function useRecordReview(props: RecordReviewProps) {
     players,
     scored,
     replay,
-    coach,
+    companion,
   };
 }
 function RecordReview(props: RecordReviewProps): JSX.Element {
@@ -233,17 +236,17 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             moveHeading={r.game().moveHeading?.() ?? ''}
             position={r.position()}
             people={PEOPLE}
-            onSeek={r.coach.seek}
-            review={r.coach.review()}
-            boardTip={r.game().coachTip?.(r.position(), r.side())}
+            onSeek={r.companion.seek}
+            review={r.companion.review()}
+            boardTip={r.game().companionTip?.(r.position(), r.side())}
             onBack={props.onBack}
             board={
               <RecordBoard
-                seek={r.coach.seek}
+                seek={r.companion.seek}
                 record={props.record}
                 ply={r.ply()}
                 side={r.side()}
-                suggested={r.coach.pointed(r.ply())}
+                suggested={r.companion.pointed(r.ply())}
               />
             }
           />
@@ -260,7 +263,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             position={r.position()}
             exercises={retryLines(
               props.record,
-              r.coach.review()?.verdicts ?? [],
+              r.companion.review()?.verdicts ?? [],
               r.side(),
               r.ply()
             )}

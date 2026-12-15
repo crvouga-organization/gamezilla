@@ -57,7 +57,7 @@
       --overview-room: 10.75rem;
     }
     &:not([data-puzzle-attempt]):not(
-        :has([data-game-players], [data-game-slot="coach"])
+        :has([data-game-players], [data-game-slot="companion"])
       ) {
       --overview-room: 3rem;
     }
@@ -71,20 +71,20 @@
     grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr) var(
         --play-room
       ) var(--controls-room);
-    &:has(> [data-game-slot="coach"]),
+    &:has(> [data-game-slot="companion"]),
     &[data-puzzle-attempt] {
       --overview-room: 15rem;
     }
-    &:has(> [data-game-slot="coach"]):not(:has([data-game-players])) {
+    &:has(> [data-game-slot="companion"]):not(:has([data-game-players])) {
       --overview-room: 11.5rem;
     }
     & [data-game-board-stage] {
       row-gap: 0;
     }
-    & > [data-game-slot="coach"] {
+    & > [data-game-slot="companion"] {
       grid-area: 1 / 1;
       block-size: 8.25rem;
-      &:has([data-component="CoachLine"]) {
+      &:has([data-component="CompanionLine"]) {
         block-size: 6.25rem;
       }
       padding: var(--ui-space-1) var(--ui-space-2);
@@ -116,11 +116,11 @@
       align-self: start;
       z-index: 2;
     }
-    & [data-coach-figures] {
+    & [data-companion-figures] {
       display: none;
     }
   }
-  [data-game-slot="coach"] [data-component="SpeakingAvatar"] {
+  [data-game-slot="companion"] [data-component="SpeakingAvatar"] {
     padding-inline: 0;
   }
 }
@@ -180,10 +180,10 @@
     & [data-game-board-stage] > [data-game-board] {
       grid-area: 1 / 1 / -1;
     }
-    & > [data-game-slot="coach"] {
+    & > [data-game-slot="companion"] {
       grid-area: 2 / 2;
       block-size: 9.5rem;
-      &:has([data-coach-figures]) {
+      &:has([data-companion-figures]) {
         block-size: clamp(10rem, 43cqb, 26rem);
         justify-content: flex-start;
         overflow: auto;
@@ -383,7 +383,7 @@
     align-items: center;
   }
   [data-game-column]:has(
-      > .railed > [data-game-slot="coach"],
+      > .railed > [data-game-slot="companion"],
       > .railed[data-puzzle-attempt],
       > .railed [data-component="GamePlayerRail"] > :nth-child(3)
     )
@@ -395,10 +395,10 @@
     & > [data-game-slot="controls"] {
       padding-block: 0 env(safe-area-inset-bottom, 0px);
     }
-    & > [data-game-slot="coach"] {
+    & > [data-game-slot="companion"] {
       block-size: 5.5rem;
     }
-    &:has([data-game-players]) > [data-game-slot="coach"] {
+    &:has([data-game-players]) > [data-game-slot="companion"] {
       block-size: clamp(
         3rem,
         100cqb -
@@ -435,7 +435,7 @@
   .railed[data-game-fixed] {
     padding-bottom: 0;
     column-gap: var(--ui-space-2);
-    & > [data-game-slot="coach"] {
+    & > [data-game-slot="companion"] {
       block-size: 5rem;
       padding: var(--ui-space-1);
     }

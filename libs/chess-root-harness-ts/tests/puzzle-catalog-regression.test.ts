@@ -102,7 +102,7 @@ test('named puzzles stay selectable when three positions share the fork theme', 
     pred: (id) => id === falseFork.id,
   });
   await s.apply(openNamedChessPuzzle, actor, fork.id);
-  expect(await s.read(readPuzzleOnBoard, actor)).toBe('coachFork');
+  expect(await s.read(readPuzzleOnBoard, actor)).toBe('companionFork');
   await s.apply(openNamedChessPuzzle, actor, falseFork.id);
   expect(await s.read(readPuzzleOnBoard, actor)).toBe(falseFork.id);
 }, 120_000);

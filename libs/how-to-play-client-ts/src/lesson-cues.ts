@@ -1,9 +1,9 @@
-import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
 import {
   lessonSetback,
   type PracticeVoice,
   practicePrompt,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
+} from '@pkgs/game-companion-shared-ts/practice-voice';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
@@ -98,8 +98,8 @@ export function useLessonCues(args: {
   readonly snapshot: Accessor<LessonCueSnapshot>;
   readonly cues: Accessor<GameCues | undefined>;
   readonly onCue: Accessor<((cue: GameCue) => void) | undefined>;
-}): Accessor<CoachPrompt | undefined> {
-  const [prompt, setPrompt] = createSignal<CoachPrompt>();
+}): Accessor<CompanionPrompt | undefined> {
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>();
   createEffect(args.snapshot, (now, before) => {
     const voice = lessonVoice(before, now);
     if (voice) {

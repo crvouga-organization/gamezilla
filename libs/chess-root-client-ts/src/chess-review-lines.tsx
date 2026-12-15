@@ -1,16 +1,16 @@
 import { t } from '@lingui/core/macro';
-import type { ChessVerdict } from '@pkgs/chess-coach-shared-ts/game-review';
+import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
 import {
-  type CoachMood,
+  type CompanionMood,
   isRegretted,
   type MoveGrade,
-} from '@pkgs/turn-game-shared-ts/game-coach';
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import {
   firstTold,
   type Lines,
   Phrasebook,
   pieceName,
-} from './chess-coach-names';
+} from './chess-companion-names';
 import { faultTold, gainTold, ideaTold } from './chess-move-lines';
 import { openingIdea } from './chess-opening-lines';
 
@@ -74,7 +74,7 @@ function swingLine(verdict: ChessVerdict): string | null {
     : null;
 }
 
-const MOOD: Readonly<Record<MoveGrade, CoachMood>> = {
+const MOOD: Readonly<Record<MoveGrade, CompanionMood>> = {
   brilliant: 'delighted',
   great: 'delighted',
   best: 'pleased',
@@ -97,7 +97,7 @@ export class ChessReviewer {
     this.viewer = viewer === 'white' || viewer === 'black' ? viewer : null;
   }
 
-  mood(verdict: ChessVerdict): CoachMood {
+  mood(verdict: ChessVerdict): CompanionMood {
     if (isRegretted(verdict.grade) && this.theirs(verdict)) return 'surprised';
     return MOOD[verdict.grade];
   }

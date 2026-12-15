@@ -9,7 +9,7 @@ import {
   hangingPieces,
   knightForks,
 } from '@pkgs/chess-rules-shared-ts/tactics';
-import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
+import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { ObservationFacts, ObservationKind } from './observation-policy';
 import { chooseObservation } from './observation-policy';
 import {
@@ -32,7 +32,7 @@ export type CommentaryInput = {
 };
 export type PuzzleCommentary = {
   readonly kind: PuzzleObservation;
-  readonly mood: CoachMood;
+  readonly mood: CompanionMood;
   readonly purpose: string;
   readonly puzzleId: string;
   readonly positionKey: string;

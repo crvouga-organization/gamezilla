@@ -1,4 +1,7 @@
-import { type CoachMood, Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  type CompanionMood,
+  Guidance,
+} from '@pkgs/game-companion-client-ts/guidance';
 import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -69,15 +72,15 @@ export function finishedAfterFailing(
 function statusMood(
   kind: PuzzleStageScreenViewProps['statusKind'],
   correct: boolean | undefined
-): CoachMood {
+): CompanionMood {
   if (kind === 'solved' || correct === true) return 'pleased';
   return kind === 'failed' ? 'kind' : 'calm';
 }
 
 /**
  * The board's one status line: whose move it is or how the attempt stands,
- * the coach's words about it under that, and the clock at its end. A line
- * finished after a wrong move has the coach say why it still counts as
+ * the companion's words about it under that, and the clock at its end. A line
+ * finished after a wrong move has the companion say why it still counts as
  * failed, in the room the bubble already keeps, so the board never moves.
  */
 export function PuzzleStatusLine(props: {
@@ -87,20 +90,22 @@ export function PuzzleStatusLine(props: {
   const message = (): string =>
     finishedAfterFailing(props.attempt)
       ? t`This one counts as failed. Retry to solve it cleanly.`
-      : props.attempt.coach.message;
+      : props.attempt.companion.message;
   return (
     <Guidance
       message={message()}
-      prompt={props.attempt.spectator ? undefined : props.attempt.coach.prompt}
-      contextKey={props.attempt.coach.contextKey}
-      waiting={props.attempt.coachResolving}
+      prompt={
+        props.attempt.spectator ? undefined : props.attempt.companion.prompt
+      }
+      contextKey={props.attempt.companion.contextKey}
+      waiting={props.attempt.companionResolving}
       speaker={props.attempt.speaker}
       mood={
-        props.attempt.coach.mood ??
+        props.attempt.companion.mood ??
         statusMood(props.attempt.statusKind, props.attempt.correct)
       }
       purpose="puzzle"
-      evidence={props.attempt.coach.handles}
+      evidence={props.attempt.companion.handles}
       subject={
         <PuzzleStatusHeader
           kind={props.attempt.statusKind}

@@ -63,12 +63,12 @@ describe('ttsCacheKey', () => {
   });
 
   test('tuning a voice → different key', async () => {
-    const a = await ttsCacheKey({ ...baseInput, voice: Voices.Coach });
+    const a = await ttsCacheKey({ ...baseInput, voice: Voices.Companion });
     const b = await ttsCacheKey({
       ...baseInput,
       voice: {
-        ...Voices.Coach,
-        settings: { ...Voices.Coach.settings, stability: 0.9 },
+        ...Voices.Companion,
+        settings: { ...Voices.Companion.settings, stability: 0.9 },
       },
     });
     expect(a).not.toBe(b);

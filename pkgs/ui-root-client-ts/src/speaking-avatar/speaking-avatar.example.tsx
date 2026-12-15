@@ -1,6 +1,6 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
-  type CoachMood,
+  type CompanionMood,
   SpeakingAvatar,
 } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import type { JSX } from '@solidjs/web';
@@ -24,9 +24,9 @@ const MOODS = [
   'surprised',
   'concerned',
   'alarmed',
-] as const satisfies readonly CoachMood[];
+] as const satisfies readonly CompanionMood[];
 
-const MOOD_LINES: Readonly<Record<CoachMood, string>> = {
+const MOOD_LINES: Readonly<Record<CompanionMood, string>> = {
   calm: 'Your move.',
   pleased: 'That crate is home.',
   delighted: 'You finished the whole pack!',
@@ -57,9 +57,12 @@ export default function SpeakingAvatarExample(): JSX.Element {
   return (
     <ExampleRoot gap="xl">
       <p class="text textCaption">{'Static message'}</p>
-      <SpeakingAvatar message="Hello! I'm your puzzle coach." speak={false} />
+      <SpeakingAvatar
+        message="Hello! I'm your puzzle companion."
+        speak={false}
+      />
 
-      <p class="text textCaption">{'Coach reactions across games'}</p>
+      <p class="text textCaption">{'Companion reactions across games'}</p>
       <RotatingMessage />
 
       <p class="text textCaption">

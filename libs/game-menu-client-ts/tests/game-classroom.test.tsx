@@ -15,8 +15,8 @@ import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { PracticeSession } from '@pkgs/ui-evidence-client-ts/testing/game';
 import {
-  type CoachQuery,
-  CoachVoiceProvider,
+  type CompanionQuery,
+  CompanionVoiceProvider,
 } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
@@ -95,12 +95,12 @@ function mountSharedClassroom(options: {
     finish: options.onFinish ?? (() => undefined),
     saveFailed: options.saveFailed,
   };
-  const requests: CoachQuery[] = [];
+  const requests: CompanionQuery[] = [];
   const [speaking, setSpeaking] = createSignal(false);
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext viewport={{ width: 1280, height: 900 }}>
-        <CoachVoiceProvider
+        <CompanionVoiceProvider
           createDialogue={() => (query) => {
             requests.push(query);
             return { text: query.concept };
@@ -119,7 +119,7 @@ function mountSharedClassroom(options: {
             cues={options.cues}
             onCue={options.onCue}
           />
-        </CoachVoiceProvider>
+        </CompanionVoiceProvider>
       </TaskContext>
     </ClockProvider>
   ));
@@ -150,7 +150,7 @@ function expectSpectatorSyllabus(
   );
 }
 
-test('coaching follows the learner, stays with the visible result and never replays for a spectator', async () => {
+test('the companion follows the learner, stays with the visible result and never replays for a spectator', async () => {
   const session = openSharedLesson();
   const { host, guest } = session;
   try {

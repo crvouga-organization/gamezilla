@@ -1,6 +1,6 @@
 import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import type { createCoachDialogue } from '@pkgs/game-coach-shared-ts/coach-dialogue';
+import type { createCompanionDialogue } from '@pkgs/game-companion-shared-ts/companion-dialogue';
 import { ObjectStoreProvider } from '@pkgs/object-store-root-client-ts/solid';
 import {
   createSpeak,
@@ -8,22 +8,22 @@ import {
   useTts,
 } from '@pkgs/tts-root-client-ts/solid';
 import {
-  type CoachQuery,
-  CoachVoiceProvider,
+  type CompanionQuery,
+  CompanionVoiceProvider,
 } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 
 const dialogue = deferredModule(
-  () => import('@pkgs/game-coach-shared-ts/coach-dialogue')
+  () => import('@pkgs/game-companion-shared-ts/companion-dialogue')
 );
 
 function preloadDialogue() {
   const tts = useTts();
   const preload = () => void dialogue.load().catch(() => undefined);
   preload();
-  let choose: ReturnType<typeof createCoachDialogue> | undefined;
-  return (query: CoachQuery, now: number) => {
-    choose ??= dialogue.peek()?.createCoachDialogue(tts.hasRecording);
+  let choose: ReturnType<typeof createCompanionDialogue> | undefined;
+  return (query: CompanionQuery, now: number) => {
+    choose ??= dialogue.peek()?.createCompanionDialogue(tts.hasRecording);
     if (choose) {
       const result = choose(query, now);
       return result.pending && tts.progress()?.busy === false
@@ -41,13 +41,13 @@ export function AppServicesProvider(props: {
   const env = useClientEnv();
   return (
     <ObjectStoreProvider value={env.objectStore}>
-      <TtsProvider apiUrl={env.serverUrl} preloadCoach>
-        <CoachVoiceProvider
+      <TtsProvider apiUrl={env.serverUrl} preloadCompanion>
+        <CompanionVoiceProvider
           createDialogue={preloadDialogue}
           value={createSpeak}
         >
           {props.children}
-        </CoachVoiceProvider>
+        </CompanionVoiceProvider>
       </TtsProvider>
     </ObjectStoreProvider>
   );
