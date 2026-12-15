@@ -99,17 +99,41 @@ function captureInput(board: HTMLElement) {
   };
 }
 
-function recordDrag(board: HTMLElement) {
-  const latency: number[] = [];
-  const intervals: number[][] = [];
+function captureStartup(board: HTMLElement) {
   let startTime = 0;
+  let downDispatchMs = 0;
   board.addEventListener(
     'pointerdown',
     (event) => {
       startTime = event.timeStamp;
+      downDispatchMs = performance.now() - startTime;
     },
-    { once: true }
+    { once: true, capture: true }
   );
+  const startup: number[] = [];
+  return {
+    offset(input: number) {
+      const offset = input - startTime;
+      if (startup.length < 5) startup.push(offset);
+      return offset;
+    },
+    report(dispatch: number[], processing: number[]) {
+      return {
+        downDispatchMs,
+        moves: startup.map((offsetMs, i) => ({
+          offsetMs,
+          dispatchMs: dispatch[i],
+          processingMs: processing[i],
+        })),
+      };
+    },
+  };
+}
+
+function recordDrag(board: HTMLElement) {
+  const latency: number[] = [];
+  const intervals: number[][] = [];
+  const startup = captureStartup(board);
   const dispatch: number[] = [];
   const processing: number[] = [];
   const capture = captureFrames(board);
@@ -129,7 +153,7 @@ function recordDrag(board: HTMLElement) {
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
     latency.push(end - lastMove.input);
-    const interval = Math.floor((lastMove.input - startTime) / 500);
+    const interval = Math.floor(startup.offset(lastMove.input) / 500);
     (intervals[interval] ??= []).push(end - lastMove.input);
   });
   observer.observe(board, {
@@ -143,6 +167,7 @@ function recordDrag(board: HTMLElement) {
     intervals,
     dispatch,
     processing,
+    startup: () => startup.report(dispatch, processing),
     counts: input.counts,
     frames: capture.frames,
     finish() {
@@ -335,6 +360,7 @@ Object.assign(window, {
             ? Math.round((position.x - 50) / 100)
             : -1,
         ...trace.counts,
+        startup: trace.startup(),
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
         p95Ms: percentile(latency, 0.95),
