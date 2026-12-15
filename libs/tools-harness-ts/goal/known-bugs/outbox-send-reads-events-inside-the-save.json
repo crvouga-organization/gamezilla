@@ -1,0 +1,4 @@
+{
+  "summary": "Every outbox send read its event back from outbox_events to build the delivery rows, inside the save's SERIALIZABLE transaction. Delivery transactions read and append to the same table, so saves and drains could fail each other with 'could not serialize access' and retry, slowing saves. The send now builds the delivery rows from the values it is writing and reads only the subscriptions.",
+  "regressionTest": "libs/app-root-server-ts/tests/outbox-send-reads-postgres.test.ts"
+}
