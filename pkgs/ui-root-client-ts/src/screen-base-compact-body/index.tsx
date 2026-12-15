@@ -27,6 +27,7 @@ import type { ScreenTitleScrollProps } from '../use-screen-title-scroll';
 
 export type ScreenBaseCompactBodyProps = {
   scroll: boolean;
+  onRefresh?: ScreenBaseProps['onRefresh'];
   largeTitle: boolean;
   content: ScreenBaseProps['content'];
   footer: JSX.Element | undefined;
@@ -101,7 +102,7 @@ function SafeBottomSpacer(): JSX.Element {
 function ScrollableBody(
   props: Pick<
     ScreenBaseCompactBodyProps,
-    'scroll' | 'largeTitle' | 'content' | 'titleScroll'
+    'scroll' | 'onRefresh' | 'largeTitle' | 'content' | 'titleScroll'
   > & { hasFooter: boolean; hasBottomBar: boolean }
 ): JSX.Element {
   const needsSafeBottom = (): boolean =>
@@ -137,6 +138,7 @@ function ScrollableBody(
         restorePosition
         paddingBottom="xl"
         onScroll={props.titleScroll?.onScroll}
+        onRefresh={props.onRefresh}
         dataSet={{ component: 'ScreenBodyScroll' }}
       >
         {inner}
@@ -170,6 +172,7 @@ export function ScreenBaseCompactBody(
       >
         <ScrollableBody
           scroll={props.scroll}
+          onRefresh={props.onRefresh}
           largeTitle={props.largeTitle}
           content={props.content}
           titleScroll={props.titleScroll}

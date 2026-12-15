@@ -72,6 +72,7 @@ function CompactShell(props: ShellProps): JSX.Element {
       />
       <ScreenBaseCompactBody
         scroll={props.scroll === true}
+        onRefresh={props.onRefresh}
         largeTitle={props.largeTitle === true}
         content={props.content}
         footer={props.footer}

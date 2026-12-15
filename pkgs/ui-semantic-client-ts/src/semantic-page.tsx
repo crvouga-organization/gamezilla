@@ -8,6 +8,11 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
+import {
+  type ScreenRefreshHandler,
+  ScreenRefreshProvider,
+  useScreenRefresh,
+} from '@pkgs/ui-root-client-ts/pull-to-refresh';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
 import { useScreenBasePrimaryAction } from '@pkgs/ui-root-client-ts/screen-base-primary-action';
 import type {
@@ -31,7 +36,7 @@ import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
 
-export type { Tracking };
+export type { ScreenRefreshHandler, Tracking };
 export type Ancestor = ScreenBaseBreadcrumb;
 
 export type PageAction = {
@@ -70,6 +75,8 @@ type PageProps = {
   route: string;
   trail: readonly ScreenBaseBreadcrumb[];
   actions?: readonly PageAction[] | undefined;
+  /** Override pull-to-refresh, or pass `false` to opt out on a refreshable page. */
+  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: Tracking | undefined;
   children: JSX.Element;
 } & (
@@ -83,7 +90,15 @@ type PageProps = {
 /** A routed task. Its trail supplies the page title and ancestor destinations. */
 export function Page(props: PageProps): JSX.Element {
   const actions = usePageActions(props);
+  const screenRefresh = useScreenRefresh();
   const plan = () => pagePlan(props.purpose);
+  const refresh = (): ScreenRefreshHandler | undefined => {
+    if (props.onRefresh === false) return undefined;
+    if (props.onRefresh !== undefined) return props.onRefresh;
+    const action = props.actions?.find((entry) => entry.task === 'refresh');
+    if (action !== undefined) return () => action.run();
+    return plan().refreshable ? screenRefresh() : undefined;
+  };
   return (
     <Show
       when={'independent' in plan()}
@@ -99,6 +114,7 @@ export function Page(props: PageProps): JSX.Element {
               width={plan().measure}
               titlePlacement={plan().title}
               footer={props.decision}
+              onRefresh={refresh()}
             >
               {props.children}
             </ContentScreen>
@@ -110,6 +126,7 @@ export function Page(props: PageProps): JSX.Element {
             actions={actions()}
             dataSet={props.dataSet}
             footer={props.decision}
+            onRefresh={refresh()}
           >
             {props.children}
           </MenuScreen>
@@ -136,7 +153,7 @@ export type Creation = Pick<ScreenBasePrimaryAction, 'labels'> & {
 
 type DirectoryProps = Pick<
   PageProps,
-  'route' | 'trail' | 'actions' | 'children'
+  'route' | 'trail' | 'actions' | 'onRefresh' | 'children'
 > & {
   creation?: Creation;
   pendingRequests?: JSX.Element;
@@ -150,13 +167,19 @@ function DirectoryBody(
 ) {
   const mode = useLayoutMode();
   const actions = usePageActions(props);
+  const screenRefresh = useScreenRefresh();
   const plan = () => directoryPlan(mode(), props.actionsMayChange === true);
+  const refresh = (): ScreenRefreshHandler | undefined =>
+    props.onRefresh === false
+      ? undefined
+      : (props.onRefresh ?? screenRefresh());
   const content = children(() => props.children);
   return (
     <CollectionScreen
       screenId={props.route}
       breadcrumbs={props.trail}
       actions={actions()}
+      onRefresh={refresh()}
       keepsActionRow={plan().reserveActions}
       primaryAction={plan().localCreation ? undefined : props.bound}
       aside={props.context}
@@ -530,7 +553,12 @@ import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
 type TaskOwner = { readonly children: JSX.Element } & (
   | { subject: 'embedded'; active: boolean }
   | { subject: 'console'; active: boolean }
-  | { subject: 'application'; ownsInput: boolean; tasks: JSX.Element }
+  | {
+      subject: 'application';
+      ownsInput: boolean;
+      tasks: JSX.Element;
+      onRefresh?: ScreenRefreshHandler | undefined;
+    }
 );
 
 function ActiveTasks(props: { children: JSX.Element }) {
@@ -552,10 +580,12 @@ export function TaskScope(props: TaskOwner): JSX.Element {
       </CommandRegistryProvider>
     );
   const content = () => (
-    <CommandRegistryProvider enableDefaultShortcuts>
-      <ActiveTasks>{props.tasks}</ActiveTasks>
-      {props.children}
-    </CommandRegistryProvider>
+    <ScreenRefreshProvider value={props.onRefresh}>
+      <CommandRegistryProvider enableDefaultShortcuts>
+        <ActiveTasks>{props.tasks}</ActiveTasks>
+        {props.children}
+      </CommandRegistryProvider>
+    </ScreenRefreshProvider>
   );
   return (
     <Show when={props.ownsInput} fallback={content()}>

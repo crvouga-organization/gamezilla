@@ -285,6 +285,7 @@ export function ClosedSpace(props: {
       backLabel={t`Back to Spaces`}
       onActivity={props.onActivity}
       nameAs="context"
+      onRefresh={false}
       testIds={props.references}
       dataSet={{ testid: props.references.stopped, screen: 'space-stopped' }}
     >
