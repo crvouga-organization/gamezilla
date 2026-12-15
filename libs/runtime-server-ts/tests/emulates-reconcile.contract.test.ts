@@ -54,7 +54,7 @@ test('the application schema reconciles twice over the Emulates wire server', as
 
 // regression: reconcile-lock-stale-snapshot
 test('servers booting together apply a missing column once', async () => {
-  const server = await startMockingbirdPostgres({
+  const server = await startEmulatesPostgres({
     port: 0,
     store: new ObjectStoreImplInMemory(),
   });
