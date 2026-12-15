@@ -41,6 +41,13 @@ export function resolveFfmpegBin(): string {
   return 'ffmpeg';
 }
 
+export function hasFfmpegBin(): boolean {
+  if (typeof ffmpegStatic === 'string' && existsSync(ffmpegStatic)) {
+    return true;
+  }
+  return Bun.which('ffmpeg') !== null;
+}
+
 export function sha256Bytes(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
