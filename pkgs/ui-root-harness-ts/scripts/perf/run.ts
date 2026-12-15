@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process environment
+// @io-wall-ok filesystem process clock
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -8,6 +8,7 @@ import type { MeasureContext, StepSample } from './measure-step';
 import { perfProbeInitScript } from './page-probes';
 import { runFullPerformanceJourney } from './scenarios';
 import {
+  type AggregatedStep,
   aggregateRuns,
   evaluatePerfBudgets,
   formatComparisonTable,
@@ -28,63 +29,88 @@ type CliOptions = {
   readonly verboseLoafs: boolean;
 };
 
-function parseArgs(argv: readonly string[]): CliOptions {
-  let runs = 3;
-  let cpuRate = 4;
-  let viewport: 'phone' | 'desktop' = 'phone';
-  let dist: 'web' | 'standalone' = 'web';
-  let assetDelayMs = 0;
-  let tracePattern: RegExp | null = null;
-  let jsonOut: string | null = null;
-  let comparePath: string | null = null;
-  let enforceBudget = false;
-  let verboseLoafs = false;
+type MutableCliOptions = {
+  runs: number;
+  cpuRate: number;
+  viewport: 'phone' | 'desktop';
+  dist: 'web' | 'standalone';
+  assetDelayMs: number;
+  tracePattern: RegExp | null;
+  jsonOut: string | null;
+  comparePath: string | null;
+  enforceBudget: boolean;
+  verboseLoafs: boolean;
+};
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    const next = argv[i + 1];
-    if (arg === '--runs' && next !== undefined) {
-      runs = Math.max(1, Number(next));
-      i++;
-    } else if (arg === '--cpu' && next !== undefined) {
-      cpuRate = Math.max(1, Number(next));
-      i++;
-    } else if (arg === '--viewport' && (next === 'phone' || next === 'desktop')) {
-      viewport = next;
-      i++;
-    } else if (arg === '--dist' && (next === 'web' || next === 'standalone')) {
-      dist = next;
-      i++;
-    } else if (arg === '--asset-delay' && next !== undefined) {
-      assetDelayMs = Math.max(0, Number(next));
-      i++;
-    } else if (arg === '--trace' && next !== undefined) {
-      tracePattern = new RegExp(next, 'i');
-      i++;
-    } else if (arg === '--json' && next !== undefined) {
-      jsonOut = next;
-      i++;
-    } else if (arg === '--compare' && next !== undefined) {
-      comparePath = next;
-      i++;
-    } else if (arg === '--budget') {
-      enforceBudget = true;
-    } else if (arg === '--loafs') {
-      verboseLoafs = true;
-    }
-  }
-  return {
-    runs,
-    cpuRate,
-    viewport,
-    dist,
-    assetDelayMs,
-    tracePattern,
-    jsonOut,
-    comparePath,
-    enforceBudget,
-    verboseLoafs,
+type ValueFlagHandler = (out: MutableCliOptions, next: string) => void;
+
+const VALUE_FLAGS: Readonly<Record<string, ValueFlagHandler>> = {
+  '--runs': (out, next) => {
+    out.runs = Math.max(1, Number(next));
+  },
+  '--cpu': (out, next) => {
+    out.cpuRate = Math.max(1, Number(next));
+  },
+  '--viewport': (out, next) => {
+    if (next === 'phone' || next === 'desktop') out.viewport = next;
+  },
+  '--dist': (out, next) => {
+    if (next === 'web' || next === 'standalone') out.dist = next;
+  },
+  '--asset-delay': (out, next) => {
+    out.assetDelayMs = Math.max(0, Number(next));
+  },
+  '--trace': (out, next) => {
+    out.tracePattern = new RegExp(next, 'i');
+  },
+  '--json': (out, next) => {
+    out.jsonOut = next;
+  },
+  '--compare': (out, next) => {
+    out.comparePath = next;
+  },
+};
+
+const BOOL_FLAGS: Readonly<Record<string, (out: MutableCliOptions) => void>> = {
+  '--budget': (out) => {
+    out.enforceBudget = true;
+  },
+  '--loafs': (out) => {
+    out.verboseLoafs = true;
+  },
+};
+
+function parseArgs(argv: readonly string[]): CliOptions {
+  const out: MutableCliOptions = {
+    runs: 3,
+    cpuRate: 4,
+    viewport: 'phone',
+    dist: 'web',
+    assetDelayMs: 0,
+    tracePattern: null,
+    jsonOut: null,
+    comparePath: null,
+    enforceBudget: false,
+    verboseLoafs: false,
   };
+  let skipNext = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (skipNext) {
+      skipNext = false;
+      continue;
+    }
+    const arg = argv[i];
+    if (arg === undefined) continue;
+    const valueHandler = VALUE_FLAGS[arg];
+    const next = argv[i + 1];
+    if (valueHandler !== undefined && next !== undefined) {
+      valueHandler(out, next);
+      skipNext = true;
+      continue;
+    }
+    BOOL_FLAGS[arg]?.(out);
+  }
+  return out;
 }
 
 function distDirFor(dist: 'web' | 'standalone'): string {
@@ -137,14 +163,14 @@ function printTraces(allRuns: readonly (readonly StepSample[])[]): void {
       process.stdout.write(
         `    Events: ${task.events
           .slice(0, 8)
-          .map(([k, v]) => `${k}=${String(v)}ms`)
+          .map(([k, v]: readonly [string, number]) => `${k}=${String(v)}ms`)
           .join(', ')}\n`
       );
       if (task.selfTime.length > 0) {
         process.stdout.write(
           `    CPU self: ${task.selfTime
             .slice(0, 8)
-            .map(([k, v]) => `${k}=${String(v)}ms`)
+            .map(([k, v]: readonly [string, number]) => `${k}=${String(v)}ms`)
             .join(', ')}\n`
         );
       }
@@ -190,6 +216,52 @@ async function runSinglePass(
   }
 }
 
+function isPerfReport(value: unknown): value is PerfReport {
+  if (typeof value !== 'object' || value === null) return false;
+  const steps: unknown = Reflect.get(value, 'steps');
+  return (
+    typeof Reflect.get(value, 'timestamp') === 'string' &&
+    typeof Reflect.get(value, 'cpuRate') === 'number' &&
+    Array.isArray(steps) &&
+    steps.every(
+      (entry: unknown): entry is AggregatedStep =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        typeof Reflect.get(entry, 'id') === 'string'
+    )
+  );
+}
+
+function readBaselineReport(filePath: string): PerfReport {
+  const parsed: unknown = JSON.parse(readFileSync(resolve(filePath), 'utf8'));
+  if (!isPerfReport(parsed)) {
+    throw new Error(`Invalid perf baseline JSON at ${filePath}`);
+  }
+  return parsed;
+}
+
+function emitReportOutputs(
+  report: PerfReport,
+  allRuns: readonly (readonly StepSample[])[],
+  options: CliOptions
+): void {
+  process.stdout.write(`${formatReportTable(report)}\n`);
+  if (options.verboseLoafs || options.tracePattern !== null) {
+    printLoafBreakdown(report);
+  }
+  printTraces(allRuns);
+  if (options.jsonOut !== null) {
+    const outPath = resolve(options.jsonOut);
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    process.stderr.write(`[perf] wrote report to ${outPath}\n`);
+  }
+  if (options.comparePath !== null) {
+    const baseline = readBaselineReport(options.comparePath);
+    process.stdout.write(`\n${formatComparisonTable(baseline, report)}\n`);
+  }
+}
+
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const server = await startPerfDistServer(distDirFor(options.dist), {
@@ -201,13 +273,11 @@ async function main(): Promise<void> {
       process.stderr.write(
         `[perf] run ${String(run + 1)}/${String(options.runs)} (${options.dist}, ${options.viewport}, ${String(options.cpuRate)}x CPU)...\n`
       );
-      const samples = await runSinglePass(server.url, options);
-      allRuns.push(samples);
+      allRuns.push(await runSinglePass(server.url, options));
     }
   } finally {
     await server.close();
   }
-
   const report: PerfReport = {
     timestamp: new Date().toISOString(),
     cpuRate: options.cpuRate,
@@ -216,36 +286,16 @@ async function main(): Promise<void> {
     runs: options.runs,
     steps: aggregateRuns(allRuns),
   };
-
-  process.stdout.write(`${formatReportTable(report)}\n`);
-  if (options.verboseLoafs || options.tracePattern !== null) {
-    printLoafBreakdown(report);
-  }
-  printTraces(allRuns);
-
-  if (options.jsonOut !== null) {
-    const outPath = resolve(options.jsonOut);
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-    process.stderr.write(`[perf] wrote report to ${outPath}\n`);
-  }
-
-  if (options.comparePath !== null) {
-    const baseline = JSON.parse(
-      readFileSync(resolve(options.comparePath), 'utf8')
-    ) as PerfReport;
-    process.stdout.write(`\n${formatComparisonTable(baseline, report)}\n`);
-  }
-
+  emitReportOutputs(report, allRuns, options);
   const failures = evaluatePerfBudgets(report);
   if (failures.length > 0) {
     process.stdout.write(
       `\nBudget violations (${String(failures.length)}):\n${failures.map((f) => `  - ${f}`).join('\n')}\n`
     );
     if (options.enforceBudget) process.exit(1);
-  } else {
-    process.stdout.write('\nAll performance budgets PASSED!\n');
+    return;
   }
+  process.stdout.write('\nAll performance budgets PASSED!\n');
 }
 
 if (import.meta.main) {

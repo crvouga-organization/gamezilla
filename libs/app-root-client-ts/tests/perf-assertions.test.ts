@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
 import {
+  installInteractionPerfAssertion,
   installLongTaskPerfAssertion,
   type LongFrameCallback,
   type LongFrameDetails,
   type LongFrameObserverClass,
+  type SlowInteractionDetails,
 } from '@libs/app-root-client-ts/long-frame-assertion';
 import {
   assertKeepAliveDeckInvariants,
@@ -265,5 +267,79 @@ test('frames in a hidden document are not judged', () => {
     Observer: fake.Observer,
   });
   expect(() => fake.emit([frame(500)])).not.toThrow();
+  dispose();
+});
+
+function eventEntry(
+  name: string,
+  duration: number,
+  extra: Record<string, unknown> = {}
+): PerformanceEntry {
+  return {
+    entryType: 'event',
+    name,
+    startTime: 2_000,
+    duration,
+    toJSON: () => ({}),
+    ...extra,
+  };
+}
+
+test('interaction perf guard observes event timing, warns on lag, and throws on frozen input', () => {
+  const unsupported = fakeObserver(['paint']);
+  installInteractionPerfAssertion(() => true, {
+    Observer: unsupported.Observer,
+  })();
+  expect(unsupported.observed).toEqual([]);
+
+  const fake = fakeObserver(['event']);
+  const lagged: SlowInteractionDetails[] = [];
+  const dispose = installInteractionPerfAssertion(() => true, {
+    Observer: fake.Observer,
+    onLag: (details) => lagged.push(details),
+  });
+  try {
+    expect(fake.observed).toEqual(['event']);
+    fake.emit([
+      eventEntry('click', 32, { interactionId: 1 }),
+      eventEntry('pointermove', 120, { interactionId: 0 }),
+      eventEntry('click', 72, {
+        interactionId: 2,
+        processingStart: 2_010,
+        processingEnd: 2_050,
+      }),
+    ]);
+    expect(lagged).toEqual([
+      {
+        name: 'click',
+        durationMs: 72,
+        inputDelayMs: 10,
+        processingMs: 40,
+        presentationMs: 22,
+        target: '',
+      },
+    ]);
+    expect(() =>
+      fake.emit([
+        eventEntry('click', PERF_BUDGET_MS.frozenInteraction, {
+          interactionId: 3,
+          processingStart: 2_005,
+          processingEnd: 2_085,
+        }),
+      ])
+    ).toThrow('User interaction froze');
+  } finally {
+    dispose();
+  }
+});
+
+test('slow interactions in a hidden document are not judged', () => {
+  const fake = fakeObserver(['event']);
+  const dispose = installInteractionPerfAssertion(() => false, {
+    Observer: fake.Observer,
+  });
+  expect(() =>
+    fake.emit([eventEntry('click', 400, { interactionId: 4 })])
+  ).not.toThrow();
   dispose();
 });

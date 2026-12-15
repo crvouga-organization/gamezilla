@@ -255,7 +255,8 @@ export type SwapTextProps = {
  * ```
  */
 export function SwapText(props: SwapTextProps): JSX.Element {
-  const words = createMemo(() => ({ text: props.children }));
+  const value = createMemo(() => props.children);
+  const words = createMemo(() => ({ text: value() }));
   return (
     <Show when={words()} keyed>
       {(shown) => <span>{shown.text}</span>}

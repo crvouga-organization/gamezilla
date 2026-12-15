@@ -12,6 +12,7 @@ import {
   type Accessor,
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
   untrack,
@@ -58,10 +59,9 @@ type VisitShellHost = {
 const VisitShellContext = createContext<VisitShellHost | null>(null);
 
 function createVisitShellOverrides() {
-  const [stack, setStack] = createSignal<readonly Accessor<VisitShellOverride>[]>(
-    [],
-    { ownedWrite: true }
-  );
+  const [stack, setStack] = createSignal<
+    readonly Accessor<VisitShellOverride>[]
+  >([], { ownedWrite: true });
   const current = (): VisitShellOverride | undefined => stack().at(-1)?.();
   const claim = (read: Accessor<VisitShellOverride>): (() => void) => {
     setStack((prev) => [...prev, read]);
@@ -132,13 +132,20 @@ export function SpaceHomeDeck(props: {
   const [homeMounted, setHomeMounted] = createSignal(
     untrack(() => props.showingHome())
   );
-  createEffect(props.showingHome, (atHome) => {
-    if (atHome) setHomeMounted(true);
-  });
+  createEffect(
+    () => props.showingHome(),
+    (atHome) => {
+      if (atHome) setHomeMounted(true);
+    }
+  );
   return (
     <>
       <Show when={homeMounted()}>
-        <KeepAlivePane active={props.showingHome} paneId="space-home">
+        <KeepAlivePane
+          active={props.showingHome}
+          paneId="space-home"
+          size="content"
+        >
           {props.home()}
         </KeepAlivePane>
       </Show>
@@ -197,29 +204,31 @@ function GatherBody(props: {
   );
 }
 
-/** Connect the people and activities in this space to the shared space shell. */
-export function Gather(props: Gathering) {
-  const visitShell = useContext(VisitShellContext);
+function VisitGather(props: {
+  readonly host: VisitShellHost;
+  readonly gathering: Gathering;
+}): JSX.Element {
   const screenActive = useScreenActive();
-  if (visitShell !== null) {
-    createEffect(screenActive, (active) =>
-      active
-        ? visitShell.claim(() => ({
-            stage: 'scroll',
-            nameAs: 'heading',
-            title: props.visit.spaceName,
-            component: 'SpaceStageTemplate',
-          }))
-        : undefined
-    );
-    return (
-      <GatherBody
-        gathering={props}
-        controlsReady={() => true}
-        active={screenActive}
-      />
-    );
-  }
+  const override = createMemo<VisitShellOverride>(() => ({
+    stage: 'scroll',
+    nameAs: 'heading',
+    title: props.gathering.visit.spaceName,
+    component: 'SpaceStageTemplate',
+  }));
+  createEffect(
+    () => screenActive(),
+    (active) => (active ? props.host.claim(override) : undefined)
+  );
+  return (
+    <GatherBody
+      gathering={props.gathering}
+      controlsReady={() => true}
+      active={screenActive}
+    />
+  );
+}
+
+function StandaloneGather(props: Gathering): JSX.Element {
   useClaimSpaceShell();
   const controlsReady = useStageReady('after-controls');
   return (
@@ -247,6 +256,16 @@ export function Gather(props: Gathering) {
         active={() => true}
       />
     </SpaceStageTemplate>
+  );
+}
+
+/** Connect the people and activities in this space to the shared space shell. */
+export function Gather(props: Gathering): JSX.Element {
+  const visitShell = useContext(VisitShellContext);
+  return (
+    <Show when={visitShell} fallback={<StandaloneGather {...props} />}>
+      {(host) => <VisitGather host={host()} gathering={props} />}
+    </Show>
   );
 }
 

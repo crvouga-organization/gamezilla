@@ -60,7 +60,7 @@ export function OverlayPortalProvider(
         <div
           class={['box absolute inset-0', { boxNone: true }]}
           data-component="OverlayPortalHost"
-          style={{ 'z-index': OVERLAY_PORTAL_Z_INDEX }}
+          style={{ 'z-index': OVERLAY_PORTAL_Z_INDEX, contain: 'layout style' }}
           ref={setHost}
         />
       </div>

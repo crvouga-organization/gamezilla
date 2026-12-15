@@ -82,7 +82,10 @@
 .profileRail:empty {
   display: none;
 }
-.profile [data-waits-in-order] > :has([data-component="LoadingState"]) ~ * {
+.profile
+  [data-waits-in-order]
+  > :is(div, section):has([data-component="LoadingState"])
+  ~ :is(div, section, article, aside, nav) {
   display: none;
 }
 @container (max-width: 55.99rem) {

@@ -5,6 +5,7 @@
   width: 40px;
   height: 40px;
   border-radius: 22.5%;
+  contain: layout style;
 }
 .tile[data-size="lg"] {
   width: 56px;

@@ -62,7 +62,9 @@
     calc(var(--ui-space-xs) + env(safe-area-inset-bottom, 0px));
 }
 .shell:has(.viewActions, .barViewActions)
-  [data-game-information]:not(:has(p, [data-game-slot="history"] > *)),
+  [data-game-information]:not([data-has-history="true"]):not(
+    [data-has-status="true"]
+  ),
 .shell:not(:has([data-game-fixed])) :is(.viewActions, .barViewActions),
 .shell:not(:has([data-can-flip="true"]))
   :is(.viewActions, .barViewActions)
@@ -73,9 +75,7 @@
 .shell:has([data-action="focus-board"][aria-pressed="true"])
   :is(
     [data-game-heading],
-    [data-screen="game-replay"]
-      [data-game-column]
-      > [data-component="ScreenIntro"],
+    [data-screen="game-replay"] [data-game-column] > [data-screen-intro],
     [data-game-players],
     [data-game-information],
     [data-game-slot="companion"]

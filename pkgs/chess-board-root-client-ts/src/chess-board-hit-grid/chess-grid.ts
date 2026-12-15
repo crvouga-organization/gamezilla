@@ -1,6 +1,6 @@
 import { isSquare } from '@pkgs/chess-board-core-shared-ts/geometry';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import { definePrimitive, elements } from '@ui-sdk/core';
+import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 
 type GridOptions = {
@@ -12,17 +12,25 @@ function availability(options: GridOptions) {
   return { disabled: options.disabled };
 }
 
+function squareButtons(root: HTMLElement | undefined) {
+  if (root === undefined) return [];
+  const items: { value: string; label: string }[] = [];
+  for (const el of root.querySelectorAll<HTMLElement>('[data-square]')) {
+    const value = el.dataset['square'];
+    if (value !== undefined) {
+      items.push({ value, label: el.getAttribute('aria-label') ?? value });
+    }
+  }
+  return items;
+}
+
 const chessGrid = definePrimitive({
   name: 'chess-grid',
   options: { disabled: 'boolean', onSquareActivate: 'callback' },
   state: availability,
   sync: availability,
   api: (context) => ({
-    squares: () =>
-      elements(context, 'square').map(({ key, el }) => ({
-        value: key,
-        label: el.getAttribute('aria-label') ?? key,
-      })),
+    squares: () => squareButtons(context.element('root')),
     activateSquare(value: unknown) {
       if (typeof value !== 'string' || !isSquare(value))
         throw new Error('Choose a chess square from a1 through h8.');
@@ -33,23 +41,10 @@ const chessGrid = definePrimitive({
   }),
   slots: (slot) => ({
     root: slot({ attrs: () => ({ role: 'group' }) }),
-    square: slot<{ value: string }>({
-      props: { value: 'string' },
-      attrs: (state) => ({
-        type: 'button',
-        'aria-disabled': String(state.disabled),
-      }),
-      press: ({ key, api, store }, event) => {
-        if (store.get().disabled) return;
-        if (event && 'detail' in event && event.detail !== 0) return;
-        api.activateSquare(key);
-      },
-    }),
   }),
   agent: { actions: ['activateSquare'], items: (api) => api.squares() },
 });
 
-export const { Root: ChessGrid, Square: ChessSquare } = createParts(chessGrid, {
+export const { Root: ChessGrid } = createParts(chessGrid, {
   root: 'div',
-  square: 'button',
 });

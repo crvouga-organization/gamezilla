@@ -51,7 +51,13 @@
       align-items: center;
     }
 
-    [data-quoridor-mode]:has(> [data-quoridor-confirmation]) > * {
+    [data-quoridor-mode]:has(> [data-quoridor-confirmation])
+      > :is(
+        [data-quoridor-surface],
+        [data-quoridor-tools],
+        [data-quoridor-notes],
+        [data-quoridor-access]
+      ) {
       grid-column: 1 / -1;
     }
 

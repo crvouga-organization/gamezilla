@@ -166,6 +166,6 @@
   text-align: center;
   pointer-events: none;
 }
-.feedback:not(:has(*)) {
+.feedback:empty {
   display: none;
 }

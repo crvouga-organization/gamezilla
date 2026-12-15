@@ -265,6 +265,39 @@ function useMenuLaunch(navigation: VisitedGameScreen) {
   return { onChoose, takeStart, takePuzzleStart };
 }
 
+function GameMenuDeck(props: {
+  readonly game: GameClient;
+  readonly offers: Offers;
+  readonly navigation: VisitedGameScreen;
+  readonly activeScreen: () => (() => JSX.Element) | undefined;
+  readonly onChoose: (screen: string, settings?: boolean) => void;
+  readonly onBackToGames: () => void;
+}): JSX.Element {
+  const atChoices = createMemo(() => props.activeScreen() === undefined);
+  return (
+    <GameDestination route={props.navigation.screen()}>
+      <GameHubDeck
+        paneId={`game-choices-${props.game.shared.id}`}
+        showingHub={atChoices}
+        hub={() => (
+          <GameChoices
+            active={atChoices()}
+            onChoose={props.onChoose}
+            game={props.game}
+            offers={props.offers}
+            navigation={props.navigation}
+            onBackToGames={props.onBackToGames}
+          />
+        )}
+      >
+        <Show when={props.activeScreen()} keyed>
+          {(Screen) => <Screen />}
+        </Show>
+      </GameHubDeck>
+    </GameDestination>
+  );
+}
+
 function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const navigation = useVisitedGameScreen();
   const offers: Offers = (capability) =>
@@ -284,7 +317,6 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
       )
   );
   const activeScreen = createMemo(() => screens().get(navigation.screen()));
-  const atChoices = createMemo(() => activeScreen() === undefined);
   return (
     <GameSubject gameId={props.menu.game.shared.id}>
       <GameFrame game={props.menu.game}>
@@ -292,28 +324,16 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
         <Section purpose="stage">
           <SpaceOffer />
           <GameChoicesName name={props.menu.game.title}>
-            <GameDestination route={navigation.screen()}>
-              <GameLaunchContext value={takeStart}>
-                <GameHubDeck
-                  paneId={`game-choices-${props.menu.game.shared.id}`}
-                  showingHub={atChoices}
-                  hub={() => (
-                    <GameChoices
-                      active={atChoices()}
-                      onChoose={onChoose}
-                      game={props.menu.game}
-                      offers={offers}
-                      navigation={navigation}
-                      onBackToGames={props.menu.onBackToGames}
-                    />
-                  )}
-                >
-                  <Show when={activeScreen()} keyed>
-                    {(Screen) => <Screen />}
-                  </Show>
-                </GameHubDeck>
-              </GameLaunchContext>
-            </GameDestination>
+            <GameLaunchContext value={takeStart}>
+              <GameMenuDeck
+                game={props.menu.game}
+                offers={offers}
+                navigation={navigation}
+                activeScreen={activeScreen}
+                onChoose={onChoose}
+                onBackToGames={props.menu.onBackToGames}
+              />
+            </GameLaunchContext>
           </GameChoicesName>
         </Section>
       </GameFrame>

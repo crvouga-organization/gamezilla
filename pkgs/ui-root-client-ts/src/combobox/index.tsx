@@ -5,7 +5,7 @@ import type {
 } from '@pkgs/ui-root-shared-ts/combobox-types';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createUniqueId, Show } from 'solid-js';
+import { createMemo, createUniqueId, Show } from 'solid-js';
 import { ComboboxBody } from '../combobox-body/index';
 import { ComboboxLabel, ComboboxTrigger } from '../combobox-trigger/index';
 import { ComboboxParts, pickerItems } from '../picker-parts';
@@ -96,9 +96,13 @@ export function Combobox<T extends ComboboxValue = string>(
   const c = useComboboxController(props);
   const name = (): string | undefined =>
     accessibleName(props['aria-label'], props.label);
+  const everOpened = createMemo<boolean>((was) => was === true || c.open());
+  const items = createMemo(() =>
+    pickerItems(props.options, props.loading === true)
+  );
   return (
     <ComboboxParts.Root<T, boolean>
-      items={pickerItems(props.options, props.loading === true)}
+      items={items()}
       {...(c.multiple()
         ? { multiple: true as const, value: [...c.multiValues()] }
         : { multiple: false as const, value: c.singleValue() })}
@@ -128,12 +132,14 @@ export function Combobox<T extends ComboboxValue = string>(
           aria-label={name()}
           dataSet={props.triggerDataSet}
         />
-        <ComboboxSurface<T>
-          combobox={props}
-          controller={c}
-          listboxId={listboxId}
-          name={name()}
-        />
+        <Show when={everOpened()}>
+          <ComboboxSurface<T>
+            combobox={props}
+            controller={c}
+            listboxId={listboxId}
+            name={name()}
+          />
+        </Show>
       </div>
     </ComboboxParts.Root>
   );

@@ -90,15 +90,14 @@ function wallWebAudioPort(
     ...playback,
     canPlayCues: pageHasBeenActivated,
     prepareForInteraction: () => {
-      if (typeof globalThis.requestIdleCallback !== 'function') return;
-      globalThis.requestIdleCallback(() => {
-        if (pageHasBeenActivated()) return;
+      const warm = (): void => {
         try {
           playback.prepareContext();
         } catch {
           return;
         }
-      });
+      };
+      globalThis.setTimeout(warm, 0);
     },
   };
 }

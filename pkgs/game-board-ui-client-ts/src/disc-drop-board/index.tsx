@@ -390,19 +390,40 @@ type ColumnProps = {
   navigate: (event: KeyboardEvent, column: number) => void;
 };
 
+function columnSignature(
+  board: DiscDropBoardProps,
+  column: number,
+  rows: readonly number[]
+): number {
+  let hash = 0;
+  for (const row of rows) {
+    hash = hash * 3 + (board.cells[row * board.columns + column] ?? 0);
+  }
+  return hash;
+}
+
 function Column(props: ColumnProps): JSX.Element {
   const descriptionId = createUniqueId();
   const rows = createMemo(() => {
     const count = props.board.rows;
     return Array.from({ length: count }, (_, n) => count - n - 1);
   });
+  const signature = createMemo(() =>
+    columnSignature(props.board, props.column, rows())
+  );
   return (
     <>
-      <ColumnButton {...props} rows={rows} descriptionId={descriptionId} />
+      <ColumnButton
+        {...props}
+        rows={rows}
+        signature={signature}
+        descriptionId={descriptionId}
+      />
       <ColumnDescription
         board={props.board}
         column={props.column}
         rows={rows}
+        signature={signature}
         id={descriptionId}
       />
     </>
@@ -426,12 +447,19 @@ function columnShortcuts(interactive: boolean): string {
 
 type ColumnButtonProps = ColumnProps & {
   rows: () => number[];
+  signature: () => number;
   descriptionId: string;
 };
 
 function ColumnButton(props: ColumnButtonProps): JSX.Element {
-  const full = createMemo(() => landing(props.board, props.column) === null);
-  const occupied = () => occupiedCount(props.board, props.column, props.rows());
+  const full = createMemo(() => {
+    props.signature();
+    return landing(props.board, props.column) === null;
+  });
+  const occupied = createMemo(() => {
+    props.signature();
+    return occupiedCount(props.board, props.column, props.rows());
+  });
   const destination = createMemo(() =>
     props.target !== null && props.target % props.board.columns === props.column
       ? props.target
@@ -511,20 +539,25 @@ function ColumnDescription(props: {
   board: DiscDropBoardProps;
   column: number;
   rows: () => number[];
+  signature: () => number;
   id: string;
 }): JSX.Element {
+  const text = createMemo(() => {
+    props.signature();
+    return props
+      .rows()
+      .map((row) =>
+        props.board.cellLabel(
+          props.column,
+          row,
+          props.board.cells[row * props.board.columns + props.column] ?? 0
+        )
+      )
+      .join('. ');
+  });
   return (
     <span id={props.id} class={styles['hidden']}>
-      {props
-        .rows()
-        .map((row) =>
-          props.board.cellLabel(
-            props.column,
-            row,
-            props.board.cells[row * props.board.columns + props.column] ?? 0
-          )
-        )
-        .join('. ')}
+      {text()}
     </span>
   );
 }

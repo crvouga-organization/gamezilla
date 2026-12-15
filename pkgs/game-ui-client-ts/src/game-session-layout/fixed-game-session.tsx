@@ -22,7 +22,7 @@ import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { children, createSignal, Show, untrack } from 'solid-js';
+import { children, createMemo, createSignal, Show, untrack } from 'solid-js';
 import {
   CommandSpace,
   GameCommandBar,
@@ -69,7 +69,10 @@ export type FixedGameSessionProps = {
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
-function HistoryStrip(props: FixedGameSessionProps): JSX.Element {
+function HistoryStrip(props: {
+  readonly history: JSX.Element;
+  readonly allMoves?: GameSessionAllMoves | undefined;
+}): JSX.Element {
   return (
     <div
       class={styles['strip']}
@@ -86,7 +89,7 @@ function HistoryStrip(props: FixedGameSessionProps): JSX.Element {
             intent="primary"
             size="sm"
             onClick={() => all().onPress()}
-            dataSet={{ testid: all().testId }}
+            dataSet={{ testid: all().testId, 'all-moves': 'true' }}
           />
         )}
       </Show>
@@ -102,23 +105,32 @@ type StageInformationProps = {
 
 function StageInformation(props: StageInformationProps): JSX.Element {
   const { t } = useLingui();
+  const status = createScreenSlot(() => props.source.status);
+  const history = createScreenSlot(() => props.source.history);
+  const showStatus = (): boolean =>
+    ('status' in props.source &&
+      props.source.activity !== 'puzzle' &&
+      props.source.statusSpokenOnly !== true &&
+      status.present()) ||
+    (props.outcome.present() && !props.dialog.open());
+  const hasHistory = (): boolean =>
+    history.present() || props.source.allMoves !== undefined;
   return (
     <div
       class={`${styles['information']} ${railStyles['band']}`}
       data-game-information
+      data-has-history={hasHistory() ? 'true' : undefined}
+      data-has-status={showStatus() ? 'true' : undefined}
     >
       <Show when={props.source.statusSpokenOnly}>
-        <div class="sr-only">{props.source.status}</div>
+        <div class="sr-only">{status.content()}</div>
       </Show>
-      <Show
-        when={
-          ('status' in props.source &&
-            props.source.activity !== 'puzzle' &&
-            props.source.statusSpokenOnly !== true) ||
-          (props.outcome.present() && !props.dialog.open())
-        }
-      >
-        <div class={styles['status']} data-component="GameStageStatus">
+      <Show when={showStatus()}>
+        <div
+          class={`${styles['status']} ${railStyles['status']}`}
+          data-stage-status=""
+          data-component="GameStageStatus"
+        >
           <ScrollView
             role="region"
             aria-label={t`Game status`}
@@ -129,7 +141,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
             edgeInset={false}
           >
             <div class={`${styles['statusLine']} ${railStyles['line']}`}>
-              {props.source.status}
+              {props.source.statusSpokenOnly === true ? null : status.content()}
               <Show when={props.outcome.present() && !props.dialog.open()}>
                 <ShowResultButton state={props.dialog} />
               </Show>
@@ -137,7 +149,10 @@ function StageInformation(props: StageInformationProps): JSX.Element {
           </ScrollView>
         </div>
       </Show>
-      <HistoryStrip {...props.source} />
+      <HistoryStrip
+        history={history.content()}
+        allMoves={props.source.allMoves}
+      />
     </div>
   );
 }
@@ -349,6 +364,7 @@ export function StageDetails(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [open, setOpen] = createSignal(false);
+  const everOpened = createMemo<boolean>((was) => was === true || open());
   return (
     <>
       <Button
@@ -362,14 +378,16 @@ export function StageDetails(props: {
         dataSet={{ testid: props.testId }}
         onClick={() => setOpen(true)}
       />
-      <ResponsiveSurface
-        closeDataSet={{ testid: `${props.testId}-close` }}
-        visible={open()}
-        title={props.label}
-        onClose={() => setOpen(false)}
-      >
-        {props.children}
-      </ResponsiveSurface>
+      <Show when={everOpened()}>
+        <ResponsiveSurface
+          closeDataSet={{ testid: `${props.testId}-close` }}
+          visible={open()}
+          title={props.label}
+          onClose={() => setOpen(false)}
+        >
+          {props.children}
+        </ResponsiveSurface>
+      </Show>
     </>
   );
 }

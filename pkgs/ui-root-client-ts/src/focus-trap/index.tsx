@@ -4,7 +4,8 @@ import {
   nextTabStop,
 } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
-import { Dialog, DialogContent } from '@ui-sdk/solid/dialog';
+import { definePrimitive } from '@ui-sdk/core';
+import { createParts } from '@ui-sdk/solid/primitive';
 import {
   createEffect,
   createMemo,
@@ -13,6 +14,38 @@ import {
   untrack,
 } from 'solid-js';
 import { moveFocus } from '../move-focus';
+
+const focusDialog = definePrimitive({
+  name: 'dialog',
+  options: {
+    active: 'boolean',
+    onDismiss: 'callback',
+  },
+  state: (_options: { active: boolean; onDismiss?: () => void }) => ({
+    open: true,
+  }),
+  api: (context) => ({
+    setOpen(next: unknown) {
+      if (next !== false) return;
+      const options = context.options();
+      if (!options.active || options.onDismiss === undefined) return;
+      context.store.set({ open: false });
+      options.onDismiss();
+      flush();
+      if (context.element('root')?.isConnected) {
+        context.store.set({ open: true });
+      }
+    },
+  }),
+  agent: { actions: ['setOpen'] },
+  slots: (slot) => ({
+    root: slot({
+      attrs: () => ({ role: 'dialog', 'data-open': '' }),
+    }),
+  }),
+});
+
+const { Root: FocusDialogHost } = createParts(focusDialog, { root: 'div' });
 
 export type FocusTrapProps = {
   /** When true, trap Tab focus inside the subtree. */
@@ -36,7 +69,9 @@ function focusInto(host: HTMLElement): void {
   if (host.contains(document.activeElement) && document.activeElement !== host)
     return;
   const asked = host.querySelector('[autofocus]');
-  moveFocus(asked instanceof HTMLElement ? asked : host);
+  moveFocus(asked instanceof HTMLElement ? asked : host, {
+    preventScroll: true,
+  });
 }
 
 function focusIsLeftBehind(host: HTMLElement): boolean {
@@ -80,7 +115,8 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
       el.addEventListener('keydown', onKeyDown);
       return () => {
         el.removeEventListener('keydown', onKeyDown);
-        if (returnFocus && focusIsLeftBehind(el)) moveFocus(previous);
+        if (returnFocus && focusIsLeftBehind(el))
+          moveFocus(previous, { preventScroll: true });
       };
     }
   );
@@ -114,37 +150,20 @@ export function FocusTrap(props: FocusTrapProps): JSX.Element {
   };
   useTrapLifecycle(props, host);
   return (
-    <Dialog
-      defaultOpen
-      modal={false}
-      dismissible={false}
-      onOpenChange={(open, details) => {
-        if (open) return;
-        if (!props.active || props.onEscape === undefined) {
-          details.cancel();
-          return;
-        }
-        props.onEscape();
-        flush();
-        if (hostEl?.isConnected) details.cancel();
+    <FocusDialogHost
+      active={props.active}
+      onDismiss={() => props.onEscape?.()}
+      class={`box outline-none ${COVER_HOST_CLASS}`}
+      data-component="FocusTrap"
+      ref={(el) => {
+        hostEl = el;
       }}
+      aria-modal="true"
+      aria-label={props.label}
+      aria-labelledby={props.labelledBy}
+      tabindex={-1}
     >
-      <DialogContent
-        inline
-        initialFocus="none"
-        finalFocus="none"
-        class={`box outline-none ${COVER_HOST_CLASS}`}
-        data-component="FocusTrap"
-        ref={(el) => {
-          hostEl = el;
-        }}
-        aria-modal="true"
-        aria-label={props.label}
-        aria-labelledby={props.labelledBy}
-        tabindex={-1}
-      >
-        {props.children}
-      </DialogContent>
-    </Dialog>
+      {props.children}
+    </FocusDialogHost>
   );
 }

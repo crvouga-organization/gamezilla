@@ -8,23 +8,35 @@ export function useBodyScrolled(
   onSettled(() => {
     const host = root();
     if (host === undefined) return undefined;
+    let current = false;
     const updateFromTarget = (target: HTMLElement): void => {
+      if (!current && target.scrollTop === 0) return;
       if (target.scrollHeight <= target.clientHeight) return;
       const next = bodyScrolledPastTop(target);
-      if (next !== undefined)
-        setScrolled((prev) => (prev === next ? prev : next));
+      if (next === undefined || next === current) return;
+      current = next;
+      setScrolled(next);
     };
     const onScroll = (event: Event): void => {
       const target = event.target;
       if (target instanceof HTMLElement) updateFromTarget(target);
     };
+    const view = host.ownerDocument.defaultView;
     const initial = host.querySelector<HTMLElement>(
       '.scroll, [data-component="VirtualList"]'
     );
-    if (initial !== null) updateFromTarget(initial);
+    let frame: number | null = null;
+    if (initial !== null && view !== null) {
+      frame = view.requestAnimationFrame(() => {
+        frame = null;
+        if (initial.isConnected) updateFromTarget(initial);
+      });
+    }
     host.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () =>
+    return () => {
+      if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
       host.removeEventListener('scroll', onScroll, { capture: true });
+    };
   });
   return scrolled;
 }

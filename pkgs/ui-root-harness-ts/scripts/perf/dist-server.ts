@@ -45,10 +45,7 @@ type CachedFile = {
   readonly hashed: boolean;
 };
 
-function readCached(
-  cache: Map<string, CachedFile>,
-  file: string
-): CachedFile {
+function readCached(cache: Map<string, CachedFile>, file: string): CachedFile {
   const existing = cache.get(file);
   if (existing !== undefined) return existing;
   const raw = readFileSync(file);
@@ -113,10 +110,7 @@ export function startPerfDistServer(
   const cache = new Map<string, CachedFile>();
   const delayMs = options.assetDelayMs ?? 0;
 
-  const handle = (
-    request: IncomingMessage,
-    response: ServerResponse
-  ): void => {
+  const handle = (request: IncomingMessage, response: ServerResponse): void => {
     const pathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
     if (pathname.startsWith('/api/') || pathname.startsWith('/ws')) {
       response.writeHead(503, {

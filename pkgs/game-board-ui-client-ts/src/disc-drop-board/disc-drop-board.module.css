@@ -12,6 +12,7 @@
   background: var(--disc-rack);
   color: var(--ui-color-text);
   overflow: hidden;
+  contain: layout style;
 }
 :global([data-game-fixed="true"]) .board {
   width: 100%;
@@ -46,6 +47,7 @@
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
+  contain: layout style;
 }
 .column[aria-disabled="true"] {
   cursor: default;
@@ -69,14 +71,18 @@
 .column[data-previewed="true"]::before {
   opacity: 0.23;
 }
-.column[data-previewed="true"]
-  .cell[data-disc="0"]:not([data-preview="true"])::after {
+.cell[data-disc="0"]::after {
   content: "";
   width: 26%;
   height: 17%;
   background: var(--ui-color-text);
-  opacity: 0.56;
+  opacity: 0;
   clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 48%, 50% 100%, 0 48%);
+  pointer-events: none;
+}
+.column[data-previewed="true"]
+  .cell[data-disc="0"]:not([data-preview="true"])::after {
+  opacity: 0.56;
 }
 .board[data-playable="true"] .column[data-full="true"] {
   background: var(--ui-color-game-connect-four-canvas);
@@ -100,6 +106,8 @@
 .hidden,
 .prompt:not([data-notice="true"]) {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   margin: 0;
@@ -107,6 +115,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  contain: strict;
+}
+.prompt:not([data-notice="true"]) {
+  content-visibility: hidden;
 }
 .keyboardHelp,
 .prompt[data-notice="true"] {
@@ -133,7 +145,7 @@
 .board[data-keyboard-help="true"] .keyboardHelp {
   visibility: visible;
 }
-.board:has(.viewport[data-aiming="true"]) .keyboardHelp,
+.board[data-aiming="true"] .keyboardHelp,
 .prompt[data-notice="true"] ~ .keyboardHelp {
   visibility: hidden;
 }
@@ -146,10 +158,13 @@
   background: var(--disc-hole);
   position: relative;
   margin: calc((1 - var(--disc-size)) * 50%);
+  contain: layout style;
 }
 .cell[data-disc="0"] .disc {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
+  border: 4px dashed transparent;
 }
 .disc {
   display: grid;
@@ -169,7 +184,6 @@
 }
 .cell[data-preview-disc="1"] .disc,
 .cell[data-preview-disc="2"] .disc {
-  box-sizing: border-box;
   border: 4px dashed var(--disc-preview);
 }
 .cell[data-preview-disc="1"] {

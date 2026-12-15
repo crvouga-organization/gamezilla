@@ -49,6 +49,7 @@ export function ScreenIntro(props: ScreenIntroProps): JSX.Element {
         fallback={
           <div
             class="box gap-1 items-start py-2 min-w-0 self-stretch"
+            data-screen-intro=""
             {...dataAttrs({ component: 'ScreenIntro', ...props.dataSet })}
           >
             {words()}
@@ -57,11 +58,19 @@ export function ScreenIntro(props: ScreenIntroProps): JSX.Element {
       >
         <div
           class="box flex-row flex-wrap items-end justify-between gap-3 py-2 min-w-0 self-stretch"
+          data-screen-intro=""
+          data-has-actions="true"
           {...dataAttrs({ component: 'ScreenIntro', ...props.dataSet })}
         >
-          <div class="box gap-1 items-start grow shrink min-w-0">{words()}</div>
+          <div
+            class="box gap-1 items-start grow shrink min-w-0"
+            data-screen-intro-words=""
+          >
+            {words()}
+          </div>
           <div
             class="box flex-row flex-wrap items-center gap-2 min-w-0"
+            data-screen-intro-actions=""
             {...dataAttrs({ component: 'ScreenIntroActions' })}
           >
             {actions.content()}
