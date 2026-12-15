@@ -91,7 +91,6 @@ import { Narrative } from './semantic-content';
 import {
   type ActivityPurpose,
   activityMeasure,
-  activityRefreshable,
   type Tracking,
 } from './structure-policy';
 
@@ -116,7 +115,7 @@ export function Activity(props: ActivityProps): JSX.Element {
       return undefined;
     }
     if (props.onRefresh !== undefined) return props.onRefresh;
-    return activityRefreshable(props.purpose) ? screenRefresh() : undefined;
+    return props.purpose !== 'task' ? screenRefresh() : undefined;
   };
   return (
     <EmbeddedScreen

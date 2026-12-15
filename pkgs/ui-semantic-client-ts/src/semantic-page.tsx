@@ -37,7 +37,6 @@ import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
 
 export type { ScreenRefreshHandler, Tracking };
-export { ScreenRefreshProvider, useScreenRefresh };
 export type Ancestor = ScreenBaseBreadcrumb;
 
 export type PageAction = {
@@ -88,31 +87,18 @@ type PageProps = {
     }
 );
 
-function resolvePageRefresh(
-  override: ScreenRefreshHandler | false | undefined,
-  actions: readonly PageAction[] | undefined,
-  refreshable: boolean,
-  ambient: ScreenRefreshHandler | undefined
-): ScreenRefreshHandler | undefined {
-  if (override === false) return undefined;
-  if (override !== undefined) return override;
-  const refreshAction = actions?.find((action) => action.task === 'refresh');
-  if (refreshAction !== undefined) return () => refreshAction.run();
-  return refreshable ? ambient : undefined;
-}
-
 /** A routed task. Its trail supplies the page title and ancestor destinations. */
 export function Page(props: PageProps): JSX.Element {
   const actions = usePageActions(props);
   const screenRefresh = useScreenRefresh();
   const plan = () => pagePlan(props.purpose);
-  const refresh = () =>
-    resolvePageRefresh(
-      props.onRefresh,
-      props.actions,
-      plan().refreshable,
-      screenRefresh()
-    );
+  const refresh = (): ScreenRefreshHandler | undefined => {
+    if (props.onRefresh === false) return undefined;
+    if (props.onRefresh !== undefined) return props.onRefresh;
+    const action = props.actions?.find((entry) => entry.task === 'refresh');
+    if (action !== undefined) return () => action.run();
+    return plan().refreshable ? screenRefresh() : undefined;
+  };
   return (
     <Show
       when={'independent' in plan()}
@@ -567,7 +553,12 @@ import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
 type TaskOwner = { readonly children: JSX.Element } & (
   | { subject: 'embedded'; active: boolean }
   | { subject: 'console'; active: boolean }
-  | { subject: 'application'; ownsInput: boolean; tasks: JSX.Element }
+  | {
+      subject: 'application';
+      ownsInput: boolean;
+      tasks: JSX.Element;
+      onRefresh?: ScreenRefreshHandler | undefined;
+    }
 );
 
 function ActiveTasks(props: { children: JSX.Element }) {
@@ -589,10 +580,12 @@ export function TaskScope(props: TaskOwner): JSX.Element {
       </CommandRegistryProvider>
     );
   const content = () => (
-    <CommandRegistryProvider enableDefaultShortcuts>
-      <ActiveTasks>{props.tasks}</ActiveTasks>
-      {props.children}
-    </CommandRegistryProvider>
+    <ScreenRefreshProvider value={props.onRefresh}>
+      <CommandRegistryProvider enableDefaultShortcuts>
+        <ActiveTasks>{props.tasks}</ActiveTasks>
+        {props.children}
+      </CommandRegistryProvider>
+    </ScreenRefreshProvider>
   );
   return (
     <Show when={props.ownsInput} fallback={content()}>

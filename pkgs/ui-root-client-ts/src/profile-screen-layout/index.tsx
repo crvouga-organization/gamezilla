@@ -8,7 +8,12 @@ import { createScreenSlot } from '../screen-slot';
 
 export type ProfileScreenLayoutProps = Pick<
   ScreenBaseProps,
-  'screenId' | 'breadcrumbs' | 'actions' | 'keepsActionRow' | 'dataSet' | 'onRefresh'
+  | 'screenId'
+  | 'breadcrumbs'
+  | 'actions'
+  | 'keepsActionRow'
+  | 'dataSet'
+  | 'onRefresh'
 > & {
   /**
    * The person's picture, apart from the rest of the identity. Given, a

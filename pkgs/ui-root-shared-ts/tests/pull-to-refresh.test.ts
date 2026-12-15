@@ -1,21 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  completePullRefresh,
-  DEFAULT_PULL_MAX_PX,
-  DEFAULT_PULL_RESTING_PX,
-  DEFAULT_PULL_THRESHOLD_PX,
+  advancePullSettle,
+  cancelPull,
+  commitPull,
   dampedPullDistance,
-  finishPullSettle,
   isDownwardPullDelta,
   movePull,
-  pullOffsetPx,
+  PULL_DEFAULTS,
   pullProgress,
   pullTransformCss,
-  releasePull,
   startPull,
 } from '@pkgs/ui-root-shared-ts/pull-to-refresh';
 
-describe('pull-to-refresh state machine', () => {
+describe('pull-to-refresh engagement', () => {
   test('ignores micro-movements below slop and engages cleanly on downward drag', () => {
     let state = startPull({ x: 100, y: 100 });
     state = movePull(state, { x: 101, y: 105 });
@@ -40,54 +37,50 @@ describe('pull-to-refresh state machine', () => {
       movePull(start, { x: 100, y: 230 }, undefined, () => false).phase
     ).toBe('rejected');
   });
+});
 
-  test('arms once damped distance reaches threshold and triggers refresh on release', () => {
+describe('pull-to-refresh arming and settling', () => {
+  test('arms once damped distance reaches threshold and triggers refresh on commit', () => {
     let state = startPull({ x: 100, y: 100 });
     state = movePull(state, { x: 100, y: 120 });
-    expect(state.phase).toBe('pulling');
-    if (state.phase === 'pulling') expect(state.armed).toBe(false);
+    expect(state.phase === 'pulling' && !state.armed).toBe(true);
 
     state = movePull(state, { x: 100, y: 260 });
     expect(state.phase).toBe('pulling');
     if (state.phase === 'pulling') {
-      expect(state.distance).toBeGreaterThanOrEqual(DEFAULT_PULL_THRESHOLD_PX);
+      expect(state.distance).toBeGreaterThanOrEqual(PULL_DEFAULTS.thresholdPx);
       expect(state.progress).toBe(1);
       expect(state.armed).toBe(true);
     }
 
-    const released = releasePull(state, true);
-    expect(released.trigger).toBe(true);
-    expect(released.next).toEqual({
+    const committed = commitPull(state);
+    expect(committed.trigger).toBe(true);
+    expect(committed.next).toEqual({
       phase: 'refreshing',
-      distance: DEFAULT_PULL_RESTING_PX,
+      distance: PULL_DEFAULTS.restingPx,
     });
 
-    const settled = completePullRefresh(released.next);
-    expect(settled.phase).toBe('settling');
-    expect(pullOffsetPx(settled)).toBe(0);
+    const settling = advancePullSettle(committed.next);
+    expect(settling.phase).toBe('settling');
 
-    const idle = finishPullSettle(settled);
+    const idle = advancePullSettle(settling);
     expect(idle.phase).toBe('idle');
   });
 
-  test('disarms if dragged back up before releasing, and cancels cleanly without triggering', () => {
+  test('disarms when dragged back up and cancels without triggering', () => {
     let state = startPull({ x: 100, y: 100 });
     state = movePull(state, { x: 100, y: 260 });
     expect(state.phase === 'pulling' && state.armed).toBe(true);
 
-    // Cancelled while armed never triggers refresh.
-    const cancelled = releasePull(state, false);
-    expect(cancelled.trigger).toBe(false);
-    expect(cancelled.next.phase).toBe('settling');
+    expect(cancelPull(state).phase).toBe('settling');
 
-    // Dragging back above anchor clamps distance to 0 and disarms.
     state = movePull(state, { x: 100, y: 90 });
     expect(state.phase).toBe('pulling');
     if (state.phase === 'pulling') {
       expect(state.distance).toBe(0);
       expect(state.armed).toBe(false);
     }
-    const releasedAtZero = releasePull(state, true);
+    const releasedAtZero = commitPull(state);
     expect(releasedAtZero.trigger).toBe(false);
     expect(releasedAtZero.next.phase).toBe('idle');
   });
@@ -103,13 +96,13 @@ describe('pull-to-refresh rubber-band physics and helpers', () => {
     expect(d1).toBeGreaterThan(0);
     expect(d2).toBeGreaterThan(d1);
     expect(d3).toBeGreaterThan(d2);
-    expect(d3).toBeLessThan(DEFAULT_PULL_MAX_PX);
+    expect(d3).toBeLessThan(PULL_DEFAULTS.maxPullPx);
   });
 
   test('pullProgress clamps to [0, 1] and pullTransformCss omits zero offsets', () => {
     expect(pullProgress(0)).toBe(0);
-    expect(pullProgress(DEFAULT_PULL_THRESHOLD_PX / 2)).toBeCloseTo(0.5);
-    expect(pullProgress(DEFAULT_PULL_THRESHOLD_PX * 3)).toBe(1);
+    expect(pullProgress(PULL_DEFAULTS.thresholdPx / 2)).toBeCloseTo(0.5);
+    expect(pullProgress(PULL_DEFAULTS.thresholdPx * 3)).toBe(1);
     expect(pullTransformCss(0)).toBeUndefined();
     expect(pullTransformCss(-5)).toBeUndefined();
     expect(pullTransformCss(32.126)).toBe('translate3d(0px, 32.13px, 0)');

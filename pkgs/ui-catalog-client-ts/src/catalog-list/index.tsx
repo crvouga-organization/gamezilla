@@ -30,7 +30,9 @@ export function CatalogList(props: CatalogListProps): JSX.Element {
   const edge = useContentEdgePadding();
   const screenRefresh = useScreenRefresh();
   const refresh = (): ScreenRefreshHandler | undefined =>
-    props.onRefresh === false ? undefined : (props.onRefresh ?? screenRefresh());
+    props.onRefresh === false
+      ? undefined
+      : (props.onRefresh ?? screenRefresh());
   const filtered = createMemo(() =>
     filterCatalogItems(props.items, props.query)
   );

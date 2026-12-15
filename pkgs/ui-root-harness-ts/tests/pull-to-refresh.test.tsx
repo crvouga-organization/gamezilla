@@ -20,55 +20,51 @@ import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { cssOf, mustQuery, renderUi } from './render';
 
+type PullOptions = {
+  readonly startX?: number;
+  readonly startY?: number;
+  readonly deltaX?: number;
+  readonly pointerType?: string;
+  readonly cancel?: boolean;
+};
+
+function touchPointer(x: number, y: number, pointerType = 'touch') {
+  return {
+    clientX: x,
+    clientY: y,
+    pointerId: 1,
+    pointerType,
+    button: 0,
+    isPrimary: true,
+  };
+}
+
 function pullDown(
   target: Element,
   distanceY: number,
-  options?: {
-    readonly startX?: number;
-    readonly startY?: number;
-    readonly deltaX?: number;
-    readonly pointerType?: string;
-    readonly cancel?: boolean;
-  }
+  options?: PullOptions
 ): void {
   const startX = options?.startX ?? 160;
   const startY = options?.startY ?? 100;
   const deltaX = options?.deltaX ?? 0;
   const pointerType = options?.pointerType ?? 'touch';
-  fireEvent.pointerDown(target, {
-    clientX: startX,
-    clientY: startY,
-    pointerId: 1,
-    pointerType,
-    button: 0,
-    isPrimary: true,
-  });
+  fireEvent.pointerDown(target, touchPointer(startX, startY, pointerType));
   for (const fraction of [0.25, 0.5, 0.75, 1]) {
-    fireEvent.pointerMove(target, {
-      clientX: startX + deltaX * fraction,
-      clientY: startY + distanceY * fraction,
-      pointerId: 1,
-      pointerType,
-      isPrimary: true,
-    });
+    fireEvent.pointerMove(
+      target,
+      touchPointer(
+        startX + deltaX * fraction,
+        startY + distanceY * fraction,
+        pointerType
+      )
+    );
   }
+  const end = touchPointer(startX + deltaX, startY + distanceY, pointerType);
   if (options?.cancel === true) {
-    fireEvent.pointerCancel(target, {
-      clientX: startX + deltaX,
-      clientY: startY + distanceY,
-      pointerId: 1,
-      pointerType,
-      isPrimary: true,
-    });
+    fireEvent.pointerCancel(target, end);
     return;
   }
-  fireEvent.pointerUp(target, {
-    clientX: startX + deltaX,
-    clientY: startY + distanceY,
-    pointerId: 1,
-    pointerType,
-    isPrimary: true,
-  });
+  fireEvent.pointerUp(target, end);
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -101,64 +97,36 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
 
   const scroller = mustQuery('[data-component="ScrollView"]');
   const content = mustQuery('[data-component="ScrollViewContent"]');
-
-  // Resting DOM has no indicator and no transform.
   expect(
     document.querySelector('[data-component="PullToRefreshIndicator"]')
   ).toBeNull();
   expect(cssOf(content)).not.toContain('translate3d');
 
-  // Drag past threshold.
-  fireEvent.pointerDown(scroller, {
-    clientX: 160,
-    clientY: 100,
-    pointerId: 1,
-    pointerType: 'touch',
-    button: 0,
-    isPrimary: true,
-  });
-  fireEvent.pointerMove(scroller, {
-    clientX: 160,
-    clientY: 140,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-  });
+  fireEvent.pointerDown(scroller, touchPointer(160, 100));
+  fireEvent.pointerMove(scroller, touchPointer(160, 140));
   expect(content).toHaveAttribute('data-pulling');
   expect(cssOf(content)).toContain('translate3d(0px,');
   expect(
     mustQuery('[data-component="PullToRefreshIndicator"]')
   ).toHaveAttribute('data-armed', 'false');
 
-  fireEvent.pointerMove(scroller, {
-    clientX: 160,
-    clientY: 260,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-  });
+  fireEvent.pointerMove(scroller, touchPointer(160, 260));
   expect(
     mustQuery('[data-component="PullToRefreshIndicator"]')
   ).toHaveAttribute('data-armed', 'true');
   expect(cues).toContain('tick');
 
-  // Release triggers refresh and switches indicator to Spinner.
-  fireEvent.pointerUp(scroller, {
-    clientX: 160,
-    clientY: 260,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-  });
+  fireEvent.pointerUp(scroller, touchPointer(160, 260));
   expect(onRefresh).toHaveBeenCalledTimes(1);
   expect(cues).toContain('retry');
   expect(content).toHaveAttribute('data-pull-refreshing');
   expect(
     mustQuery('[data-component="PullToRefreshSpinner"]')
   ).toBeInTheDocument();
-  expect(screen.getByRole('status', { name: 'Refreshing…' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('status', { name: 'Refreshing…' })
+  ).toBeInTheDocument();
 
-  // Resolve refresh and advance past minimum display + settle duration.
   finishRefresh?.();
   clock.advance(400);
   await flushMicrotasks();
@@ -172,7 +140,7 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   expect(cssOf(content)).not.toContain('translate3d');
 });
 
-test('ScrollView ignores short pulls, scrolled lists, horizontal swipes, and interactive inputs', async () => {
+test('ScrollView ignores short pulls, scrolled lists, horizontal swipes, and interactive inputs', () => {
   const onRefresh = mock(() => Promise.resolve());
   const { clock } = renderUi(
     () => (
@@ -185,32 +153,22 @@ test('ScrollView ignores short pulls, scrolled lists, horizontal swipes, and int
     { width: 390, height: 844 }
   );
 
-  const scroller = mustQuery('[data-component="ScrollView"]') as HTMLDivElement;
-
-  // Short pull below threshold does not refresh.
+  const scroller = mustQuery('[data-component="ScrollView"]');
+  if (!(scroller instanceof HTMLElement)) {
+    throw new Error('Expected HTMLElement scroller');
+  }
   pullDown(scroller, 35);
   clock.advance(200);
-  expect(onRefresh).not.toHaveBeenCalled();
-
-  // Horizontal swipe does not refresh.
   pullDown(scroller, 40, { deltaX: 180 });
-  expect(onRefresh).not.toHaveBeenCalled();
-
-  // Upward drag does not refresh.
   pullDown(scroller, -180);
-  expect(onRefresh).not.toHaveBeenCalled();
-
-  // Dragging from an input or game board does not refresh.
   pullDown(screen.getByTestId('text-field'), 180);
   pullDown(mustQuery('[data-game-board]'), 180);
   expect(onRefresh).not.toHaveBeenCalled();
 
-  // Dragging while scrolled down does not refresh.
   scroller.scrollTop = 40;
   pullDown(screen.getByTestId('row'), 180);
   expect(onRefresh).not.toHaveBeenCalled();
 
-  // Back at top, pulling succeeds.
   scroller.scrollTop = 0;
   pullDown(screen.getByTestId('row'), 180);
   expect(onRefresh).toHaveBeenCalledTimes(1);
@@ -275,13 +233,10 @@ test('CollectionScreen delegates refresh to inner ScreenBodyScrollView and falls
     ),
     { width: 390, height: 844 }
   );
-
-  // Pulling on the inner scroll view triggers refresh once (not duplicated by CollectionBody).
   pullDown(screen.getByTestId('list-item'), 180);
   expect(onRefreshList).toHaveBeenCalledTimes(1);
   first.unmount();
 
-  // Empty fallback (no inner scroller) still pulls to refresh on CollectionBody.
   const onRefreshEmpty = mock(() => Promise.resolve());
   renderUi(
     () => (
@@ -295,7 +250,6 @@ test('CollectionScreen delegates refresh to inner ScreenBodyScrollView and falls
     ),
     { width: 390, height: 844 }
   );
-
   pullDown(screen.getByTestId('empty-copy'), 180);
   expect(onRefreshEmpty).toHaveBeenCalledTimes(1);
 });
@@ -324,10 +278,9 @@ test('CollectionScreen delegates refresh to ScreenBodyVirtualList', () => {
   expect(onRefresh).toHaveBeenCalledTimes(1);
 });
 
-test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh policy with ScreenRefreshProvider', () => {
+test('Semantic Directory and Profile pull to refresh via ScreenRefreshProvider', () => {
   const ambient = mock(() => Promise.resolve());
 
-  // 1. Directory uses ambient refresh.
   const dir = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
@@ -342,7 +295,6 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
   expect(ambient).toHaveBeenCalledTimes(1);
   dir.unmount();
 
-  // 2. Profile uses ambient refresh.
   const prof = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
@@ -363,8 +315,11 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
   pullDown(screen.getByTestId('profile-body'), 180);
   expect(ambient).toHaveBeenCalledTimes(2);
   prof.unmount();
+});
 
-  // 3. Page purpose="editor" does NOT pull to refresh.
+test('Semantic Page and Activity respect purpose policy and explicit opt-outs', () => {
+  const ambient = mock(() => Promise.resolve());
+
   const editor = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
@@ -376,10 +331,9 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
     { width: 390, height: 844 }
   );
   pullDown(screen.getByTestId('editor-body'), 180);
-  expect(ambient).toHaveBeenCalledTimes(2);
+  expect(ambient).not.toHaveBeenCalled();
   editor.unmount();
 
-  // 4. Page purpose="settings" opts out when onRefresh={false}.
   const optedOut = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
@@ -396,10 +350,9 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
     { width: 390, height: 844 }
   );
   pullDown(screen.getByTestId('about-body'), 180);
-  expect(ambient).toHaveBeenCalledTimes(2);
+  expect(ambient).not.toHaveBeenCalled();
   optedOut.unmount();
 
-  // 5. Activity purpose="catalogue" uses ambient refresh; purpose="task" does not.
   const cat = renderUi(
     () => (
       <ScreenRefreshProvider value={ambient}>
@@ -411,7 +364,7 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
     { width: 390, height: 844 }
   );
   pullDown(screen.getByTestId('catalogue-body'), 180);
-  expect(ambient).toHaveBeenCalledTimes(3);
+  expect(ambient).toHaveBeenCalledTimes(1);
   cat.unmount();
 
   const task = renderUi(
@@ -425,7 +378,7 @@ test('Semantic Directory, Profile, Page, and Activity follow pull-to-refresh pol
     { width: 390, height: 844 }
   );
   pullDown(screen.getByTestId('task-body'), 180);
-  expect(ambient).toHaveBeenCalledTimes(3);
+  expect(ambient).toHaveBeenCalledTimes(1);
   task.unmount();
 });
 
@@ -530,7 +483,6 @@ test('nested refreshable scrollers claim only the innermost gesture and modals n
   expect(inner).toHaveBeenCalledTimes(1);
   expect(outer).not.toHaveBeenCalled();
 
-  // Swiping down inside the bottom sheet dismisses the sheet and never pulls outer.
   pullDown(screen.getByTestId('sheet-item'), 180);
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(outer).not.toHaveBeenCalled();

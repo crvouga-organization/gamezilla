@@ -39,6 +39,49 @@ export type CollectionScreenProps = Pick<
   aside?: JSX.Element | undefined;
 };
 
+function CollectionBodyArea(props: {
+  readonly onRefresh: CollectionScreenProps['onRefresh'];
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const collectionRefresh = createCollectionRefreshHost(() => props.onRefresh);
+  const fallbackPullEnabled = (): boolean =>
+    props.onRefresh !== undefined && !collectionRefresh.claimed();
+  const bodyPull = usePullToRefresh({
+    onRefresh: () => props.onRefresh,
+    enabled: fallbackPullEnabled,
+  });
+  return (
+    <div
+      ref={bodyPull.ref}
+      class={[
+        styles['collection'],
+        { [pullToRefreshStyles['host'] ?? '']: fallbackPullEnabled() },
+      ]}
+      {...bodyPull.hostAttrs()}
+      {...dataAttrs({ component: 'CollectionBody' })}
+    >
+      <PullToRefreshIndicator
+        phase={bodyPull.phase()}
+        distance={bodyPull.distance()}
+        progress={bodyPull.progress()}
+        armed={bodyPull.armed()}
+      />
+      <CollectionRefreshProvider host={collectionRefresh.host}>
+        <div
+          class={[
+            styles['collection'],
+            { [pullToRefreshStyles['content'] ?? '']: bodyPull.visible() },
+          ]}
+          style={bodyPull.contentStyle()}
+          {...bodyPull.contentAttrs()}
+        >
+          {props.children}
+        </div>
+      </CollectionRefreshProvider>
+    </div>
+  );
+}
+
 /**
  * A viewport-sized collection; the list owns scrolling, filters stay
  * visible. On desktop every collection takes the whole content column from
@@ -49,13 +92,6 @@ export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
   const controls = createScreenSlot(() => props.controls);
   const mode = useLayoutMode();
   const aside = createMemo(() => (mode() === 'wide' ? props.aside : undefined));
-  const collectionRefresh = createCollectionRefreshHost(() => props.onRefresh);
-  const fallbackPullEnabled = (): boolean =>
-    props.onRefresh !== undefined && !collectionRefresh.claimed();
-  const bodyPull = usePullToRefresh({
-    onRefresh: () => props.onRefresh,
-    enabled: fallbackPullEnabled,
-  });
   return (
     <ScreenBase
       screenId={props.screenId}
@@ -83,37 +119,9 @@ export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
                 {controls.content()}
               </div>
             </Show>
-            <div
-              ref={bodyPull.ref}
-              class={[
-                styles['collection'],
-                { [pullToRefreshStyles['host'] ?? '']: fallbackPullEnabled() },
-              ]}
-              {...bodyPull.hostAttrs()}
-              {...dataAttrs({ component: 'CollectionBody' })}
-            >
-              <PullToRefreshIndicator
-                phase={bodyPull.phase()}
-                distance={bodyPull.distance()}
-                progress={bodyPull.progress()}
-                armed={bodyPull.armed()}
-              />
-              <CollectionRefreshProvider host={collectionRefresh.host}>
-                <div
-                  class={[
-                    styles['collection'],
-                    {
-                      [pullToRefreshStyles['content'] ?? '']:
-                        bodyPull.visible(),
-                    },
-                  ]}
-                  style={bodyPull.contentStyle()}
-                  {...bodyPull.contentAttrs()}
-                >
-                  {props.children}
-                </div>
-              </CollectionRefreshProvider>
-            </div>
+            <CollectionBodyArea onRefresh={props.onRefresh}>
+              {props.children}
+            </CollectionBodyArea>
           </div>
           <Show when={aside()}>
             {(node) => (

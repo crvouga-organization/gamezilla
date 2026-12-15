@@ -373,10 +373,6 @@ export function activityMeasure(purpose: ActivityPurpose) {
   return purpose === 'records' ? 'list' : 'menu';
 }
 
-export function activityRefreshable(purpose: ActivityPurpose): boolean {
-  return purpose !== 'task';
-}
-
 export function directoryPlan(
   mode: 'compact' | 'wide',
   actionsMayChange: boolean

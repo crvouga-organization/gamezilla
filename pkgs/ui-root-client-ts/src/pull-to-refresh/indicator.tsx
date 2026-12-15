@@ -73,25 +73,26 @@ function PullDial(props: {
 }
 
 function indicatorStyle(
-  props: PullToRefreshIndicatorProps
+  phase: PullToRefreshPhase,
+  distance: number,
+  progress: number,
+  armed: boolean
 ): JSX.CSSProperties {
-  const y = Math.max(0, Math.round((props.distance - INDICATOR_SIZE_PX) / 2));
-  if (props.phase === 'refreshing') {
+  const y = Math.max(0, Math.round((distance - INDICATOR_SIZE_PX) / 2));
+  if (phase === 'refreshing') {
     return {
       transform: `translate3d(0px, ${y}px, 0) scale(1)`,
       opacity: '1',
     };
   }
-  if (props.phase === 'settling') {
+  if (phase === 'settling') {
     return {
       transform: 'translate3d(0px, 0px, 0) scale(0.75)',
       opacity: '0',
     };
   }
-  const scale = props.armed
-    ? 1.06
-    : Math.round((0.68 + props.progress * 0.32) * 100) / 100;
-  const opacity = Math.min(1, Math.round(props.progress * 1.25 * 100) / 100);
+  const scale = armed ? 1.06 : Math.round((0.68 + progress * 0.32) * 100) / 100;
+  const opacity = Math.min(1, Math.round(progress * 1.25 * 100) / 100);
   return {
     transform: `translate3d(0px, ${y}px, 0) scale(${scale})`,
     opacity: String(opacity),
@@ -127,7 +128,12 @@ export function PullToRefreshIndicator(
           data-armed={props.armed ? 'true' : undefined}
           data-refreshing={props.phase === 'refreshing' ? 'true' : undefined}
           data-settling={props.phase === 'settling' ? 'true' : undefined}
-          style={indicatorStyle(props)}
+          style={indicatorStyle(
+            props.phase,
+            props.distance,
+            props.progress,
+            props.armed
+          )}
         >
           <Show
             when={props.phase === 'refreshing'}

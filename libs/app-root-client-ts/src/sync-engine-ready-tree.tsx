@@ -11,7 +11,6 @@ import {
   SyncEngineProvider,
   useSyncEngine,
 } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { ScreenRefreshProvider } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show, untrack } from 'solid-js';
 import { AppClientConfig } from './app-client-config';
@@ -102,33 +101,31 @@ export default function ReadyEngineTree(
   return (
     <SyncEnginePaintGateProvider ready={props.paintReady}>
       <SyncEngineProvider value={ready.engine}>
-        <ScreenRefreshProvider value={() => ready.engine.refreshQueries()}>
-          <SyncStatusBridge>
-            <SqlClientProvider value={ready.engine.db}>
-              <AuthSyncBridge>
-                <MutationClientProvider
-                  registry={ready.registry}
-                  turnGames={ready.turnGames}
-                >
-                  <MutationsTestHook ready={ready} />
-                  <AppClientConfig>
-                    <AppUiProvider>
-                      <AuthModalsProviderCore
-                        signInModal={DeferredSignInModal}
-                        signOutModal={DeferredSignOutConfirmationModal}
-                      >
-                        <SignedOutNoticeBannerGate />
-                        <SessionSubProviders>
-                          {props.children}
-                        </SessionSubProviders>
-                      </AuthModalsProviderCore>
-                    </AppUiProvider>
-                  </AppClientConfig>
-                </MutationClientProvider>
-              </AuthSyncBridge>
-            </SqlClientProvider>
-          </SyncStatusBridge>
-        </ScreenRefreshProvider>
+        <SyncStatusBridge>
+          <SqlClientProvider value={ready.engine.db}>
+            <AuthSyncBridge>
+              <MutationClientProvider
+                registry={ready.registry}
+                turnGames={ready.turnGames}
+              >
+                <MutationsTestHook ready={ready} />
+                <AppClientConfig>
+                  <AppUiProvider>
+                    <AuthModalsProviderCore
+                      signInModal={DeferredSignInModal}
+                      signOutModal={DeferredSignOutConfirmationModal}
+                    >
+                      <SignedOutNoticeBannerGate />
+                      <SessionSubProviders>
+                        {props.children}
+                      </SessionSubProviders>
+                    </AuthModalsProviderCore>
+                  </AppUiProvider>
+                </AppClientConfig>
+              </MutationClientProvider>
+            </AuthSyncBridge>
+          </SqlClientProvider>
+        </SyncStatusBridge>
       </SyncEngineProvider>
     </SyncEnginePaintGateProvider>
   );

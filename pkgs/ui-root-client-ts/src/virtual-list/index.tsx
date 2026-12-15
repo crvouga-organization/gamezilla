@@ -271,6 +271,75 @@ function VirtualListContent<ItemT>(props: {
   );
 }
 
+function VirtualListFlushFrame(props: {
+  readonly wrapperClass: string | undefined;
+  readonly wrapperStyle: JSX.CSSProperties | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.wrapperClass} fallback={props.children}>
+      {(wrapperClass) => (
+        <div class={wrapperClass()} style={props.wrapperStyle}>
+          {props.children}
+        </div>
+      )}
+    </Show>
+  );
+}
+
+function VirtualListHost<ItemT>(props: {
+  readonly list: VirtualListProps<ItemT>;
+  readonly virtualizer: ListVirtualizer;
+  readonly pull: PullToRefreshHandle;
+  readonly pullEnabled: boolean;
+  readonly contentClass: string | undefined;
+  readonly fixedHeight: number | undefined;
+  readonly setScroller: (el: HTMLDivElement) => void;
+  readonly onScroll: () => void;
+}): JSX.Element {
+  return (
+    <div
+      ref={(el) => {
+        props.setScroller(el);
+        props.pull.ref(el);
+        props.list.ref?.(el);
+      }}
+      class={spaced([
+        'scroll',
+        props.pullEnabled ? pullToRefreshStyles['host'] : undefined,
+        scrollFrameClass(props.list),
+      ])}
+      style={fixedScrollerStyle(props.fixedHeight)}
+      {...componentDataAttrs('VirtualList', props.list.dataSet)}
+      {...props.pull.hostAttrs()}
+      id={props.list.id}
+      role={props.list.role}
+      aria-label={props.list['aria-label']}
+      aria-labelledby={props.list['aria-labelledby']}
+      aria-multiselectable={ariaBoolean(props.list['aria-multiselectable'])}
+      tabindex={props.list.tabIndex}
+      {...scrollHandlers(props.list)}
+      onScroll={(event) => {
+        props.onScroll();
+        props.list.onScroll?.(event);
+      }}
+    >
+      <PullToRefreshIndicator
+        phase={props.pull.phase()}
+        distance={props.pull.distance()}
+        progress={props.pull.progress()}
+        armed={props.pull.armed()}
+      />
+      <VirtualListContent
+        contentClass={props.contentClass}
+        virtualizer={props.virtualizer}
+        list={props.list}
+        pull={props.pull}
+      />
+    </div>
+  );
+}
+
 /**
  * `VirtualList` -- windowed vertical list over `@tanstack/virtual-core`.
  *
@@ -300,56 +369,23 @@ export function VirtualList<ItemT>(
   });
   const flush = () => scrollFlush(edge, props);
   const fixedHeight = untrack(() => props.fixedViewport?.height);
-
-  const list = (
-    <div
-      ref={(el) => {
-        scroller = el;
-        pull.ref(el);
-        props.ref?.(el);
-      }}
-      class={spaced([
-        'scroll',
-        pullEnabled() ? pullToRefreshStyles['host'] : undefined,
-        scrollFrameClass(props),
-      ])}
-      style={fixedScrollerStyle(fixedHeight)}
-      {...componentDataAttrs('VirtualList', props.dataSet)}
-      {...pull.hostAttrs()}
-      id={props.id}
-      role={props.role}
-      aria-label={props['aria-label']}
-      aria-labelledby={props['aria-labelledby']}
-      aria-multiselectable={ariaBoolean(props['aria-multiselectable'])}
-      tabindex={props.tabIndex}
-      {...scrollHandlers(props)}
-      onScroll={(event) => {
-        recordScroll();
-        props.onScroll?.(event);
-      }}
-    >
-      <PullToRefreshIndicator
-        phase={pull.phase()}
-        distance={pull.distance()}
-        progress={pull.progress()}
-        armed={pull.armed()}
-      />
-      <VirtualListContent
-        contentClass={flush().contentClass}
-        virtualizer={virtualizer}
-        list={props}
-        pull={pull}
-      />
-    </div>
-  );
-
   return (
-    <Show when={flush().wrapperClass} fallback={list}>
-      {(wrapperClass) => (
-        <div class={wrapperClass()} style={flush().wrapperStyle}>
-          {list}
-        </div>
-      )}
-    </Show>
+    <VirtualListFlushFrame
+      wrapperClass={flush().wrapperClass}
+      wrapperStyle={flush().wrapperStyle}
+    >
+      <VirtualListHost
+        list={props}
+        virtualizer={virtualizer}
+        pull={pull}
+        pullEnabled={pullEnabled()}
+        contentClass={flush().contentClass}
+        fixedHeight={fixedHeight}
+        setScroller={(el) => {
+          scroller = el;
+        }}
+        onScroll={recordScroll}
+      />
+    </VirtualListFlushFrame>
   );
 }

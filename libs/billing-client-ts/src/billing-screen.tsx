@@ -313,7 +313,7 @@ export function BillingScreen(): JSX.Element {
   const refresh = async (): Promise<void> => {
     const current = view();
     const shouldCheckProvider =
-      current.askProvider || current.tier === 'paid' || current.canManage;
+      current.askProvider || current.tier === 'paid' || current.manage;
     await Promise.all([
       engine.refreshQueries(),
       shouldCheckProvider

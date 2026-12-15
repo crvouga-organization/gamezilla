@@ -178,16 +178,6 @@ function WideShell(
     primary: ScreenBasePrimaryActionRender | undefined;
   }
 ): JSX.Element {
-  const body = (): JSX.Element => (
-    <WideCanvasBody
-      scroll={props.scroll === true}
-      onRefresh={props.onRefresh}
-      content={props.content}
-      footer={props.footer}
-      bottomBar={props.bottomBar}
-      measure={props.measure}
-    />
-  );
   const titleId = createUniqueId();
   const titleInContent = () => props.titlePlacement === 'content';
   const shellNavigation = usePublishScreenNavigation(
@@ -230,7 +220,14 @@ function WideShell(
           actionsInBar={labelledByBar()}
         />
       </Show>
-      {body()}
+      <WideCanvasBody
+        scroll={props.scroll === true}
+        onRefresh={props.onRefresh}
+        content={props.content}
+        footer={props.footer}
+        bottomBar={props.bottomBar}
+        measure={props.measure}
+      />
     </div>
   );
 }

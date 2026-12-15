@@ -89,8 +89,64 @@ function mergeContentStyle(
   pullStyle: JSX.CSSProperties | undefined
 ): JSX.CSSProperties | undefined {
   if (measure === undefined) return pullStyle;
-  if (pullStyle === undefined) return { 'max-width': SCREEN_MAX_WIDTH[measure] };
+  if (pullStyle === undefined)
+    return { 'max-width': SCREEN_MAX_WIDTH[measure] };
   return { 'max-width': SCREEN_MAX_WIDTH[measure], ...pullStyle };
+}
+
+function ScrollViewFrame(props: {
+  readonly view: ScrollViewProps;
+  readonly flushContentClass: string | undefined;
+}): JSX.Element {
+  const restoration = useScrollRestoration(
+    () =>
+      props.view.restorePosition === true ||
+      props.view.scrollScope !== undefined,
+    () => props.view.scrollScope
+  );
+  const pullEnabled = (): boolean =>
+    props.view.onRefresh !== undefined && props.view.horizontal !== true;
+  const pull = usePullToRefresh({
+    onRefresh: () => props.view.onRefresh,
+    enabled: pullEnabled,
+  });
+  return (
+    <div
+      ref={[props.view.ref, restoration.ref, pull.ref]}
+      class={scrollerClassFor(props.view, pullEnabled())}
+      {...componentDataAttrs('ScrollView', props.view.dataSet)}
+      {...pull.hostAttrs()}
+      id={props.view.id}
+      role={props.view.role}
+      aria-label={props.view['aria-label']}
+      aria-labelledby={props.view['aria-labelledby']}
+      tabindex={props.view.tabIndex ?? 0}
+      {...scrollHandlers(props.view)}
+      onScroll={(event) => {
+        props.view.onScroll?.(event);
+        restoration.onScroll(event);
+      }}
+    >
+      <PullToRefreshIndicator
+        phase={pull.phase()}
+        distance={pull.distance()}
+        progress={pull.progress()}
+        armed={pull.armed()}
+      />
+      <div
+        class={contentClassFor(
+          props.view,
+          props.flushContentClass,
+          pull.visible()
+        )}
+        style={mergeContentStyle(props.view.measure, pull.contentStyle())}
+        {...pull.contentAttrs()}
+        data-component="ScrollViewContent"
+      >
+        {props.view.children}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -106,54 +162,9 @@ function mergeContentStyle(
  */
 export function ScrollView(props: ScrollViewProps): JSX.Element {
   const edge = useContentEdgePadding();
-  const restoration = useScrollRestoration(
-    () => props.restorePosition === true || props.scrollScope !== undefined,
-    () => props.scrollScope
-  );
-  const pullEnabled = (): boolean =>
-    props.onRefresh !== undefined && props.horizontal !== true;
-  const pull = usePullToRefresh({
-    onRefresh: () => props.onRefresh,
-    enabled: pullEnabled,
-  });
   const flush = () => scrollFlush(edge, props);
-  const scrollerClass = () => scrollerClassFor(props, pullEnabled());
-  const contentClass = () =>
-    contentClassFor(props, flush().contentClass, pull.visible());
-  const contentStyle = (): JSX.CSSProperties | undefined =>
-    mergeContentStyle(props.measure, pull.contentStyle());
   const scroller = (
-    <div
-      ref={[props.ref, restoration.ref, pull.ref]}
-      class={scrollerClass()}
-      {...componentDataAttrs('ScrollView', props.dataSet)}
-      {...pull.hostAttrs()}
-      id={props.id}
-      role={props.role}
-      aria-label={props['aria-label']}
-      aria-labelledby={props['aria-labelledby']}
-      tabindex={props.tabIndex ?? 0}
-      {...scrollHandlers(props)}
-      onScroll={(event) => {
-        props.onScroll?.(event);
-        restoration.onScroll(event);
-      }}
-    >
-      <PullToRefreshIndicator
-        phase={pull.phase()}
-        distance={pull.distance()}
-        progress={pull.progress()}
-        armed={pull.armed()}
-      />
-      <div
-        class={contentClass()}
-        style={contentStyle()}
-        {...pull.contentAttrs()}
-        data-component="ScrollViewContent"
-      >
-        {props.children}
-      </div>
-    </div>
+    <ScrollViewFrame view={props} flushContentClass={flush().contentClass} />
   );
   return (
     <Show when={flush().wrapperClass} fallback={scroller}>
