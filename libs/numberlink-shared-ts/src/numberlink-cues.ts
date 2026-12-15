@@ -42,7 +42,6 @@ export function numberlinkCues(
   const played = readPlayed(transition);
   if (played === null || played.action.cells.length === 0) return [];
   const { board, from, to, action } = played;
-  // The puzzle player already announces a solve or pack completion.
   if (numberlinkComplete(board, to)) return [];
   if (
     connectedPairs(board, to).includes(action.pairId) &&
