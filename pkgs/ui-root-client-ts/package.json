@@ -170,6 +170,7 @@
     "./profile-screen-layout/profile-screen-layout.example": "./src/profile-screen-layout/profile-screen-layout.example.tsx",
     "./progress-bar": "./src/progress-bar/index.tsx",
     "./pull-to-refresh": "./src/pull-to-refresh/index.tsx",
+    "./pull-to-refresh-state": "./src/pull-to-refresh/state.ts",
     "./range-control": "./src/range-control/index.tsx",
     "./register-command": "./src/register-command/index.tsx",
     "./relative-time": "./src/relative-time/index.tsx",

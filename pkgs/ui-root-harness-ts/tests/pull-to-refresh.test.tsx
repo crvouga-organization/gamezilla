@@ -120,15 +120,53 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   expect(onRefresh).toHaveBeenCalledTimes(1);
   expect(cues).toContain('retry');
   expect(content).toHaveAttribute('data-pull-refreshing');
-  expect(
-    mustQuery('[data-component="PullToRefreshSpinner"]')
-  ).toBeInTheDocument();
+  const spinner = mustQuery('[data-component="PullToRefreshSpinner"]');
+  expect(spinner).toHaveAttribute('data-spinning', 'true');
+  expect(spinner.className).not.toContain('loadingReveal');
   expect(
     screen.getByRole('status', { name: 'Refreshing…' })
   ).toBeInTheDocument();
 
   finishRefresh?.();
-  clock.advance(400);
+  clock.advance(850);
+  await flushMicrotasks();
+  expect(content).toHaveAttribute('data-pull-settling');
+  expect(mustQuery('[data-spinning="true"]')).toBeInTheDocument();
+
+  clock.advance(200);
+  await flushMicrotasks();
+  expect(
+    document.querySelector('[data-component="PullToRefreshIndicator"]')
+  ).toBeNull();
+  expect(cssOf(content)).not.toContain('translate3d');
+});
+
+test('ScrollView spins for the full minimum duration even when onRefresh resolves immediately', async () => {
+  const onRefresh = mock(() => Promise.resolve());
+  const { clock } = renderUi(
+    () => (
+      <ScrollView onRefresh={onRefresh}>
+        <div>{'Instant row'}</div>
+      </ScrollView>
+    ),
+    { width: 390, height: 844 }
+  );
+
+  const scroller = mustQuery('[data-component="ScrollView"]');
+  const content = mustQuery('[data-component="ScrollViewContent"]');
+  pullDown(scroller, 180);
+  expect(onRefresh).toHaveBeenCalledTimes(1);
+  expect(content).toHaveAttribute('data-pull-refreshing');
+
+  clock.advance(500);
+  await flushMicrotasks();
+  expect(content).toHaveAttribute('data-pull-refreshing');
+  expect(mustQuery('[data-component="PullToRefreshSpinner"]')).toHaveAttribute(
+    'data-spinning',
+    'true'
+  );
+
+  clock.advance(350);
   await flushMicrotasks();
   expect(content).toHaveAttribute('data-pull-settling');
 
@@ -137,7 +175,6 @@ test('ScrollView pulls down, triggers onRefresh with cues, shows spinner, and se
   expect(
     document.querySelector('[data-component="PullToRefreshIndicator"]')
   ).toBeNull();
-  expect(cssOf(content)).not.toContain('translate3d');
 });
 
 test('ScrollView ignores short pulls, scrolled lists, horizontal swipes, and interactive inputs', () => {
@@ -188,7 +225,7 @@ test('rejected onRefresh settles back to idle instead of staying stuck', async (
   pullDown(mustQuery('[data-component="ScrollView"]'), 180);
   expect(onRefresh).toHaveBeenCalledTimes(1);
 
-  clock.advance(400);
+  clock.advance(850);
   await flushMicrotasks();
   clock.advance(200);
   await flushMicrotasks();

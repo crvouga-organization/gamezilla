@@ -1,16 +1,4 @@
 import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
-import {
-  advancePullSettle,
-  cancelPull,
-  commitPull,
-  isDownwardPullDelta,
-  movePull,
-  type PullToRefreshConfig,
-  type PullToRefreshPhase,
-  type PullToRefreshState,
-  pullTransformCss,
-  startPull,
-} from '@pkgs/ui-root-shared-ts/pull-to-refresh';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -25,21 +13,30 @@ import {
   useOptionalReducedMotion,
   useUiCue,
 } from '../theme-context/index';
-import type { ScreenRefreshHandler } from './context';
 import {
-  canEngageAtScrollTop,
-  capturePointerSafely,
-  isMouseOnScrollbar,
-  isPullIgnoredTarget,
-  releasePointerSafely,
-  suppressNextClick,
-} from './dom-guards';
+  advancePullSettle,
+  cancelPull,
+  commitPull,
+  isDownwardPullDelta,
+  movePull,
+  type PullToRefreshConfig,
+  type PullToRefreshPhase,
+  type PullToRefreshState,
+  pullTransformCss,
+  type ScreenRefreshHandler,
+  startPull,
+} from './state';
 
-const MIN_REFRESH_MS = 350;
+const MIN_REFRESH_MS = 800;
 const SETTLE_DURATION_MS = 180;
+const MAX_ANCESTOR_DEPTH = 32;
+const SCROLL_TOP_TOLERANCE_PX = 1;
+const IGNORED_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], [role="slider"], [draggable="true"], [data-pull-refresh-ignore], [data-swipe-ignore], [data-game-board], canvas';
+const OVERLAY_SELECTOR =
+  '[data-component="ModalContent"], [data-component="Popover"], [data-component="ContextMenu"], [data-component="FloatingPanel"]';
 
 const claimedDownEvents = new WeakSet<PointerEvent>();
-
 type TimersApi = ReturnType<typeof useOptionalTimers>;
 
 export type UsePullToRefreshOptions = {
@@ -98,45 +95,112 @@ type PullRuntime = {
   readonly reducedMotion: () => boolean;
 };
 
-function stateDistance(state: PullToRefreshState): number {
-  if (state.phase === 'pulling' || state.phase === 'refreshing') {
-    return state.distance;
+function setCaptureSafely(
+  el: HTMLElement,
+  pointerId: number,
+  mode: 'capture' | 'release'
+): void {
+  const method =
+    mode === 'capture' ? el.setPointerCapture : el.releasePointerCapture;
+  if (typeof method !== 'function') return;
+  try {
+    method.call(el, pointerId);
+  } catch {
+    return;
   }
-  return 0;
+}
+
+function isMouseOnScrollbar(host: HTMLElement, event: PointerEvent): boolean {
+  if (event.pointerType !== 'mouse' || host.clientWidth <= 0) return false;
+  const { left, width } = host.getBoundingClientRect();
+  return width > host.clientWidth && event.clientX >= left + host.clientWidth;
+}
+
+function isPullIgnoredTarget(
+  target: EventTarget | null,
+  host: HTMLElement,
+  pointerType: string
+): boolean {
+  const view = pointerType === 'mouse' ? host.ownerDocument.defaultView : null;
+  let node: Element | null = target instanceof Element ? target : null;
+  for (let depth = 0; depth < MAX_ANCESTOR_DEPTH && node !== null; depth += 1) {
+    if (node.matches(IGNORED_SELECTOR)) return true;
+    if (node !== host && node.matches(OVERLAY_SELECTOR)) return true;
+    if (view?.getComputedStyle(node).userSelect === 'text') return true;
+    if (node === host) return false;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function canEngageAtScrollTop(
+  target: EventTarget | null,
+  host: HTMLElement
+): boolean {
+  if (host.scrollTop > SCROLL_TOP_TOLERANCE_PX) return false;
+  let node: HTMLElement | null =
+    target instanceof HTMLElement
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null;
+  for (let depth = 0; depth < MAX_ANCESTOR_DEPTH && node !== null; depth += 1) {
+    if (node.scrollTop > SCROLL_TOP_TOLERANCE_PX) return false;
+    if (node === host) return true;
+    node = node.parentElement;
+  }
+  return true;
+}
+
+function suppressNextClick(doc: Document, timers: TimersApi): () => void {
+  let stopTimer: (() => void) | null = null;
+  let active = true;
+  const blockClick = (event: MouseEvent): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    active = false;
+    stopTimer?.();
+    stopTimer = null;
+  };
+  doc.addEventListener('click', blockClick, { capture: true, once: true });
+  const finish = (): void => {
+    if (!active) return;
+    active = false;
+    stopTimer = null;
+    doc.removeEventListener('click', blockClick, true);
+  };
+  if (timers !== undefined) {
+    const id = timers.setTimeout(finish, 0);
+    stopTimer = () => timers.clearTimeout(id);
+  } else {
+    queueMicrotask(finish);
+  }
+  return () => {
+    active = false;
+    doc.removeEventListener('click', blockClick, true);
+    stopTimer?.();
+    stopTimer = null;
+  };
 }
 
 function syncSignals(signals: PullSignals, state: PullToRefreshState): void {
   signals.setPhase(state.phase);
-  signals.setDistance(stateDistance(state));
+  signals.setDistance(
+    state.phase === 'pulling' || state.phase === 'refreshing'
+      ? state.distance
+      : 0
+  );
   if (state.phase === 'pulling') {
     signals.setProgress(state.progress);
     signals.setArmed(state.armed);
     return;
   }
-  if (state.phase === 'refreshing') {
-    signals.setProgress(1);
-    signals.setArmed(true);
-    return;
-  }
-  signals.setProgress(0);
-  signals.setArmed(false);
-}
-
-function clearTimers(active: ActivePull): void {
-  active.stopSettleTimer?.();
-  active.stopSettleTimer = null;
-  active.stopMinDelayTimer?.();
-  active.stopMinDelayTimer = null;
-}
-
-function detachDocListeners(active: ActivePull): void {
-  active.stopDocListeners?.();
-  active.stopDocListeners = null;
+  signals.setProgress(state.phase === 'refreshing' ? 1 : 0);
+  signals.setArmed(state.phase === 'refreshing');
 }
 
 function scheduleSettleFinish(rt: PullRuntime): void {
-  rt.active.stopSettleTimer?.();
-  rt.active.stopSettleTimer = null;
+  runCleanup(rt.active, 'stopSettleTimer');
   const finish = (): void => {
     rt.active.stopSettleTimer = null;
     rt.active.state = advancePullSettle(rt.active.state);
@@ -183,8 +247,10 @@ function runRefresh(
 ): void {
   const generation = ++rt.active.refreshGeneration;
   rt.cue('retry');
-  const work = invokeRefresh(handler);
-  void Promise.allSettled([work, waitMinimumRefresh(rt)]).then(() => {
+  void Promise.allSettled([
+    invokeRefresh(handler),
+    waitMinimumRefresh(rt),
+  ]).then(() => {
     if (rt.active.refreshGeneration !== generation) return;
     rt.active.state = advancePullSettle(rt.active.state);
     syncSignals(rt.signals, rt.active.state);
@@ -201,25 +267,16 @@ function endPointerTracking(
   const prev = active.state;
   active.pointerId = null;
   active.startTarget = null;
-  detachDocListeners(active);
-  if (pointerId !== null) releasePointerSafely(hostEl, pointerId);
+  runCleanup(active, 'stopDocListeners');
+  if (pointerId !== null) setCaptureSafely(hostEl, pointerId, 'release');
   return prev;
 }
 
-function suppressClickAfterPull(
+function finishDrag(
   rt: PullRuntime,
   hostEl: HTMLElement,
-  distance: number
+  mode: 'commit' | 'cancel'
 ): void {
-  if (distance <= 0) return;
-  rt.active.stopClickSuppress?.();
-  rt.active.stopClickSuppress = suppressNextClick(
-    hostEl.ownerDocument,
-    rt.timers
-  );
-}
-
-function commitDrag(rt: PullRuntime, hostEl: HTMLElement): void {
   const prev = endPointerTracking(rt, hostEl);
   if (prev.phase !== 'pulling') {
     if (prev.phase === 'pending' || prev.phase === 'rejected') {
@@ -228,31 +285,26 @@ function commitDrag(rt: PullRuntime, hostEl: HTMLElement): void {
     }
     return;
   }
-  suppressClickAfterPull(rt, hostEl, prev.distance);
-  const committed = commitPull(prev, rt.options.config);
-  rt.active.state = committed.next;
-  syncSignals(rt.signals, committed.next);
-  if (committed.trigger) {
-    runRefresh(rt, rt.options.onRefresh());
-    return;
+  if (prev.distance > 0) {
+    rt.active.stopClickSuppress?.();
+    rt.active.stopClickSuppress = suppressNextClick(
+      hostEl.ownerDocument,
+      rt.timers
+    );
   }
-  if (committed.next.phase === 'settling') scheduleSettleFinish(rt);
-}
-
-function cancelDrag(rt: PullRuntime, hostEl: HTMLElement): void {
-  const prev = endPointerTracking(rt, hostEl);
-  if (prev.phase !== 'pulling') {
-    if (prev.phase === 'pending' || prev.phase === 'rejected') {
-      rt.active.state = { phase: 'idle' };
-      syncSignals(rt.signals, rt.active.state);
+  if (mode === 'commit') {
+    const committed = commitPull(prev, rt.options.config);
+    rt.active.state = committed.next;
+    syncSignals(rt.signals, committed.next);
+    if (committed.trigger) {
+      runRefresh(rt, rt.options.onRefresh());
+      return;
     }
-    return;
+  } else {
+    rt.active.state = cancelPull(prev);
+    syncSignals(rt.signals, rt.active.state);
   }
-  suppressClickAfterPull(rt, hostEl, prev.distance);
-  const next = cancelPull(prev);
-  rt.active.state = next;
-  syncSignals(rt.signals, next);
-  if (next.phase === 'settling') scheduleSettleFinish(rt);
+  if (rt.active.state.phase === 'settling') scheduleSettleFinish(rt);
 }
 
 function applyPointerMove(
@@ -271,7 +323,7 @@ function applyPointerMove(
   );
   active.state = next;
   if (next.phase === 'rejected') {
-    detachDocListeners(active);
+    runCleanup(active, 'stopDocListeners');
     active.pointerId = null;
     active.startTarget = null;
     active.state = { phase: 'idle' };
@@ -280,12 +332,9 @@ function applyPointerMove(
   }
   if (next.phase !== 'pulling') return;
   if (prev.phase !== 'pulling') {
-    capturePointerSafely(hostEl, event.pointerId);
+    setCaptureSafely(hostEl, event.pointerId, 'capture');
   }
-  const wasArmed = prev.phase === 'pulling' && prev.armed;
-  if (!wasArmed && next.armed) {
-    rt.cue('tick');
-  }
+  if (!(prev.phase === 'pulling' && prev.armed) && next.armed) rt.cue('tick');
   syncSignals(rt.signals, next);
 }
 
@@ -300,8 +349,9 @@ function shouldPreventTouchScroll(
   const dx = touch.clientX - state.start.x;
   const dy = touch.clientY - state.start.y;
   if (dy <= 0 || dy <= Math.abs(dx)) return false;
-  const verdict = isDownwardPullDelta(dx, dy, rt.options.config?.slopPx);
-  if (verdict === 'reject') return false;
+  if (isDownwardPullDelta(dx, dy, rt.options.config?.slopPx) === 'reject') {
+    return false;
+  }
   return canEngageAtScrollTop(startTarget, hostEl);
 }
 
@@ -316,10 +366,12 @@ function attachDocListeners(rt: PullRuntime, hostEl: HTMLElement): void {
     }
   };
   const onUp = (event: PointerEvent): void => {
-    if (rt.active.pointerId === event.pointerId) commitDrag(rt, hostEl);
+    if (rt.active.pointerId === event.pointerId)
+      finishDrag(rt, hostEl, 'commit');
   };
   const onCancel = (event: PointerEvent): void => {
-    if (rt.active.pointerId === event.pointerId) cancelDrag(rt, hostEl);
+    if (rt.active.pointerId === event.pointerId)
+      finishDrag(rt, hostEl, 'cancel');
   };
   doc.addEventListener('pointermove', onMove);
   doc.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -338,11 +390,15 @@ function canStartPull(
   hostEl: HTMLElement,
   event: PointerEvent
 ): boolean {
-  if (claimedDownEvents.has(event)) return false;
-  if (rt.options.onRefresh() === undefined) return false;
-  if (rt.active.pointerId !== null) return false;
-  if (rt.active.state.phase === 'refreshing') return false;
-  if (!event.isPrimary) return false;
+  if (
+    claimedDownEvents.has(event) ||
+    rt.options.onRefresh() === undefined ||
+    rt.active.pointerId !== null ||
+    rt.active.state.phase === 'refreshing' ||
+    !event.isPrimary
+  ) {
+    return false;
+  }
   if (event.pointerType === 'mouse' && event.button !== 0) return false;
   if (isMouseOnScrollbar(hostEl, event)) return false;
   if (isPullIgnoredTarget(event.target, hostEl, event.pointerType)) {
@@ -351,12 +407,24 @@ function canStartPull(
   return canEngageAtScrollTop(event.target, hostEl);
 }
 
+function runCleanup(
+  active: ActivePull,
+  key:
+    | 'stopDocListeners'
+    | 'stopSettleTimer'
+    | 'stopMinDelayTimer'
+    | 'stopClickSuppress'
+): void {
+  active[key]?.();
+  active[key] = null;
+}
+
 function resetPull(rt: PullRuntime): void {
   rt.active.refreshGeneration += 1;
-  detachDocListeners(rt.active);
-  clearTimers(rt.active);
-  rt.active.stopClickSuppress?.();
-  rt.active.stopClickSuppress = null;
+  runCleanup(rt.active, 'stopDocListeners');
+  runCleanup(rt.active, 'stopSettleTimer');
+  runCleanup(rt.active, 'stopMinDelayTimer');
+  runCleanup(rt.active, 'stopClickSuppress');
   rt.active.pointerId = null;
   rt.active.startTarget = null;
   rt.active.state = { phase: 'idle' };
@@ -367,8 +435,7 @@ function bindPullHost(rt: PullRuntime, hostEl: HTMLElement): () => void {
   const onDown = (event: PointerEvent): void => {
     if (!canStartPull(rt, hostEl, event)) return;
     claimedDownEvents.add(event);
-    rt.active.stopSettleTimer?.();
-    rt.active.stopSettleTimer = null;
+    runCleanup(rt.active, 'stopSettleTimer');
     rt.active.pointerId = event.pointerId;
     rt.active.startTarget = event.target;
     rt.active.state = startPull({ x: event.clientX, y: event.clientY });
@@ -381,14 +448,7 @@ function bindPullHost(rt: PullRuntime, hostEl: HTMLElement): () => void {
   };
 }
 
-function contentTransformStyle(
-  distance: number
-): JSX.CSSProperties | undefined {
-  const transform = pullTransformCss(distance);
-  return transform === undefined ? undefined : { transform };
-}
-
-function createPullRuntime(
+function buildPullRuntime(
   options: UsePullToRefreshOptions,
   signals: PullSignals
 ): PullRuntime {
@@ -421,49 +481,40 @@ export function usePullToRefresh(
   const [distance, setDistance] = createSignal(0);
   const [progress, setProgress] = createSignal(0);
   const [armed, setArmed] = createSignal(false);
-  const rt = createPullRuntime(options, {
+  const rt = buildPullRuntime(options, {
     setPhase,
     setDistance,
     setProgress,
     setArmed,
   });
-
   const isEnabled = (): boolean =>
     screenActive() &&
     options.enabled?.() !== false &&
     options.onRefresh() !== undefined;
-
   createEffect(
     () => (isEnabled() ? host() : undefined),
     (hostEl) => {
-      if (hostEl === undefined) {
-        resetPull(rt);
-        return undefined;
-      }
-      return bindPullHost(rt, hostEl);
+      if (hostEl !== undefined) return bindPullHost(rt, hostEl);
+      resetPull(rt);
+      return undefined;
     }
   );
-
   onCleanup(() => resetPull(rt));
-
-  const visible = (): boolean => {
-    const current = phase();
-    return (
-      current === 'pulling' ||
-      current === 'refreshing' ||
-      current === 'settling'
-    );
-  };
-
   return {
     ref: setHost,
     phase,
     distance,
     progress,
     armed,
-    visible,
+    visible: () =>
+      phase() === 'pulling' ||
+      phase() === 'refreshing' ||
+      phase() === 'settling',
     refreshing: () => phase() === 'refreshing',
-    contentStyle: () => contentTransformStyle(distance()),
+    contentStyle: () => {
+      const transform = pullTransformCss(distance());
+      return transform === undefined ? undefined : { transform };
+    },
     contentAttrs: () => ({
       'data-pulling': phase() === 'pulling' ? '' : undefined,
       'data-pull-settling': phase() === 'settling' ? '' : undefined,

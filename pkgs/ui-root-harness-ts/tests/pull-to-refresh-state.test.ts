@@ -10,7 +10,7 @@ import {
   pullProgress,
   pullTransformCss,
   startPull,
-} from '@pkgs/ui-root-shared-ts/pull-to-refresh';
+} from '@pkgs/ui-root-client-ts/pull-to-refresh-state';
 
 describe('pull-to-refresh engagement', () => {
   test('ignores micro-movements below slop and engages cleanly on downward drag', () => {

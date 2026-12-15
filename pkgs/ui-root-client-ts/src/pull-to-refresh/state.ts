@@ -1,3 +1,5 @@
+export type ScreenRefreshHandler = () => Promise<void> | void;
+
 export type PullPoint = {
   readonly x: number;
   readonly y: number;
