@@ -39,7 +39,7 @@ jobs:
           generate: runtime
       - name: Check Numberlink drawing and input contracts
         working-directory: libs/numberlink-harness-ts
-        run: bun run test
+        run: timeout --kill-after=10s 120s bun run test
   numberlink-android-drag:
     name: numberlink-android:drag
     runs-on: ubuntu-24.04

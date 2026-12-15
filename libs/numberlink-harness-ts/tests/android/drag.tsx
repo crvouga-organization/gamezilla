@@ -272,7 +272,17 @@ Object.assign(window, {
       const tip = points?.numberOfItems
         ? points.getItem(points.numberOfItems - 1)
         : undefined;
+      const marker = board
+        .querySelector<SVGCircleElement>('[data-loose-end="row-0"]')
+        ?.getScreenCTM();
+      const layer = board
+        .querySelector<SVGSVGElement>('svg[data-layer="stroke"]')
+        ?.getScreenCTM();
+      const end = layer && tip?.matrixTransform(layer);
       return {
+        markerAligned: Boolean(
+          marker && end && Math.hypot(marker.e - end.x, marker.f - end.y) < 1
+        ),
         column: tip?.y === 50 ? (tip.x - 50) / 100 : -1,
         ...trace.counts,
         updates: latency.length,

@@ -156,6 +156,7 @@
   stroke-width: 7;
 }
 .tip[data-active="true"] {
+  will-change: transform;
   fill: var(--path-color);
   stroke: var(--ui-color-text);
   stroke-width: 4;

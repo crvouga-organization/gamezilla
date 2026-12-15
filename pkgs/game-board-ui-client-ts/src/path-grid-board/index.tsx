@@ -166,11 +166,13 @@ function NumberlinkCable(props: {
   const points = createMemo(() =>
     runs(props.board, props.line.cells, props.line.provisional)
   );
-  const tip = createMemo(() =>
-    props.line.connected || props.line.ghost
-      ? undefined
-      : props.line.cells.at(-1)
-  );
+  const tip = createMemo(() => {
+    const last = props.line.cells.at(-1);
+    if (last === undefined || props.line.connected || props.line.ghost)
+      return undefined;
+    const { x, y } = center(props.board, last);
+    return `translate(${x}px, ${y}px)`;
+  });
   return (
     <g
       data-tone={props.line.tone}
@@ -186,8 +188,7 @@ function NumberlinkCable(props: {
           class={styles['tip']}
           data-loose-end={props.line.id}
           data-active={String(props.line.provisional === true)}
-          cx={center(props.board, tip() ?? 0).x}
-          cy={center(props.board, tip() ?? 0).y}
+          style={{ transform: tip() }}
           r={props.line.provisional === true ? 26 : 18}
         />
       </Show>

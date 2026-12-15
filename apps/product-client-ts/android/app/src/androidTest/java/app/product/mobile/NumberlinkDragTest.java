@@ -246,6 +246,7 @@ public class NumberlinkDragTest {
             assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
             assertTrue("Drawing input bridge was not activated", unbuffered.get());
             assertEquals("Last touched column", 18, metrics.getInt("column"));
+            assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
             assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
