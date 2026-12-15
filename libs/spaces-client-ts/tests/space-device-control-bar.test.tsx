@@ -473,3 +473,15 @@ test('an offline host on a phone keeps its quiet controlling state in the bar', 
   expect(status.getAttribute('data-control')).toBe('controlling');
   expect(status.textContent).toBe('');
 });
+
+test('entering a space while checking and transitioning to controlling never shows "Control moved here."', () => {
+  const { setOnline, setChecking, setFollowing } = renderGuestSession();
+  setOnline(false);
+  setChecking(true);
+  setFollowing(false);
+  flush();
+  setOnline(true);
+  setChecking(false);
+  flush();
+  expect(screen.queryByText('Control moved here.')).toBeNull();
+});

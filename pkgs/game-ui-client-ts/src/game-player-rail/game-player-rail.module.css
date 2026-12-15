@@ -224,6 +224,7 @@
     }
   }
   .playerRail .chipFrame > .chipAvatar {
-    zoom: 0.8;
+    transform: scale(0.8);
+    transform-origin: center;
   }
 }

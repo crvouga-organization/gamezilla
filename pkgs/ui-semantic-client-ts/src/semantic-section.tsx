@@ -159,6 +159,7 @@ function resolveSection(props: SectionProps) {
   const purpose = untrack(() => props.purpose);
   if (
     purpose === 'notification' ||
+    purpose === 'followUp' ||
     purpose === 'puzzleSession' ||
     purpose === 'simultaneousSessions'
   ) {

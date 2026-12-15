@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
+import {
+  isViewingSpaceClient,
+  spaceDeviceClientId,
+} from '@libs/spaces-device-shared-ts/space-presence-client-id';
 import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
@@ -66,6 +69,19 @@ function useGuestConnections(online: () => boolean) {
   };
 }
 
+function viewingDeviceIds(
+  roster: readonly RoomActor[],
+  memberId: string
+): Set<string> {
+  return new Set(
+    roster
+      .filter(
+        (actor) => actor.id === memberId && isViewingSpaceClient(actor.clientId)
+      )
+      .map((actor) => actor.clientId)
+  );
+}
+
 export function useSpaceDeviceControl() {
   const memberId = useMyId();
   const clientId = useSpaceRoomClientId();
@@ -78,25 +94,23 @@ export function useSpaceDeviceControl() {
   const engine = useSyncEngine();
   const hasRoster = useSpaceRoomStatusField('hasRoster');
   const network = () => engine.status().online;
-  const online = () => network() && connected() && synced() && hasRoster();
+  const viewing = () => {
+    const id = clientId();
+    return id !== null && isViewingSpaceClient(id);
+  };
+  const online = () =>
+    network() && viewing() && connected() && synced() && hasRoster();
   const takeover = useSpaceDeviceTakeover(() =>
     online() ? (entry()?.room ?? null) : null
   );
   const control = createMemo(() => controls()[memberId()]);
-  const following = createMemo(
-    () => control() !== undefined && control()?.clientId !== clientId()
-  );
-  const devices = createMemo(
-    () =>
-      new Set(
-        roster()
-          .filter(
-            (actor) =>
-              actor.id === memberId() && isViewingSpaceClient(actor.clientId)
-          )
-          .map((actor) => actor.clientId)
-      )
-  );
+  const following = createMemo(() => {
+    const current = control();
+    const id = clientId();
+    if (current === undefined || id === null) return false;
+    return spaceDeviceClientId(current.clientId) !== spaceDeviceClientId(id);
+  });
+  const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,
     pending: takeover.pending,
