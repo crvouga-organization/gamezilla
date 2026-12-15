@@ -6,11 +6,13 @@ import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.pm.ApplicationInfo;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -19,6 +21,7 @@ import android.util.Log;
 import android.view.FrameMetrics;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.PixelCopy;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -93,8 +96,11 @@ public class NumberlinkDragTest {
         private final FrameLayout parent;
         private WebMessagePort channel;
         private long downTime;
-        private HandlerThread worker;
-        private Handler renderer;
+        private boolean partial;
+        private float previousX = Float.NaN;
+        private final Rect damage = new Rect();
+        private final ArrayList<Long> locks = new ArrayList<>();
+        private final ArrayList<Long> releases = new ArrayList<>();
         private final ArrayList<Long> received = new ArrayList<>();
         private final ArrayList<Long> drawing = new ArrayList<>();
 
@@ -123,12 +129,6 @@ public class NumberlinkDragTest {
             }
         }
 
-        void startWorker() {
-            worker = new HandlerThread("StrokeRenderer");
-            worker.start();
-            renderer = new Handler(worker.getLooper());
-        }
-
         void connect(WebView view, CountDownLatch ready) {
             WebMessagePort[] ports = view.createWebMessageChannel();
             channel = ports[0];
@@ -146,20 +146,12 @@ public class NumberlinkDragTest {
                     if (column < 0 || column >= 20) return;
                     long inputTime = downTime + Long.parseLong(fields[2]);
                     received.add(SystemClock.uptimeMillis() - inputTime);
-                    Runnable draw = () -> {
-                        long begin = SystemClock.uptimeMillis();
-                        if (!post((column + 0.5f) * pitch)) return;
-                        long end = SystemClock.uptimeMillis();
-                        Runnable acknowledge = () -> {
-                            posted.add(end - inputTime);
-                            drawing.add(end - begin);
-                            port.postMessage(new WebMessage(data));
-                        };
-                        if (renderer == null) acknowledge.run();
-                        else view.post(acknowledge);
-                    };
-                    if (renderer == null) draw.run();
-                    else renderer.post(draw);
+                    long begin = SystemClock.uptimeMillis();
+                    if (!post((column + 0.5f) * pitch)) return;
+                    long end = SystemClock.uptimeMillis();
+                    posted.add(end - inputTime);
+                    drawing.add(end - begin);
+                    port.postMessage(new WebMessage(data));
                 }
             });
             Uri url = Uri.parse(view.getUrl());
@@ -168,14 +160,28 @@ public class NumberlinkDragTest {
         }
 
         private boolean post(float x) {
-            Canvas canvas = getHolder().lockCanvas();
+            long begin = SystemClock.uptimeMillis();
+            Canvas canvas;
+            if (partial && Float.isFinite(previousX)) {
+                int left = Math.max(0, (int) Math.floor(Math.min(x, previousX) - pitch / 2));
+                int right = Math.min(getWidth(), (int) Math.ceil(Math.max(x, previousX) + pitch / 2));
+                damage.set(left, 0, right, Math.min(getHeight(), (int) Math.ceil(pitch)));
+                canvas = getHolder().lockCanvas(damage);
+            } else {
+                canvas = getHolder().lockCanvas();
+            }
+            locks.add(SystemClock.uptimeMillis() - begin);
             if (canvas == null) return false;
             try {
+                if (partial && Float.isFinite(previousX)) canvas.clipRect(damage);
                 canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
                 canvas.drawLine(pitch / 2, pitch / 2, x, pitch / 2, paint);
                 canvas.drawCircle(x, pitch / 2, pitch * 0.26f, paint);
             } finally {
+                long release = SystemClock.uptimeMillis();
                 getHolder().unlockCanvasAndPost(canvas);
+                releases.add(SystemClock.uptimeMillis() - release);
+                previousX = x;
             }
             return true;
         }
@@ -188,18 +194,41 @@ public class NumberlinkDragTest {
 
         void report() {
             Log.i("NumberlinkDrag", "Native surface posts=" + posted.size()
-                + " validated=" + (channel != null) + " worker=" + (renderer != null)
+                + " validated=" + (channel != null) + " partial=" + partial
+                + " p95LockMs=" + p95(locks) + " p95ReleaseMs=" + p95(releases)
                 + " p95InputToPostMs=" + p95(posted)
                 + " p95InputToMessageMs=" + p95(received) + " p95DrawMs=" + p95(drawing));
             posted.clear();
             received.clear();
             drawing.clear();
+            locks.clear();
+            releases.clear();
+            previousX = Float.NaN;
         }
 
         void detach() {
-            if (worker != null) worker.quitSafely();
             if (channel != null) channel.close();
             parent.removeView(this);
+        }
+
+        void checkVisibleStroke() throws InterruptedException {
+            Bitmap pixels = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
+            ArrayBlockingQueue<Integer> result = new ArrayBlockingQueue<>(1);
+            PixelCopy.request(this, pixels, result::offer, new Handler(getContext().getMainLooper()));
+            Integer status = result.poll(3, TimeUnit.SECONDS);
+            assertEquals("Surface copy failed", Integer.valueOf(PixelCopy.SUCCESS), status);
+            try {
+                int y = Math.round(pitch / 2);
+                for (int col = 0; col <= 18; col++) {
+                    int x = Math.round((col + 0.5f) * pitch);
+                    assertEquals("Missing stroke at column " + col, Color.BLUE, pixels.getPixel(x, y));
+                }
+                int tip = Math.round(18.5f * pitch);
+                assertTrue("Missing round tip", Color.alpha(pixels.getPixel(tip, Math.round(.7f * pitch))) > 0);
+                assertEquals("Stroke past endpoint", 0, Color.alpha(pixels.getPixel(Math.round(19.5f * pitch), y)));
+            } finally {
+                pixels.recycle();
+            }
         }
     }
 
@@ -412,11 +441,13 @@ public class NumberlinkDragTest {
                 scenario.onActivity(activity -> trace.trial.connect(activity.getBridge().getWebView(), ready));
                 assertTrue("Surface channel unavailable", ready.await(5, TimeUnit.SECONDS));
                 for (int i = 1; i <= 4; i++) {
-                    if (i == 3) scenario.onActivity(activity -> trace.trial.startWorker());
+                    boolean partial = i == 2 || i == 3;
+                    scenario.onActivity(activity -> trace.trial.partial = partial);
                     JSONObject result = boardStroke(scenario, trace, x, y, pitch, "Validated surface " + i + " ");
                     assertEquals("Surface endpoint", 18, result.getInt("postedColumn"));
                     assertEquals("Unacknowledged draws", result.getInt("updates"), result.getInt("posts"));
                     assertTrue("Missing surface draws", result.getInt("posts") >= 100);
+                    trace.trial.checkVisibleStroke();
                 }
             } finally {
                 scenario.onActivity(activity -> {
