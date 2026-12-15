@@ -7,21 +7,21 @@ export type HarnessChessPuzzle = {
 
 export const HARNESS_CHESS_PUZZLE_MATE_IN_1: HarnessChessPuzzle = {
   id: '007hv',
-  rating: 1275,
+  rating: 1600,
   moves: 'd2c3 d4g1',
   humanUci: ['d4g1'],
 };
 
 export const HARNESS_CHESS_PUZZLE_MATE_IN_1_B: HarnessChessPuzzle = {
   id: '01zsb',
-  rating: 1220,
+  rating: 1580,
   moves: 'c1d1 g6g2',
   humanUci: ['g6g2'],
 };
 
 export const HARNESS_CHESS_PUZZLE_MATE_IN_2: HarnessChessPuzzle = {
   id: '01Xbe',
-  rating: 1190,
+  rating: 1560,
   moves: 'g3h4 g6g5 h4g3 a2g2',
   humanUci: ['g6g5', 'a2g2'],
 };
