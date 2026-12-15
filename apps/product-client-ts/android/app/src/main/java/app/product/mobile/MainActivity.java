@@ -101,7 +101,8 @@ public class MainActivity extends BridgeActivity {
         private final java.util.ArrayDeque<String> awaiting = new java.util.ArrayDeque<>();
         private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
         private String style, origin;
-        private boolean moved;
+        private boolean paused;
+        private float touchX, touchY;
         private int cols, rows, previous, start;
         volatile int confirmed;
 
@@ -119,26 +120,45 @@ public class MainActivity extends BridgeActivity {
             style = data.substring(0, data.lastIndexOf(';') + 1);
         }
 
-        // Only adjacent, unambiguous samples along a prevalidated axis can bypass WebView delivery.
-        synchronized void move(MotionEvent event) {
-            moved = true;
+        private int touchedCell() {
+            float x = touchX * cols, y = touchY * rows;
+            int col = (int) Math.floor(x), row = (int) Math.floor(y);
+            if (col < 0 || row < 0 || col >= cols || row >= rows
+                    || Math.abs(x - col - .5f) > .28f || Math.abs(y - row - .5f) > .28f) return -1;
+            return row * cols + col;
+        }
+
+        private String segment(int cell) {
+            return style + origin + (cell == start ? "" : " " + point(cell));
+        }
+
+        // Resume only when the validated stroke exactly matches the latest native sample.
+        private void reconcile(String data) {
+            paused = true;
             if (style == null) return;
-            float x = (event.getRawX() - webViewPosition[0] - drawingBounds.left) * cols / drawingBounds.width();
-            float y = (event.getRawY() - webViewPosition[1] - drawingBounds.top) * rows / drawingBounds.height();
-            int col = (int) Math.floor(x), row = (int) Math.floor(y), cell = row * cols + col;
-            if (event.getPointerCount() != 1 || event.getHistorySize() != 0 || awaiting.size() >= 8
-                    || col < 0 || row < 0 || col >= cols || row >= rows || !allowed.contains(cell)) {
-                style = null;
+            int cell = touchedCell();
+            if (!allowed.contains(cell) || !data.equals(segment(cell))) return;
+            previous = cell;
+            paused = false;
+        }
+
+        synchronized void move(MotionEvent event) {
+            touchX = (event.getRawX() - webViewPosition[0] - drawingBounds.left) / drawingBounds.width();
+            touchY = (event.getRawY() - webViewPosition[1] - drawingBounds.top) / drawingBounds.height();
+            if (paused || style == null || event.getPointerCount() != 1 || event.getHistorySize() != 0
+                    || awaiting.size() >= 8) {
+                paused = true;
                 return;
             }
+            int cell = touchedCell();
             if (cell == previous) return;
-            if (Math.abs(col - previous % cols) + Math.abs(row - previous / cols) != 1
-                    || Math.abs(x - col - .5f) > .28f || Math.abs(y - row - .5f) > .28f) {
-                style = null;
+            if (!allowed.contains(cell) || Math.abs(cell % cols - previous % cols)
+                    + Math.abs(cell / cols - previous / cols) != 1) {
+                paused = true;
                 return;
             }
             previous = cell;
-            String update = style + origin + (cell == start ? "" : " " + point(cell));
+            String update = segment(cell);
             awaiting.addLast(update);
             render(update);
         }
@@ -158,7 +178,7 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
                 awaiting.clear();
-                style = null;
+                if (!data.contains(";pair,")) reconcile(data);
                 render(data);
             }
         }
@@ -227,7 +247,7 @@ public class MainActivity extends BridgeActivity {
             awaiting.clear();
             style = null;
             confirmed = 0;
-            moved = false;
+            paused = false;
             reusedInk = false;
             inkWorker = false;
             if ((!active && !highlighted) || prefix == null) return;
@@ -371,7 +391,8 @@ public class MainActivity extends BridgeActivity {
                     prepareInk(ink, border);
                     String[] pair = fields[4].split("[|]", 2);
                     highlight(t, columns, rows, border, pair[0]);
-                    if (!moved && pair.length == 2 && pair[1].contains(",")) plan(data, columns, rows, pair[1]);
+                    style = null;
+                    if (pair.length == 2 && pair[1].contains(",")) plan(data, columns, rows, pair[1]);
                     t.apply();
                     return;
                 }
