@@ -120,6 +120,7 @@ function PathCell(props: {
 function CableSegment(props: {
   line: PathGridLine;
   points: string;
+  transform: string | undefined;
 }): JSX.Element {
   return (
     <Show
@@ -135,6 +136,8 @@ function CableSegment(props: {
     >
       <polyline
         class={styles['line']}
+        style={{ transform: props.transform }}
+        data-stretched={props.transform ? '' : undefined}
         stroke-width={PATH_ART.width}
         data-path={props.line.id}
         data-tone={props.line.tone}
@@ -163,7 +166,7 @@ function NumberlinkCable(props: {
   line: PathGridLine;
   board: PathGridBoardProps;
 }): JSX.Element {
-  const points = createMemo(() =>
+  const geometry = createMemo(() =>
     runs(props.board, props.line.cells, props.line.provisional)
   );
   const tip = createMemo(() => {
@@ -180,8 +183,14 @@ function NumberlinkCable(props: {
       style={{ '--path-color': pathColor(props.line.tone) }}
       data-provisional={String(props.line.provisional === true)}
     >
-      <For each={points()} keyed={false}>
-        {(point) => <CableSegment line={props.line} points={point()} />}
+      <For each={geometry().points} keyed={false}>
+        {(point) => (
+          <CableSegment
+            line={props.line}
+            points={point()}
+            transform={geometry().transform}
+          />
+        )}
       </For>
       <Show when={tip() !== undefined}>
         <circle

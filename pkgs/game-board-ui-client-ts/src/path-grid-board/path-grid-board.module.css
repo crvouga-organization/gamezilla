@@ -141,6 +141,11 @@
 .line {
   stroke: var(--path-color);
 }
+.line[data-stretched] {
+  stroke-linecap: butt;
+  transform-origin: 0 0;
+  will-change: transform;
+}
 .endpoint[data-tracing="true"] {
   outline: calc(2 * var(--ui-space-hairline)) solid var(--ui-color-text);
   outline-offset: var(--ui-space-hairline);

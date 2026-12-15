@@ -34,6 +34,27 @@ test('a path being drawn is marked provisional until it is saved', () => {
   }
 });
 
+test('a reverse stroke scales from its starting cell until it turns', () => {
+  const f = playerFixture();
+  const line = () =>
+    f.board.querySelector<SVGPolylineElement>('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 2);
+    f.pointer('pointermove', 1);
+    f.pointer('pointermove', 0);
+    expect(line()?.getAttribute('points')).toBe('250,50 150,50');
+    expect(line()?.style.transform.replaceAll(' ', '')).toBe(
+      'matrix(2,0,0,1,-250,0)'
+    );
+    f.pointer('pointermove', 1);
+    f.pointer('pointermove', 4);
+    expect(line()?.hasAttribute('data-stretched')).toBe(false);
+    expect(line()?.getAttribute('points')).toBe('250,50 150,50 150,150');
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('live paths keep turns and save every cell along straight runs', () => {
   const f = playerFixture();
   const points = () =>

@@ -116,7 +116,7 @@ function recordDrag(board: HTMLElement) {
   observer.observe(board, {
     subtree: true,
     attributes: true,
-    attributeFilter: ['points'],
+    attributeFilter: ['points', 'style'],
   });
 
   return {
@@ -266,9 +266,10 @@ Object.assign(window, {
     metrics() {
       trace.finish();
       const { latency, frames } = trace;
-      const points = board.querySelector<SVGPolylineElement>(
+      const line = board.querySelector<SVGPolylineElement>(
         '[data-path="row-0"]'
-      )?.points;
+      );
+      const points = line?.points;
       const tip = points?.numberOfItems
         ? points.getItem(points.numberOfItems - 1)
         : undefined;
@@ -278,12 +279,17 @@ Object.assign(window, {
       const layer = board
         .querySelector<SVGSVGElement>('svg[data-layer="stroke"]')
         ?.getScreenCTM();
-      const end = layer && tip?.matrixTransform(layer);
+      const matrix = line?.getScreenCTM();
+      const end = matrix && tip?.matrixTransform(matrix);
+      const position = layer && end?.matrixTransform(layer.inverse());
       return {
         markerAligned: Boolean(
           marker && end && Math.hypot(marker.e - end.x, marker.f - end.y) < 1
         ),
-        column: tip?.y === 50 ? (tip.x - 50) / 100 : -1,
+        column:
+          position && Math.hypot(position.x - 1850, position.y - 50) < 1
+            ? Math.round((position.x - 50) / 100)
+            : -1,
         ...trace.counts,
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
