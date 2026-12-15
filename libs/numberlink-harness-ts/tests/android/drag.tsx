@@ -157,14 +157,14 @@ function startControl(board: HTMLElement) {
   });
 }
 function trackInputReadiness(board: HTMLElement) {
-  let ready = false;
+  const listener = new AbortController();
   function onRelease(event: PointerEvent) {
     if (event.clientY <= board.getBoundingClientRect().bottom) return;
-    ready = true;
-    document.removeEventListener('pointerup', onRelease);
+    listener.abort();
   }
-  document.addEventListener('pointerup', onRelease);
-  return () => ready;
+  const { signal } = listener;
+  document.addEventListener('pointerup', onRelease, { signal });
+  return () => signal.aborted;
 }
 
 const trace = recordDrag(board);
