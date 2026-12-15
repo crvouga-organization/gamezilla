@@ -47,10 +47,8 @@ function cuesOf(
 
 describe('numberlink cues', () => {
   for (const mover of MOVERS) {
-    test(`a stroke that stops short extends a path for the ${mover}`, () => {
-      expect(cuesOf([], stroke('row-0', row(0, 2)), mover)).toEqual([
-        'path-extend',
-      ]);
+    test(`a stroke that stops short is silent for the ${mover}`, () => {
+      expect(cuesOf([], stroke('row-0', row(0, 2)), mover)).toEqual([]);
     });
 
     test(`a stroke that reaches the other end connects its pair for the ${mover}`, () => {
@@ -71,17 +69,17 @@ describe('numberlink cuts', () => {
       [stroke('row-1', row(1, 4))],
       stroke('row-0', [...row(0, 1), ...across])
     );
-    expect(cuesBy).toEqual(['path-extend', 'path-cut']);
+    expect(cuesBy).toEqual(['path-cut']);
   });
 
-  test('a stroke across the end of a connected path cuts it and extends', () => {
+  test('a stroke across the end of a connected path only signals the cut', () => {
     const connected = [stroke('row-0', row(0, 4)), stroke('row-1', row(1, 4))];
     expect(
       cuesOf(connected, stroke('row-2', [...row(2, 1), { x: 1, y: 1 }]))
-    ).toEqual(['path-extend', 'path-cut']);
+    ).toEqual(['path-cut']);
   });
 
-  test('a stroke that redraws a connected pair along another route extends rather than connects', () => {
+  test('a stroke that redraws a connected pair along another route is silent', () => {
     const detour = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -92,8 +90,11 @@ describe('numberlink cuts', () => {
       { x: 4, y: 0 },
     ];
     expect(
+      cuesOf([stroke('row-1', row(1, 4))], stroke('row-0', detour))
+    ).toEqual(['pair-connected']);
+    expect(
       cuesOf([stroke('row-0', row(0, 4))], stroke('row-0', detour))
-    ).toEqual(['path-extend']);
+    ).toEqual([]);
   });
 });
 

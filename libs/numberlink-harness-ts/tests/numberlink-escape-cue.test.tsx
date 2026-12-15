@@ -75,11 +75,12 @@ test('without a sound theme Escape still puts the trace back', () => {
   }
 });
 
-test('attempting to enter a different endpoint cues rejection without committing', () => {
+test('repeated blocked moves cue rejection once per stroke without committing', () => {
   const { cell, heard, actions, view } = player(true);
   try {
     cell(0).focus();
     fireEvent.click(cell(0), { detail: 0 });
+    fireEvent.keyDown(cell(0), { key: 'ArrowDown' });
     fireEvent.keyDown(cell(0), { key: 'ArrowDown' });
     flush();
     expect(heard).toEqual(['drop-rejected']);
