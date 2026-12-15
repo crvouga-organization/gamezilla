@@ -205,13 +205,7 @@ function indicatorStyle(
   };
 }
 
-/**
- * Visual indicator shown at the top of a pull-to-refresh container while the
- * user is pulling down or a refresh is in flight. Matches `Spinner`'s 8-petal
- * recessed activity dial and transitions seamlessly into spinning on release
- * without reveal-delay flicker.
- */
-export function PullToRefreshIndicator(
+function PullToRefreshIndicatorTrack(
   props: PullToRefreshIndicatorProps
 ): JSX.Element {
   const { t } = useLingui();
@@ -224,43 +218,62 @@ export function PullToRefreshIndicator(
       else if (phase !== 'settling') setSettledFromRefresh(false);
     }
   );
-  const visible = (): boolean =>
-    props.phase === 'pulling' ||
-    props.phase === 'refreshing' ||
-    props.phase === 'settling';
   const spinning = (): boolean =>
     props.phase === 'refreshing' ||
     (props.phase === 'settling' && settledFromRefresh());
   return (
-    <Show when={visible()}>
+    <div
+      class="pullRefreshTrack"
+      {...dataAttrs({
+        component: 'PullToRefreshIndicator',
+        phase: props.phase,
+        armed: props.armed ? 'true' : 'false',
+      })}
+    >
       <div
-        class="pullRefreshTrack"
-        {...dataAttrs({
-          component: 'PullToRefreshIndicator',
-          phase: props.phase,
-          armed: props.armed ? 'true' : 'false',
-        })}
+        class="pullRefreshIndicator"
+        data-armed={props.armed ? 'true' : undefined}
+        data-refreshing={spinning() ? 'true' : undefined}
+        data-settling={props.phase === 'settling' ? 'true' : undefined}
+        style={indicatorStyle(
+          props.phase,
+          props.distance,
+          props.progress,
+          props.armed
+        )}
       >
-        <div
-          class="pullRefreshIndicator"
-          data-armed={props.armed ? 'true' : undefined}
-          data-refreshing={spinning() ? 'true' : undefined}
-          data-settling={props.phase === 'settling' ? 'true' : undefined}
-          style={indicatorStyle(
-            props.phase,
-            props.distance,
-            props.progress,
-            props.armed
-          )}
-        >
-          <PullDial
-            progress={props.progress}
-            spinning={spinning()}
-            reducedMotion={reducedMotion?.() === true}
-            label={props.phase === 'refreshing' ? t`Refreshing…` : undefined}
-          />
-        </div>
+        <PullDial
+          progress={props.progress}
+          spinning={spinning()}
+          reducedMotion={reducedMotion?.() === true}
+          label={props.phase === 'refreshing' ? t`Refreshing…` : undefined}
+        />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Visual indicator shown at the top of a pull-to-refresh container while the
+ * user is pulling down or a refresh is in flight. Matches `Spinner`'s 8-petal
+ * recessed activity dial and transitions seamlessly into spinning on release
+ * without reveal-delay flicker.
+ */
+export function PullToRefreshIndicator(
+  props: PullToRefreshIndicatorProps
+): JSX.Element {
+  const visible = (): boolean =>
+    props.phase === 'pulling' ||
+    props.phase === 'refreshing' ||
+    props.phase === 'settling';
+  return (
+    <Show when={visible()}>
+      <PullToRefreshIndicatorTrack
+        phase={props.phase}
+        distance={props.distance}
+        progress={props.progress}
+        armed={props.armed}
+      />
     </Show>
   );
 }
