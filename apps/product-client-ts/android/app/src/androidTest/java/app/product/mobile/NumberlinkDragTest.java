@@ -258,6 +258,12 @@ public class NumberlinkDragTest {
             int[] offset = new int[2];
             JSONObject board = awaitInput(scenario, offset);
             Log.i("NumberlinkDrag", "Bounds " + board);
+            scenario.onActivity(activity -> {
+                WebView view = activity.getBridge().getWebView();
+                Log.i("NumberlinkDrag", "WebView layer=" + view.getLayerType()
+                    + " accelerated=" + view.isHardwareAccelerated());
+                assertEquals("Drawing surface layer", View.LAYER_TYPE_HARDWARE, view.getLayerType());
+            });
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
@@ -272,6 +278,9 @@ public class NumberlinkDragTest {
             JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
             JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
+            scenario.onActivity(activity -> activity.getBridge().getWebView()
+                .setLayerType(View.LAYER_TYPE_NONE, null));
+            boardStroke(scenario, trace, x, y, pitch, "Default layer comparison ");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);

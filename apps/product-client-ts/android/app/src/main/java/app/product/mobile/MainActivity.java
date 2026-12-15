@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.view.MotionEvent;
+import android.view.View;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -15,11 +16,25 @@ public class MainActivity extends BridgeActivity {
 
     private boolean drawing;
     private boolean unbuffered;
+    private boolean ownsDrawingLayer;
     private final RectF drawingBounds = new RectF();
     private final int[] webViewPosition = new int[2];
 
     boolean requestedUnbufferedInput() {
         return unbuffered;
+    }
+
+    private void updateDrawingLayer() {
+        View view = getBridge().getWebView();
+        if (drawingBounds.isEmpty()) {
+            if (ownsDrawingLayer && view.getLayerType() == View.LAYER_TYPE_HARDWARE) {
+                view.setLayerType(View.LAYER_TYPE_NONE, null);
+            }
+            ownsDrawingLayer = false;
+        } else if (view.isHardwareAccelerated() && view.getLayerType() == View.LAYER_TYPE_NONE) {
+            view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            ownsDrawingLayer = true;
+        }
     }
 
     @CapacitorPlugin(name = "DrawingInput")
@@ -33,6 +48,7 @@ public class MainActivity extends BridgeActivity {
                     (float) call.getData().optDouble("top", 0),
                     (float) call.getData().optDouble("right", 0),
                     (float) call.getData().optDouble("bottom", 0));
+                activity.updateDrawingLayer();
                 call.resolve();
             });
         }
