@@ -143,6 +143,29 @@ export function cutPaths(
   });
 }
 
+export function createNumberlinkPreview(
+  state: NumberlinkState,
+  definition: NumberlinkDefinition
+) {
+  const owners = new Map<string, string>();
+  for (const path of state.paths) {
+    path.cells.forEach((cell, i) => {
+      owners.set(track(definition, cell, path.cells[i - 1]), path.pairId);
+    });
+  }
+  return (action: NumberlinkAction): NumberlinkState => {
+    const intersects = action.cells.some((cell, i) => {
+      const owner = owners.get(track(definition, cell, action.cells[i - 1]));
+      return owner !== undefined && owner !== action.pairId;
+    });
+    if (intersects) return previewNumberlinkAction(state, action, definition);
+    const paths = state.paths.filter((path) => path.pairId !== action.pairId);
+    if (action.cells.length > 0)
+      paths.push({ pairId: action.pairId, cells: action.cells });
+    return { paths };
+  };
+}
+
 export function previewNumberlinkAction(
   state: NumberlinkState,
   action: NumberlinkAction,

@@ -8,7 +8,7 @@ import {
 } from '@libs/numberlink-shared-ts/numberlink-drawing';
 import {
   applyNumberlinkAction,
-  previewNumberlinkAction,
+  createNumberlinkPreview,
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import { hasCell } from '@libs/numberlink-shared-ts/numberlink-terrain';
 import type {
@@ -74,9 +74,12 @@ function createRejection(
 }
 
 function createGesture(ports: DrawingPorts) {
+  const previewAction = createMemo(() =>
+    createNumberlinkPreview(ports.state(), ports.definition())
+  );
   function snapshot(action: NumberlinkAction) {
     const state = ports.state();
-    const preview = previewNumberlinkAction(state, action, ports.definition());
+    const preview = previewAction()(action);
     return { action, preview, severed: severedTails(state, preview) };
   }
   let current: ReturnType<typeof snapshot> | null = null;
