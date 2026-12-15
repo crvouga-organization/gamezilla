@@ -228,6 +228,26 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     if (input.operation === 'create') await create(input.mode);
     else await send(input);
   };
+  const [openTableId, setOpenTableId] = createSignal<string | null>(null);
+  const configuring = useConfiguring(options.latest);
+  const openTable = async () => {
+    const id = await create('vs-human');
+    if (id && configuring(id)) setOpenTableId(id);
+  };
+  const startTable = async () => {
+    const game = configuring(openTableId());
+    if (!game || options.current()?.id !== game.id) return;
+    const side = gameSessionPersonSide(game, options.myId());
+    if (!side) return;
+    const inputs: GameSessionInput[] = [];
+    if (!game.ready.includes(side)) {
+      const input = readiness(options.privateSetup);
+      if (!input) return;
+      inputs.push(input);
+    }
+    inputs.push({ operation: 'start' });
+    await applySetup(game, inputs, sendFor, configuring);
+  };
   const resignCurrent = async (gameId: string): Promise<boolean> => {
     const game = options.latest();
     if (game?.id !== gameId || game.status !== 'active') return false;
@@ -240,6 +260,9 @@ export function useGameSessionChoices(options: ChoiceOptions) {
   };
   return {
     choose,
+    openTable,
+    startTable: () =>
+      openTableId() === options.current()?.id ? startTable : undefined,
     resignCurrent,
     ready,
     ...useBotStart(options, sendFor, create),

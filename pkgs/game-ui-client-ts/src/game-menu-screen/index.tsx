@@ -53,6 +53,7 @@ export type GameMenuScreenProps = {
   gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
+  mode?: JSX.Element | undefined;
   /** Destinations in display order, all with equal visual emphasis. */
   choices: readonly GameMenuChoice[];
   dataSet?: ComponentDataSet | undefined;
@@ -80,9 +81,11 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
         <span class={`${styles['words']} text textHeading`}>
           {props.choice.title}
         </span>
-        <span class={styles['chevron']} aria-hidden="true">
-          <ChevronRightIcon size="md" />
-        </span>
+        <Show when={!props.choice.settings}>
+          <span class={styles['chevron']} aria-hidden="true">
+            <ChevronRightIcon size="md" />
+          </span>
+        </Show>
       </SdkButton>
       <Show when={props.choice.settings}>
         {(settings) => (
@@ -123,6 +126,7 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
           </Show>
         </div>
       </header>
+      {props.mode}
       <ul class={styles['grid']}>
         <For each={props.choices}>
           {(choice) => (

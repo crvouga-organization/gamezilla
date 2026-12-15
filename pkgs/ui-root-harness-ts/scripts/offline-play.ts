@@ -115,17 +115,12 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await capture(page, game + '-choices');
   if (game === 'bot') {
     await exact(page, 'Play Connect Four vs bots').click();
-    await expect(exact(page, 'Start game')).toBeVisible();
-    await capture(page, 'bot-setup');
-    await exact(page, 'Start game').click();
     await exact(page, '4').click();
     await expect(exact(page, 'All moves')).toBeAttached();
     await board(page, 1);
     await capture(page, 'bot-reply');
   } else {
     await exact(page, 'Play Sokoban puzzles').click();
-    await exact(page, 'Warehouse basics').click();
-    await exact(page, 'Play First push').click();
     await expect(page.getByText(/Moves 0 · Pushes 0/).first()).toBeVisible();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText(/Moves 1 · Pushes 0/).first()).toBeVisible();

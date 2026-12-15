@@ -54,7 +54,10 @@ describe('reaching the game sessions of a space', () => {
 
   // regression: connect-four-game-session-arrival-at-deadline
   test('Bob reaches game sessions when the screen opens during the final menu tap', async () => {
-    const game = menuThatMovesOn(Handles.gameChoice('vs-human'), 15_000);
+    const game = menuThatMovesOn(
+      Handles.gameChoiceSettings('vs-human'),
+      15_000
+    );
     await expect(
       showGameSessions(game, 'bob', 'some-game')
     ).resolves.toBeUndefined();

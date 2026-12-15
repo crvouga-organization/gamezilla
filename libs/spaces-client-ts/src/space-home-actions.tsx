@@ -51,7 +51,7 @@ export function useSpaceActionCopy(): SpaceActionCopy {
     switch (kind) {
       case 'puzzles':
         return {
-          title: t`Play ${gameName} puzzles`,
+          title: t`Play rated ${gameName} puzzles`,
           caption: t`Rated puzzles`,
         };
       case 'puzzle-packs':
@@ -61,7 +61,7 @@ export function useSpaceActionCopy(): SpaceActionCopy {
         };
       case 'matchmaking':
         return {
-          title: t`${gameName} matchmaking`,
+          title: t`${gameName} rated match`,
           caption: players > 2 ? t`Find opponents` : t`Find an opponent`,
         };
       case 'vs-bot':

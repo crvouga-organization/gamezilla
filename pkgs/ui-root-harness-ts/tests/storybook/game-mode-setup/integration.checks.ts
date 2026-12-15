@@ -26,7 +26,7 @@ for (const screen of screens) {
     for (const handle of screen.controls)
       await expect(page.getByTestId(handle)).toBeVisible();
     const mode = page.getByRole('radio', { name: 'King of the Hill' });
-    if (screen.name === 'main-menu') await expect(mode).toHaveCount(0);
+    if (screen.name === 'main-menu') await expect(mode).not.toBeChecked();
     else await expect(mode).toBeChecked();
     await page.screenshot({
       path: info.outputPath(`${screen.name}.png`),

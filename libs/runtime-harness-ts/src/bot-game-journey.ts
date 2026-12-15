@@ -1,9 +1,10 @@
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import {
   check,
   hostSpace,
   JOURNEY_WAIT_MS,
-  openGameSetupInSpace,
+  openGameModeInSpace,
   stopActiveSpace,
   tap,
 } from './journey-gestures';
@@ -79,14 +80,12 @@ export async function startBotGameJourney(
   host.defer('bot-game-space', stopActiveSpace);
   await host.act('hostBotGameSpace', hostSpace);
   await host.act('startChosenBotGame', async (ui) => {
-    await openGameSetupInSpace(ui, game.id, 'vs-bot', game.family);
-    await ui.get('game-session-connection-needed').expect.hidden({
-      timeoutMs: JOURNEY_WAIT_MS,
-    });
-    if (game.id === 'battleship')
-      await ui
-        .get('game-session-setup')
-        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await openGameModeInSpace(ui, game.id, game.family);
+    await tap(ui, Handles.gameChoice('vs-bot'));
+    if (game.id !== 'battleship') return;
+    await ui
+      .get('game-session-setup')
+      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
     await tap(ui, 'game-session-start');
   });
 }

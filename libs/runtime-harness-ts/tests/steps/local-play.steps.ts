@@ -47,6 +47,20 @@ Given('Alice starts her first space before ever connecting', async (w) => {
   await expectDisconnected(w);
 });
 
+When('Alice chooses Solve with friends in Sokoban', async (w) => {
+  await w.journey.act('chooseSharedPuzzle', async (ui) => {
+    await tap(ui, 'game-menu-sokoban');
+    await tap(ui, 'game-choice-room-puzzles');
+  });
+});
+
+Then('Alice can play on the shared puzzle board', async (w) => {
+  await w.journey.act('observeSharedPuzzle', async (ui) => {
+    await expectVisible(ui, 'room-puzzles');
+    await ui.get('content-play-packs').expect.hidden();
+  });
+});
+
 async function shortcuts(ui: JourneyDriver) {
   await expectVisible(ui, bot);
   await expectVisible(ui, puzzles);
@@ -102,7 +116,6 @@ When('Alice starts Chess from the bot shortcut and plays e4', playChess);
 async function playChess(w: World) {
   await w.journey.act('playChessShortcut', async (ui) => {
     await tap(ui, bot);
-    await tap(ui, 'game-session-start');
     await expectGameSessionReady(ui);
     await playGameSessionE4(ui);
   });
@@ -155,8 +168,7 @@ async function stepRight(w: World) {
   await w.journey.act('openStarter', async (ui) => {
     const device = { ui, timeoutMs };
     await tap(ui, puzzles);
-    await tap(ui, 'content-bundled-bundled:sokoban:sokoban-starter');
-    await tap(ui, 'content-pack-next');
+    await expectVisible(ui, 'content-attempt');
     w.memo.set('attempt', await startJourneyAttempt(device));
     await pushSokobanJourneyRight(device);
     await observeSokobanJourneyCounts(device, 1, 0);
@@ -273,7 +285,7 @@ When(
     w.memo.set('pack', title);
     await w.journey.act('openNewPack', async (ui) => {
       await tap(ui, 'game-menu-' + pack.game);
-      await tap(ui, 'game-choice-puzzle-library');
+      await tap(ui, 'game-choice-puzzle-library-settings');
       const item = 'content-bundled-bundled:' + pack.game + ':' + pack.pack;
       await ui.get(item).expect.text(title, { exact: false, timeoutMs });
       await tap(ui, item);

@@ -12,10 +12,7 @@ import type {
 
 const JOURNEYS: ReadonlyArray<
   readonly [(ui: Driver) => Promise<void>, string]
-> = [
-  [prepareGameSession, 'game-session-create'],
-  [startGameSessionAgainstBot, 'game-session-start'],
-];
+> = [[prepareGameSession, 'game-session-create']];
 
 function connectingDevice(
   available = true,
@@ -67,6 +64,15 @@ function connectingDevice(
   };
   return { ui, taps };
 }
+
+test('bot play can start locally without waiting for the room', async () => {
+  const { ui, taps } = connectingDevice(false);
+  await startGameSessionAgainstBot(ui);
+  expect(taps).toEqual([
+    Handles.gameMenu('chess'),
+    Handles.gameChoice('vs-bot'),
+  ]);
+});
 
 test.each(JOURNEYS)(
   '%p waits for a fresh room before sending its first choice (regression: game-session-journey-before-room-connected)',

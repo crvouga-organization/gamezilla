@@ -3,6 +3,10 @@ import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-clien
 import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
 import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  GameLaunchContext,
+  GameSetupModeContext,
+} from '@libs/spaces-client-ts/game-setup-mode';
 import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';
 import {
   SPACE_GAME_PARAM,
@@ -39,7 +43,14 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  dynamicComponent,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHomeScreenView } from './game-home-screen-view';
@@ -138,7 +149,7 @@ function GameChoices(props: {
         label={model.backLabel()}
       />
       <GameHomeScreenView
-        title={props.game.title}
+        title={props.game.mode?.game ?? props.game.title}
         gameId={props.game.shared.id}
         subtitle={<Subtitle />}
         Study={props.game.presentation?.Study}
@@ -215,6 +226,17 @@ type GameMenuProps = {
   onBackToGames: () => void;
 };
 
+function launchDestination(choice: string) {
+  if (choice === 'one-device')
+    return { screen: SHARED_GAME_SCREEN.vsHuman, action: 'local' as const };
+  if (choice === 'room-puzzles')
+    return {
+      screen: SHARED_GAME_SCREEN.puzzlePacksHome,
+      action: 'room' as const,
+    };
+  return { screen: choice, action: 'play' as const };
+}
+
 function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const navigation = useVisitedGameScreen();
   const offers: Offers = (capability) =>
@@ -224,12 +246,22 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  let requested = false;
-  const takePuzzleStart = () => {
-    const start = requested;
-    requested = false;
-    return start;
+  const setup = useContext(GameSetupModeContext);
+  const session = useSpaceSessionUi();
+  const canShow = useSpaceCan(
+    () => session.spaceId,
+    PERMISSION.spacesShowScreen
+  );
+  let requested = untrack(() => setup?.takeShortcut?.());
+  const takeStart = (screen: string) => {
+    const choice = requested;
+    requested = undefined;
+    if (!choice) return undefined;
+    const target = launchDestination(choice);
+    return target.screen === screen ? target.action : undefined;
   };
+  const takePuzzleStart = () =>
+    takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
   const screens = createMemo(
     () =>
       new Map(
@@ -241,8 +273,8 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const choices = () => (
     <GameChoices
       onChoose={(screen, settings) => {
-        requested = !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
-        navigation.show(screen);
+        requested = settings || !canShow() ? undefined : screen;
+        navigation.show(launchDestination(screen).screen);
       }}
       game={props.menu.game}
       offers={offers}
@@ -261,7 +293,9 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
           <SpaceOffer />
           <GameChoicesName name={props.menu.game.title}>
             <GameDestination route={navigation.screen()}>
-              <Shown />
+              <GameLaunchContext value={takeStart}>
+                <Shown />
+              </GameLaunchContext>
             </GameDestination>
           </GameChoicesName>
         </Section>

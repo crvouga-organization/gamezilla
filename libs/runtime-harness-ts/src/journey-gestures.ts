@@ -42,9 +42,17 @@ export async function openGameSetupInSpace(
   destination: 'vs-human' | 'vs-bot' | 'multiplayer',
   family: string = gameId
 ): Promise<void> {
+  await openGameModeInSpace(ui, gameId, family);
+  await tap(ui, Handles.gameChoiceSettings(destination));
+}
+
+export async function openGameModeInSpace(
+  ui: Driver,
+  gameId: string,
+  family: string = gameId
+): Promise<void> {
   await tap(ui, Handles.gameMenu(family));
   await expectVisible(ui, Handles.gameChoices);
-  await tap(ui, Handles.gameChoice(destination));
   if (gameId === family) return;
   const mode = ui.get(Handles.gameMode(gameId));
   await mode.tap({ timeoutMs: JOURNEY_WAIT_MS });

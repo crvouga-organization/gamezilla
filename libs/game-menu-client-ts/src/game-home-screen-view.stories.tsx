@@ -1,3 +1,4 @@
+import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -13,7 +14,7 @@ function sharedChoices(name: string): readonly GameMenuChoiceView[] {
   return [
     {
       screen: 'multiplayer',
-      title: 'Find opponents',
+      title: 'Find rated match',
       caption: `Meet another ${name} player`,
     },
     {
@@ -40,7 +41,7 @@ const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
   ...sharedChoices('Chess').slice(0, 2),
   {
     screen: 'puzzle',
-    title: 'Solve puzzles',
+    title: 'Solve rated puzzles',
     caption: 'Solve rated puzzles and climb the ladder',
   },
   {
@@ -129,7 +130,7 @@ export const ManyPlayers: Story = {
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find opponents',
+        title: 'Find rated match',
         caption: 'Meet 3 other Hearts players',
       },
       {
@@ -157,7 +158,7 @@ export const OwnChoicesOnly: Story = {
       {
         screen: 'puzzle-library',
         title: 'Solve puzzles',
-        caption: 'Choose a pack, then a puzzle',
+        caption: 'Continue or start the next puzzle',
       },
       {
         screen: 'puzzle-build',
@@ -193,7 +194,7 @@ export const LongContent: Story = {
 export const OpenChoice: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Find opponents'));
+    await userEvent.click(await canvas.findByText('Find rated match'));
     await expect(args.onChoose).toHaveBeenCalledWith('multiplayer');
   },
 };
@@ -247,6 +248,20 @@ export const OpenHowToPlay: Story = {
 };
 
 export const ClassicQuoridor: Story = {
+  render: (args) => (
+    <GameSetupModeContext
+      value={{
+        segments: [
+          { key: 'quoridor', label: 'Classic' },
+          { key: 'quoridor-hill', label: 'King of the Hill' },
+        ],
+        selected: 'quoridor',
+        onSelect: fn(),
+      }}
+    >
+      <GameHomeScreenView {...args} />
+    </GameSetupModeContext>
+  ),
   parameters: {
     storyRoute: {
       pathname: '/space/story-room',
@@ -256,13 +271,13 @@ export const ClassicQuoridor: Story = {
     },
   },
   args: {
-    title: 'Classic Quoridor',
+    title: 'Quoridor',
     gameId: games.quoridor,
     subtitle: 'Race your pawn across the board. Shape the path with walls.',
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find opponents',
+        title: 'Find rated match',
         caption: 'Find players for your chosen mode',
       },
       ...CHOICES.filter((choice) => choice.screen !== 'multiplayer'),

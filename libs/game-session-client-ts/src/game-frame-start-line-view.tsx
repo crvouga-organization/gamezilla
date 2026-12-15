@@ -17,11 +17,7 @@ type StartProps = {
   readonly start: FrameStart;
   readonly onChoose: Choose;
   readonly onReady: () => Promise<void>;
-  /**
-   * The viewer is the only person at the table, every other seat a bot's:
-   * Start gives their readiness and starts in one press, so there is no
-   * readiness to give first. Absent wherever another person plays.
-   */
+  /** Start can also confirm the host's own readiness when everyone else is ready. */
   readonly onStart?: (() => Promise<void>) | undefined;
   /**
    * No connection: Start says what pressing it does now, so the timing

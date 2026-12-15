@@ -108,6 +108,7 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** Every choice about the game, as the room accepts it. */
   readonly onChoose: (input: GameSessionInput) => Promise<void>;
   readonly onReady: () => Promise<void>;
+  readonly onStartTable?: (() => Promise<void>) | undefined;
   /**
    * One press to a game against bots: creates the game when there is none
    * to start, makes its creator ready and starts it.

@@ -329,6 +329,7 @@ function FriendStartDock(props: {
       }
       onChoose={props.session.onChoose}
       onReady={props.session.onReady}
+      onStart={props.session.onStartTable}
       offline={props.session.connection === 'needed'}
       seat={<FriendTakeSeat session={props.session} />}
     />
@@ -358,6 +359,20 @@ function FriendSeatsSection(props: {
           />
         )}
       </For>
+      <Show
+        when={
+          props.session.onShare &&
+          props.session.play.canCancel &&
+          props.session.setup.seats.some((seat) => seat.holder.kind === 'open')
+        }
+      >
+        <Entry
+          behavior="open"
+          whenAvailable={props.session.onShare}
+          title={<Trans>Invite a friend</Trans>}
+          dataSet={{ testid: 'game-session-share-table' }}
+        />
+      </Show>
     </Collection>
   );
 }
