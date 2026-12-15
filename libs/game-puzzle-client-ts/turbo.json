@@ -29,6 +29,7 @@
         "@pkgs/feedback-shared-ts#src",
         "@pkgs/game-board-ui-client-ts#src",
         "@pkgs/game-coach-client-ts#src",
+        "@pkgs/game-coach-shared-ts#src",
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/logger-client-ts#src",
