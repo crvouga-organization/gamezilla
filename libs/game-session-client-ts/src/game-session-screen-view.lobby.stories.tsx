@@ -253,7 +253,7 @@ export const TimedSetup: Story = {
   },
 };
 
-/** A game with private setups: the row says theirs is incomplete, and getting ready is held back. */
+/** The private board stays visible while readiness is blocked. */
 export const PrivateSetupIncomplete: Story = {
   args: {
     setup: setup(CONFIGURING.setup?.seats ?? [], {

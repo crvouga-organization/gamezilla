@@ -27,7 +27,6 @@ const commands = {
   'accept-rematch': { scope: 'task', primary: true, task: 'accept' },
   randomize: { scope: 'lobby', primary: false },
   start: { scope: 'lobby', primary: true },
-  'setup-bots': { scope: 'lobby', primary: true },
   'change-options': { scope: 'lobby', primary: false },
   'claim-win': { scope: 'task', primary: true, task: 'claim' },
   'accept-invite': { scope: 'lobby', primary: true },

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { hostSetup, mountFrame, setupProps } from './frame-fixture';
 
 afterEach(cleanup);
@@ -33,59 +33,35 @@ function dock(): HTMLElement {
   return found;
 }
 
-const docked = (): (string | undefined)[] =>
-  Array.from(dock().querySelectorAll<HTMLElement>('button')).map(
-    (button) => button.dataset['testid']
-  );
-
 // regression: private-setup-dock-covers-placement
 test.each([390, 1440] as const)(
-  'at %ipx an incomplete setup docks one line and only commands that can be pressed',
+  'at %ipx the private board is inline and clear of the dock',
   (width) => {
     mountFrame(() => arranging({ complete: false }), width);
-    fireEvent.click(screen.getByTestId('game-session-setup-open'));
-    expect(docked()).toEqual([
-      'game-session-setup-random',
-      'game-session-setup-done',
-    ]);
-    expect(screen.queryByTestId('game-session-ready')).toBeNull();
-    expect(dock().textContent).toContain('Your private setup is incomplete.');
-    const hint = screen.getByTestId('game-session-setup-hint');
-    expect(hint.textContent).toContain('or take a random setup.');
-    expect(dock().contains(hint)).toBe(false);
+    const board = screen.getByTestId('story-setup-board');
+    expect(dock().contains(board)).toBe(false);
+    expect(board.closest('[role="dialog"]')).toBeNull();
+    expect(screen.getByTestId('game-session-setup-random')).toBeDefined();
+    expect(screen.queryByTestId('game-session-setup-done')).toBeNull();
     expect(
-      hint.compareDocumentPosition(screen.getByTestId('story-setup-board')) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+      screen.getByTestId('game-session-ready').hasAttribute('disabled')
+    ).toBe(true);
   }
 );
 
-test('a complete setup docks getting ready as the one filled command', () => {
+test('the player can confirm a complete board directly', () => {
   mountFrame(() => arranging({ complete: true }));
-  fireEvent.click(screen.getByTestId('game-session-setup-open'));
-  expect(docked()).toEqual([
-    'game-session-ready',
-    'game-session-setup-random',
-    'game-session-setup-done',
-  ]);
   const ready = screen.getByTestId('game-session-ready');
-  expect(ready.textContent).toBe("I'm ready");
+  expect(dock().contains(ready)).toBe(true);
   expect(ready.dataset['variant']).toBe('solid');
   expect(ready.hasAttribute('disabled')).toBe(false);
-  expect(dock().textContent).toContain('Your private setup is complete.');
-  expect(screen.getByTestId('game-session-setup-hint').textContent).toBe(
-    'You can still move pieces until you are ready.'
-  );
 });
 
-test('a ready person takes readiness back from the dock', () => {
+test('the ready player can unlock their board but cannot shuffle it', () => {
   mountFrame(() => arranging({ complete: true, ready: true }));
-  fireEvent.click(screen.getByTestId('game-session-setup-open'));
   expect(screen.getByTestId('game-session-ready').textContent).toBe(
     "I'm not ready"
   );
-  expect(dock().contains(screen.getByTestId('game-session-ready'))).toBe(true);
-  expect(screen.getByTestId('game-session-setup-hint').textContent).toBe(
-    'It is locked while you are ready.'
-  );
+  expect(screen.getByTestId('story-setup-board')).toBeDefined();
+  expect(screen.queryByTestId('game-session-setup-random')).toBeNull();
 });

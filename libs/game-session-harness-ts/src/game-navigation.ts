@@ -40,8 +40,13 @@ export const openGameChoice = scenarioAction({
   act: async (s, actor: string, screen: string) => {
     const ui = await actorUi(s, actor);
     await bringToFront(s, actor);
-    await ui.get(Handles.gameChoice(screen)).expect.visible();
-    await ui.get(Handles.gameChoice(screen)).tap();
+    const choice = ui.get(
+      ['vs-bot', 'vs-human', 'multiplayer'].includes(screen)
+        ? Handles.gameChoiceSettings(screen)
+        : Handles.gameChoice(screen)
+    );
+    await choice.expect.visible();
+    await choice.tap();
   },
 });
 
@@ -118,7 +123,7 @@ export async function showGameSessions(
     async () => {
       await bringToFront(s, actor);
       if (!(await content.isVisible())) {
-        const choice = ui.get(Handles.gameChoice(mode));
+        const choice = ui.get(Handles.gameChoiceSettings(mode));
         const tile = ui.get(gameTile(s, gameId));
         if (await choice.isVisible()) await tapWhileShown(choice);
         else if (await tile.isVisible()) await tapWhileShown(tile);

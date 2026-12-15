@@ -16,6 +16,7 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
 import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
@@ -32,11 +33,13 @@ import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  createEffect,
   createMemo,
   createSignal,
   Match,
   Show,
   Switch,
+  untrack,
 } from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import { ContentAuthorScreen } from './content-author-screen';
@@ -56,6 +59,7 @@ import { useContentTrailState } from './use-content-trail-state';
 
 function ContentScreen(props: {
   subject: ContentSubject;
+  takeStart: () => boolean;
   room: RoomPuzzlePack | undefined;
   onRoom: () => void;
 }): JSX.Element {
@@ -68,7 +72,11 @@ function ContentScreen(props: {
   return (
     <Switch
       fallback={
-        <ContentLibraryScreen room={props.room} onRoom={props.onRoom} />
+        <ContentLibraryScreen
+          room={props.room}
+          onRoom={props.onRoom}
+          takeStart={props.takeStart}
+        />
       }
     >
       <Match when={builder()?.documentId} keyed>
@@ -249,12 +257,39 @@ function useExperienceState(props: ContentExperienceProps) {
   return { content, play, nav, pages, started, fetching };
 }
 
+function usePuzzleLaunch(
+  nav: ContentNavigation,
+  rooms: ReturnType<typeof useRoomNavigation>
+) {
+  const { room, openRoom, current } = rooms;
+  const launch = useGameLaunch('puzzle-library');
+  const atLibrary = untrack(() => nav.subject().kind === 'library');
+  if (atLibrary && launch === 'room') {
+    createEffect(
+      () => launch,
+      () =>
+        untrack(() => {
+          if (room()) openRoom();
+        })
+    );
+  }
+  let requested = launch === 'play' && atLibrary && untrack(() => !current());
+  const takeStart = () => {
+    const launch = requested;
+    requested = false;
+    return launch;
+  };
+  return takeStart;
+}
+
 /** One shared content experience for both independent and turn-based games. */
 export function ContentExperience(props: ContentExperienceProps): JSX.Element {
   const { content, play, nav, pages, started, fetching } =
     useExperienceState(props);
   const game = contentGameValue(props, nav);
-  const { room, current, openRoom, back } = useRoomNavigation(props, nav);
+  const rooms = useRoomNavigation(props, nav);
+  const { room, current, openRoom, back } = rooms;
+  const takeStart = usePuzzleLaunch(nav, rooms);
   return (
     <ContentGameProvider value={game}>
       <ContentLibraryProvider
@@ -283,6 +318,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
                   <ContentScreen
                     room={room()}
                     onRoom={openRoom}
+                    takeStart={takeStart}
                     subject={nav.subject()}
                   />
                 }

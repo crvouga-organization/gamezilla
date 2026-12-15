@@ -64,11 +64,10 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly status: FrameStatus | null;
   /** May create a game (before there is one). */
   readonly canCreate: boolean;
-  /**
-   * A game against bots can start from nothing in one press: the game asks
-   * for no private setup, which its player arranges first.
-   */
+  /** Games without placement use the compact difficulty picker. */
   readonly quickStart: boolean;
+  /** Whether the local board can be submitted with a new bot game. */
+  readonly previewComplete?: boolean | undefined;
   readonly onShare?: (() => void) | undefined;
   readonly entry?:
     | {
@@ -109,6 +108,7 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** Every choice about the game, as the room accepts it. */
   readonly onChoose: (input: GameSessionInput) => Promise<void>;
   readonly onReady: () => Promise<void>;
+  readonly onStartTable?: (() => Promise<void>) | undefined;
   /**
    * One press to a game against bots: creates the game when there is none
    * to start, makes its creator ready and starts it.

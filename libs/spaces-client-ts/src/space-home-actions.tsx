@@ -16,8 +16,7 @@ export type SpaceActionGame = {
 
 export type SpaceActionCopy = (
   gameName: string,
-  kind: GameQuickActionKind,
-  players: number
+  kind: GameQuickActionKind
 ) => { readonly title: string; readonly caption: string };
 
 const MAX_QUICK_ACTIONS = 4;
@@ -47,50 +46,24 @@ export function decodeSpaceActionKey(
 
 export function useSpaceActionCopy(): SpaceActionCopy {
   const { t } = useLingui();
-  return (gameName, kind, players) => {
+  return (title, kind) => {
     switch (kind) {
       case 'puzzles':
-        return {
-          title: t`Play ${gameName} puzzles`,
-          caption: t`Rated puzzles`,
-        };
+        return { title, caption: t`Rated puzzles` };
       case 'puzzle-packs':
-        return {
-          title: t`Play ${gameName} puzzles`,
-          caption: t`Puzzle packs`,
-        };
+        return { title, caption: t`Puzzles` };
       case 'matchmaking':
-        return {
-          title: t`${gameName} matchmaking`,
-          caption: players > 2 ? t`Find opponents` : t`Find an opponent`,
-        };
+        return { title, caption: t`Rated match` };
       case 'vs-bot':
-        return {
-          title: t`Play ${gameName} vs bots`,
-          caption: t`Solo against bots`,
-        };
+        return { title, caption: t`Vs bots` };
       case 'vs-human':
-        return {
-          title: t`Play ${gameName} with friends`,
-          caption: t`People in this space`,
-        };
+        return { title, caption: t`With friends` };
       case 'puzzle-build':
-        return {
-          title: t`Create ${gameName} puzzles`,
-          caption: t`Build your own`,
-        };
+        return { title, caption: t`Create puzzles` };
       case 'learn':
-        return {
-          title: t`Learn ${gameName}`,
-          caption: t`How to play`,
-        };
+        return { title, caption: t`How to play` };
     }
   };
-}
-
-function actionGameName(game: SpaceActionGame): string {
-  const isPrimary = game.family === undefined || game.id === game.family;
-  return isPrimary ? (game.mode?.game ?? game.title) : game.title;
 }
 
 function toLauncherAction(
@@ -99,7 +72,7 @@ function toLauncherAction(
   copy: SpaceActionCopy,
   testId: string
 ): GameShortcut | null {
-  const words = copy(actionGameName(game), action.kind, game.players ?? 1);
+  const words = copy(game.mode?.game ?? game.title, action.kind);
   return {
     key: encodeSpaceActionKey(game.id, action.screen),
     gameKey: game.id,

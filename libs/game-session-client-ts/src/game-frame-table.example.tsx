@@ -20,12 +20,12 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
-import { FramePrivateSetupSheet } from './game-frame-agreed-view';
+
 import { FrameStory } from './game-frame-board.example';
 import { FRAME_NO_NEXT, FRAME_NO_PLAY } from './game-frame-empty';
 import { frameActionItems, useDeviceBoardProps } from './game-frame-play';
-import { FRAME_CONFIGURING } from './game-frame-setup-story.example';
-import { frameArgs, PEOPLE, record, setup } from './game-frame-story.example';
+
+import { frameArgs, PEOPLE, record } from './game-frame-story.example';
 import type {
   FrameClock,
   FrameConnection,
@@ -453,31 +453,25 @@ export function GameSetupPlace(props: {
   readonly title: string;
   readonly setupBoard: JSX.Element;
   readonly complete?: boolean | undefined;
-  readonly locked?: boolean | undefined;
+  readonly onRandomSetup: () => Promise<void>;
 }): JSX.Element {
-  const complete = (): boolean => props.complete === true;
-  const locked = (): boolean => props.locked === true;
   return (
-    <FramePrivateSetupSheet
-      session={merge(frameArgs(), FRAME_CONFIGURING, {
-        get setup() {
-          return setup(FRAME_CONFIGURING.setup?.seats ?? [], {
-            privateSetup: { complete: complete(), locked: locked() },
-            start: {
-              reason: { kind: 'unready', count: 1 },
-              hostStarts: false,
-              readiness: { ready: locked(), blocked: !complete() },
-              canStart: true,
-            },
-          });
+    <FrameStory
+      mode="vs-bot"
+      session={frameArgs()}
+      changes={{
+        get title() {
+          return props.title;
+        },
+        quickStart: false,
+        get previewComplete() {
+          return props.complete;
         },
         get setupBoard() {
           return props.setupBoard;
         },
-      })}
-      own={{ complete: false, locked: false }}
-      open
-      onClose={() => undefined}
+        onRandomSetup: props.onRandomSetup,
+      }}
     />
   );
 }
