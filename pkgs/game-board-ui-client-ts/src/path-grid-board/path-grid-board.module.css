@@ -127,7 +127,8 @@
   height: 100%;
   pointer-events: none;
 }
-.lines[data-live]:not([data-buffered]) {
+.board:not([data-native-stroke]) .lines[data-live],
+.lines[data-live]:not([data-layer="cables"]) {
   contain: paint;
   will-change: transform;
 }

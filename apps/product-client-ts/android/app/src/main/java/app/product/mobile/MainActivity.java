@@ -31,7 +31,7 @@ public class MainActivity extends BridgeActivity {
     private final int[] webViewPosition = new int[2];
 
     StrokeSurface strokeSurface;
-    Runnable onStrokePosted;
+    java.util.function.LongConsumer onStrokePosted;
 
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,6 +55,7 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
             if (strokeSurface != this || channel != null) return;
+            if (!postTransparentFrame()) return;
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
@@ -77,18 +78,24 @@ public class MainActivity extends BridgeActivity {
         }
 
         void clearStroke() {
-            if (!visible || !getHolder().getSurface().isValid()) return;
+            if (visible) postTransparentFrame();
+        }
+
+        private boolean postTransparentFrame() {
+            if (!getHolder().getSurface().isValid()) return false;
             Canvas canvas = getHolder().lockCanvas();
-            if (canvas == null) return;
+            if (canvas == null) return false;
             try {
                 canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
                 visible = false;
             } finally {
                 getHolder().unlockCanvasAndPost(canvas);
             }
+            return true;
         }
 
         private void render(String data) {
+            long received = onStrokePosted == null ? 0 : android.os.SystemClock.uptimeMillis();
             if (data.length() > 65536 || !getHolder().getSurface().isValid()) return;
             String[] fields = data.split(";", 5);
             if (fields.length != 5) return;
@@ -119,7 +126,7 @@ public class MainActivity extends BridgeActivity {
                 } finally {
                     getHolder().unlockCanvasAndPost(canvas);
                 }
-                if (onStrokePosted != null) onStrokePosted.run();
+                if (onStrokePosted != null) onStrokePosted.accept(received);
             } catch (NumberFormatException ignored) {
                 clearStroke();
             }
