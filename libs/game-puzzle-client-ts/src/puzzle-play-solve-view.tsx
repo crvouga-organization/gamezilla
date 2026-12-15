@@ -75,11 +75,7 @@ export function PuzzleSolveActions(props: {
         onRetry={props.attempt.onRetry}
         onSkip={props.attempt.onSkip}
         onNext={props.attempt.onNext}
-        navigation={
-          props.attempt.line.plies.length > 0
-            ? props.attempt.line.nav
-            : undefined
-        }
+        navigation={props.attempt.line.nav}
         returnToLatest={
           <Show when={props.attempt.canGoForward}>
             <LatestMoveButton attempt={props.attempt} />

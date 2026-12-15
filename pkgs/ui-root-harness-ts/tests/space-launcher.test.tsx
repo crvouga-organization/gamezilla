@@ -5,6 +5,7 @@ import {
   SpaceLauncher,
   type SpaceLauncherAction,
 } from '@pkgs/space-ui-client-ts/space-launcher';
+import { SpaceSessionStatusProvider } from '@pkgs/space-ui-client-ts/space-shell';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
@@ -349,5 +350,40 @@ describe('SpaceLauncher', () => {
   test(
     'guests do not see host quick actions',
     hoistedGuestDoesNotSeeQuickActions
+  );
+});
+
+// regression: space-quick-actions-push-games-on-connect
+test('quick actions hold their place while the room connects', () => {
+  const [connecting, setConnecting] = createSignal(true);
+  renderUi(() => (
+    <SpaceSessionStatusProvider
+      content={null}
+      readOnly={connecting()}
+      paused={connecting()}
+    >
+      <SpaceLauncher
+        can={HOST_CAN}
+        hostName="bob"
+        present={1}
+        games={[
+          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
+        ]}
+        quickActions={[
+          {
+            key: 'chess:puzzle',
+            gameKey: 'chess',
+            screen: 'puzzle',
+            title: 'Play Chess puzzles',
+          },
+        ]}
+      />
+    </SpaceSessionStatusProvider>
+  ));
+  const shortcut = screen.getByRole('button', { name: 'Play Chess puzzles' });
+  setConnecting(false);
+  flush();
+  expect(screen.getByRole('button', { name: 'Play Chess puzzles' })).toBe(
+    shortcut
   );
 });

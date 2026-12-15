@@ -1,0 +1,4 @@
+{
+  "summary": "The loading puzzle headline had a spinner before it and the loaded one had no mark, so the headline moved sideways when the puzzle arrived.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-chrome-paint.test.tsx"
+}
