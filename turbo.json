@@ -246,6 +246,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-boundaries.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-transport-owners.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-boundaries.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-sound-syntax.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-exceptions.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/banned-words.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/biome-scope.ts",
