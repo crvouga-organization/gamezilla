@@ -9,7 +9,9 @@ runs:
         set -euo pipefail
         sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
         image="system-images;android-35;google_apis;x86_64"
-        "$sdk/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'emulator' "$image"
+        "$sdk/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'emulator' 'platform-tools' "$image"
+        adb="$ANDROID_HOME/platform-tools/adb"
+        "$adb" start-server
         export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
         mkdir -p "$ANDROID_AVD_HOME"
         avd="$ANDROID_AVD_HOME/lowend.avd"
@@ -31,10 +33,10 @@ runs:
         pid=$!
         for _ in {1..120}; do
           if ! kill -0 "$pid"; then break; fi
-          if [[ "$(timeout 5s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
-            adb shell wm size
-            adb shell wm density
-            adb shell getprop ro.build.version.sdk
+          if [[ "$(timeout 5s "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+            "$adb" shell wm size
+            "$adb" shell wm density
+            "$adb" shell getprop ro.build.version.sdk
             exit 0
           fi
           sleep 2
