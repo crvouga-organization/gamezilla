@@ -1,10 +1,10 @@
 import type { LessonAttempt } from '@libs/spaces-shared-ts/games';
 import {
-  type CoachMood,
-  type CoachPrompt,
-  type CoachSpeaker,
+  type CompanionMood,
+  type CompanionPrompt,
+  type CompanionSpeaker,
   Guidance,
-} from '@pkgs/game-coach-client-ts/guidance';
+} from '@pkgs/game-companion-client-ts/guidance';
 import {
   Audience,
   GameActivity,
@@ -66,7 +66,7 @@ type PracticeProps = {
   step: LessonStep;
   index: number;
   total: number;
-  speaker?: CoachSpeaker | undefined;
+  speaker?: CompanionSpeaker | undefined;
   cues?: GameCues | undefined;
   onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
@@ -194,7 +194,7 @@ type LessonGuidance = {
   readonly lesson: Pick<PracticeProps, 'attempt' | 'step' | 'speaker' | 'room'>;
 } & {
   position: string | undefined;
-  prompt: CoachPrompt | undefined;
+  prompt: CompanionPrompt | undefined;
   complete: boolean;
   courseComplete: boolean;
 };
@@ -235,10 +235,10 @@ function useLessonMessage(props: LessonGuidance) {
     );
   };
 }
-function LessonCoach(props: LessonGuidance): JSX.Element {
+function LessonCompanion(props: LessonGuidance): JSX.Element {
   const { t } = useLingui();
   const message = useLessonMessage(props);
-  const mood = (): CoachMood => {
+  const mood = (): CompanionMood => {
     if (props.courseComplete) return 'delighted';
     if (props.complete) return 'pleased';
     if (props.lesson.attempt.refused) return 'kind';
@@ -359,7 +359,7 @@ function PracticeCompletionModal(
     >;
   } & {
     readonly visible: boolean;
-    readonly prompt: CoachPrompt | undefined;
+    readonly prompt: CompanionPrompt | undefined;
     readonly courseComplete: boolean;
     readonly dialog: LessonResult;
   }
@@ -391,14 +391,14 @@ function PracticeBody(props: {
   readonly practice: PracticeProps;
   readonly state: ReturnType<typeof usePractice>;
   readonly resultAvailable: boolean;
-  readonly prompt: CoachPrompt | undefined;
+  readonly prompt: CompanionPrompt | undefined;
   readonly dialog: LessonResult;
 }): JSX.Element {
   return (
     <GuidedPlay
       task="lesson"
       objective={
-        <LessonCoach
+        <LessonCompanion
           lesson={props.practice}
           prompt={props.dialog.open() ? undefined : props.prompt}
           position={props.state.played()?.position}
@@ -480,7 +480,7 @@ function Practice(props: PracticeProps): JSX.Element {
 export function ClassroomView(props: {
   title: string;
   lesson: GameLesson;
-  speaker?: CoachSpeaker | undefined;
+  speaker?: CompanionSpeaker | undefined;
   cues?: GameCues | undefined;
   onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
@@ -536,7 +536,7 @@ export function GameHowToPlayView(props: {
   gameId: string;
   lesson: GameLesson;
   activeId: string | undefined;
-  speaker?: CoachSpeaker | undefined;
+  speaker?: CompanionSpeaker | undefined;
   cues?: GameCues | undefined;
   onCue?: ((cue: GameCue) => void) | undefined;
   progress?: ClassroomProgress | undefined;

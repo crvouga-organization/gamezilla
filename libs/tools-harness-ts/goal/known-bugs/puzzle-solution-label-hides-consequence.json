@@ -1,4 +1,4 @@
 {
   "summary": "The same Solution label concealed the difference between revealing a move and ending the puzzle attempt.",
-  "regressionTest": "pkgs/game-coach-client-ts/tests/reveal-label.test.tsx"
+  "regressionTest": "pkgs/game-companion-client-ts/tests/reveal-label.test.tsx"
 }

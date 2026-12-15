@@ -30,7 +30,7 @@
         "@pkgs/device-client-ts#src",
         "@pkgs/device-shared-ts#src",
         "@pkgs/feedback-client-ts#src",
-        "@pkgs/game-coach-shared-ts#src",
+        "@pkgs/game-companion-shared-ts#src",
         "@pkgs/git-shared-ts#src",
         "@pkgs/harness-console-client-ts#src",
         "@pkgs/http-client-client-ts#src",

@@ -57,7 +57,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<{ gameId?: string }>;
 
-/** Quoridor's first lesson, open on its board: the coach says what to do. */
+/** Quoridor's first lesson, open on its board: the companion says what to do. */
 export const FirstMove: Story = {};
 /** After the first lesson, the second asks for a wall: pressing a gap previews it and releasing places it. */
 export const PlaceAWall: Story = {
@@ -342,7 +342,7 @@ export const SkillCheckHint: Story = {
     }))(args, context),
 };
 
-/** A move the lesson refused: the coach says try again and repeats what to do. */
+/** A move the lesson refused: the companion says try again and repeats what to do. */
 export const WrongMove: Story = {
   render: (args, context) =>
     classroom((lesson) => ({
@@ -353,7 +353,7 @@ export const WrongMove: Story = {
     }))(args, context),
 };
 
-/** A shared lesson whose moves no longer replay: the coach says the host can restart it. */
+/** A shared lesson whose moves no longer replay: the companion says the host can restart it. */
 export const PositionLost: Story = {
   render: (args, context) =>
     classroom((lesson) => ({
@@ -446,91 +446,91 @@ function lessonParameters(spaceTitle: string) {
   };
 }
 
-/** The 1st game in the registry: its first lesson's board and coach. */
+/** The 1st game in the registry: its first lesson's board and companion. */
 export const Game1FirstLesson: Story = {
   name: 'Chess first lesson',
   parameters: lessonParameters('Chess'),
   render: (args, context) => catalogFirstLesson(0)(args, context),
 };
-/** The 2nd game in the registry: its first lesson's board and coach. */
+/** The 2nd game in the registry: its first lesson's board and companion. */
 export const Game2FirstLesson: Story = {
   name: 'Connect Four first lesson',
   parameters: lessonParameters('Connect Four'),
   render: (args, context) => catalogFirstLesson(1)(args, context),
 };
-/** The 3rd game in the registry: its first lesson's board and coach. */
+/** The 3rd game in the registry: its first lesson's board and companion. */
 export const Game3FirstLesson: Story = {
   name: 'Battleship first lesson',
   parameters: lessonParameters('Battleship'),
   render: (args, context) => catalogFirstLesson(2)(args, context),
 };
-/** The 4th game in the registry: its first lesson's board and coach. */
+/** The 4th game in the registry: its first lesson's board and companion. */
 export const Game4FirstLesson: Story = {
   name: 'Numberlink first lesson',
   parameters: lessonParameters('Numberlink'),
   render: (args, context) => catalogFirstLesson(3)(args, context),
 };
-/** The 5th game in the registry: its first lesson's board and coach. */
+/** The 5th game in the registry: its first lesson's board and companion. */
 export const Game5FirstLesson: Story = {
   name: 'Sokoban first lesson',
   parameters: lessonParameters('Sokoban'),
   render: (args, context) => catalogFirstLesson(4)(args, context),
 };
-/** The 6th game in the registry: its first lesson's board and coach. */
+/** The 6th game in the registry: its first lesson's board and companion. */
 export const Game6FirstLesson: Story = {
   name: 'Quoridor first lesson',
   parameters: lessonParameters('Quoridor'),
   render: (args, context) => catalogFirstLesson(5)(args, context),
 };
-/** The 7th game in the registry: its first lesson's board and coach. */
+/** The 7th game in the registry: its first lesson's board and companion. */
 export const Game7FirstLesson: Story = {
   name: 'Quoridor Hill first lesson',
   parameters: lessonParameters('Quoridor Hill'),
   render: (args, context) => catalogFirstLesson(6)(args, context),
 };
-/** The 8th game in the registry: its first lesson's board and coach. */
+/** The 8th game in the registry: its first lesson's board and companion. */
 export const Game8FirstLesson: Story = {
   name: 'Word Tiles first lesson',
   parameters: lessonParameters('Word Tiles'),
   render: (args, context) => catalogFirstLesson(7)(args, context),
 };
-/** The 9th game in the registry: its first lesson's board and coach. */
+/** The 9th game in the registry: its first lesson's board and companion. */
 export const Game9FirstLesson: Story = {
   name: 'Word Tiles (3 players) first lesson',
   parameters: lessonParameters('Word Tiles (3 players)'),
   render: (args, context) => catalogFirstLesson(8)(args, context),
 };
-/** The 10th game in the registry: its first lesson's board and coach. */
+/** The 10th game in the registry: its first lesson's board and companion. */
 export const Game10FirstLesson: Story = {
   name: 'Word Tiles (4 players) first lesson',
   parameters: lessonParameters('Word Tiles (4 players)'),
   render: (args, context) => catalogFirstLesson(9)(args, context),
 };
-/** The 11th game in the registry: its first lesson's board and coach. */
+/** The 11th game in the registry: its first lesson's board and companion. */
 export const Game11FirstLesson: Story = {
   name: 'Hearts first lesson',
   parameters: lessonParameters('Hearts'),
   render: (args, context) => catalogFirstLesson(10)(args, context),
 };
-/** The 12th game in the registry: its first lesson's board and coach. */
+/** The 12th game in the registry: its first lesson's board and companion. */
 export const Game12FirstLesson: Story = {
   name: 'Pong first lesson',
   parameters: lessonParameters('Pong'),
   render: (args, context) => catalogFirstLesson(11)(args, context),
 };
-/** The 13th game in the registry: its first lesson's board and coach. */
+/** The 13th game in the registry: its first lesson's board and companion. */
 export const Game13FirstLesson: Story = {
   name: 'Light Cycles (2 players) first lesson',
   parameters: lessonParameters('Light Cycles (2 players)'),
   render: (args, context) => catalogFirstLesson(12)(args, context),
 };
-/** The 14th game in the registry: its first lesson's board and coach. */
+/** The 14th game in the registry: its first lesson's board and companion. */
 export const Game14FirstLesson: Story = {
   name: 'Light Cycles (3 players) first lesson',
   parameters: lessonParameters('Light Cycles (3 players)'),
   render: (args, context) => catalogFirstLesson(13)(args, context),
 };
-/** The 15th game in the registry: its first lesson's board and coach. */
+/** The 15th game in the registry: its first lesson's board and companion. */
 export const Game15FirstLesson: Story = {
   name: 'Light Cycles (4 players) first lesson',
   parameters: lessonParameters('Light Cycles (4 players)'),

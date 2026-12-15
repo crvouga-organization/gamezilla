@@ -10,6 +10,9 @@ const NO_DEBT =
 const DEBT_POLICY_FILES =
   /^libs\/tools-harness-ts\/cache-hygiene\.json$|^libs\/tools-harness-ts\/scripts\/cache-(hygiene(\.test)?|policy-json)\.ts$/;
 
+const WORD_GAME_DICTIONARY =
+  /^libs\/word-tiles-shared-ts\/src\/word-tiles-lexicon-enable-data\.ts$/;
+
 const BANNED: readonly BannedWord[] = [
   {
     word: 'e2e',
@@ -37,6 +40,14 @@ const BANNED: readonly BannedWord[] = [
       /\bgrandfather(ed|ing)?\b|known[ -]violations?\b|\bbaseline of violations\b/i,
     instead: NO_DEBT,
     exempt: DEBT_POLICY_FILES,
+  },
+  {
+    word: 'coach',
+    pattern:
+      /(?<!Chess\.com )(?<!chess-com-play-)(?<!chess-com-play-coach-choose-)coach/i,
+    instead:
+      'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@pkgs/game-companion-*`)',
+    exempt: WORD_GAME_DICTIONARY,
   },
 ];
 

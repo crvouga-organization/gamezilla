@@ -42,7 +42,7 @@ const meta = {
     statusKind: 'solved',
     status: 'solved',
     elapsedMs: 41_000,
-    coach: { message: "Checkmate! That's Legal's mate." },
+    companion: { message: "Checkmate! That's Legal's mate." },
     ratingChange: 16,
     result: STORY_RESULT,
   },
@@ -57,7 +57,9 @@ export const Solved: Story = {};
 export const Failed: Story = {
   args: {
     ratingChange: -9,
-    coach: { message: "You found Legal's mate after a slip. Retry it clean." },
+    companion: {
+      message: "You found Legal's mate after a slip. Retry it clean.",
+    },
     result: {
       ...STORY_RESULT,
       completion: {
@@ -79,14 +81,14 @@ export const SolutionShown: Story = {
     statusKind: 'failed',
     status: 'revealed',
     hintStage: 'solution',
-    coach: { message: 'The knight had to take on e5 first.' },
+    companion: { message: 'The knight had to take on e5 first.' },
   },
 };
 
 /** Skipped: no rated outcome, the puzzle's own facts, and the next puzzle. */
 export const Skipped: Story = {
   args: {
-    coach: { message: "Skipped. The answer was Legal's mate." },
+    companion: { message: "Skipped. The answer was Legal's mate." },
     statusKind: 'skipped',
     status: 'skipped',
     ratingChange: null,

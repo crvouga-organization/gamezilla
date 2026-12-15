@@ -445,7 +445,7 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
       type="button"
       class={styles['column']}
       data-column={props.column}
-      data-coach-cell={discColumnCell(props.column)}
+      data-companion-cell={discColumnCell(props.column)}
       data-testid={props.board.columnTestId(props.column)}
       aria-label={props.board.columnLabel(props.column, occupied(), full())}
       aria-disabled={ariaBoolean(!props.board.interactive || full())}

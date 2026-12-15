@@ -36,7 +36,7 @@ const meta = {
     ...PUZZLE_PLAY_STORY_ARGS,
     canGoForward: true,
     correct: true,
-    coach: {
+    companion: {
       message: 'Yes! The knight takes, and Black grabbed the queen.',
       contextKey: 'after-bxd1',
     },
@@ -56,7 +56,7 @@ export const Solved: Story = {
     canGoForward: false,
     correct: false,
     elapsedMs: 41_000,
-    coach: { message: "Checkmate! That's Legal's mate." },
+    companion: { message: "Checkmate! That's Legal's mate." },
     ratingChange: 16,
     result: STORY_RESULT,
   },
@@ -73,7 +73,7 @@ export const SolutionShown: Story = {
     status: 'revealed',
     hintStage: 'solution',
     canGoForward: true,
-    coach: { message: 'The knight had to take on e5 first.' },
+    companion: { message: 'The knight had to take on e5 first.' },
     ratingChange: -9,
   },
   parameters: {

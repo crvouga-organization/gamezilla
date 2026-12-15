@@ -48,7 +48,7 @@ async function shown(w: HarnessWorld, actor: Actor) {
 function named(name: keyof typeof ASSISTANT_PUZZLES, wrong: string) {
   return async (w: HarnessWorld, actor: Actor) => {
     await enterNamedPuzzle(w, actor, ASSISTANT_PUZZLES[name]);
-    remember(w, `coachWrong:${actor}`, wrong);
+    remember(w, `companionWrong:${actor}`, wrong);
   };
 }
 Given(
@@ -75,14 +75,14 @@ Given(
 Given(
   "{actor}'s puzzle starts in check with a hanging piece",
   (w, actor: Actor) => {
-    remember(w, `coachPuzzle:${actor}`, ASSISTANT_PUZZLES.checked);
+    remember(w, `companionPuzzle:${actor}`, ASSISTANT_PUZZLES.checked);
   }
 );
 When('{actor} opens that puzzle', async (w, actor: Actor) => {
   await enterNamedPuzzle(
     w,
     actor,
-    recalled(w, `coachPuzzle:${actor}`, isNamedPuzzle)
+    recalled(w, `companionPuzzle:${actor}`, isNamedPuzzle)
   );
 });
 async function quietWrong(w: HarnessWorld, actor: Actor) {
@@ -90,7 +90,7 @@ async function quietWrong(w: HarnessWorld, actor: Actor) {
   await w.s.apply(
     playPuzzleMove,
     actor,
-    recalled(w, `coachWrong:${actor}`, isText)
+    recalled(w, `companionWrong:${actor}`, isText)
   );
 }
 When('{actor} plays the quiet wrong move', quietWrong);

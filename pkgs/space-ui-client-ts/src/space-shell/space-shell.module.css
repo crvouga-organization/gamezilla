@@ -78,7 +78,7 @@
       > [data-component="ScreenIntro"],
     [data-game-players],
     [data-game-information],
-    [data-game-slot="coach"]
+    [data-game-slot="companion"]
   ) {
   display: none;
 }

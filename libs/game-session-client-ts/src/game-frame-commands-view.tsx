@@ -156,7 +156,7 @@ export function sessionFacts(props: Props) {
     play: props.play,
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
-    coaching: !!props.coach,
+    accompanied: !!props.companion,
     stopped: props.stopped,
     otherGame: !!props.otherGame,
     record: recordPlayed(props.record)

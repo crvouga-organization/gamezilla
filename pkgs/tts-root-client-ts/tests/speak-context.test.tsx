@@ -12,7 +12,7 @@ import type {
 } from '@pkgs/sounds-shared-ts/ports';
 import type { SpeakArgs, SpeakResult } from '@pkgs/tts-root-client-ts/solid';
 import { createSpeak, TtsProvider } from '@pkgs/tts-root-client-ts/solid';
-import { coachScript } from '@pkgs/tts-root-shared-ts/coach-script';
+import { companionScript } from '@pkgs/tts-root-shared-ts/companion-script';
 import { ttsCacheKey } from '@pkgs/tts-root-shared-ts/tts-cache-key';
 import {
   DEFAULT_TTS_VOICE,
@@ -25,12 +25,12 @@ async function drain(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 }
 
-function Coach(props: { readonly args: Accessor<SpeakArgs> }) {
+function Companion(props: { readonly args: Accessor<SpeakArgs> }) {
   createSpeak(props.args);
   return null;
 }
 
-function mountCoach(
+function mountCompanion(
   args: Accessor<SpeakArgs>,
   store: ObjectStoreImplInMemory,
   audio: ReturnType<typeof createInMemoryAudioPlaybackPort>
@@ -46,7 +46,7 @@ function mountCoach(
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
           <TtsProvider apiUrl="https://example.test">
-            <Coach args={args} />
+            <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
       </ObjectStoreProvider>
@@ -89,7 +89,7 @@ test('an unchanged observation keeps its pending speech, while a new context can
     contextKey: 'puzzle-a',
     enabled: true,
   });
-  const mounted = mountCoach(args, store, audio);
+  const mounted = mountCompanion(args, store, audio);
   await started.promise;
   setArgs({ text, contextKey: 'puzzle-a', enabled: true });
   pending.resolve('first.mp3');
@@ -224,7 +224,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
   const pending = Promise.withResolvers<void>();
   const firstBatch = Promise.withResolvers<void>();
   const loaded = Promise.withResolvers<void>();
-  const count = Object.values(coachScript).flat().length;
+  const count = Object.values(companionScript).flat().length;
   let requests = 0;
   let cached = 0;
   const put = store.put.bind(store);
@@ -254,14 +254,14 @@ test('preloading never starts playback and early cues cannot arrive late', async
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl="https://example.test" preloadCoach>
-            <Coach args={args} />
+          <TtsProvider apiUrl="https://example.test" preloadCompanion>
+            <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
       </ObjectStoreProvider>
     </HttpClientProvider>
   ));
-  setArgs({ text: coachScript.start[0], contextKey: 'early' });
+  setArgs({ text: companionScript.start[0], contextKey: 'early' });
   await firstBatch.promise;
   await drain();
   expect(requests).toBe(4);
@@ -271,7 +271,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
   expect(requests).toBe(count);
   expect(opened).toBe(0);
   expect(audio.players()).toHaveLength(0);
-  setArgs({ text: coachScript.start[0], contextKey: 'new game' });
+  setArgs({ text: companionScript.start[0], contextKey: 'new game' });
   await drain();
   expect(firstPlayerIsPlaying(audio)).toBe(true);
   expect(requests).toBe(count);

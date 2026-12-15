@@ -1,13 +1,13 @@
 import { t } from '@lingui/core/macro';
 import {
-  type CoachMood,
-  type CoachWords,
+  type CompanionMood,
+  type CompanionWords,
   isRegretted,
   type MoveVerdict,
   type RecapRequest,
   sideReview,
-} from '@pkgs/turn-game-shared-ts/game-coach';
-import type { Lines } from './chess-coach-names';
+} from '@pkgs/turn-game-shared-ts/game-companion';
+import type { Lines } from './chess-companion-names';
 import { SLIP } from './chess-live-slips';
 
 function hashed(id: string): number {
@@ -22,7 +22,7 @@ function chosen(id: string, lines: Lines): string {
 
 type Story = {
   readonly lines: Lines;
-  readonly mood: CoachMood;
+  readonly mood: CompanionMood;
   readonly steady?: true;
 };
 
@@ -207,7 +207,7 @@ function highlight({ verdicts, viewer }: RecapRequest): string | null {
   return t`Your best moment was ${best.label}, on move ${move}.`;
 }
 
-export function recapChess(request: RecapRequest): CoachWords {
+export function recapChess(request: RecapRequest): CompanionWords {
   const story = storyOf(request);
   const parts = [
     chosen(request.id, story.lines),
@@ -222,7 +222,7 @@ export function recapChess(request: RecapRequest): CoachWords {
   };
 }
 
-export function readingChess(id: string): CoachWords {
+export function readingChess(id: string): CompanionWords {
   return {
     mood: 'thinking',
     message: chosen(id, [

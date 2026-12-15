@@ -36,7 +36,7 @@ const hidden = (node: Element): boolean =>
   node.closest('[data-component="VisuallyHidden"]') !== null;
 
 // regression: puzzle-failed-summary-contradicts-itself
-test('result: a line finished after a wrong move says failed, and the coach says why over the board', () => {
+test('result: a line finished after a wrong move says failed, and the companion says why over the board', () => {
   mountPlay(SOLVED_AFTER_A_WRONG_MOVE);
   expect(screen.getByTestId('chess-puzzle-status-label').textContent).toBe(
     'Failed'

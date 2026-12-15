@@ -25,7 +25,7 @@ import {
   onCleanup,
   untrack,
 } from 'solid-js';
-import type { PuzzleAttempt, PuzzleCoachLine } from './puzzle-client';
+import type { PuzzleAttempt, PuzzleCompanionLine } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
 import {
   usePuzzleAllInteractions,
@@ -36,7 +36,7 @@ import { usePuzzleClock } from './use-puzzle-clock';
 import { usePuzzleCompletion } from './use-puzzle-completion';
 import { usePuzzleInteractionRecorder } from './use-puzzle-interaction-recorder';
 import { usePuzzlePlayerControls } from './use-puzzle-player-controls';
-import { usePuzzleCoach } from './use-puzzle-player-presentation';
+import { usePuzzleCompanion } from './use-puzzle-player-presentation';
 import { usePuzzlePlayerVisual } from './use-puzzle-player-visual';
 import { usePuzzleRecommendations } from './use-puzzle-recommendations';
 import { usePuzzleSolver } from './use-puzzle-solver';
@@ -387,7 +387,7 @@ export type PuzzlePlayerUiModel = ReturnType<typeof frozenPlayerModel>;
 
 export type PuzzlePlayerChromeModel = PuzzlePlayerUiModel & {
   readonly attempt: PuzzleAttempt;
-  readonly coach: Accessor<PuzzleCoachLine | null>;
+  readonly companion: Accessor<PuzzleCompanionLine | null>;
 };
 
 function usePuzzleAttempt(p: PuzzlePlayerUiModel): PuzzleAttempt {
@@ -461,5 +461,5 @@ export function usePuzzlePlayerState(args: {
     })
   );
   const attempt = usePuzzleAttempt(ui);
-  return { ...ui, attempt, coach: usePuzzleCoach(attempt) };
+  return { ...ui, attempt, companion: usePuzzleCompanion(attempt) };
 }

@@ -42,7 +42,7 @@ test('speech loading retains complete words in the same live region through cont
   setLoading(false);
   flush();
   expect(screen.getByText(untrack(text))).toBe(region);
-  fireEvent.click(screen.getByRole('button', { name: 'Coach settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Companion settings' }));
   expect(enabled.at(-1)).toBe(false);
   expect(screen.getByText(untrack(text))).toBe(region);
 });

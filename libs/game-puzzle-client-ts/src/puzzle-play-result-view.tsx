@@ -1,6 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import { PuzzleReview } from '@pkgs/game-coach-client-ts/puzzle-tasks';
+import { PuzzleReview } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -114,7 +114,7 @@ export function PuzzleResultInfo(props: {
 /**
  * The result, under the board that keeps the puzzle's last move:
  * how it went (solved, the solution shown, skipped), the rating it made,
- * and what next. The status line over the board carries the coach's words
+ * and what next. The status line over the board carries the companion's words
  * about it, and what the attempt did to the rating when it has no rated
  * summary (a skip).
  */

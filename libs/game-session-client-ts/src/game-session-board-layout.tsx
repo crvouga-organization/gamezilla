@@ -17,7 +17,7 @@ import type {
   FramePlaceProps,
   FramePlayProps,
 } from './game-session-screen-view';
-import { SessionCoach } from './session-coach';
+import { SessionCompanion } from './session-companion';
 
 /** The title-row facts and exact watcher count. */
 export function FrameFacts(
@@ -100,9 +100,9 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
           </Show>
         }
         turnExplained={props.turnExplained === true}
-        coach={
+        companion={
           <Show when={hasStarted(props.session.phase) && !session?.paused}>
-            <SessionCoach session={props.session} />
+            <SessionCompanion session={props.session} />
           </Show>
         }
         commands={<Show when={active()}>{props.actions}</Show>}

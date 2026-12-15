@@ -69,7 +69,7 @@
           "beforeSetup": 100,
           "beforeProduction": 40
         },
-        "release-coach-audio": {
+        "release-companion-audio": {
           "beforeSetup": 100,
           "beforeProduction": 60
         }
@@ -82,7 +82,7 @@
             "release-build",
             "release-integrity",
             "release-data",
-            "release-coach-audio",
+            "release-companion-audio",
             "release-indexes",
             "release-promote",
             "release-promote-migration"

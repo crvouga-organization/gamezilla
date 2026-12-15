@@ -21,7 +21,7 @@ function layOut(words: HTMLElement, scrollHeight: number): void {
 
 const WHOLE = { name: 'Show the whole message' };
 
-// regression: puzzle-coach-explanation-cut-on-phone
+// regression: puzzle-companion-explanation-cut-on-phone
 test('words a fixed-height bubble cuts short can be opened and read in full', () => {
   const [message, setMessage] = createSignal(WRONG_MOVE);
   renderUi(

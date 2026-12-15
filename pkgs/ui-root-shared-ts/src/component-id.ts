@@ -61,7 +61,7 @@ export const OBSERVATION_FIELDS = [
   'wins',
 ] as const;
 export const OBSERVATION_SUBJECTS = [
-  'CoachReviewReport',
+  'CompanionReviewReport',
   'DenialModal',
   'FriendsRowsSection',
   'GameHistoryScreen',
