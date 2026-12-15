@@ -14,6 +14,10 @@ import {
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 
+export function connectFourColumnCell(column: number): string {
+  return `column-${column}`;
+}
+
 function opportunities(game: ConnectFour): GameCoachTip {
   let risky: number | undefined;
   let threat: number | undefined;
@@ -39,13 +43,15 @@ function opportunities(game: ConnectFour): GameCoachTip {
       topic: 'discSupport',
       mood: 'concerned',
       message: t`A disc in column ${risky} lets them win on top of it.`,
+      cells: [connectFourColumnCell(risky - 1)],
     };
   if (threat !== undefined) {
     const target = threat + 1;
     return {
-      topic: 'discSupport',
+      topic: 'discThreat',
       mood: 'curious',
       message: t`Which drop would force them to defend column ${target} next?`,
+      cells: [connectFourColumnCell(threat)],
     };
   }
   return building(game);
@@ -63,10 +69,11 @@ function building(game: ConnectFour): GameCoachTip {
         landing === center
           ? t`The middle column touches every horizontal four. Can you build from it?`
           : t`A center drop reaches row ${row} from the bottom. Trace both diagonals through it.`,
+      cells: [connectFourColumnCell(center)],
     };
   }
   return {
-    topic: 'discSupport',
+    topic: 'discBuild',
     mood: 'thinking',
     message: t`Trace a diagonal. Which empty squares still need support?`,
   };
@@ -103,6 +110,7 @@ export function connectFourCoachTip(
         threats.length > 1
           ? t`They have two winning drops. One disc cannot cover both.`
           : t`They can make four in column ${column}. Can you get there first?`,
+      cells: threats.map((column) => connectFourColumnCell(column)),
     };
   }
   return opportunities(game);

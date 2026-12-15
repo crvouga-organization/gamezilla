@@ -20,7 +20,7 @@ function selectResponseRule(query: DialogueQuery) {
   ).rule;
 }
 
-test('the first pass covers every situation and every script has a unique ready key', () => {
+test('the first pass covers every situation and every line is its own recording', () => {
   const groups = Object.values(coachScript);
   const recordings = [...coachRecordings()];
   expect(recordings.slice(0, groups.length)).toEqual(
@@ -29,7 +29,10 @@ test('the first pass covers every situation and every script has a unique ready 
   expect(recordings.length).toBe(groups.flat().length);
   for (const group of groups) {
     expect(group.length).toBeGreaterThanOrEqual(3);
-    for (const line of group) expect(recordings).toContain(line);
+    for (const line of group) {
+      expect(recordings).toContain(line);
+      expect(line.split(' ').length).toBeLessThanOrEqual(10);
+    }
   }
 });
 
@@ -94,6 +97,90 @@ test('all criteria must match, including explicit false values', () => {
   ).toBe('review');
 });
 
+test('each game, variant, level and ending gets its own words', () => {
+  const started = (facts: DialogueQuery | object) =>
+    selectResponseRule({ concept: 'gameStarted', ...facts })?.response;
+  expect(started({})).toBe('start');
+  expect(started({ family: 'connect-four', game: 'connect-four' })).toBe(
+    'connectFourStart'
+  );
+  expect(started({ family: 'quoridor', game: 'quoridor-hill' })).toBe(
+    'quoridorHillStart'
+  );
+  expect(started({ family: 'light-cycles', crowd: true })).toBe(
+    'lightCyclesCrowdStart'
+  );
+  const ended = (facts: object) =>
+    selectResponseRule({ concept: 'gameEnded', ...facts })?.response;
+  expect(ended({ outcome: 'win', family: 'battleship' })).toBe('battleshipWin');
+  expect(ended({ outcome: 'win', family: 'chess', reason: 'checkmate' })).toBe(
+    'chessMateWin'
+  );
+  expect(ended({ outcome: 'lose', family: 'chess', reason: 'checkmate' })).toBe(
+    'chessMatedLose'
+  );
+  expect(ended({ outcome: 'draw', family: 'chess', reason: 'stalemate' })).toBe(
+    'chessStalemate'
+  );
+  expect(ended({ outcome: 'draw', family: 'battleship' })).toBe('draw');
+  expect(ended({ outcome: 'win', family: 'pong', level: 'hard' })).toBe(
+    'winHard'
+  );
+  expect(
+    selectResponseRule({ concept: 'botIdle', family: 'hearts' })?.response
+  ).toBe('heartsIdle');
+  expect(selectResponseRule({ ...solve, game: 'sokoban' })?.response).toBe(
+    'crateSolved'
+  );
+  expect(
+    selectResponseRule({ concept: 'puzzleStuck', game: 'sokoban' })?.response
+  ).toBe('stuck');
+  expect(selectResponseRule({ concept: 'lessonStruggle' })?.response).toBe(
+    'struggle'
+  );
+});
+
+test('time passing in a puzzle or lesson never has a line', () => {
+  for (const concept of ['puzzleIdle', 'lessonIdle', 'puzzleRetry'])
+    expect(selectResponseRule({ concept })).toBeNull();
+});
+
+test('a hint offer is made at most once every two minutes', () => {
+  const say = createCoachDialogue();
+  const stuck = { concept: 'puzzleStuck', game: 'chess' };
+  expect(say(stuck, 0).response).toBe('stuck');
+  expect(say(stuck, 60_000).text).toBeNull();
+  expect(say(stuck, 125_000).response).toBe('stuck');
+});
+
+test('a nudge to a harder level is offered once per session', () => {
+  const say = createCoachDialogue();
+  const won = {
+    concept: 'gameEnded',
+    outcome: 'win',
+    family: 'chess',
+    level: 'easy',
+  };
+  expect(say(won, 0).response).toBe('winEasy');
+  expect(say(won, 60_000).response).toBe('chessWin');
+});
+
+test('a game-specific situation speaks the general words until its own are recorded', () => {
+  const ready = new Set<string>(coachScript.start);
+  const say = createCoachDialogue((text) => ready.has(text));
+  const started = { concept: 'gameStarted', family: 'chess' };
+  expect(say(started, 0)).toMatchObject({
+    response: 'start',
+    text: coachScript.start[0],
+  });
+  for (const line of coachScript.chessStart) ready.add(line);
+  expect(say(started, 10_000).response).toBe('chessStart');
+  expect(say({ ...solve, game: 'numberlink' }, 20_000)).toMatchObject({
+    text: null,
+    pending: true,
+  });
+});
+
 test('unmatched events are silent and do not consume cooldowns', () => {
   const say = createCoachDialogue();
   expect(say({ concept: 'movePlayed', topic: 'threat mate' }, 0).reason).toBe(
@@ -104,74 +191,77 @@ test('unmatched events are silent and do not consume cooldowns', () => {
   ).toBeNull();
   expect(
     say({ ...move, topic: 'threat mate', viewerToMove: true }, 0).text
-  ).toBe('How can you stop mate?');
+  ).toBe(coachScript.mateThreat[0]);
 });
 
-test('pace by topic, reserve room for urgent tactics, hints and results', () => {
+test('chatter waits its turn while threats, hints and results always get through', () => {
   const say = createCoachDialogue();
-  const start = { concept: 'gameStarted' };
-  expect(say(start, 0).text).toBe("Let's play.");
-  expect(say({ ...move, strong: true }, 3000).reason).toBe('global cooldown');
-  expect(say({ ...move, topic: 'forks' }, 4500).response).toBe('fork');
-  expect(say({ ...move, topic: 'forks' }, 9000).reason).toBe('group cooldown');
-  expect(say({ ...move, topic: 'pins' }, 10000).response).toBe('pin');
-  const threat = { ...move, topic: 'threat mate', viewerToMove: true };
-  expect(say(threat, 10500).text).toBeNull();
-  expect(say(threat, 12000).response).toBe('mateThreat');
-  expect(say({ concept: 'hint' }, 12200).response).toBe('hint');
-  expect(say({ concept: 'gameEnded', outcome: 'win' }, 12500).response).toBe(
+  expect(say({ concept: 'gameStarted' }, 0).response).toBe('start');
+  expect(say({ ...move, strong: true }, 5000).reason).toBe('global cooldown');
+  const threat = { ...move, topic: 'threat', viewerToMove: true };
+  expect(say(threat, 5000).response).toBe('threat');
+  expect(say({ concept: 'hint' }, 5200).response).toBe('hint');
+  expect(say({ ...move, topic: 'forks' }, 21_000).response).toBe('fork');
+  expect(say({ ...move, topic: 'pins' }, 40_000).reason).toBe('rate limit');
+  expect(say({ concept: 'gameEnded', outcome: 'win' }, 40_100).response).toBe(
     'win'
   );
+  expect(say({ ...move, topic: 'pins' }, 82_000).response).toBe('pin');
 });
 
-test('an unavailable group spends neither a variation nor the next opportunity', () => {
-  const ready = new Set<string>();
-  const say = createCoachDialogue((text) => ready.has(text));
-  expect(say(solve, 0)).toMatchObject({ text: null, pending: true });
-  ready.add(coachScript.puzzle[2]);
-  expect(say(solve, 200).text).toBe(coachScript.puzzle[2]);
-  for (const line of coachScript.puzzle) ready.add(line);
-  expect(say(solve, 400).text).toBeNull();
-  expect(say(solve, 2200).text).toBe(coachScript.puzzle[3]);
-  expect(createCoachDialogue()(solve, 0).text).toBe(coachScript.puzzle[0]);
-});
-
-test('a failed attempt and a pack finish cannot fall back to ordinary praise', () => {
+test('strategy tips and idle nudges stay rare', () => {
   const say = createCoachDialogue();
-  const retried = {
-    ...solve,
-    retried: true,
-    multipleMoves: true,
-    usedHint: true,
-  };
-  expect(say(retried, 0).response).toBe('solvedAfterRetry');
-  expect(say(retried, 500).text).toBeNull();
-  expect(say({ ...retried, packComplete: true }, 3000).response).toBe('pack');
-  expect(say({ ...retried, packComplete: true }, 3100).text).toBeNull();
+  const tip = (topic: string, at: number) =>
+    say({ concept: 'board', topic, urgent: false }, at);
+  expect(tip('discCenter', 0).response).toBe('discCenter');
+  expect(tip('discBuild', 10_000).reason).toBe('global cooldown');
+  expect(tip('discBuild', 26_000).response).toBe('discBuild');
+  expect(tip('discThreat', 52_000).reason).toBe('rate limit');
+  expect(tip('discCenter', 90_000).reason).toBe('group cooldown');
+  expect(tip('discThreat', 90_000).response).toBe('discThreat');
+  const idle = { concept: 'botIdle', family: 'connect-four' };
+  expect(say(idle, 120_000).reason).toBe('rate limit');
+  expect(say(idle, 151_000).response).toBe('connectFourIdle');
+  expect(say(idle, 400_000).reason).toBe('group cooldown');
+  expect(
+    say({ concept: 'board', topic: 'discBlock', urgent: true }, 400_500)
+      .response
+  ).toBe('discBlock');
 });
 
-test('a sustained run of commentary leaves openings for explicit actions', () => {
+test('a sustained run of review prompts leaves openings for explicit actions', () => {
   const say = createCoachDialogue();
-  const fork = { ...move, topic: 'forks' };
-  for (let index = 0; index < 9; index++) {
-    const result = say(index % 2 === 0 ? fork : review, index * 5100);
+  for (let index = 0; index < 8; index++) {
+    const result = say(
+      index % 2 === 0 ? review : { concept: 'replayStep' },
+      index * 6100
+    );
     expect(result.text).toBeTruthy();
   }
-  expect(say({ concept: 'reviewEnded' }, 47000).reason).toBe('rate limit');
-  expect(say({ concept: 'lessonCompleted' }, 47500).text).toBeTruthy();
-  expect(say({ concept: 'reviewEnded' }, 61000).text).toBeTruthy();
+  expect(say({ concept: 'reviewEnded' }, 49_000).reason).toBe('rate limit');
+  expect(say({ concept: 'lessonCompleted' }, 49_500).text).toBeTruthy();
+  expect(say({ concept: 'reviewEnded' }, 62_000).text).toBeTruthy();
 });
 
-test('the same board sequence produces the same words, including after rotation', () => {
-  const lines = () => {
+test('wording rotates through a bank from a start that varies by session', () => {
+  const lines = (start: number) => {
     const say = createCoachDialogue();
     return Array.from(
       { length: coachScript.discBlock.length + 1 },
       (_, i) =>
-        say({ concept: 'board', topic: 'discBlock', urgent: true }, i * 8000)
-          .text
+        say(
+          { concept: 'board', topic: 'discBlock', urgent: true },
+          start + i * 13_000
+        ).text
     );
   };
-  expect(lines()).toEqual([...coachScript.discBlock, coachScript.discBlock[0]]);
-  expect(lines()).toEqual(lines());
+  expect(lines(0)).toEqual([
+    ...coachScript.discBlock,
+    coachScript.discBlock[0],
+  ]);
+  expect(lines(0)).toEqual(lines(0));
+  expect(lines(2000)[0]).toBe(coachScript.discBlock[2]);
+  expect(new Set(lines(2000).slice(0, -1))).toEqual(
+    new Set(coachScript.discBlock)
+  );
 });

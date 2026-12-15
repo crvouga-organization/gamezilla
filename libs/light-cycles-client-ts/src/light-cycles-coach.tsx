@@ -31,6 +31,13 @@ export function lightCyclesCoachTip(
       mood: 'delighted',
       message: t`You took round ${state.round}. Look for space at the next start.`,
     };
+  return crashTip(state, viewer);
+}
+
+function crashTip(
+  state: LightCyclesState,
+  viewer: GameSide
+): GameCoachTip | null {
   const crash = state.crashes.find((event) => event.seat === viewer);
   switch (crash?.cause) {
     case 'wall':
@@ -54,6 +61,12 @@ export function lightCyclesCoachTip(
     case 'retired':
       return null;
     default:
-      return { topic: 'cycleSpace', mood: 'calm', message: escapePlan(state) };
+      return {
+        topic: 'cycleSpace',
+        mood: 'calm',
+        message: escapePlan(state),
+        quiet: state.phase === 'running',
+        opening: state.phase === 'countdown' && state.round === 1,
+      };
   }
 }

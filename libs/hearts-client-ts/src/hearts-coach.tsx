@@ -41,9 +41,7 @@ function showedVoid(game: HeartsPosition): GameCoachTip | null {
   const player = heartsSeatName(sideOfSeat(seatAfter(trick.leader, offSuit)));
   const name = suitName(suit);
   return {
-    topic: trick.cards.some((card) => suitOf(card) === 'H')
-      ? 'heartsBroken'
-      : 'heartsLead',
+    topic: 'heartsVoid',
     mood: 'curious',
     message: t`${player} is out of ${name}. Lead that suit and they can discard anything.`,
   };
@@ -102,14 +100,17 @@ function following(
       message: t`${high} is taking ${stake}. Can you play below it?`,
     };
   }
-  return {
-    topic: 'heartsFollow',
-    mood: 'calm',
-    message:
-      cards.length === 3
-        ? t`Last to play. Can you shed a high card without beating ${high}?`
-        : t`Follow ${suit} if you can. ${high} is winning so far.`,
-  };
+  return cards.length === 3
+    ? {
+        topic: 'heartsLast',
+        mood: 'calm',
+        message: t`Last to play. Can you shed a high card without beating ${high}?`,
+      }
+    : {
+        topic: 'heartsFollow',
+        mood: 'calm',
+        message: t`Follow ${suit} if you can. ${high} is winning so far.`,
+      };
 }
 
 export function heartsCoachTip(

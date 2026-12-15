@@ -62,6 +62,7 @@
     "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/space-ui-client-ts": "workspace:*",
+    "@pkgs/tts-root-shared-ts": "workspace:*",
     "@pkgs/ui-catalog-client-ts": "workspace:*",
     "@pkgs/ui-evidence-server-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
