@@ -29,7 +29,10 @@ function strokeBuffer(
   }
   return {
     draw(vertices: string) {
-      if (!send(vertices)) return reset();
+      if (!send(vertices)) {
+        reset();
+        return;
+      }
       if (!svg.hasAttribute('data-buffered'))
         svg.setAttribute('data-buffered', '');
     },
