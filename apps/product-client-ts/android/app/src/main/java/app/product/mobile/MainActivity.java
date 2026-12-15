@@ -67,6 +67,7 @@ public class MainActivity extends BridgeActivity {
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
+            prepareBuffers(channel, 2);
             channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                 @Override public void onMessage(WebMessagePort port, WebMessage message) {
                     if (port != channel || !drawing || strokeSurface != StrokeSurface.this) return;
@@ -77,6 +78,13 @@ public class MainActivity extends BridgeActivity {
             });
             web.postWebMessage(new WebMessage("drawing-surface-" + generation,
                 new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
+        }
+
+        private void prepareBuffers(WebMessagePort owner, int remaining) {
+            postOnAnimation(() -> {
+                if (strokeSurface != this || channel != owner || drawing || visible) return;
+                if (postTransparentFrame() && remaining > 1) prepareBuffers(owner, remaining - 1);
+            });
         }
 
         @Override public void surfaceDestroyed(SurfaceHolder holder) {
