@@ -93,6 +93,15 @@ function captureInput(board: HTMLElement) {
 
 function recordDrag(board: HTMLElement) {
   const latency: number[] = [];
+  const intervals: number[][] = [];
+  let startTime = 0;
+  board.addEventListener(
+    'pointerdown',
+    (event) => {
+      startTime = event.timeStamp;
+    },
+    { once: true }
+  );
   const dispatch: number[] = [];
   const processing: number[] = [];
   const capture = captureFrames(board);
@@ -112,6 +121,8 @@ function recordDrag(board: HTMLElement) {
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
     latency.push(end - lastMove.input);
+    const interval = Math.floor((lastMove.input - startTime) / 500);
+    (intervals[interval] ??= []).push(end - lastMove.input);
   });
   observer.observe(board, {
     subtree: true,
@@ -121,6 +132,7 @@ function recordDrag(board: HTMLElement) {
 
   return {
     latency,
+    intervals,
     dispatch,
     processing,
     counts: input.counts,
@@ -299,6 +311,10 @@ Object.assign(window, {
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
         p95Ms: percentile(latency, 0.95),
+        halfSeconds: trace.intervals.map((samples) => ({
+          updates: samples.length,
+          p95Ms: percentile(samples, 0.95),
+        })),
         medianDispatchMs: percentile(trace.dispatch, 0.5),
         p95DispatchMs: percentile(trace.dispatch, 0.95),
         medianProcessingMs: percentile(trace.processing, 0.5),
