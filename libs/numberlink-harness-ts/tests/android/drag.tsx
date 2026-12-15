@@ -145,13 +145,15 @@ function surfaceTrial(port: MessagePort) {
     postedColumn = column;
   };
   return {
-    draw(path: Element, start: number) {
+    draw(path: Element, start: number, offset: number) {
       const vertices = path.getAttribute('points')?.split(' ');
       const last = vertices?.at(-1)?.split(',');
       if (!last || Number(last[1]) !== 50) throw new Error('Unexpected row');
       const column = (Number(last[0]) - 50) / 100;
       if (!Number.isInteger(column)) throw new Error('Unexpected column');
-      port.postMessage(`${sent.push(start) - 1},${column}`);
+      port.postMessage(
+        `${sent.push(start) - 1},${column},${Math.round(offset)}`
+      );
     },
     metrics: () => ({
       posts: posted.length,
@@ -179,12 +181,13 @@ function recordDrag(board: HTMLElement, port?: MessagePort) {
     if (!(path instanceof Element)) return;
     const lastMove = input.take();
     if (!lastMove) return;
-    surface?.draw(path, lastMove.input);
+    const offset = startup.offset(lastMove.input);
+    surface?.draw(path, lastMove.input, offset);
     const end = performance.now();
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
     latency.push(end - lastMove.input);
-    const interval = Math.floor(startup.offset(lastMove.input) / 500);
+    const interval = Math.floor(offset / 500);
     (intervals[interval] ??= []).push(end - lastMove.input);
   });
   observer.observe(board, {

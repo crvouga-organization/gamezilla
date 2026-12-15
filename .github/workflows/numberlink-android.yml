@@ -124,6 +124,14 @@ jobs:
             cat "$RUNNER_TEMP/drag.log"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
+          jq -Rc '
+            if startswith("Native surface posts=") then .
+            elif contains("halfSeconds") then
+              capture("^(?<trial>[^{]*)(?<data>.*)$") |
+              .trial as $trial | .data | fromjson? |
+              {trial: $trial, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToAckMs, startup: .halfSeconds[0]}
+            else empty end
+          ' "$RUNNER_TEMP/drag.log"
       - name: Diagnose Android failure
         if: failure()
         run: |
