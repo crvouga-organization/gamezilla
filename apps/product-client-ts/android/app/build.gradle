@@ -10,6 +10,7 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 def config = new groovy.json.JsonSlurper().parse(file('src/main/assets/capacitor.config.json'))
 def identity = new groovy.json.JsonSlurper().parse(rootProject.file('../../../libs/product-identity/product-identity.json'))
 def product = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+def measureDrag = providers.gradleProperty("measureDrag").isPresent()
 
 android {
     buildFeatures { resValues = true }
@@ -35,6 +36,18 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        if (measureDrag) {
+            benchmark {
+                initWith release
+                signingConfig signingConfigs.debug
+                debuggable false
+                minifyEnabled false
+                matchingFallbacks = ['release']
+            }
+        }
+    }
+    if (measureDrag) {
+        testBuildType = "benchmark"
     }
 }
 

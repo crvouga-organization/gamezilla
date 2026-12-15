@@ -1,0 +1,64 @@
+name: Start low-end Android
+description: Boot a two-core Android 15 emulator for connected instrumentation tests
+outputs:
+  pid:
+    description: Emulator host process ID for resource measurements
+    value: ${{ steps.boot.outputs.pid }}
+runs:
+  using: composite
+  steps:
+    - name: Provision Android SDK and low-end phone
+      id: boot
+      shell: bash
+      run: |
+        set -euo pipefail
+        sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+        image="system-images;android-35;google_apis;x86_64"
+        "$sdk/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'emulator' 'platform-tools' "$image"
+        adb="$ANDROID_HOME/platform-tools/adb"
+        "$adb" start-server
+        export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+        mkdir -p "$ANDROID_AVD_HOME"
+        avd="$ANDROID_AVD_HOME/lowend.avd"
+        "$sdk/avdmanager" create avd -n lowend -k "$image" --path "$avd" --force <<< no
+        config="$avd/config.ini"
+        sed -i -E '/^(hw.lcd.(height|width|density)|vm.heapSize|hw.cpu.ncore|hw.ramSize)=/d' "$config"
+        cat >> "$config" <<'EOF'
+        hw.lcd.height=1600
+        hw.lcd.width=720
+        hw.lcd.density=320
+        hw.cpu.ncore=2
+        hw.ramSize=2048
+        vm.heapSize=256
+        EOF
+        sudo chown "$USER" /dev/kvm
+        # Use Mesa's CPU OpenGL driver directly. The emulator's lavapipe mode
+        # can fall back to ANGLE over SwiftShader on headless Linux hosts.
+        Xvfb -displayfd 3 -screen 0 720x1600x24 -nolisten tcp 3>"$RUNNER_TEMP/display" &
+        for _ in {1..50}; do
+          if [[ -s "$RUNNER_TEMP/display" ]]; then break; fi
+          sleep 0.1
+        done
+        display=$(cat "$RUNNER_TEMP/display")
+        [[ "$display" =~ ^[0-9]+$ ]] || { echo "Xvfb did not report a display number" >&2; exit 1; }
+        # Android supplies its own vsync. Avoid a second wait for the virtual
+        # host display and let Mesa size its raster pool to the runner.
+        export DISPLAY=":$display" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe vblank_mode=0
+        export ANDROID_EMULATOR_USE_SYSTEM_LIBS=1
+        "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
+          -no-boot-anim -gpu host -feature -Vulkan -cores 2 -memory 2048 \
+          > "$RUNNER_TEMP/emulator.log" 2>&1 &
+        pid=$!
+        echo "pid=$pid" >> "$GITHUB_OUTPUT"
+        for _ in {1..120}; do
+          if ! kill -0 "$pid"; then break; fi
+          if [[ "$(timeout 5s "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+            "$adb" shell wm size
+            "$adb" shell wm density
+            "$adb" shell getprop ro.build.version.sdk
+            exit 0
+          fi
+          sleep 2
+        done
+        tail -100 "$RUNNER_TEMP/emulator.log"
+        exit 1

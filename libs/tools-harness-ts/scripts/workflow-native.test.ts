@@ -47,6 +47,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'health.yml',
   'infra.yml',
   'mobile.yml',
+  'numberlink-android.yml',
   'populate.yml',
   'production-diagnostics.yml',
   'typecheck-cache.yml',

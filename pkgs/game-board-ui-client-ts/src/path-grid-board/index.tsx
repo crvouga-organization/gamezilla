@@ -25,7 +25,15 @@ import type {
 } from '../path-grid-pointer';
 import { createPathGridPointer, TraceSurface } from '../path-grid-pointer';
 import { EndpointGlyph } from './endpoint';
-import { cellBox, center, extent, hexKey, runs } from './geometry';
+import {
+  announceDrawingBoard,
+  cellBox,
+  center,
+  extent,
+  hexKey,
+  runs,
+} from './geometry';
+import { createStrokeRef } from './live-stroke';
 import styles from './path-grid-board.module.css';
 import { PortalMark, TerrainMarks } from './terrain';
 
@@ -40,6 +48,26 @@ export type {
 
 export { endpointLines } from './endpoint';
 
+function createCellEndpoint(read: () => PathGridEndpoint | undefined) {
+  const endpoint = createMemo(read, {
+    equals: (a, b) =>
+      a === b ||
+      (a !== undefined &&
+        b !== undefined &&
+        a.cell === b.cell &&
+        a.tone === b.tone &&
+        a.label === b.label &&
+        a.connected === b.connected &&
+        a.tracing === b.tracing),
+  });
+  const joined = createBoardArrival(() => endpoint()?.connected === true);
+  const color = createMemo(() => {
+    const item = endpoint();
+    return item && pathColor(item.tone);
+  });
+  return { endpoint, joined, color };
+}
+
 function PathCell(props: {
   board: PathGridBoardProps;
   index: number;
@@ -48,7 +76,14 @@ function PathCell(props: {
   onFocus: () => void;
   onKey: (event: KeyboardEvent) => void;
 }): JSX.Element {
-  const joined = createBoardArrival(() => props.endpoint?.connected === true);
+  const { endpoint, joined, color } = createCellEndpoint(() => props.endpoint);
+  const focusable = createMemo(() => props.focusable);
+  const rejected = createMemo(() => {
+    const rejection = props.board.rejected;
+    return rejection?.cell === props.index
+      ? String(rejection.count % 2)
+      : undefined;
+  });
   const label = createMemo(() => props.board.cellLabel(props.index));
   return (
     <SdkButton
@@ -57,27 +92,21 @@ function PathCell(props: {
       data-cell={props.index}
       data-hole={props.board.terrain?.holes.has(props.index) ? '' : undefined}
       data-testid={`${props.board.testId}-cell-${props.index}`}
-      data-tone={props.endpoint?.tone}
+      data-tone={endpoint()?.tone}
       style={{
         ...cellBox(props.board, props.index),
-        '--path-color': props.endpoint
-          ? pathColor(props.endpoint.tone)
-          : undefined,
+        '--path-color': color(),
       }}
       data-joined={joined() || undefined}
-      data-connected={String(props.endpoint?.connected === true)}
+      data-connected={String(endpoint()?.connected === true)}
       data-selected={String(props.index === props.board.selectedCell)}
-      data-rejected={
-        props.board.rejected?.cell === props.index
-          ? String(props.board.rejected.count % 2)
-          : undefined
-      }
+      data-rejected={rejected()}
       aria-current={
         props.index === props.board.selectedCell ? 'true' : undefined
       }
       aria-label={label()}
       aria-disabled={props.board.disabled === true ? 'true' : 'false'}
-      tabindex={props.focusable ? 0 : -1}
+      tabindex={focusable() ? 0 : -1}
       onFocus={() => props.onFocus()}
       onKeyDown={(event) => props.onKey(event)}
       onClick={(event) => {
@@ -89,8 +118,8 @@ function PathCell(props: {
       }}
     >
       <PortalMark board={props.board} cell={props.index} />
-      <Show when={props.endpoint}>
-        {(endpoint) => <EndpointGlyph endpoint={endpoint()} />}
+      <Show when={endpoint()}>
+        {(value) => <EndpointGlyph endpoint={value()} />}
       </Show>
     </SdkButton>
   );
@@ -122,7 +151,11 @@ function CableSegment(props: {
         points={props.points}
       />
       <Show
-        when={props.line.stitch !== undefined && props.points.includes(' ')}
+        when={
+          props.line.provisional !== true &&
+          props.line.stitch !== undefined &&
+          props.points.includes(' ')
+        }
       >
         <path
           class={styles['thread']}
@@ -138,20 +171,25 @@ function NumberlinkCable(props: {
   line: PathGridLine;
   board: PathGridBoardProps;
 }): JSX.Element {
-  const points = createMemo(() => runs(props.board, props.line.cells));
-  const tip = createMemo(() =>
-    props.line.connected || props.line.ghost
-      ? undefined
-      : props.line.cells.at(-1)
+  const strokeRef = createStrokeRef(props);
+  const geometry = createMemo(() =>
+    runs(props.board, props.line.cells, props.line.provisional)
   );
+  const tip = createMemo(() => {
+    const last = props.line.cells.at(-1);
+    if (last === undefined || props.line.connected || props.line.ghost)
+      return undefined;
+    return center(props.board, last);
+  });
   return (
     <g
+      ref={strokeRef}
       data-tone={props.line.tone}
       data-stitch={props.line.stitch}
       style={{ '--path-color': pathColor(props.line.tone) }}
       data-provisional={String(props.line.provisional === true)}
     >
-      <For each={points()} keyed={false}>
+      <For each={geometry()} keyed={false}>
         {(point) => <CableSegment line={props.line} points={point()} />}
       </For>
       <Show when={tip() !== undefined}>
@@ -159,8 +197,8 @@ function NumberlinkCable(props: {
           class={styles['tip']}
           data-loose-end={props.line.id}
           data-active={String(props.line.provisional === true)}
-          cx={center(props.board, tip() ?? 0).x}
-          cy={center(props.board, tip() ?? 0).y}
+          cx={tip()?.x}
+          cy={tip()?.y}
           r={props.line.provisional === true ? 26 : 18}
         />
       </Show>
@@ -169,22 +207,40 @@ function NumberlinkCable(props: {
 }
 
 function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
+  const viewBox = createMemo(() => {
+    const { width, height } = extent(props.board);
+    return `0 0 ${width * 100} ${height * 100}`;
+  });
   return (
-    <svg
-      class={styles['lines']}
-      viewBox={`0 0 ${extent(props.board).width * 100} ${extent(props.board).height * 100}`}
-      aria-hidden="true"
-    >
+    <>
       <For
         keyed={(line) =>
           line.ghost === true ? `ghost:${line.id}` : `path:${line.id}`
         }
         each={props.board.lines}
       >
-        {(line) => <NumberlinkCable line={line()} board={props.board} />}
+        {(line) => (
+          <svg
+            class={styles['lines']}
+            data-layer="cables"
+            visibility={line().reserved ? 'hidden' : undefined}
+            data-live={line().provisional ? '' : undefined}
+            viewBox={viewBox()}
+            aria-hidden="true"
+          >
+            <NumberlinkCable line={line()} board={props.board} />
+          </svg>
+        )}
       </For>
-      <TerrainMarks board={props.board} />
-    </svg>
+      <svg
+        class={styles['lines']}
+        data-layer="terrain"
+        viewBox={viewBox()}
+        aria-hidden="true"
+      >
+        <TerrainMarks board={props.board} />
+      </svg>
+    </>
   );
 }
 
@@ -309,7 +365,7 @@ function createCellKeys(
 function PathPlane(props: {
   board: PathGridBoardProps;
   cells: () => readonly number[];
-  endpoints: () => ReadonlyMap<number, PathGridEndpoint>;
+  endpoints: (cell: number) => PathGridEndpoint | undefined;
   focus: () => number;
   setFocus: (cell: number) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
@@ -322,7 +378,7 @@ function PathPlane(props: {
           <PathCell
             board={props.board}
             index={index}
-            endpoint={props.endpoints().get(index)}
+            endpoint={props.endpoints(index)}
             focusable={props.focus() === index}
             onFocus={() => props.setFocus(index)}
             onKey={(event) => props.onKey(event, index)}
@@ -337,9 +393,17 @@ function createBoardIndexes(props: PathGridBoardProps) {
   const cells = createMemo(() =>
     Array.from({ length: props.columns * props.rows }, (_, index) => index)
   );
-  const endpoints = createMemo(
-    () => new Map(props.endpoints.map((endpoint) => [endpoint.cell, endpoint]))
+  const slots = createMemo(
+    () => new Map(props.endpoints.map((endpoint, i) => [endpoint.cell, i])),
+    {
+      equals: (a, b) =>
+        a.size === b.size && [...a].every(([cell, i]) => b.get(cell) === i),
+    }
   );
+  const endpoints = (cell: number) => {
+    const slot = slots().get(cell);
+    return slot === undefined ? undefined : props.endpoints[slot];
+  };
   return { cells, endpoints };
 }
 
@@ -361,6 +425,14 @@ function createPathSurface(props: PathGridBoardProps) {
     props.disabled !== true && props.onTraceStart !== undefined;
   const controls = boardControls(props, (size) =>
     setFocus((cell) => (cell >= size ? 0 : cell))
+  );
+  createEffect(
+    () => [tracing(), props.onNativeBoard] as const,
+    ([enabled, native]) => {
+      const board = controls.host();
+      if (!enabled || !board) return undefined;
+      return announceDrawingBoard(board, native);
+    }
   );
   createBoardKeyEntry(props, controls.host, () => {
     setInput('keyboard');

@@ -325,6 +325,66 @@ test('pointer drawing focuses its start so Escape reaches the active board', () 
   }
 });
 
+test('native boards reuse a hidden fallback layer through cancellation', () => {
+  const bind = (event: Event) => event.preventDefault();
+  document.addEventListener('drawingboard', bind);
+  try {
+    const f = playerFixture();
+    try {
+      const layer = () =>
+        f.board.querySelector('[data-path="pair-1"]')?.closest('svg');
+      const reserved = layer();
+      expect(reserved?.getAttribute('visibility')).toBe('hidden');
+      f.pointer('pointerdown', 0);
+      f.pointer('pointermove', 1);
+      expect(layer()).toBe(reserved);
+      expect(layer()?.hasAttribute('visibility')).toBe(false);
+      f.pointer('pointercancel', 1);
+      expect(layer()).toBe(reserved);
+      expect(layer()?.getAttribute('visibility')).toBe('hidden');
+      expect(f.actions).toEqual([]);
+    } finally {
+      f.view.unmount();
+    }
+  } finally {
+    document.removeEventListener('drawingboard', bind);
+  }
+});
+
+test('native touch keeps keyboard focus and Escape still cancels the trace', () => {
+  const f = playerFixture();
+  try {
+    const focused = f.view.getByTestId('numberlink-board-cell-3');
+    focused.focus();
+    f.board.setAttribute('data-native-stroke', '');
+    for (const [type, x] of [
+      ['pointerdown', 40],
+      ['pointermove', 120],
+    ] as const) {
+      fireEvent(
+        f.board,
+        new PointerEvent(type, {
+          pointerId: 1,
+          isPrimary: true,
+          pointerType: 'touch',
+          button: 0,
+          clientX: x,
+          clientY: 40,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    }
+    expect(document.activeElement).toBe(focused);
+    expect(f.board.querySelector('[data-provisional="true"]')).not.toBeNull();
+    fireEvent.keyDown(focused, { key: 'Escape' });
+    expect(f.board.querySelector('[data-provisional="true"]')).toBeNull();
+    expect(f.actions).toEqual([]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('a second finger abandons the provisional route through both releases', () => {
   const f = playerFixture();
   const finger = (type: string, id: number, x: number, y: number) =>

@@ -91,9 +91,10 @@ export function connectedPairs(
   definition: NumberlinkDefinition,
   state: NumberlinkState
 ): readonly string[] {
+  const byId = new Map(state.paths.map((path) => [path.pairId, path]));
   return definition.pairs
     .filter((pair) => {
-      const path = state.paths.find((entry) => entry.pairId === pair.id);
+      const path = byId.get(pair.id);
       if (path === undefined || path.cells.length < 2) return false;
       const first = present(path.cells[0], 'path.cells[0]');
       const last = present(
@@ -140,6 +141,29 @@ export function cutPaths(
       ? [{ pairId: path.pairId, cells: path.cells.slice(0, cut) }]
       : [];
   });
+}
+
+export function createNumberlinkPreview(
+  state: NumberlinkState,
+  definition: NumberlinkDefinition
+) {
+  const owners = new Map<string, string>();
+  for (const path of state.paths) {
+    path.cells.forEach((cell, i) => {
+      owners.set(track(definition, cell, path.cells[i - 1]), path.pairId);
+    });
+  }
+  return (action: NumberlinkAction): NumberlinkState => {
+    const intersects = action.cells.some((cell, i) => {
+      const owner = owners.get(track(definition, cell, action.cells[i - 1]));
+      return owner !== undefined && owner !== action.pairId;
+    });
+    if (intersects) return previewNumberlinkAction(state, action, definition);
+    const paths = state.paths.filter((path) => path.pairId !== action.pairId);
+    if (action.cells.length > 0)
+      paths.push({ pairId: action.pairId, cells: action.cells });
+    return { paths };
+  };
 }
 
 export function previewNumberlinkAction(

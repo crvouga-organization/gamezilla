@@ -203,7 +203,10 @@
       "targetSeconds": { "min": 300, "max": 600 },
       "ceilingSeconds": 1800,
       "cancelOnBreach": true,
-      "workflows": [{ "file": "mobile.yml" }]
+      "workflows": [
+        { "file": "mobile.yml" },
+        { "file": "numberlink-android.yml" }
+      ]
     },
     "operations": {
       "targetSeconds": {

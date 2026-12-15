@@ -1,0 +1,152 @@
+name: Numberlink Android
+run-name: "Numberlink Android · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || 'manual' }}"
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'libs/numberlink-client-ts/**'
+      - 'libs/numberlink-shared-ts/src/numberlink-drawing.ts'
+      - 'libs/numberlink-shared-ts/src/numberlink-state.ts'
+      - 'libs/numberlink-harness-ts/tests/android/**'
+      - 'pkgs/game-board-ui-client-ts/src/path*'
+      - 'pkgs/game-board-ui-client-ts/src/path-grid-board/**'
+      - 'apps/product-client-ts/android/app/src/androidTest/**'
+      - 'apps/product-client-ts/android/app/*'
+      - 'apps/product-client-ts/android/app/src/main/java/app/product/mobile/MainActivity.java'
+      - 'pkgs/device-capacitor-client-ts/src/wall-capacitor-drawing-input.ts'
+      - 'pkgs/device-capacitor-client-ts/src/wall-capacitor.ts'
+      - 'apps/product-client-ts/src/wall-capacitor.ts'
+      - 'apps/product-client-ts/scripts/android-drag.vite.mts'
+      - '.github/actions/android-low-end/**'
+      - '.github/workflows/numberlink-android.yml'
+permissions:
+  contents: read
+concurrency:
+  group: numberlink-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  numberlink-android-input:
+    name: numberlink-android:input
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        timeout-minutes: 4
+        with:
+          tools: bun node java
+          generate: runtime
+      - name: Check Numberlink drawing and input contracts
+        working-directory: libs/numberlink-harness-ts
+        run: |
+          report="$RUNNER_TEMP/numberlink-input.log"
+          trap 'tail -100 "$report" | cut -c1-500' EXIT
+          timeout --kill-after=10s 120s bun run test > "$report" 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: numberlink-input-report
+          overwrite: true
+          include-hidden-files: true
+          path: ${{ runner.temp }}/numberlink-input.log
+          retention-days: 3
+          if-no-files-found: ignore
+  numberlink-android-drag:
+    name: numberlink-android:drag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node java
+          generate: runtime
+      - name: Bundle the dense Numberlink fixture
+        working-directory: apps/product-client-ts
+        run: |
+          bunx vite build --config scripts/android-drag.vite.mts
+          bunx cap sync android
+      - uses: ./.github/actions/android-low-end
+        id: emulator
+      - name: Build both APKs before measuring input
+        working-directory: apps/product-client-ts/android
+        run: |
+          ./gradlew -PmeasureDrag :app:assembleBenchmark :app:assembleBenchmarkAndroidTest --console=plain --max-workers=2
+      - name: Precompile the emulator WebView before the first app launch
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          provider=$(timeout 15s "$adb" shell dumpsys webviewupdate |
+            sed -nE 's/.*Current WebView package \(name, version\): \(([^,]+),.*/\1/p')
+          [[ "$provider" =~ ^[a-zA-Z0-9_.]+$ ]] || { echo "Missing WebView provider" >&2; exit 1; }
+          echo "Compiling Android WebView package $provider"
+          timeout 180s "$adb" shell cmd package compile -m speed -f "$provider"
+      - name: Record device load and graphics driver
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          timeout 30s "$adb" shell top -b -n 3 -d 2 -m 8 > "$RUNNER_TEMP/android-cpu.log"
+          timeout 15s "$adb" shell dumpsys SurfaceFlinger | sed -n '/GLES:/p' > "$RUNNER_TEMP/android-gpu.log"
+      - name: Run touch instrumentation
+        timeout-minutes: 12
+        env:
+          EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
+        working-directory: apps/product-client-ts/android
+        run: |
+          LC_ALL=C top -H -b -w 160 -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          ./gradlew -PmeasureDrag :app:connectedBenchmarkAndroidTest --console=plain --max-workers=2 \
+            -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest
+      - name: Report drag latency
+        if: always() && steps.emulator.outcome == 'success'
+        run: |
+          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v raw -s NumberlinkDrag:I > "$RUNNER_TEMP/drag.log"
+          cat "$RUNNER_TEMP/drag.log"
+          if [[ -f "$RUNNER_TEMP/android-host.log" ]]; then
+            echo "Host CPUs: $(nproc)"
+            echo "TID nice %CPU command"
+            awk '/^top -/ { rows=0; print } /^%Cpu/ { print }
+              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $4, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -32
+          fi
+          for report in android-gpu android-cpu; do
+            if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
+              cat "$RUNNER_TEMP/$report.log"
+            fi
+          done
+          {
+            echo '### Android 15 · 2 cores · 2 GiB · 720×1600'
+            echo 'Input to stroke update and animation frame intervals in milliseconds'
+            echo '~~~'
+            cat "$RUNNER_TEMP/drag.log"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -Rc '
+            if contains(" control {") then .
+            elif contains("halfSeconds") then
+              capture("^(?<trial>[^{]*)(?<data>.*)$") |
+              .trial as $trial | .data | fromjson? |
+              {trial: $trial, nativeStroke, nativePair, reserved, deferredLabels, reusedInk, inkWorker, confirmed, submitted, posts, missingCommits, updates, firstPosts, firstDrawMs, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToMessageMs, transactions, p95RenderWaitMs, p95PaintMs, p95DrawMs, p95InputToReadyMs, p95InputToCommitMs, p95UptimeToCommitMs, presentations, p95InputToPresentMs, startup: .halfSeconds[0]}
+            else empty end
+          ' "$RUNNER_TEMP/drag.log"
+      - name: Diagnose Android failure
+        if: failure()
+        run: |
+          if [[ -f "$RUNNER_TEMP/emulator.log" ]]; then
+            tail -40 "$RUNNER_TEMP/emulator.log"
+          fi
+          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v brief \
+            AndroidRuntime:E chromium:E Capacitor/Console:E InputDispatcher:I \
+            EdgeBackGestureHandler:D WindowManager:I '*:S' | tail -100
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: numberlink-android-reports
+          path: apps/product-client-ts/android/app/build/reports/androidTests/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
