@@ -160,7 +160,7 @@ function recordDrag(board: HTMLElement) {
   observer.observe(board, {
     subtree: true,
     attributes: true,
-    attributeFilter: ['points', 'style'],
+    attributeFilter: ['points'],
   });
 
   return {
@@ -314,9 +314,17 @@ Object.assign(window, {
       const tip = points?.numberOfItems
         ? points.getItem(points.numberOfItems - 1)
         : undefined;
-      const marker = board
-        .querySelector<SVGCircleElement>('[data-loose-end="row-0"]')
-        ?.getScreenCTM();
+      const circle = board.querySelector<SVGCircleElement>(
+        '[data-loose-end="row-0"]'
+      );
+      const screen = circle?.getScreenCTM();
+      const marker =
+        circle &&
+        screen &&
+        new DOMPoint(
+          circle.cx.baseVal.value,
+          circle.cy.baseVal.value
+        ).matrixTransform(screen);
       const layer = line?.ownerSVGElement?.getScreenCTM();
       const matrix = line?.getScreenCTM();
       const end = matrix && tip?.matrixTransform(matrix);
@@ -324,7 +332,7 @@ Object.assign(window, {
       return {
         direct: line?.hasAttribute('data-direct') === true,
         markerAligned: Boolean(
-          marker && end && Math.hypot(marker.e - end.x, marker.f - end.y) < 1
+          marker && end && Math.hypot(marker.x - end.x, marker.y - end.y) < 1
         ),
         column:
           position && Math.hypot(position.x - 1850, position.y - 50) < 1

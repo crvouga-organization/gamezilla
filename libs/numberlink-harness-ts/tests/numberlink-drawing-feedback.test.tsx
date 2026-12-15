@@ -61,21 +61,22 @@ test('direct stroke restores the saved cable and its label on cancel', () => {
   }
 });
 
-test('a reverse stroke scales from its starting cell until it turns', () => {
+test('a reverse stroke keeps its tip aligned through a turn', () => {
   const f = playerFixture();
   const line = () =>
     f.board.querySelector<SVGPolylineElement>('[data-path="pair-1"]');
   try {
     f.pointer('pointerdown', 2);
     f.pointer('pointermove', 1);
+    const tip = () => f.board.querySelector('[data-loose-end="pair-1"]');
+    expect(tip()?.getAttribute('cx')).toBe('150');
+    expect(tip()?.getAttribute('cy')).toBe('50');
     f.pointer('pointermove', 0);
-    expect(line()?.getAttribute('points')).toBe('250,50 150,50');
-    expect(line()?.style.transform.replaceAll(' ', '')).toBe(
-      'matrix(2,0,0,1,-250,0)'
-    );
+    expect(line()?.getAttribute('points')).toBe('250,50 50,50');
     f.pointer('pointermove', 1);
     f.pointer('pointermove', 4);
-    expect(line()?.hasAttribute('data-stretched')).toBe(false);
+    expect(tip()?.getAttribute('cx')).toBe('150');
+    expect(tip()?.getAttribute('cy')).toBe('150');
     expect(line()?.getAttribute('points')).toBe('250,50 150,50 150,150');
   } finally {
     f.view.unmount();

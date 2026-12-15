@@ -4,10 +4,6 @@ import { center, runs } from './geometry';
 
 type Cell = { readonly x: number; readonly y: number };
 
-export function tipTransform(board: PathGridBoardProps, index: number) {
-  const { x, y } = center(board, index);
-  return `translate(${x}px, ${y}px)`;
-}
 export type LiveStroke = {
   paint?: (pair: string, cells: readonly Cell[]) => boolean;
   reset?: () => void;
@@ -25,14 +21,14 @@ function renderer(
   function draw(indices: readonly number[]) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;
-    const { points, transform } = runs(board, indices, true);
+    const points = runs(board, indices, true);
     const vertices = points[0];
     if (vertices === undefined || points.length !== 1) return false;
     if (path.getAttribute('points') !== vertices)
       path.setAttribute('points', vertices);
-    path.toggleAttribute('data-stretched', !!transform);
-    path.style.transform = transform ?? '';
-    tip.style.transform = tipTransform(board, last);
+    const { x, y } = center(board, last);
+    tip.setAttribute('cx', String(x));
+    tip.setAttribute('cy', String(y));
     return true;
   }
   return {

@@ -28,11 +28,12 @@ import { EndpointGlyph } from './endpoint';
 import {
   announceDrawingBoard,
   cellBox,
+  center,
   extent,
   hexKey,
   runs,
 } from './geometry';
-import { createStrokeRef, tipTransform } from './live-stroke';
+import { createStrokeRef } from './live-stroke';
 import styles from './path-grid-board.module.css';
 import { PortalMark, TerrainMarks } from './terrain';
 
@@ -127,7 +128,6 @@ function PathCell(props: {
 function CableSegment(props: {
   line: PathGridLine;
   points: string;
-  transform: string | undefined;
 }): JSX.Element {
   return (
     <Show
@@ -143,8 +143,6 @@ function CableSegment(props: {
     >
       <polyline
         class={styles['line']}
-        style={{ transform: props.transform }}
-        data-stretched={props.transform ? '' : undefined}
         stroke-width={PATH_ART.width}
         data-path={props.line.id}
         data-tone={props.line.tone}
@@ -181,7 +179,7 @@ function NumberlinkCable(props: {
     const last = props.line.cells.at(-1);
     if (last === undefined || props.line.connected || props.line.ghost)
       return undefined;
-    return tipTransform(props.board, last);
+    return center(props.board, last);
   });
   return (
     <g
@@ -191,21 +189,16 @@ function NumberlinkCable(props: {
       style={{ '--path-color': pathColor(props.line.tone) }}
       data-provisional={String(props.line.provisional === true)}
     >
-      <For each={geometry().points} keyed={false}>
-        {(point) => (
-          <CableSegment
-            line={props.line}
-            points={point()}
-            transform={geometry().transform}
-          />
-        )}
+      <For each={geometry()} keyed={false}>
+        {(point) => <CableSegment line={props.line} points={point()} />}
       </For>
       <Show when={tip() !== undefined}>
         <circle
           class={styles['tip']}
           data-loose-end={props.line.id}
           data-active={String(props.line.provisional === true)}
-          style={{ transform: tip() }}
+          cx={tip()?.x}
+          cy={tip()?.y}
           r={props.line.provisional === true ? 26 : 18}
         />
       </Show>

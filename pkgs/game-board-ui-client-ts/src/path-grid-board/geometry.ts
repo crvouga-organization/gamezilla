@@ -117,32 +117,14 @@ function corners(cells: readonly number[], columns: number) {
   });
 }
 
-function straightRun(grid: Grid, cells: readonly number[]) {
-  const first = cells[0];
-  const second = cells[1];
-  if (first === undefined || second === undefined) return undefined;
-  const step = second - first;
-  if (Math.abs(step) !== 1 && Math.abs(step) !== grid.columns) return undefined;
-  if (!cells.every((cell, i) => cell === first + i * step)) return undefined;
-  const { x, y } = center(grid, first);
-  const length = cells.length - 1;
-  const horizontal = Math.abs(step) !== grid.columns;
-  const transform = horizontal
-    ? `matrix(${length},0,0,1,${x * (1 - length)},0)`
-    : `matrix(1,0,0,${length},0,${y * (1 - length)})`;
-  return { points: [pathPoints([first, second], grid.columns)], transform };
-}
-
 export function runs(
   grid: Grid,
   cells: readonly number[],
   live = false
-): { points: string[]; transform?: string } {
+): string[] {
   if (!grid.terrain?.hex && !grid.terrain?.portals.length) {
-    const straight = live && straightRun(grid, cells);
-    if (straight) return straight;
     const vertices = live ? corners(cells, grid.columns) : cells;
-    return { points: [pathPoints(vertices, grid.columns)] };
+    return [pathPoints(vertices, grid.columns)];
   }
   const sections: string[] = [];
   let points = '';
@@ -161,7 +143,7 @@ export function runs(
     points += `${points ? ' ' : ''}${x},${y}`;
     last = cell;
   }
-  return { points: [...sections, points] };
+  return [...sections, points];
 }
 
 export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
