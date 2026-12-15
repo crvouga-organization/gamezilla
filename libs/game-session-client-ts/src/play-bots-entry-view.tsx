@@ -1,4 +1,4 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import { GameSetupMode, useSetupGameName } from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import {
   GameActivity,
@@ -74,6 +74,7 @@ export function PlayBotsEntryPlace(props: {
   readonly session: FramePlaceProps;
 }): JSX.Element {
   const [level, setLevel] = createSignal<BotDifficulty>('medium');
+  const gameName = useSetupGameName();
   const levels = () => props.session.entry?.levels ?? [];
   const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   const difficulty = () => (
@@ -112,13 +113,12 @@ export function PlayBotsEntryPlace(props: {
             </Show>
           }
         >
-          <GameSetupMode />
           <PlayConditions
             play="bots"
             phase="entry"
-            name={props.session.title}
-            goal={props.session.goal}
+            name={gameName ?? props.session.title}
           />
+          <GameSetupMode />
           <Show when={props.session.canCreate}>{difficulty()}</Show>
           <Show when={!props.session.canCreate}>
             <Alert severity="neutral">

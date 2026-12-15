@@ -223,6 +223,13 @@ function ActionCard(props: {
         <span class={`text textBodyBold ${styles['actionTitle']}`}>
           {props.action.title}
         </span>
+        <Show when={props.action.caption}>
+          {(caption) => (
+            <span class={`text textCaption ${styles['actionCaption']}`}>
+              {caption()}
+            </span>
+          )}
+        </Show>
       </span>
     </SdkButton>
   );

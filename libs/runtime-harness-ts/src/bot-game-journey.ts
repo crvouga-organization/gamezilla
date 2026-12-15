@@ -4,7 +4,7 @@ import {
   check,
   hostSpace,
   JOURNEY_WAIT_MS,
-  openGameModeInSpace,
+  openGameSetupInSpace,
   stopActiveSpace,
   tap,
 } from './journey-gestures';
@@ -80,7 +80,12 @@ export async function startBotGameJourney(
   host.defer('bot-game-space', stopActiveSpace);
   await host.act('hostBotGameSpace', hostSpace);
   await host.act('startChosenBotGame', async (ui) => {
-    await openGameModeInSpace(ui, game.id, game.family);
+    if (game.family !== undefined) {
+      await openGameSetupInSpace(ui, game.id, 'vs-bot', game.family);
+      await tap(ui, 'game-session-start');
+      return;
+    }
+    await tap(ui, Handles.gameMenu(game.id));
     await tap(ui, Handles.gameChoice('vs-bot'));
     if (game.id !== 'battleship') return;
     await ui

@@ -53,7 +53,6 @@ export type GameMenuScreenProps = {
   gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
-  mode?: JSX.Element | undefined;
   /** Destinations in display order, all with equal visual emphasis. */
   choices: readonly GameMenuChoice[];
   dataSet?: ComponentDataSet | undefined;
@@ -126,7 +125,6 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
           </Show>
         </div>
       </header>
-      {props.mode}
       <ul class={styles['grid']}>
         <For each={props.choices}>
           {(choice) => (

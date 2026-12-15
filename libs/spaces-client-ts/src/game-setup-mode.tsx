@@ -5,6 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { createContext, Show, useContext } from 'solid-js';
 
 export const GameSetupModeContext = createContext<{
+  readonly gameName?: string | undefined;
   readonly segments: readonly {
     readonly key: string;
     readonly label: string;
@@ -23,6 +24,11 @@ export function useGameLaunch(screen: string) {
   return useContext(GameLaunchContext)(screen);
 }
 
+/** Keep the heading stable as the host switches rules. */
+export function useSetupGameName() {
+  return useContext(GameSetupModeContext)?.gameName;
+}
+
 /** A host selects the rules before opening a table or starting a search. */
 export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
   const mode = useContext(GameSetupModeContext);
@@ -32,7 +38,7 @@ export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
       {(choice) => (
         <Choice
           purpose="mode"
-          accessibleName={t`Mode`}
+          label={t`Mode`}
           options={choice().segments.map((segment) => ({
             ...segment,
             testid: Handles.gameMode(segment.key),

@@ -1,7 +1,6 @@
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
 import type { CompanionSpeaker } from '@pkgs/game-companion-client-ts/guidance';
@@ -145,7 +144,6 @@ function GameMenuHub(props: {
       title={props.game.title}
       gameId={props.game.gameId}
       subtitle={props.game.subtitle}
-      mode={<GameSetupMode />}
       choices={choices()}
     />
   );

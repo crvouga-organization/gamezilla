@@ -1,4 +1,4 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import { GameSetupMode, useSetupGameName } from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
@@ -131,13 +131,12 @@ export function PlaySetupEntry(props: {
         </Show>
       }
     >
-      <GameSetupMode />
       <PlayConditions
         play="friends"
         phase="entry"
-        name={props.session.title}
-        goal={props.session.goal}
+        name={gameName ?? props.session.title}
       />
+      <GameSetupMode />
       <Show when={props.session.canCreate && props.session.entry?.local}>
         <Choice
           purpose="mode"

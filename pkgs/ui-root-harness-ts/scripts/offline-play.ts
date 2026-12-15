@@ -114,13 +114,13 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await expect(page.getByText(/matchmaking/i)).toHaveCount(0);
   await capture(page, game + '-choices');
   if (game === 'bot') {
-    await exact(page, 'Play Connect Four vs bots').click();
+    await page.getByTestId('space-quick-action-connect-four-vs-bot').click();
     await exact(page, '4').click();
     await expect(exact(page, 'All moves')).toBeAttached();
     await board(page, 1);
     await capture(page, 'bot-reply');
   } else {
-    await exact(page, 'Play Sokoban puzzles').click();
+    await page.getByTestId('space-quick-action-sokoban-puzzle-library').click();
     await expect(page.getByText(/Moves 0 · Pushes 0/).first()).toBeVisible();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText(/Moves 1 · Pushes 0/).first()).toBeVisible();

@@ -273,7 +273,7 @@ function hoistedHostSeesQuickActionsAndLaunchesThem() {
           key: 'chess:puzzle',
           gameKey: 'chess',
           screen: 'puzzle',
-          title: 'Play Chess puzzles',
+          title: 'Chess',
           caption: 'Rated puzzles',
           testId: 'quick-chess-puzzle',
         },
@@ -282,7 +282,9 @@ function hoistedHostSeesQuickActionsAndLaunchesThem() {
     />
   ));
   expect(screen.getByText('Quick actions')).toBeDefined();
-  fireEvent.click(screen.getByTestId('quick-chess-puzzle'));
+  const shortcut = screen.getByRole('button', { name: 'Chess Rated puzzles' });
+  expect(shortcut).toBe(screen.getByTestId('quick-chess-puzzle'));
+  fireEvent.click(shortcut);
   expect(onAction.mock.calls.map(([call]) => call.key)).toEqual([
     'chess:puzzle',
   ]);
@@ -306,7 +308,8 @@ function hoistedGuestDoesNotSeeQuickActions() {
           key: 'chess:puzzle',
           gameKey: 'chess',
           screen: 'puzzle',
-          title: 'Play Chess puzzles',
+          title: 'Chess',
+          caption: 'Rated puzzles',
         },
       ]}
     />
@@ -374,16 +377,17 @@ test('quick actions hold their place while the room connects', () => {
             key: 'chess:puzzle',
             gameKey: 'chess',
             screen: 'puzzle',
-            title: 'Play Chess puzzles',
+            title: 'Chess',
+            caption: 'Rated puzzles',
           },
         ]}
       />
     </SpaceSessionStatusProvider>
   ));
-  const shortcut = screen.getByRole('button', { name: 'Play Chess puzzles' });
+  const shortcut = screen.getByRole('button', { name: 'Chess Rated puzzles' });
   setConnecting(false);
   flush();
-  expect(screen.getByRole('button', { name: 'Play Chess puzzles' })).toBe(
+  expect(screen.getByRole('button', { name: 'Chess Rated puzzles' })).toBe(
     shortcut
   );
 });

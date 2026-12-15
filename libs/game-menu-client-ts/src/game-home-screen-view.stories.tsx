@@ -267,7 +267,7 @@ export const ClassicQuoridor: Story = {
       pathname: '/space/story-room',
       tab: false,
       spaceBody: 'shell',
-      spaceTitle: 'Classic Quoridor',
+      spaceTitle: 'Quoridor',
     },
   },
   args: {

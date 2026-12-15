@@ -141,6 +141,7 @@ function SelectedGameMenu(
       </Show>
       <GameSetupModeContext
         value={{
+          gameName: props.game.mode?.game,
           segments: gameModes(props.games, props.game),
           selected: props.game.id,
           takeShortcut: props.takeShortcut,

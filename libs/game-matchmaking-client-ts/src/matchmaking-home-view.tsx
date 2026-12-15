@@ -306,6 +306,12 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <Show when={props.returnTo === undefined}>
         <GameSetupMode />
       </Show>
+      <Show when={props.find.timed}>
+        <MultiplayerTimeControlView
+          timeControl={props.find.timeControl}
+          onChoose={props.onChooseTimeControl}
+        />
+      </Show>
       <Show when={props.find.fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
           <Phrase purpose="citation" update="event">
@@ -317,12 +323,6 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       </Show>
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
-      </Show>
-      <Show when={props.find.timed}>
-        <MultiplayerTimeControlView
-          timeControl={props.find.timeControl}
-          onChoose={props.onChooseTimeControl}
-        />
       </Show>
       <MatchNotes match={props} />
       <PreviousMatch onReview={props.onReview} />

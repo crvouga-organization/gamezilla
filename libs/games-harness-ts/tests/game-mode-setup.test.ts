@@ -43,15 +43,14 @@ test.each(modes)(
   async ({ game, mode, seats }) => {
     await using s = await openGameMenu(game);
     const ui = await s.read((world) => actorUi(world, 'alice'));
-    expect(await ui.get(Handles.gameModes).isVisible()).toBe(
-      game === 'quoridor'
-    );
+    await ui.get(Handles.gameModes).expect.hidden();
     await ui.get(Handles.gameChoice('vs-human')).expect.visible();
+    await s.apply(openGameChoice, 'alice', 'vs-human');
     if (game !== mode) await s.apply(tap, Handles.gameMode(mode));
     expect(await ui.get(Handles.gameModes).isVisible()).toBe(
       game === 'quoridor'
     );
-    await s.apply(tap, Handles.gameChoice('vs-human'));
+    await s.apply(tap, 'game-session-create');
     await ui.get('game-session-black-choices').expect.visible();
     expect(await ui.get('game-session-blue-choices').isVisible()).toBe(
       seats === 4
@@ -87,14 +86,22 @@ test.each(modes)(
   120_000
 );
 
-test('a single press starts a rated search for the displayed variant', async () => {
+test('a single press opens a table in the default mode', async () => {
   await using s = await openGameMenu('quoridor');
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, Handles.gameMode('quoridor-hill'));
+  await s.apply(tap, Handles.gameChoice('vs-human'));
+  await ui.get('game-session-black-choices').expect.visible();
+  await ui.get('game-session-blue-choices').expect.hidden();
+}, 120_000);
+
+test('a single press starts a rated search in the default mode', async () => {
+  await using s = await openGameMenu('quoridor');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get(Handles.gameModes).expect.hidden();
   await s.apply(tap, Handles.gameChoice('multiplayer'));
   await ui.get('multiplayer-waiting').expect.visible();
   const found = await s.read((world) => multiplayerView(world, 'alice'));
-  expect(found.search?.time_control).toBe('quoridor-hill/5+0');
+  expect(found.search?.time_control).toBe('quoridor/5+0');
 }, 120_000);
 
 test.each(['pong', 'light-cycles'])(

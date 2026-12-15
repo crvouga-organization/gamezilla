@@ -65,8 +65,8 @@ async function shortcuts(ui: JourneyDriver) {
   await expectVisible(ui, bot);
   await expectVisible(ui, puzzles);
   const words = await ui.get('space-quick-actions').text();
-  expect(words).toContain('Play Chess vs bots');
-  expect(words).toContain('Play Sokoban puzzles');
+  expect(await ui.get(bot).text()).toMatch(/Chess\s*Vs bots/);
+  expect(await ui.get(puzzles).text()).toMatch(/Sokoban\s*Puzzles/);
   expect(words).not.toMatch(/matchmaking|offline|connect to/i);
   return words;
 }
