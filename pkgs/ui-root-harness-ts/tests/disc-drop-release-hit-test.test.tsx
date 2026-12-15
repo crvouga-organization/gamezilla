@@ -1,0 +1,57 @@
+import { expect, test } from 'bun:test';
+import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { DiscDropBoard } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
+
+function press(target: HTMLElement, type: 'pointerdown' | 'pointerup'): void {
+  const event = new PointerEvent(type, {
+    bubbles: true,
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+  });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  target.dispatchEvent(event);
+}
+
+// regression: disc-drop-release-measured-after-board-changed
+test('a released touch finds its column before the board changes', async () => {
+  const drops: number[] = [];
+  const cells = Array.from({ length: 42 }, () => 0);
+  const view = render(() => (
+    <DiscDropBoard
+      cells={cells}
+      columns={7}
+      rows={6}
+      active={1}
+      winning={[]}
+      interactive
+      label="Connect Four"
+      testId="board"
+      columnTestId={(column) => `column-${column}`}
+      columnLabel={(column) => `Column ${column + 1}`}
+      cellLabel={(column, row) => `${column}, ${row}`}
+      onDrop={(column) => drops.push(column)}
+    />
+  ));
+  await Promise.resolve();
+  const column = view.getByTestId('column-2');
+  const frame = column.parentElement;
+  column.setPointerCapture = () => undefined;
+  const aimingAtHitTest: (string | undefined)[] = [];
+  const hitTest = document.elementFromPoint;
+  document.elementFromPoint = () => {
+    aimingAtHitTest.push(frame?.dataset['aiming']);
+    return column;
+  };
+  try {
+    press(column, 'pointerdown');
+    press(column, 'pointerup');
+    expect(aimingAtHitTest).toEqual([undefined, 'true']);
+    expect(frame?.dataset['aiming']).toBeUndefined();
+    expect(drops).toEqual([2]);
+  } finally {
+    document.elementFromPoint = hitTest;
+    view.unmount();
+  }
+});

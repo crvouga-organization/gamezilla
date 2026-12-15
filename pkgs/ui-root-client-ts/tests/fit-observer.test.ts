@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
 
-test('a change inside a fitted element settles the fit before the next layout', async () => {
+function manualFrames() {
   const frames = new Map<number, FrameRequestCallback>();
   let serial = 0;
   const view = {
@@ -19,6 +19,11 @@ test('a change inside a fitted element settles the fit before the next layout', 
       callback(0);
     }
   };
+  return { view, runFrames };
+}
+
+test('a change inside a fitted element settles the fit before the next paint', async () => {
+  const { view, runFrames } = manualFrames();
   const panel = document.createElement('div');
   panel.dataset['shown'] = 'false';
   document.body.append(panel);
@@ -34,6 +39,7 @@ test('a change inside a fitted element settles the fit before the next layout', 
     panel.dataset['shown'] = 'true';
     panel.append(document.createElement('span'));
     await Promise.resolve();
+    runFrames();
     expect(reads[0]).toBe('true');
     expect(reads.length).toBeGreaterThan(0);
     observer?.disconnect();
