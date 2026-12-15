@@ -13,6 +13,7 @@ import android.webkit.WebMessage;
 import android.webkit.WebMessagePort;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -44,7 +45,9 @@ public class MainActivity extends BridgeActivity {
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private WebMessagePort channel;
-        private Layer prefix, tail, tip, originRing, targetRing;
+        private static final int STRIP = 2048;
+        private Layer prefix, horizontal, vertical, originRing, targetRing;
+        private Layer visibleStrip;
         private int ringColor;
         private boolean highlighted;
         boolean reusedInk;
@@ -69,8 +72,8 @@ public class MainActivity extends BridgeActivity {
         @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
             if (strokeSurface != this || channel != null) return;
             prefix = new Layer("Path", w, h, 0);
-            tail = new Layer("Segment", 32, 32, 1);
-            tip = new Layer("Tip", 64, 64, 2);
+            horizontal = new Layer("Horizontal", STRIP, 128, 1);
+            vertical = new Layer("Vertical", 128, STRIP, 1);
             originRing = new Layer("Origin", 112, 112, 3);
             targetRing = new Layer("Target", 112, 112, 3);
             WebView web = getBridge().getWebView();
@@ -97,11 +100,11 @@ public class MainActivity extends BridgeActivity {
             channel = null;
             if (prefix != null) {
                 prefix.close();
-                tail.close();
-                tip.close();
+                horizontal.close();
+                vertical.close();
                 originRing.close();
                 targetRing.close();
-                prefix = tail = tip = originRing = targetRing = null;
+                prefix = visibleStrip = horizontal = vertical = originRing = targetRing = null;
                 highlighted = false;
                 ringColor = 0;
             }
@@ -155,8 +158,9 @@ public class MainActivity extends BridgeActivity {
         }
 
         private void hide(SurfaceControl.Transaction t) {
-            t.setVisibility(prefix.control, false).setVisibility(tail.control, false)
-                .setVisibility(tip.control, false);
+            t.setVisibility(prefix.control, false);
+            if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
+            visibleStrip = null;
             active = false;
         }
 
@@ -201,18 +205,30 @@ public class MainActivity extends BridgeActivity {
             highlighted = true;
         }
 
-        private void prepareInk(int ink, int border) {
-            if (lastInk == ink && lastBorder == border) return;
-            tail.paintLayer(canvas -> canvas.drawColor(ink));
-            tip.paintLayer(canvas -> {
+        // Each lane contains a line ending in a tip. Crop the other end as the finger moves.
+        private void paintStrip(Canvas canvas, boolean upright, int ink, int border) {
+            if (upright) {
+                canvas.rotate(90);
+                canvas.scale(1, -1);
+            }
+            for (int lane = 0; lane < 2; lane++) {
+                float x = lane == 0 ? STRIP - 32 : 32;
+                float y = 32 + 64 * lane;
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(ink);
-                canvas.drawCircle(32, 32, 26, paint);
+                canvas.drawRect(lane == 0 ? 0 : x, y - 16, lane == 0 ? x : STRIP, y + 16, paint);
+                canvas.drawCircle(x, y, 26, paint);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(4);
                 paint.setColor(border);
-                canvas.drawCircle(32, 32, 26, paint);
-            });
+                canvas.drawCircle(x, y, 26, paint);
+            }
+        }
+
+        private void prepareInk(int ink, int border) {
+            if (lastInk == ink && lastBorder == border) return;
+            horizontal.paintLayer(canvas -> paintStrip(canvas, false, ink, border));
+            vertical.paintLayer(canvas -> paintStrip(canvas, true, ink, border));
             lastInk = ink;
             lastBorder = border;
             lastPrefix = null;
@@ -233,22 +249,28 @@ public class MainActivity extends BridgeActivity {
 
         private void position(SurfaceControl.Transaction t, int[] points, float sx, float sy) {
             int n = points.length;
-            float x = points[n - 2], y = points[n - 1];
-            float startX = points[n - 4], startY = points[n - 3];
-            boolean horizontal = startY == y;
-            if (n == 4) {
-                startX += Math.signum(x - startX) * 42;
-                startY += Math.signum(y - startY) * 42;
+            int x = points[n - 2], y = points[n - 1];
+            boolean upright = y != points[n - 3];
+            int delta = upright ? y - points[n - 3] : x - points[n - 4];
+            int length = Math.abs(delta) - (n == 4 ? 42 : 0);
+            if (length < 0 || length > STRIP - 32) throw new IllegalArgumentException("Invalid segment");
+            int tip = delta > 0 ? STRIP - 32 : 32;
+            int lane = delta > 0 ? 0 : 64;
+            int start = delta > 0 ? tip - length : 0;
+            int end = delta > 0 ? STRIP : tip + length;
+            Rect crop = upright ? new Rect(lane, start, lane + 64, end)
+                                : new Rect(start, lane, end, lane + 64);
+            Layer strip = upright ? vertical : horizontal;
+            if (visibleStrip != strip) {
+                if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
+                t.setVisibility(strip.control, true);
+                visibleStrip = strip;
             }
-            float left = horizontal ? Math.min(x, startX) : x - 16;
-            float top = horizontal ? y - 16 : Math.min(y, startY);
-            float width = horizontal ? Math.abs(x - startX) : 32;
-            float height = horizontal ? 32 : Math.abs(y - startY);
             t.setVisibility(prefix.control, n > 4)
-                .setScale(tail.control, width * sx / 32, height * sy / 32)
-                .setPosition(tail.control, left * sx, top * sy).setVisibility(tail.control, true)
-                .setScale(tip.control, sx, sy)
-                .setPosition(tip.control, (x - 32) * sx, (y - 32) * sy).setVisibility(tip.control, true);
+                .setCrop(strip.control, crop)
+                .setScale(strip.control, sx, sy)
+                .setPosition(strip.control, (x - (upright ? lane + 32 : tip)) * sx,
+                    (y - (upright ? tip : lane + 32)) * sy);
             active = true;
         }
 

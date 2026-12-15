@@ -343,9 +343,31 @@ public class NumberlinkDragTest {
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);
             }
+            checkDirections(scenario, x, y, pitch);
             assertStroke(metrics, baseline);
             assertStroke(second, baseline);
             assertStroke(after, rawRepeat);
+        }
+    }
+
+    private void checkDirections(ActivityScenario<MainActivity> scenario, float x, float y, float pitch) {
+        for (int[] direction : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int dx = direction[0], dy = direction[1];
+            String end = (950 + 600 * dx) + "," + (950 + 600 * dy);
+            scenario.onActivity(activity -> activity.strokeSurface.render("20;20;16711680;0;950,950 " + end));
+            SystemClock.sleep(200);
+            Bitmap pixels = input.takeScreenshot();
+            try {
+                for (float step : new float[]{1, 3, 5, 6, 6.18f, 6.5f, -1}) {
+                    int px = Math.round(x + pitch * (9 + dx * step));
+                    int py = Math.round(y + pitch * (9 + dy * step));
+                    assertEquals("Segment to " + end + " at " + step, step > 0 && step < 6.5f,
+                        pixels.getPixel(px, py) == android.graphics.Color.RED);
+                }
+            } finally {
+                pixels.recycle();
+                scenario.onActivity(activity -> activity.strokeSurface.clearStroke());
+            }
         }
     }
 
