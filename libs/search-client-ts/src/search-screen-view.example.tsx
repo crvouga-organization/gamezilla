@@ -98,24 +98,30 @@ export function StoryUserRow(props: {
     usernameText(moderation(), props.user.username, props.user.userId);
   const name = (): string => `@${handle()}`;
   return (
-    <Section purpose="member">
-      <DeviceAvatar
-        avatarConfig={parseAvatarConfig(props.user.avatarConfig)}
-        seedFallback={props.user.userId}
-        name={handle()}
-        purpose="directory"
-      />
-      <Section purpose="details">
-        <MatchedParticipant label={name()} query={props.query} />
-        <Show when={STORY_RELATIONS[handle()] === 'requested'}>
-          <Status label="Request sent" meaning="info" />
-        </Show>
-        <Show when={STORY_RELATIONS[handle()] === 'incoming'}>
-          <Status label="Asked you" meaning="info" />
-        </Show>
-      </Section>
-      <StoryRelationPill username={handle()} />
-    </Section>
+    <Entry
+      behavior="open"
+      run={() => undefined}
+      identity={
+        <DeviceAvatar
+          avatarConfig={parseAvatarConfig(props.user.avatarConfig)}
+          seedFallback={props.user.userId}
+          name={handle()}
+          purpose="directory"
+        />
+      }
+      title={<MatchedParticipant label={name()} query={props.query} />}
+      description={
+        <Switch>
+          <Match when={STORY_RELATIONS[handle()] === 'requested'}>
+            <Status label="Request sent" meaning="info" />
+          </Match>
+          <Match when={STORY_RELATIONS[handle()] === 'incoming'}>
+            <Status label="Asked you" meaning="info" />
+          </Match>
+        </Switch>
+      }
+      secondaryAction={<StoryRelationPill username={handle()} />}
+    />
   );
 }
 

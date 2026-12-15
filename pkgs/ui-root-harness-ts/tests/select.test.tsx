@@ -161,7 +161,7 @@ describe('Select', () => {
     expect(trigger.className).not.toMatch(/bg-surface-muted|border-outline/);
     const value = screen.getByText('Banana');
     expect(value.className).toMatch(/\btextBody\b/);
-    expect(value.className).not.toMatch(/textLabel|textBodyBold/);
+    expect(value.className).not.toMatch(/textLabel/);
     const chevron = trigger.querySelector('svg');
     expect(chevron).toHaveAttribute('width', '20');
   });

@@ -56,7 +56,12 @@ function mountSocialPrivacy(
   return container;
 }
 
-test('toggle rows allow their text column to shrink so switches stay inside the phone viewport', () => {
+function textColumnOf(control: Element): Element | null | undefined {
+  const row = control.closest('[data-component="MenuRow"]');
+  return row?.querySelector('.textRowTitle')?.parentElement;
+}
+
+test('switches sit in settings rows whose text column shrinks, so they stay inside the phone viewport', () => {
   const onPatch = mock(() => Promise.resolve());
   mountSocialPrivacy(PHONE, onPatch);
   const toggles = [
@@ -67,22 +72,18 @@ test('toggle rows allow their text column to shrink so switches stay inside the 
 
   for (const label of toggles) {
     const control = screen.getByRole('switch', { name: label });
-    const row = control.closest('[data-component="StackHorizontal"]');
-    expect(row).not.toBeNull();
-    const copy = row?.querySelector(
-      ':scope > [data-component="StackVertical"]'
-    );
-    expect(copy).not.toBeNull();
-    expect(
-      copy?.classList.contains('flex-1') || copy?.classList.contains('shrink')
-    ).toBe(true);
+    const column = textColumnOf(control);
+    expect(column?.textContent).toContain(label);
+    expect(column?.classList.contains('min-w-0')).toBe(true);
+    expect(column?.classList.contains('flex-1')).toBe(true);
+    expect(column?.contains(control)).toBe(false);
   }
 
   screen.getByRole('switch', { name: 'Private account' }).click();
   expect(onPatch).toHaveBeenCalledWith({ accountPrivate: true });
 });
 
-test('select rows stack vertically on mobile and turn horizontal on wider screens', () => {
+test('each dropdown stacks under its title inside a settings row, as the Appearance row does', () => {
   mountSocialPrivacy(PHONE);
   const selects = [
     'Profile details',
@@ -98,18 +99,23 @@ test('select rows stack vertically on mobile and turn horizontal on wider screen
 
   for (const label of selects) {
     const trigger = screen.getByRole('button', { name: label });
-    const selectBox = trigger.closest('[data-component="Select"]');
-    expect(selectBox).not.toBeNull();
-    const row = selectBox?.parentElement;
-    expect(row).not.toBeNull();
-    expect(row?.classList.contains('flex-col')).toBe(true);
-    expect(row?.classList.contains('sm:flex-row')).toBe(true);
-    const copy = row?.querySelector(
-      ':scope > [data-component="StackVertical"]'
-    );
-    expect(copy).not.toBeNull();
-    expect(
-      copy?.classList.contains('flex-1') || copy?.classList.contains('shrink')
-    ).toBe(true);
+    const column = textColumnOf(trigger);
+    expect(column?.querySelector('.textRowTitle')?.textContent).toBe(label);
+    expect(column?.contains(trigger)).toBe(true);
+    expect(column?.classList.contains('min-w-0')).toBe(true);
   }
+});
+
+test('the page is a settings page: groups are labelled above their rows, never titled inside a card', () => {
+  const container = mountSocialPrivacy(PHONE);
+  expect(container.querySelector('[data-component="Card"]')).toBeNull();
+  const labels = [...container.querySelectorAll('h3.textSectionLabel')].map(
+    (heading) => heading.textContent
+  );
+  expect(labels).toEqual([
+    'Account & discoverability',
+    'Profile & info visibility',
+    'Interactions',
+    'Account data',
+  ]);
 });

@@ -82,7 +82,7 @@ function DefaultOverflowPill(props: {
         'border-width': `${props.metrics.ringBorderWidth}px`,
       }}
     >
-      <p class="text textFootnote textNumeral text-text whitespace-nowrap">{`+${formatCompactNumber(props.count, i18n().locale)}`}</p>
+      <p class="text textCaption textNumeral text-text whitespace-nowrap">{`+${formatCompactNumber(props.count, i18n().locale)}`}</p>
     </div>
   );
 }

@@ -10,7 +10,7 @@ export type HighlightedTextProps = {
   ranges: readonly MatchRange[];
   /** Role of the plain runs. Default `body`. */
   variant?: TextRole | undefined;
-  /** Role of the matched runs. Default `bodyBold`. */
+  /** Role of the matched runs. Default `label`. */
   boldVariant?: TextRole | undefined;
   numberOfLines?: number | undefined;
 };
@@ -47,10 +47,8 @@ export function highlightSegments(
 const ROLE_CLASS: Readonly<Record<TextRole, string>> = {
   body: 'textBody',
   rowTitle: 'textBody textRowTitle',
-  bodyBold: 'textBodyBold',
   label: 'textLabel',
   caption: 'textCaption',
-  footnote: 'textFootnote',
   sectionLabel: 'textSectionLabel',
   stat: 'textStat',
   mono: 'textMono',
@@ -66,7 +64,7 @@ function variantClassList(variant: TextRole): Record<string, boolean> {
  */
 export function HighlightedText(props: HighlightedTextProps): JSX.Element {
   const variant = (): TextRole => props.variant ?? 'body';
-  const boldVariant = (): TextRole => props.boldVariant ?? 'bodyBold';
+  const boldVariant = (): TextRole => props.boldVariant ?? 'label';
   const segments = createMemo(() =>
     highlightSegments(props.text, props.ranges)
   );

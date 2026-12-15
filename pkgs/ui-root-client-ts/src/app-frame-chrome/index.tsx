@@ -16,6 +16,7 @@ import { useScreenActive } from '../screen-focus/index';
 type ScreenNavigation = {
   readonly titleId: string | undefined;
   readonly breadcrumbs: Accessor<readonly ScreenBaseBreadcrumb[]>;
+  readonly actions: Accessor<JSX.Element | null>;
 };
 
 export type AppFrameHeaderOverride = JSX.Element | false | null;
@@ -141,14 +142,15 @@ export function useAppFrameDockedPill(): Accessor<boolean> {
 
 export function usePublishScreenNavigation(
   breadcrumbs: Accessor<readonly ScreenBaseBreadcrumb[]>,
-  titleId: string | undefined
+  titleId: string | undefined,
+  actions: Accessor<JSX.Element | null> = () => null
 ): Accessor<boolean> {
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return () => false;
   const active = useScreenActive();
   createEffect(active, (isActive) => {
     if (!isActive) return undefined;
-    return ctx.publishScreen({ breadcrumbs, titleId });
+    return ctx.publishScreen({ breadcrumbs, titleId, actions });
   });
   return () => ctx.screenNavigation() && ctx.headerOverride() === null;
 }
@@ -159,6 +161,12 @@ export function useAppFrameBreadcrumbs(): Accessor<
   const ctx = useContext(AppFrameChromeContext);
   return () =>
     ctx?.screenNavigation() === true ? (ctx.screen()?.breadcrumbs() ?? []) : [];
+}
+
+export function useAppFrameScreenActions(): Accessor<JSX.Element | null> {
+  const ctx = useContext(AppFrameChromeContext);
+  return () =>
+    ctx?.screenNavigation() === true ? (ctx.screen()?.actions() ?? null) : null;
 }
 
 export function useAppFrameScreenTitleId(): Accessor<string | undefined> {

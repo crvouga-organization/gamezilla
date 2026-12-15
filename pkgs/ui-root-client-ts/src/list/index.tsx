@@ -75,7 +75,7 @@ function ListItemContent(props: {
   trailing: JSX.Element | undefined;
 }): JSX.Element {
   return (
-    <div class="box flex-row items-stretch pl-4 min-h-14">
+    <div class="box flex-row items-stretch pl-4 min-h-13">
       <Show when={props.leading}>
         <div class="box items-center justify-center shrink-0 py-3 pr-3">
           {props.leading}
@@ -83,7 +83,9 @@ function ListItemContent(props: {
       </Show>
       <div class="panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4">
         <div class="box flex-1 min-w-0 items-start">
-          <p class="text textLabel line-clamp-1 max-w-full">{props.title}</p>
+          <p class="text textBody textRowTitle line-clamp-1 max-w-full">
+            {props.title}
+          </p>
           <Show when={props.subtitle}>
             <p class="text textCaption line-clamp-2 max-w-full">
               {props.subtitle}

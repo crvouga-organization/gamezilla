@@ -181,6 +181,7 @@ export const recipes = {
   results: { direction: 'vertical', kind: 'panel' },
   stage: { direction: 'vertical', grow: true, self: 'stretch' },
   preference: descriptionPlan,
+  preferenceAnswer: { direction: 'vertical', width: 'full', maxWidth: 'form' },
   resultNotice: { direction: 'vertical', minHeight: 'control' },
   feedback: {
     direction: 'vertical',

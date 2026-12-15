@@ -10,8 +10,6 @@ export type HeadingSize =
   | 'stat'
   | 'title'
   | 'heading'
-  | 'subtitle'
-  | 'navigationTitle'
   | 'label'
   | 'sectionLabel';
 
@@ -39,8 +37,6 @@ const SIZE: Readonly<Record<HeadingSize, string>> = {
   stat: 'text textStat',
   title: 'text textTitle',
   heading: 'text textHeading',
-  subtitle: 'text textSubtitle',
-  navigationTitle: 'text textNavigationTitle',
   label: 'text textLabel',
   sectionLabel: 'text textSectionLabel',
 };
@@ -57,10 +53,8 @@ function headingClass(fallback: HeadingSize, heading: HeadingProps): string {
  * | Level | Default `size` | Text style |
  * | --- | --- | --- |
  * | `H1` | `title` | display 28/36, Fredoka 600 |
- * | `H2` | `heading` | title 18/24 700 |
- * | `H3` | `subtitle` | title 18/24 700 |
- * | `H4` | `navigationTitle` | body-strong 15/22 700 |
- * | `H5`, `H6` | `label` | body-strong 15/22 700 |
+ * | `H2`, `H3` | `heading` | title 18/24, Fredoka 600 |
+ * | `H4`–`H6` | `label` | body-strong 16/24, Nunito Sans 700 |
  *
  * `displayXl` (display-xl 40/44) is the one headline of an outcome ("You
  * win"); `stat` (20/28, Nunito Sans 700, tabular) is a number that heads a tile;
@@ -73,7 +67,7 @@ function headingClass(fallback: HeadingSize, heading: HeadingProps): string {
  * @example
  * ```tsx
  * <H1>{t`Puzzles`}</H1>
- * <H2 size="subtitle" lines={1}>{sectionTitle()}</H2>
+ * <H2 size="heading" lines={1}>{sectionTitle()}</H2>
  * ```
  */
 export function H1(props: HeadingProps): JSX.Element {
@@ -107,7 +101,7 @@ export function H2(props: HeadingProps): JSX.Element {
 export function H3(props: HeadingProps): JSX.Element {
   return (
     <h3
-      class={headingClass('subtitle', props)}
+      class={headingClass('heading', props)}
       id={props.id}
       data-testid={props.testId}
       data-component={componentId('H3')}
@@ -121,7 +115,7 @@ export function H3(props: HeadingProps): JSX.Element {
 export function H4(props: HeadingProps): JSX.Element {
   return (
     <h4
-      class={headingClass('navigationTitle', props)}
+      class={headingClass('label', props)}
       id={props.id}
       data-testid={props.testId}
       data-component={componentId('H4')}

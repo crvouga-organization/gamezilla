@@ -20,7 +20,7 @@ const AVATAR_BUTTON_SIZE = 40;
 function Row(props: { label: string; children: JSX.Element }): JSX.Element {
   return (
     <div class="box gap-2">
-      <p class="text textFootnote">{props.label}</p>
+      <p class="text textCaption">{props.label}</p>
       <div class="box flex-row flex-wrap gap-2 items-center">
         {props.children}
       </div>

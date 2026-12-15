@@ -43,7 +43,7 @@ export function GameFact(props: {
 }): JSX.Element {
   return (
     <span
-      class={`text textFootnote ${styles['fact']}`}
+      class={`text textCaption ${styles['fact']}`}
       data-testid={props.testId}
       {...dataAttrs({ component: 'GameFact' })}
     >

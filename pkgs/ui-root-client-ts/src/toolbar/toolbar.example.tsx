@@ -28,7 +28,7 @@ export default function ToolbarExample(): JSX.Element {
         <Surface border radius="card" overflow="hidden">
           <Toolbar aria-label="Notebook">
             <StackHorizontal grow>
-              <P variant="footnote" lines={1}>
+              <P variant="caption" lines={1}>
                 {'SQL notebook · sqlite'}
               </P>
             </StackHorizontal>

@@ -47,14 +47,14 @@ export function LogLine(props: LogLineProps): JSX.Element {
       data-level={props.level}
     >
       <span
-        class={`text textFootnote textNumeral w-12 shrink-0 ${LEVEL_TONE[props.level]}`}
+        class={`text textCaption textNumeral w-12 shrink-0 ${LEVEL_TONE[props.level]}`}
       >
         {props.level.toUpperCase()}
       </span>
-      <span class="text textFootnote textNumeral w-24 shrink-0">
+      <span class="text textCaption textNumeral w-24 shrink-0">
         {props.time}
       </span>
-      <span class="text textFootnote text-text flex-1 min-w-0 break-words select-text">
+      <span class="text textCaption text-text flex-1 min-w-0 break-words select-text">
         {props.message}
       </span>
     </div>

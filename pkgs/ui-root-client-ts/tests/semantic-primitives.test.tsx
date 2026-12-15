@@ -72,17 +72,13 @@ describe('text', () => {
     render(() => (
       <>
         <P testId="caption" variant="caption" />
-        <P testId="footnote" variant="footnote" />
         <P testId="label" variant="label" />
-        <P testId="bold" variant="bodyBold" />
         <P testId="mono" variant="mono" />
         <Text testId="inherit" variant="inherit" tone="tint" />
       </>
     ));
     expect(classes('caption')).toEqual(['text', 'textCaption']);
-    expect(classes('footnote')).toEqual(['text', 'textFootnote']);
     expect(classes('label')).toEqual(['text', 'textLabel']);
-    expect(classes('bold')).toEqual(['text', 'textBodyBold']);
     expect(classes('mono')).toEqual(['text', 'textMono']);
     expect(classes('inherit')).toEqual(['text-tint']);
   });
@@ -178,8 +174,8 @@ describe('headings', () => {
     ).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
     expect(classes('h1')).toEqual(['text', 'textTitle']);
     expect(classes('h2')).toEqual(['text', 'textHeading']);
-    expect(classes('h3')).toEqual(['text', 'textSubtitle']);
-    expect(classes('h4')).toEqual(['text', 'textNavigationTitle']);
+    expect(classes('h3')).toEqual(['text', 'textHeading']);
+    expect(classes('h4')).toEqual(['text', 'textLabel']);
     expect(classes('h5')).toEqual(['text', 'textLabel']);
     expect(classes('h6')).toEqual(['text', 'textLabel']);
   });

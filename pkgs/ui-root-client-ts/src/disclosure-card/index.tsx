@@ -47,7 +47,7 @@ export function DisclosureCard(props: DisclosureCardProps): JSX.Element {
         setOpen(next);
       }}
       render={(attrs) => <section {...attrs} />}
-      class={`${styles['card']} rounded-card border border-border bg-surface`}
+      class={`${styles['card']} cardPaint`}
       {...dataAttrs({ component: 'DisclosureCard', ...props.dataSet })}
     >
       <CollapsibleTrigger
@@ -56,7 +56,7 @@ export function DisclosureCard(props: DisclosureCardProps): JSX.Element {
         data-testid={props.toggleTestId}
       >
         <span class={styles['heading']}>
-          <span class="text textNavigationTitle">{props.title}</span>
+          <span class="text textHeading">{props.title}</span>
           <Show when={!open() && props.summary !== undefined}>
             <span class="text textCaption text-text-secondary truncate">
               {props.summary}

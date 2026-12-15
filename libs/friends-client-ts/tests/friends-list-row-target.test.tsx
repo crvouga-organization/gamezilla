@@ -81,15 +81,16 @@ function renderList(): HTMLElement {
 }
 
 function rowEnd(container: HTMLElement, username: string) {
-  const press = container.querySelector(
+  const row = container.querySelector(
     `[data-testid="${Handles.friendsListRow(username)}"]`
   );
-  const row = press?.parentElement;
-  if (row === null || row === undefined) throw new Error(`no row ${username}`);
-  const outside = (el: Element): boolean => !press?.contains(el);
+  if (row === null) throw new Error(`no row ${username}`);
+  const press = row.matches('a, button') ? row : row.querySelector('a, button');
+  const outside = (el: Element): boolean =>
+    el !== press && !(press?.contains(el) ?? false);
   return {
     buttons: [...row.querySelectorAll('button')].filter(outside).length,
-    icons: [...row.querySelectorAll('[data-component="Icon"]')].filter(outside)
+    chevrons: row.querySelectorAll('.panelRule > [data-component="Icon"]')
       .length,
   };
 }
@@ -99,7 +100,7 @@ test('a friend in a live space stops in Join alone, with no chevron beside it', 
   const container = renderList();
   expect(rowEnd(container, storedText(HOSTING.username))).toEqual({
     buttons: 1,
-    icons: 0,
+    chevrons: 0,
   });
 });
 
@@ -107,7 +108,7 @@ test('a friend with nothing to join ends in the chevron', () => {
   const container = renderList();
   expect(rowEnd(container, storedText(IDLE.username))).toEqual({
     buttons: 0,
-    icons: 1,
+    chevrons: 1,
   });
 });
 

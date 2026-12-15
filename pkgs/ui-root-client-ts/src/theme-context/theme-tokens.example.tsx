@@ -110,7 +110,7 @@ function ColorSwatch(props: { name: ColorTokenName }): JSX.Element {
       <div class="box h-12" style={{ background: `var(${variable()})` }} />
       <div class="box px-2 py-1">
         <p class="text textCaption line-clamp-1">{props.name}</p>
-        <p class="text textFootnote line-clamp-1">{colorValue(props.name)}</p>
+        <p class="text textCaption line-clamp-1">{colorValue(props.name)}</p>
       </div>
     </div>
   );
@@ -134,8 +134,8 @@ function RoleSample(props: { name: string; role: SurfaceRole }): JSX.Element {
               : `var(--ui-elev-${elevation()})`,
         }}
       />
-      <p class="text textFootnote line-clamp-1">{props.name}</p>
-      <p class="text textFootnote">{props.role.summary}</p>
+      <p class="text textCaption line-clamp-1">{props.name}</p>
+      <p class="text textCaption">{props.role.summary}</p>
     </div>
   );
 }
@@ -150,7 +150,7 @@ function Sample(props: {
         class="box w-24 h-16 rounded-card bg-surface-elevated"
         style={props.style}
       />
-      <p class="text textFootnote line-clamp-1">{props.name}</p>
+      <p class="text textCaption line-clamp-1">{props.name}</p>
     </div>
   );
 }
@@ -202,7 +202,7 @@ function Scales(): JSX.Element {
                 class="box h-3 bg-tint rounded-full"
                 style={{ width: `var(--ui-space-${name})` }}
               />
-              <p class="text textFootnote">{`${name} · ${px}px`}</p>
+              <p class="text textCaption">{`${name} · ${px}px`}</p>
             </div>
           )}
         </For>

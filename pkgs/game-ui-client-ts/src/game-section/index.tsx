@@ -45,9 +45,7 @@ function SectionMediaPair(props: {
         class={componentStyles['sectionPair']}
         {...dataAttrs({ component: 'GameSectionPair' })}
       >
-        <div
-          class={`${componentStyles['sectionMedia']} rounded-card border border-border bg-surface`}
-        >
+        <div class={`${componentStyles['sectionMedia']} cardPaint`}>
           {props.media.content()}
         </div>
         {props.children}
@@ -64,7 +62,7 @@ export function GameSection(props: GameSectionProps): JSX.Element {
   const media = createScreenSlot(() => props.media);
   const card = (): JSX.Element => (
     <section
-      class={`${styles['section']} rounded-card border border-border bg-surface`}
+      class={`${styles['section']} cardPaint`}
       aria-labelledby={id}
       data-fill={String(props.fill === true)}
       data-section-media={String(media.present())}
@@ -72,7 +70,7 @@ export function GameSection(props: GameSectionProps): JSX.Element {
     >
       <div class="box gap-1" data-section-part="head">
         <div class="box flex-row items-center justify-between gap-2 min-w-0">
-          <h2 id={id} class="text textNavigationTitle min-w-0">
+          <h2 id={id} class="text textHeading min-w-0">
             {props.title}
           </h2>
           <Show when={trailing.present()}>

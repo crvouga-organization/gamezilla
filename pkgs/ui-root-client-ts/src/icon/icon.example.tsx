@@ -24,7 +24,7 @@ export default function IconExample(): JSX.Element {
             {(size) => (
               <StackVertical gap="xs" align="center">
                 <Icon icon={ClockIcon} size={size} />
-                <Text variant="footnote">{size}</Text>
+                <Text variant="caption">{size}</Text>
               </StackVertical>
             )}
           </For>
@@ -44,7 +44,7 @@ export default function IconExample(): JSX.Element {
                 >
                   <Icon icon={BellIcon} tone={tone} />
                 </div>
-                <Text variant="footnote">{tone}</Text>
+                <Text variant="caption">{tone}</Text>
               </StackVertical>
             )}
           </For>
