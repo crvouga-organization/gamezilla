@@ -41,7 +41,17 @@ jobs:
           generate: runtime
       - name: Check Numberlink drawing and input contracts
         working-directory: libs/numberlink-harness-ts
-        run: timeout --kill-after=10s 120s bun run test
+        run: |
+          report="$RUNNER_TEMP/numberlink-input.log"
+          trap 'tail -100 "$report" | cut -c1-500' EXIT
+          timeout --kill-after=10s 120s bun run test > "$report" 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: numberlink-input-report
+          path: ${{ runner.temp }}/numberlink-input.log
+          retention-days: 3
+          if-no-files-found: ignore
   numberlink-android-drag:
     name: numberlink-android:drag
     runs-on: ubuntu-24.04
