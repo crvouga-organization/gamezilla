@@ -1,4 +1,3 @@
-import './wall-drawing-input';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import type { PlatformPorts } from '@libs/app-root-client-ts/wall-client-env';
 import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';

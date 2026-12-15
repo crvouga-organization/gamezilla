@@ -1,3 +1,4 @@
+import './wall-capacitor-drawing-input';
 import { App } from '@capacitor/app';
 import {
   Capacitor,
@@ -24,20 +25,6 @@ import {
 } from './wall-capacitor-navigation';
 import { createCapacitorSqlClientFactory } from './wall-capacitor-sqlite';
 import { nativeStorage } from './wall-capacitor-storage';
-
-type DrawingInput = {
-  beginStroke(): Promise<void>;
-};
-
-export function connectDrawingInput() {
-  if (Capacitor.getPlatform() !== 'android') return;
-  const drawing = registerPlugin<DrawingInput>('DrawingInput');
-  const begin = () => {
-    void drawing.beginStroke().catch(() => undefined);
-  };
-  document.addEventListener('drawingstart', begin);
-  return () => document.removeEventListener('drawingstart', begin);
-}
 
 type SystemChromePlugin = {
   setBackgroundColor(options: {
