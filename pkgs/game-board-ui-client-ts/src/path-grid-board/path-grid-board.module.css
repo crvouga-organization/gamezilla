@@ -129,6 +129,8 @@
 }
 .lines[data-live] {
   contain: paint;
+}
+.lines[data-live]:not(:has(.line[data-stretched])) {
   will-change: transform;
 }
 .line,

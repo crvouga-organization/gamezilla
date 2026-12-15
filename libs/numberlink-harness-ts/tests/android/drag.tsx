@@ -167,8 +167,14 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
       },
     };
   }
-  const svg = board.querySelector('svg[data-layer="terrain"]');
-  if (!svg) throw new Error('Missing path layer');
+  const terrain = board.querySelector<SVGSVGElement>(
+    'svg[data-layer="terrain"]'
+  );
+  if (!terrain) throw new Error('Missing path layer');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', terrain.getAttribute('class') ?? '');
+  svg.setAttribute('viewBox', terrain.getAttribute('viewBox') ?? '');
+  svg.setAttribute('data-live', '');
   const line = document.createElementNS(
     'http://www.w3.org/2000/svg',
     'polyline'
@@ -176,8 +182,9 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
   line.setAttribute('stroke', 'currentColor');
   line.setAttribute('stroke-width', '32');
   svg.append(line);
+  terrain.before(svg);
   return {
-    element: line,
+    element: svg,
     draw(x: number) {
       if (mode !== 'input') line.setAttribute('points', `50,50 ${x},50`);
     },
