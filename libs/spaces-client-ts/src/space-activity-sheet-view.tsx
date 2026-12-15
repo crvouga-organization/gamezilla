@@ -82,7 +82,7 @@ export function SpaceActivitySheetView(
       closeDataSet={{ testid: Handles.spaceActivityClose }}
     >
       <Topics<SpaceActivityFilter>
-        purpose="filter"
+        purpose="sections"
         label={t`Show`}
         testId={Handles.spaceActivityFilters}
         topics={[

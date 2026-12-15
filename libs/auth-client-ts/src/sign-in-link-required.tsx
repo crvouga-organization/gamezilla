@@ -29,7 +29,7 @@ export function SignInLinkRequiredContent(props: {
   return (
     <Prompt outcome="cancel" leave={props.onClose} label={t`Cancel`}>
       <Section purpose="form" testId={Handles.authLinkRequired}>
-        <Heading purpose="stage">
+        <Heading purpose="topic">
           <Trans>Connect your accounts?</Trans>
         </Heading>
         <Narrative purpose="explanation">

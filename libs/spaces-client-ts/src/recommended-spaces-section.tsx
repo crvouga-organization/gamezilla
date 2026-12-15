@@ -96,13 +96,13 @@ export function RecommendedSpacesView(props: {
     <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
         when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="directory" />}
+        fallback={<Loading scope="page" />}
       >
         <Show
           when={props.spaces.length > 0}
           fallback={
             <Empty
-              scope="directory"
+              scope="page"
               subject="search"
               title={<Trans>Nothing to discover yet</Trans>}
               body={

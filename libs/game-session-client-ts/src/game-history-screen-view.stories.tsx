@@ -221,7 +221,7 @@ export const FilteredLost: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('radio', { name: 'Lost' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Lost' }));
     await expect(canvas.queryAllByText('Won')).toHaveLength(1);
   },
 };

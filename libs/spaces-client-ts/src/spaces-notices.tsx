@@ -7,11 +7,7 @@ import type { JSX } from '@solidjs/web';
 /** "Spaces need a connection" — said plainly, never a silent failure. */
 export function SpacesNeedConnectionNotice(): JSX.Element {
   return (
-    <Alert
-      severity="warning"
-      cause="offline"
-      dataSet={{ testid: Handles.spacesNeedConnection }}
-    >
+    <Alert cause="offline" dataSet={{ testid: Handles.spacesNeedConnection }}>
       <Trans>Connect to join someone else's space.</Trans>
     </Alert>
   );

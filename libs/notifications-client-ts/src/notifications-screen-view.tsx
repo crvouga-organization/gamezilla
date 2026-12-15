@@ -80,31 +80,32 @@ function InboxView(props: {
       actions={actions()}
       actionsMayChange
       tools={
-        <>
-          <Alerts scope="page" lifetime="event">
-            <Show when={props.notification.failure} keyed>
-              {(current) => <InboxChoiceFailureNotice failure={current} />}
-            </Show>
-          </Alerts>
-          <NotificationsFilterBar
-            filter={props.notification.filter}
-            onFilterChange={props.notification.onFilterChange}
-          />
-        </>
+        <Alerts scope="page" lifetime="event">
+          <Show when={props.notification.failure} keyed>
+            {(current) => <InboxChoiceFailureNotice failure={current} />}
+          </Show>
+        </Alerts>
       }
     >
-      <NotificationsList
-        sections={props.notification.sections}
-        isLoading={props.notification.isLoading}
+      <NotificationsFilterBar
         filter={props.notification.filter}
-        renderCard={props.notification.renderCard}
-      />
+        onFilterChange={props.notification.onFilterChange}
+      >
+        {(filter) => (
+          <NotificationsList
+            sections={props.notification.sections}
+            isLoading={props.notification.isLoading}
+            filter={filter}
+            renderCard={props.notification.renderCard}
+          />
+        )}
+      </NotificationsFilterBar>
     </Directory>
   );
 }
 
 /**
- * `/notifications`, presentational: the inbox with its filters, day
+ * `/notifications`, presentational: the inbox under its filter tabs, day
  * sections, Mark all read, a failed choice's notice, and its loading, empty
  * and permission-denied states. Mark all read sits in the header beside the
  * title. On every size the inbox is one list: what needs the person first,

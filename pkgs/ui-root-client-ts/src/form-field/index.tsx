@@ -42,7 +42,7 @@ export type FormFieldProps = {
   /** Quiet trailing label text, e.g. "optional". */
   hint?: JSX.Element | undefined;
   /**
-   * The control is a group (`RadioGroup`, a set of checkboxes) that a
+   * The control is a group (`ChipGroup`, a set of checkboxes) that a
    * `<label>` cannot point at: it names itself with `labelId` instead.
    */
   group?: boolean | undefined;
@@ -105,13 +105,13 @@ function createControl(props: FormFieldProps): FormFieldControl {
  * design system's own controls pick it up unasked):
  *
  * - `id`, which the label points at (`<label for>`);
- * - `labelId`, for a group control (`RadioGroup`, with `group` set) that
+ * - `labelId`, for a group control (`ChipGroup`, with `group` set) that
  *   is named with `aria-labelledby` because a `<label>` cannot name it;
  * - `describedBy`, the help and error ids for `aria-describedby`;
  * - `invalid` and `required`, for `aria-invalid` / `aria-required`.
  *
  * Wrap any control: `TextInput` (give it the `id` and no `label`), `Textarea`,
- * `Select`, `RadioGroup`, `Switch`.
+ * `Select`, `ChipGroup`, `Switch`.
  *
  * @example
  * ```tsx

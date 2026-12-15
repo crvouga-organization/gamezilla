@@ -91,18 +91,27 @@ export function Alerts(props: AlertsProps): JSX.Element {
 }
 
 type AlertProps = {
-  severity: NoticeTone;
-  cause?: 'offline';
   id?: string | undefined;
   dataSet?: Tracking | undefined;
   onDismiss?: (() => void) | undefined;
   children: JSX.Element;
-};
+} & (
+  | { severity: NoticeTone; cause?: never }
+  | {
+      /** A missing connection always reads as the same warning, wherever it stops something. */
+      cause: 'offline';
+      severity?: never;
+    }
+);
+
+function alertTone(props: AlertProps): NoticeTone {
+  return props.cause === 'offline' ? 'warning' : props.severity;
+}
 
 export function Alert(props: AlertProps): JSX.Element {
   return (
     <Notice
-      tone={props.severity}
+      tone={alertTone(props)}
       icon={props.cause === 'offline' ? WifiOffIcon : undefined}
       id={props.id}
       onDismiss={props.onDismiss}
