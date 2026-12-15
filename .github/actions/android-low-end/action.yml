@@ -31,7 +31,10 @@ runs:
         pid=$!
         for _ in {1..120}; do
           if ! kill -0 "$pid"; then break; fi
-          if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+          if [[ "$(timeout 5s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+            adb shell wm size
+            adb shell wm density
+            adb shell getprop ro.build.version.sdk
             exit 0
           fi
           sleep 2
