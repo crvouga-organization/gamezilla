@@ -30,7 +30,7 @@ describe('MenuRow and MenuSection reactive slots and value alignment', () => {
     expect(container.querySelector('svg')).not.toBeNull();
   });
 
-  test('Identity does not expand across MenuRowValue and static CurrentValue aligns right without -me-1 overhang', () => {
+  test('Identity does not expand across MenuRowValue and CurrentValue aligns start inside its 45% column without -me-1 overhang', () => {
     const { getByText } = renderUi(
       () => (
         <MenuSection>
@@ -56,7 +56,7 @@ describe('MenuRow and MenuSection reactive slots and value alignment', () => {
     expect(identity?.className).not.toContain('flex-1');
 
     const statusValueText = getByText('Connected');
-    expect(statusValueText.className).toContain('text-end');
+    expect(statusValueText.className).toContain('text-start');
     const statusValueBox = statusValueText.closest('.box.justify-center');
     expect(statusValueBox?.className).toContain('text-right');
     expect(statusValueBox?.className).not.toContain('-me-1');

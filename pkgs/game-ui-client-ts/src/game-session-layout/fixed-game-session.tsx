@@ -304,7 +304,6 @@ function SessionContent(content: {
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']}`}
       ref={bindElementTargets({ measureTarget: content.target })}
       data-game-fixed="true"
-      data-stage-canvas="board"
       data-bottom-actions={
         props.activity === 'match' ||
         (props.activity === 'play' && !space.separated())

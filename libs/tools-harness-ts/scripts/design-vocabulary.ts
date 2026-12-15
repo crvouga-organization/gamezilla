@@ -308,7 +308,7 @@ function materialDeclarationViolations(
 }
 
 const SHELL_REGION_OVERRIDE =
-  /\[\s*data-region\s*=\s*["'](?:column|header)["']\s*\][^{]*\{[^}]*\b(?:max-|min-)?(?:width|inline-size)\s*:/gi;
+  /\[\s*data-region\s*=\s*["'](?:column|header|content)["']\s*\][^{]*\{[^}]*\b(?:max-|min-)?(?:width|inline-size)\s*:/gi;
 const CSS_ZOOM = /(?:^|[;{])\s*zoom\s*:/gi;
 const THEME_OWNER =
   /(?:theme-context|theme-controls|storybook|\.stories\.|\.example\.)/;
@@ -331,17 +331,11 @@ function hardcodedThemeViolations(file: DesignSource): string[] {
 
 function shellConstraintViolations(file: DesignSource, code: string): string[] {
   const out: string[] = [];
-  if (
-    !file.path.endsWith('app-frame/app-frame.module.css') &&
-    !file.path.endsWith('src/hosts.css') &&
-    !file.path.endsWith('skin.css')
-  ) {
-    for (const match of code.matchAll(SHELL_REGION_OVERRIDE)) {
-      const line = code.slice(0, match.index).split('\n').length;
-      out.push(
-        `${file.path}:${line}: shell region width override — keep header width locked in AppFrame and widen only [data-region="content"] via data-stage-canvas`
-      );
-    }
+  for (const match of code.matchAll(SHELL_REGION_OVERRIDE)) {
+    const line = code.slice(0, match.index).split('\n').length;
+    out.push(
+      `${file.path}:${line}: shell region width override — AppFrame locks [data-region="column"] (header and content) to --ui-max-width-wide; never override shell region widths in CSS`
+    );
   }
   for (const match of code.matchAll(CSS_ZOOM)) {
     const at = match.index + match[0].toLowerCase().indexOf('zoom');

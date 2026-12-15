@@ -213,7 +213,7 @@ test.each(['design-system', 'product'] as const)(
 );
 
 describe('designVocabularyViolations: layout invariants', () => {
-  test('forbids overriding [data-region="column"] or [data-region="header"] width outside AppFrame', () => {
+  test('forbids overriding [data-region="column"], [data-region="header"], or [data-region="content"] width in any CSS', () => {
     expect(
       hits(
         '[data-region="column"]:has(.railed) { max-width: max(var(--ui-max-width-wide), 100dvh + 28rem); }',
@@ -228,8 +228,20 @@ describe('designVocabularyViolations: layout invariants', () => {
     ).toHaveLength(1);
     expect(
       hits(
+        '[data-region="content"]:has(.board) { max-width: max(var(--ui-max-width-wide), 100dvh + 28rem); }',
+        'skin.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
         '[data-region="column"] { max-width: var(--ui-max-width-wide); }',
         'src/app-frame/app-frame.module.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
+        '.appBarFrame { width: 100%; max-width: var(--ui-max-width-wide); }',
+        'src/app-bar/bar-surface.module.css'
       )
     ).toEqual([]);
   });

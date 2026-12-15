@@ -249,12 +249,84 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('storybook integration: top bar maintains exact invariant width across app, space, and board screens', async ({
+type ShellBox = { x: number; width: number };
+
+async function expectInsideBar(
+  page: Page,
+  id: string,
+  selector: string,
+  barBox: ShellBox
+): Promise<ShellBox> {
+  const region = page.locator(selector).first();
+  await expect(region, `${id}: ${selector}`).toBeVisible();
+  const box = await region.boundingBox();
+  if (!box) throw new Error(`${id}: missing ${selector}`);
+  expect(box.x, `${id}: ${selector} left edge`).toBeGreaterThanOrEqual(
+    barBox.x - 1
+  );
+  expect(
+    box.x + box.width,
+    `${id}: ${selector} right edge`
+  ).toBeLessThanOrEqual(barBox.x + barBox.width + 1);
+  return box;
+}
+
+async function measureShellStoryLayout(
+  page: Page,
+  id: string
+): Promise<{ columnBox: ShellBox; barBox: ShellBox }> {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const columnBox = await page
+    .locator('[data-region="column"]')
+    .first()
+    .boundingBox();
+  const barBox = await page
+    .locator('[data-component="AppBar"], [data-component="SpaceBar"]')
+    .first()
+    .boundingBox();
+  if (!columnBox || !barBox) {
+    throw new Error(`${id}: missing column or bar`);
+  }
+  const contentBox = await expectInsideBar(
+    page,
+    id,
+    '[data-region="content"]',
+    barBox
+  );
+  expect(contentBox.width, `${id}: content width`).toBeLessThanOrEqual(
+    barBox.width + 1
+  );
+  if (id.includes('-games-')) {
+    for (const selector of [
+      '[data-game-column]',
+      '[data-game-fixed]',
+      '[data-game-slot="stage"]',
+      '[data-game-slot="controls"]',
+    ]) {
+      await expectInsideBar(page, id, selector, barBox);
+    }
+    const overflowX = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
+    );
+    expect(overflowX, `${id}: horizontal overflow`).toBeLessThanOrEqual(1);
+  }
+  return { columnBox, barBox };
+}
+
+test('storybook integration: top bar and all content maintain exact invariant max width across app, space, and board screens', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  const widths: number[] = [];
-  const xs: number[] = [];
+  const barWidths: number[] = [];
+  const barXs: number[] = [];
+  const columnWidths: number[] = [];
+  const columnXs: number[] = [];
   for (const id of [
     'screens-profile-edit--menu',
     'screens-spaces-home--populated',
@@ -262,28 +334,28 @@ test('storybook integration: top bar maintains exact invariant width across app,
     'screens-games-numberlink-puzzle--in-progress',
     'screens-games-sokoban-puzzle--maximum-board',
   ]) {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
-    await expect(page.locator('#storybook-root')).toHaveAttribute(
-      'data-story-ready',
-      'true'
-    );
-    const bar = page
-      .locator('[data-component="AppBar"], [data-component="SpaceBar"]')
-      .first();
-    await expect(bar).toBeVisible();
-    const box = await bar.boundingBox();
-    expect(box).not.toBeNull();
-    if (box) {
-      widths.push(box.width);
-      xs.push(box.x);
-    }
+    const { columnBox, barBox } = await measureShellStoryLayout(page, id);
+    columnWidths.push(columnBox.width);
+    columnXs.push(columnBox.x);
+    barWidths.push(barBox.width);
+    barXs.push(barBox.x);
   }
-  expect(widths).toHaveLength(5);
-  expect(xs).toHaveLength(5);
-  expect(widths[0]).toBeGreaterThanOrEqual(1198);
-  expect(widths[0]).toBeLessThanOrEqual(1202);
-  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
-  expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(1);
+  expect(columnWidths[0]).toBeGreaterThanOrEqual(1198);
+  expect(columnWidths[0]).toBeLessThanOrEqual(1202);
+  expect(columnXs[0]).toBeGreaterThanOrEqual(358);
+  expect(columnXs[0]).toBeLessThanOrEqual(362);
+  expect(
+    Math.max(...columnWidths) - Math.min(...columnWidths)
+  ).toBeLessThanOrEqual(1);
+  expect(Math.max(...columnXs) - Math.min(...columnXs)).toBeLessThanOrEqual(1);
+  expect(barWidths[0]).toBeGreaterThanOrEqual(1166);
+  expect(barWidths[0]).toBeLessThanOrEqual(1170);
+  expect(barXs[0]).toBeGreaterThanOrEqual(374);
+  expect(barXs[0]).toBeLessThanOrEqual(378);
+  expect(Math.max(...barWidths) - Math.min(...barWidths)).toBeLessThanOrEqual(
+    1
+  );
+  expect(Math.max(...barXs) - Math.min(...barXs)).toBeLessThanOrEqual(1);
 });
 
 test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({
