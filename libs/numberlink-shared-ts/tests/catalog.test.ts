@@ -3,6 +3,7 @@ import {
   numberlinkCatalogSource as catalog,
   numberlinkCatalogPacks,
   numberlinkShippedPacks,
+  numberlinkImportedSource as tsunagiCatalog,
 } from '@libs/numberlink-shared-ts/numberlink-catalog';
 import {
   formatNumberlinkNotation,
@@ -13,6 +14,7 @@ import {
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
 import { numberlinkSymmetryKey } from '@libs/numberlink-shared-ts/numberlink-symmetry';
+import { analyzeTsunagiQuality } from '@libs/numberlink-shared-ts/tsunagi-import';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertPuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { z } from 'zod';
@@ -175,10 +177,10 @@ const FIRST_THREADS_NINE_WITNESS = [
 
 test('a shipped entry reads as its ASCII board, solved board and edition', () => {
   const entry = puzzles.find(
-    (puzzle) => puzzle.id === 'numberlink-first-threads-09'
+    (puzzle) => puzzle.id === 'numberlink-first-threads-14'
   );
   expect(entry).toMatchObject({
-    title: 'First threads 9',
+    title: 'First threads 14',
     difficulty: 'Beginner',
     description:
       '5 by 5 board with 5 pairs. Join every pair and fill every cell.',
@@ -187,8 +189,8 @@ test('a shipped entry reads as its ASCII board, solved board and edition', () =>
   expect(
     numberlinkAsciiBoard(notationOf(present(entry, 'entry').definition))
   ).toBe(['A...A', '.BC.D', '.E.C.', '.B.E.', 'D....'].join('\n'));
-  expect(catalog.packs[0]?.puzzles[8]).toEqual({
-    id: '09',
+  expect(catalog.packs[0]?.puzzles[13]).toEqual({
+    id: '14',
     board: 'NL1:A3A/1BC1D/1E1C1/1B1E1/D4',
     solution: 'AAAAA/BBCCD/BEECD/BBEED/DDDDD',
   });
@@ -196,4 +198,23 @@ test('a shipped entry reads as its ASCII board, solved board and edition', () =>
     present(entry, 'entry').witness.map((action) => JSON.parse(action))
   ).toEqual(FIRST_THREADS_NINE_WITNESS);
   expect(JSON.stringify(entry)).not.toContain('AAAAA/BBCCD/BEECD/BBEED/DDDDD');
+});
+
+test('all shipped packs progress monotonically and pass path quality gates', () => {
+  const shippedRanks = numberlinkShippedPacks.map((pack) =>
+    DIFFICULTIES.indexOf(present(pack.puzzles[0], 'pack.puzzles[0]').difficulty)
+  );
+  expect(shippedRanks).toEqual(shippedRanks.toSorted((a, b) => a - b));
+  expect(shippedRanks[0]).toBe(0);
+  expect(shippedRanks.at(-1)).toBe(DIFFICULTIES.length - 1);
+
+  const flagged: string[] = [];
+  for (const pack of [...catalog.packs, ...tsunagiCatalog.packs]) {
+    for (const entry of pack.puzzles) {
+      const quality = analyzeTsunagiQuality(entry);
+      if (!quality.clean)
+        flagged.push(`${pack.id}-${entry.id} (turns=${quality.turns})`);
+    }
+  }
+  expect(flagged).toEqual([]);
 });
