@@ -248,3 +248,11 @@
     }
   }
 }
+@media (max-width: 639px) and (max-height: 800px) {
+  [data-board-workspace] .layout[data-layout="stacked"][data-fill="true"] {
+    height: 100%;
+    & [data-enlarged="true"][role="region"] {
+      height: calc(100cqb - var(--ui-space-6));
+    }
+  }
+}

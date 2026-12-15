@@ -96,6 +96,8 @@ export type SurfacePurpose =
   | 'setup'
   | 'activity'
   | 'settings'
+  | 'reference'
+  | 'space-aside'
   | 'details'
   | 'form';
 
@@ -118,6 +120,8 @@ export const surfacePlan: Readonly<Record<SurfacePurpose, SurfacePlan>> = {
   setup: { size: 'large', height: 'full' },
   activity: { height: 'stable' },
   settings: { size: 'large', height: 'stable' },
+  reference: { size: 'medium' },
+  'space-aside': { size: 'medium' },
   details: { size: 'large' },
   form: { size: 'medium' },
 };

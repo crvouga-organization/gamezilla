@@ -53,3 +53,12 @@
 .sharedControls:disabled {
   pointer-events: none;
 }
+@container game-column (width < 550px) {
+  .heading[data-keep-title="true"] .facts {
+    justify-content: center;
+    gap: var(--ui-space-1);
+    & :global(.textLabel) {
+      font-size: var(--ui-font-size-sm);
+    }
+  }
+}

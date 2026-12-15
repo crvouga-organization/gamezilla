@@ -44,6 +44,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
           onBack={props.visit.onBack}
           backLabel={props.visit.backLabel}
           backDisabled={props.visit.backDisabled}
+          people={props.visit.people}
           onMembers={props.visit.onMembers}
           onActivity={props.visit.onActivity}
           activity={props.visit.activity}
@@ -87,6 +88,7 @@ export function Gather(props: Gathering) {
       onBack={props.visit.onBack}
       backLabel={props.visit.backLabel}
       backDisabled={props.visit.backDisabled}
+      people={props.visit.people}
       onMembers={props.visit.onMembers}
       onActivity={props.visit.onActivity}
       activity={props.visit.activity}

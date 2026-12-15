@@ -472,3 +472,23 @@
 [data-hearts-table][data-reviewing] > :nth-child(2) {
   min-height: 0;
 }
+
+@media (max-width: 379px) and (max-height: 780px) {
+  [data-game-fixed] [data-hearts-table] {
+    gap: var(--ui-space-1);
+    padding-block: 0;
+  }
+  [data-game-fixed] [data-hearts-table] > :nth-child(2) {
+    min-height: 0;
+    gap: var(--ui-space-1);
+    --guide-h: 0px;
+  }
+  [data-hearts-table] [role="toolbar"] {
+    --hand-row-gap: var(--ui-space-1);
+    min-height: 0;
+  }
+  [data-hearts-table] [data-table-felt][role="group"] {
+    --card-w: var(--ui-control-size-sm);
+    row-gap: 0;
+  }
+}

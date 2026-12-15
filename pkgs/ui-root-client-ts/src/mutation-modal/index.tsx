@@ -16,6 +16,11 @@ export type MutationModalProps = MutationStepProps & {
   dataSet?: ComponentDataSet | undefined;
 };
 
+/**
+ * Confirm a change or submit a short form in one focused dialog. The frame
+ * stays mounted through slow progress, retry and completion so focus stays
+ * with the task. Closing the dialog leaves an operation in progress.
+ */
 export function MutationModal(props: MutationModalProps): JSX.Element {
   const step = useMutationStep(props);
   createRenderEffect(

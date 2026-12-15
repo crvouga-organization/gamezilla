@@ -132,32 +132,6 @@
   }
 }
 
-.activity {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 1 auto;
-  min-width: var(--ui-control-size-md);
-  min-height: var(--ui-control-size-md);
-  padding: var(--ui-space-sm);
-  border: 0;
-  border-radius: var(--ui-radius-full);
-  background-color: transparent;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-sans);
-  font-weight: var(--ui-font-weight-semibold);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-leading-sm);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.activity:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
-}
-
 .activityPlace {
   position: relative;
   display: inline-flex;
@@ -218,5 +192,65 @@
   }
   & [data-game-board-stage] > [data-game-board] {
     grid-column: 1 / -1;
+  }
+}
+
+.faces {
+  position: relative;
+  display: flex;
+}
+.faces::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  width: var(--ui-space-sm);
+  height: var(--ui-space-sm);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-mint);
+  box-shadow: 0 0 0 2px var(--ui-color-bg);
+}
+.devices,
+.presenceCount {
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+}
+.devices {
+  display: inline-flex;
+  gap: var(--ui-space-xs);
+  align-items: center;
+}
+.presenceCount {
+  display: none;
+}
+@container space-bar (max-width: 389px) {
+  .faces > * > :not(:first-child) {
+    display: none;
+  }
+  .presenceCount {
+    display: block;
+  }
+  [data-action="people"]:has(.devices) .presenceCount {
+    display: none;
+  }
+}
+
+@container space-bar (max-width: 359px) {
+  .spaceBarContext {
+    gap: 0;
+  }
+  [data-action="people"]:has(.faces) {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  .presenceCount {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+    padding-inline: var(--ui-space-xs);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-color-surface-elevated);
   }
 }

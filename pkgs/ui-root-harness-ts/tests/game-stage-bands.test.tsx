@@ -63,7 +63,8 @@ function liveStage(
   };
 }
 
-test('a match can start private preparation before the public position mounts', () => {
+test('private preparation owns the stage until the public position is ready to replace it', () => {
+  const [preparing, setPreparing] = createSignal(true);
   const view = liveStage(true, () => (
     <SurfaceStackProvider>
       <PlaySession
@@ -74,7 +75,9 @@ test('a match can start private preparation before the public position mounts', 
           source="match"
           players={null}
           participants={2}
-          preparation={<p data-testid="setup">Prepare</p>}
+          preparation={
+            preparing() ? <p data-testid="setup">Prepare</p> : undefined
+          }
         >
           <p data-testid="board">Position</p>
         </Playfield>
@@ -87,6 +90,10 @@ test('a match can start private preparation before the public position mounts', 
   view.clock.advance(0);
   flush();
   expect(screen.getByTestId('setup')).toBe(setup);
+  expect(screen.queryByTestId('board')).toBeNull();
+  setPreparing(false);
+  flush();
+  expect(screen.queryByTestId('setup')).toBeNull();
   expect(screen.getByTestId('board')).toBeDefined();
 });
 

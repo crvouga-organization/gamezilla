@@ -169,7 +169,11 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
     title: props.title ?? STORY_SPACE_CHROME.title,
     onMinimize: props.onMinimize ?? STORY_SPACE_CHROME.onMinimize,
     get people() {
-      return props.people ?? storyViewerPeople(viewpoint());
+      return (props.people ?? storyViewerPeople(viewpoint())).map((person) => ({
+        ...person,
+        deviceCount:
+          person.you && viewpoint().multipleDevices ? 2 : person.deviceCount,
+      }));
     },
     hostOffline: props.hostOffline ?? STORY_SPACE_CHROME.hostOffline,
     status: props.status ?? STORY_SPACE_CHROME.status,

@@ -117,7 +117,8 @@ function usePeople(
   return createMemo(() =>
     spaceScreenPeople({
       faces: faces().map((face) => ({
-        id: face.actor.id,
+        id: face.id,
+        deviceCount: face.deviceCount,
         name: face.person?.name ?? null,
         svg: face.person === null ? undefined : svg(face.person),
       })),

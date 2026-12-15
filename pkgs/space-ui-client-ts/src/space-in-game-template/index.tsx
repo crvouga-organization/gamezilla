@@ -1,8 +1,8 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { SpacePeople } from '../space-person-menu/space-people';
@@ -58,14 +58,14 @@ function AsideOpener(props: { aside: SpaceInGameAside }): JSX.Element {
         onClick={() => setOpen(true)}
         dataSet={spaceDataSet({ action: 'aside' }, props.aside.testId)}
       />
-      <ResponsiveSurface
+      <Surface
+        purpose="space-aside"
         visible={open()}
         onClose={() => setOpen(false)}
         title={props.aside.label}
-        dataSet={{ component: 'SpaceInGameAside' }}
       >
         <Show when={open()}>{props.aside.content()}</Show>
-      </ResponsiveSurface>
+      </Surface>
     </>
   );
 }
@@ -156,6 +156,7 @@ export function SpaceInGameTemplate(
       onBack={props.onBack}
       backLabel={props.backLabel}
       backDisabled={props.backDisabled}
+      people={props.people}
       onMembers={props.onMembers}
       onActivity={props.onActivity}
       activity={props.activity}

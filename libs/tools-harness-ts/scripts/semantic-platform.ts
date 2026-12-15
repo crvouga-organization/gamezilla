@@ -374,3 +374,22 @@ export function authoredMarkup(node: ts.Node) {
   }
   return false;
 }
+
+export type Finding = {
+  readonly path: string;
+  readonly line: number;
+  readonly column: number;
+  readonly kind: string;
+  readonly detail: string;
+};
+
+export function moduleName(literal: string): string {
+  return literal
+    .replace(/%([a-f0-9]{2})/gi, (_, digits: string) =>
+      String.fromCharCode(Number.parseInt(digits, 16))
+    )
+    .replaceAll('\\', '/')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+(?:\.\/)+/g, '/')
+    .replace(/\/{2,}/g, '/');
+}

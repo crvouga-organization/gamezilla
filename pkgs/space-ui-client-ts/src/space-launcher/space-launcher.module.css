@@ -21,28 +21,14 @@
   margin-inline: auto;
   text-align: center;
 }
-@media (max-width: 560px) {
-  .status > h2 {
-    min-block-size: 2lh;
-    align-content: center;
-  }
-}
 .muted {
   color: var(--ui-color-text-secondary);
 }
 .hint {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  min-block-size: calc(var(--ui-space-4) + var(--ui-space-2) + 2lh);
+  justify-content: center;
   gap: var(--ui-space-2);
-}
-.hintMark {
-  display: flex;
-  block-size: var(--ui-space-4);
-}
-.hint > :last-child {
-  align-self: stretch;
 }
 .games {
   display: flex;
@@ -53,10 +39,10 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 112px);
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
   justify-content: center;
   width: 100%;
-  column-gap: var(--ui-space-4);
+  column-gap: var(--ui-space-2);
   row-gap: var(--ui-space-6);
 }
 

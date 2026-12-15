@@ -5,6 +5,7 @@ import {
   SpaceShellClaimFrame,
   type SpaceShellSlot,
 } from '@pkgs/space-ui-client-ts/testing';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { cleanup } from '@solidjs/testing-library';
@@ -27,7 +28,7 @@ test('an unclaimed screen is wrapped in the shell once', () => {
   const { container, getByTestId } = renderWithI18n(() => (
     <SpaceShellClaimFrame shell={shell}>
       <Section purpose="process" testId="screen">
-        {'Games'}
+        <Narrative purpose="body">{'Games'}</Narrative>
       </Section>
     </SpaceShellClaimFrame>
   ));
@@ -50,7 +51,7 @@ test('a claiming screen is rendered bare from its first render', () => {
     >
       <ClaimSpaceShell />
       <Section purpose="process" testId="screen">
-        {'Chess'}
+        <Narrative purpose="body">{'Chess'}</Narrative>
       </Section>
     </SpaceShellClaimFrame>
   ));
@@ -72,7 +73,7 @@ test('flipping the claim moves the screen without recreating it', () => {
           <ClaimSpaceShell />
         </Show>
         <Section purpose="process" testId="screen">
-          {'History'}
+          <Narrative purpose="body">{'History'}</Narrative>
         </Section>
       </>
     );

@@ -110,7 +110,7 @@ type Capacity = {
 const scopeCapacity = {
   task: { size: 'md' },
   item: { size: 'sm' },
-  choice: { size: 'md', flex: 1 },
+  choice: { size: 'md', flex: 'content' },
   command: { size: 'sm', flex: 'content' },
   turn: { size: 'md', flex: 'content' },
   step: { size: 'lg', fullWidth: true },

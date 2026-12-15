@@ -1,10 +1,10 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CrownIcon } from '@pkgs/ui-root-client-ts/icons';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { ResultSurface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import styles from './game-result-dialog.module.css';
@@ -68,16 +68,11 @@ export function GameResultDialog(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <ResponsiveSurface
+    <ResultSurface
       visible={props.state.open()}
       onClose={() => props.state.close()}
-      label={props.label ?? t`Game over`}
-      presentation="modal"
-      size="small"
-      cues={{ close: 'modal-close' }}
+      name={props.label ?? t`Game over`}
       dismissOnBackdrop={props.dismissOnBackdrop}
-      closeDataSet={{ testid: 'game-result-close' }}
-      dataSet={{ component: 'GameResultDialog' }}
     >
       <div class={styles['body']}>
         {props.outcome}
@@ -86,7 +81,7 @@ export function GameResultDialog(props: {
         <div class={styles['actions']}>{props.actions}</div>
         <div class={styles['footer']}>{props.footer}</div>
       </div>
-    </ResponsiveSurface>
+    </ResultSurface>
   );
 }
 

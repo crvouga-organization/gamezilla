@@ -1,6 +1,5 @@
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
@@ -9,6 +8,7 @@ import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 import { GameTile, useGameMotif } from '../game-tile/index';
@@ -295,14 +295,15 @@ export function GameSetupDetails(props: {
           dataSet={{ testid: props.testId }}
         />
       </MenuSection>
-      <ResponsiveSurface
+      <Surface
+        purpose="reference"
         closeDataSet={{ testid: `${props.testId}-close` }}
         visible={open()}
         title={props.title}
         onClose={() => setOpen(false)}
       >
         <StackVertical gap="md">{props.children}</StackVertical>
-      </ResponsiveSurface>
+      </Surface>
     </>
   );
 }

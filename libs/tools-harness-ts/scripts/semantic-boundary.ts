@@ -1,6 +1,11 @@
 import ts from 'typescript';
 import { DESIGN_SYSTEM_PACKAGES, type DesignSource } from './design-vocabulary';
 import {
+  domainRenderer,
+  frameFindings,
+  inspectComposition,
+} from './semantic-composition';
+import {
   exampleSource,
   inspectExampleAccess,
   isContractReference,
@@ -10,7 +15,9 @@ import {
   appearanceAttribute,
   authoredMarkup,
   constantText,
+  type Finding,
   inspectObservation,
+  moduleName,
   platformAccess,
   propertyKey,
   type Report,
@@ -44,14 +51,7 @@ const FACTORY = /^(?:h|jsx|jsxs|jsxDEV|createElement|createComponent|dynamic)$/;
 const CONTRACT_ATTRIBUTE =
   /^(?:class(?:List|Name)?|style|sx|css|tw|innerHTML|outerHTML|dangerouslySetInnerHTML|class:.*|style:.*)$/;
 
-export type Finding = {
-  readonly path: string;
-  readonly line: number;
-  readonly column: number;
-  readonly kind: string;
-  readonly detail: string;
-};
-
+export type { Finding } from './semantic-platform';
 export function sourcePackage(path: string): string {
   return /^(?:apps|libs|pkgs)\/[^/]+\//.test(path)
     ? path.split('/').slice(0, 2).join('/')
@@ -96,17 +96,6 @@ function moduleCall(node: ts.Node): ts.Node | undefined {
       node
     );
   return undefined;
-}
-
-function moduleName(literal: string): string {
-  return literal
-    .replace(/%([a-f0-9]{2})/gi, (_, digits: string) =>
-      String.fromCharCode(Number.parseInt(digits, 16))
-    )
-    .replaceAll('\\', '/')
-    .replace(/[?#].*$/, '')
-    .replace(/\/+(?:\.\/)+/g, '/')
-    .replace(/\/{2,}/g, '/');
 }
 
 function importedContracts(statement: ts.Statement) {
@@ -256,6 +245,7 @@ function inspectElement(
 ): void {
   const name = node.tagName.getText();
   const contract = names.has(name);
+  inspectComposition(node, names, report);
   if (/^[a-z]/.test(name) && !name.includes('.'))
     report(node.tagName, 'intrinsic', name);
   for (const prop of node.attributes.properties) {
@@ -413,7 +403,7 @@ export function fixtureSource(path: string) {
 }
 
 export function forbiddenFixtureAccess(finding: Finding) {
-  return /^(?:intrinsic|styling|presentation|forwarding|contract-spread|contract-appearance|contract-assertion|contract-suppression|ui-library|private-module|stylesheet-import|stylesheet|markup)$/.test(
+  return /^(?:composition|intrinsic|styling|presentation|forwarding|contract-spread|contract-appearance|contract-assertion|contract-suppression|ui-library|private-module|stylesheet-import|stylesheet|markup)$/.test(
     finding.kind
   );
 }
@@ -427,6 +417,13 @@ export function toolScript(path: string) {
   );
 }
 export function semanticFindings(file: DesignSource): Finding[] {
+  if (domainRenderer(file.path))
+    return frameFindings(file, (node) => {
+      const ref = moduleReference(node);
+      return ref && ts.isStringLiteralLike(ref)
+        ? moduleName(ref.text)
+        : undefined;
+    });
   if (toolScript(file.path))
     return inspectSemanticSource(file).filter(
       (f) =>
@@ -492,7 +489,7 @@ export function inspectSemanticSource(file: DesignSource): Finding[] {
 }
 
 const CONTRACT_ISSUE =
-  /^(?:intrinsic|styling|ui-library|stylesheet-import|private-module|indirect-renderer|forwarding|contract-spread|contract-appearance|contract-assertion|contract-suppression|indirect-contract)$/;
+  /^(?:composition|intrinsic|styling|ui-library|stylesheet-import|private-module|indirect-renderer|forwarding|contract-spread|contract-appearance|contract-assertion|contract-suppression|indirect-contract)$/;
 const RENDER_ISSUE =
   /^(?:render-write|render-factory|authored-markup|markup|stylesheet|style-literal)$/;
 

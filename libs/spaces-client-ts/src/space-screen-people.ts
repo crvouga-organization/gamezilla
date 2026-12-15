@@ -2,6 +2,7 @@ import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/v
 
 export type SpaceScreenFace = {
   readonly id: string;
+  readonly deviceCount?: number;
   readonly name: string | null;
   readonly svg: string | undefined;
 };
@@ -20,6 +21,7 @@ export function spaceScreenPeople(
     const name = face.name ?? '';
     return {
       id: face.id,
+      deviceCount: face.deviceCount ?? 1,
       kind: 'person',
       name,
       you: face.id === input.myId,

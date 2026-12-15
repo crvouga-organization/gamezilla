@@ -11,7 +11,6 @@ import {
   createMeasure,
   type MeasureTarget,
 } from '@pkgs/ui-root-client-ts/measure';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import {
   createScreenSlot,
   useStageReady,
@@ -21,6 +20,7 @@ import { useThemeLayout } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { children, createSignal, Show, untrack } from 'solid-js';
 import {
@@ -361,14 +361,15 @@ export function StageDetails(props: {
         dataSet={{ testid: props.testId }}
         onClick={() => setOpen(true)}
       />
-      <ResponsiveSurface
+      <Surface
+        purpose="reference"
         closeDataSet={{ testid: `${props.testId}-close` }}
         visible={open()}
         title={props.label}
         onClose={() => setOpen(false)}
       >
         {props.children}
-      </ResponsiveSurface>
+      </Surface>
     </>
   );
 }

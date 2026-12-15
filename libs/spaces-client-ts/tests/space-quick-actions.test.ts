@@ -51,11 +51,8 @@ const DISCS: SpaceActionGame = {
 
 const GAMES = [BOARD, RACE, CARDS, PATHS, DISCS];
 
-function recommended(
-  present: number,
-  history: readonly string[]
-): readonly string[] {
-  return spaceQuickActions(GAMES, present, history, (name, kind) => ({
+function recommended(history: readonly string[]): readonly string[] {
+  return spaceQuickActions(GAMES, history, (name, kind) => ({
     title: name,
     caption: kind,
   })).map((action) => action.key);
@@ -63,16 +60,17 @@ function recommended(
 
 // regression: space-home-too-many-action-lists
 test('quick actions are at most four, one per game', () => {
-  expect(recommended(1, [])).toEqual([
+  expect(recommended([])).toEqual([
+    'board:puzzle',
+    'race:matchmaking',
     'paths:puzzle-library',
-    'board:vs-bot',
-    'race:vs-bot',
+    'discs:matchmaking',
   ]);
 });
 
-test('at most two recent picks lead, never a lesson or an absent friend', () => {
+test('at most two recent picks lead, including a private game but skipping lessons', () => {
   expect(
-    recommended(1, [
+    recommended([
       'board:classroom',
       'board:vs-human',
       'board:vs-bot',
@@ -81,15 +79,20 @@ test('at most two recent picks lead, never a lesson or an absent friend', () => 
       'race:vs-bot',
       'gone:vs-bot',
     ])
-  ).toEqual(['board:vs-bot', 'race:vs-bot', 'paths:puzzle-library']);
+  ).toEqual([
+    'board:vs-human',
+    'discs:matchmaking',
+    'race:matchmaking',
+    'paths:puzzle-library',
+  ]);
 });
 
-test('with others here, playing together leads', () => {
-  expect(recommended(4, ['race:vs-human'])).toEqual([
-    'race:vs-human',
-    'cards:vs-human',
-    'board:puzzle',
+test('recent activities lead even when other people are here', () => {
+  expect(recommended(['paths:puzzle-library', 'race:vs-human'])).toEqual([
     'paths:puzzle-library',
+    'race:vs-human',
+    'board:puzzle',
+    'discs:matchmaking',
   ]);
 });
 
@@ -101,9 +104,9 @@ test('offline shortcuts keep playable history and skip online choices and privat
   };
   const actions = spaceQuickActions(
     [hidden, ...GAMES],
-    1,
     ['board:matchmaking', 'cards:vs-human', 'hidden:vs-bot', 'race:vs-bot'],
-    (title, caption) => ({ title, caption })
+    (title, caption) => ({ title, caption }),
+    true
   );
   expect(actions.map((action) => action.key)).toEqual([
     'race:vs-bot',

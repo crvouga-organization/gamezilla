@@ -67,11 +67,11 @@ async function expectHostPicks(
   const canvas = within(canvasElement);
   const games = within(canvas.getByRole('region', { name: 'Games' }));
   await expect(
-    canvas.getByRole('heading', { name: 'Pick a game for 2 players' })
+    canvas.getByRole('heading', { name: 'Pick a game' })
   ).toBeVisible();
   await expect(
     games.getByRole('button', { name: /Hearts/ })
-  ).toHaveAccessibleName(/2 players \+ 2 bots/);
+  ).toHaveAccessibleName(/4 players/);
   await userEvent.click(games.getByRole('button', { name: /Light Cycles/ }));
   await expect(args.onChoose).toHaveBeenCalledWith('light-cycles');
   await userEvent.click(
@@ -87,7 +87,7 @@ async function expectGuestWatches(canvasElement: HTMLElement): Promise<void> {
   ).toBeVisible();
   await expect(
     canvas.getByRole('button', { name: /Hearts/ })
-  ).toHaveAccessibleName(/2 players \+ 2 bots/);
+  ).toHaveAccessibleName(/4 players/);
   await expect(canvas.getByRole('button', { name: /^Chess/ })).toHaveAttribute(
     'aria-disabled',
     'true'

@@ -123,8 +123,8 @@ function hoistedAWatchingGuestSeesOnePlayerIn() {
       ]}
     />
   ));
-  expect(screen.getByText('1 player + 1 bot')).toBeDefined();
-  expect(screen.getByText('1 player + 3 bots')).toBeDefined();
+  expect(screen.getByText('2 players')).toBeDefined();
+  expect(screen.getByText('4 players')).toBeDefined();
 }
 
 function hoistedAGuestSuggestsAGameThatFits() {
@@ -159,12 +159,13 @@ function hoistedAGuestSuggestsAGameThatFits() {
 }
 
 function hoistedTheHostPicksAnyGameMorePeople() {
+  const [present, setPresent] = createSignal(3);
   const onChoose = mock();
   renderUi(() => (
     <SpaceLauncher
       can={HOST_CAN}
       hostName="bob"
-      present={3}
+      present={present()}
       games={[
         {
           key: 'duel',
@@ -186,12 +187,19 @@ function hoistedTheHostPicksAnyGameMorePeople() {
       onChoose={onChoose}
     />
   ));
+  for (const count of [3, 1, 4, 2]) {
+    setPresent(count);
+    flush();
+    expect(
+      screen.getAllByRole('button').map((tile) => tile.textContent)
+    ).toEqual(['Duel2 players', 'AloneSolo', 'Four4 players']);
+  }
   const duel = screen.getByTestId('tile-duel');
   expect(duel.getAttribute('data-dimmed')).toBe('false');
-  expect(duel.textContent).toBe('Duel2 players · 1 watching');
+  expect(duel.textContent).toBe('Duel2 players');
   const four = screen.getByRole('button', { name: /Four/ });
-  expect(four.getAttribute('data-dimmed')).toBe('true');
-  expect(four.textContent).toBe('FourNeeds 4');
+  expect(four.getAttribute('data-dimmed')).toBe('false');
+  expect(four.textContent).toBe('Four4 players');
   for (const name of [/Duel/, /Alone/, /Four/]) {
     const tile = screen.getByRole('button', { name });
     expect(tile.getAttribute('aria-disabled')).toBeNull();
@@ -223,10 +231,10 @@ function hoistedAHostWhoOnlyChoosesSeesBotsFillSeats() {
   ));
   const duel = screen.getByRole('button', { name: /Duel/ });
   expect(duel.getAttribute('data-dimmed')).toBe('false');
-  expect(duel.textContent).toBe('Duel1 player + 1 bot');
+  expect(duel.textContent).toBe('Duel2 players');
   const four = screen.getByRole('button', { name: /Four/ });
-  expect(four.getAttribute('data-dimmed')).toBe('true');
-  expect(four.textContent).toBe('FourNeeds 4');
+  expect(four.getAttribute('data-dimmed')).toBe('false');
+  expect(four.textContent).toBe('Four4 players');
 }
 
 function hoistedWhereGuestsCannotSuggestTheirTilesOnly() {
@@ -317,7 +325,7 @@ function hoistedGuestDoesNotSeeQuickActions() {
 describe('SpaceLauncher', () => {
   // regression: space-launcher-singular-human
   test(
-    'a watching guest sees one player in the host’s bot-filled games',
+    'a watching guest sees game capacities without assumed bots',
     hoistedAWatchingGuestSeesOnePlayerIn
   );
 
@@ -327,7 +335,7 @@ describe('SpaceLauncher', () => {
   );
 
   test(
-    'the host picks any game; more people than seats watch, too few is dimmed',
+    'the host can pick every game at full emphasis regardless of attendance',
     hoistedTheHostPicksAnyGameMorePeople
   );
 

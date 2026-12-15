@@ -38,7 +38,6 @@ const GUESTS: readonly SpaceShellPerson[] = ['sam', 'jo', 'kit', 'lee'].map(
 function chrome(input: {
   role: Viewpoint;
   people: readonly SpaceShellPerson[];
-  onPeopleRead?: () => void;
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
@@ -51,7 +50,6 @@ function chrome(input: {
     hostName: 'avery',
     presentCount: input.people.length,
     get people() {
-      input.onPeopleRead?.();
       return input.people;
     },
     hostOffline: false,
@@ -83,7 +81,6 @@ function chrome(input: {
 function mount(input: {
   role: Viewpoint;
   people: readonly SpaceShellPerson[];
-  onPeopleRead?: () => void;
   width?: number;
   onSelectGame?: (id: string) => void;
   onSettings?: () => void;
@@ -136,14 +133,15 @@ test('the screen is the catalogue template and launcher, in one shell', () => {
   expect(screen.queryByText('Pick a game to play.')).toBeNull();
 });
 
-test('picking a game uses the participant count without building portraits', () => {
+test('a solo host can pick any game without a redundant portrait', () => {
   const onSelectGame = mock();
-  const onPeopleRead = mock();
-  mount({ role: 'host', people: [you(AVERY)], onSelectGame, onPeopleRead });
+  const container = mount({ role: 'host', people: [you(AVERY)], onSelectGame });
   expect(screen.getByText('Pick a game')).toBeTruthy();
   fireEvent.click(screen.getByTestId(Handles.gameMenu('example-cards')));
   expect(onSelectGame).toHaveBeenCalledWith('example-cards');
-  expect(onPeopleRead).not.toHaveBeenCalled();
+  expect(
+    container.querySelector('[data-component="SpacePresence"]')
+  ).toBeNull();
 });
 
 test('with more people here than a game seats, the host still picks it', () => {
@@ -181,7 +179,7 @@ test('a guest is told the host is choosing, and is not invited to pick', () => {
 // regression: who-is-here-lone-person-row
 // regression: game-chooser-faces-cropped-to-slivers
 // regression: space-games-header-repeats-faces
-test('who is here is the top bar\u2019s first action, never a row of faces, at any width', () => {
+test('the People control shows other viewers with bounded avatar overflow at any width', () => {
   for (const width of [390, 1440]) {
     const onPeople = mock();
     const container = mount({
@@ -199,10 +197,12 @@ test('who is here is the top bar\u2019s first action, never a row of faces, at a
     expect(
       container.querySelectorAll('[data-component="SpacePersonCell"]')
     ).toHaveLength(0);
-    expect(
-      container.querySelector('[data-component="AvatarGroup"]')
-    ).toBeNull();
     const people = screen.getByTestId(Handles.spaceMembersButton);
+    expect(people.querySelectorAll('[data-component="Avatar"]')).toHaveLength(
+      2
+    );
+    expect(people.textContent).toContain('+2');
+    expect(people.getAttribute('aria-description')).toContain('avery');
     expect(people.closest('[data-space-row="tools"]')).not.toBeNull();
     fireEvent.click(people);
     expect(onPeople).toHaveBeenCalledTimes(1);
@@ -243,19 +243,19 @@ test('Settings opens the space administration for its host', () => {
 // regression: space-seats-explained-twice
 // regression: game-list-watch-rule-unclear
 // regression: space-game-list-repeats-spectator-rule
-test('each tile says how many play and how many watch, once', () => {
+test('the catalogue describes game capacity without assigning viewers to seats', () => {
   const container = mount({ role: 'host', people: [you(AVERY), ...GUESTS] });
   const text = container.textContent ?? '';
-  expect(text).toContain('Pick a game for 5 players');
-  expect(text).not.toMatch(/others watch|everyone else here/);
+  expect(text).toContain('Pick a game');
+  expect(text).not.toMatch(/Pick a game for|\d+ watching/);
   const marks = GAMES.map(
     (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
   );
   expect(marks).toEqual([
-    'Chess2 players · 3 watching',
-    'Hearts4 players · 1 watching',
-    'Light Cycles4 players · 1 watching',
-    'NumberlinkSolo · 4 watching',
+    'Chess2 players',
+    'Hearts4 players',
+    'Light Cycles4 players',
+    'NumberlinkSolo',
   ]);
 });
 
@@ -326,4 +326,19 @@ test('while choosing, the host is choosing, the rest watch, the quiet stay away'
       { id: 'jo', kind: 'person', name: 'jo', status: 'away' },
     ]).map((person) => person.status)
   ).toEqual(['choosing', 'watching', 'away']);
+});
+
+test('a second viewing device is visible without creating another player', () => {
+  const onPeople = mock();
+  mount({
+    role: 'host',
+    people: [{ ...you(AVERY), deviceCount: 2 }],
+    onPeople,
+  });
+  const button = screen.getByRole('button', { name: 'People in this space' });
+  expect(button.getAttribute('aria-description')).toContain('You · 2 devices');
+  expect(button.textContent).toContain('2');
+  expect(button.querySelector('[data-component="Avatar"]')).toBeNull();
+  fireEvent.click(button);
+  expect(onPeople).toHaveBeenCalledTimes(1);
 });

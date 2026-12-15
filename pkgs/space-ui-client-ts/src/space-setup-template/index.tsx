@@ -208,6 +208,7 @@ export function SpaceSetupTemplate(
       onBack={props.onBack}
       backLabel={props.backLabel}
       backDisabled={props.backDisabled}
+      people={[...props.people, ...(props.watchers ?? [])]}
       onMembers={props.onMembers}
       onActivity={props.onActivity}
       activity={props.activity}

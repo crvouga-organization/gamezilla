@@ -13,13 +13,14 @@ import {
   toolScript,
   UI_ASSET,
 } from './semantic-boundary';
+import { domainRenderer } from './semantic-composition';
 
 type Scope = 'production' | 'fixtures' | 'examples' | 'support';
 
 function selected(path: string, scope: Scope) {
   if (scope === 'fixtures') return fixtureSource(path);
   if (scope === 'production')
-    return applicationSource(path) || toolScript(path);
+    return applicationSource(path) || domainRenderer(path) || toolScript(path);
   const pkg = path.split('/').slice(0, 2).join('/');
   if (
     DESIGN_SYSTEM_PACKAGES.has(pkg) ||

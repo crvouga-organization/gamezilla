@@ -156,7 +156,13 @@ export const LongArchive: Story = {
   },
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      stoppedCount={args.stoppedCount}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
       recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
       stopped={
         <StoppedSpacesView

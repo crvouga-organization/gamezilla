@@ -85,7 +85,11 @@ function rowClass(): string {
  * positioned in those gutters so they do not shift the text.
  */
 export function ButtonLabelText(props: { label: JSX.Element }): JSX.Element {
-  return <p class="text textBodyBold whitespace-nowrap">{props.label}</p>;
+  return (
+    <p class="text textBodyBold text-center whitespace-normal break-words min-w-0">
+      {props.label}
+    </p>
+  );
 }
 
 function IconSlot(props: { size: ButtonSizeSpec; children: JSX.Element }) {
@@ -125,7 +129,10 @@ function CenteredLabelRow(props: {
 }): JSX.Element {
   return (
     <div
-      class={[`box ${rowClass()}`, { [props.size.gutterClass]: props.padded }]}
+      class={[
+        `box max-w-full min-w-0 ${rowClass()}`,
+        { [props.size.gutterClass]: props.padded },
+      ]}
     >
       {props.leading}
       {props.children}

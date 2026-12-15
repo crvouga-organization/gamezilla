@@ -87,11 +87,39 @@ export function Surface(props: SurfaceProps): JSX.Element {
             }
       }
       closeDataSet={props.closeDataSet}
-      dataSet={props.dataSet}
+      dataSet={
+        props.purpose === 'space-aside'
+          ? { ...props.dataSet, component: 'SpaceInGameAside' }
+          : props.dataSet
+      }
     >
       <Show when={props.purpose === 'credentials'} fallback={props.children}>
         <ModalBody>{props.children}</ModalBody>
       </Show>
+    </ResponsiveSurface>
+  );
+}
+
+export function ResultSurface(props: {
+  visible: boolean;
+  onClose: () => void;
+  name: string;
+  dismissOnBackdrop?: boolean | undefined;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <ResponsiveSurface
+      visible={props.visible}
+      onClose={props.onClose}
+      label={props.name}
+      presentation="modal"
+      size="small"
+      cues={{ close: 'modal-close' }}
+      dismissOnBackdrop={props.dismissOnBackdrop}
+      closeDataSet={{ testid: 'game-result-close' }}
+      dataSet={{ component: 'GameResultDialog' }}
+    >
+      {props.children}
     </ResponsiveSurface>
   );
 }

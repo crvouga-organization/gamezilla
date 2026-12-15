@@ -241,6 +241,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-vocabulary.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/design-composition.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-boundary.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-composition.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-operations.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/semantic-platform.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-boundaries.ts",

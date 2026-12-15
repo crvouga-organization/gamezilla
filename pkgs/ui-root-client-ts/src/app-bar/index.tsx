@@ -66,6 +66,33 @@ export function Bar(props: BarProps): JSX.Element {
   );
 }
 
+export function BarAction(props: {
+  label: string;
+  description?: string | undefined;
+  title: string;
+  onPress: () => void;
+  dataSet: ComponentDataSet;
+  children: JSX.Element;
+}): JSX.Element {
+  const cue = useUiCue();
+  return (
+    <SdkButton
+      type="button"
+      class={styles['barAction']}
+      aria-label={props.label}
+      aria-description={props.description}
+      title={props.title}
+      onClick={() => {
+        cue('press-secondary');
+        props.onPress();
+      }}
+      {...dataAttrs(props.dataSet)}
+    >
+      {props.children}
+    </SdkButton>
+  );
+}
+
 export type AppNavItem = {
   readonly id: string;
   readonly label: string;

@@ -49,6 +49,7 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
         dataSet={{ testid: 'counting-step-one' }}
       />
       <Action
+        purpose="alternative"
         label="Take two steps"
         disabled={props.disabled || !canStep('step2')}
         run={() => props.onAction('step2')}

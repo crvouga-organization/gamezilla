@@ -6,7 +6,9 @@ import {
   spaceGameFitWithBots,
 } from '@pkgs/space-ui-client-ts/space-game-fit';
 import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
+import type { SpacePerson } from '@pkgs/space-ui-client-ts/visit';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 
 function hoistedTheHostFillsMissingSeatsWithBots() {
@@ -71,4 +73,46 @@ describe('SpaceShell', () => {
       expect(host ? stop : leave).toHaveBeenCalledTimes(1);
     }
   );
+});
+
+test('presence follows viewers and extra devices independently of game seats', () => {
+  const me: SpacePerson = { id: 'me', kind: 'person', name: 'Sam', you: true };
+  const [people, setPeople] = createSignal<readonly SpacePerson[]>([
+    me,
+    { id: 'bot', kind: 'bot', name: 'Robot' },
+    { id: 'empty', kind: 'openSeat', name: 'Seat' },
+  ]);
+  const open = mock();
+  renderUi(() => (
+    <SpaceShell
+      spaceName="Game night"
+      people={people()}
+      onMembers={open}
+      onBack={mock()}
+      onMinimize={mock()}
+      onLeave={mock()}
+    >
+      <p>{'Board'}</p>
+    </SpaceShell>
+  ));
+  const button = () =>
+    screen.getByRole('button', { name: 'People in this space' });
+  expect(button().getAttribute('aria-description')).toBeNull();
+  const mirror = { ...me, deviceCount: 2 };
+  setPeople([mirror]);
+  flush();
+  expect(button().title).toContain('2 devices');
+  expect(button().textContent).toContain('2');
+  setPeople([
+    mirror,
+    { id: 'friend', kind: 'person', name: 'Lee', status: 'watching' },
+  ]);
+  flush();
+  expect(button().title).toContain('Lee');
+  expect(button().textContent).toContain('3');
+  fireEvent.click(button());
+  expect(open).toHaveBeenCalledTimes(1);
+  setPeople([me]);
+  flush();
+  expect(button().getAttribute('aria-description')).toBeNull();
 });

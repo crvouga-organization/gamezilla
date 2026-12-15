@@ -48,7 +48,7 @@ function phaseDialog(phase: string): Element | null {
 }
 
 function registerWaitDialog(): void {
-  test('a long wait fades in a wait dialog of its own and Escape only closes', async () => {
+  test('a long wait keeps the confirmation frame mounted and Escape only closes', async () => {
     const user = userEvent.setup();
     const onClose = mock();
     const r = mount({
@@ -81,8 +81,8 @@ function registerWaitDialog(): void {
     const waitDialog = mustQuery(
       '[data-component="MutationModal"][data-phase="loading"]'
     );
-    expect(waitDialog).not.toBe(confirmDialog);
-    expect(waitDialog.contains(confirmDialog)).toBe(false);
+    expect(waitDialog === confirmDialog).toBe(true);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     // regression: mutation-modal-traps-unconfirmed-command
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -94,7 +94,7 @@ function registerWaitDialog(): void {
 }
 
 function registerSuccessDialog(): void {
-  test('success is a dialog of its own; Done dismisses and fires onSuccess', async () => {
+  test('success keeps the same dialog and Done dismisses and fires onSuccess', async () => {
     const onClose = mock();
     const onSuccess = mock();
     const phases: string[] = [];
@@ -124,7 +124,7 @@ function registerSuccessDialog(): void {
     const outcomeDialog = mustQuery(
       '[data-component="MutationModal"][data-phase="success"]'
     );
-    expect(outcomeDialog.contains(confirmDialog)).toBe(false);
+    expect(outcomeDialog === confirmDialog).toBe(true);
 
     fireEvent.click(screen.getByTestId('dismiss'));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -134,7 +134,7 @@ function registerSuccessDialog(): void {
 }
 
 function registerFocusHandOver(): void {
-  test('each dialog takes focus and the opener behind it never gets it back', async () => {
+  test('focus stays inside the dialog across phases', async () => {
     const [open, setOpen] = createSignal(false);
     const r = renderUi(() => (
       <SurfaceStackProvider>
@@ -230,7 +230,7 @@ function registerQuickAnswers(): void {
 }
 
 function registerOutcomeDialogs(): void {
-  test('each outcome is a dialog of its own: nothing inside a dialog swaps, fades or glides', async () => {
+  test('a fast outcome keeps one dialog and removes the confirmation controls', async () => {
     const r = mount({
       operation: () =>
         new Promise<void>((resolve) => {
@@ -246,16 +246,10 @@ function registerOutcomeDialogs(): void {
     const outcomeDialog = mustQuery(
       '[data-component="MutationModal"][data-phase="success"]'
     );
-    expect(outcomeDialog).not.toBe(confirmDialog);
-    expect(outcomeDialog.contains(confirmDialog)).toBe(false);
-    const closing = document.querySelector(
-      '[data-component="MutationModal"][data-phase="idle"]'
-    );
-    if (closing !== null) {
-      expect(closing.closest('[data-component="ModalRoot"]')).toHaveAttribute(
-        'inert'
-      );
-    }
+    expect(outcomeDialog === confirmDialog).toBe(true);
+    expect(phaseDialog('idle')).toBeNull();
+    expect(screen.queryByTestId('submit')).toBeNull();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(document.querySelector('[data-component="FadeSwitch"]')).toBeNull();
     expect(
       document.querySelector('[data-component="MutationStateTransition"]')

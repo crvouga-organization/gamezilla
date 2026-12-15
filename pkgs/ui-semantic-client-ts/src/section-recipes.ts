@@ -33,6 +33,7 @@ const sequencePlan = {
   gap: 'xs',
 } as const satisfies SectionPlan;
 const decisionsPlan = {
+  wrap: true,
   direction: 'horizontal',
   gap: 'sm',
 } as const satisfies SectionPlan;
@@ -146,7 +147,13 @@ export const recipes = {
     paddingY: 'sm',
     self: 'stretch',
   },
-  profile: { direction: 'horizontal', width: 'full', align: 'end', gap: 'sm' },
+  profile: {
+    direction: 'horizontal',
+    width: 'full',
+    align: 'center',
+    gap: 'sm',
+    wrap: true,
+  },
   contained: { direction: 'vertical', paddingX: 'lg' },
   groupTitle: { direction: 'vertical', paddingBottom: 'sm' },
   collection: descriptionPlan,

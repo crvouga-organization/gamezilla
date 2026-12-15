@@ -71,6 +71,7 @@ function TopologyAddButtons(props: {
         run={props.onAddClient}
       />
       <Action
+        purpose="alternative"
         scope="item"
         label="Add server"
         disabled={props.busy}

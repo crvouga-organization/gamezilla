@@ -1,5 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
 import {
   type SpaceStoryViewpoint,
@@ -37,6 +38,12 @@ import {
   TAYLOR,
 } from './spaces-story.example';
 
+const gameIds = new Map([
+  ['example-board', games.chess],
+  ['example-cards', games.hearts],
+  ['example-race', games.lightCycles],
+  ['example-puzzle', games.numberlink],
+]);
 const HOST_ONLY: readonly SpaceShellPerson[] = [
   { id: AVERY.id, kind: 'person', name: AVERY.name, host: true, you: true },
 ];
@@ -99,7 +106,10 @@ const meta = {
   tags: ['autodocs'],
   parameters: { appRouter: true, controls: { exclude: ['games', 'can'] } },
   args: {
-    games: GAMES,
+    games: GAMES.map((game) => ({
+      ...game,
+      id: gameIds.get(game.id) ?? game.id,
+    })),
     can: spaceStoryViewpointOf({}).can,
     onSelectGame: fn(),
   },
@@ -161,8 +171,10 @@ export const SelectGame: Story = {
   globals: HOST,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-menu-example-cards'));
-    await expect(args.onSelectGame).toHaveBeenCalledWith('example-cards');
+    await userEvent.click(
+      await canvas.findByTestId(Handles.gameMenu(games.hearts))
+    );
+    await expect(args.onSelectGame).toHaveBeenCalledWith(games.hearts);
   },
 };
 
@@ -187,16 +199,17 @@ export const OpenSettings: Story = {
   },
 };
 
-/** The host alone in their space: "Pick a game", every game fitted to one person. */
+/** The host has the full catalog even when alone. */
 export const HostAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
 };
 
-/**
- * A full space (eight people and a bot): games that seat fewer than are
- * here say the rest watch, and the quick actions find opponents.
- */
+export const SharedRoom: Story = {
+  globals: { spaceViewpoint: 'hostControl' },
+};
+
+/** Extra viewers collapse into an overflow count without changing game choices. */
 export const ManyPeople: Story = {
   render: (args, context) => home(args, context, { people: FULL_ROOM }),
 };
@@ -205,9 +218,9 @@ export const ManyPeople: Story = {
 export const WithHistory: Story = {
   args: {
     recentActionKeys: [
-      encodeSpaceActionKey('example-cards', 'vs-human'),
-      encodeSpaceActionKey('example-board', 'vs-bot'),
-      encodeSpaceActionKey('example-puzzle', 'puzzle-library'),
+      encodeSpaceActionKey(games.hearts, 'vs-human'),
+      encodeSpaceActionKey(games.chess, 'vs-bot'),
+      encodeSpaceActionKey(games.numberlink, 'puzzle-library'),
     ],
   },
 };

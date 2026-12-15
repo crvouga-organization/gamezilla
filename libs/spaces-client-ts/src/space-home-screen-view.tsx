@@ -82,9 +82,9 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
     props.can.chooseGame
       ? spaceQuickActions(
           props.games,
-          props.offline ? 1 : presentCount(),
           props.recentActionKeys ?? [],
-          actionCopy
+          actionCopy,
+          props.offline
         )
       : []
   );

@@ -112,6 +112,7 @@ function useRelayInput(
   };
 }
 
+/** Play a shared Sokoban puzzle with movement controls and feedback for blocked moves. */
 export function RelayBoard(
   props: RelayProps & { onBlocked: (revision: number) => void }
 ) {

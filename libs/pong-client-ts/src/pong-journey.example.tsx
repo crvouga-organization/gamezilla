@@ -90,6 +90,7 @@ export function PongJourney(props: {
         label="Advance three seconds"
       />
       <Action
+        purpose="alternative"
         run={() => setStale(!stale())}
         label={stale() ? 'Restore connection' : 'Disconnect'}
       />

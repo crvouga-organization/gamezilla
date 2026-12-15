@@ -41,6 +41,7 @@ export type SpacePerson = {
   id: string;
   kind: SpacePersonKind;
   name: string;
+  deviceCount?: number | undefined;
   you?: boolean | undefined;
   host?: boolean | undefined;
   status?: SpacePersonStatus | undefined;

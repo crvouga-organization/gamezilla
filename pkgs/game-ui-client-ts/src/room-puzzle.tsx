@@ -11,11 +11,11 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -46,11 +46,11 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
         onClick={() => setOpen(true)}
         dataSet={{ testid: 'room-puzzles' }}
       />
-      <ResponsiveSurface
+      <Surface
+        purpose="details"
         visible={open()}
         onClose={close}
         title={editing() ? t`Edit puzzle` : props.pack.title}
-        size="large"
       >
         <Show
           when={editing() && props.pack.Editor}
@@ -67,7 +67,7 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
             return <View close={close} />;
           }}
         </Show>
-      </ResponsiveSurface>
+      </Surface>
     </>
   );
 }

@@ -21,7 +21,6 @@ export type SpaceActionCopy = (
 ) => { readonly title: string; readonly caption: string };
 
 const MAX_QUICK_ACTIONS = 4;
-const MAX_TOGETHER_PICKS = 2;
 const MAX_RECENT_PICKS = 2;
 
 export const SPACE_QUICK_ACTIONS_TEST_ID = 'space-quick-actions';
@@ -142,8 +141,7 @@ function offering(
 
 function recentCandidates(
   games: readonly SpaceActionGame[],
-  historyKeys: readonly string[],
-  present: number
+  historyKeys: readonly string[]
 ): readonly Candidate[] {
   const byId = new Map(games.map((game) => [game.id, game]));
   return historyKeys.flatMap((raw) => {
@@ -155,25 +153,8 @@ function recentCandidates(
     );
     if (game === undefined || action === undefined) return [];
     if (action.kind === 'learn') return [];
-    if (action.kind === 'vs-human' && present < 2) return [];
     return [{ game, action }];
   });
-}
-
-function togetherCandidates(
-  games: readonly SpaceActionGame[],
-  recent: readonly Candidate[],
-  present: number
-): readonly Candidate[] {
-  if (present < 2) return [];
-  const distance = (game: SpaceActionGame): number =>
-    Math.abs((game.players ?? 1) - present);
-  return [
-    ...recent.filter(({ action }) => action.kind === 'vs-human'),
-    ...[...offering(games, 'vs-human')].sort(
-      (a, b) => distance(a.game) - distance(b.game)
-    ),
-  ];
 }
 
 function defaultCandidates(
@@ -189,18 +170,19 @@ function defaultCandidates(
     'matchmaking',
     'puzzle-packs',
     'vs-bot',
+    'vs-human',
   ];
   return [...featured, ...kinds.flatMap((kind) => offering(games, kind))];
 }
 
 export function spaceQuickActions(
   games: readonly SpaceActionGame[],
-  present: number,
   historyKeys: readonly string[],
-  copy: SpaceActionCopy
+  copy: SpaceActionCopy,
+  offline = false
 ): readonly GameShortcut[] {
   const primaries = primaryGames(games);
-  const recent = recentCandidates(games, historyKeys, present);
+  const recent = recentCandidates(games, historyKeys);
   const picked = new Map<string, GameShortcut>();
   const pick = (candidates: readonly Candidate[], limit: number): void => {
     let taken = 0;
@@ -219,7 +201,7 @@ export function spaceQuickActions(
       taken += 1;
     }
   };
-  if (present === 1) {
+  if (offline) {
     const playable = ({ action }: Candidate) =>
       action.kind === 'puzzle-packs' ||
       (action.kind === 'vs-bot' && !action.requiresConnection);
@@ -228,7 +210,6 @@ export function spaceQuickActions(
     pick(offering(primaries, 'vs-bot').filter(playable), MAX_QUICK_ACTIONS);
     return [...picked.values()];
   }
-  pick(togetherCandidates(primaries, recent, present), MAX_TOGETHER_PICKS);
   pick(recent, MAX_RECENT_PICKS);
   pick(defaultCandidates(primaries), MAX_QUICK_ACTIONS);
   return [...picked.values()];

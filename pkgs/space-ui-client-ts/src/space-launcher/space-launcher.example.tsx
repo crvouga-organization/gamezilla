@@ -119,7 +119,7 @@ export default function SpaceLauncherExample(
     spaceExamplePeople({ role: props.viewpoint.seat, phase: 'choosing' });
   return (
     <SpaceExampleFrame viewpoint={props.viewpoint}>
-      <SpaceStageTemplate {...spaceExampleChrome(props)}>
+      <SpaceStageTemplate {...spaceExampleChrome(props)} people={people()}>
         <SpaceLauncher
           can={props.viewpoint.can}
           hostName={SPACE_EXAMPLE_HOST_NAME}

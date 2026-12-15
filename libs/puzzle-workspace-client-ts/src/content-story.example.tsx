@@ -29,6 +29,7 @@ export function StoryCountingPlayer(props: {
         disabled={props.disabled}
       />
       <Action
+        purpose="alternative"
         run={() => undefined}
         label="Take two steps"
         disabled={props.disabled}

@@ -23,7 +23,7 @@ type MutationArgs = {
   onClose: () => void;
 };
 
-/** Ask for confirmation before stopping a space; each phase fades in as its own dialog. */
+/** Confirm stopping a space and show progress and the result in the same dialog. */
 export const Confirm: StoryObj<MutationArgs> = {
   args: { outcome: 'success', onOperation: fn(), onClose: fn() },
   argTypes: {

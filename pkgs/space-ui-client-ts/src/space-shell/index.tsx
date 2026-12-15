@@ -1,7 +1,7 @@
 import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
 import { ReplayHost } from '@pkgs/game-ui-client-ts/game-screen';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Bar } from '@pkgs/ui-root-client-ts/app-bar';
+import { Bar, BarAction } from '@pkgs/ui-root-client-ts/app-bar';
 import {
   useAppFrameGlobalStatus,
   useAppFrameNotifications,
@@ -21,10 +21,7 @@ import {
   UsersIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
-import {
-  type UiCueChoice,
-  useUiCue,
-} from '@pkgs/ui-root-client-ts/theme-context';
+import type { UiCueChoice } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -46,7 +43,9 @@ import {
   useContext,
 } from 'solid-js';
 import type { SpacePersonCapability } from '../space-person-actions';
+import type { SpacePerson } from '../space-types';
 import { activityTone, type SpaceUpdate, spaceDataSet } from '../space-types';
+import { SpacePresence } from './space-presence';
 import styles from './space-shell.module.css';
 
 function createBoardView() {
@@ -189,6 +188,8 @@ export type SpaceShellChrome = {
    * the room, so its Back is shown disabled instead of doing nothing.
    */
   backDisabled?: boolean | undefined;
+  /** Connected people, grouped by account across viewing devices. */
+  people?: readonly SpacePerson[] | undefined;
   onMembers?: (() => void) | undefined;
   onActivity?: (() => void) | undefined;
   activity?: SpaceUpdate | null | undefined;
@@ -383,28 +384,23 @@ function WideActivityButton(props: ActivityFaceProps): JSX.Element {
 
 function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
   const { t } = useLingui();
-  const cue = useUiCue();
   const name = (): string =>
     [t`Space activity`, props.activity?.text].filter(Boolean).join(': ');
   return (
-    <button
-      type="button"
-      class={styles['activity']}
-      data-open={String(props.activity != null)}
-      data-tone={
-        props.activity ? activityTone(props.activity.event) : undefined
-      }
-      aria-label={name()}
+    <BarAction
+      label={name()}
       title={t`Space activity`}
-      onClick={() => {
-        cue('press-secondary');
-        props.onPress();
+      onPress={props.onPress}
+      dataSet={{
+        component: 'SpaceActivityButton',
+        ...props.dataSet,
+        open: String(props.activity != null),
+        ...(props.activity ? { tone: activityTone(props.activity.event) } : {}),
       }}
-      {...dataAttrs({ component: 'SpaceActivityButton', ...props.dataSet })}
     >
       <ActivityIcon size="lg" color="icon" />
       <ActivityTold activity={props.activity} />
-    </button>
+    </BarAction>
   );
 }
 
@@ -480,13 +476,20 @@ function SpaceTools(
         disabled={props.following}
         testId={props.testIds?.settings}
       />
-      <BarButton
-        action="people"
-        label={t`People in this space`}
-        shortLabel={t`People`}
-        icon={UsersIcon}
+      <SpacePresence
+        people={props.people ?? []}
         onPress={props.onMembers}
         testId={props.testIds?.people}
+        fallback={
+          <BarButton
+            action="people"
+            label={t`People in this space`}
+            shortLabel={t`People`}
+            icon={UsersIcon}
+            onPress={props.onMembers}
+            testId={props.testIds?.people}
+          />
+        }
       />
       <ActivityButton {...props} />
       <BarButton

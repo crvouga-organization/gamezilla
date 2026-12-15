@@ -1,0 +1,60 @@
+[
+  {
+    "task": "Browse, search or filter",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-page",
+    "components": ["Directory"],
+    "usage": "Use tools for pinned controls and Records or a virtual list for the body. Use creation for the persistent create action.",
+    "reference": "docs/competitor-ui-catalog/words-with-friends-in-progress-games.png"
+  },
+  {
+    "task": "Browse a game catalog",
+    "module": "@pkgs/space-ui-client-ts/visit",
+    "components": ["Gather"],
+    "usage": "Supply games and commands. A change in presence must leave choices in place.",
+    "reference": "docs/competitor-ui-catalog/papergames-home-desktop.png"
+  },
+  {
+    "task": "Read a profile",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-profile",
+    "components": ["Profile"],
+    "usage": "Supply identity, actions and related content in their slots. Keep one scroll position across tabs.",
+    "reference": "docs/competitor-ui-catalog/chess-com-profile-1.png"
+  },
+  {
+    "task": "Change settings",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-page",
+    "components": ["Page"],
+    "usage": "Group related Entry and PreferenceToggle rows in a Collection."
+  },
+  {
+    "task": "Read instructions or an invitation",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-page",
+    "components": ["Page"],
+    "usage": "Use Heading, Narrative and Section for the reading order."
+  },
+  {
+    "task": "Edit and save",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-field",
+    "components": ["Edit"],
+    "usage": "Provide fields, validation, save and cancel. The form owns submission."
+  },
+  {
+    "task": "Inspect contextual information",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-surface",
+    "components": ["Surface"],
+    "usage": "Supply a title and content. Use reference for a short guide, details for richer content and activity for a stable tabbed surface."
+  },
+  {
+    "task": "Confirm or submit a change",
+    "module": "@pkgs/ui-semantic-client-ts/semantic-surface",
+    "components": ["Confirmation", "Change"],
+    "usage": "Name the consequence. Keep progress, failure, retry and success in one dialog."
+  },
+  {
+    "task": "Finish a game",
+    "module": "@pkgs/game-ui-client-ts/game-session-layout",
+    "components": ["GameResultDialog"],
+    "usage": "Supply the outcome, one primary action and secondary choices. The board stays mounted.",
+    "reference": "docs/competitor-ui-catalog/chess-com-game-session-endgame-modal-1.png"
+  }
+]

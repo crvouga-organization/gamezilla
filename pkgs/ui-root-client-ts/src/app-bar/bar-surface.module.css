@@ -289,7 +289,6 @@
   max-width: 100%;
 }
 
-/* A dock below the screen already reserves the home indicator. */
 :has(~ .tabBarDock) [data-component="ScreenFooter"] {
   padding-bottom: 0;
 }
@@ -350,4 +349,35 @@
   to {
     transform: scale(1);
   }
+}
+
+.barAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--ui-space-xs);
+  min-width: var(--ui-control-size-md);
+  min-height: var(--ui-control-size-md);
+  padding: var(--ui-space-xs);
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background-color: transparent;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-sans);
+  font-weight: var(--ui-font-weight-semibold);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-leading-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.barAction:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.barAction:is(:hover, :active) {
+  background: var(--ui-color-surface-elevated);
 }

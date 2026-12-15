@@ -300,7 +300,7 @@ test('wide side drawer closes on swipe right and ignores swipe down', () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test('centered modal and direct ModalBackdrop close on swipe down unless backdrop dismiss is disabled', () => {
+test('centered decisions ignore sheet swipes and respect backdrop dismissal', () => {
   const onClose = mock();
   const [dismissOnBackdrop, setDismissOnBackdrop] = createSignal(false);
   renderUi(
@@ -325,9 +325,14 @@ test('centered modal and direct ModalBackdrop close on swipe down unless backdro
   swipeElement(modal, { x: 200, y: 300 }, { x: 200, y: 520 });
   expect(onClose).not.toHaveBeenCalled();
 
+  const scrim = mustQuery('[data-component="ModalScrim"]');
+  fireEvent.click(scrim);
+  expect(onClose).not.toHaveBeenCalled();
   setDismissOnBackdrop(true);
   flush();
   swipeElement(modal, { x: 200, y: 300 }, { x: 200, y: 520 });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(scrim);
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
