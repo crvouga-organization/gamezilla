@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, onTestFinished, test } from 'bun:test';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
@@ -103,7 +103,14 @@ test('a match can start private preparation before the public position mounts', 
   expect(screen.getByTestId('board')).toBeDefined();
 });
 
-test('the commands are planned for the viewport before the stage is measured', () => {
+test('a page without a frame port still plans commands for its viewport before the stage is measured', () => {
+  Object.defineProperty(document.documentElement, 'clientWidth', {
+    configurable: true,
+    value: 390,
+  });
+  onTestFinished(() => {
+    Reflect.deleteProperty(document.documentElement, 'clientWidth');
+  });
   const Capacity = () => {
     const space = useCommandSpace();
     return <p data-testid="capacity">{space.capacity()}</p>;
