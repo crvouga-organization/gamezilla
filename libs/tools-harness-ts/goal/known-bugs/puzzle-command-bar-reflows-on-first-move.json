@@ -1,0 +1,4 @@
+{
+  "summary": "The puzzle's move browsing buttons were added to the command bar only after the first move, so Skip and Share jumped and shrank while the opponent's move played.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-command-bar-stable.test.tsx"
+}

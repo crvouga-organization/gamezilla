@@ -1,0 +1,4 @@
+{
+  "summary": "The turn line is centred in its place, so editing its words in place moved them when a trick summary wrapped onto a second line.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/game-turn-pill-stable.test.tsx"
+}

@@ -70,3 +70,22 @@ test('a two-line status prompt grows its row instead of overlapping the coach', 
   expect(row.getAttribute('style') ?? '').not.toMatch(/(^|;)\s*height:/);
   expect(row.className).not.toMatch(/(^|\s)h-/);
 });
+
+// regression: puzzle-status-label-moves-after-loading
+test('the loading headline starts where the loaded one does', () => {
+  const marksBeforeLabel = (kind: 'loading' | 'started'): number => {
+    const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+    render(() => (
+      <I18nProvider i18n={i18n}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 640 }}>
+          <PuzzleStatusHeader kind={kind} />
+        </TaskContext>
+      </I18nProvider>
+    ));
+    const label = screen.getByTestId('chess-puzzle-status-label');
+    const before = [...(label.parentElement?.children ?? [])].indexOf(label);
+    cleanup();
+    return before;
+  };
+  expect(marksBeforeLabel('loading')).toBe(marksBeforeLabel('started'));
+});

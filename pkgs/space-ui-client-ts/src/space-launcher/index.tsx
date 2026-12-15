@@ -104,7 +104,7 @@ function useCopy(props: SpaceLauncherProps) {
         ? t`Choose one to set it up. You'll pick its mode and any bots next.`
         : guestHint();
     },
-    showActions: () => host() && !session?.readOnly,
+    showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Quick actions`,
     foot: () => (host() ? '' : guestFoot()),
