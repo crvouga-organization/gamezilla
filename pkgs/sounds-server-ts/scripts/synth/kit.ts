@@ -6,6 +6,7 @@ import {
 import type { Samples } from './dsp';
 import { capDuration, finish, finishLoop, mix, trimTail } from './dsp';
 import { air, bar, bell, felt, noteHz, softTone, thock, tick } from './voices';
+import { brass, chime, pluck, wood, zap } from './voices-harmonic';
 import { blast, cannon, oceanMusic, sink, sonar, splash } from './voices-naval';
 
 export type VoiceSpec =
@@ -31,8 +32,40 @@ export type VoiceSpec =
       readonly brightness: number;
     }
   | {
+      readonly kind: 'chime';
+      readonly note: string;
+      readonly decayMs: number;
+      readonly durationMs: number;
+      readonly brightness: number;
+    }
+  | {
+      readonly kind: 'pluck';
+      readonly note: string;
+      readonly decayMs: number;
+      readonly durationMs: number;
+      readonly brightness: number;
+    }
+  | {
+      readonly kind: 'brass';
+      readonly note: string;
+      readonly decayMs: number;
+      readonly durationMs: number;
+      readonly brightness: number;
+    }
+  | {
       readonly kind: 'thock';
       readonly bodyHz: number;
+      readonly durationMs: number;
+    }
+  | {
+      readonly kind: 'wood';
+      readonly bodyHz: number;
+      readonly durationMs: number;
+    }
+  | {
+      readonly kind: 'zap';
+      readonly fromHz: number;
+      readonly toHz: number;
       readonly durationMs: number;
     }
   | { readonly kind: 'tick'; readonly brightnessHz: number }
@@ -84,7 +117,16 @@ export type RecipeVariant = {
 function renderTonalVoice(
   voice: Extract<
     VoiceSpec,
-    { readonly kind: 'bar' | 'bell' | 'soft' | 'sonar' }
+    {
+      readonly kind:
+        | 'bar'
+        | 'bell'
+        | 'soft'
+        | 'chime'
+        | 'pluck'
+        | 'brass'
+        | 'sonar';
+    }
   >,
   seed: number,
   detune: number
@@ -100,13 +142,16 @@ function renderTonalVoice(
   };
   if (voice.kind === 'bar') return bar(args, seed);
   if (voice.kind === 'bell') return bell(args);
+  if (voice.kind === 'chime') return chime(args);
+  if (voice.kind === 'pluck') return pluck(args, seed);
+  if (voice.kind === 'brass') return brass(args);
   return softTone(args);
 }
 
 function renderMechanicalVoice(
   voice: Extract<
     VoiceSpec,
-    { readonly kind: 'thock' | 'tick' | 'felt' | 'air' }
+    { readonly kind: 'thock' | 'wood' | 'zap' | 'tick' | 'felt' | 'air' }
   >,
   seed: number,
   detune: number
@@ -114,6 +159,21 @@ function renderMechanicalVoice(
   if (voice.kind === 'thock') {
     return thock({
       bodyHz: voice.bodyHz * detune,
+      durationMs: voice.durationMs,
+      seed,
+    });
+  }
+  if (voice.kind === 'wood') {
+    return wood({
+      bodyHz: voice.bodyHz * detune,
+      durationMs: voice.durationMs,
+      seed,
+    });
+  }
+  if (voice.kind === 'zap') {
+    return zap({
+      fromHz: voice.fromHz * detune,
+      toHz: voice.toHz * detune,
       durationMs: voice.durationMs,
       seed,
     });
@@ -149,12 +209,11 @@ function renderNavalVoice(
   return oceanMusic(voice.durationMs, seed);
 }
 
-export function renderVoice(
+function renderBasicTonal(
   voice: VoiceSpec,
   seed: number,
-  detuneCents: number
-): Samples {
-  const detune = 2 ** (detuneCents / 1200);
+  detune: number
+): Samples | null {
   if (
     voice.kind === 'bar' ||
     voice.kind === 'bell' ||
@@ -164,14 +223,60 @@ export function renderVoice(
     return renderTonalVoice(voice, seed, detune);
   }
   if (
+    voice.kind === 'chime' ||
+    voice.kind === 'pluck' ||
+    voice.kind === 'brass'
+  ) {
+    return renderTonalVoice(voice, seed, detune);
+  }
+  return null;
+}
+
+function renderMechanicalOrNull(
+  voice: VoiceSpec,
+  seed: number,
+  detune: number
+): Samples | null {
+  if (
     voice.kind === 'thock' ||
+    voice.kind === 'wood' ||
+    voice.kind === 'zap' ||
     voice.kind === 'tick' ||
     voice.kind === 'felt' ||
     voice.kind === 'air'
   ) {
     return renderMechanicalVoice(voice, seed, detune);
   }
-  return renderNavalVoice(voice, seed);
+  return null;
+}
+
+function renderNavalOrNull(voice: VoiceSpec, seed: number): Samples | null {
+  if (
+    voice.kind === 'cannon' ||
+    voice.kind === 'splash' ||
+    voice.kind === 'blast' ||
+    voice.kind === 'sink' ||
+    voice.kind === 'oceanMusic'
+  ) {
+    return renderNavalVoice(voice, seed);
+  }
+  return null;
+}
+
+export function renderVoice(
+  voice: VoiceSpec,
+  seed: number,
+  detuneCents: number
+): Samples {
+  const detune = 2 ** (detuneCents / 1200);
+  const rendered =
+    renderBasicTonal(voice, seed, detune) ??
+    renderMechanicalOrNull(voice, seed, detune) ??
+    renderNavalOrNull(voice, seed);
+  if (rendered === null) {
+    throw new Error(`Unhandled voice kind: ${voice.kind}`);
+  }
+  return rendered;
 }
 
 function seedFor(

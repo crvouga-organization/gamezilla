@@ -287,6 +287,62 @@ export function softLimit(samples: Samples, ceilingDecibels: number): Samples {
   return output;
 }
 
+export function warmRoom(samples: Samples, wetGain = 0.16): Samples {
+  const taps: readonly (readonly [number, number])[] = [
+    [13, 0.45],
+    [23, 0.34],
+    [37, 0.24],
+    [53, 0.16],
+    [71, 0.1],
+  ];
+  const extra = samplesFor(85);
+  const wet = new Float32Array(samples.length + extra);
+  for (const [delayMs, gain] of taps) {
+    const offset = samplesFor(delayMs);
+    for (let index = 0; index < samples.length; index += 1) {
+      wet[index + offset] =
+        sampleAt(wet, index + offset) + sampleAt(samples, index) * gain;
+    }
+  }
+  const damped = filter(wet, 'lowpass', 2900, 0.7);
+  const output = new Float32Array(damped.length);
+  for (let index = 0; index < damped.length; index += 1) {
+    output[index] =
+      sampleAt(samples, index) + sampleAt(damped, index) * wetGain;
+  }
+  return output;
+}
+
+export function resample(samples: Samples, ratio: number): Samples {
+  if (ratio <= 0 || Math.abs(ratio - 1) < 1e-4)
+    return Float32Array.from(samples);
+  const length = Math.max(1, Math.round(samples.length / ratio));
+  const output = new Float32Array(length);
+  for (let index = 0; index < length; index += 1) {
+    const pos = index * ratio;
+    const base = Math.floor(pos);
+    const frac = pos - base;
+    output[index] =
+      sampleAt(samples, base) * (1 - frac) + sampleAt(samples, base + 1) * frac;
+  }
+  return output;
+}
+
+export function trimLeadingSilence(
+  samples: Samples,
+  thresholdDecibels = -42
+): Samples {
+  const floor = peakOf(samples) * decibelsToGain(thresholdDecibels);
+  let start = 0;
+  for (let index = 0; index < samples.length; index += 1) {
+    if (Math.abs(sampleAt(samples, index)) > floor) {
+      start = Math.max(0, index - samplesFor(1.5));
+      break;
+    }
+  }
+  return samples.slice(start);
+}
+
 export type FinishTarget = {
   readonly loudnessDecibels: number;
   readonly ceilingDecibels: number;

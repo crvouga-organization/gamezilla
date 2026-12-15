@@ -24,6 +24,8 @@ export const CHESS_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
     [chessSoundUrls.capture]: 'move',
     [chessSoundUrls.check]: 'move',
     [chessSoundUrls.castle]: 'move',
+    [chessSoundUrls.checkmate]: 'end',
+    [chessSoundUrls.stalemate]: 'end',
     [chessSoundUrls.gameEnd]: 'end',
   },
 });

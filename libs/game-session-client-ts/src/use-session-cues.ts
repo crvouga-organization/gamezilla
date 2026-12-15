@@ -1,14 +1,33 @@
-import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  gameSessionOutcomeReason,
+  gameSessionWinners,
+} from '@libs/game-session-shared-ts/game-session-outcome';
+import {
+  type GameSession,
+  gameSessionCommitting,
+  gameSessionTimeLeft,
+} from '@libs/game-session-shared-ts/game-session-state';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import {
   type GameCueEnding,
   type GameCueMoment,
   type GameCuePhase,
   IDLE_MOMENT,
 } from '@pkgs/turn-game-client-ts/game-cue-moments';
+import {
+  clockCountdownCue,
+  useGameCuePort,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
+import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+} from 'solid-js';
 import { gameSessionDrawToAnswer } from './game-frame-play';
 import { awayOpponent } from './use-frame-play';
 import type { GameSessionScreenModel } from './use-game-session-screen';
@@ -46,6 +65,117 @@ export function sessionEnding(
   return winners.includes(side) ? 'win' : lossEnding(game.outcome);
 }
 
+export function sessionEndingEvent(game: GameSession): TableCue | null {
+  if (game.status !== 'completed') return null;
+  const reason = game.outcomeReason || gameSessionOutcomeReason(game.outcome);
+  if (reason === 'checkmate') return 'checkmate';
+  if (reason === 'stalemate') return 'stalemate';
+  return null;
+}
+
+const COUNTDOWN_WINDOW_MS = 5000;
+const MAX_WARNED_SESSIONS = 64;
+
+export function sessionLowOnTimeThresholdMs(minutes: number): number {
+  if (minutes <= 2) return 10_000;
+  if (minutes <= 5) return 20_000;
+  if (minutes <= 15) return 30_000;
+  return 60_000;
+}
+
+function sessionClockActive(
+  game: GameSession | null,
+  side: GameSide | null
+): game is GameSession {
+  return (
+    game !== null &&
+    side !== null &&
+    game.status === 'active' &&
+    game.minutes > 0 &&
+    !gameSessionCommitting(game) &&
+    game.turn === side &&
+    game.turnStartedAt !== null
+  );
+}
+
+type SessionClockArgs = {
+  readonly game: Accessor<GameSession | null>;
+  readonly side: Accessor<GameSide | null>;
+};
+
+function useSessionLowOnTime(args: SessionClockArgs): void {
+  const cues = useGameCuePort();
+  const warned = new Set<string>();
+  const lowGame = createTimedValue<string | null>(
+    (now) => {
+      const game = args.game();
+      const side = args.side();
+      if (!sessionClockActive(game, side) || side === null) return null;
+      const left = gameSessionTimeLeft(game, side, now);
+      return left > 0 && left <= sessionLowOnTimeThresholdMs(game.minutes)
+        ? game.id
+        : null;
+    },
+    (value, now) => {
+      const game = args.game();
+      const side = args.side();
+      if (value !== null || !sessionClockActive(game, side) || side === null)
+        return null;
+      const left = gameSessionTimeLeft(game, side, now);
+      const threshold = sessionLowOnTimeThresholdMs(game.minutes);
+      return left <= threshold ? null : now + (left - threshold);
+    }
+  );
+  createEffect(lowGame, (gameId) => {
+    if (gameId === null || warned.has(gameId)) return;
+    if (warned.size >= MAX_WARNED_SESSIONS) warned.clear();
+    warned.add(gameId);
+    untrack(() => cues.play('low-on-time'));
+  });
+}
+
+function useSessionClockCountdown(args: SessionClockArgs): void {
+  const cues = useGameCuePort();
+  const tick = createTimedValue<{
+    readonly key: string;
+    readonly sec: number | null;
+  }>(
+    (now) => {
+      const game = args.game();
+      const side = args.side();
+      if (!sessionClockActive(game, side) || side === null)
+        return { key: '', sec: null };
+      const left = gameSessionTimeLeft(game, side, now);
+      if (left <= 0 || left > COUNTDOWN_WINDOW_MS)
+        return { key: '', sec: null };
+      const sec = Math.ceil(left / 1000);
+      return { key: `${game.id}:${String(game.revision)}:${sec}`, sec };
+    },
+    (_value, now) => {
+      const game = args.game();
+      const side = args.side();
+      if (!sessionClockActive(game, side) || side === null) return null;
+      const left = gameSessionTimeLeft(game, side, now);
+      if (left <= 0) return null;
+      if (left > COUNTDOWN_WINDOW_MS) return now + (left - COUNTDOWN_WINDOW_MS);
+      const mod = left % 1000;
+      return now + (mod === 0 ? 1000 : mod);
+    }
+  );
+  const key = createMemo(() => tick().key);
+  createEffect(key, (currentKey, beforeKey) => {
+    if (currentKey === '' || currentKey === beforeKey) return;
+    const sec = untrack(() => tick().sec);
+    const cue = sec === null ? null : clockCountdownCue(sec);
+    if (cue !== null) untrack(() => cues.play(cue));
+  });
+}
+
+export function useSessionClockCues(args: SessionClockArgs): void {
+  useSessionLowOnTime(args);
+  useSessionClockCountdown(args);
+}
+
 function viewerToMove(
   game: GameSession,
   side: GameSide | null,
@@ -71,6 +201,7 @@ export function sessionMoment(facts: SessionFacts): GameCueMoment {
     watching: facts.side === null,
     viewerToMove: viewerToMove(game, facts.side, simulated),
     ending: sessionEnding(game, facts.side),
+    endingEvent: sessionEndingEvent(game),
     drawOffered: facts.drawToAnswer,
     rematchOffered: false,
     opponentAway: facts.opponentAway,
@@ -82,6 +213,7 @@ export function useSessionCues(
   model: GameSessionScreenModel,
   watchers: Accessor<number>
 ) {
+  useSessionClockCues({ game: model.current, side: model.mySide });
   const [sample, setSample] = createSignal<GameCueMoment>();
   const arrival = useGameCues(
     createMemo(() =>

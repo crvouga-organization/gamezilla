@@ -31,6 +31,8 @@ test('the first pass covers every situation and every line is its own recording'
     expect(group.length).toBeGreaterThanOrEqual(3);
     for (const line of group) {
       expect(recordings).toContain(line);
+      expect(line).not.toContain('!');
+      expect(line.split(' ').length).toBeGreaterThanOrEqual(3);
       expect(line.split(' ').length).toBeLessThanOrEqual(10);
     }
   }

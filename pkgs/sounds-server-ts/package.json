@@ -6,7 +6,9 @@
     "./synth/*": "./scripts/synth/*.ts"
   },
   "scripts": {
+    "curate": "bun run scripts/curate-sounds.ts",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "sfx:elevenlabs": "bun run scripts/generate-elevenlabs-sfx.ts",
     "synthesize": "bun run scripts/synthesize-sounds.ts && bun run scripts/generate-manifest.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests",

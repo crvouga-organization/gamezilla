@@ -5,6 +5,7 @@ import {
   SONIC_LAYER_NAMES,
   SONIC_LAYERS,
   SONIC_MASTER,
+  SONIC_SPEECH,
 } from '@pkgs/sounds-shared-ts/sonic-identity';
 
 describe('sonic identity: mastering', () => {
@@ -46,17 +47,52 @@ describe('sonic identity: mastering', () => {
       }).toEqual({ id: entry.id, clips: false });
     }
   });
+});
 
-  test('routine touches, controls, and game moves sit well below warnings and celebrations', () => {
-    const routineLayers = ['touch', 'control', 'play'] as const;
-    for (const layer of routineLayers) {
+describe('sonic identity: loudness hierarchy', () => {
+  test('UI touches and controls sit well below warnings and celebrations, while gameplay sits cleanly present in the middle', () => {
+    const chromeLayers = ['touch', 'control'] as const;
+    for (const layer of chromeLayers) {
       expect(SONIC_LAYERS[layer].loudnessDecibels).toBeLessThanOrEqual(
         SONIC_LAYERS.feedback.loudnessDecibels - 6
       );
       expect(SONIC_LAYERS[layer].loudnessDecibels).toBeLessThanOrEqual(
-        SONIC_LAYERS.reward.loudnessDecibels - 11
+        SONIC_LAYERS.reward.loudnessDecibels - 10
       );
     }
+    expect(SONIC_LAYERS.play.loudnessDecibels).toBeGreaterThanOrEqual(
+      SONIC_LAYERS.music.loudnessDecibels + 6
+    );
+    expect(SONIC_LAYERS.play.loudnessDecibels).toBeGreaterThanOrEqual(
+      SONIC_LAYERS.touch.loudnessDecibels + 4
+    );
+    expect(SONIC_LAYERS.play.loudnessDecibels).toBeLessThanOrEqual(
+      SONIC_LAYERS.feedback.loudnessDecibels - 3
+    );
+    expect(SONIC_LAYERS.play.loudnessDecibels).toBeLessThanOrEqual(
+      SONIC_LAYERS.reward.loudnessDecibels - 6
+    );
+  });
+
+  test('companion speech is calibrated to stay calm and never overpower gameplay', () => {
+    const effectiveSpeechDb =
+      SONIC_SPEECH.sourceLoudnessDecibels +
+      20 * Math.log10(SONIC_SPEECH.playbackGain);
+    expect(
+      Math.abs(effectiveSpeechDb - SONIC_SPEECH.loudnessDecibels)
+    ).toBeLessThanOrEqual(1);
+    expect(effectiveSpeechDb).toBeLessThanOrEqual(
+      SONIC_LAYERS.play.loudnessDecibels - 2
+    );
+    expect(effectiveSpeechDb).toBeGreaterThanOrEqual(
+      SONIC_LAYERS.touch.loudnessDecibels
+    );
+    expect(effectiveSpeechDb).toBeLessThan(
+      SONIC_LAYERS.feedback.loudnessDecibels
+    );
+    expect(SONIC_SPEECH.peakCeilingDecibels).toBeLessThanOrEqual(-2);
+    expect(SONIC_SPEECH.playbackGain).toBeGreaterThan(0);
+    expect(SONIC_SPEECH.playbackGain).toBeLessThan(1);
   });
 });
 
