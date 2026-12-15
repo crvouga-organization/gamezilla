@@ -35,11 +35,11 @@ type ChooserRun = {
 
 function googlePages(separator: string): readonly Page[] {
   return [
-    [google, `Choose an account ${separator} OAuth Emulator`],
-    [google, `Choose an account ${separator} OAuth Emulator`],
-    [google, `Review access ${separator} OAuth Emulator`],
-    [google, `Review access ${separator} OAuth Emulator`],
-    [google, `Continue to your app ${separator} OAuth Emulator`],
+    [google, `Choose an account ${separator} OAuth ${separator} emulates`],
+    [google, `Choose an account ${separator} OAuth ${separator} emulates`],
+    [google, `Review access ${separator} OAuth ${separator} emulates`],
+    [google, `Review access ${separator} OAuth ${separator} emulates`],
+    [google, `Continue to your app ${separator} OAuth ${separator} emulates`],
     [app, 'Account'],
   ];
 }
@@ -210,23 +210,90 @@ test('Alice answers a visible Google chooser while its native title still belong
     await response.text(),
     'text/html'
   );
-  const chooser = doc.querySelector(
-    'section[data-testid="oauth-mock-chooser"]'
-  );
-  const heading = doc.getElementById(
-    chooser?.getAttribute('aria-labelledby') ?? ''
-  )?.textContent;
+  const chooser = doc.querySelector('[data-testid="oauth-mock-chooser"]');
+  const heading = chooser?.querySelector('h1')?.textContent;
   const id = harnessIdpAccountId('alice@example.com');
   expect(
     chooser
       ?.querySelector(`[data-testid="oauth-mock-account-${id}"]`)
       ?.getAttribute('value')
   ).toBe(id);
-  if (!heading)
-    throw new Error('The provider chooser needs an accessible name');
+  if (!heading) throw new Error('The provider chooser needs a heading');
   await checkGoogleSignIn('·', heading);
 });
 
 // regression: provider-account-press-navigates-before-acknowledgement
 test('an account press that navigates before acknowledgement observes consent without pressing again', () =>
   checkGoogleSignIn('·', undefined, true));
+
+const SIGNED_OUT_ACCOUNT =
+  'oauth-mock-account-' + harnessIdpAccountId('bob@test.dev');
+
+type SessionChooser = {
+  everyAccount: boolean;
+  signedIn: boolean;
+  readonly taps: string[];
+};
+
+function sessionChooserOffers(run: SessionChooser, id: string): boolean {
+  if (run.signedIn) return false;
+  if (id === SIGNED_OUT_ACCOUNT) return run.everyAccount;
+  if (id === 'oauth-mock-use-another-account') return !run.everyAccount;
+  return true;
+}
+
+function sessionChooserUi(run: SessionChooser) {
+  return unwiredDriver({
+    get: (id: string) =>
+      unwiredDriverNode({
+        isVisible: async () => sessionChooserOffers(run, id),
+        tap: async () => {
+          run.taps.push(id);
+          if (id === SIGNED_OUT_ACCOUNT) run.signedIn = true;
+          else run.everyAccount = true;
+        },
+      }),
+  });
+}
+
+function sessionChooserBrowser(run: SessionChooser, ui: Driver) {
+  return providerBrowser({
+    documentControls: () => ({
+      get: ui.get,
+      visibleRegion: async () => null,
+      exposedControl: async (_origin: string, id: string) =>
+        sessionChooserOffers(run, id),
+    }),
+    readyDocument: async () =>
+      run.signedIn
+        ? { origin: app, title: 'Account' }
+        : { origin: google, title: 'Choose an account · OAuth · emulates' },
+  });
+}
+
+// regression: provider-chooser-signed-in-accounts-only
+test('a second person on a signed-in browser is found under another account', async () => {
+  const run: SessionChooser = {
+    everyAccount: false,
+    signedIn: false,
+    taps: [],
+  };
+  const ui = sessionChooserUi(run);
+  await completeProviderSignIn({
+    s: providerHarness({
+      actorId: 'bob',
+      browser: sessionChooserBrowser(run, ui),
+      ui,
+      app,
+      google,
+    }),
+    ui,
+    actorId: 'bob',
+    answers: { provider: 'google', email: 'bob@test.dev' },
+    done: async () => run.signedIn,
+  });
+  expect(run.taps).toEqual([
+    'oauth-mock-use-another-account',
+    SIGNED_OUT_ACCOUNT,
+  ]);
+});
