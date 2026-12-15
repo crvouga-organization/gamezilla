@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
+import { createMemo, createProjection } from 'solid-js';
 import {
   PathGridBoard,
   type PathGridLine,
@@ -186,19 +186,32 @@ function createOwnerRows(props: Drawing) {
   });
 }
 
-function createOwners(props: Drawing) {
+function createOwnerLabels(props: Drawing) {
   const rows = createOwnerRows(props);
-  return createMemo(() =>
-    Array.from({ length: props.definition.height }, (_, y) =>
-      createMemo(() => rows()[y], {
-        equals: (a, b) =>
-          a === b ||
-          (a !== undefined &&
-            a.length === b?.length &&
-            a.every((pair, x) => pair === b[x])),
-      })
-    )
-  );
+  return createMemo(() => {
+    const { width, height } = props.definition;
+    const previous = new Array<readonly (Pair | undefined)[]>(height);
+    const owners = createProjection<Record<number, string | undefined>>(
+      (draft) => {
+        rows().forEach((row, y) => {
+          const before = previous[y];
+          if (row === before) return;
+          row.forEach((pair, x) => {
+            if (pair !== before?.[x]) draft[y * width + x] = pair?.id;
+          });
+          previous[y] = row;
+        });
+      },
+      {}
+    );
+    const pairs = new Map(
+      props.definition.pairs.map((pair) => [pair.id, pair])
+    );
+    return (index: number) => {
+      const id = owners[index];
+      return id === undefined ? undefined : pairs.get(id);
+    };
+  });
 }
 
 function createCellLabels(
@@ -206,7 +219,7 @@ function createCellLabels(
   connected: () => ReadonlySet<string>
 ) {
   const { t } = useLingui();
-  const owners = createOwners(props);
+  const owners = createOwnerLabels(props);
   const endpoints = createMemo(() => {
     const result = new Map<number, Pair>();
     for (const pair of props.definition.pairs)
@@ -220,9 +233,7 @@ function createCellLabels(
       (_, index) => {
         const coordinate = `${String.fromCharCode(65 + (index % props.definition.width))}${Math.floor(index / props.definition.width) + 1}`;
         const endpoint = endpoints().get(index);
-        const x = index % props.definition.width;
-        const y = Math.floor(index / props.definition.width);
-        const owner = createMemo(() => endpoint ?? owners()[y]?.()?.[x]);
+        const owner = createMemo(() => endpoint ?? owners()(index));
         const joined = createMemo(() => {
           const pair = owner();
           return pair !== undefined && connected().has(pair.id);
