@@ -64,7 +64,6 @@ public class NumberlinkDragTest {
         SystemClock.sleep(200);
         return start;
     }
-    }
 
     @Test
     public void traceDenseBoard() throws Exception {
