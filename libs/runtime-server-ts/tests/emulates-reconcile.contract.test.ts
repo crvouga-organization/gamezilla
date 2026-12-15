@@ -9,9 +9,9 @@ import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-// regression: mockingbird-postgres-index-validity
-// regression: mockingbird-postgres-regnamespace-equality
-// regression: workspace-run-launches-unsupported-mockingbird-postgres
+// regression: emulates-postgres-index-validity
+// regression: emulates-postgres-regnamespace-equality
+// regression: workspace-run-launches-unsupported-emulates-postgres
 test('the application schema reconciles twice over the Emulates wire server', async () => {
   const failures: { sql: string; status: string }[] = [];
   const server = await startEmulatesPostgres({

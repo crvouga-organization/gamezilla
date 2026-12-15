@@ -26,7 +26,7 @@ class CountedDatabase extends Database {
   }
 }
 
-// regression: mockingbird-adapter-reparses-sql
+// regression: emulates-adapter-reparses-sql
 test('repeated SQL parses once and executes with each new binding', async () => {
   const db = new CountedDatabase();
   const pool = adaptEmulatesPostgresAsPool(() => db);

@@ -4,20 +4,20 @@ import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { SQL } from 'bun';
 
 const cases = [
-  // regression: mockingbird-postgres-set-not-null
+  // regression: emulates-postgres-set-not-null
   'ALTER TABLE example ALTER COLUMN body SET NOT NULL',
-  // regression: mockingbird-postgres-set-default
+  // regression: emulates-postgres-set-default
   'ALTER TABLE example ALTER COLUMN created_at SET DEFAULT now()',
-  // regression: mockingbird-postgres-table-statistics
+  // regression: emulates-postgres-table-statistics
   'SELECT relid, n_live_tup FROM pg_stat_user_tables',
   'SELECT i.indisvalid FROM pg_index i',
-  // regression: mockingbird-postgres-regnamespace
+  // regression: emulates-postgres-regnamespace
   'SELECT current_schema()::regnamespace::text AS schema',
-  // regression: mockingbird-postgres-index-definitions
+  // regression: emulates-postgres-index-definitions
   'SELECT pg_get_indexdef(0) AS definition',
-  // regression: mockingbird-postgres-index-comments
+  // regression: emulates-postgres-index-comments
   'SELECT objoid, description FROM pg_description',
-  // regression: mockingbird-postgres-index-statistics
+  // regression: emulates-postgres-index-statistics
   'SELECT indexrelname, idx_scan FROM pg_stat_user_indexes',
 ];
 
