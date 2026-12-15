@@ -110,9 +110,11 @@ const SEEDED_CATALOG_MODULES: ReadonlySet<string> = new Set([
   'game-puzzle-packs',
   'sokoban-catalog',
   'numberlink-catalog',
+  'word-tiles-seed-packs',
   'boxoban.json',
   'numberlink-catalog.json',
   'numberlink-tsunagi-catalog.json',
+  'word-tiles-catalog.json',
 ]);
 
 const SEED_PACKS_SUFFIX = '-seed-packs';
