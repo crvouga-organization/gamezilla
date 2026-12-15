@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { expect, test } from 'bun:test';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
@@ -33,19 +34,23 @@ test('a self-fitting court bypasses computed style, and replacing it restores or
     ),
     dispose: stop,
   }));
+  const painted = async () => {
+    await Promise.resolve();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  };
   try {
     flush();
     board.setAttribute('data-ball-x', '85');
-    await Promise.resolve();
+    await painted();
     expect(limit()).toBeUndefined();
     expect(reads).toBe(0);
     board.removeAttribute('data-board-fits');
-    await Promise.resolve();
+    await painted();
     flush();
     expect(reads).toBeGreaterThan(0);
     expect(limit()).toBe(480);
     board.setAttribute('data-board-fits', 'itself');
-    await Promise.resolve();
+    await painted();
     flush();
     expect(limit()).toBeUndefined();
   } finally {
