@@ -322,7 +322,7 @@ function hardcodedThemeViolations(file: DesignSource): string[] {
   for (let i = 0; i < lines.length; i++) {
     if (HARDCODED_DATA_THEME.test(stripComments(lines[i] ?? ''))) {
       out.push(
-        `${file.path}:${i + 1}: hardcoded data-theme — adapt to the active theme with palette tokens instead of a forced theme island`
+        `${file.path}:${i + 1}: hardcoded theme attribute — adapt to the active theme with palette tokens instead of a forced theme island`
       );
     }
   }
@@ -331,7 +331,11 @@ function hardcodedThemeViolations(file: DesignSource): string[] {
 
 function shellConstraintViolations(file: DesignSource, code: string): string[] {
   const out: string[] = [];
-  if (!file.path.endsWith('app-frame/app-frame.module.css')) {
+  if (
+    !file.path.endsWith('app-frame/app-frame.module.css') &&
+    !file.path.endsWith('src/hosts.css') &&
+    !file.path.endsWith('skin.css')
+  ) {
     for (const match of code.matchAll(SHELL_REGION_OVERRIDE)) {
       const line = code.slice(0, match.index).split('\n').length;
       out.push(

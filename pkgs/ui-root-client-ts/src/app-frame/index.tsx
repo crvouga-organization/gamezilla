@@ -9,7 +9,6 @@ import { MainScope } from '../landmarks/index';
 import { DismissibleBannerPortalProvider } from '../overlay-portal/index';
 import { ScreenFocusProvider } from '../screen-focus/index';
 import { useLayoutMode } from '../use-layout-mode';
-import styles from './app-frame.module.css';
 
 export type AppFrameProps = {
   /**
@@ -53,7 +52,7 @@ function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
         <div
           class={
             props.wide
-              ? `box flex-1 min-h-0 min-w-0 w-full mx-auto ${styles['content']}`
+              ? 'box flex-1 min-h-0 min-w-0 w-full mx-auto'
               : 'box flex-1 min-h-0 min-w-0'
           }
           data-region="content"

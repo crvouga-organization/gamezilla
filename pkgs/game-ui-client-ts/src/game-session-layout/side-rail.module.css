@@ -135,7 +135,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   [data-game-column] > * + .railed {
-    --game-side-head: 5.25rem;
+    --game-side-head: 6.5rem;
   }
   [data-game-column]:has(> .railed) > :first-child:not(.railed):nth-child(n) {
     position: absolute;
@@ -148,10 +148,13 @@
     justify-content: center;
     gap: var(--ui-space-1);
     inline-size: clamp(16rem, 32cqi, var(--ui-max-width-panel));
-    block-size: 5.25rem;
+    block-size: 6.5rem;
     padding-block: var(--ui-space-2);
     padding-inline: var(--ui-space-4);
     border-block-end: 1px solid var(--ui-color-border);
+    & [data-component="ScreenIntro"] {
+      padding-block: 0;
+    }
     &:has(> [data-component="ScreenIntroActions"]) {
       flex-direction: row;
       align-items: center;
@@ -159,7 +162,11 @@
     }
   }
   .railed[data-game-fixed] {
-    grid-template-columns: minmax(0, 1fr) clamp(16rem, 32cqi, var(--ui-max-width-panel));
+    grid-template-columns: minmax(0, 1fr) clamp(
+        16rem,
+        32cqi,
+        var(--ui-max-width-panel)
+      );
     grid-template-rows: var(--game-side-head, 0px) minmax(0, auto) minmax(
         0,
         auto

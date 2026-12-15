@@ -42,6 +42,7 @@ import {
   createEffect,
   createSignal,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import type { SpacePersonCapability } from '../space-person-actions';
@@ -245,8 +246,12 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const blocked = useStageBlocked(session);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
+  const lastingNoticeWhenDrawn = untrack(
+    () => session?.transientNotice === false
+  );
   const atHead = () =>
-    session?.transientNotice === false && session.paused === true;
+    !session?.transientNotice &&
+    (lastingNoticeWhenDrawn || session?.paused === true);
   return (
     <div
       class={styles['shell']}

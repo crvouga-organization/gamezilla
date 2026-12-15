@@ -8,6 +8,22 @@
     background: transparent;
   }
 
+  [data-component="AppFrame"][data-mode="wide"] [data-region="content"] {
+    max-width: var(--ui-max-width-wide);
+  }
+
+  [data-component="AppFrame"][data-mode="wide"]
+    [data-region="content"]:has([data-stage-canvas="board"]) {
+    max-width: max(var(--ui-max-width-wide), 100dvh + 28rem);
+  }
+
+  [data-component="AppFrame"][data-mode="wide"]
+    [data-region="content"]:has(
+      [data-stage-canvas="board"] [data-paired-panels]
+    ) {
+    max-width: max(var(--ui-max-width-wide), 200dvh);
+  }
+
   :where(.bg-surface) {
     background-image: var(--ui-finish-surface);
   }

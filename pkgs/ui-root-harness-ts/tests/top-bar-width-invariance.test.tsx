@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, test } from 'bun:test';
 import { AppFrame } from '@pkgs/ui-root-client-ts/app-frame';
 import { cleanup } from '@solidjs/testing-library';
 import { renderUi } from './render';
@@ -21,9 +21,7 @@ describe('top-bar width invariance', () => {
     const spaceBarCss = readStylesheet(
       'pkgs/space-ui-client-ts/src/space-shell/space-shell.module.css'
     );
-    const appFrameCss = readStylesheet(
-      'pkgs/ui-root-client-ts/src/app-frame/app-frame.module.css'
-    );
+    const appFrameCss = readStylesheet('pkgs/ui-root-client-ts/skin.css');
     const sideRailCss = readStylesheet(
       'pkgs/game-ui-client-ts/src/game-session-layout/side-rail.module.css'
     );
@@ -35,7 +33,7 @@ describe('top-bar width invariance', () => {
       /\.spaceBarFrame\s*\{[^}]*max-width:\s*var\(--ui-max-width-wide\);/
     );
     expect(appFrameCss).toMatch(
-      /\.content:has\(\[data-stage-canvas="board"\]\)/
+      /\[data-region="content"\]:has\(\[data-stage-canvas="board"\]\)/
     );
     expect(sideRailCss).not.toMatch(/\[data-region="(?:column|header)"\]/);
   });
@@ -55,6 +53,8 @@ describe('top-bar width invariance', () => {
     const content = container.querySelector('[data-region="content"]');
     expect(header?.className).toContain('max-w-ui-wide');
     expect(column?.className).not.toContain('max-w-ui-wide');
-    expect(content?.querySelector('[data-stage-canvas="board"]')).not.toBeNull();
+    expect(
+      content?.querySelector('[data-stage-canvas="board"]')
+    ).not.toBeNull();
   });
 });

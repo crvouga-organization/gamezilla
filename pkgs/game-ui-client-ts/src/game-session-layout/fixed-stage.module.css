@@ -290,7 +290,7 @@
   & [data-component="SpeakingAvatar"] {
     padding-block: 0;
   }
-  & [data-speech-heading]:empty {
+  &:not(:has([data-component="CompanionLine"])) [data-speech-heading]:empty {
     display: none;
   }
   & [data-speech-heading] {

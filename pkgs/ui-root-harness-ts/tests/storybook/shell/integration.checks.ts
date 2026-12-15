@@ -254,12 +254,13 @@ test('storybook integration: top bar maintains exact invariant width across app,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const widths: number[] = [];
+  const xs: number[] = [];
   for (const id of [
     'screens-profile-edit--menu',
     'screens-spaces-home--populated',
     'screens-space-home--host-choosing',
     'screens-games-numberlink-puzzle--in-progress',
-    'puzzle--maximum-board',
+    'screens-games-sokoban-puzzle--maximum-board',
   ]) {
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
     await expect(page.locator('#storybook-root')).toHaveAttribute(
@@ -272,10 +273,17 @@ test('storybook integration: top bar maintains exact invariant width across app,
     await expect(bar).toBeVisible();
     const box = await bar.boundingBox();
     expect(box).not.toBeNull();
-    if (box) widths.push(box.width);
+    if (box) {
+      widths.push(box.width);
+      xs.push(box.x);
+    }
   }
   expect(widths).toHaveLength(5);
+  expect(xs).toHaveLength(5);
+  expect(widths[0]).toBeGreaterThanOrEqual(1198);
+  expect(widths[0]).toBeLessThanOrEqual(1202);
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(1);
 });
 
 test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({
@@ -289,14 +297,8 @@ test('storybook integration: profile edit identity right-aligns with avatar and 
     'data-story-ready',
     'true'
   );
-  const identityBox = await page
-    .locator('[data-component="Identity"]')
-    .first()
-    .boundingBox();
-  const avatarBox = await page
-    .locator('[data-component="MenuRow"] [data-component="Avatar"]')
-    .first()
-    .boundingBox();
+  const identityBox = await page.getByText('@avery').first().boundingBox();
+  const avatarBox = await page.getByLabel('Your avatar').first().boundingBox();
   expect(identityBox).not.toBeNull();
   expect(avatarBox).not.toBeNull();
   if (identityBox && avatarBox) {
@@ -328,4 +330,9 @@ test('storybook integration: profile edit identity right-aligns with avatar and 
       expect(channel).toBeLessThan(100);
     }
   }
+  const headOverflow = await page
+    .locator('[data-game-column] > :first-child')
+    .first()
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(headOverflow).toBeLessThanOrEqual(1);
 });

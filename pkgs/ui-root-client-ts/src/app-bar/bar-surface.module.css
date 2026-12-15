@@ -1,5 +1,5 @@
 .topBar {
-  background-color: var(--ui-color-bg);
+  background-color: transparent;
   transition:
     background-color var(--ui-duration-fast) var(--ui-easing-standard),
     border-color var(--ui-duration-fast) var(--ui-easing-standard);

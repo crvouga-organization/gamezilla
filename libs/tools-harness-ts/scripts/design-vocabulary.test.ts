@@ -212,7 +212,7 @@ test.each(['design-system', 'product'] as const)(
   }
 );
 
-describe('designVocabularyViolations: layout and theme invariants', () => {
+describe('designVocabularyViolations: layout invariants', () => {
   test('forbids overriding [data-region="column"] or [data-region="header"] width outside AppFrame', () => {
     expect(
       hits(
@@ -222,7 +222,7 @@ describe('designVocabularyViolations: layout and theme invariants', () => {
     ).toHaveLength(1);
     expect(
       hits(
-        '[data-region="header"] { width: 100%; max-width: 90rem; }',
+        '[data-region="header"] { width: 100%; max-width: var(--ui-max-width-wide); }',
         'src/custom/bar.module.css'
       )
     ).toHaveLength(1);
@@ -239,13 +239,12 @@ describe('designVocabularyViolations: layout and theme invariants', () => {
       'src/face.module.css:1: non-standard CSS "zoom" — use token dimensions or transform: scale(...)',
     ]);
     expect(
-      hits(
-        '.face { transform: scale(0.8); }',
-        'src/face.module.css'
-      )
+      hits('.face { transform: scale(0.8); }', 'src/face.module.css')
     ).toEqual([]);
   });
+});
 
+describe('designVocabularyViolations: theme and container invariants', () => {
   test('forbids hardcoded data-theme on non-theme product/component tsx', () => {
     expect(
       designVocabularyViolations(

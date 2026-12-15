@@ -37,7 +37,7 @@ button.scrim {
   flex-direction: column;
   gap: var(--ui-space-3);
   width: 100%;
-  max-width: 352px;
+  max-width: var(--ui-max-width-form);
   max-height: 100%;
   min-width: 0;
   padding: var(--ui-space-4);

@@ -1,6 +1,7 @@
 import type { BreakpointName } from '@pkgs/ui-root-shared-ts/breakpoints';
 import type { MaxWidthToken } from '@pkgs/ui-root-shared-ts/token-names';
 import type { DataSetProps } from './data-set-binding';
+import type { Responsive } from './responsive';
 
 export type Align = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 
@@ -48,7 +49,7 @@ export type FlexItemProps = {
 
 export type FlexContainerProps = {
   /** Cross-axis alignment (was `items-*`). Default `stretch`. */
-  align?: Align | undefined;
+  align?: Responsive<Align> | undefined;
   /** Main-axis distribution (was `justify-*`). Default `start`. */
   justify?: Justify | undefined;
   /** Let children wrap onto further lines (was `flex-wrap`). */

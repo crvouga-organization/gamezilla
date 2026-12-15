@@ -69,6 +69,19 @@ function useGuestConnections(online: () => boolean) {
   };
 }
 
+function viewingDeviceIds(
+  roster: readonly RoomActor[],
+  memberId: string
+): Set<string> {
+  return new Set(
+    roster
+      .filter(
+        (actor) => actor.id === memberId && isViewingSpaceClient(actor.clientId)
+      )
+      .map((actor) => actor.clientId)
+  );
+}
+
 export function useSpaceDeviceControl() {
   const memberId = useMyId();
   const clientId = useSpaceRoomClientId();
@@ -97,17 +110,7 @@ export function useSpaceDeviceControl() {
     if (current === undefined || id === null) return false;
     return spaceDeviceClientId(current.clientId) !== spaceDeviceClientId(id);
   });
-  const devices = createMemo(
-    () =>
-      new Set(
-        roster()
-          .filter(
-            (actor) =>
-              actor.id === memberId() && isViewingSpaceClient(actor.clientId)
-          )
-          .map((actor) => actor.clientId)
-      )
-  );
+  const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,
     pending: takeover.pending,

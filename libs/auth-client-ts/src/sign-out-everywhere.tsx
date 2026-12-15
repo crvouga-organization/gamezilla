@@ -20,9 +20,7 @@ export function SignOutEverywhereRow(props: {
     <Entry
       behavior="perform"
       title={t`Sign out of all devices`}
-      description={t`Ends every active session`}
       topic="signOut"
-      consequence="destructive"
       run={() => props.onOpen()}
       dataSet={{ testid: Handles.accountSignOutEverywhere }}
     />

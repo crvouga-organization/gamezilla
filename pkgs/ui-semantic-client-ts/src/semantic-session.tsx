@@ -75,10 +75,7 @@ export function useSpaceSessionStatus(): SpaceSessionStatus | null {
 
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
-import {
-  StackHorizontal,
-  StackVertical,
-} from '@pkgs/ui-root-client-ts/stack';
+import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
 import { participantInk } from '@pkgs/ui-root-shared-ts/color-palette';
 import {

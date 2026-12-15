@@ -31,12 +31,12 @@ describe('MenuRow and MenuSection reactive slots and value alignment', () => {
   });
 
   test('Identity does not expand across MenuRowValue and static CurrentValue aligns right without -me-1 overhang', () => {
-    const { container, getByText } = renderUi(
+    const { getByText } = renderUi(
       () => (
         <MenuSection>
           <MenuRow
             title="Username"
-            value={<Identity name="crvouga" />}
+            value={<Identity purpose="account" name="crvouga" />}
             onClick={() => undefined}
           />
           <MenuRow
@@ -49,13 +49,16 @@ describe('MenuRow and MenuSection reactive slots and value alignment', () => {
       { width: 1024 }
     );
 
-    const identity = container.querySelector('[data-component="Identity"]');
+    const identity = getByText(/crvouga/).closest(
+      '[data-component="StackHorizontal"]'
+    );
     expect(identity).not.toBeNull();
     expect(identity?.className).not.toContain('flex-1');
 
     const statusValueText = getByText('Connected');
-    expect(statusValueText.className).toContain('text-right');
+    expect(statusValueText.className).toContain('text-end');
     const statusValueBox = statusValueText.closest('.box.justify-center');
+    expect(statusValueBox?.className).toContain('text-right');
     expect(statusValueBox?.className).not.toContain('-me-1');
   });
 });

@@ -45,7 +45,9 @@ test('the opaque capability produces the same validated states and completion as
         ).toEqual({ valid: true });
         expect(numberlinkPuzzleContent.statistics?.(encoded, state)).toEqual({
           connectedPairs: height,
+          totalPairs: height,
           coveredCells: width * height,
+          totalCells: width * height,
         });
       }
     )

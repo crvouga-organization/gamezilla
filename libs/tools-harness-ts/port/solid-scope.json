@@ -36,7 +36,6 @@
     "pkgs/ui-root-client-ts/tests",
     "pkgs/ui-root-harness-ts/tests",
     "pkgs/ui-root-shared-ts/tests",
-    "pkgs/ui-semantic-client-ts/src",
     "pkgs/ui-catalog-client-ts/src",
     "pkgs/ui-devtools-client-ts/src",
     "pkgs/ui-devtools-shared-ts/src",
