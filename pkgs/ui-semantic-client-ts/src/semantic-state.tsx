@@ -372,9 +372,14 @@ type RecoveryProps = {
         | 'unavailable'
         | 'offline'
         | 'unreachable'
-        | 'stopped'
         | 'unknown-route';
       body: JSX.Element;
+      children: JSX.Element;
+    }
+  | {
+      cause: 'stopped';
+      body: JSX.Element;
+      detail?: JSX.Element;
       children: JSX.Element;
     }
 );
@@ -397,7 +402,7 @@ export function Recovery(props: RecoveryProps): JSX.Element {
   const space = () => props.cause !== 'unknown-route';
   return (
     <StateBlock
-      anchored={space()}
+      anchored={space() && props.cause !== 'stopped'}
       role={
         props.cause === 'loading'
           ? 'status'
@@ -434,6 +439,7 @@ export function Recovery(props: RecoveryProps): JSX.Element {
           </Section>
         </Show>
       </Show>
+      {props.cause === 'stopped' && props.detail}
       <Show when={props.cause !== 'loading'}>
         <Show
           when={space()}
