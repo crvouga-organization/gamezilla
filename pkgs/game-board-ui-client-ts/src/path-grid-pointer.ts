@@ -150,7 +150,13 @@ function coalescedSamples(
   return event.getCoalescedEvents?.() ?? [];
 }
 
-function focusStart(root: HTMLElement | undefined, index: number) {
+function focusStart(
+  root: HTMLElement | undefined,
+  index: number,
+  type: string
+) {
+  if (type === 'touch' && root?.hasAttribute('data-native-stroke'))
+    return index;
   root
     ?.querySelector<HTMLButtonElement>(`[data-cell="${index}"]`)
     ?.focus({ preventScroll: true });
@@ -394,7 +400,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   captureTrace(ctx, event);
   if (event.pointerType === 'touch')
     element()?.dispatchEvent(new Event('drawingstart', { bubbles: true }));
-  const index = focusStart(element(), cell);
+  const index = focusStart(element(), cell, event.pointerType);
   props.onTraceStart(index);
 }
 

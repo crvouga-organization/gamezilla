@@ -333,8 +333,10 @@ public class NumberlinkDragTest {
             JSONObject metrics = boardStroke(scenario, trace, x, y, pitch, "");
             JSONObject second = boardStroke(scenario, trace, x, y, pitch, "Repeat ");
             JSONObject baseline = control(scenario, trace, x, y, pitch, "raw");
+            nativeControl(scenario, x, y, pitch);
             JSONObject input = control(scenario, trace, x, y, pitch, "input");
             JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
+            nativeControl(scenario, x, y, pitch);
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
             JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
@@ -347,12 +349,7 @@ public class NumberlinkDragTest {
         }
     }
 
-    private JSONObject boardStroke(ActivityScenario<MainActivity> scenario, InputTrace trace,
-            float x, float y, float pitch, String label) throws Exception {
-        if (!label.isEmpty()) {
-            awaitPresentation(scenario);
-            read(scenario, "window.numberlinkProbe.repeat()");
-        }
+    private void observePosts(ActivityScenario<MainActivity> scenario) {
         posts.clear();
         arrivals.clear();
         drawStarts.clear();
@@ -365,6 +362,52 @@ public class NumberlinkDragTest {
                 drawStarts.add(started);
                 readyTimes.add(ready);
             }));
+    }
+
+    // Use the same layers and motion stream without a WebView round trip or puzzle logic.
+    private void nativeControl(ActivityScenario<MainActivity> scenario, float x, float y, float pitch)
+            throws Exception {
+        read(scenario, "window.numberlinkProbe.startControl('input')");
+        awaitPresentation(scenario);
+        observePosts(scenario);
+        org.json.JSONArray offsets = new org.json.JSONArray();
+        scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener((view, event) -> {
+            trace.onTouch(view, event);
+            String style = "20;20;16711680;0;";
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                activity.strokeSurface.render(style + "pair,0,19");
+            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                int col = Math.round((event.getRawX() - x) / pitch);
+                offsets.put(event.getEventTime() - event.getDownTime());
+                String vertices = col == 0 ? "50,50" : "50,50 " + (50 + 100 * col) + ",50";
+                activity.strokeSurface.render(style + vertices);
+            }
+            return false;
+        }));
+        long start = measuredStroke(scenario, x, y, pitch);
+        scenario.onActivity(activity -> {
+            activity.onStrokePosted = null;
+            activity.getBridge().getWebView().setOnTouchListener(trace);
+        });
+        JSONObject metrics = read(scenario, "window.controlMetrics()");
+        metrics.put("offsets", offsets);
+        metrics.put("delivered", offsets.length());
+        measurePosts(metrics, start);
+        Log.i("NumberlinkDrag", "native control " + metrics);
+        checkPixels(x, y, pitch);
+        touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
+        scenario.onActivity(activity -> trace.report());
+        assertTrue("Missing native control moves", offsets.length() >= 100);
+        assertEquals("Missing native control commits", offsets.length(), posts.size());
+    }
+
+    private JSONObject boardStroke(ActivityScenario<MainActivity> scenario, InputTrace trace,
+            float x, float y, float pitch, String label) throws Exception {
+        if (!label.isEmpty()) {
+            awaitPresentation(scenario);
+            read(scenario, "window.numberlinkProbe.repeat()");
+        }
+        observePosts(scenario);
         long start = measuredStroke(scenario, x, y, pitch);
         AtomicBoolean unbuffered = new AtomicBoolean();
         scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));

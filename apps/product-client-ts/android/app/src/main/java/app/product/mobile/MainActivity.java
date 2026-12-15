@@ -229,7 +229,7 @@ public class MainActivity extends BridgeActivity {
             active = true;
         }
 
-        private void render(String data) {
+        void render(String data) {
             long received = SystemClock.uptimeMillis();
             if (data.length() > 65536 || prefix == null) return;
             String[] fields = data.split(";", 5);

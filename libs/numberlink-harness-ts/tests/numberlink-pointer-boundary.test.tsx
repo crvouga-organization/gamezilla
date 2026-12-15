@@ -325,6 +325,40 @@ test('pointer drawing focuses its start so Escape reaches the active board', () 
   }
 });
 
+test('native touch keeps keyboard focus and Escape still cancels the trace', () => {
+  const f = playerFixture();
+  try {
+    const focused = f.view.getByTestId('numberlink-board-cell-3');
+    focused.focus();
+    f.board.setAttribute('data-native-stroke', '');
+    for (const [type, x] of [
+      ['pointerdown', 40],
+      ['pointermove', 120],
+    ] as const) {
+      fireEvent(
+        f.board,
+        new PointerEvent(type, {
+          pointerId: 1,
+          isPrimary: true,
+          pointerType: 'touch',
+          button: 0,
+          clientX: x,
+          clientY: 40,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    }
+    expect(document.activeElement).toBe(focused);
+    expect(f.board.querySelector('[data-provisional="true"]')).not.toBeNull();
+    fireEvent.keyDown(focused, { key: 'Escape' });
+    expect(f.board.querySelector('[data-provisional="true"]')).toBeNull();
+    expect(f.actions).toEqual([]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('a second finger abandons the provisional route through both releases', () => {
   const f = playerFixture();
   const finger = (type: string, id: number, x: number, y: number) =>
