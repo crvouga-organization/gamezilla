@@ -8,7 +8,7 @@ import {
 import { SpeakingAvatar } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
-import { createEffect, createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
 
 function spokenFrom(lines: readonly string[], text: string | undefined) {
@@ -279,4 +279,55 @@ test('a line points at the control and cells it names while it plays, then lets 
   expect(cell.hasAttribute('data-companion-focus')).toBe(false);
   expect(redrawn.hasAttribute('data-companion-focus')).toBe(false);
   for (const element of [hint, cell, elsewhere, redrawn]) element.remove();
+});
+
+// regression: puzzle-commentary-outlives-the-puzzle
+test('leaving the puzzle stops its line, but a game line plays on when its screen goes', async () => {
+  const lines: { text: string; enabled: boolean }[] = [];
+  const [onScreen, setOnScreen] = createSignal(true);
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>({
+    scope: 'puzzle',
+    key: 'started',
+    query: { concept: 'puzzleStarted', game: 'sokoban' },
+  });
+  const { clock } = renderUi(() => (
+    <CompanionVoiceProvider
+      createDialogue={createCompanionDialogue}
+      value={(args) => {
+        createEffect(args, (line) => {
+          lines.push(line);
+        });
+        return { isLoading: () => false, isSpeaking: () => false };
+      }}
+    >
+      <SurfaceStackProvider>
+        <Show when={onScreen()}>
+          <SpeakingAvatar message="On screen" prompt={prompt()} />
+        </Show>
+      </SurfaceStackProvider>
+    </CompanionVoiceProvider>
+  ));
+  const advance = (ms: number) => {
+    flush();
+    clock.advance(ms);
+    flush();
+  };
+  const speaking = () => lines.at(-1)?.enabled === true;
+  await Promise.resolve();
+  advance(2000);
+  expect(speaking()).toBe(true);
+  setOnScreen(false);
+  advance(10);
+  expect(speaking()).toBe(false);
+  setPrompt({
+    scope: 'bot',
+    key: 'end',
+    query: { concept: 'gameEnded', outcome: 'win' },
+  });
+  setOnScreen(true);
+  advance(1000);
+  expect(speaking()).toBe(true);
+  setOnScreen(false);
+  advance(10);
+  expect(speaking()).toBe(true);
 });

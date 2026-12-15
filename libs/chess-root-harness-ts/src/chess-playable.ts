@@ -62,7 +62,7 @@ export const CHESS_PLAYABLE: PlayableGame<
           id: '01Xbe',
           position: '8/3R3p/6pk/3p4/2p1b1P1/6KP/r7/4R3 w - - 0 41',
           line: ['g3h4', 'g6g5', 'h4g3', 'a2g2'],
-          rating: 1190,
+          rating: 1560,
           ratingDeviation: 76,
           popularity: 100,
           plays: 220,

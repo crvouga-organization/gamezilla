@@ -243,7 +243,7 @@ const CompanionVoiceContext = defineContext<{
   caption: Accessor<string>;
   focus: Accessor<CompanionFocus | null>;
   show: (owner: object, prompt: CompanionPrompt) => void;
-  leave: (owner: object) => void;
+  leave: (owner: object, unmounted?: boolean) => void;
 }>('CompanionVoice');
 
 type CompanionVoiceProps = ParentProps<{
@@ -393,6 +393,7 @@ export function CompanionVoiceProvider(props: CompanionVoiceProps) {
   } = createPlayback(props);
   const [owner, setOwner] = createSignal<object>();
   let release: unknown;
+  let scope: string | undefined;
   onCleanup(() => {
     timers.clearTimeout(release);
     director.silence();
@@ -413,16 +414,18 @@ export function CompanionVoiceProvider(props: CompanionVoiceProps) {
     show(source, prompt) {
       timers.clearTimeout(release);
       setOwner(source);
+      scope = prompt.scope;
       if (!untrack(muted) && visibility?.isVisible() !== false)
         director.show(prompt);
     },
-    leave(source) {
+    leave(source, unmounted = false) {
       if (untrack(owner) !== source) return;
       timers.clearTimeout(release);
       release = timers.setTimeout(() => {
         if (untrack(owner) !== source) return;
         setOwner(undefined);
-        director.leave();
+        if (unmounted && scope === 'puzzle') director.silence();
+        else director.leave();
       }, 0);
     },
   };
@@ -466,7 +469,7 @@ export function useAvatarVoice(prompt: Accessor<CompanionPrompt | undefined>) {
       if (request) voice.show(owner, request);
       else voice.leave(owner);
     });
-    onCleanup(() => voice.leave(owner));
+    onCleanup(() => voice.leave(owner, true));
   }
   const mine = () => voice?.owner() === owner;
   const isSpeaking = () => mine() && !!voice?.speech.isSpeaking();
