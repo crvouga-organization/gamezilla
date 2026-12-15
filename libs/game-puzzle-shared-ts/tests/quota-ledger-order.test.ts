@@ -4,7 +4,7 @@ import {
   permissionQuotaLedgerQuery,
 } from '@libs/permissions-shared-ts/permission-quota-ledger-query';
 import { PERMISSIONS_TABLES } from '@libs/permissions-shared-ts/tables';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -53,7 +53,7 @@ async function seedLedger(db: SqlClient): Promise<void> {
 }
 
 test('the capped quota ledger keeps the same prefix on Postgres and SQLite when a timestamp is missing', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'quota_ledger_consumed_at_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

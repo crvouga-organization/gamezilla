@@ -10,7 +10,7 @@ import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-s
 import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncEnginePool } from '@pkgs/sync-engine-client-ts/sync-engine-pool';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
@@ -47,8 +47,8 @@ afterEach(async () => {
   for (const client of opened.splice(0).reverse()) await client.disconnect();
 });
 
-async function openMockingbird(): Promise<SqlClient> {
-  const client = SqlClientImplMockingbirdSqlite.open();
+async function openEmulates(): Promise<SqlClient> {
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   opened.push(client);
   return client;
@@ -142,7 +142,7 @@ async function seedExtra(client: SqlClient): Promise<void> {
 // regression: injected-sql-accelerates-query-reconciliation
 test('an injected database keeps the production query refresh cadence', async () => {
   let requests = 0;
-  const w = world(openMockingbird, {
+  const w = world(openEmulates, {
     loadApp: () => Promise.resolve({ ...app, sessionQueries: ['probe'] }),
     fetchFn: () => {
       requests++;
@@ -175,7 +175,7 @@ describe('an unavailable durable database', () => {
   test.each(STORAGE_FAULT_NAMES)(
     'reports a failed database call without discarding the saved rows (%s)',
     async (name) => {
-      const db = await openMockingbird();
+      const db = await openEmulates();
       const faulty = createFaultInjectingSqlClient(db);
       const engine = await boot(world(() => Promise.resolve(faulty.client)));
       await seedItem(engine.db);
@@ -193,7 +193,7 @@ describe('device data that can no longer be read', () => {
   test.each(['corrupt', 'notADatabase'] as const)(
     'opens on a disposable database when every call fails (%s)',
     async (name) => {
-      const faulty = createFaultInjectingSqlClient(await openMockingbird());
+      const faulty = createFaultInjectingSqlClient(await openEmulates());
       faulty.breakWith(STORAGE_FAULTS[name]);
       const engine = await boot(world(() => Promise.resolve(faulty.client)));
       await expectUsable(engine);
@@ -216,7 +216,7 @@ test('starts opening saved data while application code is still loading', async 
   const w = world(
     async () => {
       opening.resolve();
-      return openMockingbird();
+      return openEmulates();
     },
     { loadApp: () => loading.promise }
   );
@@ -227,7 +227,7 @@ test('starts opening saved data while application code is still loading', async 
 });
 
 test('a new engine exposes saved rows before any network response', async () => {
-  const db = await openMockingbird();
+  const db = await openEmulates();
   const first = await boot(world(() => Promise.resolve(db)));
   await seedItem(first.db);
   await first.disconnect();
@@ -243,7 +243,7 @@ test('a new engine exposes saved rows before any network response', async () => 
 
 describe('a database that works', () => {
   test('keeps its cache and never fails over', async () => {
-    const faulty = createFaultInjectingSqlClient(await openMockingbird());
+    const faulty = createFaultInjectingSqlClient(await openEmulates());
     const engine = await boot(world(() => Promise.resolve(faulty.client)));
     await seedItem(engine.db);
     expect(await engine.db.query(READ_ITEMS)).toHaveLength(1);
@@ -253,7 +253,7 @@ describe('a database that works', () => {
   });
 
   test('a statement the database refuses is reported and the cache stays', async () => {
-    const faulty = createFaultInjectingSqlClient(await openMockingbird());
+    const faulty = createFaultInjectingSqlClient(await openEmulates());
     const engine = await boot(world(() => Promise.resolve(faulty.client)));
     await seedItem(engine.db);
     await expect(
@@ -267,7 +267,7 @@ describe('a database that works', () => {
 });
 
 test('releases the database when application loading fails', async () => {
-  const faulty = createFaultInjectingSqlClient(await openMockingbird());
+  const faulty = createFaultInjectingSqlClient(await openEmulates());
   const w = world(() => Promise.resolve(faulty.client), {
     loadApp: () => Promise.reject(new Error('application unavailable')),
   });
@@ -278,10 +278,10 @@ test('releases the database when application loading fails', async () => {
 // regression: replaced-cache-restarts-stopped-sync
 test('switching accounts after losing the SQLite owner retires the previous engine', async () => {
   const pool = createSyncEnginePool();
-  const db = await openMockingbird();
+  const db = await openEmulates();
   const owner = createFaultInjectingSqlClient(db);
   const alice = world(() => Promise.resolve(owner.client));
-  const bob = world(openMockingbird, {
+  const bob = world(openEmulates, {
     userId: 'bob',
     databaseName: 'user_bob',
     auth: { ...alice.args.auth, getAccountId: () => 'bob' },
@@ -310,7 +310,7 @@ test('switching accounts after losing the SQLite owner retires the previous engi
 test.each(['direct', 'migration'] as const)(
   'owner loss during startup reconnects to saved data without replacing it (%s)',
   async (stage) => {
-    const db = await openMockingbird();
+    const db = await openEmulates();
     const first = await boot(world(() => Promise.resolve(db)));
     await seedItem(first.db);
     await first.disconnect();
@@ -341,7 +341,7 @@ test.each(['direct', 'migration'] as const)(
 
 // regression: sqlite-owner-handoff-blocks-boot
 test('a second owner loss reaches recovery without looping or resetting saved data', async () => {
-  const db = await openMockingbird();
+  const db = await openEmulates();
   const first = await boot(world(() => Promise.resolve(db)));
   await seedItem(first.db);
   await first.disconnect();

@@ -6,7 +6,7 @@ const ENGINE_PREFIXES = [
   'pkgs/sql-root-harness-ts/',
   'pkgs/sql-cli-',
   'pkgs/postgres-sqlite-compat-',
-  'pkgs/postgres-mockingbird-',
+  'pkgs/postgres-emulates-',
   'pkgs/kv-postgres-',
   'pkgs/sync-engine-client-ts/src/merge-upsert.ts',
   'pkgs/sync-engine-client-ts/src/attach-push-held-rows.ts',
@@ -32,7 +32,7 @@ const ENGINE_PREFIXES = [
   'pkgs/dev-owner-server-ts/src/dev-owner-supervisor.ts',
   'pkgs/observability-cli-server-ts/src/production-diagnostics-io.ts',
   'pkgs/observability-cli-shared-ts/src/sql-pg-stats.ts',
-  'apps/product-ts/scripts/mockingbird-sqlite.ts',
+  'apps/product-ts/scripts/emulates-sqlite.ts',
   'libs/tools-harness-ts/scripts/local-verify-lease.ts',
   'libs/tools-harness-ts/scripts/mobile-setup/progress.ts',
   'libs/billing-harness-ts/tests/billing-convergence-system.ts',
@@ -60,7 +60,7 @@ const ENGINE_PREFIXES = [
   'libs/app-root-server-ts/tests/scheduled-outbox-round-postgres.test.ts',
   'libs/app-root-server-ts/tests/outbox-service-targets.test.ts',
   'libs/game-puzzle-shared-ts/tests/next-puzzle-selection.test.ts',
-  'libs/runtime-server-ts/tests/mockingbird-reconcile.contract.test.ts',
+  'libs/runtime-server-ts/tests/emulates-reconcile.contract.test.ts',
 ] as const;
 
 export function isEngineSqlPath(path: string): boolean {

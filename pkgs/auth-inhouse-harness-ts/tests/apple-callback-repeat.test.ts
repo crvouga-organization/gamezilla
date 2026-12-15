@@ -1,6 +1,5 @@
 // @io-wall-ok random
 import { describe, expect, test } from 'bun:test';
-import { createRuntime } from '@crvouga/mockingbird-service-oauth';
 import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
 import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
 import { appleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
@@ -10,7 +9,8 @@ import {
   createHarnessClock,
   type HarnessClock,
 } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
+import { createRuntime } from 'emulates/oauth';
 import { Hono } from 'hono';
 
 const SCHEME = 'myapp';
@@ -92,7 +92,7 @@ async function bootAppleAuth(): Promise<{
   readonly wire: Wire;
   readonly posted: { body: string; handoffPolicy?: string };
 }> {
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(sql);
   let nextId = 0;
   const { clock } = createHarnessClock({ startMs: START_MS });

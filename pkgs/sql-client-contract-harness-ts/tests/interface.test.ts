@@ -7,7 +7,7 @@ import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
 import { SqlClientWithPubSub } from '@pkgs/sql-client-root-shared-ts/impl-with-pub-sub';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import { disconnectQuietly } from './harness-helpers';
@@ -33,9 +33,9 @@ async function loadImplementations(): Promise<
         Promise.resolve(SqlClientImplBunSqlite.open(':memory:')),
     },
     {
-      name: 'SqlClientImplMockingbirdSqlite',
+      name: 'SqlClientImplEmulatesSqlite',
       createClient: async () => {
-        const client = SqlClientImplMockingbirdSqlite.open();
+        const client = SqlClientImplEmulatesSqlite.open();
         await client.connect();
         return client;
       },

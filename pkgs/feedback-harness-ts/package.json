@@ -17,7 +17,6 @@
     "test:spec:0": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 0/1"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-github": "catalog:",
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
@@ -29,6 +28,7 @@
     "@pkgs/object-store-root-shared-ts": "workspace:*",
     "@pkgs/ui-shell-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
+    "emulates": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

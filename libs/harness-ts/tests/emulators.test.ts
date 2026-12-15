@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { createHarnessObjectStore } from '@libs/harness-ts/emulates-object-store';
 import { harnessEmulators } from '@libs/harness-ts/emulators';
 import {
   createHarnessIdps,
   harnessAppleClientKeys,
 } from '@libs/harness-ts/idp';
-import { createHarnessObjectStore } from '@libs/harness-ts/mockingbird-object-store';
 
 const clock = { now: () => 1_700_000_000_000 };
 

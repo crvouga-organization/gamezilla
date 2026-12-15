@@ -7,14 +7,14 @@ import { chessPuzzlePlayerMoves } from '@libs/game-puzzle-shared-ts/rate-puzzle-
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 
 type Interrupt = { step: 'before' | 'inside' | 'none' };
 
 function interruptibleMutations(
-  db: ReturnType<typeof SqlClientImplMockingbirdSqlite.open>,
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>,
   interrupt: Interrupt
 ): { readonly client: MutationClient; readonly createId: () => string } {
   const ids = { count: 0 };
@@ -70,9 +70,7 @@ function interruptibleMutations(
   return { client, createId };
 }
 
-function attemptRows(
-  db: ReturnType<typeof SqlClientImplMockingbirdSqlite.open>
-) {
+function attemptRows(db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>) {
   return db.query(sql<PuzzleInteractionRow>`
     SELECT puzzle_id AS puzzleId, puzzle_rating AS puzzleRating,
       kind, solve_idx AS solveIdx, uci, correct, "at"
@@ -81,7 +79,7 @@ function attemptRows(
 }
 
 async function openInterruptedAttempt() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(
     db,
@@ -93,7 +91,7 @@ async function openInterruptedAttempt() {
 const LINE = 'e2e4 e7e5';
 
 async function seedInterruptedPuzzle(
-  db: ReturnType<typeof SqlClientImplMockingbirdSqlite.open>
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>
 ): Promise<void> {
   const seededAt = '2024-01-01T00:00:00.000Z';
   await db.run(sql`
@@ -137,7 +135,7 @@ async function recordOpeningMove(
 }
 
 async function storedIds(
-  db: ReturnType<typeof SqlClientImplMockingbirdSqlite.open>,
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>,
   table: 'chess_puzzle_rating_events' | 'chess_puzzle_profiles'
 ) {
   if (table === 'chess_puzzle_rating_events') {

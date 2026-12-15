@@ -3,7 +3,7 @@ import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
 import { googleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
 import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
@@ -12,7 +12,7 @@ const origin = 'https://127.0.0.1:18443';
 const clientId = 'simulator.apps.googleusercontent.com';
 const clientSecret = 'simulator-fixture';
 const { clock } = createHarnessClock({ startMs: Date.now() });
-const sql = SqlClientImplMockingbirdSqlite.open({ seed: 41 });
+const sql = SqlClientImplEmulatesSqlite.open({ seed: 41 });
 await reconcileIdpSqlite(sql);
 const google = simulatedGoogle({
   origin,

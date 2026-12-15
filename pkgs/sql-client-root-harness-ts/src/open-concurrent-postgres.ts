@@ -1,5 +1,5 @@
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import {
   createPgPool,
   openPgClient,
@@ -36,7 +36,7 @@ function perRequestSessions(
 }
 
 export async function openConcurrentPostgres(driver: ConcurrentDriver) {
-  const pg = await startMockingbirdPostgres({
+  const pg = await startEmulatesPostgres({
     port: 0,
     store: new ObjectStoreImplInMemory(),
   });

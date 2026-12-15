@@ -16,7 +16,7 @@ import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcil
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { OperationFault } from '@pkgs/sync-engine-server-ts/operation-errors';
 import { syncEngineExternalEvents } from '@pkgs/sync-engine-shared-ts/tables';
@@ -247,7 +247,7 @@ class TwoProviders {
 }
 
 async function openTwoProviders(): Promise<TwoProviders> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(
     db,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { MAX_LOCKED_REWRITE_ROWS } from '@pkgs/db-schema-postgres-shared-ts/lock-budget';
 import { TABLE_PHASE_LOCK_ATTEMPTS } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
@@ -53,7 +53,7 @@ async function withEntries(
   rows: number,
   body: (client: PostgresSqlClient) => Promise<void>
 ): Promise<void> {
-  const harness = await createMockingbirdPostgresTestClient(name);
+  const harness = await createEmulatesPostgresTestClient(name);
   try {
     await postgres(entries({ label: 'text' }), harness.sqlClient, {
       skipAdvisoryLock: true,

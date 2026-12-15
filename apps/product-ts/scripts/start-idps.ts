@@ -1,14 +1,14 @@
 // @io-wall-ok random
 
-import type { Account } from '@crvouga/mockingbird-service-oauth';
-import { createServer } from '@crvouga/mockingbird-service-oauth/server';
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import type { Account } from 'emulates/oauth';
+import { createServer } from 'emulates/oauth/server';
+import { emulatesSqliteFile } from './emulates-sqlite';
 import {
   LOCAL_ADMIN_ACCOUNTS,
   type LocalAdminIdentity,
   localAdminIdentities,
 } from './local-admin-accounts';
-import { mockingbirdSqliteFile } from './mockingbird-sqlite';
 import type { IdpStateMode } from './stack-options';
 
 const GOOGLE_CLIENT_ID = 'localhost-stack.apps.googleusercontent.com';
@@ -62,9 +62,7 @@ function appleState(state: IdpState): IdpState {
 }
 
 function storageOf(state: IdpState) {
-  return state.path === null
-    ? {}
-    : { sqlite: mockingbirdSqliteFile(state.path) };
+  return state.path === null ? {} : { sqlite: emulatesSqliteFile(state.path) };
 }
 
 export async function createAppleClientKeys(): Promise<{

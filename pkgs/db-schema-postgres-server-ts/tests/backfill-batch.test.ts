@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import {
@@ -35,7 +35,7 @@ function countUpdateRuns(recording: RecordingSqlClient): number {
 }
 
 async function backfillsEveryMatchingRow(): Promise<void> {
-  const harness = await createMockingbirdPostgresTestClient('backfill_batch');
+  const harness = await createEmulatesPostgresTestClient('backfill_batch');
   try {
     const v1 = registerTables([
       defineTable({
@@ -83,7 +83,7 @@ async function backfillsEveryMatchingRow(): Promise<void> {
 }
 
 async function nullYieldingBackfillTerminates(): Promise<void> {
-  const harness = await createMockingbirdPostgresTestClient('backfill_null');
+  const harness = await createEmulatesPostgresTestClient('backfill_null');
   try {
     const v1 = registerTables([
       defineTable({

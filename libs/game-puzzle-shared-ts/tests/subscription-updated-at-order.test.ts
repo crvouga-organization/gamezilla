@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { billingSubscriptions } from '@libs/billing-shared-ts/tables';
 import { readAccess } from '@libs/permissions-shared-ts/read-access';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -53,7 +53,7 @@ async function membership(db: SqlClient): Promise<string> {
 }
 
 test('a missing subscription updated_at stays outside the capped governing set on either engine', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'subscription_updated_at_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

@@ -15,9 +15,9 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-postgres": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*"
+    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "emulates": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

@@ -5,7 +5,7 @@ import type { HarnessOpfsStore } from '@pkgs/sql-client-sqlite-web-shared-ts/har
 
 export const HARNESS_DB_NAME = 'kv';
 
-export type SqlClientWebBackend = 'web-harness-opfs' | 'mockingbird-sqlite';
+export type SqlClientWebBackend = 'web-harness-opfs' | 'emulates-sqlite';
 
 export type SqlWebTab = {
   readonly id: string;

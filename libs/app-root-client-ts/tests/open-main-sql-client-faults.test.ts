@@ -3,11 +3,11 @@ import { openMainSqlClient } from '@libs/app-env-client-ts/open-main-sql-client'
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 function healthy() {
-  return SqlClientImplMockingbirdSqlite.open();
+  return SqlClientImplEmulatesSqlite.open();
 }
 
 async function open(createClient: Parameters<typeof openMainSqlClient>[3]) {

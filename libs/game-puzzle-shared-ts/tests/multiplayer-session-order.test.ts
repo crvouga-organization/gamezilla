@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -68,7 +68,7 @@ async function gameIds(db: SqlClient): Promise<readonly string[]> {
 }
 
 test('capped multiplayer games keep the same prefix on Postgres and SQLite when created_at is missing', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'multiplayer_game_created_at_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

@@ -3,7 +3,7 @@ import { harnessPostgresSchemas } from '@libs/harness-ts/postgres-schemas';
 import { harnessPostgresSeedSource } from '@libs/harness-ts/postgres-seed-fingerprint';
 import { composeHarnessSlices } from '@libs/harness-ts/slices';
 import type { Snapshot } from '@pkgs/db-schema-root-shared-ts/types';
-import { computeHarnessMockingbirdPostgresSeedFingerprint } from '@pkgs/sql-client-root-harness-ts/boot-harness-mockingbird-postgres';
+import { computeHarnessEmulatesPostgresSeedFingerprint } from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
 
 const FIXED = {
   name: 'schema-inputs',
@@ -12,7 +12,7 @@ const FIXED = {
   authSource: 'unchanged auth source',
 };
 function fingerprint(schemas: readonly Snapshot[]) {
-  return computeHarnessMockingbirdPostgresSeedFingerprint({
+  return computeHarnessEmulatesPostgresSeedFingerprint({
     fingerprintSource: harnessPostgresSeedSource({ ...FIXED, schemas }),
   });
 }

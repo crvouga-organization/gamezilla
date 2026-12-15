@@ -40,7 +40,7 @@ const SEQUENCE_BIGINT_KEYS = [
   'lastValue',
 ] as const;
 
-export function repairMockingbirdPostgresPgmmBigintSlots(db: object): void {
+export function repairEmulatesPostgresPgmmBigintSlots(db: object): void {
   const state = readRepairState(db);
   if (state == null) return;
   for (const schema of state.schemas.values()) {

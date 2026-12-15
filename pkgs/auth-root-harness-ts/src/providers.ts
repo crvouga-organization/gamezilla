@@ -1,13 +1,13 @@
+import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import type { Ports } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import {
   type Account,
   type BehaviorInput,
   createRuntime,
   type OAuthRuntime,
   type OAuthRuntimeOptions,
-} from '@crvouga/mockingbird-service-oauth';
-import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Ports } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+} from 'emulates/oauth';
 
 import {
   APPLE_CLIENT_ID,

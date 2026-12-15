@@ -16,7 +16,7 @@ import {
 import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
 import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { treeDigestOfBytes } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
 import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
@@ -132,7 +132,7 @@ function executeCtxOf(recorder: Recorder, bytes: Uint8Array): ExecuteCtx {
   return {
     db: accessDb([]),
     env: { ...env('operator'), now: () => new Date(recorder.objects.now) },
-    sql: SqlClientImplMockingbirdSqlite.open(),
+    sql: SqlClientImplEmulatesSqlite.open(),
     blobs: blobsOf(bytes, recorder.reads),
     operation: operationOf(recorder),
   };

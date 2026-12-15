@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
 import {
@@ -41,7 +41,7 @@ function insertPendingMutation(db: SqlClient, id: string, seq: number) {
 
 // regression: refused-write-refresh-blocks-fresh-mutations
 test('a refused write refresh does not hold the next write behind a read', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
   const { clock, timers } = createHarnessClock({ startMs: 1_000 });

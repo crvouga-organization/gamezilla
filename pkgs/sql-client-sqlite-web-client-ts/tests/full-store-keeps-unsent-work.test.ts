@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 async function deviceWithUnsentWrite(fullOpens: number, message: string) {
-  const file = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const file = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await file.connect();
   await file.run(sql`CREATE TABLE unsent (id TEXT PRIMARY KEY)`);
   await file.run(sql`INSERT INTO unsent (id) VALUES (${'note-1'})`);

@@ -6,7 +6,7 @@ import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-s
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import {
   ADMIN_TEST_API as API,
@@ -69,7 +69,7 @@ function openSignIn(
 }
 
 export async function localAdminFixture() {
-  const db = SqlClientImplMockingbirdSqlite.open({ seed: 71 });
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 71 });
   await reconcileIdpSqlite(db);
   await reconcileSqliteSchema(
     db,

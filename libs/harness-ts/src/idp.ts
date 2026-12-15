@@ -1,9 +1,5 @@
 // @io-wall-ok random
-import {
-  createRuntime,
-  type OAuthRuntime,
-  type OAuthRuntimeOptions,
-} from '@crvouga/mockingbird-service-oauth';
+
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import {
   HARNESS_APPLE_CLIENT_ID,
@@ -19,6 +15,11 @@ import {
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
 import { INHOUSE_AUTH_SECRET } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import {
+  createRuntime,
+  type OAuthRuntime,
+  type OAuthRuntimeOptions,
+} from 'emulates/oauth';
 
 import type { HarnessBillingProviders } from './billing';
 import { harnessBillingFetchFrom } from './billing';

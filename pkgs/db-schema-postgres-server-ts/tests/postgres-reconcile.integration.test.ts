@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
@@ -193,7 +193,7 @@ describe('postgres reconcile integration', () => {
   let close: () => Promise<void>;
 
   beforeAll(async () => {
-    const harness = await createMockingbirdPostgresTestClient('app_schema');
+    const harness = await createEmulatesPostgresTestClient('app_schema');
     sqlClient = harness.sqlClient;
     close = harness.close;
   });

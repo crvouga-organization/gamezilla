@@ -63,7 +63,7 @@
     "node-sql-parser": "SQL AST for write sets and wake topics",
     "ffmpeg-static": "encodes the evidence video of the app-opening measurement",
     "@biomejs/cli-*": "formatter and linter",
-    "@crvouga/mockingbird-service-postgres": "in-process Postgres emulator for tests",
+    "emulates": "local database, identity, billing, storage and notification emulators",
     "@turbo/*": "task runner",
     "@typescript/typescript-*": "native TypeScript compiler",
     "better-sqlite3": "SQLite for tests and the dev stack",

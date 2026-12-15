@@ -8,11 +8,11 @@ import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
 
 async function exportEmptyCatalog(): Promise<Uint8Array> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(
@@ -28,7 +28,7 @@ async function exportEmptyCatalog(): Promise<Uint8Array> {
 const emptyCatalog: Promise<Uint8Array> = exportEmptyCatalog();
 
 export async function openCatalog(csv: string) {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await db.importDatabaseBytes(await emptyCatalog);
   const store = new ObjectStoreImplInMemory();

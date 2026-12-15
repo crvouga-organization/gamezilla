@@ -120,7 +120,7 @@ describe('provider SDKs and vendor packages', () => {
     "import { paddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';",
     "import { google } from 'googleapis';",
     "import { OAuth2Client } from 'google-auth-library';",
-    "import { Stripe } from '@crvouga/mockingbird-service-stripe';",
+    "import { Stripe } from 'emulates/stripe';",
   ])('%s', (text) => {
     expect(rulesOf(text)).toEqual(['provider-sdk']);
   });

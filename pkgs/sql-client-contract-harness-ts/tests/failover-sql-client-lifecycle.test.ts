@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failover-sql-client';
 import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   createSchema,
-  faultyMockingbird,
+  faultyEmulates,
   insert,
   opened,
   READ_ALL,
@@ -41,7 +41,7 @@ describe('the last resort', () => {
       openFallback: async () => {
         attempts += 1;
         if (attempts === 1) throw new Error('no memory either');
-        const fallback = SqlClientImplMockingbirdSqlite.open();
+        const fallback = SqlClientImplEmulatesSqlite.open();
         await fallback.connect();
         opened.push(fallback);
         return fallback;
@@ -94,7 +94,7 @@ describe('the rest of a browser database', () => {
   });
 
   test('a database without those parts shows none', async () => {
-    const plain = SqlClientImplMockingbirdSqlite.open();
+    const plain = SqlClientImplEmulatesSqlite.open();
     await plain.connect();
     opened.push(plain);
     const client = createFailoverSqlClient({
@@ -132,7 +132,7 @@ describe('the rest of a browser database', () => {
   test('disconnecting never throws', async () => {
     const { client } = await world({
       primary: {
-        ...faultyMockingbird().client,
+        ...faultyEmulates().client,
         disconnect: () => Promise.reject(new Error('already gone')),
       },
     });
@@ -144,7 +144,7 @@ describe('the rest of a browser database', () => {
 test('closing an identity during owner loss releases the pending replacement', async () => {
   const preparing = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
-  const replacement = faultyMockingbird();
+  const replacement = faultyEmulates();
   const w = await world({
     openFallback: () => Promise.resolve(replacement.client),
     prepareFallback: async (db) => {
@@ -173,7 +173,7 @@ test('work after explicit disconnect never reopens the retired identity', async 
 });
 
 test('an explicit reconnect binds statements to the new connection', async () => {
-  const faulty = faultyMockingbird();
+  const faulty = faultyEmulates();
   const original = faulty.client;
   let session = 0;
   const w = await world({
@@ -222,7 +222,7 @@ test('a new disconnect cancels a reconnect waiting for the previous close', asyn
   const closing = Promise.withResolvers<void>();
   const w = await world({
     primary: {
-      ...faultyMockingbird().client,
+      ...faultyEmulates().client,
       disconnect: () => closing.promise,
     },
   });

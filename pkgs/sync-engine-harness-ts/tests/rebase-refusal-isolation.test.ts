@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
@@ -63,7 +63,7 @@ const note = (id: string, body: string, updatedAt = AT): QueryRow => ({
 
 const adapters = [
   { name: 'SQLite', open: () => SqlClientImplBunSqlite.openMemory() },
-  { name: 'simulation', open: () => SqlClientImplMockingbirdSqlite.open() },
+  { name: 'simulation', open: () => SqlClientImplEmulatesSqlite.open() },
 ] as const;
 
 type Rows = Readonly<Record<string, readonly QueryRow[]>>;

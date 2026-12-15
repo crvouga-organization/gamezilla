@@ -3,7 +3,7 @@ import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
 import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { createMockingbirdPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 // regression: deploy-missing-framework-indexes
@@ -11,7 +11,7 @@ test.each([false, true])(
   'reconciliation creates framework conflict indexes (inline: %s)',
   async (skipIndexReconcile) => {
     const dbScope = appPostgresDbScope();
-    const { sqlClient } = createMockingbirdPostgresSqlClient({
+    const { sqlClient } = createEmulatesPostgresSqlClient({
       seed: 1,
       dbScope,
     });
