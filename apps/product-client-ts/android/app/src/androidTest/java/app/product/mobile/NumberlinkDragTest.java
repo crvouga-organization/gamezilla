@@ -248,35 +248,38 @@ public class NumberlinkDragTest {
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
             Log.i("NumberlinkDrag", "Bridge " + read(scenario,
                 "({ platform: window.Capacitor?.getPlatform?.(), drawing: window.Capacitor?.isPluginAvailable?.('DrawingInput') })"));
-            long start = measuredStroke(scenario, x, y, pitch);
-            AtomicBoolean unbuffered = new AtomicBoolean();
-            scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
-            Log.i("NumberlinkDrag", "Unbuffered dispatch requested: " + unbuffered.get());
-            JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
-            metrics.put("unbuffered", unbuffered.get());
-            Log.i("NumberlinkDrag", metrics.toString());
-            touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
-            scenario.onActivity(activity -> trace.report());
-            awaitPresentation(scenario);
-            read(scenario, "window.numberlinkProbe.repeat()");
-            long repeat = measuredStroke(scenario, x, y, pitch);
-            scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
-            JSONObject second = read(scenario, "window.numberlinkProbe.metrics()");
-            second.put("unbuffered", unbuffered.get());
-            Log.i("NumberlinkDrag", "Repeat " + second);
-            touch(repeat, MotionEvent.ACTION_UP, x + pitch * 18, y);
-            scenario.onActivity(activity -> trace.report());
+            JSONObject metrics = boardStroke(scenario, trace, x, y, pitch, "");
+            JSONObject second = boardStroke(scenario, trace, x, y, pitch, "Repeat ");
             JSONObject baseline = control(scenario, trace, x, y, pitch, "raw");
             JSONObject input = control(scenario, trace, x, y, pitch, "input");
             JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
+            JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);
             }
             assertStroke(metrics, baseline);
             assertStroke(second, baseline);
+            assertStroke(after, rawRepeat);
         }
+    }
+
+    private JSONObject boardStroke(ActivityScenario<MainActivity> scenario, InputTrace trace,
+            float x, float y, float pitch, String label) throws Exception {
+        if (!label.isEmpty()) {
+            awaitPresentation(scenario);
+            read(scenario, "window.numberlinkProbe.repeat()");
+        }
+        long start = measuredStroke(scenario, x, y, pitch);
+        AtomicBoolean unbuffered = new AtomicBoolean();
+        scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
+        JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
+        metrics.put("unbuffered", unbuffered.get());
+        Log.i("NumberlinkDrag", label + metrics);
+        touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
+        scenario.onActivity(activity -> trace.report());
+        return metrics;
     }
 
     private void assertStroke(JSONObject metrics, JSONObject baseline) throws Exception {
