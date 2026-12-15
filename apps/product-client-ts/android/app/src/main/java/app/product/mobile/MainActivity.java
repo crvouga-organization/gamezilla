@@ -53,6 +53,8 @@ public class MainActivity extends BridgeActivity {
             if (channel != null) channel.postMessage(new WebMessage(enabled ? "live-labels" : "defer-labels"));
         };
         private HandlerThread inkThread;
+        private SurfaceControl.Transaction motion;
+        private final int[] segmentPoints = new int[4];
         private static final int STRIP = 2048;
         private Layer prefix, horizontal, vertical, originRing, targetRing, visibleStrip;
         private int ringColor, lastInk, lastBorder;
@@ -79,6 +81,7 @@ public class MainActivity extends BridgeActivity {
             surfaceWidth = w;
             surfaceHeight = h;
             if (strokeSurface != this || channel != null) return;
+            motion = new SurfaceControl.Transaction();
             prefix = new Layer("Path", w, h, 0);
             horizontal = new Layer("Horizontal", STRIP, 128, 1);
             vertical = new Layer("Vertical", 128, STRIP, 1);
@@ -118,6 +121,8 @@ public class MainActivity extends BridgeActivity {
             for (String value : cells.split(",")) allowed.add(Integer.parseInt(value));
             previous = start = Integer.parseInt(cells.substring(0, cells.indexOf(',')));
             origin = point(start);
+            segmentPoints[0] = start % cols * 100 + 50;
+            segmentPoints[1] = start / cols * 100 + 50;
             style = data.substring(0, data.lastIndexOf(';') + 1);
         }
 
@@ -158,13 +163,12 @@ public class MainActivity extends BridgeActivity {
             previous = cell;
             long received = SystemClock.uptimeMillis();
             long offset = event.getEventTime() - event.getDownTime();
+            segmentPoints[2] = cell % cols * 100 + 50;
+            segmentPoints[3] = cell / cols * 100 + 50;
+            if (cell == start) hide(motion);
+            else position(motion, segmentPoints, surfaceWidth / (100f * cols), surfaceHeight / (100f * rows));
+            submit(motion, offset, received, received);
             awaiting.put(offset, segment(cell));
-            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
-                if (cell == start) hide(t);
-                else position(t, new int[]{start % cols * 100 + 50, start / cols * 100 + 50,
-                    cell % cols * 100 + 50, cell / cols * 100 + 50}, surfaceWidth / (100f * cols), surfaceHeight / (100f * rows));
-                submit(t, offset, received, received);
-            }
         }
 
         private synchronized void receive(WebMessagePort port, String data) {
@@ -207,11 +211,8 @@ public class MainActivity extends BridgeActivity {
             if (inkThread != null) inkThread.quit();
             inkThread = null;
             if (prefix != null) {
-                prefix.close();
-                horizontal.close();
-                vertical.close();
-                originRing.close();
-                targetRing.close();
+                motion.close();
+                for (Layer layer : new Layer[]{prefix, horizontal, vertical, originRing, targetRing}) layer.close();
                 prefix = visibleStrip = horizontal = vertical = originRing = targetRing = null;
                 highlighted = false;
                 ringColor = 0;
@@ -259,12 +260,10 @@ public class MainActivity extends BridgeActivity {
             paused = false;
             reusedInk = inkWorker = false;
             if ((visibleStrip == null && !highlighted) || prefix == null) return;
-            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
-                hide(t);
-                t.setVisibility(originRing.control, false).setVisibility(targetRing.control, false);
-                highlighted = false;
-                t.apply();
-            }
+            hide(motion);
+            motion.setVisibility(originRing.control, false).setVisibility(targetRing.control, false);
+            highlighted = false;
+            motion.apply();
         }
 
         private void hide(SurfaceControl.Transaction t) {
@@ -367,13 +366,13 @@ public class MainActivity extends BridgeActivity {
             Rect crop = upright ? new Rect(lane, start, lane + 64, end)
                                 : new Rect(start, lane, end, lane + 64);
             Layer strip = upright ? vertical : horizontal;
+            if (t != motion || visibleStrip != strip) t.setVisibility(prefix.control, n > 4);
             if (visibleStrip != strip) {
                 if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
                 t.setVisibility(strip.control, true);
                 visibleStrip = strip;
             }
-            t.setVisibility(prefix.control, n > 4)
-                .setCrop(strip.control, crop)
+            t.setCrop(strip.control, crop)
                 .setScale(strip.control, sx, sy)
                 .setPosition(strip.control, (x - (upright ? lane + 32 : tip)) * sx,
                     (y - (upright ? tip : lane + 32)) * sy);
