@@ -342,53 +342,6 @@ export function PreferenceToggle(
   );
 }
 
-/**
- * A preference with a few named answers, as a settings row: the caption, then
- * its dropdown under it, the way the Appearance row stacks its choice. Every
- * dropdown on the page is one width: the row's text column, up to a form's
- * measure. Keeps a settings page to rows in labelled groups instead of cards
- * of fields.
- */
-export function PreferenceSelection<K extends string>(
-  props: Common & {
-    title: LocalizedString;
-    description?: JSX.Element;
-    value: K;
-    options: readonly { value: K; label: LocalizedString }[];
-    change: (next: K) => void;
-    disabled?: boolean | undefined;
-    selectionDataSet?: Tracking;
-  }
-): JSX.Element {
-  return (
-    <Entry
-      behavior="read"
-      title={props.title}
-      description={
-        <Section purpose="preference">
-          <Show when={props.description}>
-            {(description) => (
-              <Narrative purpose="annotation">{description()}</Narrative>
-            )}
-          </Show>
-          <Section purpose="preferenceAnswer">
-            <Selection<K>
-              purpose="answer"
-              value={props.value}
-              change={props.change}
-              options={props.options}
-              disabled={props.disabled}
-              accessibleName={props.title}
-              dataSet={props.selectionDataSet}
-            />
-          </Section>
-        </Section>
-      }
-      dataSet={props.dataSet}
-    />
-  );
-}
-
 export function CollectionContext(
   props: Common & { children: JSX.Element }
 ): JSX.Element {
@@ -429,9 +382,6 @@ import {
   optionPolicy,
   optionsPolicy,
 } from './action-policy';
-import { Narrative } from './semantic-content';
-import { Section } from './semantic-section';
-import { Selection } from './semantic-selection';
 import { Indicator, Setting } from './semantic-status';
 
 export type { Option };

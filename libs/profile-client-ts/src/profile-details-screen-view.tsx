@@ -5,10 +5,7 @@ import {
   type Operation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Collection,
-  PreferenceSelection,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import {
@@ -16,6 +13,7 @@ import {
   Section,
   Task,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { PreferenceSelection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';

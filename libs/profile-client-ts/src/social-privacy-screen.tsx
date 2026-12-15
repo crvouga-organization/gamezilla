@@ -10,11 +10,11 @@ import { useOutcome } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Collection,
   Entry,
-  PreferenceSelection,
   PreferenceToggle,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { PreferenceSelection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { useOwnPrivacySettings } from './use-social-profile';

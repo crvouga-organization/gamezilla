@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { portraitPolicy } from '../src/content-policy';
-import {
-  Collection,
-  PreferenceSelection,
-  PreferenceToggle,
-} from '../src/semantic-collection';
+import { Collection, PreferenceToggle } from '../src/semantic-collection';
+import { PreferenceSelection } from '../src/semantic-selection';
 import { TaskContext } from './task-context';
 
 test('a person in a list row is the same 40px avatar in every list', () => {
