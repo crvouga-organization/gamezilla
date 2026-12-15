@@ -61,15 +61,15 @@ function startAim(
     'pointerup',
     (event) => {
       if (event.pointerId !== start.pointerId) return;
+      const final = rackColumnAt(frame, event);
       cancel();
       if (
         cells !== props.board.cells ||
         !props.enabled ||
-        verticalSwipe(start, event)
+        verticalSwipe(start, event) ||
+        final === null
       )
         return;
-      const final = rackColumnAt(frame, event);
-      if (final === null) return;
       if (event.pointerType === 'mouse') props.preview(final);
       props.commit(final);
     },
