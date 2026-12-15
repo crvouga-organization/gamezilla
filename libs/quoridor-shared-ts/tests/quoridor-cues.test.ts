@@ -76,9 +76,9 @@ describe('quoridor cues', () => {
     });
   }
 
-  test('a pawn hop over the other pawn moves', () => {
+  test('a pawn hop over the other pawn emits pawn-jump', () => {
     const line = ['e2', 'e8', 'e3', 'e7', 'e4', 'e6', 'e5'];
-    expect(cuesOf('classic', line, 'e4')).toEqual(['move']);
+    expect(cuesOf('classic', line, 'e4')).toEqual(['pawn-jump']);
   });
 
   test('a vertical wall is placed', () => {

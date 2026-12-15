@@ -135,14 +135,14 @@ function watchedMate(endSound: boolean | undefined) {
   };
 }
 
-test('a board that sees the game end on its own plays the end by default', async () => {
+test('a board that sees the game end on its own plays the checkmate end by default', async () => {
   const watched = watchedMate(undefined);
   watched.mate();
   await watched.board.settle();
   expect(watched.board.played).toEqual([
     chessSoundUrls.capture,
     chessSoundUrls.check,
-    chessSoundUrls.gameEnd,
+    chessSoundUrls.checkmate,
   ]);
   watched.board.unmount();
 });

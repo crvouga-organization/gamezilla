@@ -17,12 +17,12 @@ export const connectFourBoard = {
     'A win is on the board. Take it.',
   ],
   discBlock: [
-    'They have three. Cover the fourth.',
-    'Block first, then build.',
-    'Their next drop wins unless you stop it.',
-    'Check where their fourth disc lands.',
-    'Defend that line before anything else.',
-    'Stop their four. Nothing else matters now.',
+    'Heads up, they have three in a row there.',
+    'Let us block first, then keep building.',
+    'Careful, their next drop could finish a four.',
+    'Take a peek where their fourth disc would land.',
+    'Better cover that line before anything else.',
+    'Sneaky three in a row, time to block it.',
   ],
   discFork: [
     'Two threats at once. They can only stop one.',

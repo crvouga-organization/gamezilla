@@ -54,20 +54,20 @@ export const heartsBoard = {
 
 export const heartsMoments = {
   heartsStart: [
-    'Fewest points wins. Avoid hearts and the queen.',
-    'Hearts. Take as few points as you can.',
-    'Watch the queen of spades. She is thirteen points.',
-    'Pass well, duck often, count cards.',
-    'Avoid points and track the queen.',
-    'Low cards keep you safe. Save some.',
+    'Lowest score wins, dodge those hearts and the queen.',
+    'Time for Hearts, keep your points nice and low.',
+    'Keep an eye out for that sneaky queen of spades.',
+    'Pass smart, duck when you can, have fun.',
+    'Stay light on points and track the queen.',
+    'Low cards are your best friends here.',
   ],
   heartsWin: [
-    'Lowest score at the table. Well ducked.',
-    'You kept your points down. That is the game.',
-    'Fewest points. Good card sense.',
-    'You stayed out of trouble all game.',
-    'Clean hands all game. Well played.',
-    'Lowest score. You ducked beautifully.',
+    'Lowest score at the table, smooth ducking.',
+    'You kept your points super low, nice win.',
+    'Fewest points wins, great card sense.',
+    'You dodged trouble all game long, nice.',
+    'Clean hands from start to finish, well played.',
+    'Lowest score, you ducked out of everything.',
   ],
   heartsLose: [
     'The points piled up this time.',

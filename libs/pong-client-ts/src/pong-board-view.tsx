@@ -230,7 +230,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       if (delta === 0) return;
       const nextHits = rallyHits + delta;
       if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
-        untrack(() => cues.feel?.('combo'));
+        untrack(() => cues.play('combo'));
       rallyHits = nextHits;
     }
   );
@@ -240,7 +240,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       Math.max(props.state.score.left, props.state.score.right) ===
         props.state.targetScore - 1,
     (matchPoint, before) => {
-      if (before === false && matchPoint) untrack(() => cues.feel?.('danger'));
+      if (before === false && matchPoint) untrack(() => cues.play('danger'));
     }
   );
 }
