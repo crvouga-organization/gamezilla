@@ -99,6 +99,6 @@
 .header:empty,
 .controls:empty,
 .commands:empty,
-.toolbar:not(:has(> :not(:empty))) {
+.toolbar[data-empty="true"] {
   display: none;
 }

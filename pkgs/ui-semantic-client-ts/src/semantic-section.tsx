@@ -15,6 +15,7 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   type Component,
+  createContext,
   createEffect,
   createMemo,
   createSignal,
@@ -22,6 +23,7 @@ import {
   onSettled,
   Show,
   untrack,
+  useContext,
 } from 'solid-js';
 import type { Tracking } from './structure-policy';
 import {
@@ -388,7 +390,7 @@ export function Destinations<T extends Destination>(props: {
 }): JSX.Element {
   return (
     <Section purpose="workspace">
-      <Section purpose="workspace">
+      <Section purpose="tabViewport">
         <For each={props.routes.mounted()}>
           {(route) => (
             <KeepAlivePane
@@ -406,22 +408,61 @@ export function Destinations<T extends Destination>(props: {
   );
 }
 
-export function PrimaryJourney(props: {
-  destinations: readonly Destination[];
-  primary: JSX.Element;
-  children: JSX.Element;
-}) {
+const EMPTY_RETAINED: Accessor<ReadonlySet<string>> = () => new Set();
+const RetainedRoutesContext =
+  createContext<Accessor<ReadonlySet<string>>>(EMPTY_RETAINED);
+
+type PrimaryJourneyProps =
+  | {
+      readonly destinations: readonly Destination[];
+      readonly retained?: readonly string[] | undefined;
+      readonly primary: JSX.Element;
+      readonly children: JSX.Element;
+    }
+  | {
+      readonly purpose: 'retained-pane';
+      readonly paneId: string;
+      readonly active: Accessor<boolean>;
+      readonly children: JSX.Element;
+    }
+  | {
+      readonly purpose: 'retained-fallback';
+      readonly path: string;
+      readonly children: JSX.Element;
+    };
+
+export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
+  if ('purpose' in props) {
+    if (props.purpose === 'retained-pane') {
+      return (
+        <KeepAlivePane paneId={props.paneId} active={props.active}>
+          <RetainedRoutesContext value={EMPTY_RETAINED}>
+            {props.children}
+          </RetainedRoutesContext>
+        </KeepAlivePane>
+      );
+    }
+    const retained = useContext(RetainedRoutesContext);
+    return (
+      <Show when={!retained().has(normalizePath(props.path))}>
+        {props.children}
+      </Show>
+    );
+  }
   const path = usePathname();
   const paths = createMemo(
     () => new Set(props.destinations.map((route) => normalizePath(route.path)))
   );
+  const retained = createMemo(
+    () => new Set((props.retained ?? []).map((entry) => normalizePath(entry)))
+  );
   return (
-    <>
+    <RetainedRoutesContext value={retained}>
       <KeepAlivePane paneId="__tabs__" active={() => paths().has(path())}>
         {props.primary}
       </KeepAlivePane>
       {props.children}
-    </>
+    </RetainedRoutesContext>
   );
 }
 

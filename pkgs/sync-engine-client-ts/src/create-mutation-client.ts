@@ -48,6 +48,10 @@ const AST_MUTATION_SQL = deferredModule(
   () => import('@pkgs/sync-engine-shared-ts/wrap-mutation-db')
 );
 
+export async function prefetchMutationCapture(): Promise<void> {
+  await LOCAL_WRITE_CAPTURE.load();
+}
+
 export type MutationClientIds = {
   readonly clientId: string;
 };

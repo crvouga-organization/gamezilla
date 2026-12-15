@@ -185,7 +185,7 @@ function BoardRegion(props: {
         </Show>
       </div>
       <Show when={props.feedback.present()}>
-        <div class={componentStyles['feedback']}>
+        <div class={componentStyles['feedback']} data-game-board-feedback="">
           {props.feedback.content()}
         </div>
       </Show>

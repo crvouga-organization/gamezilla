@@ -79,6 +79,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           >
             <div
               class={componentStyles['headingTitle']}
+              data-game-heading-title=""
               {...dataAttrs({ component: 'GameHeadingTitle' })}
             >
               <ScreenIntro
@@ -87,7 +88,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
                 actions={props.actions}
               />
             </div>
-            <div class={componentStyles['facts']}>{facts.content()}</div>
+            <div class={componentStyles['facts']} data-game-facts="">
+              {facts.content()}
+            </div>
           </div>
         </Show>
         {props.children}

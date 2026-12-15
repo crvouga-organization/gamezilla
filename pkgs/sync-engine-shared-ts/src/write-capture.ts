@@ -113,7 +113,7 @@ const SELECT_RE = /^SELECT\b/i;
 const DELETE_RE =
   /^DELETE\s+FROM\s+(?:"([a-zA-Z_][a-zA-Z0-9_]*)"|([a-zA-Z_][a-zA-Z0-9_]*))(?:\s|$|;)/i;
 const INSERT_RE =
-  /^INSERT\s+(?:OR\s+(?:ABORT|FAIL|IGNORE|REPLACE|ROLLBACK)\s+)?INTO\s+(?:"([a-zA-Z_][a-zA-Z0-9_]*)"|([a-zA-Z_][a-zA-Z0-9_]*))\s*\(([^()]+)\)\s*(VALUES\s*\(|SELECT\b)/i;
+  /^INSERT\s+(?:OR\s+(?:ABORT|FAIL|IGNORE|REPLACE|ROLLBACK)\s+)?INTO\s+(?:"([a-zA-Z_][a-zA-Z0-9_]*)"|([a-zA-Z_][a-zA-Z0-9_]*))\s*\(([^()]+)\)\s*(VALUES\s*\(|(?:SELECT|WITH)\b)/i;
 const UPDATE_RE =
   /^UPDATE\s+(?:OR\s+(?:ABORT|FAIL|IGNORE|REPLACE|ROLLBACK)\s+)?(?:"([a-zA-Z_][a-zA-Z0-9_]*)"|([a-zA-Z_][a-zA-Z0-9_]*))\s+SET\s+/i;
 
@@ -255,7 +255,7 @@ function matchInsert(
   const source = match[4];
   if (table === undefined || rawCols === undefined || source === undefined)
     return null;
-  if (/^SELECT\b/i.test(source) && !NON_DOMAIN_WRITE_TABLES.has(table))
+  if (/^(?:SELECT|WITH)\b/i.test(source) && !NON_DOMAIN_WRITE_TABLES.has(table))
     return null;
   const columns = parseInsertColumns(rawCols);
   if (columns === null) return null;

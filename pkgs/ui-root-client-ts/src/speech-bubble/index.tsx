@@ -5,6 +5,7 @@ import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
 import { ChevronDownIcon, ChevronUpIcon } from '../icons';
 import { ELEMENT_LAYOUT_EVENT } from '../measure';
 import { observeElementResize } from '../observe-element-resize';
+import { createScreenSlot } from '../screen-slot';
 import { useUiCue } from '../theme-context/index';
 import { TypingDots } from '../typing-dots/index';
 import styles from './speech-bubble.module.css';
@@ -43,25 +44,49 @@ function createWordsCut(args: {
   readonly room: Accessor<number | null>;
 }): Accessor<boolean> {
   const [cut, setCut] = createSignal(false);
+  let scheduleRead: (() => void) | undefined;
   createEffect(
-    () => ({ words: args.words(), text: args.text(), room: args.room() }),
+    () => ({ words: args.words(), room: args.room() }),
     ({ words, room }) => {
       if (words === undefined || room === null) {
+        scheduleRead = undefined;
         setCut(false);
         return undefined;
       }
+      const area = words.closest<HTMLElement>('[data-speech-room]');
+      const view = words.ownerDocument.defaultView;
+      let frame: number | null = null;
       const read = (): void => {
-        const area = words.closest<HTMLElement>('[data-speech-room]');
         const measured = area?.clientHeight ?? 0;
         setCut(words.scrollHeight > (measured > 0 ? measured : room) + 1);
       };
+      const schedule = (): void => {
+        if (view === null) {
+          read();
+          return;
+        }
+        if (frame !== null) return;
+        frame = view.requestAnimationFrame(() => {
+          frame = null;
+          if (words.isConnected) read();
+        });
+      };
+      scheduleRead = schedule;
       if (typeof ResizeObserver === 'undefined') read();
       words.addEventListener(ELEMENT_LAYOUT_EVENT, read);
       const stop = observeElementResize(words, read);
       return () => {
+        if (scheduleRead === schedule) scheduleRead = undefined;
+        if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
         words.removeEventListener(ELEMENT_LAYOUT_EVENT, read);
         stop();
       };
+    }
+  );
+  createEffect(
+    () => args.text(),
+    () => {
+      scheduleRead?.();
     }
   );
   return cut;
@@ -191,6 +216,20 @@ function SpeechBubbleText(props: {
   );
 }
 
+function SpeechBubbleHeader(props: {
+  readonly content: JSX.Element;
+}): JSX.Element {
+  return (
+    <div
+      class="box justify-center"
+      data-speech-heading
+      style={{ 'min-height': 'var(--speech-heading, 2.25rem)' }}
+    >
+      {props.content}
+    </div>
+  );
+}
+
 /** What someone says, as an elevated speech bubble adapting to the active theme.
  *
  * Words stay readable while speech loads. The live region remains mounted
@@ -210,11 +249,16 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
     void props.text;
     return false;
   });
-
+  const header = createScreenSlot(() => props.header);
+  const roomStyle = () => ({
+    [fixed() ? 'height' : 'min-height']:
+      `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
+  });
   return (
     <div
       class="box flex-1 flex-row items-center min-w-0"
       data-component="SpeechBubble"
+      data-has-heading={header.present() ? 'true' : undefined}
       style={{ filter: 'var(--ui-drop-piece)' }}
     >
       <div
@@ -223,21 +267,12 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
       />
       <div class="box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2">
         <Show when={props.header !== undefined}>
-          <div
-            class="box justify-center"
-            data-speech-heading
-            style={{ 'min-height': 'var(--speech-heading, 2.25rem)' }}
-          >
-            {props.header}
-          </div>
+          <SpeechBubbleHeader content={header.content()} />
         </Show>
         <div
           data-speech-room
           class={['box shrink-0 justify-start', styles['room']]}
-          style={{
-            [fixed() ? 'height' : 'min-height']:
-              `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
-          }}
+          style={roomStyle()}
         >
           <SpeechBubbleText
             text={props.text}

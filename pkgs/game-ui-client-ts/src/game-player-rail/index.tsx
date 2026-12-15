@@ -5,7 +5,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { Show } from 'solid-js';
+import { children, createMemo, Show } from 'solid-js';
 import {
   type GamePlayerState,
   GamePlayerStateBadge,
@@ -49,14 +49,26 @@ export type GamePlayerRailProps = {
  * ```
  */
 export function GamePlayerRail(props: GamePlayerRailProps): JSX.Element {
+  const items = children(() => props.children);
+  const seatCount = createMemo(
+    () =>
+      items
+        .toArray()
+        .filter(
+          (node) =>
+            node instanceof Element && node.getAttribute('role') === 'listitem'
+        ).length
+  );
   return (
     <div
       class={styles['playerRail']}
       role="list"
       aria-label={props['aria-label']}
+      data-seats-3plus={seatCount() >= 3 ? 'true' : undefined}
+      data-seats-4plus={seatCount() >= 4 ? 'true' : undefined}
       {...dataAttrs({ ...props.dataSet, component: 'GamePlayerRail' })}
     >
-      {props.children}
+      {items()}
     </div>
   );
 }
@@ -119,57 +131,77 @@ function ChipAvatar(props: { avatar: JSX.Element; out: boolean }): JSX.Element {
   );
 }
 
-function ChipFace(props: GamePlayerChipProps): JSX.Element {
-  const out = (): boolean => props.state?.kind === 'out';
+type ChipSlots = {
+  readonly tags: ReturnType<typeof createScreenSlot>;
+  readonly nameTag: ReturnType<typeof createScreenSlot>;
+  readonly trailing: ReturnType<typeof createScreenSlot>;
+  readonly hasSubline: () => boolean;
+};
+
+function createChipSlots(props: GamePlayerChipProps): ChipSlots {
   const tags = createScreenSlot(() => props.tags);
   const nameTag = createScreenSlot(() => props.nameTag);
   const trailing = createScreenSlot(() => props.trailing);
+  const hasSubline = (): boolean =>
+    props.stat != null ||
+    props.state != null ||
+    tags.present() ||
+    trailing.present();
+  return { tags, nameTag, trailing, hasSubline };
+}
+
+function ChipFace(props: {
+  readonly chip: GamePlayerChipProps;
+  readonly slots: ChipSlots;
+}): JSX.Element {
+  const out = (): boolean => props.chip.state?.kind === 'out';
   return (
     <>
-      <ChipAvatar avatar={props.avatar} out={out()} />
+      <ChipAvatar avatar={props.chip.avatar} out={out()} />
       <span class={`box flex-1 min-w-0 items-start ${styles['chipLines']}`}>
         <span
           class={`box flex-row items-center gap-1 min-w-0 max-w-full ${styles['chipNameLine']}`}
         >
-          <Show when={props.swatch}>
+          <Show when={props.chip.swatch}>
             {(look) => (
-              <GameSeatSwatch look={look()} label={props.swatchLabel} />
+              <GameSeatSwatch look={look()} label={props.chip.swatchLabel} />
             )}
           </Show>
           <span
             class={[
               `text textLabel min-w-0 max-w-full ${styles['chipName']}`,
-              { 'text-on-primary-soft': props.active === true },
+              { 'text-on-primary-soft': props.chip.active === true },
             ]}
-            title={props.name === '' ? undefined : props.name}
+            title={props.chip.name === '' ? undefined : props.chip.name}
           >
-            {props.nameContent ?? props.name}
+            {props.chip.nameContent ?? props.chip.name}
           </span>
-          {nameTag.content()}
+          {props.slots.nameTag.content()}
         </span>
         <span
           class={`box flex-row flex-wrap items-center gap-1 min-w-0 ${styles['chipFacts']}`}
+          data-has-state={props.chip.state != null ? 'true' : undefined}
         >
-          <Show when={props.stat}>
+          <Show when={props.chip.stat}>
             {(stat) => (
               <>
                 {' '}
                 <GameSeatStatInline
                   stat={stat()}
-                  active={props.active === true}
+                  active={props.chip.active === true}
                 />
               </>
             )}
           </Show>
-          <Show when={props.state}>
+          <Show when={props.chip.state}>
             {(state) => <GamePlayerStateBadge state={state()} />}
           </Show>
-          {tags.content()}
+          {props.slots.tags.content()}
         </span>
       </span>
-      <Show when={trailing.present()}>
+      <Show when={props.slots.trailing.present()}>
         <span class={`box shrink-0 ${styles['chipTrailing']}`}>
-          {trailing.content()}
+          {props.slots.trailing.content()}
         </span>
       </Show>
     </>
@@ -181,6 +213,7 @@ const CHIP_FRAME =
 
 export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const cue = useUiCue();
+  const slots = createChipSlots(props);
   const active = (): boolean => props.active === true;
   const look = () => ({
     'bg-surface border-border': !active(),
@@ -198,8 +231,11 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
       <Show
         when={props.onPress}
         fallback={
-          <div class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, look()]}>
-            <ChipFace {...props} />
+          <div
+            class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, look()]}
+            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
+          >
+            <ChipFace chip={props} slots={slots} />
           </div>
         }
       >
@@ -210,12 +246,13 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
               `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
               look(),
             ]}
+            data-has-subline={slots.hasSubline() ? 'true' : 'false'}
             onClick={() => {
               cue('press');
               press()();
             }}
           >
-            <ChipFace {...props} />
+            <ChipFace chip={props} slots={slots} />
           </SdkButton>
         )}
       </Show>

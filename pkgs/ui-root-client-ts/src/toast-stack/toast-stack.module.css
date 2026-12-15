@@ -101,7 +101,7 @@
   border-radius: 0;
   padding-inline-end: var(--ui-space-12);
 }
-.item [data-component="Notice"]:has([data-component="NoticeDismiss"]) {
+.item [data-component="Notice"][data-dismissible="true"] {
   padding-block: var(--ui-space-1);
   padding-inline-end: var(--ui-space-1);
   & > :not(:last-child) {

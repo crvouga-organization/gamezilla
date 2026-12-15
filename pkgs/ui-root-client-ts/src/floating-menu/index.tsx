@@ -3,13 +3,15 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
 import { nextMenuItemIndex } from '@pkgs/ui-root-shared-ts/floating-menu-keyboard';
 import type { JSX } from '@solidjs/web';
-import { Popover, PopoverContent } from '@ui-sdk/solid/popover';
+import { definePrimitive } from '@ui-sdk/core';
+import { createParts } from '@ui-sdk/solid/primitive';
 import {
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
   For,
+  flush,
   Show,
 } from 'solid-js';
 import type {
@@ -86,6 +88,40 @@ function menuItems(host: HTMLElement): HTMLElement[] {
   return Array.from(nodes);
 }
 
+const floatingMenuHost = definePrimitive({
+  name: 'popover',
+  options: {
+    active: 'boolean',
+    onDismiss: 'callback',
+  },
+  state: (_options: { active: boolean; onDismiss?: () => void }) => ({
+    open: true,
+  }),
+  api: (context) => ({
+    setOpen(next: unknown) {
+      if (next !== false) return;
+      const options = context.options();
+      if (!options.active || options.onDismiss === undefined) return;
+      context.store.set({ open: false });
+      options.onDismiss();
+      flush();
+      if (context.element('root')?.isConnected) {
+        context.store.set({ open: true });
+      }
+    },
+  }),
+  agent: { actions: ['setOpen'] },
+  slots: (slot) => ({
+    root: slot({
+      attrs: () => ({ role: 'menu', 'data-open': '' }),
+    }),
+  }),
+});
+
+const { Root: FloatingMenuHost } = createParts(floatingMenuHost, {
+  root: 'div',
+});
+
 function useMenuFocus(
   host: () => HTMLElement | undefined,
   active: () => boolean,
@@ -98,13 +134,13 @@ function useMenuFocus(
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    moveFocus(menuItems(el)[0] ?? el);
+    moveFocus(menuItems(el)[0] ?? el, { preventScroll: true });
     const unsubscribe = pushEscapeDismissHandler(onClose, () => el.isConnected);
     return () => {
       unsubscribe();
       const now = document.activeElement;
       if (now === null || now === document.body || el.contains(now))
-        moveFocus(previous);
+        moveFocus(previous, { preventScroll: true });
     };
   });
 }
@@ -146,48 +182,38 @@ function FloatingMenuList(props: {
 }): JSX.Element {
   const cue = useUiCue();
   return (
-    <Popover
-      defaultOpen
-      modal={false}
-      dismissible={false}
-      onOpenChange={(open) => {
-        if (!open && props.active) props.onClose();
+    <FloatingMenuHost
+      active={props.active}
+      onDismiss={() => props.onClose()}
+      class="box surfaceEnter rounded-card border border-border py-2 bg-surface-overlay shadow-float"
+      ref={(el) => {
+        props.setHost(el);
       }}
+      aria-label={props.label}
+      tabindex={-1}
+      onKeyDown={(ev) => onMenuKeyDown(ev.currentTarget, ev)}
     >
-      <PopoverContent
-        inline
-        initialFocus="none"
-        render={(attrs) => <div {...attrs} role="menu" />}
-        finalFocus="none"
-        class="box surfaceEnter rounded-card border border-border py-2 bg-surface-overlay shadow-float"
-        ref={(el) => {
-          props.setHost(el);
-        }}
-        aria-label={props.label}
-        tabindex={-1}
-        onKeyDown={(ev) => onMenuKeyDown(ev.currentTarget, ev)}
-      >
-        <Show when={props.content.header}>
-          {(header) => <FloatingMenuHeader header={header()} />}
-        </Show>
-        <For each={props.content.rows.map((row) => row.id)}>
-          {(id) => (
-            <StableFloatingMenuRow
-              id={id}
-              rows={props.content.rows}
-              onSelect={(row) => {
-                cue(
-                  row.cue ??
-                    (row.tone === 'destructive' ? 'press-destructive' : 'pick')
-                );
-                row.onClick?.();
-                props.onClose();
-              }}
-            />
-          )}
-        </For>
-      </PopoverContent>
-    </Popover>
+      <Show when={props.content.header}>
+        {(header) => <FloatingMenuHeader header={header()} />}
+      </Show>
+      <For each={props.content.rows.map((row) => row.id)}>
+        {(id) => (
+          <StableFloatingMenuRow
+            id={id}
+            rows={props.content.rows}
+            onSelect={(row) => {
+              cue(
+                row.cue ??
+                  (row.tone === 'destructive' ? 'press-destructive' : 'pick')
+              );
+              props.onClose();
+              flush();
+              row.onClick?.();
+            }}
+          />
+        )}
+      </For>
+    </FloatingMenuHost>
   );
 }
 

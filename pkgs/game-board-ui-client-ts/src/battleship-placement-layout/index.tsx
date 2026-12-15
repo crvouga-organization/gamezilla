@@ -1,3 +1,4 @@
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -18,6 +19,10 @@ export function BattleshipPlacementLayout(props: {
   overviewLabel: string;
   inspection?: boolean;
 }): JSX.Element {
+  const controls = createScreenSlot(() => props.controls);
+  const commands = createScreenSlot(() => props.commands);
+  const toolbarEmpty = (): boolean =>
+    !controls.present() && !commands.present();
   return (
     <div
       class={styles['layout']}
@@ -25,9 +30,12 @@ export function BattleshipPlacementLayout(props: {
       {...dataAttrs({ component: 'BattleshipPlacementLayout' })}
     >
       <div class={styles['header']}>{props.header}</div>
-      <div class={styles['toolbar']}>
-        <div class={styles['controls']}>{props.controls}</div>
-        <div class={styles['commands']}>{props.commands}</div>
+      <div
+        class={styles['toolbar']}
+        data-empty={toolbarEmpty() ? 'true' : undefined}
+      >
+        <div class={styles['controls']}>{controls.content()}</div>
+        <div class={styles['commands']}>{commands.content()}</div>
       </div>
       <div class={styles['feedback']}>
         <div>{props.region}</div>
