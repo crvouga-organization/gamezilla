@@ -57,12 +57,6 @@ jobs:
           EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
         working-directory: apps/product-client-ts/android
         run: |
-          for thread in /proc/"$EMULATOR_PID"/task/*; do
-            if grep -qsE '^CPU [01]/KVM$' "$thread/comm"; then
-              taskset -pc "${thread##*/}"
-            fi
-          done > "$RUNNER_TEMP/android-affinity.log"
-          taskset -pc "$EMULATOR_PID" >> "$RUNNER_TEMP/android-affinity.log"
           LC_ALL=C top -b -w 160 -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
@@ -77,7 +71,7 @@ jobs:
             echo "Host CPUs: $(nproc)"
             sed -n -E '/^(top -|%Cpu| *[0-9]+ )/p' "$RUNNER_TEMP/android-host.log" | tail -36
           fi
-          for report in android-affinity android-gpu android-cpu; do
+          for report in android-gpu android-cpu; do
             if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
               cat "$RUNNER_TEMP/$report.log"
             fi

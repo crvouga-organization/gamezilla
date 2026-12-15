@@ -143,7 +143,11 @@ function CableSegment(props: {
         points={props.points}
       />
       <Show
-        when={props.line.stitch !== undefined && props.points.includes(' ')}
+        when={
+          props.line.provisional !== true &&
+          props.line.stitch !== undefined &&
+          props.points.includes(' ')
+        }
       >
         <path
           class={styles['thread']}
