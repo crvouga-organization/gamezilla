@@ -120,7 +120,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
       >
         <div class={styles['sectionAsideLabel']}>
           <Show when={hasTitle()}>
-            <h3 class="text textBody font-semibold">{title()}</h3>
+            <h3 class="text textSectionLabel">{title()}</h3>
           </Show>
           <Show when={description() !== undefined && description() !== null}>
             <p class="text textCaption">{description()}</p>

@@ -92,7 +92,7 @@ test('identity length cannot change the document outline', () => {
     expect(plan.level).toBe(2);
     expect(plan.size).toBe(length > 16 ? 'subtitle' : 'title');
     expect(headingPolicy('page', length).level).toBe(1);
-    expect(headingPolicy('item', length).level).toBe(3);
+    expect(headingPolicy('subgroup', length).level).toBe(3);
   }
 });
 

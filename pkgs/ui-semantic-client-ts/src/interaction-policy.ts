@@ -120,10 +120,7 @@ export type Consequence =
   | 'end-session';
 export function confirmationPolicy(consequence: Consequence) {
   return {
-    variant:
-      consequence === 'change' || consequence === 'leave'
-        ? 'default'
-        : 'destructive',
+    variant: consequence === 'change' ? 'default' : 'destructive',
     successCue:
       consequence === 'delete'
         ? 'delete'

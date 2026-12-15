@@ -70,7 +70,7 @@ function SpacesGroupHeading(props: {
   readonly testId?: string | undefined;
 }): JSX.Element {
   return (
-    <Heading purpose="listing" testId={props.testId}>
+    <Heading purpose="section" testId={props.testId}>
       {props.title}
     </Heading>
   );

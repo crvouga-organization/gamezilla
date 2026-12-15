@@ -131,20 +131,16 @@ type Outline = Pick<
 > & { level: 1 | 2 | 3 };
 const outline = {
   page: { level: 1 },
-  recovery: { level: 1, align: 'center' },
+  recovery: { level: 1, size: 'subtitle', align: 'center' },
   topic: { level: 2 },
   device: { level: 2, lines: 2 },
-  section: { level: 2, size: 'subtitle' },
-  stage: { level: 2, size: 'label' },
-  group: { level: 2, size: 'label', tone: 'secondary' },
-  subgroup: { level: 3, size: 'label', tone: 'secondary' },
-  item: { level: 3, size: 'label' },
+  section: { level: 2, size: 'sectionLabel' },
+  subgroup: { level: 3, size: 'sectionLabel', tone: 'secondary' },
   destination: { level: 2, size: 'title', align: 'center' },
   rating: { level: 2, size: 'title', numeral: true },
   standing: { level: 3, size: 'label', numeral: true },
   score: { level: 3, size: 'displayXl', numeral: true },
   selection: { level: 2, size: 'navigationTitle' },
-  listing: { level: 2, size: 'subtitle', lines: 1 },
 } as const satisfies Record<string, Outline>;
 
 export type HeadingPurpose = keyof typeof outline;

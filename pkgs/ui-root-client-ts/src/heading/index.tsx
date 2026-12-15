@@ -12,7 +12,8 @@ export type HeadingSize =
   | 'heading'
   | 'subtitle'
   | 'navigationTitle'
-  | 'label';
+  | 'label'
+  | 'sectionLabel';
 
 export type HeadingProps = {
   /** Text content. Never a layout component. */
@@ -41,6 +42,7 @@ const SIZE: Readonly<Record<HeadingSize, string>> = {
   subtitle: 'text textSubtitle',
   navigationTitle: 'text textNavigationTitle',
   label: 'text textLabel',
+  sectionLabel: 'text textSectionLabel',
 };
 
 function headingClass(fallback: HeadingSize, heading: HeadingProps): string {
@@ -61,7 +63,9 @@ function headingClass(fallback: HeadingSize, heading: HeadingProps): string {
  * | `H5`, `H6` | `label` | body-strong 15/22 700 |
  *
  * `displayXl` (display-xl 40/44) is the one headline of an outcome ("You
- * win"); `stat` (20/28, Nunito Sans 700, tabular) is a number that heads a tile.
+ * win"); `stat` (20/28, Nunito Sans 700, tabular) is a number that heads a tile;
+ * `sectionLabel` (14/20, Nunito Sans 700) labels a group of rows or cards on a
+ * page, the same label a `MenuSection` draws.
  *
  * One `H1` per screen, and levels never skip. Children are text content;
  * a run inside a heading keeps its type with `<Text variant="inherit">`.

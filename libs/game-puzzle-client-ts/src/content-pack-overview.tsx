@@ -136,7 +136,7 @@ function PackStanding(props: {
         </Show>
         <Section purpose="overview">
           <Show when={props.pack.complete}>
-            <Heading purpose="section">
+            <Heading purpose="topic">
               <Trans>Pack complete!</Trans>
             </Heading>
           </Show>

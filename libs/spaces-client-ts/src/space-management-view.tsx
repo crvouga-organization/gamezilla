@@ -37,7 +37,7 @@ function GeneralSettings(props: {
   return (
     <Section purpose="control">
       <Section purpose="details">
-        <Heading purpose="item">
+        <Heading purpose="section">
           <Trans>Space name</Trans>
         </Heading>
         <Narrative
