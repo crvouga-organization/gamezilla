@@ -21,7 +21,7 @@ function mount(ui: () => JSX.Element): void {
 test("the solver's turn heads the status line in the board's words", () => {
   mount(() => <PuzzleStatusHeader kind="started" solverSide="White" />);
   const pill = screen.getByTestId('chess-puzzle-your-move');
-  expect(pill.className).toContain('textBodyBold');
+  expect(pill.className).toContain('textLabel');
   expect(pill.getAttribute('data-correct')).toBe('false');
   expect(screen.getByTestId('chess-puzzle-status-label').textContent).toBe(
     'White to move'

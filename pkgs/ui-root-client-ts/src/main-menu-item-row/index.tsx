@@ -85,7 +85,7 @@ function ItemTextColumn(props: { item: MainMenuItem }): JSX.Element {
         </div>
       </Show>
       <div class="box flex-row flex-wrap items-center gap-2 min-w-0 max-w-full">
-        <p class="text textLabel line-clamp-1 min-w-0 max-w-full">
+        <p class="text textBody textRowTitle line-clamp-1 min-w-0 max-w-full">
           {props.item.title}
         </p>
         <Show
@@ -123,7 +123,7 @@ function ItemBody(props: {
   return (
     <div
       class={[
-        'box flex-row items-stretch pl-4 min-h-14',
+        'box flex-row items-stretch pl-4 min-h-13',
         {
           'opacity-disabled': disabled(),
         },
@@ -131,7 +131,7 @@ function ItemBody(props: {
       data-emphasis={props.item.emphasis}
     >
       <Show when={props.item.leading}>
-        <div class="box items-center justify-center shrink-0 py-2 pr-3">
+        <div class="box items-center justify-center shrink-0 py-3 pr-3">
           {props.item.leading}
         </div>
       </Show>
@@ -172,7 +172,7 @@ function TileBody(props: {
       </div>
       <div class="box gap-1 min-w-0 items-start">
         <div class="box flex-row flex-wrap items-center gap-2 min-w-0 max-w-full">
-          <p class="text textLabel line-clamp-1 min-w-0 max-w-full">
+          <p class="text textBody textRowTitle line-clamp-1 min-w-0 max-w-full">
             {props.item.title}
           </p>
           <Show when={props.item.meta !== undefined}>

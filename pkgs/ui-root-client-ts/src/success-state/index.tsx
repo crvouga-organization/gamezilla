@@ -51,7 +51,7 @@ export function SuccessState(props: SuccessStateProps): JSX.Element {
       dataSet={{ component: 'SuccessState', ...props.dataSet }}
     >
       <StateBlockIcon icon={props.icon ?? CircleCheckIcon} tone="success" />
-      <p class="text textSubtitle text-center w-full">{props.title}</p>
+      <p class="text textHeading text-center w-full">{props.title}</p>
       <Show when={props.body !== undefined && props.body !== null}>
         <p class="text textBody text-text-secondary text-center w-full">
           {props.body}

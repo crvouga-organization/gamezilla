@@ -123,7 +123,7 @@ function MutationErrorMessage(props: {
       {...dataAttrs({ component: 'ErrorState', ...props.dataSet })}
     >
       <CircleAlertIcon size="md" tone="destructive" />
-      <p class="text textBodyBold text-center line-clamp-2 w-full">
+      <p class="text textLabel text-center line-clamp-2 w-full">
         {props.title}
       </p>
       <p class="text textCaption text-text-secondary text-center w-full">

@@ -19,7 +19,8 @@
   }
 
   .card,
-  .panel {
+  .panel,
+  .cardPaint {
     border: var(--ui-space-hairline) solid transparent;
     border-radius: var(--ui-radius-card);
     background: var(--ui-color-surface);
@@ -154,10 +155,6 @@
     font-weight: var(--ui-font-weight-regular);
   }
 
-  .textBodyBold {
-    font-weight: var(--ui-text-body-strong-weight);
-  }
-
   .textRowTitle {
     font-weight: var(--ui-font-weight-semibold);
   }
@@ -188,14 +185,6 @@
     color: var(--ui-color-text-secondary);
   }
 
-  .textFootnote {
-    font-family: var(--ui-text-caption-family);
-    font-size: var(--ui-text-caption-size);
-    line-height: var(--ui-text-caption-leading);
-    font-weight: var(--ui-text-caption-weight);
-    color: var(--ui-color-text-secondary);
-  }
-
   .textSectionLabel {
     font-family: var(--ui-text-label-family);
     font-size: var(--ui-font-size-sm);
@@ -207,8 +196,6 @@
   .textDisplayXl,
   .textTitle,
   .textHeading,
-  .textSubtitle,
-  .textNavigationTitle,
   .textLabel,
   .textStat {
     overflow-wrap: normal;
@@ -216,8 +203,7 @@
 
   .textDisplayXl,
   .textTitle,
-  .textHeading,
-  .textSubtitle {
+  .textHeading {
     text-wrap: balance;
   }
 
@@ -244,26 +230,12 @@
     font-weight: var(--ui-text-title-weight);
   }
 
-  .textSubtitle {
-    font-family: var(--ui-text-title-family);
-    font-size: var(--ui-text-title-size);
-    line-height: var(--ui-text-title-leading);
-    font-weight: var(--ui-text-title-weight);
-  }
-
   .textStat {
     font-family: var(--ui-text-stat-family);
     font-size: var(--ui-text-stat-size);
     line-height: var(--ui-text-stat-leading);
     font-weight: var(--ui-text-stat-weight);
     font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  .textNavigationTitle {
-    font-family: var(--ui-text-body-strong-family);
-    font-size: var(--ui-text-body-strong-size);
-    line-height: var(--ui-text-body-strong-leading);
-    font-weight: var(--ui-text-body-strong-weight);
   }
 
   .textLabel {

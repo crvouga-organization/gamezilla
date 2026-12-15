@@ -10,13 +10,13 @@ import { Status } from './semantic-status';
 const identities = {
   mention: { variant: 'body' },
   profile: {},
-  player: { variant: 'bodyBold' },
+  player: { variant: 'label' },
   guest: { variant: 'caption' },
   member: { variant: 'rowTitle', lines: 1 },
   participant: { variant: 'body', lines: 3 },
   account: { variant: 'body', lines: 1 },
   author: { variant: 'caption', lines: 1 },
-  match: { variant: 'bodyBold', lines: 1 },
+  match: { variant: 'label', lines: 1 },
 } as const satisfies Record<string, Pick<TextProps, 'variant' | 'lines'>>;
 
 export type IdentityPurpose = keyof typeof identities;

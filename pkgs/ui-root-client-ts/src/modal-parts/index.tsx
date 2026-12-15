@@ -22,7 +22,7 @@ export function ModalHeader(props: ModalHeaderProps): JSX.Element {
       class="box mb-3"
       {...dataAttrs({ component: 'ModalHeader', ...props.dataSet })}
     >
-      <h2 class="text textSubtitle text-text" id={titleId}>
+      <h2 class="text textHeading text-text" id={titleId}>
         {props.title}
       </h2>
     </div>
@@ -51,9 +51,7 @@ export function ModalBody(props: ModalBodyProps): JSX.Element {
       {...dataAttrs({ component: 'ModalBody', ...props.dataSet })}
     >
       <Show when={props.subject}>
-        {(subject) => (
-          <p class="text textBodyBold text-text mb-1">{subject()}</p>
-        )}
+        {(subject) => <p class="text textLabel text-text mb-1">{subject()}</p>}
       </Show>
       <Show when={hasMessage()} fallback={props.children}>
         <p class="text textBody text-text-secondary">{props.message}</p>

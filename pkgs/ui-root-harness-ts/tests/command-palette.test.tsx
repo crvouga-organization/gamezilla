@@ -241,7 +241,7 @@ async function hoistedFuzzyHighlightsRenderAsInlineSpansUnder() {
   const spans = [...(host?.querySelectorAll('span') ?? [])];
   expect(spans.length).toBeGreaterThan(1);
   expect(spans.map((s) => s.textContent).join('')).toBe('Use light theme');
-  expect(spans.some((s) => s.classList.contains('textBodyBold'))).toBe(true);
+  expect(spans.some((s) => s.classList.contains('textLabel'))).toBe(true);
 }
 
 async function hoistedModKTogglesThePaletteCommandShortcuts() {

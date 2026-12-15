@@ -66,7 +66,8 @@ test('a desktop profile with a rail is an identity card over a flexible main col
 test('the identity is one framed card with a banner, on every size, and a row of picture, words and actions where it is wide enough', () => {
   const css = readFileSync(LAYOUTS_CSS, 'utf8');
   const card = rule(css, HERO);
-  expect(card).toMatch(/border:\s*1px solid var\(--ui-color-border\);/);
+  expect(card).toMatch(/border:\s*1px solid transparent;/);
+  expect(card).toMatch(/box-shadow:\s*var\(--ui-elev-card\);/);
   expect(card).toMatch(/border-radius:\s*var\(--ui-radius-card\);/);
   expect(card).toMatch(/overflow:\s*hidden;/);
   expect(rule(css, `${HERO}::before`)).toMatch(

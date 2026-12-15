@@ -243,7 +243,7 @@ describe('State blocks: errors', () => {
     expect(secondary).toHaveAttribute('data-face', 'neutral-outline');
     expect(secondary).toHaveAttribute('data-intent', 'neutral');
     expect(screen.getByRole('heading', { name: 'Could not save' })).toHaveClass(
-      'textSubtitle'
+      'textHeading'
     );
   });
 });

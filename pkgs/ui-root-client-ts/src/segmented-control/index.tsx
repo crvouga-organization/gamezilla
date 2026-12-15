@@ -71,7 +71,7 @@ function SegmentButton<K extends string>(props: {
     >
       <span
         class={[
-          'text textBodyBold whitespace-nowrap',
+          'text textLabel whitespace-nowrap',
           {
             'text-text': props.isActive,
             'text-text-secondary': !props.isActive,

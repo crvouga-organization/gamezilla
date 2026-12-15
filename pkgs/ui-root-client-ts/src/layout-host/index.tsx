@@ -62,7 +62,7 @@ const KIND_PAINT: Readonly<
   Record<SurfaceKind, (selected: boolean) => PaintProps>
 > = {
   canvas: () => ({ tone: 'background' }),
-  panel: () => ({ tone: 'surface', radius: 'card', border: true }),
+  panel: () => ({ tone: 'surface', radius: 'card' }),
   well: () => ({ tone: 'muted', radius: 'card' }),
   frame: () => ({ tone: 'elevated', radius: 'full', border: true }),
   mark: (selected) => ({
@@ -90,6 +90,7 @@ export type LayoutHostProps = {
 function paintClass(requested: PaintProps): string {
   const paint = resolvedPaint(requested);
   return spaced([
+    requested.kind === 'panel' ? 'cardPaint' : undefined,
     paint.radius !== undefined && paint.tone === 'muted'
       ? 'wellTrack'
       : undefined,
