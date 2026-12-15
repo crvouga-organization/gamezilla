@@ -226,6 +226,7 @@ function listenDuringTrace(ctx: PointerContext) {
   doc.addEventListener('pointercancel', lost);
   doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
+    if (ctx.props.liveStroke) ctx.props.liveStroke.touch = false;
     stopRaw();
     stopWatching();
     doc.removeEventListener('keydown', escape, true);
@@ -360,6 +361,8 @@ function captureTrace(ctx: PointerContext, event: PointerEvent): void {
       ? event.target.closest('[data-cell]')
       : null;
   const owner = target ?? element();
+  const stroke = ctx.props.liveStroke;
+  if (stroke) stroke.touch = event.pointerType === 'touch';
   session.capturedBy = capturePointer(owner, event.pointerId)
     ? owner
     : undefined;

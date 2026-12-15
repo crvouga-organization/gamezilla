@@ -43,6 +43,7 @@ function strokeBuffer(
 type Cell = { readonly x: number; readonly y: number };
 
 export type LiveStroke = {
+  touch?: boolean;
   paint?: (pair: string, cells: readonly Cell[]) => boolean;
   reset?: () => void;
 };
@@ -58,7 +59,9 @@ function renderer(
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
   const columns = board.columns;
-  const buffer = strokeBuffer(board, path, tip);
+  const buffer = board.liveStroke?.touch
+    ? strokeBuffer(board, path, tip)
+    : undefined;
   function draw(indices: readonly number[], live = true) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;

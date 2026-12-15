@@ -13,9 +13,12 @@ type DrawingInput = {
 };
 
 function strokeColors() {
-  const ctx = document
-    .createElement('canvas')
-    .getContext('2d', { willReadFrequently: true });
+  const ctx =
+    typeof OffscreenCanvas === 'undefined'
+      ? undefined
+      : new OffscreenCanvas(1, 1).getContext('2d', {
+          willReadFrequently: true,
+        });
   const cache = new Map<string, number>();
   return (value: string) => {
     const cached = cache.get(value);
@@ -30,37 +33,10 @@ function strokeColors() {
   };
 }
 
-function touchState() {
-  let touch = false;
-  document.addEventListener(
-    'pointerdown',
-    (e) => {
-      touch = e.pointerType === 'touch' && e.isPrimary;
-    },
-    true
-  );
-  document.addEventListener(
-    'pointerup',
-    () => {
-      touch = false;
-    },
-    true
-  );
-  document.addEventListener(
-    'pointercancel',
-    () => {
-      touch = false;
-    },
-    true
-  );
-  return () => touch;
-}
-
 function nativeStroke() {
   let port: MessagePort | undefined;
   let current: HTMLElement | undefined;
   let generation = 0;
-  const touching = touchState();
   let pending: string | undefined;
   const rgb = strokeColors();
   function disconnect() {
@@ -80,12 +56,7 @@ function nativeStroke() {
     current?.setAttribute('data-native-stroke', '');
   });
   document.addEventListener('drawingstroke', (event) => {
-    if (
-      !touching() ||
-      !port ||
-      event.target !== current ||
-      !(event instanceof CustomEvent)
-    )
+    if (!port || event.target !== current || !(event instanceof CustomEvent))
       return;
     const detail: unknown = event.detail;
     if (!isStroke(detail)) return;
