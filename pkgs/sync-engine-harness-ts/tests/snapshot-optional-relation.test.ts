@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
@@ -44,7 +44,7 @@ const runner = implementQuery(tally, {
 describe('a result query on a composition without an optional table', () => {
   // regression: snapshot-fallback-aborts-transaction
   test('the fallback leaves the rest of the snapshot readable', async () => {
-    const db = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+    const db = SqlClientImplEmulatesPostgres.open({ seed: 1 });
     await db.connect();
     await db.run(sql`CREATE TABLE games (id TEXT PRIMARY KEY)`);
     await db.run(sql`INSERT INTO games (id) VALUES ('g1')`);
