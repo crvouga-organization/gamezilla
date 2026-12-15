@@ -169,7 +169,6 @@ function summarizeProbe(input: SummarizeProbeInput): StepSample {
 export type MeasureContext = {
   readonly page: Page;
   readonly cdp: CDPSession;
-  /** Case-insensitive substring of step ids to trace; null traces nothing. */
   readonly tracePattern: string | null;
   readonly samples: StepSample[];
 };
