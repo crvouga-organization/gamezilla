@@ -1,7 +1,5 @@
 // @io-wall-ok clock timers
-import { DENSE_NUMBERLINK } from '@libs/numberlink-client-ts/numberlink-extremes.example';
-import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
-import { withTestI18n } from '@pkgs/bun-test-solid-client-ts/test-i18n';
+import { DenseDragExample } from '@libs/numberlink-client-ts/numberlink-drag.example';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { mountApplication } from '@pkgs/ui-root-client-ts/mount';
@@ -10,35 +8,20 @@ import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { flush } from 'solid-js';
 
-const definition = JSON.stringify(DENSE_NUMBERLINK);
-const state = JSON.stringify({
-  paths: Array.from({ length: 19 }, (_, index) => ({
-    pairId: `row-${index + 1}`,
-    cells: Array.from({ length: 20 }, (_, x) => ({ x, y: index + 1 })),
-  })),
-});
-
 const time = createHarnessClock();
 function mountBoard() {
   let nextId = 0;
-  mountApplication(
-    withTestI18n(() => (
-      <ClockProvider clock={time.clock} timers={time.timers}>
-        <IdProvider createId={() => 'pair-' + ++nextId} random={() => 0.5}>
-          <ThemeProvider>
-            <SurfaceStackProvider>
-              <NumberlinkPlayer
-                definition={definition}
-                state={state}
-                disabled={false}
-                onAction={() => undefined}
-              />
-            </SurfaceStackProvider>
-          </ThemeProvider>
-        </IdProvider>
-      </ClockProvider>
-    ))
-  );
+  mountApplication(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <IdProvider createId={() => 'pair-' + ++nextId} random={() => 0.5}>
+        <ThemeProvider>
+          <SurfaceStackProvider>
+            <DenseDragExample />
+          </SurfaceStackProvider>
+        </ThemeProvider>
+      </IdProvider>
+    </ClockProvider>
+  ));
   flush();
 }
 mountBoard();
