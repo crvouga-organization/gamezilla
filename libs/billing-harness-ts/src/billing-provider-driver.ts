@@ -1,9 +1,10 @@
 import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import { letTimePass } from '@libs/harness-ts/actions';
-import type {
-  HarnessBillingProvider,
-  HarnessBillingProviders,
+import {
+  type HarnessBillingProvider,
+  type HarnessBillingProviders,
+  renewalChargedMs,
 } from '@libs/harness-ts/billing';
 import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
 import { HARNESS_FIRST_BILLING_PROVIDER } from '@libs/sub-shared-ts/harness-constants';
@@ -205,7 +206,7 @@ async function runOutPeriodAtProvider(at: At): Promise<void> {
       return;
     }
   }
-  await runProviderClockTo(at, periodEndMs(subscription) + 1000);
+  await runProviderClockTo(at, renewalChargedMs(periodEndMs(subscription)));
 }
 
 type Step = (at: At) => Promise<void>;
