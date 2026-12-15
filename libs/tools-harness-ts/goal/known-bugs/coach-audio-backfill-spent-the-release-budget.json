@@ -1,4 +1,4 @@
 {
-  "summary": "A change that rewrote the coach script made the next release generate 317 audio lines inside the release-data job, which every shipping job waits for. It took 130 s of the 290 s release budget, so Reconcile workload indexes was refused at admission. Coach audio now has its own job that nothing needs, and it stops starting lines 30 s before the deadline so the next release generates the rest.",
+  "summary": "A change that rewrote the companion script made the next release generate 317 audio lines inside the release-data job, which every shipping job waits for. It took 130 s of the 290 s release budget, so Reconcile workload indexes was refused at admission. Companion audio now has its own job that nothing needs, and it stops starting lines 30 s before the deadline so the next release generates the rest.",
   "regressionTest": "libs/infra-server-ts/tests/release-shape.test.ts"
 }
