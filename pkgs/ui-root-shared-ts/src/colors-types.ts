@@ -1,7 +1,8 @@
 import type { TokenName } from './design-tokens';
 import type { color } from './design-tokens.json';
 
-export type ColorScheme = 'dark' | 'light';
+export const COLOR_SCHEMES = ['dark', 'light'] as const;
+export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 export type ThemePreference = ColorScheme | 'system';
 
 export type ColorTokenName = TokenName<typeof color>;

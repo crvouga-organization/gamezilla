@@ -13,7 +13,7 @@ import {
   createPlayFromStartHandles,
   useOptionalSoundsPreference,
 } from '@pkgs/sounds-client-ts/solid';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { soundPrimaryUrlForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
 import {
   boardOnly,
   fixedPlayers,
@@ -278,8 +278,8 @@ function markOf(marks: PuzzleBoardProps['marks'], cell: string): string {
 }
 
 export const COUNTING_RACE_SOUNDS = {
-  count: soundAssetUrls['gameplay.move'],
-  finish: soundAssetUrls['gameplay.victory'],
+  count: soundPrimaryUrlForEvent('game.move') ?? '',
+  finish: soundPrimaryUrlForEvent('game.win') ?? '',
 } as const;
 
 function useCountSounds(props: PuzzleBoardProps): void {

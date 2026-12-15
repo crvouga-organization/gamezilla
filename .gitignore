@@ -100,10 +100,6 @@ STEPS_CATALOG.md
 pkgs/ui-root-client-ts/src/tokens.css
 pkgs/ui-root-client-ts/src/tokens.json
 pkgs/ui-root-shared-ts/src/token-names.ts
-pkgs/sounds-shared-ts/src/sound-id.ts
-pkgs/sounds-shared-ts/src/sound-urls.ts
-pkgs/sounds-shared-ts/src/sound-volumes.ts
-pkgs/sounds-shared-ts/src/sound-layers.ts
 libs/app-root-shared-ts/locales/*/messages.ts
 libs/app-root-shared-ts/locales/*/messages.po
 

@@ -3,8 +3,8 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { CHESS_BOARD_EVENTS } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSignal, flush, Show } from 'solid-js';
 import { ChessBoard } from '../src/chess-board';
@@ -54,7 +54,7 @@ describe('board sounds', () => {
         </ThemeProvider>
       </ClockProvider>
     ));
-    const bankSize = Object.keys(chessSoundUrls).length;
+    const bankSize = Object.keys(CHESS_BOARD_EVENTS).length;
     expect(audio.counts).toEqual({ created: bankSize, removed: 0 });
     setFirst(false);
     setSecond(false);

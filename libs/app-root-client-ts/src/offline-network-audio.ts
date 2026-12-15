@@ -6,6 +6,27 @@ import type {
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 
+const BUNDLED_LOCAL_SCHEME_RE = /^(blob:|data:|file:|capacitor:|ionic:)/i;
+const BUNDLED_ASSET_PATH_RE =
+  /(?:^|\/)(?:assets\/[^?#]+\.(?:mp3|ogg|wav)|pkgs\/sounds-shared-ts\/assets\/[^?#]+\.(?:mp3|ogg|wav))(?:\?.*)?$/i;
+
+function isBundledOriginUrl(uri: string): boolean {
+  if (!BUNDLED_ASSET_PATH_RE.test(uri)) return false;
+  if (uri.startsWith('/') || uri.startsWith('./') || uri.startsWith('../')) {
+    return true;
+  }
+  const currentOrigin =
+    typeof globalThis.location?.origin === 'string'
+      ? globalThis.location.origin
+      : null;
+  if (currentOrigin === null) return false;
+  try {
+    return new URL(uri).origin === currentOrigin;
+  } catch {
+    return false;
+  }
+}
+
 function localAudioSource(source: unknown): boolean {
   if (source === undefined || source === null) return true;
   const uri =
@@ -14,7 +35,10 @@ function localAudioSource(source: unknown): boolean {
       : typeof source === 'object' && 'uri' in source
         ? source.uri
         : source;
-  return typeof uri === 'string' && /^(blob:|data:)/i.test(uri);
+  return (
+    typeof uri === 'string' &&
+    (BUNDLED_LOCAL_SCHEME_RE.test(uri) || isBundledOriginUrl(uri))
+  );
 }
 
 export function createOfflineAudioPlayback(
@@ -28,12 +52,12 @@ export function createOfflineAudioPlayback(
     return inner;
   };
   return {
-    createPlayer(source) {
+    createPlayer(source, kind) {
       let requested = source;
       let removed = false;
       const allowed = (): boolean =>
         !offline.isOffline() || localAudioSource(requested);
-      const inner = audio.createPlayer(allowed() ? requested : undefined);
+      const inner = audio.createPlayer(allowed() ? requested : undefined, kind);
       const stopOffline = offline.subscribe(() => {
         if (!localAudioSource(requested)) {
           inner.pause();
@@ -75,11 +99,23 @@ export function createOfflineAudioPlayback(
 
 function optionalPortMethods(
   audio: AudioPlaybackPort
-): Pick<AudioPlaybackPort, 'canPlayCues' | 'setAudioModeAsync'> {
+): Pick<
+  AudioPlaybackPort,
+  | 'canPlayCues'
+  | 'prepareForInteraction'
+  | 'setAudioModeAsync'
+  | 'setForeground'
+> {
   return {
     ...(audio.canPlayCues === undefined
       ? {}
       : { canPlayCues: audio.canPlayCues }),
+    ...(audio.prepareForInteraction === undefined
+      ? {}
+      : { prepareForInteraction: audio.prepareForInteraction }),
+    ...(audio.setForeground === undefined
+      ? {}
+      : { setForeground: audio.setForeground }),
     ...(audio.setAudioModeAsync === undefined
       ? {}
       : {

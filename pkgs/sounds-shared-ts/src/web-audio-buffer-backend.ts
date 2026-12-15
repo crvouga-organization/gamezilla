@@ -15,8 +15,15 @@ export type AudioSourceNodeLike = {
   stop(): void;
 };
 
+export type AudioGainParamLike = {
+  value: number;
+  cancelScheduledValues?: (startTime: number) => unknown;
+  setValueAtTime?: (value: number, startTime: number) => unknown;
+  linearRampToValueAtTime?: (value: number, endTime: number) => unknown;
+};
+
 export type AudioGainNodeLike = {
-  readonly gain: { value: number };
+  readonly gain: AudioGainParamLike;
   connect(destination: unknown): unknown;
   disconnect(): void;
 };
@@ -26,6 +33,7 @@ export type AudioContextLike = {
   readonly currentTime: number;
   readonly destination: unknown;
   resume(): Promise<void>;
+  suspend?: () => Promise<void>;
   createBufferSource(): AudioSourceNodeLike;
   createGain(): AudioGainNodeLike;
   decodeAudioData(
@@ -38,6 +46,7 @@ export type AudioContextLike = {
 export type BufferAudioEngine = {
   readonly context: AudioContextLike;
   readonly load: (url: string) => Promise<ArrayBuffer>;
+  readonly loadBuffer?: (url: string) => Promise<AudioBufferLike>;
   readonly now: () => number;
 };
 
@@ -122,9 +131,11 @@ function startIfWanted(head: Playhead): void {
 }
 
 function load(head: Playhead, url: string): void {
-  void head.engine
-    .load(url)
-    .then((data) => decode(head.engine.context, data))
+  const promise =
+    head.engine.loadBuffer !== undefined
+      ? head.engine.loadBuffer(url)
+      : head.engine.load(url).then((data) => decode(head.engine.context, data));
+  void promise
     .then((decoded) => {
       if (head.disposed) return;
       head.buffer = decoded;
@@ -132,6 +143,25 @@ function load(head: Playhead, url: string): void {
       startIfWanted(head);
     })
     .catch(() => undefined);
+}
+
+function rampGain(
+  context: AudioContextLike,
+  param: AudioGainParamLike,
+  target: number,
+  rampSeconds: number
+): void {
+  if (
+    typeof param.setValueAtTime === 'function' &&
+    typeof param.linearRampToValueAtTime === 'function'
+  ) {
+    const now = context.currentTime;
+    param.cancelScheduledValues?.(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(target, now + rampSeconds);
+    return;
+  }
+  param.value = target;
 }
 
 function elapsed(head: Playhead): number {
@@ -223,7 +253,7 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
     pause: () => pauseBuffered(head),
     seekTo: (seconds) => seekBuffered(head, seconds),
     setVolume(value) {
-      gain.gain.value = value;
+      rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
     },
     status: () => statusBuffered(head),
     dispose: () => disposeBuffered(head),

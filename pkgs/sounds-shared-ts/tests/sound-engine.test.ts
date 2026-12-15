@@ -6,8 +6,8 @@ test('a cold sound engine allocates only the cue requested by the first interact
   const audio = createInMemoryAudioPlaybackPort();
   const engine = createSoundEngine({ audio });
   expect(audio.players()).toHaveLength(0);
-  engine.play('navigation.click');
-  engine.play('navigation.click');
+  engine.play('motif.victory');
+  engine.play('motif.victory');
   expect(audio.players()).toHaveLength(1);
   engine.dispose();
 });
@@ -19,15 +19,15 @@ test('cues before the first user gesture allocate no player', () => {
     canPlayCues: () => activated,
   };
   const engine = createSoundEngine({ audio });
-  engine.play('navigation.click');
+  engine.play('motif.victory');
   expect(audio.players()).toHaveLength(0);
   activated = true;
-  engine.play('navigation.click');
+  engine.play('motif.victory');
   expect(audio.players()).toHaveLength(1);
   engine.dispose();
 });
 
-test('looping game music respects musicMuted, muted, volume, and stops on release', () => {
+test('looping game music respects musicMuted, muted, volume, speech ducking, foreground, and stops on release', () => {
   const audio = createInMemoryAudioPlaybackPort();
   let muted = false;
   let musicMuted = false;
@@ -39,7 +39,7 @@ test('looping game music respects musicMuted, muted, volume, and stops on releas
     masterVolume: () => volume,
   });
 
-  const stop = engine.startMusic('music.battleshipOcean');
+  const stop = engine.startMusic('ambience.ocean');
   const musicPlayer = audio.players()[0];
   expect(musicPlayer).toBeDefined();
   if (!musicPlayer) throw new Error('expected music player');
@@ -49,6 +49,16 @@ test('looping game music respects musicMuted, muted, volume, and stops on releas
   volume = 0.4;
   engine.syncMusic();
   expect(musicPlayer.volume).toBeCloseTo(fullVolume / 2);
+
+  engine.setSpeechActive(true);
+  expect(musicPlayer.volume).toBeLessThan(fullVolume / 2);
+  engine.setSpeechActive(false);
+  expect(musicPlayer.volume).toBeCloseTo(fullVolume / 2);
+
+  engine.setForeground(false);
+  expect(audio.getStatus(musicPlayer).playing).toBe(false);
+  engine.setForeground(true);
+  expect(audio.getStatus(musicPlayer).playing).toBe(true);
 
   musicMuted = true;
   engine.syncMusic();
@@ -68,5 +78,40 @@ test('looping game music respects musicMuted, muted, volume, and stops on releas
 
   stop();
   expect(audio.getStatus(musicPlayer).playing).toBe(false);
+  engine.dispose();
+});
+
+test('playEvent deduplicates optimistic echoes, skips intentional silence, and varies takes without immediate repeat', () => {
+  const audio = createInMemoryAudioPlaybackPort();
+  let nowMs = 1000;
+  const engine = createSoundEngine({ audio, now: () => nowMs, seed: 42 });
+
+  const silent = engine.playEvent('ui.connection-lost');
+  expect(silent.outcome).toBe('skip');
+  expect(silent.reason).toBe('silent-event');
+
+  const first = engine.playEvent('game.move', {
+    actionId: 'move-1',
+    origin: 'local',
+  });
+  expect(first.outcome).toBe('play');
+  expect(first.soundId).toBe('tabletop.oak.move');
+
+  nowMs += 200;
+  const echo = engine.playEvent('game.move', {
+    actionId: 'move-1',
+    origin: 'remote',
+  });
+  expect(echo.outcome).toBe('skip');
+  expect(echo.reason).toBe('deduped-action');
+
+  nowMs += 200;
+  const second = engine.playEvent('game.move', {
+    actionId: 'move-2',
+    origin: 'local',
+  });
+  expect(second.outcome).toBe('play');
+  expect(second.variantSlot).not.toBe(first.variantSlot);
+
   engine.dispose();
 });

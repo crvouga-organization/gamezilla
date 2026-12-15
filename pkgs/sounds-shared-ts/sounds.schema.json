@@ -1,0 +1,2154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gamezilla Sound Catalog (sounds.yaml)",
+  "description": "Single hand-edited sound catalog owned by the design system. Workflow: edit sounds.yaml -> run `bun run sounds:plan --json` to preview -> run `bun run sounds:warm` to resolve/process/codegen -> run `bun run sounds:check` to verify offline. Replace one take with `bun run sounds:warm -- --replace <soundId>/<slot>`. Audition in Storybook at Foundations/SoundAudition (id: foundations-sound-audition). Third-party imports must be CC0-1.0 only (Kenney CC0 packs or SFXMint public CC0 library); ElevenLabs SFX and private AI generations are excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sounds", "events"],
+  "properties": {
+    "sounds": {
+      "type": "object",
+      "description": "Map of sound family IDs (dot-separated lowercase) to concise description, preset, and optional variant count (default 1).",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["description", "preset"],
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 4,
+              "description": "Concise physical/musical sound description used as both search query and audition criterion."
+            },
+            "preset": {
+              "type": "string",
+              "enum": [
+                "contact",
+                "control",
+                "feedback",
+                "message",
+                "reward",
+                "ambience"
+              ],
+              "description": "Shared preset controlling bus, layer, mastering recipe, gain, cooldown, and polyphony."
+            },
+            "variants": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "default": 1,
+              "description": "Number of distinct takes to resolve (use 3-6 for frequent tabletop contacts)."
+            },
+            "gainDb": {
+              "type": "number",
+              "minimum": -18,
+              "maximum": 6,
+              "default": 0,
+              "description": "Optional playback mix trim in dB on top of preset gain. Changing gainDb updates sounds.generated.ts with zero audio rewrites."
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "description": "Exhaustive mapping for every semantic FeedbackEventId. Use null for intentional silence; omitting an event is an error.",
+      "additionalProperties": false,
+      "required": [
+        "ui.press",
+        "ui.press-primary",
+        "ui.press-secondary",
+        "ui.press-destructive",
+        "ui.tab",
+        "ui.forward",
+        "ui.back",
+        "ui.page-forward",
+        "ui.page-back",
+        "ui.modal-open",
+        "ui.modal-close",
+        "ui.menu-open",
+        "ui.expand",
+        "ui.collapse",
+        "ui.pick",
+        "ui.choose",
+        "ui.toggle-on",
+        "ui.toggle-off",
+        "ui.check-on",
+        "ui.check-off",
+        "ui.tick",
+        "ui.commit",
+        "ui.step-up",
+        "ui.step-down",
+        "ui.picker-open",
+        "ui.picker-select",
+        "ui.validation-error",
+        "ui.validation-success",
+        "ui.success",
+        "ui.error",
+        "ui.warning",
+        "ui.info",
+        "ui.confirm",
+        "ui.cancel",
+        "ui.retry",
+        "ui.toast",
+        "ui.copy",
+        "ui.delete",
+        "ui.drop-accepted",
+        "ui.drop-rejected",
+        "ui.archive",
+        "ui.space-joined",
+        "ui.space-left",
+        "ui.friend-request-sent",
+        "ui.friend-request-accepted",
+        "ui.friend-request-declined",
+        "ui.notification",
+        "ui.connection-lost",
+        "ui.connection-restored",
+        "ui.space-person-joined",
+        "ui.space-person-left",
+        "ui.friend-online",
+        "ui.friend-offline",
+        "game.searching",
+        "game.match-found",
+        "game.game-start",
+        "game.your-turn",
+        "game.opponent-joined",
+        "game.opponent-left",
+        "game.countdown-tick",
+        "game.countdown-final",
+        "game.clock-tick",
+        "game.low-on-time",
+        "game.time-expired",
+        "game.win",
+        "game.lose",
+        "game.draw",
+        "game.resign",
+        "game.game-end",
+        "game.draw-offer",
+        "game.rematch",
+        "game.spectator-joined",
+        "game.refused",
+        "game.select",
+        "game.deselect",
+        "game.move",
+        "game.capture",
+        "game.check",
+        "game.checkmate",
+        "game.stalemate",
+        "game.castle",
+        "game.promote",
+        "game.place",
+        "game.push",
+        "game.drop",
+        "game.land",
+        "game.shot-fired",
+        "game.hit",
+        "game.miss",
+        "game.sunk",
+        "game.sonar-ping",
+        "game.ship-place",
+        "game.ship-rotate",
+        "game.fleet-ready",
+        "game.card-deal",
+        "game.card-pass",
+        "game.card-play",
+        "game.trick-taken",
+        "game.hearts-broken",
+        "game.queen-of-spades",
+        "game.shoot-the-moon",
+        "game.wall-placed",
+        "game.pawn-jump",
+        "game.path-extend",
+        "game.pair-connected",
+        "game.path-cut",
+        "game.tile-place",
+        "game.tile-remove",
+        "game.word-accepted",
+        "game.word-rejected",
+        "game.crate-home",
+        "game.serve",
+        "game.bounce-paddle",
+        "game.bounce-wall",
+        "game.steer",
+        "game.crash",
+        "game.point",
+        "game.danger",
+        "game.combo",
+        "game.puzzle-correct",
+        "game.puzzle-wrong",
+        "game.puzzle-solved",
+        "game.pack-completed",
+        "game.puzzle-hint",
+        "game.rating-gain",
+        "game.rating-loss",
+        "ambience.battleship-ocean"
+      ],
+      "properties": {
+        "ui.press": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.press, or null for intentional silence."
+        },
+        "ui.press-primary": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.press-primary, or null for intentional silence."
+        },
+        "ui.press-secondary": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.press-secondary, or null for intentional silence."
+        },
+        "ui.press-destructive": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.press-destructive, or null for intentional silence."
+        },
+        "ui.tab": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.tab, or null for intentional silence."
+        },
+        "ui.forward": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.forward, or null for intentional silence."
+        },
+        "ui.back": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.back, or null for intentional silence."
+        },
+        "ui.page-forward": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.page-forward, or null for intentional silence."
+        },
+        "ui.page-back": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.page-back, or null for intentional silence."
+        },
+        "ui.modal-open": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.modal-open, or null for intentional silence."
+        },
+        "ui.modal-close": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.modal-close, or null for intentional silence."
+        },
+        "ui.menu-open": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.menu-open, or null for intentional silence."
+        },
+        "ui.expand": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.expand, or null for intentional silence."
+        },
+        "ui.collapse": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.collapse, or null for intentional silence."
+        },
+        "ui.pick": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.pick, or null for intentional silence."
+        },
+        "ui.choose": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.choose, or null for intentional silence."
+        },
+        "ui.toggle-on": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.toggle-on, or null for intentional silence."
+        },
+        "ui.toggle-off": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.toggle-off, or null for intentional silence."
+        },
+        "ui.check-on": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.check-on, or null for intentional silence."
+        },
+        "ui.check-off": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.check-off, or null for intentional silence."
+        },
+        "ui.tick": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.tick, or null for intentional silence."
+        },
+        "ui.commit": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.commit, or null for intentional silence."
+        },
+        "ui.step-up": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.step-up, or null for intentional silence."
+        },
+        "ui.step-down": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.step-down, or null for intentional silence."
+        },
+        "ui.picker-open": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.picker-open, or null for intentional silence."
+        },
+        "ui.picker-select": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.picker-select, or null for intentional silence."
+        },
+        "ui.validation-error": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.validation-error, or null for intentional silence."
+        },
+        "ui.validation-success": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.validation-success, or null for intentional silence."
+        },
+        "ui.success": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.success, or null for intentional silence."
+        },
+        "ui.error": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.error, or null for intentional silence."
+        },
+        "ui.warning": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.warning, or null for intentional silence."
+        },
+        "ui.info": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.info, or null for intentional silence."
+        },
+        "ui.confirm": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.confirm, or null for intentional silence."
+        },
+        "ui.cancel": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.cancel, or null for intentional silence."
+        },
+        "ui.retry": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.retry, or null for intentional silence."
+        },
+        "ui.toast": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.toast, or null for intentional silence."
+        },
+        "ui.copy": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.copy, or null for intentional silence."
+        },
+        "ui.delete": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.delete, or null for intentional silence."
+        },
+        "ui.drop-accepted": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.drop-accepted, or null for intentional silence."
+        },
+        "ui.drop-rejected": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.drop-rejected, or null for intentional silence."
+        },
+        "ui.archive": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.archive, or null for intentional silence."
+        },
+        "ui.space-joined": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.space-joined, or null for intentional silence."
+        },
+        "ui.space-left": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.space-left, or null for intentional silence."
+        },
+        "ui.friend-request-sent": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.friend-request-sent, or null for intentional silence."
+        },
+        "ui.friend-request-accepted": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.friend-request-accepted, or null for intentional silence."
+        },
+        "ui.friend-request-declined": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.friend-request-declined, or null for intentional silence."
+        },
+        "ui.notification": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.notification, or null for intentional silence."
+        },
+        "ui.connection-lost": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.connection-lost, or null for intentional silence."
+        },
+        "ui.connection-restored": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.connection-restored, or null for intentional silence."
+        },
+        "ui.space-person-joined": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.space-person-joined, or null for intentional silence."
+        },
+        "ui.space-person-left": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.space-person-left, or null for intentional silence."
+        },
+        "ui.friend-online": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.friend-online, or null for intentional silence."
+        },
+        "ui.friend-offline": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ui.friend-offline, or null for intentional silence."
+        },
+        "game.searching": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.searching, or null for intentional silence."
+        },
+        "game.match-found": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.match-found, or null for intentional silence."
+        },
+        "game.game-start": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.game-start, or null for intentional silence."
+        },
+        "game.your-turn": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.your-turn, or null for intentional silence."
+        },
+        "game.opponent-joined": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.opponent-joined, or null for intentional silence."
+        },
+        "game.opponent-left": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.opponent-left, or null for intentional silence."
+        },
+        "game.countdown-tick": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.countdown-tick, or null for intentional silence."
+        },
+        "game.countdown-final": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.countdown-final, or null for intentional silence."
+        },
+        "game.clock-tick": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.clock-tick, or null for intentional silence."
+        },
+        "game.low-on-time": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.low-on-time, or null for intentional silence."
+        },
+        "game.time-expired": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.time-expired, or null for intentional silence."
+        },
+        "game.win": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.win, or null for intentional silence."
+        },
+        "game.lose": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.lose, or null for intentional silence."
+        },
+        "game.draw": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.draw, or null for intentional silence."
+        },
+        "game.resign": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.resign, or null for intentional silence."
+        },
+        "game.game-end": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.game-end, or null for intentional silence."
+        },
+        "game.draw-offer": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.draw-offer, or null for intentional silence."
+        },
+        "game.rematch": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.rematch, or null for intentional silence."
+        },
+        "game.spectator-joined": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.spectator-joined, or null for intentional silence."
+        },
+        "game.refused": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.refused, or null for intentional silence."
+        },
+        "game.select": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.select, or null for intentional silence."
+        },
+        "game.deselect": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.deselect, or null for intentional silence."
+        },
+        "game.move": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.move, or null for intentional silence."
+        },
+        "game.capture": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.capture, or null for intentional silence."
+        },
+        "game.check": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.check, or null for intentional silence."
+        },
+        "game.checkmate": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.checkmate, or null for intentional silence."
+        },
+        "game.stalemate": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.stalemate, or null for intentional silence."
+        },
+        "game.castle": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.castle, or null for intentional silence."
+        },
+        "game.promote": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.promote, or null for intentional silence."
+        },
+        "game.place": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.place, or null for intentional silence."
+        },
+        "game.push": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.push, or null for intentional silence."
+        },
+        "game.drop": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.drop, or null for intentional silence."
+        },
+        "game.land": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.land, or null for intentional silence."
+        },
+        "game.shot-fired": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.shot-fired, or null for intentional silence."
+        },
+        "game.hit": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.hit, or null for intentional silence."
+        },
+        "game.miss": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.miss, or null for intentional silence."
+        },
+        "game.sunk": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.sunk, or null for intentional silence."
+        },
+        "game.sonar-ping": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.sonar-ping, or null for intentional silence."
+        },
+        "game.ship-place": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.ship-place, or null for intentional silence."
+        },
+        "game.ship-rotate": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.ship-rotate, or null for intentional silence."
+        },
+        "game.fleet-ready": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.fleet-ready, or null for intentional silence."
+        },
+        "game.card-deal": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.card-deal, or null for intentional silence."
+        },
+        "game.card-pass": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.card-pass, or null for intentional silence."
+        },
+        "game.card-play": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.card-play, or null for intentional silence."
+        },
+        "game.trick-taken": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.trick-taken, or null for intentional silence."
+        },
+        "game.hearts-broken": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.hearts-broken, or null for intentional silence."
+        },
+        "game.queen-of-spades": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.queen-of-spades, or null for intentional silence."
+        },
+        "game.shoot-the-moon": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.shoot-the-moon, or null for intentional silence."
+        },
+        "game.wall-placed": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.wall-placed, or null for intentional silence."
+        },
+        "game.pawn-jump": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.pawn-jump, or null for intentional silence."
+        },
+        "game.path-extend": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.path-extend, or null for intentional silence."
+        },
+        "game.pair-connected": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.pair-connected, or null for intentional silence."
+        },
+        "game.path-cut": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.path-cut, or null for intentional silence."
+        },
+        "game.tile-place": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.tile-place, or null for intentional silence."
+        },
+        "game.tile-remove": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.tile-remove, or null for intentional silence."
+        },
+        "game.word-accepted": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.word-accepted, or null for intentional silence."
+        },
+        "game.word-rejected": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.word-rejected, or null for intentional silence."
+        },
+        "game.crate-home": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.crate-home, or null for intentional silence."
+        },
+        "game.serve": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.serve, or null for intentional silence."
+        },
+        "game.bounce-paddle": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.bounce-paddle, or null for intentional silence."
+        },
+        "game.bounce-wall": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.bounce-wall, or null for intentional silence."
+        },
+        "game.steer": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.steer, or null for intentional silence."
+        },
+        "game.crash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.crash, or null for intentional silence."
+        },
+        "game.point": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.point, or null for intentional silence."
+        },
+        "game.danger": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.danger, or null for intentional silence."
+        },
+        "game.combo": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.combo, or null for intentional silence."
+        },
+        "game.puzzle-correct": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.puzzle-correct, or null for intentional silence."
+        },
+        "game.puzzle-wrong": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.puzzle-wrong, or null for intentional silence."
+        },
+        "game.puzzle-solved": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.puzzle-solved, or null for intentional silence."
+        },
+        "game.pack-completed": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.pack-completed, or null for intentional silence."
+        },
+        "game.puzzle-hint": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.puzzle-hint, or null for intentional silence."
+        },
+        "game.rating-gain": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.rating-gain, or null for intentional silence."
+        },
+        "game.rating-loss": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.rating-loss, or null for intentional silence."
+        },
+        "ambience.battleship-ocean": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to ambience.battleship-ocean, or null for intentional silence."
+        }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "description": "Optional sparse per-theme overrides resolved at build time. Omitted events inherit from base events; null silences in that theme.",
+      "additionalProperties": false,
+      "properties": {
+        "dark": {
+          "type": "object",
+          "description": "Sparse sound overrides for the \"dark\" theme. Omitted events inherit from events.",
+          "additionalProperties": false,
+          "properties": {
+            "ui.press": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press, or null for intentional silence."
+            },
+            "ui.press-primary": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-primary, or null for intentional silence."
+            },
+            "ui.press-secondary": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-secondary, or null for intentional silence."
+            },
+            "ui.press-destructive": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-destructive, or null for intentional silence."
+            },
+            "ui.tab": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.tab, or null for intentional silence."
+            },
+            "ui.forward": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.forward, or null for intentional silence."
+            },
+            "ui.back": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.back, or null for intentional silence."
+            },
+            "ui.page-forward": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.page-forward, or null for intentional silence."
+            },
+            "ui.page-back": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.page-back, or null for intentional silence."
+            },
+            "ui.modal-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.modal-open, or null for intentional silence."
+            },
+            "ui.modal-close": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.modal-close, or null for intentional silence."
+            },
+            "ui.menu-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.menu-open, or null for intentional silence."
+            },
+            "ui.expand": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.expand, or null for intentional silence."
+            },
+            "ui.collapse": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.collapse, or null for intentional silence."
+            },
+            "ui.pick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.pick, or null for intentional silence."
+            },
+            "ui.choose": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.choose, or null for intentional silence."
+            },
+            "ui.toggle-on": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toggle-on, or null for intentional silence."
+            },
+            "ui.toggle-off": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toggle-off, or null for intentional silence."
+            },
+            "ui.check-on": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.check-on, or null for intentional silence."
+            },
+            "ui.check-off": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.check-off, or null for intentional silence."
+            },
+            "ui.tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.tick, or null for intentional silence."
+            },
+            "ui.commit": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.commit, or null for intentional silence."
+            },
+            "ui.step-up": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.step-up, or null for intentional silence."
+            },
+            "ui.step-down": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.step-down, or null for intentional silence."
+            },
+            "ui.picker-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.picker-open, or null for intentional silence."
+            },
+            "ui.picker-select": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.picker-select, or null for intentional silence."
+            },
+            "ui.validation-error": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.validation-error, or null for intentional silence."
+            },
+            "ui.validation-success": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.validation-success, or null for intentional silence."
+            },
+            "ui.success": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.success, or null for intentional silence."
+            },
+            "ui.error": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.error, or null for intentional silence."
+            },
+            "ui.warning": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.warning, or null for intentional silence."
+            },
+            "ui.info": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.info, or null for intentional silence."
+            },
+            "ui.confirm": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.confirm, or null for intentional silence."
+            },
+            "ui.cancel": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.cancel, or null for intentional silence."
+            },
+            "ui.retry": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.retry, or null for intentional silence."
+            },
+            "ui.toast": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toast, or null for intentional silence."
+            },
+            "ui.copy": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.copy, or null for intentional silence."
+            },
+            "ui.delete": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.delete, or null for intentional silence."
+            },
+            "ui.drop-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.drop-accepted, or null for intentional silence."
+            },
+            "ui.drop-rejected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.drop-rejected, or null for intentional silence."
+            },
+            "ui.archive": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.archive, or null for intentional silence."
+            },
+            "ui.space-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-joined, or null for intentional silence."
+            },
+            "ui.space-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-left, or null for intentional silence."
+            },
+            "ui.friend-request-sent": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-sent, or null for intentional silence."
+            },
+            "ui.friend-request-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-accepted, or null for intentional silence."
+            },
+            "ui.friend-request-declined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-declined, or null for intentional silence."
+            },
+            "ui.notification": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.notification, or null for intentional silence."
+            },
+            "ui.connection-lost": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.connection-lost, or null for intentional silence."
+            },
+            "ui.connection-restored": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.connection-restored, or null for intentional silence."
+            },
+            "ui.space-person-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-person-joined, or null for intentional silence."
+            },
+            "ui.space-person-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-person-left, or null for intentional silence."
+            },
+            "ui.friend-online": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-online, or null for intentional silence."
+            },
+            "ui.friend-offline": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-offline, or null for intentional silence."
+            },
+            "game.searching": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.searching, or null for intentional silence."
+            },
+            "game.match-found": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.match-found, or null for intentional silence."
+            },
+            "game.game-start": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.game-start, or null for intentional silence."
+            },
+            "game.your-turn": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.your-turn, or null for intentional silence."
+            },
+            "game.opponent-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.opponent-joined, or null for intentional silence."
+            },
+            "game.opponent-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.opponent-left, or null for intentional silence."
+            },
+            "game.countdown-tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.countdown-tick, or null for intentional silence."
+            },
+            "game.countdown-final": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.countdown-final, or null for intentional silence."
+            },
+            "game.clock-tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.clock-tick, or null for intentional silence."
+            },
+            "game.low-on-time": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.low-on-time, or null for intentional silence."
+            },
+            "game.time-expired": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.time-expired, or null for intentional silence."
+            },
+            "game.win": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.win, or null for intentional silence."
+            },
+            "game.lose": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.lose, or null for intentional silence."
+            },
+            "game.draw": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.draw, or null for intentional silence."
+            },
+            "game.resign": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.resign, or null for intentional silence."
+            },
+            "game.game-end": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.game-end, or null for intentional silence."
+            },
+            "game.draw-offer": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.draw-offer, or null for intentional silence."
+            },
+            "game.rematch": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rematch, or null for intentional silence."
+            },
+            "game.spectator-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.spectator-joined, or null for intentional silence."
+            },
+            "game.refused": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.refused, or null for intentional silence."
+            },
+            "game.select": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.select, or null for intentional silence."
+            },
+            "game.deselect": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.deselect, or null for intentional silence."
+            },
+            "game.move": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.move, or null for intentional silence."
+            },
+            "game.capture": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.capture, or null for intentional silence."
+            },
+            "game.check": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.check, or null for intentional silence."
+            },
+            "game.checkmate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.checkmate, or null for intentional silence."
+            },
+            "game.stalemate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.stalemate, or null for intentional silence."
+            },
+            "game.castle": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.castle, or null for intentional silence."
+            },
+            "game.promote": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.promote, or null for intentional silence."
+            },
+            "game.place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.place, or null for intentional silence."
+            },
+            "game.push": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.push, or null for intentional silence."
+            },
+            "game.drop": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.drop, or null for intentional silence."
+            },
+            "game.land": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.land, or null for intentional silence."
+            },
+            "game.shot-fired": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.shot-fired, or null for intentional silence."
+            },
+            "game.hit": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.hit, or null for intentional silence."
+            },
+            "game.miss": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.miss, or null for intentional silence."
+            },
+            "game.sunk": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.sunk, or null for intentional silence."
+            },
+            "game.sonar-ping": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.sonar-ping, or null for intentional silence."
+            },
+            "game.ship-place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.ship-place, or null for intentional silence."
+            },
+            "game.ship-rotate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.ship-rotate, or null for intentional silence."
+            },
+            "game.fleet-ready": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.fleet-ready, or null for intentional silence."
+            },
+            "game.card-deal": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-deal, or null for intentional silence."
+            },
+            "game.card-pass": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-pass, or null for intentional silence."
+            },
+            "game.card-play": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-play, or null for intentional silence."
+            },
+            "game.trick-taken": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.trick-taken, or null for intentional silence."
+            },
+            "game.hearts-broken": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.hearts-broken, or null for intentional silence."
+            },
+            "game.queen-of-spades": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.queen-of-spades, or null for intentional silence."
+            },
+            "game.shoot-the-moon": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.shoot-the-moon, or null for intentional silence."
+            },
+            "game.wall-placed": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.wall-placed, or null for intentional silence."
+            },
+            "game.pawn-jump": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pawn-jump, or null for intentional silence."
+            },
+            "game.path-extend": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.path-extend, or null for intentional silence."
+            },
+            "game.pair-connected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pair-connected, or null for intentional silence."
+            },
+            "game.path-cut": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.path-cut, or null for intentional silence."
+            },
+            "game.tile-place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.tile-place, or null for intentional silence."
+            },
+            "game.tile-remove": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.tile-remove, or null for intentional silence."
+            },
+            "game.word-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.word-accepted, or null for intentional silence."
+            },
+            "game.word-rejected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.word-rejected, or null for intentional silence."
+            },
+            "game.crate-home": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.crate-home, or null for intentional silence."
+            },
+            "game.serve": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.serve, or null for intentional silence."
+            },
+            "game.bounce-paddle": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.bounce-paddle, or null for intentional silence."
+            },
+            "game.bounce-wall": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.bounce-wall, or null for intentional silence."
+            },
+            "game.steer": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.steer, or null for intentional silence."
+            },
+            "game.crash": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.crash, or null for intentional silence."
+            },
+            "game.point": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.point, or null for intentional silence."
+            },
+            "game.danger": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.danger, or null for intentional silence."
+            },
+            "game.combo": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.combo, or null for intentional silence."
+            },
+            "game.puzzle-correct": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-correct, or null for intentional silence."
+            },
+            "game.puzzle-wrong": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-wrong, or null for intentional silence."
+            },
+            "game.puzzle-solved": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-solved, or null for intentional silence."
+            },
+            "game.pack-completed": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pack-completed, or null for intentional silence."
+            },
+            "game.puzzle-hint": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-hint, or null for intentional silence."
+            },
+            "game.rating-gain": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rating-gain, or null for intentional silence."
+            },
+            "game.rating-loss": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rating-loss, or null for intentional silence."
+            },
+            "ambience.battleship-ocean": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ambience.battleship-ocean, or null for intentional silence."
+            }
+          }
+        },
+        "light": {
+          "type": "object",
+          "description": "Sparse sound overrides for the \"light\" theme. Omitted events inherit from events.",
+          "additionalProperties": false,
+          "properties": {
+            "ui.press": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press, or null for intentional silence."
+            },
+            "ui.press-primary": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-primary, or null for intentional silence."
+            },
+            "ui.press-secondary": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-secondary, or null for intentional silence."
+            },
+            "ui.press-destructive": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.press-destructive, or null for intentional silence."
+            },
+            "ui.tab": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.tab, or null for intentional silence."
+            },
+            "ui.forward": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.forward, or null for intentional silence."
+            },
+            "ui.back": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.back, or null for intentional silence."
+            },
+            "ui.page-forward": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.page-forward, or null for intentional silence."
+            },
+            "ui.page-back": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.page-back, or null for intentional silence."
+            },
+            "ui.modal-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.modal-open, or null for intentional silence."
+            },
+            "ui.modal-close": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.modal-close, or null for intentional silence."
+            },
+            "ui.menu-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.menu-open, or null for intentional silence."
+            },
+            "ui.expand": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.expand, or null for intentional silence."
+            },
+            "ui.collapse": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.collapse, or null for intentional silence."
+            },
+            "ui.pick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.pick, or null for intentional silence."
+            },
+            "ui.choose": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.choose, or null for intentional silence."
+            },
+            "ui.toggle-on": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toggle-on, or null for intentional silence."
+            },
+            "ui.toggle-off": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toggle-off, or null for intentional silence."
+            },
+            "ui.check-on": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.check-on, or null for intentional silence."
+            },
+            "ui.check-off": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.check-off, or null for intentional silence."
+            },
+            "ui.tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.tick, or null for intentional silence."
+            },
+            "ui.commit": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.commit, or null for intentional silence."
+            },
+            "ui.step-up": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.step-up, or null for intentional silence."
+            },
+            "ui.step-down": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.step-down, or null for intentional silence."
+            },
+            "ui.picker-open": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.picker-open, or null for intentional silence."
+            },
+            "ui.picker-select": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.picker-select, or null for intentional silence."
+            },
+            "ui.validation-error": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.validation-error, or null for intentional silence."
+            },
+            "ui.validation-success": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.validation-success, or null for intentional silence."
+            },
+            "ui.success": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.success, or null for intentional silence."
+            },
+            "ui.error": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.error, or null for intentional silence."
+            },
+            "ui.warning": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.warning, or null for intentional silence."
+            },
+            "ui.info": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.info, or null for intentional silence."
+            },
+            "ui.confirm": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.confirm, or null for intentional silence."
+            },
+            "ui.cancel": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.cancel, or null for intentional silence."
+            },
+            "ui.retry": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.retry, or null for intentional silence."
+            },
+            "ui.toast": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.toast, or null for intentional silence."
+            },
+            "ui.copy": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.copy, or null for intentional silence."
+            },
+            "ui.delete": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.delete, or null for intentional silence."
+            },
+            "ui.drop-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.drop-accepted, or null for intentional silence."
+            },
+            "ui.drop-rejected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.drop-rejected, or null for intentional silence."
+            },
+            "ui.archive": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.archive, or null for intentional silence."
+            },
+            "ui.space-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-joined, or null for intentional silence."
+            },
+            "ui.space-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-left, or null for intentional silence."
+            },
+            "ui.friend-request-sent": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-sent, or null for intentional silence."
+            },
+            "ui.friend-request-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-accepted, or null for intentional silence."
+            },
+            "ui.friend-request-declined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-request-declined, or null for intentional silence."
+            },
+            "ui.notification": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.notification, or null for intentional silence."
+            },
+            "ui.connection-lost": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.connection-lost, or null for intentional silence."
+            },
+            "ui.connection-restored": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.connection-restored, or null for intentional silence."
+            },
+            "ui.space-person-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-person-joined, or null for intentional silence."
+            },
+            "ui.space-person-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.space-person-left, or null for intentional silence."
+            },
+            "ui.friend-online": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-online, or null for intentional silence."
+            },
+            "ui.friend-offline": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ui.friend-offline, or null for intentional silence."
+            },
+            "game.searching": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.searching, or null for intentional silence."
+            },
+            "game.match-found": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.match-found, or null for intentional silence."
+            },
+            "game.game-start": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.game-start, or null for intentional silence."
+            },
+            "game.your-turn": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.your-turn, or null for intentional silence."
+            },
+            "game.opponent-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.opponent-joined, or null for intentional silence."
+            },
+            "game.opponent-left": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.opponent-left, or null for intentional silence."
+            },
+            "game.countdown-tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.countdown-tick, or null for intentional silence."
+            },
+            "game.countdown-final": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.countdown-final, or null for intentional silence."
+            },
+            "game.clock-tick": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.clock-tick, or null for intentional silence."
+            },
+            "game.low-on-time": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.low-on-time, or null for intentional silence."
+            },
+            "game.time-expired": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.time-expired, or null for intentional silence."
+            },
+            "game.win": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.win, or null for intentional silence."
+            },
+            "game.lose": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.lose, or null for intentional silence."
+            },
+            "game.draw": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.draw, or null for intentional silence."
+            },
+            "game.resign": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.resign, or null for intentional silence."
+            },
+            "game.game-end": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.game-end, or null for intentional silence."
+            },
+            "game.draw-offer": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.draw-offer, or null for intentional silence."
+            },
+            "game.rematch": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rematch, or null for intentional silence."
+            },
+            "game.spectator-joined": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.spectator-joined, or null for intentional silence."
+            },
+            "game.refused": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.refused, or null for intentional silence."
+            },
+            "game.select": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.select, or null for intentional silence."
+            },
+            "game.deselect": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.deselect, or null for intentional silence."
+            },
+            "game.move": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.move, or null for intentional silence."
+            },
+            "game.capture": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.capture, or null for intentional silence."
+            },
+            "game.check": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.check, or null for intentional silence."
+            },
+            "game.checkmate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.checkmate, or null for intentional silence."
+            },
+            "game.stalemate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.stalemate, or null for intentional silence."
+            },
+            "game.castle": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.castle, or null for intentional silence."
+            },
+            "game.promote": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.promote, or null for intentional silence."
+            },
+            "game.place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.place, or null for intentional silence."
+            },
+            "game.push": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.push, or null for intentional silence."
+            },
+            "game.drop": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.drop, or null for intentional silence."
+            },
+            "game.land": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.land, or null for intentional silence."
+            },
+            "game.shot-fired": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.shot-fired, or null for intentional silence."
+            },
+            "game.hit": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.hit, or null for intentional silence."
+            },
+            "game.miss": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.miss, or null for intentional silence."
+            },
+            "game.sunk": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.sunk, or null for intentional silence."
+            },
+            "game.sonar-ping": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.sonar-ping, or null for intentional silence."
+            },
+            "game.ship-place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.ship-place, or null for intentional silence."
+            },
+            "game.ship-rotate": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.ship-rotate, or null for intentional silence."
+            },
+            "game.fleet-ready": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.fleet-ready, or null for intentional silence."
+            },
+            "game.card-deal": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-deal, or null for intentional silence."
+            },
+            "game.card-pass": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-pass, or null for intentional silence."
+            },
+            "game.card-play": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.card-play, or null for intentional silence."
+            },
+            "game.trick-taken": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.trick-taken, or null for intentional silence."
+            },
+            "game.hearts-broken": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.hearts-broken, or null for intentional silence."
+            },
+            "game.queen-of-spades": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.queen-of-spades, or null for intentional silence."
+            },
+            "game.shoot-the-moon": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.shoot-the-moon, or null for intentional silence."
+            },
+            "game.wall-placed": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.wall-placed, or null for intentional silence."
+            },
+            "game.pawn-jump": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pawn-jump, or null for intentional silence."
+            },
+            "game.path-extend": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.path-extend, or null for intentional silence."
+            },
+            "game.pair-connected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pair-connected, or null for intentional silence."
+            },
+            "game.path-cut": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.path-cut, or null for intentional silence."
+            },
+            "game.tile-place": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.tile-place, or null for intentional silence."
+            },
+            "game.tile-remove": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.tile-remove, or null for intentional silence."
+            },
+            "game.word-accepted": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.word-accepted, or null for intentional silence."
+            },
+            "game.word-rejected": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.word-rejected, or null for intentional silence."
+            },
+            "game.crate-home": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.crate-home, or null for intentional silence."
+            },
+            "game.serve": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.serve, or null for intentional silence."
+            },
+            "game.bounce-paddle": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.bounce-paddle, or null for intentional silence."
+            },
+            "game.bounce-wall": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.bounce-wall, or null for intentional silence."
+            },
+            "game.steer": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.steer, or null for intentional silence."
+            },
+            "game.crash": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.crash, or null for intentional silence."
+            },
+            "game.point": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.point, or null for intentional silence."
+            },
+            "game.danger": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.danger, or null for intentional silence."
+            },
+            "game.combo": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.combo, or null for intentional silence."
+            },
+            "game.puzzle-correct": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-correct, or null for intentional silence."
+            },
+            "game.puzzle-wrong": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-wrong, or null for intentional silence."
+            },
+            "game.puzzle-solved": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-solved, or null for intentional silence."
+            },
+            "game.pack-completed": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.pack-completed, or null for intentional silence."
+            },
+            "game.puzzle-hint": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.puzzle-hint, or null for intentional silence."
+            },
+            "game.rating-gain": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rating-gain, or null for intentional silence."
+            },
+            "game.rating-loss": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.rating-loss, or null for intentional silence."
+            },
+            "ambience.battleship-ocean": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to ambience.battleship-ocean, or null for intentional silence."
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-sound-workflow": {
+    "auditionRoute": "Storybook: Foundations/SoundAudition (story id: foundations-sound-audition)",
+    "commands": {
+      "plan": "bun run sounds:plan -- --json",
+      "warm": "bun run sounds:warm",
+      "warmOffline": "bun run sounds:warm -- --offline",
+      "warmSingleCue": "bun run sounds:warm -- --cue <soundId>",
+      "replaceTake": "bun run sounds:warm -- --replace <soundId>/<slot>",
+      "check": "bun run sounds:check -- --json"
+    },
+    "exampleYamlEdit": {
+      "intent": "Add a dedicated 3-take check chime for existing event game.check with zero handwritten TypeScript edits.",
+      "yamlDiff": [
+        "sounds:",
+        "+ tabletop.oak.check:",
+        "+   preset: feedback",
+        "+   description: warm oak wooden check chime",
+        "+   variants: 3",
+        "events:",
+        "- game.check: motif.check",
+        "+ game.check: tabletop.oak.check"
+      ],
+      "resultingFiles": [
+        "pkgs/sounds-shared-ts/sounds.yaml",
+        "pkgs/sounds-shared-ts/sounds.lock.json",
+        "pkgs/sounds-shared-ts/assets/tabletop-oak-check/1.mp3",
+        "pkgs/sounds-shared-ts/assets/tabletop-oak-check/2.mp3",
+        "pkgs/sounds-shared-ts/assets/tabletop-oak-check/3.mp3",
+        "pkgs/sounds-shared-ts/src/sounds.generated.ts"
+      ]
+    },
+    "recovery": {
+      "resumeInterruptedWarm": "Re-run `bun run sounds:warm -- --cue <soundId>` (prior valid slots are checkpointed in sounds.lock.json and reused with zero extra requests).",
+      "replaceOneTake": "Run `bun run sounds:warm -- --replace <soundId>/<slot>` to swap only that take while preserving every other locked slot.",
+      "resolveLicenseRejection": "Select a CC0-1.0 master from Kenney CC0 packs or the SFXMint public library (https://sfxmint.com/sounds/), commit its JSON license evidence under pkgs/sounds-shared-ts/licenses/, and re-run `bun run sounds:warm`. Never use ElevenLabs SFX or SFXMint private AI orders (/api/v1/orders)."
+    }
+  }
+}

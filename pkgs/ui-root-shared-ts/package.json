@@ -62,6 +62,7 @@
     "./tones": "./src/tones.ts",
     "./tooltip-coordinator": "./src/tooltip-coordinator.ts",
     "./typography": "./src/typography.ts",
+    "./ui-cues": "./src/ui-cues.ts",
     "./virtual-list-types": "./src/virtual-list-types.ts"
   },
   "scripts": {
@@ -75,6 +76,7 @@
     "@pkgs/i18n-shared-ts": "workspace:*",
     "@pkgs/keyword-shared-ts": "workspace:*",
     "@pkgs/kv-root-shared-ts": "workspace:*",
+    "@pkgs/sounds-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

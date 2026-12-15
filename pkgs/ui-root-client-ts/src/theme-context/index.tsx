@@ -19,6 +19,7 @@ import {
 } from '@pkgs/ui-root-shared-ts/colors-types';
 import type { FontStacks } from '@pkgs/ui-root-shared-ts/fonts';
 import { fonts } from '@pkgs/ui-root-shared-ts/fonts';
+import { isUiCue, UI_CUES, type UiCue } from '@pkgs/ui-root-shared-ts/ui-cues';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -33,71 +34,9 @@ import {
 import { createMediaQuery } from '../media-query';
 import { observeElementResize } from '../observe-element-resize';
 
-export const UI_CUES = [
-  'press',
-  'press-primary',
-  'press-secondary',
-  'press-destructive',
-  'tab',
-  'forward',
-  'back',
-  'page-forward',
-  'page-back',
-  'modal-open',
-  'modal-close',
-  'menu-open',
-  'expand',
-  'collapse',
-  'pick',
-  'choose',
-  'toggle-on',
-  'toggle-off',
-  'check-on',
-  'check-off',
-  'tick',
-  'commit',
-  'step-up',
-  'step-down',
-  'picker-open',
-  'picker-select',
-  'validation-error',
-  'validation-success',
-  'success',
-  'error',
-  'warning',
-  'info',
-  'confirm',
-  'cancel',
-  'retry',
-  'toast',
-  'copy',
-  'delete',
-  'drop-accepted',
-  'drop-rejected',
-  'archive',
-  'space-joined',
-  'space-left',
-  'friend-request-sent',
-  'friend-request-accepted',
-  'friend-request-declined',
-  'notification',
-  'connection-lost',
-  'connection-restored',
-  'space-person-joined',
-  'space-person-left',
-  'friend-online',
-  'friend-offline',
-] as const;
-
-export type UiCue = (typeof UI_CUES)[number];
+export { isUiCue, UI_CUES, type UiCue };
 
 export type UiCuePort = (cue: UiCue) => void;
-
-const UI_CUE_SET: ReadonlySet<string> = new Set(UI_CUES);
-
-export function isUiCue(value: unknown): value is UiCue {
-  return typeof value === 'string' && UI_CUE_SET.has(value);
-}
 
 const UiCueContext = defineContext<UiCuePort>('UiCue');
 

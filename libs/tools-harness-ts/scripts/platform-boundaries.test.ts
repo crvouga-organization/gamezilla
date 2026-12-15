@@ -409,6 +409,30 @@ describe('direct-sound-playback rules', () => {
         "import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';"
       )
     ).toEqual(['direct-sound-playback']);
+    expect(
+      rulesHit(
+        "import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';"
+      )
+    ).toEqual(['direct-sound-playback']);
+    expect(
+      rulesHit(
+        "import { decideFeedback } from '@pkgs/sounds-shared-ts/feedback-decision';"
+      )
+    ).toEqual(['direct-sound-playback']);
+    expect(rulesHit("import click from './click.mp3';")).toEqual([
+      'raw-sound-asset-import',
+    ]);
+    expect(rulesHit("import lock from './sounds.lock.json';")).toEqual([
+      'raw-sound-asset-import',
+    ]);
+    expect(rulesHit("const el = new Audio('/move.mp3');")).toEqual([
+      'raw-sound-asset-import',
+    ]);
+    expect(
+      rulesHit("import click from './click.mp3';", {
+        pkgDir: 'pkgs/sounds-shared-ts',
+      })
+    ).toEqual([]);
   });
 
   test('the packages that own sound may play it', () => {
