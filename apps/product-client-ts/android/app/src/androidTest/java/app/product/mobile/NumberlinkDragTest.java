@@ -7,6 +7,7 @@ import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
+import android.hardware.SyncFence;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -79,7 +80,8 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
-    private final java.util.HashMap<Long, Long> samples = new java.util.HashMap<>();
+    private final java.util.Map<Long, Long> samples = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile java.util.List<Double> presentations;
     private final ArrayList<Long> commitNanos = new ArrayList<>();
     private final ArrayList<Long> inputs = new ArrayList<>();
     private final ArrayList<Long> posts = new ArrayList<>();
@@ -113,6 +115,10 @@ public class NumberlinkDragTest {
         org.json.JSONArray offsets = metrics.getJSONArray("offsets");
         metrics.remove("offsets");
         metrics.put("posts", posts.size());
+        ArrayList<Double> displayed = new ArrayList<>(presentations);
+        Collections.sort(displayed);
+        metrics.put("presentations", displayed.size());
+        if (!displayed.isEmpty()) metrics.put("p95InputToPresentMs", displayed.get((int) Math.ceil(.95 * displayed.size()) - 1));
         ArrayList<Long> unmatched = new ArrayList<>(inputs);
         int missing = 0;
         for (int i = 0; i < offsets.length(); i++) {
@@ -161,17 +167,6 @@ public class NumberlinkDragTest {
     private final InputTrace trace = new InputTrace();
 
     private static final class InputTrace implements View.OnTouchListener {
-        private volatile long lastDeliveryMs;
-        private String blockedStack;
-
-        void sampleGap(long now) {
-            long last = lastDeliveryMs;
-            if (last == 0 || now - last < 100 || blockedStack != null) return;
-            Thread main = android.os.Looper.getMainLooper().getThread();
-            blockedStack = "Native input gap " + (now - last) + "ms, UI thread "
-                + main.getState() + " " + java.util.Arrays.toString(main.getStackTrace());
-        }
-
         private MainActivity activity;
         private final ArrayList<Long> delays = new ArrayList<>();
         private final ArrayList<Long> offsets = new ArrayList<>(5);
@@ -179,7 +174,6 @@ public class NumberlinkDragTest {
 
         @Override
         public boolean onTouch(View view, MotionEvent event) {
-            lastDeliveryMs = SystemClock.uptimeMillis();
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 Log.i("NumberlinkDrag", "Unbuffered at down: " + activity.requestedUnbufferedInput());
             }
@@ -196,9 +190,6 @@ public class NumberlinkDragTest {
         }
 
         void report() {
-            if (blockedStack != null) Log.i("NumberlinkDrag", blockedStack);
-            blockedStack = null;
-            lastDeliveryMs = 0;
             Log.i("NumberlinkDrag", "Native startup offsetsMs=" + offsets
                 + " oldestOffsetsMs=" + oldestOffsets
                 + " dispatchMs=" + delays.subList(0, offsets.size()));
@@ -276,7 +267,6 @@ public class NumberlinkDragTest {
             if (delay > 0) SystemClock.sleep(delay);
             previous = SystemClock.uptimeMillis();
             touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
-            trace.sampleGap(previous);
         }
         Log.i("NumberlinkDrag", "Injected " + moves + " moves in " + (previous - first) + " ms");
         SystemClock.sleep(200);
@@ -399,7 +389,22 @@ public class NumberlinkDragTest {
         drawStarts.clear();
         readyTimes.clear();
         Handler events = new Handler(instrumentation.getTargetContext().getMainLooper());
+        java.util.List<Double> displayed = Collections.synchronizedList(new ArrayList<>());
+        presentations = displayed;
         scenario.onActivity(activity -> activity.onStrokePosted = (t, offset, received, started, ready) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 35) t.addTransactionCompletedListener(Runnable::run, stats -> {
+                SyncFence fence = stats.getPresentFence();
+                if (fence == null) return;
+                events.postDelayed(() -> {
+                    try (fence) {
+                        if (displayed != presentations) return;
+                        long signal = fence.getSignalTime();
+                        Long sample = samples.get(offset);
+                        if (sample != null && signal >= sample && signal != SyncFence.SIGNAL_TIME_PENDING)
+                            displayed.add((signal - sample) / 1_000_000.0);
+                    }
+                }, 50);
+            });
             t.addTransactionCommittedListener(Runnable::run, () -> {
                 long nanos = System.nanoTime();
                 long committed = SystemClock.uptimeMillis();
