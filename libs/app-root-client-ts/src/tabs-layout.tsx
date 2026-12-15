@@ -10,7 +10,6 @@ import {
   PrimaryJourney,
   useDestinations,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { OpeningStage } from '@pkgs/ui-shell-client-ts/opening';
 import type { RouteSectionProps } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import {
@@ -112,11 +111,7 @@ function TabDeckSurface(props: {
         <OpeningRoute path={route.path} screen={route.component} />
       )}
       fallback={props.fallbackChildren?.()}
-      navigation={
-        <OpeningStage>
-          <TabDeckDocks shown={routes.active() !== undefined} />
-        </OpeningStage>
-      }
+      navigation={<TabDeckDocks shown={routes.active() !== undefined} />}
     />
   );
 }

@@ -220,15 +220,18 @@ async function repairLocalCaches(args: {
 }): Promise<boolean> {
   const { db, schema, catalog, wiped, onPhase } = args;
   const tables = catalog.allTableNames;
-  const unindexed =
-    wiped || tables.size === 0
-      ? []
-      : tablesMissingUniqueIndexesFromCatalog(catalog, schema);
+  if (tables.size === 0) {
+    if (wiped) await onPhase?.('afterCacheWipe');
+    return false;
+  }
+  const unindexed = wiped
+    ? []
+    : tablesMissingUniqueIndexesFromCatalog(catalog, schema);
   const repair =
     wiped ||
     unindexed.length > 0 ||
     allCacheTableNames(schema).some((name) => !tables.has(name));
-  if (repair && tables.size > 0) {
+  if (repair) {
     await markPendingForCacheReplay(db);
   }
   if (wiped) {

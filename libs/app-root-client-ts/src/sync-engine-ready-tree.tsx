@@ -14,7 +14,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Show, untrack } from 'solid-js';
 import { AppClientConfig } from './app-client-config';
-import { AppSignInCapabilities } from './app-sign-in-capabilities';
 import { useAppSubs } from './app-subs-context';
 import { AppUiProvider } from './app-ui-provider';
 import type { ReadySyncEngine } from './create-sync-engine-boot-state';
@@ -110,21 +109,19 @@ export default function ReadyEngineTree(
                 turnGames={ready.turnGames}
               >
                 <MutationsTestHook ready={ready} />
-                <AppSignInCapabilities>
+                <AppClientConfig>
                   <AppUiProvider>
                     <AuthModalsProviderCore
                       signInModal={DeferredSignInModal}
                       signOutModal={DeferredSignOutConfirmationModal}
                     >
                       <SignedOutNoticeBannerGate />
-                      <AppClientConfig>
-                        <SessionSubProviders>
-                          {props.children}
-                        </SessionSubProviders>
-                      </AppClientConfig>
+                      <SessionSubProviders>
+                        {props.children}
+                      </SessionSubProviders>
                     </AuthModalsProviderCore>
                   </AppUiProvider>
-                </AppSignInCapabilities>
+                </AppClientConfig>
               </MutationClientProvider>
             </AuthSyncBridge>
           </SqlClientProvider>

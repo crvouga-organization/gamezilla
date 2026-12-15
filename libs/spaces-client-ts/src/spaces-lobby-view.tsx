@@ -196,6 +196,7 @@ function useSpacesFilterTopics(
   const { t } = useLingui();
   const hasDiscover = (): boolean =>
     props.showDiscover === true || props.recommended !== undefined;
+  const activeCount = createMemo(() => props.spaces.length);
   const stoppedCount = (): number => props.stoppedCount ?? 0;
   const hasStopped = (): boolean => {
     if (props.showStopped === true || currentFilter() === 'stopped') {
@@ -209,7 +210,7 @@ function useSpacesFilterTopics(
       {
         value: 'active',
         label: t`Active`,
-        badge: props.spaces.length > 0 ? props.spaces.length : undefined,
+        badge: activeCount() > 0 ? activeCount() : undefined,
       },
     ];
     if (hasDiscover()) {

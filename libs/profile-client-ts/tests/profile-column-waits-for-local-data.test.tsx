@@ -1,9 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
+import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
+import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import {
   useProfileColumn,
   useProfileUsername,
 } from '@libs/profile-client-ts/use-profile-column';
+import { UserUsername } from '@libs/profile-client-ts/user-username';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
@@ -24,7 +28,7 @@ const PROFILE_ROW = {
 
 function slowProfileRead() {
   let hydrated = false;
-  let asked = false;
+  let watches = 0;
   const listeners = new Set<() => void>();
   const engine = profileRowSyncEngine({
     getSnapshot: () => (hydrated ? [PROFILE_ROW] : []),
@@ -34,12 +38,13 @@ function slowProfileRead() {
       return () => listeners.delete(listener);
     },
     onWatch: () => {
-      asked = true;
+      watches += 1;
     },
   });
   return {
     engine,
-    asked: () => asked,
+    watches: () => watches,
+    subscriptions: () => listeners.size,
     answer: () => {
       hydrated = true;
       for (const listener of listeners) listener();
@@ -74,7 +79,7 @@ test('a profile column reports loading until the local profile row answers, then
       <Probe />
     </SyncEngineProvider>
   ));
-  await waitFor(() => expect(device.asked()).toBe(true));
+  await waitFor(() => expect(device.watches()).toBeGreaterThan(0));
   expect(screen.getByTestId('username-loading').textContent).toBe('true');
   expect(screen.getByTestId('kind-loading').textContent).toBe('true');
   device.answer();
@@ -84,4 +89,22 @@ test('a profile column reports loading until the local profile row answers, then
   expect(screen.getByTestId('username-loading').textContent).toBe('false');
   expect(screen.getByTestId('kind').textContent).toBe('synthetic');
   expect(screen.getByTestId('kind-loading').textContent).toBe('false');
+});
+
+test('a username and its automation badge share one live profile read', () => {
+  const device = slowProfileRead();
+  const view = renderWithI18n(() => (
+    <SyncEngineProvider value={device.engine}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <UserUsername profileId={PERSON} />
+      </ModerationProvider>
+    </SyncEngineProvider>
+  ));
+  device.answer();
+  expect(screen.getByText('@alice')).toBeDefined();
+  expect(screen.getByTestId(`account-automation-${PERSON}`)).toBeDefined();
+  expect(device.watches()).toBe(1);
+  expect(device.subscriptions()).toBe(1);
+  view.unmount();
+  expect(device.subscriptions()).toBe(0);
 });

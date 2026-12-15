@@ -33,6 +33,8 @@ export type SpaceLauncherAction = {
 };
 
 export type SpaceLauncherProps = {
+  /** The host already painted its navigation before mounting the launcher. */
+  controlsPainted?: boolean;
   /** Who may choose picks; everyone else suggests or watches. */
   can: SpaceViewerCan;
   /** The host's name, in a guest's status line and the host's tile. */
@@ -153,11 +155,11 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
-  const gamesReady = useStageReady('after-controls');
+  const artwork = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
       <SpaceLauncherActionSection
-        artwork={gamesReady()}
+        artwork={artwork()}
         title={copy.quickActions()}
         actions={props.quickActions ?? []}
         onAction={props.onAction}
@@ -186,7 +188,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         </p>
       </section>
       <Actions />
-      <Show when={gamesReady()}>
+      <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
           launcher={props}
           label={copy.section()}
