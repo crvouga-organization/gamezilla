@@ -241,6 +241,7 @@ const workspaceSections = {
   },
   schema: { direction: 'vertical', paddingStart: 'md', gap: 'xs' },
   orderedTasks: { ...recipes.chapter, dataSet: { 'waits-in-order': '' } },
+  tabViewport: { ...recipes.workspace, dataSet: { 'tab-viewport': '' } },
   reviewFindings: { ...recipes.unit, dataSet: { 'companion-figures': 'true' } },
   resultTopics: { ...recipes.commands, dataSet: { 'puzzle-topics': 'true' } },
   replaySummary: recipes.activity,

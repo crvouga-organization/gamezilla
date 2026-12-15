@@ -181,6 +181,7 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
       <div
         class={styles['commandBar']}
         data-layout={props.layout ?? 'bar'}
+        data-has-primary={primary.present() ? 'true' : undefined}
         role={props['aria-label'] !== undefined ? 'group' : undefined}
         aria-label={props['aria-label']}
         {...dataAttrs({ component: 'GameCommandBar', ...props.dataSet })}

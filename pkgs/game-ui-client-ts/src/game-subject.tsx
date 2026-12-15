@@ -82,9 +82,12 @@ export function GameHubDeck(props: {
   const [hubMounted, setHubMounted] = createSignal(
     untrack(() => props.showingHub())
   );
-  createEffect(props.showingHub, (atHub) => {
-    if (atHub) setHubMounted(true);
-  });
+  createEffect(
+    () => props.showingHub(),
+    (atHub) => {
+      if (atHub) setHubMounted(true);
+    }
+  );
   return (
     <>
       <Show when={hubMounted()}>

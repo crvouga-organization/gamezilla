@@ -60,7 +60,7 @@
 }
 
 .bar[data-component="AppBar"]:has([data-component="ScreenBreadcrumbPills"])
-  > * {
+  > :is(.appBarBrand, .appBarNav, .appBarEnd) {
   grid-row: 1;
 }
 .appBarNav:has([data-component="ScreenBreadcrumbPills"]) {
@@ -284,12 +284,12 @@
 .tabBarLive:empty {
   display: none;
 }
-.tabBarLive > :has(> .livePill[data-placement="dock"]) {
+.tabBarLive > :is(div, section, span):has(> .livePill[data-placement="dock"]) {
   align-self: flex-end;
   max-width: 100%;
 }
 
-:has(~ .tabBarDock) [data-component="ScreenFooter"] {
+[data-tab-viewport]:has(~ .tabBarDock) [data-component="ScreenFooter"] {
   padding-bottom: 0;
 }
 

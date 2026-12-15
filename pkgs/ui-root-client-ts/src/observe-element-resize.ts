@@ -58,37 +58,81 @@ type FitReader = () => number | undefined;
 
 const SETTLE_PASSES = 6;
 
-function readAll(readers: ReadonlySet<FitReader>): string {
-  const fits = [...readers].map((read) => read());
+type FitResults = Map<FitReader, number | undefined>;
+
+function readAll(readers: ReadonlySet<FitReader>): {
+  readonly key: string;
+  readonly values: FitResults;
+} {
+  const values: FitResults = new Map();
+  const fits: (number | undefined)[] = [];
+  for (const read of readers) {
+    const value = read();
+    values.set(read, value);
+    fits.push(value);
+  }
   flush();
-  return fits.join(' ');
+  return { key: fits.join(' '), values };
 }
 
-function settle(readers: ReadonlySet<FitReader>): void {
+function settle(readers: ReadonlySet<FitReader>): FitResults {
   let last: string | undefined;
+  let latest: FitResults = new Map();
   for (let pass = 0; pass < SETTLE_PASSES; pass++) {
-    const fits = readAll(readers);
-    if (fits === last) return;
-    last = fits;
+    const { key, values } = readAll(readers);
+    latest = values;
+    if (key === last) return latest;
+    last = key;
   }
+  return latest;
 }
 
 type Settling = {
   readonly readers: Set<FitReader>;
   frame: number | null;
+  microtaskRan: boolean;
+  microtaskResults: FitResults | undefined;
 };
 
 const settling = new WeakMap<object, Settling>();
 
+function needsPaintRetry(started: Settling): boolean {
+  const previous = started.microtaskResults;
+  if (previous === undefined) return true;
+  for (const read of started.readers) {
+    if (!previous.has(read) || previous.get(read) === undefined) return true;
+  }
+  return false;
+}
+
 function startSettling(view: FrameScheduler): Settling {
-  const started: Settling = { readers: new Set(), frame: null };
+  const started: Settling = {
+    readers: new Set(),
+    frame: null,
+    microtaskRan: false,
+    microtaskResults: undefined,
+  };
   settling.set(view, started);
-  queueMicrotask(() => settle(started.readers));
+  queueMicrotask(() => {
+    if (started.microtaskRan) return;
+    started.microtaskRan = true;
+    started.microtaskResults = settle(started.readers);
+  });
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    settle(started.readers);
+    if (needsPaintRetry(started)) settle(started.readers);
   });
   return started;
+}
+
+export function flushPendingSettle(
+  view: FrameScheduler | null | undefined
+): void {
+  if (view == null) return;
+  const started = settling.get(view);
+  if (started === undefined || started.microtaskRan) return;
+  started.microtaskRan = true;
+  started.microtaskResults = settle(started.readers);
 }
 
 export function settleBeforePaint(
@@ -108,6 +152,7 @@ export function settleBeforePaint(
 type Fitting = {
   readonly readers: Set<FitReader>;
   frame: number | null;
+  turnResults: FitResults | undefined;
 };
 
 const fitting = new WeakMap<object, Fitting>();
@@ -120,15 +165,30 @@ const CHANGES: MutationObserverInit = {
 };
 
 function fittingFor(view: FrameScheduler): Fitting {
-  const current = fitting.get(view) ?? { readers: new Set(), frame: null };
+  const current = fitting.get(view) ?? {
+    readers: new Set(),
+    frame: null,
+    turnResults: undefined,
+  };
   fitting.set(view, current);
   return current;
+}
+
+function settleOnceInTurn(shared: Fitting): FitResults {
+  if (shared.turnResults !== undefined) return shared.turnResults;
+  const results = settle(shared.readers);
+  shared.turnResults = results;
+  queueMicrotask(() => {
+    if (shared.turnResults === results) shared.turnResults = undefined;
+  });
+  return results;
 }
 
 function settleAtNextPaint(view: FrameScheduler, current: Fitting): void {
   if (current.frame !== null) return;
   current.frame = view.requestAnimationFrame(() => {
     current.frame = null;
+    current.turnResults = undefined;
     settle(current.readers);
   });
 }
@@ -152,20 +212,25 @@ function watchChanges(
   return new MutationObserver(() => settleAtNextPaint(view, current));
 }
 
+export type FitObserver = {
+  observe(element: Element, options?: { readonly mutations?: boolean }): void;
+  disconnect(): void;
+};
+
 export function createFitObserver(
   view: FrameScheduler,
   read: FitReader
-): Pick<ResizeObserver, 'observe' | 'disconnect'> | undefined {
+): FitObserver | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const targets = new Set<Element>();
+  const watchedMutations = new Set<Element>();
   const shared = fittingFor(view);
   shared.readers.add(read);
   let fit: number | undefined;
   let frame: number | null = null;
   const observer = new ResizeObserver(() => {
     if (frame !== null) return;
-    settle(shared.readers);
-    const next = read();
+    const next = settleOnceInTurn(shared).get(read);
     if (next === fit) return;
     fit = next;
     observer.disconnect();
@@ -175,14 +240,28 @@ export function createFitObserver(
     });
   });
   const changes = watchChanges(view, shared);
+  const ancestorWatched = (element: Element): boolean => {
+    for (const existing of watchedMutations) {
+      if (existing === element || existing.contains(element)) return true;
+    }
+    return false;
+  };
   return {
-    observe: (element) => {
+    observe: (element, options) => {
       targets.add(element);
-      changes?.observe(element, CHANGES);
+      if (
+        changes !== undefined &&
+        options?.mutations !== false &&
+        !ancestorWatched(element)
+      ) {
+        watchedMutations.add(element);
+        changes.observe(element, CHANGES);
+      }
       if (frame === null) observer.observe(element);
     },
     disconnect: () => {
       targets.clear();
+      watchedMutations.clear();
       leaveFitting(view, shared, read);
       changes?.disconnect();
       observer.disconnect();

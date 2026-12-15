@@ -92,8 +92,8 @@ function useLeaveChoice(props: GameStageBackProps) {
     try {
       await props.submit(selected.action);
       if (mounted && asked() === selected) {
-        setChoice(null);
         props.returnToSpaceScreen();
+        if (mounted) setChoice(null);
       }
     } finally {
       sending = false;

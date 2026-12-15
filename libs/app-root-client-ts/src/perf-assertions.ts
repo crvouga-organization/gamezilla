@@ -9,6 +9,8 @@ export const PERF_BUDGET_MS = {
   routeTransition: 150,
   frozenFrame: 100,
   laggingFrame: 50,
+  laggingInteraction: 50,
+  frozenInteraction: 100,
 } as const;
 
 export const RENDER_STORM_LIMIT = {

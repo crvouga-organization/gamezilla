@@ -232,7 +232,7 @@
   row-gap: 0;
 }
 
-.layout[data-fill="true"][data-layout="wide"]:not(:has(> .notice:not(:empty))) {
+.layout[data-fill="true"][data-layout="wide"]:not([data-has-notice="true"]) {
   grid-template-columns: minmax(0, 1fr) 21.5rem minmax(0, 23rem) minmax(0, 1fr);
   grid-template-areas:
     "board board board board"

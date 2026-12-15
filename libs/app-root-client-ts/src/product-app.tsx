@@ -13,6 +13,7 @@ import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
 import type { OriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
+import { prefetchMutationCapture } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { ScreenQueryOpening } from '@pkgs/sync-engine-client-ts/screen-query-opening';
 import {
   Application,
@@ -100,6 +101,7 @@ function PrefetchAfterOpening(props: {
           i18n.load('en', messages)
         ),
         pool.mutationRegistry(),
+        prefetchMutationCapture(),
         subs.prefetch(),
       ]).then(() => {
         reportAppPrefetched();

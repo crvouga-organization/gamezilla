@@ -24,6 +24,7 @@
     "dev:storybook": "bun scripts/storybook-dev.ts",
     "evidence:capture": "bun run scripts/capture-evidence.ts",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "perf:check": "bun scripts/perf/run.ts --runs 3 --cpu 4 --budget",
     "storybook:build": "NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" storybook build -c storybook -o .cache/storybook",
     "storybook:competitor-comparison": "bun scripts/competitor-screen-comparison.ts",
     "storybook:coverage": "bun scripts/storybook-coverage.ts",

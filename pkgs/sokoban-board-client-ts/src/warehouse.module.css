@@ -54,18 +54,22 @@
   display: none;
 }
 
-[data-board-theme="warehouse"]:has(> div > [data-refused-move])
+[data-board-theme="warehouse"]:has(
+    > [data-board-feedback] > [data-refused-move]
+  )
   [data-tone="actor"]
-  > span {
+  > [data-piece-token] {
   outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
     var(--ui-color-game-sokoban-one);
   border-radius: 25%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-board-theme="warehouse"]:has(> div > [data-refused-move])
+  [data-board-theme="warehouse"]:has(
+      > [data-board-feedback] > [data-refused-move]
+    )
     [data-tone="actor"]
-    > span {
+    > [data-piece-token] {
     animation: warehouse-stop var(--ui-duration-fast) var(--ui-easing-standard);
   }
   [data-board-theme="warehouse"][data-swipe="left"] [data-tone="actor"] > span {

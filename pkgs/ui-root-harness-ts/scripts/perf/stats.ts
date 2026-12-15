@@ -1,5 +1,5 @@
-import type { RecordedLoaf } from './page-probes';
 import type { StepCategory, StepSample } from './measure-step';
+import type { RecordedLoaf } from './page-probes';
 
 export type AggregatedStep = {
   readonly id: string;
@@ -265,10 +265,7 @@ const BUDGETS_4X: Readonly<Record<StepCategory, PerfBudget>> = {
   },
 };
 
-export function budgetFor(
-  category: StepCategory,
-  cpuRate: number
-): PerfBudget {
+export function budgetFor(category: StepCategory, cpuRate: number): PerfBudget {
   return cpuRate >= 3 ? BUDGETS_4X[category] : BUDGETS_1X[category];
 }
 

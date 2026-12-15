@@ -98,7 +98,7 @@
   align-items: stretch;
 }
 .status:only-child,
-.status:has(+ :empty) {
+.information:not([data-has-history="true"]) > .status {
   flex: 1 1 100%;
 }
 .statusLine {
@@ -126,12 +126,12 @@
 }
 .status:not(:has([role="timer"], [data-component="Notice"]))
   .statusLine
-  > [data-component="GameTurnPill"]:only-child {
+  > [data-turn-pill]:only-child {
   align-self: stretch;
-  & > * {
+  & > [data-turn-pill-surface] {
     align-self: stretch;
   }
-  & [data-component="GameTurnPillWords"] > :only-child {
+  & [data-turn-pill-words] > [data-turn-pill-line]:only-child {
     flex: 1 1 auto;
     align-content: center;
   }
@@ -140,8 +140,8 @@
   (width < 880px) and (height >= 440px)
 ) {
   .status:not(:has([role="timer"], [data-component="Notice"]))
-    [data-component="GameTurnPillWords"]
-    > * {
+    [data-turn-pill-words]
+    > [data-turn-pill-line] {
     line-height: var(--ui-space-4);
   }
 }
@@ -200,7 +200,7 @@
   (width < 880px) and (height >= 440px)
 ) {
   .fixed:not([data-puzzle-attempt])
-    .information:not(:has([data-record-outline])):has(> .strip > *) {
+    .information[data-has-history="true"]:not(:has([data-record-outline])) {
     flex-wrap: nowrap;
     height: 2.75rem;
     & > .status {
@@ -208,9 +208,9 @@
       height: 100%;
       font-size: var(--ui-text-caption-size);
     }
-    & [data-component="GameTurnPill"],
-    & [data-component="GameTurnPill"] > *,
-    & [data-component="GameTurnPillBody"] {
+    & [data-turn-pill],
+    & [data-turn-pill-surface],
+    & [data-turn-pill-body] {
       position: static;
       flex: 1 1 auto;
       align-self: stretch;
@@ -220,7 +220,7 @@
       background: transparent;
       box-shadow: none;
     }
-    & [data-component="GameTurnPillWords"] > * {
+    & [data-turn-pill-words] > [data-turn-pill-line] {
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -229,8 +229,14 @@
       line-height: 1.3;
     }
     &
-      [data-component="GameTurnPill"]
-      :not(span, [data-component="GameTurnPillWords"] > :only-child) {
+      [data-turn-pill]
+      :is(
+        [data-turn-pill-surface],
+        [data-turn-pill-body],
+        [data-turn-pill-words],
+        [data-turn-pill-line]:not(:only-child),
+        [data-turn-pill-trailing]
+      ) {
       overflow: hidden;
       white-space: nowrap;
     }
@@ -238,7 +244,7 @@
       flex: 1 1 0;
       min-width: var(--ui-control-size-md);
       container: stage-strip / inline-size;
-      & > button {
+      & > [data-all-moves="true"] {
         margin-inline-start: auto;
       }
     }
@@ -331,9 +337,7 @@
 }
 @container stage-companion (height >= 5rem) and (height < 5.75rem) {
   .companion
-    [data-component="SpeakingAvatar"]:not(
-      :has([data-speech-heading]:not(:empty))
-    ) {
+    [data-component="SpeakingAvatar"]:not(:has([data-has-heading="true"])) {
     --speech-lines: 3;
   }
 }
@@ -372,7 +376,7 @@
       padding-block: var(--ui-space-12) var(--controls-room);
       margin-block-start: calc(-1 * var(--ui-space-12));
       pointer-events: none;
-      & > * {
+      & > :is([data-game-board-content], [data-game-board-feedback]) {
         pointer-events: auto;
       }
     }
@@ -382,14 +386,14 @@
   aspect-ratio > 0.58
 ) {
   [data-game-column]:has(> .fixed > .companion)
-    > :first-child:has(> [data-component="ScreenIntroActions"]) {
+    > [data-screen-intro][data-has-actions="true"]:first-child {
     position: absolute;
     z-index: 3;
     inset-inline-end: 0;
     inset-block-start: 0;
     block-size: 3rem;
     padding-inline: var(--ui-space-1);
-    & > :first-child {
+    & > [data-screen-intro-words] {
       display: none;
     }
     & :global(.btn) {
@@ -401,7 +405,7 @@
       }
     }
   }
-  [data-game-column]:has(> * > [data-component="ScreenIntroActions"])
+  [data-game-column]:has(> [data-screen-intro][data-has-actions="true"])
     > .fixed
     > .companion {
     padding-inline-end: calc(2 * var(--ui-space-12));
@@ -417,7 +421,7 @@
   [data-game-column]:has(
       > .fixed > [data-game-slot="companion"],
       > .fixed[data-puzzle-attempt],
-      > .fixed [data-component="GamePlayerRail"] > :nth-child(3)
+      > .fixed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
     > [data-game-heading]:first-child {
     position: absolute;

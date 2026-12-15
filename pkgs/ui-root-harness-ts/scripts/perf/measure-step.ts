@@ -1,4 +1,5 @@
-import type { CDPSession, Page } from '@playwright/test';
+// @io-wall-ok clock
+import type { CDPSession, Locator, Page } from '@playwright/test';
 import {
   type LongTaskBreakdown,
   summarizeLongTasks,
@@ -10,17 +11,41 @@ import type {
   WindowProbeSnapshot,
 } from './page-probes';
 
+export const PERF_TIMEOUT_MS = 12_000;
+
+export function byTestId(page: Page, id: string): Locator {
+  return page.locator(`[data-testid="${id}"] >> visible=true`).first();
+}
+
+export function anyByTestId(page: Page, id: string): Locator {
+  return page.locator(`[data-testid="${id}"]`).first();
+}
+
+export async function waitVisible(locator: Locator): Promise<void> {
+  await locator.waitFor({ state: 'visible', timeout: PERF_TIMEOUT_MS });
+}
+
+export async function waitHidden(locator: Locator): Promise<void> {
+  await locator.waitFor({ state: 'hidden', timeout: PERF_TIMEOUT_MS });
+}
+
+export async function clickTestId(page: Page, id: string): Promise<void> {
+  const target = byTestId(page, id);
+  await waitVisible(target);
+  await target.click();
+}
+
 export type StepCategory =
   | 'launch'
   | 'tab-cold'
   | 'tab-warm'
   | 'nav-forward'
   | 'nav-back'
-  | 'sheet'
   | 'space-enter'
   | 'space-game-open'
   | 'space-game-back'
   | 'game-action'
+  | 'sheet'
   | 'resize'
   | 'stress';
 
@@ -48,17 +73,27 @@ export type StepSample = {
   readonly jsHeapMB: number;
   readonly layoutShift: number;
   readonly loafs: readonly RecordedLoaf[];
-  readonly traceTasks?: readonly LongTaskBreakdown[] | undefined;
+  readonly traceTasks?: readonly LongTaskBreakdown[];
 };
 
 type CdpMetricMap = Record<string, number>;
 
+type PagePerfProbe = {
+  beginWindow(): number;
+  markPainted(): Promise<number>;
+  endWindow(): WindowProbeSnapshot;
+  readAll(): WindowProbeSnapshot;
+  waitPainted(n: number): Promise<number>;
+};
+
+declare global {
+  var __perfProbe: PagePerfProbe | undefined;
+}
+
 async function readCdpMetrics(cdp: CDPSession): Promise<CdpMetricMap> {
-  const reply = await cdp.send('Performance.getMetrics');
+  const { metrics } = await cdp.send('Performance.getMetrics');
   const map: CdpMetricMap = {};
-  for (const metric of reply.metrics) {
-    map[metric.name] = metric.value;
-  }
+  for (const m of metrics) map[m.name] = m.value;
   return map;
 }
 
@@ -76,15 +111,18 @@ function worstEvent(
   return best;
 }
 
-function summarizeProbe(
-  id: string,
-  category: StepCategory,
-  wallMs: number,
-  probe: WindowProbeSnapshot,
-  before: CdpMetricMap,
-  after: CdpMetricMap,
-  traceTasks?: readonly LongTaskBreakdown[]
-): StepSample {
+type SummarizeProbeInput = {
+  readonly id: string;
+  readonly category: StepCategory;
+  readonly wallMs: number;
+  readonly probe: WindowProbeSnapshot;
+  readonly before: CdpMetricMap;
+  readonly after: CdpMetricMap;
+  readonly traceTasks?: readonly LongTaskBreakdown[] | undefined;
+};
+
+function summarizeProbe(input: SummarizeProbeInput): StepSample {
+  const { id, category, wallMs, probe, before, after, traceTasks } = input;
   const ev = worstEvent(probe.events);
   const maxRaf = probe.rafGaps.reduce((m, v) => Math.max(m, v), 0);
   const maxLoaf = probe.loafs.reduce((m, l) => Math.max(m, l.duration), 0);
@@ -135,81 +173,91 @@ export type MeasureContext = {
   readonly samples: StepSample[];
 };
 
+export type InteractionStep = {
+  readonly id: string;
+  readonly category: StepCategory;
+  readonly act: () => Promise<void>;
+  readonly waitReady: () => Promise<void>;
+};
+
+async function beginProbeWindow(page: Page): Promise<void> {
+  await page.evaluate(() => globalThis.__perfProbe?.beginWindow());
+}
+
+async function markProbePainted(page: Page): Promise<number> {
+  return page.evaluate(
+    () => globalThis.__perfProbe?.markPainted() ?? Promise.resolve(0)
+  );
+}
+
+async function endProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
+  return page.evaluate(() => {
+    const probe = globalThis.__perfProbe;
+    if (probe === undefined) {
+      throw new Error('perf probe not installed on page');
+    }
+    return probe.endWindow();
+  });
+}
+
+async function readAllProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
+  return page.evaluate(() => {
+    const probe = globalThis.__perfProbe;
+    if (probe === undefined) {
+      throw new Error('perf probe not installed on page');
+    }
+    return probe.readAll();
+  });
+}
+
 export async function waitSettled(page: Page, frames = 2): Promise<void> {
   await page.evaluate(
-    (count) =>
-      (
-        globalThis as unknown as {
-          __perfProbe?: { waitPainted(n: number): Promise<number> };
-        }
-      ).__perfProbe?.waitPainted(count),
+    (count) => globalThis.__perfProbe?.waitPainted(count),
     frames
   );
 }
 
 export async function measureInteraction(
   ctx: MeasureContext,
-  id: string,
-  category: StepCategory,
-  act: () => Promise<void>,
-  waitReady: () => Promise<void>
+  step: InteractionStep
 ): Promise<StepSample> {
   await waitSettled(ctx.page, 2);
   const before = await readCdpMetrics(ctx.cdp);
-  await ctx.page.evaluate(() =>
-    (
-      globalThis as unknown as { __perfProbe: { beginWindow(): number } }
-    ).__perfProbe.beginWindow()
-  );
+  await beginProbeWindow(ctx.page);
 
   let wallMs = 0;
   let paintedAtMs: number | null = null;
   const execute = async (): Promise<void> => {
     const started = performance.now();
-    await act();
-    await waitReady();
-    paintedAtMs = await ctx.page.evaluate(() =>
-      (
-        globalThis as unknown as {
-          __perfProbe: { markPainted(): Promise<number> };
-        }
-      ).__perfProbe.markPainted()
-    );
+    await step.act();
+    await step.waitReady();
+    paintedAtMs = await markProbePainted(ctx.page);
     wallMs = performance.now() - started;
   };
 
   let traceTasks: readonly LongTaskBreakdown[] | undefined;
-  if (ctx.tracePattern?.test(id) === true) {
-    const events = await traceWindow(ctx.cdp, execute);
-    traceTasks = summarizeLongTasks(events, 16);
+  if (ctx.tracePattern?.test(step.id) === true) {
+    traceTasks = summarizeLongTasks(await traceWindow(ctx.cdp, execute), 16);
   } else {
     await execute();
   }
 
-  // Allow Chrome to dispatch pending Event Timing & LoAF observer callbacks
   await waitSettled(ctx.page, 2);
   const after = await readCdpMetrics(ctx.cdp);
-  const probe = await ctx.page.evaluate(() =>
-    (
-      globalThis as unknown as {
-        __perfProbe: { endWindow(): WindowProbeSnapshot };
-      }
-    ).__perfProbe.endWindow()
-  );
-
+  const probe = await endProbeWindow(ctx.page);
   const clickToPaintMs =
     paintedAtMs !== null && probe.firstInputAt !== null
       ? Math.max(0, paintedAtMs - probe.firstInputAt)
       : wallMs;
-  const sample = summarizeProbe(
-    id,
-    category,
-    clickToPaintMs,
+  const sample = summarizeProbe({
+    id: step.id,
+    category: step.category,
+    wallMs: clickToPaintMs,
     probe,
     before,
     after,
-    traceTasks
-  );
+    traceTasks,
+  });
   ctx.samples.push(sample);
   return sample;
 }
@@ -231,30 +279,23 @@ export async function measureColdLaunch(
 
   let traceTasks: readonly LongTaskBreakdown[] | undefined;
   if (ctx.tracePattern?.test('launch:cold') === true) {
-    const events = await traceWindow(ctx.cdp, execute);
-    traceTasks = summarizeLongTasks(events, 25);
+    traceTasks = summarizeLongTasks(await traceWindow(ctx.cdp, execute), 25);
   } else {
     await execute();
   }
 
   await waitSettled(ctx.page, 2);
   const after = await readCdpMetrics(ctx.cdp);
-  const probe = await ctx.page.evaluate(() =>
-    (
-      globalThis as unknown as {
-        __perfProbe: { readAll(): WindowProbeSnapshot };
-      }
-    ).__perfProbe.readAll()
-  );
-  const sample = summarizeProbe(
-    'launch:cold',
-    'launch',
+  const probe = await readAllProbeWindow(ctx.page);
+  const sample = summarizeProbe({
+    id: 'launch:cold',
+    category: 'launch',
     wallMs,
     probe,
     before,
     after,
-    traceTasks
-  );
+    traceTasks,
+  });
   ctx.samples.push(sample);
   return sample;
 }
