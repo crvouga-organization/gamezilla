@@ -40,7 +40,7 @@ public class MainActivity extends BridgeActivity {
 
     volatile StrokeSurface strokeSurface;
     interface StrokeObserver {
-        void posted(long received, long started, long ready, long committed);
+        void posted(long offset, long received, long started, long ready, long committed);
     }
     volatile StrokeObserver onStrokePosted;
 
@@ -53,13 +53,11 @@ public class MainActivity extends BridgeActivity {
         private static final int STRIP = 2048;
         private Layer prefix, horizontal, vertical, originRing, targetRing;
         private Layer visibleStrip;
-        private int ringColor;
+        private int ringColor, lastInk, lastBorder;
         private boolean highlighted;
-        volatile boolean reusedInk;
-        volatile boolean inkWorker;
-        private int lastInk, lastBorder;
+        volatile boolean reusedInk, inkWorker;
         private String lastPrefix;
-        private boolean active;
+
         private final int generation;
 
         StrokeSurface(int generation) {
@@ -98,13 +96,13 @@ public class MainActivity extends BridgeActivity {
                 new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
         }
 
-        private final java.util.ArrayDeque<String> awaiting = new java.util.ArrayDeque<>();
+        private final java.util.TreeMap<Long, String> awaiting = new java.util.TreeMap<>();
         private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
         private String style, origin;
         private boolean paused;
         private float touchX, touchY;
         private int cols, rows, previous, start;
-        volatile int confirmed;
+        volatile int confirmed, submitted;
 
         private String point(int cell) {
             return (cell % cols * 100 + 50) + "," + (cell / cols * 100 + 50);
@@ -159,8 +157,9 @@ public class MainActivity extends BridgeActivity {
             }
             previous = cell;
             String update = segment(cell);
-            awaiting.addLast(update);
-            render(update);
+            long offset = event.getEventTime() - event.getDownTime();
+            awaiting.put(offset, update);
+            render(update, offset);
         }
 
         private synchronized void receive(WebMessagePort port, String data) {
@@ -169,18 +168,26 @@ public class MainActivity extends BridgeActivity {
                 if (data != null && data.startsWith("prepare;")) prepare(data);
                 return;
             }
-            if (data == null || data.isEmpty()) clearStroke();
-            else {
-                inkWorker = Thread.currentThread() == inkThread;
-                if (data.equals(awaiting.peekFirst())) {
-                    awaiting.removeFirst();
-                    confirmed++;
-                    return;
-                }
-                awaiting.clear();
-                if (!data.contains(";pair,")) reconcile(data);
-                render(data);
+            if (data == null || data.isEmpty()) { clearStroke(); return; }
+            inkWorker = Thread.currentThread() == inkThread;
+            int separator = data.indexOf(':');
+            if (separator < 0) {
+                render(data, 0);
+                return;
             }
+            int vertices = data.lastIndexOf(';') + 1;
+            long offset;
+            try {
+                if (separator <= vertices) return;
+                offset = Long.parseLong(data.substring(vertices, separator));
+            } catch (NumberFormatException invalid) { return; }
+            data = data.substring(0, vertices) + data.substring(separator + 1);
+            String direct = awaiting.get(offset);
+            awaiting.headMap(offset, true).clear();
+            if (data.equals(direct)) { confirmed++; return; }
+            awaiting.clear();
+            reconcile(data);
+            render(data, offset);
         }
 
         private void fallback() {
@@ -205,7 +212,6 @@ public class MainActivity extends BridgeActivity {
                 highlighted = false;
                 ringColor = 0;
             }
-            active = false;
             lastInk = lastBorder = 0;
             lastPrefix = null;
         }
@@ -246,11 +252,10 @@ public class MainActivity extends BridgeActivity {
         synchronized void clearStroke() {
             awaiting.clear();
             style = null;
-            confirmed = 0;
+            confirmed = submitted = 0;
             paused = false;
-            reusedInk = false;
-            inkWorker = false;
-            if ((!active && !highlighted) || prefix == null) return;
+            reusedInk = inkWorker = false;
+            if ((visibleStrip == null && !highlighted) || prefix == null) return;
             try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
                 hide(t);
                 t.setVisibility(originRing.control, false).setVisibility(targetRing.control, false);
@@ -263,7 +268,6 @@ public class MainActivity extends BridgeActivity {
             t.setVisibility(prefix.control, false);
             if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
             visibleStrip = null;
-            active = false;
         }
 
         private void prepare(String data) {
@@ -373,10 +377,9 @@ public class MainActivity extends BridgeActivity {
                 .setScale(strip.control, sx, sy)
                 .setPosition(strip.control, (x - (upright ? lane + 32 : tip)) * sx,
                     (y - (upright ? tip : lane + 32)) * sy);
-            active = true;
         }
 
-        synchronized void render(String data) {
+        synchronized void render(String data, long offset) {
             long received = SystemClock.uptimeMillis();
             if (data.length() > 65536 || prefix == null) return;
             String[] fields = data.split(";", 5);
@@ -391,6 +394,7 @@ public class MainActivity extends BridgeActivity {
                     prepareInk(ink, border);
                     String[] pair = fields[4].split("[|]", 2);
                     highlight(t, columns, rows, border, pair[0]);
+                    awaiting.clear();
                     style = null;
                     if (pair.length == 2 && pair[1].contains(",")) plan(data, columns, rows, pair[1]);
                     t.apply();
@@ -416,9 +420,10 @@ public class MainActivity extends BridgeActivity {
                 }
                 StrokeObserver observer = onStrokePosted;
                 if (observer != null) {
+                    submitted++;
                     long ready = SystemClock.uptimeMillis();
                     t.addTransactionCommittedListener(Runnable::run, () ->
-                        observer.posted(received, started, ready, SystemClock.uptimeMillis()));
+                        observer.posted(offset, received, started, ready, SystemClock.uptimeMillis()));
                 }
                 t.apply();
             } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
@@ -447,9 +452,7 @@ public class MainActivity extends BridgeActivity {
         root.addView(strokeSurface, params);
     }
 
-    boolean requestedUnbufferedInput() {
-        return unbuffered;
-    }
+    boolean requestedUnbufferedInput() { return unbuffered; }
 
     @CapacitorPlugin(name = "DrawingInput")
     public static class DrawingInputPlugin extends Plugin {

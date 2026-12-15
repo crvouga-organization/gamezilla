@@ -29,7 +29,7 @@ function strokeBuffer(
   board: PathGridBoardProps,
   path: SVGPolylineElement,
   tip: SVGCircleElement,
-  cells: readonly number[]
+  port: LiveStroke
 ) {
   const svg = path.ownerSVGElement;
   const root = svg?.closest('[data-native-stroke]');
@@ -49,6 +49,7 @@ function strokeBuffer(
   const restore = () => restoreStroke(path, tip);
   svg.addEventListener('drawingrestore', restore);
   const pair = activePair(root);
+  const cells = port.straightCells ?? [];
   const plan = cells.length > 1 ? '|' + cells.join(',') : '';
   if (pair && send('pair,' + pair + plan)) {
     root.setAttribute('data-native-pair', '');
@@ -68,7 +69,7 @@ function strokeBuffer(
   }
   return {
     draw(vertices: string) {
-      if (!send(vertices)) {
+      if (!send(String(port.offset ?? 0) + ':' + vertices)) {
         reset();
         return false;
       }
@@ -90,6 +91,8 @@ type Cell = { readonly x: number; readonly y: number };
 export type LiveStroke = {
   touch?: boolean;
   native?: boolean;
+  started?: number;
+  offset?: number;
   straightCells?: readonly number[];
   paint?: (pair: string, cells: readonly Cell[]) => boolean;
   reset?: () => void;
@@ -107,9 +110,7 @@ function renderer(
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
   const columns = board.columns;
-  const buffer = port.touch
-    ? strokeBuffer(board, path, tip, port.straightCells ?? [])
-    : undefined;
+  const buffer = port.touch ? strokeBuffer(board, path, tip, port) : undefined;
   function draw(indices: readonly number[], live = true) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;

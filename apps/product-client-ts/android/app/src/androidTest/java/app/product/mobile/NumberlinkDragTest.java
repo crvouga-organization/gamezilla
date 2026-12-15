@@ -76,6 +76,7 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private final ArrayList<Long> inputs = new ArrayList<>();
     private final ArrayList<Long> posts = new ArrayList<>();
     private final ArrayList<Long> arrivals = new ArrayList<>();
     private final ArrayList<Long> drawStarts = new ArrayList<>();
@@ -107,7 +108,13 @@ public class NumberlinkDragTest {
         org.json.JSONArray offsets = metrics.getJSONArray("offsets");
         metrics.remove("offsets");
         metrics.put("posts", posts.size());
-        if (posts.size() != offsets.length() || posts.isEmpty()) return;
+        ArrayList<Long> unmatched = new ArrayList<>(inputs);
+        int missing = 0;
+        for (int i = 0; i < offsets.length(); i++) {
+            if (!unmatched.remove(Long.valueOf(Math.round(offsets.getDouble(i))))) missing++;
+        }
+        metrics.put("missingCommits", missing);
+        if (posts.isEmpty()) return;
         ArrayList<Long> elapsed = new ArrayList<>();
         ArrayList<Long> delivery = new ArrayList<>();
         ArrayList<Long> render = new ArrayList<>();
@@ -115,12 +122,12 @@ public class NumberlinkDragTest {
         ArrayList<Long> wait = new ArrayList<>();
         ArrayList<Long> paint = new ArrayList<>();
         for (int i = 0; i < posts.size(); i++) {
-            elapsed.add(posts.get(i) - start - offsets.getLong(i));
-            delivery.add(arrivals.get(i) - start - offsets.getLong(i));
+            elapsed.add(posts.get(i) - start - inputs.get(i));
+            delivery.add(arrivals.get(i) - start - inputs.get(i));
             render.add(posts.get(i) - arrivals.get(i));
             wait.add(drawStarts.get(i) - arrivals.get(i));
             paint.add(readyTimes.get(i) - drawStarts.get(i));
-            ready.add(readyTimes.get(i) - start - offsets.getLong(i));
+            ready.add(readyTimes.get(i) - start - inputs.get(i));
         }
         metrics.put("firstPosts", new org.json.JSONArray(elapsed.subList(0, Math.min(5, elapsed.size()))));
         metrics.put("firstDrawMs", new org.json.JSONArray(render.subList(0, Math.min(5, render.size()))));
@@ -355,7 +362,7 @@ public class NumberlinkDragTest {
         for (int[] direction : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             int dx = direction[0], dy = direction[1];
             String end = (950 + 600 * dx) + "," + (950 + 600 * dy);
-            scenario.onActivity(activity -> activity.strokeSurface.render("20;20;16711680;0;950,950 " + end));
+            scenario.onActivity(activity -> activity.strokeSurface.render("20;20;16711680;0;950,950 " + end, 0));
             SystemClock.sleep(200);
             Bitmap pixels = input.takeScreenshot();
             try {
@@ -373,13 +380,15 @@ public class NumberlinkDragTest {
     }
 
     private void observePosts(ActivityScenario<MainActivity> scenario) {
+        inputs.clear();
         posts.clear();
         arrivals.clear();
         drawStarts.clear();
         readyTimes.clear();
         Handler events = new Handler(instrumentation.getTargetContext().getMainLooper());
-        scenario.onActivity(activity -> activity.onStrokePosted = (received, started, ready, committed) ->
+        scenario.onActivity(activity -> activity.onStrokePosted = (offset, received, started, ready, committed) ->
             events.post(() -> {
+                inputs.add(offset);
                 posts.add(committed);
                 arrivals.add(received);
                 drawStarts.add(started);
@@ -398,12 +407,12 @@ public class NumberlinkDragTest {
             trace.onTouch(view, event);
             String style = "20;20;16711680;0;";
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                activity.strokeSurface.render(style + "pair,0,19");
+                activity.strokeSurface.render(style + "pair,0,19", 0);
             } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 int col = Math.round((event.getRawX() - x) / pitch);
                 offsets.put(event.getEventTime() - event.getDownTime());
                 String vertices = col == 0 ? "50,50" : "50,50 " + (50 + 100 * col) + ",50";
-                activity.strokeSurface.render(style + vertices);
+                activity.strokeSurface.render(style + vertices, event.getEventTime() - event.getDownTime());
             }
             return false;
         }));
@@ -435,10 +444,13 @@ public class NumberlinkDragTest {
         AtomicBoolean unbuffered = new AtomicBoolean();
         AtomicBoolean reusedInk = new AtomicBoolean();
         AtomicBoolean inkWorker = new AtomicBoolean();
-        int[] confirmed = new int[1];
+        int[] confirmed = new int[1], submitted = new int[1];
         scenario.onActivity(activity -> {
             unbuffered.set(activity.requestedUnbufferedInput());
-            if (activity.strokeSurface != null) confirmed[0] = activity.strokeSurface.confirmed;
+            if (activity.strokeSurface != null) {
+                confirmed[0] = activity.strokeSurface.confirmed;
+                submitted[0] = activity.strokeSurface.submitted;
+            }
             inkWorker.set(activity.strokeSurface != null && activity.strokeSurface.inkWorker);
             reusedInk.set(activity.strokeSurface != null && activity.strokeSurface.reusedInk);
         });
@@ -449,6 +461,7 @@ public class NumberlinkDragTest {
         metrics.put("reusedInk", reusedInk.get());
         metrics.put("inkWorker", inkWorker.get());
         metrics.put("confirmed", confirmed[0]);
+        metrics.put("submitted", submitted[0]);
         Log.i("NumberlinkDrag", label + metrics);
         if (metrics.getBoolean("nativeStroke")) checkPixels(x, y, pitch);
         touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
@@ -465,7 +478,8 @@ public class NumberlinkDragTest {
         assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
         assertTrue("Live renderer inactive", metrics.getBoolean("direct"));
         assertTrue("Native renderer inactive", metrics.getBoolean("nativeStroke"));
-        assertEquals("Missing native posts", metrics.getInt("updates"), metrics.getInt("posts"));
+        assertEquals("Uncommitted native transactions", metrics.getInt("submitted"), metrics.getInt("posts"));
+        assertEquals("Missing native posts", 0, metrics.getInt("missingCommits"));
         assertTrue("Input to surface commit exceeded one frame: " + metrics,
             metrics.getDouble("p95InputToCommitMs") <= FRAME_MS);
         for (int i = 0; i < 5; i++) {

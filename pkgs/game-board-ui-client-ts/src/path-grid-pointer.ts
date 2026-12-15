@@ -205,13 +205,14 @@ function listenToRawSamples(ctx: PointerContext, root: HTMLElement) {
   return () => root.removeEventListener('pointerrawupdate', raw);
 }
 
-function listenDuringTrace(ctx: PointerContext, touch: boolean) {
+function listenDuringTrace(ctx: PointerContext, down: PointerEvent) {
   const root = ctx.element();
   if (!root) return () => undefined;
   const stroke = ctx.props.liveStroke;
   if (stroke) {
-    stroke.touch = touch;
-    stroke.native = touch && root.hasAttribute('data-native-stroke');
+    stroke.started = down.timeStamp;
+    stroke.touch = down.pointerType === 'touch';
+    stroke.native = stroke.touch && root.hasAttribute('data-native-stroke');
   }
   const doc = root.ownerDocument;
   const stopWatching = watchTraceBounds(root, () => {
@@ -344,6 +345,10 @@ function traceSample(
   }
 }
 
+function stampStroke(stroke: LiveStroke | undefined, time: number) {
+  if (stroke?.native) stroke.offset = Math.round(time - (stroke.started ?? 0));
+}
+
 function moveTrace(ctx: PointerContext, event: PointerEvent): void {
   const { props, element, session } = ctx;
   if (session.active !== event.pointerId || props.disabled === true) return;
@@ -351,6 +356,7 @@ function moveTrace(ctx: PointerContext, event: PointerEvent): void {
   if (event.type !== 'pointerrawupdate') event.preventDefault();
   const box = (session.box ??= element()?.getBoundingClientRect());
   if (!box) return;
+  stampStroke(props.liveStroke, event.timeStamp);
   for (const sample of coalescedSamples(event)) {
     if (activePointer(ctx) === null) return;
     traceSample(ctx, sample, box);
@@ -402,7 +408,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.lastCell = cell;
   session.raw = false;
   session.traced = false;
-  session.stopListening = listenDuringTrace(ctx, event.pointerType === 'touch');
+  session.stopListening = listenDuringTrace(ctx, event);
   captureTrace(ctx, event);
   if (event.pointerType === 'touch')
     element()?.dispatchEvent(new Event('drawingstart', { bubbles: true }));
