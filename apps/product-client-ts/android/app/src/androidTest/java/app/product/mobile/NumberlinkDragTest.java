@@ -497,5 +497,13 @@ public class NumberlinkDragTest {
             metrics.getDouble("p95FrameMs") <= 1.5 * FRAME_MS);
         assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics + " SVG control " + baseline,
             metrics.getDouble("p95Ms") <= FRAME_MS);
+        JSONObject startup = metrics.getJSONArray("halfSeconds").getJSONObject(0);
+        assertTrue("Stroke stalled in the first 500 ms: " + startup,
+            startup.getInt("updates") > 0 && startup.getDouble("p95Ms") <= 3 * FRAME_MS);
+        for (int i = 0; i < 5; i++) {
+            JSONObject move = metrics.getJSONObject("startup").getJSONArray("moves").getJSONObject(i);
+            assertTrue("Initial stroke update stalled: " + move,
+                move.getDouble("dispatchMs") + move.getDouble("processingMs") <= 3 * FRAME_MS);
+        }
     }
 }

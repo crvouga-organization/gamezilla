@@ -30,6 +30,9 @@
 .board[data-tracing="true"] {
   touch-action: pinch-zoom;
 }
+.board[data-tracing="true"] .plane {
+  will-change: transform;
+}
 .plane {
   position: absolute;
   inset: 0;
