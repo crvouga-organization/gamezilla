@@ -231,6 +231,7 @@
 .grid {
   z-index: 0;
   pointer-events: none;
+  contain: layout style;
 }
 
 .square {
@@ -241,6 +242,7 @@
   margin: 0;
   color: transparent;
   outline: none;
+  contain: strict;
   -webkit-tap-highlight-color: transparent;
 }
 

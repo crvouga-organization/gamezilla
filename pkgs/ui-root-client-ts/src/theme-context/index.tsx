@@ -27,6 +27,7 @@ import {
   createMemo,
   createSignal,
   type ParentProps,
+  Show,
   untrack,
   useContext,
 } from 'solid-js';
@@ -292,9 +293,15 @@ function createHostLayout(
   }
   createEffect(host, (el) => {
     if (el === undefined) return undefined;
-    const apply = (): void => {
-      const rect = el.getBoundingClientRect();
-      const next = { width: rect.width, height: rect.height };
+    const apply = (entry?: ResizeObserverEntry): void => {
+      const box = entry?.borderBoxSize[0];
+      const next =
+        box !== undefined
+          ? { width: box.inlineSize, height: box.blockSize }
+          : (() => {
+              const rect = el.getBoundingClientRect();
+              return { width: rect.width, height: rect.height };
+            })();
       setLayout((prev) =>
         prev.width === next.width && prev.height === next.height ? prev : next
       );
@@ -471,6 +478,45 @@ export function useOptionalBreakpoint():
 
 export function useThemeHost(): Accessor<HTMLElement | undefined> {
   return useContext(ThemeHostContext);
+}
+
+function FrozenThemeLayout(props: {
+  readonly parent: ThemeLayoutValue;
+  readonly active: Accessor<boolean>;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const layout = createMemo<ThemeLayout>((prev) =>
+    props.active()
+      ? props.parent.layout()
+      : (prev ?? untrack(props.parent.layout))
+  );
+  const breakpoint = createMemo<BreakpointName>((prev) =>
+    props.active()
+      ? props.parent.breakpoint()
+      : (prev ?? untrack(props.parent.breakpoint))
+  );
+  return (
+    <ThemeLayoutContext value={{ layout, breakpoint }}>
+      {props.children}
+    </ThemeLayoutContext>
+  );
+}
+
+/** Freeze `ThemeLayoutContext` updates while a keep-alive pane is hidden, catching up immediately on activation. */
+export function FreezeThemeLayout(props: {
+  readonly active: Accessor<boolean>;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const parent = useContext(ThemeLayoutContext);
+  return (
+    <Show when={parent} fallback={props.children}>
+      {(value) => (
+        <FrozenThemeLayout active={() => props.active()} parent={value()}>
+          {props.children}
+        </FrozenThemeLayout>
+      )}
+    </Show>
+  );
 }
 
 export function useTheme(): Theme {

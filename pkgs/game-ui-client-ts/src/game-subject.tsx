@@ -17,8 +17,17 @@ export function GameSubject(props: {
 
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
+import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
 import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+  untrack,
+} from 'solid-js';
 import {
   GameSearchStage,
   type GameSearchStageProps,
@@ -58,6 +67,37 @@ export function GameDestination(props: {
   children: JSX.Element;
 }): JSX.Element {
   return <FadeSwitch stateKey={props.route}>{props.children}</FadeSwitch>;
+}
+
+/**
+ * Keep a game's hub/preview view mounted while a sub-screen is open so
+ * pressing Back returns to the game preview screen without remounting it.
+ */
+export function GameHubDeck(props: {
+  readonly paneId: string;
+  readonly showingHub: Accessor<boolean>;
+  readonly hub: () => JSX.Element;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const [hubMounted, setHubMounted] = createSignal(
+    untrack(() => props.showingHub())
+  );
+  createEffect(
+    () => props.showingHub(),
+    (atHub) => {
+      if (atHub) setHubMounted(true);
+    }
+  );
+  return (
+    <>
+      <Show when={hubMounted()}>
+        <KeepAlivePane active={props.showingHub} paneId={props.paneId}>
+          {props.hub()}
+        </KeepAlivePane>
+      </Show>
+      {props.children}
+    </>
+  );
 }
 
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';

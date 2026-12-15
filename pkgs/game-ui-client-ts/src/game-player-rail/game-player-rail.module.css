@@ -82,7 +82,7 @@
   & > .chipLines {
     display: contents;
   }
-  &:not(:has(.chipTrailing, .chipFacts > *)) .chipNameLine {
+  &[data-has-subline="false"] .chipNameLine {
     grid-row: 1 / 3;
     align-self: center;
   }
@@ -115,7 +115,7 @@
   }
 }
 @container game-column (max-width: 372px) {
-  .playerRail:has(> :nth-child(3)) .chipAvatar {
+  .playerRail[data-seats-3plus="true"] .chipAvatar {
     display: none;
   }
   .playerRail:has(.chipTrailing) .chipAvatar {
@@ -148,17 +148,19 @@
         -webkit-line-clamp: 2;
         block-size: 2lh;
         overflow-wrap: anywhere;
-        & > * {
+        & > :is(span, div, p, a) {
           display: inline;
         }
-        & * {
+        & :is(span, div, p, a) {
           line-height: inherit;
         }
       }
-      & :is(.chipName, .chipName *) {
+      & :is(.chipName, .chipName :is(span, div, p, a)) {
         white-space: normal;
       }
-      & .chipNameLine > :not(.chipName, [data-component="GameSeatSwatch"]) {
+      &
+        .chipNameLine
+        > :is(span, div):not(.chipName, [data-component="GameSeatSwatch"]) {
         grid-area: 2 / 5 / 3 / 6;
         align-self: center;
         justify-self: end;
@@ -171,13 +173,13 @@
         grid-area: 2 / 4 / 3 / 5;
       }
     }
-    .playerRail:has(> :nth-child(3)) > * {
+    .playerRail[data-seats-3plus="true"] > * {
       flex-basis: calc(50% - var(--ui-space-1));
     }
-    .playerRail:has(> :nth-child(3))
-      .chipFacts:has(> [data-component="GamePlayerState"])
+    .playerRail[data-seats-3plus="true"]
+      .chipFacts[data-has-state="true"]
       > :not([data-component="GamePlayerState"]),
-    .playerRail:has(> :nth-child(4))
+    .playerRail[data-seats-4plus="true"]
       .chipFacts
       > :not(:first-child, [data-component="GamePlayerState"]) {
       display: none;
@@ -212,7 +214,7 @@
   .playerRail .chipFacts:empty {
     display: none;
   }
-  .playerRail:has(> :nth-child(3)) .chipFrame {
+  .playerRail[data-seats-3plus="true"] .chipFrame {
     & .chipNameLine,
     & .chipFacts {
       min-height: 0;

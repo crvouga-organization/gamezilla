@@ -155,7 +155,7 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .commandBar[data-layout="bar"]:has(.primary:not(:empty)) {
+  .commandBar[data-layout="bar"][data-has-primary="true"] {
     flex-direction: row;
     align-items: center;
     gap: var(--ui-space-1);
@@ -191,7 +191,12 @@
   }
 }
 @container game-action (width < 2.5rem) {
-  .commandBar[data-layout="bar"] .row :global(.btn) > span > div:has(svg) > p {
+  .commandBar[data-layout="bar"]
+    .row
+    :global(.btn)[data-has-icon="true"]
+    > span
+    > div
+    > p {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -192,6 +192,7 @@ export function GameStandings(props: GameStandingsProps): JSX.Element {
     <ol
       class="panel"
       aria-label={props['aria-label']}
+      data-rows-3plus={rows().length >= 3 ? 'true' : undefined}
       {...dataAttrs({ component: 'GameStandings', ...props.dataSet })}
     >
       <For each={rows()}>

@@ -154,6 +154,7 @@ export function Notice(props: NoticeProps): JSX.Element {
       {...dataAttrs({
         component: 'Notice',
         tone: props.tone ?? 'neutral',
+        ...(props.onDismiss !== undefined ? { dismissible: 'true' } : {}),
         ...props.dataSet,
       })}
     >

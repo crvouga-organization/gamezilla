@@ -98,8 +98,6 @@ const SILENT: Readonly<Record<string, string>> = {
     'the trigger only opens the FloatingMenu, which plays menu-open as it appears',
   'ui-root-client-ts/popover/index.tsx':
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
-  'ui-root-client-ts/focus-trap/index.tsx':
-    'the dialog closing is cued by the ModalRoot presence (modal-close)',
   'ui-root-client-ts/modal-backdrop/index.tsx':
     'a scrim press closes the modal, which plays modal-close as it leaves',
   'ui-root-client-ts/speaking-avatar/index.tsx':

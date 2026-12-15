@@ -13,6 +13,24 @@ export type Measure = {
 
 export const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
 
+function readEntryBox(
+  element: HTMLElement,
+  entry?: ResizeObserverEntry
+): { readonly width: number; readonly height: number } {
+  const border = entry?.borderBoxSize[0];
+  if (border !== undefined && (border.inlineSize > 0 || border.blockSize > 0)) {
+    return {
+      width: Math.floor(border.inlineSize),
+      height: Math.floor(border.blockSize),
+    };
+  }
+  const rect = element.getBoundingClientRect();
+  return {
+    width: Math.floor(rect.width),
+    height: Math.floor(rect.height),
+  };
+}
+
 export function createMeasure(
   initial: 'immediate' | 'resize' = 'immediate'
 ): Measure {
@@ -21,17 +39,18 @@ export function createMeasure(
   const [height, setHeight] = createSignal(0);
   createEffect(source.element, (element) => {
     if (element === undefined) return undefined;
-    const read = (): void => {
-      const rect = element.getBoundingClientRect();
-      setWidth(Math.floor(rect.width));
-      setHeight(Math.floor(rect.height));
+    const apply = (entry?: ResizeObserverEntry): void => {
+      const box = readEntryBox(element, entry);
+      setWidth(box.width);
+      setHeight(box.height);
     };
+    const onLayout = (): void => apply();
     if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
-      read();
-    element.addEventListener(ELEMENT_LAYOUT_EVENT, read);
-    const stop = observeElementResize(element, read);
+      apply();
+    element.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
+    const stop = observeElementResize(element, apply);
     return () => {
-      element.removeEventListener(ELEMENT_LAYOUT_EVENT, read);
+      element.removeEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
       stop();
     };
   });

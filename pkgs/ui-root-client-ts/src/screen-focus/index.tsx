@@ -1,4 +1,8 @@
-import { sequentialFocusOrder, tabIndexOf } from '@pkgs/a11y-shared-ts/focus';
+import {
+  isDisabled,
+  sequentialFocusOrder,
+  tabIndexOf,
+} from '@pkgs/a11y-shared-ts/focus';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -7,6 +11,8 @@ import {
   createMemo,
   useContext,
 } from 'solid-js';
+import { flushPendingSettle } from '../observe-element-resize';
+import { FreezeThemeLayout } from '../theme-context/index';
 
 export const ScreenActiveContext = createContext<Accessor<boolean>>(() => true);
 
@@ -17,6 +23,12 @@ export function useScreenActive(): Accessor<boolean> {
 export type KeepAlivePaneProps = {
   readonly active: Accessor<boolean>;
   readonly paneId: string;
+  /**
+   * `'viewport'` (default) bounds the pane to its flex container so internal
+   * scrollers overflow; `'content'` grows to content height inside a scrolling
+   * ancestor such as `SpaceShell`'s scrollable stage.
+   */
+  readonly size?: 'viewport' | 'content' | undefined;
   readonly children: JSX.Element;
 };
 
@@ -26,12 +38,14 @@ export type KeepAlivePaneProps = {
  */
 export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
   const isActive = createMemo(() => props.active());
+  const contentSized = () => props.size === 'content';
   return (
     <div
-      class="box flex-1 min-h-0"
+      class={contentSized() ? 'box' : 'box flex-1 min-h-0'}
       style={{
         display: isActive() ? 'flex' : 'none',
-        contain: 'layout style',
+        flex: contentSized() ? '1 0 auto' : undefined,
+        contain: contentSized() ? 'style' : 'layout style',
       }}
       hidden={!isActive()}
       inert={!isActive()}
@@ -40,7 +54,9 @@ export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
       data-tab-active={isActive() ? 'true' : 'false'}
     >
       <ScreenActiveContext value={isActive}>
-        {props.children}
+        <FreezeThemeLayout active={isActive}>
+          {props.children}
+        </FreezeThemeLayout>
       </ScreenActiveContext>
     </div>
   );
@@ -52,8 +68,13 @@ type LiveScreen = {
   readonly tracked: Tracked;
 };
 
+type RememberedPlace = {
+  readonly index: number;
+  readonly ref?: WeakRef<Element> | undefined;
+};
+
 type ScreenFocusMemory = {
-  readonly places: Map<string, number>;
+  readonly places: Map<string, RememberedPlace>;
   readonly live: LiveScreen[];
   pending: boolean;
 };
@@ -109,32 +130,92 @@ function focusableElement(
   return undefined;
 }
 
+const FOCUSABLE_CANDIDATES =
+  'a[href], area[href], button, input:not([type="hidden"]), select, textarea, iframe, audio[controls], video[controls], summary, [tabindex], [contenteditable]';
+
+const MAX_ANCESTOR_DEPTH = 128;
+
+function hiddenInside(root: Element, element: Element): boolean {
+  let node: Element | null = element;
+  for (
+    let depth = 0;
+    node !== null && node !== root && depth < MAX_ANCESTOR_DEPTH;
+    depth++
+  ) {
+    if (node.hasAttribute('hidden') || node.hasAttribute('inert')) return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function focusableIndexWithoutLayout(
+  root: HTMLElement,
+  target: Element
+): number {
+  const candidates = [
+    root,
+    ...Array.from(root.querySelectorAll(FOCUSABLE_CANDIDATES)),
+  ].filter(
+    (element) =>
+      (tabIndexOf(element) ?? -1) >= 0 &&
+      !isDisabled(element) &&
+      !hiddenInside(root, element)
+  );
+  const positive = candidates
+    .filter((element) => (tabIndexOf(element) ?? 0) > 0)
+    .map((element, index) => ({ element, index }))
+    .sort(
+      (a, b) =>
+        (tabIndexOf(a.element) ?? 0) - (tabIndexOf(b.element) ?? 0) ||
+        a.index - b.index
+    )
+    .map(({ element }) => element);
+  const zero = candidates.filter((element) => tabIndexOf(element) === 0);
+  return [...positive, ...zero].indexOf(target);
+}
+
+function resolveRememberedTarget(
+  root: HTMLElement,
+  place: RememberedPlace | undefined
+): HTMLElement | SVGElement | undefined {
+  if (place === undefined) return undefined;
+  const saved = place.ref?.deref();
+  if (
+    saved !== undefined &&
+    saved.isConnected &&
+    root.contains(saved) &&
+    !isDisabled(saved) &&
+    !hiddenInside(root, saved)
+  ) {
+    return focusableElement(saved);
+  }
+  return focusableElement(sequentialFocusOrder(root)[place.index]);
+}
+
 function handOver(memory: ScreenFocusMemory): void {
   if (!memory.pending) return;
   const screen = memory.live.findLast((live) => live.root.isConnected);
   if (screen === undefined) return;
   memory.pending = false;
   if (!keyboardLost(screen.root.ownerDocument)) return;
-  const index = memory.places.get(screen.id());
-  const place =
-    index === undefined ? undefined : sequentialFocusOrder(screen.root)[index];
-  const target = focusableElement(place);
-  if (target === undefined || index === undefined) {
-    titleOf(screen.root).focus({ preventScroll: true });
-    return;
+  const place = memory.places.get(screen.id());
+  const remembered = resolveRememberedTarget(screen.root, place);
+  const target =
+    remembered !== undefined && place !== undefined
+      ? remembered
+      : titleOf(screen.root);
+  flushPendingSettle(screen.root.ownerDocument.defaultView);
+  if (remembered !== undefined && place !== undefined) {
+    screen.tracked.lastTarget = remembered;
+    screen.tracked.lastIndex = place.index;
   }
-  screen.tracked.restoring = { target, index };
-  try {
-    target.focus({ preventScroll: true });
-  } finally {
-    screen.tracked.restoring = undefined;
-  }
+  target.focus({ preventScroll: true });
 }
 
 type Tracked = {
-  last: number | undefined;
+  lastTarget: Element | undefined;
+  lastIndex: number | undefined;
   holding: boolean;
-  restoring?: { target: Element; index: number } | undefined;
 };
 
 function trackKeyboard(root: HTMLElement, tracked: Tracked): () => void {
@@ -142,11 +223,10 @@ function trackKeyboard(root: HTMLElement, tracked: Tracked): () => void {
     tracked.holding = true;
     const target = event.target;
     if (!(target instanceof Element) || (tabIndexOf(target) ?? -1) < 0) return;
-    const index =
-      tracked.restoring?.target === target
-        ? tracked.restoring.index
-        : sequentialFocusOrder(root).indexOf(target);
-    if (index >= 0) tracked.last = index;
+    if (tracked.lastTarget !== target) {
+      tracked.lastTarget = target;
+      tracked.lastIndex = undefined;
+    }
   };
   const onFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget;
@@ -157,6 +237,20 @@ function trackKeyboard(root: HTMLElement, tracked: Tracked): () => void {
   return () => {
     root.removeEventListener('focusin', onFocusIn);
     root.removeEventListener('focusout', onFocusOut);
+  };
+}
+
+function rememberPlace(
+  root: HTMLElement,
+  tracked: Tracked
+): RememberedPlace | undefined {
+  const target = tracked.lastTarget;
+  if (target === undefined) return undefined;
+  const index = tracked.lastIndex ?? focusableIndexWithoutLayout(root, target);
+  if (index < 0) return undefined;
+  return {
+    index,
+    ref: typeof WeakRef === 'function' ? new WeakRef(target) : undefined,
   };
 }
 
@@ -171,7 +265,11 @@ export function useScreenFocus(
     () => ({ isActive: active(), element: root() }),
     ({ isActive, element }) => {
       if (!isActive || element === undefined) return undefined;
-      const tracked: Tracked = { last: undefined, holding: false };
+      const tracked: Tracked = {
+        lastTarget: undefined,
+        lastIndex: undefined,
+        holding: false,
+      };
       const detach = trackKeyboard(element, tracked);
       const screen: LiveScreen = { root: element, id: screenId, tracked };
       memory.live.push(screen);
@@ -180,8 +278,9 @@ export function useScreenFocus(
         detach();
         const index = memory.live.indexOf(screen);
         if (index >= 0) memory.live.splice(index, 1);
-        if (tracked.last === undefined) memory.places.delete(screenId());
-        else memory.places.set(screenId(), tracked.last);
+        const place = rememberPlace(element, tracked);
+        if (place === undefined) memory.places.delete(screenId());
+        else memory.places.set(screenId(), place);
         const inApp = !keyboardLost(element.ownerDocument);
         if (!tracked.holding && !inApp) return;
         memory.pending = true;
