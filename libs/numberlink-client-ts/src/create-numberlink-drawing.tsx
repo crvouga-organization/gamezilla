@@ -38,6 +38,7 @@ type DrawingPorts = {
   readonly definition: Accessor<NumberlinkDefinition>;
   readonly state: Accessor<NumberlinkState>;
   readonly disabled: Accessor<boolean>;
+  readonly sharing?: Accessor<boolean>;
   readonly finishAtEnd: Accessor<boolean>;
   readonly onAction: (action: NumberlinkAction) => void;
 };
@@ -136,16 +137,24 @@ function openStroke(
   return liveStroke.openings?.get(action.pairId)?.() === true;
 }
 
-function createGesture(ports: DrawingPorts) {
-  const liveStroke: LiveStroke = {};
+function createSnapshot(ports: DrawingPorts) {
   const previewAction = createMemo(() =>
     createNumberlinkPreview(ports.state(), ports.definition())
   );
-  function snapshot(action: NumberlinkAction) {
+  return (action: NumberlinkAction) => {
     const state = ports.state();
     const preview = previewAction()(action);
     return { action, preview, severed: severedTails(state, preview) };
-  }
+  };
+}
+
+function needsFrame(ports: DrawingPorts, stroke: LiveStroke) {
+  return !stroke.deferLabels || ports.sharing?.();
+}
+
+function createGesture(ports: DrawingPorts) {
+  const liveStroke: LiveStroke = {};
+  const snapshot = createSnapshot(ports);
   let current: ReturnType<typeof snapshot> | null = null;
   const [frame, setFrame] = createSignal<ReturnType<typeof snapshot> | null>(
     null
@@ -153,7 +162,11 @@ function createGesture(ports: DrawingPorts) {
   const [scene, setScene] = createSignal<ReturnType<typeof snapshot> | null>(
     null
   );
-  liveStroke.restore = () => setScene(current);
+  liveStroke.syncLabels = () => setFrame(current);
+  liveStroke.restore = () => {
+    setScene(current);
+    setFrame(current);
+  };
   const cutCount = () => current?.severed.length ?? 0;
   const set = (action: NumberlinkAction | null, move = false): boolean => {
     const before = cutCount();
@@ -167,6 +180,8 @@ function createGesture(ports: DrawingPorts) {
       !liveStroke.paint?.(action.pairId, action.cells)
     ) {
       setScene(openStroke(ports, liveStroke, action, move) ? null : current);
+    } else if (!needsFrame(ports, liveStroke)) {
+      return false;
     }
     setFrame(current);
     return cutCount() > before;

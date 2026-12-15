@@ -356,6 +356,7 @@ Object.assign(window, {
       const position = layer && end?.matrixTransform(layer.inverse());
       return {
         direct: line?.hasAttribute('data-direct') === true,
+        deferredLabels: board.hasAttribute('data-defer-labels'),
         nativePair: board.hasAttribute('data-native-pair'),
         reserved:
           line?.ownerSVGElement?.getAttribute('visibility') === 'hidden',

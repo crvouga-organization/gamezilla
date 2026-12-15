@@ -110,3 +110,47 @@ test('releasing on a diagonal after a refused cell leaves the saved pipe intact'
     f.view.unmount();
   }
 });
+
+test('native strokes reconcile deferred labels and keep shared previews current', () => {
+  const actions: NumberlinkAction[] = [];
+  let sharing = false;
+  const { drawing, dispose } = createRoot((dispose) => ({
+    dispose,
+    drawing: createNumberlinkDrawing({
+      definition: () => FIVE_BY_FIVE,
+      state: () => ({ paths: [] }),
+      disabled: () => false,
+      finishAtEnd: () => false,
+      sharing: () => sharing,
+      onAction: (action) => actions.push(action),
+    }),
+  }));
+  try {
+    flush();
+    drawing.begin(0);
+    drawing.liveStroke.paint = () => true;
+    drawing.liveStroke.deferLabels = true;
+    drawing.extend(1);
+    flush();
+    expect(drawing.gesture()?.cells).toEqual(numberedCells('A1'));
+    drawing.liveStroke.syncLabels?.();
+    flush();
+    expect(drawing.labelState().paths[0]?.cells).toEqual(
+      numberedCells('A1 B1')
+    );
+    sharing = true;
+    drawing.extend(6);
+    flush();
+    expect(drawing.gesture()?.cells).toEqual(numberedCells('A1 B1 B2'));
+    sharing = false;
+    drawing.extend(1);
+    drawing.finish();
+    flush();
+    expect(actions).toEqual([
+      { pairId: 'pair-1', cells: numberedCells('A1 B1') },
+    ]);
+    expect(drawing.gesture()).toBeNull();
+  } finally {
+    dispose();
+  }
+});

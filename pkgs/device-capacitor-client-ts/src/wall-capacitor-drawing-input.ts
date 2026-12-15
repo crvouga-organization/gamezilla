@@ -48,6 +48,16 @@ function prepareStroke(
     port.postMessage(['prepare', ink, outline].join(';'));
 }
 
+function updateLabels(board: HTMLElement, message: unknown) {
+  if (message === 'defer-labels') board.setAttribute('data-defer-labels', '');
+  else if (message === 'live-labels') {
+    board.removeAttribute('data-defer-labels');
+    board
+      .querySelector('svg[data-buffered]')
+      ?.dispatchEvent(new Event('drawingrestore'));
+  }
+}
+
 function nativeStroke() {
   let port: MessagePort | undefined;
   let current: HTMLElement | undefined;
@@ -55,6 +65,7 @@ function nativeStroke() {
   let pending: string | undefined;
   const resolveThemeColor = strokeColors();
   function disconnect() {
+    current?.removeAttribute('data-defer-labels');
     current?.removeAttribute('data-native-stroke');
     current?.removeAttribute('data-native-pair');
     const layer = current?.querySelector('svg[data-buffered]');
@@ -70,7 +81,9 @@ function nativeStroke() {
     disconnect();
     port = event.ports[0];
     port.onmessage = (reply: MessageEvent<unknown>) => {
-      if (reply.data === 'fallback' && reply.target === port) disconnect();
+      if (reply.target !== port || !current) return;
+      if (reply.data === 'fallback') disconnect();
+      else updateLabels(current, reply.data);
     };
     if (!current) return;
     current.setAttribute('data-native-stroke', '');

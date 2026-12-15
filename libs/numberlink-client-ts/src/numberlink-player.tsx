@@ -62,6 +62,7 @@ function Drawing(props: {
     definition: () => props.definition,
     state: () => props.state,
     disabled: () => props.disabled,
+    sharing: () => !!props.pathPreview,
     finishAtEnd,
     onAction: (action) => props.onAction(JSON.stringify(action)),
   });

@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
+import android.view.accessibility.AccessibilityManager;
 import android.view.Surface;
 import android.view.SurfaceControl;
 import java.util.function.Consumer;
@@ -33,8 +34,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class MainActivity extends BridgeActivity {
 
     private volatile boolean drawing;
-    private boolean fingerDown;
-    private boolean unbuffered;
+    private boolean fingerDown, unbuffered;
     private final RectF drawingBounds = new RectF();
     private final int[] webViewPosition = new int[2];
 
@@ -48,14 +48,17 @@ public class MainActivity extends BridgeActivity {
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private WebMessagePort channel;
+        private final AccessibilityManager accessibility = getSystemService(AccessibilityManager.class);
+        private final AccessibilityManager.AccessibilityStateChangeListener labels = enabled -> {
+            if (channel != null) channel.postMessage(new WebMessage(enabled ? "live-labels" : "defer-labels"));
+        };
         private HandlerThread inkThread;
         private static final int STRIP = 2048;
-        private Layer prefix, horizontal, vertical, originRing, targetRing;
-        private Layer visibleStrip;
+        private Layer prefix, horizontal, vertical, originRing, targetRing, visibleStrip;
         private int ringColor, lastInk, lastBorder;
-        private boolean highlighted;
+        private boolean highlighted, paused;
         volatile boolean reusedInk, inkWorker;
-        private String lastPrefix;
+        private String lastPrefix, style, origin;
 
         private final int generation;
 
@@ -93,12 +96,12 @@ public class MainActivity extends BridgeActivity {
             }, new Handler(inkThread.getLooper()));
             web.postWebMessage(new WebMessage("drawing-surface-" + generation,
                 new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
+            accessibility.addAccessibilityStateChangeListener(labels);
+            labels.onAccessibilityStateChanged(accessibility.isEnabled());
         }
 
         private final java.util.TreeMap<Long, String> awaiting = new java.util.TreeMap<>();
         private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
-        private String style, origin;
-        private boolean paused;
         private float touchX, touchY;
         private int cols, rows, previous, start, surfaceWidth, surfaceHeight;
         volatile int confirmed, submitted;
@@ -197,9 +200,10 @@ public class MainActivity extends BridgeActivity {
         }
 
         @Override public synchronized void surfaceDestroyed(SurfaceHolder holder) {
+            accessibility.removeAccessibilityStateChangeListener(labels);
             if (channel != null) channel.close();
             channel = null;
-            style = null;
+            style = lastPrefix = null;
             if (inkThread != null) inkThread.quit();
             inkThread = null;
             if (prefix != null) {
@@ -213,7 +217,6 @@ public class MainActivity extends BridgeActivity {
                 ringColor = 0;
             }
             lastInk = lastBorder = 0;
-            lastPrefix = null;
         }
 
         private final class Layer {
@@ -284,17 +287,16 @@ public class MainActivity extends BridgeActivity {
         }
 
         private void prepareRings(int color) {
-            if (ringColor != color) {
-                Consumer<Canvas> ring = canvas -> {
-                    paint.setColor(color);
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(6);
-                    canvas.drawCircle(56, 56, 49, paint);
-                };
-                originRing.paintLayer(ring);
-                targetRing.paintLayer(ring);
-                ringColor = color;
-            }
+            if (ringColor == color) return;
+            Consumer<Canvas> ring = canvas -> {
+                paint.setColor(color);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(6);
+                canvas.drawCircle(56, 56, 49, paint);
+            };
+            originRing.paintLayer(ring);
+            targetRing.paintLayer(ring);
+            ringColor = color;
         }
 
         private void highlight(SurfaceControl.Transaction t, int columns, int rows, int color, String pair) {
@@ -360,10 +362,8 @@ public class MainActivity extends BridgeActivity {
             int delta = upright ? y - points[n - 3] : x - points[n - 4];
             int length = Math.abs(delta) - (n == 4 ? 42 : 0);
             if (length < 0 || length > STRIP - 32) throw new IllegalArgumentException("Invalid segment");
-            int tip = delta > 0 ? STRIP - 32 : 32;
-            int lane = delta > 0 ? 0 : 64;
-            int start = delta > 0 ? tip - length : 0;
-            int end = delta > 0 ? STRIP : tip + length;
+            int tip = delta > 0 ? STRIP - 32 : 32, lane = delta > 0 ? 0 : 64;
+            int start = delta > 0 ? tip - length : 0, end = delta > 0 ? STRIP : tip + length;
             Rect crop = upright ? new Rect(lane, start, lane + 64, end)
                                 : new Rect(start, lane, end, lane + 64);
             Layer strip = upright ? vertical : horizontal;

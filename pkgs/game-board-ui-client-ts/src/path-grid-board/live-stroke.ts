@@ -59,6 +59,11 @@ function strokeSender(
   };
 }
 
+function restorePreview(root: Element, port: LiveStroke) {
+  if (!root.hasAttribute('data-native-stroke')) port.restore?.();
+  else if (!root.hasAttribute('data-defer-labels')) port.syncLabels?.();
+}
+
 function strokeBuffer(
   board: PathGridBoardProps,
   path: SVGPolylineElement,
@@ -75,7 +80,7 @@ function strokeBuffer(
   let latest = '';
   const restore = () => {
     restoreStroke(path, tip, latest);
-    if (reserved && !root.hasAttribute('data-native-stroke')) port.restore?.();
+    if (reserved) restorePreview(root, port);
   };
   svg.addEventListener('drawingrestore', restore);
   const pair = activePair(root, port.straightCells ?? [], reserved);
@@ -106,6 +111,8 @@ function strokeBuffer(
       }
       if (!svg.hasAttribute('data-buffered'))
         svg.setAttribute('data-buffered', '');
+      port.deferLabels =
+        !!reserved && root?.hasAttribute('data-defer-labels') === true;
       latest = vertices;
       return true;
     },
@@ -122,6 +129,8 @@ type Cell = { readonly x: number; readonly y: number };
 export type LiveStroke = {
   openings?: Map<string, () => boolean>;
   restore?: () => void;
+  syncLabels?: () => void;
+  deferLabels?: boolean;
   touch?: boolean;
   native?: boolean;
   started?: number;
@@ -195,6 +204,7 @@ function reserveStroke(
     active.reset();
     active.dispose();
     if (port.paint === active.paint) {
+      delete port.deferLabels;
       delete port.paint;
       delete port.reset;
     }
