@@ -8,10 +8,12 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
@@ -65,6 +67,22 @@ public class NumberlinkDragTest {
         return start;
     }
 
+    private void awaitPresentation(ActivityScenario<MainActivity> scenario) throws InterruptedException {
+        CountDownLatch presented = new CountDownLatch(1);
+        scenario.onActivity(activity -> {
+            WebView view = activity.getBridge().getWebView();
+            view.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long requestId) {
+                    view.postOnAnimation(() -> view.postOnAnimation(presented::countDown));
+                }
+            });
+        });
+        assertTrue("WebView did not present the board", presented.await(5, TimeUnit.SECONDS));
+        SystemClock.sleep(ViewConfiguration.getDoubleTapTimeout());
+        instrumentation.waitForIdleSync();
+    }
+
     private JSONObject awaitInput(ActivityScenario<MainActivity> scenario, int[] offset) throws Exception {
         awaitWindowFocus(scenario);
         for (int i = 0; i < 40; i++) {
@@ -72,7 +90,11 @@ public class NumberlinkDragTest {
             JSONObject board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
             if (!board.has("pitch")) continue;
             scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
-            if (board.getBoolean("inputReady")) return board;
+            if (board.getBoolean("inputReady")) {
+                awaitPresentation(scenario);
+                scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
+                return read(scenario, "window.numberlinkProbe.bounds()");
+            }
             float x = offset[0] + (float) board.getDouble("probeX");
             float y = offset[1] + (float) board.getDouble("probeY");
             long start = SystemClock.uptimeMillis();
@@ -100,6 +122,7 @@ public class NumberlinkDragTest {
             JSONObject baseline = read(scenario, "window.controlMetrics()");
             touch(control, MotionEvent.ACTION_UP, x + pitch * 18, y);
             Log.i("NumberlinkDrag", "SVG control " + baseline);
+            assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
             assertEquals("Last touched column", 18, metrics.getInt("column"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);

@@ -68,7 +68,9 @@ jobs:
           if [[ -f "$RUNNER_TEMP/emulator.log" ]]; then
             tail -80 "$RUNNER_TEMP/emulator.log"
           fi
-          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -t 100 AndroidRuntime:E chromium:E Capacitor/Console:E '*:S'
+          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v brief \
+            AndroidRuntime:E chromium:E Capacitor/Console:E InputDispatcher:I \
+            EdgeBackGestureHandler:D WindowManager:I '*:S' | tail -100
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
