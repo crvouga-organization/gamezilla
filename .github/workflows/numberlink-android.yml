@@ -21,8 +21,8 @@ concurrency:
   group: numberlink-android-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  drag:
-    name: Android 15 low-end drag
+  numberlink-android-drag:
+    name: numberlink-android:drag
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
