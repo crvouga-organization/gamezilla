@@ -6,7 +6,6 @@ import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
-import { useSpaceActivityPages } from './space-activity-sheet';
 import { useOptionalSpaceModule } from './space-module-context';
 import { SpaceStoppedScreenView } from './space-stopped-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
@@ -46,7 +45,6 @@ export function SpaceStoppedScreen(
   const feed = createMemo(() => createSpaceFeed(module?.feedProjectors));
   const items = createMemo(() => feed()(log()));
   const describe = useSpaceFeedWords(items);
-  const activity = useSpaceActivityPages(items, describe);
   const games = useGamesRegistry();
   const lastGame = (): string | null => {
     const id = lastChosenGame(items());
@@ -58,9 +56,8 @@ export function SpaceStoppedScreen(
       title={title()}
       hostName={hostPerson()?.name ?? ''}
       lastGame={lastGame()}
-      days={activity.days()}
-      earlier={activity.earlier()}
-      onShowEarlier={activity.showEarlier}
+      items={items()}
+      describe={describe}
       onBackToSpaces={leave}
     />
   );
