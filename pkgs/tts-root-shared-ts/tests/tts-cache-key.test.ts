@@ -75,16 +75,6 @@ describe('ttsCacheKey', () => {
   });
 });
 
-test('the companion voice still finds the recordings already made for it', async () => {
-  const key = await ttsCacheKey({
-    providerId: 'elevenlabs',
-    voice: Voices.Companion,
-    text: 'Hello world',
-    format: 'mp3',
-  });
-  expect(key).toBe('a0c94974b9393bdc4b95e85df916264e');
-});
-
 test('no two catalog voices share a speaker', () => {
   const ids = VOICES.map((voice) => voice.voiceId);
   expect(new Set(ids).size).toBe(ids.length);

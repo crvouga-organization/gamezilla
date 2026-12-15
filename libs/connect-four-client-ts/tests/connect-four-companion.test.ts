@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
-  connectFourCompanionTip,
   connectFourColumnCell,
+  connectFourCompanionTip,
 } from '../src/connect-four-companion';
 
 test('an immediate win outranks a block, and only the side to play sees it', () => {

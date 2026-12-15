@@ -10,9 +10,8 @@ const NO_DEBT =
 const DEBT_POLICY_FILES =
   /^libs\/tools-harness-ts\/cache-hygiene\.json$|^libs\/tools-harness-ts\/scripts\/cache-(hygiene(\.test)?|policy-json)\.ts$/;
 
-// The word game's dictionary, and the places that read what earlier releases stored.
-const FORMER_COMPANION_NAME_FILES =
-  /^libs\/word-tiles-shared-ts\/src\/word-tiles-lexicon-enable-data\.ts$|^libs\/game-session-client-ts\/(src\/use-companion-memory\.ts|tests\/companion-memory\.test\.tsx)$|^pkgs\/tts-root-shared-ts\/src\/tts-voice\.ts$/;
+const WORD_GAME_DICTIONARY =
+  /^libs\/word-tiles-shared-ts\/src\/word-tiles-lexicon-enable-data\.ts$/;
 
 const BANNED: readonly BannedWord[] = [
   {
@@ -44,12 +43,11 @@ const BANNED: readonly BannedWord[] = [
   },
   {
     word: 'coach',
-    // Chess.com's own product keeps its name in the competitor catalog.
     pattern:
       /(?<!Chess\.com )(?<!chess-com-play-)(?<!chess-com-play-coach-choose-)coach/i,
     instead:
       'companion — the persistent character who plays, teaches and guides is the Companion (`CompanionState`, `useCompanion`, `@pkgs/game-companion-*`)',
-    exempt: FORMER_COMPANION_NAME_FILES,
+    exempt: WORD_GAME_DICTIONARY,
   },
 ];
 

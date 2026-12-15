@@ -58,6 +58,21 @@ describe('bannedWordViolations', () => {
     expect(hits('a customer in debt')).toBe(0);
   });
 
+  test('the policy files may name the rule they enforce', () => {
+    const out = bannedWordViolations({
+      paths: [],
+      files: [
+        {
+          path: 'libs/tools-harness-ts/cache-hygiene.json',
+          text: '"grandfathered": {}',
+        },
+      ],
+    });
+    expect(out).toEqual([]);
+  });
+});
+
+describe('the former name of the companion', () => {
   test('the companion is never called by its former name', () => {
     expect(hits("import { x } from '@pkgs/game-coach-client-ts/x';")).toBe(1);
     expect(hits('export type CoachState = {};')).toBe(1);
@@ -94,18 +109,5 @@ describe('bannedWordViolations', () => {
         ],
       })
     ).toEqual([]);
-  });
-
-  test('the policy files may name the rule they enforce', () => {
-    const out = bannedWordViolations({
-      paths: [],
-      files: [
-        {
-          path: 'libs/tools-harness-ts/cache-hygiene.json',
-          text: '"grandfathered": {}',
-        },
-      ],
-    });
-    expect(out).toEqual([]);
   });
 });

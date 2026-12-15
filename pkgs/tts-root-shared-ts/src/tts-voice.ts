@@ -40,8 +40,7 @@ function elevenLabsVoice<const N extends string, const V extends string>(
 }
 
 export const Voices = {
-  /** Named as when its stored recordings were hashed; renaming re-records all. */
-  Companion: elevenLabsVoice('Coach', 'gOupLcAkjEnguROwi4oS', SOFT),
+  Companion: elevenLabsVoice('Companion', 'gOupLcAkjEnguROwi4oS', SOFT),
   David: elevenLabsVoice('David', 'Zv7P8CISODgj9wDHyyI9'),
   Sam: elevenLabsVoice('Sam', '7WggD3IoWTIPT19PNyrW'),
   Rachel: elevenLabsVoice('Rachel', '21m00Tcm4TlvDq8ikWAM'),

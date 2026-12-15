@@ -4,9 +4,9 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';
 import {
+  type AccompaniedArgs,
   ChessAccompaniedGameStory,
   ChessLiveCompanionStory,
-  type AccompaniedArgs,
 } from './chess-companion-demo.example';
 import { ChessGameBoard } from './chess-game-presentation';
 
