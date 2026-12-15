@@ -1,6 +1,10 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, onTestFinished, test } from 'bun:test';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import {
+  actionSlots,
+  useCommandSpace,
+} from '@pkgs/game-ui-client-ts/game-action-bar';
 import { Playfield, PlaySession } from '@pkgs/game-ui-client-ts/game-activity';
 import { GameBoardStage } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { FixedGameSession } from '@pkgs/game-ui-client-ts/game-session-layout';
@@ -64,6 +68,7 @@ function liveStage(
 }
 
 test('a match can start private preparation before the public position mounts', () => {
+  const [preparing, setPreparing] = createSignal(true);
   const view = liveStage(true, () => (
     <SurfaceStackProvider>
       <PlaySession
@@ -74,7 +79,11 @@ test('a match can start private preparation before the public position mounts', 
           source="match"
           players={null}
           participants={2}
-          preparation={<p data-testid="setup">Prepare</p>}
+          preparation={
+            <Show when={preparing()}>
+              <p data-testid="setup">Prepare</p>
+            </Show>
+          }
         >
           <p data-testid="board">Position</p>
         </Playfield>
@@ -87,7 +96,38 @@ test('a match can start private preparation before the public position mounts', 
   view.clock.advance(0);
   flush();
   expect(screen.getByTestId('setup')).toBe(setup);
+  expect(screen.queryByTestId('board')).toBeNull();
+  setPreparing(false);
+  flush();
+  expect(screen.queryByTestId('setup')).toBeNull();
   expect(screen.getByTestId('board')).toBeDefined();
+});
+
+test('a page without a frame port still plans commands for its viewport before the stage is measured', () => {
+  Object.defineProperty(document.documentElement, 'clientWidth', {
+    configurable: true,
+    value: 390,
+  });
+  onTestFinished(() => {
+    Reflect.deleteProperty(document.documentElement, 'clientWidth');
+  });
+  const Capacity = () => {
+    const space = useCommandSpace();
+    return <p data-testid="capacity">{space.capacity()}</p>;
+  };
+  renderUi(
+    () => (
+      <SurfaceStackProvider>
+        <FixedGameSession actions={<Capacity />}>
+          {() => <div />}
+        </FixedGameSession>
+      </SurfaceStackProvider>
+    ),
+    { width: 390, height: 844 }
+  );
+  expect(screen.getByTestId('capacity')).toHaveTextContent(
+    String(actionSlots(390))
+  );
 });
 
 describe('GameSessionLayout first paint', () => {

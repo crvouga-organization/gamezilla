@@ -147,11 +147,19 @@ function operationNeedsDevice(
   );
 }
 
+function seatPlaceUnavailable(
+  probe: GameSessionProbe,
+  input: GameSessionInput
+): boolean {
+  return !probe.connected && placeRow(input, probe).endsWith('-choices');
+}
+
 function needsModifiedDevice(
   probe: GameSessionProbe,
   input: GameSessionInput
 ): boolean {
   return (
+    seatPlaceUnavailable(probe, input) ||
     roomStateNeedsDevice(probe, input) ||
     operationNeedsDevice(input, ownSeatReady(probe)) ||
     confirmUnavailable(probe, input)

@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  DEPARTURE_SETTLE_MS,
   useSpacePersonCues,
   watchPeople,
 } from '@libs/spaces-client-ts/use-space-person-cues';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   FeedbackRecorder,
   type UiCue,
@@ -17,17 +20,21 @@ function mountSpace(self: string) {
   const [people, writePeople] = createSignal<readonly string[]>([]);
   const [live, writeLive] = createSignal(false);
   const cues: UiCue[] = [];
+  const time = createHarnessClock();
   function Probe() {
     useSpacePersonCues({ people, live, selfId: () => self });
     return null;
   }
   render(() => (
-    <FeedbackRecorder record={(cue) => cues.push(cue)}>
-      <Probe />
-    </FeedbackRecorder>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <FeedbackRecorder record={(cue) => cues.push(cue)}>
+        <Probe />
+      </FeedbackRecorder>
+    </ClockProvider>
   ));
   return {
     cues,
+    wait: (ms: number) => time.clock.advance(ms),
     inSpace: (ids: readonly string[]) => {
       writePeople(ids);
       flush();
@@ -54,6 +61,7 @@ describe("another person joining or leaving the space Alice's app has open", () 
     space.live(true);
     space.inSpace(['alice', 'bob']);
     space.inSpace(['alice']);
+    space.wait(DEPARTURE_SETTLE_MS);
     expect(space.cues).toEqual(['space-person-left']);
   });
 
@@ -91,6 +99,7 @@ describe("another person joining or leaving the space Alice's app has open", () 
     space.inSpace(['alice']);
     expect(space.cues).toEqual([]);
     space.live(true);
+    space.wait(DEPARTURE_SETTLE_MS);
     expect(space.cues).toEqual(['space-person-left']);
   });
 
@@ -99,7 +108,32 @@ describe("another person joining or leaving the space Alice's app has open", () 
     space.live(true);
     space.inSpace(['alice', 'bob']);
     space.inSpace(['alice', 'bob', 'alice']);
+    space.wait(DEPARTURE_SETTLE_MS);
     expect(space.cues).toEqual([]);
+  });
+});
+
+describe('a connection that drops while someone joins or leaves', () => {
+  test('is not heard when their connection drops and comes straight back', () => {
+    const space = mountSpace('alice');
+    space.live(true);
+    space.inSpace(['alice', 'bob']);
+    space.inSpace(['alice']);
+    space.wait(DEPARTURE_SETTLE_MS - 1);
+    space.inSpace(['alice', 'bob']);
+    space.wait(DEPARTURE_SETTLE_MS);
+    expect(space.cues).toEqual([]);
+  });
+
+  test('is heard leaving once when they reconnect on the way out', () => {
+    const space = mountSpace('alice');
+    space.live(true);
+    space.inSpace(['alice', 'bob']);
+    space.inSpace(['alice']);
+    space.inSpace(['alice', 'bob']);
+    space.inSpace(['alice']);
+    space.wait(DEPARTURE_SETTLE_MS);
+    expect(space.cues).toEqual(['space-person-left']);
   });
 });
 
@@ -108,12 +142,12 @@ describe('what a roster change means for the ear', () => {
     const reading = { live: true, selfId: 'alice' };
     expect(
       watchPeople(undefined, { ...reading, ids: ['alice', 'bob'] })
-    ).toEqual({ known: new Set(['bob']), joined: false, left: false });
+    ).toEqual({ known: new Set(['bob']), joined: [], left: [] });
     expect(
       watchPeople(new Set(['bob']), { ...reading, ids: ['alice', 'carol'] })
-    ).toEqual({ known: new Set(['carol']), joined: true, left: true });
+    ).toEqual({ known: new Set(['carol']), joined: ['carol'], left: ['bob'] });
     expect(
       watchPeople(new Set(['bob']), { ...reading, live: false, ids: [] })
-    ).toEqual({ known: new Set(['bob']), joined: false, left: false });
+    ).toEqual({ known: new Set(['bob']), joined: [], left: [] });
   });
 });
