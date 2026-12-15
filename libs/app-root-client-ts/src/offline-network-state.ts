@@ -80,6 +80,8 @@ export function createOfflineOriginAvailability(
             healthUrl: physical.getSnapshot().healthUrl,
           }
         : physical.getSnapshot(),
+    isKnownUnreachable: () =>
+      offline.isOffline() || physical.isKnownUnreachable(),
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

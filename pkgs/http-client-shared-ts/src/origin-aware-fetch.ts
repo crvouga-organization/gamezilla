@@ -19,7 +19,7 @@ export function createOriginAwareFetch(args: {
     const signal =
       init?.signal ?? (input instanceof Request ? input.signal : null);
     if (signal?.aborted) throw new HttpAbortError();
-    if (availability.getSnapshot().phase !== 'available') {
+    if (availability.isKnownUnreachable()) {
       throw new HttpNetworkError('The connection is currently unavailable.');
     }
     return fetchAndNote(inner, availability, input, init);
