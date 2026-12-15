@@ -145,13 +145,6 @@ export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
   };
 }
 
-export const SETTLE_MARGIN = 0.2;
-
-export function settleMargin(pitch: number, pointerType: string): number {
-  const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
-  return pointerType === 'touch' ? Math.min(margin, 3 / pitch) : margin;
-}
-
 type Axis = {
   cell: number;
   readonly end: number;

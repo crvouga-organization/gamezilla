@@ -6,8 +6,6 @@ import {
   hexSegment,
   type PathTerrain,
   pathGridSegment,
-  SETTLE_MARGIN,
-  settleMargin,
   watchTraceBounds,
 } from './path-grid-board/geometry';
 
@@ -74,6 +72,13 @@ export type PathGridBoardProps = {
 
 type Point = { readonly x: number; readonly y: number };
 type Grid = { readonly columns: number; readonly rows: number };
+
+const SETTLE_MARGIN = 0.2;
+
+function settleMargin(pitch: number, pointerType: string): number {
+  const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
+  return pointerType === 'touch' ? Math.min(margin, 3 / pitch) : margin;
+}
 
 const PATH_TAP_SLOP = 8;
 const EDGE = 1e-6;
