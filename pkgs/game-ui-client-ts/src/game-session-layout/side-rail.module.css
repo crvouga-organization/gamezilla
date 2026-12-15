@@ -330,10 +330,6 @@
         var(--ui-space-0);
     }
   }
-}
-@container game-column (width < 550px) or (
-  (width < 880px) and (height >= 440px)
-) {
   [data-game-information].band:has(
     .line
       > [data-component="P"]
@@ -373,10 +369,6 @@
       flex-basis: 100%;
     }
   }
-}
-@container game-column (width >= 880px) or (
-  (width >= 550px) and (height < 440px)
-) {
   [data-game-fixed] [data-game-information] > [data-game-slot="history"] {
     overflow: hidden auto;
     & > section {
