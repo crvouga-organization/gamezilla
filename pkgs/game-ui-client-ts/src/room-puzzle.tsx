@@ -1,8 +1,3 @@
-import {
-  type PracticeEvent,
-  practicePrompt,
-  practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -120,16 +115,18 @@ type RoomMoment = {
   readonly movement: RoomPuzzlePack['activity'];
 };
 
-function roomEvent(
+function roomQuery(
   now: RoomMoment,
-  before: RoomMoment | undefined
-): PracticeEvent | undefined {
+  before: RoomMoment | undefined,
+  game: string | undefined
+): CoachPrompt['query'] | undefined {
   if (!now.active) return;
   if (!before?.active || before.id !== now.id)
-    return now.complete ? undefined : { kind: 'started' };
-  if (now.complete) return before.complete ? undefined : { kind: 'solved' };
+    return now.complete ? undefined : { concept: 'puzzleStarted', game };
+  if (now.complete)
+    return before.complete ? undefined : { concept: 'puzzleSolved', game };
   const moved = now.movement?.moves !== before.movement?.moves;
-  return moved ? { kind: 'step' } : undefined;
+  return moved ? { concept: 'observing' } : undefined;
 }
 
 function useRoomPrompt(props: RoomStageProps) {
@@ -143,20 +140,9 @@ function useRoomPrompt(props: RoomStageProps) {
     movement: props.pack.activity,
   });
   createEffect(moment, (now, before) => {
-    const found = roomEvent(now, before);
-    if (found)
-      setPrompt({
-        scope: 'room-puzzle',
-        key: `${now.id}:${++event}`,
-        ...practicePrompt(
-          practiceVoice(found, {
-            game: props.gameId ?? '',
-            easy: false,
-            misses: 0,
-            hinted: false,
-          })
-        ),
-      });
+    const query = roomQuery(now, before, props.gameId);
+    if (query)
+      setPrompt({ scope: 'room-puzzle', key: `${now.id}:${++event}`, query });
     else if (!now.active || before?.id !== now.id) setPrompt(undefined);
   });
   return prompt;

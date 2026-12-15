@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { connectFourCoachTip } from '../src/connect-four-coach';
+import {
+  connectFourCoachTip,
+  connectFourColumnCell,
+} from '../src/connect-four-coach';
 
 test('an immediate win outranks a block, and only the side to play sees it', () => {
   expect(connectFourCoachTip('c4:1:', 'white')?.topic).toBe('discCenter');
@@ -24,4 +27,8 @@ test('distinguish a safe forcing move from an early central stack', () => {
   expect(connectFourCoachTip('c4:1:0605', 'white')?.message).toContain(
     'defend column 1'
   );
+});
+
+test('the coach names a column the way the disc board marks it for its spotlight', () => {
+  expect(connectFourColumnCell(3)).toBe('column-3');
 });

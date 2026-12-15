@@ -6227,7 +6227,6 @@
         "@lingui/core": "catalog:",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
