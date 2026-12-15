@@ -428,9 +428,16 @@ export type Topic<K extends string> = {
   readonly value: K;
   readonly label: string;
   readonly badge?: string | number | undefined;
+  readonly testId?: string | undefined;
 };
 type TopicsProps<K extends string> = {
-  readonly purpose: 'filter' | 'destinations' | 'directory';
+  /**
+   * `directory`: filters over a directory page's records. The tab row stays
+   * put and the chosen records scroll under it.
+   * `sections`: sections of a page or sheet, which scroll with it.
+   * Both draw the same tab row; only the scrolling differs.
+   */
+  readonly purpose: 'directory' | 'sections';
   readonly label: string;
   readonly topics: readonly Topic<K>[];
   readonly current: K;
@@ -440,52 +447,32 @@ type TopicsProps<K extends string> = {
   readonly children: (value: K) => JSX.Element;
 };
 
-function DirectoryTopics<K extends string>(props: {
-  readonly topics: TopicsProps<K>;
-}): JSX.Element {
-  const panel = (value: K) => (
-    <ScreenBodyScrollView fill scrollScope={value}>
-      {props.topics.children(value)}
-    </ScreenBodyScrollView>
-  );
-  return (
-    <Show
-      when={props.topics.topics.length > 1}
-      fallback={panel(props.topics.current)}
-    >
-      <Tabs<K>
-        aria-label={props.topics.label}
-        variant="pill"
-        fill
-        items={props.topics.topics}
-        value={props.topics.current}
-        onValueChange={props.topics.choose}
-        keepMounted={props.topics.keepMounted}
-        testId={props.topics.testId}
-      >
-        {panel}
-      </Tabs>
+/**
+ * Mutually exclusive views of one place: one tab row, the same on every page
+ * and sheet, with accessible keyboard navigation. A single topic shows its
+ * view without a tab row.
+ */
+export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
+  const directory = (): boolean => props.purpose === 'directory';
+  const panel = (value: K): JSX.Element => (
+    <Show when={directory()} fallback={props.children(value)}>
+      <ScreenBodyScrollView fill scrollScope={value}>
+        {props.children(value)}
+      </ScreenBodyScrollView>
     </Show>
   );
-}
-
-/** Mutually exclusive views with a shared selection and accessible keyboard navigation. */
-export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
   return (
-    <Show
-      when={props.purpose !== 'directory'}
-      fallback={<DirectoryTopics topics={props} />}
-    >
+    <Show when={props.topics.length > 1} fallback={panel(props.current)}>
       <Tabs<K>
         aria-label={props.label}
-        variant={props.purpose === 'filter' ? 'pill' : 'underline'}
+        fill={directory()}
         items={props.topics}
         value={props.current}
         onValueChange={props.choose}
         keepMounted={props.keepMounted}
         testId={props.testId}
       >
-        {props.children}
+        {panel}
       </Tabs>
     </Show>
   );

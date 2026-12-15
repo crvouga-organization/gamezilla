@@ -127,7 +127,7 @@ function DayHeading(props: {
     <Section purpose="groupTitle" first={props.leading}>
       <Show
         when={props.nested}
-        fallback={<Heading purpose="group">{props.title}</Heading>}
+        fallback={<Heading purpose="section">{props.title}</Heading>}
       >
         <Heading purpose="subgroup">{props.title}</Heading>
       </Show>
@@ -185,7 +185,7 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
         <Loading scope="page" />
       </Match>
       <Match when={noItems()}>
-        <Section purpose="workspace">
+        <Section purpose="directoryPanel">
           <NotificationsEmptyState filter={props.filter} />
         </Section>
       </Match>
