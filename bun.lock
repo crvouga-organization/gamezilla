@@ -636,7 +636,7 @@
         "@pkgs/device-client-ts": "workspace:*",
         "@pkgs/device-shared-ts": "workspace:*",
         "@pkgs/feedback-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
+        "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/git-shared-ts": "workspace:*",
         "@pkgs/harness-console-client-ts": "workspace:*",
         "@pkgs/http-client-client-ts": "workspace:*",
@@ -1343,7 +1343,7 @@
         "@libs/how-to-play-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
         "@pkgs/chess-board-root-client-ts": "workspace:*",
-        "@pkgs/chess-coach-shared-ts": "workspace:*",
+        "@pkgs/chess-companion-shared-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "@solidjs/web": "catalog:",
@@ -1857,7 +1857,7 @@
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
-        "@pkgs/game-coach-client-ts": "workspace:*",
+        "@pkgs/game-companion-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
         "@pkgs/kv-root-client-ts": "workspace:*",
@@ -1938,8 +1938,8 @@
         "@pkgs/device-client-ts": "workspace:*",
         "@pkgs/feedback-shared-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
-        "@pkgs/game-coach-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
+        "@pkgs/game-companion-client-ts": "workspace:*",
+        "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/logger-client-ts": "workspace:*",
@@ -2132,8 +2132,8 @@
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
-        "@pkgs/game-coach-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
+        "@pkgs/game-companion-client-ts": "workspace:*",
+        "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/game-sensory-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
@@ -2728,8 +2728,8 @@
       "dependencies": {
         "@libs/game-puzzle-client-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
-        "@pkgs/game-coach-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
+        "@pkgs/game-companion-client-ts": "workspace:*",
+        "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
@@ -5464,8 +5464,8 @@
         "typescript": "catalog:",
       },
     },
-    "pkgs/chess-coach-shared-ts": {
-      "name": "@pkgs/chess-coach-shared-ts",
+    "pkgs/chess-companion-shared-ts": {
+      "name": "@pkgs/chess-companion-shared-ts",
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/chess-rules-shared-ts": "workspace:*",
@@ -6155,8 +6155,8 @@
         "typescript": "catalog:",
       },
     },
-    "pkgs/game-coach-client-ts": {
-      "name": "@pkgs/game-coach-client-ts",
+    "pkgs/game-companion-client-ts": {
+      "name": "@pkgs/game-companion-client-ts",
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/game-ui-client-ts": "workspace:*",
@@ -6180,8 +6180,8 @@
         "typescript": "catalog:",
       },
     },
-    "pkgs/game-coach-shared-ts": {
-      "name": "@pkgs/game-coach-shared-ts",
+    "pkgs/game-companion-shared-ts": {
+      "name": "@pkgs/game-companion-shared-ts",
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/dialogue-root-shared-ts": "workspace:*",
@@ -8634,7 +8634,7 @@
         "@pkgs/design-system-client-ts": "workspace:*",
         "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
-        "@pkgs/game-coach-shared-ts": "workspace:*",
+        "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/i18n-shared-ts": "workspace:*",
         "@pkgs/layout-stability-shared-ts": "workspace:*",
@@ -10084,7 +10084,7 @@
 
     "@pkgs/chess-board-root-shared-ts": ["@pkgs/chess-board-root-shared-ts@workspace:pkgs/chess-board-root-shared-ts"],
 
-    "@pkgs/chess-coach-shared-ts": ["@pkgs/chess-coach-shared-ts@workspace:pkgs/chess-coach-shared-ts"],
+    "@pkgs/chess-companion-shared-ts": ["@pkgs/chess-companion-shared-ts@workspace:pkgs/chess-companion-shared-ts"],
 
     "@pkgs/chess-rules-shared-ts": ["@pkgs/chess-rules-shared-ts@workspace:pkgs/chess-rules-shared-ts"],
 
@@ -10170,9 +10170,9 @@
 
     "@pkgs/game-board-ui-client-ts": ["@pkgs/game-board-ui-client-ts@workspace:pkgs/game-board-ui-client-ts"],
 
-    "@pkgs/game-coach-client-ts": ["@pkgs/game-coach-client-ts@workspace:pkgs/game-coach-client-ts"],
+    "@pkgs/game-companion-client-ts": ["@pkgs/game-companion-client-ts@workspace:pkgs/game-companion-client-ts"],
 
-    "@pkgs/game-coach-shared-ts": ["@pkgs/game-coach-shared-ts@workspace:pkgs/game-coach-shared-ts"],
+    "@pkgs/game-companion-shared-ts": ["@pkgs/game-companion-shared-ts@workspace:pkgs/game-companion-shared-ts"],
 
     "@pkgs/game-sensory-client-ts": ["@pkgs/game-sensory-client-ts@workspace:pkgs/game-sensory-client-ts"],
 

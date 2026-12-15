@@ -253,8 +253,8 @@ async function playGuidedKnight(ui: LessonUi, speech: SpokenLine) {
   await ui.get('practice-board-square-g1').key('enter');
   expect(speech().text).toContain('Now select f3');
   await ui.get('practice-prompt-settings').tap();
-  await ui.get('coach-mute').tap();
-  await ui.get('coach-settings-close').tap();
+  await ui.get('companion-mute').tap();
+  await ui.get('companion-settings-close').tap();
   expect(speech().enabled).toBe(false);
   await ui.get('practice-board-square-f3').key('enter');
   expect(speech().text).toContain('Your knight jumped');
@@ -304,7 +304,7 @@ async function expectRememberedLessons(
   }
 }
 
-test('the chess coach guides piece selection, reveals skill-check hints on demand, runs multi-move forks, and remembers finished lessons', async () => {
+test('the chess companion guides piece selection, reveals skill-check hints on demand, runs multi-move forks, and remembers finished lessons', async () => {
   const game = present(
     GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
     'chess'

@@ -32,7 +32,7 @@ function useBugReporting<T>(
 /** `/more`: wires `SettingsScreenView` to preferences and permissions. */
 export function SettingsScreen(): JSX.Element {
   const router = useRouter();
-  const coach = useOptionalTts();
+  const companion = useOptionalTts();
   const connectivity = createConnectivity();
   const canViewBilling = useCan(PERMISSION.billingView);
   const { offline, setOffline } = useOfflinePreference();
@@ -41,8 +41,8 @@ export function SettingsScreen(): JSX.Element {
   return (
     <SettingsScreenView
       offlinePlay={offlinePlayStatus()}
-      coach={coach?.progress()}
-      repairCoach={coach?.repair}
+      companion={companion?.progress()}
+      repairCompanion={companion?.repair}
       offline={offline()}
       connectivity={connectivity.status()}
       canViewBilling={canViewBilling()}

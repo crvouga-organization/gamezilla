@@ -1,13 +1,13 @@
 import { t } from '@lingui/core/macro';
-import type { ChessVerdict } from '@pkgs/chess-coach-shared-ts/game-review';
-import type { MoveFact } from '@pkgs/chess-coach-shared-ts/move-facts';
-import type { CoachRemark } from '@pkgs/turn-game-shared-ts/game-coach';
+import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
+import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
 import {
   firstTold,
   forkedNames,
   type Lines,
   pieceName,
-} from './chess-coach-names';
+} from './chess-companion-names';
 import { openingIdea } from './chess-opening-lines';
 
 type PieceFact = Extract<
@@ -18,8 +18,8 @@ type PieceFact = Extract<
 function praise(
   topic: string,
   lines: Lines,
-  over: Partial<CoachRemark> = {}
-): CoachRemark {
+  over: Partial<CompanionRemark> = {}
+): CompanionRemark {
   return {
     topic,
     tone: 'praise',
@@ -30,7 +30,7 @@ function praise(
   };
 }
 
-function brilliant(verdict: ChessVerdict): CoachRemark {
+function brilliant(verdict: ChessVerdict): CompanionRemark {
   const given = firstTold(verdict.merits, (fact) =>
     fact.kind === 'sacrifices' ? pieceName(fact.piece) : null
   );
@@ -46,7 +46,7 @@ function brilliant(verdict: ChessVerdict): CoachRemark {
   );
 }
 
-function great(): CoachRemark {
+function great(): CompanionRemark {
   return praise('great', [
     t`Nice find. That was the strongest move here.`,
     t`That move makes a real difference here.`,
@@ -54,7 +54,7 @@ function great(): CoachRemark {
   ]);
 }
 
-function winsPiece(fact: PieceFact): CoachRemark | null {
+function winsPiece(fact: PieceFact): CompanionRemark | null {
   const piece = pieceName(fact.piece);
   if (fact.piece === 'p') return null;
   return praise(
@@ -71,7 +71,7 @@ function winsPiece(fact: PieceFact): CoachRemark | null {
   );
 }
 
-function gainRemark(fact: MoveFact): CoachRemark | null {
+function gainRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'mates':
       return praise('mates', [t`Checkmate. Beautifully done.`], {
@@ -101,7 +101,7 @@ function gainRemark(fact: MoveFact): CoachRemark | null {
   }
 }
 
-function lineRemark(fact: MoveFact): CoachRemark | null {
+function lineRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'pins': {
       const piece = pieceName(fact.piece);
@@ -133,11 +133,11 @@ function lineRemark(fact: MoveFact): CoachRemark | null {
   }
 }
 
-function once(topic: string, lines: Lines): CoachRemark {
+function once(topic: string, lines: Lines): CompanionRemark {
   return praise(topic, lines, { minimumTurns: 4, once: true });
 }
 
-function ideaRemark(fact: MoveFact): CoachRemark | null {
+function ideaRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'castles':
       return once('castles', [
@@ -171,7 +171,9 @@ const WELL_PLAYED: ReadonlySet<ChessVerdict['grade']> = new Set<
   ChessVerdict['grade']
 >(['great', 'best', 'excellent', 'good', 'book']);
 
-export function praiseRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+export function praiseRemarks(
+  verdict: ChessVerdict
+): readonly CompanionRemark[] {
   if (verdict.grade === 'brilliant') return [brilliant(verdict)];
   if (!WELL_PLAYED.has(verdict.grade)) return [];
   const merits = verdict.retakes
@@ -184,7 +186,9 @@ export function praiseRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
   return idea === null ? [] : [idea];
 }
 
-export function openingRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+export function openingRemarks(
+  verdict: ChessVerdict
+): readonly CompanionRemark[] {
   if (verdict.opening === null) return [];
   const idea = openingIdea(verdict.opening);
   return idea === null

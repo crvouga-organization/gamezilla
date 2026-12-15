@@ -1,9 +1,9 @@
-import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
 import {
   type PracticeEvent,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
+} from '@pkgs/game-companion-shared-ts/practice-voice';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues, TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
@@ -71,8 +71,8 @@ export function useContentAttemptCues(args: {
   readonly shown: Accessor<AttemptShown>;
   readonly played: PlayedAction;
   readonly cues: GameCues | undefined;
-}): Accessor<CoachPrompt | undefined> {
-  const [prompt, setPrompt] = createSignal<CoachPrompt>();
+}): Accessor<CompanionPrompt | undefined> {
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>();
   const port = useGameCuePort();
   let event = 0;
   let hintedAttempt: string | undefined;

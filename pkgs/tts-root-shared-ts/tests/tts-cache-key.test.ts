@@ -63,16 +63,26 @@ describe('ttsCacheKey', () => {
   });
 
   test('tuning a voice → different key', async () => {
-    const a = await ttsCacheKey({ ...baseInput, voice: Voices.Coach });
+    const a = await ttsCacheKey({ ...baseInput, voice: Voices.Companion });
     const b = await ttsCacheKey({
       ...baseInput,
       voice: {
-        ...Voices.Coach,
-        settings: { ...Voices.Coach.settings, stability: 0.9 },
+        ...Voices.Companion,
+        settings: { ...Voices.Companion.settings, stability: 0.9 },
       },
     });
     expect(a).not.toBe(b);
   });
+});
+
+test('the companion voice still finds the recordings already made for it', async () => {
+  const key = await ttsCacheKey({
+    providerId: 'elevenlabs',
+    voice: Voices.Companion,
+    text: 'Hello world',
+    format: 'mp3',
+  });
+  expect(key).toBe('a0c94974b9393bdc4b95e85df916264e');
 });
 
 test('no two catalog voices share a speaker', () => {

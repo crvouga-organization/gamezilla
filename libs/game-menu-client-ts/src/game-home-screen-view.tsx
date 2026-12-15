@@ -3,7 +3,7 @@ import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { t } from '@lingui/core/macro';
-import type { CoachSpeaker } from '@pkgs/game-coach-client-ts/guidance';
+import type { CompanionSpeaker } from '@pkgs/game-companion-client-ts/guidance';
 import {
   type GameMenuChoice,
   GameMenuScreen,
@@ -45,7 +45,7 @@ export type GameHomeScreenViewProps = {
   /** The game's name. */
   readonly title: string;
   readonly gameId: string;
-  readonly speaker?: CoachSpeaker | undefined;
+  readonly speaker?: CompanionSpeaker | undefined;
   /** One line under the name: what the game is. */
   readonly subtitle: JSX.Element;
   /** Practice steps offered behind this device's How to play row. */

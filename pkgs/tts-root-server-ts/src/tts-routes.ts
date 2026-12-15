@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 const audioPrefix = `shared/${ObjectStorePrefix.ttsAudio}elevenlabs/`;
 const recording = /^[0-9a-f]{32}\.mp3$/;
 
-export function createCoachAudioApp(blob: ObjectStore, localIndex = false) {
+export function createCompanionAudioApp(blob: ObjectStore, localIndex = false) {
   const app = new Hono();
   if (localIndex) {
     app.get('/tts/recordings', async (c) => {

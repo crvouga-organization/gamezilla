@@ -1,4 +1,4 @@
-import type { Commentary } from '@pkgs/game-coach-client-ts/guidance';
+import type { Commentary } from '@pkgs/game-companion-client-ts/guidance';
 import type {
   NextActor,
   TurnOperation,
@@ -177,7 +177,7 @@ export type FramePlay = {
   readonly sessionActions: readonly TurnOperation[];
 };
 
-export type FrameCoach = {
+export type FrameCompanion = {
   readonly line: Commentary;
   readonly canHint: boolean;
   readonly onHint: () => void;

@@ -49,7 +49,7 @@ export const chessPuzzlesClient: GamePuzzlesClient = {
   supportsMoveBrowsing: true,
   Study: ChessStudy,
   Board: ChessPuzzleBoard,
-  coach: (attempt) =>
+  companion: (attempt) =>
     puzzleCommentary({
       puzzleId: attempt.puzzleId(),
       fen: attempt.position(),

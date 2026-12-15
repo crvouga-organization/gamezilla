@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
+import { Guidance } from '@pkgs/game-companion-client-ts/guidance';
 import {
   type Competitor,
   Outcome,
@@ -7,7 +7,7 @@ import {
 } from '@pkgs/game-ui-client-ts/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import { reviewRead } from './coach-review-view';
+import { reviewRead } from './companion-review-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameResultView } from './game-frame-result-view';
 import type {
@@ -113,7 +113,7 @@ function resultPrompt(session: Props, result: SessionVerdict) {
   return {
     scope: 'bot',
     key: session.gameKey + ':result',
-    query: { concept: 'gameEnded', outcome, ...session.coachFacts },
+    query: { concept: 'gameEnded', outcome, ...session.companionFacts },
   };
 }
 
@@ -142,7 +142,7 @@ export function FrameOutcomeCard(props: {
       review={
         <Show when={props.session.mode === 'vs-bot'}>
           <Show
-            when={props.session.coachReview}
+            when={props.session.companionReview}
             fallback={
               <Show when={props.session.result}>
                 <Guidance

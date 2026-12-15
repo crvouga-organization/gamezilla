@@ -1,23 +1,26 @@
 import { t } from '@lingui/core/macro';
-import { type GamePlan, planFor } from '@pkgs/chess-coach-shared-ts/game-plan';
-import type { ChessVerdict } from '@pkgs/chess-coach-shared-ts/game-review';
-import type { MoveFact } from '@pkgs/chess-coach-shared-ts/move-facts';
-import { type Threat, threatTo } from '@pkgs/chess-coach-shared-ts/threats';
 import {
-  type CoachHabits,
-  type CoachRemark,
+  type GamePlan,
+  planFor,
+} from '@pkgs/chess-companion-shared-ts/game-plan';
+import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
+import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+import { type Threat, threatTo } from '@pkgs/chess-companion-shared-ts/threats';
+import {
+  type CompanionHabits,
+  type CompanionRemark,
   isRegretted,
-} from '@pkgs/turn-game-shared-ts/game-coach';
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { firstTold, type Lines, pieceName } from './chess-coach-names';
+import { firstTold, type Lines, pieceName } from './chess-companion-names';
 import { openingRemarks, praiseRemarks } from './chess-live-praise';
 import { SLIP, slipRemarks } from './chess-live-slips';
 
 function chance(
   topic: string,
   lines: Lines,
-  over: Partial<CoachRemark> = {}
-): CoachRemark {
+  over: Partial<CompanionRemark> = {}
+): CompanionRemark {
   return {
     topic,
     tone: 'guide',
@@ -28,7 +31,7 @@ function chance(
   };
 }
 
-function giftRemark(fact: MoveFact): CoachRemark | null {
+function giftRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'allowed mate':
       return chance(
@@ -69,7 +72,7 @@ function giftRemark(fact: MoveFact): CoachRemark | null {
   }
 }
 
-function giftRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+function giftRemarks(verdict: ChessVerdict): readonly CompanionRemark[] {
   if (verdict.shareBefore <= 0.08) return [];
   const told = firstTold(verdict.faults, giftRemark);
   if (told !== null) return [told];
@@ -83,19 +86,21 @@ function giftRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
     : [];
 }
 
-export function ownRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+export function ownRemarks(verdict: ChessVerdict): readonly CompanionRemark[] {
   return isRegretted(verdict.grade)
     ? slipRemarks(verdict)
     : [...openingRemarks(verdict), ...praiseRemarks(verdict)];
 }
 
-export function theirRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+export function theirRemarks(
+  verdict: ChessVerdict
+): readonly CompanionRemark[] {
   return isRegretted(verdict.grade)
     ? giftRemarks(verdict)
     : openingRemarks(verdict);
 }
 
-function threatRemark(threat: Threat): CoachRemark {
+function threatRemark(threat: Threat): CompanionRemark {
   const warning = { tone: 'guide', mood: 'concerned', once: true } as const;
   if (threat.kind === 'mate')
     return {
@@ -132,7 +137,7 @@ function threatRemark(threat: Threat): CoachRemark {
   };
 }
 
-export function watchChess(position: string): readonly CoachRemark[] {
+export function watchChess(position: string): readonly CompanionRemark[] {
   const threat = threatTo(position);
   return threat === null ? [] : [threatRemark(threat)];
 }
@@ -230,7 +235,7 @@ function planLines(goal: GamePlan): Lines {
   }
 }
 
-export function planChess(position: string, viewer: GameSide): CoachRemark {
+export function planChess(position: string, viewer: GameSide): CompanionRemark {
   const goal = planFor(position, viewer === 'white' ? 'w' : 'b');
   return {
     topic: `plan ${goal.kind}`,
@@ -266,7 +271,7 @@ function habitLines(habit: string): Lines | null {
   }
 }
 
-export function greetChess(habits: CoachHabits): CoachRemark {
+export function greetChess(habits: CompanionHabits): CompanionRemark {
   const [habit] = Object.keys(habits).sort(
     (a, b) => (habits[b] ?? 0) - (habits[a] ?? 0)
   );

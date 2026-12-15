@@ -245,7 +245,7 @@ describe('SpeakingAvatar', () => {
     expect(head).toHaveAttribute('width', '64');
   });
 
-  test('the opponent and coach both use robot artwork', () => {
+  test('the opponent and companion both use robot artwork', () => {
     renderUi(() => (
       <>
         <AutomationArt dataSet={{ testid: 'robot-reference' }} />
@@ -262,7 +262,7 @@ describe('SpeakingAvatar', () => {
     );
   });
 
-  test('with a speaker, the head opens coach settings where the coach is muted', () => {
+  test('with a speaker, the head opens companion settings where the companion is muted', () => {
     const speaker = mock((args: Accessor<SpeakingAvatarSpeechArgs>) => ({
       isLoading: () => false,
       isSpeaking: () => args().enabled,
@@ -276,9 +276,9 @@ describe('SpeakingAvatar', () => {
     const root = byComponent('SpeakingAvatar');
     expect(root).toHaveAttribute('data-speaking', 'false');
     expect(screen.getByRole('status', { name: 'Sound on' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Coach settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Companion settings' }));
     flush();
-    const mute = screen.getByRole('switch', { name: 'Mute coach' });
+    const mute = screen.getByRole('switch', { name: 'Mute companion' });
     expect(mute).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(mute);
     flush();

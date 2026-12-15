@@ -53,8 +53,8 @@ test('the current move is highlighted by classes, not token names', () => {
   expect(san?.getAttribute('style') ?? '').not.toContain('tint');
 });
 
-test('a two-line status prompt grows its row instead of overlapping the coach', () => {
-  // regression: puzzle-status-overlaps-coach
+test('a two-line status prompt grows its row instead of overlapping the companion', () => {
+  // regression: puzzle-status-overlaps-companion
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   render(() => (
     <I18nProvider i18n={i18n}>

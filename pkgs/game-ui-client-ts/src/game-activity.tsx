@@ -215,7 +215,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   const { t } = useLingui();
   return (
     <FixedGameSession
-      coach={props.objective}
+      companion={props.objective}
       actions={
         <>
           {props.commands}
@@ -379,14 +379,14 @@ type Round =
       mode: 'vs-human' | 'vs-bot';
       phase: string;
       canFlip: boolean;
-      coach: JSX.Element;
+      companion: JSX.Element;
       turnExplained: boolean;
       review: (() => void) | undefined;
     }
   | {
       task: 'review';
       phase: string;
-      coach: JSX.Element;
+      companion: JSX.Element;
       turnExplained: boolean;
       lookup: JSX.Element;
       next: JSX.Element;
@@ -394,7 +394,7 @@ type Round =
   | {
       task: 'result';
       phase: string;
-      coach: JSX.Element;
+      companion: JSX.Element;
       outcome: JSX.Element;
       next: JSX.Element;
     }
@@ -403,7 +403,7 @@ type Round =
   | { task: 'preparation' | 'practice' }
   | {
       task: 'puzzle';
-      coach: JSX.Element;
+      companion: JSX.Element;
       outcome: JSX.Element;
       next: JSX.Element;
       progress: JSX.Element;
@@ -474,7 +474,7 @@ export function PlaySession(props: Session): JSX.Element {
       notices={props.notices}
       history={historyContent(props, t`Go to move`)}
       allMoves={moveAccess(props)}
-      coach={'coach' in props ? props.coach : undefined}
+      companion={'companion' in props ? props.companion : undefined}
       primaryAction={'next' in props ? props.next : undefined}
       actions={props.commands}
       sheet={'outcome' in props ? props.outcome : undefined}

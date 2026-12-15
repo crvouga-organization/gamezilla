@@ -1,5 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Attempt } from '@pkgs/game-coach-client-ts/review';
+import { Attempt } from '@pkgs/game-companion-client-ts/review';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
@@ -11,7 +11,7 @@ export type PuzzleBoardFrameProps = {
   /** Above the status line (a watcher's allowance). */
   readonly lead?: JSX.Element;
   readonly positionNotice?: JSX.Element;
-  /** The puzzle's state in one line, over the board under the coaching. */
+  /** The puzzle's state in one line, over the board under the companion. */
   readonly info?: JSX.Element;
   /** What is done about the puzzle, under the board. */
   readonly actions?: JSX.Element;

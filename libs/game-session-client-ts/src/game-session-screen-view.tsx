@@ -1,20 +1,20 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-session';
+import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
-import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type {
   BotDifficulty,
   GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import type { CoachReview } from './coach-review-view';
+import type { CompanionReview } from './companion-review-view';
 import type { FrameReviewHandlers } from './game-frame-moves-view';
 import type { FrameConfirm, FrameConfirmOperation } from './game-frame-shell';
 import type {
-  FrameCoach,
+  FrameCompanion,
   FrameConnection,
   FrameInvitee,
   FrameNext,
@@ -33,9 +33,9 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** The moves view opened or closed, so the board can take step gestures. */
   readonly onReviewing?: ((reviewing: boolean) => void) | undefined;
   readonly title: JSX.Element;
-  readonly boardTip?: GameCoachTip | null | undefined;
-  /** What the coach knows about this game, to tailor what it says. */
-  readonly coachFacts?: CoachFacts | null | undefined;
+  readonly boardTip?: GameCompanionTip | null | undefined;
+  /** What the companion knows about this game, to tailor what it says. */
+  readonly companionFacts?: CompanionFacts | null | undefined;
   readonly gameKey?: string | undefined;
   /** How the game is won, in one sentence. */
   readonly goal?: string | undefined;
@@ -93,10 +93,10 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly result: FrameResult | null;
   readonly next: FrameNext;
   readonly record: FrameRecord | null;
-  /** The coach beside a game against a bot; absent where there is none. */
-  readonly coach?: FrameCoach | null | undefined;
-  /** The coach's review of a finished game; absent where there is none. */
-  readonly coachReview?: CoachReview | null | undefined;
+  /** The companion beside a game against a bot; absent where there is none. */
+  readonly companion?: FrameCompanion | null | undefined;
+  /** The companion's review of a finished game; absent where there is none. */
+  readonly companionReview?: CompanionReview | null | undefined;
   /** The game's own board and its controls; the only part the game draws. */
   readonly board?: JSX.Element;
   readonly directBoard?: boolean | undefined;

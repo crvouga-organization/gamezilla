@@ -34,8 +34,8 @@
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
-    "@pkgs/game-coach-client-ts": "workspace:*",
-    "@pkgs/game-coach-shared-ts": "workspace:*",
+    "@pkgs/game-companion-client-ts": "workspace:*",
+    "@pkgs/game-companion-shared-ts": "workspace:*",
     "@pkgs/game-sensory-client-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
     "@pkgs/intl-format-client-ts": "workspace:*",
@@ -74,7 +74,7 @@
   },
   "category": "client",
   "gameApi": [
-    "coach-review-story.example",
+    "companion-review-story.example",
     "game-frame-table.example"
   ],
   "language": "typescript"

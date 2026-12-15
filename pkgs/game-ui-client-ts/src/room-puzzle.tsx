@@ -1,7 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import type { CoachPrompt } from '@pkgs/ui-root-client-ts/coach-voice';
+import type { CompanionPrompt } from '@pkgs/ui-root-client-ts/companion-voice';
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
@@ -119,7 +119,7 @@ function roomQuery(
   now: RoomMoment,
   before: RoomMoment | undefined,
   game: string | undefined
-): CoachPrompt['query'] | undefined {
+): CompanionPrompt['query'] | undefined {
   if (!now.active) return;
   if (!before?.active || before.id !== now.id)
     return now.complete ? undefined : { concept: 'puzzleStarted', game };
@@ -130,7 +130,7 @@ function roomQuery(
 }
 
 function useRoomPrompt(props: RoomStageProps) {
-  const [prompt, setPrompt] = createSignal<CoachPrompt>();
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>();
   let event = 0;
   const moment = (): RoomMoment => ({
     id: props.pack.selected,
@@ -148,7 +148,7 @@ function useRoomPrompt(props: RoomStageProps) {
   return prompt;
 }
 
-function RoomCoach(props: RoomStageProps & { hint: string }): JSX.Element {
+function RoomCompanion(props: RoomStageProps & { hint: string }): JSX.Element {
   const { t } = useLingui();
   const prompt = useRoomPrompt(props);
   return (
@@ -190,8 +190,8 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
     >
       <FixedGameSession
         dataSet={{ 'puzzle-attempt': 'true' }}
-        coach={
-          <RoomCoach
+        companion={
+          <RoomCompanion
             pack={props.pack}
             gameId={props.gameId}
             hint={current()?.hint ?? props.pack.description}

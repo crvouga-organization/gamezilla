@@ -50,9 +50,9 @@ for (const id of screens) {
       if (id === 'screens-puzzles-stage--hint') {
         await expect(portrait).toHaveAttribute('width', '64');
         await page
-          .locator('[data-component="CoachFace"]:visible')
+          .locator('[data-component="CompanionFace"]:visible')
           .first()
-          .screenshot({ path: info.outputPath(`coach--${width}.png`) });
+          .screenshot({ path: info.outputPath(`companion--${width}.png`) });
       }
     });
   }

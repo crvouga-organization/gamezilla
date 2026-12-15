@@ -19,7 +19,7 @@ import {
 } from './game-frame-status-view';
 import { FrameFacts } from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
-import { SessionCoach } from './session-coach';
+import { SessionCompanion } from './session-companion';
 
 type Props = FramePlayProps;
 
@@ -181,9 +181,9 @@ export function FrameResultPlace(
             context="already-reported"
           />
         }
-        coach={
+        companion={
           <Show when={!session?.paused}>
-            <SessionCoach session={props.session} />
+            <SessionCompanion session={props.session} />
           </Show>
         }
         next={<ResultPrimaryAction session={props.session} />}

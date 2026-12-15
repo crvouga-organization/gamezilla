@@ -99,7 +99,7 @@ function ActionButton(props: {
           aria-pressed={item().pressed}
           onClick={() => item().onPress()}
           dataSet={{ testid: item().testId, action: item().id }}
-          coachTarget={item().id}
+          companionTarget={item().id}
         />
       )}
     </Show>
@@ -224,7 +224,7 @@ export function useCommandSpace() {
 export type SessionFacts = {
   canFlip: boolean;
   observing: boolean;
-  coaching: boolean;
+  accompanied: boolean;
   record: 'none' | 'empty' | 'played';
   history: boolean;
   otherGame: boolean;
@@ -248,7 +248,7 @@ function reserved(facts: SessionFacts) {
     play.sessionActions.length +
     Number(facts.canFlip) +
     Number(facts.observing) +
-    Number(facts.coaching) +
+    Number(facts.accompanied) +
     Number(play.heldResign) +
     Number(play.heldOfferDraw) +
     Number(play.canClaimWin) +

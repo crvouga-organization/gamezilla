@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import {
   isRegretted,
   type MoveVerdict,
-} from '@pkgs/turn-game-shared-ts/game-coach';
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameHistoryRecord } from './use-game-records';
 

@@ -11,7 +11,7 @@ Feature: Play a game session on the host's device without a connection
     without private setup. The same choices appear with a connection.
     Recent matchmaking and private setups never displace these games.
     Another player joining adds choices for playing together. The board,
-    coach and turn prompts stay usable without a connection warning.
+    companion and turn prompts stay usable without a connection warning.
     No counter-example: being offline never stops the host's choices involving no other person.
 
     @regression:game-session-offline-create-refused

@@ -7,8 +7,8 @@ import { mustQuery, renderUi } from './render';
 
 afterEach(cleanup);
 
-const face = () => mustQuery('[data-component="CoachFace"]');
-const mouth = () => mustQuery('[data-coach-mouth]');
+const face = () => mustQuery('[data-component="CompanionFace"]');
+const mouth = () => mustQuery('[data-companion-mouth]');
 
 test('speaking uses the recording length and releases the mouth when playback stops', () => {
   const [speaking, setSpeaking] = createSignal(false);

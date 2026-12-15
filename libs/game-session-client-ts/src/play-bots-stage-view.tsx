@@ -61,23 +61,25 @@ function ClaimWinAction(props: {
   );
 }
 
-function coachItems(coach: Props['coach']): readonly TurnOperation[] {
-  if (coach === null || coach === undefined) return [];
+function companionItems(
+  companion: Props['companion']
+): readonly TurnOperation[] {
+  if (companion === null || companion === undefined) return [];
   return [
     {
       id: 'hint',
       label: t`Hint`,
-      intent: 'coach-hint',
+      intent: 'companion-hint',
       testId: 'play-bots-hint',
-      run: coach.onHint,
-      enabled: coach.canHint,
+      run: companion.onHint,
+      enabled: companion.canHint,
     },
   ];
 }
 
-function coachExplainsTurn(props: Props): boolean {
+function companionExplainsTurn(props: Props): boolean {
   return (
-    props.coach != null &&
+    props.companion != null &&
     props.status?.plainTurn === true &&
     !frameStageHeldUp(props)
   );
@@ -103,7 +105,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         name={t`Game actions`}
         operations={[
           ...props.session.play.sessionActions,
-          ...coachItems(props.session.coach),
+          ...companionItems(props.session.companion),
         ]}
       >
         <ClaimWinAction session={props.session} />
@@ -147,7 +149,7 @@ export function PlayBotsStagePlace(props: {
     <GameSessionBoardLayout
       session={props.session}
       facts={<SessionTerms status={props.session.status} />}
-      turnExplained={coachExplainsTurn(props.session)}
+      turnExplained={companionExplainsTurn(props.session)}
       statusLine={
         <Show
           when={!frameStageHeldUp(props.session)}

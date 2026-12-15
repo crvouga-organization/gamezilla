@@ -53,7 +53,7 @@ export function GameReviewScreen(props: GameReviewScreenProps): JSX.Element {
 export function GameReviewStage(
   props: BoardFitProps & {
     nested?: boolean | undefined;
-    coach?: JSX.Element;
+    companion?: JSX.Element;
     actions?: JSX.Element;
     steps?: JSX.Element;
   }
@@ -64,15 +64,15 @@ export function GameReviewStage(
       when={!props.nested}
       fallback={
         <>
-          {props.coach}
+          {props.companion}
           {props.actions}
           <BoardFit {...props} height="bounded" />
         </>
       }
     >
       <FixedGameSession
-        coach={
-          props.coach ?? (
+        companion={
+          props.companion ?? (
             <SpeakingAvatar
               message={t`Step through the moves. Can you spot the turning point?`}
               fixedHeight
@@ -118,7 +118,7 @@ export function GamePracticeStage(props: {
       keepTitle
     >
       <FixedGameSession
-        coach={
+        companion={
           <SpeakingAvatar
             header={props.prompt}
             message={props.message}

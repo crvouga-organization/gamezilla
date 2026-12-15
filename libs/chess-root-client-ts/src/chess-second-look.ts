@@ -2,8 +2,8 @@ import {
   ChessGameReviewer,
   type ChessReviewMove,
   type ChessVerdict,
-} from '@pkgs/chess-coach-shared-ts/game-review';
-import { isRegretted } from '@pkgs/turn-game-shared-ts/game-coach';
+} from '@pkgs/chess-companion-shared-ts/game-review';
+import { isRegretted } from '@pkgs/turn-game-shared-ts/game-companion';
 
 const GLANCE_NODES = 12_000;
 const SECOND_LOOK_NODES = 40_000;

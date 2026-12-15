@@ -22,7 +22,7 @@ import {
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { ComponentProps, JSX } from '@solidjs/web';
-import type { ChessCoach } from './chess-coach';
+import type { ChessCompanion } from './chess-companion';
 
 export function loadChessBoard() {
   return preloadMatchPosition();
@@ -118,8 +118,8 @@ export const chessPresentation: GameClientPresentation = {
   ruleReminder: () =>
     t`In check? Move the king, block the check, or take the attacker.`,
   goal: () => t`Checkmate the other king to win.`,
-  coach: async () =>
-    (await import('./chess-coach')).chessCoach satisfies ChessCoach,
+  companion: async () =>
+    (await import('./chess-companion')).chessCompanion satisfies ChessCompanion,
   Board: ChessGameBoard,
   sideLabel: (side) => (side === 'white' ? t`White` : t`Black`),
   frame: {

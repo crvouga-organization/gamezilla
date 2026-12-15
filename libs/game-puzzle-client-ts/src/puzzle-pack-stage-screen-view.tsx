@@ -1,9 +1,9 @@
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import {
-  type CoachPrompt,
+  type CompanionPrompt,
   Guidance,
-} from '@pkgs/game-coach-client-ts/guidance';
+} from '@pkgs/game-companion-client-ts/guidance';
 import {
   GameActivity,
   Playfield,
@@ -59,7 +59,7 @@ export type AttemptFigure = {
 
 export type PuzzlePackStageScreenViewProps = {
   readonly status: ContentAttemptStatus;
-  readonly prompt?: CoachPrompt | undefined;
+  readonly prompt?: CompanionPrompt | undefined;
   /** Set when the person may not change this attempt. */
   readonly denial?: DenialView | undefined;
   /** The small screen shown: the board, or where the attempt stands. */
@@ -213,7 +213,7 @@ function AttemptFacts(props: {
 }
 
 function SolvedCard(props: {
-  readonly prompt: CoachPrompt | undefined;
+  readonly prompt: CompanionPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
     'packComplete' | 'pack'
@@ -356,13 +356,13 @@ function PuzzleProgressActions(props: {
     </Show>
   );
 }
-type AttemptCoachProps = {
+type AttemptCompanionProps = {
   readonly solved: boolean;
   readonly description: string;
-  readonly prompt: CoachPrompt | undefined;
+  readonly prompt: CompanionPrompt | undefined;
 };
 
-function usePackMessage(props: AttemptCoachProps) {
+function usePackMessage(props: AttemptCompanionProps) {
   const { t } = useLingui();
   return () => {
     if (props.solved) return t`Puzzle solved! Review the board or keep going.`;
@@ -387,7 +387,7 @@ function usePackMessage(props: AttemptCoachProps) {
   };
 }
 
-function AttemptCoach(props: AttemptCoachProps): JSX.Element {
+function AttemptCompanion(props: AttemptCompanionProps): JSX.Element {
   const message = usePackMessage(props);
   const mood = () => {
     if (props.solved) return 'pleased';
@@ -435,8 +435,8 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
   return (
     <PlaySession
       task="puzzle"
-      coach={
-        <AttemptCoach
+      companion={
+        <AttemptCompanion
           solved={solved()}
           description={props.attempt.attempt.description}
           prompt={board()}

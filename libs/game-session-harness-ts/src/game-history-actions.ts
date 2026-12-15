@@ -20,9 +20,9 @@ export const reviewGameSessionMove = scenarioAction({
           await openGameSessionPlace(s, actor, row, 'game-session-go-to-move')
         )
           break;
-      if (await ui.get('coach-review-report').isVisible()) {
+      if (await ui.get('companion-review-report').isVisible()) {
         await ui.key('escape');
-        await ui.get('coach-review-report').expect.hidden();
+        await ui.get('companion-review-report').expect.hidden();
       }
       await ui.get('game-session-go-to-move').tap();
     }

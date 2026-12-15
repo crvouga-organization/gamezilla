@@ -15,13 +15,13 @@ import {
 } from 'solid-js';
 import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
 import {
-  type CoachPrompt,
+  type CompanionPrompt,
   type SpeakingAvatarSpeaker,
   type SpeakingAvatarSpeech,
   useAvatarVoice,
-  useCoachMuted,
-  useCoachVoice,
-} from '../coach-voice';
+  useCompanionMuted,
+  useCompanionVoice,
+} from '../companion-voice';
 import { iconPixels } from '../create-icon/index';
 import { AutomationArt } from '../illustration/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
@@ -32,11 +32,11 @@ import { Switch } from '../switch/index';
 import { P } from '../text/index';
 import { useOptionalReducedMotion } from '../theme-context/index';
 
-export { useCoachMuted } from '../coach-voice';
+export { useCompanionMuted } from '../companion-voice';
 
-import styles from './coach-face.module.css';
+import styles from './companion-face.module.css';
 
-export type CoachMood =
+export type CompanionMood =
   | 'calm'
   | 'pleased'
   | 'delighted'
@@ -71,9 +71,9 @@ const REACTIONS = {
     'rotate(4deg)',
     'rotate(-2deg)',
   ],
-} satisfies Record<CoachMood, string[]>;
+} satisfies Record<CompanionMood, string[]>;
 
-function reactionFrames(mood: CoachMood) {
+function reactionFrames(mood: CompanionMood) {
   const gestures = REACTIONS[mood].map((transform) => ({
     ...SETTLED,
     transform,
@@ -101,7 +101,7 @@ export type {
   SpeakingAvatarSpeaker,
   SpeakingAvatarSpeech,
   SpeakingAvatarSpeechArgs,
-} from '../coach-voice';
+} from '../companion-voice';
 
 function animatePart(element: HTMLElement, frames: Keyframe[], length: number) {
   const motion = element.animate(frames, length);
@@ -109,9 +109,9 @@ function animatePart(element: HTMLElement, frames: Keyframe[], length: number) {
   return () => motion.cancel();
 }
 
-type CoachFaceProps = {
+type CompanionFaceProps = {
   readonly size: number;
-  readonly mood: CoachMood;
+  readonly mood: CompanionMood;
   readonly speaking: boolean;
   readonly caption: string | null;
   readonly durationMs: number | null;
@@ -124,7 +124,7 @@ function turn(count: number): 'first' | 'even' | 'odd' {
   return count % 2 === 0 ? 'even' : 'odd';
 }
 
-function useCoachMotion(props: CoachFaceProps) {
+function useCompanionMotion(props: CompanionFaceProps) {
   const [nods, setNods] = createSignal(0);
   const reduced = useOptionalReducedMotion();
   const [face, setFace] = createSignal<HTMLElement>();
@@ -168,19 +168,19 @@ function useCoachMotion(props: CoachFaceProps) {
   return { nods, reduced, setFace, setMouth };
 }
 
-function CoachFace(props: CoachFaceProps): JSX.Element {
-  const { nods, reduced, setFace, setMouth } = useCoachMotion(props);
+function CompanionFace(props: CompanionFaceProps): JSX.Element {
+  const { nods, reduced, setFace, setMouth } = useCompanionMotion(props);
   return (
     <span
       ref={setFace}
       class={styles['face']}
-      style={{ '--coach-art': `url("${robotImage}")` }}
+      style={{ '--companion-art': `url("${robotImage}")` }}
       data-mood={props.mood}
       data-speaking={String(props.speaking)}
       data-nod={turn(nods())}
       data-motion={reduced?.() ? 'reduced' : 'full'}
       data-hushed={String(props.hushed)}
-      data-component="CoachFace"
+      data-component="CompanionFace"
     >
       <AutomationArt size={iconPixels(props.size)} />
       <For each={['left', 'right', 'mouth']}>
@@ -198,7 +198,7 @@ function CoachFace(props: CoachFaceProps): JSX.Element {
       <span
         ref={setMouth}
         class={styles['mouth']}
-        data-coach-mouth
+        data-companion-mouth
         aria-hidden="true"
       />
       <span class={styles['sparks']} aria-hidden="true" />
@@ -215,18 +215,18 @@ export type SpeakingAvatarProps = Omit<
 > & {
   message: string;
   /** A dialogue event owned by this portrait. */
-  prompt?: CoachPrompt | undefined;
+  prompt?: CompanionPrompt | undefined;
   /** Identifies the displayed position independently of its text. */
   contextKey?: string | undefined;
   /** Rendered above the bubble text (see `SpeechBubble`). */
   header?: JSX.Element | undefined;
   /** Show typing dots while waiting for the first words. */
   bubbleResolving?: boolean | undefined;
-  /** Optional presentation binding for standalone previews without a coach provider. */
+  /** Optional presentation binding for standalone previews without a companion provider. */
   speaker?: SpeakingAvatarSpeaker | undefined;
   avatarSize?: number | undefined;
-  /** The face the coach makes while it says this. Defaults to `calm`. */
-  mood?: CoachMood | undefined;
+  /** The face the companion makes while it says this. Defaults to `calm`. */
+  mood?: CompanionMood | undefined;
   /**
    * A standing remark rather than something new: it is shown, but neither
    * spoken aloud nor nodded at.
@@ -256,7 +256,7 @@ function resolveIndicatorState(
   return 'idle';
 }
 
-type AvatarHeadProps = CoachFaceProps & {
+type AvatarHeadProps = CompanionFaceProps & {
   readonly indicator: SoundIndicatorState;
   readonly label: string;
   readonly onPress: () => void;
@@ -272,7 +272,7 @@ function AvatarHead(props: AvatarHeadProps): JSX.Element {
       aria-label={props.label}
       data-testid={props.testId}
     >
-      <CoachFace {...props} />
+      <CompanionFace {...props} />
       <div class="box absolute right-0 bottom-0">
         <SoundIndicator
           state={props.indicator}
@@ -323,18 +323,18 @@ function SpeakingAvatarColumn(
         when={props.hasSpeech}
         fallback={
           <div class="box self-center">
-            <CoachFace {...props} />
+            <CompanionFace {...props} />
           </div>
         }
       >
         <AvatarHead {...props} />
       </Show>
-      <P variant="caption">{t`Coach`}</P>
+      <P variant="caption">{t`Companion`}</P>
     </div>
   );
 }
 
-function CoachSettings(props: {
+function CompanionSettings(props: {
   visible: boolean;
   close: () => void;
   muted: boolean;
@@ -344,15 +344,15 @@ function CoachSettings(props: {
   return (
     <ResponsiveSurface
       visible={props.visible}
-      closeDataSet={{ testid: 'coach-settings-close' }}
+      closeDataSet={{ testid: 'companion-settings-close' }}
       onClose={props.close}
-      title={t`Coach settings`}
+      title={t`Companion settings`}
       size="small"
       presentation="modal"
     >
       <Switch
-        dataSet={{ testid: 'coach-mute' }}
-        label={t`Mute coach`}
+        dataSet={{ testid: 'companion-mute' }}
+        label={t`Mute companion`}
         value={props.muted}
         onValueChange={props.setMuted}
       />
@@ -365,7 +365,7 @@ function CoachSettings(props: {
 }
 
 function useAvatarSpeech(props: SpeakingAvatarProps) {
-  const ambient = useCoachVoice();
+  const ambient = useCompanionVoice();
   const voice = useAvatarVoice(() =>
     props.speak === false ? undefined : props.prompt
   );
@@ -384,7 +384,7 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
   const caption = () =>
     speech.isSpeaking() ? (ambient ? voice.caption() : props.message) : null;
   const expression = createMemo<
-    Pick<CoachFaceProps, 'caption' | 'mood' | 'saying' | 'hushed'>
+    Pick<CompanionFaceProps, 'caption' | 'mood' | 'saying' | 'hushed'>
   >((previous) => {
     const line = caption();
     if (line && line === previous?.caption) return previous;
@@ -399,13 +399,13 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
 }
 
 /**
- * `SpeakingAvatar` -- the coach's portrait, paired with the speech bubble that
+ * `SpeakingAvatar` -- the companion's portrait, paired with the speech bubble that
  * holds what it is saying, in sync with TTS playback. Messages arrive as plain,
  * already-translated strings.
  *
- * Audio is injected: pass `speaker` or mount a `CoachVoiceProvider` above.
+ * Audio is injected: pass `speaker` or mount a `CompanionVoiceProvider` above.
  * Without either, or with `speak={false}`, the portrait is decorative. With
- * audio, pressing it opens coach settings, where the persisted mute switch lives.
+ * audio, pressing it opens companion settings, where the persisted mute switch lives.
  *
  * @example
  * ```tsx
@@ -416,7 +416,7 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
 export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const rest = speakingAvatarRest(props);
   const { t } = useLingui();
-  const [muted, setMuted] = useCoachMuted();
+  const [muted, setMuted] = useCompanionMuted();
   const [settings, setSettings] = createSignal(false);
   const { speech, caption, expression } = useAvatarSpeech(props);
   return (
@@ -438,11 +438,11 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
         saying={expression().saying}
         hushed={expression().hushed}
         indicator={resolveIndicatorState(muted(), speech.isSpeaking())}
-        label={t`Coach settings`}
+        label={t`Companion settings`}
         onPress={() => setSettings(true)}
         testId={settingsTestId(props.dataSet)}
       />
-      <CoachSettings
+      <CompanionSettings
         visible={settings()}
         close={() => setSettings(false)}
         muted={muted()}

@@ -254,7 +254,7 @@ export function Replay(props: ReplayProps): JSX.Element {
       <FixedGameSession
         status={props.progress}
         statusSpokenOnly={props.hasReview}
-        coach={<SharedControls>{props.guidance}</SharedControls>}
+        companion={<SharedControls>{props.guidance}</SharedControls>}
         actions={
           <Show when={props.moves.length > 0}>
             <SharedControls>

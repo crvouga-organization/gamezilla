@@ -1,6 +1,6 @@
 import { PUZZLE_NAV_INTENT } from '@libs/game-puzzle-shared-ts/puzzle-nav';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { PuzzleTasks } from '@pkgs/game-coach-client-ts/puzzle-tasks';
+import { PuzzleTasks } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
