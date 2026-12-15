@@ -4,7 +4,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
@@ -115,7 +115,7 @@ function instrumentDb(inner: SqlClient) {
 }
 
 async function openFixture() {
-  const raw = SqlClientImplMockingbirdSqlite.open();
+  const raw = SqlClientImplEmulatesSqlite.open();
   await raw.connect();
   await ensureFrameworkSchema(raw);
   await reconcileSqliteSchema(raw, budgetSchema);

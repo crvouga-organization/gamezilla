@@ -1,5 +1,5 @@
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
 import {
@@ -12,7 +12,7 @@ import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-b
 const CLIENT = 'client-1';
 
 export async function queueWith(args: readonly string[]) {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
   for (const [index, arg] of args.entries()) {

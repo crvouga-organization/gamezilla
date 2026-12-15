@@ -64,7 +64,7 @@ export function createTabOwner(
 ): SqlOwner {
   const store = requireStore(state);
   const inner =
-    state.backend === 'mockingbird-sqlite'
+    state.backend === 'emulates-sqlite'
       ? memoryBackedOwner(store, logger)
       : createHarnessOpfsSqlOwner({ dbName: HARNESS_DB_NAME, store, logger });
   return {

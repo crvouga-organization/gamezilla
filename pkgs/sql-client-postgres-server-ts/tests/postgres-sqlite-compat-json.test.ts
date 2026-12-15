@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { installPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
@@ -26,13 +26,13 @@ async function openSqlite(): Promise<Backend> {
 }
 
 async function openPostgresCompat(): Promise<Backend> {
-  const client = SqlClientImplMockingbirdPostgres.open({
+  const client = SqlClientImplEmulatesPostgres.open({
     seed: 1,
     dbScope: createPostgresDbScope('public'),
   });
   await client.connect();
   return {
-    name: 'mockingbird-postgres+compat',
+    name: 'emulates-postgres+compat',
     client,
     close: () => client.disconnect(),
   };
@@ -131,7 +131,7 @@ function registerJsonFunctionTests(backends: Backend[]): void {
 function registerJsonEachTests(backends: Backend[]): void {
   test('json_each over object', async () => {
     for (const b of backends) {
-      if (b.name.startsWith('mockingbird-postgres')) continue;
+      if (b.name.startsWith('emulates-postgres')) continue;
       const rows = await b.client.query(
         sql<{ key: string | number; atom: string | number | null }>`
           SELECT key, atom FROM json_each(${'{"x":1,"y":"z"}'})
@@ -152,7 +152,7 @@ function registerJsonEachTests(backends: Backend[]): void {
 
   test('json_each over array', async () => {
     for (const b of backends) {
-      if (b.name.startsWith('mockingbird-postgres')) continue;
+      if (b.name.startsWith('emulates-postgres')) continue;
       const rows = await b.client.query(
         sql<{ key: string | number; atom: string | number | null }>`
           SELECT key, atom FROM json_each(${'[10,20]'})
@@ -174,7 +174,7 @@ function registerJsonEachTests(backends: Backend[]): void {
 
 function registerInstallTests(backends: Backend[]): void {
   test('install is idempotent', async () => {
-    const pg = backends.find((b) => b.name === 'mockingbird-postgres+compat');
+    const pg = backends.find((b) => b.name === 'emulates-postgres+compat');
     expect(pg).toBeDefined();
     assertDefined(pg);
     await installPostgresSqliteCompat({ sqlClient: pg.client });

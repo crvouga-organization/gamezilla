@@ -371,8 +371,8 @@
         "../../pkgs/permissions-shared-ts/src/*"
       ],
       "@pkgs/polyfill-shared-ts/*": ["../../pkgs/polyfill-shared-ts/src/*"],
-      "@pkgs/postgres-mockingbird-server-ts/*": [
-        "../../pkgs/postgres-mockingbird-server-ts/src/*"
+      "@pkgs/postgres-emulates-server-ts/*": [
+        "../../pkgs/postgres-emulates-server-ts/src/*"
       ],
       "@pkgs/postgres-local-shared-ts/*": [
         "../../pkgs/postgres-local-shared-ts/src/*"

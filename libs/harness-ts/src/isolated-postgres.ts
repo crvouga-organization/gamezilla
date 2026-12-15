@@ -1,19 +1,19 @@
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
-import { parseMockingbirdPostgresSnapshotEnvelope } from '@pkgs/sql-client-postgres-shared-ts/mockingbird-postgres-snapshot';
-import { ensureHarnessMockingbirdPostgresSeed } from './boot-harness-mockingbird-postgres';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import { parseEmulatesPostgresSnapshotEnvelope } from '@pkgs/sql-client-postgres-shared-ts/emulates-postgres-snapshot';
+import { ensureHarnessEmulatesPostgresSeed } from './boot-harness-emulates-postgres';
 import { bootHarnessPostgres } from './boot-harness-postgres';
 import type { HarnessComposition } from './composition';
 
 export async function isolatedPostgres(composition: HarnessComposition) {
   const store = new ObjectStoreImplInMemory();
-  const { seedBytes } = await ensureHarnessMockingbirdPostgresSeed(composition);
+  const { seedBytes } = await ensureHarnessEmulatesPostgresSeed(composition);
   await store.put(
     'database.pgmm',
-    parseMockingbirdPostgresSnapshotEnvelope(seedBytes),
+    parseEmulatesPostgresSnapshotEnvelope(seedBytes),
     'application/octet-stream'
   );
-  const server = await startMockingbirdPostgres({ port: 0, store });
+  const server = await startEmulatesPostgres({ port: 0, store });
   try {
     const handle = await bootHarnessPostgres(server.url);
     return {

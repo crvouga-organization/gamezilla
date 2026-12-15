@@ -7,7 +7,7 @@ import { reconcileIdpPostgres } from '@pkgs/auth-inhouse-server-ts/reconcile-idp
 import { createBearerTokenStore } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
 import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { Hono } from 'hono';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
@@ -31,7 +31,7 @@ async function bootNodes(): Promise<{
   readonly harness: HarnessClockBundle;
 }> {
   const harness = createHarnessClock({ startMs: START_MS });
-  const sqlClient = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+  const sqlClient = SqlClientImplEmulatesPostgres.open({ seed: 1 });
   await reconcileIdpPostgres(sqlClient, {
     dbScope: createPostgresDbScope('public'),
     skipAdvisoryLock: true,

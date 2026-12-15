@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcileHostedLimit } from '@libs/spaces-shared-ts/reconcile-hosted-limit';
 import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -70,7 +70,7 @@ async function stoppedIds(db: SqlClient): Promise<readonly string[]> {
 }
 
 test('a missing hosted created_at is not the earliest live space on either engine', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'hosted_limit_created_at_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

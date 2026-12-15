@@ -25,16 +25,13 @@ export type AuthArgs = {
 };
 
 export const AUTH_ARGS: AuthArgs = {
-  fabric: 'mockingbird-sqlite',
+  fabric: 'emulates-sqlite',
   clientCount: 2,
 };
 
 export const arbAuthArgs = (): fc.Arbitrary<AuthArgs> =>
   fc.record({
-    fabric: fc.constantFrom<AuthFabric>(
-      'mockingbird-sqlite',
-      'mockingbird-postgres'
-    ),
+    fabric: fc.constantFrom<AuthFabric>('emulates-sqlite', 'emulates-postgres'),
     clientCount: fc.integer({ min: 1, max: 3 }),
   });
 

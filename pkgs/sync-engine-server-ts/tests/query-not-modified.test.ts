@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
@@ -139,7 +139,7 @@ async function postQuery(
 }
 
 async function identicalSnapshotIsNotModified() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const app = snapshotApp(db);
 
@@ -176,7 +176,7 @@ async function identicalSnapshotIsNotModified() {
 }
 
 async function dateColumnHashesAsWireValue() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const app = snapshotApp(db);
 
@@ -199,7 +199,7 @@ async function dateColumnHashesAsWireValue() {
 }
 
 async function booleansAndJsonHashAsStored() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await db.run(
     sql`CREATE TABLE profiles (id TEXT PRIMARY KEY, is_anon INTEGER, avatar_config TEXT, deleted_at TEXT)`

@@ -2,8 +2,8 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import {
   createPgPool,
   isLoopbackPostgresUrl,
@@ -18,7 +18,7 @@ const TEST_SCHEMA = 'acme_test_scope';
 const REMOTE_DB_TIMEOUT_MS = 30_000;
 const dbScope = createPostgresDbScope(TEST_SCHEMA);
 
-const pg = await startMockingbirdPostgres({
+const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir: join(tmpdir(), `pg-contract-${randomUUID()}`),
 });
@@ -191,7 +191,7 @@ function registerClientAndDriverTests(): void {
   test(
     'SqlClientImplBunPostgres pins every query to its schema',
     async () => {
-      const bunPg = await startMockingbirdPostgres({
+      const bunPg = await startEmulatesPostgres({
         port: 0,
         dataDir: join(tmpdir(), `pg-bun-contract-${randomUUID()}`),
       });

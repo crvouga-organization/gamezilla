@@ -11,7 +11,7 @@ import {
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createWorkerTelemetry } from '@pkgs/observability-root-server-ts/worker-worker';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
@@ -110,7 +110,7 @@ test('every replay is counted by what became of it, and a failure is the server 
     AggregationTemporality.CUMULATIVE
   );
   const runtime = openTelemetry(exporter);
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, syncEngineServerSchema);
@@ -159,7 +159,7 @@ test('a write saved after the server retried a lost race is counted once, as sav
     AggregationTemporality.CUMULATIVE
   );
   const runtime = openTelemetry(exporter);
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, syncEngineServerSchema);

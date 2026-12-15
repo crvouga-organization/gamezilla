@@ -3,7 +3,7 @@ import { createFailoverSqlClient } from '@pkgs/sql-client-root-shared-ts/failove
 import type { FaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
 import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export type Row = { k: string; v: string };
@@ -57,7 +57,7 @@ export type World = {
 export async function world(
   overrides: Partial<FailoverSqlClientOptions> = {}
 ): Promise<World> {
-  const faulty = faultyMockingbird();
+  const faulty = faultyEmulates();
   await faulty.client.connect();
   await createSchema(faulty.client);
   await faulty.client.run(insert('a', 'stored'));
@@ -67,7 +67,7 @@ export async function world(
     primary: faulty.client,
     openFallback: async () => {
       fallbacks += 1;
-      const fallback = SqlClientImplMockingbirdSqlite.open();
+      const fallback = SqlClientImplEmulatesSqlite.open();
       await fallback.connect();
       opened.push(fallback);
       return fallback;
@@ -79,6 +79,6 @@ export async function world(
   return { faulty, client, fallbacksOpened: () => fallbacks, failovers };
 }
 
-export function faultyMockingbird(): FaultInjectingSqlClient {
-  return createFaultInjectingSqlClient(SqlClientImplMockingbirdSqlite.open());
+export function faultyEmulates(): FaultInjectingSqlClient {
+  return createFaultInjectingSqlClient(SqlClientImplEmulatesSqlite.open());
 }

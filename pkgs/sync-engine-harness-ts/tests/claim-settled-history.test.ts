@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   claimDueOperations,
@@ -13,7 +13,7 @@ const SETTLED = 1_000;
 const CLAIMS = 8;
 
 async function openOperations() {
-  const db = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+  const db = SqlClientImplEmulatesPostgres.open({ seed: 1 });
   await db.connect();
   await reconcilePostgresSchema(db, syncEngineServerSchema, db.dbScope, {
     skipAdvisoryLock: true,

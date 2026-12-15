@@ -1,4 +1,3 @@
-import { createRuntime } from '@crvouga/mockingbird-service-github';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { createBugReportHttpApp } from '@pkgs/feedback-server-ts/bug-report-http-app';
 import { GitHubBugReportRecords } from '@pkgs/feedback-server-ts/github-bug-report-records';
@@ -9,6 +8,7 @@ import type {
 } from '@pkgs/feedback-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createRuntime } from 'emulates/github';
 
 export const EXAMPLE_ORIGIN = 'http://local';
 

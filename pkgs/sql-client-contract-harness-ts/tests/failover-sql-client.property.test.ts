@@ -10,7 +10,7 @@ import {
   STORAGE_FAULTS,
   type StorageFaultName,
 } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import fc from 'fast-check';
@@ -163,7 +163,7 @@ afterEach(async () => {
 });
 
 async function openBare(): Promise<SqlClient> {
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   opened.push(client);
   return client;
@@ -173,8 +173,8 @@ async function createKv(client: SqlClient): Promise<void> {
   await client.run(sql`CREATE TABLE client_kv (k TEXT PRIMARY KEY, v TEXT)`);
 }
 
-function faultyMockingbird(): FaultInjectingSqlClient {
-  return createFaultInjectingSqlClient(SqlClientImplMockingbirdSqlite.open());
+function faultyEmulates(): FaultInjectingSqlClient {
+  return createFaultInjectingSqlClient(SqlClientImplEmulatesSqlite.open());
 }
 
 type FailoverClient = ReturnType<typeof createFailoverSqlClient>;
@@ -186,7 +186,7 @@ type FailoverRun = {
 };
 
 async function openFaultyFailover(): Promise<FailoverRun> {
-  const faulty = faultyMockingbird();
+  const faulty = faultyEmulates();
   await faulty.client.connect();
   await createKv(faulty.client);
   const counts = { failovers: 0, fallbacks: 0 };
@@ -278,7 +278,7 @@ test('calls in flight together when storage dies all get an answer from one repl
       ),
       fc.constantFrom(...faultNames),
       async (ops, fault) => {
-        const faulty = faultyMockingbird();
+        const faulty = faultyEmulates();
         await faulty.client.connect();
         await createKv(faulty.client);
         let fallbacks = 0;

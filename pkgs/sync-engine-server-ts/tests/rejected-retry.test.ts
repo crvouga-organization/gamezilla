@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
@@ -32,7 +32,7 @@ async function postMutations(
 
 // regression: sync-rejected-retry-verdict
 test('an identical retry retains the permanent rejection verdict', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, syncEngineServerSchema);

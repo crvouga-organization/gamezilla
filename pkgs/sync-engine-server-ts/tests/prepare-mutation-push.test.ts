@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { prepareMutationPush } from '@pkgs/sync-engine-server-ts/prepare-mutation-push';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
@@ -49,7 +49,7 @@ const TOPIC_MAP: TopicMap = {
 };
 
 async function openServerDb() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, syncEngineServerSchema);
   return db;

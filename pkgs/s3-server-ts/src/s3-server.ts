@@ -1,4 +1,4 @@
-import { createServer } from '@crvouga/mockingbird-service-s3/server';
+import { createServer } from 'emulates/s3/server';
 
 export const S3_ACCESS_KEY_ID = 'fixture';
 export const S3_SECRET_ACCESS_KEY = 'fixture';

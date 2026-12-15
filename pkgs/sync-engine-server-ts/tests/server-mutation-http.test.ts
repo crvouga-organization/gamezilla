@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { mutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
@@ -91,7 +91,7 @@ async function withHost(
   withExecutor: boolean,
   body: (host: Host) => Promise<void>
 ): Promise<void> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, syncEngineServerSchema);

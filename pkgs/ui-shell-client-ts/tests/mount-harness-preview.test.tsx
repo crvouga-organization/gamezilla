@@ -4,7 +4,23 @@ import { createAgent } from '@ui-sdk/solid/agent';
 import { onCleanup } from 'solid-js';
 import { PreviewShell } from '../src/workspace-entry';
 
-test('Mockingbird switches directly between clients and retains their mounted state', async () => {
+function waitForNextAppButton(root: HTMLElement): Promise<HTMLButtonElement> {
+  return new Promise((resolve) => {
+    const findButton = () => {
+      const button = root.querySelector<HTMLButtonElement>(
+        '[data-testid="system-switcher-next"]'
+      );
+      if (!button) return;
+      observer.disconnect();
+      resolve(button);
+    };
+    const observer = new MutationObserver(findButton);
+    observer.observe(root, { childList: true, subtree: true });
+    findButton();
+  });
+}
+
+test('the preview switches directly between clients and retains their mounted state', async () => {
   const root = document.createElement('main');
   const before = window.location.href;
   window.history.replaceState(null, '', '?surface=alice');
@@ -27,16 +43,12 @@ test('Mockingbird switches directly between clients and retains their mounted st
     root
   );
   try {
-    await Promise.resolve();
+    const next = await waitForNextAppButton(root);
     const input = root.querySelector<HTMLInputElement>(
       '[aria-label="alice"] input'
     );
     if (!input) throw new Error('Alice did not mount');
     input.value = 'unfinished work';
-    const next = root.querySelector<HTMLButtonElement>(
-      '[data-testid="system-switcher-next"]'
-    );
-    if (!next) throw new Error('Missing Mockingbird switcher');
     next.click();
     await Promise.resolve();
     expect(new URL(window.location.href).searchParams.get('surface')).toBe(
@@ -133,9 +145,8 @@ test('an agent selects preview surfaces by name, including System, and sees chan
       root.querySelector('[data-surface="system"]')?.hasAttribute('hidden')
     ).toBe(false);
     expect((await select('unlisted')).ok).toBe(false);
-    root
-      .querySelector<HTMLButtonElement>('[data-testid="system-switcher-next"]')
-      ?.click();
+    const next = await waitForNextAppButton(root);
+    next.click();
     await Promise.resolve();
     expect(picker()?.['value']).toBe('alice');
     expect((await select('Device bob')).ok).toBe(true);

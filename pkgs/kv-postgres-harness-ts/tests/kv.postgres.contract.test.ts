@@ -2,15 +2,15 @@ import { afterAll, beforeAll, describe } from 'bun:test';
 import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
 import { runKvContractTests } from '@pkgs/kv-root-shared-ts/kv-contract';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
-describe('KvImplPostgres (mockingbird-postgres contract)', () => {
-  let sqlClient: SqlClientImplMockingbirdPostgres;
+describe('KvImplPostgres (emulates-postgres contract)', () => {
+  let sqlClient: SqlClientImplEmulatesPostgres;
   let kv: KvImplPostgres;
 
   beforeAll(async () => {
-    sqlClient = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+    sqlClient = SqlClientImplEmulatesPostgres.open({ seed: 1 });
     await sqlClient.connect();
     const now = () => 1_700_000_000_000;
     kv = await KvImplPostgres.open({

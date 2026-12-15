@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { prepareMutationPush } from '@pkgs/sync-engine-server-ts/prepare-mutation-push';
 import { recordMutationRejection } from '@pkgs/sync-engine-server-ts/replay-mutation';
@@ -99,7 +99,7 @@ function countingTopicMap() {
 }
 
 test('prepareMutationPush resolves topicMap once per table and pipelines across tables', async () => {
-  const rawDb = SqlClientImplMockingbirdSqlite.open();
+  const rawDb = SqlClientImplEmulatesSqlite.open();
   await rawDb.connect();
   try {
     await reconcileSqliteSchema(rawDb, syncEngineServerSchema);
@@ -146,7 +146,7 @@ test('prepareMutationPush resolves topicMap once per table and pipelines across 
 });
 
 test('recordMutationRejection writes rejected status directly and pipelines side records', async () => {
-  const rawDb = SqlClientImplMockingbirdSqlite.open();
+  const rawDb = SqlClientImplEmulatesSqlite.open();
   await rawDb.connect();
   try {
     await reconcileSqliteSchema(rawDb, syncEngineServerSchema);

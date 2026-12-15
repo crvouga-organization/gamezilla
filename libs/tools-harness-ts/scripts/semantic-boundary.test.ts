@@ -149,7 +149,7 @@ describe('game rendering and dynamic access', () => {
     "export * from '@pkgs/ui-recovery-client-ts/opening'",
     "export * from '@pkgs/game-sensory-client-ts/live-position'",
     "import { launchPolicy } from '@pkgs/ui-recovery-client-ts/state-policy'",
-    "import '@crvouga/mockingbird-notifications/ui'",
+    "import 'emulates/notifications/ui'",
     "export {GameResultCard} from '@pkgs/game-ui-client-ts/game-stage-overlay'",
     "import {GameStandings} from '@pkgs/game-ui-client-ts/game-result'",
     "import {Outcome} from '@pkgs/game-ui-client-ts/game-result/completion';const v=<Outcome tone='won'/>",

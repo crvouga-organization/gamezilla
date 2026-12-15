@@ -200,6 +200,6 @@
     "SERIALIZABLE is assumed to give serial equivalence as Postgres SSI documents; the abort-on-conflict model is that guarantee, not Postgres's implementation. SQLite runs one writer at a time, which is stronger.",
     "The retry is scheduled with a wall-clock delay; liveness assumes the scheduler eventually runs it, whatever clock skew exists between hosts.",
     "A deploy that removes a guard between a read and a write in the same pass is not modelled.",
-    "The emulated Postgres (mockingbird) used by the TypeScript tests serializes transactions in process, so the READ COMMITTED interleaving behind the prune bug is shown by the model and by a structural regression test (the prune runs in a transaction), not replayed against the database."
+    "The emulated Postgres (emulates) used by the TypeScript tests serializes transactions in process, so the READ COMMITTED interleaving behind the prune bug is shown by the model and by a structural regression test (the prune runs in a transaction), not replayed against the database."
   ]
 }

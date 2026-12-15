@@ -2,7 +2,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createLeaderTransport } from '@pkgs/sql-client-sqlite-web-client-ts/db-host-leader';
 import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
 import {
@@ -95,7 +95,7 @@ function installFakeBroadcastChannel(): void {
 }
 
 function createInMemoryOwnerFactory() {
-  const sqlite = SqlClientImplMockingbirdSqlite.open();
+  const sqlite = SqlClientImplEmulatesSqlite.open();
   return ({
     dbName,
     timers,

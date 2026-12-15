@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
@@ -11,10 +11,10 @@ import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
 describe('db-schema roundtrip PBT pins', () => {
   test('sqlite: apply then re-plan is empty', async () => {
-    const { SqlClientImplMockingbirdSqlite } = await import(
-      '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite'
+    const { SqlClientImplEmulatesSqlite } = await import(
+      '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
     );
-    const client = SqlClientImplMockingbirdSqlite.open();
+    const client = SqlClientImplEmulatesSqlite.open();
     await client.connect();
     try {
       const schema = registerTables([
@@ -37,7 +37,7 @@ describe('db-schema roundtrip PBT pins', () => {
   });
 
   test('postgres: apply then re-plan is empty', async () => {
-    const harness = await createMockingbirdPostgresTestClient('roundtrip');
+    const harness = await createEmulatesPostgresTestClient('roundtrip');
     try {
       const schema = registerTables([
         defineTable({
@@ -67,10 +67,10 @@ describe('db-schema roundtrip PBT pins', () => {
 });
 
 async function sqliteRebuildPreservesRowIdsAndLiveColumns(): Promise<void> {
-  const { SqlClientImplMockingbirdSqlite } = await import(
-    '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite'
+  const { SqlClientImplEmulatesSqlite } = await import(
+    '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
   );
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   try {
     const v1 = registerTables([
@@ -107,10 +107,10 @@ async function sqliteRebuildPreservesRowIdsAndLiveColumns(): Promise<void> {
 }
 
 async function renamedFromCopiesValuesWithoutDataLoss(): Promise<void> {
-  const { SqlClientImplMockingbirdSqlite } = await import(
-    '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite'
+  const { SqlClientImplEmulatesSqlite } = await import(
+    '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite'
   );
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   try {
     const v1 = registerTables([

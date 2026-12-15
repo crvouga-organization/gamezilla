@@ -5,7 +5,6 @@ import worker, {
   RoomServer,
   RoomStorageArchive,
 } from '@apps/product-ts/worker';
-import { createServer as createGitHubServer } from '@crvouga/mockingbird-service-github/server';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import {
   S3_ACCESS_KEY_ID,
@@ -14,6 +13,7 @@ import {
   S3_SECRET_ACCESS_KEY,
   startS3Server,
 } from '@pkgs/s3-server-ts/s3-server';
+import { createServer as createGitHubServer } from 'emulates/github/server';
 import { retainedAssetStore } from '../src/retained-asset-store';
 
 const context = {

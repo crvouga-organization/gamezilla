@@ -1,7 +1,7 @@
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -38,7 +38,7 @@ export function noteRow(body: string, seq: number): MutationRow {
   };
 }
 
-type SavepointRaw = SqlClientImplBunSqlite | SqlClientImplMockingbirdPostgres;
+type SavepointRaw = SqlClientImplBunSqlite | SqlClientImplEmulatesPostgres;
 type SyncApp = ReturnType<typeof createSyncApp>;
 
 const BatchVerdictsBody = z.object({
@@ -55,10 +55,10 @@ async function openSavepointRaw(
   const raw: SavepointRaw =
     driver === 'sqlite'
       ? SqlClientImplBunSqlite.open(':memory:')
-      : SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+      : SqlClientImplEmulatesPostgres.open({ seed: 1 });
   await raw.connect();
   for (const schema of [syncEngineServerSchema, exampleAppSchema]) {
-    if (raw instanceof SqlClientImplMockingbirdPostgres)
+    if (raw instanceof SqlClientImplEmulatesPostgres)
       await reconcilePostgresSchema(raw, schema, raw.dbScope);
     else await reconcileSqliteSchema(raw, schema);
   }

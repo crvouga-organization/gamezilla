@@ -5,7 +5,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
 import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 
 type FinishedSpan = {
   readonly name: string;
@@ -71,7 +71,7 @@ beforeAll(() => {
 // regression: local-database-startup-missing-awaited-spans
 test('database connection is traced while the worker connection is pending', async () => {
   const connection = Promise.withResolvers<void>();
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const client = SqlClientImplEmulatesSqlite.open();
   const logger = {
     debug: () => undefined,
     info: () => undefined,

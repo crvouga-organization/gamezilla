@@ -11,7 +11,7 @@ import type {
   AuthProviderModule,
 } from '@pkgs/auth-root-shared-ts/auth-provider-module';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { stringFieldOf } from './json-body';
 
@@ -24,7 +24,7 @@ const SECRETS: Readonly<Record<string, string>> = {
 };
 
 async function build(module: AuthProviderModule) {
-  const db = SqlClientImplMockingbirdSqlite.open({ seed: 7 });
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 7 });
   await reconcileIdpSqlite(db);
   const { clock } = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
   const env: AuthProviderEnv = {

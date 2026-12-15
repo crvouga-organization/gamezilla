@@ -31,7 +31,7 @@ const RENDER_PACKAGES = new Set([
   'device-capacitor-client-ts',
 ]);
 const UI_LIBRARY =
-  /^(?:@ui-sdk|@kobalte|@ark-ui|@radix-ui|@mui|@chakra-ui|@emotion|@headlessui|@hope-ui|@suid|@crvouga\/mockingbird-(?:ui|notifications\/ui)|@pandacss|@vanilla-extract|@stitches|@floating-ui|framer-motion|motion|solid-styled-components|styled-components|solid-styled|@tailwindcss|tailwindcss|lucide-solid|solid-icons)(?:\/|$)/;
+  /^(?:@ui-sdk|@kobalte|@ark-ui|@radix-ui|@mui|@chakra-ui|@emotion|@headlessui|@hope-ui|@suid|emulates\/(?:ui|notifications\/ui)|@pandacss|@vanilla-extract|@stitches|@floating-ui|framer-motion|motion|solid-styled-components|styled-components|solid-styled|@tailwindcss|tailwindcss|lucide-solid|solid-icons)(?:\/|$)/;
 const RENDER_API =
   /^(?:createElement(?:NS)?|innerHTML|outerHTML|insertAdjacentHTML|adoptedStyleSheets|classList|className|style|cssText|setProperty|insertRule|animate|getBoundingClientRect|getComputedStyle|matchMedia|innerWidth|innerHeight|visualViewport|requestAnimationFrame|scrollIntoView|focus|showModal|startViewTransition)$/;
 const STYLE_FILE = /\.(?:css|less|scss|sass|styl|pcss)(?:[?#]|$)/;

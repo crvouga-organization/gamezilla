@@ -3,10 +3,10 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 export type SqlDialect = 'sqlite' | 'postgres';
 
 export type BackendKind =
-  | 'mockingbird-sqlite'
+  | 'emulates-sqlite'
   | 'bun-sqlite'
   | 'sqlite-wasm'
-  | 'mockingbird-postgres'
+  | 'emulates-postgres'
   | 'pg-pool'
   | 'pg-client'
   | 'bun-postgres';

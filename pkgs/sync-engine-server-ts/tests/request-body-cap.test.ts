@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
@@ -11,7 +11,7 @@ import {
 } from '@pkgs/sync-engine-shared-ts/v2';
 
 async function syncApp() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   let authResolved = 0;
   const app = createSyncApp({

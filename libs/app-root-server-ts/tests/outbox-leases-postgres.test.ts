@@ -9,7 +9,7 @@ import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 
 const Ping = createMessageNamespace('outbox', 'postgres-leases')(
   'ping',
@@ -20,7 +20,7 @@ const Ping = createMessageNamespace('outbox', 'postgres-leases')(
 async function openPostgresOutbox() {
   let now = Date.parse('2026-10-01T00:00:00.000Z');
   const clock = { now: () => now };
-  const db = SqlClientImplMockingbirdPostgres.open({
+  const db = SqlClientImplEmulatesPostgres.open({
     seed: 11,
     now: () => new Date(now),
   });

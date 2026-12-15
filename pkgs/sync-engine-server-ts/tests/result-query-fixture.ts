@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
@@ -15,7 +15,7 @@ import {
 } from '@pkgs/sync-engine-shared-ts/v2';
 
 export async function openGamesDb(): Promise<SqlClient> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await db.run(
     sql`CREATE TABLE games (id TEXT PRIMARY KEY, owner_id TEXT, score INTEGER, deleted_at TEXT)`

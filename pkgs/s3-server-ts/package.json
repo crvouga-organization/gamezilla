@@ -14,7 +14,7 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-s3": "catalog:"
+    "emulates": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

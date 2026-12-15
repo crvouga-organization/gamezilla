@@ -15,7 +15,7 @@ import {
   ensureRecurringOutboxEvents,
   isOutboxRecurringSlot,
 } from '@pkgs/outbox-shared-ts/recurring';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type {
   SqlClient,
   SqlTx,
@@ -54,7 +54,7 @@ async function openScheduledOutbox() {
   const seen: string[] = [];
   let now = Date.parse('2026-11-29T12:00:00.000Z');
   const clock = { now: () => now };
-  const db = SqlClientImplMockingbirdPostgres.open({
+  const db = SqlClientImplEmulatesPostgres.open({
     seed: 17,
     now: () => new Date(now),
   });

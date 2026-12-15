@@ -1,5 +1,5 @@
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
@@ -40,7 +40,7 @@ const QueryBatchWire = z.object({
 });
 
 export async function openPostgresWorld(): Promise<SqlClient> {
-  const client = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+  const client = SqlClientImplEmulatesPostgres.open({ seed: 1 });
   await client.connect();
   await reconcilePostgresSchema(client, exampleAppSchema, client.dbScope, {
     skipAdvisoryLock: true,

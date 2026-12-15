@@ -3,7 +3,7 @@ import { createTestLocalSql } from '@libs/app-root-shared-ts/test-local-sql';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 
 const PEOPLE = defineTable({
   domain: 'notebook',
@@ -12,7 +12,7 @@ const PEOPLE = defineTable({
 });
 
 test('a live notebook batch reads its device database and rolls back the entire failed batch', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables([PEOPLE]));
