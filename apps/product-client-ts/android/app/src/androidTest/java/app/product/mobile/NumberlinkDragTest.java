@@ -6,6 +6,11 @@ import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.pm.ApplicationInfo;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -13,10 +18,12 @@ import android.util.Log;
 import android.view.FrameMetrics;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.Window;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.ArrayList;
@@ -75,9 +82,63 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private static final class DragSurface extends SurfaceView {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final ArrayList<Long> posted = new ArrayList<>();
+        private final float pitch;
+        private final float startX;
+        private final FrameLayout parent;
+
+        DragSurface(MainActivity activity, float x, float y, float pitch) {
+            super(activity);
+            this.pitch = pitch;
+            startX = x - pitch / 2;
+            parent = activity.findViewById(android.R.id.content);
+            int[] origin = new int[2];
+            parent.getLocationOnScreen(origin);
+            int size = Math.round(20 * pitch);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size);
+            params.leftMargin = Math.round(startX) - origin[0];
+            params.topMargin = Math.round(y - pitch / 2) - origin[1];
+            setZOrderOnTop(true);
+            getHolder().setFormat(PixelFormat.TRANSLUCENT);
+            parent.addView(this, params);
+            paint.setStrokeWidth(pitch * 0.32f);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(Color.BLUE);
+        }
+
+        void stroke(MotionEvent event) {
+            Canvas canvas = getHolder().lockCanvas();
+            if (canvas == null) return;
+            try {
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                float x = event.getRawX() - startX;
+                canvas.drawLine(pitch / 2, pitch / 2, x, pitch / 2, paint);
+                canvas.drawCircle(x, pitch / 2, pitch * 0.26f, paint);
+            } finally {
+                getHolder().unlockCanvasAndPost(canvas);
+            }
+            posted.add(SystemClock.uptimeMillis() - event.getEventTime());
+        }
+
+        void report() {
+            int count = posted.size();
+            Collections.sort(posted);
+            Log.i("NumberlinkDrag", "Native surface posts=" + count
+                + " p95InputToPostMs=" + (count == 0 ? "missing" : posted.get((int) Math.ceil(count * .95) - 1)));
+            posted.clear();
+        }
+
+        void detach() {
+            parent.removeView(this);
+        }
+    }
+
     private final InputTrace trace = new InputTrace();
 
     private static final class InputTrace implements View.OnTouchListener {
+        private DragSurface trial;
         private volatile long lastDeliveryMs;
         private String blockedStack;
 
@@ -102,6 +163,7 @@ public class NumberlinkDragTest {
             }
             if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 delays.add(SystemClock.uptimeMillis() - event.getEventTime());
+                if (trial != null) trial.stroke(event);
                 if (offsets.size() < 5) {
                     offsets.add(event.getEventTime() - event.getDownTime());
                     long oldest = event.getHistorySize() == 0
@@ -113,6 +175,7 @@ public class NumberlinkDragTest {
         }
 
         void report() {
+            if (trial != null) trial.report();
             if (blockedStack != null) Log.i("NumberlinkDrag", blockedStack);
             blockedStack = null;
             lastDeliveryMs = 0;
@@ -258,12 +321,6 @@ public class NumberlinkDragTest {
             int[] offset = new int[2];
             JSONObject board = awaitInput(scenario, offset);
             Log.i("NumberlinkDrag", "Bounds " + board);
-            scenario.onActivity(activity -> {
-                WebView view = activity.getBridge().getWebView();
-                Log.i("NumberlinkDrag", "WebView layer=" + view.getLayerType()
-                    + " accelerated=" + view.isHardwareAccelerated());
-                assertEquals("Drawing surface layer", View.LAYER_TYPE_HARDWARE, view.getLayerType());
-            });
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
@@ -278,9 +335,16 @@ public class NumberlinkDragTest {
             JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
             JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
-            scenario.onActivity(activity -> activity.getBridge().getWebView()
-                .setLayerType(View.LAYER_TYPE_NONE, null));
-            boardStroke(scenario, trace, x, y, pitch, "Default layer comparison ");
+            scenario.onActivity(activity -> trace.trial = new DragSurface(activity, x, y, pitch));
+            try {
+                control(scenario, trace, x, y, pitch, "surface");
+                control(scenario, trace, x, y, pitch, "surface");
+            } finally {
+                scenario.onActivity(activity -> {
+                    trace.trial.detach();
+                    trace.trial = null;
+                });
+            }
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);

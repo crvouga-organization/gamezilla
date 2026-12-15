@@ -178,7 +178,7 @@ function recordDrag(board: HTMLElement) {
     },
   };
 }
-type ControlMode = 'raw' | 'input';
+type ControlMode = 'raw' | 'input' | 'surface';
 
 function controlLine(board: HTMLElement, mode: ControlMode) {
   const terrain = board.querySelector<SVGSVGElement>(
@@ -200,7 +200,7 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
   return {
     element: svg,
     draw(x: number) {
-      if (mode !== 'input') line.setAttribute('points', `50,50 ${x},50`);
+      if (mode === 'raw') line.setAttribute('points', `50,50 ${x},50`);
     },
   };
 }
