@@ -1,5 +1,3 @@
-import type { DialogueQuery } from '@pkgs/dialogue-root-shared-ts/response-rules';
-
 export type PracticeEvent =
   | { readonly kind: 'started' }
   | { readonly kind: 'step'; readonly line?: boolean | undefined }
@@ -24,8 +22,12 @@ export type PracticeEffort = {
 export const STRUGGLE_MISSES = 2;
 export const STUCK_MISSES = 3;
 
+export type PracticeQuery = Readonly<
+  Record<string, string | number | boolean | null | undefined>
+> & { readonly concept: string };
+
 export type PracticeVoice = {
-  readonly query: DialogueQuery;
+  readonly query: PracticeQuery;
   readonly pointAtHint?: boolean;
 };
 

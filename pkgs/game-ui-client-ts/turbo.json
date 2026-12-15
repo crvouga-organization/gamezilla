@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@pkgs/clock-client-ts#src",
-        "@pkgs/game-coach-shared-ts#src",
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-root-client-ts#src",

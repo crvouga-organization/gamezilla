@@ -21,7 +21,6 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
-import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
@@ -49,6 +48,7 @@ import {
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
 import type { RoomPuzzlePack } from './puzzle-content-client';
+import { CoachedRoomPuzzle } from './room-puzzle-coach';
 import { useContentAttempts } from './use-content-attempts';
 import { useContentLibrary } from './use-content-library';
 import { useContentSubscriptions } from './use-content-subscriptions';
@@ -287,7 +287,7 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
                   />
                 }
               >
-                {(pack) => <RoomPuzzleStage pack={pack} gameId={game.id} />}
+                {(pack) => <CoachedRoomPuzzle pack={pack} gameId={game.id} />}
               </Show>
             </Show>
           </ContentConnectionStatus>

@@ -10,7 +10,7 @@ import {
   type PracticeVoice,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
+} from '@pkgs/game-practice-shared-ts/practice-voice';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';

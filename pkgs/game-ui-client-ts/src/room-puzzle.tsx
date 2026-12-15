@@ -1,8 +1,3 @@
-import {
-  type PracticeEvent,
-  practicePrompt,
-  practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -22,13 +17,7 @@ import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createSignal,
-  dynamicComponent,
-  For,
-  Show,
-} from 'solid-js';
+import { createSignal, dynamicComponent, For, Show } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
 import { GameScreen } from './game-screen/index';
 import { FixedGameSession } from './game-session-layout/index';
@@ -112,63 +101,17 @@ function RoomActions(props: { pack: RoomPuzzlePack }): JSX.Element {
     </>
   );
 }
-type RoomStageProps = { pack: RoomPuzzlePack; gameId?: string | undefined };
-type RoomMoment = {
-  readonly id: number;
-  readonly active: boolean;
-  readonly complete: boolean;
-  readonly movement: RoomPuzzlePack['activity'];
+type RoomStageProps = {
+  pack: RoomPuzzlePack;
+  prompt?: CoachPrompt | undefined;
 };
-
-function roomEvent(
-  now: RoomMoment,
-  before: RoomMoment | undefined
-): PracticeEvent | undefined {
-  if (!now.active) return;
-  if (!before?.active || before.id !== now.id)
-    return now.complete ? undefined : { kind: 'started' };
-  if (now.complete) return before.complete ? undefined : { kind: 'solved' };
-  const moved = now.movement?.moves !== before.movement?.moves;
-  return moved ? { kind: 'step' } : undefined;
-}
-
-function useRoomPrompt(props: RoomStageProps) {
-  const [prompt, setPrompt] = createSignal<CoachPrompt>();
-  let event = 0;
-  const moment = (): RoomMoment => ({
-    id: props.pack.selected,
-    active:
-      !props.pack.disabled && props.pack.seat >= 0 && props.pack.vacant >= 0,
-    complete: props.pack.complete,
-    movement: props.pack.activity,
-  });
-  createEffect(moment, (now, before) => {
-    const found = roomEvent(now, before);
-    if (found)
-      setPrompt({
-        scope: 'room-puzzle',
-        key: `${now.id}:${++event}`,
-        ...practicePrompt(
-          practiceVoice(found, {
-            game: props.gameId ?? '',
-            easy: false,
-            misses: 0,
-            hinted: false,
-          })
-        ),
-      });
-    else if (!now.active || before?.id !== now.id) setPrompt(undefined);
-  });
-  return prompt;
-}
 
 function RoomCoach(props: RoomStageProps & { hint: string }): JSX.Element {
   const { t } = useLingui();
-  const prompt = useRoomPrompt(props);
   return (
     <Show when={props.pack.seat >= 0 && props.pack.vacant >= 0}>
       <SpeakingAvatar
-        prompt={prompt()}
+        prompt={props.prompt}
         message={props.pack.complete ? t`Puzzle solved!` : props.hint}
         mood={
           props.pack.complete
@@ -207,7 +150,7 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
         coach={
           <RoomCoach
             pack={props.pack}
-            gameId={props.gameId}
+            prompt={props.prompt}
             hint={current()?.hint ?? props.pack.description}
           />
         }

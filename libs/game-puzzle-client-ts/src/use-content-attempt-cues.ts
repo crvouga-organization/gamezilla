@@ -3,7 +3,7 @@ import {
   type PracticeEvent,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
+} from '@pkgs/game-practice-shared-ts/practice-voice';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues, TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';

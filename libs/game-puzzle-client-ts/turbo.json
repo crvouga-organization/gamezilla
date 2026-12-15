@@ -29,7 +29,7 @@
         "@pkgs/feedback-shared-ts#src",
         "@pkgs/game-board-ui-client-ts#src",
         "@pkgs/game-coach-client-ts#src",
-        "@pkgs/game-coach-shared-ts#src",
+        "@pkgs/game-practice-shared-ts#src",
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/logger-client-ts#src",
@@ -41,6 +41,7 @@
         "@pkgs/turn-game-client-ts#src",
         "@pkgs/turn-game-shared-ts#src",
         "@pkgs/ui-records-client-ts#src",
+        "@pkgs/ui-root-client-ts#src",
         "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src",
         "@pkgs/uuid-shared-ts#src"
