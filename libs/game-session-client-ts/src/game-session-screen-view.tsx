@@ -1,6 +1,6 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
+import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-session';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';

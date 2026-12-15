@@ -21,6 +21,11 @@ export type PracticeEffort = {
   readonly hinted: boolean;
 };
 
+export const SETBACK = {
+  puzzle: { struggle: 'puzzleStruggle', stuck: 'puzzleStuck' },
+  lesson: { struggle: 'lessonStruggle', stuck: 'lessonStuck' },
+} as const;
+
 export const STRUGGLE_MISSES = 2;
 export const STUCK_MISSES = 3;
 
@@ -34,9 +39,12 @@ const QUIET: PracticeVoice = { query: { concept: 'observing' } };
 function setback(effort: PracticeEffort, topic: string | undefined) {
   const { game, misses, hinted, easy } = effort;
   if (misses === STUCK_MISSES && !hinted)
-    return { query: { concept: 'puzzleStuck', game }, pointAtHint: true };
+    return {
+      query: { concept: SETBACK.puzzle.stuck, game },
+      pointAtHint: true,
+    };
   if (misses === STRUGGLE_MISSES)
-    return { query: { concept: 'puzzleStruggle', game } };
+    return { query: { concept: SETBACK.puzzle.struggle, game } };
   if (misses === 1 && !easy)
     return { query: { concept: 'puzzleWrong', topic, game } };
   return QUIET;
@@ -86,11 +94,15 @@ export function practiceVoice(
   }
 }
 
-export function lessonSetback(retries: number, hinted: boolean): PracticeVoice {
+export function lessonSetback(lesson: {
+  readonly retries: number;
+  readonly hinted: boolean;
+}): PracticeVoice {
+  const { retries, hinted } = lesson;
   if (retries === STUCK_MISSES && !hinted)
-    return { query: { concept: 'lessonStuck' }, pointAtHint: true };
+    return { query: { concept: SETBACK.lesson.stuck }, pointAtHint: true };
   if (retries === STRUGGLE_MISSES)
-    return { query: { concept: 'lessonStruggle' } };
+    return { query: { concept: SETBACK.lesson.struggle } };
   if (retries === 1)
     return { query: { concept: 'lessonAttempt', firstMiss: true } };
   return QUIET;

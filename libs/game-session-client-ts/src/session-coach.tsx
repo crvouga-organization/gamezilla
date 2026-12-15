@@ -45,17 +45,26 @@ function boardPrompt(session: PlaySession): CoachPrompt | undefined {
   return {
     scope: 'bot',
     key: [gameKey, ply, boardTip?.topic].join(':'),
-    query: spoken
-      ? {
-          concept: 'board',
-          topic: spoken.topic,
-          urgent: !!spoken.urgent,
-          ...facts,
-        }
-      : { concept: 'observing' },
-    focus: spoken?.cells ? { cells: spoken.cells } : undefined,
-    idle:
-      spoken && record?.turns ? { concept: 'botIdle', ...facts } : undefined,
+    ...(spoken ? tipPrompt(spoken, facts, record?.turns === true) : QUIET),
+  };
+}
+
+const QUIET: Pick<CoachPrompt, 'query'> = { query: { concept: 'observing' } };
+
+function tipPrompt(
+  tip: GameCoachTip,
+  facts: Partial<NonNullable<PlaySession['coachFacts']>>,
+  turns: boolean
+): Pick<CoachPrompt, 'query' | 'focus' | 'idle'> {
+  return {
+    query: {
+      concept: 'board',
+      topic: tip.topic,
+      urgent: !!tip.urgent,
+      ...facts,
+    },
+    focus: tip.cells ? { cells: tip.cells } : undefined,
+    idle: turns ? { concept: 'botIdle', ...facts } : undefined,
   };
 }
 

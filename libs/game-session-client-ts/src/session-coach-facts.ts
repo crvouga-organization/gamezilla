@@ -3,7 +3,7 @@ import type { GameSession } from '@libs/game-session-shared-ts/game-session-stat
 import {
   type CoachFacts,
   coachFacts,
-} from '@pkgs/game-coach-shared-ts/coach-facts';
+} from '@pkgs/game-coach-shared-ts/coach-session';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 export function sessionCoachFacts(

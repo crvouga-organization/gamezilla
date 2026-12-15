@@ -31,6 +31,13 @@ export function lightCyclesCoachTip(
       mood: 'delighted',
       message: t`You took round ${state.round}. Look for space at the next start.`,
     };
+  return crashTip(state, viewer);
+}
+
+function crashTip(
+  state: LightCyclesState,
+  viewer: GameSide
+): GameCoachTip | null {
   const crash = state.crashes.find((event) => event.seat === viewer);
   switch (crash?.cause) {
     case 'wall':
