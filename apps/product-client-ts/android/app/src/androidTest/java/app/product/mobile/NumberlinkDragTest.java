@@ -235,13 +235,16 @@ public class NumberlinkDragTest {
             scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
             Log.i("NumberlinkDrag", "Unbuffered dispatch requested: " + unbuffered.get());
             JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
+            metrics.put("unbuffered", unbuffered.get());
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
             scenario.onActivity(activity -> trace.report());
             awaitPresentation(scenario);
             read(scenario, "window.numberlinkProbe.repeat()");
             long repeat = measuredStroke(scenario, x, y, pitch);
+            scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
             JSONObject second = read(scenario, "window.numberlinkProbe.metrics()");
+            second.put("unbuffered", unbuffered.get());
             Log.i("NumberlinkDrag", "Repeat " + second);
             touch(repeat, MotionEvent.ACTION_UP, x + pitch * 18, y);
             scenario.onActivity(activity -> trace.report());
@@ -251,22 +254,25 @@ public class NumberlinkDragTest {
             control(scenario, trace, x, y, pitch, "canvas");
             control(scenario, trace, x, y, pitch, "input");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
-            assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
-            assertEquals("WebView pointer type", "touch", metrics.getString("pointerType"));
-            assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
-            assertTrue("Drawing input bridge was not activated", unbuffered.get());
-            assertEquals("Last touched column", 18, metrics.getInt("column"));
-            assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
-            assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
-            assertEquals("Repeated stroke endpoint", 18, second.getInt("column"));
-            assertTrue("Repeated stroke tip off the line", second.getBoolean("markerAligned"));
-            assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
-                metrics.getDouble("p95ProcessingMs") <= FRAME_MS);
-            assertTrue("p95 animation frame missed 60 Hz: " + metrics,
-                metrics.getDouble("p95FrameMs") <= 1.5 * FRAME_MS);
-            assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics + " SVG control " + baseline,
-                metrics.getDouble("p95Ms") <= FRAME_MS);
+            assertStroke(metrics, baseline);
+            assertStroke(second, baseline);
         }
+    }
+
+    private void assertStroke(JSONObject metrics, JSONObject baseline) throws Exception {
+        assertTrue("Drawing input bridge was not activated", metrics.getBoolean("unbuffered"));
+        assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
+        assertEquals("WebView pointer type", "touch", metrics.getString("pointerType"));
+        assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
+        assertEquals("Last touched column", 18, metrics.getInt("column"));
+        assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
+        assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
+        assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
+            metrics.getDouble("p95ProcessingMs") <= FRAME_MS);
+        assertTrue("p95 animation frame missed 60 Hz: " + metrics,
+            metrics.getDouble("p95FrameMs") <= 1.5 * FRAME_MS);
+        assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics + " SVG control " + baseline,
+            metrics.getDouble("p95Ms") <= FRAME_MS);
     }
 }
