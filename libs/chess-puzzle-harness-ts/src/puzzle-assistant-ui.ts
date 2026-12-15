@@ -40,8 +40,8 @@ export const mutePuzzleAssistant = scenarioAction({
     const ui = await actorUi(s, actor);
     if (!(await readPuzzleAssistant(s, actor))?.muted) {
       await ui.get(`${ASSISTANT}-settings`).tap();
-      await ui.get('coach-mute').tap();
-      await ui.get('coach-settings-close').tap();
+      await ui.get('companion-mute').tap();
+      await ui.get('companion-settings-close').tap();
     }
   },
 });
@@ -52,8 +52,8 @@ export const unmutePuzzleAssistant = scenarioAction({
     const ui = await actorUi(s, actor);
     if ((await readPuzzleAssistant(s, actor))?.muted) {
       await ui.get(`${ASSISTANT}-settings`).tap();
-      await ui.get('coach-mute').tap();
-      await ui.get('coach-settings-close').tap();
+      await ui.get('companion-mute').tap();
+      await ui.get('companion-settings-close').tap();
     }
   },
 });

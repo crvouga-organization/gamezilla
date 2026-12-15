@@ -71,7 +71,7 @@ const DESCRIBED_JOBS: Record<string, Record<string, string>> = {
     'release-promote-migration':
       'Promote release with Durable Object migration',
     'release-data': 'Publish release data',
-    'release-coach-audio': 'Generate coach audio',
+    'release-companion-audio': 'Generate companion audio',
     'release-indexes': 'Reconcile workload indexes',
     'release-recover': 'Recover production',
     'deploy-rollback': 'Roll production back',

@@ -1,7 +1,7 @@
 import { puzzleAutoAdvanceDelayMs } from '@libs/game-puzzle-shared-ts/feed-config';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useCoachBusy } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+import { useCompanionBusy } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
@@ -18,7 +18,7 @@ export function usePuzzleAutoAdvance(args: AdvanceOptions): void {
   useAdvanceTimer(
     args,
     () => puzzleAutoAdvanceDelayMs(config().autoAdvance),
-    useCoachBusy()
+    useCompanionBusy()
   );
 }
 

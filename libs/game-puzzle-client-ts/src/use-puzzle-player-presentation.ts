@@ -1,7 +1,7 @@
 import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
 import { puzzleStatusKindFromState } from '@libs/game-puzzle-shared-ts/status-kind';
 import { type Accessor, createMemo } from 'solid-js';
-import type { PuzzleAttempt, PuzzleCoachLine } from './puzzle-client';
+import type { PuzzleAttempt, PuzzleCompanionLine } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
 
 export function usePuzzleStatusKind(
@@ -10,9 +10,9 @@ export function usePuzzleStatusKind(
   return createMemo(() => puzzleStatusKindFromState({ status: status() }));
 }
 
-export function usePuzzleCoach(
+export function usePuzzleCompanion(
   attempt: PuzzleAttempt
-): Accessor<PuzzleCoachLine | null> {
+): Accessor<PuzzleCompanionLine | null> {
   const { client } = usePuzzleGame();
-  return createMemo(() => client.coach?.(attempt) ?? null);
+  return createMemo(() => client.companion?.(attempt) ?? null);
 }

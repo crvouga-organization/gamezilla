@@ -413,15 +413,15 @@ jobs:
         id: data
         run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run deploy:local data
 
-  release-coach-audio:
-    name: Generate coach audio
+  release-companion-audio:
+    name: Generate companion audio
     needs: [release-integrity]
     if: github.ref == 'refs/heads/main' && !inputs.rollback
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: production
     concurrency:
-      group: release-coach-audio-${{ github.sha }}
+      group: release-companion-audio-${{ github.sha }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -470,10 +470,10 @@ jobs:
             exit 1
           fi
       - if: steps.order.outputs.superseded != 'true'
-        name: Pre-generate missing coach audio
+        name: Pre-generate missing companion audio
         env:
           ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
-        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run coach:generate --stop-at="$(( RELEASE_DEADLINE - 30 ))"
+        run: timeout --kill-after=5 "$(( RELEASE_DEADLINE - $(date +%s) ))" bun run companion:generate --stop-at="$(( RELEASE_DEADLINE - 30 ))"
 
   release-indexes:
     name: Reconcile workload indexes

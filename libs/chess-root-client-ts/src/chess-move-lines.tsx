@@ -1,11 +1,11 @@
 import { t } from '@lingui/core/macro';
-import type { MoveFact } from '@pkgs/chess-coach-shared-ts/move-facts';
+import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
 import {
   firstTold,
   forkedNames,
   type Lines,
   pieceName,
-} from './chess-coach-names';
+} from './chess-companion-names';
 
 function winLine(fact: MoveFact): string | null {
   switch (fact.kind) {

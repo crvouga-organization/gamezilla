@@ -3,7 +3,7 @@ import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-con
 import type { PuzzleHistoryPly } from '@libs/game-puzzle-shared-ts/move-history';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
-import { StudyPosition } from '@pkgs/game-coach-client-ts/review';
+import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
@@ -231,7 +231,7 @@ export function storyLine(args: {
 }
 
 export const PUZZLE_PLAY_STORY_CONTROLS_EXCLUDE = [
-  'coach',
+  'companion',
   'speaker',
   'legend',
   'board',
@@ -250,7 +250,7 @@ export const PUZZLE_PLAY_STORY_ARGS: PuzzleStageScreenViewProps = {
   supportsMoveBrowsing: true,
   statusKind: 'started',
   solverSide: 'White',
-  coach: {
+  companion: {
     message: 'Something on the board is undefended.',
     contextKey: 'start',
   },
@@ -284,8 +284,8 @@ function StoryPuzzlePlay(props: {
       statusKind={props.args.statusKind}
       solverSide={props.args.solverSide}
       correct={props.args.correct}
-      coach={props.args.coach}
-      coachResolving={props.args.coachResolving}
+      companion={props.args.companion}
+      companionResolving={props.args.companionResolving}
       speaker={props.args.speaker}
       elapsedMs={props.args.elapsedMs}
       spectator={props.args.spectator}

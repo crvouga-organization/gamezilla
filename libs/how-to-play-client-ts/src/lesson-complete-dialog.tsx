@@ -1,7 +1,7 @@
 import {
-  type CoachPrompt,
+  type CompanionPrompt,
   Guidance,
-} from '@pkgs/game-coach-client-ts/guidance';
+} from '@pkgs/game-companion-client-ts/guidance';
 import {
   Achievement,
   type LessonResult,
@@ -114,7 +114,7 @@ function LessonCompleteActions(props: {
 
 type LessonCompleteProps = {
   readonly state: LessonResult;
-  readonly prompt: CoachPrompt | undefined;
+  readonly prompt: CompanionPrompt | undefined;
   readonly title: string;
   readonly step: LessonStep;
   readonly index: number;

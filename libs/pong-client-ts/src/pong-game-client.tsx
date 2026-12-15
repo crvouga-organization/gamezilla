@@ -4,7 +4,7 @@ import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { pongCoachTip } from './pong-coach';
+import { pongCompanionTip } from './pong-companion';
 import { pongFrame } from './pong-frame';
 import { pongLesson } from './pong-lesson';
 import { pongSettings } from './pong-settings';
@@ -23,7 +23,7 @@ export const pongGameClient = defineGameClient({
     ruleReminder: () => t`Move your paddle up or down to return the ball.`,
     goal: () => t`Get the ball past the other paddle to score.`,
     canFlip: false,
-    coachTip: pongCoachTip,
+    companionTip: pongCompanionTip,
     cues: pongCues,
     Board: PongBoard,
     sideLabel: (side) => (side === 'white' ? t`Left` : t`Right`),

@@ -1,4 +1,4 @@
-import type { CoachMood, GameCoach } from './game-coach';
+import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
 import type { GameSide } from './game-rules';
@@ -60,7 +60,7 @@ export type GameBoardProps = {
   readonly drawToAnswer?: boolean | undefined;
   readonly arrival?: GameArrival | null | undefined;
   /**
-   * An action the coach points at on the board, as the game writes it;
+   * An action the companion points at on the board, as the game writes it;
    * `null` or absent when it points at none.
    */
   readonly suggested?: string | null | undefined;
@@ -87,10 +87,10 @@ export type GameStudyProps = {
   readonly onExit: () => void;
 };
 
-export type GameCoachTip = {
+export type GameCompanionTip = {
   readonly topic: string;
   readonly message: string;
-  readonly mood: CoachMood;
+  readonly mood: CompanionMood;
   readonly urgent?: boolean;
   readonly quiet?: boolean;
   readonly opening?: boolean;
@@ -103,11 +103,11 @@ export type GamePresentation<View = unknown> = {
   readonly name: () => string;
   readonly goal?: () => string;
   readonly ruleReminder?: () => string;
-  readonly coachTip?: (
+  readonly companionTip?: (
     position: string,
     viewer: GameSide
-  ) => GameCoachTip | null;
-  readonly coach?: () => Promise<GameCoach>;
+  ) => GameCompanionTip | null;
+  readonly companion?: () => Promise<GameCompanion>;
   readonly canFlip: boolean;
   readonly id: string;
   readonly Board: (props: GameBoardProps) => View;

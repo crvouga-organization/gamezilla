@@ -14,8 +14,8 @@
   "dependencies": {
     "@libs/game-puzzle-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
-    "@pkgs/game-coach-client-ts": "workspace:*",
-    "@pkgs/game-coach-shared-ts": "workspace:*",
+    "@pkgs/game-companion-client-ts": "workspace:*",
+    "@pkgs/game-companion-shared-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",

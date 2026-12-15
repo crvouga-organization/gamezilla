@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 
-/** Exercise a practice position with the requested coaching and control rights. */
+/** Exercise a practice position with the requested companion and control rights. */
 export function PracticeSession(props: {
   readonly position: string;
   readonly readOnly: boolean;

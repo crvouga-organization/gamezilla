@@ -55,7 +55,7 @@ test('session decisions reserve responses before optional actions and keep delay
     play,
     canFlip: false,
     observing: false,
-    coaching: false,
+    accompanied: false,
     stopped: false,
     otherGame: false,
     record: 'played' as const,

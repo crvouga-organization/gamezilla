@@ -20,8 +20,8 @@ import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import { CoachReviewCommands } from './coach-review-commands';
-import { CoachReviewPanel, notableGrade } from './coach-review-view';
+import { CompanionReviewCommands } from './companion-review-commands';
+import { CompanionReviewPanel, notableGrade } from './companion-review-view';
 import { FrameNoticesView } from './game-frame-shell';
 import { FrameStage } from './game-frame-stage';
 import { FrameErrorView, FrameStatusView } from './game-frame-status-view';
@@ -30,7 +30,7 @@ import type {
   FramePlaceProps,
   FramePlayProps,
 } from './game-session-screen-view';
-import { ReplayPrompt } from './session-coach';
+import { ReplayPrompt } from './session-companion';
 
 export type FrameReviewHandlers = {
   readonly onSeek: (ply: number) => void;
@@ -91,7 +91,7 @@ function moveName(
 }
 
 function RecordMoves(
-  props: Pick<RecordProps, 'phase' | 'coachReview' | 'record'> & {
+  props: Pick<RecordProps, 'phase' | 'companionReview' | 'record'> & {
     readonly onSelect: (ply: number) => void;
   }
 ): JSX.Element {
@@ -104,7 +104,7 @@ function RecordMoves(
         ply,
         label,
         participant: mover?.participant,
-        grade: notableGrade(props.coachReview?.verdicts[ply - 1]),
+        grade: notableGrade(props.companionReview?.verdicts[ply - 1]),
         accessibleName: moveName(ply, label, props.record, mover?.sideLabel),
         testId: `game-session-review-move-${ply}`,
       };
@@ -188,7 +188,7 @@ export function FrameMovesCard(props: {
           >
             <RecordMoves
               phase={props.session.phase}
-              coachReview={props.session.coachReview}
+              companionReview={props.session.companionReview}
               record={record()}
               onSelect={review}
             />
@@ -333,7 +333,7 @@ function ReviewHistory(props: { readonly session: RecordProps }): JSX.Element {
         <RecordMoves
           record={props.session.record}
           phase={props.session.phase}
-          coachReview={props.session.coachReview}
+          companionReview={props.session.companionReview}
           onSelect={props.session.onSeek}
         />
       </Show>
@@ -358,8 +358,8 @@ function ReviewActions(props: { readonly session: RecordProps }): JSX.Element {
       >
         <RecordSteps session={props.session} />
       </Show>
-      <CoachReviewCommands
-        review={props.session.coachReview}
+      <CompanionReviewCommands
+        review={props.session.companionReview}
         ply={props.session.record.displayedPly}
         onSeek={props.session.onSeek}
       />
@@ -367,15 +367,17 @@ function ReviewActions(props: { readonly session: RecordProps }): JSX.Element {
   );
 }
 
-function MovesCoach(props: {
+function MovesCompanion(props: {
   readonly session: Pick<
     RecordProps,
-    'phase' | 'coachReview' | 'record' | 'onSeek' | 'boardTip'
+    'phase' | 'companionReview' | 'record' | 'onSeek' | 'boardTip'
   >;
 }): JSX.Element {
   return (
     <Show
-      when={gameOver(props.session.phase) ? props.session.coachReview : null}
+      when={
+        gameOver(props.session.phase) ? props.session.companionReview : null
+      }
       fallback={
         <ReplayPrompt
           ply={props.session.record.displayedPly}
@@ -385,7 +387,7 @@ function MovesCoach(props: {
       }
     >
       {(review) => (
-        <CoachReviewPanel
+        <CompanionReviewPanel
           review={review()}
           ply={props.session.record.displayedPly}
           onSeek={props.session.onSeek}
@@ -418,15 +420,15 @@ export function FrameMovesPlace(
         }
         status={<ReviewingLine record={props.session.record} />}
         turnExplained={
-          gameOver(props.session.phase) && props.session.coachReview != null
+          gameOver(props.session.phase) && props.session.companionReview != null
         }
-        coach={
+        companion={
           <Show
             when={
               props.session.mode === 'vs-bot' || gameOver(props.session.phase)
             }
           >
-            <MovesCoach session={props.session} />
+            <MovesCompanion session={props.session} />
           </Show>
         }
         next={

@@ -1,5 +1,5 @@
 import type { PuzzleOutcomeKind } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { AttemptHistory } from '@pkgs/game-coach-client-ts/review';
+import { AttemptHistory } from '@pkgs/game-companion-client-ts/review';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 

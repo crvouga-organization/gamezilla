@@ -88,7 +88,7 @@ export const Hint: Story = {
   parameters: {
     view: {
       hintStage: 'highlight',
-      coach: {
+      companion: {
         message: 'Look at the knight on f3. What can it take?',
         contextKey: 'hint',
       },
@@ -127,7 +127,7 @@ export const SolutionShown: Story = {
       statusKind: 'failed',
       status: 'revealed',
       hintStage: 'solution',
-      coach: { message: 'Knight takes e5, even with the queen pinned.' },
+      companion: { message: 'Knight takes e5, even with the queen pinned.' },
     },
     puzzleScene: {
       fen: STORY_LINE.start,

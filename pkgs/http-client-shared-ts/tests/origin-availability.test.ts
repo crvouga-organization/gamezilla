@@ -226,3 +226,38 @@ test('createHealthOriginAvailability other origins bypass the gate while down', 
   expect(calls).toContain(OTHER);
   availability.stop();
 });
+
+test('a request made before the first health check answers is sent, not refused', async () => {
+  const calls: string[] = [];
+  const fetchFn: HttpFetch = (input) => {
+    calls.push(String(input));
+    if (String(input) === HEALTH) return new Promise<Response>(() => undefined);
+    return Promise.resolve(new Response(null, { status: 200 }));
+  };
+  const { timers } = createManualTimers();
+  const availability = createHealthOriginAvailability({
+    healthUrl: HEALTH,
+    fetch: fetchFn,
+    timers,
+    clock: createClock(),
+  });
+  const gated = createOriginAwareFetch({ fetch: fetchFn, availability });
+  expect((await gated(SESSION)).status).toBe(200);
+  availability.stop();
+
+  const starting = createHealthOriginAvailability({
+    healthUrl: HEALTH,
+    fetch: fetchFn,
+    timers,
+    clock: createClock(),
+  });
+  starting.start();
+  expect(starting.getSnapshot().phase).toBe('probing');
+  const response = await createOriginAwareFetch({
+    fetch: fetchFn,
+    availability: starting,
+  })(SESSION);
+  expect(response.status).toBe(200);
+  expect(calls).toEqual([SESSION, HEALTH, SESSION]);
+  starting.stop();
+});

@@ -2,11 +2,11 @@ import { t } from '@lingui/core/macro';
 import {
   type ChessSuggestion,
   suggestChessMove,
-} from '@pkgs/chess-coach-shared-ts/coach-suggestion';
-import type { MoveFact } from '@pkgs/chess-coach-shared-ts/move-facts';
-import { threatTo } from '@pkgs/chess-coach-shared-ts/threats';
-import type { CoachSuggestion } from '@pkgs/turn-game-shared-ts/game-coach';
-import { firstTold, pieceName } from './chess-coach-names';
+} from '@pkgs/chess-companion-shared-ts/companion-suggestion';
+import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+import { threatTo } from '@pkgs/chess-companion-shared-ts/threats';
+import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
+import { firstTold, pieceName } from './chess-companion-names';
 import { purposeOf } from './chess-move-lines';
 
 function tacticIdea(fact: MoveFact): string | null {
@@ -76,7 +76,7 @@ function ideaOf(position: string, found: ChessSuggestion): string {
   );
 }
 
-export function suggestChess(position: string): CoachSuggestion | null {
+export function suggestChess(position: string): CompanionSuggestion | null {
   const found = suggestChessMove(position);
   if (found === null) return null;
   const piece = pieceName(found.piece);

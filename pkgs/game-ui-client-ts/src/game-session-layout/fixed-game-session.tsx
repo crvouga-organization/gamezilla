@@ -48,10 +48,10 @@ export type FixedGameSessionProps = {
 
   readonly children: (information: JSX.Element) => JSX.Element;
   readonly status?: JSX.Element;
-  /** The coach's words already say it: `status` is for a listener only. */
+  /** The companion's words already say it: `status` is for a listener only. */
   readonly statusSpokenOnly?: boolean | undefined;
-  /** The coach: over the board on a phone, heading the sidebar on a wide screen. */
-  readonly coach?: JSX.Element;
+  /** The companion: over the board on a phone, heading the sidebar on a wide screen. */
+  readonly companion?: JSX.Element;
   readonly history?: JSX.Element;
   readonly allMoves?: GameSessionAllMoves | undefined;
   /** A complete GameCommandBar for features with grouped actions. */
@@ -141,16 +141,18 @@ function StageInformation(props: StageInformationProps): JSX.Element {
   );
 }
 
-function StageCoach(props: { readonly children?: JSX.Element }): JSX.Element {
-  const coach = createScreenSlot(() => props.children);
+function StageCompanion(props: {
+  readonly children?: JSX.Element;
+}): JSX.Element {
+  const companion = createScreenSlot(() => props.children);
   return (
-    <Show when={coach.present()}>
+    <Show when={companion.present()}>
       <div
-        class={styles['coach']}
-        data-game-slot="coach"
-        data-component="GameStageCoach"
+        class={styles['companion']}
+        data-game-slot="companion"
+        data-component="GameStageCompanion"
       >
-        {coach.content()}
+        {companion.content()}
       </div>
     </Show>
   );
@@ -233,7 +235,7 @@ function StageControls(props: StageControlsProps): JSX.Element {
 
 /**
  * A game in play, never scrolled. On a wide screen the board takes all the
- * room it can and one sidebar beside it holds everything else: the coach,
+ * room it can and one sidebar beside it holds everything else: the companion,
  * the players, the status, the moves and the commands. On a phone they sit
  * over and under the board. The result is a dialog, and alerts float.
  */
@@ -308,7 +310,7 @@ function SessionContent(content: {
       }
       {...dataAttrs({ component: 'GameSessionLayout', ...props.dataSet })}
     >
-      <StageCoach>{props.coach}</StageCoach>
+      <StageCompanion>{props.companion}</StageCompanion>
       <SessionStage source={props} outcome={outcome} dialog={dialog} />
       <StageControls
         open={dialog.open()}

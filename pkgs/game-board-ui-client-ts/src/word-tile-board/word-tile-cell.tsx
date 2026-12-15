@@ -125,7 +125,7 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         class={`${styles['cell']} ${paint['wordSquare']}`}
         data-index={props.index}
         data-cell={cell()?.id}
-        data-coach-cell={cell()?.id}
+        data-companion-cell={cell()?.id}
         data-letter={cell()?.letter}
         data-testid={`${props.board.testId}-cell-${cell()?.id ?? ''}`}
         data-arrived={arrived() || undefined}

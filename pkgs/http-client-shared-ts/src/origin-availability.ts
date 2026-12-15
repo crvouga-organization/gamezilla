@@ -19,6 +19,7 @@ export type OriginAvailabilitySnapshot = {
 export type OriginAvailability = {
   readonly kind: OriginAvailabilityKind;
   getSnapshot(): OriginAvailabilitySnapshot;
+  isKnownUnreachable(): boolean;
   subscribe(listener: () => void): () => void;
   start(): void;
   stop(): void;
@@ -59,6 +60,7 @@ export function createAlwaysAvailableOrigin(args?: {
   return {
     kind: 'always',
     getSnapshot: () => snapshot,
+    isKnownUnreachable: () => false,
     subscribe: () => () => undefined,
     start: () => undefined,
     stop: () => undefined,
@@ -90,6 +92,7 @@ class HealthOriginAvailability implements OriginAvailability {
   private readonly waiters = new Set<Waiter>();
   private phase: OriginAvailabilityPhase = 'unavailable';
   private lastLatencyMs: number | null = null;
+  private lastCheckFailed = false;
   private snapshot: OriginAvailabilitySnapshot;
   private started = false;
   private inFlight = false;
@@ -123,6 +126,10 @@ class HealthOriginAvailability implements OriginAvailability {
 
   getSnapshot(): OriginAvailabilitySnapshot {
     return this.snapshot;
+  }
+
+  isKnownUnreachable(): boolean {
+    return this.lastCheckFailed;
   }
 
   subscribe(listener: () => void): () => void {
@@ -160,12 +167,14 @@ class HealthOriginAvailability implements OriginAvailability {
   noteNetworkFailure(): void {
     if (this.phase !== 'available') return;
     this.backoffMs = this.initialBackoffMs;
+    this.lastCheckFailed = true;
     this.setPhase('unavailable');
     if (this.started) this.scheduleProbe(0);
   }
 
   noteSuccess(): void {
     this.backoffMs = this.initialBackoffMs;
+    this.lastCheckFailed = false;
     this.setPhase('available');
     this.resolveWaiters();
   }
@@ -282,6 +291,7 @@ class HealthOriginAvailability implements OriginAvailability {
     if (result.ok) {
       this.lastLatencyMs = result.latencyMs;
       this.backoffMs = this.initialBackoffMs;
+      this.lastCheckFailed = false;
       this.setPhase('available');
       this.resolveWaiters();
       this.notify();
@@ -296,6 +306,7 @@ class HealthOriginAvailability implements OriginAvailability {
 
   private onProbeFailure(): void {
     this.lastLatencyMs = null;
+    this.lastCheckFailed = true;
     this.setPhase('unavailable');
     const delay = this.backoffMs;
     this.backoffMs = nextBackoffMs(this.backoffMs, this.maxBackoffMs);

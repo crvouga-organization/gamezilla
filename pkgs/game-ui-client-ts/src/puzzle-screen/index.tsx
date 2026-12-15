@@ -22,10 +22,10 @@ export type PuzzleScreenProps = {
    * under the title only when the line is too short.
    */
   facts?: JSX.Element | undefined;
-  /** Feed choices and coaching stay above the play surface. */
+  /** Feed choices and the companion stay above the play surface. */
   header?: JSX.Element | undefined;
   /**
-   * One line of the puzzle's state under the coaching (the moves so far,
+   * One line of the puzzle's state under the companion (the moves so far,
    * the rating a result made), in a row of one fixed height, so the board
    * under it never moves when it changes. `true` reserves the row empty.
    */
@@ -50,7 +50,7 @@ function requireBoardAspectRatio(value: number | undefined): number {
   return ratio;
 }
 
-/** A puzzle supplies the same coach, record, board and commands as any game. */
+/** A puzzle supplies the same companion, record, board and commands as any game. */
 export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
   return (
     <GameScreen
@@ -63,7 +63,7 @@ export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
     >
       <FixedGameSession
         dataSet={{ 'puzzle-attempt': 'true' }}
-        coach={<div data-component="PuzzleHeader">{props.header}</div>}
+        companion={<div data-component="PuzzleHeader">{props.header}</div>}
         history={
           <div class={styles['record']}>
             <Show when={props.info !== undefined}>

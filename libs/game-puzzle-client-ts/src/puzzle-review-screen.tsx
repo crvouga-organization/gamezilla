@@ -34,7 +34,7 @@ import type { PuzzleReviewCursor } from './use-puzzle-review-board';
 import { useCanLeadSpacePuzzle } from './use-puzzle-space-role';
 
 type PuzzleReviewBodyProps = {
-  canCoach?: boolean;
+  canCompanion?: boolean;
   puzzleId: string;
   reviewCursor: PuzzleReviewCursor;
   /** The host already scrolls and pads the page (the personal stats route). */
@@ -85,8 +85,8 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
           onBackToLog={props.onBackToLog}
           board={
             <PuzzleReviewBoard
-              coachingId={
-                props.canCoach || props.nested ? props.puzzleId : undefined
+              companionId={
+                props.canCompanion || props.nested ? props.puzzleId : undefined
               }
               scope={props.nested ? 'statistics' : 'review'}
               actions={
@@ -157,7 +157,7 @@ export function PuzzleReviewScreen(): JSX.Element {
       >
         {(id) => (
           <PuzzleReviewBody
-            canCoach={leads() && !session?.readOnly}
+            canCompanion={leads() && !session?.readOnly}
             puzzleId={id}
             reviewCursor={reviewCursor}
             onBackToLog={backToStats}

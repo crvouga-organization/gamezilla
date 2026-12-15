@@ -132,13 +132,13 @@ test('once solved, the control onward is the one filled command', () => {
 
 // regression: puzzle-attempt-rule-at-bottom
 for (const width of [390, 1440]) {
-  test(`at ${width}px the stage gives its instructions through the coach`, () => {
+  test(`at ${width}px the stage gives its instructions through the companion`, () => {
     mount(width, 'attempt');
     expect(screen.queryByTestId('puzzle-attempt-rule')).toBeNull();
     expect(
       screen
         .getByTestId('content-attempt')
-        .querySelector('[data-game-slot="coach"]')?.textContent
+        .querySelector('[data-game-slot="companion"]')?.textContent
     ).toContain('Push each of the two crates');
   });
 }

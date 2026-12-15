@@ -10,7 +10,7 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-session';
+import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
@@ -30,7 +30,7 @@ import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
-import { sessionCoachFacts } from './session-coach-facts';
+import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
 import {
@@ -48,7 +48,7 @@ import {
   followsSessionResult,
   useGameSessionScreen,
 } from './use-game-session-screen';
-import { useLiveCoach } from './use-live-coach';
+import { useLiveCompanion } from './use-live-companion';
 import { useSessionCues } from './use-session-cues';
 
 const views = {
@@ -92,12 +92,16 @@ function useFramePresentationFacts(model: FrameProps['model']) {
   };
 }
 
-function useCoachFacts(model: FrameProps['model']) {
+function useCompanionFacts(model: FrameProps['model']) {
   const presentation = useGamePresentation();
-  return createMemo((): CoachFacts | null => {
+  return createMemo((): CompanionFacts | null => {
     const game = model.current();
     if (game === null) return null;
-    return sessionCoachFacts(game, model.mySide(), presentation(game.fen).id);
+    return sessionCompanionFacts(
+      game,
+      model.mySide(),
+      presentation(game.fen).id
+    );
   });
 }
 
@@ -165,18 +169,18 @@ function useBoardTip(
     if (playing && current.mode !== 'vs-bot') return null;
     const position = review.reviewing() ? review.fen() : heard.position();
     if (!position) return null;
-    return presentation(position).coachTip?.(position, side) ?? null;
+    return presentation(position).companionTip?.(position, side) ?? null;
   });
 }
 
-function useFrameCoach(
+function useFrameCompanion(
   model: GameSessionScreenModel,
   review: ReturnType<typeof useGameSessionReview>,
   heard: ReturnType<typeof useHeardTable>
 ) {
   return {
     boardTip: useBoardTip(model, review, heard),
-    coachFacts: useCoachFacts(model),
+    companionFacts: useCompanionFacts(model),
   };
 }
 
@@ -184,7 +188,7 @@ function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
   const heard = useHeardTable(model);
-  const live = useLiveCoach(model);
+  const live = useLiveCompanion(model);
   const reviewed = useFrameReview(model, review);
   const board = useFrameBoard(
     model,
@@ -220,7 +224,7 @@ function useFrameState(props: FrameProps) {
     review,
     heard,
     live,
-    ...useFrameCoach(model, review, heard),
+    ...useFrameCompanion(model, review, heard),
     reviewed,
     board,
     refusal,
@@ -279,11 +283,11 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       result={frame.result()}
       next={frame.next()}
       record={frame.record()}
-      coach={frame.live.coach()}
+      companion={frame.live.companion()}
       boardTip={frame.boardTip()}
-      coachFacts={frame.coachFacts()}
+      companionFacts={frame.companionFacts()}
       gameKey={model.current()?.id}
-      coachReview={frame.reviewed.review()}
+      companionReview={frame.reviewed.review()}
       board={<FrameBoardMount board={frame.board} />}
       setupBoard={<GameSessionSetupBoard model={model} />}
       boardState={frame.boardState()}

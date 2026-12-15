@@ -6,20 +6,20 @@ import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
 import type {
-  CoachPrompt,
-  CoachSpeaker,
-} from '@pkgs/game-coach-client-ts/guidance';
-import type { PuzzleMoveNavProps } from '@pkgs/game-coach-client-ts/review';
-import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
+  CompanionPrompt,
+  CompanionSpeaker,
+} from '@pkgs/game-companion-client-ts/guidance';
+import type { PuzzleMoveNavProps } from '@pkgs/game-companion-client-ts/review';
+import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
-export type PuzzlePlayCoach = {
-  readonly prompt?: CoachPrompt | undefined;
+export type PuzzlePlayCompanion = {
+  readonly prompt?: CompanionPrompt | undefined;
   readonly message: string;
-  readonly mood?: CoachMood | undefined;
+  readonly mood?: CompanionMood | undefined;
   readonly contextKey?: string | undefined;
   readonly handles?:
     | {
@@ -98,11 +98,11 @@ export type PuzzleStageScreenViewProps = {
    * takes the success colour ("Correct · White to move").
    */
   readonly correct?: boolean | undefined;
-  readonly coach: PuzzlePlayCoach;
-  /** The coach's words are still being chosen. */
-  readonly coachResolving?: boolean | undefined;
-  /** Reads the coach's line aloud; silent without. */
-  readonly speaker?: CoachSpeaker | undefined;
+  readonly companion: PuzzlePlayCompanion;
+  /** The companion's words are still being chosen. */
+  readonly companionResolving?: boolean | undefined;
+  /** Reads the companion's line aloud; silent without. */
+  readonly speaker?: CompanionSpeaker | undefined;
   /** Elapsed solve time; null hides the clock. */
   readonly elapsedMs: number | null;
   /** Watching someone else solve: the board and the status line only. */

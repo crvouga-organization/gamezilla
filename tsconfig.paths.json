@@ -189,7 +189,9 @@
       "@pkgs/chess-board-root-harness-ts/*": [
         "./pkgs/chess-board-root-harness-ts/src/*"
       ],
-      "@pkgs/chess-coach-shared-ts/*": ["./pkgs/chess-coach-shared-ts/src/*"],
+      "@pkgs/chess-companion-shared-ts/*": [
+        "./pkgs/chess-companion-shared-ts/src/*"
+      ],
       "@pkgs/chess-rules-shared-ts/*": ["./pkgs/chess-rules-shared-ts/src/*"],
       "@pkgs/clock-client-ts/*": ["./pkgs/clock-client-ts/src/*"],
       "@pkgs/clock-shared-ts/*": ["./pkgs/clock-shared-ts/src/*"],

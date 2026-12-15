@@ -9,8 +9,23 @@ export type NameTextProps = {
 
 export type NameRun = { readonly text: string; readonly breakAfter: boolean };
 
+const SEPARATORS = new Set(['_', '.', '-']);
+
+function separatedTexts(name: string): readonly string[] {
+  const texts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < name.length; i++) {
+    if (SEPARATORS.has(name[i] ?? '') && !SEPARATORS.has(name[i + 1] ?? '')) {
+      texts.push(name.slice(start, i + 1));
+      start = i + 1;
+    }
+  }
+  if (start < name.length) texts.push(name.slice(start));
+  return texts.length > 0 ? texts : [name];
+}
+
 export function nameBreakRuns(name: string): readonly NameRun[] {
-  const runs = name.match(/[^_.-]*[_.-]+|[^_.-]+$/g) ?? [name];
+  const runs = separatedTexts(name);
   return runs.map((text, index) => ({
     text,
     breakAfter: index < runs.length - 1,

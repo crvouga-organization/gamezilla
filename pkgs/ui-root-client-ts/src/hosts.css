@@ -558,12 +558,12 @@
 }
 
 @layer components {
-  [data-coach-focus] {
+  [data-companion-focus] {
     outline: 3px solid var(--ui-color-primary) !important;
     outline-offset: 2px !important;
   }
 
-  [data-coach-cell][data-coach-focus] {
+  [data-companion-cell][data-companion-focus] {
     outline-offset: -3px !important;
   }
 }

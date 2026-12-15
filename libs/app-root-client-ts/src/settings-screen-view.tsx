@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Preferences } from '@pkgs/design-system-client-ts/preferences';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { CoachDownload } from '@pkgs/tts-root-client-ts/coach-download';
+import type { CompanionDownload } from '@pkgs/tts-root-client-ts/companion-download';
 import {
   Collection,
   Entry,
@@ -20,8 +20,8 @@ export type SettingsScreenViewProps = {
   readonly connectivity: Availability;
   readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
   readonly offline: boolean;
-  readonly coach?: CoachDownload | null | undefined;
-  readonly repairCoach?: (() => void) | undefined;
+  readonly companion?: CompanionDownload | null | undefined;
+  readonly repairCompanion?: (() => void) | undefined;
   readonly canViewBilling: boolean;
   readonly version: string;
   readonly bugReportsWaiting: number;
@@ -70,16 +70,19 @@ function AccountSection(props: {
 }
 
 function PreferencesSection(props: {
-  readonly settings: Pick<SettingsScreenViewProps, 'coach' | 'repairCoach'>;
+  readonly settings: Pick<
+    SettingsScreenViewProps,
+    'companion' | 'repairCompanion'
+  >;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Preferences scope="device">
-      <Show when={props.settings.coach}>
+      <Show when={props.settings.companion}>
         {(progress) => (
           <Entry
             behavior="perform"
-            title={t`Offline coach audio`}
+            title={t`Offline companion audio`}
             description={
               progress().busy
                 ? t`Checking recordings…`
@@ -90,7 +93,7 @@ function PreferencesSection(props: {
             valueKind="progress"
             value={t`${progress().saved} of ${progress().total}`}
             disabled={progress().busy}
-            whenAvailable={props.settings.repairCoach}
+            whenAvailable={props.settings.repairCompanion}
           />
         )}
       </Show>

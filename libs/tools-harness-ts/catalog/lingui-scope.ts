@@ -39,7 +39,7 @@ export const LINGUI_CATALOG_SOURCES = [
   'pkgs/collab-ui-client-ts/src',
   'pkgs/design-system-client-ts/src',
   'pkgs/game-board-ui-client-ts/src',
-  'pkgs/game-coach-client-ts/src',
+  'pkgs/game-companion-client-ts/src',
   'pkgs/game-ui-client-ts/src',
   'pkgs/quoridor-board-client-ts/src',
   'pkgs/sokoban-board-client-ts/src',

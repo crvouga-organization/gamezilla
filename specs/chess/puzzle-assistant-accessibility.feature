@@ -43,7 +43,7 @@ Feature: Puzzle Assistant without barriers
   Rule: Speech never hides required words or delays a move
     No counter-example: the board does not wait for speech.
 
-    Scenario: The coach waits for a solve before speaking
+    Scenario: The companion waits for a solve before speaking
       Given Alice is signed in
       And Alice is solving the puzzle with more than one mate on the final move
       And Alice cannot hear the assistant speaking

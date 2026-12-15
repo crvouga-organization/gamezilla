@@ -8,7 +8,6 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/feedback-shared-ts#src",
-        "@pkgs/tailwind-shared-ts#src",
         "@pkgs/ui-root-client-ts#src",
         "@pkgs/ui-root-shared-ts#src",
         "@pkgs/ui-semantic-client-ts#src"

@@ -3,7 +3,7 @@ import { BATTLESHIP_REASON } from '@libs/battleship-shared-ts/battleship-positio
 import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { battleshipCoachTip } from './battleship-coach';
+import { battleshipCompanionTip } from './battleship-companion';
 import { sideName } from './battleship-copy';
 import { battleshipFrame } from './battleship-frame';
 
@@ -18,7 +18,7 @@ const BattleshipSetupBoard = deferredComponent(
 
 export const battleshipPresentation: GameClientPresentation = {
   canFlip: false,
-  coachTip: battleshipCoachTip,
+  companionTip: battleshipCompanionTip,
   cues: battleshipCues,
   name: () => t`Battleship`,
   ruleReminder: () =>

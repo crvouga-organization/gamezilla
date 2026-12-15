@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
 import { matchesLaunchPalette } from '@pkgs/ui-root-shared-ts/testing';
 import {
   designSystemViteSetup,
@@ -58,5 +59,19 @@ test.each(['application', 'installed', 'site'] as const)(
       '../../pkgs/tailwind-shared-ts/src/tailwind.css',
       '../../pkgs/ui-root-client-ts/src/hosts.css',
     ]);
+  }
+);
+
+test.each(['application', 'installed', 'site'] as const)(
+  '%s adds component styles without restyling the whole page on first open',
+  (subject) => {
+    const repoRoot = join(import.meta.dirname, '../../..');
+    const html = openingDocument(repoRoot, subject).render(
+      '<script type="module" src="./src/root.ts"></script>'
+    );
+    const nonceTags = html.match(/<meta[^>]*property="csp-nonce"[^>]*>/g);
+    expect(nonceTags).toHaveLength(1);
+    expect(nonceTags?.[0]).not.toContain('nonce=');
+    expect(nonceTags?.[0]).not.toContain('content=');
   }
 );
