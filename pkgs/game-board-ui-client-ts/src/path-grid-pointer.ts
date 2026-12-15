@@ -5,6 +5,8 @@ import {
   hexAt,
   hexSegment,
   type PathTerrain,
+  SETTLE_MARGIN,
+  settleMargin,
   watchTraceBounds,
 } from './path-grid-board/geometry';
 export type PathGridTone = PathTone;
@@ -125,7 +127,6 @@ export function pathGridSegment(from: Point, to: Point, grid: Grid): number[] {
 
 const PATH_TAP_SLOP = 8;
 const EDGE = 1e-6;
-const SETTLE_MARGIN = 0.2;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(value, high));
@@ -338,13 +339,11 @@ function traceSample(
     }
     return;
   }
-  const pitch = box.width / props.columns;
-  const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
   const next = pathGridSettle(
     previous,
     raw,
     props,
-    sample.pointerType === 'touch' ? Math.min(margin, 3 / pitch) : margin
+    settleMargin(box.width / props.columns, sample.pointerType)
   );
   session.previous = next;
   if (

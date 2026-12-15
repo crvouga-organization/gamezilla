@@ -40,15 +40,8 @@ export type {
 
 export { endpointLines } from './endpoint';
 
-function PathCell(props: {
-  board: PathGridBoardProps;
-  index: number;
-  endpoint: PathGridEndpoint | undefined;
-  focusable: boolean;
-  onFocus: () => void;
-  onKey: (event: KeyboardEvent) => void;
-}): JSX.Element {
-  const endpoint = createMemo(() => props.endpoint, {
+function createCellEndpoint(read: () => PathGridEndpoint | undefined) {
+  const endpoint = createMemo(read, {
     equals: (a, b) =>
       a === b ||
       (a !== undefined &&
@@ -64,6 +57,18 @@ function PathCell(props: {
     const item = endpoint();
     return item && pathColor(item.tone);
   });
+  return { endpoint, joined, color };
+}
+
+function PathCell(props: {
+  board: PathGridBoardProps;
+  index: number;
+  endpoint: PathGridEndpoint | undefined;
+  focusable: boolean;
+  onFocus: () => void;
+  onKey: (event: KeyboardEvent) => void;
+}): JSX.Element {
+  const { endpoint, joined, color } = createCellEndpoint(() => props.endpoint);
   const focusable = createMemo(() => props.focusable);
   const rejected = createMemo(() => {
     const rejection = props.board.rejected;

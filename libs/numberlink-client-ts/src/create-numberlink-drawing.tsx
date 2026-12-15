@@ -145,6 +145,15 @@ function shouldStopExtension(
   );
 }
 
+function strokeCue(
+  definition: NumberlinkDefinition,
+  action: NumberlinkAction,
+  cut: boolean
+) {
+  if (drawingReachedMatch(definition, action)) return 'pair-connected';
+  return cut ? 'path-cut' : 'path-extend';
+}
+
 function createDrawingStroke(
   ports: DrawingPorts,
   drawing: Gesture,
@@ -182,13 +191,7 @@ function createDrawingStroke(
     }
     if (move.drawing !== current) {
       const cut = drawing.set(move.drawing);
-      gameCues.feel?.(
-        drawingReachedMatch(definition, move.drawing)
-          ? 'pair-connected'
-          : cut
-            ? 'path-cut'
-            : 'path-extend'
-      );
+      gameCues.feel?.(strokeCue(definition, move.drawing, cut));
     }
   };
   const extend = (index: number, outside = false): void => {
