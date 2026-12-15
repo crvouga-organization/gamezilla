@@ -146,7 +146,8 @@ function parseSnapshotPayload(bytes: Uint8Array): {
   const payload = parsed;
   if (
     payload.v !== 1 ||
-    payload.kind !== SNAPSHOT_KIND ||
+    typeof payload.kind !== 'string' ||
+    !payload.kind.endsWith('-sqlite') ||
     typeof payload.userVersion !== 'number' ||
     !Number.isInteger(payload.userVersion) ||
     typeof payload.sqlmB64 !== 'string'

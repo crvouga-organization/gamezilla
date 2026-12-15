@@ -61,7 +61,12 @@ function readSnapshotPgmmB64(payload: unknown): string | undefined {
   const v = 'v' in payload ? payload.v : undefined;
   const kind = 'kind' in payload ? payload.kind : undefined;
   const pgmmB64 = 'pgmmB64' in payload ? payload.pgmmB64 : undefined;
-  if (v !== 1 || kind !== SNAPSHOT_KIND || typeof pgmmB64 !== 'string') {
+  if (
+    v !== 1 ||
+    typeof kind !== 'string' ||
+    !kind.endsWith('-postgres') ||
+    typeof pgmmB64 !== 'string'
+  ) {
     return undefined;
   }
   return pgmmB64;
