@@ -5,48 +5,79 @@ import type {
 import type { ResponseGroup } from '@pkgs/tts-root-shared-ts/coach-script';
 import { tableScript } from '@pkgs/tts-root-shared-ts/table-script';
 
-export const cooldownMs = {
-  ending: 1200,
-  tactic: 6000,
-  praise: 9000,
-  solve: 1800,
-  review: 5200,
-  retry: 5000,
-  start: 4500,
-  strategy: 16000,
-  progress: 7500,
-  hint: 1000,
-  idle: 30000,
+const MINUTE = 60_000;
+
+type Pace = {
+  readonly interval: number;
+  readonly cooldown: number;
+  readonly shared?: boolean;
+  readonly rate?: number;
 };
+
+export const pacing = {
+  ending: { interval: 0, cooldown: 1200 },
+  solve: { interval: 0, cooldown: 1800 },
+  hint: { interval: 0, cooldown: 800 },
+  start: { interval: 1200, cooldown: 4500 },
+  intro: { interval: 1200, cooldown: 180_000, shared: true },
+  struggle: { interval: 1500, cooldown: 20_000 },
+  offer: { interval: 1500, cooldown: 120_000, shared: true },
+  retry: { interval: 1500, cooldown: 6000, rate: 6 },
+  urgent: { interval: 3000, cooldown: 12_000, rate: 5 },
+  review: { interval: 2500, cooldown: 6000, rate: 8 },
+  moment: { interval: 4000, cooldown: 20_000, rate: 4 },
+  progress: { interval: 10_000, cooldown: 25_000, rate: 3 },
+  praise: { interval: 15_000, cooldown: 45_000, shared: true, rate: 2 },
+  critique: { interval: 20_000, cooldown: 90_000, shared: true, rate: 2 },
+  strategy: { interval: 25_000, cooldown: 120_000, rate: 2 },
+  idle: { interval: 25_000, cooldown: 600_000, shared: true, rate: 1 },
+} as const satisfies Record<string, Pace>;
+
+type Pacing = keyof typeof pacing;
 
 function rule(
   response: ResponseGroup,
-  group: keyof typeof cooldownMs,
+  pace: Pacing,
   criteria: DialogueQuery,
   priority = 0
 ): ResponseRule<ResponseGroup> {
-  const direct = group === 'ending' || group === 'solve' || group === 'hint';
-  const urgent = group === 'tactic' || group === 'retry';
-  const responsive = urgent || group === 'start' || group === 'review';
-  const interval = direct ? 0 : responsive ? 1200 : 4200;
+  const { interval, cooldown, ...rest }: Pace = pacing[pace];
   return {
     response,
     group: response,
     criteria,
     priority,
     interval,
-    cooldown: { group: response, duration: cooldownMs[group] },
-    ...(!direct && { rateLimit: { count: urgent ? 12 : 9, window: 60000 } }),
+    cooldown: { group: rest.shared ? pace : response, duration: cooldown },
+    ...(rest.rate ? { rateLimit: { count: rest.rate, window: MINUTE } } : {}),
   };
 }
 
+function oncePerSession(
+  found: ResponseRule<ResponseGroup>
+): ResponseRule<ResponseGroup> {
+  return { ...found, once: found.response };
+}
+
 function topics(
-  concept: string,
-  group: keyof typeof cooldownMs,
-  responses: Readonly<Record<string, ResponseGroup>>
+  pace: Pacing,
+  criteria: DialogueQuery,
+  responses: Readonly<Record<string, ResponseGroup>>,
+  priority = 0
 ) {
   return Object.entries(responses).map(([topic, response]) =>
-    rule(response, group, { concept, topic }, 1)
+    rule(response, pace, { ...criteria, topic }, priority)
+  );
+}
+
+function byGame(
+  pace: Pacing,
+  criteria: DialogueQuery,
+  fact: 'family' | 'game',
+  responses: Readonly<Record<string, ResponseGroup>>
+) {
+  return Object.entries(responses).map(([value, response]) =>
+    rule(response, pace, { ...criteria, [fact]: value })
   );
 }
 
@@ -55,6 +86,8 @@ const reflections = {
   discWin: 'reviewFour',
   discBlock: 'reviewBlock',
   discSupport: 'reviewBuild',
+  discThreat: 'reviewBuild',
+  discBuild: 'reviewBuild',
   discFork: 'reviewFork',
   fleetSearch: 'reviewFleet',
   fleetSunk: 'reviewFleet',
@@ -62,19 +95,25 @@ const reflections = {
   fleetHit: 'reviewHits',
   heartsPass: 'reviewSuits',
   heartsLead: 'reviewSuits',
-  heartsFollow: 'reviewTrick',
-  heartsRisk: 'reviewTrick',
+  heartsVoid: 'reviewSuits',
   heartsBroken: 'reviewSuits',
+  heartsFollow: 'reviewTrick',
+  heartsLast: 'reviewTrick',
+  heartsRisk: 'reviewTrick',
   pathRace: 'reviewRoute',
+  pathAhead: 'reviewRoute',
+  pathBehind: 'reviewRoute',
   pathJump: 'reviewRoute',
   pathWin: 'reviewRoute',
   pathWalls: 'reviewWall',
   pathBlock: 'reviewWall',
   wordStart: 'reviewWords',
   wordCross: 'reviewWords',
+  wordParallel: 'reviewWords',
   wordStall: 'reviewWords',
   wordBonus: 'reviewWords',
   wordBag: 'reviewRack',
+  wordEndgame: 'reviewRack',
   paddleCenter: 'reviewPaddle',
   paddleRally: 'reviewPaddle',
   paddleAhead: 'reviewPaddle',
@@ -87,6 +126,15 @@ const reflections = {
   cycleRound: 'reviewTrail',
 } satisfies Record<keyof typeof tableScript, ResponseGroup>;
 
+const boardEvents: ReadonlySet<string> = new Set([
+  'fleetHit',
+  'fleetSunk',
+  'cycleTurn',
+  'cycleTrail',
+  'cycleClash',
+  'cycleRound',
+]);
+
 function isTableTopic(topic: string): topic is keyof typeof tableScript {
   return Object.hasOwn(tableScript, topic);
 }
@@ -94,108 +142,245 @@ function isTableTopic(topic: string): topic is keyof typeof tableScript {
 const boardRules = Object.keys(tableScript)
   .filter(isTableTopic)
   .flatMap((topic) => [
-    rule(topic, 'strategy', { concept: 'board', topic }),
-    rule(topic, 'tactic', { concept: 'board', topic, urgent: true }, 2),
+    rule(topic, boardEvents.has(topic) ? 'moment' : 'strategy', {
+      concept: 'board',
+      topic,
+    }),
+    rule(topic, 'urgent', { concept: 'board', topic, urgent: true }, 2),
   ]);
 
-export const responseRules = [
-  ...boardRules,
-  ...topics('boardReviewed', 'review', reflections),
-  rule('review', 'review', { concept: 'replayStep' }),
+const started = { concept: 'gameStarted' };
+const ended = (outcome: string) => ({ concept: 'gameEnded', outcome });
+
+const sessionRules = [
+  rule('start', 'start', started),
+  ...byGame('start', started, 'family', {
+    chess: 'chessStart',
+    'connect-four': 'connectFourStart',
+    battleship: 'battleshipStart',
+    hearts: 'heartsStart',
+    quoridor: 'quoridorStart',
+    'word-tiles': 'wordTilesStart',
+    pong: 'pongStart',
+    'light-cycles': 'lightCyclesStart',
+  }),
+  rule('quoridorHillStart', 'start', {
+    ...started,
+    family: 'quoridor',
+    game: 'quoridor-hill',
+  }),
+  rule('wordTilesCrowdStart', 'start', {
+    ...started,
+    family: 'word-tiles',
+    crowd: true,
+  }),
+  rule('lightCyclesCrowdStart', 'start', {
+    ...started,
+    family: 'light-cycles',
+    crowd: true,
+  }),
+  rule('finish', 'ending', { concept: 'gameEnded' }),
+  rule('win', 'ending', ended('win')),
+  ...byGame('ending', ended('win'), 'family', {
+    chess: 'chessWin',
+    'connect-four': 'connectFourWin',
+    battleship: 'battleshipWin',
+    hearts: 'heartsWin',
+    quoridor: 'quoridorWin',
+    'word-tiles': 'wordTilesWin',
+    pong: 'pongWin',
+    'light-cycles': 'lightCyclesWin',
+  }),
+  rule('quoridorHillWin', 'ending', {
+    ...ended('win'),
+    family: 'quoridor',
+    game: 'quoridor-hill',
+  }),
+  rule('chessMateWin', 'ending', {
+    ...ended('win'),
+    family: 'chess',
+    reason: 'checkmate',
+  }),
+  oncePerSession(
+    rule('winEasy', 'ending', { ...ended('win'), level: 'easy' }, 1)
+  ),
+  rule('winHard', 'ending', { ...ended('win'), level: 'hard' }, 1),
+  rule('lose', 'ending', ended('lose')),
+  rule('lose', 'ending', ended('resign')),
+  ...byGame('ending', ended('lose'), 'family', {
+    chess: 'chessLose',
+    'connect-four': 'connectFourLose',
+    battleship: 'battleshipLose',
+    hearts: 'heartsLose',
+    quoridor: 'quoridorLose',
+    'word-tiles': 'wordTilesLose',
+    pong: 'pongLose',
+    'light-cycles': 'lightCyclesLose',
+  }),
+  rule('chessMatedLose', 'ending', {
+    ...ended('lose'),
+    family: 'chess',
+    reason: 'checkmate',
+  }),
+  oncePerSession(
+    rule('loseHard', 'ending', { ...ended('lose'), level: 'hard' }, 1)
+  ),
+  rule('draw', 'ending', ended('draw')),
+  ...byGame('ending', ended('draw'), 'family', {
+    chess: 'chessDraw',
+    'connect-four': 'connectFourDraw',
+    hearts: 'heartsDraw',
+    'word-tiles': 'wordTilesDraw',
+    'light-cycles': 'lightCyclesDraw',
+  }),
+  rule('chessStalemate', 'ending', {
+    ...ended('draw'),
+    family: 'chess',
+    reason: 'stalemate',
+  }),
+  rule('timeout', 'ending', ended('time-expired')),
   rule('botIdle', 'idle', { concept: 'botIdle' }),
+  ...byGame('idle', { concept: 'botIdle' }, 'family', {
+    chess: 'chessIdle',
+    'connect-four': 'connectFourIdle',
+    battleship: 'battleshipIdle',
+    hearts: 'heartsIdle',
+    quoridor: 'quoridorIdle',
+    'word-tiles': 'wordTilesIdle',
+    pong: 'pongIdle',
+    'light-cycles': 'lightCyclesIdle',
+  }),
+];
+
+const own = { concept: 'movePlayed', ownMove: true };
+const facing = { concept: 'movePlayed', viewerToMove: true };
+const slipped = { concept: 'movePlayed', mistake: true };
+const played = { concept: 'movePlayed' };
+
+const chessRules = [
+  rule('strong', 'praise', { ...own, strong: true }),
+  ...topics(
+    'praise',
+    own,
+    {
+      brilliant: 'brilliant',
+      great: 'strong',
+      'wins piece': 'material',
+      promotes: 'promotion',
+      forks: 'fork',
+      pins: 'pin',
+      skewers: 'skewer',
+      'double check': 'doubleCheck',
+      'discovers check': 'discovered',
+      castles: 'castled',
+      'passed pawn': 'passedPawn',
+      'seventh rank': 'seventhRank',
+      outpost: 'outpost',
+      'open file': 'rookFile',
+    },
+    1
+  ),
+  ...topics('praise', played, { recovered: 'recovery' }),
+  ...topics('moment', played, { 'found hint': 'foundHint' }),
+  ...topics(
+    'urgent',
+    facing,
+    {
+      'threat mate': 'mateThreat',
+      threat: 'threat',
+      'gift mate': 'mateChance',
+      'gift piece': 'winningCapture',
+      'gift escape': 'kingRoom',
+    },
+    2
+  ),
+  rule('missed', 'critique', slipped),
+  ...topics('critique', slipped, {
+    'slip loose piece': 'hanging',
+    'slip free piece': 'slipFreePiece',
+    'slip missed mate': 'slipMissedMate',
+    'slip allowed mate': 'slipAllowedMate',
+    'slip missed fork': 'slipMissedFork',
+    'slip opening': 'slipOpening',
+    'slip king': 'slipKing',
+    'slip sacrifice': 'slipSacrifice',
+    'slip swing': 'slipSwing',
+  }),
+  ...topics('strategy', played, {
+    opening: 'opening',
+    'plan develop': 'development',
+    'plan finish developing': 'development',
+    'plan castle': 'castle',
+    'plan support queen': 'queenOut',
+    'plan simplify': 'trade',
+    'plan resist': 'resist',
+    'plan mate lone king': 'loneKing',
+    'plan king walk': 'endgame',
+    'plan push passed pawn': 'pushPawn',
+    'plan stop passed pawn': 'stopPawn',
+    'plan weak pawn': 'weakPawn',
+    'plan open file': 'file',
+    'plan attack centre king': 'attackKing',
+  }),
   rule('hint', 'hint', { concept: 'hint' }),
   rule('showMove', 'hint', { concept: 'hint', revealed: true }),
-  rule('puzzleStart', 'start', { concept: 'puzzleStarted' }),
-  rule('chessPuzzle', 'start', { concept: 'puzzleStarted', game: 'chess' }),
-  rule('discCenter', 'start', {
-    concept: 'puzzleStarted',
-    game: 'connect-four',
+];
+
+const puzzleStarted = { concept: 'puzzleStarted' };
+const solved = { concept: 'puzzleSolved' };
+const puzzleWrong = { concept: 'puzzleWrong' };
+
+/** Practice speaks only when `practiceVoice` lets it: see practice-voice.ts. */
+const practiceRules = [
+  rule('puzzleStart', 'intro', puzzleStarted),
+  ...byGame('intro', puzzleStarted, 'game', {
+    chess: 'chessPuzzle',
+    'connect-four': 'discPuzzle',
+    numberlink: 'linkPuzzle',
+    sokoban: 'cratePuzzle',
+    'word-tiles': 'tilePuzzle',
+    quoridor: 'pathPuzzle',
   }),
-  rule('linkPuzzle', 'start', { concept: 'puzzleStarted', game: 'numberlink' }),
-  rule('cratePuzzle', 'start', { concept: 'puzzleStarted', game: 'sokoban' }),
-  rule('tilePuzzle', 'start', { concept: 'puzzleStarted', game: 'word-tiles' }),
-  rule('pathRace', 'start', { concept: 'puzzleStarted', game: 'quoridor' }),
   rule('puzzleProgress', 'progress', { concept: 'puzzleProgress' }),
-  ...topics('puzzleProgress', 'progress', {
-    'pair-connected': 'pairConnected',
-    'path-cut': 'pathCut',
-    push: 'push',
-    'crate-home': 'crateHome',
-    'word-accepted': 'wordPlayed',
-  }),
-  rule('wrong', 'retry', { concept: 'puzzleWrong' }),
-  ...topics('puzzleWrong', 'retry', {
+  rule('wrong', 'retry', puzzleWrong),
+  ...topics('retry', puzzleWrong, {
     'knight fork': 'allowFork',
     'hanging piece': 'hanging',
     check: 'evadeCheck',
+    'missed mate': 'missedMateLine',
   }),
-  rule('mateChance', 'retry', { concept: 'puzzleWrong', topic: 'missed mate' }),
-  rule('puzzleRetry', 'start', { concept: 'puzzleRetry' }),
+  rule('struggle', 'struggle', { concept: 'puzzleStruggle' }),
+  rule('struggle', 'struggle', { concept: 'lessonStruggle' }),
+  rule('stuck', 'offer', { concept: 'puzzleStuck' }),
+  rule('stuck', 'offer', { concept: 'lessonStuck' }),
   rule('puzzleHint', 'hint', { concept: 'puzzleHint' }),
   rule('solution', 'hint', { concept: 'puzzleHint', solution: true }),
   rule('solution', 'hint', { concept: 'puzzleRevealed' }),
-  rule('skip', 'retry', { concept: 'puzzleSkipped' }),
-  rule('puzzleIdle', 'idle', { concept: 'puzzleIdle' }),
-  rule('linkPuzzle', 'idle', { concept: 'puzzleIdle', game: 'numberlink' }),
-  rule('cratePuzzle', 'idle', { concept: 'puzzleIdle', game: 'sokoban' }),
-  rule('tilePuzzle', 'idle', { concept: 'puzzleIdle', game: 'word-tiles' }),
   rule('puzzleReview', 'review', { concept: 'puzzleReviewed' }),
-  rule('reviewStart', 'review', { concept: 'puzzleReviewed', phase: 'start' }),
+  rule('puzzleReviewStart', 'review', {
+    concept: 'puzzleReviewed',
+    phase: 'start',
+  }),
   rule('puzzleReviewEnd', 'review', {
     concept: 'puzzleReviewed',
     phase: 'end',
   }),
-  rule('guided', 'solve', { concept: 'puzzleSolved', usedHint: true }, 1),
+  rule('puzzle', 'solve', solved),
+  ...byGame('solve', solved, 'game', {
+    chess: 'chessSolved',
+    'connect-four': 'discSolved',
+    numberlink: 'linkSolved',
+    sokoban: 'crateSolved',
+    'word-tiles': 'tileSolved',
+    quoridor: 'pathSolved',
+  }),
+  rule('sequence', 'solve', { ...solved, multipleMoves: true }),
+  rule('guided', 'solve', { ...solved, usedHint: true }, 1),
+  rule('solvedAfterRetry', 'solve', { ...solved, retried: true }, 2),
+  rule('pack', 'ending', { ...solved, packComplete: true }, 3),
   rule('lessonStart', 'start', { concept: 'lessonStarted' }),
   rule('challenge', 'start', { concept: 'lessonStarted', challenge: true }),
   rule('lessonHint', 'hint', { concept: 'lessonHint' }),
-  rule('lessonProgress', 'progress', { concept: 'lessonProgress' }),
-  rule('lessonIdle', 'idle', { concept: 'lessonIdle' }),
-  rule('wrong', 'retry', { concept: 'lessonAttempt', firstMiss: false }),
-  rule('reviewStart', 'start', { concept: 'reviewStarted' }),
-  rule('report', 'start', { concept: 'reviewReport' }),
-  rule('reviewEnd', 'review', { concept: 'reviewEnded' }),
-  rule('reviewBetter', 'hint', { concept: 'reviewBetter' }),
-  ...topics('movePlayed', 'praise', {
-    'wins piece': 'material',
-    castles: 'castled',
-    skewers: 'tactic',
-    'discovers check': 'tactic',
-    'passed pawn': 'passedPawn',
-    'open file': 'file',
-  }),
-  ...topics('movePlayed', 'strategy', {
-    opening: 'opening',
-    'slip loose piece': 'hanging',
-    'slip king': 'king',
-    'gift escape': 'king',
-    'slip opening': 'development',
-    'plan develop': 'development',
-    'plan finish developing': 'development',
-    'plan castle': 'castle',
-    'plan king walk': 'endgame',
-    'plan simplify': 'trade',
-    'plan open file': 'file',
-    'plan push passed pawn': 'passedPawn',
-    'plan stop passed pawn': 'passedPawn',
-  }),
-  rule('missed', 'strategy', { concept: 'movePlayed', mistake: true }),
-  rule('start', 'start', { concept: 'gameStarted' }),
-  rule('finish', 'ending', { concept: 'gameEnded' }),
-  rule('win', 'ending', { concept: 'gameEnded', outcome: 'win' }),
-  rule('lose', 'ending', { concept: 'gameEnded', outcome: 'lose' }),
-  rule('lose', 'ending', { concept: 'gameEnded', outcome: 'resign' }),
-  rule('draw', 'ending', { concept: 'gameEnded', outcome: 'draw' }),
-  rule('timeout', 'ending', { concept: 'gameEnded', outcome: 'time-expired' }),
-  rule('pack', 'ending', { concept: 'puzzleSolved', packComplete: true }, 3),
-  rule('puzzle', 'solve', { concept: 'puzzleSolved' }),
-  rule('sequence', 'solve', { concept: 'puzzleSolved', multipleMoves: true }),
-  rule(
-    'solvedAfterRetry',
-    'solve',
-    { concept: 'puzzleSolved', retried: true },
-    2
-  ),
   rule('retry', 'retry', { concept: 'lessonAttempt', firstMiss: true }),
   rule('lesson', 'solve', { concept: 'lessonCompleted' }),
   rule('solvedAfterRetry', 'solve', {
@@ -209,61 +394,17 @@ export const responseRules = [
     { concept: 'lessonCompleted', courseComplete: true },
     2
   ),
-  rule('strong', 'praise', {
-    concept: 'movePlayed',
-    ownMove: true,
-    strong: true,
-  }),
-  rule(
-    'fork',
-    'praise',
-    { concept: 'movePlayed', ownMove: true, topic: 'forks' },
-    1
-  ),
-  rule(
-    'pin',
-    'praise',
-    { concept: 'movePlayed', ownMove: true, topic: 'pins' },
-    1
-  ),
-  rule(
-    'promotion',
-    'praise',
-    { concept: 'movePlayed', ownMove: true, topic: 'promotes' },
-    1
-  ),
-  rule(
-    'doubleCheck',
-    'praise',
-    { concept: 'movePlayed', ownMove: true, topic: 'double check' },
-    1
-  ),
-  rule('recovery', 'praise', { concept: 'movePlayed', topic: 'recovered' }),
-  rule('foundHint', 'praise', { concept: 'movePlayed', topic: 'found hint' }),
-  rule(
-    'mateThreat',
-    'tactic',
-    { concept: 'movePlayed', viewerToMove: true, topic: 'threat mate' },
-    2
-  ),
-  rule(
-    'threat',
-    'tactic',
-    { concept: 'movePlayed', viewerToMove: true, topic: 'threat' },
-    2
-  ),
-  rule(
-    'mateChance',
-    'tactic',
-    { concept: 'movePlayed', viewerToMove: true, topic: 'gift mate' },
-    2
-  ),
-  rule(
-    'winningCapture',
-    'tactic',
-    { concept: 'movePlayed', viewerToMove: true, topic: 'gift piece' },
-    2
-  ),
+];
+
+const reviewed = { concept: 'moveReviewed', perspective: 'player' };
+
+const reviewRules = [
+  ...topics('review', { concept: 'boardReviewed' }, reflections),
+  rule('review', 'review', { concept: 'replayStep' }),
+  rule('reviewStart', 'start', { concept: 'reviewStarted' }),
+  rule('report', 'start', { concept: 'reviewReport' }),
+  rule('reviewEnd', 'review', { concept: 'reviewEnded' }),
+  rule('reviewBetter', 'hint', { concept: 'reviewBetter' }),
   rule('review', 'review', { concept: 'moveReviewed' }),
   rule('reviewOpponent', 'review', {
     concept: 'moveReviewed',
@@ -274,31 +415,25 @@ export const responseRules = [
     perspective: 'opponent',
     loosePiece: true,
   }),
-  rule('reviewStrong', 'review', {
-    concept: 'moveReviewed',
-    perspective: 'player',
-    mistake: false,
-  }),
-  rule('reviewAlternative', 'review', {
-    concept: 'moveReviewed',
-    perspective: 'player',
-    mistake: true,
-  }),
+  rule('reviewStrong', 'review', { ...reviewed, mistake: false }),
+  rule('reviewAlternative', 'review', { ...reviewed, mistake: true }),
   rule('reviewCapture', 'review', {
-    concept: 'moveReviewed',
-    perspective: 'player',
+    ...reviewed,
     mistake: true,
     missedCapture: true,
   }),
   rule(
     'reviewMate',
     'review',
-    {
-      concept: 'moveReviewed',
-      perspective: 'player',
-      mistake: true,
-      missedMate: true,
-    },
+    { ...reviewed, mistake: true, missedMate: true },
     1
   ),
+];
+
+export const responseRules = [
+  ...boardRules,
+  ...sessionRules,
+  ...chessRules,
+  ...practiceRules,
+  ...reviewRules,
 ];

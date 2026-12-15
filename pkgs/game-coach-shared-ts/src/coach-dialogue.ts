@@ -1,6 +1,7 @@
 import {
   createHistory,
   type DialogueQuery,
+  type ResponseRule,
   recordResponse,
   selectResponse,
 } from '@pkgs/dialogue-root-shared-ts/response-rules';
@@ -10,29 +11,57 @@ import {
 } from '@pkgs/tts-root-shared-ts/coach-script';
 import { responseRules } from './response-rules';
 
+type Rule = ResponseRule<ResponseGroup>;
+
 const empty = createHistory<ResponseGroup>();
+const SEED_STEP_MS = 1000;
+
+function ranked(query: DialogueQuery, now: number): readonly Rule[] {
+  const order: Rule[] = [];
+  let left = responseRules;
+  for (;;) {
+    const { rule } = selectResponse(query, left, empty, now);
+    if (!rule) return order;
+    order.push(rule);
+    left = left.filter((other) => other.response !== rule.response);
+  }
+}
 
 export function createCoachDialogue(
   ready: (line: string) => boolean = () => true
 ) {
   let history = empty;
+  let seed: number | undefined;
   const cursor = new Map<ResponseGroup, number>();
-  return (query: DialogueQuery, now: number) => {
-    const best = selectResponse(query, responseRules, empty, now);
-    if (!best.rule) return { text: null, response: null, reason: best.reason };
-    const { rule, reason } = selectResponse(query, [best.rule], history, now);
-    if (!rule) return { text: null, response: null, reason };
-    const { response } = rule;
-    const lines = coachScript[response];
-    const start = cursor.get(response) ?? 0;
+  const pick = (response: ResponseGroup, lines: readonly string[]) => {
+    const start = cursor.get(response) ?? (seed ?? 0) % lines.length;
     for (let i = 0; i < lines.length; i++) {
       const index = (start + i) % lines.length;
       const text = lines[index];
-      if (!text || !ready(text)) continue;
-      cursor.set(response, index + 1);
-      history = recordResponse(history, rule, now);
-      return { text, response, reason: null };
+      if (text && ready(text)) return { text, next: index + 1 };
     }
-    return { text: null, response, reason: 'recording pending', pending: true };
+    return null;
+  };
+  return (query: DialogueQuery, now: number) => {
+    seed ??= Math.floor(now / SEED_STEP_MS);
+    const candidates = ranked(query, now);
+    if (candidates.length === 0)
+      return { text: null, response: null, reason: 'no matching rule' };
+    for (const candidate of candidates) {
+      const line = pick(candidate.response, coachScript[candidate.response]);
+      if (!line) continue;
+      const { rule, reason } = selectResponse(query, [candidate], history, now);
+      if (reason === 'already used') continue;
+      if (!rule) return { text: null, response: null, reason };
+      cursor.set(rule.response, line.next);
+      history = recordResponse(history, rule, now);
+      return { text: line.text, response: rule.response, reason: null };
+    }
+    return {
+      text: null,
+      response: candidates[0]?.response ?? null,
+      reason: 'recording pending',
+      pending: true,
+    };
   };
 }

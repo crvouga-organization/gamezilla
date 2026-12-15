@@ -5,9 +5,12 @@ export type TtsAudioCacheLimits = {
   readonly maxBytes: number;
 };
 
+/** Room for the whole coach catalogue (about 1,000 short clips at roughly
+ * 35 KB each) plus everyday spoken text, so a full coach download never
+ * evicts its own lines. */
 export const TTS_AUDIO_CACHE_LIMITS: TtsAudioCacheLimits = {
-  maxEntries: 640,
-  maxBytes: 48 * 1024 * 1024,
+  maxEntries: 2048,
+  maxBytes: 96 * 1024 * 1024,
 };
 
 export const TTS_AUDIO_INDEX_KEY = 'index.json';

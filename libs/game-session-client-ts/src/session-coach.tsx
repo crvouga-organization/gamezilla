@@ -20,18 +20,42 @@ type PlaySession = Pick<
   | 'mode'
   | 'viewerSide'
   | 'coach'
+  | 'coachFacts'
 >;
+
+function opening(session: PlaySession): boolean {
+  const { boardTip, record } = session;
+  return (
+    boardTip?.opening ?? (record?.turns === true && record.moves.length === 0)
+  );
+}
+
 function boardPrompt(session: PlaySession): CoachPrompt | undefined {
   const { gameKey, boardTip, phase, record } = session;
   if (phase !== 'active' || !gameKey) return undefined;
+  const facts = session.coachFacts ?? {};
+  if (opening(session))
+    return {
+      scope: 'bot',
+      key: `${gameKey}:start`,
+      query: { concept: 'gameStarted', ...facts },
+    };
   const ply = record?.moves.length ?? 0;
+  const spoken = boardTip && !boardTip.quiet ? boardTip : null;
   return {
     scope: 'bot',
     key: [gameKey, ply, boardTip?.topic].join(':'),
-    query: boardTip
-      ? { concept: 'board', topic: boardTip.topic, urgent: !!boardTip.urgent }
+    query: spoken
+      ? {
+          concept: 'board',
+          topic: spoken.topic,
+          urgent: !!spoken.urgent,
+          ...facts,
+        }
       : { concept: 'observing' },
-    idle: boardTip && record?.turns ? { concept: 'botIdle' } : undefined,
+    focus: spoken?.cells ? { cells: spoken.cells } : undefined,
+    idle:
+      spoken && record?.turns ? { concept: 'botIdle', ...facts } : undefined,
   };
 }
 

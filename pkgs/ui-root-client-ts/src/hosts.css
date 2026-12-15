@@ -3,6 +3,7 @@
 @import "./text-entry.css";
 @import "./held-room.css";
 @import "./motion.css";
+@import "./coach-focus.css";
 
 @layer components {
   .card {

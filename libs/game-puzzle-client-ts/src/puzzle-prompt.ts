@@ -1,11 +1,20 @@
 import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
 import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
+import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  easyRatedPuzzle,
+  type PracticeEvent,
+  type PracticeVoice,
+  practicePrompt,
+  practiceVoice,
+} from '@pkgs/game-coach-shared-ts/practice-voice';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
+import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 import type { PuzzlePlayerChromeModel } from './use-puzzle-player-state';
 
@@ -23,6 +32,8 @@ type PuzzleMoment = {
   readonly failed: boolean;
   readonly immediate: boolean;
   readonly spectator: boolean;
+  /** The player should see this one at a glance: the coach stays out of it. */
+  readonly easy: boolean;
 };
 
 function playable(moment: PuzzleMoment) {
@@ -35,28 +46,21 @@ function playable(moment: PuzzleMoment) {
   );
 }
 
-function statusQuery(
+function statusEvent(
   before: PuzzleMoment,
   now: PuzzleMoment
-): CoachPrompt['query'] | undefined {
+): PracticeEvent | undefined {
   switch (now.status) {
     case 'wrong':
-      return { concept: 'puzzleWrong', topic: now.topic };
+      return { kind: 'wrong', topic: now.topic };
     case 'skipped':
-      return { concept: 'puzzleSkipped' };
+      return { kind: 'skipped' };
     case 'revealed':
-      return { concept: 'puzzleRevealed' };
-    case 'solving':
-      return { concept: 'puzzleRetry' };
+      return { kind: 'revealed' };
     case 'solved':
       if (before.status !== 'solving') return;
-      if (now.immediate) return { concept: 'observing' };
-      return {
-        concept: 'puzzleSolved',
-        retried: now.failed,
-        usedHint: now.usedHint,
-        multipleMoves: now.multipleMoves,
-      };
+      if (now.immediate) return { kind: 'skipped' };
+      return { kind: 'solved', multipleMoves: now.multipleMoves };
     default:
       return undefined;
   }
@@ -67,34 +71,55 @@ function reviewPhase(now: PuzzleMoment) {
   return now.viewingHistory || now.status === 'solving' ? 'step' : 'end';
 }
 
-function progressQuery(
+function progressVoice(
   before: PuzzleMoment,
   now: PuzzleMoment
-): CoachPrompt['query'] | undefined {
+): PracticeVoice | PracticeEvent | undefined {
   if (now.index !== before.index) {
     if (now.viewingHistory || before.viewingHistory)
-      return { concept: 'puzzleReviewed', phase: reviewPhase(now) };
+      return {
+        query: { concept: 'puzzleReviewed', phase: reviewPhase(now) },
+      };
     if (now.status === 'solving' && now.index > before.index)
-      return { concept: 'puzzleProgress' };
+      return { kind: 'step', line: true };
   }
   if (now.hint !== before.hint && now.hint !== 'none')
-    return { concept: 'puzzleHint', solution: now.hint === 'solution' };
+    return { kind: 'hint', solution: now.hint === 'solution' };
   return undefined;
 }
 
-export function puzzleQuery(
+/**
+ * What the coach says as a puzzle moves on; `misses` counts this puzzle's
+ * wrong attempts so far. Undefined when the moment needs no line at all.
+ */
+export function puzzleVoice(
   before: PuzzleMoment | undefined,
-  now: PuzzleMoment
-): CoachPrompt['query'] | undefined {
+  now: PuzzleMoment,
+  misses = 0
+): PracticeVoice | undefined {
   if (!playable(now)) return;
+  const effort = {
+    game: now.game,
+    easy: now.easy,
+    misses,
+    hinted: now.usedHint || now.hint !== 'none',
+  };
   if (!before || before.id !== now.id || !playable(before)) {
     if (now.status === 'solving' && !now.viewingHistory)
-      return { concept: 'puzzleStarted', game: now.game };
+      return practiceVoice({ kind: 'started' }, effort);
     return;
   }
-  return before.status !== now.status
-    ? statusQuery(before, now)
-    : progressQuery(before, now);
+  const found =
+    before.status !== now.status
+      ? statusEvent(before, now)
+      : progressVoice(before, now);
+  if (!found) return;
+  return 'kind' in found ? practiceVoice(found, effort) : found;
+}
+
+/** Trying again after a miss: whatever the coach is saying about it stands. */
+function retrying(before: PuzzleMoment, now: PuzzleMoment) {
+  return before.status === 'wrong' && now.status === 'solving';
 }
 
 export function usePuzzlePrompt(
@@ -105,7 +130,16 @@ export function usePuzzlePrompt(
   const [config] = usePuzzleFeedConfig();
   const outcome = useSpaceRoomSelector(PuzzleResultAttr.outcome.from);
   const usedHint = useSpaceRoomSelector(PuzzleResultAttr.usedHint.from);
+  const playerRating = useEffectivePuzzleRating();
   const [prompt, setPrompt] = createSignal<CoachPrompt>();
+  const easy = () =>
+    easyRatedPuzzle({
+      solverMoves: Math.ceil(
+        Math.max(0, lineActions(player.movesStr()).length - start) / solverStep
+      ),
+      rating: player.rating(),
+      playerRating: playerRating.rating(),
+    });
   const moment = (): PuzzleMoment => ({
     game: gameId,
     id: player.puzzleId(),
@@ -120,24 +154,24 @@ export function usePuzzlePrompt(
     failed: outcome() === 'failed',
     immediate: config().autoAdvance === 'immediate',
     spectator: player.isSpectator(),
+    easy: easy(),
   });
   let event = 0;
+  let misses = 0;
   createEffect(moment, (now, before) => {
-    const query = puzzleQuery(before, now);
-    if (query) {
+    if (now.id !== before?.id) misses = 0;
+    if (now.status === 'wrong' && before?.status !== 'wrong') misses++;
+    const voice = puzzleVoice(before, now, misses);
+    if (voice) {
       setPrompt({
         scope: 'puzzle',
         key: `${now.id}:${++event}`,
-        query,
-        idle:
-          now.status === 'solving' && !now.viewingHistory
-            ? { concept: 'puzzleIdle', game: gameId }
-            : undefined,
+        ...practicePrompt(voice),
       });
     } else if (
       !playable(now) ||
       now.id !== before?.id ||
-      now.status !== before.status
+      (now.status !== before.status && !retrying(before, now))
     ) {
       setPrompt(undefined);
     }

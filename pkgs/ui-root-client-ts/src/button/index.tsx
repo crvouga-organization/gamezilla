@@ -100,6 +100,8 @@ export type ButtonProps = {
   dataSet?: ComponentDataSet | undefined;
   /** From `createFocusTarget()`: lets the screen move focus to this button. */
   focusTarget?: FocusTarget | undefined;
+  /** What the coach calls this control when it points at it (`CoachFocus.targets`). */
+  coachTarget?: string | undefined;
 };
 
 function ButtonKeyHint(props: { readonly label: string }): JSX.Element {
@@ -244,6 +246,7 @@ export function Button(props: ButtonProps): JSX.Element {
       {...buttonDataSet(props, state())}
       type={props.type ?? 'button'}
       data-agent-confirm={props.agentConfirm}
+      data-coach-target={props.coachTarget}
       data-pressed={pressed() ? 'true' : undefined}
       name={props.name}
       value={props.value}

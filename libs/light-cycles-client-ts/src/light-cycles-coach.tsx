@@ -54,6 +54,12 @@ export function lightCyclesCoachTip(
     case 'retired':
       return null;
     default:
-      return { topic: 'cycleSpace', mood: 'calm', message: escapePlan(state) };
+      return {
+        topic: 'cycleSpace',
+        mood: 'calm',
+        message: escapePlan(state),
+        quiet: state.phase === 'running',
+        opening: state.phase === 'countdown' && state.round === 1,
+      };
   }
 }

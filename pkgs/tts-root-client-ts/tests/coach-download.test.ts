@@ -4,8 +4,15 @@ import {
   type CoachDownload,
   createCoachDownload,
 } from '@pkgs/tts-root-client-ts/coach-download';
+import { TTS_AUDIO_CACHE_LIMITS } from '@pkgs/tts-root-client-ts/tts-audio-cache';
 import { TtsClient } from '@pkgs/tts-root-client-ts/tts-client';
 import { coachRecordings } from '@pkgs/tts-root-shared-ts/coach-script';
+
+test('the whole coach catalogue fits in the audio cache with room to spare', () => {
+  expect(coachRecordings().size * 1.5).toBeLessThan(
+    TTS_AUDIO_CACHE_LIMITS.maxEntries
+  );
+});
 
 test('interrupted coach download reopens locally and repairs only missing cues on reconnect', async () => {
   const store = new ObjectStoreImplInMemory();

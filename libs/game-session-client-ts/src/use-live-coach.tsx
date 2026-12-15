@@ -1,6 +1,7 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { standingWords } from '@pkgs/game-coach-shared-ts/coach-conversation';
+import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import {
   type CoachResponse,
   CoachSession,
@@ -25,6 +26,7 @@ import {
 } from 'solid-js';
 import { encouragement } from './coach-encouragement';
 import type { FrameCoach } from './game-frame-view-types';
+import { sessionCoachFacts } from './session-coach-facts';
 import { useCoachMemory } from './use-coach-memory';
 import { readAfter, readInTurns } from './use-coach-reading';
 import type { GameSessionFrameModel } from './use-game-session-screen';
@@ -39,7 +41,10 @@ type Hint = {
 
 type Coached = { readonly game: GameSession; readonly side: GameSide };
 
-type Guided = Coached & { readonly guide: GameCoach };
+type Guided = Coached & {
+  readonly guide: GameCoach;
+  readonly facts: CoachFacts;
+};
 
 function lastOwnPly({ game, side }: Coached): number {
   const first = game.sides.indexOf(side) + 1;
@@ -185,20 +190,20 @@ type Line = FrameCoach['line'];
 
 const HINT_MOODS: readonly CoachMood[] = ['thinking', 'curious', 'pleased'];
 
-function hintLine(hint: Hint): Line {
+function hintLine(hint: Hint, facts: CoachFacts): Line {
   return {
     message: hint.suggestion.steps[hint.step] ?? '',
     prompt: {
       scope: 'bot',
       key: `${hint.at}:hint:${hint.step}`,
-      query: { concept: 'hint', revealed: fullyShown(hint) },
+      query: { concept: 'hint', revealed: fullyShown(hint), ...facts },
     },
     contextKey: `${hint.at}:hint:${hint.step}`,
     mood: fullyShown(hint) ? 'pleased' : (HINT_MOODS[hint.step] ?? 'curious'),
   };
 }
 
-function saidLine(found: Coached, said: Observation): Line {
+function saidLine(found: Guided, said: Observation): Line {
   const { message, mood, topic, verdict } = said;
   return {
     message,
@@ -210,14 +215,15 @@ function saidLine(found: Coached, said: Observation): Line {
       query:
         said.at !== positionKey(found)
           ? { concept: 'observing' }
-          : (said.speech ?? { concept: 'gameStarted' }),
-      idle: myTurn(found) ? { concept: 'botIdle' } : undefined,
+          : (said.speech ?? { concept: 'gameStarted', ...found.facts }),
+      focus: said.cells ? { cells: said.cells } : undefined,
+      idle: myTurn(found) ? { concept: 'botIdle', ...found.facts } : undefined,
     },
     move: verdict,
   };
 }
 
-function outlookLine({ game, side, guide }: Guided): Line {
+function outlookLine({ game, side, guide, facts }: Guided): Line {
   const outlook = guide.outlook(game.fen, side);
   return {
     ...standingWords(outlook, game.id, ownTurns({ game, side })),
@@ -229,7 +235,7 @@ function outlookLine({ game, side, guide }: Guided): Line {
         game.turn === side
           ? { concept: 'movePlayed', topic: outlook.topic }
           : { concept: 'observing' },
-      idle: game.turn === side ? { concept: 'botIdle' } : undefined,
+      idle: game.turn === side ? { concept: 'botIdle', ...facts } : undefined,
     },
     hushed: true,
   };
@@ -272,13 +278,18 @@ export function useLiveCoach(model: CoachedModel) {
   const coached = createMemo(() => coachedGame(model));
   const coach = useLoadedCoach(coached);
   const memory = useCoachMemory();
+  const presentation = useGamePresentation();
   const guided = createMemo(
     (): Guided | null => {
       const found = coached();
       const guide = coach();
-      return found === null || guide === null || !memory.ready()
-        ? null
-        : { ...found, guide };
+      if (found === null || guide === null || !memory.ready()) return null;
+      const id = presentation(found.game.fen).id;
+      return {
+        ...found,
+        guide,
+        facts: sessionCoachFacts(found.game, found.side, id),
+      };
     },
     { equals: samePosition }
   );
@@ -286,7 +297,7 @@ export function useLiveCoach(model: CoachedModel) {
   const said = useCoachSession(guided, asked, memory);
   const line = (found: Guided): Line => {
     const given = hint();
-    if (given !== null) return hintLine(given);
+    if (given !== null) return hintLine(given, found.facts);
     const words = said();
     return words === null ? outlookLine(found) : saidLine(found, words);
   };

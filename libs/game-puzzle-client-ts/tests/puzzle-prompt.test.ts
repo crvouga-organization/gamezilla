@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { puzzleQuery } from '@libs/game-puzzle-client-ts/puzzle-prompt';
+import { puzzleVoice } from '@libs/game-puzzle-client-ts/puzzle-prompt';
 
-type Moment = Parameters<typeof puzzleQuery>[1];
+type Moment = Parameters<typeof puzzleVoice>[1];
 const live: Moment = {
   id: 'p1',
   game: 'race',
@@ -16,88 +16,100 @@ const live: Moment = {
   failed: false,
   immediate: false,
   spectator: false,
+  easy: false,
 };
+const easy: Moment = { ...live, easy: true };
 const solved: Moment = { ...live, status: 'solved', index: 3 };
+const wrong: Moment = { ...live, status: 'wrong', topic: 'mistake' };
+const concept = (before: Moment | undefined, now: Moment, misses?: number) =>
+  puzzleVoice(before, now, misses)?.query.concept;
 
-test('the opening requires a playable puzzle and follows game changes', () => {
+test('a hard puzzle opens with an idea; an easy one is left to the player', () => {
   const loading: Moment = { ...live, status: 'loading' };
-  expect(puzzleQuery(undefined, loading)).toBeUndefined();
-  expect(puzzleQuery(undefined, solved)).toBeUndefined();
-  expect(puzzleQuery(undefined, { ...live, spectator: true })).toBeUndefined();
-  expect(puzzleQuery(loading, live)).toEqual({
+  expect(puzzleVoice(undefined, loading)).toBeUndefined();
+  expect(puzzleVoice(undefined, solved)).toBeUndefined();
+  expect(puzzleVoice(undefined, { ...live, spectator: true })).toBeUndefined();
+  expect(puzzleVoice(loading, live)?.query).toEqual({
     concept: 'puzzleStarted',
     game: 'race',
   });
-  expect(puzzleQuery(live, { ...live, id: 'p2', game: 'grid' })).toEqual({
-    concept: 'puzzleStarted',
-    game: 'grid',
-  });
-  expect(puzzleQuery(live, live)).toBeUndefined();
+  expect(concept(live, { ...live, id: 'p2', game: 'grid' })).toBe(
+    'puzzleStarted'
+  );
+  expect(concept(loading, easy)).toBe('observing');
+  expect(puzzleVoice(live, live)).toBeUndefined();
 });
 
-test('progress, hint stages and a wrong move have distinct prompts', () => {
-  expect(puzzleQuery(live, { ...live, index: 3 })?.concept).toBe(
-    'puzzleProgress'
-  );
-  const hint: Moment = { ...live, hint: 'highlight' };
-  expect(puzzleQuery(live, hint)).toEqual({
+test('correct steps are only remarked on in hard puzzles', () => {
+  expect(concept(live, { ...live, index: 3 })).toBe('puzzleProgress');
+  expect(concept(easy, { ...easy, index: 3 })).toBe('observing');
+});
+
+test('a hint the player asks for is always answered', () => {
+  const hint: Moment = { ...easy, hint: 'highlight' };
+  expect(puzzleVoice(easy, hint)?.query).toEqual({
     concept: 'puzzleHint',
     solution: false,
   });
-  expect(puzzleQuery(hint, { ...hint, hint: 'solution' })).toEqual({
+  expect(puzzleVoice(hint, { ...hint, hint: 'solution' })?.query).toEqual({
     concept: 'puzzleHint',
     solution: true,
   });
-  const wrong: Moment = { ...live, status: 'wrong', topic: 'mistake' };
-  expect(puzzleQuery(hint, wrong)).toEqual({
-    concept: 'puzzleWrong',
-    topic: 'mistake',
-  });
-  expect(puzzleQuery(wrong, live)?.concept).toBe('puzzleRetry');
   expect(
-    puzzleQuery(wrong, { ...live, status: 'revealed', hint: 'solution' })
-      ?.concept
+    concept(wrong, { ...live, status: 'revealed', hint: 'solution' })
   ).toBe('puzzleRevealed');
-  expect(puzzleQuery(live, { ...live, status: 'skipped' })?.concept).toBe(
-    'puzzleSkipped'
-  );
 });
 
-test('the result remembers the failed attempt, hints and multi-move line', () => {
+test('misses: first explained on hard puzzles, second met with empathy, third offers the hint', () => {
+  expect(puzzleVoice(live, wrong, 1)?.query).toEqual({
+    concept: 'puzzleWrong',
+    topic: 'mistake',
+    game: 'race',
+  });
+  expect(concept(easy, { ...wrong, easy: true }, 1)).toBe('observing');
+  expect(concept(live, wrong, 2)).toBe('puzzleStruggle');
+  const stuck = puzzleVoice(live, wrong, 3);
+  expect(stuck?.query.concept).toBe('puzzleStuck');
+  expect(stuck?.pointAtHint).toBe(true);
+  expect(concept(live, { ...wrong, usedHint: true }, 3)).toBe('observing');
+  expect(concept(live, wrong, 4)).toBe('observing');
+});
+
+test('trying again, skipping and auto-advancing never talk', () => {
+  expect(puzzleVoice(wrong, live, 1)).toBeUndefined();
+  expect(concept(live, { ...live, status: 'skipped' })).toBe('observing');
+  expect(concept(live, { ...solved, immediate: true })).toBe('observing');
+});
+
+test('a solve is celebrated when it took something, and left alone when easy', () => {
+  expect(concept(easy, { ...solved, easy: true })).toBe('observing');
   expect(
-    puzzleQuery(live, {
-      ...solved,
-      failed: true,
-      usedHint: true,
-      multipleMoves: true,
-    })
+    puzzleVoice(live, { ...solved, usedHint: true, multipleMoves: true }, 2)
+      ?.query
   ).toEqual({
     concept: 'puzzleSolved',
+    game: 'race',
+    packComplete: false,
     retried: true,
     usedHint: true,
     multipleMoves: true,
   });
-  expect(puzzleQuery(live, { ...solved, immediate: true })?.concept).toBe(
-    'observing'
-  );
-  expect(puzzleQuery(live, { ...solved, spectator: true })).toBeUndefined();
-  expect(puzzleQuery(solved, solved)).toBeUndefined();
+  expect(concept(easy, { ...solved, easy: true }, 2)).toBe('puzzleSolved');
+  expect(puzzleVoice(live, { ...solved, spectator: true })).toBeUndefined();
+  expect(puzzleVoice(solved, solved)).toBeUndefined();
 });
 
 test('seeking through history never congratulates a replay or calls a live position the end', () => {
   const start = { ...solved, index: live.start, viewingHistory: true };
-  expect(puzzleQuery(solved, start)).toEqual({
+  expect(puzzleVoice(solved, start)?.query).toEqual({
     concept: 'puzzleReviewed',
     phase: 'start',
   });
-  expect(puzzleQuery(start, solved)).toEqual({
+  expect(puzzleVoice(start, solved)?.query).toEqual({
     concept: 'puzzleReviewed',
     phase: 'end',
   });
   expect(
-    puzzleQuery({ ...live, viewingHistory: true }, { ...live, index: 3 })
-  ).toEqual({
-    concept: 'puzzleReviewed',
-    phase: 'step',
-  });
+    puzzleVoice({ ...live, viewingHistory: true }, { ...live, index: 3 })?.query
+  ).toEqual({ concept: 'puzzleReviewed', phase: 'step' });
 });

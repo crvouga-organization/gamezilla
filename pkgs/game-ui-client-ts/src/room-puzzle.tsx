@@ -1,3 +1,8 @@
+import {
+  type PracticeEvent,
+  practicePrompt,
+  practiceVoice,
+} from '@pkgs/game-coach-shared-ts/practice-voice';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
@@ -115,30 +120,16 @@ type RoomMoment = {
   readonly movement: RoomPuzzlePack['activity'];
 };
 
-function roomQuery(
+function roomEvent(
   now: RoomMoment,
-  before: RoomMoment | undefined,
-  game: string | undefined
-): CoachPrompt['query'] | undefined {
+  before: RoomMoment | undefined
+): PracticeEvent | undefined {
   if (!now.active) return;
   if (!before?.active || before.id !== now.id)
-    return now.complete ? undefined : { concept: 'puzzleStarted', game };
-  if (now.complete)
-    return before.complete ? undefined : { concept: 'puzzleSolved' };
-  return movementQuery(now.movement, before.movement);
-}
-
-function movementQuery(
-  step: RoomMoment['movement'],
-  before: RoomMoment['movement']
-): CoachPrompt['query'] | undefined {
-  if (!step || !before) return;
-  if (step.blocked && !before.blocked) return { concept: 'puzzleWrong' };
-  if (step.moves === before.moves) return;
-  if (step.moves === 0) return { concept: 'puzzleRetry' };
-  if (step.moves > before.moves && step.milestone)
-    return { concept: 'puzzleProgress', topic: step.milestone };
-  return { concept: 'observing' };
+    return now.complete ? undefined : { kind: 'started' };
+  if (now.complete) return before.complete ? undefined : { kind: 'solved' };
+  const moved = now.movement?.moves !== before.movement?.moves;
+  return moved ? { kind: 'step' } : undefined;
 }
 
 function useRoomPrompt(props: RoomStageProps) {
@@ -152,15 +143,19 @@ function useRoomPrompt(props: RoomStageProps) {
     movement: props.pack.activity,
   });
   createEffect(moment, (now, before) => {
-    const query = roomQuery(now, before, props.gameId);
-    if (query)
+    const found = roomEvent(now, before);
+    if (found)
       setPrompt({
         scope: 'room-puzzle',
         key: `${now.id}:${++event}`,
-        query,
-        idle: now.complete
-          ? undefined
-          : { concept: 'puzzleIdle', game: props.gameId },
+        ...practicePrompt(
+          practiceVoice(found, {
+            game: props.gameId ?? '',
+            easy: false,
+            misses: 0,
+            hinted: false,
+          })
+        ),
       });
     else if (!now.active || before?.id !== now.id) setPrompt(undefined);
   });

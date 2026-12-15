@@ -20,6 +20,7 @@ export type CoachResponse = CoachWords & {
   readonly topic: string;
   readonly speech: ReturnType<typeof moveQuery> | null;
   readonly verdict: MoveVerdict | null;
+  readonly cells?: readonly string[] | undefined;
 };
 
 export type MoveContext = {
@@ -45,7 +46,10 @@ function moveQuery(
   return {
     concept: 'movePlayed',
     topic: topic.startsWith('opening ') ? 'opening' : topic,
-    mistake: move?.side === context.side && isRegretted(move.grade),
+    mistake:
+      move?.side === context.side &&
+      isRegretted(move.grade) &&
+      move.grade !== 'inaccuracy',
     viewerToMove: context.viewerToMove && (!move || move.ply === context.ply),
     ownMove: move?.side === context.side,
     strong: move?.grade === 'great' || move?.grade === 'brilliant',
@@ -124,6 +128,7 @@ export class CoachSession {
       topic: remark.topic,
       verdict,
       speech: context ? moveQuery(context, remark.topic, verdict) : null,
+      cells: remark.cells,
     };
   }
 }

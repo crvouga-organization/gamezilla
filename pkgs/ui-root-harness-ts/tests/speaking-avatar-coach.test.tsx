@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createCoachDialogue } from '@pkgs/game-coach-shared-ts/coach-dialogue';
+import { coachScript } from '@pkgs/tts-root-shared-ts/coach-script';
 import {
   type CoachPrompt,
   CoachVoiceProvider,
@@ -42,7 +43,9 @@ test('only game events speak and the settings switch never replays a line', asyn
   flush();
   expect(said).toEqual([]);
   play();
-  expect(said).toEqual(["Let's play."]);
+  expect(said).toHaveLength(1);
+  expect(coachScript.start).toContain(said[0] as never);
+  const greeting = said.join();
   play();
   expect(said).toHaveLength(1);
   clock.advance(9000);
@@ -60,7 +63,7 @@ test('only game events speak and the settings switch never replays a line', asyn
   fireEvent.click(mute);
   flush();
   expect(mute).toHaveAttribute('aria-checked', 'false');
-  expect(said).toEqual(["Let's play."]);
+  expect(said).toEqual([greeting]);
 });
 
 async function renderConversation(ready = () => true) {
@@ -100,7 +103,7 @@ async function renderConversation(ready = () => true) {
 test('the active avatar captions the actual clip through a fast reply and speaks only the newest follow-up', async () => {
   const { advance, said, setPrompt, setSpeaking } = await renderConversation();
   advance(300);
-  expect(said).toEqual(['How many lines cross the center?']);
+  expect(said).toEqual([coachScript.discCenter[0]]);
   expect(
     document.querySelectorAll(
       '[data-component="SpeakingAvatar"][data-speaking="true"]'
@@ -123,10 +126,8 @@ test('the active avatar captions the actual clip through a fast reply and speaks
   advance(300);
   expect(document.querySelector('[data-speech-caption]')).toBeNull();
   advance(200);
-  expect(said).toEqual([
-    'How many lines cross the center?',
-    "Well played. That one's yours.",
-  ]);
+  expect(said).toHaveLength(2);
+  expect(coachScript.win).toContain(said[1] as never);
   expect(document.querySelector('[data-speech-caption]')?.textContent).toBe(
     said[1]
   );
@@ -150,10 +151,10 @@ test('a cold start can catch up, but a superseded request never wakes up late', 
   advance(750);
   ready = true;
   advance(150);
-  expect(said).toEqual(['Where did they threaten four?']);
+  expect(said).toEqual([coachScript.reviewBlock[0]]);
 });
 
-test('a quiet position gets one nudge, and leaving the table cancels the next one', async () => {
+test('a long quiet spell gets one nudge after two minutes, and leaving the table cancels the next one', async () => {
   const { advance, said, setPrompt, setSpeaking } = await renderConversation();
   setPrompt({
     scope: 'bot',
@@ -161,13 +162,13 @@ test('a quiet position gets one nudge, and leaving the table cancels the next on
     query: { concept: 'observing' },
     idle: { concept: 'botIdle' },
   });
-  advance(17900);
+  advance(119_900);
   expect(said).toEqual([]);
   advance(100);
   advance(300);
   expect(said).toHaveLength(1);
   setSpeaking(false);
-  advance(45000);
+  advance(120_000);
   expect(said).toHaveLength(1);
   setPrompt({
     scope: 'bot',
@@ -175,10 +176,47 @@ test('a quiet position gets one nudge, and leaving the table cancels the next on
     query: { concept: 'observing' },
     idle: { concept: 'botIdle' },
   });
-  advance(17500);
+  advance(119_500);
   setPrompt({ scope: 'review', key: 'c', query: { concept: 'observing' } });
-  advance(20000);
+  advance(120_000);
   expect(said).toHaveLength(1);
+});
+
+test('a line plays to its end through a change of screen, and only muting stops it', async () => {
+  const { advance, said, setPrompt, setSpeaking } = await renderConversation();
+  advance(300);
+  expect(said).toEqual([coachScript.discCenter[0]]);
+  const speaking = () =>
+    document.querySelectorAll(
+      '[data-component="SpeakingAvatar"][data-speaking="true"]'
+    ).length;
+  setPrompt({
+    scope: 'puzzle',
+    key: 'next',
+    query: { concept: 'puzzleStarted', game: 'sokoban' },
+  });
+  advance(2000);
+  expect(speaking()).toBe(1);
+  expect(said).toHaveLength(1);
+  setSpeaking(false);
+  advance(600);
+  expect(said).toHaveLength(2);
+  expect(coachScript.cratePuzzle).toContain(said[1] as never);
+  setSpeaking(false);
+  setPrompt({
+    scope: 'bot',
+    key: 'end',
+    query: { concept: 'gameEnded', outcome: 'win' },
+  });
+  advance(1000);
+  expect(said).toHaveLength(3);
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Coach settings' })[0] as Element
+  );
+  flush();
+  fireEvent.click(screen.getByRole('switch', { name: 'Mute coach' }));
+  flush();
+  expect(speaking()).toBe(0);
 });
 
 test('Coach only nods for a new line, even if the same text is delivered again', () => {
@@ -199,4 +237,40 @@ test('Coach only nods for a new line, even if the same text is delivered again',
   expect(nod('Hint')).toBe('odd');
   expect(nod('Hint')).toBe('odd');
   expect(nod('Next hint')).toBe('even');
+});
+
+test('a line points at the control and cells it names while it plays, then lets go', async () => {
+  const { advance, said, setPrompt, setSpeaking } = await renderConversation();
+  advance(300);
+  setSpeaking(false);
+  advance(2000);
+  const hint = document.createElement('button');
+  hint.setAttribute('data-coach-target', 'hint');
+  const cell = document.createElement('div');
+  cell.setAttribute('data-coach-cell', 'column-3');
+  const elsewhere = document.createElement('div');
+  elsewhere.setAttribute('data-coach-cell', 'column-4');
+  document.body.append(hint, cell, elsewhere);
+  setPrompt({
+    scope: 'puzzle',
+    key: 'stuck',
+    query: { concept: 'puzzleStuck', game: 'sokoban' },
+    focus: { targets: ['hint', 'request-hint'], cells: ['column-3'] },
+  });
+  advance(2000);
+  expect(coachScript.stuck).toContain(said.at(-1) as never);
+  expect(hint.hasAttribute('data-coach-focus')).toBe(true);
+  expect(cell.hasAttribute('data-coach-focus')).toBe(true);
+  expect(elsewhere.hasAttribute('data-coach-focus')).toBe(false);
+  const redrawn = document.createElement('div');
+  redrawn.setAttribute('data-coach-cell', 'column-3');
+  document.body.append(redrawn);
+  await Promise.resolve();
+  expect(redrawn.hasAttribute('data-coach-focus')).toBe(true);
+  setSpeaking(false);
+  advance(1300);
+  expect(hint.hasAttribute('data-coach-focus')).toBe(false);
+  expect(cell.hasAttribute('data-coach-focus')).toBe(false);
+  expect(redrawn.hasAttribute('data-coach-focus')).toBe(false);
+  for (const element of [hint, cell, elsewhere, redrawn]) element.remove();
 });

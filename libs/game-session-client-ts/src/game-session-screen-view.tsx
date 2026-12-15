@@ -1,5 +1,6 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
+import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -33,6 +34,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly onReviewing?: ((reviewing: boolean) => void) | undefined;
   readonly title: JSX.Element;
   readonly boardTip?: GameCoachTip | null | undefined;
+  /** What the coach knows about this game, to tailor what it says. */
+  readonly coachFacts?: CoachFacts | null | undefined;
   readonly gameKey?: string | undefined;
   /** How the game is won, in one sentence. */
   readonly goal?: string | undefined;

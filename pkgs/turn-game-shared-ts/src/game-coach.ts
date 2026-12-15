@@ -61,6 +61,8 @@ export type CoachWords = {
 export type CoachRemark = {
   readonly topic: string;
   readonly subject?: string;
+  /** Squares the remark names, for the coach to point at while it speaks. */
+  readonly cells?: readonly string[];
   readonly minimumTurns: 0 | 1 | 2 | 4;
   readonly tone: 'praise' | 'critique' | 'guide';
   readonly mood: CoachMood;
