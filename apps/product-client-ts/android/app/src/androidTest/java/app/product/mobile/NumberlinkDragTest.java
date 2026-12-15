@@ -81,6 +81,7 @@ public class NumberlinkDragTest {
 
     private final ArrayList<Long> posts = new ArrayList<>();
     private final ArrayList<Long> arrivals = new ArrayList<>();
+    private int acceleratedPosts;
     private final ArrayList<Long> locks = new ArrayList<>();
 
     private void checkPixels(SurfaceView surface) throws InterruptedException {
@@ -109,6 +110,7 @@ public class NumberlinkDragTest {
         org.json.JSONArray offsets = metrics.getJSONArray("offsets");
         metrics.remove("offsets");
         metrics.put("posts", posts.size());
+        metrics.put("acceleratedPosts", acceleratedPosts);
         if (posts.size() != offsets.length() || posts.isEmpty()) return;
         ArrayList<Long> elapsed = new ArrayList<>();
         ArrayList<Long> delivery = new ArrayList<>();
@@ -353,10 +355,12 @@ public class NumberlinkDragTest {
         posts.clear();
         arrivals.clear();
         locks.clear();
-        scenario.onActivity(activity -> activity.onStrokePosted = (received, locked) -> {
+        acceleratedPosts = 0;
+        scenario.onActivity(activity -> activity.onStrokePosted = (received, locked, accelerated) -> {
             posts.add(SystemClock.uptimeMillis());
             arrivals.add(received);
             locks.add(locked);
+            if (accelerated) acceleratedPosts++;
         });
         long start = measuredStroke(scenario, x, y, pitch);
         AtomicBoolean unbuffered = new AtomicBoolean();
