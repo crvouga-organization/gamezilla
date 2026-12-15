@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { reconcileDeclaredPostgresSchemas } from '@libs/runtime-server-ts/reconcile-declared-schemas';
 import { reconcilePostgres } from '@libs/runtime-server-ts/reconcile-postgres';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
@@ -49,3 +51,36 @@ test('the application schema reconciles twice over the Emulates wire server', as
     await server.stop();
   }
 });
+
+// regression: reconcile-lock-stale-snapshot
+test('servers booting together apply a missing column once', async () => {
+  const server = await startEmulatesPostgres({
+    port: 0,
+    store: new ObjectStoreImplInMemory(),
+  });
+  const dbScope = appPostgresDbScope();
+  const connections = [1, 2, 3, 4].map(() =>
+    createPgPool({ connectionString: server.url, dbScope, max: 1 })
+  );
+  const reconcile = (index: number) =>
+    reconcileDeclaredPostgresSchemas({
+      sqlClient: present(connections[index], 'connection').sqlClient,
+      dbScope,
+      logger: createNoopLogger(),
+      skipAdvisoryLock: false,
+      skipIndexReconcile: true,
+    });
+  try {
+    await reconcile(0);
+    await present(connections[0], 'connection').sqlClient.run(
+      sql`ALTER TABLE outbox_deliveries DROP COLUMN last_error`
+    );
+    const outcomes = await Promise.allSettled(
+      connections.map((_, index) => reconcile(index))
+    );
+    expect(outcomes.filter(({ status }) => status === 'rejected')).toEqual([]);
+  } finally {
+    for (const { pool } of connections) await pool.end();
+    await server.stop();
+  }
+}, 30_000);
