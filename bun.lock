@@ -8721,7 +8721,6 @@
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/feedback-shared-ts": "workspace:*",
-        "@pkgs/tailwind-shared-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
         "@pkgs/ui-root-shared-ts": "workspace:*",
         "@pkgs/ui-semantic-client-ts": "workspace:*",
