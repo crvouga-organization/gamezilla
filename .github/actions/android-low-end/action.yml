@@ -39,7 +39,8 @@ runs:
           if [[ -s "$RUNNER_TEMP/display" ]]; then break; fi
           sleep 0.1
         done
-        read -r display < "$RUNNER_TEMP/display"
+        display=$(cat "$RUNNER_TEMP/display")
+        [[ "$display" =~ ^[0-9]+$ ]] || { echo "Xvfb did not report a display number" >&2; exit 1; }
         export DISPLAY=":$display" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2
         export ANDROID_EMULATOR_USE_SYSTEM_LIBS=1
         "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
