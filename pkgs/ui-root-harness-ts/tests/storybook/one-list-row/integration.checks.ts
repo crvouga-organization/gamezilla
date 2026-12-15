@@ -42,6 +42,7 @@ type RowLook = {
   title: string;
   height: number;
   shortOfLine: number;
+  inset: number;
 };
 
 async function personRows(page: Page): Promise<RowLook[]> {
@@ -60,6 +61,22 @@ async function personRows(page: Page): Promise<RowLook[]> {
             avatar !== undefined && row.getBoundingClientRect().height > 0
         )
         .map(({ row, avatar }) => {
+          const insetOf = (lead: Element): number => {
+            let panel = lead.parentElement;
+            for (
+              let depth = 0;
+              depth < 16 &&
+              panel &&
+              getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+              depth += 1
+            ) {
+              panel = panel.parentElement;
+            }
+            return Math.round(
+              lead.getBoundingClientRect().left -
+                (panel?.getBoundingClientRect().left ?? 0)
+            );
+          };
           const lineEnd = (box: Element): number => {
             const holder = box.parentElement;
             if (!holder) return 0;
@@ -81,19 +98,42 @@ async function personRows(page: Page): Promise<RowLook[]> {
             shortOfLine: Math.round(
               lineEnd(row) - row.getBoundingClientRect().right
             ),
+            inset: avatar ? insetOf(avatar) : -1,
           };
         })
     );
 }
 
-async function settingsRowTitle(page: Page): Promise<string> {
+async function settingsRow(
+  page: Page
+): Promise<{ title: string; inset: number }> {
   await open(page, 'screens-settings-index--default');
   return page
-    .locator('[data-component="MenuRow"] .textRowTitle')
+    .locator('[data-component="MenuRow"]:has([data-slot="row-leading"])')
     .first()
-    .evaluate((title) => {
-      const style = getComputedStyle(title);
-      return `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`;
+    .evaluate((row) => {
+      const title = row.querySelector('.textRowTitle');
+      const lead = row.querySelector('[data-slot="row-leading"] > *');
+      const style = title ? getComputedStyle(title) : undefined;
+      let panel = lead?.parentElement ?? null;
+      for (
+        let depth = 0;
+        depth < 16 &&
+        panel &&
+        getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+        depth += 1
+      ) {
+        panel = panel.parentElement;
+      }
+      return {
+        title: style
+          ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
+          : 'none',
+        inset: Math.round(
+          (lead?.getBoundingClientRect().left ?? 0) -
+            (panel?.getBoundingClientRect().left ?? 0)
+        ),
+      };
     });
 }
 
@@ -102,13 +142,18 @@ for (const size of SIZES) {
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
-    const title = await settingsRowTitle(page);
+    const settings = await settingsRow(page);
     for (const story of PERSON_LISTS) {
       await open(page, story);
       const rows = await personRows(page);
       expect([story, rows.length > 0]).toEqual([story, true]);
       for (const row of rows) {
-        expect([story, row.avatar, row.title]).toEqual([story, 40, title]);
+        expect([story, row.avatar, row.title, row.inset]).toEqual([
+          story,
+          40,
+          settings.title,
+          settings.inset,
+        ]);
         expect(row.height).toBeGreaterThanOrEqual(52);
         expect([story, row.shortOfLine]).toEqual([story, 0]);
       }
