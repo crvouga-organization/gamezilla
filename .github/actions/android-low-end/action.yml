@@ -41,7 +41,9 @@ runs:
         done
         display=$(cat "$RUNNER_TEMP/display")
         [[ "$display" =~ ^[0-9]+$ ]] || { echo "Xvfb did not report a display number" >&2; exit 1; }
-        export DISPLAY=":$display" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2
+        # Android supplies its own vsync. Avoid a second wait for the virtual
+        # host display and let Mesa size its raster pool to the runner.
+        export DISPLAY=":$display" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe vblank_mode=0
         export ANDROID_EMULATOR_USE_SYSTEM_LIBS=1
         "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
           -no-boot-anim -gpu host -feature -Vulkan -cores 2 -memory 2048 \
