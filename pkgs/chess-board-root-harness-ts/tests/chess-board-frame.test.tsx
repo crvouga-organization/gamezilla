@@ -43,6 +43,9 @@ function ruleAfter(css: string, selector: string): string {
   return rule.slice(0, rule.indexOf('}'));
 }
 
+const STAGE_CHILDREN =
+  />\s*:is\(\[data-game-information\],\s*\[data-game-players\],\s*\[data-game-tools\]\)\s*\{/;
+
 const PLAYING_QUERY = '@container chess-frame (min-width: 280px) {';
 
 function labels(container: HTMLElement): readonly string[][] {
@@ -116,7 +119,7 @@ test('the frame marks its labels gutter, and the stage starts its seats past it'
     stage,
     '.boardStage:not([data-preview="true"]):has([data-board-gutter="start"])'
   );
-  expect(rule).toMatch(/>\s*:not\(\.board\)\s*\{/);
+  expect(rule).toMatch(STAGE_CHILDREN);
   expect(px(rule, /margin-inline-start:\s*([^;]+);/)).toBe(gutter);
 });
 
@@ -150,6 +153,6 @@ test('wide, the ranks stand at the end, the squares under the title', () => {
     stage,
     '.boardStage:not([data-preview="true"]):has([data-board-gutter="end"])'
   );
-  expect(rule).toMatch(/>\s*:not\(\.board\)\s*\{/);
+  expect(rule).toMatch(STAGE_CHILDREN);
   expect(px(rule, /margin-inline-end:\s*([^;]+);/)).toBe(gutter);
 });
