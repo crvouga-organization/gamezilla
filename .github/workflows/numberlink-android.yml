@@ -57,7 +57,7 @@ jobs:
           EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
         working-directory: apps/product-client-ts/android
         run: |
-          LC_ALL=C top -b -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
+          LC_ALL=C top -b -w 160 -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
           ./gradlew :app:connectedDebugAndroidTest --console=plain --max-workers=2 \
@@ -69,7 +69,7 @@ jobs:
           cat "$RUNNER_TEMP/drag.log"
           if [[ -f "$RUNNER_TEMP/android-host.log" ]]; then
             echo "Host CPUs: $(nproc)"
-            sed -n -E '/^(top -|%Cpu|.*qemu-system)/p' "$RUNNER_TEMP/android-host.log" | tail -36
+            sed -n -E '/^(top -|%Cpu| *[0-9]+ )/p' "$RUNNER_TEMP/android-host.log" | tail -36
           fi
           for report in android-gpu android-cpu; do
             if [[ -f "$RUNNER_TEMP/$report.log" ]]; then

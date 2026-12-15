@@ -32,8 +32,18 @@ runs:
         vm.heapSize=256
         EOF
         sudo chown "$USER" /dev/kvm
+        # Use Mesa's CPU OpenGL driver directly. The emulator's lavapipe mode
+        # can fall back to ANGLE over SwiftShader on headless Linux hosts.
+        Xvfb -displayfd 3 -screen 0 720x1600x24 -nolisten tcp 3>"$RUNNER_TEMP/display" &
+        for _ in {1..50}; do
+          if [[ -s "$RUNNER_TEMP/display" ]]; then break; fi
+          sleep 0.1
+        done
+        read -r display < "$RUNNER_TEMP/display"
+        export DISPLAY=":$display" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2
+        export ANDROID_EMULATOR_USE_SYSTEM_LIBS=1
         "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
-          -no-boot-anim -gpu lavapipe -cores 2 -memory 2048 \
+          -no-boot-anim -gpu host -feature -Vulkan -cores 2 -memory 2048 \
           > "$RUNNER_TEMP/emulator.log" 2>&1 &
         pid=$!
         echo "pid=$pid" >> "$GITHUB_OUTPUT"
