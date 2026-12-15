@@ -113,7 +113,7 @@ function resultPrompt(session: Props, result: SessionVerdict) {
   return {
     scope: 'bot',
     key: session.gameKey + ':result',
-    query: { concept: 'gameEnded', outcome },
+    query: { concept: 'gameEnded', outcome, ...session.coachFacts },
   };
 }
 

@@ -99,6 +99,7 @@ function ActionButton(props: {
           aria-pressed={item().pressed}
           onClick={() => item().onPress()}
           dataSet={{ testid: item().testId, action: item().id }}
+          coachTarget={item().id}
         />
       )}
     </Show>

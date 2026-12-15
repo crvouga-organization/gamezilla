@@ -556,3 +556,14 @@
     pointer-events: auto;
   }
 }
+
+@layer components {
+  [data-coach-focus] {
+    outline: 3px solid var(--ui-color-primary) !important;
+    outline-offset: 2px !important;
+  }
+
+  [data-coach-cell][data-coach-focus] {
+    outline-offset: -3px !important;
+  }
+}

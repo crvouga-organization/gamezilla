@@ -4,7 +4,10 @@ import {
   isRegretted,
   type MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-coach';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   type CoachMemory,
   NEW_CONVERSATION,
@@ -20,6 +23,7 @@ export type CoachResponse = CoachWords & {
   readonly topic: string;
   readonly speech: ReturnType<typeof moveQuery> | null;
   readonly verdict: MoveVerdict | null;
+  readonly cells?: readonly string[] | undefined;
 };
 
 export type MoveContext = {
@@ -45,7 +49,10 @@ function moveQuery(
   return {
     concept: 'movePlayed',
     topic: topic.startsWith('opening ') ? 'opening' : topic,
-    mistake: move?.side === context.side && isRegretted(move.grade),
+    mistake:
+      move?.side === context.side &&
+      isRegretted(move.grade) &&
+      move.grade !== 'inaccuracy',
     viewerToMove: context.viewerToMove && (!move || move.ply === context.ply),
     ownMove: move?.side === context.side,
     strong: move?.grade === 'great' || move?.grade === 'brilliant',
@@ -124,6 +131,36 @@ export class CoachSession {
       topic: remark.topic,
       verdict,
       speech: context ? moveQuery(context, remark.topic, verdict) : null,
+      cells: remark.cells,
     };
   }
+}
+
+export type CoachFacts = {
+  readonly game: string;
+  readonly family: string;
+  readonly level?: BotDifficulty | undefined;
+  readonly crowd: boolean;
+  readonly reason?: string | undefined;
+};
+
+export function gameFamily(game: string): string {
+  return game.replace(/-(?:\d+|hill)$/, '');
+}
+
+export function coachFacts(
+  game: string,
+  table: {
+    readonly players: number;
+    readonly level?: BotDifficulty | undefined;
+    readonly reason?: string | undefined;
+  }
+): CoachFacts {
+  return {
+    game,
+    family: gameFamily(game),
+    crowd: table.players > 2,
+    ...(table.level ? { level: table.level } : {}),
+    ...(table.reason ? { reason: table.reason } : {}),
+  };
 }

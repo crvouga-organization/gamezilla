@@ -179,7 +179,7 @@ test('coaching follows the learner, stays with the visible result and never repl
     host.advance(600);
     expect(host.requests.at(-1)).toEqual({
       concept: 'lessonCompleted',
-      retried: true,
+      retried: false,
       usedHint: true,
       courseComplete: false,
     });

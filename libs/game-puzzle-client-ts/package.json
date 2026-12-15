@@ -42,6 +42,7 @@
     "@pkgs/feedback-shared-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/game-coach-client-ts": "workspace:*",
+    "@pkgs/game-coach-shared-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/logger-client-ts": "workspace:*",

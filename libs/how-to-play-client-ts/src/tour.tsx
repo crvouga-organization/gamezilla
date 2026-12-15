@@ -140,6 +140,7 @@ function LessonControls(
             scope="item"
             purpose="alternative"
             label={t`Show hint`}
+            task="hint"
             run={() => props.lesson.room.change({ kind: 'hint' })}
             dataSet={{ testid: 'practice-hint' }}
           />

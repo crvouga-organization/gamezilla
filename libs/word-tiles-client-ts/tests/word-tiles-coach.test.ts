@@ -25,7 +25,12 @@ test('Word Tiles sees the bonus beside a word and prioritizes endgame pressure',
     'wordBonus'
   );
   const end = { ...game, bag: 0 };
-  expect(wordTilesCoachTip(encodePosition(end), 'blue')?.topic).toBe('wordBag');
+  expect(wordTilesCoachTip(encodePosition(end), 'blue')?.topic).toBe(
+    'wordEndgame'
+  );
+  expect(
+    wordTilesCoachTip(encodePosition({ ...game, bag: 3 }), 'blue')?.topic
+  ).toBe('wordBag');
   expect(
     wordTilesCoachTip(encodePosition({ ...end, scoreless: 5 }), 'blue')
   ).toMatchObject({

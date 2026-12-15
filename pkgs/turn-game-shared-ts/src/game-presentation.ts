@@ -92,6 +92,9 @@ export type GameCoachTip = {
   readonly message: string;
   readonly mood: CoachMood;
   readonly urgent?: boolean;
+  readonly quiet?: boolean;
+  readonly opening?: boolean;
+  readonly cells?: readonly string[];
 };
 
 export type GamePresentation<View = unknown> = {

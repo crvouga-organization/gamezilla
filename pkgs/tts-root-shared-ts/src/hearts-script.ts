@@ -1,0 +1,91 @@
+export const heartsBoard = {
+  heartsPass: [
+    'Pass the cards that win tricks you do not want.',
+    'High spades are risky. Think about passing them.',
+    'Can you empty a whole suit?',
+    'Keep a few low spades. They guard the queen.',
+    'Short suits let you dump points later.',
+    'Remember what you pass and who gets it.',
+    'Pass the queen if spades are short.',
+  ],
+  heartsLead: [
+    'Low leads keep you out of trouble.',
+    'Lead a suit where someone else must win.',
+    'Lead where your cards are lowest.',
+    'Which lead is safe for you?',
+    'Low spades can smoke out the queen.',
+  ],
+  heartsFollow: [
+    'Follow suit and stay under the high card.',
+    'Which card is winning so far?',
+    'Play low if you can stay under.',
+    'Who still has to play after you?',
+    'Duck when you can. Let them take it.',
+  ],
+  heartsLast: [
+    'You play last. You see everything.',
+    'Last card. Shed a high one safely?',
+    'No surprises after you. Use that.',
+    'If you must win it, win it high.',
+  ],
+  heartsRisk: [
+    'Points in this trick. Stay under if you can.',
+    'Someone is taking points. Make it them.',
+    'Can you duck this one?',
+    'That trick is expensive. Play low.',
+    'Do not win this one unless you have to.',
+    'Play under the high card if you can.',
+  ],
+  heartsBroken: [
+    'Hearts are broken. Count what is left.',
+    'Track the hearts that are still out.',
+    'Who might be holding the low hearts?',
+    'Hearts can be led now. Plan for it.',
+    'Watch for one player taking every heart.',
+  ],
+  heartsVoid: [
+    'Someone is out of a suit. Remember who.',
+    'A void means they can dump points freely.',
+    'Lead that suit and they discard anything.',
+    'Watch out. They can throw hearts on that suit.',
+    'Note who ran out. It changes every lead.',
+  ],
+} as const;
+
+export const heartsMoments = {
+  heartsStart: [
+    'Fewest points wins. Avoid hearts and the queen.',
+    'Hearts. Take as few points as you can.',
+    'Watch the queen of spades. She is thirteen points.',
+    'Pass well, duck often, count cards.',
+    'Avoid points and track the queen.',
+    'Low cards keep you safe. Save some.',
+  ],
+  heartsWin: [
+    'Lowest score at the table. Well ducked.',
+    'You kept your points down. That is the game.',
+    'Fewest points. Good card sense.',
+    'You stayed out of trouble all game.',
+    'Clean hands all game. Well played.',
+    'Lowest score. You ducked beautifully.',
+  ],
+  heartsLose: [
+    'The points piled up this time.',
+    'Hearts can turn on one trick. Want to look back?',
+    'Not your table this time. Try passing high cards next.',
+    'Rough hand. Some deals just go wrong.',
+    'The queen found you. It happens.',
+  ],
+  heartsDraw: [
+    'Tied for the lowest score.',
+    'Level at the top. A shared result.',
+    'Even scores. Close game.',
+  ],
+  heartsIdle: [
+    'Which card keeps you out of this trick?',
+    'Count the hearts still out.',
+    'Where is the queen of spades?',
+    'Can you stay under the winning card?',
+    'Which suit are you short in?',
+  ],
+} as const;

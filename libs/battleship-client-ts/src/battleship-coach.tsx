@@ -16,11 +16,13 @@ import { shipName } from './battleship-copy';
 
 function investigate(intel: ShotIntel): GameCoachTip | null {
   let isolated: string | undefined;
+  let lone: string | undefined;
   for (const hit of intel.unresolved) {
     for (const delta of ORTHOGONAL) {
       const beyond = offsetCell(hit, delta);
       if (!beyond || intel.targeted.has(beyond)) continue;
       isolated ??= cellLabel(hit);
+      lone ??= hit;
       const behind = offsetCell(hit, delta, -1);
       if (!behind || !intel.unresolved.includes(behind)) continue;
       const end = cellLabel(beyond);
@@ -28,6 +30,7 @@ function investigate(intel: ShotIntel): GameCoachTip | null {
         topic: 'fleetLine',
         mood: 'curious',
         message: t`Two hits line up. Could the ship extend to ${end}?`,
+        cells: [behind, hit],
       };
     }
   }
@@ -37,6 +40,7 @@ function investigate(intel: ShotIntel): GameCoachTip | null {
         topic: 'fleetHit',
         mood: 'curious',
         message: t`A hit at ${isolated}. Check its neighbors across and down.`,
+        ...(lone === undefined ? {} : { cells: [lone] }),
       };
 }
 
