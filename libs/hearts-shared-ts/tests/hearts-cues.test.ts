@@ -21,7 +21,7 @@ const TRANSITIONS: readonly {
     name: 'confirming the pass',
     before: 'hearts:1:pass:0,0,0,0:-::-',
     after: playing(''),
-    cues: ['select'],
+    cues: ['card-pass'],
   },
   {
     name: 'the opening card',
@@ -58,6 +58,18 @@ const TRANSITIONS: readonly {
     before: playing('2C3C4C5C6C7C8C'),
     after: playing('2C3C4C5C6C7C8C9H'),
     cues: ['card-play', 'hearts-broken', 'trick-taken'],
+  },
+  {
+    name: 'the queen of spades dropped mid-trick',
+    before: playing('2C3C4C5C6C'),
+    after: playing('2C3C4C5C6CQS'),
+    cues: ['card-play', 'queen-of-spades'],
+  },
+  {
+    name: 'the queen of spades completing a trick',
+    before: playing('2C3C4C5C6C7C8C'),
+    after: playing('2C3C4C5C6C7C8CQS'),
+    cues: ['card-play', 'queen-of-spades', 'trick-taken'],
   },
   {
     name: 'the last card of a deal',

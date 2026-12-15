@@ -3,6 +3,7 @@ import { appObjectStoreRootPrefix } from '@libs/db-shared-ts/scope';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
 import { generateCompanion } from '@pkgs/tts-elevenlabs-server-ts/generate-companion';
+import { normalizeCompanionSpeech } from '@pkgs/tts-elevenlabs-server-ts/normalize-speech';
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -29,7 +30,10 @@ const result = await generateCompanion(
   store,
   () => required('ELEVEN_LABS_API_KEY'),
   fetch,
-  () => wallClock.now() >= stopAtMs
+  {
+    shouldStop: () => wallClock.now() >= stopAtMs,
+    normalize: normalizeCompanionSpeech,
+  }
 );
 process.stdout.write(
   `Companion audio: generated ${result.generated} of ${result.total} lines.\n`

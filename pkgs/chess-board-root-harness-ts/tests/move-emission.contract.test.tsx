@@ -182,7 +182,7 @@ test('all terminal response frames preserve the previously emitted mating payloa
   expect(await board.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
     'capture',
     'check',
-    'gameEnd',
+    'checkmate',
   ]);
   const pieces = paintedPieces(oracle);
   for (const square of SQUARES) {
@@ -203,7 +203,7 @@ test('all terminal response frames preserve the previously emitted mating payloa
     expect(await board.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
       'capture',
       'check',
-      'gameEnd',
+      'checkmate',
     ]);
   }
 }, 15_000);

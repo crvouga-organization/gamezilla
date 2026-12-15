@@ -29,6 +29,8 @@ export type TryMoveResult = TryMoveOk | { ok: false };
 export type ApplyExternalFenResult = {
   moved: Move | null;
   inCheck: boolean;
+  isCheckmate: boolean;
+  isStalemate: boolean;
   isGameOver: boolean;
 };
 
@@ -240,6 +242,8 @@ export class ChessGame {
     return {
       moved,
       inCheck: this.snapshot.inCheck,
+      isCheckmate: this.snapshot.isCheckmate,
+      isStalemate: this.snapshot.isStalemate,
       isGameOver: this.snapshot.isGameOver,
     };
   }

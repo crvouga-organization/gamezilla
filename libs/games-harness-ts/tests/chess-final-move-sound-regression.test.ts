@@ -29,8 +29,8 @@ const CHESS_RUN = {
   variant: { id: CHESS_HARNESS_GAME.shared.id, label: 'chess' },
 } as const;
 
-const WINNING_PLY_SOUNDS = ['check', 'move', 'win'];
-const LOSING_PLY_SOUNDS = ['check', 'lose', 'move'];
+const WINNING_PLY_SOUNDS = ['check', 'checkmate', 'move', 'win'];
+const LOSING_PLY_SOUNDS = ['check', 'checkmate', 'lose', 'move'];
 
 function heardBy(s: OpenHarness, actor: string): Promise<readonly string[]> {
   return s.read((world) =>

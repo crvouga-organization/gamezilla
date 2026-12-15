@@ -95,6 +95,7 @@ function boardMessage(
 }
 
 function createWallHistory(props: BoardViewProps) {
+  const gameCues = useGameCuePort();
   const [walls, setWalls] = createSignal<readonly string[]>([]);
   const selected = () => (props.interactive ? (walls().at(-1) ?? null) : null);
   const record = (wall: string) => {
@@ -113,6 +114,7 @@ function createWallHistory(props: BoardViewProps) {
     const direction = wall.endsWith('h') ? 'v' : 'h';
     if (props.state.tool() === 'move') record(wall.slice(0, 2) + direction);
     else orient(direction);
+    gameCues.play('select');
   };
   const undo = () => {
     const previous = walls().at(-2);

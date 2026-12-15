@@ -2,12 +2,16 @@ import { expect, test } from 'bun:test';
 import { useGameSessionReview } from '@libs/game-session-client-ts/use-game-session-review';
 import {
   sessionEnding,
+  sessionEndingEvent,
   sessionMoment,
+  useSessionClockCues,
 } from '@libs/game-session-client-ts/use-session-cues';
 import {
   type GameSession,
   newGameSession,
 } from '@libs/game-session-shared-ts/game-session-state';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   type GameCueMoment,
   IDLE_MOMENT,
@@ -260,4 +264,65 @@ test('the move that ends the game is handed on, from the position before it, to 
     before: 'fixture:1',
     after: 'fixture:2',
   });
+});
+
+test('checkmate and stalemate endings produce dramatic ending events', () => {
+  expect(
+    sessionEndingEvent({
+      ...finished('white wins by checkmate'),
+      outcomeReason: 'checkmate',
+    })
+  ).toBe('checkmate');
+  expect(
+    sessionEndingEvent({ ...finished('draw'), outcomeReason: 'stalemate' })
+  ).toBe('stalemate');
+  expect(sessionEndingEvent(finished('white wins by checkmate'))).toBe(
+    'checkmate'
+  );
+  expect(sessionEndingEvent(finished('white wins by resignation'))).toBeNull();
+  expect(sessionEndingEvent(started)).toBeNull();
+});
+
+test('timed sessions emit low-on-time once and tick down the final five seconds', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 1000 });
+  const heard: GameCue[] = [];
+  const timed: GameSession = {
+    ...started,
+    minutes: 1,
+    turn: 'white',
+    turnStartedAt: 1000,
+    remaining: { white: 12_000, black: 60_000, red: 0, blue: 0 },
+  };
+  const [game] = createSignal<GameSession | null>(timed);
+  function ClockWatcher(): JSX.Element {
+    useSessionClockCues({ game, side: () => 'white' });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <GameCuePortProvider port={{ play: (cue) => heard.push(cue) }}>
+        <ClockWatcher />
+      </GameCuePortProvider>
+    </ClockProvider>
+  ));
+  flush();
+  expect(heard).toEqual([]);
+  clock.advance(2_000);
+  flush();
+  expect(heard).toEqual(['low-on-time']);
+  clock.advance(5_000);
+  flush();
+  expect(heard).toEqual(['low-on-time', 'clock-tick']);
+  for (let step = 0; step < 4; step += 1) {
+    clock.advance(1_000);
+    flush();
+  }
+  expect(heard).toEqual([
+    'low-on-time',
+    'clock-tick',
+    'clock-tick',
+    'clock-tick',
+    'clock-tick',
+    'countdown-final',
+  ]);
 });

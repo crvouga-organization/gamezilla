@@ -2,7 +2,7 @@ import type {
   GameCueTransition,
   TableCue,
 } from '@pkgs/turn-game-shared-ts/game-cue';
-import { dealPoints } from './hearts-cards';
+import { dealPoints, QUEEN_OF_SPADES } from './hearts-cards';
 import { decodeHearts, type HeartsPosition } from './hearts-position';
 import { heartsBroken } from './hearts-tricks';
 
@@ -39,12 +39,22 @@ function cardCues(
 ): readonly TableCue[] {
   const cues: TableCue[] = ['card-play'];
   if (!heartsBroken(before) && heartsBroken(after)) cues.push('hearts-broken');
+  if (
+    !before.plays.includes(QUEEN_OF_SPADES) &&
+    after.plays.includes(QUEEN_OF_SPADES)
+  )
+    cues.push('queen-of-spades');
   if (after.plays.length % 4 === 0) cues.push('trick-taken');
   return cues;
 }
 
-function dealEndCues(after: HeartsPosition): readonly TableCue[] {
-  const cues: TableCue[] = ['card-play', 'trick-taken'];
+function dealEndCues(
+  before: HeartsPosition,
+  after: HeartsPosition
+): readonly TableCue[] {
+  const cues: TableCue[] = ['card-play'];
+  if (!before.plays.includes(QUEEN_OF_SPADES)) cues.push('queen-of-spades');
+  cues.push('trick-taken');
   if (after.last?.includes(dealPoints(after.format)) === true)
     cues.push('shoot-the-moon');
   if (after.phase !== 'done') cues.push('card-deal');
@@ -56,7 +66,7 @@ export function heartsCues(transition: GameCueTransition): readonly TableCue[] {
   const before = decodeHearts(transition.before);
   const after = decodeHearts(transition.after);
   if (before === null || after === null) return [];
-  if (passed(before, after)) return ['select'];
+  if (passed(before, after)) return ['card-pass'];
   if (playedCard(before, after)) return cardCues(before, after);
-  return endedDeal(before, after) ? dealEndCues(after) : [];
+  return endedDeal(before, after) ? dealEndCues(before, after) : [];
 }

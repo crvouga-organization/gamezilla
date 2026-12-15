@@ -140,23 +140,41 @@ export function sink(seed: number): Samples {
   const primary = blast(seed);
   const secondary = blast(seed + 71);
   const groan = glide({
+    fromHz: 240,
+    toHz: 54,
+    glideMs: 620,
+    durationMs: 780,
+    decayMs: 300,
+    attackMs: 32,
+  });
+  const bubble1 = glide({
+    fromHz: 180,
+    toHz: 540,
+    glideMs: 95,
+    durationMs: 140,
+    decayMs: 48,
+    attackMs: 6,
+  });
+  const bubble2 = glide({
     fromHz: 220,
-    toHz: 62,
-    glideMs: 480,
-    durationMs: 620,
-    decayMs: 240,
-    attackMs: 35,
+    toHz: 680,
+    glideMs: 80,
+    durationMs: 120,
+    decayMs: 42,
+    attackMs: 5,
   });
   const submerge = filter(
-    noiseBurst({ durationMs: 740, decayMs: 260, seed: seed + 109 }),
+    noiseBurst({ durationMs: 920, decayMs: 320, seed: seed + 109 }),
     'lowpass',
-    520
+    480
   );
   return mix([
     { samples: primary, offsetMs: 0, gain: 0.95 },
-    { samples: secondary, offsetMs: 145, gain: 0.72 },
-    { samples: groan, offsetMs: 120, gain: 0.55 },
-    { samples: submerge, offsetMs: 90, gain: 0.65 },
+    { samples: secondary, offsetMs: 155, gain: 0.78 },
+    { samples: groan, offsetMs: 130, gain: 0.62 },
+    { samples: submerge, offsetMs: 95, gain: 0.72 },
+    { samples: bubble1, offsetMs: 430, gain: 0.36 },
+    { samples: bubble2, offsetMs: 590, gain: 0.3 },
   ]);
 }
 

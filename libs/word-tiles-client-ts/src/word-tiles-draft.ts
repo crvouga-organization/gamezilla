@@ -35,8 +35,9 @@ export function notifyDraftPlacementChange(
   next: Candidate,
   cues: GameCuePort
 ): void {
-  if (next.placed.length > previous.placed.length) cues.feel?.('place');
-  else if (next.placed.length < previous.placed.length) cues.feel?.('deselect');
+  if (next.placed.length > previous.placed.length) cues.play('tile-place');
+  else if (next.placed.length < previous.placed.length)
+    cues.play('tile-remove');
 }
 
 export function useWordRejectedCue(
