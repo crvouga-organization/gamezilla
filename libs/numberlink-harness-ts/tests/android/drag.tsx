@@ -161,7 +161,7 @@ function recordDrag(board: HTMLElement) {
   observer.observe(board, {
     subtree: true,
     attributes: true,
-    attributeFilter: ['points'],
+    attributeFilter: ['points', 'data-vertices'],
   });
 
   return {
@@ -324,6 +324,8 @@ Object.assign(window, {
       const line = board.querySelector<SVGPolylineElement>(
         '[data-path="row-0"]'
       );
+      const buffered = line?.getAttribute('data-vertices');
+      line?.ownerSVGElement?.dispatchEvent(new Event('drawingrestore'));
       const points = line?.points;
       const tip = points?.numberOfItems
         ? points.getItem(points.numberOfItems - 1)
@@ -337,7 +339,9 @@ Object.assign(window, {
         direct: line?.hasAttribute('data-direct') === true,
         nativePair: board.hasAttribute('data-native-pair'),
         nativeStroke:
-          line?.ownerSVGElement?.hasAttribute('data-buffered') === true,
+          line?.ownerSVGElement?.hasAttribute('data-buffered') === true &&
+          !!buffered &&
+          line.getAttribute('points') === buffered,
         markerAligned: Boolean(
           marker && end && Math.hypot(marker.x - end.x, marker.y - end.y) < 1
         ),

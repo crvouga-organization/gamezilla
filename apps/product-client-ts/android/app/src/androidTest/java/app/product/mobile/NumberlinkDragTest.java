@@ -344,6 +344,7 @@ public class NumberlinkDragTest {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);
             }
             checkDirections(scenario, x, y, pitch);
+            Log.i("NumberlinkDrag", "All four strip directions passed screen checks");
             assertStroke(metrics, baseline);
             assertStroke(second, baseline);
             assertStroke(after, rawRepeat);

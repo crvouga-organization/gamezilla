@@ -57,9 +57,9 @@ function nativeStroke() {
   function disconnect() {
     current?.removeAttribute('data-native-stroke');
     current?.removeAttribute('data-native-pair');
-    current
-      ?.querySelector('svg[data-buffered]')
-      ?.removeAttribute('data-buffered');
+    const layer = current?.querySelector('svg[data-buffered]');
+    layer?.dispatchEvent(new Event('drawingrestore'));
+    layer?.removeAttribute('data-buffered');
     pending = undefined;
     port?.close();
     port = undefined;

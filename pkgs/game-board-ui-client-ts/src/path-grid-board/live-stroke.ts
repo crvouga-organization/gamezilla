@@ -14,6 +14,17 @@ function activePair(root: Element) {
     : undefined;
 }
 
+function restoreStroke(path: SVGPolylineElement, tip: SVGCircleElement) {
+  const vertices = path.getAttribute('data-vertices');
+  if (!vertices) return;
+  const [x, y] = vertices.slice(vertices.lastIndexOf(' ') + 1).split(',');
+  if (!x || !y) return;
+  path.setAttribute('points', vertices);
+  tip.setAttribute('cx', x);
+  tip.setAttribute('cy', y);
+  path.removeAttribute('data-vertices');
+}
+
 function strokeBuffer(
   board: PathGridBoardProps,
   path: SVGPolylineElement,
@@ -34,6 +45,8 @@ function strokeBuffer(
       })
     );
   }
+  const restore = () => restoreStroke(path, tip);
+  svg.addEventListener('drawingrestore', restore);
   const pair = activePair(root);
   if (pair && send('pair,' + pair)) {
     root.setAttribute('data-native-pair', '');
@@ -46,6 +59,7 @@ function strokeBuffer(
       !root.hasAttribute('data-native-pair')
     )
       return;
+    path.removeAttribute('data-vertices');
     root.removeAttribute('data-native-pair');
     svg.removeAttribute('data-buffered');
     send('');
@@ -54,10 +68,16 @@ function strokeBuffer(
     draw(vertices: string) {
       if (!send(vertices)) {
         reset();
-        return;
+        return false;
       }
       if (!svg.hasAttribute('data-buffered'))
         svg.setAttribute('data-buffered', '');
+      path.setAttribute('data-vertices', vertices);
+      return true;
+    },
+    dispose() {
+      svg.removeEventListener('drawingrestore', restore);
+      reset();
     },
     reset,
   };
@@ -90,16 +110,16 @@ function renderer(
     const points = runs(board, indices, true);
     const vertices = points[0];
     if (vertices === undefined || points.length !== 1) return false;
+    if (live && buffer?.draw(vertices)) return true;
     if (path.getAttribute('points') !== vertices)
       path.setAttribute('points', vertices);
     const { x, y } = center(board, last);
     tip.setAttribute('cx', String(x));
     tip.setAttribute('cy', String(y));
-    if (live) buffer?.draw(vertices);
     return true;
   }
   return {
-    dispose: () => buffer?.reset(),
+    dispose: () => buffer?.dispose(),
     paint(pair: string, cells: readonly Cell[]) {
       if (pair !== line.id || !group.isConnected) return false;
       if (!draw(cells.map(({ x, y }) => y * columns + x))) return false;
