@@ -33,6 +33,7 @@ import {
 import { paymentReconciledEvent } from '@libs/billing-shared-ts/telemetry';
 import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { renewalChargedMs } from '@libs/harness-ts/billing';
 import { signedInAccountOf } from '@libs/harness-ts/identity';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
@@ -44,7 +45,7 @@ async function payer(s: OpenHarness): Promise<string> {
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(openBilling, 'alice');
   await s.apply(subscribeToPlus, 'alice');
-  await s.apply(privacyTimePasses, 604_801_000);
+  await s.apply(privacyTimePasses, renewalChargedMs(604_800_000));
   return String(await s.read(signedInAccountOf, 'alice'));
 }
 
