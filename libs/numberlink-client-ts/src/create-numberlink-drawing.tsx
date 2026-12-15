@@ -76,18 +76,25 @@ function createRejection(
   };
 }
 
-function straightCells(ports: DrawingPorts, action: NumberlinkAction) {
+function planStraightStroke(
+  ports: DrawingPorts,
+  action: NumberlinkAction | null,
+  stroke: LiveStroke,
+  move: boolean
+) {
+  if (move || !stroke.native || !action || action.cells.length !== 1) return [];
   const board = ports.definition();
+  if (board.hex || board.portals?.length || board.bridges?.length) return [];
+  return straightCells(board, ports.state(), action);
+}
+
+function straightCells(
+  board: NumberlinkDefinition,
+  state: NumberlinkState,
+  action: NumberlinkAction
+) {
   const origin = action.cells[0];
-  if (
-    !origin ||
-    action.cells.length !== 1 ||
-    board.hex ||
-    board.portals?.length ||
-    board.bridges?.length
-  )
-    return [];
-  const state = ports.state();
+  if (!origin) return [];
   const cells = [origin.y * board.width + origin.x];
   for (const [dx, dy] of [
     [1, 0],
@@ -141,10 +148,12 @@ function createGesture(ports: DrawingPorts) {
       !liveStroke.paint?.(action.pairId, action.cells)
     ) {
       liveStroke.reset?.();
-      liveStroke.straightCells =
-        !move && liveStroke.native && action
-          ? straightCells(ports, action)
-          : [];
+      liveStroke.straightCells = planStraightStroke(
+        ports,
+        action,
+        liveStroke,
+        move
+      );
       setScene(current);
     }
     setFrame(current);
