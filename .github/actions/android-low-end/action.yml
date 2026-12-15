@@ -10,8 +10,11 @@ runs:
         sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
         image="system-images;android-35;google_apis;x86_64"
         "$sdk/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'emulator' "$image"
-        echo no | "$sdk/avdmanager" create avd -n lowend -k "$image" --force
-        config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/lowend.avd/config.ini"
+        export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+        mkdir -p "$ANDROID_AVD_HOME"
+        avd="$ANDROID_AVD_HOME/lowend.avd"
+        "$sdk/avdmanager" create avd -n lowend -k "$image" --path "$avd" --force <<< no
+        config="$avd/config.ini"
         sed -i -E '/^(hw.lcd.(height|width|density)|vm.heapSize|hw.cpu.ncore|hw.ramSize)=/d' "$config"
         cat >> "$config" <<'EOF'
         hw.lcd.height=1600
@@ -26,7 +29,7 @@ runs:
           -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 2048 \
           > "$RUNNER_TEMP/emulator.log" 2>&1 &
         pid=$!
-        for attempt in {1..120}; do
+        for _ in {1..120}; do
           if ! kill -0 "$pid"; then break; fi
           if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
             exit 0
