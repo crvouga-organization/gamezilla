@@ -1,0 +1,4 @@
+{
+  "summary": "Every DOM change inside a fitted game screen re-measured every board fit at once, forcing a style recalculation for each observer in the middle of the tap, so game taps were answered slower than a fifth of a second on a slower device. Changes are now measured once per view, in the frame that paints them.",
+  "regressionTest": "pkgs/ui-root-client-ts/tests/fit-observer-batching.test.ts"
+}
