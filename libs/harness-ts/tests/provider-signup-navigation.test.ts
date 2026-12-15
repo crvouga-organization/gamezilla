@@ -12,8 +12,8 @@ function readyDocumentFor(phase: string) {
     origin: google,
     title:
       phase === 'chooser'
-        ? 'Choose an account · OAuth Emulator'
-        : 'Create account · OAuth Emulator',
+        ? 'Choose an account · OAuth · emulates'
+        : 'Create account · OAuth · emulates',
   };
 }
 
