@@ -43,11 +43,13 @@ public class MainActivity extends BridgeActivity {
 
     private static final class StrokeFrame {
         final String data;
+        final boolean first;
         long started;
         final long received = SystemClock.uptimeMillis();
 
-        StrokeFrame(String data) {
+        StrokeFrame(String data, boolean first) {
             this.data = data;
+            this.first = first;
         }
     }
 
@@ -56,6 +58,8 @@ public class MainActivity extends BridgeActivity {
             CanvasFrontBufferedRenderer.Callback<StrokeFrame> {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private final RectF damage = new RectF();
+        private int[] previous = new int[0];
         private WebMessagePort channel;
         private final CanvasFrontBufferedRenderer<StrokeFrame> renderer;
         private final ArrayList<StrokeFrame> pending = new ArrayList<>();
@@ -78,6 +82,7 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
             if (strokeSurface != this || channel != null) return;
+            renderer.renderFrontBufferedLayer(new StrokeFrame("", true));
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
@@ -87,8 +92,8 @@ public class MainActivity extends BridgeActivity {
                     String data = message.getData();
                     if (data == null || data.isEmpty()) clearStroke();
                     else {
+                        renderer.renderFrontBufferedLayer(new StrokeFrame(data, !active));
                         active = true;
-                        renderer.renderFrontBufferedLayer(new StrokeFrame(data));
                     }
                 }
             });
@@ -119,13 +124,17 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void onDrawFrontBufferedLayer(Canvas canvas, int width, int height,
                 StrokeFrame frame) {
+            if (frame.first) previous = new int[0];
+            if (frame.data.isEmpty()) {
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                return;
+            }
             if (onStrokePosted != null) {
                 frame.started = SystemClock.uptimeMillis();
                 pending.add(frame);
             }
             int save = canvas.save();
             try {
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
                 render(canvas, frame.data, width, height);
             } finally {
                 canvas.restoreToCount(save);
@@ -148,6 +157,34 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        private void clipChanges(Canvas canvas, int[] points) {
+            int shared = 0;
+            while (shared < Math.min(previous.length, points.length)
+                    && previous[shared] == points[shared] && previous[shared + 1] == points[shared + 1]) {
+                shared += 2;
+            }
+            int from = Math.max(0, shared - 2);
+            if (shared >= 2 && previous.length == shared + 2 && points.length == shared + 2) {
+                int axis = points[shared] == points[shared - 2] ? 1 : 0;
+                int origin = points[shared - 2 + axis];
+                if (points[shared + 1 - axis] == previous[shared + 1 - axis]
+                        && Integer.signum(points[shared + axis] - origin)
+                        == Integer.signum(previous[shared + axis] - origin)) from = shared;
+            }
+            damage.setEmpty();
+            includeTail(previous, from);
+            includeTail(points, from);
+            canvas.clipRect(damage);
+            previous = points;
+        }
+
+        private void includeTail(int[] points, int from) {
+            for (int i = from; i < points.length; i += 2) {
+                int x = points[i], y = points[i + 1];
+                damage.union(x - 36, y - 36, x + 36, y + 36);
+            }
+        }
+
         private void render(Canvas canvas, String data, int width, int height) {
             if (data.length() > 65536 || !getHolder().getSurface().isValid()) return;
             String[] fields = data.split(";", 5);
@@ -160,16 +197,20 @@ public class MainActivity extends BridgeActivity {
                 int border = Color.BLACK | Integer.parseInt(fields[3]);
                 String[] coords = fields[4].split("[, ]");
                 if (coords.length < 2 || coords.length % 2 != 0) return;
-                float x = Integer.parseInt(coords[0]), y = Integer.parseInt(coords[1]);
+                int[] points = new int[coords.length];
+                for (int i = 0; i < coords.length; i++) points[i] = Integer.parseInt(coords[i]);
+                canvas.scale(width / (100f * columns), height / (100f * rows));
+                clipChanges(canvas, points);
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                float x = points[0], y = points[1];
                 float startX = x, startY = y;
                 path.rewind();
                 path.moveTo(x, y);
                 for (int i = 2; i < coords.length; i += 2) {
-                    x = Integer.parseInt(coords[i]);
-                    y = Integer.parseInt(coords[i + 1]);
+                    x = points[i];
+                    y = points[i + 1];
                     path.lineTo(x, y);
                 }
-                canvas.scale(width / (100f * columns), height / (100f * rows));
                 if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
             } catch (NumberFormatException ignored) {
                 canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
