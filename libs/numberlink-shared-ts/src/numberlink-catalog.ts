@@ -34,8 +34,22 @@ export const numberlinkImportedSource: typeof tsunagiCatalog = tsunagiCatalog;
 export const numberlinkImportedPacks: readonly BundledPuzzlePack[] =
   tsunagiCatalog.packs.map(packOf);
 
+const DIFFICULTY_RANK: ReadonlyMap<string, number> = new Map([
+  ['Beginner', 0],
+  ['Easy', 1],
+  ['Medium', 2],
+  ['Hard', 3],
+  ['Expert', 4],
+  ['Master', 5],
+]);
+
+function packDifficultyRank(pack: BundledPuzzlePack): number {
+  const difficulty = pack.puzzles[0]?.difficulty ?? '';
+  return DIFFICULTY_RANK.get(difficulty) ?? DIFFICULTY_RANK.size;
+}
+
 export const numberlinkShippedPacks: readonly BundledPuzzlePack[] = [
   ...numberlinkCatalogPacks,
-  crossroads,
   ...numberlinkImportedPacks,
-];
+  crossroads,
+].sort((a, b) => packDifficultyRank(a) - packDifficultyRank(b));

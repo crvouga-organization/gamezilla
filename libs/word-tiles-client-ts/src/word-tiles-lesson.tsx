@@ -12,8 +12,8 @@ import {
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { INITIAL_RELAY } from '@libs/word-tiles-shared-ts/word-tiles-relay';
+import { THREE_RACK_RELAY_PACK } from '@libs/word-tiles-shared-ts/word-tiles-relay-starter';
 import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -156,7 +156,7 @@ export const wordTilesLesson: GameLesson = [
 
   fromDefinition(
     'relay-hooks',
-    wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '',
+    THREE_RACK_RELAY_PACK.puzzles[0]?.definition ?? '',
     {
       objective: () => t`Plan a sequence across three racks.`,
       title: () => t`Three-rack relay`,

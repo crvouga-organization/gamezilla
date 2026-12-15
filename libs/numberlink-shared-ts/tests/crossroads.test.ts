@@ -50,6 +50,9 @@ test('every lesson round trips through draft JSON and solves from hints with sav
       state = result.state;
     }
     expect(content.rules.complete(definition, state)).toBe(true);
+    expect(
+      solveNumberlink(board, { maxNodes: 200_000, checkUniqueness: true })
+    ).toMatchObject({ status: 'solved', uniqueness: 'unique' });
     state = '{"paths":[]}';
     for (let i = 0; i < board.pairs.length; i++) {
       const result = content.rules.apply(
