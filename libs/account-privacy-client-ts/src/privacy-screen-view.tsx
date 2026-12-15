@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import {
   AccountTaskTitle,
   Narrative,
@@ -144,38 +145,37 @@ function DeletionSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Task dataSet={{ testid: 'privacy-deletion-task' }}>
-      <AccountTaskTitle task="deletion">
-        <Trans>Delete your account</Trans>
-      </AccountTaskTitle>
-      <Narrative purpose="explanation">
-        <Trans>
-          Account deletion is permanent. Take an export first if you want a copy
-          of your personal data.
-        </Trans>
-      </Narrative>
-      <Show when={props.privacy.deletionAccess.kind === 'allowed'}>
-        <Action
-          scope="step"
-          purpose="request-removal"
-          label={t`Delete account`}
-          run={() => props.privacy.onReviewDelete()}
-          dataSet={{ testid: 'privacy-delete-review' }}
-        />
-      </Show>
-      <Show
-        when={
-          props.privacy.deletionAccess.kind === 'denied'
-            ? props.privacy.deletionAccess.denial
-            : undefined
-        }
-      >
-        {(denial) => <Restriction denial={denial()} scope="task" />}
-      </Show>
-      <Show when={props.privacy.deletionDenial}>
-        {(denial) => <Restriction denial={denial()} scope="task" />}
-      </Show>
-    </Task>
+    <Collection scope="directory" title={<Trans>Delete your account</Trans>}>
+      <Task dataSet={{ testid: 'privacy-deletion-task' }}>
+        <Narrative purpose="explanation">
+          <Trans>
+            Account deletion is permanent. Take an export first if you want a
+            copy of your personal data.
+          </Trans>
+        </Narrative>
+        <Show when={props.privacy.deletionAccess.kind === 'allowed'}>
+          <Action
+            scope="step"
+            purpose="request-removal"
+            label={t`Delete account`}
+            run={() => props.privacy.onReviewDelete()}
+            dataSet={{ testid: 'privacy-delete-review' }}
+          />
+        </Show>
+        <Show
+          when={
+            props.privacy.deletionAccess.kind === 'denied'
+              ? props.privacy.deletionAccess.denial
+              : undefined
+          }
+        >
+          {(denial) => <Restriction denial={denial()} scope="task" />}
+        </Show>
+        <Show when={props.privacy.deletionDenial}>
+          {(denial) => <Restriction denial={denial()} scope="task" />}
+        </Show>
+      </Task>
+    </Collection>
   );
 }
 
@@ -184,17 +184,16 @@ function PrivacySections(props: {
 }): JSX.Element {
   return (
     <>
-      <Task dataSet={{ testid: 'privacy-export-task' }}>
-        <AccountTaskTitle task="export">
-          <Trans>Export your data</Trans>
-        </AccountTaskTitle>
-        <Narrative purpose="explanation">
-          <Trans>
-            A copy of your profile, friends, progress and preferences
-          </Trans>
-        </Narrative>
-        <PrivacyExport privacy={props.privacy} />
-      </Task>
+      <Collection scope="directory" title={<Trans>Export your data</Trans>}>
+        <Task dataSet={{ testid: 'privacy-export-task' }}>
+          <Narrative purpose="explanation">
+            <Trans>
+              A copy of your profile, friends, progress and preferences
+            </Trans>
+          </Narrative>
+          <PrivacyExport privacy={props.privacy} />
+        </Task>
+      </Collection>
       <Show when={props.privacy.status === 'ready'}>
         <DeletionSection privacy={props.privacy} />
         <PrivacyExplanation
@@ -215,19 +214,19 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
   const { t } = useLingui();
   return (
     <PrivacyScreenLayout>
-      <Section purpose="document">
-        <Show
-          when={props.deletionReceipt}
-          fallback={<PrivacySections privacy={props} />}
-        >
-          {(receipt) => (
-            <>
+      <Show
+        when={props.deletionReceipt}
+        fallback={<PrivacySections privacy={props} />}
+      >
+        {(receipt) => (
+          <>
+            <Collection scope="directory">
               <DeletionOutcome receipt={receipt()} />
-              <PrivacySections privacy={props} />
-            </>
-          )}
-        </Show>
-      </Section>
+            </Collection>
+            <PrivacySections privacy={props} />
+          </>
+        )}
+      </Show>
       <Change
         consequence="delete"
         visible={props.deletionConfirming}

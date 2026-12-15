@@ -300,7 +300,7 @@ function ErrorStateFill(props: ErrorStateProps): JSX.Element {
       dataSet={{ component: 'ErrorState', ...props.dataSet }}
     >
       <StateBlockIcon icon={props.icon ?? CircleAlertIcon} tone="destructive" />
-      <h1 class="text textSubtitle text-center w-full">{props.title}</h1>
+      <h1 class="text textHeading text-center w-full">{props.title}</h1>
       <p class="text textBody text-text-secondary text-center w-full">
         {props.body}
       </p>
@@ -329,7 +329,7 @@ function ErrorStateCompact(props: ErrorStateProps): JSX.Element {
         <StateIcon size="md" tone="destructive" />
       </div>
       <div class="box flex-1 min-w-0 gap-1">
-        <p class="text textBodyBold text-destructive">{props.title}</p>
+        <p class="text textLabel text-destructive">{props.title}</p>
         <p class="text textCaption text-destructive">{props.body}</p>
         <ErrorActions
           copyText={errorCopyText(props.title, props.body)}
@@ -402,7 +402,7 @@ function BandMessage(props: ErrorStateProps): JSX.Element {
       }}
     >
       <StateIcon size="md" tone="destructive" />
-      <p class="text textBodyBold text-center line-clamp-2 w-full">
+      <p class="text textLabel text-center line-clamp-2 w-full">
         {props.title}
       </p>
       <p class="text textCaption text-text-secondary text-center w-full">

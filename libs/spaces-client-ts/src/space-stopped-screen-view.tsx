@@ -23,6 +23,11 @@ export type SpaceStoppedScreenViewProps = Pick<
   readonly onBackToSpaces: () => void;
 };
 
+/**
+ * A space the host stopped: what it was and who hosted it, centred on the
+ * page, with its activity a tap away in the top bar and one way back to
+ * Spaces.
+ */
 export function SpaceStoppedScreenView(
   props: SpaceStoppedScreenViewProps
 ): JSX.Element {

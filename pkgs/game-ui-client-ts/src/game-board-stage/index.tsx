@@ -127,7 +127,7 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
         </div>
       </Show>
       <Show when={props.preview === true && props.previewLabel}>
-        <p class={`${styles['previewLabel']} text textFootnote`}>
+        <p class={`${styles['previewLabel']} text textCaption`}>
           {props.previewLabel}
         </p>
       </Show>

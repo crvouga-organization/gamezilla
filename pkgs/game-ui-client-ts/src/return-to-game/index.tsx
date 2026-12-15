@@ -133,7 +133,7 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
           <Show when={words.turn()}>
             {(turn) => <Badge size="sm" intent="neutral" label={turn()} />}
           </Show>
-          <P variant="bodyBold" lines={2}>
+          <P variant="label" lines={2}>
             {words.title()}
           </P>
           <Show when={words.description()}>

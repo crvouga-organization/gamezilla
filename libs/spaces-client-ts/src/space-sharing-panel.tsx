@@ -5,6 +5,7 @@ import {
   Action,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
 import {
   Heading,
@@ -83,20 +84,19 @@ function SpaceShareUserRow(props: {
   readonly you?: boolean | undefined;
 }): JSX.Element {
   return (
-    <Section purpose="membership">
-      <SpacePersonAvatar person={props.person} purpose="directory" />
-      <Section purpose="body">
+    <Entry
+      behavior="read"
+      identity={<SpacePersonAvatar person={props.person} purpose="directory" />}
+      title={
         <Show
           when={props.you === true}
           fallback={<SpacePersonName person={props.person} purpose="member" />}
         >
-          <Narrative purpose="item">
-            <Trans>You</Trans>
-          </Narrative>
+          <Trans>You</Trans>
         </Show>
-      </Section>
-      <Section purpose="indicator">{props.trailing}</Section>
-    </Section>
+      }
+      control={props.trailing ?? undefined}
+    />
   );
 }
 

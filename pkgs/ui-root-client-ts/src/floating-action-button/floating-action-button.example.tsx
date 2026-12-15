@@ -34,7 +34,7 @@ function FabDemo(): JSX.Element {
 
   return (
     <div class="box gap-2">
-      <p class="text textFootnote">
+      <p class="text textCaption">
         {'Tap to run (spinner while pending; the outcome is a toast)'}
       </p>
       <div class="box flex-row flex-wrap gap-4 items-center">
@@ -48,7 +48,7 @@ function FabDemo(): JSX.Element {
 function FabStates(): JSX.Element {
   return (
     <div class="box gap-2">
-      <p class="text textFootnote">
+      <p class="text textCaption">
         {'Round 52px, extended, loading, disabled'}
       </p>
       <div class="box flex-row flex-wrap gap-4 items-center">

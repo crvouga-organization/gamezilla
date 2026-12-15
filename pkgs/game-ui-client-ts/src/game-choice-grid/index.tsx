@@ -62,7 +62,7 @@ export function GameChoiceGrid(props: {
       disabled={props.disabled}
       {...dataAttrs({ component: 'GameChoiceGrid' })}
     >
-      <legend id={name} class={`${styles['legend']} text textFootnote`}>
+      <legend id={name} class={`${styles['legend']} text textCaption`}>
         {props.label}
       </legend>
       <div
@@ -92,7 +92,7 @@ export function GameChoiceGrid(props: {
                 {choice.title}
               </span>
               <Show when={choice.detail}>
-                <span class={`${styles['choiceDetail']} text textFootnote`}>
+                <span class={`${styles['choiceDetail']} text textCaption`}>
                   {choice.detail}
                 </span>
               </Show>

@@ -9,7 +9,7 @@ import {
 import type { JSX } from '@solidjs/web';
 
 export const DATA_TABLE_SHELL_CLASS =
-  'flex-1 min-h-0 min-w-0 self-stretch bg-surface border border-border rounded-card overflow-hidden';
+  'flex-1 min-h-0 min-w-0 self-stretch cardPaint overflow-hidden';
 
 /**
  * Table loading, empty and retryable failure presentation. The caller supplies the page view and retry action; this component never loads data itself.

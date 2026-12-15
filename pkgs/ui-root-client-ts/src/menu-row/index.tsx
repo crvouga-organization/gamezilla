@@ -225,7 +225,7 @@ function MenuRowBody(
           <Show when={caption()}>
             <div
               class={[
-                'text textCaption max-w-full',
+                'text textCaption max-w-full self-stretch',
                 { holdsLines2: props.captionUpdates === true },
               ]}
               aria-live={props.captionUpdates ? 'polite' : undefined}
@@ -250,7 +250,7 @@ function MenuRowBody(
 }
 
 function rowClass(selected: boolean): string {
-  return selected ? 'bg-tint-subtle' : '';
+  return selected ? 'w-full bg-tint-subtle' : 'w-full';
 }
 
 type MenuRowHost = 'static' | 'action' | 'link' | 'submit';
@@ -392,7 +392,8 @@ function MenuRowSplit(
  * one-line `textBody` title that ends in an ellipsis, an optional caption,
  * an optional right-aligned secondary value, and a 20px trailing chevron.
  * Rows live inside a panel (`MenuList`), which owns the surface and the
- * radius; a row never paints its own. The hairline above a row starts at its
+ * radius; a row never paints its own, and always spans the full line of
+ * whatever holds it, so its value and chevron end at the panel's edge. The hairline above a row starts at its
  * text column, past the leading slot.
  * Hover and press fade a tint in over 150ms, keyboard focus draws the ring
  * inside the panel, and a disabled row fades to the disabled opacity.

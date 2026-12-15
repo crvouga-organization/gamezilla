@@ -77,7 +77,7 @@ export function GameStat(props: {
         </div>
       </Show>
       <Show when={props.detail}>
-        <span class="text textFootnote">{props.detail}</span>
+        <span class="text textCaption">{props.detail}</span>
       </Show>
     </div>
   );

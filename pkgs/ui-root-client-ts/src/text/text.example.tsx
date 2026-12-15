@@ -12,14 +12,7 @@ import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';
 
-const ROLES: readonly TextRole[] = [
-  'body',
-  'bodyBold',
-  'label',
-  'caption',
-  'footnote',
-  'mono',
-];
+const ROLES: readonly TextRole[] = ['body', 'label', 'caption', 'mono'];
 const ALIGNS: readonly TextAlign[] = ['start', 'center', 'end'];
 const LINES: readonly TextLines[] = [1, 2, 3, 4, 6];
 const WRAPS: readonly TextWrap[] = ['normal', 'nowrap', 'break'];

@@ -95,7 +95,7 @@ function HeaderCell<T>(props: {
   };
   const label = () => `${props.column.header}${marker()}`;
   const justify = () => ALIGN_TO_JUSTIFY[props.column.align ?? 'start'];
-  const text = () => <p class="text textFootnote line-clamp-1">{label()}</p>;
+  const text = () => <p class="text textCaption line-clamp-1">{label()}</p>;
   return (
     <th
       class={styles['cell']}

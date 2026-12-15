@@ -36,7 +36,7 @@ function RatioSections(): JSX.Element {
                   size="md"
                   shape="control"
                 />
-                <P variant="footnote">{ratio}</P>
+                <P variant="caption">{ratio}</P>
               </StackVertical>
             )}
           </For>

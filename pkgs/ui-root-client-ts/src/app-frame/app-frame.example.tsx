@@ -13,7 +13,7 @@ import { ExampleSection } from '../../storybook/fixtures/example-section';
 
 function OverrideDemo(): JSX.Element {
   useSetAppFrameHeader(
-    <AppBar leading={<P variant="bodyBold">Friday game night · Chess</P>} />
+    <AppBar leading={<P variant="label">Friday game night · Chess</P>} />
   );
   return (
     <p class="text">{'Body under a space bar that replaced the app bar.'}</p>

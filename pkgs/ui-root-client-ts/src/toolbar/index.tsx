@@ -78,7 +78,7 @@ function toolbarClass(bar: ToolbarProps): string {
  * ```tsx
  * <Toolbar aria-label={t`Notebook`}>
  *   <StackHorizontal grow>
- *     <P variant="footnote" lines={1}>{t`SQL notebook`}</P>
+ *     <P variant="caption" lines={1}>{t`SQL notebook`}</P>
  *   </StackHorizontal>
  *   <IconButton label={t`Run all`} size={28} onClick={runAll}>…</IconButton>
  * </Toolbar>

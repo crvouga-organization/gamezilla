@@ -61,7 +61,7 @@ const PAINT_RULES: readonly Rule[] = [
     name: 'ad-hoc type',
     test: (token) => TYPE_UTILITY.test(utility(token)),
     instead:
-      'a type role (`P` / `Text` `variant`, `H1`–`H6` `size`, or `text textTitle | textHeading | textSubtitle | textBody | textBodyBold | textLabel | textCaption | textFootnote` inside the design system)',
+      'a type role (`P` / `Text` `variant`, `H1`–`H6` `size`, or `text textTitle | textHeading | textBody | textLabel | textCaption` inside the design system)',
   },
   {
     name: 'shadow',

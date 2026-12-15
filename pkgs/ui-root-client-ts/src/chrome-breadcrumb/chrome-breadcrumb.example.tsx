@@ -18,7 +18,7 @@ export default function ChromeBreadcrumbExample(): JSX.Element {
       <ExampleSection title="the room alone: its name is the current place">
         <Surface tone="surface" radius="control" padding="md">
           <ChromeBreadcrumb
-            size="subtitle"
+            size="heading"
             crumbs={[{ name: 'Friday game night', leading: tile() }]}
           />
         </Surface>
@@ -26,7 +26,7 @@ export default function ChromeBreadcrumbExample(): JSX.Element {
       <ExampleSection title="a game's own menu: the room is the way back">
         <Surface tone="surface" radius="control" padding="md">
           <ChromeBreadcrumb
-            size="subtitle"
+            size="heading"
             crumbs={[
               { name: 'Friday game night', leading: tile(), onClick: noop },
               { name: 'Chess' },
@@ -37,7 +37,7 @@ export default function ChromeBreadcrumbExample(): JSX.Element {
       <ExampleSection title="a screen the game opens: the game is the way back">
         <Surface tone="surface" radius="control" padding="md">
           <ChromeBreadcrumb
-            size="subtitle"
+            size="heading"
             crumbs={[
               { name: 'Friday game night', leading: tile() },
               { name: 'Chess', onClick: noop },

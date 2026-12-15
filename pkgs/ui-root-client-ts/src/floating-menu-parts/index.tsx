@@ -47,13 +47,10 @@ function HeaderLine(props: {
         class={[
           'text line-clamp-1',
           {
-            textBodyBold: props.variant === 'bodyBold',
-            textCaption: props.variant === 'caption',
             textLabel: props.variant === 'label',
+            textCaption: props.variant === 'caption',
             textTitle: props.variant === 'title',
-            textSubtitle: props.variant === 'subtitle',
             textHeading: props.variant === 'heading',
-            textNavigationTitle: props.variant === 'navigationTitle',
             textLink: props.variant === 'link',
             textMono: props.variant === 'mono',
             'text-text-secondary': props.muted === true,
@@ -87,7 +84,7 @@ export function FloatingMenuHeader(props: {
       <div class="box flex-row items-center gap-3">
         {props.header.avatar}
         <div class="box flex-1 min-w-0">
-          <HeaderLine value={props.header.title} variant="bodyBold" />
+          <HeaderLine value={props.header.title} variant="label" />
           <Show when={props.header.subtitle !== undefined}>
             <HeaderLine value={props.header.subtitle} variant="caption" muted />
           </Show>

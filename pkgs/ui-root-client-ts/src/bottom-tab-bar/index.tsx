@@ -85,13 +85,13 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
         </span>
       </span>
       <span
-        class="text textFootnote reserveBold"
+        class="text textCaption reserveBold"
         data-label={props.item.label}
         data-slot="label"
       >
         <span
           class={[
-            'text textFootnote line-clamp-1 max-w-full transition-colors',
+            'text textCaption line-clamp-1 max-w-full transition-colors',
             {
               'text-text font-semibold': props.item.current,
               'text-text-secondary': !props.item.current,

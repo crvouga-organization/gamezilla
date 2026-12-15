@@ -21,7 +21,7 @@ describe('designVocabularyViolations', () => {
   test('a violation names the role to use instead', () => {
     const out = hits("const tone = 'text-xs';", 'src/tone.ts');
     expect(out).toEqual([
-      'src/tone.ts:1: ad-hoc type "text-xs" — use a type role (`P` / `Text` `variant`, `H1`–`H6` `size`, or `text textTitle | textHeading | textSubtitle | textBody | textBodyBold | textLabel | textCaption | textFootnote` inside the design system)',
+      'src/tone.ts:1: ad-hoc type "text-xs" — use a type role (`P` / `Text` `variant`, `H1`–`H6` `size`, or `text textTitle | textHeading | textBody | textLabel | textCaption` inside the design system)',
     ]);
   });
 

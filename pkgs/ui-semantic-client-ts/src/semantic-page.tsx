@@ -73,9 +73,9 @@ type PageProps = {
   dataSet?: Tracking | undefined;
   children: JSX.Element;
 } & (
-  | { purpose: 'settings' | 'workbench' | 'missing'; decision?: never }
+  | { purpose: 'workbench' | 'missing'; decision?: never }
   | {
-      purpose: Exclude<PagePurpose, 'settings' | 'workbench' | 'missing'>;
+      purpose: Exclude<PagePurpose, 'workbench' | 'missing'>;
       decision?: JSX.Element;
     }
 );
@@ -109,6 +109,7 @@ export function Page(props: PageProps): JSX.Element {
             breadcrumbs={props.trail}
             actions={actions()}
             dataSet={props.dataSet}
+            footer={props.decision}
           >
             {props.children}
           </MenuScreen>

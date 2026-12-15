@@ -15,6 +15,7 @@ export type MenuScreenProps = Pick<
   | 'leading'
   | 'dataSet'
   | 'renderActionsMenu'
+  | 'footer'
 > & {
   /** Compose MenuSection / MenuList; their rows retain native semantics. */
   children: JSX.Element;
@@ -33,6 +34,7 @@ export function MenuScreen(props: MenuScreenProps): JSX.Element {
       actions={props.actions}
       leading={props.leading}
       renderActionsMenu={props.renderActionsMenu}
+      footer={props.footer}
       width="menu"
       dataSet={{ component: 'MenuScreen', ...props.dataSet }}
     >
