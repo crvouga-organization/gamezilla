@@ -78,7 +78,10 @@ function WholeMessageToggle(props: {
   const cue = useUiCue();
   return (
     <>
-      <div class="box w-6 items-center justify-center" aria-hidden="true">
+      <div
+        class="box w-6 self-stretch items-center justify-center"
+        aria-hidden="true"
+      >
         <Show when={props.cut}>
           <Show
             when={props.open}
@@ -132,6 +135,14 @@ function BubbleWords(
   );
 }
 
+function wordsRowClass(open: boolean, fixed: boolean): string {
+  if (open)
+    return 'box absolute -inset-x-3 top-0 z-1 flex-row items-start gap-2 rounded-b-card px-3 pb-3 shadow-float';
+  return fixed
+    ? 'box h-full flex-row items-start gap-2'
+    : 'box flex-row items-center gap-2';
+}
+
 type SpeechBubbleCut = Parameters<typeof WholeMessageToggle>[0]['cut'];
 
 function SpeechBubbleText(props: {
@@ -150,11 +161,7 @@ function SpeechBubbleText(props: {
       when={props.loading && !props.caption && props.text.trim().length === 0}
       fallback={
         <div
-          class={
-            props.open
-              ? 'box absolute -inset-x-3 top-0 z-1 flex-row items-start gap-2 rounded-b-card px-3 pb-3 shadow-float'
-              : 'box flex-row items-center gap-2'
-          }
+          class={wordsRowClass(props.open, props.fixed)}
           style={props.open ? PAPER : undefined}
         >
           <p

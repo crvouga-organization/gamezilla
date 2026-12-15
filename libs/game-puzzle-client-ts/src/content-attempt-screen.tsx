@@ -18,6 +18,7 @@ import {
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
+import { easyDifficulty } from '@pkgs/game-coach-shared-ts/practice-voice';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -179,6 +180,7 @@ function useAttemptPlay(
       state: standing.progress()?.state,
       complete: standing.progress()?.complete ?? false,
       packComplete: standing.packComplete(),
+      easy: easyDifficulty(props.source.difficulty),
     }),
     played,
     cues: game.client.cues,

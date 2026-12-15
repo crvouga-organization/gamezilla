@@ -276,6 +276,7 @@ function CellButton(props: {
       data-index={props.index}
       data-shade={cellShade(props.index, props.board.columnLabels.length)}
       data-cell={id()}
+      data-coach-cell={id()}
       data-crosshair={props.crosshair ? 'true' : undefined}
       data-goal={cell()?.goal === true ? 'true' : undefined}
       data-testid={

@@ -22,14 +22,26 @@ export type CoachQuery = {
   readonly [fact: string]: string | number | boolean | null | undefined;
 };
 
+export type CoachFocus = {
+  readonly targets?: readonly string[] | undefined;
+  readonly cells?: readonly string[] | undefined;
+};
+
 export type CoachPrompt = {
   readonly scope: string;
   readonly key: string;
   readonly query: CoachQuery;
+  readonly focus?: CoachFocus | undefined;
   readonly idle?: CoachQuery | undefined;
+  readonly idleFocus?: CoachFocus | undefined;
 };
 
-type Request = { query: CoachQuery; due: number; expires: number };
+type Request = {
+  query: CoachQuery;
+  focus: CoachFocus | undefined;
+  due: number;
+  expires: number;
+};
 type Timer = ReturnType<typeof useTimers>;
 type Output = {
   readonly now: () => number;
@@ -42,14 +54,27 @@ type Output = {
     text: string | null;
     pending?: boolean;
   };
-  readonly play: (text: string | null) => void;
+  readonly play: (text: string | null, focus?: CoachFocus) => void;
   readonly busy: (busy: boolean) => void;
 };
 
 const BREATH_MS = 420;
-const IDLE_MS = 18000;
+const IDLE_MS = 120_000;
 const READY_RETRY_MS = 120;
+const STALE_MS = 2500;
+const KEPT_MS = 8000;
+const KEPT: ReadonlySet<string> = new Set([
+  'gameEnded',
+  'puzzleSolved',
+  'lessonCompleted',
+  'hint',
+  'puzzleHint',
+  'lessonHint',
+  'puzzleRevealed',
+  'reviewBetter',
+]);
 const LOAD_TIMEOUT_MS = 3000;
+const FOCUS_LINGER_MS = 1200;
 const STALLED_PLAYER_MS = 15000;
 
 function delay(query: CoachQuery) {
@@ -102,12 +127,12 @@ class CoachDirector {
     if (this.prompt?.key === prompt.key) return;
     this.prompt = prompt;
     this.out.timers.clearTimeout(this.idle);
-    this.request(prompt.query);
+    this.request(prompt.query, prompt.focus);
     const idle = prompt.idle;
     if (idle) {
       this.idle = this.out.timers.setTimeout(() => {
         if (this.prompt === prompt && !this.active && !this.next)
-          this.request(idle);
+          this.request(idle, prompt.idleFocus);
       }, IDLE_MS);
     }
   }
@@ -117,6 +142,11 @@ class CoachDirector {
     this.next = undefined;
     this.out.timers.clearTimeout(this.idle);
     this.wake.clear();
+    this.out.busy(this.active);
+  }
+
+  silence() {
+    this.leave();
     this.finish();
     this.restUntil = 0;
     this.out.busy(false);
@@ -136,14 +166,16 @@ class CoachDirector {
     this.schedule();
   };
 
-  private request(query: CoachQuery) {
+  private request(query: CoachQuery, focus: CoachFocus | undefined) {
     if (query.concept === 'observing') {
       this.next = undefined;
       this.schedule();
       return;
     }
     const due = this.out.now() + delay(query);
-    this.next = { query, due, expires: due + 4500 };
+    const kept =
+      KEPT.has(query.concept) || query['urgent'] === true ? KEPT_MS : STALE_MS;
+    this.next = { query, focus, due, expires: due + kept };
     this.schedule();
   }
 
@@ -170,7 +202,7 @@ class CoachDirector {
       if (result.text) {
         this.active = true;
         this.watchdog.after(LOAD_TIMEOUT_MS);
-        this.out.play(result.text);
+        this.out.play(result.text, request.focus);
         return;
       }
     }
@@ -209,6 +241,7 @@ const CoachVoiceContext = defineContext<{
   owner: Accessor<object | undefined>;
   busy: Accessor<boolean>;
   caption: Accessor<string>;
+  focus: Accessor<CoachFocus | null>;
   show: (owner: object, prompt: CoachPrompt) => void;
   leave: (owner: object) => void;
 }>('CoachVoice');
@@ -223,6 +256,71 @@ type CoachVoiceProps = ParentProps<{
 
 const OFF = { text: '', enabled: false };
 
+function selectorValue(value: string) {
+  return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+}
+
+function spotlight(focus: CoachFocus) {
+  if (typeof document === 'undefined') return () => undefined;
+  const selectors = [
+    ...(focus.targets ?? []).map(
+      (name) => `[data-coach-target~="${selectorValue(name)}"]`
+    ),
+    ...(focus.cells ?? []).map(
+      (cell) => `[data-coach-cell="${selectorValue(cell)}"]`
+    ),
+  ].join(',');
+  if (!selectors) return () => undefined;
+  const marked = new Set<Element>();
+  const mark = () => {
+    for (const element of document.querySelectorAll(selectors)) {
+      if (marked.has(element)) continue;
+      element.setAttribute('data-coach-focus', '');
+      marked.add(element);
+    }
+  };
+  mark();
+  const watcher =
+    typeof MutationObserver === 'undefined'
+      ? undefined
+      : new MutationObserver(mark);
+  watcher?.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    watcher?.disconnect();
+    for (const element of marked) element.removeAttribute('data-coach-focus');
+  };
+}
+
+function createCoachFocus(timers: Timer) {
+  const [focus, setFocus] = createSignal<CoachFocus | null>(null);
+  let linger: unknown;
+  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
+  onCleanup(() => timers.clearTimeout(linger));
+  return {
+    focus,
+    hold: (about: CoachFocus | undefined) => {
+      timers.clearTimeout(linger);
+      setFocus(about ?? null);
+    },
+    release: () => {
+      timers.clearTimeout(linger);
+      linger = timers.setTimeout(() => setFocus(null), FOCUS_LINGER_MS);
+    },
+  };
+}
+
+function silenceWhenHidden(
+  visibility: ReturnType<typeof useOptionalVisibilityPort>,
+  director: CoachDirector
+) {
+  if (!visibility) return;
+  onCleanup(
+    visibility.subscribe(() => {
+      if (!visibility.isVisible()) director.silence();
+    })
+  );
+}
+
 function createPlayback(props: CoachVoiceProps) {
   const choose = untrack(() => props.createDialogue());
   const clock = useClock();
@@ -233,6 +331,7 @@ function createPlayback(props: CoachVoiceProps) {
     ready = true;
   });
   const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
+  const spot = createCoachFocus(timers);
   const [busy, setBusy] = createSignal(false);
   const speech = untrack(() => props.value(line));
   let sequence = 0;
@@ -242,10 +341,15 @@ function createPlayback(props: CoachVoiceProps) {
     available: () => !muted() && visibility?.isVisible() !== false,
     choose: (query, now) =>
       ready ? choose(query, now) : { text: null, pending: true },
-    play: (text) =>
-      setLine(
-        text ? { text, enabled: true, contextKey: String(++sequence) } : OFF
-      ),
+    play: (text, about) => {
+      if (text) {
+        spot.hold(about);
+        setLine({ text, enabled: true, contextKey: String(++sequence) });
+        return;
+      }
+      setLine(OFF);
+      spot.release();
+    },
     busy: setBusy,
   });
   createEffect(
@@ -260,36 +364,51 @@ function createPlayback(props: CoachVoiceProps) {
       if (state === 'idle' && before) director.finish();
     }
   );
-  if (visibility)
-    onCleanup(
-      visibility.subscribe(() => {
-        if (!visibility.isVisible()) director.leave();
-      })
-    );
-  return { timers, visibility, muted, setMuted, speech, busy, line, director };
+  silenceWhenHidden(visibility, director);
+  return {
+    timers,
+    visibility,
+    muted,
+    setMuted,
+    speech,
+    busy,
+    line,
+    focus: spot.focus,
+    director,
+  };
 }
 
 export function CoachVoiceProvider(props: CoachVoiceProps) {
-  const { timers, visibility, muted, setMuted, speech, busy, line, director } =
-    createPlayback(props);
+  const {
+    timers,
+    visibility,
+    muted,
+    setMuted,
+    speech,
+    busy,
+    line,
+    focus,
+    director,
+  } = createPlayback(props);
   const [owner, setOwner] = createSignal<object>();
   let release: unknown;
   onCleanup(() => {
     timers.clearTimeout(release);
-    director.leave();
+    director.silence();
   });
   const context: ReturnType<typeof CoachVoiceContext.use> = {
     preference: [
       muted,
       (value) => {
         setMuted(value);
-        director.leave();
+        if (value) director.silence();
       },
     ],
     speech,
     busy,
     owner,
     caption: () => line().text,
+    focus,
     show(source, prompt) {
       timers.clearTimeout(release);
       setOwner(source);
@@ -319,6 +438,16 @@ export function useCoachVoice() {
 
 export function useCoachMuted() {
   return useCoachVoice()?.preference ?? createPreference();
+}
+
+export function useCoachFocused(
+  match: (focus: CoachFocus) => boolean
+): Accessor<boolean> {
+  const voice = useCoachVoice();
+  return () => {
+    const about = voice?.focus();
+    return !!about && match(about);
+  };
 }
 
 export function useCoachBusy() {

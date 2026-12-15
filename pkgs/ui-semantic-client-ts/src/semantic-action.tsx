@@ -248,6 +248,7 @@ export function Action(props: ActionProps): JSX.Element {
       shortcutRepeat={keys()?.repeat}
       {...target}
       dataSet={props.dataSet}
+      coachTarget={props.task}
     />
   );
 }

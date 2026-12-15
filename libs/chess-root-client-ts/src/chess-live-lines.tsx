@@ -116,6 +116,7 @@ function threatRemark(threat: Threat): CoachRemark {
     ...warning,
     topic: 'threat',
     subject: `${threat.piece}${square}`,
+    cells: [square],
     minimumTurns: threat.piece === 'q' || threat.piece === 'r' ? 0 : 1,
     lines:
       threat.kind === 'loose'
