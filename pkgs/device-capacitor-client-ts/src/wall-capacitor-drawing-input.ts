@@ -38,7 +38,7 @@ function nativeStroke() {
   let current: HTMLElement | undefined;
   let generation = 0;
   let pending: string | undefined;
-  const rgb = strokeColors();
+  const resolveThemeColor = strokeColors();
   function disconnect() {
     current?.removeAttribute('data-native-stroke');
     current
@@ -61,8 +61,8 @@ function nativeStroke() {
     const detail: unknown = event.detail;
     if (!isStroke(detail)) return;
     const { color, border, width, height, vertices } = detail;
-    const ink = rgb(color);
-    const outline = rgb(border);
+    const ink = resolveThemeColor(color);
+    const outline = resolveThemeColor(border);
     if (ink === undefined || outline === undefined) return;
     if (pending === undefined) {
       queueMicrotask(() => {
