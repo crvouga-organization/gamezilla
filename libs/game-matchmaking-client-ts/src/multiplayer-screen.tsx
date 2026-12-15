@@ -1,11 +1,13 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import { SHARED_MATCHMAKING_SCREEN } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useUnlock } from '@libs/permissions-client-ts/unlock';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
 import type { MatchedGamesLeft } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
@@ -16,10 +18,11 @@ import {
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';
 import {
   MatchmakingConfirmView,
@@ -396,10 +399,49 @@ function useMatchReview(data: ScreenProps['data']) {
   };
 }
 
+function useMenuSearch(
+  props: ScreenProps,
+  screen: ReturnType<typeof useMultiplayerScreen>
+) {
+  const device = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const [requested, setRequested] = createSignal(
+    useGameLaunch(SHARED_MATCHMAKING_SCREEN) === 'play'
+  );
+  createEffect(
+    () => {
+      if (!requested() || device?.readOnly || !sync.status().online)
+        return 'skip';
+      const stage = screen.stage();
+      if (stage === 'loading') return 'wait';
+      if (
+        stage !== 'idle' ||
+        !props.data.seeksForSpace() ||
+        props.controls.returnInstead()
+      )
+        return 'skip';
+      return props.controls.loading() || !screen.finding.hydrated()
+        ? 'wait'
+        : 'find';
+    },
+    (action) => {
+      if (action === 'wait' || !untrack(requested)) return;
+      setRequested(false);
+      if (action !== 'find') return;
+      const choice = untrack(screen.finding.find);
+      void untrack(() =>
+        props.controls.begin(choice.timed ? choice.timeControl : undefined)
+      ).catch(() => undefined);
+    }
+  );
+  return requested;
+}
+
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
+  const launching = useMenuSearch(props, screen);
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
@@ -416,7 +458,9 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         leavePlay={leavePlay}
         title={props.title}
         goal={screen.goal()}
-        stage={screen.stage()}
+        stage={
+          launching() && screen.stage() === 'idle' ? 'loading' : screen.stage()
+        }
         onLeave={props.onLeave}
         denial={screen.denial()}
         commandDenial={screen.commandDenial()}

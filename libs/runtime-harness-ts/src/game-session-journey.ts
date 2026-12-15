@@ -8,7 +8,7 @@ import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 async function openConnectedGameSession(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
-  await tap(ui, 'game-choice-vs-bot');
+  await tap(ui, 'game-choice-vs-bot-settings');
   await expectVisible(ui, 'game-session-content');
   await ui.get('game-session-connection-needed').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
@@ -31,8 +31,8 @@ export async function startGameSession(ui: Driver): Promise<void> {
 }
 
 export async function startGameSessionAgainstBot(ui: Driver): Promise<void> {
-  await openConnectedGameSession(ui);
-  await tap(ui, 'game-session-start');
+  await tap(ui, Handles.gameMenu('chess'));
+  await tap(ui, Handles.gameChoice('vs-bot'));
 }
 
 async function expectOpenBoard(ui: Driver): Promise<void> {
@@ -126,7 +126,7 @@ async function openGameSessionJourney(ui: Driver): Promise<void> {
   for (let poll = 0; poll < SCREEN_POLLS; poll += 1) {
     if (await ui.get('game-session-content').isVisible()) break;
     await tapIfShown(ui, Handles.gameMenu('chess'));
-    await tapIfShown(ui, 'game-choice-vs-human');
+    await tapIfShown(ui, 'game-choice-vs-human-settings');
     await attemptSucceeds(() =>
       ui
         .get('game-session-content')

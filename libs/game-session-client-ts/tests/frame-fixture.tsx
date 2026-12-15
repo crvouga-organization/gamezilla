@@ -238,6 +238,7 @@ export function FrameScenario(input: {
       status={state().status}
       canCreate={state().canCreate}
       quickStart={state().quickStart}
+      previewComplete={state().previewComplete}
       sides={state().sides}
       opponents={state().opponents}
       setup={state().setup}

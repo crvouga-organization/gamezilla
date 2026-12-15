@@ -106,7 +106,18 @@
   min-width: 0;
   padding: 0 var(--ui-space-2);
 }
+@container game-column (width < 550px) {
+  .playerRail:not(:has(.chipTrailing)) .chipName:not(:last-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
 @container game-column (max-width: 372px) {
+  .playerRail:has(> :nth-child(3)) .chipAvatar {
+    display: none;
+  }
   .playerRail:has(.chipTrailing) .chipAvatar {
     display: none;
   }
@@ -190,7 +201,9 @@
   }
 }
 
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
+@container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
+  (width < 550px) and (height < 720px)
+) {
   .playerRail .chipFrame {
     min-height: 2rem;
     padding-block: 0;

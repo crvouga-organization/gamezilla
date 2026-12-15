@@ -5,7 +5,7 @@ import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import type { GamePositionRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 
-const FIND_AN_OPPONENT = Handles.gameChoice('multiplayer');
+const FIND_AN_OPPONENT = Handles.gameChoiceSettings('multiplayer');
 const SPACE_STAGE_WAIT_MS = 5_000;
 
 async function awaitSpaceStage(driver: Driver): Promise<void> {

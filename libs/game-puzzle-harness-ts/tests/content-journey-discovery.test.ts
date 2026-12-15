@@ -6,7 +6,7 @@ const EDITION = 'content-published-cc620be7-d4cb-44c0-9da7-7afebdc5395a';
 
 const LIBRARY = ['content-library', 'content-play-packs'];
 const MORE = 'content-more-published';
-const PLAY = 'game-choice-puzzle-library';
+const PLAY = 'game-choice-puzzle-library-settings';
 
 test('discovery opens Play puzzles, then scrolls through later pages before opening the requested edition (regression: live-content-discovery-first-page)', async () => {
   const device = journeyScreensDriver({
