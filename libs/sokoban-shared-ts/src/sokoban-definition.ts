@@ -5,16 +5,19 @@ import {
 } from './sokoban-notation';
 import {
   boardFromRows,
+  reachableStandable,
   sokobanBoardRows,
   TOO_LARGE,
   UNREADABLE,
 } from './sokoban-rows';
 import {
+  isStandable,
   refuse,
   SOKOBAN_MAX_SIZE,
   SOKOBAN_MIN_SIZE,
   type SokobanBoard,
   type SokobanIssue,
+  type SokobanSquare,
   type Validation,
 } from './sokoban-types';
 
@@ -113,4 +116,132 @@ export function validateSokobanDefinition(
   if (!board.valid) return board;
   const issues = sokobanCorrections(board.value);
   return issues.length === 0 ? board : { valid: false, issues };
+}
+
+type BoardBounds = {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+};
+
+function isReachedAt(
+  grid: Pick<SokobanBoard, 'width' | 'height'>,
+  nx: number,
+  ny: number,
+  reached: ReadonlySet<number>
+): boolean {
+  return (
+    nx >= 0 &&
+    nx < grid.width &&
+    ny >= 0 &&
+    ny < grid.height &&
+    reached.has(ny * grid.width + nx)
+  );
+}
+
+function nearReachable(
+  grid: Pick<SokobanBoard, 'width' | 'height'>,
+  index: number,
+  reached: ReadonlySet<number>
+): boolean {
+  const x = index % grid.width;
+  const y = Math.floor(index / grid.width);
+  for (let dy = -1; dy <= 1; dy += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      if (isReachedAt(grid, x + dx, y + dy, reached)) return true;
+    }
+  }
+  return false;
+}
+
+function allTargetsReachable(
+  board: SokobanBoard,
+  reached: ReadonlySet<number>
+): boolean {
+  if (reached.size === 0) return false;
+  for (const crate of board.crates) {
+    if (!reached.has(crate.y * board.width + crate.x)) return false;
+  }
+  for (let index = 0; index < board.squares.length; index += 1) {
+    if (board.squares[index] === 'goal' && !reached.has(index)) return false;
+  }
+  return true;
+}
+
+function trimmedOutsideSquares(
+  board: SokobanBoard,
+  reached: ReadonlySet<number>
+): SokobanSquare[] {
+  const wallClosed = board.squares.map((square, index) =>
+    isStandable(square) && !reached.has(index) ? 'wall' : square
+  );
+  return wallClosed.map((square, index) => {
+    if (square !== 'wall') return square;
+    return nearReachable(board, index, reached) ? 'wall' : 'outside';
+  });
+}
+
+function visibleBoardBounds(
+  width: number,
+  height: number,
+  squares: readonly SokobanSquare[]
+): BoardBounds | null {
+  let minX = width;
+  let maxX = -1;
+  let minY = height;
+  let maxY = -1;
+  for (let index = 0; index < squares.length; index += 1) {
+    if (squares[index] === 'outside') continue;
+    const x = index % width;
+    const y = Math.floor(index / width);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  return minX > maxX || minY > maxY ? null : { minX, maxX, minY, maxY };
+}
+
+function withinBoardLimits(width: number, height: number): boolean {
+  return (
+    width >= SOKOBAN_MIN_SIZE &&
+    width <= SOKOBAN_MAX_SIZE &&
+    height >= SOKOBAN_MIN_SIZE &&
+    height <= SOKOBAN_MAX_SIZE
+  );
+}
+
+export function cropSokobanWalls(board: SokobanBoard): SokobanBoard | null {
+  if (board.worker === null) return null;
+  const reached = reachableStandable(board);
+  if (!allTargetsReachable(board, reached)) return null;
+
+  const trimmedSquares = trimmedOutsideSquares(board, reached);
+  const bounds = visibleBoardBounds(board.width, board.height, trimmedSquares);
+  if (bounds === null) return null;
+  const width = bounds.maxX - bounds.minX + 1;
+  const height = bounds.maxY - bounds.minY + 1;
+  if (!withinBoardLimits(width, height)) return null;
+
+  const squares: SokobanSquare[] = [];
+  for (let y = bounds.minY; y <= bounds.maxY; y += 1) {
+    for (let x = bounds.minX; x <= bounds.maxX; x += 1)
+      squares.push(trimmedSquares[y * board.width + x] ?? 'outside');
+  }
+
+  const cropped: SokobanBoard = {
+    width,
+    height,
+    squares,
+    worker: {
+      x: board.worker.x - bounds.minX,
+      y: board.worker.y - bounds.minY,
+    },
+    crates: board.crates.map((crate) => ({
+      x: crate.x - bounds.minX,
+      y: crate.y - bounds.minY,
+    })),
+  };
+  return sokobanCorrections(cropped).length === 0 ? cropped : null;
 }

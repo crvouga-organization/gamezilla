@@ -64,7 +64,7 @@ const cornerBoard: NumberlinkDefinition = {
       color: 'red',
       endpoints: [
         { x: 0, y: 0 },
-        { x: 2, y: 2 },
+        { x: 1, y: 2 },
       ],
     },
     {
@@ -72,8 +72,8 @@ const cornerBoard: NumberlinkDefinition = {
       label: '2',
       color: 'blue',
       endpoints: [
-        { x: 0, y: 1 },
         { x: 1, y: 1 },
+        { x: 0, y: 2 },
       ],
     },
   ],
@@ -120,7 +120,7 @@ const threePairBoard: NumberlinkDefinition = {
       color: 'red',
       endpoints: [
         { x: 0, y: 0 },
-        { x: 3, y: 0 },
+        { x: 2, y: 2 },
       ],
     },
     {
@@ -128,8 +128,8 @@ const threePairBoard: NumberlinkDefinition = {
       label: '2',
       color: 'blue',
       endpoints: [
-        { x: 0, y: 1 },
-        { x: 0, y: 2 },
+        { x: 3, y: 0 },
+        { x: 1, y: 1 },
       ],
     },
     {
@@ -138,7 +138,7 @@ const threePairBoard: NumberlinkDefinition = {
       color: 'green',
       endpoints: [
         { x: 2, y: 1 },
-        { x: 2, y: 2 },
+        { x: 3, y: 2 },
       ],
     },
   ],
@@ -192,7 +192,7 @@ export const numberlinkLesson: GameLesson = [
     explanation: () =>
       t`A path does not have to take the shortest straight line—bending around corners lets you cover every empty square without blocking other pairs.`,
     prompt: () =>
-      t`Route the 1s across the top and down the right edge, then loop the 2s through the bottom-left corner so every cell is covered.`,
+      t`Route the 1s across the top and down the right edge to the bottom, then guide the 2s through the left side so every cell is covered.`,
     success: () =>
       t`Paths can bend around corners to leave clean space for the next pair.`,
     reachedGoal: (state) => rules.complete(cornerDefinition, state),
@@ -222,7 +222,7 @@ export const numberlinkLesson: GameLesson = [
     challenge: () =>
       t`Connect all three pairs and leave no empty squares behind.`,
     prompt: () =>
-      t`Join the 1s straight across the top row, then loop the 2s and 3s around their adjacent empty cells in the lower two rows.`,
+      t`Loop the 1s down the left edge and through the bottom-left corner, route the 2s across the top from the centre, and tuck the 3s around the bottom right.`,
     success: () =>
       t`All three pairs connected with zero empty cells! Watching dead-end corners makes bigger boards easy to read.`,
     reachedGoal: (state) => rules.complete(threePairDefinition, state),

@@ -2,6 +2,7 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
 import { wordTilesAutomation } from './word-tiles-automation';
 import { wordTilesPuzzleContent } from './word-tiles-puzzle';
+import { THREE_RACK_RELAY_PACK } from './word-tiles-relay-starter';
 import {
   WORD_TILES_REASONS,
   WORD_TILES_RULES,
@@ -9,7 +10,6 @@ import {
   wordTilesRecord,
   wordTilesSideLabel,
 } from './word-tiles-rules';
-import { wordTilesSeedPacks } from './word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from './word-tiles-starter';
 
 function definition(rules: (typeof WORD_TILES_RULES)[2]) {
@@ -43,7 +43,7 @@ export const wordTilesGameShared = defineGame({
   puzzleContent: {
     ...wordTilesPuzzleContent,
     starter: WORD_TILES_STARTER,
-    starterPacks: wordTilesSeedPacks,
+    starterPacks: [THREE_RACK_RELAY_PACK],
   },
   capabilities: {
     'vs-human': {},

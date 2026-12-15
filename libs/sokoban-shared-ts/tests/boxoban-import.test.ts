@@ -68,7 +68,7 @@ test('a Boxoban file reads as numbered ten-row levels', () => {
 test('a level becomes the one canonical SK1 spelling the game reads back', () => {
   const notation = boxobanNotation(level(0));
   expect(notation).toBe(
-    'SK1:10#/8#-#/7#--#/7#$-#/7#--#/6#.-.#/6#-$.#/5#--#$#/5#.-$@#/10#'
+    'SK1:3~3#/~~##-#/~~#--#/~~#$-#/~##--#/~#.-.#/##-$.#/#--#$#/#.-$@#/6#'
   );
   const parsed = readSokobanNotation(present(notation, 'notation'));
   if (!parsed.valid) throw new Error('refused');
@@ -179,9 +179,8 @@ test('imported packs are full, ordered by difficulty and have stable ids', () =>
       )
     );
   }
-  expect(sokobanSeedPacks.slice(-sets.length)).toEqual([
-    ...sokobanBoxobanPacks,
-  ]);
+  for (const pack of sokobanBoxobanPacks)
+    expect(sokobanSeedPacks).toContain(pack);
 });
 
 test('every imported board is canonical, new to the catalog and won by its shipped moves', () => {

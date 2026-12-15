@@ -155,7 +155,7 @@ test('small imported boards have exactly one answer, as upstream proves', () => 
 });
 
 test('the 6x6 Tsunagi fixture proves its shipped answer unique within 2220 nodes', () => {
-  const notation = 'NL1:4AB/4C1/2DB2/5D/5C/5A';
+  const notation = 'NL1:A4B/2C2D/6/1ECE2/1B4/4AD';
   const puzzle = present(
     tsunagiCatalog.packs
       .find((pack) => pack.id === 'numberlink-tsunagi-6x6')

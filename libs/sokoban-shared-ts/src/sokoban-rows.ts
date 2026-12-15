@@ -115,3 +115,117 @@ export function boardFromRows(
     },
   };
 }
+
+const ORTHOGONAL = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
+type GridShape = Pick<SokobanBoard, 'width' | 'height' | 'squares'>;
+
+function enqueueStandableNeighbors(
+  board: GridShape,
+  at: number,
+  reached: Set<number>,
+  queue: number[]
+): void {
+  const x = at % board.width;
+  const y = Math.floor(at / board.width);
+  for (const [dx, dy] of ORTHOGONAL) {
+    const nx = x + dx;
+    const ny = y + dy;
+    if (nx < 0 || nx >= board.width || ny < 0 || ny >= board.height) continue;
+    const next = ny * board.width + nx;
+    if (!reached.has(next) && isStandable(board.squares[next] ?? null)) {
+      reached.add(next);
+      queue.push(next);
+    }
+  }
+}
+
+export function reachableStandable(
+  board: Pick<SokobanBoard, 'width' | 'height' | 'squares' | 'worker'>
+): Set<number> {
+  if (board.worker === null) return new Set();
+  const start = board.worker.y * board.width + board.worker.x;
+  if (!isStandable(board.squares[start] ?? null)) return new Set();
+  const reached = new Set([start]);
+  const queue = [start];
+  for (const at of queue) enqueueStandableNeighbors(board, at, reached, queue);
+  return reached;
+}
+
+function isReachableNeighbor(
+  grid: GridShape,
+  nx: number,
+  ny: number,
+  reached: ReadonlySet<number>
+): boolean {
+  if (nx < 0 || nx >= grid.width || ny < 0 || ny >= grid.height) return false;
+  const neighbor = ny * grid.width + nx;
+  return reached.has(neighbor) && isStandable(grid.squares[neighbor] ?? null);
+}
+
+export function standableNeighborCount(
+  grid: GridShape,
+  reached: ReadonlySet<number>,
+  index: number
+): number {
+  const x = index % grid.width;
+  const y = Math.floor(index / grid.width);
+  let count = 0;
+  for (const [dx, dy] of ORTHOGONAL) {
+    if (isReachableNeighbor(grid, x + dx, y + dy, reached)) count += 1;
+  }
+  return count;
+}
+
+function transformedChar(
+  rows: readonly string[],
+  width: number,
+  height: number,
+  coords: { readonly x: number; readonly y: number; readonly transform: number }
+): string {
+  const swapAxes = coords.transform >= 4;
+  const ox = (coords.transform & 1) !== 0 ? width - 1 - coords.x : coords.x;
+  const oy = (coords.transform & 2) !== 0 ? height - 1 - coords.y : coords.y;
+  const sx = swapAxes ? oy : ox;
+  const sy = swapAxes ? ox : oy;
+  return rows[sy]?.[sx] ?? '';
+}
+
+function orientedBoardKey(
+  rows: readonly string[],
+  origWidth: number,
+  origHeight: number,
+  transform: number
+): string {
+  const swapAxes = transform >= 4;
+  const width = swapAxes ? origHeight : origWidth;
+  const height = swapAxes ? origWidth : origHeight;
+  const transformed: string[] = [];
+  for (let y = 0; y < height; y += 1) {
+    let line = '';
+    for (let x = 0; x < width; x += 1)
+      line += transformedChar(rows, width, height, { x, y, transform });
+    transformed.push(line);
+  }
+  return transformed.join('/');
+}
+
+export function sokobanSymmetryKey(board: SokobanBoard): string {
+  const rows = sokobanBoardRows(board);
+  let best = '';
+  for (let transform = 0; transform < 8; transform += 1) {
+    const candidate = orientedBoardKey(
+      rows,
+      board.width,
+      board.height,
+      transform
+    );
+    if (best === '' || candidate < best) best = candidate;
+  }
+  return best;
+}
