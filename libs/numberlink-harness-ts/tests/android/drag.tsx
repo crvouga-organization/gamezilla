@@ -55,6 +55,7 @@ function captureFrames(board: HTMLElement) {
 
 function captureInput(board: HTMLElement) {
   const counts = {
+    pointerType: '',
     starts: 0,
     raw: 0,
     moves: 0,
@@ -71,6 +72,9 @@ function captureInput(board: HTMLElement) {
     }
     last = { input: event.timeStamp, start: performance.now() };
   }
+  board.addEventListener('pointerdown', (event) => {
+    counts.pointerType = event.pointerType;
+  });
   board.addEventListener('drawingstart', () => counts.starts++);
   board.addEventListener('pointerrawupdate', sample, true);
   board.addEventListener('pointermove', sample, true);

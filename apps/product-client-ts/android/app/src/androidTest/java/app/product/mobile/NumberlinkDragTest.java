@@ -42,9 +42,18 @@ public class NumberlinkDragTest {
     }
 
     private void touch(long start, int action, float x, float y) {
-        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
+        MotionEvent.PointerProperties finger = new MotionEvent.PointerProperties();
+        finger.id = 0;
+        finger.toolType = MotionEvent.TOOL_TYPE_FINGER;
+        MotionEvent.PointerCoords point = new MotionEvent.PointerCoords();
+        point.x = x;
+        point.y = y;
+        point.pressure = action == MotionEvent.ACTION_UP ? 0f : 1f;
+        point.size = 0.1f;
+        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, 1,
+            new MotionEvent.PointerProperties[] { finger }, new MotionEvent.PointerCoords[] { point },
+            0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
         try {
-            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
             assertTrue("Touch injection failed", input.injectInputEvent(event, action != MotionEvent.ACTION_MOVE));
         } finally {
             event.recycle();
@@ -169,6 +178,8 @@ public class NumberlinkDragTest {
             });
             Log.i("NumberlinkDrag", "SVG control " + baseline);
             assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
+            assertEquals("WebView pointer type", "touch", metrics.getString("pointerType"));
+            assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
             assertTrue("Drawing input bridge was not activated", unbuffered.get());
             assertEquals("Last touched column", 18, metrics.getInt("column"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
