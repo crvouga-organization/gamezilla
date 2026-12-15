@@ -32,6 +32,28 @@ test('a path being drawn is marked provisional until it is saved', () => {
 });
 
 // regression: numberlink-player-text-shifts-board
+test('backtracking restores the cell label of a path crossed during a stroke', () => {
+  const f = playerFixture();
+  const label = () =>
+    f.view.getByTestId('numberlink-board-cell-4').getAttribute('aria-label');
+  try {
+    f.pointer('pointerdown', 3);
+    f.pointer('pointermove', 4);
+    f.pointer('pointerup', 4);
+    expect(label()).toBe('B2: path 2, unfinished');
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointermove', 4);
+    expect(label()).toBe('B2: path 1, unfinished');
+    f.pointer('pointermove', 1);
+    expect(label()).toBe('B2: path 2, unfinished');
+    f.pointer('pointercancel', 1);
+    expect(label()).toBe('B2: path 2, unfinished');
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('drawing, refusing and solving add no text around the board', () => {
   const f = playerFixture();
   const textOutsideCells = () =>

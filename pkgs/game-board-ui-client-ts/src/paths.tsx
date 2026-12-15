@@ -145,16 +145,20 @@ function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
 
 type Pair = PathNetwork['pairs'][number];
 
-function createOwners(props: Drawing) {
+function createOwnerRows(props: Drawing) {
   const pairs = createMemo(
     () => new Map(props.definition.pairs.map((pair) => [pair.id, pair]))
   );
-  const rows = createMemo(() => {
+  const prefix = createMemo(() => props.state.paths.slice(0, -1), {
+    equals: (a, b) =>
+      a.length === b.length && a.every((path, index) => path === b[index]),
+  });
+  const base = createMemo(() => {
     const { width, height } = props.definition;
     const result = Array.from({ length: height }, () =>
       new Array<Pair | undefined>(width).fill(undefined)
     );
-    for (const path of props.state.paths) {
+    for (const path of prefix()) {
       const pair = pairs().get(path.pairId);
       if (pair === undefined) continue;
       for (const cell of path.cells) {
@@ -164,6 +168,26 @@ function createOwners(props: Drawing) {
     }
     return result;
   });
+  return createMemo(() => {
+    const rows = base();
+    const last = props.state.paths.at(-1);
+    if (!last) return rows;
+    const pair = pairs().get(last.pairId);
+    if (!pair) return rows;
+    const result = rows.slice();
+    for (const { x, y } of last.cells) {
+      const row = result[y];
+      if (!row) continue;
+      const writable = row === rows[y] ? row.slice() : row;
+      writable[x] = pair;
+      result[y] = writable;
+    }
+    return result;
+  });
+}
+
+function createOwners(props: Drawing) {
+  const rows = createOwnerRows(props);
   return createMemo(() =>
     Array.from({ length: props.definition.height }, (_, y) =>
       createMemo(() => rows()[y], {
