@@ -7,9 +7,12 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
+import {
+  ThemeProvider,
+  type UiCue,
+  UiCueProvider,
+} from '@pkgs/ui-root-client-ts/theme-context';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -108,11 +111,10 @@ export function playerFixture(
   const setState = (value: string) => setSnapshot({ state: value });
   const [disabled, setDisabled] = createSignal(false);
   const actions: string[] = [];
-  const cues: string[] = [];
-  const recordCue = (cue: string) => cues.push(cue);
+  const cues: UiCue[] = [];
   const view = renderNumberlink(
     () => (
-      <GameCuePortProvider port={{ play: recordCue, feel: recordCue }}>
+      <UiCueProvider value={(cue) => cues.push(cue)}>
         <NumberlinkPlayer
           definition={definition}
           state={state()}
@@ -120,7 +122,7 @@ export function playerFixture(
           onAction={recordPlayerAction(definition, state, setState, actions)}
           pathPreview={pathPreview}
         />
-      </GameCuePortProvider>
+      </UiCueProvider>
     ),
     kv
   );
