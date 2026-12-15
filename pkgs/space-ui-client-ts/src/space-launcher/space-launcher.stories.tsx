@@ -107,9 +107,9 @@ async function expectFollowing(
       : 'bob is choosing a game';
   await expect(canvas.getByRole('heading', { name: heading })).toBeVisible();
   await expect(canvas.getByRole('button', { name: /Hearts/ })).toBeDisabled();
-  await expect(
-    canvas.queryByRole('button', { name: /Play Chess puzzles/ })
-  ).toBeNull();
+  const shortcut = canvas.queryByRole('button', { name: /Play Chess puzzles/ });
+  if (viewpoint.can.chooseGame) await expect(shortcut).toBeDisabled();
+  else await expect(shortcut).toBeNull();
   await expect(args.onChoose).not.toHaveBeenCalled();
 }
 

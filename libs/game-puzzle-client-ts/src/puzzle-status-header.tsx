@@ -97,7 +97,7 @@ export function PuzzleStatusHeader(
   return (
     <Section purpose="scoreboard" testId="chess-puzzle-status-row">
       <Section purpose="score">
-        <Show when={!props.solutionShown}>
+        <Show when={!props.solutionShown && shownKind(props) !== 'loading'}>
           <Signal event="attempt" attempt={shownKind(props)} />
         </Show>
         <Narrative

@@ -57,6 +57,7 @@ function PillWords(
   props: GameTurnPillProps & { yours: boolean; thinking?: boolean }
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
+  const words = createMemo(() => ({ said: said(props) }));
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -65,20 +66,24 @@ function PillWords(
       aria-atomic={props.live === true ? 'true' : undefined}
       {...dataAttrs({ component: 'GameTurnPillWords', ...props.dataSet })}
     >
-      <div
-        class={[
-          'text',
-          {
-            textLabel: !plain(),
-            textCaption: plain(),
-            'text-text': plain() && props.yours,
-            'text-text-secondary': plain() && !props.yours,
-            'text-on-primary-soft': props.yours && !plain(),
-          },
-        ]}
-      >
-        <SwapText>{said(props)}</SwapText>
-      </div>
+      <Show when={words()} keyed>
+        {(shown) => (
+          <div
+            class={[
+              'text',
+              {
+                textLabel: !plain(),
+                textCaption: plain(),
+                'text-text': plain() && props.yours,
+                'text-text-secondary': plain() && !props.yours,
+                'text-on-primary-soft': props.yours && !plain(),
+              },
+            ]}
+          >
+            <span>{shown.said}</span>
+          </div>
+        )}
+      </Show>
       <Show when={props.detail}>
         <div
           class={['text textCaption', { 'text-on-primary-soft': props.yours }]}

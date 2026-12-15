@@ -47,6 +47,7 @@ function placementTip(board: string, scoreless: number): GameCoachTip {
       topic: 'wordCross',
       mood: 'curious',
       message: t`Can one letter at ${square} make words both across and down?`,
+      cells: [square],
     };
   }
   if (bonusSquare) {
@@ -59,10 +60,11 @@ function placementTip(board: string, scoreless: number): GameCoachTip {
         bonus === 'TW' || bonus === 'DW'
           ? t`The bonus at ${square} multiplies the whole word. What fits there?`
           : t`Can you put a valuable letter on the bonus at ${square}?`,
+      cells: [square],
     };
   }
   return {
-    topic: 'wordCross',
+    topic: 'wordParallel',
     mood: 'curious',
     message: t`Try laying a word beside another. Each crossing word also scores.`,
   };
@@ -92,13 +94,16 @@ export function wordTilesCoachTip(
       message: t`Cover the center to double your first word. Save a vowel if you can.`,
     };
   if (game.bag < RULESET.exchangeMinimumBag)
-    return {
-      topic: 'wordBag',
-      mood: 'thinking',
-      message:
-        game.bag === 0
-          ? t`The bag is empty. Tiles left on your rack can cost you points.`
-          : t`Too few tiles to exchange. Which awkward letters can you use now?`,
-    };
+    return game.bag === 0
+      ? {
+          topic: 'wordEndgame',
+          mood: 'thinking',
+          message: t`The bag is empty. Tiles left on your rack can cost you points.`,
+        }
+      : {
+          topic: 'wordBag',
+          mood: 'thinking',
+          message: t`Too few tiles to exchange. Which awkward letters can you use now?`,
+        };
   return placementTip(game.board, game.scoreless);
 }

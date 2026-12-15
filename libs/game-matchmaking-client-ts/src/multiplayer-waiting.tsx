@@ -10,7 +10,7 @@ import {
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
 
 export type MultiplayerSearchView = {
@@ -150,9 +150,14 @@ function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
+  const tick = createMemo(() => ({ seconds: props.search.seconds }));
   return (
     <Phrase purpose="citation">
-      <ElapsedWords seconds={props.search.seconds} offline={props.offline} />
+      <Show when={tick()} keyed>
+        {(shown) => (
+          <ElapsedWords seconds={shown.seconds} offline={props.offline} />
+        )}
+      </Show>
     </Phrase>
   );
 }

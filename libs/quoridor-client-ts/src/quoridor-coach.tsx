@@ -31,6 +31,7 @@ function race(
       topic: 'pathJump',
       mood: 'curious',
       message: t`You can jump to ${landing}. Does that shorten your route?`,
+      cells: [landing],
     };
   }
   const rival = Math.min(
@@ -47,8 +48,8 @@ function race(
         : t`No pawn move is open. Check which wall helps you most.`,
     };
   return {
-    topic: 'pathRace',
-    mood: 'calm',
+    topic: own < rival ? 'pathAhead' : own > rival ? 'pathBehind' : 'pathRace',
+    mood: own < rival ? 'pleased' : 'calm',
     message: t`I count ${own} steps for you and ${rival} for your closest rival, before jumps.`,
   };
 }
@@ -82,6 +83,7 @@ export function quoridorCoachTip(
         game.mode === 'hill'
           ? t`You can reach the hill this turn. Check the route to e5.`
           : t`The far row is within reach. Which move wins the race?`,
+      ...(game.mode === 'hill' ? { cells: ['e5'] } : {}),
     };
   const danger = game.pawns.find(
     (_, i) =>
@@ -95,6 +97,7 @@ export function quoridorCoachTip(
       mood: 'alarmed',
       urgent: true,
       message: t`The pawn on ${pawn} has a winning move. Can you close that route?`,
+      cells: [pawn],
     };
   }
   return race(game, moves, start);

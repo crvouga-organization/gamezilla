@@ -1,4 +1,9 @@
 import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  lessonSetback,
+  type PracticeVoice,
+  practicePrompt,
+} from '@pkgs/game-coach-shared-ts/practice-voice';
 import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
@@ -49,41 +54,43 @@ function transitionCues(
   return emitted;
 }
 
-function progressQuery(
+function progressVoice(
   before: LessonCueSnapshot,
   now: LessonCueSnapshot
-): CoachPrompt['query'] | undefined {
+): PracticeVoice | undefined {
   if (now.complete) {
     if (before.complete || now.moveCount <= before.moveCount) return;
     return {
-      concept: 'lessonCompleted',
-      courseComplete: now.courseComplete,
-      usedHint: now.hint,
-      retried: now.retries > 0,
+      query: {
+        concept: 'lessonCompleted',
+        courseComplete: now.courseComplete,
+        usedHint: now.hint,
+        retried: now.retries > 1,
+      },
     };
   }
-  if (now.hint && !before.hint) return { concept: 'lessonHint' };
+  if (now.hint && !before.hint) return { query: { concept: 'lessonHint' } };
   if (now.retries > before.retries)
-    return { concept: 'lessonAttempt', firstMiss: now.retries === 1 };
-  if (now.moveCount > before.moveCount) return { concept: 'lessonProgress' };
+    return lessonSetback({ retries: now.retries, hinted: now.hint });
+  if (now.moveCount > before.moveCount)
+    return { query: { concept: 'observing' } };
   return undefined;
 }
 
-function lessonQuery(
+function lessonVoice(
   before: LessonCueSnapshot | undefined,
   now: LessonCueSnapshot
-): CoachPrompt['query'] | undefined {
+): PracticeVoice | undefined {
   if (now.watching || now.position === undefined) return;
   if (
     before?.position !== undefined &&
     before.run === now.run &&
     !before.watching
   )
-    return progressQuery(before, now);
+    return progressVoice(before, now);
   if (now.complete) return;
   return {
-    concept: 'lessonStarted',
-    challenge: now.challenge && !now.hint,
+    query: { concept: 'lessonStarted', challenge: now.challenge && !now.hint },
   };
 }
 
@@ -94,13 +101,12 @@ export function useLessonCues(args: {
 }): Accessor<CoachPrompt | undefined> {
   const [prompt, setPrompt] = createSignal<CoachPrompt>();
   createEffect(args.snapshot, (now, before) => {
-    const query = lessonQuery(before, now);
-    if (query) {
+    const voice = lessonVoice(before, now);
+    if (voice) {
       setPrompt({
         scope: 'lesson',
         key: [now.run, now.moveCount, now.retries, now.hint].join(':'),
-        query,
-        idle: now.complete ? undefined : { concept: 'lessonIdle' },
+        ...practicePrompt(voice),
       });
     } else if (
       now.watching ||

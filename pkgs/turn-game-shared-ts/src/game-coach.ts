@@ -61,6 +61,7 @@ export type CoachWords = {
 export type CoachRemark = {
   readonly topic: string;
   readonly subject?: string;
+  readonly cells?: readonly string[];
   readonly minimumTurns: 0 | 1 | 2 | 4;
   readonly tone: 'praise' | 'critique' | 'guide';
   readonly mood: CoachMood;

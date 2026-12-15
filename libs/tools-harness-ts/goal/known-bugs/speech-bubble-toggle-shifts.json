@@ -1,0 +1,4 @@
+{
+  "summary": "A fixed-height speech bubble centred its expand mark on the words, so the mark moved when the coach said something longer or shorter.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/speech-bubble-whole-message.test.tsx"
+}
