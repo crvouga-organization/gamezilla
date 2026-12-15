@@ -119,17 +119,18 @@ jobs:
           done
           {
             echo '### Android 15 · 2 cores · 2 GiB · 720×1600'
-            echo 'Input to SVG update and animation frame intervals in milliseconds'
+            echo 'Input to stroke update and animation frame intervals in milliseconds'
             echo '~~~'
             cat "$RUNNER_TEMP/drag.log"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
           jq -Rc '
             if startswith("Native surface posts=") then .
+            elif contains(" control {") then .
             elif contains("halfSeconds") then
               capture("^(?<trial>[^{]*)(?<data>.*)$") |
               .trial as $trial | .data | fromjson? |
-              {trial: $trial, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToAckMs, startup: .halfSeconds[0]}
+              {trial: $trial, canvasAligned, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToAckMs, startup: .halfSeconds[0]}
             else empty end
           ' "$RUNNER_TEMP/drag.log"
       - name: Diagnose Android failure

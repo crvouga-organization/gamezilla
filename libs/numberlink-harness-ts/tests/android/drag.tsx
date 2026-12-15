@@ -327,6 +327,27 @@ function percentile(samples: number[], fraction: number) {
   return sorted[Math.ceil(sorted.length * fraction) - 1] ?? null;
 }
 
+function visibleStroke(root: HTMLElement) {
+  const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-stroke]');
+  const ctx = canvas?.getContext('2d');
+  if (
+    !canvas ||
+    !ctx ||
+    !root.querySelector('svg[data-buffered]') ||
+    getComputedStyle(canvas).visibility !== 'visible'
+  )
+    return false;
+  const { width, height } = canvas;
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  function filled(x: number, y: number) {
+    const index =
+      Math.floor((y * height) / 20) * width + Math.floor((x * width) / 20);
+    return (pixels[4 * index + 3] ?? 0) > 128;
+  }
+  for (let i = 0; i <= 18; i++) if (!filled(i + 0.5, 0.5)) return false;
+  return filled(18.5, 0.71) && !filled(18.9, 0.5) && !filled(17.5, 0.71);
+}
+
 Object.assign(window, {
   numberlinkProbe: {
     repeat: recorder.repeat,
@@ -374,6 +395,7 @@ Object.assign(window, {
       const position = layer && end?.matrixTransform(layer.inverse());
       return {
         direct: line?.hasAttribute('data-direct') === true,
+        canvasAligned: !trace.surface && visibleStroke(board),
         markerAligned: Boolean(
           marker && end && Math.hypot(marker.x - end.x, marker.y - end.y) < 1
         ),

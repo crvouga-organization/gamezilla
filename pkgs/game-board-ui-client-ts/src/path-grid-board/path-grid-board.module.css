@@ -30,9 +30,6 @@
 .board[data-tracing="true"] {
   touch-action: pinch-zoom;
 }
-.board[data-tracing="true"] .plane {
-  will-change: transform;
-}
 .plane {
   position: absolute;
   inset: 0;
@@ -130,9 +127,12 @@
   height: 100%;
   pointer-events: none;
 }
-.lines[data-live] {
+.lines[data-live]:not([data-buffered]) {
   contain: paint;
   will-change: transform;
+}
+.lines[data-buffered] {
+  visibility: hidden;
 }
 .line,
 .thread,

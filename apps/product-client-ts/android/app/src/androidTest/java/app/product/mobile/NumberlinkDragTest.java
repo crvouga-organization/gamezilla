@@ -490,6 +490,7 @@ public class NumberlinkDragTest {
         assertEquals("Last touched column", 18, metrics.getInt("column"));
         assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
         assertTrue("Live renderer inactive", metrics.getBoolean("direct"));
+        assertTrue("Canvas stroke or tip missing or misaligned", metrics.getBoolean("canvasAligned"));
         assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
         assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
             metrics.getDouble("p95ProcessingMs") <= FRAME_MS);
