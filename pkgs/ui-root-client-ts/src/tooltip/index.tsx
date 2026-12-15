@@ -5,7 +5,6 @@ import {
   releaseActiveTooltip,
 } from '@pkgs/ui-root-shared-ts/tooltip-coordinator';
 import type { JSX } from '@solidjs/web';
-import { Tooltip as SdkTooltip, TooltipTrigger } from '@ui-sdk/solid/tooltip';
 import {
   createContext,
   createEffect,
@@ -17,7 +16,7 @@ import {
   useContext,
 } from 'solid-js';
 import { FloatingTooltip } from '../floating-tooltip/index';
-import { useHoverCapable } from '../media-query';
+import { canHover } from '../media-query';
 import styles from './tooltip.module.css';
 
 export type TooltipPlacement =
@@ -74,12 +73,42 @@ export function useTooltipTrigger(): TooltipController | null {
 
 function dismissOnEscape(
   event: KeyboardEvent,
-  controller: TooltipController
+  controller: TooltipController,
+  anchor: HTMLElement | undefined
 ): void {
   if (event.key === 'Escape' && controller.visible()) {
-    event.stopPropagation();
+    if (anchor && event.composedPath().includes(anchor))
+      event.stopPropagation();
     controller.hide();
   }
+}
+
+function useTooltipEvents(props: {
+  controller: TooltipController;
+  enableFocus: boolean | undefined;
+}) {
+  const { show, hide } = untrack(() => props.controller);
+  const events = new AbortController();
+  onCleanup(() => events.abort());
+  const options = { signal: events.signal, passive: true };
+  const enter = () => {
+    if (canHover()) show();
+  };
+  const focus = (event: FocusEvent) => {
+    if (props.enableFocus === false) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && target.matches(':focus-visible'))
+      show();
+  };
+  const blur = () => {
+    if (props.enableFocus !== false) hide();
+  };
+  return (element: HTMLElement) => {
+    element.addEventListener('mouseenter', enter, options);
+    element.addEventListener('mouseleave', hide, options);
+    element.addEventListener('focusin', focus, options);
+    element.addEventListener('focusout', blur, options);
+  };
 }
 
 function TooltipAnchor(props: {
@@ -91,42 +120,18 @@ function TooltipAnchor(props: {
   children: JSX.Element;
   floating: boolean | undefined;
 }): JSX.Element {
-  const hoverCapable = useHoverCapable();
-  let anchor: HTMLElement | undefined;
+  let anchor: HTMLDivElement | undefined;
+  const observe = useTooltipEvents(props);
   return (
-    <TooltipTrigger
-      render={(attrs) => (
-        <div
-          {...attrs}
-          role="group"
-          tabindex={undefined}
-          aria-describedby={props.controller.id}
-        />
-      )}
+    <div
+      role="group"
+      aria-describedby={props.controller.id}
       ref={(element) => {
         anchor = element;
+        observe(element);
       }}
       aria-label={typeof props.label === 'string' ? props.label : undefined}
       class={['box', { [styles['anchor'] ?? '']: true }]}
-      onMouseEnter={() => {
-        if (hoverCapable()) props.controller.show();
-      }}
-      onMouseLeave={() => {
-        if (hoverCapable()) props.controller.hide();
-      }}
-      onPointerDown={() => props.controller.hide()}
-      onFocusIn={(event) => {
-        if (props.enableFocus === false) return;
-        const target = event.target;
-        if (target instanceof HTMLElement && target.matches(':focus-visible')) {
-          props.controller.show();
-        }
-      }}
-      onFocusOut={() => {
-        if (props.enableFocus === false) return;
-        props.controller.hide();
-      }}
-      onKeyDown={(event) => dismissOnEscape(event, props.controller)}
     >
       {props.children}
       <TooltipSlot
@@ -137,7 +142,7 @@ function TooltipAnchor(props: {
         floating={props.floating}
         anchor={() => anchor}
       />
-    </TooltipTrigger>
+    </div>
   );
 }
 
@@ -151,6 +156,7 @@ function TooltipSlot(props: {
 }): JSX.Element {
   const bubble = () => (
     <TooltipBubble
+      anchor={props.anchor}
       controller={props.controller}
       placement={props.placement}
       label={props.label}
@@ -238,6 +244,7 @@ function realignBubble(
 }
 
 function TooltipBubble(props: {
+  anchor: () => HTMLElement | undefined;
   controller: TooltipController;
   placement: () => TooltipPlacement;
   label: JSX.Element;
@@ -247,9 +254,20 @@ function TooltipBubble(props: {
   let bubble: HTMLDivElement | undefined;
   const [shift, setShift] = createSignal(0);
   createEffect(
-    () => props.controller.visible() && props.floating !== true,
+    () => props.controller.visible(),
     (opened) => {
-      if (opened) realignBubble(bubble, untrack(shift), setShift);
+      if (!opened || !bubble) return undefined;
+      if (!props.floating) realignBubble(bubble, untrack(shift), setShift);
+      const owner = bubble.ownerDocument;
+      const dismiss = (event: KeyboardEvent) =>
+        dismissOnEscape(event, props.controller, props.anchor());
+      const hide = props.controller.hide;
+      owner.addEventListener('keydown', dismiss, true);
+      owner.addEventListener('pointerdown', hide, true);
+      return () => {
+        owner.removeEventListener('keydown', dismiss, true);
+        owner.removeEventListener('pointerdown', hide, true);
+      };
     }
   );
   return (
@@ -279,7 +297,7 @@ function TooltipBubble(props: {
 /**
  * `Tooltip` -- lightweight label popup for icon affordances.
  *
- * Shows on pointer hover when {@link useHoverCapable} is true and on keyboard
+ * Shows on pointer hover on fine pointers and on keyboard
  * focus of the wrapped control (any device). The bubble stays mounted while
  * hidden so `aria-describedby` on the control always resolves. Position is
  * static via `placement`, slid sideways as it opens when it would cross the
@@ -313,33 +331,17 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const placement = (): TooltipPlacement => props.placement ?? 'bottom';
 
   return (
-    <SdkTooltip
-      open={visible()}
-      type="description"
-      delay={0}
-      closeDelay={0}
-      onOpenChange={(next, details) => {
-        if (
-          details.reason === 'imperative' ||
-          details.reason === 'escape-key'
-        ) {
-          if (next) show();
-          else hide();
-        } else details.cancel();
-      }}
-    >
-      <TooltipContext value={controller}>
-        <TooltipAnchor
-          controller={controller}
-          enableFocus={props.enableFocus}
-          placement={placement}
-          label={props.label}
-          dataSet={props.dataSet}
-          floating={props.floating}
-        >
-          {props.children}
-        </TooltipAnchor>
-      </TooltipContext>
-    </SdkTooltip>
+    <TooltipContext value={controller}>
+      <TooltipAnchor
+        controller={controller}
+        enableFocus={props.enableFocus}
+        placement={placement}
+        label={props.label}
+        dataSet={props.dataSet}
+        floating={props.floating}
+      >
+        {props.children}
+      </TooltipAnchor>
+    </TooltipContext>
   );
 }

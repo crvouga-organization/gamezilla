@@ -66,6 +66,30 @@ test('the navigation budget catches growth across many chunks without charging s
   expect(violation).toContain('exceeds the 1700000 byte budget by 1');
 });
 
+test('search cannot pull the room or its games into the first tab switch', () => {
+  const html = `${HTML}
+    <meta name="staged:navigation" content="/assets/search-c.js /assets/space-a.js">`;
+  const files = [
+    ...WITHIN,
+    { path: 'assets/search-results-list-d.js', bytes: 100_000 },
+    {
+      path: 'assets/space-a.js',
+      bytes: 350_000,
+      imports: ['assets/turn-games-b.js'],
+    },
+    { path: 'assets/turn-games-b.js', bytes: 350_000 },
+  ];
+  const violations = (imports: string[]) =>
+    bundleBudgetViolations(
+      [...files, { path: 'assets/search-c.js', bytes: 130_000, imports }],
+      html
+    );
+  expect(violations(['assets/vendor-b.js', 'assets/shared-g.js'])).toEqual([]);
+  expect(violations(['assets/space-a.js'])[0]).toContain(
+    'search tab and its static imports beyond startup: 830000 bytes'
+  );
+});
+
 test('growth of the opening document, the application chunk or a deferred chunk each names its budget and the overshoot', () => {
   const grown = WITHIN.map((file) =>
     file.path === 'assets/vendor-b.js' ? { ...file, bytes: 900_000 } : file

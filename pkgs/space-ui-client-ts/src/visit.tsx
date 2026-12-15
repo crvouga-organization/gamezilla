@@ -111,6 +111,7 @@ export function Gather(props: Gathering) {
         {props.offer}
         <Show when={controlsReady()}>
           <SpaceLauncher
+            controlsPainted
             can={props.permissions}
             hostName={props.visit.hostName}
             present={props.present}

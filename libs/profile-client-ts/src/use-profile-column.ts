@@ -19,19 +19,22 @@ export type ProfileColumn = {
   readonly isLoading: Accessor<boolean>;
 };
 
+export function useProfileFields(profileId: Accessor<string>) {
+  const { rows, isLoading } = createQuery(() => profileRowByIdSql(profileId()));
+  const column = (field: ProfileFieldKey) => {
+    const cell = rows()[0]?.[ProfileField[field]];
+    return typeof cell === 'string' ? cell : null;
+  };
+  const username = () => writtenText('username', rows()[0]?.username);
+  return { column, username, isLoading };
+}
+
 export function useProfileColumn(
   profileId: Accessor<string>,
   field: ProfileFieldKey
 ): ProfileColumn {
-  const column = ProfileField[field];
-  const { rows, isLoading } = createQuery(() => profileRowByIdSql(profileId()));
-  const value = createMemo(() => {
-    const row = rows()[0] ?? null;
-    if (row === null) return null;
-    const cell = row[column];
-    if (typeof cell !== 'string') return null;
-    return cell;
-  });
+  const { column, isLoading } = useProfileFields(profileId);
+  const value = createMemo(() => column(field));
   return { value, isLoading };
 }
 
@@ -43,9 +46,7 @@ export type ProfileUsername = {
 export function useProfileUsername(
   profileId: Accessor<string>
 ): ProfileUsername {
-  const { rows, isLoading } = createQuery(() => profileRowByIdSql(profileId()));
-  const value = createMemo(() =>
-    writtenText('username', rows()[0]?.username ?? null)
-  );
+  const { username, isLoading } = useProfileFields(profileId);
+  const value = createMemo(username);
   return { value, isLoading };
 }

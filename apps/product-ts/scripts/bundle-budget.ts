@@ -131,12 +131,13 @@ export function startupCodeBudgetBytes(
   );
 }
 
-function navigationCodeBytes(files: readonly BundleFile[], html: string) {
+function additionalCodeBytes(
+  files: readonly BundleFile[],
+  html: string,
+  entries: readonly string[]
+) {
   const startup = startupCodePaths(files, html);
-  const navigation = reachablePaths(
-    files,
-    stagedDocumentPaths(html, 'staged:navigation')
-  );
+  const navigation = reachablePaths(files, entries);
   return totalBytes(
     files,
     (path) =>
@@ -181,7 +182,24 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     name: 'navigation code: additional decoded JS and CSS staged for the first interaction',
     maxBytes: 1_700_000,
-    measure: navigationCodeBytes,
+    measure: (files, html) =>
+      additionalCodeBytes(
+        files,
+        html,
+        stagedDocumentPaths(html, 'staged:navigation')
+      ),
+  },
+  {
+    name: 'search tab and its static imports beyond startup',
+    maxBytes: 200_000,
+    measure: (files, html) =>
+      additionalCodeBytes(
+        files,
+        html,
+        stagedDocumentPaths(html, 'staged:navigation').filter((path) =>
+          /^assets\/search-[^/]+\.(js|css)$/.test(path)
+        )
+      ),
   },
   {
     name: 'any single deferred chunk',

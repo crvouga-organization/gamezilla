@@ -135,7 +135,10 @@ function MenuRowValue(props: {
   lines: TextLines;
   arrives: boolean;
 }): JSX.Element {
-  const value = createMemo(() => ({ words: props.value }));
+  const value = createMemo(() => {
+    const words = props.value;
+    return words === undefined || words === null ? undefined : { words };
+  });
   return (
     <Show when={value()} keyed>
       {(shown) => (
@@ -164,38 +167,24 @@ function MenuRowTrailing(props: {
   selected: boolean;
   picked: boolean;
 }): JSX.Element {
-  const end = (): JSX.Element => (
-    <Show
-      when={props.trailing !== undefined}
-      fallback={
-        <Switch>
-          <Match when={!props.hideChevron}>
-            <MenuRowChevron
-              expanded={props.expanded}
-              selected={props.selected}
-            />
-          </Match>
-          <Match when={props.picked}>
-            <CheckIcon size="md" color="tint" bold />
-          </Match>
-        </Switch>
-      }
-    >
-      {props.trailing}
-    </Show>
-  );
+  const trailing = createMemo(() => props.trailing);
   return (
-    <Show
-      when={props.value !== undefined && props.value !== null}
-      fallback={end()}
-    >
+    <>
       <MenuRowValue
         value={props.value}
         lines={props.valueLines ?? 1}
         arrives={props.valueArrives}
       />
-      {end()}
-    </Show>
+      <Switch>
+        <Match when={trailing() !== undefined}>{trailing()}</Match>
+        <Match when={!props.hideChevron}>
+          <MenuRowChevron expanded={props.expanded} selected={props.selected} />
+        </Match>
+        <Match when={props.picked}>
+          <CheckIcon size="md" color="tint" bold />
+        </Match>
+      </Switch>
+    </>
   );
 }
 
@@ -204,9 +193,11 @@ function MenuRowBody(
 ): JSX.Element {
   const selected = () => props.selected === true;
   const destructive = () => props.tone === 'destructive';
+  const leading = createMemo(() => props.leading);
+  const caption = createMemo(() => props.caption);
   return (
     <div class="box flex-row items-stretch pl-4 min-h-13">
-      <Show when={props.leading !== undefined}>
+      <Show when={leading() !== undefined}>
         <div
           data-slot="row-leading"
           data-icon-tone={
@@ -214,7 +205,7 @@ function MenuRowBody(
           }
           class={`box items-center justify-center min-w-6 shrink-0 py-3 pr-3 ${styles['leading']}`}
         >
-          {props.leading}
+          {leading()}
         </div>
       </Show>
       <div class="panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4">
@@ -231,7 +222,7 @@ function MenuRowBody(
           >
             {props.title}
           </div>
-          <Show when={props.caption}>
+          <Show when={caption()}>
             <div
               class={[
                 'text textCaption max-w-full',
@@ -239,7 +230,7 @@ function MenuRowBody(
               ]}
               aria-live={props.captionUpdates ? 'polite' : undefined}
             >
-              {props.caption}
+              {caption()}
             </div>
           </Show>
         </div>
@@ -432,11 +423,12 @@ export function MenuRow(props: MenuRowProps): JSX.Element {
       submit: props.submit,
       onClick: props.onClick,
     });
-  const split = () => props.accessory !== undefined && host() !== 'static';
+  const accessory = createMemo(() => props.accessory);
+  const split = () => accessory() !== undefined && host() !== 'static';
   return (
     <Switch>
       <Match when={split()}>
-        <MenuRowSplit {...props} host={host()} />
+        <MenuRowSplit {...props} accessory={accessory()} host={host()} />
       </Match>
       <Match when={host() !== 'static'}>
         <MenuRowPressable {...props} host={host()} />
@@ -451,12 +443,12 @@ export function MenuRow(props: MenuRowProps): JSX.Element {
           <MenuRowBody
             {...props}
             trailing={
-              props.accessory === undefined ? (
+              accessory() === undefined ? (
                 props.trailing
               ) : (
                 <div class="box flex-row items-center gap-2">
                   {props.trailing}
-                  {props.accessory}
+                  {accessory()}
                 </div>
               )
             }
