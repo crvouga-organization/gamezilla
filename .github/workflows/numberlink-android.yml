@@ -69,8 +69,9 @@ jobs:
           cat "$RUNNER_TEMP/drag.log"
           if [[ -f "$RUNNER_TEMP/android-host.log" ]]; then
             echo "Host CPUs: $(nproc)"
+            echo "TID nice %CPU command"
             awk '/^top -/ { rows=0; print } /^%Cpu/ { print }
-              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -96
+              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $4, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -96
           fi
           for report in android-gpu android-cpu; do
             if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
