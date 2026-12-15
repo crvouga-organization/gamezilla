@@ -127,7 +127,7 @@
   height: 100%;
   pointer-events: none;
 }
-.lines > g[data-provisional="true"] {
+.lines > g {
   will-change: transform;
 }
 .line,
