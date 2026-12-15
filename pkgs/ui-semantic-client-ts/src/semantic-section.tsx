@@ -429,8 +429,8 @@ export type Topic<K extends string> = {
   readonly label: string;
   readonly badge?: string | number | undefined;
 };
-export type TopicsProps<K extends string> = {
-  readonly purpose: 'filter' | 'destinations';
+type TopicsProps<K extends string> = {
+  readonly purpose: 'filter' | 'destinations' | 'directory';
   readonly label: string;
   readonly topics: readonly Topic<K>[];
   readonly current: K;
@@ -440,19 +440,53 @@ export type TopicsProps<K extends string> = {
   readonly children: (value: K) => JSX.Element;
 };
 
+function DirectoryTopics<K extends string>(props: {
+  readonly topics: TopicsProps<K>;
+}): JSX.Element {
+  const panel = (value: K) => (
+    <ScreenBodyScrollView fill scrollScope={value}>
+      {props.topics.children(value)}
+    </ScreenBodyScrollView>
+  );
+  return (
+    <Show
+      when={props.topics.topics.length > 1}
+      fallback={panel(props.topics.current)}
+    >
+      <Tabs<K>
+        aria-label={props.topics.label}
+        variant="pill"
+        fill
+        items={props.topics.topics}
+        value={props.topics.current}
+        onValueChange={props.topics.choose}
+        keepMounted={props.topics.keepMounted}
+        testId={props.topics.testId}
+      >
+        {panel}
+      </Tabs>
+    </Show>
+  );
+}
+
 /** Mutually exclusive views with a shared selection and accessible keyboard navigation. */
 export function Topics<K extends string>(props: TopicsProps<K>): JSX.Element {
   return (
-    <Tabs<K>
-      aria-label={props.label}
-      variant={props.purpose === 'filter' ? 'pill' : 'underline'}
-      items={props.topics}
-      value={props.current}
-      onValueChange={props.choose}
-      keepMounted={props.keepMounted}
-      testId={props.testId}
+    <Show
+      when={props.purpose !== 'directory'}
+      fallback={<DirectoryTopics topics={props} />}
     >
-      {props.children}
-    </Tabs>
+      <Tabs<K>
+        aria-label={props.label}
+        variant={props.purpose === 'filter' ? 'pill' : 'underline'}
+        items={props.topics}
+        value={props.current}
+        onValueChange={props.choose}
+        keepMounted={props.keepMounted}
+        testId={props.testId}
+      >
+        {props.children}
+      </Tabs>
+    </Show>
   );
 }

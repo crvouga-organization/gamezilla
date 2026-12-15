@@ -3,11 +3,9 @@ import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll-view';
 import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
 import { Select } from '@pkgs/ui-root-client-ts/select';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type {
   SelectOption,
@@ -238,7 +236,7 @@ import {
 import { List } from '@pkgs/ui-root-client-ts/list';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { createSignal } from 'solid-js';
-import { Region, type TopicsProps } from './semantic-section';
+import { Region } from './semantic-section';
 import { Surface } from './semantic-surface';
 
 function OngoingBarPopover(props: {
@@ -332,33 +330,6 @@ export function Ongoing(props: {
 }
 
 export { type Topic, Topics } from './semantic-section';
-
-/** Every directory filter owns one bounded scroller, even with a single view. */
-export function DirectoryTopics<K extends string>(
-  props: Omit<TopicsProps<K>, 'purpose'>
-): JSX.Element {
-  const panel = (value: K) => (
-    <ScreenBodyScrollView fill scrollScope={value}>
-      {props.children(value)}
-    </ScreenBodyScrollView>
-  );
-  return (
-    <Show when={props.topics.length > 1} fallback={panel(props.current)}>
-      <Tabs<K>
-        aria-label={props.label}
-        variant="pill"
-        fill
-        items={props.topics}
-        value={props.current}
-        onValueChange={props.choose}
-        keepMounted={props.keepMounted}
-        testId={props.testId}
-      >
-        {panel}
-      </Tabs>
-    </Show>
-  );
-}
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 

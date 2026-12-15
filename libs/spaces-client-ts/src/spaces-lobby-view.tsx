@@ -9,8 +9,8 @@ import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   Section,
   type Topic,
+  Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { DirectoryTopics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
@@ -272,14 +272,15 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       }
     >
       <Section purpose="process" testId={Handles.spacesListReady}>
-        <DirectoryTopics<SpacesFilter>
+        <Topics<SpacesFilter>
+          purpose="directory"
           label={t`Spaces filter`}
           topics={topics()}
           current={currentFilter()}
           choose={chooseFilter}
         >
           {(tab) => renderPanel(tab)}
-        </DirectoryTopics>
+        </Topics>
       </Section>
     </Show>
   );
