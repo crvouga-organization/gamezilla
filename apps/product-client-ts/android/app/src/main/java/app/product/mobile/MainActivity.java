@@ -31,7 +31,10 @@ public class MainActivity extends BridgeActivity {
     private final int[] webViewPosition = new int[2];
 
     StrokeSurface strokeSurface;
-    java.util.function.LongConsumer onStrokePosted;
+    interface StrokeObserver {
+        void posted(long received, long locked);
+    }
+    StrokeObserver onStrokePosted;
 
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -45,6 +48,11 @@ public class MainActivity extends BridgeActivity {
             this.generation = generation;
             setZOrderOnTop(true);
             getHolder().setFormat(PixelFormat.TRANSLUCENT);
+            float longest = Math.max(drawingBounds.width(), drawingBounds.height());
+            float density = getResources().getDisplayMetrics().density;
+            float scale = Math.min(1f, Math.max(360f / longest, 1f / density));
+            getHolder().setFixedSize(Math.max(1, Math.round(drawingBounds.width() * scale)),
+                Math.max(1, Math.round(drawingBounds.height() * scale)));
             getHolder().addCallback(this);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             paint.setStrokeCap(Paint.Cap.ROUND);
@@ -118,15 +126,16 @@ public class MainActivity extends BridgeActivity {
                 }
                 Canvas canvas = getHolder().lockCanvas();
                 if (canvas == null) return;
+                long locked = onStrokePosted == null ? 0 : android.os.SystemClock.uptimeMillis();
                 try {
                     canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                    canvas.scale(getWidth() / (100f * columns), getHeight() / (100f * rows));
+                    canvas.scale(canvas.getWidth() / (100f * columns), canvas.getHeight() / (100f * rows));
                     if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
                     visible = true;
                 } finally {
                     getHolder().unlockCanvasAndPost(canvas);
                 }
-                if (onStrokePosted != null) onStrokePosted.accept(received);
+                if (onStrokePosted != null) onStrokePosted.posted(received, locked);
             } catch (NumberFormatException ignored) {
                 clearStroke();
             }

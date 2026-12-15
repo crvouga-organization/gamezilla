@@ -81,6 +81,7 @@ public class NumberlinkDragTest {
 
     private final ArrayList<Long> posts = new ArrayList<>();
     private final ArrayList<Long> arrivals = new ArrayList<>();
+    private final ArrayList<Long> locks = new ArrayList<>();
 
     private void checkPixels(SurfaceView surface) throws InterruptedException {
         Bitmap pixels = Bitmap.createBitmap(surface.getWidth(), surface.getHeight(), Bitmap.Config.ARGB_8888);
@@ -112,20 +113,28 @@ public class NumberlinkDragTest {
         ArrayList<Long> elapsed = new ArrayList<>();
         ArrayList<Long> delivery = new ArrayList<>();
         ArrayList<Long> render = new ArrayList<>();
+        ArrayList<Long> wait = new ArrayList<>();
+        ArrayList<Long> paint = new ArrayList<>();
         for (int i = 0; i < posts.size(); i++) {
             elapsed.add(posts.get(i) - start - offsets.getLong(i));
             delivery.add(arrivals.get(i) - start - offsets.getLong(i));
             render.add(posts.get(i) - arrivals.get(i));
+            wait.add(locks.get(i) - arrivals.get(i));
+            paint.add(posts.get(i) - locks.get(i));
         }
         metrics.put("firstPosts", new org.json.JSONArray(elapsed.subList(0, Math.min(5, elapsed.size()))));
         metrics.put("firstDrawMs", new org.json.JSONArray(render.subList(0, Math.min(5, render.size()))));
         Collections.sort(delivery);
         Collections.sort(render);
+        Collections.sort(wait);
+        Collections.sort(paint);
         Collections.sort(elapsed);
         int index = (int) Math.ceil(elapsed.size() * .95) - 1;
         metrics.put("p95InputToPostMs", elapsed.get(index));
         metrics.put("p95InputToMessageMs", delivery.get(index));
         metrics.put("p95DrawMs", render.get(index));
+        metrics.put("p95LockMs", wait.get(index));
+        metrics.put("p95PaintAndPostMs", paint.get(index));
     }
 
     private final InputTrace trace = new InputTrace();
@@ -343,9 +352,11 @@ public class NumberlinkDragTest {
         }
         posts.clear();
         arrivals.clear();
-        scenario.onActivity(activity -> activity.onStrokePosted = received -> {
+        locks.clear();
+        scenario.onActivity(activity -> activity.onStrokePosted = (received, locked) -> {
             posts.add(SystemClock.uptimeMillis());
             arrivals.add(received);
+            locks.add(locked);
         });
         long start = measuredStroke(scenario, x, y, pitch);
         AtomicBoolean unbuffered = new AtomicBoolean();
