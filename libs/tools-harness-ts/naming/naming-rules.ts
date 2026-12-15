@@ -155,13 +155,16 @@ function isNativeHostSegment(path: string): boolean {
   const host = 'apps/product-client-ts/';
   if (path.startsWith(host + 'ios/'))
     return CAPACITOR_IOS_SEGMENTS.has(path.slice(host.length + 4));
-  const android = host + 'android/app/src/main/';
+  const android = host + 'android/app/src/';
   if (!path.startsWith(android)) return false;
   const segment = path.slice(android.length);
   return (
-    segment === 'AndroidManifest.xml' ||
-    /^java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(segment) ||
-    /^res\/[a-z0-9-]+\/[a-z][a-z0-9_]*\.xml$/.test(segment)
+    segment === 'androidTest' ||
+    segment === 'main/AndroidManifest.xml' ||
+    /^(?:main|androidTest)\/java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(
+      segment
+    ) ||
+    /^main\/res\/[a-z0-9-]+\/[a-z][a-z0-9_]*\.xml$/.test(segment)
   );
 }
 

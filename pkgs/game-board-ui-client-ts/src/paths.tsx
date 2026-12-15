@@ -164,7 +164,6 @@ function createOwners(props: Drawing) {
     }
     return result;
   });
-  // A stroke invalidates only the labels in rows it changed.
   return createMemo(() =>
     Array.from({ length: props.definition.height }, (_, y) =>
       createMemo(() => rows()[y], {

@@ -74,8 +74,6 @@ function createRejection(
 }
 
 function createGesture(ports: DrawingPorts) {
-  // Coalesced samples can advance several cells before Solid publishes a
-  // frame. Keep the latest preview available synchronously for cut feedback.
   function snapshot(action: NumberlinkAction) {
     const state = ports.state();
     const preview = previewNumberlinkAction(state, action, ports.definition());

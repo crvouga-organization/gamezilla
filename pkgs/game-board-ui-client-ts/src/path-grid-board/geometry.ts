@@ -128,7 +128,6 @@ export function runs(grid: Grid, cells: readonly number[]): string[] {
   return [...sections, points];
 }
 
-// Keep pointer samples free of synchronous layout reads while the board is stable.
 export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
   const view = root.ownerDocument.defaultView;
   const observer =

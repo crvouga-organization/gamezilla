@@ -339,8 +339,6 @@ function traceSample(
     return;
   }
   const pitch = box.width / props.columns;
-  // On large tiles a percentage alone can leave the finger well inside
-  // the next tile before the line catches up.
   const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
   const next = pathGridSettle(
     previous,

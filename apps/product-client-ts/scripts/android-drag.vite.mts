@@ -14,7 +14,6 @@ const linguiConfig = getConfig({
   configPath: resolve(repoRoot, 'lingui.solid.config.ts'),
 });
 
-// Use the mobile WebView's asset directory without shipping a test route.
 export default defineConfig({
   root: resolve(repoRoot, 'libs/numberlink-harness-ts/tests/android'),
   plugins: [
