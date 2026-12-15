@@ -25,7 +25,14 @@ import type {
 } from '../path-grid-pointer';
 import { createPathGridPointer, TraceSurface } from '../path-grid-pointer';
 import { EndpointGlyph } from './endpoint';
-import { cellBox, center, extent, hexKey, runs } from './geometry';
+import {
+  announceDrawingBoard,
+  cellBox,
+  center,
+  extent,
+  hexKey,
+  runs,
+} from './geometry';
 import styles from './path-grid-board.module.css';
 import { PortalMark, TerrainMarks } from './terrain';
 
@@ -427,14 +434,7 @@ function createPathSurface(props: PathGridBoardProps) {
   createEffect(tracing, (enabled) => {
     const board = controls.host();
     if (!enabled || !board) return undefined;
-    const announce = (active: boolean) =>
-      board.ownerDocument.dispatchEvent(
-        new CustomEvent('drawingboard', { detail: { board, active } })
-      );
-    announce(true);
-    return () => {
-      announce(false);
-    };
+    return announceDrawingBoard(board);
   });
   createBoardKeyEntry(props, controls.host, () => {
     setInput('keyboard');

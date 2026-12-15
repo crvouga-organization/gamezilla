@@ -181,6 +181,23 @@ export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
   };
 }
 
+export function announceDrawingBoard(board: HTMLElement) {
+  const announce = (active: boolean) =>
+    board.ownerDocument.dispatchEvent(
+      new CustomEvent('drawingboard', {
+        cancelable: true,
+        detail: { board, active },
+      })
+    );
+  if (announce(true)) return undefined;
+  let active = true;
+  const stop = watchTraceBounds(board, () => announce(active));
+  return () => {
+    active = false;
+    stop();
+  };
+}
+
 type Axis = {
   cell: number;
   readonly end: number;

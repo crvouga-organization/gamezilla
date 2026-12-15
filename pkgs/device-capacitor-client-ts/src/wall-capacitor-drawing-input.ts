@@ -1,3 +1,4 @@
+// @io-wall-ok platform
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 type DrawingInput = {
@@ -24,28 +25,16 @@ function trackBoards(drawing: DrawingInput) {
       })
       .catch(() => undefined);
   }
-  const observer = new ResizeObserver(update);
   document.addEventListener('drawingboard', (event) => {
     if (!(event instanceof CustomEvent)) return;
     const detail: unknown = event.detail;
     if (!detail || typeof detail !== 'object' || !('board' in detail)) return;
     const { board } = detail;
     if (!(board instanceof HTMLElement) || !('active' in detail)) return;
-    const active = detail.active === true;
-    if (active) {
-      boards.add(board);
-      observer.observe(board);
-      window.addEventListener('scroll', update, true);
-      window.addEventListener('resize', update);
-    } else {
-      boards.delete(board);
-      observer.unobserve(board);
-      if (!boards.size) {
-        window.removeEventListener('scroll', update, true);
-        window.removeEventListener('resize', update);
-      }
-      update();
-    }
+    event.preventDefault();
+    if (detail.active === true) boards.add(board);
+    else boards.delete(board);
+    update();
   });
 }
 
