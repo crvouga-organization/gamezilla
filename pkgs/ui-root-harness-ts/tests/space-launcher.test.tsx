@@ -378,13 +378,13 @@ test('quick actions hold their place while the room connects', () => {
             gameKey: 'chess',
             screen: 'puzzle',
             title: 'Chess',
-            caption: 'Rated puzzles',
+            caption: connecting() ? 'Puzzles' : 'Rated puzzles',
           },
         ]}
       />
     </SpaceSessionStatusProvider>
   ));
-  const shortcut = screen.getByRole('button', { name: 'Chess Rated puzzles' });
+  const shortcut = screen.getByRole('button', { name: 'Chess Puzzles' });
   setConnecting(false);
   flush();
   expect(screen.getByRole('button', { name: 'Chess Rated puzzles' })).toBe(

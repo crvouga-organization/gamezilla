@@ -253,10 +253,10 @@ function SpaceLauncherActionSection(props: {
           {props.title}
         </h3>
         <div class={styles['actionsGrid']}>
-          <For each={props.actions}>
+          <For each={props.actions} keyed={(action) => action.key}>
             {(action) => (
               <ActionCard
-                action={action}
+                action={action()}
                 artwork={props.artwork}
                 onAction={props.onAction}
               />

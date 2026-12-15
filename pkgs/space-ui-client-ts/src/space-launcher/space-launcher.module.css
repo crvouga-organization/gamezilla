@@ -266,6 +266,11 @@
     aspect-ratio: 1;
   }
 }
+@media (width < 360px) {
+  .words .name {
+    font-size: 0.875rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tile,
   .actionCard {

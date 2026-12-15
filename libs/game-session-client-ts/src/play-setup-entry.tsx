@@ -1,4 +1,7 @@
-import { GameSetupMode, useSetupGameName } from '@libs/spaces-client-ts/game-setup-mode';
+import {
+  GameSetupMode,
+  useSetupGameName,
+} from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
@@ -117,6 +120,7 @@ function useFriendSettings(props: { readonly session: FramePlaceProps }) {
 export function PlaySetupEntry(props: {
   readonly session: FramePlaceProps;
 }): JSX.Element {
+  const gameName = useSetupGameName();
   const { where, time, setWhere, setTime, settings } = useFriendSettings(props);
   return (
     <FrameLobbyPage
