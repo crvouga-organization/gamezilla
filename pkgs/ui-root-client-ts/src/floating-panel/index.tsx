@@ -175,7 +175,7 @@ export function FloatingPanelHeader(
         drag={props.drag}
         disabled={!props.drag}
         type="button"
-        class="text textBodyBold flex-1 min-w-0 text-start cursor-grab touch-none inline-flex items-center gap-ui-sm"
+        class="text textLabel flex-1 min-w-0 text-start cursor-grab touch-none inline-flex items-center gap-ui-sm"
         aria-label={props.handleLabel}
         onPointerDown={(event) => props.drag?.down(event)}
         onPointerMove={(event) => props.drag?.move(event)}

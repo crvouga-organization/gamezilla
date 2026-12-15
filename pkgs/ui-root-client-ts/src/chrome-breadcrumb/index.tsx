@@ -15,18 +15,18 @@ export type ChromeCrumb = {
   linkTestId?: string | undefined;
 };
 
-export type ChromeBreadcrumbSize = 'navigationTitle' | 'subtitle';
+export type ChromeBreadcrumbSize = 'label' | 'heading';
 
 export type ChromeBreadcrumbProps = {
   crumbs: readonly ChromeCrumb[];
-  /** Default `navigationTitle`. */
+  /** Default `label`. */
   size?: ChromeBreadcrumbSize | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
 const SIZE: Readonly<Record<ChromeBreadcrumbSize, string>> = {
-  navigationTitle: 'textNavigationTitle',
-  subtitle: 'textSubtitle',
+  label: 'textLabel',
+  heading: 'textHeading',
 };
 
 const SEPARATOR_SIZE = 'md';
@@ -124,14 +124,14 @@ function CrumbItem(props: {
  * @example
  * ```tsx
  * <ChromeBreadcrumb
- *   size="subtitle"
+ *   size="heading"
  *   crumbs={[{ name: room(), onClick: back }, { name: game() }]}
  * />
  * ```
  */
 export function ChromeBreadcrumb(props: ChromeBreadcrumbProps): JSX.Element {
   const { t } = useLingui();
-  const size = (): ChromeBreadcrumbSize => props.size ?? 'navigationTitle';
+  const size = (): ChromeBreadcrumbSize => props.size ?? 'label';
   const last = (): number => props.crumbs.length - 1;
   return (
     <nav

@@ -231,15 +231,28 @@ type EntryProps = Common &
     consequence?: 'destructive' | undefined;
     disabled?: boolean | undefined;
     name?: LocalizedString | undefined;
+    pressDataSet?: Tracking | undefined;
   };
 
+function valueLines(kind: EntryProps['valueKind']): 2 | 4 | undefined {
+  if (kind === 'device') return 4;
+  return kind === 'details' || kind === 'timestamp' ? 2 : undefined;
+}
+
+function titleLines(props: EntryProps): 2 | undefined {
+  return props.benefit || props.control !== undefined ? 2 : undefined;
+}
+
 /**
+ * A row ends in one thing: its secondary action when it has one, otherwise
+ * the chevron that says pressing it goes somewhere.
  * Use read for a record, or PreferenceToggle for a boolean preference.
  * For a destination, supply href and pass the router directly as navigate.
  * Omit navigate for native links. See diagnostics-section.tsx.
  * For open, choose or perform, use run for an unconditional action or
  * whenAvailable for a capability that may disappear. Keep independent
- * actions outside the primary target. Use semantic-action for pending
+ * actions outside the primary target, and mark that target alone with
+ * pressDataSet when a secondary action sits beside it. Use semantic-action for pending
  * operations, semantic-surface for confirmation and semantic-state for
  * loading, empty and recovery experiences.
  */
@@ -263,7 +276,7 @@ export function Entry(props: EntryProps): JSX.Element {
       title={props.title}
       caption={props.description}
       captionUpdates={props.valueKind === 'progress'}
-      titleLines={props.benefit ? 2 : undefined}
+      titleLines={titleLines(props)}
       leading={
         props.topic === undefined ? (
           props.identity
@@ -280,16 +293,10 @@ export function Entry(props: EntryProps): JSX.Element {
       }
       iconTone={plan().iconTone}
       value={props.value}
-      valueLines={
-        props.valueKind === 'device'
-          ? 4
-          : props.valueKind === 'details' || props.valueKind === 'timestamp'
-            ? 2
-            : undefined
-      }
+      valueLines={valueLines(props.valueKind)}
       valueArrives={props.valueKind === 'pending'}
       tone={plan().tone}
-      hideChevron={plan().hideChevron}
+      hideChevron={plan().hideChevron || props.secondaryAction !== undefined}
       expanded={props.expanded}
       selected={props.selected}
       current={props.current}
@@ -300,6 +307,7 @@ export function Entry(props: EntryProps): JSX.Element {
       accessory={props.secondaryAction}
       aria-label={props.name}
       dataSet={props.dataSet}
+      pressDataSet={props.pressDataSet}
     />
   );
 }

@@ -12,8 +12,6 @@ import { TaskContext } from './task-context';
 const TYPE_CLASSES = [
   'textTitle',
   'textHeading',
-  'textSubtitle',
-  'textNavigationTitle',
   'textLabel',
   'textSectionLabel',
   'textBody',

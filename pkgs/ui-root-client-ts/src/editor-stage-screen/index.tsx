@@ -60,9 +60,7 @@ function EditorStageHeader(props: EditorStageScreenProps): JSX.Element {
         dataSet={{ testid: props.back.testId }}
       />
       <div class={styles['heading']}>
-        <h1 class={`text textNavigationTitle ${styles['title']}`}>
-          {props.title}
-        </h1>
+        <h1 class={`text textLabel ${styles['title']}`}>{props.title}</h1>
         <p
           class={`text textCaption ${styles['status']}`}
           {...dataAttrs({ component: 'EditorStageStatus' })}

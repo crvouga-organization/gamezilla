@@ -65,7 +65,7 @@ function CancelChip(props: {
 }): JSX.Element {
   return (
     <SdkButton
-      class="clickable clickableTint items-center justify-center text textBodyBold w-full min-h-11"
+      class="clickable clickableTint items-center justify-center text textLabel w-full min-h-11"
       style={{
         'background-color': props.theme.promotion.cancel,
         color: props.theme.promotion.ink,
@@ -117,7 +117,7 @@ function PromotionChoice(props: {
         }}
         aria-hidden="true"
       />
-      <span class="text textBodyBold text-board-card-ink">{name()}</span>
+      <span class="text textLabel text-board-card-ink">{name()}</span>
     </SdkButton>
   );
 }
@@ -175,7 +175,7 @@ function PromotionStack(props: PromotionStackProps): JSX.Element {
       }}
     >
       <Section purpose="promotion">
-        <h3 class="text textBodyBold p-2 bg-surface">
+        <h3 class="text textLabel p-2 bg-surface">
           <Trans>Promote pawn</Trans>
         </h3>
         <Show when={props.layout.cancelFirst}>{cancel()}</Show>

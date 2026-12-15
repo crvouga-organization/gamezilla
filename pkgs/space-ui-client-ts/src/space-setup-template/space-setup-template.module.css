@@ -13,10 +13,11 @@
   flex-direction: column;
   gap: var(--ui-space-1);
   padding: var(--ui-space-4);
-  border: 1px solid var(--ui-color-border);
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
   background-image: var(--ui-finish-surface);
+  box-shadow: var(--ui-elev-card);
 }
 .game {
   display: flex;

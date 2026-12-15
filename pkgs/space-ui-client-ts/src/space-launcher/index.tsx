@@ -219,7 +219,7 @@ function ActionCard(props: {
         </Show>
       </span>
       <span class={styles['actionWords']}>
-        <span class={`text textBodyBold ${styles['actionTitle']}`}>
+        <span class={`text textLabel ${styles['actionTitle']}`}>
           {props.action.title}
         </span>
         <Show when={props.action.caption}>
@@ -477,7 +477,7 @@ export function SpaceLauncherTile(props: {
         </Show>
       </span>
       <span class={styles['words']}>
-        <span class={`text textBodyBold ${styles['name']}`}>
+        <span class={`text textLabel ${styles['name']}`}>
           {props.game.name}
         </span>
         <span class={styles['mark']}>

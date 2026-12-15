@@ -151,7 +151,7 @@ function Field(props: {
         props.hasAdornment ? 'pl-11' : 'pl-4',
         props.hasError ? 'inputError' : undefined,
         props.input.variant === 'embedded'
-          ? 'inputEmbedded border-0 rounded-none bg-transparent textBodyBold'
+          ? 'inputEmbedded border-0 rounded-none bg-transparent textLabel'
           : undefined,
       ])}
       type={fieldType(props.input)}

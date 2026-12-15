@@ -81,7 +81,7 @@ export function ScreenMirror(props: ScreenMirrorProps): JSX.Element {
   });
   return (
     <div
-      class="box w-full overflow-hidden rounded-card border border-border bg-surface"
+      class="box w-full overflow-hidden cardPaint"
       style={{ 'max-width': `${size().w + BORDER_PX * 2}px` }}
       {...dataAttrs({ component: 'ScreenMirror' })}
     >
