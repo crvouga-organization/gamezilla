@@ -40,7 +40,7 @@ public class MainActivity extends BridgeActivity {
 
     volatile StrokeSurface strokeSurface;
     interface StrokeObserver {
-        void posted(long offset, long received, long started, long ready, long committed);
+        void observe(SurfaceControl.Transaction t, long offset, long received, long started, long ready);
     }
     volatile StrokeObserver onStrokePosted;
 
@@ -49,7 +49,6 @@ public class MainActivity extends BridgeActivity {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private WebMessagePort channel;
         private HandlerThread inkThread;
-        private int surfaceWidth, surfaceHeight;
         private static final int STRIP = 2048;
         private Layer prefix, horizontal, vertical, originRing, targetRing;
         private Layer visibleStrip;
@@ -101,7 +100,7 @@ public class MainActivity extends BridgeActivity {
         private String style, origin;
         private boolean paused;
         private float touchX, touchY;
-        private int cols, rows, previous, start;
+        private int cols, rows, previous, start, surfaceWidth, surfaceHeight;
         volatile int confirmed, submitted;
 
         private String point(int cell) {
@@ -109,6 +108,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         private void plan(String data, int columns, int height, String cells) {
+            if (columns > STRIP / 100 || height > STRIP / 100) return;
             cols = columns;
             rows = height;
             allowed.clear();
@@ -143,11 +143,8 @@ public class MainActivity extends BridgeActivity {
         synchronized void move(MotionEvent event) {
             touchX = (event.getRawX() - webViewPosition[0] - drawingBounds.left) / drawingBounds.width();
             touchY = (event.getRawY() - webViewPosition[1] - drawingBounds.top) / drawingBounds.height();
-            if (paused || style == null || event.getPointerCount() != 1 || event.getHistorySize() != 0
-                    || awaiting.size() >= 8) {
-                paused = true;
-                return;
-            }
+            paused |= style == null || event.getPointerCount() != 1 || event.getHistorySize() != 0 || awaiting.size() >= 8;
+            if (paused) return;
             int cell = touchedCell();
             if (cell == previous) return;
             if (!allowed.contains(cell) || Math.abs(cell % cols - previous % cols)
@@ -156,10 +153,15 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
             previous = cell;
-            String update = segment(cell);
+            long received = SystemClock.uptimeMillis();
             long offset = event.getEventTime() - event.getDownTime();
-            awaiting.put(offset, update);
-            render(update, offset);
+            awaiting.put(offset, segment(cell));
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                if (cell == start) hide(t);
+                else position(t, new int[]{start % cols * 100 + 50, start / cols * 100 + 50,
+                    cell % cols * 100 + 50, cell / cols * 100 + 50}, surfaceWidth / (100f * cols), surfaceHeight / (100f * rows));
+                submit(t, offset, received, received);
+            }
         }
 
         private synchronized void receive(WebMessagePort port, String data) {
@@ -171,10 +173,7 @@ public class MainActivity extends BridgeActivity {
             if (data == null || data.isEmpty()) { clearStroke(); return; }
             inkWorker = Thread.currentThread() == inkThread;
             int separator = data.indexOf(':');
-            if (separator < 0) {
-                render(data, 0);
-                return;
-            }
+            if (separator < 0) { render(data, 0); return; }
             int vertices = data.lastIndexOf(';') + 1;
             long offset;
             try {
@@ -200,6 +199,7 @@ public class MainActivity extends BridgeActivity {
         @Override public synchronized void surfaceDestroyed(SurfaceHolder holder) {
             if (channel != null) channel.close();
             channel = null;
+            style = null;
             if (inkThread != null) inkThread.quit();
             inkThread = null;
             if (prefix != null) {
@@ -379,6 +379,15 @@ public class MainActivity extends BridgeActivity {
                     (y - (upright ? tip : lane + 32)) * sy);
         }
 
+        private void submit(SurfaceControl.Transaction t, long offset, long received, long started) {
+            StrokeObserver observer = onStrokePosted;
+            if (observer != null) {
+                submitted++;
+                observer.observe(t, offset, received, started, SystemClock.uptimeMillis());
+            }
+            t.apply();
+        }
+
         synchronized void render(String data, long offset) {
             long received = SystemClock.uptimeMillis();
             if (data.length() > 65536 || prefix == null) return;
@@ -418,14 +427,7 @@ public class MainActivity extends BridgeActivity {
                     }
                     position(t, points, sx, sy);
                 }
-                StrokeObserver observer = onStrokePosted;
-                if (observer != null) {
-                    submitted++;
-                    long ready = SystemClock.uptimeMillis();
-                    t.addTransactionCommittedListener(Runnable::run, () ->
-                        observer.posted(offset, received, started, ready, SystemClock.uptimeMillis()));
-                }
-                t.apply();
+                submit(t, offset, received, started);
             } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
                 clearStroke();
                 fallback();

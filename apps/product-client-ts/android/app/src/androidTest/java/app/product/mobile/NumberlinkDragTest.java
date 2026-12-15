@@ -76,6 +76,7 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private final ArrayList<Double> latches = new ArrayList<>();
     private final ArrayList<Long> inputs = new ArrayList<>();
     private final ArrayList<Long> posts = new ArrayList<>();
     private final ArrayList<Long> arrivals = new ArrayList<>();
@@ -108,6 +109,11 @@ public class NumberlinkDragTest {
         org.json.JSONArray offsets = metrics.getJSONArray("offsets");
         metrics.remove("offsets");
         metrics.put("posts", posts.size());
+        metrics.put("latches", latches.size());
+        if (!latches.isEmpty()) {
+            Collections.sort(latches);
+            metrics.put("p95InputToLatchMs", latches.get((int) Math.ceil(latches.size() * .95) - 1) - start);
+        }
         ArrayList<Long> unmatched = new ArrayList<>(inputs);
         int missing = 0;
         for (int i = 0; i < offsets.length(); i++) {
@@ -380,20 +386,29 @@ public class NumberlinkDragTest {
     }
 
     private void observePosts(ActivityScenario<MainActivity> scenario) {
+        latches.clear();
         inputs.clear();
         posts.clear();
         arrivals.clear();
         drawStarts.clear();
         readyTimes.clear();
         Handler events = new Handler(instrumentation.getTargetContext().getMainLooper());
-        scenario.onActivity(activity -> activity.onStrokePosted = (offset, received, started, ready, committed) ->
-            events.post(() -> {
-                inputs.add(offset);
-                posts.add(committed);
-                arrivals.add(received);
-                drawStarts.add(started);
-                readyTimes.add(ready);
-            }));
+        scenario.onActivity(activity -> activity.onStrokePosted = (t, offset, received, started, ready) -> {
+            t.addTransactionCommittedListener(Runnable::run, () -> {
+                long committed = SystemClock.uptimeMillis();
+                events.post(() -> {
+                    inputs.add(offset);
+                    posts.add(committed);
+                    arrivals.add(received);
+                    drawStarts.add(started);
+                    readyTimes.add(ready);
+                });
+            });
+            t.addTransactionCompletedListener(Runnable::run, stats -> {
+                double latch = stats.getLatchTimeNanos() / 1_000_000.0;
+                if (latch > 0) events.post(() -> latches.add(latch - offset));
+            });
+        });
     }
 
     // Use the same layers and motion stream without a WebView round trip or puzzle logic.
