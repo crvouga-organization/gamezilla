@@ -1,0 +1,4 @@
+{
+  "summary": "The space's Quick actions were hidden while the room connected and inserted above the game grid once it had, pushing every game tile down under the person's finger (layout shift 0.31 in the production Health journeys).",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-launcher.test.tsx"
+}

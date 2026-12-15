@@ -108,3 +108,14 @@ test('during speech the recording leads and the latest board detail remains expa
   expect(screen.queryByText('What could they take?')).toBeNull();
   expect(screen.getByText('Check the open file.')).toBe(words);
 });
+
+// regression: speech-bubble-toggle-shifts
+test('the expand mark is placed by the reserved room, not by the words', () => {
+  renderUi(
+    () => <SpeakingAvatar message="Your move." numberOfLines={2} fixedHeight />,
+    { width: 390, height: 844 }
+  );
+  const row = screen.getByText('Your move.').parentElement;
+  expect(row?.className).toContain('h-full');
+  expect(row?.className).toContain('items-start');
+});
