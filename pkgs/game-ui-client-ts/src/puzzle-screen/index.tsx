@@ -18,7 +18,7 @@ export type PuzzleScreenProps = {
   title?: JSX.Element | undefined;
   /**
    * Short facts on the title's own line, after it (the run so far, as
-   * `StatPill`s), as a game screen's title carries its facts; they wrap
+   * badges), as a game screen's title carries its facts; they wrap
    * under the title only when the line is too short.
    */
   facts?: JSX.Element | undefined;

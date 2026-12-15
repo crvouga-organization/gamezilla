@@ -10,10 +10,23 @@ import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 export function useGameSessionPrivateSetup(
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  botGame: Accessor<string | null>
 ) {
   const rules = useTurnGames();
   const random = useRandom();
+  const preview = createMemo(() => {
+    const id = botGame();
+    const setup = id === null ? undefined : rules.byId(id).setup;
+    if (!setup) return null;
+    const [draft, arrange] = createSignal(setup.random(random));
+    return {
+      draft,
+      arrange,
+      complete: () => setup.accept(draft()) !== null,
+      random: () => arrange(setup.random(random)),
+    };
+  });
   const setups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
   const setupRules = createMemo(() => {
     const game = current();
@@ -36,6 +49,8 @@ export function useGameSessionPrivateSetup(
       : (own() ?? '');
   });
   return {
+    preview,
+    adopt: (gameId: string, setup: string) => setArranged({ gameId, setup }),
     has: (): boolean => setupRules() !== undefined,
     own,
     draft,

@@ -8,7 +8,7 @@
       "title": "First push",
       "description": "Walk up to the crate and push it onto the goal.",
       "difficulty": "Beginner",
-      "definition": "{\"format\":1,\"rows\":[\"######\",\"#@ $.#\",\"#    #\",\"######\"]}",
+      "definition": "{\"format\":1,\"rows\":[\"######\",\"#@ $.#\",\"######\"]}",
       "witness": ["r", "r"]
     },
     {
@@ -16,7 +16,7 @@
       "title": "Around the corner",
       "description": "Push the crate down, then walk around it to push it along to the goal.",
       "difficulty": "Beginner",
-      "definition": "{\"format\":1,\"rows\":[\"#####~~\",\"#@  #~~\",\"# $ ###\",\"#    .#\",\"#######\"]}",
+      "definition": "{\"format\":1,\"rows\":[\"####~~~\",\"#@ #~~~\",\"# $####\",\"#    .#\",\"#######\"]}",
       "witness": ["r", "d", "l", "d", "r", "r", "r"]
     },
     {

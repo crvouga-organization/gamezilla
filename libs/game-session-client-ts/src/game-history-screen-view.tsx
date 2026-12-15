@@ -6,8 +6,7 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Section, Topics } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
@@ -253,21 +252,24 @@ function RecordRow(props: {
 function ResultFilter(props: {
   readonly filter: Filter;
   readonly onFilter: (filter: Filter) => void;
+  readonly children: (filter: Filter) => JSX.Element;
 }): JSX.Element {
   return (
-    <Choice<Filter>
-      purpose="result-filter"
-      accessibleName={t`Show games by result`}
-      options={[
-        { key: 'all', label: t`All` },
-        { key: 'won', label: t`Won` },
-        { key: 'lost', label: t`Lost` },
-        { key: 'draw', label: t`Draws` },
+    <Topics<Filter>
+      purpose="sections"
+      label={t`Show games by result`}
+      testId="game-history-filter"
+      topics={[
+        { value: 'all', label: t`All` },
+        { value: 'won', label: t`Won` },
+        { value: 'lost', label: t`Lost` },
+        { value: 'draw', label: t`Draws` },
       ]}
-      value={props.filter}
-      change={props.onFilter}
-      dataSet={{ testid: 'game-history-filter' }}
-    />
+      current={props.filter}
+      choose={props.onFilter}
+    >
+      {props.children}
+    </Topics>
   );
 }
 
@@ -373,30 +375,36 @@ export function GameHistoryScreenView(
             results={props.statistics}
             available={!props.loading || props.records.length > 0}
           />
-          <Show when={props.records.length >= FILTER_FROM}>
-            <Section purpose="sequence">
-              <ResultFilter filter={filter()} onFilter={setFilter} />
-              <Show when={filter() !== 'all'}>
-                <Narrative
-                  purpose="metadata"
-                  update="event"
-                  testId="game-history-filter-count"
-                >
-                  <Plural
-                    value={
-                      props.records.filter(
-                        (record) => record.outcome === filter()
-                      ).length
-                    }
-                    one="# game"
-                    other="# games"
-                  />{' '}
-                  <Trans>· the totals above are for all games</Trans>
-                </Narrative>
-              </Show>
-            </Section>
+          <Show
+            when={props.records.length >= FILTER_FROM}
+            fallback={<HistoryRecords history={props} filter="all" />}
+          >
+            <ResultFilter filter={filter()} onFilter={setFilter}>
+              {(shown) => (
+                <Section purpose="sequence">
+                  <Show when={shown !== 'all'}>
+                    <Narrative
+                      purpose="metadata"
+                      update="event"
+                      testId="game-history-filter-count"
+                    >
+                      <Plural
+                        value={
+                          props.records.filter(
+                            (record) => record.outcome === shown
+                          ).length
+                        }
+                        one="# game"
+                        other="# games"
+                      />{' '}
+                      <Trans>· the totals above are for all games</Trans>
+                    </Narrative>
+                  </Show>
+                  <HistoryRecords history={props} filter={shown} />
+                </Section>
+              )}
+            </ResultFilter>
           </Show>
-          <HistoryRecords history={props} filter={filter()} />
         </Activity>
       }
     >

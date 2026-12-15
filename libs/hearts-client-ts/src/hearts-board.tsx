@@ -2,7 +2,6 @@ import {
   type Card,
   isCard,
   parseCards,
-  QUEEN_OF_SPADES,
   writeCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
@@ -24,7 +23,7 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import {
   cardName,
   passActionTo,
@@ -349,14 +348,6 @@ function useTable(props: GameBoardProps) {
  * one they refuse says why. A watcher sees the table and no hand.
  */
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
-  const cues = useGameCuePort();
-  createEffect(
-    () =>
-      decodeHearts(props.position)?.plays.includes(QUEEN_OF_SPADES) ?? false,
-    (hasQueen, before) => {
-      if (before === false && hasQueen) cues.feel?.('danger');
-    }
-  );
   const table = useTable(props);
   const { review, view, nameOf, players } = table;
   return (

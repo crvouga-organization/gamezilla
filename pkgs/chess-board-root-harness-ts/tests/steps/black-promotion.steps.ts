@@ -73,8 +73,9 @@ Then(
     );
   }
 );
-Then('Alice hears no end sound', async (w) =>
-  expect(await w.until(readCompletedFeedback, { maxMs: 1000 })).not.toContain(
-    'gameEnd'
-  )
-);
+Then('Alice hears no end sound', async (w) => {
+  const heard = await w.until(readCompletedFeedback, { maxMs: 1000 });
+  expect(heard).not.toContain('gameEnd');
+  expect(heard).not.toContain('checkmate');
+  expect(heard).not.toContain('stalemate');
+});

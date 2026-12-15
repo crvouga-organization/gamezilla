@@ -340,7 +340,7 @@ export function SocialProfileTabsView(
   ];
   return (
     <Topics<ProfileTabKey>
-      purpose="destinations"
+      purpose="sections"
       label={t`Profile sections`}
       current={props.activeTab}
       choose={(next) => props.onTabChange(next)}

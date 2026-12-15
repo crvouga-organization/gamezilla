@@ -13,6 +13,14 @@ const meta = {
   args: {
     title: 'Friday game night',
     hostName: 'avery',
+    items: [],
+    describe: ({ event }) => {
+      if (event.kind === 'joined')
+        return { text: 'jordan joined', event: 'arrived' };
+      if (event.kind === 'game-chosen')
+        return { text: 'avery chose Word Tiles', event: 'chose' };
+      return { text: 'The space stopped', event: 'stopped' };
+    },
     onBackToSpaces: fn(),
   },
 } satisfies Meta<typeof SpaceStoppedScreenView>;
@@ -27,10 +35,7 @@ export const UnknownHost: Story = {
   args: { title: 'avery’s space', hostName: '' },
 };
 
-/**
- * Long titles and host names wrap in the body and truncate in the crumb; the
- * message sits centred near the top, as on every space that cannot go on.
- */
+/** Long names wrap while the notice stays centered in the stage. */
 export const LongContent: Story = {
   args: {
     title:
@@ -42,13 +47,21 @@ export const LongContent: Story = {
       level: 1,
     });
     const pane = title.closest('[data-space-row="stage"]');
-    if (!pane) return;
+    const content = title.closest(
+      '[data-component="SpaceRecoveryState"]'
+    )?.firstElementChild;
+    if (!pane || !content)
+      throw new Error('Missing stopped space stage or notice');
     const frame = pane.getBoundingClientRect();
-    const heading = title.getBoundingClientRect();
+    const notice = content.getBoundingClientRect();
     await expect(
-      Math.abs(heading.left + heading.right - frame.left - frame.right)
+      Math.abs(notice.left + notice.right - frame.left - frame.right)
     ).toBeLessThan(3);
-    await expect(heading.top).toBeLessThan(frame.top + frame.height / 2);
+    if (pane.scrollHeight <= pane.clientHeight) {
+      await expect(
+        Math.abs(notice.top + notice.bottom - frame.top - frame.bottom)
+      ).toBeLessThan(3);
+    }
   },
 };
 
@@ -65,30 +78,27 @@ export const BackToSpaces: Story = {
 export const WithHistory: Story = {
   args: {
     lastGame: 'Word Tiles',
-    days: [
+    items: [
       {
-        key: 'today',
-        label: 'Today',
-        rows: [
-          {
-            id: '3:0',
-            text: 'The space stopped',
-            time: '6:15 AM',
-            event: 'stopped',
-          },
-          {
-            id: '2:0',
-            text: 'avery chose Word Tiles',
-            time: '6:12 AM',
-            event: 'chose',
-          },
-          {
-            id: '1:0',
-            text: 'jordan joined',
-            time: '6:10 AM',
-            event: 'arrived',
-          },
-        ],
+        id: '1:0',
+        seq: 1,
+        at: Date.UTC(2026, 11, 10, 6, 10),
+        actorId: 'jordan',
+        event: { kind: 'joined', personId: 'jordan' },
+      },
+      {
+        id: '2:0',
+        seq: 2,
+        at: Date.UTC(2026, 11, 10, 6, 12),
+        actorId: 'avery',
+        event: { kind: 'game-chosen', game: 'Word Tiles' },
+      },
+      {
+        id: '3:0',
+        seq: 3,
+        at: Date.UTC(2026, 11, 10, 6, 15),
+        actorId: null,
+        event: { kind: 'ended' },
       },
     ],
   },
@@ -97,7 +107,11 @@ export const WithHistory: Story = {
     await expect(
       await canvas.findByTestId(Handles.spaceStoppedLastGame)
     ).toHaveTextContent('It stopped while on Word Tiles');
-    const list = canvas.getByTestId(Handles.spaceActivityList);
+    await expect(canvas.queryByTestId(Handles.spaceActivityList)).toBeNull();
+    await userEvent.click(canvas.getByTestId(Handles.spaceActivityButton));
+    const list = await within(canvasElement.ownerDocument.body).findByTestId(
+      Handles.spaceActivityList
+    );
     await waitFor(() =>
       expect(
         [...list.querySelectorAll('[data-component="TimelineEntry"]')].map(

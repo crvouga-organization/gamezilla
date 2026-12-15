@@ -88,12 +88,41 @@ describe('planMoveSounds', () => {
   });
 });
 
+test('planMoveSounds selects checkmate and stalemate sounds distinctly', () => {
+  expect(
+    planMoveSounds({
+      move: CAPTURE,
+      post: { inCheck: true, isCheckmate: true, isGameOver: true },
+      captureDelayMs: 200,
+    })
+  ).toEqual([
+    { atMs: 200, sound: 'playCapture' },
+    { atMs: 200 + CHECK_AFTER_PRIMARY_MS, sound: 'playCheck' },
+    {
+      atMs: 200 + CHECK_AFTER_PRIMARY_MS + GAME_END_AFTER_CHECK_MS,
+      sound: 'playCheckmate',
+    },
+  ]);
+  expect(
+    planMoveSounds({
+      move: QUIET,
+      post: { inCheck: false, isStalemate: true, isGameOver: true },
+      captureDelayMs: 0,
+    })
+  ).toEqual([
+    { atMs: 0, sound: 'playMove' },
+    { atMs: CHECK_AFTER_PRIMARY_MS, sound: 'playStalemate' },
+  ]);
+});
+
 function recordingPlayer(): { player: ChessMoveSoundPlayer; log: string[] } {
   const log: string[] = [];
   const player: ChessMoveSoundPlayer = {
     playMove: () => log.push('move'),
     playCapture: () => log.push('capture'),
     playCheck: () => log.push('check'),
+    playCheckmate: () => log.push('checkmate'),
+    playStalemate: () => log.push('stalemate'),
     playCastle: () => log.push('castle'),
     playPromote: () => log.push('promote'),
     playIllegal: () => log.push('illegal'),

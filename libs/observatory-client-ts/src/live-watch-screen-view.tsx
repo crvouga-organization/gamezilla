@@ -65,7 +65,7 @@ function WatchedIdentity(props: { entry: OnlineNowEntry }): JSX.Element {
         purpose="result"
       />
       <Section purpose="details">
-        <Heading purpose="section">
+        <Heading purpose="topic">
           <Phrase purpose="name" testId="live-watch-name">
             {props.entry.username || t`Unnamed`}
           </Phrase>

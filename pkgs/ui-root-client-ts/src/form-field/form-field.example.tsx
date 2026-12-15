@@ -1,5 +1,5 @@
+import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { FormField } from '@pkgs/ui-root-client-ts/form-field';
-import { Radio, RadioGroup } from '@pkgs/ui-root-client-ts/radio-group';
 import { TextInput } from '@pkgs/ui-root-client-ts/text-input';
 import { Textarea } from '@pkgs/ui-root-client-ts/textarea';
 import type { JSX } from '@solidjs/web';
@@ -31,14 +31,18 @@ function NameField(props: { error?: string }): JSX.Element {
 }
 
 function ClockField(): JSX.Element {
-  const [clock, setClock] = createSignal<string | undefined>('blitz');
+  const [clock, setClock] = createSignal('blitz');
   return (
     <FormField label="Clock" group help="Applies to new games.">
       {() => (
-        <RadioGroup value={clock()} onValueChange={setClock}>
-          <Radio value="blitz" label="Blitz" />
-          <Radio value="rapid" label="Rapid" />
-        </RadioGroup>
+        <ChipGroup
+          options={[
+            { key: 'blitz', label: 'Blitz' },
+            { key: 'rapid', label: 'Rapid' },
+          ]}
+          selected={clock()}
+          onSelect={setClock}
+        />
       )}
     </FormField>
   );
@@ -58,7 +62,7 @@ export default function FormFieldExample(): JSX.Element {
           {() => <Textarea value="" onValueChange={() => undefined} rows={2} />}
         </FormField>
       </ExampleSection>
-      <ExampleSection title="A group control (RadioGroup) named by the label">
+      <ExampleSection title="A group control (ChipGroup) named by the label">
         <ClockField />
       </ExampleSection>
     </ExampleRoot>

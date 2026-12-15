@@ -29,7 +29,7 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
     return {
       ...node,
       isVisible: async () => {
-        if (id === 'game-choice-multiplayer' || id === Handles.navBack)
+        if (id === 'game-choice-multiplayer-settings' || id === Handles.navBack)
           return choices;
         if (id === 'game-menu-chess') return !choices;
         return node.isVisible();
@@ -45,7 +45,7 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
   expect(taps).toEqual([
     Handles.navBack,
     'game-menu-chess',
-    'game-choice-multiplayer',
+    'game-choice-multiplayer-settings',
   ]);
 });
 

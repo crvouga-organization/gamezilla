@@ -37,6 +37,7 @@ const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
   [SHARED_GAME_SCREEN.matchmakingHome]: 'matchmaking',
   [SHARED_GAME_SCREEN.historyHome]: 'history',
   [SHARED_GAME_SCREEN.settings]: 'settings',
+  'room-puzzles': 'sharedPlay',
   study: 'study',
   [HOW_TO_PLAY_CHOICE]: 'instructions',
 };
@@ -77,21 +78,41 @@ function menuChoice(
   };
 }
 
+function optionsLabel(screen: string): string | undefined {
+  switch (screen) {
+    case SHARED_GAME_SCREEN.vsBot:
+      return t`Bot settings`;
+    case SHARED_GAME_SCREEN.vsHuman:
+      return t`Invite a friend or change game settings`;
+    case SHARED_GAME_SCREEN.matchmakingHome:
+      return t`Matchmaking settings`;
+    case SHARED_GAME_SCREEN.puzzlesHome:
+      return t`Puzzle settings`;
+    case SHARED_GAME_SCREEN.puzzlePacksHome:
+      return t`Browse puzzle packs`;
+    default:
+      return undefined;
+  }
+}
+
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
-    ...props.game.choices.map((choice) => ({
-      ...menuChoice(choice, () => props.game.onChoose(choice.screen)),
-      settings:
-        choice.screen === SHARED_GAME_SCREEN.puzzlesHome
-          ? {
-              label: t`Puzzle settings`,
-              testid: Handles.gameChoice('puzzle-settings'),
-              open: () => props.game.onChoose(choice.screen, true),
-            }
-          : undefined,
-    })),
+    ...props.game.choices.map((choice) => {
+      const label = optionsLabel(choice.screen);
+      return {
+        ...menuChoice(choice, () => props.game.onChoose(choice.screen)),
+        settings:
+          label === undefined
+            ? undefined
+            : {
+                label,
+                testid: Handles.gameChoiceSettings(choice.screen),
+                open: () => props.game.onChoose(choice.screen, true),
+              },
+      };
+    }),
     ...(props.game.Study
       ? [
           menuChoice(

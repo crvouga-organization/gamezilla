@@ -51,6 +51,7 @@ type Stored = {
   readonly id: string;
   readonly published_revision_id: string;
   readonly publication_count: number;
+  readonly published_at: string | Date | null;
 };
 
 type PackItemSeed = readonly [
@@ -64,6 +65,7 @@ type PackItemSeed = readonly [
 
 type Plan = {
   readonly documents: readonly (readonly [ContentDocument, number])[];
+  readonly reordered: readonly (readonly [ContentDocument, number])[];
   readonly revisions: readonly ContentRevision[];
   readonly items: readonly PackItemSeed[];
   readonly packs: number;
@@ -73,6 +75,7 @@ type Plan = {
 
 type PlanBuilder = {
   documents: (readonly [ContentDocument, number])[];
+  reordered: (readonly [ContentDocument, number])[];
   revisions: ContentRevision[];
   items: PackItemSeed[];
   packs: number;
@@ -127,7 +130,18 @@ type Candidate = {
 
 function addEdition(plan: PlanBuilder, candidate: Candidate): void {
   const { document, revision, prior, ordinal } = candidate;
-  if (prior?.published_revision_id === revision.id) return;
+  if (prior?.published_revision_id === revision.id) {
+    if (
+      document.kind === 'pack' &&
+      (prior.published_at === null ||
+        new Date(prior.published_at).getTime() !== PUBLISHED_EPOCH_MS + ordinal)
+    )
+      plan.reordered.push([
+        { ...document, publication_count: prior.publication_count },
+        ordinal,
+      ]);
+    return;
+  }
   const count = (prior?.publication_count ?? 0) + 1;
   if (prior !== undefined) plan.replaced += 1;
   plan.documents.push([{ ...document, publication_count: count }, ordinal]);
@@ -146,6 +160,7 @@ function planEditions(
   const revisions = new Map(editions.revisions.map((rev) => [rev.id, rev]));
   const plan: PlanBuilder = {
     documents: [],
+    reordered: [],
     revisions: [],
     items: [],
     packs: 0,
@@ -178,14 +193,17 @@ export class SeedPlatformPacks {
   ): Promise<readonly PlatformPackSummary[]> {
     const summaries: PlatformPackSummary[] = [];
     const at = new Date(this.ports.clock.now()).toISOString();
+    let changed = false;
     for (const set of sets) {
       if (set.packs.length > PLATFORM_PACK_LIMIT)
         throw new Error(
           `${set.gameId}: ${set.packs.length} packs exceed the ${PLATFORM_PACK_LIMIT} a library lists`
         );
       const plan = await this.#plan(set);
-      if (plan.documents.length > 0)
+      if (plan.documents.length > 0 || plan.reordered.length > 0) {
+        changed = true;
         await this.db.transaction(async (tx) => this.#write(tx, plan, at));
+      }
       this.ports.logger.info('seed:puzzle-packs: game done', {
         gameId: set.gameId,
         packs: plan.packs,
@@ -199,7 +217,7 @@ export class SeedPlatformPacks {
         replaced: plan.replaced,
       });
     }
-    if (summaries.some((summary) => summary.packs + summary.puzzles > 0))
+    if (changed)
       await notifyChannels({
         sql: this.db,
         pubsub: this.ports.pubsub,
@@ -213,9 +231,10 @@ export class SeedPlatformPacks {
 
   async #stored(gameId: string): Promise<Map<string, Stored>> {
     const rows = await this.db.query(sql<Stored>`
-          SELECT id, published_revision_id, publication_count
-          FROM puzzle_content_documents
-          WHERE owner_id = 'bundled' AND game_id = ${gameId}
+          SELECT d.id, d.published_revision_id, d.publication_count, p.published_at
+          FROM puzzle_content_documents d
+          LEFT JOIN puzzle_content_publications p ON p.id = d.id
+          WHERE d.owner_id = 'bundled' AND d.game_id = ${gameId}
         `);
     return new Map(rows.map((row) => [row.id, row]));
   }
@@ -234,16 +253,23 @@ export class SeedPlatformPacks {
   }
 
   async #write(tx: SqlClient, plan: Plan, at: string): Promise<void> {
-    await insertChunked(plan.revisions, (rows) =>
-      tx.run(revisionInsert(rows, at))
-    );
-    await insertChunked(plan.documents, (rows) =>
-      tx.run(documentInsert(rows, at))
-    );
-    await insertChunked(plan.documents, (rows) =>
-      tx.run(publicationInsert(rows, at))
-    );
-    await insertChunked(plan.items, (rows) => tx.run(packItemInsert(rows, at)));
+    if (plan.revisions.length > 0)
+      await insertChunked(plan.revisions, (rows) =>
+        tx.run(revisionInsert(rows, at))
+      );
+    if (plan.documents.length > 0)
+      await insertChunked(plan.documents, (rows) =>
+        tx.run(documentInsert(rows, at))
+      );
+    const publications = [...plan.documents, ...plan.reordered];
+    if (publications.length > 0)
+      await insertChunked(publications, (rows) =>
+        tx.run(publicationInsert(rows, at))
+      );
+    if (plan.items.length > 0)
+      await insertChunked(plan.items, (rows) =>
+        tx.run(packItemInsert(rows, at))
+      );
   }
 }
 

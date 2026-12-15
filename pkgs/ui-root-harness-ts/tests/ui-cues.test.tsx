@@ -19,7 +19,6 @@ import { NumberStepper } from '@pkgs/ui-root-client-ts/number-stepper';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { PaginationControls } from '@pkgs/ui-root-client-ts/pagination-controls';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
-import { Radio, RadioGroup } from '@pkgs/ui-root-client-ts/radio-group';
 import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
 import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
 import { Select } from '@pkgs/ui-root-client-ts/select';
@@ -292,17 +291,6 @@ const SCENARIOS: readonly Scenario[] = [
     ui: () => <Checkbox checked aria-label="Agree" onToggle={noop} />,
     act: () => fireEvent.click(screen.getByRole('checkbox', { name: 'Agree' })),
     cues: ['check-off'],
-  },
-  {
-    name: 'a radio choice',
-    ui: () => (
-      <RadioGroup value="a" aria-label="Pick" onValueChange={noop}>
-        <Radio value="a" label="Alpha" />
-        <Radio value="b" label="Beta" />
-      </RadioGroup>
-    ),
-    act: () => fireEvent.click(screen.getByRole('radio', { name: 'Beta' })),
-    cues: ['choose'],
   },
   {
     name: 'a stepper increase',

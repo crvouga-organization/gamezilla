@@ -55,13 +55,7 @@ export const responsePlan = {
 >;
 
 export type SelectionPurpose = 'answer' | 'resource' | 'coordinate';
-export type ChoicePurpose =
-  | 'preference'
-  | 'sort'
-  | 'result-filter'
-  | 'mode'
-  | 'classification'
-  | 'category-filter';
+export type ChoicePurpose = 'preference' | 'sort' | 'mode' | 'classification';
 
 export function selectionPolicy(
   purpose: SelectionPurpose,
@@ -76,11 +70,7 @@ export function selectionPolicy(
 
 export function compareTogether(purpose: ChoicePurpose, count: number) {
   return (
-    count > 0 &&
-    count <= 4 &&
-    (purpose === 'preference' ||
-      purpose === 'sort' ||
-      purpose === 'result-filter')
+    count > 0 && count <= 4 && (purpose === 'preference' || purpose === 'sort')
   );
 }
 
@@ -130,10 +120,7 @@ export type Consequence =
   | 'end-session';
 export function confirmationPolicy(consequence: Consequence) {
   return {
-    variant:
-      consequence === 'change' || consequence === 'leave'
-        ? 'default'
-        : 'destructive',
+    variant: consequence === 'change' ? 'default' : 'destructive',
     successCue:
       consequence === 'delete'
         ? 'delete'

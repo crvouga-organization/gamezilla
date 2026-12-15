@@ -15,7 +15,7 @@ export function GameSubject(props: {
   return <CurrentGame value={id}>{props.children}</CurrentGame>;
 }
 
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
 import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
 import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -99,7 +99,7 @@ export function GameHubDeck(props: {
 
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
+
 import { GameCommand } from './game-command/index';
 import { GameModeCard, GameOpponentCard } from './game-lobby/index';
 import { GameActions } from './game-section/index';
@@ -112,12 +112,6 @@ type Decision =
       answer: (answer: 'accept' | 'decline') => Promise<void>;
     }
   | { task: 'cancel'; against: 'bots' | 'friends'; request: Op }
-  | {
-      task: 'arrange';
-      locked: boolean;
-      randomize: () => Promise<void>;
-      done: Op;
-    }
   | {
       task: 'commit';
       offline: boolean;
@@ -157,32 +151,6 @@ function decisions(req: Decision): JSX.Element {
                 : 'game-session-cancel',
           }}
         />
-      );
-    default:
-      return setupChoices(req);
-  }
-}
-function setupChoices(
-  req: Extract<Decision, { task: 'arrange' | 'commit' }>
-): JSX.Element {
-  switch (req.task) {
-    case 'arrange':
-      return (
-        <>
-          <GameCommand
-            intent="randomize"
-            label={<Trans>Random setup</Trans>}
-            dataSet={{ testid: 'game-session-setup-random' }}
-            disabled={req.locked}
-            run={() => req.randomize()}
-          />
-          <Action
-            purpose="alternative"
-            label={<Trans>Done</Trans>}
-            run={() => req.done()}
-            dataSet={{ testid: 'game-session-setup-done' }}
-          />
-        </>
       );
     case 'commit':
       return (
@@ -367,51 +335,24 @@ function OpponentStrength(props: { strength: Strength }) {
     </Show>
   );
 }
-type Rival =
-  | { opponent: 'team'; quickStart: boolean }
-  | {
-      opponent: 'player';
-      identity: JSX.Element;
-      name: JSX.Element;
-      seat: JSX.Element;
-      message: string | undefined;
-      id: string;
-      strength: Strength;
-    };
 /** Identify the practice opponent and the available difficulty choices. */
-export function PracticeOpponent(props: Rival): JSX.Element {
-  const { t } = useLingui();
+export function PracticeOpponent(props: {
+  identity: JSX.Element;
+  name: JSX.Element;
+  seat: JSX.Element;
+  message: string | undefined;
+  id: string;
+  strength: Strength;
+}): JSX.Element {
   return (
     <GameOpponentCard
-      avatar={
-        props.opponent === 'team' ? (
-          <Portrait purpose="opponent" subject="bot" />
-        ) : (
-          props.identity
-        )
-      }
-      name={props.opponent === 'team' ? <Trans>Bots</Trans> : props.name}
-      caption={
-        props.opponent === 'team' ? (
-          <Trans>They take every other seat.</Trans>
-        ) : (
-          props.seat
-        )
-      }
-      line={
-        props.opponent === 'player'
-          ? props.message
-          : props.quickStart
-            ? t`Ready when you are!`
-            : t`Set up your side first, then we play.`
-      }
-      dataSet={{
-        testid: props.opponent === 'team' ? 'play-bots-opponent' : props.id,
-      }}
+      avatar={props.identity}
+      name={props.name}
+      caption={props.seat}
+      line={props.message}
+      dataSet={{ testid: props.id }}
     >
-      <Show when={props.opponent === 'player' && props}>
-        {(player) => <OpponentStrength strength={player().strength} />}
-      </Show>
+      <OpponentStrength strength={props.strength} />
     </GameOpponentCard>
   );
 }

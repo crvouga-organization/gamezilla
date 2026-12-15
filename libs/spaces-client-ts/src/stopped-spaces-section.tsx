@@ -17,13 +17,13 @@ export function StoppedSpacesView(props: {
     <Section purpose="directoryPanel" testId={Handles.spacesStopped}>
       <Show
         when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="directory" />}
+        fallback={<Loading scope="page" />}
       >
         <Show
           when={props.spaces.length > 0}
           fallback={
             <Empty
-              scope="directory"
+              scope="page"
               subject="archive"
               title={<Trans>No stopped spaces</Trans>}
               body={

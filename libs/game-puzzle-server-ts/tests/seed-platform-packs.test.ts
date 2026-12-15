@@ -238,6 +238,37 @@ test('Browse does not list the platform packs', async () => {
   });
 });
 
+test('reordering unchanged packs updates published_at without bumping publication_count', async () => {
+  await withDb(async (db) => {
+    const [alpha, beta] = packs();
+    if (alpha === undefined || beta === undefined) throw new Error('packs');
+    await seeder(db).run(SET([alpha, beta]));
+    await seeder(db, 60_000).run(SET([beta, alpha]));
+    const result = await puzzleContentPlatformPacks.run(
+      { db: query(db), env },
+      { gameId: 'pile' }
+    );
+    expect(
+      (result['puzzle_content_publications'] ?? []).map((row) => row['id'])
+    ).toEqual(['bundled:pile:beta', 'bundled:pile:alpha']);
+    const docs = await db.query(
+      sql<QueryRow>`SELECT id, publication_count FROM puzzle_content_documents WHERE kind = 'pack' ORDER BY id`
+    );
+    expect(docs.map((d) => [d['id'], Number(d['publication_count'])])).toEqual([
+      ['bundled:pile:alpha', 1],
+      ['bundled:pile:beta', 1],
+    ]);
+    const pubsBefore = await db.query(
+      sql<QueryRow>`SELECT id, updated_at FROM puzzle_content_publications ORDER BY id`
+    );
+    await seeder(db, 120_000).run(SET([beta, alpha]));
+    const pubsAfter = await db.query(
+      sql<QueryRow>`SELECT id, updated_at FROM puzzle_content_publications ORDER BY id`
+    );
+    expect(pubsAfter).toEqual(pubsBefore);
+  });
+});
+
 test('more packs than a library lists are refused before anything is written', async () => {
   await withDb(async (db) => {
     const [alpha] = packs();

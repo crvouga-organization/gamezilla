@@ -55,7 +55,7 @@ Then(
     expect(await w.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
       'move',
       'check',
-      'gameEnd',
+      'checkmate',
     ])
 );
 Then(
@@ -64,7 +64,7 @@ Then(
     expect(await w.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
       'capture',
       'check',
-      'gameEnd',
+      'checkmate',
     ])
 );
 Then(
@@ -72,7 +72,7 @@ Then(
   async (w) =>
     expect(await w.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
       'move',
-      'gameEnd',
+      'stalemate',
     ])
 );
 Then(

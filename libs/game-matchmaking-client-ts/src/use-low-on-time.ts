@@ -13,7 +13,7 @@ import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-r
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import {
-  countdownCue,
+  clockCountdownCue,
   useGameCuePort,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
@@ -123,7 +123,7 @@ export function useClockCountdown(args: {
   createEffect(key, (currentKey, beforeKey) => {
     if (currentKey === '' || currentKey === beforeKey) return;
     const sec = tick().sec;
-    const cue = sec === null ? null : countdownCue(sec);
+    const cue = sec === null ? null : clockCountdownCue(sec);
     if (cue !== null) untrack(() => cues.play(cue));
   });
 }

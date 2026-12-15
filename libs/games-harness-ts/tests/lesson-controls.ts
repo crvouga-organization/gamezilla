@@ -305,12 +305,12 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
         [2, 0],
         [2, 1],
         [2, 2],
+        [1, 2],
       ]),
       nlPath(3, [
+        [1, 1],
         [0, 1],
         [0, 2],
-        [1, 2],
-        [1, 1],
       ])
     ),
     sequence(
@@ -331,21 +331,21 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     sequence(
       nlPath(4, [
         [0, 0],
-        [1, 0],
-        [2, 0],
-        [3, 0],
+        [0, 1],
+        [0, 2],
+        [1, 2],
+        [2, 2],
       ]),
       nlPath(4, [
-        [0, 1],
+        [3, 0],
+        [2, 0],
+        [1, 0],
         [1, 1],
-        [1, 2],
-        [0, 2],
       ]),
       nlPath(4, [
         [2, 1],
         [3, 1],
         [3, 2],
-        [2, 2],
       ])
     ),
     sequence(

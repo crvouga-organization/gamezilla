@@ -147,7 +147,7 @@ test('on a phone every heading starts on the list edge, like the title and chips
 // regression: notifications-filter-chip-echoes-heading
 test('no filter chip repeats a heading of the list under it', () => {
   renderInbox(DESKTOP);
-  const chips = screen.getAllByRole('radio').map((chip) => chip.textContent);
+  const chips = screen.getAllByRole('tab').map((chip) => chip.textContent);
   expect(chips).toEqual(['All', 'Action needed', 'Archived']);
   const headings = screen
     .getAllByRole('heading')

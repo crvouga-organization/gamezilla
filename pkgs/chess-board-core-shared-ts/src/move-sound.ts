@@ -6,6 +6,8 @@ export type ChessMoveSoundPlayer = {
   readonly playMove: () => void;
   readonly playCapture: () => void;
   readonly playCheck: () => void;
+  readonly playCheckmate: () => void;
+  readonly playStalemate: () => void;
   readonly playCastle: () => void;
   readonly playPromote: () => void;
   readonly playIllegal: () => void;
@@ -15,6 +17,8 @@ export type ChessMoveSoundPlayer = {
 export type PostMoveAudio = {
   readonly inCheck: boolean;
   readonly isGameOver: boolean;
+  readonly isCheckmate?: boolean | undefined;
+  readonly isStalemate?: boolean | undefined;
 };
 
 export const PROMOTE_AFTER_CAPTURE_MS = 120;
@@ -57,7 +61,12 @@ export function planMoveSounds(args: {
   if (args.post.isGameOver) {
     const gameEndAt =
       followUpBase + (args.post.inCheck ? GAME_END_AFTER_CHECK_MS : 0);
-    steps.push({ atMs: gameEndAt, sound: 'playGameEnd' });
+    const sound: keyof ChessMoveSoundPlayer = args.post.isCheckmate
+      ? 'playCheckmate'
+      : args.post.isStalemate
+        ? 'playStalemate'
+        : 'playGameEnd';
+    steps.push({ atMs: gameEndAt, sound });
   }
   return steps;
 }

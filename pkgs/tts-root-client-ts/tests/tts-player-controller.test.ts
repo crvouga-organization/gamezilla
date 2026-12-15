@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 import { createTtsPlayerController } from '@pkgs/tts-root-client-ts/tts-player-controller';
 
 const flush = async (): Promise<void> => {
@@ -98,4 +99,31 @@ describe('createTtsPlayerController', () => {
     player.stop();
     expect(notified).toBe(before);
   });
+});
+
+test('createTtsPlayerController applies calibrated speech loudness and syncs live volume changes including silence at zero', async () => {
+  const audio = createInMemoryAudioPlaybackPort();
+  let master = 1;
+  const player = createTtsPlayerController({
+    audio,
+    volume: () => SONIC_SPEECH.playbackGain * master,
+  });
+  await player.play('https://cdn/companion.mp3');
+  await flush();
+  const handle = present(audio.players()[0], 'speech player');
+  expect(handle.volume).toBeCloseTo(SONIC_SPEECH.playbackGain, 5);
+  expect(player.getSnapshot().isPlaying).toBe(true);
+
+  master = 0.5;
+  player.syncVolume();
+  expect(handle.volume).toBeCloseTo(SONIC_SPEECH.playbackGain * 0.5, 5);
+  expect(player.getSnapshot().isPlaying).toBe(true);
+
+  master = 0;
+  player.syncVolume();
+  expect(player.getSnapshot().isPlaying).toBe(false);
+  await player.play('https://cdn/companion-muted.mp3');
+  await flush();
+  expect(player.getSnapshot().isPlaying).toBe(false);
+  player.dispose();
 });

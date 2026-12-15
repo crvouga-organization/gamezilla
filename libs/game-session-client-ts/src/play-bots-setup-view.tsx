@@ -16,13 +16,10 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
+
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
-import {
-  FrameAgreedSections,
-  FramePrivateSetupSheet,
-} from './game-frame-agreed-view';
+import { For, Show } from 'solid-js';
+import { FrameAgreedSections, FramePlacement } from './game-frame-agreed-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameLobbyPage } from './game-frame-shell';
 import { FrameStartView } from './game-frame-start-line-view';
@@ -82,7 +79,6 @@ function BotOpponent(
     props.seat.holder.kind === 'bot' ? props.seat.holder.level : undefined;
   return (
     <PracticeOpponent
-      opponent="player"
       identity={
         <FrameHolderAvatar
           holder={props.seat.holder}
@@ -179,84 +175,16 @@ function BotTable(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-function BotAgreed(
-  props: { readonly session: Props } & { readonly onArrange: () => void }
-): JSX.Element {
-  return (
-    <>
-      <FrameAgreedSections
-        options={props.session.setup.options}
-        onChoose={props.session.onChoose}
-      />
-      <PrivateSetupRow session={props.session} onArrange={props.onArrange} />
-    </>
-  );
-}
-
-function PrivateSetupStatus(props: {
-  readonly complete: boolean;
-}): JSX.Element {
-  return (
-    <Phrase
-      purpose="citation"
-      update="event"
-      dataSet={{ testid: 'play-bots-setup-status' }}
-    >
-      <Show
-        when={props.complete}
-        fallback={
-          <Trans>
-            <Supplement purpose="description">
-              Your private setup is{' '}
-            </Supplement>
-            incomplete<Supplement purpose="description">.</Supplement>
-          </Trans>
-        }
-      >
-        <Trans>
-          <Supplement purpose="description">Your private setup is </Supplement>
-          complete<Supplement purpose="description">.</Supplement>
-        </Trans>
-      </Show>
-    </Phrase>
-  );
-}
-
-function PrivateSetupRow(props: {
-  readonly session: Pick<Props, 'setup'>;
-  readonly onArrange: () => void;
-}): JSX.Element {
-  return (
-    <Show when={props.session.setup.privateSetup}>
-      {(own) => (
-        <Collection scope="topic">
-          <Entry
-            behavior="open"
-            topic="privateSetup"
-            title={<Trans>Your private setup</Trans>}
-            description={<Trans>Only you see it</Trans>}
-            value={<PrivateSetupStatus complete={own().complete} />}
-            run={() => props.onArrange()}
-            dataSet={{ testid: 'play-bots-setup-open' }}
-          />
-        </Collection>
-      )}
-    </Show>
-  );
-}
-
 function aloneWithBots(setup: FrameSetup): boolean {
   return setup.seats.every((seat) => seat.own || seat.holder.kind === 'bot');
 }
 
-function BotStartDock(
-  props: {
-    readonly session: Pick<
-      Props,
-      'setup' | 'onChoose' | 'onReady' | 'onStartBots' | 'connection'
-    >;
-  } & { readonly onArrange: () => void }
-): JSX.Element {
+function BotStartDock(props: {
+  readonly session: Pick<
+    Props,
+    'setup' | 'onChoose' | 'onReady' | 'onStartBots' | 'connection'
+  >;
+}): JSX.Element {
   return (
     <FrameStartView
       start={props.session.setup.start}
@@ -269,9 +197,6 @@ function BotStartDock(
           : undefined
       }
       offline={props.session.connection === 'needed'}
-      onArrange={
-        props.session.setup.privateSetup === null ? undefined : props.onArrange
-      }
     />
   );
 }
@@ -279,7 +204,6 @@ function BotStartDock(
 export function PlayBotsSetupPlace(props: {
   readonly session: Props;
 }): JSX.Element {
-  const [arranging, setArranging] = createSignal(false);
   return (
     <FrameLobbyPage
       status={props.session.status}
@@ -287,14 +211,7 @@ export function PlayBotsSetupPlace(props: {
       phase={props.session.phase}
       connection={props.session.connection}
       screenId="vs-bot-setup"
-      dock={
-        <Show when={!arranging()}>
-          <BotStartDock
-            session={props.session}
-            onArrange={() => setArranging(true)}
-          />
-        </Show>
-      }
+      dock={<BotStartDock session={props.session} />}
     >
       <PlayConditions
         play="bots"
@@ -303,8 +220,12 @@ export function PlayBotsSetupPlace(props: {
         goal={props.session.goal}
         clock={setupTimeControl(props.session.setup, props.session.status)}
       />
+      <FramePlacement session={props.session} />
       <BotTable session={props.session} />
-      <BotAgreed session={props.session} onArrange={() => setArranging(true)} />
+      <FrameAgreedSections
+        options={props.session.setup.options}
+        onChoose={props.session.onChoose}
+      />
       <Show when={props.session.play.canCancel}>
         <SetupDecision
           task="cancel"
@@ -320,16 +241,6 @@ export function PlayBotsSetupPlace(props: {
         )}
       </Show>
       {props.session.otherGame}
-      <Show when={props.session.setup.privateSetup}>
-        {(own) => (
-          <FramePrivateSetupSheet
-            session={props.session}
-            own={own()}
-            open={arranging()}
-            onClose={() => setArranging(false)}
-          />
-        )}
-      </Show>
     </FrameLobbyPage>
   );
 }

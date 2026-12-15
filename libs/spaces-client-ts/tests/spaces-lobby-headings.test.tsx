@@ -79,10 +79,11 @@ test('the lobby titles its groups as headings on phone and desktop', () => {
     const hosting = screen.getByTestId(Handles.spacesHostingCount);
     expect(hosting.tagName).toBe('H2');
     expect(hosting.textContent).toBe('Hosting 2 spaces');
-    expect(hosting.className).toContain('textSubtitle');
+    expect(hosting.className).toContain('textSectionLabel');
+    expect(hosting.className).not.toContain('text-text-secondary');
     const shared = screen.getByRole('heading', { name: 'Shared with you' });
     expect(shared.tagName).toBe('H2');
-    expect(shared.className).toContain('textSubtitle');
+    expect(shared.className).toBe(hosting.className);
     cleanup();
   }
 });
