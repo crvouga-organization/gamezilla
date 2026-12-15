@@ -12,6 +12,7 @@ type Answer = (choice: GameSessionChoice) => 'refuse' | undefined;
 function botChoices(options: {
   readonly current?: GameSession | null;
   readonly setup?: { readonly complete: boolean };
+  readonly preview?: { draft: () => string; complete: () => boolean };
   readonly answer?: Answer;
   readonly onCreated?: (replace: (game: GameSession) => void) => void;
 }) {
@@ -32,6 +33,7 @@ function botChoices(options: {
       current: () => current,
       latest: () => current,
       privateSetup: {
+        preview: () => options.preview ?? null,
         has: () => options.setup !== undefined,
         draft: createMemo(() => 'arranged'),
         complete: () => options.setup?.complete === true,
@@ -229,4 +231,45 @@ test('leaving the screen stops a start that has not finished', async () => {
   rig.dispose();
   await starting;
   expect(operations(rig.sent)).toEqual(['create']);
+});
+
+test('starting submits the exact board seen at the press, after creating the game and setting difficulty', async () => {
+  let fleet =
+    'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
+  const selected = fleet;
+  const rig = botChoices({
+    preview: { draft: () => fleet, complete: () => fleet.length > 0 },
+    onCreated: () => {
+      fleet = '';
+    },
+  });
+  try {
+    await rig.choices.startBots('hard');
+    expect(operations(rig.sent)).toEqual([
+      'create',
+      'difficulty',
+      'ready',
+      'start',
+    ]);
+    expect(rig.sent[2]).toEqual({
+      operation: 'ready',
+      setup: selected,
+      gameId: 'game-1',
+      revision: 0,
+    });
+  } finally {
+    rig.dispose();
+  }
+});
+
+test('an incomplete local board does not create a game', async () => {
+  const rig = botChoices({
+    preview: { draft: () => '', complete: () => false },
+  });
+  try {
+    await rig.choices.startBots();
+    expect(rig.sent).toEqual([]);
+  } finally {
+    rig.dispose();
+  }
 });

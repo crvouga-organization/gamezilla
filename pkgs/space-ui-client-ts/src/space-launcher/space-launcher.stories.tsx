@@ -75,7 +75,7 @@ async function expectHostPicks(
   await userEvent.click(games.getByRole('button', { name: /Light Cycles/ }));
   await expect(args.onChoose).toHaveBeenCalledWith('light-cycles');
   await userEvent.click(
-    canvas.getByRole('button', { name: /Play Chess puzzles/ })
+    canvas.getByRole('button', { name: /Chess Rated puzzles/ })
   );
   await expect(args.onAction).toHaveBeenCalled();
 }
@@ -107,7 +107,9 @@ async function expectFollowing(
       : 'bob is choosing a game';
   await expect(canvas.getByRole('heading', { name: heading })).toBeVisible();
   await expect(canvas.getByRole('button', { name: /Hearts/ })).toBeDisabled();
-  const shortcut = canvas.queryByRole('button', { name: /Play Chess puzzles/ });
+  const shortcut = canvas.queryByRole('button', {
+    name: /Chess Rated puzzles/,
+  });
   if (viewpoint.can.chooseGame) await expect(shortcut).toBeDisabled();
   else await expect(shortcut).toBeNull();
   await expect(args.onChoose).not.toHaveBeenCalled();

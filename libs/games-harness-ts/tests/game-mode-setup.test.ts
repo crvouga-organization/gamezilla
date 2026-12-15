@@ -14,8 +14,8 @@ import { openConformanceHarness } from './conformance-world';
 
 const tap = scenarioAction({
   name: 'tapGameSetupChoice',
-  act: async (s, handle: string) =>
-    (await actorUi(s, 'alice')).get(handle).tap(),
+  act: async (s, handle: string, actor: string = 'alice') =>
+    (await actorUi(s, actor)).get(handle).tap(),
 });
 
 async function openGameMenu(game: string) {
@@ -43,7 +43,7 @@ test.each(modes)(
   async ({ game, mode, seats }) => {
     await using s = await openGameMenu(game);
     const ui = await s.read((world) => actorUi(world, 'alice'));
-    expect(await ui.get(Handles.gameModes).isVisible()).toBe(false);
+    await ui.get(Handles.gameModes).expect.hidden();
     await ui.get(Handles.gameChoice('vs-human')).expect.visible();
     await s.apply(openGameChoice, 'alice', 'vs-human');
     if (game !== mode) await s.apply(tap, Handles.gameMode(mode));
@@ -82,6 +82,76 @@ test.each(modes)(
     await s.apply(requestGameOpponent, 'alice', '5+0');
     const found = await s.read((world) => multiplayerView(world, 'alice'));
     expect(found.search?.time_control).toBe(`${mode}/5+0`);
+  },
+  120_000
+);
+
+test('a single press opens a table in the default mode', async () => {
+  await using s = await openGameMenu('quoridor');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, Handles.gameChoice('vs-human'));
+  await ui.get('game-session-black-choices').expect.visible();
+  await ui.get('game-session-blue-choices').expect.hidden();
+}, 120_000);
+
+test('a single press starts a rated search in the default mode', async () => {
+  await using s = await openGameMenu('quoridor');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get(Handles.gameModes).expect.hidden();
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-waiting').expect.visible();
+  const found = await s.read((world) => multiplayerView(world, 'alice'));
+  expect(found.search?.time_control).toBe('quoridor/5+0');
+}, 120_000);
+
+test.each(['pong', 'light-cycles'])(
+  '%s starts two players on one device from the menu',
+  async (game) => {
+    await using s = await openGameMenu(game);
+    const ui = await s.read((world) => actorUi(world, 'alice'));
+    await s.apply(tap, Handles.gameChoice('one-device'));
+    await ui.get('game-session-board').expect.visible();
+    const current = await s.read(
+      async (world) => (await gameSessionView(world, 'alice')).current
+    );
+    expect(current?.status).toBe('active');
+    expect(current?.black.kind).toBe('local');
+  },
+  120_000
+);
+
+test('Pong goes straight to a rated search without choosing a clock', async () => {
+  await using s = await openGameMenu('pong');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get('multiplayer-waiting').expect.visible();
+  const found = await s.read((world) => multiplayerView(world, 'alice'));
+  expect(found.search?.time_control).toStartWith('pong/');
+  await s.apply(signInWithGoogle, 'bob');
+  await s.apply(startSpace, 'bob');
+  await s.apply(pickGame, 'bob', 'pong');
+  await s.apply(tap, Handles.gameChoice('multiplayer'), 'bob');
+  const other = await s.read((world) => actorUi(world, 'bob'));
+  await other.get(Handles.multiplayerBoard).expect.visible();
+  await ui.get(Handles.multiplayerBoard).expect.visible();
+  const gameId = await ui.get('multiplayer-game').attribute('data-game-id');
+  expect(gameId).toBeTruthy();
+  expect(await other.get('multiplayer-game').attribute('data-game-id')).toBe(
+    gameId
+  );
+}, 120_000);
+
+test.each(['vs-human', 'vs-bot'])(
+  '%s settings leave the table unopened',
+  async (mode) => {
+    await using s = await openGameMenu('connect-four');
+    const ui = await s.read((world) => actorUi(world, 'alice'));
+    await s.apply(tap, Handles.gameChoiceSettings(mode));
+    await ui.get('game-session-create').expect.visible();
+    const current = await s.read(
+      async (world) => (await gameSessionView(world, 'alice')).current
+    );
+    expect(current).toBeNull();
   },
   120_000
 );

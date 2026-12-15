@@ -147,14 +147,15 @@ export const PlayBotChangeOptions: Story = {
   },
 };
 
-/** A game whose player arranges a private setup opens its set-up first. */
+/** Start directly from the editable board. */
 export const PlayBotArrangesFirst: Story = {
-  args: { quickStart: false },
+  args: { quickStart: false, previewComplete: true },
   render: (args) => <FrameStory session={args} mode="vs-bot" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('game-session-create')).toBeVisible();
-    await expect(canvas.queryByTestId('game-session-start')).toBeNull();
+    await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
+    await expect(canvas.getByTestId('game-session-setup-random')).toBeVisible();
   },
 };
 
@@ -185,6 +186,7 @@ export const KingOfTheHill: Story = {
   render: (args) => (
     <GameSetupModeContext
       value={{
+        gameName: 'Quoridor',
         segments: [
           { key: 'classic', label: 'Classic' },
           { key: 'hill', label: 'King of the Hill' },

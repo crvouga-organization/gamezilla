@@ -5,13 +5,27 @@ import type { JSX } from '@solidjs/web';
 import { createContext, Show, useContext } from 'solid-js';
 
 export const GameSetupModeContext = createContext<{
+  readonly gameName?: string | undefined;
   readonly segments: readonly {
     readonly key: string;
     readonly label: string;
   }[];
   readonly selected: string;
+  readonly takeShortcut?: () => string | undefined;
   readonly onSelect: ((game: string) => void) | undefined;
 } | null>(null);
+
+export const GameLaunchContext = createContext<
+  (screen: string) => 'play' | 'local' | 'room' | undefined
+>(() => undefined);
+
+export function useGameLaunch(screen: string) {
+  return useContext(GameLaunchContext)(screen);
+}
+
+export function useSetupGameName() {
+  return useContext(GameSetupModeContext)?.gameName;
+}
 
 /** A host selects the rules before opening a table or starting a search. */
 export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
@@ -22,7 +36,7 @@ export function GameSetupMode(props: { disabled?: boolean }): JSX.Element {
       {(choice) => (
         <Choice
           purpose="mode"
-          accessibleName={t`Mode`}
+          label={t`Mode`}
           options={choice().segments.map((segment) => ({
             ...segment,
             testid: Handles.gameMode(segment.key),

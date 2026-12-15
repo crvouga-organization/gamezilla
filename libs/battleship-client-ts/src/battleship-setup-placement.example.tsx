@@ -8,21 +8,19 @@ export async function checkSetupScreenOnPhone(
     return element;
   };
   const at = (id: string) => find(`[data-testid="game-session-${id}"]`);
-  for (const id of ['setup-random', 'setup-done']) {
+  for (const id of ['setup-random', 'start', 'create']) {
     const label = at(id).firstElementChild;
     if (!label) throw new Error(`Missing the label of ${id}`);
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
   }
 
-  const dock = find('[data-component="GameLobbyDock"]');
-  await expect(dock.querySelectorAll('button')).toHaveLength(2);
-  const screenTop = find(
-    '[data-component="ScrollView"]'
-  ).getBoundingClientRect().top;
-  const dockTop = dock.getBoundingClientRect().top + 1;
-  for (const id of ['setup-grid', 'setup-guidance']) {
-    const bounds = at(id).getBoundingClientRect();
-    await expect(bounds.top).toBeGreaterThanOrEqual(screenTop);
-    await expect(bounds.bottom).toBeLessThanOrEqual(dockTop);
-  }
+  const grid = at('setup-grid').getBoundingClientRect();
+  await expect(grid.width).toBeGreaterThan(0);
+  await expect(grid.top).toBeGreaterThanOrEqual(0);
+  await expect(grid.bottom).toBeLessThanOrEqual(
+    at('start').getBoundingClientRect().top + 1
+  );
+  await expect(at('start').getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    window.innerHeight + 1
+  );
 }

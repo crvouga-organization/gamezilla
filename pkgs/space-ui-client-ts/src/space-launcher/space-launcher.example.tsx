@@ -86,22 +86,22 @@ export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
     key: 'chess:puzzle',
     gameKey: 'chess',
     screen: 'puzzle',
-    title: 'Play Chess puzzles',
+    title: 'Chess',
     caption: 'Rated puzzles',
   },
   {
     key: 'chess:matchmaking',
     gameKey: 'chess',
     screen: 'matchmaking',
-    title: 'Chess matchmaking',
-    caption: 'Find an opponent',
+    title: 'Chess',
+    caption: 'Rated match',
   },
   {
     key: 'light-cycles:matchmaking',
     gameKey: 'light-cycles',
     screen: 'matchmaking',
-    title: 'Light Cycles matchmaking',
-    caption: 'Find an opponent',
+    title: 'Light Cycles',
+    caption: 'Rated match',
   },
 ];
 

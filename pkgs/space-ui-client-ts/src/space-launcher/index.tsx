@@ -1,7 +1,6 @@
 import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
-import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
@@ -98,11 +97,7 @@ function useCopy(props: SpaceLauncherProps) {
         return t`Game choices will update when the space reconnects.`;
       if (session?.following)
         return t`The game will appear here when it starts.`;
-      if (props.present === 1 && host())
-        return t`Solve a puzzle, challenge a bot or explore the games below.`;
-      return host()
-        ? t`Choose one to set it up. You'll pick its mode and any bots next.`
-        : guestHint();
+      return host() ? undefined : guestHint();
     },
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
@@ -178,14 +173,16 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         <h2 class="text textTitle" data-testid={props.testIds?.status}>
           <SwapText>{copy.status()}</SwapText>
         </h2>
-        <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
-          <span class={styles['hintMark']}>
-            <Show when={!props.can.chooseGame}>
-              <Spinner size="sm" decorative />
-            </Show>
-          </span>
-          <SwapText>{copy.hint()}</SwapText>
-        </p>
+        <Show when={copy.hint()}>
+          <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
+            <span class={styles['hintMark']}>
+              <Show when={!props.can.chooseGame}>
+                <Spinner size="sm" decorative />
+              </Show>
+            </span>
+            {copy.hint()}
+          </p>
+        </Show>
       </section>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
@@ -234,9 +231,6 @@ function ActionCard(props: {
           )}
         </Show>
       </span>
-      <span class={styles['actionChevron']} aria-hidden="true">
-        <ChevronRightIcon size="md" />
-      </span>
     </SdkButton>
   );
 }
@@ -259,10 +253,10 @@ function SpaceLauncherActionSection(props: {
           {props.title}
         </h3>
         <div class={styles['actionsGrid']}>
-          <For each={props.actions}>
+          <For each={props.actions} keyed={(action) => action.key}>
             {(action) => (
               <ActionCard
-                action={action}
+                action={action()}
                 artwork={props.artwork}
                 onAction={props.onAction}
               />

@@ -3,6 +3,13 @@ Feature: Play starts on the device
   A guest with the app installed can choose and finish a game before
   the first connection. Sharing becomes available when connected.
 
+  Rule: Play opens directly from a game's menu
+
+    Scenario: Opening a shared Sokoban board
+      Given Alice has started a space as a connected guest
+      When Alice chooses Solve with friends in Sokoban
+      Then Alice can play on the shared puzzle board
+
   Rule: Solo choices stay in place as the connection changes
 
     Scenario: Losing the connection keeps the same choices
