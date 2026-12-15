@@ -57,7 +57,10 @@ public class NumberlinkDragTest {
         point.y = y;
         point.pressure = action == MotionEvent.ACTION_UP ? 0f : 1f;
         point.size = 0.1f;
-        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, 1,
+        long sampled = System.nanoTime();
+        long eventTime = SystemClock.uptimeMillis();
+        if (action == MotionEvent.ACTION_MOVE) samples.put(eventTime - start, sampled);
+        MotionEvent event = MotionEvent.obtain(start, eventTime, action, 1,
             new MotionEvent.PointerProperties[] { finger }, new MotionEvent.PointerCoords[] { point },
             0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
         try {
@@ -76,6 +79,8 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private final java.util.HashMap<Long, Long> samples = new java.util.HashMap<>();
+    private final ArrayList<Long> commitNanos = new ArrayList<>();
     private final ArrayList<Long> inputs = new ArrayList<>();
     private final ArrayList<Long> posts = new ArrayList<>();
     private final ArrayList<Long> arrivals = new ArrayList<>();
@@ -115,14 +120,18 @@ public class NumberlinkDragTest {
         }
         metrics.put("missingCommits", missing);
         if (posts.isEmpty()) return;
-        ArrayList<Long> elapsed = new ArrayList<>();
+        ArrayList<Double> elapsed = new ArrayList<>();
+        ArrayList<Long> coarse = new ArrayList<>();
         ArrayList<Long> delivery = new ArrayList<>();
         ArrayList<Long> render = new ArrayList<>();
         ArrayList<Long> ready = new ArrayList<>();
         ArrayList<Long> wait = new ArrayList<>();
         ArrayList<Long> paint = new ArrayList<>();
         for (int i = 0; i < posts.size(); i++) {
-            elapsed.add(posts.get(i) - start - inputs.get(i));
+            Long sample = samples.get(inputs.get(i));
+            if (sample == null) throw new AssertionError("Unknown input offset " + inputs.get(i));
+            elapsed.add((commitNanos.get(i) - sample) / 1_000_000.0);
+            coarse.add(posts.get(i) - start - inputs.get(i));
             delivery.add(arrivals.get(i) - start - inputs.get(i));
             render.add(posts.get(i) - arrivals.get(i));
             wait.add(drawStarts.get(i) - arrivals.get(i));
@@ -137,8 +146,10 @@ public class NumberlinkDragTest {
         Collections.sort(wait);
         Collections.sort(paint);
         Collections.sort(elapsed);
+        Collections.sort(coarse);
         int index = (int) Math.ceil(elapsed.size() * .95) - 1;
         metrics.put("p95InputToCommitMs", elapsed.get(index));
+        metrics.put("p95UptimeToCommitMs", coarse.get(index));
         metrics.put("p95InputToMessageMs", delivery.get(index));
         metrics.put("p95DrawMs", render.get(index));
         metrics.put("p95RenderWaitMs", wait.get(index));
@@ -253,6 +264,7 @@ public class NumberlinkDragTest {
     }
 
     private long stroke(float x, float y, float pitch, int moves) {
+        samples.clear();
         long start = SystemClock.uptimeMillis();
         touch(start, MotionEvent.ACTION_DOWN, x, y);
         long previous = SystemClock.uptimeMillis();
@@ -382,16 +394,19 @@ public class NumberlinkDragTest {
     private void observePosts(ActivityScenario<MainActivity> scenario) {
         inputs.clear();
         posts.clear();
+        commitNanos.clear();
         arrivals.clear();
         drawStarts.clear();
         readyTimes.clear();
         Handler events = new Handler(instrumentation.getTargetContext().getMainLooper());
         scenario.onActivity(activity -> activity.onStrokePosted = (t, offset, received, started, ready) -> {
             t.addTransactionCommittedListener(Runnable::run, () -> {
+                long nanos = System.nanoTime();
                 long committed = SystemClock.uptimeMillis();
                 events.post(() -> {
                     inputs.add(offset);
                     posts.add(committed);
+                    commitNanos.add(nanos);
                     arrivals.add(received);
                     drawStarts.add(started);
                     readyTimes.add(ready);
@@ -487,7 +502,7 @@ public class NumberlinkDragTest {
         assertTrue("Input to surface commit exceeded one frame: " + metrics,
             metrics.getDouble("p95InputToCommitMs") <= FRAME_MS);
         for (int i = 0; i < 5; i++) {
-            long delay = metrics.getJSONArray("firstPosts").getLong(i);
+            double delay = metrics.getJSONArray("firstPosts").getDouble(i);
             assertTrue("Initial surface commit stalled: " + delay, delay >= 0 && delay <= 3 * FRAME_MS);
         }
         assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
