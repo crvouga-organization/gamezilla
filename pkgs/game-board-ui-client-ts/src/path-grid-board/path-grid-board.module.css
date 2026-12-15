@@ -215,7 +215,7 @@
       scale: 1;
     }
   }
-  .endpoint[data-tracing="true"] {
+  .board[data-input="keyboard"] .endpoint[data-tracing="true"] {
     transform: scale(0.92);
   }
 }

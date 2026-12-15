@@ -363,7 +363,7 @@ function createCellKeys(
 function PathPlane(props: {
   board: PathGridBoardProps;
   cells: () => readonly number[];
-  endpoints: () => ReadonlyMap<number, PathGridEndpoint>;
+  endpoints: (cell: number) => PathGridEndpoint | undefined;
   focus: () => number;
   setFocus: (cell: number) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
@@ -376,7 +376,7 @@ function PathPlane(props: {
           <PathCell
             board={props.board}
             index={index}
-            endpoint={props.endpoints().get(index)}
+            endpoint={props.endpoints(index)}
             focusable={props.focus() === index}
             onFocus={() => props.setFocus(index)}
             onKey={(event) => props.onKey(event, index)}
@@ -391,9 +391,17 @@ function createBoardIndexes(props: PathGridBoardProps) {
   const cells = createMemo(() =>
     Array.from({ length: props.columns * props.rows }, (_, index) => index)
   );
-  const endpoints = createMemo(
-    () => new Map(props.endpoints.map((endpoint) => [endpoint.cell, endpoint]))
+  const slots = createMemo(
+    () => new Map(props.endpoints.map((endpoint, i) => [endpoint.cell, i])),
+    {
+      equals: (a, b) =>
+        a.size === b.size && [...a].every(([cell, i]) => b.get(cell) === i),
+    }
   );
+  const endpoints = (cell: number) => {
+    const slot = slots().get(cell);
+    return slot === undefined ? undefined : props.endpoints[slot];
+  };
   return { cells, endpoints };
 }
 
