@@ -105,7 +105,12 @@ export function settleBeforePaint(
   };
 }
 
-const fitting = new WeakMap<object, Set<FitReader>>();
+type Fitting = {
+  readonly readers: Set<FitReader>;
+  frame: number | null;
+};
+
+const fitting = new WeakMap<object, Fitting>();
 
 const CHANGES: MutationObserverInit = {
   attributes: true,
@@ -114,11 +119,37 @@ const CHANGES: MutationObserverInit = {
   subtree: true,
 };
 
+function fittingFor(view: FrameScheduler): Fitting {
+  const current = fitting.get(view) ?? { readers: new Set(), frame: null };
+  fitting.set(view, current);
+  return current;
+}
+
+function settleAtNextPaint(view: FrameScheduler, current: Fitting): void {
+  if (current.frame !== null) return;
+  current.frame = view.requestAnimationFrame(() => {
+    current.frame = null;
+    settle(current.readers);
+  });
+}
+
+function leaveFitting(
+  view: FrameScheduler,
+  current: Fitting,
+  read: FitReader
+): void {
+  current.readers.delete(read);
+  if (current.readers.size > 0 || current.frame === null) return;
+  view.cancelAnimationFrame(current.frame);
+  current.frame = null;
+}
+
 function watchChanges(
-  readers: ReadonlySet<FitReader>
+  view: FrameScheduler,
+  current: Fitting
 ): Pick<MutationObserver, 'observe' | 'disconnect'> | undefined {
   if (typeof MutationObserver === 'undefined') return undefined;
-  return new MutationObserver(() => settle(readers));
+  return new MutationObserver(() => settleAtNextPaint(view, current));
 }
 
 export function createFitObserver(
@@ -127,14 +158,13 @@ export function createFitObserver(
 ): Pick<ResizeObserver, 'observe' | 'disconnect'> | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const targets = new Set<Element>();
-  const readers = fitting.get(view) ?? new Set<FitReader>();
-  fitting.set(view, readers);
-  readers.add(read);
+  const shared = fittingFor(view);
+  shared.readers.add(read);
   let fit: number | undefined;
   let frame: number | null = null;
   const observer = new ResizeObserver(() => {
     if (frame !== null) return;
-    settle(readers);
+    settle(shared.readers);
     const next = read();
     if (next === fit) return;
     fit = next;
@@ -144,7 +174,7 @@ export function createFitObserver(
       for (const target of targets) observer.observe(target);
     });
   });
-  const changes = watchChanges(readers);
+  const changes = watchChanges(view, shared);
   return {
     observe: (element) => {
       targets.add(element);
@@ -153,7 +183,7 @@ export function createFitObserver(
     },
     disconnect: () => {
       targets.clear();
-      readers.delete(read);
+      leaveFitting(view, shared, read);
       changes?.disconnect();
       observer.disconnect();
       if (frame !== null) view.cancelAnimationFrame(frame);
