@@ -327,6 +327,18 @@ function percentile(samples: number[], fraction: number) {
   return sorted[Math.ceil(sorted.length * fraction) - 1] ?? null;
 }
 
+function strokeMarker(root: HTMLElement) {
+  const circle = root.querySelector<SVGCircleElement>(
+    '[data-loose-end="row-0"]'
+  );
+  const screen = circle?.getScreenCTM();
+  if (!circle || !screen) return undefined;
+  return new DOMPoint(
+    circle.cx.baseVal.value,
+    circle.cy.baseVal.value
+  ).matrixTransform(screen);
+}
+
 function visibleStroke(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-stroke]');
   const ctx = canvas?.getContext('2d');
@@ -378,17 +390,7 @@ Object.assign(window, {
       const tip = points?.numberOfItems
         ? points.getItem(points.numberOfItems - 1)
         : undefined;
-      const circle = board.querySelector<SVGCircleElement>(
-        '[data-loose-end="row-0"]'
-      );
-      const screen = circle?.getScreenCTM();
-      const marker =
-        circle &&
-        screen &&
-        new DOMPoint(
-          circle.cx.baseVal.value,
-          circle.cy.baseVal.value
-        ).matrixTransform(screen);
+      const marker = strokeMarker(board);
       const layer = line?.ownerSVGElement?.getScreenCTM();
       const matrix = line?.getScreenCTM();
       const end = matrix && tip?.matrixTransform(matrix);
