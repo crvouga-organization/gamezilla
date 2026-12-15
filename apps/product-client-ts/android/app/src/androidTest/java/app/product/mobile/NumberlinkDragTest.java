@@ -28,7 +28,8 @@ public class NumberlinkDragTest {
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
-    private final UiAutomation input = instrumentation.getUiAutomation();
+    private final UiAutomation input = instrumentation.getUiAutomation(
+        UiAutomation.FLAG_DONT_USE_ACCESSIBILITY | UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
 
     private JSONObject read(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
         ArrayBlockingQueue<String> result = new ArrayBlockingQueue<>(1);
