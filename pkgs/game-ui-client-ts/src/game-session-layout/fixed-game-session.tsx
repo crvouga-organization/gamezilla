@@ -1,3 +1,4 @@
+import { useOptionalFramePort } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { bindElementTargets } from '@pkgs/ui-root-client-ts/element-targets';
@@ -242,9 +243,10 @@ function StageControls(props: StageControlsProps): JSX.Element {
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');
   const { layout } = useThemeLayout();
-  const width = () =>
-    stage.width() ||
-    (typeof ResizeObserver === 'undefined' ? 0 : layout().width);
+  const frame = useOptionalFramePort();
+  const paints = () =>
+    frame?.synchronizedWithPaint ?? document.documentElement.clientWidth > 0;
+  const width = () => stage.width() || (paints() ? layout().width : 0);
   return (
     <CommandSpace value={width}>
       <SessionContent session={props} target={stage.target} />
