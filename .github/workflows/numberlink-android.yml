@@ -19,7 +19,7 @@ permissions:
   contents: read
 concurrency:
   group: numberlink-android-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   numberlink-android-drag:
     name: numberlink-android:drag
@@ -62,4 +62,7 @@ jobs:
         with:
           name: numberlink-android-reports
           path: apps/product-client-ts/android/app/build/reports/androidTests/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          overwrite: true
           retention-days: 3
