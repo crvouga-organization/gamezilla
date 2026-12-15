@@ -11,7 +11,7 @@ import { CRASH_OVERLAY_STYLES } from './recovery-styles';
 function serialize(context: Record<string, unknown> | undefined): string {
   if (!context) return '';
   try {
-    return JSON.stringify(context, null, 2);
+    return JSON.stringify(context, (_key, value: unknown) => value, 2);
   } catch {
     return 'Details unavailable';
   }
