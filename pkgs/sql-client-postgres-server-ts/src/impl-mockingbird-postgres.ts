@@ -1,4 +1,3 @@
-import { Database, Snapshot } from '@crvouga/mockingbird-service-postgres';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { installMockingbirdPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install-mockingbird-postgres';
@@ -31,6 +30,7 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { createStatementCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { Database, Snapshot } from 'emulates/postgres';
 import { mockingbirdSession } from './mockingbird-session';
 import {
   completeQuery,

@@ -3,10 +3,6 @@
 import type { ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import {
-  createServer as createStripeServer,
-  type StripeServer,
-} from '@crvouga/mockingbird-service-stripe/server';
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
@@ -20,6 +16,10 @@ import {
 } from '@pkgs/billing-stripe-shared-ts/secret-keys';
 import { spawnOwned as spawn } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  createServer as createStripeServer,
+  type StripeServer,
+} from 'emulates/stripe/server';
 import {
   plannedPort,
   reservePort,

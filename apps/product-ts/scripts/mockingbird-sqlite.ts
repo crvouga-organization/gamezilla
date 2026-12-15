@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 
-import type { StripeServerOptions } from '@crvouga/mockingbird-service-stripe/server';
+import type { StripeServerOptions } from 'emulates/stripe/server';
 
 export type MockingbirdSqlite = NonNullable<StripeServerOptions['sqlite']>;
 

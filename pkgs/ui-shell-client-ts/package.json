@@ -28,8 +28,6 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests"
   },
   "dependencies": {
-    "@crvouga/mockingbird-notifications": "catalog:",
-    "@crvouga/mockingbird-ui": "catalog:",
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
@@ -41,6 +39,7 @@
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
+    "emulates": "catalog:",
     "modern-screenshot": "catalog:",
     "solid-js": "catalog:"
   },

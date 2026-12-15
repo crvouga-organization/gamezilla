@@ -1,4 +1,3 @@
-import { Database, Snapshot } from '@crvouga/mockingbird-service-sqlite';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
@@ -8,6 +7,7 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createStatementCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { Database, Snapshot } from 'emulates/sqlite';
 import { applySqliteConnectionPragmas } from './connection-pragmas';
 import { createSerializedSqliteClient } from './serialized-sqlite-client';
 import { createTransactionChain } from './transaction-chain';

@@ -16,13 +16,13 @@
     "test:contract": "bun test tests/postgres.contract.test.ts"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-postgres": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/postgres-sqlite-compat-shared-ts": "workspace:*",
     "@pkgs/sql-client-postgres-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
+    "emulates": "catalog:",
     "pg": "catalog:"
   },
   "devDependencies": {

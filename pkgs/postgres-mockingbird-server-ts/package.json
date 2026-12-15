@@ -15,11 +15,11 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-postgres": "catalog:",
     "@pkgs/dev-owner-server-ts": "workspace:*",
     "@pkgs/object-store-node-fs-server-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
-    "@pkgs/postgres-local-shared-ts": "workspace:*"
+    "@pkgs/postgres-local-shared-ts": "workspace:*",
+    "emulates": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

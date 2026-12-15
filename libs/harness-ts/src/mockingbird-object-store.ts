@@ -1,7 +1,7 @@
-import { createRuntime } from '@crvouga/mockingbird-service-s3';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
+import { createRuntime } from 'emulates/s3';
 import type { HarnessEmulator } from './emulators';
 import { mockingbirdClock } from './mockingbird-clock';
 

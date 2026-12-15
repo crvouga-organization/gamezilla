@@ -1,8 +1,8 @@
 // @io-wall-ok random
 
-import type { Account } from '@crvouga/mockingbird-service-oauth';
-import { createServer } from '@crvouga/mockingbird-service-oauth/server';
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
+import type { Account } from 'emulates/oauth';
+import { createServer } from 'emulates/oauth/server';
 import {
   LOCAL_ADMIN_ACCOUNTS,
   type LocalAdminIdentity,

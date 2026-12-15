@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
-import { Database } from '@crvouga/mockingbird-service-sqlite';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
+import { Database } from 'emulates/sqlite';
 
 // regression: mockingbird-sqlite-adapter-reparses-sql
 test('repeated SQLite queries parse once and retain each new binding', async () => {

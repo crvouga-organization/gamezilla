@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Database } from '@crvouga/mockingbird-service-postgres';
+import type { Database } from 'emulates/postgres';
 
 type Session = {
   readonly acquire: () => Promise<() => void>;

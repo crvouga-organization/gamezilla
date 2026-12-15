@@ -1,10 +1,10 @@
+import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
 import {
   createRuntime,
   type StripeRuntime,
   type StripeRuntimeOptions,
   type StripeWebhookEvent,
-} from '@crvouga/mockingbird-service-stripe';
-import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
+} from 'emulates/stripe';
 import Stripe from 'stripe';
 
 const ACCOUNT = 'acct_test_mode';

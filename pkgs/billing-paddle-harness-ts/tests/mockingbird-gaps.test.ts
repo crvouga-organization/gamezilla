@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { createRuntime } from '@crvouga/mockingbird-service-paddle';
 import { PaddleApi } from '@pkgs/billing-paddle-shared-ts/paddle-api';
 import {
   arrayOf,
@@ -7,6 +6,7 @@ import {
   isPaddleNotificationSetting,
   isPaddlePortalSession,
 } from '@pkgs/billing-paddle-shared-ts/paddle-guards';
+import { createRuntime } from 'emulates/paddle';
 
 function open() {
   const runtime = createRuntime();

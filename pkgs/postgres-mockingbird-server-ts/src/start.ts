@@ -1,9 +1,4 @@
 import { join } from 'node:path';
-import { Database, Snapshot } from '@crvouga/mockingbird-service-postgres';
-import {
-  type ServeOptions,
-  serve,
-} from '@crvouga/mockingbird-service-postgres/wire';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import { readObjectBytes } from '@pkgs/object-store-root-shared-ts/helpers';
@@ -13,6 +8,8 @@ import {
   POSTGRES_DATABASE,
   POSTGRES_PORT,
 } from '@pkgs/postgres-local-shared-ts/ports';
+import { Database, Snapshot } from 'emulates/postgres';
+import { type ServeOptions, serve } from 'emulates/postgres/wire';
 
 export type MockingbirdPostgresHandle = {
   readonly url: string;

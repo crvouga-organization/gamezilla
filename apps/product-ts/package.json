@@ -65,9 +65,6 @@
   },
   "dependencies": {
     "@apps/product-api-ts": "workspace:*",
-    "@crvouga/mockingbird-service-github": "catalog:",
-    "@crvouga/mockingbird-service-oauth": "catalog:",
-    "@crvouga/mockingbird-service-stripe": "catalog:",
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/app-root-client-ts": "workspace:*",
@@ -105,6 +102,7 @@
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
+    "emulates": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:"
   },

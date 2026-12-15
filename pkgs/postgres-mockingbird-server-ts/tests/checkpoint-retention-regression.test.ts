@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { serve } from '@crvouga/mockingbird-service-postgres/wire';
 import { openMockingbirdDatabase } from '@pkgs/postgres-mockingbird-server-ts/start';
 import { SQL } from 'bun';
+import { serve } from 'emulates/postgres/wire';
 
 // regression: mockingbird-postgres-checkpoint-retention
 test('transactions on a long-running server do not pile up database copies', async () => {

@@ -1,4 +1,4 @@
-import type { Database } from '@crvouga/mockingbird-service-postgres';
+import type { Database } from 'emulates/postgres';
 import { sqliteJsonInstallStatementsForMockingbirdPostgres } from './json-functions-sql';
 
 export type InstallMockingbirdPostgresSqliteCompatOptions = {

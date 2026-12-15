@@ -20,9 +20,6 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-oauth": "catalog:",
-    "@crvouga/mockingbird-service-s3": "catalog:",
-    "@crvouga/mockingbird-service-stripe": "catalog:",
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/app-root-client-ts": "workspace:*",
@@ -108,6 +105,7 @@
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
+    "emulates": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:",
     "stripe": "catalog:"

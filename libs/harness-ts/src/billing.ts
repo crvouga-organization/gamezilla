@@ -1,9 +1,4 @@
 import {
-  createRuntime,
-  type StripeRuntime,
-  type StripeRuntimeOptions,
-} from '@crvouga/mockingbird-service-stripe';
-import {
   HARNESS_BILLING_SECRET_KEY,
   HARNESS_FIRST_BILLING_PROVIDER,
   HARNESS_SERVER_URL,
@@ -26,6 +21,11 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
 import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  createRuntime,
+  type StripeRuntime,
+  type StripeRuntimeOptions,
+} from 'emulates/stripe';
 import type Stripe from 'stripe';
 
 import { createStripeWebhookRelay } from './billing-webhooks';

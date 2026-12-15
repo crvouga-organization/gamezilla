@@ -79,7 +79,7 @@ const BUG_REPORT_REPOSITORY = { owner: 'localhost', name: 'bug-reports' };
 
 export async function startGitHub(args: { readonly port: number }) {
   const { createServer: createGitHubServer } = await import(
-    '@crvouga/mockingbird-service-github/server'
+    'emulates/github/server'
   );
   const server = await createGitHubServer({ port: args.port });
   const made = await fetch(`${server.url}/__admin/github/repositories`, {

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
+import { adaptMockingbirdPostgresAsPool } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
 import {
   type BindValue,
   Database,
   type QueryOptions,
   type QueryRow,
   type Statement,
-} from '@crvouga/mockingbird-service-postgres';
-import { adaptMockingbirdPostgresAsPool } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+} from 'emulates/postgres';
 
 class CountedDatabase extends Database {
   parses = 0;

@@ -15,8 +15,8 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@crvouga/mockingbird-service-stripe": "catalog:",
     "@pkgs/billing-stripe-server-ts": "workspace:*",
+    "emulates": "catalog:",
     "stripe": "catalog:"
   },
   "devDependencies": {

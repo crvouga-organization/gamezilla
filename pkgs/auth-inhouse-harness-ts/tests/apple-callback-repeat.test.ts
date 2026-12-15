@@ -1,6 +1,5 @@
 // @io-wall-ok random
 import { describe, expect, test } from 'bun:test';
-import { createRuntime } from '@crvouga/mockingbird-service-oauth';
 import { createInProcessOpenAuthSession } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
 import { createAuthApp } from '@pkgs/auth-inhouse-server-ts/create-auth-app';
 import { appleEndpointsFor } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
@@ -11,6 +10,7 @@ import {
   type HarnessClock,
 } from '@pkgs/clock-shared-ts/harness-clock';
 import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { createRuntime } from 'emulates/oauth';
 import { Hono } from 'hono';
 
 const SCHEME = 'myapp';

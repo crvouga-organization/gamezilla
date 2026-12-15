@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { createRuntime } from '@crvouga/mockingbird-service-github';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
@@ -11,6 +10,7 @@ import { isRecord } from '@pkgs/feedback-server-ts/json-records';
 import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { createRuntime } from 'emulates/github';
 
 const ORIGIN = 'https://app.example';
 const GITHUB = 'http://github.mock';
