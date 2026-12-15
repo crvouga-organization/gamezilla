@@ -330,25 +330,21 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     height: auto;
-    --status-note-col: 1 / -1;
-    --status-note-pt: var(--ui-space-1);
     & > .status,
     & > .status > :global(.scroll),
     & > .status :global(.scrollContent),
     & .line {
       display: contents;
     }
+    & .line > [data-component="P"] {
+      grid-column: 1 / -1;
+      padding-block-start: var(--ui-space-1);
+      text-align: center;
+    }
     & .line > [data-turn-pill],
     & > [data-game-slot="history"] {
       height: 40px;
     }
-  }
-  [data-game-information].band[data-has-history="true"]
-    .line
-    > [data-component="P"] {
-    grid-column: var(--status-note-col, auto);
-    padding-block-start: var(--status-note-pt, 0);
-    text-align: center;
   }
 }
 @container game-column (width >= 880px) or (
@@ -360,15 +356,10 @@
     flex-wrap: wrap;
     row-gap: var(--ui-space-1);
     padding-block: var(--ui-space-1);
-    --status-note-basis: 100%;
+    & > [data-component="P"] {
+      flex-basis: 100%;
+    }
   }
-  .line > [data-component="P"] {
-    flex-basis: var(--status-note-basis, auto);
-  }
-}
-@container game-column (width >= 880px) or (
-  (width >= 550px) and (height < 440px)
-) {
   [data-game-fixed] [data-game-information] > [data-game-slot="history"] {
     overflow: hidden auto;
     & > section {
