@@ -1,4 +1,7 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import {
+  GameSetupMode,
+  useSetupGameName,
+} from '@libs/spaces-client-ts/game-setup-mode';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
@@ -275,6 +278,7 @@ function PreviousMatch(props: {
  * in a dock (or, while the person has an unfinished game, the way back).
  */
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
+  const gameName = useSetupGameName();
   return (
     <MultiplayerLobbyPlace
       stage={props.stage}
@@ -300,8 +304,8 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
         play="ranked"
         phase="choice"
         timed={props.find.timed}
-        name={props.title}
-        goal={props.goal}
+        name={gameName ?? props.title}
+        goal={gameName ? undefined : props.goal}
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode />

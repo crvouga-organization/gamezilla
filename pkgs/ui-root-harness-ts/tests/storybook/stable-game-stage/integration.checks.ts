@@ -165,6 +165,37 @@ test('stable game stage keeps the reported Quoridor positions on phone and table
   }
 });
 
+test('phone layouts fit the full player list and setup controls above the board', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 640 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await open(page, 'screens-games-quoridor-hill--four-player-round');
+    const players = page.locator('[data-game-players]');
+    const seats = players.locator('[data-component="GamePlayerChip"]');
+    await expect(seats).toHaveCount(4);
+    const turn = await rect(page.locator('[data-game-information]'));
+    for (const seat of await seats.all()) {
+      await expect(seat).toBeInViewport({ ratio: 1 });
+      const box = await rect(seat);
+      expect(box.y + box.height).toBeLessThanOrEqual(turn.y + 1);
+    }
+
+    await open(page, 'screens-game-sessions-home--play-bot-arranges-first');
+    const difficulty = page.getByRole('radiogroup', { name: 'Difficulty' });
+    await expect(difficulty).toBeInViewport({ ratio: 1 });
+    const options = await rect(difficulty);
+    const board = await rect(page.locator('[data-game-board]'));
+    expect(options.y + options.height).toBeLessThanOrEqual(board.y + 1);
+    await expect(page.getByTestId('game-session-start')).toBeInViewport({
+      ratio: 1,
+    });
+  }
+});
+
 // regression: quoridor-hill-desktop-board-below-target-size
 test('stable game stage centres playable Quoridor squares in a height-limited desktop', async ({
   page,

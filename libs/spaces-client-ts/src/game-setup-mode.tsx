@@ -15,7 +15,6 @@ export const GameSetupModeContext = createContext<{
   readonly onSelect: ((game: string) => void) | undefined;
 } | null>(null);
 
-/** A local press can launch its destination once. A shared route alone never starts play. */
 export const GameLaunchContext = createContext<
   (screen: string) => 'play' | 'local' | 'room' | undefined
 >(() => undefined);
@@ -24,7 +23,6 @@ export function useGameLaunch(screen: string) {
   return useContext(GameLaunchContext)(screen);
 }
 
-/** Keep the heading stable as the host switches rules. */
 export function useSetupGameName() {
   return useContext(GameSetupModeContext)?.gameName;
 }

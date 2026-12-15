@@ -251,6 +251,7 @@ export const ClassicQuoridor: Story = {
   render: (args) => (
     <GameSetupModeContext
       value={{
+        gameName: 'Quoridor',
         segments: [
           { key: 'quoridor', label: 'Classic' },
           { key: 'quoridor-hill', label: 'King of the Hill' },

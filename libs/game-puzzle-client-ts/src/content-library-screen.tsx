@@ -276,7 +276,6 @@ export function ContentLibraryScreen(
   } = {}
 ): JSX.Element {
   const model = useLibraryHome(props);
-  // ContentExperience mounts the library only after attempts and packs are ready.
   const first = untrack(() =>
     props.takeStart?.() && model.game.section === 'play'
       ? packToContinue(model.lists.bundled())

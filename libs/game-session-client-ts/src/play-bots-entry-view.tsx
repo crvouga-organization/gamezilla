@@ -1,4 +1,7 @@
-import { GameSetupMode, useSetupGameName } from '@libs/spaces-client-ts/game-setup-mode';
+import {
+  GameSetupMode,
+  useSetupGameName,
+} from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import {
   GameActivity,

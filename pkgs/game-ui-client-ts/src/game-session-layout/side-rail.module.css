@@ -52,35 +52,24 @@
   }
   .railed[data-game-fixed] {
     --controls-room: calc(4.5rem + env(safe-area-inset-bottom, 0px));
-    --overview-room: 7rem;
-    &:not([data-puzzle-attempt]):not(
-        :has([data-game-players], [data-game-slot="companion"])
-      ) {
-      --overview-room: 3rem;
-    }
-    --play-room: max(
-      min(100cqi, 100% - var(--controls-room) - 5rem),
-      100% -
-      var(--controls-room) -
-      var(--overview-room)
-    );
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr) var(
-        --play-room
-      ) var(--controls-room);
-    /* Fit both seat rows and setup choices before sizing the board. */
-    &:has([data-component="GamePlayerRail"] > :nth-child(3)),
-    &:has([data-game-information] [role="radiogroup"]) {
-      grid-template-rows: max-content max-content max-content minmax(0, 1fr) var(
-          --controls-room
-        );
-    }
-    &:has(> [data-game-slot="companion"]),
+    grid-template-rows: max-content max-content max-content minmax(0, 1fr) var(
+        --controls-room
+      );
     &[data-puzzle-attempt] {
       --overview-room: 15rem;
-    }
-    &:has(> [data-game-slot="companion"]):not(:has([data-game-players])) {
-      --overview-room: 11.5rem;
+      &:has(> [data-game-slot="companion"]):not(:has([data-game-players])) {
+        --overview-room: 11.5rem;
+      }
+      --play-room: max(
+        min(100cqi, 100% - var(--controls-room) - 5rem),
+        100% -
+        var(--controls-room) -
+        var(--overview-room)
+      );
+      grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr) var(
+          --play-room
+        ) var(--controls-room);
     }
     & [data-game-board-stage] {
       row-gap: 0;
@@ -381,6 +370,18 @@
   }
 }
 
+@container game-column (width < 550px) and (height < 720px) {
+  [data-game-column]:has(
+      > .railed [data-component="GamePlayerRail"] > :nth-child(3)
+    )
+    > [data-game-heading]:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+}
 @container game-column (width < 880px) and (aspect-ratio > 0.58) {
   [data-game-column]:has(> .railed) > :first-child:not(.railed) {
     flex-basis: 1.75rem;

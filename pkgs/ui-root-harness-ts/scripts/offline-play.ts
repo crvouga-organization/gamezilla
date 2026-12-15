@@ -108,10 +108,43 @@ async function board(page: Page, pairs: number) {
     })
     .toEqual([pairs, pairs, true]);
 }
+function quickActionsFit(buttons: Element[]) {
+  const first = buttons[0];
+  if (!first || buttons.length !== 4 || first.clientWidth === 0) return false;
+  return buttons.every((button) => {
+    const lines = Array.from(button.lastElementChild?.children ?? []);
+    return (
+      button.clientWidth === first.clientWidth &&
+      button.clientHeight === first.clientHeight &&
+      lines.length === 2 &&
+      lines.every((line) => {
+        const style = getComputedStyle(line);
+        return (
+          line.clientWidth > 0 &&
+          line.scrollWidth <= line.clientWidth &&
+          style.whiteSpace === 'nowrap' &&
+          Math.abs(line.clientHeight - parseFloat(style.lineHeight)) < 1
+        );
+      })
+    );
+  });
+}
+
+async function checkQuickActions(page: Page) {
+  const cards = page.getByTestId(/^space-quick-action-/);
+  await expect(cards).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, viewport.width]) {
+    await page.setViewportSize({ ...viewport, width });
+    await expect.poll(() => cards.evaluateAll(quickActionsFit)).toBe(true);
+  }
+}
+
 async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await exact(page, 'New space').click();
   await expect(exact(page, 'Quick actions')).toBeVisible();
   await expect(page.getByText(/matchmaking/i)).toHaveCount(0);
+  if (game === 'bot') await checkQuickActions(page);
   await capture(page, game + '-choices');
   if (game === 'bot') {
     await page.getByTestId('space-quick-action-connect-four-vs-bot').click();
