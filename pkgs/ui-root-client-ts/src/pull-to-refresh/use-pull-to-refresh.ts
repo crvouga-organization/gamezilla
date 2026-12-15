@@ -35,7 +35,7 @@ import {
   suppressNextClick,
 } from './dom-guards';
 
-const MIN_REFRESH_MS = 350;
+const MIN_REFRESH_MS = 800;
 const SETTLE_DURATION_MS = 180;
 
 const claimedDownEvents = new WeakSet<PointerEvent>();

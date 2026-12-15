@@ -33,6 +33,10 @@
   color: var(--ui-color-tint);
 }
 
+.indicator[data-refreshing="true"] {
+  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
 .indicator[data-settling="true"] {
   transition:
     transform var(--ui-duration-fast) var(--ui-easing-standard),
@@ -56,6 +60,22 @@
   height: 100%;
 }
 
+.petalsSpinning {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ui-pull-refresh-spin 800ms steps(8, end) infinite;
+}
+
+@keyframes ui-pull-refresh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .content[data-pulling] {
   transition: none;
   will-change: transform;
@@ -67,15 +87,25 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .indicator[data-refreshing="true"],
   .indicator[data-settling="true"],
   .content[data-pull-settling],
   .content[data-pull-refreshing] {
     transition: none;
   }
+
+  .petalsSpinning {
+    animation: none;
+  }
 }
 
+:global([data-reduced-motion="true"]) .indicator[data-refreshing="true"],
 :global([data-reduced-motion="true"]) .indicator[data-settling="true"],
 :global([data-reduced-motion="true"]) .content[data-pull-settling],
 :global([data-reduced-motion="true"]) .content[data-pull-refreshing] {
   transition: none;
+}
+
+:global([data-reduced-motion="true"]) .petalsSpinning {
+  animation: none;
 }

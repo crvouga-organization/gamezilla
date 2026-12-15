@@ -8,8 +8,7 @@ import {
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { PullToRefreshPhase } from '@pkgs/ui-root-shared-ts/pull-to-refresh';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
-import { Spinner } from '../spinner/index';
+import { createEffect, createSignal, For, Show } from 'solid-js';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import styles from './pull-to-refresh.module.css';
 
@@ -35,16 +34,29 @@ function pullDialPetalOpacity(
 
 function PullDial(props: {
   readonly progress: number;
+  readonly spinning: boolean;
   readonly reducedMotion: boolean;
+  readonly label?: string | undefined;
 }): JSX.Element {
   const rotation = (): string | undefined =>
-    props.reducedMotion
+    props.spinning || props.reducedMotion
       ? undefined
       : `rotate(${Math.round(props.progress * PULL_ROTATION_DEG)}deg)`;
   return (
-    <span class={styles['dial']} aria-hidden="true">
+    <span
+      class={styles['dial']}
+      role={props.label === undefined ? undefined : 'status'}
+      aria-label={props.label}
+      aria-live={props.label === undefined ? undefined : 'polite'}
+      aria-hidden={props.label === undefined ? 'true' : undefined}
+      data-component={
+        props.label === undefined ? undefined : 'PullToRefreshSpinner'
+      }
+      data-activity-indicator={props.spinning ? '' : undefined}
+      data-spinning={props.spinning ? 'true' : undefined}
+    >
       <svg
-        class={styles['petals']}
+        class={props.spinning ? styles['petalsSpinning'] : styles['petals']}
         viewBox={ACTIVITY_VIEWBOX}
         fill="currentColor"
         aria-hidden="true"
@@ -59,11 +71,11 @@ function PullDial(props: {
               height={petal.height}
               rx={petal.radius}
               transform={petalTransform(petal)}
-              opacity={pullDialPetalOpacity(
-                index(),
-                props.progress,
-                petal.opacity
-              )}
+              opacity={
+                props.spinning
+                  ? petal.opacity
+                  : pullDialPetalOpacity(index(), props.progress, petal.opacity)
+              }
             />
           )}
         </For>
@@ -102,17 +114,29 @@ function indicatorStyle(
 /**
  * Visual indicator shown at the top of a pull-to-refresh container while the
  * user is pulling down or a refresh is in flight. Matches `Spinner`'s 8-petal
- * recessed activity dial and switches to the live `Spinner` once triggered.
+ * recessed activity dial and transitions seamlessly into spinning on release
+ * without reveal-delay flicker.
  */
 export function PullToRefreshIndicator(
   props: PullToRefreshIndicatorProps
 ): JSX.Element {
   const { t } = useLingui();
   const reducedMotion = useOptionalReducedMotion();
+  const [settledFromRefresh, setSettledFromRefresh] = createSignal(false);
+  createEffect(
+    () => props.phase,
+    (phase) => {
+      if (phase === 'refreshing') setSettledFromRefresh(true);
+      else if (phase !== 'settling') setSettledFromRefresh(false);
+    }
+  );
   const visible = (): boolean =>
     props.phase === 'pulling' ||
     props.phase === 'refreshing' ||
     props.phase === 'settling';
+  const spinning = (): boolean =>
+    props.phase === 'refreshing' ||
+    (props.phase === 'settling' && settledFromRefresh());
   return (
     <Show when={visible()}>
       <div
@@ -126,7 +150,7 @@ export function PullToRefreshIndicator(
         <div
           class={styles['indicator']}
           data-armed={props.armed ? 'true' : undefined}
-          data-refreshing={props.phase === 'refreshing' ? 'true' : undefined}
+          data-refreshing={spinning() ? 'true' : undefined}
           data-settling={props.phase === 'settling' ? 'true' : undefined}
           style={indicatorStyle(
             props.phase,
@@ -135,23 +159,12 @@ export function PullToRefreshIndicator(
             props.armed
           )}
         >
-          <Show
-            when={props.phase === 'refreshing'}
-            fallback={
-              <PullDial
-                progress={props.progress}
-                reducedMotion={reducedMotion?.() === true}
-              />
-            }
-          >
-            <Spinner
-              size="md"
-              color="tint"
-              dialOnly
-              label={t`Refreshing…`}
-              dataSet={{ component: 'PullToRefreshSpinner' }}
-            />
-          </Show>
+          <PullDial
+            progress={props.progress}
+            spinning={spinning()}
+            reducedMotion={reducedMotion?.() === true}
+            label={props.phase === 'refreshing' ? t`Refreshing…` : undefined}
+          />
         </div>
       </div>
     </Show>
