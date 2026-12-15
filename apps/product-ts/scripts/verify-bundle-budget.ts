@@ -8,6 +8,7 @@ import {
   dynamicChunkPreloads,
   staticChunkImports,
 } from './bundle-budget';
+import { stylesheetViolations } from './stylesheet-budget';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -26,12 +27,19 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
       preloads: dynamicChunkPreloads(source),
     };
   });
+const stylesheets = files
+  .filter((file) => file.path.endsWith('.css'))
+  .map((file) => ({
+    path: file.path,
+    source: readFileSync(join(dist, file.path), 'utf8'),
+  }));
 const violations = [
   ...bundleBudgetViolations(
     files,
     readFileSync(join(dist, 'index.html'), 'utf8')
   ),
   ...chunkImportCycles(files),
+  ...stylesheetViolations(stylesheets),
 ];
 if (violations.length > 0) {
   process.stderr.write(`${violations.join('\n')}\n`);
