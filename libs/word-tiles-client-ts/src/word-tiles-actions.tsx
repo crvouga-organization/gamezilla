@@ -23,7 +23,7 @@ function propose(draft: WordTilesDraft, cues: GameCuePort): void {
   const proposal = candidateProposal(candidate);
   if (proposal === null) return;
   if (candidate.exchange === null && candidate.placed.length === 7)
-    cues.feel?.('combo');
+    cues.play('combo');
   draft.props.onAction(proposal);
 }
 
