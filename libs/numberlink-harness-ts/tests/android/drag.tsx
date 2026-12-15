@@ -157,6 +157,10 @@ function startControl(board: HTMLElement) {
   });
 }
 const trace = recordDrag(board);
+let inputReady = false;
+document.addEventListener('pointerup', (event) => {
+  if (event.clientY > board.getBoundingClientRect().bottom) inputReady = true;
+});
 
 function percentile(samples: number[], fraction: number) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -174,6 +178,9 @@ Object.assign(window, {
       const pitch = box.width / 20;
       const scale = window.devicePixelRatio;
       return {
+        inputReady,
+        probeX: (box.left + box.width / 2) * scale,
+        probeY: (box.bottom + 20) * scale,
         x: (box.left + pitch / 2) * scale,
         y: (box.top + pitch / 2) * scale,
         pitch: pitch * scale,

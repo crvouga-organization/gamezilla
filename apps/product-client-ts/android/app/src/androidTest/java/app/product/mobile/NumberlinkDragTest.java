@@ -65,19 +65,29 @@ public class NumberlinkDragTest {
         return start;
     }
 
+    private JSONObject awaitInput(ActivityScenario<MainActivity> scenario, int[] offset) throws Exception {
+        awaitWindowFocus(scenario);
+        for (int i = 0; i < 40; i++) {
+            SystemClock.sleep(250);
+            JSONObject board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
+            if (!board.has("pitch")) continue;
+            scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
+            if (board.getBoolean("inputReady")) return board;
+            float x = offset[0] + (float) board.getDouble("probeX");
+            float y = offset[1] + (float) board.getDouble("probeY");
+            long start = SystemClock.uptimeMillis();
+            touch(start, MotionEvent.ACTION_DOWN, x, y);
+            touch(start, MotionEvent.ACTION_UP, x, y);
+        }
+        throw new AssertionError("WebView did not receive a tap below the board");
+    }
+
     @Test
     public void traceDenseBoard() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            awaitWindowFocus(scenario);
-            JSONObject board = new JSONObject();
-            for (int i = 0; i < 100 && !board.has("pitch"); i++) {
-                SystemClock.sleep(100);
-                board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
-            }
-            assertTrue("Dense board did not mount", board.has("pitch"));
-            Log.i("NumberlinkDrag", "Bounds " + board);
             int[] offset = new int[2];
-            scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
+            JSONObject board = awaitInput(scenario, offset);
+            Log.i("NumberlinkDrag", "Bounds " + board);
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
