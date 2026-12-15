@@ -62,6 +62,10 @@ export type DiscDropBoardProps = {
   readonly onAim?: ((column: number) => void) | undefined;
   readonly onRefuseDrop?: ((column: number) => void) | undefined;
 };
+export function discColumnCell(column: number): string {
+  return `column-${column}`;
+}
+
 /**
  * A flat rack of columns a disc drops down. Each column is one native,
  * full-height button (also a practical touch target). The prompt (`Pick a
@@ -76,11 +80,6 @@ export type DiscDropBoardProps = {
  * `GameBoardStage` preview (a game still being set up) it draws only its
  * discs: no prompt or numbers.
  */
-/** How the coach names a column when it points at one (`data-coach-cell`). */
-export function discColumnCell(column: number): string {
-  return `column-${column}`;
-}
-
 export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const promptId = createUniqueId();
   const keyboardHelpId = createUniqueId();

@@ -16,7 +16,6 @@ type AttemptShown = {
   readonly state: string | undefined;
   readonly complete: boolean;
   readonly packComplete?: boolean | undefined;
-  /** Labelled for beginners: the coach leaves the player to it. */
   readonly easy?: boolean | undefined;
 };
 
@@ -40,7 +39,6 @@ export function createPlayedAction(): PlayedAction {
   };
 }
 
-/** A step the player made; one the hint played answers the hint. */
 function stepEvent(played: Played | null): PracticeEvent {
   return played?.hint ? { kind: 'hint', solution: false } : { kind: 'step' };
 }

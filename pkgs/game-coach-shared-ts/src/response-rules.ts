@@ -330,7 +330,6 @@ const puzzleStarted = { concept: 'puzzleStarted' };
 const solved = { concept: 'puzzleSolved' };
 const puzzleWrong = { concept: 'puzzleWrong' };
 
-/** Practice speaks only when `practiceVoice` lets it: see practice-voice.ts. */
 const practiceRules = [
   rule('puzzleStart', 'intro', puzzleStarted),
   ...byGame('intro', puzzleStarted, 'game', {

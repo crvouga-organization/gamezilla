@@ -1,10 +1,3 @@
-/* The coach points at a control or a board cell while a line about it plays
-   (see `spotlight` in coach-voice.tsx). An outline never shifts layout;
-   controls get it outside their edge, board cells inside with a faint tint,
-   so neighbouring cells cannot paint over it. The spotlight lasts only as
-   long as the line, and it must show whatever a board's own styles say about
-   outlines, hence `!important`. It holds still: a steady ring guides the
-   eye without nagging it. */
 @layer components {
   [data-coach-focus] {
     outline: 3px solid var(--ui-color-primary) !important;

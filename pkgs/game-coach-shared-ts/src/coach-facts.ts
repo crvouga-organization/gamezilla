@@ -1,16 +1,10 @@
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 
-/** What the coach knows about the game being played, for choosing its words. */
 export type CoachFacts = {
-  /** The exact game, variant included, such as `quoridor-hill`. */
   readonly game: string;
-  /** The game without its variant, such as `quoridor`. */
   readonly family: string;
-  /** The bot's level, in a game against one. */
   readonly level?: BotDifficulty | undefined;
-  /** More than two players at the table. */
   readonly crowd: boolean;
-  /** How a finished game ended, such as `checkmate`. */
   readonly reason?: string | undefined;
 };
 
