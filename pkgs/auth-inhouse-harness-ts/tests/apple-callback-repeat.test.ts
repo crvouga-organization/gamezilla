@@ -9,7 +9,7 @@ import {
   createHarnessClock,
   type HarnessClock,
 } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createRuntime } from 'emulates/oauth';
 import { Hono } from 'hono';
 
@@ -92,7 +92,7 @@ async function bootAppleAuth(): Promise<{
   readonly wire: Wire;
   readonly posted: { body: string; handoffPolicy?: string };
 }> {
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(sql);
   let nextId = 0;
   const { clock } = createHarnessClock({ startMs: START_MS });

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createOwnerRuntime } from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
 
 // regression: sqlite-owner-reopens-after-page-unload
 test.each(['release', 'close'] as const)(
   '%s during a locked-open retry cannot create a new owner afterwards',
   async (end) => {
-    const db = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
     const time = createHarnessClock();
     const waiting = Promise.withResolvers<void>();
     let opens = 0;

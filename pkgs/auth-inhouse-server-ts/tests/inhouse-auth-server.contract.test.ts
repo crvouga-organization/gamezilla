@@ -6,7 +6,7 @@ import type { ProviderIdentity } from '@pkgs/auth-inhouse-server-ts/provider-ide
 import type { AuthServerContractHarness } from '@pkgs/auth-root-shared-ts/auth-server-contract';
 import { describeAuthServerContract } from '@pkgs/auth-root-shared-ts/auth-server-contract';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 
@@ -37,7 +37,7 @@ function contractIdentity(person: ContractPerson): ProviderIdentity {
 }
 
 async function openInhouseHarness(): Promise<AuthServerContractHarness> {
-  const sqlClient = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+  const sqlClient = SqlClientImplEmulatesPostgres.open({ seed: 1 });
   await INHOUSE_AUTH_PROVIDER.reconcilePostgres?.({
     sqlClient,
     dbScope: createPostgresDbScope('public'),

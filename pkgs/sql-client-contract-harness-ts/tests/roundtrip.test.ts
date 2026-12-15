@@ -55,8 +55,8 @@ async function checkRoundtrip({
   expect(checked).toEqual(
     expect.arrayContaining([
       'bun-sqlite',
-      'mockingbird-sqlite',
-      'mockingbird-postgres',
+      'emulates-sqlite',
+      'emulates-postgres',
     ])
   );
 }

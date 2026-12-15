@@ -133,7 +133,7 @@ export function useSignInWorld(): void {
       ctx,
       s: await auth.run({
         seed: ctx.testId,
-        args: { fabric: 'mockingbird-sqlite', clientCount: DEVICE_COUNT },
+        args: { fabric: 'emulates-sqlite', clientCount: DEVICE_COUNT },
       }),
       devices: new Map(),
       accounts: new Map(),

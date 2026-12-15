@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   SQLITE_JSON_INSTALL_STATEMENTS,
-  sqliteJsonInstallStatementsForMockingbirdPostgres,
+  sqliteJsonInstallStatementsForEmulatesPostgres,
 } from '@pkgs/postgres-sqlite-compat-shared-ts/json-functions-sql';
 
 describe('postgres-sqlite-compat SQL definitions', () => {
@@ -30,8 +30,8 @@ describe('postgres-sqlite-compat SQL definitions', () => {
     }
   });
 
-  test('mockingbird adapter installs the production PL/pgSQL json_valid unchanged', () => {
-    const adapted = sqliteJsonInstallStatementsForMockingbirdPostgres();
+  test('emulates adapter installs the production PL/pgSQL json_valid unchanged', () => {
+    const adapted = sqliteJsonInstallStatementsForEmulatesPostgres();
     expect(adapted).toEqual(SQLITE_JSON_INSTALL_STATEMENTS);
     expect(adapted.some((sql) => sql.includes('LANGUAGE plpgsql'))).toBe(true);
   });

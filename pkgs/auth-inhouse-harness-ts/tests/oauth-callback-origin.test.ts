@@ -6,7 +6,7 @@ import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-s
 import { oauthClientCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { Hono } from 'hono';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 
@@ -88,7 +88,7 @@ async function bootProduction(): Promise<{ readonly wire: Wire }> {
     if (host === undefined) throw new Error(`no route to ${href}`);
     return await host.request(request);
   };
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(sql);
   const product = deployment({ sql, origin: API, wire, ids: 'prd' });
   hosts.set(API, product);

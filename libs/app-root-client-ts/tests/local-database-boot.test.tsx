@@ -32,7 +32,7 @@ import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/se
 import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render } from '@solidjs/testing-library';
@@ -52,8 +52,8 @@ afterEach(async () => {
   for (const client of opened.splice(0).reverse()) await client.disconnect();
 });
 
-async function openMockingbird(): Promise<SqlClient> {
-  const client = SqlClientImplMockingbirdSqlite.open();
+async function openEmulates(): Promise<SqlClient> {
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   opened.push(client);
   return client;
@@ -206,7 +206,7 @@ async function openMatchResults(
   revision: number,
   outcome: string
 ): Promise<SqlClient> {
-  const db = await openMockingbird();
+  const db = await openEmulates();
   await db.run(
     sql`CREATE TABLE match_results (id TEXT PRIMARY KEY, revision INTEGER, outcome TEXT)`
   );
@@ -273,7 +273,7 @@ describe('booting with a saved session', () => {
     const refreshes: unknown[] = [];
     let refresh: AuthClientPort['getFreshToken'] | undefined;
     const b = await boot({
-      openSqlClient: openMockingbird,
+      openSqlClient: openEmulates,
       sessionToken: 'bound-account-session',
       freshToken: async (options) => {
         refreshes.push(options);
@@ -302,7 +302,7 @@ describe('booting with a saved session', () => {
   });
 
   test('opens on a healthy database', async () => {
-    const b = await boot({ openSqlClient: openMockingbird });
+    const b = await boot({ openSqlClient: openEmulates });
     await until(() => b.state() === 'ready');
     expect(b.state()).toBe('ready');
     b.unmount();
@@ -325,7 +325,7 @@ describe('booting with a damaged database', () => {
     async (name) => {
       const b = await boot({
         openSqlClient: async () => {
-          const faulty = createFaultInjectingSqlClient(await openMockingbird());
+          const faulty = createFaultInjectingSqlClient(await openEmulates());
           faulty.breakWith(STORAGE_FAULTS[name]);
           return faulty.client;
         },
@@ -343,7 +343,7 @@ describe('booting with a damaged database', () => {
     async (name) => {
       const b = await boot({
         openSqlClient: async () => {
-          const faulty = createFaultInjectingSqlClient(await openMockingbird());
+          const faulty = createFaultInjectingSqlClient(await openEmulates());
           faulty.breakWith(STORAGE_FAULTS[name]);
           return faulty.client;
         },
@@ -359,7 +359,7 @@ describe('booting with background sync', () => {
   // regression: local-sqlite-boot-connect-failure
   test('opens when the engine fails to start syncing', async () => {
     const b = await boot({
-      openSqlClient: openMockingbird,
+      openSqlClient: openEmulates,
       pool: (real) => ({
         ...real,
         getOrCreate: async (args) => ({
@@ -377,7 +377,7 @@ describe('booting with background sync', () => {
   test('opens while starting background sync remains pending', async () => {
     let connecting = false;
     const b = await boot({
-      openSqlClient: openMockingbird,
+      openSqlClient: openEmulates,
       pool: (real) => ({
         ...real,
         getOrCreate: async (args) => ({
@@ -402,7 +402,7 @@ describe('booting with background sync', () => {
 describe('a boot that is not about the database', () => {
   test('names a module that cannot load', async () => {
     const b = await boot({
-      openSqlClient: openMockingbird,
+      openSqlClient: openEmulates,
       loadApp: () => Promise.reject(new Error('Failed to fetch module')),
     });
     await until(() => b.state() === 'error');

@@ -53,7 +53,7 @@ describe('buildConsoleSearch', () => {
     ).toBe('');
   });
 
-  test('preserves the Mockingbird surface when opening a panel from an old preview link', () => {
+  test('preserves the Emulates surface when opening a panel from an old preview link', () => {
     const search = '?surface=instances&sw=lb&show=lb';
     expect(buildConsoleSearch(parseConsoleNav(search), search)).toBe(
       '?surface=instances&show=lb'

@@ -185,7 +185,7 @@
     "Nothing here is an unbounded proof: verdicts hold for the bounds above only.",
     "Each action is atomic in the model. A use that lands while the DROP INDEX statement itself runs, after the re-check, is not held; the re-check happens immediately before the statement, which is as late as a client can check.",
     "Fencing assumes no single action outlives the lease: the TTL is the run deadline plus leaseMarginMs (ten minutes by default) and each action runs under statement_timeout, and host clocks are assumed to agree to within that margin.",
-    "That a per-index reset moves the database stats epoch is assumed of Postgres 15 and later (and of the mockingbird emulator the contract tests run against); below 15 and on SQLite the adapters report no epoch and usage-based drops never happen.",
+    "That a per-index reset moves the database stats epoch is assumed of Postgres 15 and later (and of the emulates emulator the contract tests run against); below 15 and on SQLite the adapters report no epoch and usage-based drops never happen.",
     "A schema migration dropping a declared index that covered a retired owned index is outside the reconciler and not modelled.",
     "Which indexes are desired is taken as given here; the Lean proofs in formal/lean cover that the desired set is sound and free of junk."
   ]

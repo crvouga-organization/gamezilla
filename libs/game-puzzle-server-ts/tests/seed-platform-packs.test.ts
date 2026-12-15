@@ -13,7 +13,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
@@ -55,7 +55,7 @@ const SET = (list: readonly BundledPuzzlePack[]) => [
 ];
 
 async function withDb(run: (db: SqlClient) => Promise<void>): Promise<void> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   try {
     await db.connect();
     await reconcileSqliteSchema(

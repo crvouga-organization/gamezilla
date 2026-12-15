@@ -6,7 +6,7 @@ import {
   type HarnessClock,
 } from '@pkgs/clock-shared-ts/harness-clock';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { Hono } from 'hono';
 import { stringFieldOf } from './json-body';
@@ -21,12 +21,12 @@ const START_MS = 1_767_225_600_000;
 
 type Booted = {
   readonly http: HttpClient;
-  readonly sql: SqlClientImplMockingbirdSqlite;
+  readonly sql: SqlClientImplEmulatesSqlite;
   readonly clock: HarnessClock;
 };
 
 export async function boot(token: string | null): Promise<Booted> {
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(sql);
   let nextId = 0;
   const { clock } = createHarnessClock({ startMs: START_MS });

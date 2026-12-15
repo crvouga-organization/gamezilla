@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { mySpaceUsers } from '@libs/spaces-shared-ts/my-space-users-query';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const SPACES = 30;
@@ -8,10 +8,10 @@ const MEMBERS_PER_SPACE = 3;
 const ROWS = SPACES * MEMBERS_PER_SPACE;
 
 async function countingDatabase(): Promise<{
-  readonly client: SqlClientImplMockingbirdPostgres;
+  readonly client: SqlClientImplEmulatesPostgres;
   readonly reads: () => number;
 }> {
-  const client = SqlClientImplMockingbirdPostgres.open({
+  const client = SqlClientImplEmulatesPostgres.open({
     seed: 1,
     installSqliteCompat: false,
   });

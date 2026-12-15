@@ -4,7 +4,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
@@ -111,7 +111,7 @@ function makeBudgetRuntime(args: {
 }
 
 async function openBudgetFixture() {
-  const inner = SqlClientImplMockingbirdSqlite.open();
+  const inner = SqlClientImplEmulatesSqlite.open();
   await sqlite(syncEngineLocalSchema, inner).reconcile();
   await sqlite(registerTables([notesTable]), inner).reconcile();
   await inner.run(

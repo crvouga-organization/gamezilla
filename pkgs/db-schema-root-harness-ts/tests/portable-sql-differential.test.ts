@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
 function columnV(row: unknown): unknown {
@@ -15,7 +15,7 @@ function sqliteValue(sqlText: string): unknown {
 }
 
 async function postgresValue(sqlText: string): Promise<unknown> {
-  const harness = await createMockingbirdPostgresTestClient('portable-sql');
+  const harness = await createEmulatesPostgresTestClient('portable-sql');
   try {
     const rows = await harness.sqlClient.query(raw<{ v: unknown }>(sqlText));
     return rows[0]?.v ?? null;

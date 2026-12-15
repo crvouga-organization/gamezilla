@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { sqlite } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   allocateTopicPushSeq,
@@ -34,7 +34,7 @@ function wrapRecordingDb(inner: SqlClient) {
 }
 
 async function openSeededFixture() {
-  const inner = SqlClientImplMockingbirdSqlite.open();
+  const inner = SqlClientImplEmulatesSqlite.open();
   const { db, recordedSql } = wrapRecordingDb(inner);
   await sqlite(syncEngineServerSchema, inner).reconcile();
   let now = 1_000;
@@ -127,7 +127,7 @@ test('shared query cache reuses response and hash until topic seq advances', asy
 });
 
 test('shared query cache bypasses safely when no sync_engine_topic_seq row exists', async () => {
-  const inner = SqlClientImplMockingbirdSqlite.open();
+  const inner = SqlClientImplEmulatesSqlite.open();
   const recordedSql: string[] = [];
   const db: SqlClient = {
     connect: () => inner.connect(),

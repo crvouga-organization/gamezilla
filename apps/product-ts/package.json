@@ -153,7 +153,7 @@
     "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/outbox-shared-ts": "workspace:*",
     "@pkgs/permissions-shared-ts": "workspace:*",
-    "@pkgs/postgres-mockingbird-server-ts": "workspace:*",
+    "@pkgs/postgres-emulates-server-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/pubsub-websocket-shared-ts": "workspace:*",
     "@pkgs/sql-client-postgres-server-ts": "workspace:*",

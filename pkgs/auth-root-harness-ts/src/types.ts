@@ -11,11 +11,11 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { AuthModel } from './model';
 import type { AuthIdps } from './providers';
 
-export type AuthFabric = 'mockingbird-sqlite' | 'mockingbird-postgres';
+export type AuthFabric = 'emulates-sqlite' | 'emulates-postgres';
 
 export const AUTH_FABRICS: readonly AuthFabric[] = [
-  'mockingbird-sqlite',
-  'mockingbird-postgres',
+  'emulates-sqlite',
+  'emulates-postgres',
 ];
 
 export type ProviderAnswers = {

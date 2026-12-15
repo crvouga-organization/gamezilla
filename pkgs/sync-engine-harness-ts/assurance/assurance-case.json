@@ -62,7 +62,7 @@
       "limitations": [
         "Revocation discards unsent work by product spec (note-conflicts.feature); the model keeps it as the explicit forgotten exit",
         "Platform storage eviction and device loss are outside the guarantee",
-        "Real-infrastructure evidence uses the Mockingbird Postgres simulator, not Hyperdrive or Durable Objects"
+        "Real-infrastructure evidence uses the Emulates Postgres simulator, not Hyperdrive or Durable Objects"
       ]
     },
     {

@@ -14,7 +14,7 @@
     "@pkgs/db-indexes-postgres-shared-ts": "workspace:*",
     "@pkgs/db-indexes-root-harness-ts": "workspace:*",
     "@pkgs/db-indexes-root-shared-ts": "workspace:*",
-    "@pkgs/postgres-mockingbird-server-ts": "workspace:*",
+    "@pkgs/postgres-emulates-server-ts": "workspace:*",
     "@pkgs/sql-client-postgres-server-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",

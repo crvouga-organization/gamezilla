@@ -7,10 +7,10 @@ import type {
   Session,
 } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { Hono } from 'hono';
 import type { AuthIdps } from './providers';
 import { idpForUrl, startIdpNodes } from './providers';
@@ -25,16 +25,16 @@ import {
 import type { AuthFabric, AuthStore } from './types';
 
 function openSql(fabric: AuthFabric, seed: number): SqlClient {
-  return fabric === 'mockingbird-sqlite'
-    ? SqlClientImplMockingbirdSqlite.open({ seed })
-    : SqlClientImplMockingbirdPostgres.open({ seed });
+  return fabric === 'emulates-sqlite'
+    ? SqlClientImplEmulatesSqlite.open({ seed })
+    : SqlClientImplEmulatesPostgres.open({ seed });
 }
 
 export async function migrateAuthSchema(
   fabric: AuthFabric,
   sqlClient: SqlClient
 ): Promise<void> {
-  if (fabric === 'mockingbird-sqlite') {
+  if (fabric === 'emulates-sqlite') {
     await reconcileIdpSqlite(sqlClient);
     return;
   }

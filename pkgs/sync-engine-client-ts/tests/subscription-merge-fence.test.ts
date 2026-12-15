@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import {
   type MergeApplierDeps,
@@ -17,7 +17,7 @@ import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 
-function mergeDepsOver(db: SqlClientImplMockingbirdSqlite): MergeApplierDeps {
+function mergeDepsOver(db: SqlClientImplEmulatesSqlite): MergeApplierDeps {
   return {
     db,
     registry: {},
@@ -35,7 +35,7 @@ function mergeDepsOver(db: SqlClientImplMockingbirdSqlite): MergeApplierDeps {
 }
 
 function sweepContextOver(
-  db: SqlClientImplMockingbirdSqlite,
+  db: SqlClientImplEmulatesSqlite,
   confirmed: { count: number },
   onMergeDeps: () => MergeApplierDeps
 ): SubscriptionSweepContext {
@@ -74,7 +74,7 @@ function exampleSweepEntry(): SweepEntry {
   };
 }
 
-async function seedExamplePosition(db: SqlClientImplMockingbirdSqlite) {
+async function seedExamplePosition(db: SqlClientImplEmulatesSqlite) {
   await reconcileSqliteSchema(db, syncEngineLocalSchema);
   await db.run(
     raw(
@@ -109,7 +109,7 @@ function fourthPositionResponse(): QueryResponse {
 test.each(['merge', 'database'] as const)(
   'an acknowledgement invalidates a response waiting for the %s queue',
   async (gate) => {
-    const db = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
     const release = Promise.withResolvers<void>();
     const held = Promise.withResolvers<void>();
     const queued = Promise.withResolvers<void>();

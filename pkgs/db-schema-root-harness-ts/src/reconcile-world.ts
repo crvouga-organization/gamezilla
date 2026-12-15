@@ -1,5 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
@@ -101,7 +101,7 @@ export async function openWorld(args: WorldArgs): Promise<World> {
   const chain = buildChain(args.mutations);
   const controller = createFaultController();
   if (args.engine === 'postgres') {
-    const bundle = await createMockingbirdPostgresTestClient('dst_world');
+    const bundle = await createEmulatesPostgresTestClient('dst_world');
     const base = bundle.sqlClient;
     const client = faultyClient(base, controller);
     const introspect = () => introspectPostgres(base, chain);

@@ -81,7 +81,7 @@ async function continuesWhenDatabaseRejectsOptionalDdl(): Promise<void> {
   );
 }
 
-async function continuesWhenMockingbirdReportsXX000(): Promise<void> {
+async function continuesWhenEmulatesReportsXX000(): Promise<void> {
   const statements: string[] = [];
   const client = clientWithRun(async (query) => {
     statements.push(query.sql);
@@ -148,10 +148,10 @@ describe('applyKvStorageOptimizations', () => {
     'continues when the database explicitly rejects optional storage DDL',
     continuesWhenDatabaseRejectsOptionalDdl
   );
-  // regression: mockingbird-postgres-storage-sqlstate
+  // regression: emulates-postgres-storage-sqlstate
   test(
-    'continues when Mockingbird reports unsupported storage DDL as XX000',
-    continuesWhenMockingbirdReportsXX000
+    'continues when Emulates reports unsupported storage DDL as XX000',
+    continuesWhenEmulatesReportsXX000
   );
   test(
     'does not treat an unrelated XX000 as optional storage DDL',

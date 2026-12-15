@@ -71,7 +71,7 @@
         "@pkgs/os-shared-ts#src",
         "@pkgs/outbox-shared-ts#src",
         "@pkgs/postgres-local-shared-ts#src",
-        "@pkgs/postgres-mockingbird-server-ts#src",
+        "@pkgs/postgres-emulates-server-ts#src",
         "@pkgs/pubsub-root-shared-ts#src",
         "@pkgs/pubsub-websocket-server-ts#src",
         "@pkgs/pubsub-websocket-shared-ts#src",

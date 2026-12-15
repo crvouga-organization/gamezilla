@@ -26,7 +26,7 @@
     "pg": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/postgres-mockingbird-server-ts": "workspace:*",
+    "@pkgs/postgres-emulates-server-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
     "@types/bun": "catalog:",

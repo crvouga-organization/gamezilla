@@ -3,8 +3,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
 import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
@@ -13,7 +13,7 @@ import type { HarnessStore } from './store';
 
 export async function openLiveStore(): Promise<HarnessStore> {
   const dataDir = mkdtempSync(join(tmpdir(), 'matchmaking-'));
-  const pg = await startMockingbirdPostgres({
+  const pg = await startEmulatesPostgres({
     port: await freePostgresPort(),
     dataDir,
   });

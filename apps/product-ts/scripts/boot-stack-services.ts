@@ -20,6 +20,7 @@ import {
   createServer as createStripeServer,
   type StripeServer,
 } from 'emulates/stripe/server';
+import { emulatesSqliteFile } from './emulates-sqlite';
 import {
   plannedPort,
   reservePort,
@@ -28,7 +29,6 @@ import {
 } from './free-port';
 import { localApiEnv } from './local-api-env';
 import { isolatedSharedDataEnv } from './local-shared-data-env';
-import { mockingbirdSqliteFile } from './mockingbird-sqlite';
 import { observeChildFailures } from './process-observability';
 import type { StackOptions } from './stack-options';
 import type { IdpState } from './start-idps';
@@ -52,7 +52,7 @@ export async function startBillingProvider(args: {
 }): Promise<BillingProvider> {
   const server = await createStripeServer({
     port: args.port,
-    sqlite: mockingbirdSqliteFile(join(args.dataDir, 'billing.sqlite')),
+    sqlite: emulatesSqliteFile(join(args.dataDir, 'billing.sqlite')),
     accounts: [{ id: 'acct_localhost_stack', keys: [STACK_BILLING_TEST_KEY] }],
   });
   const bindings: Readonly<Record<string, string>> = {

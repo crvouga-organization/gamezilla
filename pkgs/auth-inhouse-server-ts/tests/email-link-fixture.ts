@@ -9,9 +9,9 @@ import type { ProviderIdentity } from '@pkgs/auth-inhouse-server-ts/provider-ide
 import { reconcileIdpPostgres } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-postgres';
 import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { Hono } from 'hono';
 
@@ -82,11 +82,11 @@ export async function sessionOf(res: Response): Promise<SessionJson> {
 
 async function openDb(fabric: Fabric): Promise<SqlClient> {
   if (fabric === 'sqlite') {
-    const db = SqlClientImplMockingbirdSqlite.open({ seed: 41 });
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 41 });
     await reconcileIdpSqlite(db);
     return db;
   }
-  const db = SqlClientImplMockingbirdPostgres.open({ seed: 41 });
+  const db = SqlClientImplEmulatesPostgres.open({ seed: 41 });
   await reconcileIdpPostgres(db);
   return db;
 }

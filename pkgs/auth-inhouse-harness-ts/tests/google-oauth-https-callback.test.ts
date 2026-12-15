@@ -8,7 +8,7 @@ import {
   oauthClientCallbackUrl,
 } from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { ALICE_EMAIL, simulatedGoogle } from './simulated-google';
 
 const SCHEME = 'myapp';
@@ -31,7 +31,7 @@ type Wire = (
 ) => Promise<Response>;
 
 async function bootGoogleAuth(): Promise<{ readonly wire: Wire }> {
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(sql);
   let nextId = 0;
   const { clock } = createHarnessClock({ startMs: START_MS });

@@ -8,7 +8,7 @@ import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -44,7 +44,7 @@ function recording(tx: SqlTx, statements: string[]): SqlTx {
 
 // regression: outbox-send-reads-events-inside-the-save
 test('a save records its events and deliveries without reading the event table', async () => {
-  const db = SqlClientImplMockingbirdPostgres.open({
+  const db = SqlClientImplEmulatesPostgres.open({
     seed: 23,
     now: () => new Date(NOW),
   });

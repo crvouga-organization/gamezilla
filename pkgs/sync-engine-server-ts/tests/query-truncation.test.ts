@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import type { QueryTruncation } from '@pkgs/sync-engine-server-ts/run-query';
@@ -33,7 +33,7 @@ const notes = defineQuery({
 });
 
 async function snapshotOf(rows: number) {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await db.run(sql`CREATE TABLE notes (id TEXT PRIMARY KEY, deleted_at TEXT)`);
   for (let i = 1; i <= rows; i += 1)

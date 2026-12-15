@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import {
   createPgPool,
   openPgClient,
@@ -16,7 +16,7 @@ import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 
 export async function openRollbackHost(driver: 'pool' | 'session' | 'bun') {
   const dataDir = mkdtempSync(join(tmpdir(), 'note-rollback-'));
-  const pg = await startMockingbirdPostgres({
+  const pg = await startEmulatesPostgres({
     port: await freePostgresPort(),
     dataDir,
   });

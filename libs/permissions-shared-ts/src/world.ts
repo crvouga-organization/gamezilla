@@ -6,7 +6,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { PermissionPolicy } from '@pkgs/permissions-shared-ts/policy';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -40,7 +40,7 @@ export function uniqueTables(tables: readonly TableDef[]): readonly TableDef[] {
 export async function openConformanceDb(
   tables: readonly TableDef[]
 ): Promise<SqlClient> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(uniqueTables(tables)));
   return db;

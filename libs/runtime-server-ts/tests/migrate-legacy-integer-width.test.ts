@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
 import { appSchema } from '@libs/runtime-shared-ts/app-schema';
-import { createMockingbirdPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { createEmulatesPostgresSqlClient } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
 
 function declaredIntegerColumns(): { table: string; column: string }[] {
@@ -27,7 +27,7 @@ function declaredIntegerColumns(): { table: string; column: string }[] {
 }
 
 async function udtNames(
-  sqlClient: ReturnType<typeof createMockingbirdPostgresSqlClient>['sqlClient']
+  sqlClient: ReturnType<typeof createEmulatesPostgresSqlClient>['sqlClient']
 ): Promise<Map<string, string>> {
   const rows = await sqlClient.query<{
     table_name: string;
@@ -47,7 +47,7 @@ async function udtNames(
 
 describe('migrate: legacy int4 integer columns', () => {
   test('widens every declared integer column narrowed to int4', async () => {
-    const { sqlClient, pool } = createMockingbirdPostgresSqlClient({
+    const { sqlClient, pool } = createEmulatesPostgresSqlClient({
       seed: 1,
       dbScope: appPostgresDbScope(),
     });

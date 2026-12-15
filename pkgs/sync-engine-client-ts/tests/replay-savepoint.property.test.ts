@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { replayWithSavepoints } from '@pkgs/sync-engine-client-ts/replay-savepoint';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -13,7 +13,7 @@ test('replaying a batch keeps exactly the accepted effects and invokes each body
     fc.asyncProperty(
       fc.array(fc.boolean(), { minLength: 1, maxLength: 20 }),
       async (accepted) => {
-        const db = SqlClientImplMockingbirdSqlite.open();
+        const db = SqlClientImplEmulatesSqlite.open();
         try {
           await db.run(
             sql`CREATE TABLE events (id INTEGER PRIMARY KEY, previous_count INTEGER)`
@@ -49,7 +49,7 @@ test('replaying a batch keeps exactly the accepted effects and invokes each body
 });
 
 test('a late refusal preserves completed batches; a storage failure rolls back the whole merge', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   try {
     await db.run(sql`CREATE TABLE events (id INTEGER PRIMARY KEY)`);
     const writes = Array.from({ length: 140 }, (_, id) => async (tx: SqlTx) => {
@@ -79,7 +79,7 @@ test('a late refusal preserves completed batches; a storage failure rolls back t
 });
 
 test('100 accepted single-statement replays share a savepoint', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   try {
     await db.run(sql`CREATE TABLE events (id INTEGER PRIMARY KEY)`);
     await db.transaction(async (tx) => {

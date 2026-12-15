@@ -1,0 +1,4 @@
+{
+  "summary": "The legacy Postgres emulator 2.3.0 lacks regnamespace casts used by KV table catalog queries; upstream issue #329.",
+  "regressionTest": "pkgs/postgres-emulates-server-ts/tests/ddl-gaps.test.ts"
+}

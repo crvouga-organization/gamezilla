@@ -6,7 +6,7 @@ import {
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -59,7 +59,7 @@ async function seedPublications(db: SqlClient): Promise<void> {
 
 test('capped platform packs keep the same prefix on Postgres and SQLite when published_at is null', async () => {
   const sqlite = SqlClientImplBunSqlite.openMemory();
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'platform_pack_published_at_order'
   );
   try {
