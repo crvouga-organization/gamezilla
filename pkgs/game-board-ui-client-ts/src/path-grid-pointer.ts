@@ -8,6 +8,7 @@ import {
   pathGridSegment,
   watchTraceBounds,
 } from './path-grid-board/geometry';
+import type { LiveStroke } from './path-grid-board/live-stroke';
 
 export { pathGridSegment };
 export type PathGridTone = PathTone;
@@ -41,6 +42,7 @@ export type PathGridRejection = {
 };
 
 export type PathGridBoardProps = {
+  readonly liveStroke?: LiveStroke | undefined;
   readonly editing?: boolean | undefined;
   readonly terrain?: PathTerrain | undefined;
   readonly traceFocus?: ((index: number) => number) | undefined;

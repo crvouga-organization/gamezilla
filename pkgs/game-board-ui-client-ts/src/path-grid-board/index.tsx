@@ -28,11 +28,11 @@ import { EndpointGlyph } from './endpoint';
 import {
   announceDrawingBoard,
   cellBox,
-  center,
   extent,
   hexKey,
   runs,
 } from './geometry';
+import { createStrokeRef, tipTransform } from './live-stroke';
 import styles from './path-grid-board.module.css';
 import { PortalMark, TerrainMarks } from './terrain';
 
@@ -173,6 +173,7 @@ function NumberlinkCable(props: {
   line: PathGridLine;
   board: PathGridBoardProps;
 }): JSX.Element {
+  const strokeRef = createStrokeRef(props.board, () => props.line);
   const geometry = createMemo(() =>
     runs(props.board, props.line.cells, props.line.provisional)
   );
@@ -180,11 +181,11 @@ function NumberlinkCable(props: {
     const last = props.line.cells.at(-1);
     if (last === undefined || props.line.connected || props.line.ghost)
       return undefined;
-    const { x, y } = center(props.board, last);
-    return `translate(${x}px, ${y}px)`;
+    return tipTransform(props.board, last);
   });
   return (
     <g
+      ref={strokeRef}
       data-tone={props.line.tone}
       data-stitch={props.line.stitch}
       style={{ '--path-color': pathColor(props.line.tone) }}

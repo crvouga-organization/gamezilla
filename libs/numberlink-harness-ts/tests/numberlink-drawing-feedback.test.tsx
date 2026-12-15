@@ -37,6 +37,30 @@ test('a path being drawn is marked provisional until it is saved', () => {
   }
 });
 
+test('direct stroke restores the saved cable and its label on cancel', () => {
+  const f = playerFixture();
+  const line = () => f.board.querySelector('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointerup', 1);
+    const saved = line()?.getAttribute('points');
+    const cell = f.view.getByTestId('numberlink-board-cell-4');
+    const label = cell.getAttribute('aria-label');
+    f.pointer('pointerdown', 1);
+    f.pointer('pointermove', 4);
+    expect(line()?.hasAttribute('data-direct')).toBe(true);
+    expect(cell.getAttribute('aria-label')).toBe('B2: path 1, unfinished');
+    f.pointer('pointercancel', 4);
+    expect(line()?.hasAttribute('data-direct')).toBe(false);
+    expect(line()?.getAttribute('points')).toBe(saved);
+    expect(cell.getAttribute('aria-label')).toBe(label);
+    expect(f.actions).toHaveLength(1);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('a reverse stroke scales from its starting cell until it turns', () => {
   const f = playerFixture();
   const line = () =>

@@ -18,7 +18,10 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
-import type { PathInterruption } from '@pkgs/game-board-ui-client-ts/paths';
+import type {
+  LiveStroke,
+  PathInterruption,
+} from '@pkgs/game-board-ui-client-ts/paths';
 import {
   type GameCuePort,
   useGameCuePort,
@@ -74,6 +77,7 @@ function createRejection(
 }
 
 function createGesture(ports: DrawingPorts) {
+  const liveStroke: LiveStroke = {};
   const previewAction = createMemo(() =>
     createNumberlinkPreview(ports.state(), ports.definition())
   );
@@ -86,15 +90,29 @@ function createGesture(ports: DrawingPorts) {
   const [frame, setFrame] = createSignal<ReturnType<typeof snapshot> | null>(
     null
   );
-  const set = (action: NumberlinkAction | null): boolean => {
+  const [scene, setScene] = createSignal<ReturnType<typeof snapshot> | null>(
+    null
+  );
+  const set = (action: NumberlinkAction | null, move = false): boolean => {
     const before = current?.severed.length ?? 0;
     current = action === null ? null : snapshot(action);
+    if (
+      !move ||
+      !action ||
+      before ||
+      current?.severed.length ||
+      drawingReachedMatch(ports.definition(), action) ||
+      !liveStroke.paint?.(action.pairId, action.cells)
+    ) {
+      liveStroke.reset?.();
+      setScene(current);
+    }
     setFrame(current);
     return (current?.severed.length ?? 0) > before;
   };
   const shown = createMemo(() => frame()?.action ?? null);
-  const preview = createMemo(() => frame()?.preview ?? ports.state());
-  const severed = createMemo(() => frame()?.severed ?? []);
+  const preview = createMemo(() => scene()?.preview ?? ports.state());
+  const severed = createMemo(() => scene()?.severed ?? []);
   createEffect(
     () => [ports.definition(), ports.state(), ports.disabled()] as const,
     () => {
@@ -103,6 +121,8 @@ function createGesture(ports: DrawingPorts) {
   );
   return {
     current: () => current?.action ?? null,
+    liveStroke,
+    labelState: () => frame()?.preview ?? ports.state(),
     shown,
     set,
     preview,
@@ -193,7 +213,7 @@ function createDrawingStroke(
       releaseBlocked = false;
     }
     if (move.drawing !== current) {
-      const cut = drawing.set(move.drawing);
+      const cut = drawing.set(move.drawing, true);
       gameCues.feel?.(strokeCue(definition, move.drawing, cut));
     }
   };
@@ -296,6 +316,8 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
   });
   return {
     gesture: drawing.shown,
+    liveStroke: drawing.liveStroke,
+    labelState: drawing.labelState,
     tip: (index: number) => {
       const head = drawing.current()?.cells.at(-1);
       return head ? head.y * ports.definition().width + head.x : index;

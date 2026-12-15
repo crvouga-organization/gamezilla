@@ -78,6 +78,7 @@ public class NumberlinkDragTest {
     private static final class InputTrace implements View.OnTouchListener {
         private MainActivity activity;
         private final ArrayList<Long> delays = new ArrayList<>();
+        private final ArrayList<Long> offsets = new ArrayList<>(5);
 
         @Override
         public boolean onTouch(View view, MotionEvent event) {
@@ -86,11 +87,15 @@ public class NumberlinkDragTest {
             }
             if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 delays.add(SystemClock.uptimeMillis() - event.getEventTime());
+                if (offsets.size() < 5) offsets.add(event.getEventTime() - event.getDownTime());
             }
             return false;
         }
 
         void report() {
+            Log.i("NumberlinkDrag", "Native startup offsetsMs=" + offsets
+                + " dispatchMs=" + delays.subList(0, offsets.size()));
+            offsets.clear();
             Collections.sort(delays);
             int n = delays.size();
             if (n > 0) {
@@ -209,7 +214,7 @@ public class NumberlinkDragTest {
             float x, float y, float pitch, String mode) throws Exception {
         read(scenario, "window.numberlinkProbe.startControl('" + mode + "')");
         awaitPresentation(scenario);
-        long start = stroke(x, y, pitch, 54);
+        long start = measuredStroke(scenario, x, y, pitch);
         scenario.onActivity(activity -> Log.i("NumberlinkDrag",
             mode + " unbuffered: " + activity.requestedUnbufferedInput()));
         touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
@@ -253,13 +258,14 @@ public class NumberlinkDragTest {
             Log.i("NumberlinkDrag", "Repeat " + second);
             touch(repeat, MotionEvent.ACTION_UP, x + pitch * 18, y);
             scenario.onActivity(activity -> trace.report());
-            JSONObject baseline = control(scenario, trace, x, y, pitch, "buffered");
-            control(scenario, trace, x, y, pitch, "raw");
-            control(scenario, trace, x, y, pitch, "transform");
-            control(scenario, trace, x, y, pitch, "canvas");
-            control(scenario, trace, x, y, pitch, "input");
+            JSONObject baseline = control(scenario, trace, x, y, pitch, "raw");
+            JSONObject input = control(scenario, trace, x, y, pitch, "input");
+            JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
+            JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
-            assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
+            for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
+                assertTrue("Missing control moves", sample.getInt("moves") >= 100);
+            }
             assertStroke(metrics, baseline);
             assertStroke(second, baseline);
         }
@@ -272,6 +278,7 @@ public class NumberlinkDragTest {
         assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
         assertEquals("Last touched column", 18, metrics.getInt("column"));
         assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
+        assertTrue("Live renderer inactive", metrics.getBoolean("direct"));
         assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
         assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
             metrics.getDouble("p95ProcessingMs") <= FRAME_MS);

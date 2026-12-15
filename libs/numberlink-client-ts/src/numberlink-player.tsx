@@ -82,6 +82,8 @@ function Drawing(props: {
   return (
     <PathPuzzle
       task="solve"
+      liveStroke={remote() ? undefined : drawing.liveStroke}
+      labelState={remote()?.state ?? drawing.labelState()}
       definition={props.definition}
       state={state()}
       joined={connectedPairs(props.definition, state())}

@@ -9,7 +9,9 @@ import {
   type PathGridTraceCancellation,
 } from './path-grid-board';
 import type { PathTerrain } from './path-grid-board/geometry';
+import type { LiveStroke } from './path-grid-board/live-stroke';
 
+export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
 
 type Cell = { readonly x: number; readonly y: number };
@@ -40,6 +42,8 @@ type Trace = {
   interrupt: (reason: PathInterruption) => void;
 };
 type Solution = Trace & {
+  liveStroke?: LiveStroke | undefined;
+  labelState?: Connections | undefined;
   task: 'solve';
   state: Connections;
   joined: readonly string[];
@@ -62,12 +66,14 @@ type Drawing = {
   readonly severed: readonly Path[] | undefined;
 };
 const empty: Connections = { paths: [] };
-function pathsOf(props: Puzzle): Drawing {
+function pathsOf(props: Puzzle, labels = false): Drawing {
   return {
     get definition() {
       return props.definition;
     },
     get state() {
+      if (labels && props.task === 'solve' && props.labelState)
+        return props.labelState;
       return props.task === 'edit' ? empty : props.state;
     },
     get drawingPair() {
@@ -337,10 +343,11 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
   const lines = createLines(props, connected);
   const layout = createLayout(
     () => props.definition,
-    createCellLabels(props, connected)
+    createCellLabels(pathsOf(input, true), connected)
   );
   return (
     <PathGridBoard
+      liveStroke={attempt()?.liveStroke}
       editing={input.task === 'edit'}
       columns={props.definition.width}
       rows={props.definition.height}

@@ -43,6 +43,7 @@ function captureFrames(board: HTMLElement) {
     }
   }
   board.addEventListener('pointerdown', () => void recordFrames(), {
+    capture: true,
     once: true,
   });
   return {
@@ -177,42 +178,9 @@ function recordDrag(board: HTMLElement) {
     },
   };
 }
-type ControlMode = 'buffered' | 'raw' | 'input' | 'canvas' | 'transform';
+type ControlMode = 'raw' | 'input';
 
 function controlLine(board: HTMLElement, mode: ControlMode) {
-  if (mode === 'transform') {
-    const bar = document.createElement('div');
-    bar.style.cssText =
-      'position:absolute;left:2.5%;top:1.7%;width:100%;height:1.6%;background:currentColor;transform-origin:left;transform:scaleX(0);will-change:transform;pointer-events:none;z-index:1';
-    board.append(bar);
-    return {
-      element: bar,
-      draw: (x: number) => {
-        bar.style.transform = `scaleX(${(x - 50) / 2000})`;
-      },
-    };
-  }
-  if (mode === 'canvas') {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(board.clientWidth * window.devicePixelRatio);
-    canvas.height = canvas.width;
-    canvas.style.cssText =
-      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
-    const context = canvas.getContext('2d', { desynchronized: true });
-    if (!context) throw new Error('Missing 2D context');
-    const scale = canvas.width / 2000;
-    context.scale(scale, scale);
-    context.fillStyle = getComputedStyle(board).color;
-    board.append(canvas);
-    return {
-      element: canvas,
-      desynchronized: context.getContextAttributes().desynchronized,
-      draw: (x: number) => {
-        context.clearRect(0, 0, 2000, 100);
-        context.fillRect(50, 34, x - 50, 32);
-      },
-    };
-  }
   const terrain = board.querySelector<SVGSVGElement>(
     'svg[data-layer="terrain"]'
   );
@@ -238,9 +206,8 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
 }
 
 function startControl(board: HTMLElement, mode: ControlMode) {
-  document.dispatchEvent(
-    new CustomEvent('drawingboard', { detail: { board, active: false } })
-  );
+  const capture = captureFrames(board);
+  const processing: number[] = [];
   const line = controlLine(board, mode);
   const box = board.getBoundingClientRect();
   const dispatch: number[] = [];
@@ -252,29 +219,32 @@ function startControl(board: HTMLElement, mode: ControlMode) {
     (event) => {
       event.stopImmediatePropagation();
       board.setPointerCapture(event.pointerId);
-      if (mode !== 'buffered')
-        board.dispatchEvent(new Event('drawingstart', { bubbles: true }));
+      board.dispatchEvent(new Event('drawingstart', { bubbles: true }));
     },
     options
   );
   board.addEventListener(
-    mode === 'buffered' ? 'pointermove' : 'pointerrawupdate',
+    'pointerrawupdate',
     (event) => {
       if (!(event instanceof PointerEvent)) return;
       const start = performance.now();
       event.stopImmediatePropagation();
       line.draw(((event.clientX - box.left) / box.width) * 2000);
-      latency.push(performance.now() - event.timeStamp);
+      const end = performance.now();
+      processing.push(end - start);
+      latency.push(end - event.timeStamp);
       dispatch.push(start - event.timeStamp);
     },
     options
   );
   return () => {
     listener.abort();
+    capture.stop();
     line.element.remove();
     return {
       moves: dispatch.length,
-      desynchronized: line.desynchronized,
+      p95ProcessingMs: percentile(processing, 0.95),
+      p95FrameMs: percentile(capture.frames, 0.95),
       p95Ms: percentile(latency, 0.95),
       medianDispatchMs: percentile(dispatch, 0.5),
       p95DispatchMs: percentile(dispatch, 0.95),
@@ -352,6 +322,7 @@ Object.assign(window, {
       const end = matrix && tip?.matrixTransform(matrix);
       const position = layer && end?.matrixTransform(layer.inverse());
       return {
+        direct: line?.hasAttribute('data-direct') === true,
         markerAligned: Boolean(
           marker && end && Math.hypot(marker.e - end.x, marker.f - end.y) < 1
         ),
