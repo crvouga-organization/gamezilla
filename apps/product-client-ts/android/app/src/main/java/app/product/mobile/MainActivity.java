@@ -47,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         private Layer prefix, tail, tip, originRing, targetRing;
         private int ringColor;
         private boolean highlighted;
+        boolean reusedInk;
         private int lastInk, lastBorder;
         private String lastPrefix;
         private boolean active;
@@ -77,8 +78,12 @@ public class MainActivity extends BridgeActivity {
             channel = pair[0];
             channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                 @Override public void onMessage(WebMessagePort port, WebMessage message) {
-                    if (port != channel || !drawing || strokeSurface != StrokeSurface.this) return;
+                    if (port != channel || strokeSurface != StrokeSurface.this) return;
                     String data = message.getData();
+                    if (!drawing) {
+                        if (data != null && data.startsWith("prepare;")) prepare(data);
+                        return;
+                    }
                     if (data == null || data.isEmpty()) clearStroke();
                     else render(data);
                 }
@@ -139,6 +144,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         void clearStroke() {
+            reusedInk = false;
             if ((!active && !highlighted) || prefix == null) return;
             try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
                 hide(t);
@@ -154,9 +160,20 @@ public class MainActivity extends BridgeActivity {
             active = false;
         }
 
-        private void highlight(SurfaceControl.Transaction t, int columns, int rows, int color, String pair) {
-            String[] cells = pair.split(",");
-            if (cells.length != 3) return;
+        private void prepare(String data) {
+            if (data.length() > 32 || prefix == null) return;
+            String[] colors = data.split(";");
+            if (colors.length != 3) return;
+            try {
+                int border = Color.BLACK | Integer.parseInt(colors[2]);
+                prepareInk(Color.BLACK | Integer.parseInt(colors[1]), border);
+                prepareRings(border);
+            } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
+                if (channel != null) channel.postMessage(new WebMessage("fallback"));
+            }
+        }
+
+        private void prepareRings(int color) {
             if (ringColor != color) {
                 Consumer<Canvas> ring = canvas -> {
                     paint.setColor(color);
@@ -168,6 +185,12 @@ public class MainActivity extends BridgeActivity {
                 targetRing.paintLayer(ring);
                 ringColor = color;
             }
+        }
+
+        private void highlight(SurfaceControl.Transaction t, int columns, int rows, int color, String pair) {
+            String[] cells = pair.split(",");
+            if (cells.length != 3) return;
+            prepareRings(color);
             float sx = getWidth() / (100f * columns), sy = getHeight() / (100f * rows);
             for (int i = 1; i <= 2; i++) {
                 int cell = Integer.parseInt(cells[i]);
@@ -239,7 +262,9 @@ public class MainActivity extends BridgeActivity {
                 if (columns < 1 || rows < 1) return;
                 if (fields[4].startsWith("pair,")) {
                     int border = Color.BLACK | Integer.parseInt(fields[3]);
-                    prepareInk(Color.BLACK | Integer.parseInt(fields[2]), border);
+                    int ink = Color.BLACK | Integer.parseInt(fields[2]);
+                    reusedInk = lastInk == ink && lastBorder == border && ringColor == border;
+                    prepareInk(ink, border);
                     highlight(t, columns, rows, border, fields[4]);
                     t.apply();
                     return;

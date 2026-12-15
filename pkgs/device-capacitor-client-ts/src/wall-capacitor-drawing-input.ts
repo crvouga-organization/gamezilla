@@ -33,6 +33,21 @@ function strokeColors() {
   };
 }
 
+function prepareStroke(
+  board: HTMLElement,
+  port: MessagePort,
+  resolveColor: ReturnType<typeof strokeColors>
+) {
+  const endpoint = board.querySelector(
+    '[data-connected="false"] [data-shape="ring"]'
+  );
+  if (!endpoint) return;
+  const ink = resolveColor(getComputedStyle(endpoint).borderTopColor);
+  const outline = resolveColor(getComputedStyle(board).color);
+  if (ink !== undefined && outline !== undefined)
+    port.postMessage(['prepare', ink, outline].join(';'));
+}
+
 function nativeStroke() {
   let port: MessagePort | undefined;
   let current: HTMLElement | undefined;
@@ -57,7 +72,9 @@ function nativeStroke() {
     port.onmessage = (reply: MessageEvent<unknown>) => {
       if (reply.data === 'fallback' && reply.target === port) disconnect();
     };
-    current?.setAttribute('data-native-stroke', '');
+    if (!current) return;
+    current.setAttribute('data-native-stroke', '');
+    prepareStroke(current, port, resolveThemeColor);
   });
   document.addEventListener('drawingstroke', (event) => {
     if (!port || event.target !== current || !(event instanceof CustomEvent))
