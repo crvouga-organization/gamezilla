@@ -5,6 +5,7 @@ import {
   hexAt,
   hexSegment,
   type PathTerrain,
+  watchTraceBounds,
 } from './path-grid-board/geometry';
 export type PathGridTone = PathTone;
 
@@ -229,8 +230,12 @@ function canStart(event: PointerEvent, props: PathGridBoardProps) {
 }
 
 function listenDuringTrace(ctx: PointerContext) {
-  const doc = ctx.element()?.ownerDocument;
-  if (!doc) return () => undefined;
+  const root = ctx.element();
+  if (!root) return () => undefined;
+  const doc = root.ownerDocument;
+  const stopWatching = watchTraceBounds(root, () => {
+    ctx.session.box = undefined;
+  });
   const interrupt = () => cancelTrace(ctx, 'interrupted');
   const escape = (event: KeyboardEvent) => {
     if (event.key === 'Escape') interrupt();
@@ -250,6 +255,7 @@ function listenDuringTrace(ctx: PointerContext) {
   doc.addEventListener('pointercancel', lost);
   doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
+    stopWatching();
     doc.removeEventListener('keydown', escape, true);
     doc.removeEventListener('pointerdown', second, true);
     doc.removeEventListener('pointerup', release);
@@ -259,6 +265,7 @@ function listenDuringTrace(ctx: PointerContext) {
 }
 
 type PathGridSession = {
+  box: DOMRect | undefined;
   capturedBy: Element | undefined;
   active: number | null;
   previous: Point | null;
@@ -309,10 +316,6 @@ function updateTap(ctx: PointerContext, sample: PointerEvent, raw: Point) {
     session.origin = null;
 }
 
-function samePoint(a: Point, b: Point) {
-  return a.x === b.x && a.y === b.y;
-}
-
 function traceSample(
   ctx: PointerContext,
   sample: PointerEvent,
@@ -322,7 +325,7 @@ function traceSample(
   const raw = rawGridPoint(sample, box, props);
   const previous = session.previous;
   if (raw === null || previous === null) return;
-  if (samePoint(raw, previous)) return;
+  if (raw.x === previous.x && raw.y === previous.y) return;
   updateTap(ctx, sample, raw);
   const outside = !insideGrid(raw, props);
   if (props.terrain?.hex) {
@@ -336,11 +339,14 @@ function traceSample(
     return;
   }
   const pitch = box.width / props.columns;
+  // On large tiles a percentage alone can leave the finger well inside
+  // the next tile before the line catches up.
+  const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
   const next = pathGridSettle(
     previous,
     raw,
     props,
-    pitch < 24 ? 0.1 : SETTLE_MARGIN
+    sample.pointerType === 'touch' ? Math.min(margin, 3 / pitch) : margin
   );
   session.previous = next;
   if (
@@ -358,7 +364,7 @@ function moveTrace(ctx: PointerContext, event: PointerEvent): void {
   const { props, element, session } = ctx;
   if (session.active !== event.pointerId || props.disabled === true) return;
   event.preventDefault();
-  const box = element()?.getBoundingClientRect();
+  const box = (session.box ??= element()?.getBoundingClientRect());
   if (!box) return;
   for (const sample of coalescedSamples(event)) {
     if (activePointer(ctx) === null) return;
@@ -404,6 +410,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   if (cell === null || (!props.editing && props.terrain?.holes.has(cell)))
     return;
   event.preventDefault();
+  session.box = clip;
   session.active = event.pointerId;
   session.origin = { x: event.clientX, y: event.clientY };
   session.previous = start;
@@ -441,6 +448,7 @@ export function createPathGridPointer(
     element,
     session: {
       active: null,
+      box: undefined,
       capturedBy: undefined,
       origin: null,
       previous: null,

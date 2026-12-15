@@ -74,28 +74,39 @@ function createRejection(
 }
 
 function createGesture(ports: DrawingPorts) {
-  let current: NumberlinkAction | null = null;
-  const [shown, setShown] = createSignal<NumberlinkAction | null>(null);
-  const set = (action: NumberlinkAction | null): void => {
-    current = action;
-    setShown(action);
-  };
-  const preview = createMemo(() => {
-    const action = shown();
-    return action === null
-      ? ports.state()
-      : previewNumberlinkAction(ports.state(), action, ports.definition());
-  });
-  const severed = createMemo(() =>
-    shown() === null ? [] : severedTails(ports.state(), preview())
+  // Coalesced samples can advance several cells before Solid publishes a
+  // frame. Keep the latest preview available synchronously for cut feedback.
+  function snapshot(action: NumberlinkAction) {
+    const state = ports.state();
+    const preview = previewNumberlinkAction(state, action, ports.definition());
+    return { action, preview, severed: severedTails(state, preview) };
+  }
+  let current: ReturnType<typeof snapshot> | null = null;
+  const [frame, setFrame] = createSignal<ReturnType<typeof snapshot> | null>(
+    null
   );
+  const set = (action: NumberlinkAction | null): boolean => {
+    const before = current?.severed.length ?? 0;
+    current = action === null ? null : snapshot(action);
+    setFrame(current);
+    return (current?.severed.length ?? 0) > before;
+  };
+  const shown = createMemo(() => frame()?.action ?? null);
+  const preview = createMemo(() => frame()?.preview ?? ports.state());
+  const severed = createMemo(() => frame()?.severed ?? []);
   createEffect(
     () => [ports.definition(), ports.state(), ports.disabled()] as const,
     () => {
       set(null);
     }
   );
-  return { current: () => current, shown, set, preview, severed };
+  return {
+    current: () => current?.action ?? null,
+    shown,
+    set,
+    preview,
+    severed,
+  };
 }
 
 type Gesture = ReturnType<typeof createGesture>;
@@ -109,24 +120,6 @@ function commitIfChanged(ports: DrawingPorts, action: NumberlinkAction): void {
     JSON.stringify(next.value) !== JSON.stringify(ports.state())
   )
     ports.onAction(action);
-}
-
-function strokeCueFor(
-  ports: DrawingPorts,
-  definition: NumberlinkDefinition,
-  current: NumberlinkAction,
-  next: NumberlinkAction
-): 'pair-connected' | 'path-cut' | 'path-extend' {
-  if (drawingReachedMatch(definition, next)) return 'pair-connected';
-  const beforeCut = severedTails(
-    ports.state(),
-    previewNumberlinkAction(ports.state(), current, definition)
-  ).length;
-  const afterCut = severedTails(
-    ports.state(),
-    previewNumberlinkAction(ports.state(), next, definition)
-  ).length;
-  return afterCut > beforeCut ? 'path-cut' : 'path-extend';
 }
 
 function reachedAutoMatch(
@@ -190,8 +183,14 @@ function createDrawingStroke(
       releaseBlocked = false;
     }
     if (move.drawing !== current) {
-      gameCues.feel?.(strokeCueFor(ports, definition, current, move.drawing));
-      drawing.set(move.drawing);
+      const cut = drawing.set(move.drawing);
+      gameCues.feel?.(
+        drawingReachedMatch(definition, move.drawing)
+          ? 'pair-connected'
+          : cut
+            ? 'path-cut'
+            : 'path-extend'
+      );
     }
   };
   const extend = (index: number, outside = false): void => {

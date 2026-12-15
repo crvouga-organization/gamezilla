@@ -1,0 +1,65 @@
+name: Numberlink Android
+run-name: "Numberlink Android · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || 'manual' }}"
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'libs/numberlink-client-ts/**'
+      - 'libs/numberlink-shared-ts/src/numberlink-drawing.ts'
+      - 'libs/numberlink-shared-ts/src/numberlink-state.ts'
+      - 'libs/numberlink-harness-ts/tests/android/**'
+      - 'pkgs/game-board-ui-client-ts/src/path*'
+      - 'pkgs/game-board-ui-client-ts/src/path-grid-board/**'
+      - 'apps/product-client-ts/android/app/src/androidTest/**'
+      - 'apps/product-client-ts/scripts/android-drag.vite.mts'
+      - '.github/actions/android-low-end/**'
+      - '.github/workflows/numberlink-android.yml'
+permissions:
+  contents: read
+concurrency:
+  group: numberlink-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  drag:
+    name: Android 15 low-end drag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node java
+          generate: runtime
+      - name: Bundle the dense Numberlink fixture
+        working-directory: apps/product-client-ts
+        run: |
+          bunx vite build --config scripts/android-drag.vite.mts
+          bunx cap sync android
+      - uses: ./.github/actions/android-low-end
+        id: emulator
+      - name: Run touch instrumentation
+        working-directory: apps/product-client-ts/android
+        run: |
+          ./gradlew :app:connectedDebugAndroidTest --console=plain \
+            -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest
+      - name: Report drag latency
+        if: always() && steps.emulator.outcome == 'success'
+        run: |
+          adb logcat -d -v raw -s NumberlinkDrag:I > "$RUNNER_TEMP/drag.log"
+          cat "$RUNNER_TEMP/drag.log"
+          {
+            echo '### Android 15 · 2 cores · 2 GiB · 720×1600'
+            echo 'Input to SVG update and animation frame intervals in milliseconds'
+            echo '~~~'
+            cat "$RUNNER_TEMP/drag.log"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: numberlink-android-reports
+          path: apps/product-client-ts/android/app/build/reports/androidTests/
+          retention-days: 3

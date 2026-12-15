@@ -91,9 +91,10 @@ export function connectedPairs(
   definition: NumberlinkDefinition,
   state: NumberlinkState
 ): readonly string[] {
+  const byId = new Map(state.paths.map((path) => [path.pairId, path]));
   return definition.pairs
     .filter((pair) => {
-      const path = state.paths.find((entry) => entry.pairId === pair.id);
+      const path = byId.get(pair.id);
       if (path === undefined || path.cells.length < 2) return false;
       const first = present(path.cells[0], 'path.cells[0]');
       const last = present(

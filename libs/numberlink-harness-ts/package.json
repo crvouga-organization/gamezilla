@@ -26,11 +26,13 @@
   "devDependencies": {
     "@libs/game-menu-client-ts": "workspace:*",
     "@libs/numberlink-client-ts": "workspace:*",
+    "@lingui/core": "catalog:",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/kv-root-client-ts": "workspace:*",
+    "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/sync-engine-harness-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
