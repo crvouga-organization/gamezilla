@@ -33,7 +33,7 @@ import {
   hexKey,
   runs,
 } from './geometry';
-import { createStrokeRef, prepareCanvas } from './live-stroke';
+import { createStrokeRef } from './live-stroke';
 import styles from './path-grid-board.module.css';
 import { PortalMark, TerrainMarks } from './terrain';
 
@@ -232,12 +232,7 @@ function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
         )}
       </For>
       <Show when={props.board.liveStroke}>
-        <canvas
-          ref={prepareCanvas}
-          class={styles['lines']}
-          data-stroke=""
-          aria-hidden="true"
-        />
+        <canvas class={styles['lines']} data-stroke="" aria-hidden="true" />
       </Show>
       <svg
         class={styles['lines']}

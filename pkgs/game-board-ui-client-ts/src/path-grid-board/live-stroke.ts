@@ -3,28 +3,16 @@ import { createEffect } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
-const buffers = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
-
-export function prepareCanvas(node: HTMLCanvasElement) {
-  createEffect(
-    () => node,
-    (canvas) => {
-      if (
-        typeof Path2D === 'undefined' ||
-        !canvas.clientWidth ||
-        !canvas.clientHeight
-      )
-        return;
-      const scale = Math.min(
-        2,
-        2048 / Math.max(canvas.clientWidth, canvas.clientHeight)
-      );
-      canvas.width = Math.round(canvas.clientWidth * scale);
-      canvas.height = Math.round(canvas.clientHeight * scale);
-      const ctx = canvas.getContext('2d', { desynchronized: true });
-      if (ctx) buffers.set(canvas, ctx);
-    }
-  );
+function prepareCanvas(canvas: HTMLCanvasElement) {
+  const { clientWidth, clientHeight } = canvas;
+  if (typeof Path2D === 'undefined' || !clientWidth || !clientHeight)
+    return undefined;
+  const scale = Math.min(2, 2048 / Math.max(clientWidth, clientHeight));
+  const width = Math.round(clientWidth * scale);
+  const height = Math.round(clientHeight * scale);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  return canvas.getContext('2d', { desynchronized: true });
 }
 
 function strokeBuffer(
@@ -36,7 +24,7 @@ function strokeBuffer(
   const canvas = svg?.parentElement?.querySelector<HTMLCanvasElement>(
     'canvas[data-stroke]'
   );
-  const ctx = canvas && buffers.get(canvas);
+  const ctx = canvas && prepareCanvas(canvas);
   if (!svg || !canvas || !ctx || getComputedStyle(svg).visibility !== 'visible')
     return undefined;
   const { width, height } = extent(board);
@@ -57,10 +45,15 @@ function strokeBuffer(
     clear();
     svg?.removeAttribute('data-buffered');
   }
-  canvas.addEventListener('contextlost', reset);
+  let lost = false;
+  function fallback() {
+    lost = true;
+    reset();
+  }
+  canvas.addEventListener('contextlost', fallback);
   return {
     draw(vertices: string, x: number, y: number) {
-      if (ctx.isContextLost?.()) return;
+      if (lost) return;
       clear();
       ctx.strokeStyle = color;
       ctx.lineWidth = PATH_ART.width;
@@ -77,7 +70,7 @@ function strokeBuffer(
     },
     reset,
     dispose() {
-      canvas.removeEventListener('contextlost', reset);
+      canvas.removeEventListener('contextlost', fallback);
       reset();
     },
   };
