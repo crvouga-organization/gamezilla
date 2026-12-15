@@ -7,10 +7,10 @@ import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
-  DirectoryTopics,
   Section,
   type Topic,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { DirectoryTopics } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';

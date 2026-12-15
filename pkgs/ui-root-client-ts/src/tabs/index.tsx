@@ -63,6 +63,12 @@ const LOOK: Readonly<Record<TabsVariant, TabLook>> = {
   },
 };
 
+function tabPadding(variant: TabsVariant, equal: boolean): string {
+  if (!equal) return 'shrink-0 px-ui-lg';
+  const inset = variant === 'underline' ? 'px-ui-xs' : 'px-ui-sm';
+  return `flex-1 min-w-max ${inset}`;
+}
+
 function tabClass(
   variant: TabsVariant,
   selected: boolean,
@@ -71,9 +77,7 @@ function tabClass(
   return spaced([
     'clickable flex-row items-center justify-center gap-ui-xs transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
     LOOK[variant].tab,
-    equal ? 'flex-1 min-w-max' : 'shrink-0 px-ui-lg',
-    equal && variant === 'underline' ? 'px-ui-xs' : undefined,
-    equal && variant === 'pill' ? 'px-ui-sm' : undefined,
+    tabPadding(variant, equal),
     selected ? 'text-text' : 'text-text-secondary clickableTint',
     variant === 'pill' && selected
       ? 'bg-surface-elevated border-border'
@@ -186,6 +190,28 @@ function TabsPanelItem<V extends string>(props: {
   );
 }
 
+function TabsTabItems<V extends string>(props: {
+  items: readonly TabItem<V>[];
+  selectedValue: V | undefined;
+  variant: TabsVariant;
+  equal: boolean;
+  testId: string | undefined;
+}): JSX.Element {
+  return (
+    <For each={props.items} keyed={(item) => item.value}>
+      {(item) => (
+        <TabsTabItem
+          item={item()}
+          selectedValue={props.selectedValue}
+          variant={props.variant}
+          equal={props.equal}
+          testId={props.testId}
+        />
+      )}
+    </For>
+  );
+}
+
 /**
  * `Tabs` -- sibling views of one place, one shown at a time (the WAI-ARIA
  * tabs pattern with automatic activation).
@@ -257,17 +283,13 @@ export function Tabs<V extends string = string>(
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
       >
-        <For each={props.items} keyed={(item) => item.value}>
-          {(item) => (
-            <TabsTabItem
-              item={item()}
-              selectedValue={selected()}
-              variant={variant()}
-              equal={even()}
-              testId={props.testId}
-            />
-          )}
-        </For>
+        <TabsTabItems
+          items={props.items}
+          selectedValue={selected()}
+          variant={variant()}
+          equal={even()}
+          testId={props.testId}
+        />
       </TabsList>
       <For each={props.items.map((item) => item.value)}>
         {(value) => (

@@ -40,6 +40,18 @@ export type ListVirtualizer = {
   measureElement: (element: HTMLDivElement) => void;
 };
 
+const measureKeptRow: NonNullable<
+  VirtualizerOptions<HTMLElement, HTMLDivElement>['measureElement']
+> = (element, entry, instance) => {
+  const size = measureRow(element, entry, instance);
+  if (size > 0) return size;
+  const index = instance.indexFromElement(element);
+  const key = instance.options.getItemKey(index);
+  return (
+    instance.itemSizeCache.get(key) ?? instance.options.estimateSize(index)
+  );
+};
+
 export function createListVirtualizer(
   options: Accessor<ListVirtualizerOptions>
 ): ListVirtualizer {
@@ -51,16 +63,7 @@ export function createListVirtualizer(
       observeElementOffset,
       scrollToFn: elementScroll,
       useAnimationFrameWithResizeObserver: true,
-      measureElement: (element, entry, instance) => {
-        const size = measureRow(element, entry, instance);
-        if (size > 0) return size;
-        const index = instance.indexFromElement(element);
-        const key = instance.options.getItemKey(index);
-        return (
-          instance.itemSizeCache.get(key) ??
-          instance.options.estimateSize(index)
-        );
-      },
+      measureElement: measureKeptRow,
       ...options(),
       onChange: () => {
         if (!deriving) setReports((count) => count + 1);

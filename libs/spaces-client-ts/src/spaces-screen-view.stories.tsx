@@ -156,7 +156,14 @@ export const LongArchive: Story = {
   },
   render: (args) => (
     <SpacesScreenView
-      {...args}
+      status={args.status}
+      hostedCount={args.hostedCount}
+      spaces={args.spaces}
+      notice={args.notice}
+      onStartSpace={args.onStartSpace}
+      onOpenSpace={args.onOpenSpace}
+      cardActions={args.cardActions}
+      stoppedCount={args.stoppedCount}
       recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
       stopped={
         <StoppedSpacesView
@@ -183,15 +190,17 @@ export const LongArchive: Story = {
     if (!scroller) throw new Error('Missing archive scroller');
     await expect(canvas.getByTestId(Handles.spaceStart)).toBe(start);
     const tabs = canvas.getByRole('tablist');
-    await waitFor(() => {
+    await waitFor(async () => {
       scroller.scrollTop = scroller.scrollHeight;
       const bounds = scroller.getBoundingClientRect();
-      expect(bounds.top).toBeGreaterThan(tabs.getBoundingClientRect().bottom);
-      expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      await expect(bounds.top).toBeGreaterThan(
+        tabs.getBoundingClientRect().bottom
+      );
+      await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
         bounds.bottom + 1
       );
       if (start.closest('[data-mode="compact"]')) {
-        expect(bounds.bottom).toBeLessThanOrEqual(
+        await expect(bounds.bottom).toBeLessThanOrEqual(
           start.getBoundingClientRect().top
         );
       }

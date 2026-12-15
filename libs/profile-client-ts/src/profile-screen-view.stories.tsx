@@ -339,9 +339,6 @@ export const SocialTabScroll: Story = {
     for (const name of ['Stats', 'Friends', 'Matches', 'Activity']) {
       await userEvent.click(canvas.getByRole('tab', { name }));
       await canvas.findByRole('tab', { name, selected: true });
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      );
       await expect(page.scrollTop).toBe(offset);
       await expect(tabs.getBoundingClientRect().top).toBe(top);
     }
