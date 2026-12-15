@@ -56,17 +56,6 @@ runs:
             "$adb" shell wm size
             "$adb" shell wm density
             "$adb" shell getprop ro.build.version.sdk
-            # Only the two KVM threads accrue guest_time (field 43 in
-            # /proc/.../stat). Their names vary between emulator builds.
-            mapfile -t vcpus < <(
-              awk '{ tid=$1; sub(/^.*\) /, ""); if ($41 > 0) print tid }' \
-                /proc/"$pid"/task/*/stat
-            )
-            if [[ ${#vcpus[@]} == 2 ]]; then
-              sudo renice -n -5 -p "${vcpus[@]}"
-            else
-              echo "Found ${#vcpus[@]} threads with guest time, retaining default priorities"
-            fi
             exit 0
           fi
           sleep 2

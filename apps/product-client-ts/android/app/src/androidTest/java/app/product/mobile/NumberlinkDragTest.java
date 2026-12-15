@@ -237,6 +237,8 @@ public class NumberlinkDragTest {
             scenario.onActivity(activity -> trace.report());
             JSONObject baseline = control(scenario, trace, x, y, pitch, "buffered");
             control(scenario, trace, x, y, pitch, "raw");
+            control(scenario, trace, x, y, pitch, "transform");
+            control(scenario, trace, x, y, pitch, "canvas");
             control(scenario, trace, x, y, pitch, "input");
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));

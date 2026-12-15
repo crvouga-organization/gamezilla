@@ -131,7 +131,42 @@ function recordDrag(board: HTMLElement) {
     },
   };
 }
-function startControl(board: HTMLElement, mode: 'buffered' | 'raw' | 'input') {
+type ControlMode = 'buffered' | 'raw' | 'input' | 'canvas' | 'transform';
+
+function controlLine(board: HTMLElement, mode: ControlMode) {
+  if (mode === 'transform') {
+    const bar = document.createElement('div');
+    bar.style.cssText =
+      'position:absolute;left:2.5%;top:1.7%;width:100%;height:1.6%;background:currentColor;transform-origin:left;transform:scaleX(0);will-change:transform;pointer-events:none;z-index:1';
+    board.append(bar);
+    return {
+      element: bar,
+      draw: (x: number) => {
+        bar.style.transform = `scaleX(${(x - 50) / 2000})`;
+      },
+    };
+  }
+  if (mode === 'canvas') {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(board.clientWidth * window.devicePixelRatio);
+    canvas.height = canvas.width;
+    canvas.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+    const context = canvas.getContext('2d', { desynchronized: true });
+    if (!context) throw new Error('Missing 2D context');
+    const scale = canvas.width / 2000;
+    context.scale(scale, scale);
+    context.fillStyle = getComputedStyle(board).color;
+    board.append(canvas);
+    return {
+      element: canvas,
+      desynchronized: context.getContextAttributes().desynchronized,
+      draw: (x: number) => {
+        context.clearRect(0, 0, 2000, 100);
+        context.fillRect(50, 34, x - 50, 32);
+      },
+    };
+  }
   const svg = board.querySelector('svg[data-layer="stroke"]');
   if (!svg) throw new Error('Missing path layer');
   const line = document.createElementNS(
@@ -141,8 +176,19 @@ function startControl(board: HTMLElement, mode: 'buffered' | 'raw' | 'input') {
   line.setAttribute('stroke', 'currentColor');
   line.setAttribute('stroke-width', '32');
   svg.append(line);
+  return {
+    element: line,
+    draw(x: number) {
+      if (mode !== 'input') line.setAttribute('points', `50,50 ${x},50`);
+    },
+  };
+}
+
+function startControl(board: HTMLElement, mode: ControlMode) {
+  const line = controlLine(board, mode);
   const box = board.getBoundingClientRect();
   const dispatch: number[] = [];
+  const latency: number[] = [];
   const listener = new AbortController();
   const options = { capture: true, signal: listener.signal };
   board.addEventListener(
@@ -161,19 +207,19 @@ function startControl(board: HTMLElement, mode: 'buffered' | 'raw' | 'input') {
       if (!(event instanceof PointerEvent)) return;
       const start = performance.now();
       event.stopImmediatePropagation();
-      if (mode !== 'input') {
-        const x = ((event.clientX - box.left) / box.width) * 2000;
-        line.setAttribute('points', `50,50 ${x},50`);
-      }
+      line.draw(((event.clientX - box.left) / box.width) * 2000);
+      latency.push(performance.now() - event.timeStamp);
       dispatch.push(start - event.timeStamp);
     },
     options
   );
   return () => {
     listener.abort();
-    line.remove();
+    line.element.remove();
     return {
       moves: dispatch.length,
+      desynchronized: line.desynchronized,
+      p95Ms: percentile(latency, 0.95),
       medianDispatchMs: percentile(dispatch, 0.5),
       p95DispatchMs: percentile(dispatch, 0.95),
     };
@@ -200,7 +246,7 @@ function percentile(samples: number[], fraction: number) {
 
 Object.assign(window, {
   numberlinkProbe: {
-    startControl(mode: 'buffered' | 'raw' | 'input') {
+    startControl(mode: ControlMode) {
       Object.assign(window, { controlMetrics: startControl(board, mode) });
       return {};
     },
