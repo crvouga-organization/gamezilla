@@ -15,6 +15,9 @@ import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.SystemClock;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -32,15 +35,25 @@ public class MainActivity extends BridgeActivity {
 
     StrokeSurface strokeSurface;
     interface StrokeObserver {
-        void posted(long received, long locked, boolean accelerated);
+        void posted(long received, long locked, long posted);
     }
-    StrokeObserver onStrokePosted;
+    volatile StrokeObserver onStrokePosted;
+
+    private static final class StrokeFrame {
+        final String data;
+        final long received = SystemClock.uptimeMillis();
+
+        StrokeFrame(String data) {
+            this.data = data;
+        }
+    }
 
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private WebMessagePort channel;
-        private boolean visible;
+        private StrokeWorker worker;
+        private boolean active;
         private final int generation;
 
         StrokeSurface(int generation) {
@@ -63,7 +76,9 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
             if (strokeSurface != this || channel != null) return;
-            if (!postTransparentFrame()) return;
+            worker = new StrokeWorker(holder);
+            worker.start();
+            worker.submit("");
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
@@ -72,7 +87,10 @@ public class MainActivity extends BridgeActivity {
                     if (port != channel || !drawing || strokeSurface != StrokeSurface.this) return;
                     String data = message.getData();
                     if (data == null || data.isEmpty()) clearStroke();
-                    else render(data);
+                    else {
+                        active = true;
+                        worker.submit(data);
+                    }
                 }
             });
             web.postWebMessage(new WebMessage("drawing-surface-" + generation,
@@ -82,38 +100,69 @@ public class MainActivity extends BridgeActivity {
         @Override public void surfaceDestroyed(SurfaceHolder holder) {
             if (channel != null) channel.close();
             channel = null;
-            visible = false;
+            active = false;
+            if (worker != null) worker.interrupt();
+            worker = null;
         }
 
         void clearStroke() {
-            if (visible) postTransparentFrame();
+            if (active && worker != null) worker.submit("");
+            active = false;
         }
 
-        private Canvas acquireCanvas() {
-            SurfaceHolder holder = getHolder();
-            if (!holder.getSurface().isValid()) return null;
-            try {
-                return isHardwareAccelerated() ? holder.lockHardwareCanvas() : holder.lockCanvas();
-            } catch (IllegalStateException unavailable) {
-                return null;
+        private final class StrokeWorker extends Thread {
+            private final SurfaceHolder holder;
+            private final ArrayBlockingQueue<StrokeFrame> frames = new ArrayBlockingQueue<>(3);
+
+            StrokeWorker(SurfaceHolder holder) {
+                super("NumberlinkStroke");
+                this.holder = holder;
+            }
+
+            void submit(String data) {
+                StrokeFrame frame = new StrokeFrame(data);
+                if (data.isEmpty() || !frames.offer(frame)) {
+                    frames.clear();
+                    frames.offer(frame);
+                }
+            }
+
+            @Override public void run() {
+                try {
+                    while (!isInterrupted()) {
+                        drawSequence(frames.take());
+                    }
+                } catch (InterruptedException stopped) {
+                    interrupt();
+                }
+            }
+
+            private void drawSequence(StrokeFrame first) throws InterruptedException {
+                StrokeFrame previous = first;
+                StrokeFrame next = first;
+                while (!isInterrupted() && holder.getSurface().isValid()) {
+                    Canvas canvas = holder.lockCanvas();
+                    if (canvas == null) return;
+                    long locked = SystemClock.uptimeMillis();
+                    try {
+                        if (next == null) next = frames.poll(24, TimeUnit.MILLISECONDS);
+                        StrokeFrame current = next == null ? previous : next;
+                        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                        if (!current.data.isEmpty()) render(canvas, current.data);
+                    } finally {
+                        holder.unlockCanvasAndPost(canvas);
+                    }
+                    if (next == null || next.data.isEmpty()) return;
+                    StrokeObserver observer = onStrokePosted;
+                    if (observer != null) observer.posted(next.received, Math.max(locked, next.received),
+                        SystemClock.uptimeMillis());
+                    previous = next;
+                    next = frames.poll();
+                }
             }
         }
 
-        private boolean postTransparentFrame() {
-            if (!getHolder().getSurface().isValid()) return false;
-            Canvas canvas = acquireCanvas();
-            if (canvas == null) return false;
-            try {
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                visible = false;
-            } finally {
-                getHolder().unlockCanvasAndPost(canvas);
-            }
-            return true;
-        }
-
-        private void render(String data) {
-            long received = onStrokePosted == null ? 0 : android.os.SystemClock.uptimeMillis();
+        private void render(Canvas canvas, String data) {
             if (data.length() > 65536 || !getHolder().getSurface().isValid()) return;
             String[] fields = data.split(";", 5);
             if (fields.length != 5) return;
@@ -134,21 +183,10 @@ public class MainActivity extends BridgeActivity {
                     y = Integer.parseInt(coords[i + 1]);
                     path.lineTo(x, y);
                 }
-                Canvas canvas = acquireCanvas();
-                if (canvas == null) return;
-                boolean accelerated = canvas.isHardwareAccelerated();
-                long locked = onStrokePosted == null ? 0 : android.os.SystemClock.uptimeMillis();
-                try {
-                    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                    canvas.scale(canvas.getWidth() / (100f * columns), canvas.getHeight() / (100f * rows));
-                    if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
-                    visible = true;
-                } finally {
-                    getHolder().unlockCanvasAndPost(canvas);
-                }
-                if (onStrokePosted != null) onStrokePosted.posted(received, locked, accelerated);
+                canvas.scale(canvas.getWidth() / (100f * columns), canvas.getHeight() / (100f * rows));
+                if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
             } catch (NumberFormatException ignored) {
-                clearStroke();
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
             }
         }
 
