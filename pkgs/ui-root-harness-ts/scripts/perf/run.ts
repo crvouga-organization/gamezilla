@@ -22,7 +22,7 @@ type CliOptions = {
   readonly viewport: 'phone' | 'desktop';
   readonly dist: 'web' | 'standalone';
   readonly assetDelayMs: number;
-  readonly tracePattern: RegExp | null;
+  readonly tracePattern: string | null;
   readonly jsonOut: string | null;
   readonly comparePath: string | null;
   readonly enforceBudget: boolean;
@@ -35,7 +35,7 @@ type MutableCliOptions = {
   viewport: 'phone' | 'desktop';
   dist: 'web' | 'standalone';
   assetDelayMs: number;
-  tracePattern: RegExp | null;
+  tracePattern: string | null;
   jsonOut: string | null;
   comparePath: string | null;
   enforceBudget: boolean;
@@ -61,7 +61,7 @@ const VALUE_FLAGS: Readonly<Record<string, ValueFlagHandler>> = {
     out.assetDelayMs = Math.max(0, Number(next));
   },
   '--trace': (out, next) => {
-    out.tracePattern = new RegExp(next, 'i');
+    out.tracePattern = next;
   },
   '--json': (out, next) => {
     out.jsonOut = next;

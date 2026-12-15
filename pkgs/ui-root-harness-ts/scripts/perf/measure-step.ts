@@ -169,9 +169,16 @@ function summarizeProbe(input: SummarizeProbeInput): StepSample {
 export type MeasureContext = {
   readonly page: Page;
   readonly cdp: CDPSession;
-  readonly tracePattern: RegExp | null;
+  /** Case-insensitive substring of step ids to trace; null traces nothing. */
+  readonly tracePattern: string | null;
   readonly samples: StepSample[];
 };
+
+function shouldTrace(pattern: string | null, stepId: string): boolean {
+  return (
+    pattern !== null && stepId.toLowerCase().includes(pattern.toLowerCase())
+  );
+}
 
 export type InteractionStep = {
   readonly id: string;
@@ -236,7 +243,7 @@ export async function measureInteraction(
   };
 
   let traceTasks: readonly LongTaskBreakdown[] | undefined;
-  if (ctx.tracePattern?.test(step.id) === true) {
+  if (shouldTrace(ctx.tracePattern, step.id)) {
     traceTasks = summarizeLongTasks(await traceWindow(ctx.cdp, execute), 16);
   } else {
     await execute();
@@ -278,7 +285,7 @@ export async function measureColdLaunch(
   };
 
   let traceTasks: readonly LongTaskBreakdown[] | undefined;
-  if (ctx.tracePattern?.test('launch:cold') === true) {
+  if (shouldTrace(ctx.tracePattern, 'launch:cold')) {
     traceTasks = summarizeLongTasks(await traceWindow(ctx.cdp, execute), 25);
   } else {
     await execute();
