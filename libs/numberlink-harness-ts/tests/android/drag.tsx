@@ -264,7 +264,21 @@ function trackInputReadiness(board: HTMLElement) {
   return () => signal.aborted;
 }
 
-let trace = recordDrag(board);
+function createStrokeRecorder(board: HTMLElement) {
+  let trace = recordDrag(board);
+  return {
+    repeat() {
+      trace = recordDrag(board);
+      return {};
+    },
+    finish() {
+      trace.finish();
+      return trace;
+    },
+  };
+}
+
+const recorder = createStrokeRecorder(board);
 const inputReady = trackInputReadiness(board);
 
 function percentile(samples: number[], fraction: number) {
@@ -274,10 +288,7 @@ function percentile(samples: number[], fraction: number) {
 
 Object.assign(window, {
   numberlinkProbe: {
-    repeat() {
-      trace = recordDrag(board);
-      return {};
-    },
+    repeat: recorder.repeat,
     startControl(mode: ControlMode) {
       Object.assign(window, { controlMetrics: startControl(board, mode) });
       return {};
@@ -296,7 +307,7 @@ Object.assign(window, {
       };
     },
     metrics() {
-      trace.finish();
+      const trace = recorder.finish();
       const { latency, frames } = trace;
       const line = board.querySelector<SVGPolylineElement>(
         '[data-path="row-0"]'
