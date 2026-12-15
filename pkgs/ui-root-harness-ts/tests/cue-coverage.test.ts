@@ -104,7 +104,6 @@ const SILENT: Readonly<Record<string, string>> = {
     'a scrim press closes the modal, which plays modal-close as it leaves',
   'ui-root-client-ts/speaking-avatar/index.tsx':
     'pressing the companion opens the settings dialog, whose ModalRoot plays modal-open',
-  'ui-root-client-ts/tooltip/index.tsx': 'hover and focus are silent by policy',
   'ui-root-client-ts/text-input/index.tsx': 'typing is silent by policy',
   'ui-root-client-ts/textarea/index.tsx': 'typing is silent by policy',
   'ui-root-client-ts/code-editor/index.tsx': 'typing is silent by policy',

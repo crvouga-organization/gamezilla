@@ -266,7 +266,7 @@ Then(
       );
     } else {
       expect(homeNotice).toMatch(
-        /offline.*(?:Find an opponent comes back with the connection|Matchmaking picks up where it was when the connection returns)/i
+        /Connect to find an opponent|Matchmaking resumes when connected/
       );
     }
     if ((await w.s.read(multiplayerCommandReply, device)) !== null)

@@ -29,8 +29,8 @@ const CHESS_RUN = {
   variant: { id: CHESS_HARNESS_GAME.shared.id, label: 'chess' },
 } as const;
 
-const WINNING_PLY_SOUNDS = ['move', 'move', 'win'];
-const LOSING_PLY_SOUNDS = ['lose', 'move', 'move'];
+const WINNING_PLY_SOUNDS = ['check', 'move', 'win'];
+const LOSING_PLY_SOUNDS = ['check', 'lose', 'move'];
 
 function heardBy(s: OpenHarness, actor: string): Promise<readonly string[]> {
   return s.read((world) =>
@@ -69,7 +69,7 @@ test(
       WINNING_PLY_SOUNDS
     );
     expect(await heardSince(s, 'bob', bobBefore)).toEqual(
-      LOSING_PLY_SOUNDS.toSorted()
+      [...LOSING_PLY_SOUNDS, 'rating-loss'].toSorted()
     );
   },
   TEST_TIMEOUT_MS

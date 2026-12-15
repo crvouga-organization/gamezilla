@@ -38,7 +38,7 @@ export function ModalBackdrop(props: ModalBackdropProps): JSX.Element {
   };
   const swipe = useSwipeDismiss({
     directions: () => (props.edge === 'side' ? ['right'] : ['down']),
-    enabled: () => dismissible() && props.edge !== undefined,
+    enabled: dismissible,
     onDismiss: () => props.onClick(),
   });
   const scrimStyle = (): JSX.CSSProperties =>

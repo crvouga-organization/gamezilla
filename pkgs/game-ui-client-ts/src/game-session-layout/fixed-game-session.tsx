@@ -244,8 +244,9 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');
   const { layout } = useThemeLayout();
   const frame = useOptionalFramePort();
-  const width = () =>
-    stage.width() || (frame?.synchronizedWithPaint ? layout().width : 0);
+  const paints = () =>
+    frame?.synchronizedWithPaint ?? document.documentElement.clientWidth > 0;
+  const width = () => stage.width() || (paints() ? layout().width : 0);
   return (
     <CommandSpace value={width}>
       <SessionContent session={props} target={stage.target} />
