@@ -2,6 +2,7 @@
 import { appSchema } from '@libs/runtime-shared-ts/app-schema';
 import {
   readPostgresCatalogForTables,
+  reconcileIsolationSql,
   reconcileLockSql,
 } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
@@ -114,6 +115,7 @@ async function reconcileSchemas(deps: DeclaredSchemaDeps): Promise<void> {
     return;
   }
   await deps.sqlClient.transaction(async (tx) => {
+    await tx.run(reconcileIsolationSql());
     await tx.run(raw("SET LOCAL lock_timeout = '0'"));
     deps.logger.info('acquiring reconcile advisory lock');
     await tx.run(reconcileLockSql());
