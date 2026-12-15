@@ -167,7 +167,7 @@ function controlLine(board: HTMLElement, mode: ControlMode) {
       },
     };
   }
-  const svg = board.querySelector('svg[data-layer="cables"]');
+  const svg = board.querySelector('svg[data-layer="terrain"]');
   if (!svg) throw new Error('Missing path layer');
   const line = document.createElementNS(
     'http://www.w3.org/2000/svg',
@@ -276,9 +276,7 @@ Object.assign(window, {
       const marker = board
         .querySelector<SVGCircleElement>('[data-loose-end="row-0"]')
         ?.getScreenCTM();
-      const layer = board
-        .querySelector<SVGSVGElement>('svg[data-layer="cables"]')
-        ?.getScreenCTM();
+      const layer = line?.ownerSVGElement?.getScreenCTM();
       const matrix = line?.getScreenCTM();
       const end = matrix && tip?.matrixTransform(matrix);
       const position = layer && end?.matrixTransform(layer.inverse());

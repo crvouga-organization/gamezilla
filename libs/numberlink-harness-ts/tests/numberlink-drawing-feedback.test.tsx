@@ -18,6 +18,7 @@ test('a path being drawn is marked provisional until it is saved', () => {
     expect(line()?.getAttribute('data-provisional')).toBe('true');
     const layer = line()?.closest('svg');
     expect(layer?.getAttribute('data-layer')).toBe('cables');
+    expect(layer?.hasAttribute('data-live')).toBe(true);
     expect(stitch()).toBeNull();
     expect(
       f.board
@@ -28,6 +29,7 @@ test('a path being drawn is marked provisional until it is saved', () => {
     expect(f.actions).toHaveLength(1);
     expect(line()?.getAttribute('data-provisional')).toBe('false');
     expect(line()?.closest('svg') === layer).toBe(true);
+    expect(layer?.hasAttribute('data-live')).toBe(false);
     expect(stitch()?.hasAttribute('stroke-dasharray')).toBe(true);
     expect(f.board.querySelectorAll('[data-path="pair-1"]')).toHaveLength(1);
   } finally {
