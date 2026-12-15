@@ -80,6 +80,7 @@ function createOriginDouble(initial: OriginAvailabilityPhase): {
     availability: {
       ...base,
       getSnapshot: () => ({ phase, lastLatencyMs: null, healthUrl: '' }),
+      isKnownUnreachable: () => phase !== 'available',
       subscribe: (listener) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
