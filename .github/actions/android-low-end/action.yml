@@ -28,7 +28,7 @@ runs:
         EOF
         sudo chown "$USER" /dev/kvm
         "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
-          -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 2048 \
+          -no-boot-anim -gpu software -cores 2 -memory 2048 \
           > "$RUNNER_TEMP/emulator.log" 2>&1 &
         pid=$!
         for _ in {1..120}; do
