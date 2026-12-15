@@ -47,6 +47,7 @@ import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
+  dynamicComponent,
   Show,
   untrack,
   useContext,
