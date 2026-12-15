@@ -20,18 +20,51 @@ type PlaySession = Pick<
   | 'mode'
   | 'viewerSide'
   | 'coach'
+  | 'coachFacts'
 >;
+
+function opening(session: PlaySession): boolean {
+  const { boardTip, record } = session;
+  return (
+    boardTip?.opening ?? (record?.turns === true && record.moves.length === 0)
+  );
+}
+
 function boardPrompt(session: PlaySession): CoachPrompt | undefined {
   const { gameKey, boardTip, phase, record } = session;
   if (phase !== 'active' || !gameKey) return undefined;
+  const facts = session.coachFacts ?? {};
+  if (opening(session))
+    return {
+      scope: 'bot',
+      key: `${gameKey}:start`,
+      query: { concept: 'gameStarted', ...facts },
+    };
   const ply = record?.moves.length ?? 0;
+  const spoken = boardTip && !boardTip.quiet ? boardTip : null;
   return {
     scope: 'bot',
     key: [gameKey, ply, boardTip?.topic].join(':'),
-    query: boardTip
-      ? { concept: 'board', topic: boardTip.topic, urgent: !!boardTip.urgent }
-      : { concept: 'observing' },
-    idle: boardTip && record?.turns ? { concept: 'botIdle' } : undefined,
+    ...(spoken ? tipPrompt(spoken, facts, record?.turns === true) : QUIET),
+  };
+}
+
+const QUIET: Pick<CoachPrompt, 'query'> = { query: { concept: 'observing' } };
+
+function tipPrompt(
+  tip: GameCoachTip,
+  facts: Partial<NonNullable<PlaySession['coachFacts']>>,
+  turns: boolean
+): Pick<CoachPrompt, 'query' | 'focus' | 'idle'> {
+  return {
+    query: {
+      concept: 'board',
+      topic: tip.topic,
+      urgent: !!tip.urgent,
+      ...facts,
+    },
+    focus: tip.cells ? { cells: tip.cells } : undefined,
+    idle: turns ? { concept: 'botIdle', ...facts } : undefined,
   };
 }
 

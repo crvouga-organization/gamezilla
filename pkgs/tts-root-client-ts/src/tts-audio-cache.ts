@@ -6,8 +6,8 @@ export type TtsAudioCacheLimits = {
 };
 
 export const TTS_AUDIO_CACHE_LIMITS: TtsAudioCacheLimits = {
-  maxEntries: 640,
-  maxBytes: 48 * 1024 * 1024,
+  maxEntries: 2048,
+  maxBytes: 96 * 1024 * 1024,
 };
 
 export const TTS_AUDIO_INDEX_KEY = 'index.json';

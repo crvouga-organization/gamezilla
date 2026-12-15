@@ -100,6 +100,8 @@ export type ButtonProps = {
   dataSet?: ComponentDataSet | undefined;
   /** From `createFocusTarget()`: lets the screen move focus to this button. */
   focusTarget?: FocusTarget | undefined;
+  /** What the coach calls this control when it points at it (`CoachFocus.targets`). */
+  coachTarget?: string | undefined;
 };
 
 function ButtonKeyHint(props: { readonly label: string }): JSX.Element {
@@ -137,6 +139,7 @@ function buttonDataSet(
     size: source.size ?? 'md',
     phase: state.phase,
     face: state.face,
+    ...(source.coachTarget ? { 'coach-target': source.coachTarget } : {}),
     ...source.dataSet,
   });
 }

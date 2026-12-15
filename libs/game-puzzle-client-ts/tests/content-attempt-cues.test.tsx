@@ -105,48 +105,55 @@ test('finishing the last puzzle of a pack plays pack-completed instead of puzzle
   expect(probe.heard).toEqual(['pair-connected', 'pack-completed']);
   expect(probe.prompt()?.query).toEqual({
     concept: 'puzzleSolved',
+    game: 'paths',
     packComplete: true,
+    retried: false,
     usedHint: false,
+    multipleMoves: false,
   });
   expect(probe.prompt()?.idle).toBeUndefined();
 });
 
-test('a cut outranks a connection, and continuing to draw resets the quiet-time reminder', () => {
+test('moves are left to the player: no running commentary and no idle reminders', () => {
   const probe = attempt(({ action }) =>
     action === 'cut' ? ['pair-connected', 'path-cut'] : ['path-extend']
   );
   probe.played.note('cut');
   probe.show({ state: 's1' });
-  const warning = probe.prompt();
-  expect(warning?.query).toEqual({
-    concept: 'puzzleProgress',
-    topic: 'path-cut',
-  });
+  const quiet = probe.prompt();
+  expect(quiet?.query).toEqual({ concept: 'observing' });
+  expect(quiet?.idle).toBeUndefined();
   probe.show({ state: 's1' });
-  expect(probe.prompt()).toBe(warning);
+  expect(probe.prompt()).toBe(quiet);
   probe.played.note('draw');
   probe.show({ state: 's2' });
   expect(probe.prompt()?.query).toEqual({ concept: 'observing' });
-  expect(probe.prompt()?.key).not.toBe(warning?.key);
-  expect(probe.prompt()?.idle).toEqual({
-    concept: 'puzzleIdle',
-    game: 'paths',
-  });
+  expect(probe.prompt()?.key).not.toBe(quiet?.key);
 });
 
-test('a hint takes priority over a push and landing on target outranks a push', () => {
+test('an easy puzzle is solved in peace; a harder one is acknowledged', () => {
+  const easy = attempt(() => []);
+  easy.show({ easy: true, attemptId: 'a2' });
+  expect(easy.prompt()?.query).toEqual({ concept: 'observing' });
+  easy.played.note('final');
+  easy.show({ state: 's1', complete: true });
+  expect(easy.prompt()?.query).toEqual({ concept: 'observing' });
+  expect(easy.heard).toEqual(['puzzle-solved']);
+  const hard = attempt(() => []);
+  hard.played.note('final');
+  hard.show({ state: 's1', complete: true });
+  expect(hard.prompt()?.query.concept).toBe('puzzleSolved');
+});
+
+test('a hint the player asks for is answered, and the solve remembers it', () => {
   const probe = attempt(() => ['push', 'crate-home']);
   probe.show({ attemptId: 'a2', game: 'crates' });
   probe.played.note('push', true);
   probe.show({ state: 's1' });
   expect(probe.prompt()?.query.concept).toBe('puzzleHint');
-  expect(probe.prompt()?.idle?.['game']).toBe('crates');
   probe.played.note('push');
   probe.show({ state: 's2' });
-  expect(probe.prompt()?.query).toEqual({
-    concept: 'puzzleProgress',
-    topic: 'crate-home',
-  });
+  expect(probe.prompt()?.query).toEqual({ concept: 'observing' });
   probe.played.note('final push');
   probe.show({ state: 's3', complete: true });
   expect(probe.prompt()?.query['usedHint']).toBe(true);

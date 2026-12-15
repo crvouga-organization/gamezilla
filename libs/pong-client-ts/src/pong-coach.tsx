@@ -42,7 +42,11 @@ export function pongCoachTip(
   )
     return null;
   const own = viewer === 'white' ? 'left' : 'right';
-  return matchPoint(state, own) ?? rallyTip(state, own);
+  const tip = matchPoint(state, own) ?? rallyTip(state, own);
+  if (state.phase === 'playing') return { ...tip, quiet: true };
+  return state.score.left + state.score.right === 0
+    ? { ...tip, opening: true }
+    : tip;
 }
 
 function rallyTip(state: PongState, own: PongSide): GameCoachTip {

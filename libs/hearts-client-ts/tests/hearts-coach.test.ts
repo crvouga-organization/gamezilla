@@ -14,7 +14,7 @@ test('Hearts observes the lead, the active trick and the first broken heart', ()
     urgent: true,
   });
   expect(heartsCoachTip(play('2C3C4C5C6C2H7C8C'), 'red')?.topic).toBe(
-    'heartsBroken'
+    'heartsVoid'
   );
 });
 

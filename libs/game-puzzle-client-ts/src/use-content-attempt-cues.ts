@@ -1,4 +1,9 @@
 import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import {
+  type PracticeEvent,
+  practicePrompt,
+  practiceVoice,
+} from '@pkgs/game-coach-shared-ts/practice-voice';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues, TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
@@ -11,6 +16,7 @@ type AttemptShown = {
   readonly state: string | undefined;
   readonly complete: boolean;
   readonly packComplete?: boolean | undefined;
+  readonly easy?: boolean | undefined;
 };
 
 type Played = { readonly action: string; readonly hint: boolean };
@@ -33,23 +39,8 @@ export function createPlayedAction(): PlayedAction {
   };
 }
 
-const MILESTONES: readonly TableCue[] = [
-  'path-cut',
-  'pair-connected',
-  'crate-home',
-  'word-accepted',
-  'push',
-];
-
-function progressQuery(
-  cues: readonly TableCue[],
-  played: Played | null
-): CoachPrompt['query'] {
-  if (played?.hint) return { concept: 'puzzleHint' };
-  const topic = MILESTONES.find((cue) => cues.includes(cue));
-  return topic
-    ? { concept: 'puzzleProgress', topic }
-    : { concept: 'observing' };
+function stepEvent(played: Played | null): PracticeEvent {
+  return played?.hint ? { kind: 'hint', solution: false } : { kind: 'step' };
 }
 
 type ReadyAttempt = AttemptShown & { state: string };
@@ -85,14 +76,18 @@ export function useContentAttemptCues(args: {
   const port = useGameCuePort();
   let event = 0;
   let hintedAttempt: string | undefined;
-  const show = (now: AttemptShown, query: CoachPrompt['query']) =>
+  const show = (now: AttemptShown, said: PracticeEvent) =>
     setPrompt({
       scope: 'pack',
       key: `${now.attemptId}:${++event}`,
-      query,
-      idle: now.complete
-        ? undefined
-        : { concept: 'puzzleIdle', game: now.game },
+      ...practicePrompt(
+        practiceVoice(said, {
+          game: now.game,
+          easy: now.easy === true,
+          misses: 0,
+          hinted: hintedAttempt === now.attemptId,
+        })
+      ),
     });
   const finish = (now: AttemptShown, played: Played | null) => {
     port.play(now.packComplete ? 'pack-completed' : 'puzzle-solved');
@@ -100,11 +95,7 @@ export function useContentAttemptCues(args: {
       setPrompt(undefined);
       return;
     }
-    show(now, {
-      concept: 'puzzleSolved',
-      packComplete: !!now.packComplete,
-      usedHint: hintedAttempt === now.attemptId,
-    });
+    show(now, { kind: 'solved', packComplete: !!now.packComplete });
   };
   const move = (now: ReadyAttempt, before: ReadyAttempt) => {
     if (before.state === now.state && before.complete === now.complete) return;
@@ -113,7 +104,7 @@ export function useContentAttemptCues(args: {
     const emitted = moveCues(args.cues, played, before.state, now);
     for (const cue of emitted) port.play(cue);
     if (!before.complete && now.complete) finish(now, played);
-    else if (!now.complete) show(now, progressQuery(emitted, played));
+    else if (!now.complete) show(now, stepEvent(played));
   };
   createEffect(args.shown, (now, before) => {
     if (!ready(now)) {
@@ -123,7 +114,7 @@ export function useContentAttemptCues(args: {
     if (!ready(before) || before.attemptId !== now.attemptId) {
       args.played.take();
       if (now.complete) setPrompt(undefined);
-      else show(now, { concept: 'puzzleStarted', game: now.game });
+      else show(now, { kind: 'started' });
       return;
     }
     move(now, before);

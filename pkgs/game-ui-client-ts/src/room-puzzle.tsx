@@ -124,21 +124,9 @@ function roomQuery(
   if (!before?.active || before.id !== now.id)
     return now.complete ? undefined : { concept: 'puzzleStarted', game };
   if (now.complete)
-    return before.complete ? undefined : { concept: 'puzzleSolved' };
-  return movementQuery(now.movement, before.movement);
-}
-
-function movementQuery(
-  step: RoomMoment['movement'],
-  before: RoomMoment['movement']
-): CoachPrompt['query'] | undefined {
-  if (!step || !before) return;
-  if (step.blocked && !before.blocked) return { concept: 'puzzleWrong' };
-  if (step.moves === before.moves) return;
-  if (step.moves === 0) return { concept: 'puzzleRetry' };
-  if (step.moves > before.moves && step.milestone)
-    return { concept: 'puzzleProgress', topic: step.milestone };
-  return { concept: 'observing' };
+    return before.complete ? undefined : { concept: 'puzzleSolved', game };
+  const moved = now.movement?.moves !== before.movement?.moves;
+  return moved ? { concept: 'observing' } : undefined;
 }
 
 function useRoomPrompt(props: RoomStageProps) {
@@ -154,14 +142,7 @@ function useRoomPrompt(props: RoomStageProps) {
   createEffect(moment, (now, before) => {
     const query = roomQuery(now, before, props.gameId);
     if (query)
-      setPrompt({
-        scope: 'room-puzzle',
-        key: `${now.id}:${++event}`,
-        query,
-        idle: now.complete
-          ? undefined
-          : { concept: 'puzzleIdle', game: props.gameId },
-      });
+      setPrompt({ scope: 'room-puzzle', key: `${now.id}:${++event}`, query });
     else if (!now.active || before?.id !== now.id) setPrompt(undefined);
   });
   return prompt;
