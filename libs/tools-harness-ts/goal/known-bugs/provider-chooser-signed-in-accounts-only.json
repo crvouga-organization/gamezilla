@@ -1,0 +1,4 @@
+{
+  "summary": "With a Google session in the browser, the provider's account chooser lists only the signed-in accounts plus Use another account. The journey provider walk did not know that step, so signing a second person into the same browser tried to create an account that already exists.",
+  "regressionTest": "libs/harness-ts/tests/provider-chooser-navigation.test.ts"
+}
