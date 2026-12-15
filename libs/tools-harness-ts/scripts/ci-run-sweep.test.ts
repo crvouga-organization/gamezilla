@@ -214,6 +214,7 @@ const absenceIssue = {
   comments: [],
 };
 
+// regression: missed-nightly-waits-for-manual-dispatch
 test('a missed Verify Nightly is dispatched on main instead of waiting for someone to do it', () => {
   const missed = world({
     latest: {},
