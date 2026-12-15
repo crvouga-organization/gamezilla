@@ -96,10 +96,14 @@ describe('consequences and content', () => {
       );
       expect(actionTreatment('prerequisite', selected).intent).toBe('neutral');
     }
-    for (const consequence of ['destructive', 'delete', 'end-session'] as const)
+    for (const consequence of [
+      'destructive',
+      'delete',
+      'leave',
+      'end-session',
+    ] as const)
       expect(confirmationPolicy(consequence).variant).toBe('destructive');
-    for (const consequence of ['leave', 'change'] as const)
-      expect(confirmationPolicy(consequence).variant).toBe('default');
+    expect(confirmationPolicy('change').variant).toBe('default');
   });
   test('pending, missing and failed content occupy the same scope', () => {
     for (const scope of ['item', 'section', 'page', 'document'] as const) {

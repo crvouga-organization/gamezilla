@@ -39,11 +39,7 @@ function RefusalNotice(props: {
 
 function OfflineNotice(): JSX.Element {
   return (
-    <Alert
-      severity="warning"
-      cause="offline"
-      dataSet={{ testid: 'multiplayer-offline' }}
-    >
+    <Alert cause="offline" dataSet={{ testid: 'multiplayer-offline' }}>
       <Phrase purpose="citation" update="event">
         <Trans>Matchmaking resumes when connected.</Trans>
       </Phrase>

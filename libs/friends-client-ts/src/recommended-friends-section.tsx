@@ -24,6 +24,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { FriendRequestSentTag } from './friend-action-status-renderers';
 
 function useReasonLabel(): (reason: FriendRecommendationReason) => string {
   const { t } = useLingui();
@@ -77,21 +78,26 @@ export function RecommendedFriendCard(props: {
       }
       title={name() || props.person.userId}
       description={
-        why() === '' ? undefined : (
+        props.sent ? (
+          <FriendRequestSentTag />
+        ) : why() === '' ? undefined : (
           <Phrase purpose="participant">{why()}</Phrase>
         )
       }
       run={props.onOpen}
       secondaryAction={
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={props.sent ? t`Request sent` : t`Add friend`}
-          task="invite"
-          disabled={props.sent}
-          run={props.onAdd}
-          dataSet={{ testid: `recommended-friend-add-${props.person.userId}` }}
-        />
+        <Show when={!props.sent}>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Add friend`}
+            task="invite"
+            run={props.onAdd}
+            dataSet={{
+              testid: `recommended-friend-add-${props.person.userId}`,
+            }}
+          />
+        </Show>
       }
     />
   );

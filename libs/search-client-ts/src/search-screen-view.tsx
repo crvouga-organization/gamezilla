@@ -136,7 +136,6 @@ function SearchResultsBody(
     <>
       <Show when={props.search.needsConnection}>
         <Alert
-          severity="info"
           cause="offline"
           dataSet={{ testid: Handles.searchOfflineResults }}
         >
@@ -230,7 +229,7 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
 function SearchHowTo(): JSX.Element {
   return (
     <Section purpose="introduction">
-      <Heading purpose="stage">
+      <Heading purpose="section">
         <Trans>How to find people</Trans>
       </Heading>
       <Narrative purpose="annotation">

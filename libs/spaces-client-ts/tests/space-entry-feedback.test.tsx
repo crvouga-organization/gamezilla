@@ -147,6 +147,8 @@ test('a stopped space says so like every space that cannot go on, with a way bac
   let returned = false;
   mount(() => (
     <SpaceStoppedScreenView
+      items={[]}
+      describe={() => ({ text: '', event: 'stopped' })}
       title="Friday game night"
       hostName="Avery"
       onBackToSpaces={() => {

@@ -136,7 +136,8 @@ export function Gather(props: Gathering) {
 export function ClosedSpace(props: {
   name: string;
   leave: () => void;
-  references: { back: string; name: string; stopped: string };
+  onActivity: () => void;
+  references: { back: string; name: string; stopped: string; activity: string };
   children: JSX.Element;
 }) {
   const { t } = useLingui();
@@ -145,8 +146,9 @@ export function ClosedSpace(props: {
       spaceName={props.name}
       onBack={props.leave}
       backLabel={t`Back to Spaces`}
+      onActivity={props.onActivity}
       nameAs="context"
-      testIds={{ back: props.references.back, name: props.references.name }}
+      testIds={props.references}
       dataSet={{ testid: props.references.stopped, screen: 'space-stopped' }}
     >
       {props.children}

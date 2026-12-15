@@ -2,9 +2,9 @@ import type { NotificationFilter } from '@libs/notifications-shared-ts/notificat
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  type Alternative,
-  Choice,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
+  type Topic,
+  Topics,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import {
   NOTIFICATIONS_FILTER_ACTION_REQUIRED,
@@ -15,36 +15,41 @@ import {
 type NotificationsFilterBarProps = {
   readonly filter: NotificationFilter;
   readonly onFilterChange: (filter: NotificationFilter) => void;
+  /** The inbox under the chosen filter, scrolling under the tab row. */
+  readonly children: (filter: NotificationFilter) => JSX.Element;
 };
 
+/** The inbox's All / Action needed / Archived tabs: the same tab row as every directory page. */
 export function NotificationsFilterBar(
   props: NotificationsFilterBarProps
 ): JSX.Element {
   const { t } = useLingui();
-  const options = (): readonly Alternative<NotificationFilter>[] => [
+  const topics = (): readonly Topic<NotificationFilter>[] => [
     {
-      key: NOTIFICATIONS_FILTER_ALL,
+      value: NOTIFICATIONS_FILTER_ALL,
       label: t`All`,
-      testid: Handles.notificationsFilterAll,
+      testId: Handles.notificationsFilterAll,
     },
     {
-      key: NOTIFICATIONS_FILTER_ACTION_REQUIRED,
+      value: NOTIFICATIONS_FILTER_ACTION_REQUIRED,
       label: t`Action needed`,
-      testid: Handles.notificationsFilterWaiting,
+      testId: Handles.notificationsFilterWaiting,
     },
     {
-      key: NOTIFICATIONS_FILTER_ARCHIVED,
+      value: NOTIFICATIONS_FILTER_ARCHIVED,
       label: t`Archived`,
-      testid: Handles.notificationsFilterArchived,
+      testId: Handles.notificationsFilterArchived,
     },
   ];
   return (
-    <Choice
-      purpose="result-filter"
-      accessibleName={t`Filter notifications`}
-      options={options()}
-      value={props.filter}
-      change={props.onFilterChange}
-    />
+    <Topics<NotificationFilter>
+      purpose="directory"
+      label={t`Filter notifications`}
+      topics={topics()}
+      current={props.filter}
+      choose={props.onFilterChange}
+    >
+      {props.children}
+    </Topics>
   );
 }

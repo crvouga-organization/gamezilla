@@ -164,7 +164,7 @@ function GroupHeading(props: {
       testId={`friends-group-${props.group}`}
       first={props.leading}
     >
-      <Heading purpose="group">
+      <Heading purpose="section">
         <Show
           when={props.group === 'playing'}
           fallback={<Trans>Everyone else</Trans>}

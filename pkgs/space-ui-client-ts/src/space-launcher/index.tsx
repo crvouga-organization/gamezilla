@@ -249,7 +249,7 @@ function SpaceLauncherActionSection(props: {
         aria-label={props.title}
         data-testid={props.testId}
       >
-        <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
           {props.title}
         </h3>
         <div class={styles['actionsGrid']}>
