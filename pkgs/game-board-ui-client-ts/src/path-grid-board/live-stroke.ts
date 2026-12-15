@@ -111,8 +111,7 @@ function strokeBuffer(
       }
       if (!svg.hasAttribute('data-buffered'))
         svg.setAttribute('data-buffered', '');
-      port.deferLabels =
-        !!reserved && root?.hasAttribute('data-defer-labels') === true;
+      port.deferLabels = !!reserved && root.hasAttribute('data-defer-labels');
       latest = vertices;
       return true;
     },
