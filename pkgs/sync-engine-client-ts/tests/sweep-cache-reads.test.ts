@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
 import { touchScopeMeta } from '@pkgs/sync-engine-client-ts/merge';
@@ -115,7 +115,7 @@ async function seedCache(db: SqlClient) {
 }
 
 test('mixed sweep preserves order, checks local drift and only reuses intact result snapshots', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   try {
     const hash = await seedCache(db);
     const ctx = sweepContext(db);

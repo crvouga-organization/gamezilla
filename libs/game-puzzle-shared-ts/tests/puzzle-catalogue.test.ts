@@ -26,13 +26,13 @@ import {
 import { PUZZLE_SCORE_PERMILLE } from '@libs/game-puzzle-shared-ts/rating';
 import { savePuzzleFeedSettingsMutation } from '@libs/game-puzzle-shared-ts/save-puzzle-feed-settings-mutation';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
 import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
@@ -161,7 +161,7 @@ const TABLES = registerTables(
 );
 
 async function openSqlite(): Promise<SqlClient> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, TABLES);
   return db;
@@ -169,7 +169,7 @@ async function openSqlite(): Promise<SqlClient> {
 
 async function openPostgres(): Promise<SqlClient> {
   const { sqlClient } =
-    await createMockingbirdPostgresTestClient('puzzle_catalogue');
+    await createEmulatesPostgresTestClient('puzzle_catalogue');
   await reconcilePostgresSchema(sqlClient, TABLES, sqlClient.dbScope);
   return sqlClient;
 }

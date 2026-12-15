@@ -1342,7 +1342,7 @@
         "**/pkgs/outbox-shared-ts/src/**/*.{ts,tsx}",
         "**/pkgs/outbox-harness-ts/tests/outbox.test.ts",
         "**/pkgs/permissions-shared-ts/src/**/*.{ts,tsx}",
-        "**/pkgs/postgres-mockingbird-server-ts/src/**/*.{ts,tsx}",
+        "**/pkgs/postgres-emulates-server-ts/src/**/*.{ts,tsx}",
         "**/pkgs/postgres-local-shared-ts/src/**/*.{ts,tsx}",
         "**/pkgs/postgres-sqlite-compat-shared-ts/src/**/*.{ts,tsx}",
         "**/pkgs/pubsub-contract-harness-ts/src/**/*.{ts,tsx}",

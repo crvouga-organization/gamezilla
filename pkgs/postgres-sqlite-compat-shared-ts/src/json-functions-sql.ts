@@ -317,6 +317,6 @@ $fn$
 `.trim(),
 ];
 
-export function sqliteJsonInstallStatementsForMockingbirdPostgres(): readonly string[] {
+export function sqliteJsonInstallStatementsForEmulatesPostgres(): readonly string[] {
   return SQLITE_JSON_INSTALL_STATEMENTS;
 }

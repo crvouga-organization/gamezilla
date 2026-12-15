@@ -13,7 +13,7 @@ import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 
 import { createHarnessServerFetch } from './harness-server-fetch';
 
@@ -42,10 +42,10 @@ function seedToBigInt(seed: number | bigint | string): bigint {
 
 function createHarnessSqlClientOpener(
   clock: ClientEnv['clock'],
-  sqlClients: SqlClientImplMockingbirdSqlite[]
+  sqlClients: SqlClientImplEmulatesSqlite[]
 ): ClientEnv['openSqlClient'] {
   return async () => {
-    const client = SqlClientImplMockingbirdSqlite.open({
+    const client = SqlClientImplEmulatesSqlite.open({
       seed: 1,
       now: () => new Date(clock.now()),
     });
@@ -89,7 +89,7 @@ export async function harnessClientEnv(
   const { clock, timers } = session.ports;
   const server = createHarnessServerFetch(serverUrl);
   const secureStorage = createSecureStorageStore(createInMemorySecureStorage());
-  const sqlClients: SqlClientImplMockingbirdSqlite[] = [];
+  const sqlClients: SqlClientImplEmulatesSqlite[] = [];
 
   const env: ClientEnv = {
     clock,

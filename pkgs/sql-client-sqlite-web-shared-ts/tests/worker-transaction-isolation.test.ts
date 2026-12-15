@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
 import { isSqliteWorkerRequest } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
 import {
@@ -29,7 +29,7 @@ function rpcOverHost(host: SqliteWorkerHost): SqliteWorkerRpc {
 }
 
 test('the worker client keeps concurrent reads outside an unfinished transaction', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   const host = createSqliteWorkerHost({
     open: async () => ({ db, persistent: false, vfs: 'memory' }),
     wipe: async () => {},

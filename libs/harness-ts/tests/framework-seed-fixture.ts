@@ -3,7 +3,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
 import { outboxDeliveries } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -18,7 +18,7 @@ export const LEGACY_OUTBOX = registerTables([
 ]);
 
 export async function priorFrameworkSeed() {
-  const client = SqlClientImplMockingbirdPostgres.open();
+  const client = SqlClientImplEmulatesPostgres.open();
   await client.connect();
   try {
     for (const schema of [LEGACY_OUTBOX, kvSchema])

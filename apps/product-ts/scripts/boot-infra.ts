@@ -42,13 +42,11 @@ export async function startPostgres(args: {
   readonly url: string;
   stop(): Promise<void>;
 }> {
-  const [{ startMockingbirdPostgres }, { runLocalMigrate }] = await Promise.all(
-    [
-      import('@pkgs/postgres-mockingbird-server-ts/start'),
-      import('@apps/product-api-ts/scripts/run-local-postgres-migrate'),
-    ]
-  );
-  const postgres = await startMockingbirdPostgres({
+  const [{ startEmulatesPostgres }, { runLocalMigrate }] = await Promise.all([
+    import('@pkgs/postgres-emulates-server-ts/start'),
+    import('@apps/product-api-ts/scripts/run-local-postgres-migrate'),
+  ]);
+  const postgres = await startEmulatesPostgres({
     port: args.port,
     dataDir: join(args.dataDir, 'postgres'),
   });
@@ -79,7 +77,7 @@ const BUG_REPORT_REPOSITORY = { owner: 'localhost', name: 'bug-reports' };
 
 export async function startGitHub(args: { readonly port: number }) {
   const { createServer: createGitHubServer } = await import(
-    '@crvouga/mockingbird-service-github/server'
+    'emulates/github/server'
   );
   const server = await createGitHubServer({ port: args.port });
   const made = await fetch(`${server.url}/__admin/github/repositories`, {

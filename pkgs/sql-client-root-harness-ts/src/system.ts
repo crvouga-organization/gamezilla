@@ -50,7 +50,7 @@ export const arbSqlClientWebArgs = (): fc.Arbitrary<SqlClientWebArgs> =>
     schemaEpoch: fc.constant(1),
     backend: fc.constantFrom<SqlClientWebBackend>(
       'web-harness-opfs',
-      'mockingbird-sqlite'
+      'emulates-sqlite'
     ),
   });
 

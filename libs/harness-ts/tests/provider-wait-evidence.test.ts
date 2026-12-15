@@ -9,7 +9,7 @@ import { providerBrowser, providerHarness } from './provider-harness-fixture';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 test.each([
-  ['Choose an account · OAuth Emulator', 'chooser'],
+  ['Choose an account · OAuth · emulates', 'chooser'],
   ['bob@example.com', 'unknown provider page'],
 ])(
   'a stalled first marker read records its native page classification',
@@ -68,17 +68,20 @@ const TIMED_OUT_APP = 'http://app.test';
 
 const TIMED_OUT_CHOOSER = {
   origin: TIMED_OUT_GOOGLE,
-  title: 'Choose an account · OAuth Emulator',
+  title: 'Choose an account · OAuth · emulates',
 };
 
 const TIMED_OUT_PAGES = [
   TIMED_OUT_CHOOSER,
   TIMED_OUT_CHOOSER,
   null,
-  { origin: TIMED_OUT_GOOGLE, title: 'Continue to your app · OAuth Emulator' },
+  {
+    origin: TIMED_OUT_GOOGLE,
+    title: 'Continue to your app · OAuth · emulates',
+  },
   { origin: TIMED_OUT_API, title: 'Relay' },
   { origin: TIMED_OUT_GOOGLE, title: 'bob@example.com' },
-  { origin: TIMED_OUT_GOOGLE, title: 'Review access · OAuth Emulator' },
+  { origin: TIMED_OUT_GOOGLE, title: 'Review access · OAuth · emulates' },
 ];
 
 type TimedOutRun = {

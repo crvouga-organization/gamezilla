@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 
 test('a mutation keeps the rows returned by its atomic write', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await migrateLocalSchema(db, exampleLocalSchema);

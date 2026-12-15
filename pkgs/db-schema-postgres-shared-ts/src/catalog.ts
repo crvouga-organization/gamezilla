@@ -214,6 +214,10 @@ export function createSchemaSql(schemaName: string): Sql<unknown> {
 
 export const RECONCILE_ADVISORY_LOCK_KEY = '872014001234567890';
 
+export function reconcileIsolationSql(): Sql<unknown> {
+  return raw('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+}
+
 export function reconcileLockSql(): Sql<Record<string, unknown>> {
   return sql`SELECT pg_advisory_xact_lock(${RECONCILE_ADVISORY_LOCK_KEY}::bigint) AS locked`;
 }

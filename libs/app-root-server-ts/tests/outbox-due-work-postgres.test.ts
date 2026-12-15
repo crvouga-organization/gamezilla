@@ -9,7 +9,7 @@ import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 
 const Ping = createMessageNamespace('outbox', 'postgres-witness')(
   'ping',
@@ -18,7 +18,7 @@ const Ping = createMessageNamespace('outbox', 'postgres-witness')(
 );
 
 async function sendWitnessWork(
-  db: SqlClientImplMockingbirdPostgres,
+  db: SqlClientImplEmulatesPostgres,
   now: number,
   createId: () => string
 ): Promise<void> {
@@ -40,7 +40,7 @@ async function sendWitnessWork(
 test('PostgreSQL witnesses scoped materialized and unmaterialized work with timestamp availability', async () => {
   let now = Date.parse('2026-10-01T00:00:00.000Z');
   const clock = { now: () => now };
-  const db = SqlClientImplMockingbirdPostgres.open({
+  const db = SqlClientImplEmulatesPostgres.open({
     seed: 7,
     now: () => new Date(now),
   });

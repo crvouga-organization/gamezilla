@@ -1,4 +1,4 @@
-import type { Account } from '@crvouga/mockingbird-service-oauth';
+import type { Account } from 'emulates/oauth';
 
 export type LocalAdminIdentity = {
   readonly provider: 'google' | 'apple';

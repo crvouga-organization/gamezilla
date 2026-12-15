@@ -1,7 +1,7 @@
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { dropTables } from './drop-tables';
 import { harnessLogger } from './harness-helpers';
 import type { BackendFactory, MatrixBackend } from './types';
@@ -30,20 +30,20 @@ function ephemeral(args: EphemeralArgs): MatrixBackend {
   };
 }
 
-export const MOCKINGBIRD_SQLITE_FACTORY: BackendFactory = {
-  kind: 'mockingbird-sqlite',
-  name: 'mockingbird-sqlite',
+export const EMULATES_SQLITE_FACTORY: BackendFactory = {
+  kind: 'emulates-sqlite',
+  name: 'emulates-sqlite',
   dialect: 'sqlite',
   always: true,
   open: async () => {
-    const client = SqlClientImplMockingbirdSqlite.open({
+    const client = SqlClientImplEmulatesSqlite.open({
       seed: 1,
       now: FIXED_NOW,
     });
     await client.connect();
     return ephemeral({
-      kind: 'mockingbird-sqlite',
-      name: 'mockingbird-sqlite',
+      kind: 'emulates-sqlite',
+      name: 'emulates-sqlite',
       dialect: 'sqlite',
       client,
       disconnect: () => client.disconnect(),
@@ -69,21 +69,21 @@ export const BUN_SQLITE_FACTORY: BackendFactory = {
   },
 };
 
-export const MOCKINGBIRD_POSTGRES_FACTORY: BackendFactory = {
-  kind: 'mockingbird-postgres',
-  name: 'mockingbird-postgres',
+export const EMULATES_POSTGRES_FACTORY: BackendFactory = {
+  kind: 'emulates-postgres',
+  name: 'emulates-postgres',
   dialect: 'postgres',
   always: true,
   open: async () => {
-    const client = SqlClientImplMockingbirdPostgres.open({
+    const client = SqlClientImplEmulatesPostgres.open({
       seed: 1,
       now: FIXED_NOW,
       dbScope: createPostgresDbScope('public'),
     });
     await client.connect();
     return ephemeral({
-      kind: 'mockingbird-postgres',
-      name: 'mockingbird-postgres',
+      kind: 'emulates-postgres',
+      name: 'emulates-postgres',
       dialect: 'postgres',
       client,
       disconnect: () => client.disconnect(),
@@ -119,9 +119,9 @@ async function trySqliteWasm(): Promise<BackendFactory | null> {
 }
 
 export const CONTRACT_FACTORIES: BackendFactory[] = [
-  MOCKINGBIRD_SQLITE_FACTORY,
+  EMULATES_SQLITE_FACTORY,
   BUN_SQLITE_FACTORY,
-  MOCKINGBIRD_POSTGRES_FACTORY,
+  EMULATES_POSTGRES_FACTORY,
 ];
 
 async function probeSqliteWasm(): Promise<BackendFactory | null> {

@@ -58,7 +58,7 @@ function consentReturnHarness(
     }),
     readyDocument: async () =>
       run.origin
-        ? { origin: run.origin, title: 'Review access · OAuth Emulator' }
+        ? { origin: run.origin, title: 'Review access · OAuth · emulates' }
         : null,
   });
   return providerHarness({
@@ -168,7 +168,7 @@ function returnFromConsentControls(
 function returnFromConsentDocument(run: ReturnFromConsentRun) {
   const now = run.time.clock.now();
   if (!run.submitted || now < 200)
-    return { origin: google, title: 'Review access · OAuth Emulator' };
+    return { origin: google, title: 'Review access · OAuth · emulates' };
   if (now < 12_000)
     return { origin: RETURN_API, title: 'Returning to the app' };
   return { origin: app, title: 'Account' };

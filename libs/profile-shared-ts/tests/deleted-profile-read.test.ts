@@ -11,14 +11,14 @@ import {
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 test('a retained tombstone is absent from profile display reads', async () => {
   // regression: deleted-profile-display
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
@@ -41,8 +41,8 @@ function usernameNormOf(row: QueryRow): string | null {
 
 // regression: deleted-profiles-share-one-username-index-key
 test('two deleted profiles can be synchronized to the same device', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
-  const device = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
+  const device = SqlClientImplEmulatesSqlite.open();
   const deleted = '2026-11-24T23:02:03.000Z';
   try {
     for (const store of [db, device]) {
@@ -86,7 +86,7 @@ test('two deleted profiles can be synchronized to the same device', async () => 
 });
 
 test('ownProfileDetails and ownPrivacySettings sync tombstones while client reads exclude them', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   const deleted = '2026-11-24T23:02:03.000Z';
   try {
     await db.connect();

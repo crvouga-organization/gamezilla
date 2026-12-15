@@ -14,6 +14,7 @@ const PROVIDER_PAGE = {
   chooser: 'oauth-mock-chooser',
   account: (accountId: string) => `oauth-mock-account-${accountId}`,
   createAccount: 'oauth-mock-create-account',
+  useAnotherAccount: 'oauth-mock-use-another-account',
   signup: 'oauth-mock-signup',
   signupName: 'oauth-mock-signup-name',
   signupEmail: 'oauth-mock-signup-email',
@@ -93,14 +94,14 @@ function nativeProviderTab({ s, actorId, answers }: ProviderWalk) {
     if (doc.origin === app) return 'app';
     if (doc.origin !== provider)
       return doc.origin === http.origin ? 'API relay' : 'other origin';
-    switch (doc.title.replace(String.raw`\u00b7`, '·')) {
-      case 'Choose an account · OAuth Emulator':
+    switch (doc.title.replaceAll(String.raw`\u00b7`, '·')) {
+      case 'Choose an account · OAuth · emulates':
         return 'chooser';
-      case 'Create account · OAuth Emulator':
+      case 'Create account · OAuth · emulates':
         return 'signup';
-      case 'Review access · OAuth Emulator':
+      case 'Review access · OAuth · emulates':
         return 'consent';
-      case 'Continue to your app · OAuth Emulator':
+      case 'Continue to your app · OAuth · emulates':
         return 'provider return';
       default:
         return 'unknown provider page';
@@ -309,23 +310,72 @@ async function currentScreen(
   return currentNativeScreen(walk, tab, previous);
 }
 
-async function choose(
-  ui: ProviderControls,
-  answers: ProviderAnswers,
-  tab: ReturnType<typeof nativeProviderTab>
-): Promise<void> {
-  const id = harnessIdpAccountId(answers.email);
-  const row = ui.get(PROVIDER_PAGE.account(id));
-  const listed = tab
-    ? await tab
-        .controls(() => WAIT_MS)
-        .exposedControl(tab.provider, PROVIDER_PAGE.account(id))
-    : (await row.attribute('value').catch(missingElement)) === id;
-  if (listed) {
-    await row.tap({ timeoutMs: WAIT_MS });
-    return;
+type ChooserControls = {
+  readonly walk: ProviderWalk;
+  readonly ui: ProviderControls;
+  readonly tab: ReturnType<typeof nativeProviderTab>;
+};
+
+async function offersControl(
+  { ui, tab }: ChooserControls,
+  testId: string
+): Promise<boolean> {
+  return tab
+    ? await tab.controls(() => WAIT_MS).exposedControl(tab.provider, testId)
+    : await ui.get(testId).isVisible();
+}
+
+async function offersAccount(
+  { ui, tab }: ChooserControls,
+  id: string
+): Promise<boolean> {
+  const testId = PROVIDER_PAGE.account(id);
+  return tab
+    ? await tab.controls(() => WAIT_MS).exposedControl(tab.provider, testId)
+    : (await ui.get(testId).attribute('value').catch(missingElement)) === id;
+}
+
+async function offersEveryAccount(chooser: ChooserControls): Promise<boolean> {
+  return (
+    !(await offersControl(chooser, PROVIDER_PAGE.useAnotherAccount)) &&
+    (await offersControl(chooser, PROVIDER_PAGE.createAccount))
+  );
+}
+
+async function showEveryAccount(chooser: ChooserControls): Promise<void> {
+  await chooser.ui
+    .get(PROVIDER_PAGE.useAnotherAccount)
+    .tap({ timeoutMs: WAIT_MS })
+    .catch((error: unknown) => {
+      if (!chooser.tab || !isInterruptedNavigation(error)) throw error;
+    });
+  await pollUntil(
+    chooser.walk.s,
+    () =>
+      offersEveryAccount(chooser).then(
+        (every) => (every ? true : null),
+        (error: unknown) => {
+          if (!isInterruptedNavigation(error)) throw error;
+          return null;
+        }
+      ),
+    { maxMs: WAIT_MS, description: 'every provider account' }
+  );
+}
+
+async function choose(chooser: ChooserControls): Promise<void> {
+  const id = harnessIdpAccountId(chooser.walk.answers.email);
+  let listed = await offersAccount(chooser, id);
+  if (
+    !listed &&
+    (await offersControl(chooser, PROVIDER_PAGE.useAnotherAccount))
+  ) {
+    await showEveryAccount(chooser);
+    listed = await offersAccount(chooser, id);
   }
-  await ui.get(PROVIDER_PAGE.createAccount).tap({ timeoutMs: WAIT_MS });
+  await chooser.ui
+    .get(listed ? PROVIDER_PAGE.account(id) : PROVIDER_PAGE.createAccount)
+    .tap({ timeoutMs: WAIT_MS });
 }
 
 async function signUp(
@@ -358,13 +408,13 @@ async function consent(
 }
 
 async function answer(
-  ui: ProviderControls,
-  screen: ProviderScreen,
-  answers: ProviderAnswers,
-  tab: ReturnType<typeof nativeProviderTab>
+  chooser: ChooserControls,
+  screen: ProviderScreen
 ): Promise<void> {
+  const { ui } = chooser;
+  const { answers } = chooser.walk;
   if (screen === 'chooser') {
-    await choose(ui, answers, tab);
+    await choose(chooser);
     return;
   }
   if (screen === 'signup') {
@@ -394,7 +444,7 @@ async function answerScreen(
   if (screen === 'handoff' && args.s.session.ports.ui.kind === 'bun-webview')
     return null;
   try {
-    await answer(ui, screen, args.answers, tab);
+    await answer({ walk: args, ui, tab }, screen);
     return null;
   } catch (error) {
     if (tab && isInterruptedNavigation(error)) return error;

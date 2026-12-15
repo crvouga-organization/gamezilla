@@ -5,14 +5,14 @@ import {
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 
 test('every device is granted the puzzle catalogue topic its queries subscribe to', async () => {
   const topics = await GAME_PUZZLE_SERVER.pubsubTopics?.({
     actorId: 'anyone',
     deviceId: 'anyone',
     accountId: null,
-    db: SqlClientImplMockingbirdSqlite.open(),
+    db: SqlClientImplEmulatesSqlite.open(),
     nowMs: 0,
   });
   expect(topics).toEqual([

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import { logicalTypeMatch } from '@pkgs/db-schema-root-shared-ts/compatibility';
@@ -38,8 +38,7 @@ describe('postgres logical type vs physical catalog type', () => {
 
 describe('postgres physical override end-to-end', () => {
   test('catalog reports the raw physical type and widens a bare integer', async () => {
-    const harness =
-      await createMockingbirdPostgresTestClient('physical_override');
+    const harness = await createEmulatesPostgresTestClient('physical_override');
     try {
       const schema = defineSchema({
         tables: { metrics: { rating: { type: 'integer', postgres: 'int4' } } },

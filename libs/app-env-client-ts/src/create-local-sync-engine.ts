@@ -290,7 +290,7 @@ function isUnusableDeviceData(error: unknown): boolean {
 }
 
 const DISPOSABLE_SQLITE = deferredModule(
-  () => import('@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite')
+  () => import('@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite')
 );
 
 async function openDisposableSqlClient(
@@ -301,8 +301,8 @@ async function openDisposableSqlClient(
     'device data is unusable: opening on a disposable database',
     { error: reason instanceof Error ? reason.message : String(reason) }
   );
-  const { SqlClientImplMockingbirdSqlite } = await DISPOSABLE_SQLITE.load();
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const { SqlClientImplEmulatesSqlite } = await DISPOSABLE_SQLITE.load();
+  const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   return client;
 }

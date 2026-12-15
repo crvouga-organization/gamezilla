@@ -1,6 +1,6 @@
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -86,7 +86,7 @@ export async function conflictHost(
   afterCommit?: () => Promise<void>,
   wrapClient = (client: SqlClient) => client
 ) {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, syncEngineServerSchema);
   let currentFailures = failures;

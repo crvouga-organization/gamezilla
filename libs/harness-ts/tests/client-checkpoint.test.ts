@@ -14,7 +14,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlDataDump } from '@pkgs/sql-client-root-shared-ts/types';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { syncEngineMutations } from '@pkgs/sync-engine-shared-ts/tables';
 
@@ -26,7 +26,7 @@ const PEOPLE = defineTable({
 
 test('a live device checkpoint restores its actual database and rolls back a bad restore', async () => {
   // regression: live-checkpoint-has-no-database-bytes
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables([PEOPLE]));
@@ -78,7 +78,7 @@ test('a live device checkpoint restores its actual database and rolls back a bad
 
 // regression: browser-checkpoint-pending-writes
 test('a device checkpoint preserves its sixteen pending uploads', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables([syncEngineMutations]));

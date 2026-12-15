@@ -28,7 +28,7 @@ test('Apple form-post in a script-running browser submits only once', async () =
     }),
     readyDocument: async () => ({
       origin,
-      title: 'Continue to your app · OAuth Emulator',
+      title: 'Continue to your app · OAuth · emulates',
     }),
   });
   const s = providerHarness({

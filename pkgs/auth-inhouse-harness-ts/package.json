@@ -11,7 +11,6 @@
     "hono": "catalog:"
   },
   "devDependencies": {
-    "@crvouga/mockingbird-service-oauth": "catalog:",
     "@pkgs/auth-inhouse-client-ts": "workspace:*",
     "@pkgs/auth-inhouse-server-ts": "workspace:*",
     "@pkgs/auth-inhouse-shared-ts": "workspace:*",
@@ -22,6 +21,7 @@
     "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
+    "emulates": "catalog:",
     "typescript": "catalog:"
   },
   "category": "harness",

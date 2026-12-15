@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { runSqlCell } from '@pkgs/harness-console-client-ts/run-sql-cell';
 import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { raw, sql } from '@pkgs/sql-root-shared-ts/sql';
 
-type TestClient = ReturnType<typeof SqlClientImplMockingbirdSqlite.open>;
+type TestClient = ReturnType<typeof SqlClientImplEmulatesSqlite.open>;
 
 function steppingClock(): () => number {
   let t = 0;
@@ -51,7 +51,7 @@ async function expectFailingCellRollsBack(
 
 describe('runSqlCell', () => {
   test('select and dml in one cell transaction', async () => {
-    const client = SqlClientImplMockingbirdSqlite.open();
+    const client = SqlClientImplEmulatesSqlite.open();
     await client.connect();
     await client.run(raw('CREATE TABLE t (id INTEGER PRIMARY KEY, n INTEGER)'));
     const now = steppingClock();
@@ -61,7 +61,7 @@ describe('runSqlCell', () => {
   });
   test('a commented saved question runs and still shows its answer', async () => {
     // regression: notebook-commented-question
-    const client = SqlClientImplMockingbirdSqlite.open();
+    const client = SqlClientImplEmulatesSqlite.open();
     await client.connect();
     await client.run(raw('CREATE TABLE t (id INTEGER PRIMARY KEY, n TEXT)'));
     await client.run(sql`INSERT INTO t (id, n) VALUES (1, ${'a--b; /* c */'})`);

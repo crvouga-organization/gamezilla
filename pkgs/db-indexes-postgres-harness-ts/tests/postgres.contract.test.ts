@@ -7,8 +7,8 @@ import { createHarnessClock } from '@pkgs/db-indexes-root-harness-ts/clock';
 import { HarnessDb } from '@pkgs/db-indexes-root-harness-ts/db';
 import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
 import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 
@@ -21,7 +21,7 @@ const RECONCILE_CONFIG = {
   maxBuildsPerRun: 3,
 };
 
-const pg = await startMockingbirdPostgres({
+const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir: join(tmpdir(), `pg-idx-contract-${randomUUID()}`),
 });

@@ -1,10 +1,10 @@
-import type { StripeWebhookEvent } from '@crvouga/mockingbird-service-stripe';
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type {
   NotificationGate,
   NotificationRoute,
 } from '@pkgs/harness-root-shared-ts/notification-policy';
+import type { StripeWebhookEvent } from 'emulates/stripe';
 import Stripe from 'stripe';
 import { HARNESS_NOTIFICATION_CHANNELS } from './notification-channels';
 

@@ -26,10 +26,10 @@
     "@pkgs/ui-tools-server-ts": "workspace:*"
   },
   "devDependencies": {
-    "@crvouga/mockingbird-service-github": "catalog:",
     "@pkgs/os-server-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
+    "emulates": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   },

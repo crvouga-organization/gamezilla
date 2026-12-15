@@ -5,14 +5,14 @@ import { oauthCallbackResponse } from '@pkgs/auth-inhouse-server-ts/oauth-callba
 import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
 import { GOOGLE_PRODUCTION_ENDPOINTS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 
 const HANDOFF_SECRET = 'handoff-test-secret-0123456789abcdef';
 const HANDOFF_CALLBACK_URL = 'http://127.0.0.1:5428/sso-callback';
 
 function handoffApp(
-  db: SqlClientImplMockingbirdSqlite,
+  db: SqlClientImplEmulatesSqlite,
   clock: ReturnType<typeof createHarnessClock>['clock'],
   createId: ReturnType<typeof createHarnessIds>['createId']
 ) {
@@ -38,7 +38,7 @@ function handoffApp(
 }
 
 async function crossOriginReturnLoadsDocumentFirst(): Promise<void> {
-  const db = SqlClientImplMockingbirdSqlite.open({ seed: 41 });
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 41 });
   await reconcileIdpSqlite(db);
   const { clock } = createHarnessClock();
   const { createId } = createHarnessIds(41);

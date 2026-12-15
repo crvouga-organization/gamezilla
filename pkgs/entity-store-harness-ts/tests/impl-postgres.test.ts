@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { EntityStoreImplPostgres } from '@pkgs/entity-store-shared-ts/impl-postgres';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 
@@ -10,7 +10,7 @@ describe('EntityStoreImplPostgres', () => {
   let sqlClient: SqlClient;
 
   beforeAll(async () => {
-    sqlClient = SqlClientImplMockingbirdPostgres.open({ seed: 1 });
+    sqlClient = SqlClientImplEmulatesPostgres.open({ seed: 1 });
     await sqlClient.connect();
   });
 

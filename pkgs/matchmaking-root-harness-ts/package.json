@@ -29,7 +29,7 @@
     "@pkgs/harness-root-shared-ts": "workspace:*",
     "@pkgs/matchmaking-root-shared-ts": "workspace:*",
     "@pkgs/matchmaking-sql-server-ts": "workspace:*",
-    "@pkgs/postgres-mockingbird-server-ts": "workspace:*",
+    "@pkgs/postgres-emulates-server-ts": "workspace:*",
     "@pkgs/sql-client-postgres-server-ts": "workspace:*",
     "@pkgs/sql-client-postgres-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",

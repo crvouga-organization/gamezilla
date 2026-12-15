@@ -3,7 +3,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
@@ -27,7 +27,7 @@ async function yieldMicrotasks(steps: number): Promise<void> {
 }
 
 async function openSyncDb(): Promise<SqlClient> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, syncEngineServerSchema);
   await db.run(sql`

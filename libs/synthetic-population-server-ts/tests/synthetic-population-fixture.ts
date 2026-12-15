@@ -11,7 +11,7 @@ import { SYNTHETIC_POPULATION_TABLES } from '@libs/synthetic-population-shared-t
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { required } from './required';
@@ -22,7 +22,7 @@ async function openDatabase(
   clock: ReturnType<typeof createHarnessClock>['clock'],
   options: FixtureOptions
 ) {
-  const db = SqlClientImplMockingbirdSqlite.open({
+  const db = SqlClientImplEmulatesSqlite.open({
     seed: 213,
     now: () => new Date(clock.now()),
   });

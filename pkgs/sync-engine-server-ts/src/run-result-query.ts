@@ -1,6 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type {
@@ -22,6 +21,7 @@ import type {
   ResultSnapshotWire,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import { enforceResultSql, toRowQuery } from './enforce-query-sql';
+import { inSnapshot, type SnapshotDb } from './in-snapshot';
 
 export class ResultQueryContractViolation extends Error {
   constructor(
@@ -45,8 +45,7 @@ export type ComposedQueryEnv = {
 
 export type ResultQueryDeps = {
   readonly composed?: ComposedQueryEnv;
-  readonly db: Pick<SqlClient, 'query'> &
-    Partial<Pick<SqlClient, 'transaction'>>;
+  readonly db: SnapshotDb;
   readonly auth: {
     readonly actorId: string;
     readonly deviceId: string;
@@ -64,16 +63,6 @@ export type ResultQueryInput = {
   readonly version?: number | undefined;
   readonly period?: string | undefined;
 };
-
-type SnapshotDb = ResultQueryDeps['db'];
-
-async function inSnapshot<T>(
-  db: SnapshotDb,
-  read: (tx: Pick<SnapshotDb, 'query'>) => Promise<T>
-): Promise<T> {
-  if (db.transaction === undefined) return read(db);
-  return db.transaction(read, 'read-only-snapshot');
-}
 
 function runtimeEnv(deps: ResultQueryDeps): QueryCtx['env'] {
   return {

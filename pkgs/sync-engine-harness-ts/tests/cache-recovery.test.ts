@@ -3,7 +3,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
 import {
@@ -16,7 +16,7 @@ import fc from 'fast-check';
 
 const kinds = [
   { name: 'SQLite', open: () => SqlClientImplBunSqlite.openMemory() },
-  { name: 'simulation', open: () => SqlClientImplMockingbirdSqlite.open() },
+  { name: 'simulation', open: () => SqlClientImplEmulatesSqlite.open() },
 ];
 
 function openOffline(

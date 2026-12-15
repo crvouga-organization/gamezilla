@@ -8,9 +8,9 @@ import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reco
 import { defineSchema } from '@pkgs/db-schema-root-shared-ts/define-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { databaseUrlFor } from '@pkgs/postgres-local-shared-ts/ports';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
 import {
   createPgPool,
   openPgClient,
@@ -28,7 +28,7 @@ async function startLegacyReconcileDb(
   dataDir: string,
   testSchema: string
 ): Promise<LegacyReconcileDb> {
-  const pg = await startMockingbirdPostgres({
+  const pg = await startEmulatesPostgres({
     dataDir,
     port: await freePostgresPort(),
   });

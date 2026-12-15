@@ -34,7 +34,7 @@
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/matchmaking-root-shared-ts#src",
         "@pkgs/matchmaking-sql-server-ts#src",
-        "@pkgs/postgres-mockingbird-server-ts#src",
+        "@pkgs/postgres-emulates-server-ts#src",
         "@pkgs/sql-client-postgres-server-ts#src",
         "@pkgs/sql-client-postgres-shared-ts#src",
         "@pkgs/sql-client-root-shared-ts#src",

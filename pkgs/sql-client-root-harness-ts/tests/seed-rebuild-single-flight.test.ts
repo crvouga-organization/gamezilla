@@ -2,9 +2,9 @@
 import { expect, test } from 'bun:test';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import {
-  clearHarnessMockingbirdPostgresSeedProcessCache,
-  ensureHarnessMockingbirdPostgresSeedBuffer,
-} from '@pkgs/sql-client-root-harness-ts/boot-harness-mockingbird-postgres';
+  clearHarnessEmulatesPostgresSeedProcessCache,
+  ensureHarnessEmulatesPostgresSeedBuffer,
+} from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
 
 function memoryStore(): ObjectStore {
   const files = new Map<string, Uint8Array>();
@@ -57,7 +57,7 @@ function createQueue(): <T>(fn: () => Promise<T>) => Promise<T> {
 
 // regression: harness-seed-rebuild-stampede
 test('workers waiting on a seed rebuild reuse the dump', async () => {
-  clearHarnessMockingbirdPostgresSeedProcessCache();
+  clearHarnessEmulatesPostgresSeedProcessCache();
   let migrates = 0;
   let release: () => void = () => undefined;
   const firstMigrate = new Promise<void>((resolve) => {
@@ -72,9 +72,9 @@ test('workers waiting on a seed rebuild reuse the dump', async () => {
       return migrates === 1 ? firstMigrate : Promise.resolve();
     },
   };
-  const first = ensureHarnessMockingbirdPostgresSeedBuffer(args);
+  const first = ensureHarnessEmulatesPostgresSeedBuffer(args);
   await Bun.sleep(20);
-  const second = ensureHarnessMockingbirdPostgresSeedBuffer(args);
+  const second = ensureHarnessEmulatesPostgresSeedBuffer(args);
   release();
   const [a, b] = await Promise.all([first, second]);
   expect(migrates).toBe(1);

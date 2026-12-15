@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog';
 import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
 import {
@@ -101,7 +101,7 @@ describe('the production executor against the Lean reference, on a Postgres engi
     for (const [at, vector] of file.vectors.entries()) {
       const expected = vector.all;
       if ('drift' in expected || !materializable(vector)) continue;
-      const harness = await createMockingbirdPostgresTestClient('executor');
+      const harness = await createEmulatesPostgresTestClient('executor');
       try {
         expect({ at, post: await executeAndRead(harness, vector) }).toEqual({
           at,

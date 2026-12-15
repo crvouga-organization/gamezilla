@@ -3,13 +3,13 @@ import {
   localAdminIdentities,
 } from '@apps/product-ts/scripts/local-admin-accounts';
 import { createAppleClientKeys } from '@apps/product-ts/scripts/start-idps';
-import { createRuntime } from '@crvouga/mockingbird-service-oauth';
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import {
   appleEndpointsFor,
   googleEndpointsFor,
 } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-config';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { createRuntime } from 'emulates/oauth';
 
 export const ADMIN_TEST_API = 'https://api.local.test';
 export const ADMIN_TEST_GOOGLE = 'https://google.local.test';

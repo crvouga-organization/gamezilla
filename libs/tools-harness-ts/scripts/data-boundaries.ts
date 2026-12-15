@@ -70,7 +70,7 @@ const PROVIDER_PACKAGE = new RegExp(
     '^@stripe/',
     '^@paddle/',
     '^paddle-',
-    '^@crvouga/mockingbird-service-(stripe|oauth)(/|$)',
+    '^emulates/(stripe|oauth)(/|$)',
     '^googleapis(/|$)',
     '^google-auth-library(/|$)',
     '^@google-cloud/',

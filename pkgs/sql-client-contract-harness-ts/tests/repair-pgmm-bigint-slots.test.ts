@@ -2,27 +2,27 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
 import { disconnectAll } from './harness-helpers';
 
 const TS = '2020-01-01T00:00:00.000Z';
 
-const openClients: SqlClientImplMockingbirdPostgres[] = [];
+const openClients: SqlClientImplEmulatesPostgres[] = [];
 
 afterEach(async () => {
   await disconnectAll(openClients);
 });
 
-function openFixedClock(): SqlClientImplMockingbirdPostgres {
-  return SqlClientImplMockingbirdPostgres.open({
+function openFixedClock(): SqlClientImplEmulatesPostgres {
+  return SqlClientImplEmulatesPostgres.open({
     seed: 1,
     now: () => new Date(TS),
   });
 }
 
 async function reconcileFixtureSchema(
-  client: SqlClientImplMockingbirdPostgres
+  client: SqlClientImplEmulatesPostgres
 ): Promise<void> {
   await reconcilePostgresSchema(
     client,
@@ -48,7 +48,7 @@ async function reconcileFixtureSchema(
 }
 
 async function seedFixtureRows(
-  client: SqlClientImplMockingbirdPostgres
+  client: SqlClientImplEmulatesPostgres
 ): Promise<void> {
   await client.run(sql`
     INSERT INTO auth_devices (
@@ -63,7 +63,7 @@ async function seedFixtureRows(
   `);
 }
 
-describe('repairMockingbirdPostgresPgmmBigintSlots', () => {
+describe('repairEmulatesPostgresPgmmBigintSlots', () => {
   test('PGMM round-trip SELECT * of timestamptz and int8 n+1 do not mix', async () => {
     const client = openFixedClock();
     openClients.push(client);
