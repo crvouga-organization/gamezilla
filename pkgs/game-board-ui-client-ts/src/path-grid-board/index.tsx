@@ -200,10 +200,7 @@ function PathLayer(props: {
       ),
     {
       equals: (a, b) =>
-        a === b ||
-        (a !== undefined &&
-          a.length === b?.length &&
-          a.every((line, index) => line === b[index])),
+        a.length === b.length && a.every((line, index) => line === b[index]),
     }
   );
   return (
