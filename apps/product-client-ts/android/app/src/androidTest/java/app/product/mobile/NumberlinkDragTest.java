@@ -435,8 +435,10 @@ public class NumberlinkDragTest {
         AtomicBoolean unbuffered = new AtomicBoolean();
         AtomicBoolean reusedInk = new AtomicBoolean();
         AtomicBoolean inkWorker = new AtomicBoolean();
+        int[] confirmed = new int[1];
         scenario.onActivity(activity -> {
             unbuffered.set(activity.requestedUnbufferedInput());
+            if (activity.strokeSurface != null) confirmed[0] = activity.strokeSurface.confirmed;
             inkWorker.set(activity.strokeSurface != null && activity.strokeSurface.inkWorker);
             reusedInk.set(activity.strokeSurface != null && activity.strokeSurface.reusedInk);
         });
@@ -446,6 +448,7 @@ public class NumberlinkDragTest {
         metrics.put("unbuffered", unbuffered.get());
         metrics.put("reusedInk", reusedInk.get());
         metrics.put("inkWorker", inkWorker.get());
+        metrics.put("confirmed", confirmed[0]);
         Log.i("NumberlinkDrag", label + metrics);
         if (metrics.getBoolean("nativeStroke")) checkPixels(x, y, pitch);
         touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);

@@ -129,7 +129,7 @@ jobs:
             elif contains("halfSeconds") then
               capture("^(?<trial>[^{]*)(?<data>.*)$") |
               .trial as $trial | .data | fromjson? |
-              {trial: $trial, nativeStroke, nativePair, reusedInk, inkWorker, posts, updates, firstPosts, firstDrawMs, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToMessageMs, transactions, p95RenderWaitMs, p95PaintMs, p95DrawMs, p95InputToReadyMs, p95InputToCommitMs, startup: .halfSeconds[0]}
+              {trial: $trial, nativeStroke, nativePair, reusedInk, inkWorker, confirmed, posts, updates, firstPosts, firstDrawMs, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToMessageMs, transactions, p95RenderWaitMs, p95PaintMs, p95DrawMs, p95InputToReadyMs, p95InputToCommitMs, startup: .halfSeconds[0]}
             else empty end
           ' "$RUNNER_TEMP/drag.log"
       - name: Diagnose Android failure

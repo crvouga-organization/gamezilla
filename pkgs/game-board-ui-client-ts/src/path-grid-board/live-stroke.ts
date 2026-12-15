@@ -28,7 +28,8 @@ function restoreStroke(path: SVGPolylineElement, tip: SVGCircleElement) {
 function strokeBuffer(
   board: PathGridBoardProps,
   path: SVGPolylineElement,
-  tip: SVGCircleElement
+  tip: SVGCircleElement,
+  cells: readonly number[]
 ) {
   const svg = path.ownerSVGElement;
   const root = svg?.closest('[data-native-stroke]');
@@ -48,7 +49,8 @@ function strokeBuffer(
   const restore = () => restoreStroke(path, tip);
   svg.addEventListener('drawingrestore', restore);
   const pair = activePair(root);
-  if (pair && send('pair,' + pair)) {
+  const plan = cells.length > 1 ? '|' + cells.join(',') : '';
+  if (pair && send('pair,' + pair + plan)) {
     root.setAttribute('data-native-pair', '');
     if (path.points.numberOfItems === 1) svg.setAttribute('data-buffered', '');
   }
@@ -87,6 +89,8 @@ type Cell = { readonly x: number; readonly y: number };
 
 export type LiveStroke = {
   touch?: boolean;
+  native?: boolean;
+  straightCells?: readonly number[];
   paint?: (pair: string, cells: readonly Cell[]) => boolean;
   reset?: () => void;
 };
@@ -95,7 +99,7 @@ function renderer(
   board: PathGridBoardProps,
   group: SVGGElement,
   line: PathGridLine,
-  touch: boolean
+  port: LiveStroke
 ) {
   if (board.terrain?.bridges.size || board.terrain?.portals.length)
     return undefined;
@@ -103,7 +107,9 @@ function renderer(
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
   const columns = board.columns;
-  const buffer = touch ? strokeBuffer(board, path, tip) : undefined;
+  const buffer = port.touch
+    ? strokeBuffer(board, path, tip, port.straightCells ?? [])
+    : undefined;
   function draw(indices: readonly number[], live = true) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;
@@ -146,7 +152,7 @@ export function createStrokeRef(props: {
     ([grid, port, line]) => {
       if (!port || !node || !line.provisional || line.connected || line.ghost)
         return undefined;
-      const stroke = renderer(grid, node, line, port.touch === true);
+      const stroke = renderer(grid, node, line, port);
       if (!stroke) return undefined;
       port.paint = stroke.paint;
       port.reset = stroke.reset;

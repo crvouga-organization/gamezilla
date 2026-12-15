@@ -98,6 +98,51 @@ public class MainActivity extends BridgeActivity {
                 new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
         }
 
+        private final java.util.ArrayDeque<String> awaiting = new java.util.ArrayDeque<>();
+        private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
+        private String style, origin;
+        private boolean moved;
+        private int cols, rows, previous, start;
+        volatile int confirmed;
+
+        private String point(int cell) {
+            return (cell % cols * 100 + 50) + "," + (cell / cols * 100 + 50);
+        }
+
+        private void plan(String data, int columns, int height, String cells) {
+            cols = columns;
+            rows = height;
+            allowed.clear();
+            for (String value : cells.split(",")) allowed.add(Integer.parseInt(value));
+            previous = start = Integer.parseInt(cells.substring(0, cells.indexOf(',')));
+            origin = point(start);
+            style = data.substring(0, data.lastIndexOf(';') + 1);
+        }
+
+        // Only adjacent, unambiguous samples along a prevalidated axis can bypass WebView delivery.
+        synchronized void move(MotionEvent event) {
+            moved = true;
+            if (style == null) return;
+            float x = (event.getRawX() - webViewPosition[0] - drawingBounds.left) * cols / drawingBounds.width();
+            float y = (event.getRawY() - webViewPosition[1] - drawingBounds.top) * rows / drawingBounds.height();
+            int col = (int) Math.floor(x), row = (int) Math.floor(y), cell = row * cols + col;
+            if (event.getPointerCount() != 1 || event.getHistorySize() != 0 || awaiting.size() >= 8
+                    || col < 0 || row < 0 || col >= cols || row >= rows || !allowed.contains(cell)) {
+                style = null;
+                return;
+            }
+            if (cell == previous) return;
+            if (Math.abs(col - previous % cols) + Math.abs(row - previous / cols) != 1
+                    || Math.abs(x - col - .5f) > .28f || Math.abs(y - row - .5f) > .28f) {
+                style = null;
+                return;
+            }
+            previous = cell;
+            String update = style + origin + (cell == start ? "" : " " + point(cell));
+            awaiting.addLast(update);
+            render(update);
+        }
+
         private synchronized void receive(WebMessagePort port, String data) {
             if (port != channel || strokeSurface != this) return;
             if (!drawing) {
@@ -107,6 +152,13 @@ public class MainActivity extends BridgeActivity {
             if (data == null || data.isEmpty()) clearStroke();
             else {
                 inkWorker = Thread.currentThread() == inkThread;
+                if (data.equals(awaiting.peekFirst())) {
+                    awaiting.removeFirst();
+                    confirmed++;
+                    return;
+                }
+                awaiting.clear();
+                style = null;
                 render(data);
             }
         }
@@ -172,6 +224,10 @@ public class MainActivity extends BridgeActivity {
         }
 
         synchronized void clearStroke() {
+            awaiting.clear();
+            style = null;
+            confirmed = 0;
+            moved = false;
             reusedInk = false;
             inkWorker = false;
             if ((!active && !highlighted) || prefix == null) return;
@@ -313,7 +369,9 @@ public class MainActivity extends BridgeActivity {
                     int ink = Color.BLACK | Integer.parseInt(fields[2]);
                     reusedInk = lastInk == ink && lastBorder == border && ringColor == border;
                     prepareInk(ink, border);
-                    highlight(t, columns, rows, border, fields[4]);
+                    String[] pair = fields[4].split("[|]", 2);
+                    highlight(t, columns, rows, border, pair[0]);
+                    if (!moved && pair.length == 2 && pair[1].contains(",")) plan(data, columns, rows, pair[1]);
                     t.apply();
                     return;
                 }
@@ -401,7 +459,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {
             fingerDown = action == MotionEvent.ACTION_DOWN;
             drawing = false;
@@ -418,6 +476,8 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().requestUnbufferedDispatch(event);
             unbuffered = true;
         }
+        if (android.os.Build.VERSION.SDK_INT >= 33 && drawing && strokeSurface != null
+                && action == MotionEvent.ACTION_MOVE) strokeSurface.move(event);
         return super.dispatchTouchEvent(event);
     }
 

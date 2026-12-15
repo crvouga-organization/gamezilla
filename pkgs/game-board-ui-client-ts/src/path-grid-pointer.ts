@@ -209,7 +209,10 @@ function listenDuringTrace(ctx: PointerContext, touch: boolean) {
   const root = ctx.element();
   if (!root) return () => undefined;
   const stroke = ctx.props.liveStroke;
-  if (stroke) stroke.touch = touch;
+  if (stroke) {
+    stroke.touch = touch;
+    stroke.native = touch && root.hasAttribute('data-native-stroke');
+  }
   const doc = root.ownerDocument;
   const stopWatching = watchTraceBounds(root, () => {
     ctx.session.box = undefined;
@@ -234,7 +237,10 @@ function listenDuringTrace(ctx: PointerContext, touch: boolean) {
   doc.addEventListener('pointercancel', lost);
   doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
-    if (stroke) stroke.touch = false;
+    if (stroke) {
+      stroke.touch = false;
+      stroke.native = false;
+    }
     stopRaw();
     stopWatching();
     doc.removeEventListener('keydown', escape, true);

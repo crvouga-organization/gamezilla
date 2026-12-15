@@ -76,6 +76,42 @@ function createRejection(
   };
 }
 
+function straightCells(ports: DrawingPorts, action: NumberlinkAction) {
+  const board = ports.definition();
+  const origin = action.cells[0];
+  if (
+    !origin ||
+    action.cells.length !== 1 ||
+    board.hex ||
+    board.portals?.length ||
+    board.bridges?.length
+  )
+    return [];
+  const state = ports.state();
+  const cells = [origin.y * board.width + origin.x];
+  for (const [dx, dy] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const) {
+    let drawing = action;
+    for (let step = 1; step < Math.max(board.width, board.height); step++) {
+      const at = { x: origin.x + dx * step, y: origin.y + dy * step };
+      const next = extendNumberlinkDrawing(board, drawing, at);
+      if (
+        next.outcome !== 'extended' ||
+        drawingReachedMatch(board, next.drawing) ||
+        pathAt(board, state, at)
+      )
+        break;
+      cells.push(at.y * board.width + at.x);
+      drawing = next.drawing;
+    }
+  }
+  return cells;
+}
+
 function createGesture(ports: DrawingPorts) {
   const liveStroke: LiveStroke = {};
   const previewAction = createMemo(() =>
@@ -105,6 +141,10 @@ function createGesture(ports: DrawingPorts) {
       !liveStroke.paint?.(action.pairId, action.cells)
     ) {
       liveStroke.reset?.();
+      liveStroke.straightCells =
+        !move && liveStroke.native && action
+          ? straightCells(ports, action)
+          : [];
       setScene(current);
     }
     setFrame(current);
