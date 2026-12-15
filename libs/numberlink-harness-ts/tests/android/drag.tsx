@@ -53,21 +53,39 @@ function captureFrames(board: HTMLElement) {
   };
 }
 
+function captureInput(board: HTMLElement) {
+  const counts = { raw: 0, moves: 0, cancelled: 0, lost: 0, blurs: 0 };
+  let last: { input: number; start: number } | undefined;
+  function sample(event: Event) {
+    if (event.type === 'pointerrawupdate') counts.raw++;
+    else {
+      counts.moves++;
+      if (counts.raw > 0) return;
+    }
+    last = { input: event.timeStamp, start: performance.now() };
+  }
+  board.addEventListener('pointerrawupdate', sample, true);
+  board.addEventListener('pointermove', sample, true);
+  board.addEventListener('pointercancel', () => counts.cancelled++, true);
+  board.addEventListener('lostpointercapture', () => counts.lost++, true);
+  window.addEventListener('blur', () => counts.blurs++);
+  return {
+    counts,
+    take() {
+      const move = last;
+      last = undefined;
+      return move;
+    },
+  };
+}
+
 function recordDrag(board: HTMLElement) {
   const latency: number[] = [];
   const dispatch: number[] = [];
   const processing: number[] = [];
   const capture = captureFrames(board);
-  let lastMove: { input: number; start: number } | undefined;
-  board.addEventListener(
-    'pointermove',
-    (event) => {
-      lastMove = { input: event.timeStamp, start: performance.now() };
-    },
-    true
-  );
+  const input = captureInput(board);
   const observer = new MutationObserver((records) => {
-    if (lastMove === undefined) return;
     if (
       !records.some(
         (record) =>
@@ -76,11 +94,12 @@ function recordDrag(board: HTMLElement) {
       )
     )
       return;
+    const lastMove = input.take();
+    if (!lastMove) return;
     const end = performance.now();
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
     latency.push(end - lastMove.input);
-    lastMove = undefined;
   });
   observer.observe(board, {
     subtree: true,
@@ -92,6 +111,7 @@ function recordDrag(board: HTMLElement) {
     latency,
     dispatch,
     processing,
+    counts: input.counts,
     frames: capture.frames,
     finish() {
       capture.stop();
@@ -167,6 +187,7 @@ Object.assign(window, {
         ?.getAttribute('points');
       return {
         column: (points?.split(' ').length ?? 0) - 1,
+        ...trace.counts,
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
         p95Ms: percentile(latency, 0.95),

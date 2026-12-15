@@ -138,6 +138,24 @@ function fixture() {
   return { view, root, log, pointer, setDisabled, setConnected };
 }
 
+test('raw samples draw immediately without replaying buffered moves or losing the release', () => {
+  const f = fixture();
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointerrawupdate', 120, 40);
+  expect(f.log.at(-1)).toBe('move:1');
+  f.pointer('pointermove', 40, 40);
+  f.pointer('pointerup', 200, 40);
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointermove', 120, 40);
+  expect(f.log.filter((entry) => entry.startsWith('move:'))).toEqual([
+    'move:1',
+    'move:2',
+    'move:1',
+  ]);
+  f.pointer('pointercancel', 120, 40);
+  f.view.unmount();
+});
+
 test('one captured pointer expands fast drags; a different pointer and synthetic click do not duplicate them', () => {
   const f = fixture();
   f.pointer('pointerdown', 40, 40);

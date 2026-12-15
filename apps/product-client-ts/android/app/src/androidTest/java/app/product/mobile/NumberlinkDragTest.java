@@ -68,13 +68,14 @@ public class NumberlinkDragTest {
     @Test
     public void traceDenseBoard() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitWindowFocus(scenario);
             JSONObject board = new JSONObject();
             for (int i = 0; i < 100 && !board.has("pitch"); i++) {
                 SystemClock.sleep(100);
                 board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
             }
             assertTrue("Dense board did not mount", board.has("pitch"));
-            awaitWindowFocus(scenario);
+            Log.i("NumberlinkDrag", "Bounds " + board);
             int[] offset = new int[2];
             scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
             float pitch = (float) board.getDouble("pitch");
@@ -84,13 +85,13 @@ public class NumberlinkDragTest {
             JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
-            assertEquals("Last touched column", 18, metrics.getInt("column"));
-            assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             read(scenario, "window.numberlinkProbe.startControl()");
             long control = stroke(x, y, pitch, 54);
             JSONObject baseline = read(scenario, "window.controlMetrics()");
             touch(control, MotionEvent.ACTION_UP, x + pitch * 18, y);
             Log.i("NumberlinkDrag", "SVG control " + baseline);
+            assertEquals("Last touched column", 18, metrics.getInt("column"));
+            assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
             assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
                 metrics.getDouble("p95ProcessingMs") <= FRAME_MS);

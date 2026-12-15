@@ -230,6 +230,18 @@ function canStart(event: PointerEvent, props: PathGridBoardProps) {
   return props.disabled !== true && event.button === 0 && event.isPrimary;
 }
 
+function listenToRawSamples(ctx: PointerContext, root: HTMLElement) {
+  const raw = (event: Event) => {
+    if (!(event instanceof PointerEvent)) return;
+    if (event.pointerId === ctx.session.active) {
+      ctx.session.raw = true;
+      moveTrace(ctx, event);
+    }
+  };
+  root.addEventListener('pointerrawupdate', raw);
+  return () => root.removeEventListener('pointerrawupdate', raw);
+}
+
 function listenDuringTrace(ctx: PointerContext) {
   const root = ctx.element();
   if (!root) return () => undefined;
@@ -250,12 +262,14 @@ function listenDuringTrace(ctx: PointerContext) {
   const lost = (event: PointerEvent) => {
     if (event.pointerId === ctx.session.active) losePointer();
   };
+  const stopRaw = listenToRawSamples(ctx, root);
   doc.addEventListener('keydown', escape, true);
   doc.addEventListener('pointerdown', second, true);
   doc.addEventListener('pointerup', release);
   doc.addEventListener('pointercancel', lost);
   doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
+    stopRaw();
     stopWatching();
     doc.removeEventListener('keydown', escape, true);
     doc.removeEventListener('pointerdown', second, true);
@@ -271,6 +285,7 @@ type PathGridSession = {
   active: number | null;
   previous: Point | null;
   origin: Point | null;
+  raw: boolean;
   traced: boolean;
   lastCell: number;
   stopListening: () => void;
@@ -360,7 +375,9 @@ function traceSample(
 function moveTrace(ctx: PointerContext, event: PointerEvent): void {
   const { props, element, session } = ctx;
   if (session.active !== event.pointerId || props.disabled === true) return;
-  event.preventDefault();
+  // A frame-aligned move can replay samples already drawn by raw updates.
+  if (session.raw && event.type === 'pointermove') return;
+  if (event.type !== 'pointerrawupdate') event.preventDefault();
   const box = (session.box ??= element()?.getBoundingClientRect());
   if (!box) return;
   for (const sample of coalescedSamples(event)) {
@@ -412,6 +429,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.origin = { x: event.clientX, y: event.clientY };
   session.previous = start;
   session.lastCell = cell;
+  session.raw = false;
   session.traced = false;
   session.stopListening = listenDuringTrace(ctx);
   captureTrace(ctx, event);
@@ -449,6 +467,7 @@ export function createPathGridPointer(
       capturedBy: undefined,
       origin: null,
       previous: null,
+      raw: false,
       traced: false,
       lastCell: -1,
       stopListening: () => undefined,
