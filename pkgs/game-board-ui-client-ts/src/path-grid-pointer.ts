@@ -4,11 +4,13 @@ import { createParts } from '@ui-sdk/solid/primitive';
 import {
   hexAt,
   hexSegment,
+  pathGridSegment,
   type PathTerrain,
   SETTLE_MARGIN,
   settleMargin,
   watchTraceBounds,
 } from './path-grid-board/geometry';
+export { pathGridSegment };
 export type PathGridTone = PathTone;
 
 export type PathGridEndpoint = {
@@ -71,59 +73,6 @@ export type PathGridBoardProps = {
 
 type Point = { readonly x: number; readonly y: number };
 type Grid = { readonly columns: number; readonly rows: number };
-
-type Axis = {
-  cell: number;
-  readonly end: number;
-  readonly direction: number;
-  readonly step: number;
-  cross: number;
-};
-
-function axisWalk(from: number, to: number): Axis {
-  const delta = to - from;
-  const cell = Math.floor(from);
-  const direction = Math.sign(delta);
-  return {
-    cell,
-    end: Math.floor(to),
-    direction,
-    step: delta === 0 ? Infinity : Math.abs(1 / delta),
-    cross:
-      delta === 0
-        ? Infinity
-        : (direction > 0 ? cell + 1 - from : from - cell) / Math.abs(delta),
-  };
-}
-
-function stepNearestBoundary(x: Axis, y: Axis): void {
-  const stepX = y.cell === y.end || (x.cell !== x.end && x.cross <= y.cross);
-  const axis = stepX ? x : y;
-  axis.cell += axis.direction;
-  axis.cross += axis.step;
-}
-
-function outsideGrid(x: Axis, y: Axis, grid: Grid): boolean {
-  return (
-    x.cell < 0 || y.cell < 0 || x.cell >= grid.columns || y.cell >= grid.rows
-  );
-}
-
-export function pathGridSegment(from: Point, to: Point, grid: Grid): number[] {
-  const x = axisWalk(from.x, to.x);
-  const y = axisWalk(from.y, to.y);
-  const cells: number[] = [];
-  for (
-    let n = 0;
-    n < grid.columns + grid.rows && (x.cell !== x.end || y.cell !== y.end);
-    n++
-  ) {
-    stepNearestBoundary(x, y);
-    if (outsideGrid(x, y, grid)) break;
-    cells.push(y.cell * grid.columns + x.cell);
-  }
-  return cells;
-}
 
 const PATH_TAP_SLOP = 8;
 const EDGE = 1e-6;
