@@ -14,17 +14,17 @@ export function StoppedSpacesView(props: {
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
-    <Section purpose="collection" testId={Handles.spacesStopped}>
+    <Section purpose="directoryPanel" testId={Handles.spacesStopped}>
       <Show
         when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="section" />}
+        fallback={<Loading scope="directory" />}
       >
         <Show
           when={props.spaces.length > 0}
           fallback={
             <Empty
-              scope="section"
-              subject="games"
+              scope="directory"
+              subject="archive"
               title={<Trans>No stopped spaces</Trans>}
               body={
                 <Trans>

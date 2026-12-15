@@ -289,6 +289,10 @@
   max-width: 100%;
 }
 
+:has(~ .tabBarDock) [data-component="ScreenFooter"] {
+  padding-bottom: 0;
+}
+
 .tabBarDock {
   position: relative;
   display: flex;
@@ -329,10 +333,7 @@
 }
 
 .tabBarIndicator[data-current="true"] {
-  --ui-lip: var(--ui-color-primary-lip);
-  background-color: var(--ui-color-primary);
-  background-image: var(--ui-finish-action-primary);
-  box-shadow: var(--ui-elev-button);
+  background-color: var(--ui-color-banner-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

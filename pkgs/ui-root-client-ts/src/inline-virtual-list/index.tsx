@@ -123,10 +123,11 @@ function createInlineVirtualizer<ItemT>(
         host.scroller === null
           ? cb(fallback)
           : observeElementRect(instance, cb),
-      observeElementOffset: (instance, cb) =>
-        host.scroller === null
-          ? cb(0, false)
-          : observeElementOffset(instance, cb),
+      observeElementOffset: (instance, cb) => {
+        cb(host.scroller?.scrollTop ?? 0, false);
+        if (host.scroller !== null) return observeElementOffset(instance, cb);
+        return undefined;
+      },
     };
   });
 }

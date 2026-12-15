@@ -139,7 +139,7 @@ export function EmptyState(props: EmptyStateProps): JSX.Element {
       </Show>
       <p
         class={[
-          'text text-text-secondary w-full',
+          'text text-text-secondary w-full text-balance',
           {
             textBody: isFill(),
             textCaption: !isFill(),

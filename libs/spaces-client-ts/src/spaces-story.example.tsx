@@ -103,9 +103,33 @@ export const WORD_GAME_SPACE = space('08', MORGAN, {
 });
 
 export const STOPPED_SPACES: readonly SpaceCardData[] = [
-  space('09', AVERY, { title: 'Last Friday’s game night', badge: 'none' }),
-  space('10', AVERY, { title: 'Chess with Robin', badge: 'none' }),
+  space('09', AVERY, {
+    title: 'Last Friday’s game night',
+    badge: 'none',
+    stopped: true,
+    hostHere: false,
+  }),
+  space('10', AVERY, {
+    title: 'Chess with Robin',
+    badge: 'none',
+    stopped: true,
+    hostHere: false,
+  }),
 ];
+
+export const ARCHIVED_SPACES: readonly SpaceCardData[] = Array.from(
+  { length: 20 },
+  (_, index) => ({
+    ...HOSTED_SPACE,
+    spaceId: String(index),
+    active: false,
+    stopped: true,
+    badge: 'none',
+    hostHere: false,
+    guests: [],
+    startedAt: new Date(1_700_000_000_000 - index * 3_600_000).toISOString(),
+  })
+);
 
 function recommended(
   suffix: string,

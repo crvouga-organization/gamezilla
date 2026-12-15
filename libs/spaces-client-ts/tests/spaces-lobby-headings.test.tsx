@@ -1,6 +1,11 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { RecommendedSpacesView } from '@libs/spaces-client-ts/recommended-spaces-section';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
-import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
+import {
+  ARCHIVED_SPACES,
+  LOBBY_SPACES,
+} from '@libs/spaces-client-ts/spaces-story.example';
+import { StoppedSpacesView } from '@libs/spaces-client-ts/stopped-spaces-section';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -10,7 +15,7 @@ import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 beforeAll(() => preloadSpaceCards());
 afterEach(cleanup);
@@ -22,7 +27,10 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mount(size: { width: number; height: number }): HTMLElement {
+function mount(
+  size: { width: number; height: number },
+  filtered = false
+): HTMLElement {
   const time = createHarnessClock();
   return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
@@ -34,8 +42,25 @@ function mount(size: { width: number; height: number }): HTMLElement {
       >
         <SpacesScreenView
           status="ready"
-          hostedCount={2}
-          spaces={LOBBY_SPACES}
+          hostedCount={filtered ? 0 : 2}
+          spaces={filtered ? [] : LOBBY_SPACES}
+          recommended={
+            filtered ? (
+              <RecommendedSpacesView
+                spaces={[]}
+                onJoinSpace={() => undefined}
+              />
+            ) : undefined
+          }
+          stoppedCount={filtered ? ARCHIVED_SPACES.length : 0}
+          stopped={
+            filtered ? (
+              <StoppedSpacesView
+                spaces={ARCHIVED_SPACES}
+                onOpenSpace={() => undefined}
+              />
+            ) : undefined
+          }
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
         />
@@ -83,4 +108,35 @@ test('on a phone New space stands under the list, never over its last card', () 
   expect(
     container.querySelector('[data-component="FloatingActionClearance"]')
   ).toBeNull();
+});
+
+test('each phone filter owns one scroll area above the same creation footer', () => {
+  const container = mount({ width: 320, height: 568 }, true);
+  const start = screen.getByTestId(Handles.spaceStart);
+  expect(start.closest('[data-component="ScreenFooter"]')).not.toBeNull();
+  for (const name of [/Active/, /Discover/, /Stopped/, /Active/]) {
+    fireEvent.click(screen.getByRole('tab', { name }));
+    const panel = screen.getByRole('tabpanel');
+    expect(panel.classList.contains('min-h-0')).toBe(true);
+    const lists = container.querySelectorAll(
+      '[data-component="ScreenBodyScrollView"]'
+    );
+    expect(lists).toHaveLength(1);
+    const list = present(lists[0], 'filter scroller');
+    expect(panel.contains(list)).toBe(true);
+    expect(screen.getByTestId(Handles.spaceStart)).toBe(start);
+    if (name.test('Stopped')) {
+      const last = present(ARCHIVED_SPACES.at(-1), 'last space');
+      expect(
+        list.contains(screen.getByTestId(Handles.spaceLobbyCard(last.spaceId)))
+      ).toBe(true);
+      expect(list.textContent).not.toContain('Hosted by you');
+    } else {
+      expect(
+        list
+          .querySelector('[data-component="EmptyState"]')
+          ?.getAttribute('data-variant')
+      ).toBe('fill');
+    }
+  }
 });
