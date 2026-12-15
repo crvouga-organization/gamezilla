@@ -24,6 +24,7 @@ import {
 import {
   createSchemaSql,
   readPostgresCatalog,
+  reconcileIsolationSql,
   reconcileLockSql,
   sliceCatalogForSchema,
 } from './catalog';
@@ -261,7 +262,14 @@ export function postgres(
     async reconcile(): Promise<void> {
       if (indexPhase !== 'only') {
         if (alreadyInTransaction) await tablePhase(client);
-        else await runTablePhaseWithLockRetry(client, tablePhase);
+        else {
+          await runTablePhaseWithLockRetry(client, async (tx) => {
+            if (!skipAdvisoryLock) {
+              await runServerSql(tx, reconcileIsolationSql());
+            }
+            await tablePhase(tx);
+          });
+        }
       }
       if (indexPhase !== 'skip') await indexesPhase();
     },
