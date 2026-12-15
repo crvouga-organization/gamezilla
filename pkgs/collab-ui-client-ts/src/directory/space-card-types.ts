@@ -16,6 +16,7 @@ export type SpaceCardData = {
   readonly hostUsername: string | null;
   readonly badge: SpaceCardBadge;
   readonly active: boolean;
+  readonly stopped?: boolean;
   readonly hostedByViewer: boolean;
   readonly viewerId?: string | undefined;
   readonly hostHere: boolean;

@@ -14,6 +14,7 @@ export type CollectionScreenProps = Pick<
   | 'actions'
   | 'keepsActionRow'
   | 'primaryAction'
+  | 'footer'
   | 'dataSet'
   | 'renderActionsMenu'
 > & {
@@ -47,6 +48,7 @@ export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
       actions={props.actions}
       keepsActionRow={props.keepsActionRow}
       primaryAction={props.primaryAction}
+      footer={props.footer}
       renderActionsMenu={props.renderActionsMenu}
       measure="list"
       dataSet={{ component: 'CollectionScreen', ...props.dataSet }}

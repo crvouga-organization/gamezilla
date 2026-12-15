@@ -159,6 +159,21 @@ function DirectoryBody(
       keepsActionRow={plan().reserveActions}
       primaryAction={plan().localCreation ? undefined : props.bound}
       aside={props.context}
+      footer={
+        plan().localCreation && props.bound ? (
+          <Show when={props.bound.lifecycle}>
+            {(lifecycle) => (
+              <Button
+                {...lifecycle().buttonProps}
+                icon={PlusIcon}
+                size="lg"
+                fullWidth
+                dataSet={props.bound?.dataSet}
+              />
+            )}
+          </Show>
+        ) : undefined
+      }
       controls={
         <>
           {props.tools}
@@ -167,19 +182,6 @@ function DirectoryBody(
       }
     >
       {content()}
-      <Show when={plan().localCreation && props.bound?.lifecycle}>
-        {(lifecycle) => (
-          <Section purpose="creation">
-            <Button
-              {...lifecycle().buttonProps}
-              icon={PlusIcon}
-              size="lg"
-              fullWidth
-              dataSet={props.bound?.dataSet}
-            />
-          </Section>
-        )}
-      </Show>
     </CollectionScreen>
   );
 }
