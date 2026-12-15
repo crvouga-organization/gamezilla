@@ -22,7 +22,7 @@ async function typecheckSnippet(code: string): Promise<{
   readonly ok: boolean;
   readonly messages: readonly string[];
 }> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'gamezilla-sound-types-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'sound-types-test-'));
   tempDirs.push(dir);
   const entry = path.join(dir, 'fixture.ts');
   await writeFile(entry, code, 'utf8');

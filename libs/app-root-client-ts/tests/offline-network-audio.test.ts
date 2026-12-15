@@ -25,8 +25,9 @@ function makeStubOffline(initial: boolean): OfflineNetworkController {
 }
 
 describe('offline audio playback boundary', () => {
+  // regression: offline-media-fetch-leak
   test('allows bundled local game audio assets offline, blocks remote network audio, and forwards player kind', async () => {
-    const offline = makeStubOffline(true);
+    const offline = makeStubOffline(false);
 
     const inner = createInMemoryAudioPlaybackPort();
     const kindsSeen: Array<AudioPlayerKind | undefined> = [];
@@ -38,15 +39,37 @@ describe('offline audio playback boundary', () => {
       },
     });
 
+    const remotePlayer = wrapped.createPlayer(
+      'https://tts.example.invalid/initial.mp3',
+      'speech'
+    );
+    const initialInner = inner.players()[0];
+    expect(initialInner).toBeDefined();
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBe(
+        'https://tts.example.invalid/initial.mp3'
+      );
+    }
+
+    await offline.setOffline(true);
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBeUndefined();
+    }
+    remotePlayer.replace({ uri: 'https://tts.example.invalid/speech.mp3' });
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBeUndefined();
+    }
+    await expect(remotePlayer.play()).rejects.toThrow();
+
     const bundledLocal = wrapped.createPlayer(
       '/assets/tabletop-oak-move/1.mp3',
       'effect'
     );
     await bundledLocal.play();
-    const firstPlayer = inner.players()[0];
-    expect(firstPlayer).toBeDefined();
-    if (firstPlayer !== undefined) {
-      expect(inner.getStatus(firstPlayer).playing).toBe(true);
+    const localInner = inner.players()[1];
+    expect(localInner).toBeDefined();
+    if (localInner !== undefined) {
+      expect(inner.getStatus(localInner).playing).toBe(true);
     }
 
     const bundledMusic = wrapped.createPlayer(
@@ -54,17 +77,10 @@ describe('offline audio playback boundary', () => {
       'music'
     );
     await bundledMusic.play();
-    expect(kindsSeen).toEqual(['effect', 'music']);
-
-    const remoteTts = wrapped.createPlayer(
-      'https://tts.example.invalid/speech.mp3',
-      'speech'
-    );
-    await expect(remoteTts.play()).rejects.toThrow();
-    expect(kindsSeen).toEqual(['effect', 'music', 'speech']);
+    expect(kindsSeen).toEqual(['speech', 'effect', 'music']);
 
     bundledLocal.remove();
     bundledMusic.remove();
-    remoteTts.remove();
+    remotePlayer.remove();
   });
 });

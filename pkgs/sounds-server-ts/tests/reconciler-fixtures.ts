@@ -26,7 +26,7 @@ export async function cleanupTempDirs(tempDirs: string[]): Promise<void> {
 }
 
 export async function makeTempRoot(tempDirs: string[]): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'gamezilla-sounds-test-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'sounds-reconciler-test-'));
   tempDirs.push(dir);
   await mkdir(path.join(dir, 'licenses'), { recursive: true });
   await mkdir(path.join(dir, 'sources', 'kenney-cc0'), { recursive: true });

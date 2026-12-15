@@ -345,11 +345,20 @@ async function runSfxMintDownload(args: {
   return { ok: true, bytes, sha256: actualSha, extension: '.wav' };
 }
 
+function stripTrailingSlashes(input: string): string {
+  let end = input.length;
+  for (let i = input.length - 1; i >= 0; i -= 1) {
+    if (input.charCodeAt(i) !== 47) break;
+    end = i;
+  }
+  return input.slice(0, end);
+}
+
 export function createSfxMintProvider(args: {
   readonly fetchImpl: FetchLike;
   readonly baseUrl?: string;
 }): SfxMintProvider {
-  const baseUrl = (args.baseUrl ?? SFXMINT_BASE).replace(/\/+$/, '');
+  const baseUrl = stripTrailingSlashes(args.baseUrl ?? SFXMINT_BASE);
   return {
     search: (query) => runSfxMintSearch(args.fetchImpl, baseUrl, query),
     download: (candidate, apiKey) =>

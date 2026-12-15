@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Gamezilla Sound Catalog (sounds.yaml)",
+  "title": "Sound Catalog (sounds.yaml)",
   "description": "Single hand-edited sound catalog owned by the design system. Workflow: edit sounds.yaml -> run `bun run sounds:plan --json` to preview -> run `bun run sounds:warm` to resolve/process/codegen -> run `bun run sounds:check` to verify offline. Replace one take with `bun run sounds:warm -- --replace <soundId>/<slot>`. Audition in Storybook at Foundations/SoundAudition (id: foundations-sound-audition). Third-party imports must be CC0-1.0 only (Kenney CC0 packs or SFXMint public CC0 library); ElevenLabs SFX and private AI generations are excluded.",
   "type": "object",
   "additionalProperties": false,
