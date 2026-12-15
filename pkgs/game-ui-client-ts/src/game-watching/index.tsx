@@ -70,7 +70,7 @@ export function GameWatchingFooter(
 ): JSX.Element {
   return (
     <div
-      class="box flex-row flex-wrap items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 min-w-0"
+      class="box flex-row flex-wrap items-center gap-3 cardPaint px-4 py-3 min-w-0"
       {...dataAttrs({ component: 'GameWatchingFooter', ...props.dataSet })}
     >
       <span class="box shrink-0" aria-hidden="true">

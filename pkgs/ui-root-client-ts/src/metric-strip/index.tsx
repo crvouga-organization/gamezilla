@@ -45,7 +45,7 @@ export function MetricStrip(props: MetricStripProps): JSX.Element {
             <dd class="text textStat m-0" data-testid={metric.valueTestId}>
               {metric.value}
             </dd>
-            <dd class="text textFootnote m-0">{metric.detail}</dd>
+            <dd class="text textCaption m-0">{metric.detail}</dd>
           </div>
         )}
       </For>

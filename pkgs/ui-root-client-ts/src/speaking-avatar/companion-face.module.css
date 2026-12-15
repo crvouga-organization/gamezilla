@@ -2,6 +2,7 @@
   position: relative;
   display: block;
   flex: none;
+  contain: layout style;
   transform-origin: 50% 90%;
   transition: rotate var(--ui-duration-slow) var(--ui-easing-standard);
   &[data-mood="thinking"] {
@@ -244,18 +245,22 @@
 
 .face[data-motion="full"] {
   .glow {
+    will-change: scale;
     animation: companion-blink calc(var(--ui-duration-breathe) * 8)
       var(--ui-easing-standard) infinite;
   }
   &[data-speaking="false"] .eye {
+    will-change: translate;
     animation: companion-look calc(var(--ui-duration-breathe) * 6)
       var(--ui-easing-standard) infinite;
   }
   &[data-mood="thinking"][data-speaking="false"] .eye {
+    will-change: translate;
     animation: companion-consider calc(var(--ui-duration-breathe) * 2)
       var(--ui-easing-standard) infinite;
   }
   &[data-speaking="true"] .mouth {
+    will-change: scale;
     animation: companion-talk var(--ui-duration-celebrate)
       var(--ui-easing-standard) infinite;
   }
@@ -353,7 +358,7 @@
   34%,
   57%,
   100% {
-    translate: none;
+    translate: 0% 0%;
   }
   36%,
   48% {
@@ -370,7 +375,7 @@
   21%,
   92%,
   100% {
-    translate: none;
+    translate: 0% 0%;
   }
   30%,
   53% {
@@ -378,7 +383,7 @@
   }
   61%,
   82% {
-    translate: 0 18%;
+    translate: 0% 18%;
   }
 }
 
@@ -391,7 +396,7 @@
   71%,
   73%,
   100% {
-    scale: 1;
+    scale: 1 1;
   }
   23%,
   69%,
@@ -402,7 +407,8 @@
 
 @media (max-width: 359.98px) {
   .face {
-    zoom: 0.8;
+    transform: scale(0.8);
+    transform-origin: center;
   }
 }
 

@@ -1,6 +1,11 @@
+import { PrimaryJourney } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { ProfileEditScreen } from './profile-edit-screen';
 
 export default function ProfileEditRoute(): JSX.Element {
-  return <ProfileEditScreen />;
+  return (
+    <PrimaryJourney purpose="retained-fallback" path="/profile/edit">
+      <ProfileEditScreen />
+    </PrimaryJourney>
+  );
 }

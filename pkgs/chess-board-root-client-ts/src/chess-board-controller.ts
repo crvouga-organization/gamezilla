@@ -87,7 +87,6 @@ function useBoardPx(
       const apply = (width: number): void => {
         setMeasured(normalizeBoardSize(width));
       };
-      apply(node.offsetWidth || node.getBoundingClientRect().width);
       const onLayout = (): void => {
         apply(node.offsetWidth || node.getBoundingClientRect().width);
       };
@@ -97,6 +96,7 @@ function useBoardPx(
             (entry?.contentRect.width ?? 0) + 2 * node.clientLeft
         );
       });
+      if (typeof ResizeObserver === 'undefined') onLayout();
       node.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
       return () => {
         stopResize();

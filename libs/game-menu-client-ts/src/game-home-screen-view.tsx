@@ -8,6 +8,7 @@ import {
   type GameMenuChoice,
   GameMenuScreen,
 } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { GameHubDeck } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
@@ -165,36 +166,42 @@ export function GameHomeScreenView(
     const lesson = props.lesson;
     return lesson && { lesson, gameId: props.gameId };
   });
+  const showingHub = createMemo(
+    () =>
+      props.place.screen === 'home' ||
+      (props.place.screen === 'study' && props.Study === undefined)
+  );
   return (
-    <Switch>
-      <Match when={props.place.screen === 'study' && props.Study} keyed>
-        {(Study) => <Study onExit={() => props.onOpen({ screen: 'home' })} />}
-      </Match>
-      <Match
-        when={props.place.screen === 'home' || props.place.screen === 'study'}
-      >
-        <GameMenuHub game={props} />
-      </Match>
-      <Match when={props.place.screen !== 'home'}>
-        <Show when={course()} keyed>
-          {({ lesson, gameId }) => (
-            <GameHowToPlayView
-              title={props.title}
-              lesson={lesson}
-              gameId={gameId}
-              speaker={props.speaker}
-              cues={props.cues}
-              onCue={cuePort.play}
-              progress={props.progress}
-              activeId={
-                props.place.screen === 'lesson' ? props.place.id : undefined
-              }
-              onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
-              onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
-            />
-          )}
-        </Show>
-      </Match>
-    </Switch>
+    <GameHubDeck
+      paneId={`game-home-${props.gameId}`}
+      showingHub={showingHub}
+      hub={() => <GameMenuHub game={props} />}
+    >
+      <Switch>
+        <Match when={props.place.screen === 'study' && props.Study} keyed>
+          {(Study) => <Study onExit={() => props.onOpen({ screen: 'home' })} />}
+        </Match>
+        <Match when={!showingHub()}>
+          <Show when={course()} keyed>
+            {({ lesson, gameId }) => (
+              <GameHowToPlayView
+                title={props.title}
+                lesson={lesson}
+                gameId={gameId}
+                speaker={props.speaker}
+                cues={props.cues}
+                onCue={cuePort.play}
+                progress={props.progress}
+                activeId={
+                  props.place.screen === 'lesson' ? props.place.id : undefined
+                }
+                onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
+                onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
+              />
+            )}
+          </Show>
+        </Match>
+      </Switch>
+    </GameHubDeck>
   );
 }

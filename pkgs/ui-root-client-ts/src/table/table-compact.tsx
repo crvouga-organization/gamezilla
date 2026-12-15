@@ -35,7 +35,7 @@ function CompactFields<R>(props: {
         <For each={fields()}>
           {(column) => (
             <div class="box flex-row items-baseline justify-between gap-ui-md">
-              <dt class="text textFootnote text-text-secondary shrink-0">
+              <dt class="text textCaption text-text-secondary shrink-0">
                 {column.header}
               </dt>
               <dd class="text textBody text-end m-0 min-w-0">
@@ -166,7 +166,7 @@ export function CompactTable<R>(props: {
         onSort={props.table.onSort}
       />
       <ul
-        class="box bg-surface rounded-card border border-border overflow-hidden"
+        class="box cardPaint overflow-hidden"
         aria-labelledby={
           props.table.caption === undefined ? undefined : captionId
         }

@@ -175,11 +175,9 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         </h2>
         <Show when={copy.hint()}>
           <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
-            <span class={styles['hintMark']}>
-              <Show when={!props.can.chooseGame}>
-                <Spinner size="sm" decorative />
-              </Show>
-            </span>
+            <Show when={!props.can.chooseGame}>
+              <Spinner size="sm" decorative />
+            </Show>
             {copy.hint()}
           </p>
         </Show>
@@ -188,6 +186,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
           launcher={props}
+          artwork={artwork()}
           label={copy.section()}
           foot={copy.foot()}
         />
@@ -220,7 +219,7 @@ function ActionCard(props: {
         </Show>
       </span>
       <span class={styles['actionWords']}>
-        <span class={`text textBodyBold ${styles['actionTitle']}`}>
+        <span class={`text textLabel ${styles['actionTitle']}`}>
           {props.action.title}
         </span>
         <Show when={props.action.caption}>
@@ -277,6 +276,7 @@ function viewerAddsBots(
 
 function SpaceLauncherGamesSection(props: {
   readonly launcher: SpaceLauncherProps;
+  readonly artwork: boolean;
   readonly label: string;
   readonly foot: string;
 }): JSX.Element {
@@ -286,7 +286,6 @@ function SpaceLauncherGamesSection(props: {
       : props.launcher.onSuggest;
     return pressed === undefined ? undefined : () => pressed(key);
   };
-  const artwork = useStageReady('after-controls');
   const shelf = untrack(() =>
     orderedGames(
       props.launcher.games,
@@ -303,12 +302,15 @@ function SpaceLauncherGamesSection(props: {
   );
   return (
     <section class={styles['games']} aria-label={props.label}>
+      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        {props.label}
+      </h3>
       <div class={styles['grid']}>
         <For each={games()}>
           {(game) => (
             <SpaceLauncherTile
               game={game}
-              artwork={artwork()}
+              artwork={props.artwork}
               can={props.launcher.can}
               present={props.launcher.present}
               hostName={props.launcher.hostName}
@@ -475,7 +477,7 @@ export function SpaceLauncherTile(props: {
         </Show>
       </span>
       <span class={styles['words']}>
-        <span class={`text textBodyBold ${styles['name']}`}>
+        <span class={`text textLabel ${styles['name']}`}>
           {props.game.name}
         </span>
         <span class={styles['mark']}>

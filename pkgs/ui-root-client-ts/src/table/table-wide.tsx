@@ -108,7 +108,7 @@ function HeaderCell<R>(props: {
   const label = (
     <span
       class={spaced([
-        cellTextClass(props.column, 'textFootnote'),
+        cellTextClass(props.column, 'textCaption'),
         'text-text-secondary',
       ])}
     >

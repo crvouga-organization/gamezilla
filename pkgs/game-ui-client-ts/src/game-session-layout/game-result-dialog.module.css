@@ -62,6 +62,13 @@
   width: 100%;
 }
 .body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
+  .actions {
+  --result-action-flex: 1 1 calc(50% - var(--ui-space-2));
+  --result-action-min-w: 0;
+  --result-action-max-w: calc(50% - var(--ui-space-1));
+  --result-action-solid-basis: calc(50% - var(--ui-space-2));
+}
+.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
   .actions:not(:empty) {
   min-block-size: calc(88px + var(--ui-space-2));
 }
@@ -90,29 +97,21 @@
   [data-component="GameCommandBar"]
   [data-component="GameActionBar"]
   > * {
-  flex: 1 1 auto;
+  flex: var(--result-action-flex, 1 1 auto);
   align-self: stretch;
   width: auto;
-  min-width: max-content;
-  max-width: none;
+  min-width: var(--result-action-min-w, max-content);
+  max-width: var(--result-action-max-w, none);
 }
-.actions [data-component="GameActionBar"] > :has([data-variant="solid"]),
+.actions [data-component="GameActionBar"] > div:has([data-variant="solid"]),
 .actions [data-component="GameActionBar"] > [data-variant="solid"] {
-  flex-basis: 100%;
-}
-.body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
-  .actions
-  [data-component="GameActionBar"]
-  > * {
-  flex: 1 1 calc(50% - var(--ui-space-2));
-  min-width: 0;
-  max-width: calc(50% - var(--ui-space-1));
+  flex-basis: var(--result-action-solid-basis, 100%);
 }
 .body li[data-place] > div {
   min-height: 44px;
   padding-block: var(--ui-space-1);
 }
-.body [data-component="GameStandings"]:not(:has(> :nth-child(3))) {
+.body [data-component="GameStandings"]:not([data-rows-3plus="true"]) {
   display: none;
 }
 .body > [data-component="GameResultCard"] > :not(:first-child) {

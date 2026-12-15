@@ -70,8 +70,15 @@ function VolumeRow(props: {
     <MenuRow
       title={t`Volume`}
       iconTone="warning"
-      value={percent()}
-      leading={<Volume2Icon />}
+      value={<span class="tabular-nums">{percent()}</span>}
+      leading={
+        <Show
+          when={props.prefs.muted() || volume() === 0}
+          fallback={<Volume2Icon />}
+        >
+          <VolumeXIcon />
+        </Show>
+      }
       caption={
         <RangeControl
           label={t`Volume`}

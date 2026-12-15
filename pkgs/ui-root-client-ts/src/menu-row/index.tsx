@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import {
@@ -13,6 +13,7 @@ import {
   ChevronUpIcon,
 } from '../icons';
 import { LinkHost } from '../link-host';
+import { createScreenSlot } from '../screen-slot';
 import type { TextLines } from '../text-classes';
 import { textStyleClass } from '../text-classes';
 import type { UiCue } from '../theme-context/index';
@@ -108,6 +109,12 @@ export type MenuRowProps = {
   'aria-label'?: LocalizedString | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
+  /**
+   * `data-*` identifiers for the row's press target alone. Beside an
+   * `accessory` they mark the row's own button or link, so pressing what they
+   * mark opens the row; without one the whole row is that target.
+   */
+  pressDataSet?: ComponentDataSet | undefined;
 };
 
 function MenuRowChevron(props: {
@@ -134,25 +141,26 @@ function MenuRowValue(props: {
   value: JSX.Element;
   lines: TextLines;
   arrives: boolean;
+  chevron: boolean;
 }): JSX.Element {
-  const value = createMemo(() => {
-    const words = props.value;
-    return words === undefined || words === null ? undefined : { words };
-  });
+  const value = createScreenSlot(() => props.value);
   return (
-    <Show when={value()} keyed>
-      {(shown) => (
-        <div
-          class={[
-            `text text-text-secondary text-right -me-1 ${textStyleClass({ lines: props.lines })}`,
-            props.arrives
-              ? `${styles['arrives']} shrink-0 w-2/5`
-              : 'shrink max-w-9/20',
-          ]}
+    <Show when={value.present()}>
+      <div
+        class={[
+          'box justify-center min-w-0 text-right',
+          props.chevron ? '-me-1' : '',
+          props.arrives
+            ? `${styles['arrives']} shrink-0 w-2/5`
+            : 'items-end shrink max-w-9/20',
+        ]}
+      >
+        <span
+          class={`text text-text-secondary text-right min-w-0 max-w-full ${textStyleClass({ lines: props.lines })}`}
         >
-          {shown.words}
-        </div>
-      )}
+          {value.content()}
+        </span>
+      </div>
     </Show>
   );
 }
@@ -167,16 +175,18 @@ function MenuRowTrailing(props: {
   selected: boolean;
   picked: boolean;
 }): JSX.Element {
-  const trailing = createMemo(() => props.trailing);
+  const trailing = createScreenSlot(() => props.trailing);
+  const hasChevron = () => !trailing.present() && !props.hideChevron;
   return (
     <>
       <MenuRowValue
         value={props.value}
         lines={props.valueLines ?? 1}
         arrives={props.valueArrives}
+        chevron={hasChevron()}
       />
       <Switch>
-        <Match when={trailing() !== undefined}>{trailing()}</Match>
+        <Match when={trailing.present()}>{trailing.content()}</Match>
         <Match when={!props.hideChevron}>
           <MenuRowChevron expanded={props.expanded} selected={props.selected} />
         </Match>
@@ -193,11 +203,11 @@ function MenuRowBody(
 ): JSX.Element {
   const selected = () => props.selected === true;
   const destructive = () => props.tone === 'destructive';
-  const leading = createMemo(() => props.leading);
-  const caption = createMemo(() => props.caption);
+  const leading = createScreenSlot(() => props.leading);
+  const caption = createScreenSlot(() => props.caption);
   return (
     <div class="box flex-row items-stretch pl-4 min-h-13">
-      <Show when={leading() !== undefined}>
+      <Show when={leading.present()}>
         <div
           data-slot="row-leading"
           data-icon-tone={
@@ -205,7 +215,7 @@ function MenuRowBody(
           }
           class={`box items-center justify-center min-w-6 shrink-0 py-3 pr-3 ${styles['leading']}`}
         >
-          {leading()}
+          {leading.content()}
         </div>
       </Show>
       <div class="panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4">
@@ -222,15 +232,15 @@ function MenuRowBody(
           >
             {props.title}
           </div>
-          <Show when={caption()}>
+          <Show when={caption.present()}>
             <div
               class={[
-                'text textCaption max-w-full',
+                'text textCaption w-full max-w-full',
                 { holdsLines2: props.captionUpdates === true },
               ]}
               aria-live={props.captionUpdates ? 'polite' : undefined}
             >
-              {caption()}
+              {caption.content()}
             </div>
           </Show>
         </div>
@@ -250,7 +260,7 @@ function MenuRowBody(
 }
 
 function rowClass(selected: boolean): string {
-  return selected ? 'bg-tint-subtle' : '';
+  return selected ? 'w-full bg-tint-subtle' : 'w-full';
 }
 
 type MenuRowHost = 'static' | 'action' | 'link' | 'submit';
@@ -290,7 +300,7 @@ function MenuRowLink(
           ? 'opacity-disabled cursor-not-allowed'
           : 'clickableTint',
       ]}
-      {...partAttrs(props.part, props.dataSet)}
+      {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       href={props.disabled ? undefined : props.href}
       disabled={props.disabled === true}
       aria-disabled={props.disabled ? 'true' : undefined}
@@ -317,11 +327,12 @@ type MenuRowPart = { readonly part?: 'action' | undefined };
 
 function partAttrs(
   part: MenuRowPart['part'],
-  dataSet: MenuRowProps['dataSet']
+  dataSet: MenuRowProps['dataSet'],
+  pressDataSet: MenuRowProps['pressDataSet']
 ) {
   return part === 'action'
-    ? dataAttrs({ component: 'MenuRowAction' })
-    : dataAttrs({ component: 'MenuRow', ...dataSet });
+    ? dataAttrs({ component: 'MenuRowAction', ...pressDataSet })
+    : dataAttrs({ component: 'MenuRow', ...dataSet, ...pressDataSet });
 }
 
 function MenuRowButton(props: MenuRowProps & MenuRowPart): JSX.Element {
@@ -332,7 +343,7 @@ function MenuRowButton(props: MenuRowProps & MenuRowPart): JSX.Element {
         `clickable clickableTint ${rowClass(props.selected === true)}`,
         { 'opacity-disabled': props.disabled === true },
       ]}
-      {...partAttrs(props.part, props.dataSet)}
+      {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       type={props.submit === undefined ? 'button' : 'submit'}
       name={props.submit?.name}
       value={props.submit?.value}
@@ -392,7 +403,8 @@ function MenuRowSplit(
  * one-line `textBody` title that ends in an ellipsis, an optional caption,
  * an optional right-aligned secondary value, and a 20px trailing chevron.
  * Rows live inside a panel (`MenuList`), which owns the surface and the
- * radius; a row never paints its own. The hairline above a row starts at its
+ * radius; a row never paints its own, and always spans the full line of
+ * whatever holds it, so its value and chevron end at the panel's edge. The hairline above a row starts at its
  * text column, past the leading slot.
  * Hover and press fade a tint in over 150ms, keyboard focus draws the ring
  * inside the panel, and a disabled row fades to the disabled opacity.
@@ -423,12 +435,16 @@ export function MenuRow(props: MenuRowProps): JSX.Element {
       submit: props.submit,
       onClick: props.onClick,
     });
-  const accessory = createMemo(() => props.accessory);
-  const split = () => accessory() !== undefined && host() !== 'static';
+  const accessory = createScreenSlot(() => props.accessory);
+  const split = () => accessory.present() && host() !== 'static';
   return (
     <Switch>
       <Match when={split()}>
-        <MenuRowSplit {...props} accessory={accessory()} host={host()} />
+        <MenuRowSplit
+          {...props}
+          accessory={accessory.content()}
+          host={host()}
+        />
       </Match>
       <Match when={host() !== 'static'}>
         <MenuRowPressable {...props} host={host()} />
@@ -443,12 +459,12 @@ export function MenuRow(props: MenuRowProps): JSX.Element {
           <MenuRowBody
             {...props}
             trailing={
-              accessory() === undefined ? (
+              !accessory.present() ? (
                 props.trailing
               ) : (
                 <div class="box flex-row items-center gap-2">
                   {props.trailing}
-                  {accessory()}
+                  {accessory.content()}
                 </div>
               )
             }

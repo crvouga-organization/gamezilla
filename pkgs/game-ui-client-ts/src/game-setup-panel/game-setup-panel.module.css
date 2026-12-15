@@ -34,7 +34,7 @@
     row-gap: var(--ui-space-4);
     align-content: start;
   }
-  section:has(> .setupSplit) > :first-child {
+  section:has(> .setupSplit) > [data-section-part="head"] {
     grid-column: 1;
     grid-row: 1;
   }

@@ -26,10 +26,10 @@ const PAINT_CLASS: Readonly<Record<MonogramPaint, string>> = {
 
 const SIZE: Readonly<Record<MonogramTileSize, string>> = {
   xs: 'size-5 rounded-sm textLabel',
-  sm: 'size-8 rounded-control textBodyBold',
+  sm: 'size-8 rounded-control textLabel',
   md: 'size-10 rounded-control textRowTitle',
-  lg: 'size-12 rounded-control textSubtitle',
-  xl: 'size-14 rounded-control textSubtitle',
+  lg: 'size-12 rounded-control textHeading',
+  xl: 'size-14 rounded-control textHeading',
   '2xl': 'size-24 rounded-control textTitle',
 };
 

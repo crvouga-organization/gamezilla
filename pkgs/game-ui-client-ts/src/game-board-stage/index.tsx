@@ -127,7 +127,7 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
         </div>
       </Show>
       <Show when={props.preview === true && props.previewLabel}>
-        <p class={`${styles['previewLabel']} text textFootnote`}>
+        <p class={`${styles['previewLabel']} text textCaption`}>
           {props.previewLabel}
         </p>
       </Show>
@@ -185,7 +185,7 @@ function BoardRegion(props: {
         </Show>
       </div>
       <Show when={props.feedback.present()}>
-        <div class={componentStyles['feedback']}>
+        <div class={componentStyles['feedback']} data-game-board-feedback="">
           {props.feedback.content()}
         </div>
       </Show>

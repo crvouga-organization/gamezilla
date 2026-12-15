@@ -1,6 +1,8 @@
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
+import { onSettled } from 'solid-js';
+import { prefetchAvatarStyles } from './avatar-style';
 import { ProfileEditScreenView } from './profile-edit-screen-view';
 import { useOwnProfile } from './use-own-profile';
 
@@ -9,6 +11,9 @@ export function ProfileEditScreen(): JSX.Element {
   const router = useRouter();
   const profile = useOwnProfile();
   const engine = useSyncEngine();
+  onSettled(() => {
+    void prefetchAvatarStyles();
+  });
   return (
     <ProfileEditScreenView
       status={profile.status()}

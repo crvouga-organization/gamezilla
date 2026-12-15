@@ -243,7 +243,7 @@ describe('State blocks: errors', () => {
     expect(secondary).toHaveAttribute('data-face', 'neutral-outline');
     expect(secondary).toHaveAttribute('data-intent', 'neutral');
     expect(screen.getByRole('heading', { name: 'Could not save' })).toHaveClass(
-      'textSubtitle'
+      'textHeading'
     );
   });
 });
@@ -399,7 +399,7 @@ describe('DismissibleBanner', () => {
     const banner = within(container).getByRole('status');
     expect(banner).toHaveTextContent('Update available');
     expect(banner.innerHTML).toMatch(/bg-surface[\s"]/);
-    expect(banner.innerHTML).toMatch(/max-w-ui-space/);
+    expect(banner.innerHTML).toMatch(/max-w-ui-wide/);
     const host = banner.closest(
       '[data-component="DismissibleBannerPortalHost"]'
     );

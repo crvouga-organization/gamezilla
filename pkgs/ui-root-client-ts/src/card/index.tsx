@@ -16,7 +16,7 @@ export type CardProps = {
 /**
  * `Card` -- a raised (`surface`) box inside one hairline that holds one
  * self-contained unit of content (a form step, a summary, a settings group),
- * at the one card inset (`--ui-space-card`, 10px) on every screen width.
+ * at the one card inset (`--ui-space-card`, 16px, the same inset as a list row) on every screen width.
  * The lower edge separates its contents from the canvas.
  *
  * Pick the host element for the landmark the card is: `as="main"` for the

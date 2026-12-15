@@ -9,7 +9,7 @@ export function ExampleSection(props: {
 }): JSX.Element {
   return (
     <StackVertical gap="sm">
-      <P variant="footnote" tone="secondary">
+      <P variant="caption" tone="secondary">
         {props.title}
       </P>
       {props.children}
@@ -32,7 +32,7 @@ export function ExampleTile(props: {
       align="center"
       justify="center"
     >
-      <Text variant="footnote" tone="tint">
+      <Text variant="caption" tone="tint">
         {props.label}
       </Text>
     </Surface>

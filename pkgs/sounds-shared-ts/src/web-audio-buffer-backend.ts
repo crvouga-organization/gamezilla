@@ -130,11 +130,39 @@ function startIfWanted(head: Playhead): void {
   if (!stale) begin(head, head.buffer);
 }
 
+const decodedBufferCache = new WeakMap<
+  AudioContextLike,
+  Map<string, Promise<AudioBufferLike>>
+>();
+
+function loadDecodedBuffer(
+  engine: BufferAudioEngine,
+  url: string
+): Promise<AudioBufferLike> {
+  const cacheKey = url.split('#')[0] ?? url;
+  let byUrl = decodedBufferCache.get(engine.context);
+  if (byUrl === undefined) {
+    byUrl = new Map();
+    decodedBufferCache.set(engine.context, byUrl);
+  }
+  const cached = byUrl.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const pending = engine
+    .load(cacheKey)
+    .then((data) => decode(engine.context, data))
+    .catch((error: unknown) => {
+      if (byUrl.get(cacheKey) === pending) byUrl.delete(cacheKey);
+      throw error;
+    });
+  byUrl.set(cacheKey, pending);
+  return pending;
+}
+
 function load(head: Playhead, url: string): void {
   const promise =
     head.engine.loadBuffer !== undefined
       ? head.engine.loadBuffer(url)
-      : head.engine.load(url).then((data) => decode(head.engine.context, data));
+      : loadDecodedBuffer(head.engine, url);
   void promise
     .then((decoded) => {
       if (head.disposed) return;

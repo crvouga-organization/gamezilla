@@ -41,7 +41,7 @@ function TextareaCount(props: {
   return (
     <p
       class={spaced([
-        'text textFootnote text-end',
+        'text textCaption text-end',
         props.length >= props.max ? 'text-destructive' : 'text-text-secondary',
       ])}
       id={props.id}

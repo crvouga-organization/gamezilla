@@ -3,14 +3,17 @@ import { usernameText } from '@libs/moderation-shared-ts/display';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
 
 export type UserSearchResultRowProps = {
   readonly user: UserSearchResult;
 };
 
-/** Avatar + username row for pickers (no friend-action chrome). */
+/**
+ * Avatar + username row for pickers (no friend-action chrome): the same
+ * settings row as every other list of people.
+ */
 export function UserSearchResultRow(
   props: UserSearchResultRowProps
 ): JSX.Element {
@@ -18,15 +21,16 @@ export function UserSearchResultRow(
   const shownName = (): string =>
     usernameText(moderation(), props.user.username, props.user.userId);
   return (
-    <Section purpose="member">
-      <UserProfileAvatar
-        profileId={props.user.userId}
-        name={shownName()}
-        purpose="directory"
-      />
-      <Section purpose="workspace">
-        <UserUsername profileId={props.user.userId} purpose="match" />
-      </Section>
-    </Section>
+    <Entry
+      behavior="read"
+      identity={
+        <UserProfileAvatar
+          profileId={props.user.userId}
+          name={shownName()}
+          purpose="directory"
+        />
+      }
+      title={<UserUsername profileId={props.user.userId} purpose="match" />}
+    />
   );
 }

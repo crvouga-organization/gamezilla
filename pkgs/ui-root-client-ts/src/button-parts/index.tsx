@@ -85,7 +85,7 @@ function rowClass(): string {
  * positioned in those gutters so they do not shift the text.
  */
 export function ButtonLabelText(props: { label: JSX.Element }): JSX.Element {
-  return <p class="text textBodyBold whitespace-nowrap">{props.label}</p>;
+  return <p class="text textLabel whitespace-nowrap">{props.label}</p>;
 }
 
 function IconSlot(props: { size: ButtonSizeSpec; children: JSX.Element }) {
@@ -228,7 +228,7 @@ function ButtonReserve(props: {
     <Show when={typeof props.label === 'string' ? props.label : undefined}>
       {(label) => (
         <span
-          class={`btnReserve text textBodyBold whitespace-nowrap max-w-full ${props.size.gutterClass}`}
+          class={`btnReserve text textLabel whitespace-nowrap max-w-full ${props.size.gutterClass}`}
           data-reserve={label()}
           aria-hidden="true"
         />

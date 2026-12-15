@@ -73,9 +73,9 @@ type PageProps = {
   dataSet?: Tracking | undefined;
   children: JSX.Element;
 } & (
-  | { purpose: 'settings' | 'workbench' | 'missing'; decision?: never }
+  | { purpose: 'workbench' | 'missing'; decision?: never }
   | {
-      purpose: Exclude<PagePurpose, 'settings' | 'workbench' | 'missing'>;
+      purpose: Exclude<PagePurpose, 'workbench' | 'missing'>;
       decision?: JSX.Element;
     }
 );
@@ -109,6 +109,7 @@ export function Page(props: PageProps): JSX.Element {
             breadcrumbs={props.trail}
             actions={actions()}
             dataSet={props.dataSet}
+            footer={props.decision}
           >
             {props.children}
           </MenuScreen>
@@ -414,7 +415,25 @@ export function Navigation<T extends Route>(
 
 import { Icon } from '@pkgs/ui-root-client-ts/icon';
 import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
+import { BellIcon } from '@pkgs/ui-root-client-ts/icons';
 import { namedCommand } from './action-policy';
+
+function NotificationsBellIcon(props: IconProps): JSX.Element {
+  const unread = useContext(InboxUnreadContext);
+  return (
+    <BadgedIcon
+      badge={unread === undefined ? undefined : unreadBadge(unread())}
+    >
+      <BellIcon size={props.size} />
+    </BadgedIcon>
+  );
+}
+
+function visitSymbol(place: Place): IconComponent {
+  return typeof place === 'object'
+    ? NotificationsBellIcon
+    : navigationArt(place);
+}
 
 export function Visit(props: {
   destination: Place;
@@ -423,7 +442,7 @@ export function Visit(props: {
   testId: string;
 }): JSX.Element {
   const mode = useLayoutMode();
-  const symbol = createMemo(() => navigationArt(props.destination));
+  const symbol = createMemo(() => visitSymbol(props.destination));
   const inboxUnread = (): number =>
     typeof props.destination === 'object' ? props.destination.inbox()() : 0;
   return (
@@ -445,7 +464,7 @@ export function Visit(props: {
         <Button
           size="sm"
           intent="neutral"
-          variant="outline"
+          variant="ghost"
           title={props.label}
           onClick={props.run}
           icon={symbol()}

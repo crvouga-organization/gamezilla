@@ -146,7 +146,13 @@ export const recipes = {
     paddingY: 'sm',
     self: 'stretch',
   },
-  profile: { direction: 'horizontal', width: 'full', align: 'end', gap: 'sm' },
+  profile: {
+    direction: 'horizontal',
+    width: 'full',
+    align: 'end',
+    gap: 'sm',
+    wrap: true,
+  },
   contained: { direction: 'vertical', paddingX: 'lg' },
   groupTitle: { direction: 'vertical', paddingBottom: 'sm' },
   collection: descriptionPlan,
@@ -175,6 +181,7 @@ export const recipes = {
   results: { direction: 'vertical', kind: 'panel' },
   stage: { direction: 'vertical', grow: true, self: 'stretch' },
   preference: descriptionPlan,
+  preferenceAnswer: { direction: 'vertical', width: 'full', maxWidth: 'form' },
   resultNotice: { direction: 'vertical', minHeight: 'control' },
   feedback: {
     direction: 'vertical',
@@ -344,6 +351,7 @@ export const recipes = {
   },
   setting: {
     direction: { base: 'vertical', sm: 'horizontal' },
+    align: { base: 'stretch', sm: 'center' },
     justify: 'between',
     gap: { base: 'sm', sm: 'md' },
   },

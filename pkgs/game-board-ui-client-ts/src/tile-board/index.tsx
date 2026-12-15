@@ -215,7 +215,7 @@ function PieceLayer(props: { pieces: readonly TileBoardPiece[] }): JSX.Element {
               transform: `translate(${piece().column * 100}%, ${piece().row * 100}%)`,
             }}
           >
-            <span class={styles['token']}>
+            <span class={styles['token']} data-piece-token>
               <Show when={piece().art} keyed fallback={piece().glyph}>
                 {(draw) => draw()}
               </Show>
@@ -312,7 +312,9 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       <PieceLayer pieces={props.pieces} />
       {props.boardTool}
       <Show when={props.feedback}>
-        <div class={styles['feedback']}>{props.feedback}</div>
+        <div class={styles['feedback']} data-board-feedback>
+          {props.feedback}
+        </div>
       </Show>
     </div>
   );

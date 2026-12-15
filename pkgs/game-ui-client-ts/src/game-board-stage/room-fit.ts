@@ -125,17 +125,21 @@ function boardContentHeight(surface: HTMLElement): number {
   return surface.getBoundingClientRect().height || surface.offsetHeight;
 }
 
-function heightAt(
-  stage: HTMLElement,
-  surface: HTMLElement,
-  width: number
-): number {
+function createRoomProbe(stage: HTMLElement, surface: HTMLElement) {
   const prior = stage.style.getPropertyValue('--game-board-room');
-  stage.style.setProperty('--game-board-room', `${width}px`);
-  const height = boardContentHeight(surface);
-  if (prior === '') stage.style.removeProperty('--game-board-room');
-  else stage.style.setProperty('--game-board-room', prior);
-  return height;
+  let applied: number | undefined;
+  return {
+    heightAt(width: number): number {
+      applied = width;
+      stage.style.setProperty('--game-board-room', `${width}px`);
+      return boardContentHeight(surface);
+    },
+    finish(limit: number | undefined): void {
+      if (applied === undefined || applied === limit) return;
+      if (prior === '') stage.style.removeProperty('--game-board-room');
+      else stage.style.setProperty('--game-board-room', prior);
+    },
+  };
 }
 
 export function createStageRoomFit(
@@ -241,6 +245,7 @@ function createRoomFitRead(
     }
     const width = box.clientWidth;
     const fixedCell = stage.closest('[data-game-fixed]') !== null;
+    const probe = createRoomProbe(stage, surface);
     const limit = fit({
       width,
       height: fixedCell
@@ -254,8 +259,9 @@ function createRoomFitRead(
       boardWidth: drawnBoardWidth(surface),
       boardHeight: boardContentHeight(surface),
       smallest: smallestIn(style),
-      heightAt: (width) => heightAt(stage, surface, width),
+      heightAt: probe.heightAt,
     });
+    probe.finish(limit);
     report(limit, width);
     return limit;
   };

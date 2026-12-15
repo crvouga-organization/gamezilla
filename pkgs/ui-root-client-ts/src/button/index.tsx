@@ -139,6 +139,11 @@ function buttonDataSet(
     size: source.size ?? 'md',
     phase: state.phase,
     face: state.face,
+    ...(leadingButtonIcon(source) !== undefined ||
+    source.startIcon !== undefined ||
+    source.endIcon !== undefined
+      ? { 'has-icon': 'true' }
+      : {}),
     ...(source.companionTarget
       ? { 'companion-target': source.companionTarget }
       : {}),

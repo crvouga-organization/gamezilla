@@ -16,7 +16,7 @@ import { cellTransform } from '@pkgs/chess-board-root-shared-ts/board-units';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';
-import { ChessGrid, ChessSquare } from './chess-grid';
+import { ChessGrid } from './chess-grid';
 
 const FILES: readonly FileChar[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS: readonly RankChar[] = ['8', '7', '6', '5', '4', '3', '2', '1'];
@@ -67,12 +67,19 @@ export function squareName(square: Square, position: Position): string {
 /** Expose each chess square as a focusable button with its position and piece for screen readers. */
 export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
   const targets = createMemo(() => new Set(props.legalTargets()));
+  const disabled = () => !props.interactive;
+  const disabledAttr = () => (disabled() ? 'true' : 'false');
   return (
     <ChessGrid
       aria-label="Chess board squares"
-      disabled={!props.interactive}
+      disabled={disabled()}
       onSquareActivate={(square) => props.onSquareActivate(square)}
       class={`box absolute inset-0 ${styles['grid']}`}
+      onClick={(e) => {
+        if (disabled() || e.detail !== 0) return;
+        const square = focusedSquare(e.target);
+        if (square !== undefined) props.onSquareActivate(square);
+      }}
       onFocusIn={(e) => {
         const square = focusedSquare(e.target);
         if (square !== undefined) props.onSquareFocus(square);
@@ -80,30 +87,31 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
     >
       <For each={SQUARES_A8_TO_H1}>
         {(square) => {
-          const label = createMemo(() => {
+          const ariaLabel = (): string => {
             const name = squareName(square, props.position());
+            let base = name;
             if (props.browsing) {
               const left =
                 square.charAt(0) < 'e' === (props.orientation === 'white');
-              return name + (left ? ', Previous move' : ', Next move');
+              base = name + (left ? ', Previous move' : ', Next move');
+            } else {
+              const feedback = props.cellFeedback()?.[square]?.label;
+              if (feedback !== undefined) base = `${name}, ${feedback}`;
             }
-            const feedback = props.cellFeedback()?.[square]?.label;
-            return feedback === undefined ? name : `${name}, ${feedback}`;
-          });
-          const legal = createMemo(() => targets().has(square));
-          const isCursor = createMemo(() => props.cursor === square);
-          const isSelected = createMemo(() => props.selected() === square);
+            return targets().has(square) ? `${base}, Legal destination` : base;
+          };
           return (
-            <ChessSquare
-              value={square}
+            <button
+              type="button"
               class={`${styles['cell']} ${styles['square']}`}
               style={{ transform: cellTransform(square, props.orientation) }}
               data-testid={chessBoardSquareTestId(props.boardTestId, square)}
               data-square={square}
               data-companion-cell={square}
-              aria-label={`${label()}${legal() ? ', Legal destination' : ''}`}
-              aria-pressed={isSelected() ? 'true' : 'false'}
-              tabindex={isCursor() ? 0 : -1}
+              aria-disabled={disabledAttr()}
+              aria-label={ariaLabel()}
+              aria-pressed={props.selected() === square ? 'true' : 'false'}
+              tabindex={props.cursor === square ? 0 : -1}
             />
           );
         }}

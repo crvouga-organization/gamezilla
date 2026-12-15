@@ -5,14 +5,13 @@ import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
 import { ChevronDownIcon, ChevronUpIcon } from '../icons';
 import { ELEMENT_LAYOUT_EVENT } from '../measure';
 import { observeElementResize } from '../observe-element-resize';
+import { createScreenSlot } from '../screen-slot';
 import { useUiCue } from '../theme-context/index';
 import { TypingDots } from '../typing-dots/index';
 import styles from './speech-bubble.module.css';
 
 const BUBBLE_LINE_HEIGHT = 24;
 const DEFAULT_NUMBER_OF_LINES = 2;
-const PAPER = { background: 'var(--ui-color-surface)' };
-const INK = 'var(--ui-color-text)';
 
 export type SpeechBubbleProps = {
   text: string;
@@ -45,25 +44,49 @@ function createWordsCut(args: {
   readonly room: Accessor<number | null>;
 }): Accessor<boolean> {
   const [cut, setCut] = createSignal(false);
+  let scheduleRead: (() => void) | undefined;
   createEffect(
-    () => ({ words: args.words(), text: args.text(), room: args.room() }),
+    () => ({ words: args.words(), room: args.room() }),
     ({ words, room }) => {
       if (words === undefined || room === null) {
+        scheduleRead = undefined;
         setCut(false);
         return undefined;
       }
+      const area = words.closest<HTMLElement>('[data-speech-room]');
+      const view = words.ownerDocument.defaultView;
+      let frame: number | null = null;
       const read = (): void => {
-        const area = words.closest<HTMLElement>('[data-speech-room]');
         const measured = area?.clientHeight ?? 0;
         setCut(words.scrollHeight > (measured > 0 ? measured : room) + 1);
       };
+      const schedule = (): void => {
+        if (view === null) {
+          read();
+          return;
+        }
+        if (frame !== null) return;
+        frame = view.requestAnimationFrame(() => {
+          frame = null;
+          if (words.isConnected) read();
+        });
+      };
+      scheduleRead = schedule;
       if (typeof ResizeObserver === 'undefined') read();
       words.addEventListener(ELEMENT_LAYOUT_EVENT, read);
       const stop = observeElementResize(words, read);
       return () => {
+        if (scheduleRead === schedule) scheduleRead = undefined;
+        if (frame !== null && view !== null) view.cancelAnimationFrame(frame);
         words.removeEventListener(ELEMENT_LAYOUT_EVENT, read);
         stop();
       };
+    }
+  );
+  createEffect(
+    () => args.text(),
+    () => {
+      scheduleRead?.();
     }
   );
   return cut;
@@ -77,39 +100,35 @@ function WholeMessageToggle(props: {
   const { t } = useLingui();
   const cue = useUiCue();
   return (
-    <>
+    <Show when={props.cut}>
       <div
         class="box w-6 self-stretch items-center justify-center"
         aria-hidden="true"
       >
-        <Show when={props.cut}>
-          <Show
-            when={props.open}
-            fallback={<ChevronDownIcon size="sm" tone="secondary" />}
-          >
-            <ChevronUpIcon size="sm" tone="secondary" />
-          </Show>
+        <Show
+          when={props.open}
+          fallback={<ChevronDownIcon size="sm" tone="secondary" />}
+        >
+          <ChevronUpIcon size="sm" tone="secondary" />
         </Show>
       </div>
-      <Show when={props.cut}>
-        <SdkButton
-          class={
-            props.open
-              ? 'clickable absolute inset-0 rounded-b-card'
-              : 'clickable absolute -inset-x-3 top-0 bottom-0 rounded-b-card'
-          }
-          type="button"
-          onClick={() => {
-            cue(props.open ? 'collapse' : 'expand');
-            props.onToggle();
-          }}
-          aria-expanded={props.open ? 'true' : 'false'}
-          aria-label={
-            props.open ? t`Show less of the message` : t`Show the whole message`
-          }
-        />
-      </Show>
-    </>
+      <SdkButton
+        class={
+          props.open
+            ? 'clickable absolute inset-0 rounded-b-card'
+            : 'clickable absolute -inset-x-3 top-0 bottom-0 rounded-b-card'
+        }
+        type="button"
+        onClick={() => {
+          cue(props.open ? 'collapse' : 'expand');
+          props.onToggle();
+        }}
+        aria-expanded={props.open ? 'true' : 'false'}
+        aria-label={
+          props.open ? t`Show less of the message` : t`Show the whole message`
+        }
+      />
+    </Show>
   );
 }
 
@@ -137,7 +156,7 @@ function BubbleWords(
 
 function wordsRowClass(open: boolean, fixed: boolean): string {
   if (open)
-    return 'box absolute -inset-x-3 top-0 z-1 flex-row items-start gap-2 rounded-b-card px-3 pb-3 shadow-float';
+    return 'box absolute -inset-x-3 top-0 z-1 flex-row items-start gap-2 rounded-b-card border border-t-0 border-border bg-surface-elevated px-3 pb-3 shadow-float';
   return fixed
     ? 'box h-full flex-row items-start gap-2'
     : 'box flex-row items-center gap-2';
@@ -160,18 +179,14 @@ function SpeechBubbleText(props: {
     <Show
       when={props.loading && !props.caption && props.text.trim().length === 0}
       fallback={
-        <div
-          class={wordsRowClass(props.open, props.fixed)}
-          style={props.open ? PAPER : undefined}
-        >
+        <div class={wordsRowClass(props.open, props.fixed)}>
           <p
             ref={props.setWords}
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            class="text min-w-0 flex-1"
+            class="text text-text min-w-0 flex-1"
             style={{
-              color: INK,
               'line-height': `var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px)`,
               'overflow-wrap': 'anywhere',
               ...(props.fixed && !props.open
@@ -201,8 +216,21 @@ function SpeechBubbleText(props: {
   );
 }
 
-/** What someone says, as a white bubble in both schemes: a light island
- * (`data-theme`), so everything in it takes the light palette.
+function SpeechBubbleHeader(props: {
+  readonly content: JSX.Element;
+}): JSX.Element {
+  return (
+    <div
+      class="box justify-center"
+      data-speech-heading
+      style={{ 'min-height': 'var(--speech-heading, 2.25rem)' }}
+    >
+      {props.content}
+    </div>
+  );
+}
+
+/** What someone says, as an elevated speech bubble adapting to the active theme.
  *
  * Words stay readable while speech loads. The live region remains mounted
  * as messages change; its minimum height reserves space without truncating
@@ -221,36 +249,30 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
     void props.text;
     return false;
   });
-
+  const header = createScreenSlot(() => props.header);
+  const roomStyle = () => ({
+    [fixed() ? 'height' : 'min-height']:
+      `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
+  });
   return (
     <div
       class="box flex-1 flex-row items-center min-w-0"
       data-component="SpeechBubble"
-      data-theme="light"
+      data-has-heading={header.present() ? 'true' : undefined}
       style={{ filter: 'var(--ui-drop-piece)' }}
     >
       <div
-        class="box size-4 -me-2 rotate-45 rounded-sm"
-        style={PAPER}
+        class="box relative z-1 size-4 -me-2 rotate-45 rounded-sm bg-surface-elevated border-b border-l border-border"
         aria-hidden="true"
       />
-      <div class="box flex-1 min-w-0 rounded-card px-3 py-2" style={PAPER}>
+      <div class="box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2">
         <Show when={props.header !== undefined}>
-          <div
-            class="box justify-center"
-            data-speech-heading
-            style={{ 'min-height': 'var(--speech-heading, 2.25rem)' }}
-          >
-            {props.header}
-          </div>
+          <SpeechBubbleHeader content={header.content()} />
         </Show>
         <div
           data-speech-room
           class={['box shrink-0 justify-start', styles['room']]}
-          style={{
-            [fixed() ? 'height' : 'min-height']:
-              `calc(var(--speech-lines, ${lines()}) * var(--speech-leading, ${BUBBLE_LINE_HEIGHT}px))`,
-          }}
+          style={roomStyle()}
         >
           <SpeechBubbleText
             text={props.text}
