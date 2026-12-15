@@ -334,7 +334,7 @@ test("a split setup card's two halves start on one line", () => {
     expect(start).toBeGreaterThan(-1);
     return wide.slice(start, wide.indexOf('}', start));
   };
-  expect(body('section:has(> .setupSplit) > :first-child')).toMatch(
+  expect(body('section:has(> .setupSplit) > [data-section-part="head"]')).toMatch(
     /grid-row:\s*1;/
   );
   expect(body('section > .setupSplit')).toMatch(/display:\s*contents;/);

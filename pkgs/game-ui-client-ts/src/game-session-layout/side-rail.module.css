@@ -381,7 +381,7 @@
 
 @container game-column (width < 550px) and (height < 720px) {
   [data-game-column]:has(
-      > .railed [data-component="GamePlayerRail"] > :nth-child(3)
+      > .railed [data-component="GamePlayerRail"][data-seats-3plus="true"]
     )
     > [data-game-heading]:first-child {
     position: absolute;

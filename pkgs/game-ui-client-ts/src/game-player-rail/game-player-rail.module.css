@@ -115,7 +115,7 @@
   }
 }
 @container game-column (max-width: 372px) {
-  .playerRail:has(> :nth-child(3)) .chipAvatar {
+  .playerRail[data-seats-3plus="true"] .chipAvatar {
     display: none;
   }
   .playerRail:has(.chipTrailing) .chipAvatar {
