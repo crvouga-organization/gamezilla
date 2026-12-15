@@ -42,7 +42,6 @@ import {
   createEffect,
   createSignal,
   Show,
-  untrack,
   useContext,
 } from 'solid-js';
 import type { SpacePersonCapability } from '../space-person-actions';
@@ -117,7 +116,7 @@ export function BoardViewActions(props: {
               icon={RefreshCwIcon}
               size={props.size}
               intent="neutral"
-              variant="outline"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
               aria-pressed={current.flipped()}
               onClick={current.flip}
               dataSet={{ testid: 'space-flip-board', action: 'flip-board' }}
@@ -129,7 +128,7 @@ export function BoardViewActions(props: {
               icon={focused() ? Minimize2Icon : Maximize2Icon}
               size={props.size}
               intent="neutral"
-              variant="outline"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
               aria-pressed={focused()}
               onClick={() => setFocused((value) => !value)}
               dataSet={{ testid: 'space-focus-board', action: 'focus-board' }}
@@ -246,12 +245,8 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const blocked = useStageBlocked(session);
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
-  const lastingNoticeWhenDrawn = untrack(
-    () => session?.transientNotice === false
-  );
   const atHead = () =>
-    !session?.transientNotice &&
-    (lastingNoticeWhenDrawn || session?.paused === true);
+    session?.transientNotice === false && session.paused === true;
   return (
     <div
       class={styles['shell']}
@@ -347,7 +342,7 @@ function BarButton(props: BarButtonProps): JSX.Element {
             size="sm"
             icon={props.icon}
             intent={props.destructive ? 'danger' : 'neutral'}
-            variant={props.destructive ? 'outline' : 'solid'}
+            variant="ghost"
             cue={props.cue}
             onClick={press}
             disabled={props.disabled}
@@ -374,7 +369,7 @@ function WideActivityButton(props: ActivityFaceProps): JSX.Element {
       size="sm"
       icon={ActivityIcon}
       intent="neutral"
-      variant="solid"
+      variant="ghost"
       onClick={props.onPress}
       dataSet={props.dataSet}
     />
@@ -468,6 +463,7 @@ function SpaceTools(
   props: SpaceBarProps & { following: boolean }
 ): JSX.Element {
   const { t } = useLingui();
+  const mode = useLayoutMode();
   const session = useSpaceSessionStatus();
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
@@ -489,6 +485,9 @@ function SpaceTools(
         testId={props.testIds?.people}
       />
       <ActivityButton {...props} />
+      <Show when={mode() === 'wide'}>
+        <span class={styles['toolsDivider']} aria-hidden="true" />
+      </Show>
       <BarButton
         action="minimize"
         label={t`Minimize space`}
@@ -535,14 +534,14 @@ function Where(props: SpaceBarProps): JSX.Element {
         when={props.nameAs === 'context'}
         fallback={
           <h1
-            class="text textHeading truncate"
+            class="text textLabel truncate"
             data-testid={props.testIds?.title}
           >
             {titleText()}
           </h1>
         }
       >
-        <p class="text textHeading truncate" data-testid={props.testIds?.title}>
+        <p class="text textLabel truncate" data-testid={props.testIds?.title}>
           {titleText()}
         </p>
       </Show>
@@ -586,9 +585,9 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
             disabled={props.backDisabled}
             testId={props.testIds?.back}
           />
-          <Where {...props} />
           {notifications()}
           {globalStatus()}
+          <Where {...props} />
           {session?.toolbar}
           <Show when={session?.readOnly && mode() === 'wide'}>
             <div class={styles['barViewActions']}>

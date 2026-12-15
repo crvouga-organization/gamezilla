@@ -77,8 +77,15 @@ function ChoiceTile(props: { choice: GameMenuChoice }): JSX.Element {
           subject={destinations[props.choice.destination]}
           use="destination"
         />
-        <span class={`${styles['words']} text textHeading`}>
-          {props.choice.title}
+        <span class={styles['words']}>
+          <span class="text textHeading">{props.choice.title}</span>
+          <Show when={props.choice.caption}>
+            {(caption) => (
+              <span class={`text textCaption ${styles['caption']}`}>
+                {caption()}
+              </span>
+            )}
+          </Show>
         </span>
         <span class={styles['chevron']} aria-hidden="true">
           <ChevronRightIcon size="md" />

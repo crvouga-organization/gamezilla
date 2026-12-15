@@ -179,11 +179,9 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
           <SwapText>{copy.status()}</SwapText>
         </h2>
         <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
-          <span class={styles['hintMark']}>
-            <Show when={!props.can.chooseGame}>
-              <Spinner size="sm" decorative />
-            </Show>
-          </span>
+          <Show when={!props.can.chooseGame}>
+            <Spinner size="sm" decorative />
+          </Show>
           <SwapText>{copy.hint()}</SwapText>
         </p>
       </section>
@@ -309,6 +307,9 @@ function SpaceLauncherGamesSection(props: {
   );
   return (
     <section class={styles['games']} aria-label={props.label}>
+      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        {props.label}
+      </h3>
       <div class={styles['grid']}>
         <For each={games()}>
           {(game) => (

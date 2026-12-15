@@ -71,6 +71,7 @@ function SpaceShareLinkSection(props: {
       </Narrative>
       <Action
         operation={copyButton}
+        task="copy"
         dataSet={{ testid: Handles.spaceCopyLink }}
       />
     </Section>
@@ -130,7 +131,7 @@ function PeopleAccessRow(props: {
           trailing={
             <Action
               scope="item"
-              purpose="alternative"
+              purpose="request-removal"
               run={() => props.onRemove()}
               dataSet={{ testid: Handles.spaceRemovePerson(props.person.id) }}
               label={<Trans>Remove</Trans>}

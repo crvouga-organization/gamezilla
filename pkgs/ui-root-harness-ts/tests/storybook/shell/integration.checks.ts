@@ -248,3 +248,84 @@ for (const width of [320, 390, 1440]) {
     await expectSpaceActions(page, width, 'guest-waiting', guestActions);
   });
 }
+
+test('storybook integration: top bar maintains exact invariant width across app, space, and board screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const widths: number[] = [];
+  for (const id of [
+    'screens-profile-edit--menu',
+    'screens-spaces-home--populated',
+    'screens-space-home--host-choosing',
+    'screens-games-numberlink-puzzle--in-progress',
+    'puzzle--maximum-board',
+  ]) {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true'
+    );
+    const bar = page
+      .locator('[data-component="AppBar"], [data-component="SpaceBar"]')
+      .first();
+    await expect(bar).toBeVisible();
+    const box = await bar.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) widths.push(box.width);
+  }
+  expect(widths).toHaveLength(5);
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+});
+
+test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(
+    '/iframe.html?id=screens-profile-edit--menu&viewMode=story&globals=theme:dark'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const identityBox = await page
+    .locator('[data-component="Identity"]')
+    .first()
+    .boundingBox();
+  const avatarBox = await page
+    .locator('[data-component="MenuRow"] [data-component="Avatar"]')
+    .first()
+    .boundingBox();
+  expect(identityBox).not.toBeNull();
+  expect(avatarBox).not.toBeNull();
+  if (identityBox && avatarBox) {
+    expect(
+      Math.abs(
+        identityBox.x + identityBox.width - (avatarBox.x + avatarBox.width)
+      )
+    ).toBeLessThanOrEqual(4);
+  }
+
+  await page.goto(
+    '/iframe.html?id=screens-games-numberlink-puzzle--in-progress&viewMode=story&globals=theme:dark'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const bubble = page.locator('[data-component="SpeechBubble"]').first();
+  await expect(bubble).toBeVisible();
+  await expect(bubble).not.toHaveAttribute('data-theme', /.*/);
+  const bg = await bubble
+    .locator('> div')
+    .last()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const match = bg.match(/\d+/g);
+  expect(match).not.toBeNull();
+  if (match) {
+    for (const channel of match.slice(0, 3).map(Number)) {
+      expect(channel).toBeLessThan(100);
+    }
+  }
+});

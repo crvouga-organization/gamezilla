@@ -141,9 +141,7 @@ function EmptyLobbyBody(props: {
         spaces={[]}
         onOpenSpace={props.onOpenSpace}
       />
-      <Show when={props.hostedCount === 0}>
-        <SpacesEmptyState />
-      </Show>
+      <SpacesEmptyState />
     </>
   );
 }

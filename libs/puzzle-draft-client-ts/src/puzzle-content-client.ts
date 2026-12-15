@@ -46,6 +46,7 @@ export type PuzzlePreviewProps = { readonly definition: string };
 
 export type PuzzleContentFrame = {
   readonly stats: Readonly<Record<string, () => string>>;
+  readonly statTotals?: Readonly<Record<string, string>> | undefined;
   readonly figuresPlacement?: 'panel' | 'board' | undefined;
   readonly turnStatus: (definition: string, state: string) => string | null;
   readonly controls?: Component<PuzzlePlayerProps>;

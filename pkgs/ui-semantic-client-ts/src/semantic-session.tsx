@@ -75,6 +75,10 @@ export function useSpaceSessionStatus(): SpaceSessionStatus | null {
 
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ProgressBar } from '@pkgs/ui-root-client-ts/progress-bar';
+import {
+  StackHorizontal,
+  StackVertical,
+} from '@pkgs/ui-root-client-ts/stack';
 import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
 import { participantInk } from '@pkgs/ui-root-shared-ts/color-palette';
 import {
@@ -200,31 +204,31 @@ export function Experiment(props: {
   results: readonly { label: string; detail: string }[];
 }): JSX.Element {
   return (
-    <div data-component="Experiment" class="flex flex-col gap-3 p-3">
-      <div class="flex flex-wrap gap-2">
+    <StackVertical gap="md" padding="md" dataSet={{ component: 'Experiment' }}>
+      <StackHorizontal wrap gap="sm">
         <For each={props.trials}>
           {(trial) => <Action label={trial.label} run={trial.run} />}
         </For>
         <Action label={props.reset.label} run={props.reset.run} />
-      </div>
-      <p class="text textCaption">{props.constraints}</p>
-      <div class="flex flex-wrap gap-2">
+      </StackHorizontal>
+      <Narrative purpose="metadata">{props.constraints}</Narrative>
+      <StackHorizontal wrap gap="sm">
         <For each={Array.from({ length: props.copies }, (_, i) => i)}>
           {() => props.sample()}
         </For>
-      </div>
+      </StackHorizontal>
       <Show when={props.results.length > 0}>
-        <ul class="text textCaption" aria-live="polite">
+        <StackVertical gap="xs" aria-live="polite">
           <For each={props.results}>
             {(line) => (
-              <li>
-                {line.label}: {line.detail}
-              </li>
+              <Narrative purpose="metadata">
+                {`${line.label}: ${line.detail}`}
+              </Narrative>
             )}
           </For>
-        </ul>
+        </StackVertical>
       </Show>
-    </div>
+    </StackVertical>
   );
 }
 

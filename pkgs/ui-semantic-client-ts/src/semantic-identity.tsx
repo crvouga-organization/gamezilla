@@ -62,7 +62,7 @@ export function Identity(props: IdentityProps): JSX.Element {
         </StackHorizontal>
       </Match>
       <Match when={plan().lines !== undefined}>
-        <StackHorizontal align="center" gap="xs" grow>
+        <StackHorizontal align="center" gap="xs">
           <StackVertical shrink>
             <P
               variant={plan().variant}

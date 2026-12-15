@@ -226,7 +226,7 @@ export function CurrentValue(props: {
       <Text
         variant="inherit"
         tone="secondary"
-        align="start"
+        align="end"
         lines={1}
         dataSet={{ 'current-value-label': '' }}
       >

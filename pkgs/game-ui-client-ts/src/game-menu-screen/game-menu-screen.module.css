@@ -64,9 +64,15 @@
   }
 }
 .words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.caption {
+  color: var(--ui-color-text-secondary);
 }
 .chevron {
   display: flex;
