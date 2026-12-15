@@ -23,7 +23,7 @@ import {
 const TARGET = 'game-session-option-target-score';
 const TARGET_VALUE = `${TARGET}-value`;
 const TARGET_RANGE = `${TARGET}-range`;
-const OPTIONS_ROW = 'game-session-rules';
+const OPTIONS_ROW = 'game-session-options';
 
 const SETTLED_MS = 5000;
 

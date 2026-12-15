@@ -11,9 +11,9 @@ import {
   isReversal,
   type LightCyclesHeading,
 } from '@libs/light-cycles-shared-ts/light-cycles-heading';
-import {
-  type LightCyclesState,
-  plannedHeading,
+import type {
+  LightCyclesRider,
+  LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -87,27 +87,60 @@ function isAway(simulation: GameSimulationControls | undefined): boolean {
 
 const config = lightCyclesConfig();
 
+type TurnFeel = {
+  readonly cues: GameCuePort;
+  readonly asked: Map<
+    GameSide,
+    {
+      readonly board: string;
+      readonly turns: readonly LightCyclesHeading[];
+    }
+  >;
+};
+
+function refuses(
+  rider: LightCyclesRider,
+  turns: readonly LightCyclesHeading[],
+  heading: LightCyclesHeading
+): boolean {
+  return (
+    isReversal(turns.at(-1) ?? rider.heading, heading) ||
+    turns.length >= LIGHT_CYCLES_CONFIG.maxQueuedTurns
+  );
+}
+
+function takesTurn(
+  feel: TurnFeel,
+  state: LightCyclesState,
+  rider: LightCyclesRider,
+  heading: LightCyclesHeading
+): boolean {
+  const { cues, asked } = feel;
+  const board = `${state.round}:${state.phase}:${state.phaseTick}`;
+  const last = asked.get(rider.seat);
+  const turns = last?.board === board ? last.turns : rider.turns;
+  if (refuses(rider, turns, heading)) {
+    cues.play('refused');
+    return !refuses(rider, rider.turns, heading);
+  }
+  if (heading !== (turns.at(-1) ?? rider.heading)) {
+    cues.feel?.('select');
+    asked.set(rider.seat, { board, turns: [...turns, heading] });
+  }
+  return true;
+}
+
 function steerSlot(
   props: ArenaProps,
   slot: number,
   heading: LightCyclesHeading,
-  cues: GameCuePort
+  feel: TurnFeel
 ) {
   const simulation = props.board.simulation;
   const side = simulation?.sides[slot];
   if (side === undefined || !isSteerable(props.state, simulation, side)) return;
   const rider = props.state.riders.find((one) => one.seat === side);
-  if (rider?.alive) {
-    const planned = plannedHeading(rider);
-    if (
-      isReversal(planned, heading) ||
-      rider.turns.length >= LIGHT_CYCLES_CONFIG.maxQueuedTurns
-    ) {
-      cues.play('refused');
-      return;
-    }
-    if (heading !== planned) cues.feel?.('select');
-  }
+  if (rider?.alive && !takesTurn(feel, props.state, rider, heading)) return;
   steer(simulation, props.state, side, heading);
 }
 
@@ -177,6 +210,7 @@ function useArenaCues(
 
 function Arena(props: ArenaProps): JSX.Element {
   const cues = useGameCuePort();
+  const feel: TurnFeel = { cues, asked: new Map() };
   const view = arenaPreferences();
   const preferences = {
     get camera() {
@@ -215,7 +249,7 @@ function Arena(props: ArenaProps): JSX.Element {
       canSteer={(side) =>
         isSteerable(props.state, props.board.simulation, side)
       }
-      onSteer={(slot, heading) => steerSlot(props, slot, heading, cues)}
+      onSteer={(slot, heading) => steerSlot(props, slot, heading, feel)}
       barriers={courseLayout(props.state)?.blocks}
       gates={props.state.gates ? GATES : undefined}
       preferences={preferences}
