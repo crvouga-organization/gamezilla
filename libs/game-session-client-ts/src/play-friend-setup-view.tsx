@@ -18,15 +18,11 @@ import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   SessionStatus,
   Status,
-  Supplement,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
-import {
-  FrameAgreedSections,
-  FramePrivateSetupSheet,
-} from './game-frame-agreed-view';
+import { FrameAgreedSections, FramePlacement } from './game-frame-agreed-view';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -264,58 +260,6 @@ function InvitationAnswer(
 
 type FriendSetupProps = Props & { readonly setup: FrameSetup };
 
-function PrivateSetupStatus(props: {
-  readonly complete: boolean;
-}): JSX.Element {
-  return (
-    <Phrase
-      purpose="citation"
-      update="event"
-      dataSet={{ testid: 'game-session-setup-status' }}
-    >
-      <Show
-        when={props.complete}
-        fallback={
-          <Trans>
-            <Supplement purpose="description">
-              Your private setup is{' '}
-            </Supplement>
-            incomplete<Supplement purpose="description">.</Supplement>
-          </Trans>
-        }
-      >
-        <Trans>
-          <Supplement purpose="description">Your private setup is </Supplement>
-          complete<Supplement purpose="description">.</Supplement>
-        </Trans>
-      </Show>
-    </Phrase>
-  );
-}
-
-function PrivateSetupRow(props: {
-  readonly session: Pick<FriendSetupProps, 'setup'>;
-  readonly onArrange: () => void;
-}): JSX.Element {
-  return (
-    <Show when={props.session.setup.privateSetup}>
-      {(own) => (
-        <Collection scope="topic">
-          <Entry
-            behavior="open"
-            topic="privateSetup"
-            title={<Trans>Your private setup</Trans>}
-            description={<Trans>Only you see it</Trans>}
-            value={<PrivateSetupStatus complete={own().complete} />}
-            run={() => props.onArrange()}
-            dataSet={{ testid: 'game-session-setup-open' }}
-          />
-        </Collection>
-      )}
-    </Show>
-  );
-}
-
 function seated(seats: readonly FrameSetupSeat[]): boolean {
   return seats.some((seat) => seat.own);
 }
@@ -366,11 +310,9 @@ function FriendTakeSeat(props: {
   );
 }
 
-function FriendStartDock(
-  props: { readonly session: FriendSetupProps } & {
-    readonly onArrange: () => void;
-  }
-): JSX.Element {
+function FriendStartDock(props: {
+  readonly session: FriendSetupProps;
+}): JSX.Element {
   return (
     <FrameStartView
       start={props.session.setup.start}
@@ -388,9 +330,6 @@ function FriendStartDock(
       onChoose={props.session.onChoose}
       onReady={props.session.onReady}
       offline={props.session.connection === 'needed'}
-      onArrange={
-        props.session.setup.privateSetup === null ? undefined : props.onArrange
-      }
       seat={<FriendTakeSeat session={props.session} />}
     />
   );
@@ -423,27 +362,9 @@ function FriendSeatsSection(props: {
   );
 }
 
-function FriendAgreed(
-  props: { readonly session: FriendSetupProps } & {
-    readonly onArrange: () => void;
-  }
-): JSX.Element {
-  return (
-    <>
-      <FrameAgreedSections
-        options={props.session.setup.options}
-        onChoose={props.session.onChoose}
-      />
-      <PrivateSetupRow session={props.session} onArrange={props.onArrange} />
-    </>
-  );
-}
-
 export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
-  const [arranging, setArranging] = createSignal(false);
-  const arrange = () => setArranging(true);
   return (
     <FrameLobbyPage
       status={props.session.status}
@@ -451,16 +372,16 @@ export function PlayFriendSetupPlace(props: {
       phase={props.session.phase}
       connection={props.session.connection}
       screenId="vs-human-setup"
-      dock={
-        <Show when={!arranging()}>
-          <FriendStartDock session={props.session} onArrange={arrange} />
-        </Show>
-      }
+      dock={<FriendStartDock session={props.session} />}
     >
       {props.session.otherGame}
       <LobbyMode session={props.session} />
+      <FramePlacement session={props.session} />
       <FriendSeatsSection session={props.session} />
-      <FriendAgreed session={props.session} onArrange={arrange} />
+      <FrameAgreedSections
+        options={props.session.setup.options}
+        onChoose={props.session.onChoose}
+      />
       <Show when={props.session.play.canCancel}>
         <SetupDecision
           task="cancel"
@@ -472,16 +393,6 @@ export function PlayFriendSetupPlace(props: {
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
       <ViewerNotice setup={props.session.setup} />
-      <Show when={props.session.setup.privateSetup}>
-        {(own) => (
-          <FramePrivateSetupSheet
-            session={props.session}
-            own={own()}
-            open={arranging()}
-            onClose={() => setArranging(false)}
-          />
-        )}
-      </Show>
     </FrameLobbyPage>
   );
 }

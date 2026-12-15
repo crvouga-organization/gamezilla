@@ -276,6 +276,7 @@ function useGameSessionPresence(current: Accessor<GameSession | null>) {
 }
 
 function useGameSessionWorkflow(args: {
+  readonly mode: PlayMode;
   readonly current: Accessor<GameSession | null>;
   readonly visible: Accessor<GameSessions>;
   readonly myId: Accessor<string>;
@@ -285,7 +286,13 @@ function useGameSessionWorkflow(args: {
   const { current, visible, myId, gameId } = args;
   const simulation = useRoomSimulation(current, myId, args.canPlay);
   const command = useGameSessionCommand(simulation.chooseLocal);
-  const privateSetup = useGameSessionPrivateSetup(current, myId);
+  const privateSetup = useGameSessionPrivateSetup(
+    current,
+    myId,
+    createMemo(() =>
+      args.mode === 'vs-bot' && current()?.status !== 'active' ? gameId() : null
+    )
+  );
   const choices = useGameSessionChoices({
     myId,
     gameId,
@@ -344,6 +351,7 @@ export function useGameSessionScreen(
   const canSubmit = useCanSubmit(connected, permissions, current);
   const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
     {
+      mode,
       current,
       visible,
       myId,

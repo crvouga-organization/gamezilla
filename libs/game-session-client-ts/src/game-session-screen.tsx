@@ -273,6 +273,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       status={frame.status()}
       canCreate={model.canCreate()}
       quickStart={model.quickStart()}
+      previewComplete={model.privateSetup.preview()?.complete()}
       onShare={chrome.onShare}
       entry={model.entry()}
       sides={model.sides()}
@@ -300,7 +301,8 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onStartBots={model.startBots}
       onChallenge={model.challenge}
       onRandomSetup={async () => {
-        model.privateSetup.random();
+        if (model.current() === null) model.privateSetup.preview()?.random();
+        else model.privateSetup.random();
       }}
       onBack={frame.leave.leave}
       onSeek={frame.reviewed.seek}

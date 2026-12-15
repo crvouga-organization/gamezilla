@@ -73,9 +73,6 @@ function playBotsStartPart1(): void {
     expect(screen.getByTestId('play-bots-mode').textContent).toContain(
       'Counting race'
     );
-    expect(screen.getByTestId('play-bots-opponent').textContent).toContain(
-      'Ready when you are!'
-    );
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
     expect(chosen).toEqual([]);
@@ -99,13 +96,43 @@ function playBotsStartPart2(): void {
     expect(chosen).toEqual([{ operation: 'create', mode: 'vs-bot' }]);
   });
 
-  test('a game with a private setup to arrange opens its set-up first', () => {
-    mountBots(() => entryProps({ quickStart: false }));
-    expect(filled()).toEqual(['game-session-create']);
-    expect(screen.getByTestId('game-session-create').textContent).toBe(
-      'Set up bot game'
+  test('the first bot screen lets you shuffle and start without opening a table first', () => {
+    const calls: string[] = [];
+    mountBots(() =>
+      entryProps({
+        quickStart: false,
+        previewComplete: true,
+        setupBoard: 'Your fleet',
+        onStartBots: async () => {
+          calls.push('start');
+        },
+        onRandomSetup: async () => {
+          calls.push('shuffle');
+        },
+        onChoose: async (choice) => {
+          calls.push(choice.operation);
+        },
+      })
     );
-    expect(shown('game-session-start')).toBe(false);
+    expect(screen.getByText('Your fleet')).toBeDefined();
+    expect(filled()).toEqual(['game-session-start']);
+    expect(calls).toEqual([]);
+    fireEvent.click(screen.getByTestId('game-session-setup-random'));
+    fireEvent.click(screen.getByTestId('game-session-start'));
+    expect(calls).toEqual(['shuffle', 'start']);
+  });
+  test('removing a ship disables start without hiding the board', () => {
+    mountBots(() =>
+      entryProps({
+        quickStart: false,
+        previewComplete: false,
+        setupBoard: 'Your fleet',
+      })
+    );
+    expect(screen.getByText('Your fleet')).toBeDefined();
+    expect(
+      screen.getByTestId('game-session-start').hasAttribute('disabled')
+    ).toBe(true);
   });
 
   test('a start that was refused says why in a toast and can be pressed again', () => {
@@ -233,7 +260,7 @@ function soloBotSetupPart3(): void {
         }),
       })
     );
-    expect(filled()).toEqual(['game-session-setup-arrange']);
+    expect(shown('game-session-setup-random')).toBe(true);
     expect(shown('game-session-start')).toBe(false);
   });
 }

@@ -8,7 +8,6 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -27,38 +26,18 @@ const clocks = [
   { key: '10+0', minutes: 10, increment: 0 },
 ];
 function EntryDock(props: {
-  readonly session: Pick<FramePlaceProps, 'opponents' | 'onChallenge'>;
+  readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings;
 }): JSX.Element {
   return (
-    <PreparationStep
-      task="opening"
-      progress={
-        <Narrative
-          purpose="instruction"
-          update="event"
-          testId="play-friend-entry-line"
-        >
-          <Show
-            when={(props.session.opponents?.length ?? 0) > 0}
-            fallback={
-              <Trans>
-                Open a table, then people in this space take its seats.
-              </Trans>
-            }
-          >
-            <Trans>Invite someone, or open a table anyone here can join.</Trans>
-          </Show>
-        </Narrative>
-      }
-    >
+    <PreparationStep task="opening">
       <GameCommand
         intent="open-table"
         label={
           props.settings.local ? (
             <Trans>Start game</Trans>
           ) : (
-            <Trans>Play in this space</Trans>
+            <Trans>Open table for anyone here</Trans>
           )
         }
         run={() => props.session.onChallenge(undefined, props.settings)}
@@ -81,14 +60,7 @@ function Opponents(
   return (
     <Collection
       scope="topic"
-      title={
-        <Show
-          when={props.listed.length > 0}
-          fallback={<Trans>People in this space</Trans>}
-        >
-          <Trans>People in this space · {props.listed.length}</Trans>
-        </Show>
-      }
+      title={<Trans>People in this space</Trans>}
       dataSet={{ testid: 'play-friend-opponents' }}
     >
       <Show
@@ -98,7 +70,6 @@ function Opponents(
             behavior="open"
             whenAvailable={props.session.onShare}
             title={<Trans>Invite a friend</Trans>}
-            description={<Trans>Share this space so a friend can join.</Trans>}
             dataSet={{ testid: 'play-friend-nobody' }}
           />
         }
@@ -122,43 +93,6 @@ function Opponents(
   );
 }
 
-function EntryPreferences(props: {
-  session: FramePlaceProps;
-  where: string;
-  time: string;
-  setWhere: (key: string) => void;
-  setTime: (key: string) => void;
-}): JSX.Element {
-  return (
-    <>
-      {' '}
-      <Show when={props.session.canCreate && props.session.entry?.local}>
-        <Choice
-          purpose="mode"
-          label={<Trans>Play on</Trans>}
-          value={props.where}
-          change={props.setWhere}
-          options={[
-            { key: 'space', label: t`Separate devices` },
-            { key: 'local', label: t`One device` },
-          ]}
-        />
-      </Show>
-      <Show when={props.session.canCreate && props.session.entry?.clock}>
-        <Choice
-          purpose="mode"
-          label={<Trans>Time control</Trans>}
-          value={props.time}
-          change={props.setTime}
-          options={clocks.map(({ key, minutes }) => ({
-            key,
-            label: minutes === 0 ? t`Untimed` : key,
-          }))}
-        />
-      </Show>
-    </>
-  );
-}
 function useFriendSettings(props: { readonly session: FramePlaceProps }) {
   const [where, setWhere] = createSignal('space');
   const [time, setTime] = createSignal('none');
@@ -204,13 +138,18 @@ export function PlaySetupEntry(props: {
         name={props.session.title}
         goal={props.session.goal}
       />
-      <EntryPreferences
-        session={props.session}
-        where={where()}
-        time={time()}
-        setWhere={setWhere}
-        setTime={setTime}
-      />
+      <Show when={props.session.canCreate && props.session.entry?.local}>
+        <Choice
+          purpose="mode"
+          label={<Trans>Play on</Trans>}
+          value={where()}
+          change={setWhere}
+          options={[
+            { key: 'space', label: t`Separate devices` },
+            { key: 'local', label: t`One device` },
+          ]}
+        />
+      </Show>
       <Show
         when={
           props.session.canCreate && !settings().local
@@ -225,6 +164,18 @@ export function PlaySetupEntry(props: {
             listed={people()}
           />
         )}
+      </Show>
+      <Show when={props.session.canCreate && props.session.entry?.clock}>
+        <Choice
+          purpose="mode"
+          label={<Trans>Time control</Trans>}
+          value={time()}
+          change={setTime}
+          options={clocks.map(({ key, minutes }) => ({
+            key,
+            label: minutes === 0 ? t`Untimed` : key,
+          }))}
+        />
       </Show>
       <Show when={!props.session.canCreate}>
         <Alert severity="neutral">

@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
@@ -24,26 +24,11 @@ type StartProps = {
    */
   readonly onStart?: (() => Promise<void>) | undefined;
   /**
-   * Opens the person's private setup. While theirs is incomplete, arranging
-   * it is the thing to do next, in place of a readiness they cannot give.
-   */
-  readonly onArrange?: (() => void) | undefined;
-  /**
    * No connection: Start says what pressing it does now, so the timing
    * stays in view after the notice is dismissed.
    */
   readonly offline?: boolean | undefined;
 };
-
-function mustArrange(props: StartProps): boolean {
-  const readiness = props.start.readiness;
-  return (
-    props.onArrange !== undefined &&
-    readiness !== null &&
-    !readiness.ready &&
-    readiness.blocked
-  );
-}
 
 function mustGetReady(start: FrameStart): boolean {
   return start.readiness !== null && !start.readiness.ready;
@@ -117,32 +102,6 @@ function StartButton(props: { readonly session: StartProps }): JSX.Element {
         disabled={
           props.session.start.reason !== null && !startsAtOnce(props.session)
         }
-      />
-    </Show>
-  );
-}
-
-function ReadinessCommand(props: {
-  readonly session: StartProps;
-}): JSX.Element {
-  return (
-    <Show
-      when={mustArrange(props.session)}
-      fallback={
-        <FrameReadinessButton
-          start={props.session.start}
-          onChoose={props.session.onChoose}
-          onReady={props.session.onReady}
-          onStart={props.session.onStart}
-          onArrange={props.session.onArrange}
-          offline={props.session.offline}
-        />
-      }
-    >
-      <Action
-        label={<Trans>Arrange your setup</Trans>}
-        run={() => props.session.onArrange?.()}
-        dataSet={{ testid: 'game-session-setup-arrange' }}
       />
     </Show>
   );
@@ -233,7 +192,7 @@ function StartStatus(props: { readonly session: StartFacts }): JSX.Element {
 /**
  * Starting the game, in the lobby's dock: why it cannot start yet (or
  * "Ready to start."), then the one thing to do next as the dock's filled
- * command, first. Arranging an incomplete private setup comes first, then
+ * command, first. The board stays visible while the player is
  * getting ready; once the viewer is ready Start leads, held back until the
  * game can start, and taking readiness back is the quiet command under it.
  * Start is not shown before then: one filled command, nothing inert.
@@ -256,7 +215,12 @@ export function FrameStartView(
     <PreparationStep task="start" progress={<StartStatus session={props} />}>
       {props.seat}
       <StartButton session={props} />
-      <ReadinessCommand session={props} />
+      <FrameReadinessButton
+        start={props.start}
+        onChoose={props.onChoose}
+        onReady={props.onReady}
+        onStart={props.onStart}
+      />
     </PreparationStep>
   );
 }

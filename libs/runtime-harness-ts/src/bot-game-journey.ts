@@ -83,12 +83,10 @@ export async function startBotGameJourney(
     await ui.get('game-session-connection-needed').expect.hidden({
       timeoutMs: JOURNEY_WAIT_MS,
     });
-    if (game.id === 'battleship') {
-      await tap(ui, 'game-session-create');
-      await tap(ui, 'play-bots-setup-open');
-      await tap(ui, 'game-session-setup-random');
-      await tap(ui, 'game-session-ready');
-    }
+    if (game.id === 'battleship')
+      await ui
+        .get('game-session-setup')
+        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
     await tap(ui, 'game-session-start');
   });
 }

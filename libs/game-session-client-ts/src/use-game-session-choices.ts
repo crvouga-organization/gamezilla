@@ -29,7 +29,10 @@ type ChoiceOptions = {
   privateSetup: Pick<
     ReturnType<typeof useGameSessionPrivateSetup>,
     'has' | 'draft' | 'complete'
-  >;
+  > & {
+    preview?: () => { draft: () => string; complete: () => boolean } | null;
+    adopt?: (gameId: string, draft: string) => void;
+  };
 };
 
 type Send = (
@@ -70,6 +73,20 @@ async function applySetup(
   }
 }
 
+function botLevels(
+  game: GameSession,
+  level: BotDifficulty | undefined
+): GameSessionInput[] {
+  const inputs: GameSessionInput[] = [];
+  if (level !== undefined) {
+    for (const side of game.sides) {
+      if (game[side].kind === 'bot' && game.difficulty[side] !== level)
+        inputs.push({ operation: 'difficulty', side, difficulty: level });
+    }
+  }
+  return inputs;
+}
+
 function useBotStart(
   options: ChoiceOptions,
   send: Send,
@@ -85,19 +102,23 @@ function useBotStart(
     return id !== null && opened?.id === id ? opened : null;
   };
   const run = async (level?: BotDifficulty): Promise<void> => {
+    const shown = options.current();
+    const preview =
+      !shown || gameSessionTerminal(shown)
+        ? options.privateSetup.preview?.()
+        : null;
+    if (preview && !preview.complete()) return;
+    const draft = preview?.draft();
     const opened = await setUp();
     const game = configuring(opened?.id);
     if (!game) return;
-    const inputs: GameSessionInput[] = [];
-    if (level !== undefined) {
-      for (const side of game.sides) {
-        if (game[side].kind === 'bot' && game.difficulty[side] !== level)
-          inputs.push({ operation: 'difficulty', side, difficulty: level });
-      }
-    }
+    const inputs = botLevels(game, level);
     const side = gameSessionPersonSide(game, options.myId());
     if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
-      const ready = readiness(options.privateSetup);
+      const ready =
+        draft === undefined
+          ? readiness(options.privateSetup)
+          : { operation: 'ready' as const, setup: draft };
       if (ready === null) return;
       inputs.push(ready);
     }
@@ -191,7 +212,14 @@ export function useGameSessionChoices(options: ChoiceOptions) {
       return null;
     creating = true;
     try {
-      return await send({ operation: 'create', mode });
+      const draft =
+        mode === 'vs-bot'
+          ? options.privateSetup.preview?.()?.draft()
+          : undefined;
+      const id = await send({ operation: 'create', mode });
+      if (id !== null && draft !== undefined)
+        options.privateSetup.adopt?.(id, draft);
+      return id;
     } finally {
       creating = false;
     }

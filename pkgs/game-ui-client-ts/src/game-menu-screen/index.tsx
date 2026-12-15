@@ -190,10 +190,10 @@ export function Preparation(
 }
 type Step =
   | {
-      task: 'placement' | 'opening' | 'start' | 'search';
+      task: 'start' | 'search';
       progress: JSX.Element;
     }
-  | { task: 'return' | 'stop-search' | 'practice' };
+  | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
 /** Explain one requirement in the preparation sequence. */
 export function PreparationStep(
   props: Step & { children: JSX.Element }
@@ -201,7 +201,7 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
-      statusLines={props.task === 'placement' ? 1 : 2}
+      statusLines={2}
     >
       {props.children}
     </GameLobbyDock>

@@ -1,3 +1,7 @@
+import {
+  parseFleet,
+  randomFleet,
+} from '@libs/battleship-shared-ts/battleship-fleet';
 import { GameSetupPlace } from '@libs/game-session-client-ts/game-frame-table.example';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal, untrack } from 'solid-js';
@@ -161,16 +165,18 @@ export const ArrangeFullFleet: Story = {
   },
 };
 
-/**
- * The fleet on the app's set-up screen, under its dock: a phone reads every
- * command whole and keeps the map, the commands and the grid above the dock.
- */
+/** The first bot screen shows the editable fleet and game commands together. */
 export const OnTheSetupScreen: Story = {
+  args: { setup: FULL_FLEET },
   render: (args) => {
     const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
     return (
       <GameSetupPlace
         title="Battleship"
+        complete={parseFleet(fleet()) !== null}
+        onRandomSetup={async () => {
+          setFleet(randomFleet(() => 0.5));
+        }}
         setupBoard={
           <BattleshipSetupBoard
             side={args.side}
