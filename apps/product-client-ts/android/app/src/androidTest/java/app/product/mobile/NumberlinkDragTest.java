@@ -11,6 +11,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -22,6 +23,8 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.Window;
+import android.webkit.WebMessage;
+import android.webkit.WebMessagePort;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import androidx.test.core.app.ActivityScenario;
@@ -88,6 +91,7 @@ public class NumberlinkDragTest {
         private final float pitch;
         private final float startX;
         private final FrameLayout parent;
+        private WebMessagePort channel;
 
         DragSurface(MainActivity activity, float x, float y, float pitch) {
             super(activity);
@@ -109,20 +113,50 @@ public class NumberlinkDragTest {
         }
 
         void stroke(MotionEvent event) {
+            if (channel == null && post(event.getRawX() - startX)) {
+                posted.add(SystemClock.uptimeMillis() - event.getEventTime());
+            }
+        }
+
+        void connect(WebView view, CountDownLatch ready) {
+            WebMessagePort[] ports = view.createWebMessageChannel();
+            channel = ports[0];
+            channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+                @Override
+                public void onMessage(WebMessagePort port, WebMessage message) {
+                    String data = message.getData();
+                    if ("ready".equals(data)) {
+                        ready.countDown();
+                        return;
+                    }
+                    String[] fields = data.split(",");
+                    if (fields.length != 2) return;
+                    int column = Integer.parseInt(fields[1]);
+                    if (column >= 0 && column < 20 && post((column + 0.5f) * pitch)) {
+                        port.postMessage(new WebMessage(data));
+                    }
+                }
+            });
+            Uri url = Uri.parse(view.getUrl());
+            Uri origin = new Uri.Builder().scheme(url.getScheme()).authority(url.getAuthority()).build();
+            view.postWebMessage(new WebMessage("numberlink-surface", new WebMessagePort[]{ports[1]}), origin);
+        }
+
+        private boolean post(float x) {
             Canvas canvas = getHolder().lockCanvas();
-            if (canvas == null) return;
+            if (canvas == null) return false;
             try {
                 canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                float x = event.getRawX() - startX;
                 canvas.drawLine(pitch / 2, pitch / 2, x, pitch / 2, paint);
                 canvas.drawCircle(x, pitch / 2, pitch * 0.26f, paint);
             } finally {
                 getHolder().unlockCanvasAndPost(canvas);
             }
-            posted.add(SystemClock.uptimeMillis() - event.getEventTime());
+            return true;
         }
 
         void report() {
+            if (channel != null) return;
             int count = posted.size();
             Collections.sort(posted);
             Log.i("NumberlinkDrag", "Native surface posts=" + count
@@ -131,6 +165,7 @@ public class NumberlinkDragTest {
         }
 
         void detach() {
+            if (channel != null) channel.close();
             parent.removeView(this);
         }
     }
@@ -339,6 +374,15 @@ public class NumberlinkDragTest {
             try {
                 control(scenario, trace, x, y, pitch, "surface");
                 control(scenario, trace, x, y, pitch, "surface");
+                CountDownLatch ready = new CountDownLatch(1);
+                scenario.onActivity(activity -> trace.trial.connect(activity.getBridge().getWebView(), ready));
+                assertTrue("Surface channel unavailable", ready.await(5, TimeUnit.SECONDS));
+                for (int i = 1; i <= 2; i++) {
+                    JSONObject result = boardStroke(scenario, trace, x, y, pitch, "Validated surface " + i + " ");
+                    assertEquals("Surface endpoint", 18, result.getInt("postedColumn"));
+                    assertEquals("Unacknowledged draws", result.getInt("updates"), result.getInt("posts"));
+                    assertTrue("Missing surface draws", result.getInt("posts") >= 100);
+                }
             } finally {
                 scenario.onActivity(activity -> {
                     trace.trial.detach();

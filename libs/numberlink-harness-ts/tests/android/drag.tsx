@@ -131,7 +131,38 @@ function captureStartup(board: HTMLElement) {
   };
 }
 
-function recordDrag(board: HTMLElement) {
+function surfaceTrial(port: MessagePort) {
+  const sent: number[] = [];
+  const posted: number[] = [];
+  let postedColumn = -1;
+  port.onmessage = (event: MessageEvent<unknown>) => {
+    if (typeof event.data !== 'string') return;
+    const [id, column] = event.data.split(',').map(Number);
+    if (id === undefined || column === undefined) return;
+    const start = sent[id];
+    if (start === undefined) return;
+    posted.push(performance.now() - start);
+    postedColumn = column;
+  };
+  return {
+    draw(path: Element, start: number) {
+      const vertices = path.getAttribute('points')?.split(' ');
+      const last = vertices?.at(-1)?.split(',');
+      if (!last || Number(last[1]) !== 50) throw new Error('Unexpected row');
+      const column = (Number(last[0]) - 50) / 100;
+      if (!Number.isInteger(column)) throw new Error('Unexpected column');
+      port.postMessage(`${sent.push(start) - 1},${column}`);
+    },
+    metrics: () => ({
+      posts: posted.length,
+      postedColumn,
+      p95InputToAckMs: percentile(posted, 0.95),
+    }),
+  };
+}
+
+function recordDrag(board: HTMLElement, port?: MessagePort) {
+  const surface = port && surfaceTrial(port);
   const latency: number[] = [];
   const intervals: number[][] = [];
   const startup = captureStartup(board);
@@ -140,16 +171,15 @@ function recordDrag(board: HTMLElement) {
   const capture = captureFrames(board);
   const input = captureInput(board);
   const observer = new MutationObserver((records) => {
-    if (
-      !records.some(
-        (record) =>
-          record.target instanceof Element &&
-          record.target.getAttribute('data-path') === 'row-0'
-      )
-    )
-      return;
+    const path = records.find(
+      (record) =>
+        record.target instanceof Element &&
+        record.target.getAttribute('data-path') === 'row-0'
+    )?.target;
+    if (!(path instanceof Element)) return;
     const lastMove = input.take();
     if (!lastMove) return;
+    surface?.draw(path, lastMove.input);
     const end = performance.now();
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
@@ -169,6 +199,7 @@ function recordDrag(board: HTMLElement) {
     dispatch,
     processing,
     startup: () => startup.report(dispatch, processing),
+    surface,
     counts: input.counts,
     frames: capture.frames,
     finish() {
@@ -264,9 +295,18 @@ function trackInputReadiness(board: HTMLElement) {
 
 function createStrokeRecorder(board: HTMLElement) {
   let trace = recordDrag(board);
+  let port: MessagePort | undefined;
+  window.addEventListener('message', (event: MessageEvent<unknown>) => {
+    if (event.data !== 'numberlink-surface' || !event.ports[0]) return;
+    port = event.ports[0];
+    const style = document.createElement('style');
+    style.textContent = 'svg[data-live] { visibility: hidden !important; }';
+    document.head.append(style);
+    port.postMessage('ready');
+  });
   return {
     repeat() {
-      trace = recordDrag(board);
+      trace = recordDrag(board, port);
       return {};
     },
     finish() {
@@ -339,6 +379,7 @@ Object.assign(window, {
             ? Math.round((position.x - 50) / 100)
             : -1,
         ...trace.counts,
+        ...trace.surface?.metrics(),
         startup: trace.startup(),
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
