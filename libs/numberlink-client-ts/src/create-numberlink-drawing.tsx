@@ -22,10 +22,6 @@ import type {
   LiveStroke,
   PathInterruption,
 } from '@pkgs/game-board-ui-client-ts/paths';
-import {
-  type GameCuePort,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -59,10 +55,7 @@ function pairAt(
   );
 }
 
-function createRejection(
-  cue: ReturnType<typeof useFeedback>,
-  gameCues: GameCuePort
-) {
+function createRejection() {
   const [rejected, setRejected] = createSignal<{
     readonly cell: number;
     readonly count: number;
@@ -70,8 +63,6 @@ function createRejection(
   return {
     rejected,
     reject: (cell: number): void => {
-      cue('placement-refused');
-      gameCues.play('refused');
       setRejected((previous) => ({ cell, count: (previous?.count ?? 0) + 1 }));
     },
   };
@@ -167,9 +158,8 @@ function createGesture(ports: DrawingPorts) {
     setScene(current);
     setFrame(current);
   };
-  const cutCount = () => current?.severed.length ?? 0;
-  const set = (action: NumberlinkAction | null, move = false): boolean => {
-    const before = cutCount();
+  const set = (action: NumberlinkAction | null, move = false): void => {
+    const before = current?.severed.length;
     current = action === null ? null : snapshot(action);
     if (
       !move ||
@@ -181,10 +171,9 @@ function createGesture(ports: DrawingPorts) {
     ) {
       setScene(openStroke(ports, liveStroke, action, move) ? null : current);
     } else if (!needsFrame(ports, liveStroke)) {
-      return false;
+      return;
     }
     setFrame(current);
-    return cutCount() > before;
   };
   const shown = createMemo(() => frame()?.action ?? null);
   const preview = createMemo(() => scene()?.preview ?? ports.state());
@@ -245,24 +234,17 @@ function shouldStopExtension(
   );
 }
 
-function strokeCue(
-  definition: NumberlinkDefinition,
-  action: NumberlinkAction,
-  cut: boolean
-) {
-  if (drawingReachedMatch(definition, action)) return 'pair-connected';
-  return cut ? 'path-cut' : 'path-extend';
-}
-
 function createDrawingStroke(
   ports: DrawingPorts,
   drawing: Gesture,
-  rejection: Rejection,
-  gameCues: GameCuePort
+  rejection: Rejection
 ) {
+  const cue = useFeedback();
+  let rejectionCued = false;
   let overshot = false;
   let releaseBlocked = false;
   const reset = (action: NumberlinkAction | null): void => {
+    rejectionCued = false;
     overshot = false;
     releaseBlocked = false;
     drawing.set(action);
@@ -275,7 +257,6 @@ function createDrawingStroke(
   ): void => {
     const move = extendNumberlinkDrawing(definition, current, at);
     if (reachedAutoMatch(ports, definition, current, move.drawing)) {
-      gameCues.feel?.('pair-connected');
       reset(null);
       commitIfChanged(ports, move.drawing);
       return;
@@ -285,14 +266,13 @@ function createDrawingStroke(
       releaseBlocked = false;
     } else if (move.outcome === 'blocked') {
       releaseBlocked = true;
+      if (!rejectionCued) cue('placement-refused');
+      rejectionCued = true;
       rejection.reject(index);
     } else if (releaseBlocked && hasCell(move.drawing.cells, at)) {
       releaseBlocked = false;
     }
-    if (move.drawing !== current) {
-      const cut = drawing.set(move.drawing, true);
-      gameCues.feel?.(strokeCue(definition, move.drawing, cut));
-    }
+    if (move.drawing !== current) drawing.set(move.drawing, true);
   };
   const extend = (index: number, outside = false): void => {
     const current = drawing.current();
@@ -313,11 +293,10 @@ function createDrawingStroke(
 function createDrawingCommands(
   ports: DrawingPorts,
   drawing: Gesture,
-  rejection: Rejection,
-  gameCues: GameCuePort
+  rejection: Rejection
 ) {
   const cell = (index: number): Cell => cellAt(index, ports.definition().width);
-  const stroke = createDrawingStroke(ports, drawing, rejection, gameCues);
+  const stroke = createDrawingStroke(ports, drawing, rejection);
   const cancel = (): void => stroke.reset(null);
   const begin = (index: number): void => {
     if (ports.disabled()) return;
@@ -326,7 +305,6 @@ function createDrawingCommands(
       ports.state(),
       cell(index)
     );
-    if (started !== null) gameCues.feel?.('select');
     stroke.reset(started);
   };
   const finish = (): void => {
@@ -339,7 +317,6 @@ function createDrawingCommands(
     const action = drawing.current();
     cancel();
     if (action === null) return;
-    if (action.cells.length < 2) gameCues.feel?.('deselect');
     commitIfChanged(
       ports,
       action.cells.length < 2 ? { pairId: action.pairId, cells: [] } : action
@@ -353,12 +330,13 @@ type DrawingCommands = ReturnType<typeof createDrawingCommands>;
 function createDrawingInput(
   ports: DrawingPorts,
   drawing: Gesture,
-  commands: DrawingCommands,
-  cues: {
-    readonly ui: ReturnType<typeof useFeedback>;
-    readonly game: GameCuePort;
-  }
+  commands: DrawingCommands
 ) {
+  const cue = useFeedback();
+  const cancel = (): void => {
+    if (drawing.current() !== null) cue('selection-cancelled');
+    commands.cancel();
+  };
   const activate = (index: number): void => {
     if (drawing.current() === null) commands.begin(index);
     else {
@@ -366,15 +344,10 @@ function createDrawingInput(
       commands.finish();
     }
   };
-  const cancel = (): void => {
-    if (drawing.current() !== null) cues.ui('selection-cancelled');
-    commands.cancel();
-  };
   const clear = (index: number): void => {
     const id = pairAt(ports.definition(), ports.state(), commands.cell(index));
     commands.cancel();
     if (id !== undefined && !ports.disabled()) {
-      cues.game.feel?.('deselect');
       ports.onAction({ pairId: id, cells: [] });
     }
   };
@@ -382,15 +355,10 @@ function createDrawingInput(
 }
 
 export function createNumberlinkDrawing(ports: DrawingPorts) {
-  const cue = useFeedback();
-  const gameCues = useGameCuePort();
   const drawing = createGesture(ports);
-  const rejection = createRejection(cue, gameCues);
-  const commands = createDrawingCommands(ports, drawing, rejection, gameCues);
-  const input = createDrawingInput(ports, drawing, commands, {
-    ui: cue,
-    game: gameCues,
-  });
+  const rejection = createRejection();
+  const commands = createDrawingCommands(ports, drawing, rejection);
+  const input = createDrawingInput(ports, drawing, commands);
   return {
     gesture: drawing.shown,
     scenePair: drawing.scenePair,

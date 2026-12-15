@@ -32,6 +32,7 @@
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/kv-root-client-ts": "workspace:*",
     "@pkgs/sync-engine-harness-ts": "workspace:*",
+    "@pkgs/turn-game-client-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",

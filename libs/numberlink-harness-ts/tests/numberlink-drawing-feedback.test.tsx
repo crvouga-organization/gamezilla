@@ -7,6 +7,19 @@ import {
 import { fireEvent } from '@solidjs/testing-library';
 import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
 
+test('drawing, backtracking and reaching a match leave cues to the saved move', () => {
+  const f = playerFixture();
+  try {
+    f.pointer('pointerdown', 0);
+    for (const cell of [1, 0, 1, 2]) f.pointer('pointermove', cell);
+    f.pointer('pointerup', 2);
+    expect(f.actions).toHaveLength(1);
+    expect(f.cues).toEqual([]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 // regression: numberlink-provisional-path-looks-saved
 test('a path being drawn is marked provisional until it is saved', () => {
   const f = playerFixture();
