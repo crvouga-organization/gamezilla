@@ -69,3 +69,41 @@ test('a stopped build keeps what it made and the next one finishes the rest', as
   expect(second.generated).toBe(first.deferred);
   expect(second.deferred).toBe(0);
 });
+
+test('normalized bytes are stored on cache misses and warm runs skip normalization', async () => {
+  const store = new ObjectStoreImplInMemory();
+  let normalizedCalls = 0;
+  const raw = new Uint8Array([255, 251, 144, 0]);
+  const mastered = new Uint8Array([255, 251, 144, 99]);
+  const synthesize = async () =>
+    new Response(raw, { headers: { 'Content-Type': 'audio/mpeg' } });
+  const first = await generateCompanion(store, () => 'fixture', synthesize, {
+    shouldStop: () => normalizedCalls >= 1,
+    normalize: async (bytes) => {
+      expect(bytes).toEqual(raw);
+      normalizedCalls++;
+      return mastered;
+    },
+  });
+  expect(first.generated).toBeGreaterThanOrEqual(1);
+  const keys = await store.listKeys('tts-audio/elevenlabs/');
+  expect(keys.length).toBe(first.generated);
+  for (const key of keys) {
+    const stored = await store.get(key);
+    expect(stored).not.toBeNull();
+    if (!stored) continue;
+    expect(
+      new Uint8Array(await new Response(stored.body).arrayBuffer())
+    ).toEqual(mastered);
+  }
+  const previousCalls = normalizedCalls;
+  let checked = 0;
+  await generateCompanion(store, () => 'fixture', synthesize, {
+    shouldStop: () => checked++ >= keys.length,
+    normalize: async (bytes) => {
+      normalizedCalls++;
+      return bytes;
+    },
+  });
+  expect(normalizedCalls).toBe(previousCalls);
+});
