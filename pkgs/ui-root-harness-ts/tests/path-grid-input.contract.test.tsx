@@ -138,6 +138,22 @@ function fixture() {
   return { view, root, log, pointer, setDisabled, setConnected };
 }
 
+test('only an accepted touch starts native drawing input', () => {
+  const f = fixture();
+  let strokes = 0;
+  f.root.addEventListener('drawingstart', () => {
+    strokes++;
+  });
+  f.pointer('pointerdown', 40, 40);
+  f.pointer('pointermove', 120, 40);
+  f.pointer('pointerup', 120, 40);
+  f.setDisabled(true);
+  flush();
+  f.pointer('pointerdown', 40, 40);
+  expect(strokes).toBe(1);
+  f.view.unmount();
+});
+
 test('raw samples draw immediately without replaying buffered moves or losing the release', () => {
   const f = fixture();
   f.pointer('pointerdown', 40, 40);

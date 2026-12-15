@@ -14,6 +14,7 @@ on:
       - 'apps/product-client-ts/android/app/src/androidTest/**'
       - 'apps/product-client-ts/android/app/src/main/java/app/product/mobile/MainActivity.java'
       - 'apps/product-client-ts/src/wall-drawing-input.ts'
+      - 'pkgs/device-capacitor-client-ts/src/wall-drawing-input.ts'
       - 'apps/product-client-ts/src/wall-capacitor.ts'
       - 'apps/product-client-ts/scripts/android-drag.vite.mts'
       - '.github/actions/android-low-end/**'

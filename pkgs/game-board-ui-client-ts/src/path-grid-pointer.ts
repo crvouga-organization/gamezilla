@@ -387,6 +387,8 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.traced = false;
   session.stopListening = listenDuringTrace(ctx);
   captureTrace(ctx, event);
+  if (event.pointerType === 'touch')
+    element()?.dispatchEvent(new Event('drawingstart', { bubbles: true }));
   const index = focusStart(element(), cell);
   props.onTraceStart(index);
 }
