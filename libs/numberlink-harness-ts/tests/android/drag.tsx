@@ -131,7 +131,7 @@ function recordDrag(board: HTMLElement) {
     },
   };
 }
-function startControl(board: HTMLElement) {
+function startControl(board: HTMLElement, mode: 'buffered' | 'raw' | 'input') {
   const svg = board.querySelector('svg[data-layer="stroke"]');
   if (!svg) throw new Error('Missing path layer');
   const line = document.createElementNS(
@@ -143,30 +143,41 @@ function startControl(board: HTMLElement) {
   svg.append(line);
   const box = board.getBoundingClientRect();
   const dispatch: number[] = [];
+  const listener = new AbortController();
+  const options = { capture: true, signal: listener.signal };
   board.addEventListener(
     'pointerdown',
     (event) => {
       event.stopImmediatePropagation();
       board.setPointerCapture(event.pointerId);
+      if (mode !== 'buffered')
+        board.dispatchEvent(new Event('drawingstart', { bubbles: true }));
     },
-    true
+    options
   );
   board.addEventListener(
-    'pointermove',
+    mode === 'buffered' ? 'pointermove' : 'pointerrawupdate',
     (event) => {
+      if (!(event instanceof PointerEvent)) return;
       const start = performance.now();
       event.stopImmediatePropagation();
-      const x = ((event.clientX - box.left) / box.width) * 2000;
-      line.setAttribute('points', `50,50 ${x},50`);
+      if (mode !== 'input') {
+        const x = ((event.clientX - box.left) / box.width) * 2000;
+        line.setAttribute('points', `50,50 ${x},50`);
+      }
       dispatch.push(start - event.timeStamp);
     },
-    true
+    options
   );
-  return () => ({
-    moves: dispatch.length,
-    medianDispatchMs: percentile(dispatch, 0.5),
-    p95DispatchMs: percentile(dispatch, 0.95),
-  });
+  return () => {
+    listener.abort();
+    line.remove();
+    return {
+      moves: dispatch.length,
+      medianDispatchMs: percentile(dispatch, 0.5),
+      p95DispatchMs: percentile(dispatch, 0.95),
+    };
+  };
 }
 function trackInputReadiness(board: HTMLElement) {
   const listener = new AbortController();
@@ -189,8 +200,8 @@ function percentile(samples: number[], fraction: number) {
 
 Object.assign(window, {
   numberlinkProbe: {
-    startControl() {
-      Object.assign(window, { controlMetrics: startControl(board) });
+    startControl(mode: 'buffered' | 'raw' | 'input') {
+      Object.assign(window, { controlMetrics: startControl(board, mode) });
       return {};
     },
     bounds() {

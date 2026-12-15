@@ -148,6 +148,20 @@ public class NumberlinkDragTest {
         throw new AssertionError("WebView did not receive a tap below the board");
     }
 
+    private JSONObject control(ActivityScenario<MainActivity> scenario, InputTrace trace,
+            float x, float y, float pitch, String mode) throws Exception {
+        read(scenario, "window.numberlinkProbe.startControl('" + mode + "')");
+        awaitPresentation(scenario);
+        long start = stroke(x, y, pitch, 54);
+        scenario.onActivity(activity -> Log.i("NumberlinkDrag",
+            mode + " unbuffered: " + activity.requestedUnbufferedInput()));
+        touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
+        scenario.onActivity(activity -> trace.report());
+        JSONObject metrics = read(scenario, "window.controlMetrics()");
+        Log.i("NumberlinkDrag", mode + " control " + metrics);
+        return metrics;
+    }
+
     @Test
     public void traceDenseBoard() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -169,15 +183,10 @@ public class NumberlinkDragTest {
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
             scenario.onActivity(activity -> trace.report());
-            read(scenario, "window.numberlinkProbe.startControl()");
-            long control = stroke(x, y, pitch, 54);
-            JSONObject baseline = read(scenario, "window.controlMetrics()");
-            touch(control, MotionEvent.ACTION_UP, x + pitch * 18, y);
-            scenario.onActivity(activity -> {
-                activity.getBridge().getWebView().setOnTouchListener(null);
-                trace.report();
-            });
-            Log.i("NumberlinkDrag", "SVG control " + baseline);
+            JSONObject baseline = control(scenario, trace, x, y, pitch, "buffered");
+            control(scenario, trace, x, y, pitch, "raw");
+            control(scenario, trace, x, y, pitch, "input");
+            scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
             assertEquals("WebView pointer type", "touch", metrics.getString("pointerType"));
             assertEquals("Accepted touch strokes", 1, metrics.getInt("starts"));
