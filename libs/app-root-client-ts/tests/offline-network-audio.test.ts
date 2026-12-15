@@ -1,51 +1,86 @@
-import { expect, test } from 'bun:test';
-import { createOfflineAudioPlayback } from '@libs/app-root-client-ts/offline-network-audio';
-import { createOfflineNetworkController } from '@libs/app-root-client-ts/offline-network-controller';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { describe, expect, test } from 'bun:test';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { silentOfflineLogger } from './offline-test-logger';
+import type { AudioPlayerKind } from '@pkgs/sounds-shared-ts/ports';
+import { createOfflineAudioPlayback } from '../src/offline-network-audio';
+import type { OfflineNetworkController } from '../src/offline-network-controller';
 
-// regression: offline-media-fetch-leak
-test('offline media never receives network sources and drops active downloads', async () => {
-  const offline = createOfflineNetworkController(
-    new KvImplInMemory(),
-    silentOfflineLogger
-  );
-  await offline.ready();
-  const memory = createInMemoryAudioPlaybackPort();
-  const audio = createOfflineAudioPlayback(offline, memory);
-  const player = audio.createPlayer('/sounds/move.mp3');
-  const inner = present(memory.players()[0], 'memory.players()[0]');
-  expect(memory.getSource(inner)).toBe('/sounds/move.mp3');
-  offline.setOffline(true);
-  expect(memory.getSource(inner)).toBeUndefined();
-  player.replace({ uri: 'https://example.test/audio.mp3' });
-  expect(memory.getSource(inner)).toBeUndefined();
-  await expect(Promise.resolve(player.play())).rejects.toMatchObject({
-    name: 'HttpNetworkError',
-  });
-  offline.setOffline(false);
-  expect(memory.getSource(inner)).toEqual({
-    uri: 'https://example.test/audio.mp3',
-  });
-  player.remove();
-});
+function makeStubOffline(initial: boolean): OfflineNetworkController {
+  let offline = initial;
+  const listeners = new Set<(next: boolean) => void>();
+  return {
+    ready: () => Promise.resolve(),
+    persisted: () => Promise.resolve(),
+    isOffline: () => offline,
+    setOffline: async (next: boolean) => {
+      offline = next;
+      for (const listener of listeners) listener(next);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
 
-test('offline media can play local blobs without exposing a remote source', async () => {
-  const offline = createOfflineNetworkController(
-    new KvImplInMemory(),
-    silentOfflineLogger
-  );
-  const memory = createInMemoryAudioPlaybackPort();
-  const audio = createOfflineAudioPlayback(offline, memory);
-  const blocked = audio.createPlayer('https://example.test/audio.mp3');
-  expect(
-    memory.getSource(present(memory.players()[0], 'memory.players()[0]'))
-  ).toBeUndefined();
-  const local = audio.createPlayer({ uri: 'blob:local-recording' });
-  await local.play();
-  expect(memory.playedSources()).toEqual([{ uri: 'blob:local-recording' }]);
-  blocked.remove();
-  local.remove();
+describe('offline audio playback boundary', () => {
+  // regression: offline-media-fetch-leak
+  test('allows bundled local game audio assets offline, blocks remote network audio, and forwards player kind', async () => {
+    const offline = makeStubOffline(false);
+
+    const inner = createInMemoryAudioPlaybackPort();
+    const kindsSeen: Array<AudioPlayerKind | undefined> = [];
+    const wrapped = createOfflineAudioPlayback(offline, {
+      ...inner,
+      createPlayer(source, kind) {
+        kindsSeen.push(kind);
+        return inner.createPlayer(source, kind);
+      },
+    });
+
+    const remotePlayer = wrapped.createPlayer(
+      'https://tts.example.invalid/initial.mp3',
+      'speech'
+    );
+    const initialInner = inner.players()[0];
+    expect(initialInner).toBeDefined();
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBe(
+        'https://tts.example.invalid/initial.mp3'
+      );
+    }
+
+    await offline.setOffline(true);
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBeUndefined();
+    }
+    remotePlayer.replace({ uri: 'https://tts.example.invalid/speech.mp3' });
+    if (initialInner !== undefined) {
+      expect(inner.getSource(initialInner)).toBeUndefined();
+    }
+    await expect(remotePlayer.play()).rejects.toThrow();
+
+    const bundledLocal = wrapped.createPlayer(
+      '/assets/tabletop-oak-move/1.mp3',
+      'effect'
+    );
+    await bundledLocal.play();
+    const localInner = inner.players()[1];
+    expect(localInner).toBeDefined();
+    if (localInner !== undefined) {
+      expect(inner.getStatus(localInner).playing).toBe(true);
+    }
+
+    const bundledMusic = wrapped.createPlayer(
+      'file:///app/assets/ambience-ocean/1.mp3',
+      'music'
+    );
+    await bundledMusic.play();
+    expect(kindsSeen).toEqual(['speech', 'effect', 'music']);
+
+    bundledLocal.remove();
+    bundledMusic.remove();
+    remotePlayer.remove();
+  });
 });

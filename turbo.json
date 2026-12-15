@@ -246,6 +246,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-boundaries.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/data-transport-owners.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-boundaries.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-sound-syntax.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/platform-exceptions.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/banned-words.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/biome-scope.ts",
@@ -2002,21 +2003,50 @@
       ],
       "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
     },
+    "//#task:sounds:check": {
+      "inputs": [
+        "pkgs/sounds-server-ts/scripts/**",
+        "pkgs/sounds-shared-ts/sounds.yaml",
+        "pkgs/sounds-shared-ts/sounds.lock.json",
+        "pkgs/sounds-shared-ts/sounds.schema.json",
+        "pkgs/sounds-shared-ts/src/sounds.generated.ts",
+        "pkgs/sounds-shared-ts/src/sound-presets.ts",
+        "pkgs/sounds-shared-ts/src/sonic-identity.ts",
+        "pkgs/sounds-shared-ts/assets/**",
+        "pkgs/sounds-shared-ts/sources/**",
+        "pkgs/sounds-shared-ts/licenses/**",
+        "pkgs/ui-root-shared-ts/src/ui-cues.ts",
+        "pkgs/ui-root-shared-ts/src/colors-types.ts",
+        "pkgs/turn-game-shared-ts/src/game-cue.ts"
+      ],
+      "outputs": [],
+      "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+    },
     "//#task:sounds:generate": {
       "inputs": [
-        "pkgs/sounds-server-ts/scripts/generate-manifest.ts",
-        "pkgs/sounds-server-ts/scripts/curate-mapping.ts",
-        "pkgs/sounds-shared-ts/src/manifest.json",
-        "pkgs/clock-shared-ts/src/**",
-        "pkgs/logger-shared-ts/src/**"
+        "pkgs/sounds-server-ts/scripts/**",
+        "pkgs/sounds-shared-ts/sounds.yaml",
+        "pkgs/sounds-shared-ts/sounds.lock.json",
+        "pkgs/sounds-shared-ts/sounds.schema.json",
+        "pkgs/sounds-shared-ts/src/sounds.generated.ts",
+        "pkgs/sounds-shared-ts/src/sound-presets.ts",
+        "pkgs/sounds-shared-ts/src/sonic-identity.ts",
+        "pkgs/sounds-shared-ts/assets/**",
+        "pkgs/sounds-shared-ts/sources/**",
+        "pkgs/sounds-shared-ts/licenses/**",
+        "pkgs/ui-root-shared-ts/src/ui-cues.ts",
+        "pkgs/ui-root-shared-ts/src/colors-types.ts",
+        "pkgs/turn-game-shared-ts/src/game-cue.ts"
       ],
-      "outputs": [
-        "pkgs/sounds-shared-ts/src/sound-id.ts",
-        "pkgs/sounds-shared-ts/src/sound-urls.ts",
-        "pkgs/sounds-shared-ts/src/sound-volumes.ts",
-        "pkgs/sounds-shared-ts/src/sound-layers.ts"
-      ],
+      "outputs": [],
       "dependsOn": ["@libs/tools-harness-ts#generate:identity"]
+    },
+    "//#task:sounds:plan": {
+      "cache": false
+    },
+    "//#task:sounds:warm": {
+      "cache": false,
+      "passThroughEnv": ["SFXMINT_API_KEY"]
     },
     "//#task:spec:inputs": {
       "dependsOn": [

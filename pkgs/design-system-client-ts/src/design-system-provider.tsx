@@ -1,4 +1,7 @@
-import { useClock } from '@pkgs/clock-client-ts/solid';
+import {
+  useClock,
+  useOptionalVisibilityPort,
+} from '@pkgs/clock-client-ts/solid';
 import {
   HapticsProvider,
   useOptionalHaptics,
@@ -24,7 +27,7 @@ import {
   useOptionalReducedMotion,
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   HapticsPreferenceProvider,
   useOptionalHapticsPreference,
@@ -44,6 +47,7 @@ function CueBridge(props: {
 }): JSX.Element {
   const engine = useOptionalSoundEngine();
   const clock = useClock();
+  const colorScheme = useOptionalColorScheme();
   const inheritedHaptics = useOptionalHaptics();
   const reducedMotion = useOptionalReducedMotion();
   const hapticsPref = useOptionalHapticsPreference();
@@ -54,7 +58,8 @@ function CueBridge(props: {
   const port = createPolicedCuePort(
     (sound, options) => engine?.().play(sound, options),
     clock,
-    guardedHaptics
+    guardedHaptics,
+    () => colorScheme?.()
   );
   return (
     <HapticsProvider value={guardedHaptics}>
@@ -63,18 +68,39 @@ function CueBridge(props: {
   );
 }
 
+function useForegroundState(): () => boolean {
+  const visibility = useOptionalVisibilityPort();
+  const [foreground, setForeground] = createSignal(
+    visibility?.isVisible() !== false
+  );
+  if (visibility !== undefined) {
+    onCleanup(
+      visibility.subscribe(() => setForeground(visibility.isVisible()))
+    );
+  }
+  return foreground;
+}
+
 function EngineLayer(props: {
   readonly audioAvailable: boolean;
   readonly haptics?: HapticsPort | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
+  const clock = useClock();
   const reducedMotion = useOptionalReducedMotion();
+  const colorScheme = useOptionalColorScheme();
+  const foreground = useForegroundState();
   return (
     <Show
       when={props.audioAvailable}
       fallback={<CueBridge haptics={props.haptics}>{props.children}</CueBridge>}
     >
-      <SoundEngineProvider reducedMotion={reducedMotion}>
+      <SoundEngineProvider
+        reducedMotion={reducedMotion}
+        theme={() => colorScheme?.()}
+        foreground={foreground}
+        now={() => clock.now()}
+      >
         <CueBridge haptics={props.haptics}>{props.children}</CueBridge>
       </SoundEngineProvider>
     </Show>

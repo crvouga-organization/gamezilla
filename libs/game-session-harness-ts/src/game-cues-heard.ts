@@ -1,16 +1,27 @@
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { soundSourceKey } from '@libs/harness-ts/sound-source';
-import { GAME_CUE_SOUNDS } from '@pkgs/game-sensory-client-ts/testing';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import {
+  parseSoundSourceTag,
+  soundUrlsForEvent,
+} from '@pkgs/sounds-shared-ts/sound-evidence';
 import { GAME_CUES, type GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { TurnHarnessGame } from './harness-game';
 
-const CUE_OF_SOURCE: ReadonlyMap<string, GameCue> = new Map(
-  GAME_CUES.map((cue) => [
-    soundSourceKey(soundAssetUrls[GAME_CUE_SOUNDS[cue]]),
-    cue,
-  ])
-);
+function buildCueSourceMap(): ReadonlyMap<string, readonly GameCue[]> {
+  const map = new Map<string, GameCue[]>();
+  for (const cue of GAME_CUES) {
+    for (const url of soundUrlsForEvent(`game.${cue}`)) {
+      const key = soundSourceKey(url);
+      const list = map.get(key) ?? [];
+      if (!list.includes(cue)) list.push(cue);
+      map.set(key, list);
+    }
+  }
+  return map;
+}
+
+const CUES_OF_SOURCE: ReadonlyMap<string, readonly GameCue[]> =
+  buildCueSourceMap();
 
 export const BOARD_END = 'board-end';
 
@@ -24,13 +35,21 @@ export const RESULT_SOUNDS: readonly string[] = [
   BOARD_END,
 ];
 
+function taggedGameCue(source: string): GameCue | undefined {
+  const tag = parseSoundSourceTag(source);
+  if (tag?.kind !== 'event' || !tag.value.startsWith('game.')) return undefined;
+  const candidate = tag.value.slice('game.'.length);
+  return GAME_CUES.find((cue) => cue === candidate);
+}
+
 export function cuesOfSources(sources: readonly unknown[]): readonly GameCue[] {
   return sources.flatMap((source) => {
-    const cue =
-      typeof source === 'string'
-        ? CUE_OF_SOURCE.get(soundSourceKey(source))
-        : undefined;
-    return cue === undefined ? [] : [cue];
+    if (typeof source !== 'string') return [];
+    const tag = parseSoundSourceTag(source);
+    if (tag?.kind === 'board') return [];
+    const exact = taggedGameCue(source);
+    if (exact !== undefined) return [exact];
+    return CUES_OF_SOURCE.get(soundSourceKey(source)) ?? [];
   });
 }
 
@@ -57,6 +76,32 @@ function boardSoundNames(game: TurnHarnessGame): ReadonlyMap<string, string> {
   return names;
 }
 
+const BOARD_CUE_TAGS: ReadonlySet<string> = new Set([
+  'check',
+  'checkmate',
+  'stalemate',
+  'promote',
+]);
+
+function classifySoundSource(
+  source: string,
+  boardSounds: ReadonlyMap<string, string>
+): readonly string[] {
+  const key = soundSourceKey(source);
+  const tag = parseSoundSourceTag(source);
+  if (tag?.kind === 'board') {
+    if (BOARD_CUE_TAGS.has(tag.value)) return [tag.value];
+    const mapped = boardSounds.get(key);
+    return mapped === undefined ? [] : [mapped];
+  }
+  const exact = taggedGameCue(source);
+  if (exact !== undefined) return [exact];
+  const cues = CUES_OF_SOURCE.get(key);
+  if (cues !== undefined && cues.length > 0) return [...cues];
+  const boardSound = boardSounds.get(key);
+  return boardSound === undefined ? [] : [boardSound];
+}
+
 export async function readGameSoundsHeard(
   s: ProductHarness,
   actorId: string,
@@ -65,11 +110,7 @@ export async function readGameSoundsHeard(
   const actor = s.actors.get(actorId);
   if (actor === undefined) throw new Error(`Missing sound device: ${actorId}`);
   const boardSounds = boardSoundNames(game);
-  return (await actor.device.playedAudioSources()).flatMap((source) => {
-    if (typeof source !== 'string') return [];
-    const cue = CUE_OF_SOURCE.get(soundSourceKey(source));
-    if (cue !== undefined) return [cue];
-    const boardSound = boardSounds.get(soundSourceKey(source));
-    return boardSound === undefined ? [] : [boardSound];
-  });
+  return (await actor.device.playedAudioSources()).flatMap((source) =>
+    typeof source === 'string' ? classifySoundSource(source, boardSounds) : []
+  );
 }

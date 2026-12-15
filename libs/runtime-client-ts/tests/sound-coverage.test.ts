@@ -3,38 +3,54 @@ import { UI_SOUND_THEME } from '@pkgs/design-system-client-ts/testing';
 import {
   GAME_AMBIENCE_SOUNDS,
   GAME_CUE_SOUNDS,
+  gameAmbienceSoundFor,
+  gameCueSoundFor,
 } from '@pkgs/game-sensory-client-ts/testing';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
-import { soundManifest } from '@pkgs/sounds-shared-ts/manifest';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { SOUND_THEME_IDS } from '@pkgs/sounds-shared-ts/sound-presets';
+import { type SoundId, sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
 
-const ASSET_URLS: Readonly<Record<string, string>> = soundAssetUrls;
-const CHESS_BOARD_URLS: ReadonlySet<string> = new Set(
-  Object.values(chessSoundUrls)
-);
+function addNonNull(
+  into: Set<SoundId>,
+  values: Iterable<SoundId | null>
+): void {
+  for (const id of values) {
+    if (id !== null) into.add(id);
+  }
+}
 
-function playedByATheme(): ReadonlySet<string> {
-  const played = new Set<string>([
-    ...Object.values(UI_SOUND_THEME),
-    ...Object.values(GAME_CUE_SOUNDS),
-    ...Object.values(GAME_AMBIENCE_SOUNDS),
-  ]);
-  for (const entry of soundManifest) {
-    if (CHESS_BOARD_URLS.has(ASSET_URLS[entry.id] ?? '')) played.add(entry.id);
+function playedAcrossThemes(): ReadonlySet<SoundId> {
+  const played = new Set<SoundId>();
+  addNonNull(played, Object.values(UI_SOUND_THEME));
+  addNonNull(played, Object.values(GAME_CUE_SOUNDS));
+  addNonNull(played, Object.values(GAME_AMBIENCE_SOUNDS));
+  const gameCues = Object.keys(GAME_CUE_SOUNDS).filter(
+    (k): k is keyof typeof GAME_CUE_SOUNDS => Object.hasOwn(GAME_CUE_SOUNDS, k)
+  );
+  const ambienceThemes = Object.keys(GAME_AMBIENCE_SOUNDS).filter(
+    (k): k is keyof typeof GAME_AMBIENCE_SOUNDS =>
+      Object.hasOwn(GAME_AMBIENCE_SOUNDS, k)
+  );
+  for (const theme of SOUND_THEME_IDS) {
+    addNonNull(
+      played,
+      gameCues.map((cue) => gameCueSoundFor(cue, theme))
+    );
+    addNonNull(
+      played,
+      ambienceThemes.map((amb) => gameAmbienceSoundFor(amb, theme))
+    );
   }
   return played;
 }
 
-test('every sound in the library is played by a cue, so no sound sits unused', () => {
-  const played = playedByATheme();
-  const unused = soundManifest
-    .map((entry) => entry.id)
-    .filter((id) => !played.has(id));
+test('every sound in the generated catalog is played by a cue or theme override', () => {
+  const played = playedAcrossThemes();
+  const unused = sounds.ids.filter((id) => !played.has(id));
   expect(unused).toEqual([]);
 });
 
-test('every sound a theme plays is in the library', () => {
-  const ids = new Set(soundManifest.map((entry) => entry.id));
-  const missing = [...playedByATheme()].filter((id) => !ids.has(id));
+test('every sound a theme plays is in the generated catalog', () => {
+  const ids = new Set<string>(sounds.ids);
+  const missing = [...playedAcrossThemes()].filter((id) => !ids.has(id));
   expect(missing).toEqual([]);
 });

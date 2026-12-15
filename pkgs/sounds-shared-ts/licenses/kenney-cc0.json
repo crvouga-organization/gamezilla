@@ -1,0 +1,34 @@
+{
+  "provider": "kenney-cc0",
+  "creator": "Kenney (Kenney Vleugels)",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "packs": [
+    {
+      "name": "Kenney Impact Sounds",
+      "url": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Kenney Interface Sounds",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Kenney Casino Audio",
+      "url": "https://kenney.nl/assets/casino-audio",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Kenney RPG Audio",
+      "url": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Kenney Sci-Fi Sounds",
+      "url": "https://kenney.nl/assets/sci-fi-sounds",
+      "license": "CC0-1.0"
+    }
+  ],
+  "redistributionRight": "Public domain dedication (CC0 1.0 Universal): unrestricted redistribution in both public source repositories and shipped applications."
+}

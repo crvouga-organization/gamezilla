@@ -1,6 +1,6 @@
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { InMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
 
 function isRecordingPlaybackPort(
   audio: unknown
@@ -30,11 +30,8 @@ export async function readPuzzleBoardSounds(
       );
     played = audio.playedSources();
   }
-  const names = new Map<unknown, string>(
-    Object.entries(chessSoundUrls).map(([name, source]) => [source, name])
-  );
   return played.flatMap((source) => {
-    const name = names.get(source);
+    const name = chessBoardSoundNameForUrl(source);
     return name === undefined ? [] : [name];
   });
 }

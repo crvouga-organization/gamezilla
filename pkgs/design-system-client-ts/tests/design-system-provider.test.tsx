@@ -7,7 +7,7 @@ import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
 import { useSoundsPreference } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { recordAudioPlayback } from '@pkgs/sounds-shared-ts/recording-audio-playback-port';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { soundUrlsForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { BottomTabBar } from '@pkgs/ui-root-client-ts/bottom-tab-bar';
 import { HouseIcon, SearchIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
@@ -23,7 +23,6 @@ import { DesignSystemProvider } from '../src/design-system-provider';
 import { HapticsPreferenceRow } from '../src/haptics-controls';
 import { useHapticsControlState } from '../src/haptics-preference';
 import { SoundPreferenceRows } from '../src/sound-controls';
-import { UI_SOUND_THEME } from '../src/ui-sound-theme';
 
 function Controls(): JSX.Element {
   const cue = useUiCue();
@@ -74,25 +73,23 @@ async function settle(): Promise<void> {
   flush();
 }
 
-function playerOf(
+function playerMatching(
   audio: ReturnType<typeof recordAudioPlayback>,
-  source: string
+  urls: ReadonlySet<string>
 ) {
   return audio
     .players()
-    .filter((player) => audio.getSource(player) === source)
+    .filter((player) => {
+      const source = audio.getSource(player);
+      return typeof source === 'string' && urls.has(source);
+    })
     .at(-1);
 }
 
-const PRIMARY = soundAssetUrls[UI_SOUND_THEME['press-primary']];
-const FORWARD = soundAssetUrls[UI_SOUND_THEME.forward];
-const TAB = soundAssetUrls[UI_SOUND_THEME.tab];
-const MODAL_OPEN = soundAssetUrls[UI_SOUND_THEME['modal-open']];
-const MENU_OPEN = soundAssetUrls[UI_SOUND_THEME['menu-open']];
-const EXPAND = soundAssetUrls[UI_SOUND_THEME.expand];
-const CANCEL = soundAssetUrls[UI_SOUND_THEME.cancel];
-const PRESS = soundAssetUrls[UI_SOUND_THEME.press];
-const SUCCESS = soundAssetUrls[UI_SOUND_THEME.success];
+const PRIMARY_URLS = new Set(soundUrlsForEvent('ui.press-primary'));
+const FORWARD_URLS = new Set(soundUrlsForEvent('ui.forward'));
+const PRESS_URLS = new Set(soundUrlsForEvent('ui.press'));
+const SUCCESS_URLS = new Set(soundUrlsForEvent('ui.success'));
 
 function NavigationControls(): JSX.Element {
   return (
@@ -113,7 +110,7 @@ function NavigationControls(): JSX.Element {
 }
 
 // regression: navigation-sounds-too-loud
-test('links and top-level tabs play more softly than a primary action', async () => {
+test('links stay softly below primary actions and top-level tabs stay calm and silent', async () => {
   const { audio } = mountDesignSystem(NavigationControls);
   fireEvent.click(screen.getByRole('button', { name: 'press' }));
   await settle();
@@ -121,13 +118,17 @@ test('links and top-level tabs play more softly than a primary action', async ()
   await settle();
   fireEvent.click(screen.getByRole('button', { name: 'Find' }));
   await settle();
-  const primaryVolume = playerOf(audio, PRIMARY)?.volume ?? 0;
-  expect(audio.playedSources()).toEqual([PRIMARY, FORWARD, TAB]);
-  expect(playerOf(audio, FORWARD)?.volume).toBeLessThan(primaryVolume / 2);
-  expect(playerOf(audio, TAB)?.volume).toBeLessThan(primaryVolume / 2);
+  const played = audio.playedSources();
+  expect(played).toHaveLength(2);
+  expect(PRIMARY_URLS.has(String(played[0]))).toBe(true);
+  expect(FORWARD_URLS.has(String(played[1]))).toBe(true);
+  const primaryVolume = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
+  expect(playerMatching(audio, FORWARD_URLS)?.volume).toBeLessThan(
+    primaryVolume / 2
+  );
 });
 
-test('non-mutating chrome transitions and routine presses play softly compared to state-mutation outcomes', async () => {
+test('non-mutating chrome transitions stay silent and routine presses stay softer than state-mutation outcomes', async () => {
   function ChromeControls(): JSX.Element {
     const cue = useUiCue();
     return (
@@ -157,25 +158,19 @@ test('non-mutating chrome transitions and routine presses play softly compared t
     );
   }
   const { audio } = mountDesignSystem(ChromeControls);
-  for (const name of [
-    'modal',
-    'menu',
-    'expand',
-    'cancel',
-    'routine',
-    'primary',
-    'saved',
-  ]) {
+  for (const name of ['modal', 'menu', 'expand', 'cancel']) {
     fireEvent.click(screen.getByRole('button', { name }));
     await settle();
   }
-  const primaryVolume = playerOf(audio, PRIMARY)?.volume ?? 0;
-  const successVolume = playerOf(audio, SUCCESS)?.volume ?? 0;
-  for (const source of [MODAL_OPEN, MENU_OPEN, EXPAND, CANCEL]) {
-    expect(playerOf(audio, source)?.volume).toBeLessThan(primaryVolume / 2);
-    expect(playerOf(audio, source)?.volume).toBeLessThan(successVolume / 2);
+  expect(audio.playedSources()).toHaveLength(0);
+  for (const name of ['routine', 'primary', 'saved']) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await settle();
   }
-  expect(playerOf(audio, PRESS)?.volume).toBeLessThan(primaryVolume);
+  const routineVolume = playerMatching(audio, PRESS_URLS)?.volume ?? 0;
+  const primaryVolume = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
+  const successVolume = playerMatching(audio, SUCCESS_URLS)?.volume ?? 0;
+  expect(routineVolume).toBeLessThan(primaryVolume);
   expect(primaryVolume).toBeLessThan(successVolume);
 });
 
@@ -184,11 +179,13 @@ describe('DesignSystemProvider cues', () => {
     const { audio, haptics } = mountDesignSystem();
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
-    expect(audio.playedSources()).toContain(PRIMARY);
+    expect(
+      audio.playedSources().some((src) => PRIMARY_URLS.has(String(src)))
+    ).toBe(true);
     expect(haptics.calls).toEqual(['medium']);
   });
 
-  test('reducedMotion attenuates both sound playback and haptic feedback', async () => {
+  test('reducedMotion attenuates both UI sound playback and haptic feedback', async () => {
     const { audio, haptics } = mountDesignSystem(Controls, {
       reducedMotion: true,
     });
@@ -206,7 +203,6 @@ describe('DesignSystemProvider cues', () => {
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
     expect(audio.playedSources()).toHaveLength(before);
-    expect(audio.playedSources()).not.toContain(PRIMARY);
   });
 
   test('a volume of zero plays nothing', async () => {
@@ -215,76 +211,85 @@ describe('DesignSystemProvider cues', () => {
     flush();
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
-    expect(audio.playedSources()).not.toContain(PRIMARY);
+    expect(audio.playedSources()).toEqual([]);
   });
 
   test('a chosen volume sets how loud the sound plays', async () => {
     const { audio, clock } = mountDesignSystem();
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
-    const loudest = playerOf(audio, PRIMARY)?.volume ?? 0;
+    const loudest = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
     fireEvent.click(screen.getByRole('button', { name: 'quieter' }));
     flush();
     clock.advance(1000);
     fireEvent.click(screen.getByRole('button', { name: 'press' }));
     await settle();
-    const quieter = playerOf(audio, PRIMARY)?.volume ?? 0;
+    const quieter = playerMatching(audio, PRIMARY_URLS)?.volume ?? 0;
     expect(loudest).toBeGreaterThan(0);
     expect(quieter).toBeCloseTo(loudest * 0.4, 5);
   });
 });
 
-describe('DesignSystemProvider controls', () => {
-  test('SoundPreferenceRows and usePreferenceTasks stay synchronized', async () => {
-    function PairedControls(): JSX.Element {
-      const action = usePreferenceTasks();
-      return (
-        <>
-          <MenuSection title="Preferences" description="On this device">
-            <SoundPreferenceRows />
-          </MenuSection>
-          <Options scope="entry" actions={action()} name="Sound menu" />
-        </>
-      );
-    }
-    mountDesignSystem(PairedControls);
-    const toggle = screen.getByRole('switch', { name: 'Sound effects' });
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
-    expect(await screen.findByRole('slider', { name: 'Volume' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Sound menu' }));
-    fireEvent.click(
-      screen.getByRole('menuitem', { name: 'Mute sound effects' })
-    );
-    flush();
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
-    expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
-  });
-
-  test('Game music switch keeps its choice and follows Sound effects mute', () => {
-    function MusicControls(): JSX.Element {
-      return (
+async function assertSynchronizedControls(): Promise<void> {
+  function PairedControls(): JSX.Element {
+    const action = usePreferenceTasks();
+    return (
+      <>
         <MenuSection title="Preferences" description="On this device">
           <SoundPreferenceRows />
         </MenuSection>
-      );
-    }
-    mountDesignSystem(MusicControls);
-    const musicSwitch = screen.getByRole('switch', { name: 'Game music' });
-    expect(musicSwitch.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(musicSwitch);
-    flush();
-    expect(musicSwitch.getAttribute('aria-checked')).toBe('false');
-    const effects = screen.getByRole('switch', { name: 'Sound effects' });
-    fireEvent.click(effects);
-    flush();
-    expect(screen.queryByRole('switch', { name: 'Game music' })).toBeNull();
-    fireEvent.click(effects);
-    flush();
-    expect(
-      screen
-        .getByRole('switch', { name: 'Game music' })
-        .getAttribute('aria-checked')
-    ).toBe('false');
+        <Options scope="entry" actions={action()} name="Sound menu" />
+      </>
+    );
+  }
+  mountDesignSystem(PairedControls);
+  const toggle = screen.getByRole('switch', { name: 'Sound effects' });
+  expect(toggle.getAttribute('aria-checked')).toBe('true');
+  expect(await screen.findByRole('slider', { name: 'Volume' })).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Interface sounds' })).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Gameplay effects' })).toBeTruthy();
+  expect(screen.getByRole('switch', { name: 'Companion voice' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Sound menu' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Mute sound effects' }));
+  flush();
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+  expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
+}
+
+function assertMusicSwitchFollowsMute(): void {
+  function MusicControls(): JSX.Element {
+    return (
+      <MenuSection title="Preferences" description="On this device">
+        <SoundPreferenceRows />
+      </MenuSection>
+    );
+  }
+  mountDesignSystem(MusicControls);
+  const musicSwitch = screen.getByRole('switch', { name: 'Game music' });
+  expect(musicSwitch.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(musicSwitch);
+  flush();
+  expect(musicSwitch.getAttribute('aria-checked')).toBe('false');
+  const effects = screen.getByRole('switch', { name: 'Sound effects' });
+  fireEvent.click(effects);
+  flush();
+  expect(screen.queryByRole('switch', { name: 'Game music' })).toBeNull();
+  fireEvent.click(effects);
+  flush();
+  expect(
+    screen
+      .getByRole('switch', { name: 'Game music' })
+      .getAttribute('aria-checked')
+  ).toBe('false');
+}
+
+describe('DesignSystemProvider controls', () => {
+  test('SoundPreferenceRows and usePreferenceTasks stay synchronized', async () => {
+    await assertSynchronizedControls();
+  });
+
+  test('Game music switch keeps its choice and follows Sound effects mute', () => {
+    assertMusicSwitchFollowsMute();
   });
 });
 

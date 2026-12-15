@@ -30,4 +30,5 @@ export type AudioPlaybackPort = {
   readonly setAudioModeAsync?: (mode: unknown) => Promise<void>;
   readonly canPlayCues?: () => boolean;
   readonly prepareForInteraction?: () => void;
+  readonly setForeground?: (active: boolean) => void;
 };

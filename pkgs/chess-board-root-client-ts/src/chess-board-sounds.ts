@@ -5,7 +5,6 @@ import {
   useOptionalSoundsPreference,
   warmAudioPlayers,
 } from '@pkgs/sounds-client-ts/solid';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type {
   PlayableAudioPlayer,
   PlayFromStartHandle,
@@ -14,10 +13,12 @@ import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
 } from '@pkgs/sounds-shared-ts/ports';
+import { sounds } from '@pkgs/sounds-shared-ts/sounds.generated';
 import {
   type GameCuePort,
   useGameCuePort,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
 import { attemptQuietly } from './attempt-quietly';
 
@@ -35,9 +36,9 @@ const BOARD_SOUND_KEYS = [
 
 type BoardSoundKey = (typeof BOARD_SOUND_KEYS)[number];
 
-const BOARD_HAPTIC_CUES: Readonly<
-  Record<BoardSoundKey, Parameters<GameCuePort['play']>[0]>
-> = {
+type BoardGameCue = Parameters<GameCuePort['play']>[0];
+
+const BOARD_CUES: Readonly<Record<BoardSoundKey, BoardGameCue>> = {
   move: 'move',
   capture: 'capture',
   check: 'check',
@@ -51,11 +52,30 @@ const BOARD_HAPTIC_CUES: Readonly<
 
 type Bank = {
   readonly players: Readonly<Record<BoardSoundKey, AudioPlayerHandle>>;
+  readonly variantIndex: Map<BoardSoundKey, number>;
   boards: number;
   readonly owners: Map<BoardSoundKey, symbol>;
 };
 
 const banks = new WeakMap<AudioPlaybackPort, Bank>();
+
+function resolveBoardVariantUrl(
+  key: BoardSoundKey,
+  index: number,
+  theme?: 'dark' | 'light'
+): { readonly url: string; readonly gain: number; readonly nextIndex: number } {
+  const family = sounds.forEvent(`game.${BOARD_CUES[key]}`, theme);
+  if (family === null) {
+    return { url: '', gain: 0, nextIndex: 0 };
+  }
+  const slot =
+    family.variants[index % family.variants.length] ?? family.variants[0];
+  return {
+    url: `${slot.url}#board=${key}`,
+    gain: family.gain,
+    nextIndex: (index + 1) % family.variants.length,
+  };
+}
 
 function soundRecord<Value>(
   build: (key: BoardSoundKey) => Value
@@ -74,8 +94,16 @@ function soundRecord<Value>(
 }
 
 function createBank(port: AudioPlaybackPort): Bank {
-  const players = soundRecord((key) => port.createPlayer(chessSoundUrls[key]));
-  return { players, boards: 0, owners: new Map() };
+  const players = soundRecord((key) => {
+    const initial = resolveBoardVariantUrl(key, 0);
+    return port.createPlayer(initial.url, 'effect');
+  });
+  return {
+    players,
+    variantIndex: new Map(),
+    boards: 0,
+    owners: new Map(),
+  };
 }
 
 function releaseBank(port: AudioPlaybackPort, bank: Bank): void {
@@ -100,12 +128,14 @@ function warmBank(bank: Bank, handles: readonly PlayFromStartHandle[]): void {
   );
 }
 
-function boardPlayers(
-  bank: Bank,
-  owner: symbol,
-  audible: () => boolean,
-  masterVolume: () => number
-): Record<BoardSoundKey, PlayableAudioPlayer> {
+function boardPlayers(args: {
+  readonly bank: Bank;
+  readonly owner: symbol;
+  readonly audible: () => boolean;
+  readonly effectiveVolume: () => number;
+  readonly theme: () => 'dark' | 'light' | undefined;
+}): Record<BoardSoundKey, PlayableAudioPlayer> {
+  const { bank, owner, audible, effectiveVolume, theme } = args;
   return soundRecord((key) => ({
     seekTo: (seconds: number) => bank.players[key].seekTo(seconds),
     pause: () => {
@@ -113,8 +143,18 @@ function boardPlayers(
     },
     play: () => {
       if (!audible()) return;
+      const idx = bank.variantIndex.get(key) ?? 0;
+      const resolved = resolveBoardVariantUrl(key, idx, theme());
+      if (resolved.url.length === 0) return;
+      bank.variantIndex.set(key, resolved.nextIndex);
+      if (idx > 0 || theme() !== undefined) {
+        bank.players[key].replace(resolved.url);
+      }
       bank.owners.set(key, owner);
-      bank.players[key].volume = masterVolume();
+      bank.players[key].volume = Math.min(
+        1,
+        Math.max(0, resolved.gain * effectiveVolume())
+      );
       void bank.players[key].play();
     },
   }));
@@ -143,11 +183,14 @@ export function createChessBoardSounds(
   const fallbackCues = useGameCuePort();
   const hapticCues = cues ?? fallbackCues;
   const preference = useOptionalSoundsPreference();
+  const colorScheme = useOptionalColorScheme();
   const effectiveEnabled = (): boolean =>
     enabled() &&
     preference?.muted() !== true &&
-    (preference?.masterVolume() ?? 1) > 0;
-  const masterVolume = (): number => preference?.masterVolume() ?? 1;
+    preference?.effectsMuted() !== true &&
+    (preference?.masterVolume() ?? 1) * (preference?.effectsVolume() ?? 1) > 0;
+  const effectiveVolume = (): number =>
+    (preference?.masterVolume() ?? 1) * (preference?.effectsVolume() ?? 1);
   const existing = banks.get(port);
   const bank = existing ?? createBank(port);
   if (existing === undefined) banks.set(port, bank);
@@ -156,7 +199,13 @@ export function createChessBoardSounds(
   const audible = (): boolean => !closed && untrack(effectiveEnabled);
   const owner = Symbol('board-audio');
   const handles = createPlayFromStartHandles(
-    boardPlayers(bank, owner, audible, masterVolume)
+    boardPlayers({
+      bank,
+      owner,
+      audible,
+      effectiveVolume,
+      theme: () => untrack(() => colorScheme?.()),
+    })
   );
   const handleList = BOARD_SOUND_KEYS.map((key) => handles[key]);
   const cancel = cancelBoardSounds(bank, owner, handles);
@@ -171,7 +220,7 @@ export function createChessBoardSounds(
   });
   const play = (key: BoardSoundKey): void => {
     if (audible()) handles[key].play();
-    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_HAPTIC_CUES[key]);
+    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_CUES[key]);
   };
   return {
     cancel,
