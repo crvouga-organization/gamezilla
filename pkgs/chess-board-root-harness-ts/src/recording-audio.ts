@@ -1,9 +1,9 @@
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
   AudioPlayerStatus,
 } from '@pkgs/sounds-shared-ts/ports';
+import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { type Accessor, createSignal } from 'solid-js';
 
 const IDLE: AudioPlayerStatus = {
@@ -15,10 +15,7 @@ const IDLE: AudioPlayerStatus = {
 };
 
 function soundName(source: unknown): string {
-  for (const [name, url] of Object.entries(chessSoundUrls)) {
-    if (url === source) return name;
-  }
-  return String(source);
+  return chessBoardSoundNameForUrl(source) ?? String(source);
 }
 
 export type RecordingAudio = {
@@ -31,15 +28,17 @@ export function createRecordingAudio(): RecordingAudio {
   const [played, setPlayed] = createSignal<readonly string[]>([]);
   const port: AudioPlaybackPort = {
     createPlayer(source) {
-      const name = soundName(source);
+      let currentName = soundName(source);
       const player: AudioPlayerHandle = {
         volume: 1,
         play() {
-          setPlayed((prev) => [...prev, name]);
+          setPlayed((prev) => [...prev, currentName]);
         },
         pause: () => undefined,
         seekTo: () => Promise.resolve(),
-        replace: () => undefined,
+        replace(next) {
+          currentName = soundName(next);
+        },
         remove: () => undefined,
       };
       return player;

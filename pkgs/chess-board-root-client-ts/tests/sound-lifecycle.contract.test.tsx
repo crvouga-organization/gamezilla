@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
-import { chessSoundUrls } from '@pkgs/sounds-shared-ts/chess-sound-urls';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { chessBoardSoundNameForUrl } from '@pkgs/sounds-shared-ts/sound-evidence';
 import { createSignal, flush } from 'solid-js';
 import { createChessBoardSounds } from '../src/chess-board-sounds';
 import { noopAudio } from './board-fixture';
@@ -10,15 +10,19 @@ import { noopAudio } from './board-fixture';
 function deferredAudio() {
   const base = noopAudio();
   const waiting: (() => void)[] = [];
-  const played: unknown[] = [];
+  const played: string[] = [];
   const port: AudioPlaybackPort = {
     ...base,
     createPlayer(source) {
+      let current = source;
       return {
         ...base.createPlayer(source),
+        replace(next) {
+          current = next;
+        },
         seekTo: () => new Promise<void>((resolve) => waiting.push(resolve)),
         play: () => {
-          played.push(source);
+          played.push(chessBoardSoundNameForUrl(current) ?? String(current));
         },
       };
     },
@@ -66,7 +70,7 @@ test('disabling and re-enabling during a blocked seek never resurrects old sound
   expect(audio.played).toEqual([]);
   board.player.playMove();
   await audio.release();
-  expect(audio.played).toEqual([chessSoundUrls.move]);
+  expect(audio.played).toEqual(['move']);
   board.close();
 });
 test('unmount cancels a blocked seek before it can play', async () => {
@@ -105,9 +109,9 @@ test('muting or closing one board cannot trigger or cancel the other board', asy
   a.setEnabled(false);
   a.close();
   await audio.release();
-  expect(audio.played).toEqual([chessSoundUrls.capture]);
+  expect(audio.played).toEqual(['capture']);
   b.player.playCheck();
   await audio.release();
-  expect(audio.played).toEqual([chessSoundUrls.capture, chessSoundUrls.check]);
+  expect(audio.played).toEqual(['capture', 'check']);
   b.close();
 });

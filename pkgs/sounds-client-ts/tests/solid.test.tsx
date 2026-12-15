@@ -58,7 +58,7 @@ function honoursMutePreference(): void {
     const engine = useSoundEngine();
     return (
       <>
-        <SampleAction run={() => engine.play(engine.Sounds.navigation.click)}>
+        <SampleAction run={() => engine.play('ui.switch.soft')}>
           play
         </SampleAction>
         <SampleAction run={() => prefs.setMuted(true)}>mute</SampleAction>

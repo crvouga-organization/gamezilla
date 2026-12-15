@@ -9,7 +9,7 @@ import {
   createPlayFromStartHandles,
   useOptionalSoundsPreference,
 } from '@pkgs/sounds-client-ts/solid';
-import { soundAssetUrls } from '@pkgs/sounds-shared-ts/sound-urls';
+import { soundPrimaryUrlForEvent } from '@pkgs/sounds-shared-ts/sound-evidence';
 import type {
   PuzzleRecord,
   PuzzlesCapability,
@@ -31,8 +31,8 @@ export const SOLO_COUNT_RULES = countRules({
 
 const CELLS = ['0', '1', '2', '3', '4', '5', '6', '7'];
 const SOUNDS = {
-  move: soundAssetUrls['gameplay.move'],
-  end: soundAssetUrls['gameplay.victory'],
+  move: soundPrimaryUrlForEvent('game.move') ?? '',
+  end: soundPrimaryUrlForEvent('game.win') ?? '',
 };
 
 function PuzzleBoard(props: PuzzleBoardProps) {

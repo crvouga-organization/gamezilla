@@ -15,8 +15,15 @@ export type AudioSourceNodeLike = {
   stop(): void;
 };
 
+export type AudioGainParamLike = {
+  value: number;
+  cancelScheduledValues?: (startTime: number) => unknown;
+  setValueAtTime?: (value: number, startTime: number) => unknown;
+  linearRampToValueAtTime?: (value: number, endTime: number) => unknown;
+};
+
 export type AudioGainNodeLike = {
-  readonly gain: { value: number };
+  readonly gain: AudioGainParamLike;
   connect(destination: unknown): unknown;
   disconnect(): void;
 };
@@ -26,6 +33,7 @@ export type AudioContextLike = {
   readonly currentTime: number;
   readonly destination: unknown;
   resume(): Promise<void>;
+  suspend?: () => Promise<void>;
   createBufferSource(): AudioSourceNodeLike;
   createGain(): AudioGainNodeLike;
   decodeAudioData(
@@ -38,6 +46,7 @@ export type AudioContextLike = {
 export type BufferAudioEngine = {
   readonly context: AudioContextLike;
   readonly load: (url: string) => Promise<ArrayBuffer>;
+  readonly loadBuffer?: (url: string) => Promise<AudioBufferLike>;
   readonly now: () => number;
 };
 
@@ -130,26 +139,31 @@ function loadDecodedBuffer(
   engine: BufferAudioEngine,
   url: string
 ): Promise<AudioBufferLike> {
+  const cacheKey = url.split('#')[0] ?? url;
   let byUrl = decodedBufferCache.get(engine.context);
   if (byUrl === undefined) {
     byUrl = new Map();
     decodedBufferCache.set(engine.context, byUrl);
   }
-  const cached = byUrl.get(url);
+  const cached = byUrl.get(cacheKey);
   if (cached !== undefined) return cached;
   const pending = engine
-    .load(url)
+    .load(cacheKey)
     .then((data) => decode(engine.context, data))
     .catch((error: unknown) => {
-      if (byUrl.get(url) === pending) byUrl.delete(url);
+      if (byUrl.get(cacheKey) === pending) byUrl.delete(cacheKey);
       throw error;
     });
-  byUrl.set(url, pending);
+  byUrl.set(cacheKey, pending);
   return pending;
 }
 
 function load(head: Playhead, url: string): void {
-  void loadDecodedBuffer(head.engine, url)
+  const promise =
+    head.engine.loadBuffer !== undefined
+      ? head.engine.loadBuffer(url)
+      : loadDecodedBuffer(head.engine, url);
+  void promise
     .then((decoded) => {
       if (head.disposed) return;
       head.buffer = decoded;
@@ -157,6 +171,25 @@ function load(head: Playhead, url: string): void {
       startIfWanted(head);
     })
     .catch(() => undefined);
+}
+
+function rampGain(
+  context: AudioContextLike,
+  param: AudioGainParamLike,
+  target: number,
+  rampSeconds: number
+): void {
+  if (
+    typeof param.setValueAtTime === 'function' &&
+    typeof param.linearRampToValueAtTime === 'function'
+  ) {
+    const now = context.currentTime;
+    param.cancelScheduledValues?.(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(target, now + rampSeconds);
+    return;
+  }
+  param.value = target;
 }
 
 function elapsed(head: Playhead): number {
@@ -248,7 +281,7 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
     pause: () => pauseBuffered(head),
     seekTo: (seconds) => seekBuffered(head, seconds),
     setVolume(value) {
-      gain.gain.value = value;
+      rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
     },
     status: () => statusBuffered(head),
     dispose: () => disposeBuffered(head),

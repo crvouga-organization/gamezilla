@@ -233,10 +233,6 @@ describe('this repository', () => {
     const outputs = [
       'pkgs/ui-root-client-ts/src/tokens.css',
       'pkgs/ui-root-shared-ts/src/token-names.ts',
-      'pkgs/sounds-shared-ts/src/sound-id.ts',
-      'pkgs/sounds-shared-ts/src/sound-urls.ts',
-      'pkgs/sounds-shared-ts/src/sound-volumes.ts',
-      'pkgs/sounds-shared-ts/src/sound-layers.ts',
     ];
     expect(
       execFileSync('git', ['ls-files', '--', ...outputs], {
@@ -259,7 +255,6 @@ describe('this repository', () => {
     );
     for (const id of [
       '//#task:tokens:generate',
-      '//#task:sounds:generate',
       '@pkgs/object-store-s3-server-ts#generate:browser',
       '@libs/infra-report-shared-ts#generate:infra-map',
       '@libs/tools-harness-ts#generate:brand-artifacts',
@@ -272,6 +267,9 @@ describe('this repository', () => {
       expect(tasks[id]?.inputs?.length).toBeGreaterThan(0);
       expect(tasks[id]?.outputs?.length).toBeGreaterThan(0);
     }
+    expect(tasks['//#task:sounds:generate']?.cache).toBeUndefined();
+    expect(tasks['//#task:sounds:generate']?.inputs?.length).toBeGreaterThan(0);
+    expect(tasks['//#task:sounds:generate']?.outputs).toEqual([]);
   });
 });
 

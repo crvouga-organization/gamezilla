@@ -3,12 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./*.json": "./src/*.json",
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./audio-failure": "./src/audio-failure.ts",
+    "./feedback-decision": "./src/feedback-decision.ts",
+    "./in-memory-audio-playback-port": "./src/in-memory-audio-playback-port.ts",
+    "./play-from-start": "./src/play-from-start.ts",
+    "./ports": "./src/ports.ts",
+    "./recording-audio-playback-port": "./src/recording-audio-playback-port.ts",
+    "./safe-audio-play": "./src/safe-audio-play.ts",
+    "./sonic-identity": "./src/sonic-identity.ts",
+    "./sound-engine": "./src/sound-engine.ts",
+    "./sound-evidence": "./src/sound-evidence.ts",
+    "./sound-presets": "./src/sound-presets.ts",
+    "./sounds.generated": "./src/sounds.generated.ts",
+    "./ui-cues": "./src/ui-cues.ts",
+    "./web-audio-buffer-backend": "./src/web-audio-buffer-backend.ts",
+    "./web-audio-playback-port": "./src/web-audio-playback-port.ts"
   },
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
@@ -17,8 +26,10 @@
   },
   "dependencies": {},
   "devDependencies": {
+    "@pkgs/property-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:"
   },
   "category": "isomorphic",
