@@ -238,6 +238,13 @@ public class NumberlinkDragTest {
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
             scenario.onActivity(activity -> trace.report());
+            awaitPresentation(scenario);
+            read(scenario, "window.numberlinkProbe.repeat()");
+            long repeat = measuredStroke(scenario, x, y, pitch);
+            JSONObject second = read(scenario, "window.numberlinkProbe.metrics()");
+            Log.i("NumberlinkDrag", "Repeat " + second);
+            touch(repeat, MotionEvent.ACTION_UP, x + pitch * 18, y);
+            scenario.onActivity(activity -> trace.report());
             JSONObject baseline = control(scenario, trace, x, y, pitch, "buffered");
             control(scenario, trace, x, y, pitch, "raw");
             control(scenario, trace, x, y, pitch, "transform");
@@ -252,6 +259,8 @@ public class NumberlinkDragTest {
             assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);
+            assertEquals("Repeated stroke endpoint", 18, second.getInt("column"));
+            assertTrue("Repeated stroke tip off the line", second.getBoolean("markerAligned"));
             assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
                 metrics.getDouble("p95ProcessingMs") <= FRAME_MS);
             assertTrue("p95 animation frame missed 60 Hz: " + metrics,

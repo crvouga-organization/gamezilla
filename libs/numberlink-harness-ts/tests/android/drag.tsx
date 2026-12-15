@@ -54,6 +54,8 @@ function captureFrames(board: HTMLElement) {
 }
 
 function captureInput(board: HTMLElement) {
+  const listener = new AbortController();
+  const { signal } = listener;
   const counts = {
     pointerType: '',
     starts: 0,
@@ -72,17 +74,23 @@ function captureInput(board: HTMLElement) {
     }
     last = { input: event.timeStamp, start: performance.now() };
   }
-  board.addEventListener('pointerdown', (event) => {
-    counts.pointerType = event.pointerType;
-  });
-  board.addEventListener('drawingstart', () => counts.starts++);
-  board.addEventListener('pointerrawupdate', sample, true);
-  board.addEventListener('pointermove', sample, true);
-  board.addEventListener('pointercancel', () => counts.cancelled++, true);
-  board.addEventListener('lostpointercapture', () => counts.lost++, true);
-  window.addEventListener('blur', () => counts.blurs++);
+  const options = { capture: true, signal };
+  board.addEventListener(
+    'pointerdown',
+    (event) => {
+      counts.pointerType = event.pointerType;
+    },
+    { signal }
+  );
+  board.addEventListener('drawingstart', () => counts.starts++, { signal });
+  board.addEventListener('pointerrawupdate', sample, options);
+  board.addEventListener('pointermove', sample, options);
+  board.addEventListener('pointercancel', () => counts.cancelled++, options);
+  board.addEventListener('lostpointercapture', () => counts.lost++, options);
+  window.addEventListener('blur', () => counts.blurs++, { signal });
   return {
     counts,
+    stop: () => listener.abort(),
     take() {
       const move = last;
       last = undefined;
@@ -138,6 +146,7 @@ function recordDrag(board: HTMLElement) {
     counts: input.counts,
     frames: capture.frames,
     finish() {
+      input.stop();
       capture.stop();
       observer.disconnect();
     },
@@ -255,7 +264,7 @@ function trackInputReadiness(board: HTMLElement) {
   return () => signal.aborted;
 }
 
-const trace = recordDrag(board);
+let trace = recordDrag(board);
 const inputReady = trackInputReadiness(board);
 
 function percentile(samples: number[], fraction: number) {
@@ -265,6 +274,10 @@ function percentile(samples: number[], fraction: number) {
 
 Object.assign(window, {
   numberlinkProbe: {
+    repeat() {
+      trace = recordDrag(board);
+      return {};
+    },
     startControl(mode: ControlMode) {
       Object.assign(window, { controlMetrics: startControl(board, mode) });
       return {};

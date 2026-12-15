@@ -100,7 +100,7 @@ jobs:
             echo "Host CPUs: $(nproc)"
             echo "TID nice %CPU command"
             awk '/^top -/ { rows=0; print } /^%Cpu/ { print }
-              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $4, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -96
+              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $4, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -32
           fi
           for report in android-gpu android-cpu; do
             if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
@@ -118,7 +118,7 @@ jobs:
         if: failure()
         run: |
           if [[ -f "$RUNNER_TEMP/emulator.log" ]]; then
-            tail -80 "$RUNNER_TEMP/emulator.log"
+            tail -40 "$RUNNER_TEMP/emulator.log"
           fi
           timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v brief \
             AndroidRuntime:E chromium:E Capacitor/Console:E InputDispatcher:I \
