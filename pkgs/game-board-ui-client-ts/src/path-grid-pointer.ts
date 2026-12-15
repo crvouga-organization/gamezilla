@@ -27,6 +27,7 @@ export type PathGridLine = {
   readonly cells: readonly number[];
   readonly tone: PathGridTone;
   readonly connected: boolean;
+  readonly reserved?: boolean;
   readonly provisional?: boolean | undefined;
   readonly ghost?: boolean | undefined;
 };
@@ -42,6 +43,7 @@ export type PathGridRejection = {
 };
 
 export type PathGridBoardProps = {
+  readonly onNativeBoard?: ((active: boolean) => void) | undefined;
   readonly liveStroke?: LiveStroke | undefined;
   readonly editing?: boolean | undefined;
   readonly terrain?: PathTerrain | undefined;

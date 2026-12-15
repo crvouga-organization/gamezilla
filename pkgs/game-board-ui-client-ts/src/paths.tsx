@@ -1,6 +1,6 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createProjection } from 'solid-js';
+import { createMemo, createProjection, createSignal } from 'solid-js';
 import {
   PathGridBoard,
   type PathGridLine,
@@ -315,6 +315,45 @@ function createLines(props: Drawing, connected: () => ReadonlySet<string>) {
   return createMemo(() => [...ghostLines(), ...props.state.paths.map(cache())]);
 }
 
+function createBoardLines(
+  props: Drawing,
+  connected: () => ReadonlySet<string>
+) {
+  const lines = createLines(props, connected);
+  const [native, setNative] = createSignal(false);
+  const reserve = createMemo(() => {
+    const board = props.definition;
+    if (
+      !native() ||
+      board.hex ||
+      board.bridges?.length ||
+      board.portals?.length
+    )
+      return [];
+    return board.pairs.map((pair, index) => {
+      const [first] = pair.endpoints;
+      return {
+        id: pair.id,
+        tone: pair.color,
+        stitch: index % 6,
+        cells: [first.y * board.width + first.x],
+        reserved: true,
+        connected: false,
+      };
+    });
+  });
+  const prepared = createMemo(() => {
+    const drawn = lines();
+    const slots = reserve();
+    if (!slots.length) return drawn;
+    const present = new Set(
+      drawn.filter((line) => !line.ghost).map((line) => line.id)
+    );
+    return [...drawn, ...slots.filter((slot) => !present.has(slot.id))];
+  });
+  return { prepared, setNative };
+}
+
 /** Present the path constraints and accept route changes during a solve attempt. */
 export function PathPuzzle(input: Puzzle): JSX.Element {
   const props = pathsOf(input);
@@ -340,7 +379,7 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       }))
     )
   );
-  const lines = createLines(props, connected);
+  const layers = createBoardLines(props, connected);
   const layout = createLayout(
     () => props.definition,
     createCellLabels(pathsOf(input, true), connected)
@@ -359,7 +398,8 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       }
       testId="numberlink-board"
       endpoints={endpoints()}
-      lines={lines()}
+      lines={layers.prepared()}
+      onNativeBoard={attempt() ? layers.setNative : undefined}
       cellLabel={layout.cellLabel}
       terrain={layout.terrain()}
       traceFocus={attempt()?.tip}

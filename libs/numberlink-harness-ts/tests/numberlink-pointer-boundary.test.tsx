@@ -325,6 +325,32 @@ test('pointer drawing focuses its start so Escape reaches the active board', () 
   }
 });
 
+test('native boards reuse a hidden fallback layer through cancellation', () => {
+  const bind = (event: Event) => event.preventDefault();
+  document.addEventListener('drawingboard', bind);
+  try {
+    const f = playerFixture();
+    try {
+      const layer = () =>
+        f.board.querySelector('[data-path="pair-1"]')?.closest('svg');
+      const reserved = layer();
+      expect(reserved?.getAttribute('visibility')).toBe('hidden');
+      f.pointer('pointerdown', 0);
+      f.pointer('pointermove', 1);
+      expect(layer()).toBe(reserved);
+      expect(layer()?.hasAttribute('visibility')).toBe(false);
+      f.pointer('pointercancel', 1);
+      expect(layer()).toBe(reserved);
+      expect(layer()?.getAttribute('visibility')).toBe('hidden');
+      expect(f.actions).toEqual([]);
+    } finally {
+      f.view.unmount();
+    }
+  } finally {
+    document.removeEventListener('drawingboard', bind);
+  }
+});
+
 test('native touch keeps keyboard focus and Escape still cancels the trace', () => {
   const f = playerFixture();
   try {

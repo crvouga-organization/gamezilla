@@ -223,6 +223,7 @@ function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
           <svg
             class={styles['lines']}
             data-layer="cables"
+            visibility={line().reserved ? 'hidden' : undefined}
             data-live={line().provisional ? '' : undefined}
             viewBox={viewBox()}
             aria-hidden="true"
@@ -425,11 +426,14 @@ function createPathSurface(props: PathGridBoardProps) {
   const controls = boardControls(props, (size) =>
     setFocus((cell) => (cell >= size ? 0 : cell))
   );
-  createEffect(tracing, (enabled) => {
-    const board = controls.host();
-    if (!enabled || !board) return undefined;
-    return announceDrawingBoard(board);
-  });
+  createEffect(
+    () => [tracing(), props.onNativeBoard] as const,
+    ([enabled, native]) => {
+      const board = controls.host();
+      if (!enabled || !board) return undefined;
+      return announceDrawingBoard(board, native);
+    }
+  );
   createBoardKeyEntry(props, controls.host, () => {
     setInput('keyboard');
     controls.focusCell(focus());

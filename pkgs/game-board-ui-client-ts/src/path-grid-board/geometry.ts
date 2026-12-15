@@ -163,7 +163,10 @@ export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
   };
 }
 
-export function announceDrawingBoard(board: HTMLElement) {
+export function announceDrawingBoard(
+  board: HTMLElement,
+  native?: (active: boolean) => void
+) {
   const announce = (active: boolean) =>
     board.ownerDocument.dispatchEvent(
       new CustomEvent('drawingboard', {
@@ -172,10 +175,12 @@ export function announceDrawingBoard(board: HTMLElement) {
       })
     );
   if (announce(true)) return undefined;
+  native?.(true);
   let active = true;
   const stop = watchTraceBounds(board, () => announce(active));
   return () => {
     active = false;
+    native?.(false);
     stop();
   };
 }
