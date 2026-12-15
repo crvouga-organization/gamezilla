@@ -276,6 +276,7 @@ function useGameSessionPresence(current: Accessor<GameSession | null>) {
 }
 
 function useGameSessionWorkflow(args: {
+  readonly mode: PlayMode;
   readonly current: Accessor<GameSession | null>;
   readonly visible: Accessor<GameSessions>;
   readonly myId: Accessor<string>;
@@ -285,7 +286,13 @@ function useGameSessionWorkflow(args: {
   const { current, visible, myId, gameId } = args;
   const simulation = useRoomSimulation(current, myId, args.canPlay);
   const command = useGameSessionCommand(simulation.chooseLocal);
-  const privateSetup = useGameSessionPrivateSetup(current, myId);
+  const privateSetup = useGameSessionPrivateSetup(
+    current,
+    myId,
+    createMemo(() =>
+      args.mode === 'vs-bot' && current()?.status !== 'active' ? gameId() : null
+    )
+  );
   const choices = useGameSessionChoices({
     myId,
     gameId,
@@ -338,12 +345,13 @@ export function useGameSessionScreen(
     mode,
     myId
   );
-  const { members, away, sharedAvailable, connected } =
-    useGameSessionPresence(current);
+  const presence = useGameSessionPresence(current);
+  const { away, connected } = presence;
   const permissions = useGameSessionPermissions(scope, current);
   const canSubmit = useCanSubmit(connected, permissions, current);
   const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
     {
+      mode,
       current,
       visible,
       myId,
@@ -357,11 +365,9 @@ export function useGameSessionScreen(
     visible,
     current,
     ...useGameSessionOverview({ gameId, current, games, myId, away }),
-    members,
-    connected,
+    ...presence,
     canSubmit,
     simulation,
-    sharedAvailable,
     ...choices,
     privateSetup,
     ownHand: useGameSessionHand(current, myId),
@@ -372,7 +378,6 @@ export function useGameSessionScreen(
     submitting: command.submitting,
     waiting: command.waiting,
     movesWait: useMovesWait(connected, current, myId),
-    away,
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
     ...permissions,
     underWay: createMemo(() => gameSessionUnderWay(roomGames())),

@@ -44,7 +44,7 @@ export async function openGameSetupInSpace(
 ): Promise<void> {
   await tap(ui, Handles.gameMenu(family));
   await expectVisible(ui, Handles.gameChoices);
-  await tap(ui, Handles.gameChoice(destination));
+  await tap(ui, Handles.gameChoiceSettings(destination));
   if (gameId === family) return;
   const mode = ui.get(Handles.gameMode(gameId));
   await mode.tap({ timeoutMs: JOURNEY_WAIT_MS });

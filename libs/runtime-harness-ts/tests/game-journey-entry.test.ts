@@ -60,7 +60,7 @@ function device(
 }
 
 test('multiplayer opens when the Chess choices mount after Chess is tapped', async () => {
-  const choice = Handles.gameChoice('multiplayer');
+  const choice = Handles.gameChoiceSettings('multiplayer');
   const { ui, taps } = device(
     'space-games',
     {
@@ -75,7 +75,7 @@ test('multiplayer opens when the Chess choices mount after Chess is tapped', asy
 });
 
 test('Pong recovery waits for the restored friend entry before going back', async () => {
-  const choice = Handles.gameChoice('vs-bot');
+  const choice = Handles.gameChoiceSettings('vs-bot');
   const { ui, taps } = device('loading-pong', {
     'play-friend-mode': 'play-friend-mode',
     [Handles.navBack]: choice,

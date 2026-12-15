@@ -116,10 +116,12 @@ const rememberedTimeControls = new WeakMap<Kv, Record<string, string>>();
 export function useMultiplayerFind(data: MultiplayerData) {
   const rules = useTurnGames();
   const kv = useKvOptional();
+  const [hydrated, setHydrated] = createSignal(kv === undefined);
   const [saved, setSaved] = createKvState<Record<string, string>>({
     key: TIME_CONTROLS_KEY,
     default: kv === undefined ? {} : (rememberedTimeControls.get(kv) ?? {}),
     codec: TIME_CONTROLS_CODEC,
+    onHydrated: () => setHydrated(true),
   });
   createEffect(saved, (current) => {
     if (kv !== undefined) rememberedTimeControls.set(kv, current);
@@ -146,7 +148,7 @@ export function useMultiplayerFind(data: MultiplayerData) {
       fresh: data.current() === null && data.search() === null,
     })
   );
-  return { find, choose };
+  return { find, choose, hydrated };
 }
 
 export function useMultiplayerConfirm(

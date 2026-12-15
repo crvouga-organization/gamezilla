@@ -400,7 +400,8 @@ type Round =
     }
   | { task: 'match'; canFlip: boolean; review: (() => void) | undefined }
   | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
-  | { task: 'preparation' | 'practice' }
+  | { task: 'preparation'; phase?: string }
+  | { task: 'practice' }
   | {
       task: 'puzzle';
       companion: JSX.Element;

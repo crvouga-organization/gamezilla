@@ -307,3 +307,26 @@ test('a rejected clock cannot continue into an invitation', async () => {
     dispose();
   }
 });
+
+test('the host can confirm readiness and start their open table in one press', async () => {
+  const rig = friendChoices({});
+  try {
+    await rig.choices.openTable();
+    rig.room.replace(
+      table({
+        id: 'table-1',
+        black: { kind: 'person', person: 'bob' },
+        ready: ['black'],
+      })
+    );
+    const start = present(rig.choices.startTable(), 'start table');
+    await start();
+    expect(operations(rig.sent)).toEqual(['create', 'ready', 'start']);
+    rig.room.replace(table({ id: 'replacement' }));
+    await start();
+    expect(operations(rig.sent)).toEqual(['create', 'ready', 'start']);
+    expect(rig.choices.startTable()).toBeUndefined();
+  } finally {
+    rig.dispose();
+  }
+});
