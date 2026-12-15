@@ -1,6 +1,5 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import type { PlayfieldKind } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -27,6 +26,7 @@ import type {
   FrameStatus,
   FrameTable,
 } from './game-frame-view-types';
+import type { CoachFacts } from './session-coach-facts';
 import type { FriendSettings } from './use-game-session-choices';
 
 export type GameSessionScreenViewProps = FrameReviewHandlers & {

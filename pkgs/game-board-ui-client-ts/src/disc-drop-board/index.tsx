@@ -62,10 +62,6 @@ export type DiscDropBoardProps = {
   readonly onAim?: ((column: number) => void) | undefined;
   readonly onRefuseDrop?: ((column: number) => void) | undefined;
 };
-export function discColumnCell(column: number): string {
-  return `column-${column}`;
-}
-
 export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const promptId = createUniqueId();
   const keyboardHelpId = createUniqueId();
@@ -431,7 +427,7 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
       type="button"
       class={styles['column']}
       data-column={props.column}
-      data-coach-cell={discColumnCell(props.column)}
+      data-coach-cell={`column-${props.column}`}
       data-testid={props.board.columnTestId(props.column)}
       aria-label={props.board.columnLabel(props.column, occupied(), full())}
       aria-disabled={ariaBoolean(!props.board.interactive || full())}

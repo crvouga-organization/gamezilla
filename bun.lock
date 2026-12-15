@@ -1953,7 +1953,6 @@
         "@pkgs/turn-game-client-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "@pkgs/ui-records-client-ts": "workspace:*",
-        "@pkgs/ui-root-client-ts": "workspace:*",
         "@pkgs/ui-semantic-client-ts": "workspace:*",
         "@pkgs/uuid-client-ts": "workspace:*",
         "@pkgs/uuid-shared-ts": "workspace:*",

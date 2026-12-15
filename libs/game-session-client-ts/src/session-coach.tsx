@@ -7,6 +7,7 @@ import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { FramePlaceProps } from './game-session-screen-view';
+import type { CoachFacts } from './session-coach-facts';
 
 type PlaySession = Pick<
   FramePlaceProps,
@@ -30,32 +31,46 @@ function opening(session: PlaySession): boolean {
   );
 }
 
-function boardPrompt(session: PlaySession): CoachPrompt | undefined {
-  const { gameKey, boardTip, phase, record } = session;
-  if (phase !== 'active' || !gameKey) return undefined;
-  const facts = session.coachFacts ?? {};
-  if (opening(session))
-    return {
-      scope: 'bot',
-      key: `${gameKey}:start`,
-      query: { concept: 'gameStarted', ...facts },
-    };
+type PromptFacts = Partial<CoachFacts>;
+
+function tipWords(tip: GameCoachTip, turns: boolean, facts: PromptFacts) {
+  return {
+    query: {
+      concept: 'board',
+      topic: tip.topic,
+      urgent: !!tip.urgent,
+      ...facts,
+    },
+    focus: tip.cells ? { cells: tip.cells } : undefined,
+    idle: turns ? { concept: 'botIdle', ...facts } : undefined,
+  };
+}
+
+function movePrompt(
+  session: PlaySession,
+  gameKey: string,
+  facts: PromptFacts
+): CoachPrompt {
+  const { boardTip, record } = session;
   const ply = record?.moves.length ?? 0;
-  const spoken = boardTip && !boardTip.quiet ? boardTip : null;
   return {
     scope: 'bot',
     key: [gameKey, ply, boardTip?.topic].join(':'),
-    query: spoken
-      ? {
-          concept: 'board',
-          topic: spoken.topic,
-          urgent: !!spoken.urgent,
-          ...facts,
-        }
-      : { concept: 'observing' },
-    focus: spoken?.cells ? { cells: spoken.cells } : undefined,
-    idle:
-      spoken && record?.turns ? { concept: 'botIdle', ...facts } : undefined,
+    ...(boardTip && !boardTip.quiet
+      ? tipWords(boardTip, !!record?.turns, facts)
+      : { query: { concept: 'observing' } }),
+  };
+}
+
+function boardPrompt(session: PlaySession): CoachPrompt | undefined {
+  const { gameKey, phase } = session;
+  if (phase !== 'active' || !gameKey) return undefined;
+  const facts: PromptFacts = session.coachFacts ?? {};
+  if (!opening(session)) return movePrompt(session, gameKey, facts);
+  return {
+    scope: 'bot',
+    key: `${gameKey}:start`,
+    query: { concept: 'gameStarted', ...facts },
   };
 }
 

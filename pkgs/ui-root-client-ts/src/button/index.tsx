@@ -139,6 +139,7 @@ function buttonDataSet(
     size: source.size ?? 'md',
     phase: state.phase,
     face: state.face,
+    ...(source.coachTarget && { 'coach-target': source.coachTarget }),
     ...source.dataSet,
   });
 }
@@ -246,7 +247,6 @@ export function Button(props: ButtonProps): JSX.Element {
       {...buttonDataSet(props, state())}
       type={props.type ?? 'button'}
       data-agent-confirm={props.agentConfirm}
-      data-coach-target={props.coachTarget}
       data-pressed={pressed() ? 'true' : undefined}
       name={props.name}
       value={props.value}

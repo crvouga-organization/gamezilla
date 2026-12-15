@@ -1,10 +1,10 @@
+import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
 import {
   type PracticeEvent,
   practicePrompt,
   practiceVoice,
 } from '@pkgs/game-practice-shared-ts/practice-voice';
 import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
-import type { CoachPrompt } from '@pkgs/ui-root-client-ts/coach-voice';
 import type { RoomPuzzlePack } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';

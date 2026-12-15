@@ -11,6 +11,8 @@ import { fireEvent, screen } from '@solidjs/testing-library';
 import { createEffect, createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 
+const scripted = (lines: readonly string[]) => lines;
+
 test('only game events speak and the settings switch never replays a line', async () => {
   const said: string[] = [];
   const [text, setText] = createSignal('Welcome back');
@@ -44,7 +46,7 @@ test('only game events speak and the settings switch never replays a line', asyn
   expect(said).toEqual([]);
   play();
   expect(said).toHaveLength(1);
-  expect(coachScript.start).toContain(said[0] as never);
+  expect(scripted(coachScript.start)).toContain(said[0] ?? '');
   const greeting = said.join();
   play();
   expect(said).toHaveLength(1);
@@ -127,7 +129,7 @@ test('the active avatar captions the actual clip through a fast reply and speaks
   expect(document.querySelector('[data-speech-caption]')).toBeNull();
   advance(200);
   expect(said).toHaveLength(2);
-  expect(coachScript.win).toContain(said[1] as never);
+  expect(scripted(coachScript.win)).toContain(said[1] ?? '');
   expect(document.querySelector('[data-speech-caption]')?.textContent).toBe(
     said[1]
   );
@@ -201,7 +203,7 @@ test('a line plays to its end through a change of screen, and only muting stops 
   setSpeaking(false);
   advance(600);
   expect(said).toHaveLength(2);
-  expect(coachScript.cratePuzzle).toContain(said[1] as never);
+  expect(scripted(coachScript.cratePuzzle)).toContain(said[1] ?? '');
   setSpeaking(false);
   setPrompt({
     scope: 'bot',
@@ -210,9 +212,8 @@ test('a line plays to its end through a change of screen, and only muting stops 
   });
   advance(1000);
   expect(said).toHaveLength(3);
-  fireEvent.click(
-    screen.getAllByRole('button', { name: 'Coach settings' })[0] as Element
-  );
+  const settings = screen.getAllByRole('button', { name: 'Coach settings' });
+  for (const first of settings.slice(0, 1)) fireEvent.click(first);
   flush();
   fireEvent.click(screen.getByRole('switch', { name: 'Mute coach' }));
   flush();
@@ -258,7 +259,7 @@ test('a line points at the control and cells it names while it plays, then lets 
     focus: { targets: ['hint', 'request-hint'], cells: ['column-3'] },
   });
   advance(2000);
-  expect(coachScript.stuck).toContain(said.at(-1) as never);
+  expect(scripted(coachScript.stuck)).toContain(said.at(-1) ?? '');
   expect(hint.hasAttribute('data-coach-focus')).toBe(true);
   expect(cell.hasAttribute('data-coach-focus')).toBe(true);
   expect(elsewhere.hasAttribute('data-coach-focus')).toBe(false);

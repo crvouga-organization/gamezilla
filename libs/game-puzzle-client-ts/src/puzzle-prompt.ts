@@ -6,6 +6,7 @@ import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-sele
 import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
 import {
   easyRatedPuzzle,
+  type PracticeEffort,
   type PracticeEvent,
   type PracticeVoice,
   practicePrompt,
@@ -87,6 +88,14 @@ function progressVoice(
   return undefined;
 }
 
+function openingVoice(
+  now: PuzzleMoment,
+  effort: PracticeEffort
+): PracticeVoice | undefined {
+  if (now.status !== 'solving' || now.viewingHistory) return;
+  return practiceVoice({ kind: 'started' }, effort);
+}
+
 export function puzzleVoice(
   before: PuzzleMoment | undefined,
   now: PuzzleMoment,
@@ -99,11 +108,8 @@ export function puzzleVoice(
     misses,
     hinted: now.usedHint || now.hint !== 'none',
   };
-  if (!before || before.id !== now.id || !playable(before)) {
-    if (now.status === 'solving' && !now.viewingHistory)
-      return practiceVoice({ kind: 'started' }, effort);
-    return;
-  }
+  if (!before || before.id !== now.id || !playable(before))
+    return openingVoice(now, effort);
   const found =
     before.status !== now.status
       ? statusEvent(before, now)

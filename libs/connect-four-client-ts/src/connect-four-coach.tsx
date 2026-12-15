@@ -8,12 +8,15 @@ import {
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { t } from '@lingui/core/macro';
-import { discColumnCell } from '@pkgs/game-board-ui-client-ts/disc-drop-board';
 import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
   type GameSide,
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+
+function columnCell(column: number): string {
+  return `column-${column}`;
+}
 
 function opportunities(game: ConnectFour): GameCoachTip {
   let risky: number | undefined;
@@ -40,7 +43,7 @@ function opportunities(game: ConnectFour): GameCoachTip {
       topic: 'discSupport',
       mood: 'concerned',
       message: t`A disc in column ${risky} lets them win on top of it.`,
-      cells: [discColumnCell(risky - 1)],
+      cells: [columnCell(risky - 1)],
     };
   if (threat !== undefined) {
     const target = threat + 1;
@@ -48,7 +51,7 @@ function opportunities(game: ConnectFour): GameCoachTip {
       topic: 'discThreat',
       mood: 'curious',
       message: t`Which drop would force them to defend column ${target} next?`,
-      cells: [discColumnCell(threat)],
+      cells: [columnCell(threat)],
     };
   }
   return building(game);
@@ -66,7 +69,7 @@ function building(game: ConnectFour): GameCoachTip {
         landing === center
           ? t`The middle column touches every horizontal four. Can you build from it?`
           : t`A center drop reaches row ${row} from the bottom. Trace both diagonals through it.`,
-      cells: [discColumnCell(center)],
+      cells: [columnCell(center)],
     };
   }
   return {
@@ -107,7 +110,7 @@ export function connectFourCoachTip(
         threats.length > 1
           ? t`They have two winning drops. One disc cannot cover both.`
           : t`They can make four in column ${column}. Can you get there first?`,
-      cells: threats.map(discColumnCell),
+      cells: threats.map(columnCell),
     };
   }
   return opportunities(game);

@@ -10,7 +10,6 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
@@ -30,6 +29,7 @@ import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
+import type { CoachFacts } from './session-coach-facts';
 import { sessionCoachFacts } from './session-coach-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
@@ -99,6 +99,10 @@ function useCoachFacts(model: FrameProps['model']) {
     if (game === null) return null;
     return sessionCoachFacts(game, model.mySide(), presentation(game.fen).id);
   });
+}
+
+function useFrameCoaching(...args: Parameters<typeof useBoardTip>) {
+  return { boardTip: useBoardTip(...args), coachFacts: useCoachFacts(args[0]) };
 }
 
 function useStageStatus(
@@ -209,8 +213,7 @@ function useFrameState(props: FrameProps) {
     review,
     heard,
     live,
-    boardTip: useBoardTip(model, review, heard),
-    coachFacts: useCoachFacts(model),
+    ...useFrameCoaching(model, review, heard),
     reviewed,
     board,
     refusal,

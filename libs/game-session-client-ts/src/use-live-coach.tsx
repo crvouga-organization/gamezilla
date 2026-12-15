@@ -1,7 +1,6 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { standingWords } from '@pkgs/game-coach-shared-ts/coach-conversation';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import {
   type CoachResponse,
   CoachSession,
@@ -26,6 +25,7 @@ import {
 } from 'solid-js';
 import { encouragement } from './coach-encouragement';
 import type { FrameCoach } from './game-frame-view-types';
+import type { CoachFacts } from './session-coach-facts';
 import { sessionCoachFacts } from './session-coach-facts';
 import { useCoachMemory } from './use-coach-memory';
 import { readAfter, readInTurns } from './use-coach-reading';

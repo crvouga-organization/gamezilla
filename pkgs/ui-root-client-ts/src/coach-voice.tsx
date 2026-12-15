@@ -291,39 +291,25 @@ function spotlight(focus: CoachFocus) {
   };
 }
 
-function createPlayback(props: CoachVoiceProps) {
-  const choose = untrack(() => props.createDialogue());
-  const clock = useClock();
-  const timers = useTimers();
-  const visibility = useOptionalVisibilityPort();
-  let ready = false;
-  const [muted, setMuted] = createPreference(() => {
-    ready = true;
-  });
-  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
+function createSpotlight(timers: ReturnType<typeof useTimers>) {
   const [focus, setFocus] = createSignal<CoachFocus | null>(null);
-  const [busy, setBusy] = createSignal(false);
   let linger: unknown;
-  const speech = untrack(() => props.value(line));
-  let sequence = 0;
-  const director = new CoachDirector({
-    now: () => clock.now(),
-    timers,
-    available: () => !muted() && visibility?.isVisible() !== false,
-    choose: (query, now) =>
-      ready ? choose(query, now) : { text: null, pending: true },
-    play: (text, about) => {
+  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
+  onCleanup(() => timers.clearTimeout(linger));
+  return {
+    focus,
+    point(about: CoachFocus | undefined) {
       timers.clearTimeout(linger);
-      if (text) {
-        setFocus(about ?? null);
-        setLine({ text, enabled: true, contextKey: String(++sequence) });
-        return;
-      }
-      setLine(OFF);
+      setFocus(about ?? null);
+    },
+    release() {
+      timers.clearTimeout(linger);
       linger = timers.setTimeout(() => setFocus(null), FOCUS_LINGER_MS);
     },
-    busy: setBusy,
-  });
+  };
+}
+
+function followSpeech(speech: SpeakingAvatarSpeech, director: CoachDirector) {
   createEffect(
     () =>
       speech.isSpeaking()
@@ -336,8 +322,40 @@ function createPlayback(props: CoachVoiceProps) {
       if (state === 'idle' && before) director.finish();
     }
   );
-  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
-  onCleanup(() => timers.clearTimeout(linger));
+}
+
+function createPlayback(props: CoachVoiceProps) {
+  const choose = untrack(() => props.createDialogue());
+  const clock = useClock();
+  const timers = useTimers();
+  const visibility = useOptionalVisibilityPort();
+  let ready = false;
+  const [muted, setMuted] = createPreference(() => {
+    ready = true;
+  });
+  const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
+  const pointer = createSpotlight(timers);
+  const [busy, setBusy] = createSignal(false);
+  const speech = untrack(() => props.value(line));
+  let sequence = 0;
+  const director = new CoachDirector({
+    now: () => clock.now(),
+    timers,
+    available: () => !muted() && visibility?.isVisible() !== false,
+    choose: (query, now) =>
+      ready ? choose(query, now) : { text: null, pending: true },
+    play: (text, about) => {
+      if (text) {
+        pointer.point(about);
+        setLine({ text, enabled: true, contextKey: String(++sequence) });
+        return;
+      }
+      setLine(OFF);
+      pointer.release();
+    },
+    busy: setBusy,
+  });
+  followSpeech(speech, director);
   if (visibility)
     onCleanup(
       visibility.subscribe(() => {
@@ -352,7 +370,7 @@ function createPlayback(props: CoachVoiceProps) {
     speech,
     busy,
     line,
-    focus,
+    focus: pointer.focus,
     director,
   };
 }

@@ -19,12 +19,13 @@ const SEED_STEP_MS = 1000;
 function ranked(query: DialogueQuery, now: number): readonly Rule[] {
   const order: Rule[] = [];
   let left = responseRules;
-  for (;;) {
+  for (let step = 0; step < responseRules.length; step++) {
     const { rule } = selectResponse(query, left, empty, now);
-    if (!rule) return order;
+    if (!rule) break;
     order.push(rule);
     left = left.filter((other) => other.response !== rule.response);
   }
+  return order;
 }
 
 export function createCoachDialogue(

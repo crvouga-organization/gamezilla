@@ -559,13 +559,15 @@
 
 @layer components {
   [data-coach-focus] {
-    outline: 3px solid var(--ui-color-primary) !important;
-    outline-offset: 2px !important;
+    outline: var(--ui-ring-focus) solid var(--ui-color-primary) !important;
+    outline-offset: var(--ui-ring-edge) !important;
   }
 
   [data-coach-cell][data-coach-focus] {
-    outline-offset: -3px !important;
-    box-shadow: inset 0 0 0 100vmax
-      color-mix(in srgb, var(--ui-color-primary) 22%, transparent) !important;
+    outline-offset: calc(
+      -1 *
+      (var(--ui-ring-band) + var(--ui-ring-focus))
+    ) !important;
+    box-shadow: inset 0 0 0 var(--ui-ring-band) var(--ui-color-banner-accent);
   }
 }
