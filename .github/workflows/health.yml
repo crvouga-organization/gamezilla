@@ -188,10 +188,10 @@ jobs:
     timeout-minutes: 10
     environment: production
     permissions:
-      actions: write # read Release and watched runs, and request a Release of main when production is behind it
+      actions: write # read Release and watched runs, request a Release of main when production is behind it, and dispatch a missed Verify Nightly
       checks: read # read job annotations to tell a factory-paused halt from a real failure
       contents: read
-      issues: write # report failed runs no completion event reported, and an absent Verify Nightly
+      issues: write # report failed runs no completion event reported, and a Verify Nightly that cannot be dispatched
     env:
       SECRETS_ENV: prd
       GH_TOKEN: ${{ github.token }}
@@ -212,7 +212,7 @@ jobs:
         env:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun libs/infra-server-ts/scripts/production-catch-up.ts
-      - name: Report failed runs and an absent Verify Nightly that no event reported
+      - name: Report failed runs no event reported and dispatch a missed Verify Nightly
         if: ${{ !cancelled() }}
         env:
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}

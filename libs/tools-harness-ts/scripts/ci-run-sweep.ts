@@ -128,7 +128,8 @@ export function missedReportMarkdown(
 }
 
 export function nightlyAbsenceMarkdown(
-  newestCreatedAt: string | undefined
+  newestCreatedAt: string | undefined,
+  dispatchFailure: string
 ): string {
   return [
     `## ❌ ${NIGHTLY_ABSENCE_TITLE}`,
@@ -137,7 +138,13 @@ export function nightlyAbsenceMarkdown(
       ? 'No Verify Nightly run on main exists.'
       : `The newest Verify Nightly run on main was created at ${newestCreatedAt}, more than ${String(NIGHTLY_EXPECTED_WITHIN_MS / 3_600_000)} hours ago.`,
     '',
-    'Its schedule did not fire or the workflow is disabled. Check `gh workflow view verify-nightly.yml`, enable it if needed, and dispatch it with `gh workflow run verify-nightly.yml --ref main`. This issue closes when Health next sees a recent run.',
+    'Its schedule did not fire and Health could not dispatch it:',
+    '',
+    '```',
+    dispatchFailure.trim(),
+    '```',
+    '',
+    'Check `gh workflow view verify-nightly.yml`, enable it if it is disabled, and dispatch it with `gh workflow run verify-nightly.yml --ref main`. This issue closes when Health next dispatches or sees a recent run.',
   ].join('\n');
 }
 
@@ -334,6 +341,55 @@ function fileMissedReport(
     gh(['issue', 'comment', report.openIssue, '--repo', repo, '--body', body]);
 }
 
+type NightlyState = {
+  readonly newest: string | undefined;
+  readonly absent: boolean;
+  readonly dispatched: boolean;
+  readonly markdown: string;
+  readonly recovery: string;
+};
+
+function dispatchNightly(gh: Gh, repo: string): string | undefined {
+  try {
+    gh([
+      'api',
+      '-X',
+      'POST',
+      `repos/${repo}/actions/workflows/${NIGHTLY_WORKFLOW}/dispatches`,
+      '-f',
+      'ref=main',
+    ]);
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+function recoverNightly(gh: Gh, repo: string, nowMs: number): NightlyState {
+  const newest = newestRun(
+    gh,
+    { repo, workflow: NIGHTLY_WORKFLOW, completedOnly: false },
+    (run) => requiredString(run, 'createdAt')
+  );
+  if (!nightlyAbsent(newest, nowMs))
+    return {
+      newest,
+      absent: false,
+      dispatched: false,
+      markdown: '',
+      recovery: `Verify Nightly ran on main at ${newest ?? 'an unknown time'}.`,
+    };
+  const failure = dispatchNightly(gh, repo);
+  return {
+    newest,
+    absent: failure !== undefined,
+    dispatched: failure === undefined,
+    markdown:
+      failure === undefined ? '' : nightlyAbsenceMarkdown(newest, failure),
+    recovery: `Health dispatched Verify Nightly on main: the newest run was created ${newest ?? 'never'}.`,
+  };
+}
+
 function syncNightlyAbsence(
   gh: Gh,
   options: {
@@ -344,26 +400,21 @@ function syncNightlyAbsence(
     nowMs: number;
   }
 ): string {
-  const newest = newestRun(
-    gh,
-    { repo: options.repo, workflow: NIGHTLY_WORKFLOW, completedOnly: false },
-    (run) => requiredString(run, 'createdAt')
-  );
-  const absent = nightlyAbsent(newest, options.nowMs);
+  const { repo, owner, runUrl } = options;
+  const state = recoverNightly(gh, repo, options.nowMs);
   const open = options.issues.filter(
     (issue) => issue.state === 'OPEN' && issue.title === NIGHTLY_ABSENCE_TITLE
   );
   const action = issueAction(
-    absent,
+    state.absent,
     open.map((issue) => issue.number)
   );
-  const markdown = nightlyAbsenceMarkdown(newest);
   if (action.kind === 'create')
     createIssue(gh, {
-      repo: options.repo,
+      repo,
       title: NIGHTLY_ABSENCE_TITLE,
-      body: withRedHistory(markdown, null, options.runUrl),
-      owner: options.owner,
+      body: withRedHistory(state.markdown, null, runUrl),
+      owner,
     });
   else if (action.kind === 'update')
     gh([
@@ -371,9 +422,9 @@ function syncNightlyAbsence(
       'edit',
       action.issue,
       '--repo',
-      options.repo,
+      repo,
       '--body',
-      withRedHistory(markdown, open[0]?.texts[0] ?? null, options.runUrl),
+      withRedHistory(state.markdown, open[0]?.texts[0] ?? null, runUrl),
     ]);
   else if (action.kind === 'close')
     for (const issue of action.issues)
@@ -382,11 +433,11 @@ function syncNightlyAbsence(
         'close',
         issue,
         '--repo',
-        options.repo,
+        repo,
         '--comment',
-        `Verify Nightly ran on main at ${newest ?? 'an unknown time'}.`,
+        state.recovery,
       ]);
-  return `Verify Nightly: newest run on main created ${newest ?? 'never'}; absence issue ${action.kind}.`;
+  return `Verify Nightly: newest run on main created ${state.newest ?? 'never'};${state.dispatched ? ' dispatched a missed run;' : ''} absence issue ${action.kind}.`;
 }
 
 export function runSweep(options: {

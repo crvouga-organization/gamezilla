@@ -110,13 +110,32 @@ function jobsAnswerFor(
   });
 }
 
+function dispatcher(failure: string | undefined): {
+  readonly dispatches: Call[];
+  readonly dispatch: (args: Call) => string;
+} {
+  const dispatches: Call[] = [];
+  const dispatch = (args: Call): string => {
+    dispatches.push(args);
+    if (failure !== undefined) throw new Error(failure);
+    return '';
+  };
+  return { dispatches, dispatch };
+}
+
+function nightlyAnswer(createdAt: string | undefined): string {
+  return createdAt === undefined ? '' : JSON.stringify({ createdAt });
+}
+
 function world(options: {
   readonly latest: Record<string, CompletedRun | undefined>;
   readonly nightlyCreatedAt: string | undefined;
   readonly issues: readonly unknown[];
   readonly annotation?: string;
-}): { readonly gh: Gh; readonly writes: Call[] } {
+  readonly dispatchFailure?: string;
+}): { readonly gh: Gh; readonly writes: Call[]; readonly dispatches: Call[] } {
   const writes: Call[] = [];
+  const { dispatches, dispatch } = dispatcher(options.dispatchFailure);
   const gh: Gh = (args) => {
     if (args[0] === 'issue' && args[1] === 'list')
       return JSON.stringify(options.issues);
@@ -125,17 +144,16 @@ function world(options: {
       return '';
     }
     const path = args.find((arg) => arg.startsWith('repos/')) ?? '';
+    if (path.endsWith('/dispatches')) return dispatch(args);
     const jobsAnswer = jobsAnswerFor(path, options.annotation);
     if (jobsAnswer !== undefined) return jobsAnswer;
     const workflow = /workflows\/([^/]+)\/runs/.exec(path)?.[1] ?? '';
     if (!args.includes('status=completed'))
-      return options.nightlyCreatedAt === undefined
-        ? ''
-        : JSON.stringify({ createdAt: options.nightlyCreatedAt });
+      return nightlyAnswer(options.nightlyCreatedAt);
     const run = options.latest[workflow];
     return run === undefined ? '' : JSON.stringify(run);
   };
-  return { gh, writes };
+  return { gh, writes, dispatches };
 }
 
 function sweep(gh: Gh): readonly string[] {
@@ -185,34 +203,80 @@ test('the sweep files one report for a missed Release failure and is idempotent 
   expect(again.writes.filter((call) => call[0] === 'issue')).toEqual([]);
 });
 
-test('an absent Verify Nightly opens one issue, refreshes it while absent and closes it when a run appears', () => {
-  const absent = world({ latest: {}, nightlyCreatedAt: undefined, issues: [] });
+const DISABLED =
+  "HTTP 422: Cannot trigger a 'workflow_dispatch' on a disabled workflow";
+
+const absenceIssue = {
+  number: 9,
+  title: NIGHTLY_ABSENCE_TITLE,
+  state: 'OPEN',
+  body: 'earlier',
+  comments: [],
+};
+
+test('a missed Verify Nightly is dispatched on main instead of waiting for someone to do it', () => {
+  const missed = world({
+    latest: {},
+    nightlyCreatedAt: '2026-11-29T10:23:00Z',
+    issues: [],
+  });
+  const lines = sweep(missed.gh);
+  expect(missed.dispatches).toEqual([
+    [
+      'api',
+      '-X',
+      'POST',
+      'repos/o/r/actions/workflows/verify-nightly.yml/dispatches',
+      '-f',
+      'ref=main',
+    ],
+  ]);
+  expect(missed.writes).toEqual([]);
+  expect(lines.join('\n')).toContain('dispatched a missed run');
+});
+
+test('dispatching a missed Verify Nightly closes the open absence issue', () => {
+  const missed = world({
+    latest: {},
+    nightlyCreatedAt: '2026-11-29T10:23:00Z',
+    issues: [absenceIssue],
+  });
+  sweep(missed.gh);
+  expect(missed.writes.map((call) => call.slice(0, 3))).toEqual([
+    ['issue', 'close', '9'],
+  ]);
+  expect(missed.writes[0]?.at(-1)).toContain('Health dispatched');
+});
+
+test('a Verify Nightly that cannot be dispatched opens one issue, refreshes it while absent and closes it when a run appears', () => {
+  const absent = world({
+    latest: {},
+    nightlyCreatedAt: undefined,
+    issues: [],
+    dispatchFailure: DISABLED,
+  });
   sweep(absent.gh);
-  expect(
-    absent.writes.filter(
-      (call) => call[0] === 'issue' && call[1] === 'create'
-    )[0]
-  ).toContain(NIGHTLY_ABSENCE_TITLE);
-  const open = {
-    number: 9,
-    title: NIGHTLY_ABSENCE_TITLE,
-    state: 'OPEN',
-    body: 'earlier',
-    comments: [],
-  };
+  const created = absent.writes.filter(
+    (call) => call[0] === 'issue' && call[1] === 'create'
+  );
+  expect(created).toHaveLength(1);
+  expect(created[0]).toContain(NIGHTLY_ABSENCE_TITLE);
+  expect(created[0]?.join('\n')).toContain(DISABLED);
   const stillAbsent = world({
     latest: {},
     nightlyCreatedAt: '2026-11-29T10:23:00Z',
-    issues: [open],
+    issues: [absenceIssue],
+    dispatchFailure: DISABLED,
   });
   sweep(stillAbsent.gh);
   expect(stillAbsent.writes.map((call) => call[1])).toEqual(['edit']);
   const back = world({
     latest: {},
     nightlyCreatedAt: '2026-12-01T06:50:00Z',
-    issues: [open],
+    issues: [absenceIssue],
   });
   sweep(back.gh);
+  expect(back.dispatches).toEqual([]);
   expect(back.writes.map((call) => call.slice(0, 3))).toEqual([
     ['issue', 'close', '9'],
   ]);
