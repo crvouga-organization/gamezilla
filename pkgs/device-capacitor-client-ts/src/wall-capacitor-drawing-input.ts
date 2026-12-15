@@ -53,6 +53,9 @@ function nativeStroke() {
       return;
     disconnect();
     port = event.ports[0];
+    port.onmessage = (reply: MessageEvent<unknown>) => {
+      if (reply.data === 'fallback' && reply.target === port) disconnect();
+    };
     current?.setAttribute('data-native-stroke', '');
   });
   document.addEventListener('drawingstroke', (event) => {

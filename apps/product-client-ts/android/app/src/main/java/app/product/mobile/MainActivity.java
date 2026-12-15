@@ -16,10 +16,9 @@ import android.widget.FrameLayout;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.SystemClock;
-import androidx.graphics.lowlatency.CanvasFrontBufferedRenderer;
-import androidx.graphics.surface.SurfaceControlCompat;
-import java.util.ArrayList;
-import java.util.Collection;
+import android.view.Surface;
+import android.view.SurfaceControl;
+import java.util.function.Consumer;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -41,28 +40,13 @@ public class MainActivity extends BridgeActivity {
     }
     volatile StrokeObserver onStrokePosted;
 
-    private static final class StrokeFrame {
-        final String data;
-        final boolean first;
-        long started;
-        final long received = SystemClock.uptimeMillis();
-
-        StrokeFrame(String data, boolean first) {
-            this.data = data;
-            this.first = first;
-        }
-    }
-
-    @androidx.annotation.RequiresApi(31)
-    final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback,
-            CanvasFrontBufferedRenderer.Callback<StrokeFrame> {
+    @androidx.annotation.RequiresApi(33)
+    final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        private final RectF damage = new RectF();
-        private int[] previous = new int[0];
         private WebMessagePort channel;
-        private final CanvasFrontBufferedRenderer<StrokeFrame> renderer;
-        private final ArrayList<StrokeFrame> pending = new ArrayList<>();
+        private Layer prefix, tail, tip;
+        private int lastInk, lastBorder;
+        private String lastPrefix;
         private boolean active;
         private final int generation;
 
@@ -71,7 +55,6 @@ public class MainActivity extends BridgeActivity {
             this.generation = generation;
             setZOrderOnTop(true);
             getHolder().setFormat(PixelFormat.TRANSLUCENT);
-            renderer = new CanvasFrontBufferedRenderer<>(this, this);
             getHolder().addCallback(this);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             paint.setStrokeCap(Paint.Cap.ROUND);
@@ -82,7 +65,9 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
             if (strokeSurface != this || channel != null) return;
-            renderer.renderFrontBufferedLayer(new StrokeFrame("", true));
+            prefix = new Layer("Path", w, h, 0);
+            tail = new Layer("Segment", 32, 32, 1);
+            tip = new Layer("Tip", 64, 64, 2);
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
             channel = pair[0];
@@ -91,10 +76,7 @@ public class MainActivity extends BridgeActivity {
                     if (port != channel || !drawing || strokeSurface != StrokeSurface.this) return;
                     String data = message.getData();
                     if (data == null || data.isEmpty()) clearStroke();
-                    else {
-                        renderer.renderFrontBufferedLayer(new StrokeFrame(data, !active));
-                        active = true;
-                    }
+                    else render(data);
                 }
             });
             web.postWebMessage(new WebMessage("drawing-surface-" + generation,
@@ -104,131 +86,152 @@ public class MainActivity extends BridgeActivity {
         @Override public void surfaceDestroyed(SurfaceHolder holder) {
             if (channel != null) channel.close();
             channel = null;
+            if (prefix != null) {
+                prefix.close();
+                tail.close();
+                tip.close();
+                prefix = tail = tip = null;
+            }
             active = false;
+            lastInk = lastBorder = 0;
+            lastPrefix = null;
         }
 
-        @Override protected void onDetachedFromWindow() {
-            renderer.release(true, null);
-            super.onDetachedFromWindow();
+        private final class Layer {
+            final SurfaceControl control;
+            final Surface surface;
+
+            Layer(String name, int width, int height, int z) {
+                control = new SurfaceControl.Builder().setName("Numberlink " + name)
+                    .setParent(getSurfaceControl()).setBufferSize(width, height)
+                    .setFormat(PixelFormat.RGBA_8888).build();
+                surface = new Surface(control);
+                try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                    t.setLayer(control, z).setVisibility(control, false).apply();
+                }
+            }
+
+            void paintLayer(Consumer<Canvas> draw) {
+                Canvas canvas = surface.lockCanvas(null);
+                try {
+                    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                    draw.accept(canvas);
+                } finally {
+                    surface.unlockCanvasAndPost(canvas);
+                }
+            }
+
+            void close() {
+                try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                    t.reparent(control, null).apply();
+                }
+                surface.release();
+                control.release();
+            }
         }
 
         void clearStroke() {
-            if (active) renderer.cancel();
+            if (!active || prefix == null) return;
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                hide(t);
+                t.apply();
+            }
+        }
+
+        private void hide(SurfaceControl.Transaction t) {
+            t.setVisibility(prefix.control, false).setVisibility(tail.control, false)
+                .setVisibility(tip.control, false);
             active = false;
         }
 
-        @Override public void onDrawMultiBufferedLayer(Canvas canvas, int width, int height,
-                Collection<? extends StrokeFrame> frames) {
-            canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-        }
-
-        @Override public void onDrawFrontBufferedLayer(Canvas canvas, int width, int height,
-                StrokeFrame frame) {
-            if (frame.first) previous = new int[0];
-            if (frame.data.isEmpty()) {
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                return;
-            }
-            if (onStrokePosted != null) {
-                frame.started = SystemClock.uptimeMillis();
-                pending.add(frame);
-            }
-            int save = canvas.save();
-            try {
-                render(canvas, frame.data, width, height);
-            } finally {
-                canvas.restoreToCount(save);
-            }
-        }
-
-        @Override public void onFrontBufferedLayerRenderComplete(SurfaceControlCompat layer,
-                SurfaceControlCompat.Transaction transaction) {
-            if (pending.isEmpty()) return;
-            StrokeObserver observer = onStrokePosted;
-            long ready = SystemClock.uptimeMillis();
-            ArrayList<StrokeFrame> batch = new ArrayList<>(pending);
-            pending.clear();
-            if (observer == null) return;
-            transaction.addTransactionCommittedListener(Runnable::run, () -> {
-                long committed = SystemClock.uptimeMillis();
-                for (StrokeFrame frame : batch) {
-                    observer.posted(frame.received, frame.started, ready, committed);
-                }
+        private void prepareInk(int ink, int border) {
+            if (lastInk == ink && lastBorder == border) return;
+            tail.paintLayer(canvas -> canvas.drawColor(ink));
+            tip.paintLayer(canvas -> {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(ink);
+                canvas.drawCircle(32, 32, 26, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(4);
+                paint.setColor(border);
+                canvas.drawCircle(32, 32, 26, paint);
             });
+            lastInk = ink;
+            lastBorder = border;
+            lastPrefix = null;
         }
 
-        private void clipChanges(Canvas canvas, int[] points) {
-            int shared = 0;
-            while (shared < Math.min(previous.length, points.length)
-                    && previous[shared] == points[shared] && previous[shared + 1] == points[shared + 1]) {
-                shared += 2;
-            }
-            int from = Math.max(0, shared - 2);
-            if (shared >= 2 && previous.length == shared + 2 && points.length == shared + 2) {
-                int axis = points[shared] == points[shared - 2] ? 1 : 0;
-                int origin = points[shared - 2 + axis];
-                if (points[shared + 1 - axis] == previous[shared + 1 - axis]
-                        && Integer.signum(points[shared + axis] - origin)
-                        == Integer.signum(previous[shared + axis] - origin)) from = shared;
-            }
-            damage.setEmpty();
-            includeTail(previous, from);
-            includeTail(points, from);
-            canvas.clipRect(damage);
-            previous = points;
+        private void paintPrefix(Canvas canvas, int[] points, float sx, float sy) {
+            canvas.scale(sx, sy);
+            int x = points[0], y = points[1];
+            canvas.clipOutRect(x - 42, y - 42, x + 42, y + 42);
+            Path path = new Path();
+            path.moveTo(x, y);
+            for (int i = 2; i < points.length - 2; i += 2) path.lineTo(points[i], points[i + 1]);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(32);
+            paint.setColor(lastInk);
+            canvas.drawPath(path, paint);
         }
 
-        private void includeTail(int[] points, int from) {
-            for (int i = from; i < points.length; i += 2) {
-                int x = points[i], y = points[i + 1];
-                damage.union(x - 36, y - 36, x + 36, y + 36);
+        private void position(SurfaceControl.Transaction t, int[] points, float sx, float sy) {
+            int n = points.length;
+            float x = points[n - 2], y = points[n - 1];
+            float startX = points[n - 4], startY = points[n - 3];
+            boolean horizontal = startY == y;
+            if (n == 4) {
+                startX += Math.signum(x - startX) * 42;
+                startY += Math.signum(y - startY) * 42;
             }
+            float left = horizontal ? Math.min(x, startX) : x - 16;
+            float top = horizontal ? y - 16 : Math.min(y, startY);
+            float width = horizontal ? Math.abs(x - startX) : 32;
+            float height = horizontal ? 32 : Math.abs(y - startY);
+            t.setVisibility(prefix.control, n > 4)
+                .setScale(tail.control, width * sx / 32, height * sy / 32)
+                .setPosition(tail.control, left * sx, top * sy).setVisibility(tail.control, true)
+                .setScale(tip.control, sx, sy)
+                .setPosition(tip.control, (x - 32) * sx, (y - 32) * sy).setVisibility(tip.control, true);
+            active = true;
         }
 
-        private void render(Canvas canvas, String data, int width, int height) {
-            if (data.length() > 65536 || !getHolder().getSurface().isValid()) return;
+        private void render(String data) {
+            long received = SystemClock.uptimeMillis();
+            if (data.length() > 65536 || prefix == null) return;
             String[] fields = data.split(";", 5);
             if (fields.length != 5) return;
-            try {
-                int columns = Integer.parseInt(fields[0]);
-                int rows = Integer.parseInt(fields[1]);
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                int columns = Integer.parseInt(fields[0]), rows = Integer.parseInt(fields[1]);
                 if (columns < 1 || rows < 1) return;
-                int ink = Color.BLACK | Integer.parseInt(fields[2]);
-                int border = Color.BLACK | Integer.parseInt(fields[3]);
                 String[] coords = fields[4].split("[, ]");
                 if (coords.length < 2 || coords.length % 2 != 0) return;
                 int[] points = new int[coords.length];
                 for (int i = 0; i < coords.length; i++) points[i] = Integer.parseInt(coords[i]);
-                canvas.scale(width / (100f * columns), height / (100f * rows));
-                clipChanges(canvas, points);
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                float x = points[0], y = points[1];
-                float startX = x, startY = y;
-                path.rewind();
-                path.moveTo(x, y);
-                for (int i = 2; i < coords.length; i += 2) {
-                    x = points[i];
-                    y = points[i + 1];
-                    path.lineTo(x, y);
+                long started = SystemClock.uptimeMillis();
+                if (points.length == 2) hide(t);
+                else {
+                    float sx = getWidth() / (100f * columns), sy = getHeight() / (100f * rows);
+                    prepareInk(Color.BLACK | Integer.parseInt(fields[2]), Color.BLACK | Integer.parseInt(fields[3]));
+                    if (points.length > 4) {
+                        String key = data.substring(0, data.lastIndexOf(' '));
+                        if (!key.equals(lastPrefix)) {
+                            prefix.paintLayer(canvas -> paintPrefix(canvas, points, sx, sy));
+                            lastPrefix = key;
+                        }
+                    }
+                    position(t, points, sx, sy);
                 }
-                if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
-            } catch (NumberFormatException ignored) {
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                StrokeObserver observer = onStrokePosted;
+                if (observer != null) {
+                    long ready = SystemClock.uptimeMillis();
+                    t.addTransactionCommittedListener(Runnable::run, () ->
+                        observer.posted(received, started, ready, SystemClock.uptimeMillis()));
+                }
+                t.apply();
+            } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
+                clearStroke();
+                if (channel != null) channel.postMessage(new WebMessage("fallback"));
             }
-        }
-
-        private void drawPath(Canvas canvas, int ink, int border, float startX, float startY, float x, float y) {
-            canvas.clipOutRect(startX - 42, startY - 42, startX + 42, startY + 42);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(32);
-            paint.setColor(ink);
-            canvas.drawPath(path, paint);
-            paint.setStyle(Paint.Style.FILL);
-            canvas.drawCircle(x, y, 26, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(4);
-            paint.setColor(border);
-            canvas.drawCircle(x, y, 26, paint);
         }
     }
 
@@ -238,7 +241,7 @@ public class MainActivity extends BridgeActivity {
             root.removeView(strokeSurface);
             strokeSurface = null;
         }
-        if (android.os.Build.VERSION.SDK_INT < 31 || drawingBounds.isEmpty() || generation < 1) return;
+        if (android.os.Build.VERSION.SDK_INT < 33 || drawingBounds.isEmpty() || generation < 1) return;
         int[] origin = new int[2];
         root.getLocationOnScreen(origin);
         getBridge().getWebView().getLocationOnScreen(webViewPosition);
@@ -286,7 +289,7 @@ public class MainActivity extends BridgeActivity {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {
-            if (android.os.Build.VERSION.SDK_INT >= 31 && strokeSurface != null) strokeSurface.clearStroke();
+            if (android.os.Build.VERSION.SDK_INT >= 33 && strokeSurface != null) strokeSurface.clearStroke();
             drawing = false;
             unbuffered = false;
         }
