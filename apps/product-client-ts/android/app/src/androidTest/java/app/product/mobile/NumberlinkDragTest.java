@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
 import android.app.UiAutomation;
+import android.content.pm.ApplicationInfo;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -216,6 +217,8 @@ public class NumberlinkDragTest {
 
     @Test
     public void traceDenseBoard() throws Exception {
+        int flags = instrumentation.getTargetContext().getApplicationInfo().flags;
+        Log.i("NumberlinkDrag", "Debuggable app: " + ((flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0));
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             int[] offset = new int[2];
             JSONObject board = awaitInput(scenario, offset);
