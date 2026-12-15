@@ -196,9 +196,9 @@ function createOwnerLabels(props: Drawing) {
         rows().forEach((row, y) => {
           const before = previous[y];
           if (row === before) return;
-          row.forEach((pair, x) => {
+          for (const [x, pair] of row.entries()) {
             if (pair !== before?.[x]) draft[y * width + x] = pair?.id;
-          });
+          }
           previous[y] = row;
         });
       },
