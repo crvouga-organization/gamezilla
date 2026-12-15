@@ -71,6 +71,8 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, string>> = {
     'read-only DuckDB/Postgres inspection views',
   'libs/runtime-server-ts/scripts/wipe-dev-db.ts':
     'dev-only database reset script',
+  'libs/tools-harness-ts/scripts/mobile-setup/progress.ts':
+    "a local operator tool's own SQLite checkpoint file; holds no product data",
   'pkgs/db-indexes-postgres-shared-ts/src/create-postgres-port.ts':
     'hypopg extension bootstrap for index planner',
   'pkgs/db-schema-postgres-server-ts/src/emulates-postgres-test-client.ts':

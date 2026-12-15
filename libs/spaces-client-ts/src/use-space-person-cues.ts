@@ -1,5 +1,8 @@
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { type Accessor, createEffect } from 'solid-js';
+import { type Accessor, createEffect, onCleanup } from 'solid-js';
+
+export const DEPARTURE_SETTLE_MS = 1_000;
 
 export type PeopleReading = {
   readonly ids: readonly string[];
@@ -9,8 +12,8 @@ export type PeopleReading = {
 
 export type PeopleWatch = {
   readonly known: ReadonlySet<string> | undefined;
-  readonly joined: boolean;
-  readonly left: boolean;
+  readonly joined: readonly string[];
+  readonly left: readonly string[];
 };
 
 export function watchPeople(
@@ -18,14 +21,14 @@ export function watchPeople(
   reading: PeopleReading
 ): PeopleWatch {
   if (!reading.live || reading.ids.length === 0) {
-    return { known, joined: false, left: false };
+    return { known, joined: [], left: [] };
   }
   const others = new Set(reading.ids.filter((id) => id !== reading.selfId));
-  if (known === undefined) return { known: others, joined: false, left: false };
+  if (known === undefined) return { known: others, joined: [], left: [] };
   return {
     known: others,
-    joined: [...others].some((id) => !known.has(id)),
-    left: [...known].some((id) => !others.has(id)),
+    joined: [...others].filter((id) => !known.has(id)),
+    left: [...known].filter((id) => !others.has(id)),
   };
 }
 
@@ -35,6 +38,27 @@ export function useSpacePersonCues(input: {
   readonly selfId: Accessor<string | null>;
 }): void {
   const cue = useFeedback();
+  const timers = useTimers();
+  const departing = new Map<string, unknown>();
+  const settle = (id: string): boolean => {
+    const pending = departing.get(id);
+    if (pending === undefined) return false;
+    timers.clearTimeout(pending);
+    departing.delete(id);
+    return true;
+  };
+  const depart = (id: string): void => {
+    departing.set(
+      id,
+      timers.setTimeout(() => {
+        departing.delete(id);
+        cue('member-departed');
+      }, DEPARTURE_SETTLE_MS)
+    );
+  };
+  onCleanup(() => {
+    for (const id of [...departing.keys()]) settle(id);
+  });
   let known: ReadonlySet<string> | undefined;
   createEffect(
     () => ({
@@ -45,8 +69,9 @@ export function useSpacePersonCues(input: {
     (reading) => {
       const watch = watchPeople(known, reading);
       known = watch.known;
-      if (watch.joined) cue('member-arrived');
-      if (watch.left) cue('member-departed');
+      const arrived = watch.joined.filter((id) => !settle(id));
+      if (arrived.length > 0) cue('member-arrived');
+      for (const id of watch.left) depart(id);
     }
   );
 }

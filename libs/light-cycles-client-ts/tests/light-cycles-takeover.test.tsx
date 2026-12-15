@@ -80,3 +80,37 @@ test('a spectator can scroll and taking control requires a fresh gesture', () =>
   touch(arena, 'pointermove', 3, 140);
   expect(inputs).toEqual([['white', { round: 1, heading: 'right' }]]);
 });
+
+test('a second quick turn is sent before the board shows the first', () => {
+  const inputs: unknown[] = [];
+  const view = renderInDevice(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <LightCyclesBoardView
+        position={lightCyclesPositionCodec(3).encode(lightCyclesStart(3, 3))}
+        orientation="white"
+        interactive={true}
+        sound={false}
+        syncKey={0}
+        testId="board"
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        onAction={() => {}}
+        simulation={{
+          paused: false,
+          stale: false,
+          sides: ['white'],
+          onInput: (side, input) => inputs.push([side, input]),
+          onRelease: () => {},
+        }}
+      />
+    </TaskContext>
+  ));
+  fireEvent.click(view.getByRole('button', { name: 'Steer Comet up' }));
+  fireEvent.click(view.getByRole('button', { name: 'Steer Comet left' }));
+  expect(inputs).toEqual([
+    ['white', { round: 1, heading: 'up' }],
+    ['white', { round: 1, heading: 'left' }],
+  ]);
+});

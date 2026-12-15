@@ -262,7 +262,9 @@ export function SessionControl(props: {
   const mode = useLayoutMode();
   const plan = createMemo(() =>
     devicePlan(mode(), {
-      showState: props.device.following || disconnected(props.device),
+      showState:
+        props.device.following ||
+        (disconnected(props.device) && !localHost(props.device)),
       syncing: syncing(props.device),
       waiting: waiting(props.device),
     })

@@ -112,6 +112,7 @@ function useRelayInput(
   };
 }
 
+/** Solve one Sokoban room as a pair, each person walking their own mover. */
 export function RelayBoard(
   props: RelayProps & { onBlocked: (revision: number) => void }
 ) {

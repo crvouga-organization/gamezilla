@@ -450,3 +450,26 @@ test.each([
     expect(syncSpinner()?.querySelector('svg')).toBeTruthy();
   }
 );
+
+test('an offline host on a phone keeps its quiet controlling state in the bar', () => {
+  const time = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <SpaceControlSession
+          runsRoom
+          online={false}
+          following={false}
+          onTakeControl={() => {}}
+        >
+          <GameVisit back={() => {}}>
+            <SampleAction>Move</SampleAction>
+          </GameVisit>
+        </SpaceControlSession>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const status = screen.getByTestId('space-device-control-status');
+  expect(status.getAttribute('data-control')).toBe('controlling');
+  expect(status.textContent).toBe('');
+});
