@@ -8,7 +8,7 @@ import { createScreenSlot } from '../screen-slot';
 
 export type ProfileScreenLayoutProps = Pick<
   ScreenBaseProps,
-  'screenId' | 'breadcrumbs' | 'actions' | 'keepsActionRow' | 'dataSet'
+  'screenId' | 'breadcrumbs' | 'actions' | 'keepsActionRow' | 'dataSet' | 'onRefresh'
 > & {
   /**
    * The person's picture, apart from the rest of the identity. Given, a
@@ -99,6 +99,7 @@ export function ProfileScreenLayout(
       breadcrumbs={props.breadcrumbs}
       actions={props.actions}
       keepsActionRow={props.keepsActionRow}
+      onRefresh={props.onRefresh}
       width="list"
       dataSet={{ component: 'ProfileScreenLayout', ...props.dataSet }}
     >

@@ -1,6 +1,13 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import {
+  CollectionRefreshProvider,
+  createCollectionRefreshHost,
+  PullToRefreshIndicator,
+  pullToRefreshStyles,
+  usePullToRefresh,
+} from '../pull-to-refresh/index';
 import { ScreenBase } from '../screen-base/index';
 import type { ScreenBaseProps } from '../screen-base-types';
 import styles from '../screen-layouts.module.css';
@@ -17,6 +24,7 @@ export type CollectionScreenProps = Pick<
   | 'footer'
   | 'dataSet'
   | 'renderActionsMenu'
+  | 'onRefresh'
 > & {
   /** Pinned search, filters, or notices above the independently scrolling list. */
   controls?: JSX.Element | undefined;
@@ -41,6 +49,13 @@ export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
   const controls = createScreenSlot(() => props.controls);
   const mode = useLayoutMode();
   const aside = createMemo(() => (mode() === 'wide' ? props.aside : undefined));
+  const collectionRefresh = createCollectionRefreshHost(() => props.onRefresh);
+  const fallbackPullEnabled = (): boolean =>
+    props.onRefresh !== undefined && !collectionRefresh.claimed();
+  const bodyPull = usePullToRefresh({
+    onRefresh: () => props.onRefresh,
+    enabled: fallbackPullEnabled,
+  });
   return (
     <ScreenBase
       screenId={props.screenId}
@@ -69,10 +84,35 @@ export function CollectionScreen(props: CollectionScreenProps): JSX.Element {
               </div>
             </Show>
             <div
-              class={styles['collection']}
+              ref={bodyPull.ref}
+              class={[
+                styles['collection'],
+                { [pullToRefreshStyles['host'] ?? '']: fallbackPullEnabled() },
+              ]}
+              {...bodyPull.hostAttrs()}
               {...dataAttrs({ component: 'CollectionBody' })}
             >
-              {props.children}
+              <PullToRefreshIndicator
+                phase={bodyPull.phase()}
+                distance={bodyPull.distance()}
+                progress={bodyPull.progress()}
+                armed={bodyPull.armed()}
+              />
+              <CollectionRefreshProvider host={collectionRefresh.host}>
+                <div
+                  class={[
+                    styles['collection'],
+                    {
+                      [pullToRefreshStyles['content'] ?? '']:
+                        bodyPull.visible(),
+                    },
+                  ]}
+                  style={bodyPull.contentStyle()}
+                  {...bodyPull.contentAttrs()}
+                >
+                  {props.children}
+                </div>
+              </CollectionRefreshProvider>
             </div>
           </div>
           <Show when={aside()}>

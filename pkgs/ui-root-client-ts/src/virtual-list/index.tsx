@@ -12,6 +12,12 @@ import {
 } from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { spaced } from '../layout-classes';
+import {
+  type PullToRefreshHandle,
+  PullToRefreshIndicator,
+  pullToRefreshStyles,
+  usePullToRefresh,
+} from '../pull-to-refresh/index';
 import { useScreenActive } from '../screen-focus/index';
 import type { ScrollFrameProps } from '../scroll-frame';
 import { scrollFlush, scrollFrameClass, scrollHandlers } from '../scroll-frame';
@@ -237,10 +243,17 @@ function VirtualListContent<ItemT>(props: {
   contentClass: string | undefined;
   virtualizer: ListVirtualizer;
   list: VirtualListProps<ItemT>;
+  pull: PullToRefreshHandle;
 }): JSX.Element {
   return (
     <div
-      class={spaced(['scrollContent', props.contentClass])}
+      class={spaced([
+        'scrollContent',
+        props.pull.visible() ? pullToRefreshStyles['content'] : undefined,
+        props.contentClass,
+      ])}
+      style={props.pull.contentStyle()}
+      {...props.pull.contentAttrs()}
       data-component="VirtualListContent"
     >
       {props.list.header}
@@ -264,7 +277,8 @@ function VirtualListContent<ItemT>(props: {
  * Only rows inside the viewport (plus overscan) touch the DOM. Rows are
  * measured after paint so variable heights work; pass `estimateSize` close to
  * the common row height to minimise scroll jumps. Inside a padded shell the
- * scroller bleeds under the shell edge padding like `ScrollView`.
+ * scroller bleeds under the shell edge padding like `ScrollView`. Pass
+ * `onRefresh` to enable pull-to-refresh.
  */
 export function VirtualList<ItemT>(
   props: VirtualListProps<ItemT>
@@ -279,6 +293,11 @@ export function VirtualList<ItemT>(
     () => scroller ?? null,
     testViewport
   );
+  const pullEnabled = (): boolean => props.onRefresh !== undefined;
+  const pull = usePullToRefresh({
+    onRefresh: () => props.onRefresh,
+    enabled: pullEnabled,
+  });
   const flush = () => scrollFlush(edge, props);
   const fixedHeight = untrack(() => props.fixedViewport?.height);
 
@@ -286,11 +305,17 @@ export function VirtualList<ItemT>(
     <div
       ref={(el) => {
         scroller = el;
+        pull.ref(el);
         props.ref?.(el);
       }}
-      class={spaced(['scroll', scrollFrameClass(props)])}
+      class={spaced([
+        'scroll',
+        pullEnabled() ? pullToRefreshStyles['host'] : undefined,
+        scrollFrameClass(props),
+      ])}
       style={fixedScrollerStyle(fixedHeight)}
       {...componentDataAttrs('VirtualList', props.dataSet)}
+      {...pull.hostAttrs()}
       id={props.id}
       role={props.role}
       aria-label={props['aria-label']}
@@ -303,10 +328,17 @@ export function VirtualList<ItemT>(
         props.onScroll?.(event);
       }}
     >
+      <PullToRefreshIndicator
+        phase={pull.phase()}
+        distance={pull.distance()}
+        progress={pull.progress()}
+        armed={pull.armed()}
+      />
       <VirtualListContent
         contentClass={flush().contentClass}
         virtualizer={virtualizer}
         list={props}
+        pull={pull}
       />
     </div>
   );

@@ -1,5 +1,9 @@
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
+import {
+  type ScreenRefreshHandler,
+  useScreenRefresh,
+} from '@pkgs/ui-root-client-ts/pull-to-refresh';
 import { ResponsiveSurface } from '@pkgs/ui-root-client-ts/responsive-surface';
 import { useScreenFocus } from '@pkgs/ui-root-client-ts/screen-focus';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
@@ -211,6 +215,8 @@ export type GameLobbyScreenProps = {
   dock?: JSX.Element | undefined;
   /** `full` for a lobby with a board to set up. Defaults to `menu`. */
   measure?: 'menu' | 'full' | undefined;
+  /** Override pull-to-refresh, or pass `false` to disable. Disabled on `full` board lobbies. */
+  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -235,6 +241,11 @@ export type GameLobbyScreenProps = {
  */
 export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
   const mode = useLayoutMode();
+  const screenRefresh = useScreenRefresh();
+  const refresh = (): ScreenRefreshHandler | undefined => {
+    if (props.onRefresh === false || props.measure === 'full') return undefined;
+    return props.onRefresh ?? screenRefresh();
+  };
   const dock = createScreenSlot(() => props.dock);
   let root: HTMLDivElement | undefined;
   useScreenFocus(
@@ -265,6 +276,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         gap="md"
         measure={props.measure ?? 'menu'}
         measureAlign="center"
+        onRefresh={refresh()}
       >
         {props.children}
       </ScrollView>

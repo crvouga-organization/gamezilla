@@ -20,28 +20,55 @@ export type Tracking = ObservationData & {
   readonly position?: never;
 };
 
-const prose = { groups: false, measure: 'prose', title: 'header' } as const;
-const directory = { groups: false, measure: 'list', title: 'header' } as const;
+const prose = {
+  groups: false,
+  measure: 'prose',
+  title: 'header',
+  refreshable: false,
+} as const;
+const directory = {
+  groups: false,
+  measure: 'list',
+  title: 'header',
+  refreshable: true,
+} as const;
 const pages = {
-  settings: { groups: true, measure: 'menu', title: 'header' },
+  settings: {
+    groups: true,
+    measure: 'menu',
+    title: 'header',
+    refreshable: true,
+  },
   workbench: {
     groups: false,
     measure: 'full',
     title: 'header',
     independent: true,
+    refreshable: false,
   },
   missing: {
     groups: false,
     measure: 'full',
     title: 'content',
     independent: true,
+    refreshable: false,
   },
-  editor: { groups: false, measure: 'menu', title: 'header' },
-  unavailable: { groups: false, measure: 'full', title: 'content' },
+  editor: {
+    groups: false,
+    measure: 'menu',
+    title: 'header',
+    refreshable: false,
+  },
+  unavailable: {
+    groups: false,
+    measure: 'full',
+    title: 'content',
+    refreshable: true,
+  },
   directory,
   history: directory,
   profile: directory,
-  invitation: prose,
+  invitation: { ...prose, refreshable: true },
   document: prose,
 } as const;
 export type PagePurpose = keyof typeof pages;
@@ -344,6 +371,10 @@ export type ActivityPurpose = 'task' | 'records' | 'catalogue' | 'report';
 
 export function activityMeasure(purpose: ActivityPurpose) {
   return purpose === 'records' ? 'list' : 'menu';
+}
+
+export function activityRefreshable(purpose: ActivityPurpose): boolean {
+  return purpose !== 'task';
 }
 
 export function directoryPlan(

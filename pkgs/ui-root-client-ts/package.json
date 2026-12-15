@@ -169,6 +169,7 @@
     "./profile-screen-layout": "./src/profile-screen-layout/index.tsx",
     "./profile-screen-layout/profile-screen-layout.example": "./src/profile-screen-layout/profile-screen-layout.example.tsx",
     "./progress-bar": "./src/progress-bar/index.tsx",
+    "./pull-to-refresh": "./src/pull-to-refresh/index.tsx",
     "./range-control": "./src/range-control/index.tsx",
     "./register-command": "./src/register-command/index.tsx",
     "./relative-time": "./src/relative-time/index.tsx",

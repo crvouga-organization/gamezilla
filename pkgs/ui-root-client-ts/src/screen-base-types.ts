@@ -6,6 +6,7 @@ import type { ActionBarOverflowPolicy } from './action-bar-logic';
 import type { IconComponent } from './create-icon/index';
 import type { MutationCompletion } from './mutation-lifecycle';
 import type { OverflowMenuRenderProps } from './overflow-menu-button/index';
+import type { ScreenRefreshHandler } from './pull-to-refresh/index';
 import type { ScreenBasePrimaryActionRender } from './screen-base-primary-action/index';
 import type { UiCue } from './theme-context/index';
 import type { MutationButtonLabels } from './use-mutation-button/index';
@@ -81,6 +82,8 @@ export type ScreenBaseProps = {
    * scrollbars flush.
    */
   scroll?: boolean | undefined;
+  /** Pull-to-refresh handler for whole-body scrolling screens. Omit to disable. */
+  onRefresh?: ScreenRefreshHandler | undefined;
   /**
    * Large body title that syncs into the TopBar after scroll. Last breadcrumb
    * `name` is the shared title; TopBar title stays hidden until scroll past

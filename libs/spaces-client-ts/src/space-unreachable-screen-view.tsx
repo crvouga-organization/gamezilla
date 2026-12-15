@@ -26,6 +26,7 @@ export function SpaceUnreachableScreenView(
     <Page
       purpose="unavailable"
       route="space-unreachable"
+      onRefresh={() => props.onRetry()}
       trail={[
         { name: <Trans>Spaces</Trans>, href: '/' },
         { name: t`Can't reach this space right now` },

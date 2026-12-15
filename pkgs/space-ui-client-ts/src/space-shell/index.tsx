@@ -22,6 +22,13 @@ import {
 } from '@pkgs/ui-root-client-ts/icons';
 import { useWithinMain } from '@pkgs/ui-root-client-ts/landmarks';
 import {
+  PullToRefreshIndicator,
+  pullToRefreshStyles,
+  type ScreenRefreshHandler,
+  usePullToRefresh,
+  useScreenRefresh,
+} from '@pkgs/ui-root-client-ts/pull-to-refresh';
+import {
   type UiCueChoice,
   useUiCue,
 } from '@pkgs/ui-root-client-ts/theme-context';
@@ -231,6 +238,8 @@ export type SpaceShellProps = SpaceShellChrome & {
    * scrolls.
    */
   stage?: 'scroll' | 'fixed' | undefined;
+  /** Override pull-to-refresh for scrollable stages, or pass `false` to disable. */
+  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -244,6 +253,14 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
+  const screenRefresh = useScreenRefresh();
+  const stageScrolls = (): boolean => (props.stage ?? 'scroll') === 'scroll';
+  const refreshHandler = (): ScreenRefreshHandler | undefined =>
+    props.onRefresh === false ? undefined : (props.onRefresh ?? screenRefresh());
+  const pull = usePullToRefresh({
+    onRefresh: refreshHandler,
+    enabled: stageScrolls,
+  });
   const keyboardScroll = () =>
     session?.readOnly === true ? { tabindex: 0 } : {};
   const lastingNoticeWhenDrawn = untrack(
@@ -272,16 +289,33 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
         {props.notice}
       </ToastStack>
       <div
+        ref={pull.ref}
         role={nested ? 'region' : 'main'}
         aria-label={nested ? (props.title ?? props.spaceName) : undefined}
         class={`${styles['stage']} flex-1`}
         data-space-row="stage"
         data-settles="together"
         data-scroll={props.stage ?? 'scroll'}
+        {...pull.hostAttrs()}
         {...keyboardScroll()}
       >
+        <PullToRefreshIndicator
+          phase={pull.phase()}
+          distance={pull.distance()}
+          progress={pull.progress()}
+          armed={pull.armed()}
+        />
         <fieldset disabled={blocked()} class={styles['controls']}>
-          {props.children}
+          <div
+            class={[
+              styles['stageContent'],
+              { [pullToRefreshStyles['content'] ?? '']: pull.visible() },
+            ]}
+            style={pull.contentStyle()}
+            {...pull.contentAttrs()}
+          >
+            {props.children}
+          </div>
         </fieldset>
       </div>
       <Show when={session?.readOnly && mode() !== 'wide'}>

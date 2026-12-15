@@ -1,5 +1,6 @@
 import { useOptionalOriginAvailability } from '@pkgs/http-client-client-ts/solid';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useScreenRefresh } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { ConnectionDiagnostics } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { createConnectionCause } from './connection-copy';
@@ -12,6 +13,13 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
   const { enabled } = usePerfHudPreference();
   const sync = useSyncStatus();
   const availability = useOptionalOriginAvailability();
+  const refreshSync = useScreenRefresh();
+  const refresh = async (): Promise<void> => {
+    await Promise.all([
+      availability?.refresh().catch(() => undefined),
+      refreshSync()?.(),
+    ]);
+  };
   const cause = createConnectionCause(() => {
     const status = sync();
     return (
@@ -31,6 +39,7 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
         onCheckAgain={() => {
           void availability?.refresh();
         }}
+        onRefresh={refresh}
       />
     </ConnectionDiagnostics>
   );

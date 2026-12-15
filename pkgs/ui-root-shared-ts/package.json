@@ -44,6 +44,7 @@
     "./match": "./src/match.ts",
     "./modal-size": "./src/modal-size.ts",
     "./motion": "./src/motion.ts",
+    "./pull-to-refresh": "./src/pull-to-refresh.ts",
     "./relative-time-format": "./src/relative-time-format.ts",
     "./release-web-focus": "./src/release-web-focus.ts",
     "./render-token-names": "./src/render-token-names.ts",

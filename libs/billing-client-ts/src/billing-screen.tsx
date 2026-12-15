@@ -309,6 +309,18 @@ export function BillingScreen(): JSX.Element {
     checkoutReturn,
     checkWithProvider
   );
+  const engine = useSyncEngine();
+  const refresh = async (): Promise<void> => {
+    const current = view();
+    const shouldCheckProvider =
+      current.askProvider || current.tier === 'paid' || current.canManage;
+    await Promise.all([
+      engine.refreshQueries(),
+      shouldCheckProvider
+        ? checkWithProvider().catch(() => undefined)
+        : undefined,
+    ]);
+  };
   useClearShownCheckoutReturn(view, checkoutReturn);
 
   return (
@@ -318,6 +330,7 @@ export function BillingScreen(): JSX.Element {
       offer={PLUS_MEMBERSHIP_OFFER}
       locale={i18n().locale}
       formatDate={dateFormatterFor(() => i18n().locale)}
+      onRefresh={refresh}
       actions={{
         subscribe: startCheckout,
         manage,

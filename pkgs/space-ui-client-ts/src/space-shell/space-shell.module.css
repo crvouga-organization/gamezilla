@@ -41,6 +41,17 @@
 .controls:disabled {
   pointer-events: none;
 }
+.stageContent {
+  display: contents;
+}
+.stage[data-scroll="scroll"] > .controls > .stageContent[data-pulling],
+.stage[data-scroll="scroll"] > .controls > .stageContent[data-pull-settling],
+.stage[data-scroll="scroll"] > .controls > .stageContent[data-pull-refreshing] {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
 .barViewActions {
   display: flex;
   flex: none;

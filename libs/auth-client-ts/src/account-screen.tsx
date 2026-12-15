@@ -1,4 +1,5 @@
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useScreenRefresh } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { useHasAuthSession } from './access-facts';
 import { AccountScreenView } from './account-screen-view';
@@ -21,6 +22,13 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
   const signOut = useSignOutModal();
   const methods = useSignInMethods(signedIn);
   const everywhere = useSignOutEverywhere();
+  const refreshSync = useScreenRefresh();
+  const refresh = async (): Promise<void> => {
+    await Promise.all([
+      refreshSync()?.(),
+      signedIn() ? methods.refresh().catch(() => undefined) : undefined,
+    ]);
+  };
   const openDevices = () => {
     if (!signedIn()) {
       signIn.open();
@@ -49,6 +57,7 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
       onSignOutEverywhere={everywhere.open}
       onCancelSignOutEverywhere={everywhere.close}
       onConfirmSignOutEverywhere={everywhere.confirm}
+      onRefresh={refresh}
     />
   );
 }
