@@ -307,6 +307,46 @@ function materialDeclarationViolations(
   });
 }
 
+const SHELL_REGION_OVERRIDE =
+  /\[\s*data-region\s*=\s*["'](?:column|header|content)["']\s*\][^{]*\{[^}]*\b(?:max-|min-)?(?:width|inline-size)\s*:/gi;
+const CSS_ZOOM = /(?:^|[;{])\s*zoom\s*:/gi;
+const THEME_OWNER =
+  /(?:theme-context|theme-controls|storybook|\.stories\.|\.example\.)/;
+const HARDCODED_DATA_THEME =
+  /\bdata-theme\s*=\s*(?:["'](?:light|dark)["']|\{\s*["'](?:light|dark)["']\s*\})/;
+
+function hardcodedThemeViolations(file: DesignSource): string[] {
+  if (!file.path.endsWith('.tsx') || THEME_OWNER.test(file.path)) return [];
+  const out: string[] = [];
+  const lines = file.text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (HARDCODED_DATA_THEME.test(stripComments(lines[i] ?? ''))) {
+      out.push(
+        `${file.path}:${i + 1}: hardcoded theme attribute — adapt to the active theme with palette tokens instead of a forced theme island`
+      );
+    }
+  }
+  return out;
+}
+
+function shellConstraintViolations(file: DesignSource, code: string): string[] {
+  const out: string[] = [];
+  for (const match of code.matchAll(SHELL_REGION_OVERRIDE)) {
+    const line = code.slice(0, match.index).split('\n').length;
+    out.push(
+      `${file.path}:${line}: shell region width override — AppFrame locks [data-region="column"] (header and content) to --ui-max-width-wide; never override shell region widths in CSS`
+    );
+  }
+  for (const match of code.matchAll(CSS_ZOOM)) {
+    const at = match.index + match[0].toLowerCase().indexOf('zoom');
+    const line = code.slice(0, at).split('\n').length;
+    out.push(
+      `${file.path}:${line}: non-standard CSS "zoom" — use token dimensions or transform: scale(...)`
+    );
+  }
+  return out;
+}
+
 function stylesheetViolations(
   file: DesignSource,
   profile: DesignProfile
@@ -322,6 +362,7 @@ function stylesheetViolations(
       ': test identifiers cannot select presentation'
   );
   if (profile === 'design-system' && file.path === 'src/tokens.css') return out;
+  out.push(...shellConstraintViolations(file, code));
   out.push(...rawColorViolations(file.path, code.split('\n')));
   out.push(...literalViolations(file.path, code));
   out.push(
@@ -349,6 +390,7 @@ export function designVocabularyViolations(
       continue;
     }
     out.push(...scriptViolations(file, rules));
+    out.push(...hardcodedThemeViolations(file));
     out.push(...scriptedPaintViolations(file.path, file.text));
     out.push(...svgPaintViolations(file.path, file.text));
     if (profile === 'product' && isProductMarkup(file.path)) {

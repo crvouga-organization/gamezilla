@@ -42,9 +42,9 @@
     height: var(--ui-space-5);
     margin-inline-start: var(--ui-space-2);
     padding: 0 var(--ui-space-1);
-    border: 1px solid currentColor;
+    border: var(--ui-space-hairline) solid var(--ui-color-border);
     border-radius: var(--ui-radius-sm);
-    color: var(--ui-on-fg);
+    color: var(--ui-on-fg-muted);
     font-family: var(--ui-font-sans);
     font-size: var(--ui-font-size-xs);
     font-weight: var(--ui-font-weight-bold);

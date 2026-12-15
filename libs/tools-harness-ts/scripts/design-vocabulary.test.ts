@@ -211,3 +211,93 @@ test.each(['design-system', 'product'] as const)(
     ]);
   }
 );
+
+describe('designVocabularyViolations: layout invariants', () => {
+  test('forbids overriding [data-region="column"], [data-region="header"], or [data-region="content"] width in any CSS', () => {
+    expect(
+      hits(
+        '[data-region="column"]:has(.railed) { max-width: max(var(--ui-max-width-wide), 100dvh + 28rem); }',
+        'src/game-session-layout/side-rail.module.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
+        '[data-region="header"] { width: 100%; max-width: var(--ui-max-width-wide); }',
+        'src/custom/bar.module.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
+        '[data-region="content"]:has(.board) { max-width: max(var(--ui-max-width-wide), 100dvh + 28rem); }',
+        'skin.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
+        '[data-region="column"] { max-width: var(--ui-max-width-wide); }',
+        'src/app-frame/app-frame.module.css'
+      )
+    ).toHaveLength(1);
+    expect(
+      hits(
+        '.appBarFrame { width: 100%; max-width: var(--ui-max-width-wide); }',
+        'src/app-bar/bar-surface.module.css'
+      )
+    ).toEqual([]);
+  });
+
+  test('forbids CSS zoom property', () => {
+    expect(hits('.face { zoom: 0.8; }', 'src/face.module.css')).toEqual([
+      'src/face.module.css:1: non-standard CSS "zoom" — use token dimensions or transform: scale(...)',
+    ]);
+    expect(
+      hits('.face { transform: scale(0.8); }', 'src/face.module.css')
+    ).toEqual([]);
+  });
+});
+
+describe('designVocabularyViolations: theme and container invariants', () => {
+  test('forbids hardcoded data-theme on non-theme product/component tsx', () => {
+    expect(
+      designVocabularyViolations(
+        [
+          {
+            path: 'src/speech-bubble/index.tsx',
+            text: 'export const B = () => <div data-theme="light" />;',
+          },
+        ],
+        'design-system'
+      )
+    ).toHaveLength(1);
+    expect(
+      designVocabularyViolations(
+        [
+          {
+            path: 'src/theme-context/index.tsx',
+            text: 'export const B = () => <div data-theme="light" />;',
+          },
+          {
+            path: 'src/bubble.stories.tsx',
+            text: 'export const B = () => <div data-theme="dark" />;',
+          },
+        ],
+        'design-system'
+      )
+    ).toEqual([]);
+  });
+
+  test('rejects raw container max-width literals', () => {
+    expect(hits('.stage { max-width: 1040px; }', 'src/s.module.css')).toEqual([
+      'src/s.module.css:1: raw container max-width "max-width: 1040px" — use `var(--ui-max-width-*)`',
+    ]);
+    expect(hits('.dock { max-width: 34rem; }', 'src/l.module.css')).toEqual([
+      'src/l.module.css:1: raw container max-width "max-width: 34rem" — use `var(--ui-max-width-*)`',
+    ]);
+    expect(
+      hits(
+        '.stage { max-width: var(--ui-max-width-space); } .rail { max-width: 16rem; }',
+        'src/s.module.css'
+      )
+    ).toEqual([]);
+  });
+});

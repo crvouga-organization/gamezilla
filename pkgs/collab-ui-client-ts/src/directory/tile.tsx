@@ -88,10 +88,14 @@ export function SpaceCardTileView(props: Listing) {
               <SpaceCardMark space={props.space} size="lg" />
               <Section purpose="details">
                 <Phrase purpose="listing">{props.space.title}</Phrase>
-                <SpaceTileHost
-                  directory={props.directory}
-                  space={props.space}
-                />
+                <Show
+                  when={!props.space.stopped || !props.space.hostedByViewer}
+                >
+                  <SpaceTileHost
+                    directory={props.directory}
+                    space={props.space}
+                  />
+                </Show>
               </Section>
               <Section purpose="action">
                 <SpaceCardActionLabel

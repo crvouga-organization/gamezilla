@@ -130,7 +130,7 @@
 .actions[data-sizing="share"] > * {
   flex: 1 1 0;
   min-width: 144px;
-  max-width: 320px;
+  max-width: var(--ui-max-width-form);
 }
 .player,
 .playerBelowControls {

@@ -333,6 +333,8 @@ export function adaptiveSection(
     return { ...plan, direction: 'horizontal' };
   if (purpose === 'notification')
     return { ...plan, align: mode === 'wide' ? 'center' : 'start' };
+  if (purpose === 'followUp')
+    return mode === 'wide' ? { ...plan, paddingTop: undefined } : plan;
   if (purpose === 'puzzleSession' && mode === 'wide')
     return { ...plan, maxWidth: 'prose' };
   return plan;

@@ -210,9 +210,18 @@ function SpaceJoinInvitationBody(props: {
               </Narrative>
             )}
           </Show>
-          <Section purpose="prompt">
-            <SpaceJoinStatusTag space={props.space} host={props.host} />
-          </Section>
+          <Show
+            when={
+              props.host === 'offline' ||
+              (props.host === 'ready' &&
+                (props.space.badge === 'current' ||
+                  props.space.badge === 'live'))
+            }
+          >
+            <Section purpose="prompt">
+              <SpaceJoinStatusTag space={props.space} host={props.host} />
+            </Section>
+          </Show>
         </Section>
         <Show when={here().length > 0}>
           <Supplementary subject="participants">

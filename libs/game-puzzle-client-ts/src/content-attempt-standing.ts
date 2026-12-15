@@ -91,9 +91,16 @@ export function attemptFigures(
   const values = game.content.statistics?.(definition, state) ?? {};
   return Object.entries(game.client.frame.stats).flatMap(([key, label]) => {
     const value = values[key];
-    return value === undefined
-      ? []
-      : [{ key, label: label(), value: String(value) }];
+    if (value === undefined) return [];
+    const totalKey = game.client.frame.statTotals?.[key];
+    const total = totalKey === undefined ? undefined : values[totalKey];
+    return [
+      {
+        key,
+        label: label(),
+        value: total === undefined ? String(value) : `${value}/${total}`,
+      },
+    ];
   });
 }
 
