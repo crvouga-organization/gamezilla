@@ -1,7 +1,9 @@
 package app.product.mobile;
 
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -31,6 +33,9 @@ public class MainActivity extends BridgeActivity {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_MOVE && drawing) {
             getBridge().getWebView().requestUnbufferedDispatch(event);
+            if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                Log.d("DrawingInput", "Requested unbuffered stroke delivery");
+            }
             drawing = false;
         } else if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {

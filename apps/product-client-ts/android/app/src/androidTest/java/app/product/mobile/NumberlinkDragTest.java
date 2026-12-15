@@ -8,10 +8,13 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewConfiguration;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -54,15 +57,43 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private static final class InputTrace implements View.OnTouchListener {
+        private final ArrayList<Long> delays = new ArrayList<>();
+
+        @Override
+        public boolean onTouch(View view, MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                delays.add(SystemClock.uptimeMillis() - event.getEventTime());
+            }
+            return false;
+        }
+
+        void report() {
+            Collections.sort(delays);
+            int n = delays.size();
+            if (n > 0) {
+                Log.i("NumberlinkDrag", "Input to native WebView: moves=" + n
+                    + " medianMs=" + delays.get((n - 1) / 2)
+                    + " p95Ms=" + delays.get((int) Math.ceil(0.95 * n) - 1));
+            }
+            delays.clear();
+        }
+    }
+
     private long stroke(float x, float y, float pitch, int moves) {
         long start = SystemClock.uptimeMillis();
         touch(start, MotionEvent.ACTION_DOWN, x, y);
+        long previous = SystemClock.uptimeMillis();
+        long first = previous;
         // Repeated reversals exercise extension and backtracking without auto-finishing.
         for (int i = 1; i <= moves; i++) {
             int column = 18 - Math.abs(i % 36 - 18);
-            SystemClock.sleep(16);
+            long delay = previous + Math.round(FRAME_MS) - SystemClock.uptimeMillis();
+            if (delay > 0) SystemClock.sleep(delay);
+            previous = SystemClock.uptimeMillis();
             touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
         }
+        Log.i("NumberlinkDrag", "Injected " + moves + " moves in " + (previous - first) + " ms");
         SystemClock.sleep(200);
         return start;
     }
@@ -113,14 +144,21 @@ public class NumberlinkDragTest {
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
+            InputTrace trace = new InputTrace();
+            scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
             long start = stroke(x, y, pitch, 162);
             JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
+            scenario.onActivity(activity -> trace.report());
             read(scenario, "window.numberlinkProbe.startControl()");
             long control = stroke(x, y, pitch, 54);
             JSONObject baseline = read(scenario, "window.controlMetrics()");
             touch(control, MotionEvent.ACTION_UP, x + pitch * 18, y);
+            scenario.onActivity(activity -> {
+                activity.getBridge().getWebView().setOnTouchListener(null);
+                trace.report();
+            });
             Log.i("NumberlinkDrag", "SVG control " + baseline);
             assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
             assertEquals("Last touched column", 18, metrics.getInt("column"));
