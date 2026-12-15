@@ -49,6 +49,8 @@ jobs:
         if: failure()
         with:
           name: numberlink-input-report
+          overwrite: true
+          include-hidden-files: true
           path: ${{ runner.temp }}/numberlink-input.log
           retention-days: 3
           if-no-files-found: ignore
