@@ -12,7 +12,7 @@ on:
       - 'pkgs/game-board-ui-client-ts/src/path*'
       - 'pkgs/game-board-ui-client-ts/src/path-grid-board/**'
       - 'apps/product-client-ts/android/app/src/androidTest/**'
-      - 'apps/product-client-ts/android/app/build.gradle'
+      - 'apps/product-client-ts/android/app/*'
       - 'apps/product-client-ts/android/app/src/main/java/app/product/mobile/MainActivity.java'
       - 'pkgs/device-capacitor-client-ts/src/wall-capacitor-drawing-input.ts'
       - 'pkgs/device-capacitor-client-ts/src/wall-capacitor.ts'
