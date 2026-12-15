@@ -69,10 +69,10 @@ export const lightCyclesMoments = {
     'Level after all that riding.',
   ],
   lightCyclesIdle: [
-    'Ready to ride?',
-    'Find your first open lane.',
-    'Look for the biggest open area.',
-    'Pick a lane with room to turn.',
-    'Where is the most open space?',
+    'Ready to roll onto the grid?',
+    'Spot your first open lane out there.',
+    'Look for the biggest open stretch of grid.',
+    'Pick a lane with plenty of turning room.',
+    'Where is the widest open space right now?',
   ],
 } as const;

@@ -79,3 +79,9 @@ test('no two catalog voices share a speaker', () => {
   const ids = VOICES.map((voice) => voice.voiceId);
   expect(new Set(ids).size).toBe(ids.length);
 });
+
+test('the companion voice uses calm conversational settings without speaker boost', () => {
+  expect(Voices.Companion.settings.speakerBoost).toBe(false);
+  expect(Voices.Companion.settings.speed).toBeLessThanOrEqual(1);
+  expect(Voices.Companion.settings.style).toBeLessThanOrEqual(0.2);
+});

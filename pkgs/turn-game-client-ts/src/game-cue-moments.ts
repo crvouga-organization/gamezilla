@@ -4,6 +4,7 @@ import type {
   GameCues,
   GameCueTransition,
   LifecycleCue,
+  TableCue,
 } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 
@@ -22,6 +23,7 @@ export type GameCueMoment = {
   readonly watching: boolean;
   readonly viewerToMove: boolean | null;
   readonly ending: GameCueEnding | null;
+  readonly endingEvent?: TableCue | null | undefined;
   readonly drawOffered: boolean;
   readonly rematchOffered: boolean;
   readonly opponentAway: boolean;
@@ -163,10 +165,17 @@ export function momentCues(
 ): readonly GameCue[] {
   const transition = positionTransition(before, after);
   const table = transition === null ? undefined : declared(after.position);
+  const endingEvent =
+    endsGame(before, after) &&
+    after.endingEvent !== null &&
+    after.endingEvent !== undefined
+      ? [after.endingEvent]
+      : [];
   return [
     ...(typeof table === 'function' && transition !== null
       ? table(transition)
       : []),
+    ...endingEvent,
     ...lifecycleCues(before, after),
   ];
 }
@@ -175,5 +184,12 @@ export function countdownCue(secondsLeft: number): GameCue | null {
   if (secondsLeft === 1) return 'countdown-final';
   return secondsLeft > 1 && secondsLeft <= COUNTDOWN_TICKS
     ? 'countdown-tick'
+    : null;
+}
+
+export function clockCountdownCue(secondsLeft: number): GameCue | null {
+  if (secondsLeft === 1) return 'countdown-final';
+  return secondsLeft > 1 && secondsLeft <= COUNTDOWN_TICKS
+    ? 'clock-tick'
     : null;
 }

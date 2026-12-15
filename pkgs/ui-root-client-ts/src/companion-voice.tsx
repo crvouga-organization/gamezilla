@@ -90,7 +90,7 @@ function delay(query: CompanionQuery) {
     case 'gameEnded':
     case 'lessonCompleted':
     case 'puzzleSolved':
-      return 160;
+      return 780;
     default:
       return 280;
   }

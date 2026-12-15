@@ -132,3 +132,50 @@ test('feel emits immediate haptics without sound and respects cooldown independe
     GAME_CUE_HAPTICS.move,
   ]);
 });
+
+test('choreographed multi-beat sequences preserve dramatic events and space beats over timers', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: { readonly at: number; readonly sound: string }[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: (sound) => heard.push({ at: clock.now(), sound }),
+  });
+  port.play('shot-fired');
+  port.play('sunk');
+  port.play('win');
+  await Promise.resolve();
+  expect(heard).toEqual([{ at: 0, sound: 'gameplay.shotFired' }]);
+  clock.advance(230);
+  expect(heard).toEqual([
+    { at: 0, sound: 'gameplay.shotFired' },
+    { at: 230, sound: 'gameplay.sunk' },
+  ]);
+  clock.advance(640);
+  expect(heard).toEqual([
+    { at: 0, sound: 'gameplay.shotFired' },
+    { at: 230, sound: 'gameplay.sunk' },
+    { at: 870, sound: 'gameplay.victory' },
+  ]);
+});
+
+test('checkmate leads smoothly into victory after the board move and check', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: { readonly at: number; readonly sound: string }[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: (sound) => heard.push({ at: clock.now(), sound }),
+  });
+  port.play('checkmate');
+  port.play('win');
+  await Promise.resolve();
+  expect(heard).toEqual([]);
+  clock.advance(400);
+  expect(heard).toEqual([{ at: 400, sound: 'chess.checkmate' }]);
+  clock.advance(540);
+  expect(heard).toEqual([
+    { at: 400, sound: 'chess.checkmate' },
+    { at: 940, sound: 'gameplay.victory' },
+  ]);
+});

@@ -6,8 +6,12 @@ import {
 import { useObjectStore } from '@pkgs/object-store-root-client-ts/solid';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
-import { useAudioPlaybackPort } from '@pkgs/sounds-client-ts/solid';
+import {
+  useAudioPlaybackPort,
+  useOptionalSoundsPreference,
+} from '@pkgs/sounds-client-ts/solid';
 import type { AudioPlaybackPort } from '@pkgs/sounds-shared-ts/ports';
+import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 import type {
   TtsAudioFormat,
   TtsSynthesizeResponse,
@@ -64,6 +68,7 @@ type LazyTtsOptions = {
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
+  readonly volume: () => number;
   readonly setSnapshot: (snapshot: TtsPlayerSnapshot) => void;
   readonly setCurrentText: (text: string) => void;
 };
@@ -77,6 +82,7 @@ async function buildTtsRuntime(options: {
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly audio: AudioPlaybackPort;
+  readonly volume: () => number;
 }): Promise<TtsRuntime> {
   const [clientMod, playerMod, playMod] = await Promise.all([
     TTS_CLIENT.load(),
@@ -88,7 +94,10 @@ async function buildTtsRuntime(options: {
     objectStore: options.objectStore,
     fetch: options.fetch,
   });
-  const player = playerMod.createTtsPlayerController({ audio: options.audio });
+  const player = playerMod.createTtsPlayerController({
+    audio: options.audio,
+    volume: options.volume,
+  });
   return {
     localRecordings: (signal) => client.localRecordings(signal),
     preloadRecording: (args) => client.preloadRecording(args),
@@ -135,6 +144,7 @@ function createRuntimeLoader(options: LazyTtsOptions) {
   return {
     load: loadRuntime,
     playing: () => runtime?.player.getSnapshot().isPlaying,
+    syncVolume: () => runtime?.player.syncVolume(),
     stop: () => runtime?.player.stop(),
     dispose: () => {
       disposed = true;
@@ -180,6 +190,9 @@ function createLazyTtsController(options: LazyTtsOptions) {
       if (owner && owner !== active) return;
       active = undefined;
       runtime.stop();
+    },
+    syncVolume: (): void => {
+      runtime.syncVolume();
     },
     dispose: (): void => {
       active = undefined;
@@ -230,6 +243,9 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const objectStore = useObjectStore();
   const http = useHttpClient();
   const audio = useAudioPlaybackPort();
+  const soundsPref = useOptionalSoundsPreference();
+  const speechVolume = (): number =>
+    SONIC_SPEECH.playbackGain * (soundsPref?.masterVolume() ?? 1);
   const [snapshot, setSnapshot] =
     createSignal<TtsPlayerSnapshot>(IDLE_SNAPSHOT);
   const [currentText, setCurrentText] = createSignal<string | null>(null);
@@ -239,10 +255,14 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
       objectStore,
       fetch: props.fetch ?? http.fetch.bind(http),
       audio,
+      volume: () => untrack(speechVolume),
       setSnapshot,
       setCurrentText,
     })
   );
+  createEffect(speechVolume, () => {
+    untrack(() => controller.syncVolume());
+  });
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
   const repair = () => controller.warm(online());
