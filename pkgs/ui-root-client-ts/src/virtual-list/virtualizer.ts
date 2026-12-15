@@ -54,8 +54,6 @@ export function createListVirtualizer(
       measureElement: (element, entry, instance) => {
         const size = measureRow(element, entry, instance);
         if (size > 0) return size;
-        // A kept-alive panel reports zero when hidden. Reverting measured
-        // rows to estimates would scroll the page behind the new panel.
         const index = instance.indexFromElement(element);
         const key = instance.options.getItemKey(index);
         return (

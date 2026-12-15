@@ -52,8 +52,6 @@
   flex-shrink: 0;
   gap: var(--ui-space-2);
 }
-/* Keep the tab row stationary when a shorter panel replaces a long one.
-   Measure the actual scrolling area between the header and navigation. */
 [data-component="ScreenBodyScroll"]:has(.profileFrame) {
   container-type: size;
 }

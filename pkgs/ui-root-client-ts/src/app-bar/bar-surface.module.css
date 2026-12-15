@@ -289,7 +289,6 @@
   max-width: 100%;
 }
 
-/* A dock below the screen already reserves the home indicator. */
 :has(~ .tabBarDock) [data-component="ScreenFooter"] {
   padding-bottom: 0;
 }
