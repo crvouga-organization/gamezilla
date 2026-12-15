@@ -80,11 +80,7 @@ function WidePageHeader(
     <header
       class={[
         'box flex-row gap-3 shrink-0',
-        props.trailInBar
-          ? 'pt-1 pb-2'
-          : props.keepsActionRow === true
-            ? 'min-h-17 pt-2 pb-4'
-            : 'min-h-13 pt-2 pb-4',
+        props.trailInBar ? 'pt-1 pb-2' : 'min-h-17 pt-2 pb-4',
         {
           'mx-auto': measure().centered,
           'w-full': props.measure !== undefined,
@@ -225,7 +221,8 @@ function WideShell(
 
 /**
  * Wide `ScreenBase`: page header row (breadcrumb trail + `ActionBar` +
- * primary `Button`, at least 52px) and a flat canvas body whose left edge is
+ * primary `Button`, one height whether or not it holds actions, so a title
+ * never moves between pages) and a flat canvas body whose left edge is
  * the page header's, so content lines up under the title. A screen with a
  * `measure` holds its header to that centered column too: a scrolling body
  * centers its `ScreenColumn` inside a scroller that still spans the frame

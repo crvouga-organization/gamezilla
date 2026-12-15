@@ -70,6 +70,10 @@
     outline-offset: -2px;
   }
 
+  .tabRow > .clickable:focus-visible {
+    outline-offset: -2px;
+  }
+
   .panelItem:first-child > .clickable {
     border-start-start-radius: calc(
       var(--ui-radius-card) -
@@ -399,8 +403,14 @@
     scrollbar-gutter: auto;
   }
 
+  .scrollAligned {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   @media (pointer: coarse) {
     .scroll,
+    .scrollAligned,
     .surfaceScrollShell .scroll,
     .surfaceScrollShell > [data-component="ResponsiveSurfaceHeaderPad"] {
       scrollbar-gutter: auto;

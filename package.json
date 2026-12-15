@@ -248,7 +248,7 @@
     "buffer": "^6.0.3",
     "chess.js": "^1.4.0",
     "csv-parse": "^7.0.3",
-    "emulates": "^1.2.1",
+    "emulates": "^1.4.2",
     "eslint-plugin-solid": "^0.20.1",
     "fast-check": "^4.10.2",
     "fzstd": "^0.1.1",

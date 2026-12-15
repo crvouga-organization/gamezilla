@@ -170,6 +170,13 @@ function RoomCompanion(props: RoomStageProps & { hint: string }): JSX.Element {
   );
 }
 
+/**
+ * `RoomPuzzleStage` -- a puzzle pack played together in a room: the chosen
+ * puzzle's board under its title and place in the pack, the companion's hint,
+ * the room's status line, the next puzzle, and the room's tools (the pack's
+ * puzzle list, join or switch mover, undo, restart). Choosing another puzzle
+ * restarts the board for everyone.
+ */
 export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
   const { t } = useLingui();
   const index = () =>

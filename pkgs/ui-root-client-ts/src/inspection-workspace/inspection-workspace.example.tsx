@@ -1,5 +1,5 @@
-import { DocumentPanel } from '@pkgs/ui-root-client-ts/document-panel';
 import { InspectionWorkspace } from '@pkgs/ui-root-client-ts/inspection-workspace';
+import { P } from '@pkgs/ui-root-client-ts/text';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 
@@ -13,23 +13,17 @@ export default function InspectionWorkspaceExample() {
           toolsLabel="Inspect"
           selected={selected()}
           onSelect={setSelected}
-          primary={
-            <DocumentPanel title="Preview" content="The selected document" />
-          }
+          primary={<P>{'The selected document'}</P>}
           tools={[
             {
               key: 'details',
               label: 'Details',
-              content: (
-                <DocumentPanel title="Details" content="Document properties" />
-              ),
+              content: <P>{'Document properties'}</P>,
             },
             {
               key: 'history',
               label: 'History',
-              content: (
-                <DocumentPanel title="History" content="Recorded changes" />
-              ),
+              content: <P>{'Recorded changes'}</P>,
             },
           ]}
         />

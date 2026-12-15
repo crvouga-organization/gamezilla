@@ -56,6 +56,16 @@ export function Entries<T>(props: EntriesProps<T>): JSX.Element {
       );
     const groups = (_: T, index: number) =>
       membershipAt(props.items, index, props.isRecord);
+    if (props.purpose === 'inbox')
+      return (
+        <InlineVirtualList
+          items={props.items}
+          keyExtractor={props.identify}
+          estimateSize={estimate}
+          panelGroups={groups}
+          renderItem={props.describe}
+        />
+      );
     return (
       <ScreenBodyVirtualList
         items={props.items}

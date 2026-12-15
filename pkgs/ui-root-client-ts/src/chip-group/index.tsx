@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Radio, RadioGroup } from '@ui-sdk/solid/radio';
 import { createUniqueId, For, Show } from 'solid-js';
 import { CHIP_CLASS, Chip, ChipFace } from '../chip/index';
+import { useFormField } from '../form-field/index';
 import { useUiCue } from '../theme-context/index';
 
 export type ChipGroupOption<K extends string = string> = {
@@ -160,8 +161,9 @@ function isMultiple<K extends string>(
  *   receives the new set of keys in option order.
  *
  * Either way the chosen state is announced, never carried by color alone.
- * Name the group with `label` (shown above it as the section label) or
- * `aria-label`.
+ * Name the group with `label` (shown above it as the section label),
+ * `aria-label`, or neither inside a `FormField` with `group` set, whose
+ * label then names it.
  *
  * @example
  * ```tsx
@@ -173,10 +175,11 @@ export function ChipGroup<K extends string = string>(
   props: ChipGroupProps<K>
 ): JSX.Element {
   const labelId = `chip-group-label-${createUniqueId()}`;
-  const labelledBy = () =>
-    props.label !== undefined && props['aria-label'] === undefined
-      ? labelId
-      : undefined;
+  const field = useFormField();
+  const labelledBy = () => {
+    if (props['aria-label'] !== undefined) return undefined;
+    return props.label === undefined ? field?.labelId : labelId;
+  };
   return (
     <div
       class="box gap-2 py-1"

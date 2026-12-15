@@ -118,7 +118,6 @@ export function FrameConnectionNotice(props: {
       when={props.connection === 'needed' || props.connection === 'waiting'}
     >
       <Alert
-        severity="warning"
         cause="offline"
         dataSet={{ testid: 'game-session-connection-needed' }}
       >
