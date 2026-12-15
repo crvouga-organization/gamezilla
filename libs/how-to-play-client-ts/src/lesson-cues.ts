@@ -54,11 +54,6 @@ function transitionCues(
   return emitted;
 }
 
-/**
- * A lesson speaks like a puzzle (see practice-voice.ts): never because time
- * passed or a step went right, only to start, to answer a hint, to meet a
- * miss and to mark the finish.
- */
 function progressVoice(
   before: LessonCueSnapshot,
   now: LessonCueSnapshot

@@ -22,11 +22,6 @@ export type CoachQuery = {
   readonly [fact: string]: string | number | boolean | null | undefined;
 };
 
-/**
- * What the coach points at while a line plays: app controls carrying a
- * matching `data-coach-target`, and board cells carrying a matching
- * `data-coach-cell`. Both light up only while the coach is talking about them.
- */
 export type CoachFocus = {
   readonly targets?: readonly string[] | undefined;
   readonly cells?: readonly string[] | undefined;
@@ -64,7 +59,6 @@ type Output = {
 };
 
 const BREATH_MS = 420;
-/** A long think is normal; only a player who seems to have drifted off is nudged. */
 const IDLE_MS = 120_000;
 const READY_RETRY_MS = 120;
 const STALE_MS = 2500;
@@ -266,9 +260,6 @@ function selectorValue(value: string) {
   return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
 }
 
-/** Marks the controls and board cells a line is about, for as long as it is
- * in focus; `[data-coach-focus]` styles draw the ring (coach-focus.css). A
- * board that redraws its cells mid-line has them marked again. */
 function spotlight(focus: CoachFocus) {
   if (typeof document === 'undefined') return () => undefined;
   const selectors = [
@@ -428,7 +419,6 @@ export function useCoachMuted() {
   return useCoachVoice()?.preference ?? createPreference();
 }
 
-/** True while the coach is pointing at this control or cell. */
 export function useCoachFocused(
   match: (focus: CoachFocus) => boolean
 ): Accessor<boolean> {

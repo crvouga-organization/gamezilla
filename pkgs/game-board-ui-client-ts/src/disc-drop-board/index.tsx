@@ -62,21 +62,6 @@ export type DiscDropBoardProps = {
   readonly onAim?: ((column: number) => void) | undefined;
   readonly onRefuseDrop?: ((column: number) => void) | undefined;
 };
-/**
- * A flat rack of columns a disc drops down. Each column is one native,
- * full-height button (also a practical touch target). The prompt (`Pick a
- * column to drop your disc`) and the column numbers
- * are for assistive technology only, so the rack stands alone; keyboard
- * help and the refusal of a full column show over it while they apply.
- * While the board takes a drop the column pointed at or focused takes a
- * tint, and its landing cell shows a dashed, empty outline in the dropping
- * side's colour.
- * The last disc played falls into place (not under reduced motion), and
- * once four connect they sit in white sockets while every disc stays readable. As a
- * `GameBoardStage` preview (a game still being set up) it draws only its
- * discs: no prompt or numbers.
- */
-/** How the coach names a column when it points at one (`data-coach-cell`). */
 export function discColumnCell(column: number): string {
   return `column-${column}`;
 }

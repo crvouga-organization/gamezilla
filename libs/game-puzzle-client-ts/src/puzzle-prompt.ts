@@ -32,7 +32,6 @@ type PuzzleMoment = {
   readonly failed: boolean;
   readonly immediate: boolean;
   readonly spectator: boolean;
-  /** The player should see this one at a glance: the coach stays out of it. */
   readonly easy: boolean;
 };
 
@@ -88,10 +87,6 @@ function progressVoice(
   return undefined;
 }
 
-/**
- * What the coach says as a puzzle moves on; `misses` counts this puzzle's
- * wrong attempts so far. Undefined when the moment needs no line at all.
- */
 export function puzzleVoice(
   before: PuzzleMoment | undefined,
   now: PuzzleMoment,
@@ -117,7 +112,6 @@ export function puzzleVoice(
   return 'kind' in found ? practiceVoice(found, effort) : found;
 }
 
-/** Trying again after a miss: whatever the coach is saying about it stands. */
 function retrying(before: PuzzleMoment, now: PuzzleMoment) {
   return before.status === 'wrong' && now.status === 'solving';
 }

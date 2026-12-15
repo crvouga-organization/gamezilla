@@ -92,15 +92,8 @@ export type GameCoachTip = {
   readonly message: string;
   readonly mood: CoachMood;
   readonly urgent?: boolean;
-  /** Shown but not spoken: the player is mid-action, as in a live rally. */
   readonly quiet?: boolean;
-  /** The game has only just begun, before anyone has acted. */
   readonly opening?: boolean;
-  /**
-   * Board cells the message names, which the coach points at while it says
-   * it (matched to the board's `data-coach-cell`). Never the answer to a
-   * question the message asks the player to work out.
-   */
   readonly cells?: readonly string[];
 };
 
