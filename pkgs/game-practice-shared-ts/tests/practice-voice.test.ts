@@ -54,13 +54,17 @@ test('help the player asks for, a pack finished and a hard-won solve are always 
 });
 
 test('a lesson follows the same pattern for its retries', () => {
-  expect(lessonSetback(1, false).query).toEqual({
+  expect(lessonSetback({ misses: 1, hinted: false }).query).toEqual({
     concept: 'lessonAttempt',
     firstMiss: true,
   });
-  expect(lessonSetback(2, false).query.concept).toBe('lessonStruggle');
-  expect(lessonSetback(3, false).pointAtHint).toBe(true);
-  expect(lessonSetback(3, true).query.concept).toBe('observing');
+  expect(lessonSetback({ misses: 2, hinted: false }).query.concept).toBe(
+    'lessonStruggle'
+  );
+  expect(lessonSetback({ misses: 3, hinted: false }).pointAtHint).toBe(true);
+  expect(lessonSetback({ misses: 3, hinted: true }).query.concept).toBe(
+    'observing'
+  );
 });
 
 test('easy means well under the player, a single move at their level, or a beginner label', () => {

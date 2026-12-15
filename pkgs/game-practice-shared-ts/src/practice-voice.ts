@@ -88,12 +88,15 @@ export function practiceVoice(
   }
 }
 
-export function lessonSetback(retries: number, hinted: boolean): PracticeVoice {
-  if (retries === STUCK_MISSES && !hinted)
+export function lessonSetback({
+  misses,
+  hinted,
+}: Pick<PracticeEffort, 'misses' | 'hinted'>): PracticeVoice {
+  if (misses === STUCK_MISSES && !hinted)
     return { query: { concept: 'lessonStuck' }, pointAtHint: true };
-  if (retries === STRUGGLE_MISSES)
+  if (misses === STRUGGLE_MISSES)
     return { query: { concept: 'lessonStruggle' } };
-  if (retries === 1)
+  if (misses === 1)
     return { query: { concept: 'lessonAttempt', firstMiss: true } };
   return QUIET;
 }
