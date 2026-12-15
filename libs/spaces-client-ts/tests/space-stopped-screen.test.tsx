@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useSpaceActivityPages } from '@libs/spaces-client-ts/space-activity-sheet';
 import { lastChosenGame } from '@libs/spaces-client-ts/space-stopped-screen';
 import { SpaceStoppedScreenView } from '@libs/spaces-client-ts/space-stopped-screen-view';
 import { loadStoredSpaceLog } from '@libs/spaces-client-ts/use-stored-space-log';
@@ -22,7 +21,8 @@ import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -73,21 +73,16 @@ function Stopped(props: {
   readonly items: readonly SpaceFeedItem[];
   readonly lastGame: string | null;
 }) {
-  const activity = useSpaceActivityPages(
-    () => props.items,
-    (item) => ({
-      text: `${item.event.kind} #${String(item.seq)}`,
-      event: 'arrived',
-    })
-  );
   return (
     <SpaceStoppedScreenView
       title="crvouga’s space"
       hostName="crvouga"
       lastGame={props.lastGame}
-      days={activity.days()}
-      earlier={activity.earlier()}
-      onShowEarlier={activity.showEarlier}
+      items={props.items}
+      describe={(item) => ({
+        text: `${item.event.kind} #${String(item.seq)}`,
+        event: 'arrived',
+      })}
       onBackToSpaces={() => undefined}
     />
   );
@@ -98,7 +93,6 @@ function mount(items: readonly SpaceFeedItem[], lastGame: string | null) {
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext
-        scope="content"
         viewport={{ width: 390, height: 844 }}
         destination={{
           push: () => undefined,
@@ -121,6 +115,12 @@ test('the stopped screen shows the game it was on and its activity, newest first
   expect(screen.getByTestId(Handles.spaceStoppedLastGame).textContent).toBe(
     'It stopped while on A Game'
   );
+  expect(screen.queryByTestId(Handles.spaceActivityList)).toBeNull();
+  const activity = screen.getByTestId(Handles.spaceActivityButton);
+  expect(activity.closest('[data-space-row="tools"]')).not.toBeNull();
+  fireEvent.click(activity);
+  flush();
+  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
   const rows = [
     ...screen
       .getByTestId(Handles.spaceActivityList)
@@ -129,6 +129,9 @@ test('the stopped screen shows the game it was on and its activity, newest first
   expect(rows).toHaveLength(3);
   expect(rows[0]).toContain('ended #3');
   expect(rows[2]).toContain('joined #1');
+  fireEvent.click(screen.getByTestId(Handles.spaceActivityClose));
+  flush();
+  expect(screen.queryByTestId(Handles.spaceActivityList)).toBeNull();
   expect(screen.getByTestId(Handles.spaceStoppedBack)).toBeDefined();
 });
 
