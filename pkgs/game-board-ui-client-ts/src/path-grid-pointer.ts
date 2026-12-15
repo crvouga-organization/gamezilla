@@ -27,7 +27,7 @@ export type PathGridLine = {
   readonly cells: readonly number[];
   readonly tone: PathGridTone;
   readonly connected: boolean;
-  readonly reserved?: boolean;
+  readonly reserved?: readonly number[];
   readonly provisional?: boolean | undefined;
   readonly ghost?: boolean | undefined;
 };

@@ -71,9 +71,7 @@ function Drawing(props: {
     );
   });
   const remote = createRemoteDrawing(props);
-  const drawingPair = createMemo(
-    () => remote()?.pairId ?? drawing.gesture()?.pairId
-  );
+  const drawingPair = createMemo(() => remote()?.pairId ?? drawing.scenePair());
   const state = () => remote()?.state ?? drawing.preview();
   const severed = createMemo(() => {
     if (!showCutPaths()) return undefined;

@@ -2,14 +2,22 @@ import { createEffect } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
-function activePair(root: Element, cells: readonly number[]) {
+function activePair(
+  root: Element,
+  cells: readonly number[],
+  reserved?: readonly number[]
+) {
+  const plan = cells.length > 1 ? '|' + cells.join(',') : '';
+  if (reserved)
+    return reserved.length === 2
+      ? 'pair,' + reserved.join(',') + plan
+      : undefined;
   const endpoints = root.querySelectorAll(
     '[data-shape="ring"][data-tracing="true"]'
   );
   const positions = Array.from(endpoints, (node) =>
     node.closest('[data-cell]')?.getAttribute('data-cell')
   );
-  const plan = cells.length > 1 ? '|' + cells.join(',') : '';
   return positions.length === 2 && positions.every((cell) => cell != null)
     ? 'pair,' + positions.join(',') + plan
     : undefined;
@@ -28,34 +36,55 @@ function restoreStroke(
   tip.setAttribute('cy', y);
 }
 
-function strokeBuffer(
+function strokeSender(
   board: PathGridBoardProps,
+  root: Element,
   path: SVGPolylineElement,
-  tip: SVGCircleElement,
-  port: LiveStroke
+  outline: Element
 ) {
-  const svg = path.ownerSVGElement;
-  const root = svg?.closest('[data-native-stroke]');
-  if (!svg || !root || board.terrain?.hex) return undefined;
   const { width, height } = extent(board);
   const color = getComputedStyle(path).stroke;
-  const border = getComputedStyle(tip).stroke;
-  function send(vertices: string) {
-    return !root?.dispatchEvent(
+  const border =
+    outline === root
+      ? getComputedStyle(root).color
+      : getComputedStyle(outline).stroke;
+  return (vertices: string) => {
+    return !root.dispatchEvent(
       new CustomEvent('drawingstroke', {
         bubbles: true,
         cancelable: true,
         detail: { width, height, color, border, vertices },
       })
     );
-  }
+  };
+}
+
+function strokeBuffer(
+  board: PathGridBoardProps,
+  path: SVGPolylineElement,
+  tip: SVGCircleElement,
+  {
+    port,
+    reserved,
+  }: { port: LiveStroke; reserved: readonly number[] | undefined }
+) {
+  const svg = path.ownerSVGElement;
+  const root = svg?.closest('[data-native-stroke]');
+  if (!svg || !root || board.terrain?.hex) return undefined;
+  const send = strokeSender(board, root, path, reserved ? root : tip);
   let latest = '';
-  const restore = () => restoreStroke(path, tip, latest);
+  const restore = () => {
+    restoreStroke(path, tip, latest);
+    if (reserved && !root.hasAttribute('data-native-stroke')) port.restore?.();
+  };
   svg.addEventListener('drawingrestore', restore);
-  const pair = activePair(root, port.straightCells ?? []);
+  const pair = activePair(root, port.straightCells ?? [], reserved);
   if (pair && send(pair)) {
     root.setAttribute('data-native-pair', '');
     if (path.points.numberOfItems === 1) svg.setAttribute('data-buffered', '');
+  } else if (reserved) {
+    svg.removeEventListener('drawingrestore', restore);
+    return undefined;
   }
   function reset() {
     if (!svg || !root) return;
@@ -91,6 +120,8 @@ function strokeBuffer(
 type Cell = { readonly x: number; readonly y: number };
 
 export type LiveStroke = {
+  openings?: Map<string, () => boolean>;
+  restore?: () => void;
   touch?: boolean;
   native?: boolean;
   started?: number;
@@ -112,14 +143,20 @@ function renderer(
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
   const columns = board.columns;
-  const buffer = port.touch ? strokeBuffer(board, path, tip, port) : undefined;
+  const buffer = port.touch
+    ? strokeBuffer(board, path, tip, { port, reserved: line.reserved })
+    : undefined;
+  if (line.reserved && !buffer) return undefined;
   function draw(indices: readonly number[], live = true) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;
     const points = runs(board, indices, true);
     const vertices = points[0];
     if (vertices === undefined || points.length !== 1) return false;
-    if (live && buffer?.draw(vertices)) return true;
+    if (live) {
+      if (buffer?.draw(vertices)) return true;
+      if (line.reserved) return false;
+    }
     if (path.getAttribute('points') !== vertices)
       path.setAttribute('points', vertices);
     const { x, y } = center(board, last);
@@ -145,6 +182,38 @@ function renderer(
   };
 }
 
+function reserveStroke(
+  grid: PathGridBoardProps,
+  node: SVGGElement,
+  line: PathGridLine,
+  port: LiveStroke
+) {
+  const openings = (port.openings ??= new Map());
+  let active: ReturnType<typeof renderer>;
+  function close() {
+    if (!active) return;
+    active.reset();
+    active.dispose();
+    if (port.paint === active.paint) {
+      delete port.paint;
+      delete port.reset;
+    }
+    active = undefined;
+  }
+  function open() {
+    active = renderer(grid, node, line, port);
+    if (!active) return false;
+    port.paint = active.paint;
+    port.reset = close;
+    return true;
+  }
+  openings.set(line.id, open);
+  return () => {
+    close();
+    if (openings.get(line.id) === open) openings.delete(line.id);
+  };
+}
+
 export function createStrokeRef(props: {
   board: PathGridBoardProps;
   line: PathGridLine;
@@ -153,8 +222,9 @@ export function createStrokeRef(props: {
   createEffect(
     () => [props.board, props.board.liveStroke, props.line] as const,
     ([grid, port, line]) => {
-      if (!port || !node || !line.provisional || line.connected || line.ghost)
-        return undefined;
+      if (!port || !node || line.connected || line.ghost) return undefined;
+      if (line.reserved) return reserveStroke(grid, node, line, port);
+      if (!line.provisional) return undefined;
       const stroke = renderer(grid, node, line, port);
       if (!stroke) return undefined;
       port.paint = stroke.paint;

@@ -337,7 +337,10 @@ function createBoardLines(
         tone: pair.color,
         stitch: index % 6,
         cells: [first.y * board.width + first.x],
-        reserved: true,
+        reserved:
+          pair.label.length <= 2
+            ? pair.endpoints.map(({ x, y }) => y * board.width + x)
+            : [],
         connected: false,
       };
     });

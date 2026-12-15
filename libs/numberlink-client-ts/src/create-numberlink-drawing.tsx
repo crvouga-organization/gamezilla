@@ -119,6 +119,23 @@ function straightCells(
   return cells;
 }
 
+function openStroke(
+  ports: DrawingPorts,
+  liveStroke: LiveStroke,
+  action: NumberlinkAction | null,
+  move: boolean
+) {
+  liveStroke.reset?.();
+  liveStroke.straightCells = planStraightStroke(
+    ports,
+    action,
+    liveStroke,
+    move
+  );
+  if (!action || !liveStroke.straightCells.length) return false;
+  return liveStroke.openings?.get(action.pairId)?.() === true;
+}
+
 function createGesture(ports: DrawingPorts) {
   const liveStroke: LiveStroke = {};
   const previewAction = createMemo(() =>
@@ -136,8 +153,10 @@ function createGesture(ports: DrawingPorts) {
   const [scene, setScene] = createSignal<ReturnType<typeof snapshot> | null>(
     null
   );
+  liveStroke.restore = () => setScene(current);
+  const cutCount = () => current?.severed.length ?? 0;
   const set = (action: NumberlinkAction | null, move = false): boolean => {
-    const before = current?.severed.length ?? 0;
+    const before = cutCount();
     current = action === null ? null : snapshot(action);
     if (
       !move ||
@@ -147,17 +166,10 @@ function createGesture(ports: DrawingPorts) {
       drawingReachedMatch(ports.definition(), action) ||
       !liveStroke.paint?.(action.pairId, action.cells)
     ) {
-      liveStroke.reset?.();
-      liveStroke.straightCells = planStraightStroke(
-        ports,
-        action,
-        liveStroke,
-        move
-      );
-      setScene(current);
+      setScene(openStroke(ports, liveStroke, action, move) ? null : current);
     }
     setFrame(current);
-    return (current?.severed.length ?? 0) > before;
+    return cutCount() > before;
   };
   const shown = createMemo(() => frame()?.action ?? null);
   const preview = createMemo(() => scene()?.preview ?? ports.state());
@@ -171,6 +183,7 @@ function createGesture(ports: DrawingPorts) {
   return {
     current: () => current?.action ?? null,
     liveStroke,
+    scenePair: () => scene()?.action.pairId,
     labelState: () => frame()?.preview ?? ports.state(),
     shown,
     set,
@@ -365,6 +378,7 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
   });
   return {
     gesture: drawing.shown,
+    scenePair: drawing.scenePair,
     liveStroke: drawing.liveStroke,
     labelState: drawing.labelState,
     tip: (index: number) => {

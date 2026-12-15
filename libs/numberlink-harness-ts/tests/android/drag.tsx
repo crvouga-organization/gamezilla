@@ -357,6 +357,8 @@ Object.assign(window, {
       return {
         direct: line?.hasAttribute('data-direct') === true,
         nativePair: board.hasAttribute('data-native-pair'),
+        reserved:
+          line?.ownerSVGElement?.getAttribute('visibility') === 'hidden',
         nativeStroke:
           line?.ownerSVGElement?.hasAttribute('data-buffered') === true &&
           !!buffered &&
