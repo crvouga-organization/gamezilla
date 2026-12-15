@@ -13,14 +13,14 @@ import { writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
 import { syncEngineTopicSeq } from '@pkgs/sync-engine-shared-ts/tables';
 import { csv } from './initialize-puzzle-catalog-fixture';
 
 async function openCatalog(csv: string) {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(
     db,

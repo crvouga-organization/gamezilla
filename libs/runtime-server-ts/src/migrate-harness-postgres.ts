@@ -6,8 +6,8 @@ import { reconcilePostgres } from './reconcile-postgres';
 
 export const HARNESS_MIGRATE_SOURCE_DIR = 'libs/runtime-server-ts/src';
 
-export const HARNESS_MOCKINGBIRD_POSTGRES_DATABASE_URL =
-  'postgresql://mockingbird-postgres/harness';
+export const HARNESS_EMULATES_POSTGRES_DATABASE_URL =
+  'postgresql://emulates-postgres/harness';
 
 export async function migrateHarnessPostgres(args: {
   readonly sqlClient: SqlClient;

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
@@ -77,7 +77,7 @@ async function expectMixedState(db: SqlClient): Promise<void> {
 }
 
 test('a refused mutation rolls back its writes without discarding the other batch changes', async () => {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     for (const schema of [syncEngineServerSchema, exampleAppSchema])

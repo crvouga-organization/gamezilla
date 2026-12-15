@@ -5,9 +5,9 @@ import type { ProductHarnessSnapshotIndex } from './product-harness-snapshot-sch
 import {
   parseJsonBytesWithSchema,
   parseJsonWithSchema,
+  productHarnessEmulatesPostgresDumpSchema,
+  productHarnessEmulatesSqliteDumpSchema,
   productHarnessLogicalSqlDumpSchema,
-  productHarnessMockingbirdPostgresDumpSchema,
-  productHarnessMockingbirdSqliteDumpSchema,
   productHarnessSnapshotIndexSchema,
   productHarnessSnapshotInfoSchema,
   productHarnessSnapshotManifestSchema,
@@ -69,7 +69,7 @@ async function deleteSnapshotTree(
   }
 }
 
-async function isMockingbirdSqliteBlob(
+async function isEmulatesSqliteBlob(
   store: ObjectStore,
   key: string
 ): Promise<boolean> {
@@ -78,10 +78,8 @@ async function isMockingbirdSqliteBlob(
   const bytes = await readBody(obj.body);
   if (bytes.byteLength === 0) return false;
   if (
-    parseJsonBytesWithSchema(
-      bytes,
-      productHarnessMockingbirdSqliteDumpSchema
-    ) !== null
+    parseJsonBytesWithSchema(bytes, productHarnessEmulatesSqliteDumpSchema) !==
+    null
   ) {
     return true;
   }
@@ -99,7 +97,7 @@ async function isServerSqlBlob(
   if (
     parseJsonBytesWithSchema(
       bytes,
-      productHarnessMockingbirdPostgresDumpSchema
+      productHarnessEmulatesPostgresDumpSchema
     ) !== null
   ) {
     return true;
@@ -141,7 +139,7 @@ async function isStructurallyValidSnapshot(
     const valid =
       manifest.sqlFormat === 'logical'
         ? await isLogicalSqlBlob(store, key)
-        : await isMockingbirdSqliteBlob(store, key);
+        : await isEmulatesSqliteBlob(store, key);
     if (!valid) return false;
   }
   return true;

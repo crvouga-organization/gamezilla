@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { BUN_SQLITE_FACTORY, MOCKINGBIRD_SQLITE_FACTORY } from './registry';
+import { BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY } from './registry';
 
-for (const factory of [BUN_SQLITE_FACTORY, MOCKINGBIRD_SQLITE_FACTORY]) {
+for (const factory of [BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY]) {
   // regression: sqlite-read-sees-intermediate-transaction
   test(`${factory.name}: a concurrent read sees the committed position rather than an intermediate rebase`, async () => {
     const backend = await factory.open();

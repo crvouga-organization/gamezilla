@@ -1,5 +1,5 @@
 // @io-wall-ok process
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
@@ -23,9 +23,7 @@ export type BootLocalStackOptions = {
 export async function bootLocalStack(
   options?: BootLocalStackOptions
 ): Promise<LocalStackHandle> {
-  const postgres = options?.skipPostgres
-    ? null
-    : await startMockingbirdPostgres();
+  const postgres = options?.skipPostgres ? null : await startEmulatesPostgres();
   const s3 = await startS3Server();
   if (postgres !== null) {
     await runLocalMigrate();

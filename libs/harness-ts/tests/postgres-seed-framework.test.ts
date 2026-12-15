@@ -8,17 +8,17 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
-import { SqlClientImplMockingbirdPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+import { SqlClientImplEmulatesPostgres } from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import {
-  computeHarnessMockingbirdPostgresSeedFingerprint,
-  ensureHarnessMockingbirdPostgresSeedBuffer,
-  type HarnessMockingbirdPostgresMigrateHandle,
-} from '@pkgs/sql-client-root-harness-ts/boot-harness-mockingbird-postgres';
+  computeHarnessEmulatesPostgresSeedFingerprint,
+  ensureHarnessEmulatesPostgresSeedBuffer,
+  type HarnessEmulatesPostgresMigrateHandle,
+} from '@pkgs/sql-client-root-harness-ts/boot-harness-emulates-postgres';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { LEGACY_OUTBOX, priorFrameworkSeed } from './framework-seed-fixture';
 
 type SeedBuffer = Awaited<
-  ReturnType<typeof ensureHarnessMockingbirdPostgresSeedBuffer>
+  ReturnType<typeof ensureHarnessEmulatesPostgresSeedBuffer>
 >;
 
 async function storePriorSeed(
@@ -30,7 +30,7 @@ async function storePriorSeed(
   await store.put(
     `${seedKey}.fingerprint`,
     new TextEncoder().encode(
-      computeHarnessMockingbirdPostgresSeedFingerprint({
+      computeHarnessEmulatesPostgresSeedFingerprint({
         fingerprintSource: priorSource,
       })
     ),
@@ -41,7 +41,7 @@ async function storePriorSeed(
 async function expectCausalWriteAfterRebuild(
   seedBytes: SeedBuffer['seedBytes']
 ): Promise<void> {
-  const client = SqlClientImplMockingbirdPostgres.open();
+  const client = SqlClientImplEmulatesPostgres.open();
   await client.connect();
   try {
     client.importDatabaseBytes(seedBytes);
@@ -101,7 +101,7 @@ test('a warm seed with the prior outbox schema rebuilds before a causal write', 
     store,
     seedKey,
     fingerprintSource: source,
-    migrate: async (handle: HarnessMockingbirdPostgresMigrateHandle) => {
+    migrate: async (handle: HarnessEmulatesPostgresMigrateHandle) => {
       migrations += 1;
       await compositionMigratePostgres(composition)({
         ...handle,
@@ -112,12 +112,12 @@ test('a warm seed with the prior outbox schema rebuilds before a causal write', 
       );
     },
   };
-  const ready = await ensureHarnessMockingbirdPostgresSeedBuffer(args);
+  const ready = await ensureHarnessEmulatesPostgresSeedBuffer(args);
   expect(ready.didMigrate).toBe(true);
   expect(migrations).toBe(1);
   await expectCausalWriteAfterRebuild(ready.seedBytes);
-  expect(
-    (await ensureHarnessMockingbirdPostgresSeedBuffer(args)).didMigrate
-  ).toBe(false);
+  expect((await ensureHarnessEmulatesPostgresSeedBuffer(args)).didMigrate).toBe(
+    false
+  );
   expect(migrations).toBe(1);
 });

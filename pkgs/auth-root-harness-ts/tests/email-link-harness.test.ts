@@ -46,7 +46,7 @@ const ASKS_BEFORE_THROTTLE = 10;
 async function open(seed: string): Promise<Run<AuthSurface>> {
   return await auth.run({
     seed: `email-link:${seed}`,
-    args: { fabric: 'mockingbird-sqlite', clientCount: 2 },
+    args: { fabric: 'emulates-sqlite', clientCount: 2 },
   });
 }
 

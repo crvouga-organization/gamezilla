@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import {
   POSTGRES_CAPS,
   SQLITE_CAPS,
@@ -79,7 +79,7 @@ describe('capability model: the emulated Postgres engine', () => {
   });
 
   test('DDL inside a transaction is rolled back with it', async () => {
-    const harness = await createMockingbirdPostgresTestClient('engine');
+    const harness = await createEmulatesPostgresTestClient('engine');
     try {
       const client = harness.sqlClient;
       await expect(
@@ -100,7 +100,7 @@ describe('capability model: the emulated Postgres engine', () => {
   });
 
   test('an added nullable column keeps rows and reads NULL', async () => {
-    const harness = await createMockingbirdPostgresTestClient('engine2');
+    const harness = await createEmulatesPostgresTestClient('engine2');
     try {
       const client = harness.sqlClient;
       await client.run(raw('CREATE TABLE t (id text primary key, body text)'));

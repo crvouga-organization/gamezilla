@@ -13,12 +13,12 @@ import {
   signInWithGoogleAsAccount,
   signOut,
 } from '@libs/harness-ts/auth-actions';
+import { failNextHarnessObjectWrite } from '@libs/harness-ts/emulates-object-store';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import {
   signedInAccountOf as readAccount,
   signedInAccountOf,
 } from '@libs/harness-ts/identity';
-import { failNextHarnessObjectWrite } from '@libs/harness-ts/mockingbird-object-store';
 import { partitioned, shownText } from '@libs/harness-ts/observations';
 import { openAccount } from '@libs/harness-ts/shell-actions';
 import { openAccountScreen } from '@libs/harness-ts/sign-in-method-actions';

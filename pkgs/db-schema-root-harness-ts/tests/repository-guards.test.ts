@@ -61,7 +61,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, string>> = {
     'known exception: ownership repair; not covered',
   'pkgs/kv-postgres-shared-ts/src/postgres-storage-knobs.ts':
     'known exception: storage parameters and SET UNLOGGED; not covered',
-  'pkgs/sql-client-postgres-server-ts/src/impl-mockingbird-postgres.ts':
+  'pkgs/sql-client-postgres-server-ts/src/impl-emulates-postgres.ts':
     'emulator plumbing',
   'pkgs/sql-client-root-harness-ts/src/toy-kv.ts': 'harness fixture',
   'pkgs/sql-client-root-shared-ts/src/postgres.ts':
@@ -75,7 +75,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, string>> = {
     "a local operator tool's own SQLite checkpoint file; holds no product data",
   'pkgs/db-indexes-postgres-shared-ts/src/create-postgres-port.ts':
     'hypopg extension bootstrap for index planner',
-  'pkgs/db-schema-postgres-server-ts/src/mockingbird-postgres-test-client.ts':
+  'pkgs/db-schema-postgres-server-ts/src/emulates-postgres-test-client.ts':
     'test client schema creation',
   'pkgs/db-schema-postgres-shared-ts/src/catalog.ts':
     'reconciler schema namespace creation',

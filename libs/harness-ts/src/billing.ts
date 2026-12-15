@@ -1,9 +1,4 @@
 import {
-  createRuntime,
-  type StripeRuntime,
-  type StripeRuntimeOptions,
-} from '@crvouga/mockingbird-service-stripe';
-import {
   HARNESS_BILLING_SECRET_KEY,
   HARNESS_FIRST_BILLING_PROVIDER,
   HARNESS_SERVER_URL,
@@ -26,6 +21,11 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
 import type { NotificationGate } from '@pkgs/harness-root-shared-ts/notification-policy';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  createRuntime,
+  type StripeRuntime,
+  type StripeRuntimeOptions,
+} from 'emulates/stripe';
 import type Stripe from 'stripe';
 
 import { createStripeWebhookRelay } from './billing-webhooks';
@@ -77,25 +77,24 @@ function secretKeyOf(provider: string): string {
     : `${HARNESS_BILLING_SECRET_KEY}_${provider.replaceAll('-', '_')}`;
 }
 
+const RENEWAL_DRAFT_MS = 60 * 60 * 1000;
+
+export function renewalChargedMs(periodEndMs: number): number {
+  return periodEndMs + RENEWAL_DRAFT_MS + 1000;
+}
+
 type ProviderClock = NonNullable<StripeRuntimeOptions['clock']>;
 
 function providerClock(app: Clock): ProviderClock {
-  let aheadMs = 0;
-  const now = (): number => app.now() + aheadMs;
+  const now = (): number => app.now();
   return {
     now,
-    set: (ms) => {
-      aheadMs = Math.max(0, ms - app.now());
-    },
-    advance: (ms) => {
-      aheadMs = Math.max(0, aheadMs + ms);
-    },
+    set: () => undefined,
+    advance: () => undefined,
     freeze: () => undefined,
     unfreeze: () => undefined,
-    reset: () => {
-      aheadMs = 0;
-    },
-    state: () => ({ now: now(), frozen: false, offsetMs: aheadMs }),
+    reset: () => undefined,
+    state: () => ({ now: now(), frozen: false, offsetMs: 0 }),
   };
 }
 
@@ -224,23 +223,26 @@ async function reconcileProvider(
 }
 
 function providerTimeControls(
-  clock: ReturnType<typeof providerClock>,
+  runtime: StripeRuntime,
   admin: ReturnType<typeof providerAdmin>
 ): Pick<
   HarnessBillingProvider,
   'now' | 'advanceClock' | 'advanceSubscriptionClock' | 'endSubscriptionTrial'
 > {
+  const now = (): number => runtime.namespaceClock().now();
   const advanceTo = async (targetMs: number) => {
-    const ahead = targetMs - clock.now();
+    const ahead = targetMs - now();
     if (ahead > 0) await admin('clock', 'POST', { advance: ahead });
   };
   return {
-    now: () => clock.now(),
+    now,
     advanceClock: (ms) => admin('clock', 'POST', { advance: ms }),
     advanceSubscriptionClock: (_subscription, targetMs) => advanceTo(targetMs),
     endSubscriptionTrial: (subscription) =>
       advanceTo(
-        (subscription.items.data[0]?.current_period_end ?? 0) * 1000 + 1000
+        renewalChargedMs(
+          (subscription.items.data[0]?.current_period_end ?? 0) * 1000
+        )
       ),
   };
 }
@@ -282,7 +284,7 @@ async function bootProvider(
     netNode,
     fetch,
     stripe,
-    ...providerTimeControls(clock, admin),
+    ...providerTimeControls(runtime, admin),
     resendEvent: (eventId) => relay.resend(eventId),
     injectFault: (fault) =>
       admin('faults', 'POST', {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { exampleAppSchema } from '@pkgs/sync-engine-harness-ts/schema';
@@ -92,7 +92,7 @@ describe('result queries on a Postgres dialect', () => {
 });
 
 test('result snapshots execute through the Postgres wire server used by the browser stack', async () => {
-  const wire = await startMockingbirdPostgres({
+  const wire = await startEmulatesPostgres({
     port: 0,
     store: new ObjectStoreImplInMemory(),
   });

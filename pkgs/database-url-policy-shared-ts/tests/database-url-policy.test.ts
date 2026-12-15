@@ -102,7 +102,7 @@ describe('assertNonProdDatabaseUrl', () => {
     ).rejects.toThrow(/matches a production/);
   });
 
-  test('allows loopback (@pkgs/postgres-mockingbird-server-ts)', async () => {
+  test('allows loopback (@pkgs/postgres-emulates-server-ts)', async () => {
     await expect(
       assertNonProdDatabaseUrl(LOOPBACK_URL, {}, { productionUrls: [PROD_URL] })
     ).resolves.toBeUndefined();

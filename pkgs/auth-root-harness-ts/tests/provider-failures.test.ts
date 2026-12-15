@@ -38,7 +38,7 @@ function signInWith(provider: OauthProviderId): ProviderStepArgs {
 async function open(seed: string): Promise<Run<AuthSurface>> {
   return await auth.run({
     seed,
-    args: { fabric: 'mockingbird-sqlite', clientCount: 1 },
+    args: { fabric: 'emulates-sqlite', clientCount: 1 },
   });
 }
 

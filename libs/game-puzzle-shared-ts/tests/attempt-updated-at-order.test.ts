@@ -3,7 +3,7 @@ import { puzzleContentAttemptsOwned } from '@libs/game-puzzle-shared-ts/attempt-
 import { ATTEMPT_TABLES } from '@libs/game-puzzle-shared-ts/attempt-tables';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -57,7 +57,7 @@ async function attemptIds(db: SqlClient): Promise<readonly string[]> {
 }
 
 test('a capped attempt page keeps the same prefix on Postgres and SQLite when updated_at is missing', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'attempt_updated_at_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

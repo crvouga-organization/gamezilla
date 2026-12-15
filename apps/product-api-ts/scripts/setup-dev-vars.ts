@@ -117,7 +117,7 @@ async function main(): Promise<void> {
   const written = new Set<string>(['SECRETS_ENV', 'API_URL', 'DATABASE_URL']);
 
   process.stdout.write(
-    '[setup-dev-vars] DATABASE_URL → loopback Mockingbird Postgres.\n'
+    '[setup-dev-vars] DATABASE_URL → loopback Emulates Postgres.\n'
   );
 
   const authSecret = ensureAuthSecret();

@@ -2,14 +2,14 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 const dataDir = mkdtempSync(join(tmpdir(), 'pg-pipeline-'));
-const pg = await startMockingbirdPostgres({
+const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir,
 });

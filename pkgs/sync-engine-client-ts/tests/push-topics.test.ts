@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { attachPush } from '@pkgs/sync-engine-client-ts/attach-push';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
@@ -40,7 +40,7 @@ function pushFixture(subscribed: string[]) {
 // regression: push-subscribes-to-other-peoples-user-topics
 test('push subscribes only to the topics the person can be granted', async () => {
   const { timers } = createHarnessClock();
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
   const mergeDeps: MergeApplierDeps = {
@@ -97,7 +97,7 @@ test('push subscribes only to the topics the person can be granted', async () =>
 
 async function createIncrementalTopicFixture() {
   const { timers } = createHarnessClock();
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
   const mergeDeps: MergeApplierDeps = {

@@ -10,7 +10,7 @@ import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { ensureFrameworkSchema } from '@pkgs/sync-engine-client-ts/local-schema';
 import {
@@ -25,7 +25,7 @@ const CLIENT = 'phone';
 const AT = '2026-12-03T23:03:45.716Z';
 const GAME = 'pile';
 
-type AttemptDb = ReturnType<typeof SqlClientImplMockingbirdSqlite.open>;
+type AttemptDb = ReturnType<typeof SqlClientImplEmulatesSqlite.open>;
 type KeptMutation = ReturnType<typeof keptAttemptMutations>[number];
 
 function keptAttemptMutations() {
@@ -40,7 +40,7 @@ function keptAttemptMutations() {
 }
 
 async function openAttemptDb(): Promise<AttemptDb> {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
   await reconcileSqliteSchema(

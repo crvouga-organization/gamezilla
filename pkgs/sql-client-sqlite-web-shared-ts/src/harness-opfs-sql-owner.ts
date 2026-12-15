@@ -1,6 +1,6 @@
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { ClientSlot } from './owner-cleanup';
 import { disconnectSlot } from './owner-cleanup';
 import type { SqlOwner } from './sql-owner';
@@ -35,7 +35,7 @@ export function corruptHarnessOpfsStore(store: HarnessOpfsStore): void {
 }
 
 type OwnerContext = {
-  readonly slot: ClientSlot<SqlClientImplMockingbirdSqlite>;
+  readonly slot: ClientSlot<SqlClientImplEmulatesSqlite>;
   readonly dbName: string;
   readonly store: HarnessOpfsStore;
   readonly logger: Logger;
@@ -73,10 +73,10 @@ function associateForOpen(store: HarnessOpfsStore, dbName: string): void {
 
 async function openClient(
   ctx: OwnerContext
-): Promise<SqlClientImplMockingbirdSqlite> {
+): Promise<SqlClientImplEmulatesSqlite> {
   await disconnectSlot(ctx.slot, ctx.logger);
   associateForOpen(ctx.store, ctx.dbName);
-  const client = SqlClientImplMockingbirdSqlite.open();
+  const client = SqlClientImplEmulatesSqlite.open();
   ctx.slot.client = client;
   await client.connect();
   if (ctx.store.image !== null) {
@@ -121,5 +121,5 @@ export function createHarnessOpfsSqlOwner(args: {
 }
 
 export function isHarnessOpfsSqlClient(client: SqlClient): boolean {
-  return client instanceof SqlClientImplMockingbirdSqlite;
+  return client instanceof SqlClientImplEmulatesSqlite;
 }

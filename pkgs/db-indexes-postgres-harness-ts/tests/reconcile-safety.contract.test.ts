@@ -8,8 +8,8 @@ import { MIGRATE_RECONCILE_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config
 import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
 import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
 import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -19,7 +19,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const NOTES_SQL = 'SELECT id FROM notes WHERE user_id = ?';
 const CONFIG = { ...MIGRATE_RECONCILE_CONFIG, deprecationWindowDays: 1 };
 
-const pg = await startMockingbirdPostgres({
+const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir: join(tmpdir(), `pg-idx-safety-${randomUUID()}`),
 });

@@ -42,13 +42,13 @@ async function openSeededServerSql(
   composition: HarnessComposition,
   clock: Clock
 ): Promise<HarnessSql> {
-  const { ensureHarnessMockingbirdPostgresSeed } = await import(
-    './boot-harness-mockingbird-postgres'
+  const { ensureHarnessEmulatesPostgresSeed } = await import(
+    './boot-harness-emulates-postgres'
   );
   return openHarnessServerSqlFromSeedBytes(
     'harness_server',
     clock,
-    (await ensureHarnessMockingbirdPostgresSeed(composition)).seedBytes
+    (await ensureHarnessEmulatesPostgresSeed(composition)).seedBytes
   );
 }
 

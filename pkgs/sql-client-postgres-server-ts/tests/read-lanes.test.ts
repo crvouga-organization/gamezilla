@@ -2,8 +2,8 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { freePostgresPort } from '@pkgs/postgres-mockingbird-server-ts/free-port';
-import { startMockingbirdPostgres } from '@pkgs/postgres-mockingbird-server-ts/start';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClientWithReadLanes } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { withReadLanes } from '@pkgs/sql-client-postgres-server-ts/read-lanes';
 import type {
@@ -164,7 +164,7 @@ test('reads are still answered when another connection cannot be opened', async 
   expect(proxy.connections[0]?.closed).toBe(true);
 });
 
-const pg = await startMockingbirdPostgres({
+const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
   dataDir: mkdtempSync(join(tmpdir(), 'pg-read-lanes-')),
 });

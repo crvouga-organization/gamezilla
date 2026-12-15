@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { createAuthServerAdapter } from '@pkgs/auth-inhouse-server-ts/create-auth-server-adapter';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { TOKEN } from './synthetic-monitor-fixture';
 
 function adapter(token: string | null) {
-  const sql = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const sql = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   return createAuthServerAdapter({
     getSql: () => sql,
     clock: createHarnessClock({ startMs: 0 }).clock,

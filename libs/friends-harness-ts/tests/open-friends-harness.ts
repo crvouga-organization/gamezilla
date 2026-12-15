@@ -2,6 +2,14 @@ import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@libs/account-privacy-harness-ts/
 import { BILLING_HARNESS_SLICE } from '@libs/billing-harness-ts/billing-harness-slice';
 import { FRIENDS_HARNESS_SLICE } from '@libs/friends-harness-ts/friends-harness-slice';
 import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
+import { multiplayerGames } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+import { puzzleContentCompletions } from '@libs/game-puzzle-shared-ts/attempt-tables';
+import {
+  puzzleContentPublications,
+  puzzleContentRevisions,
+} from '@libs/game-puzzle-shared-ts/content-tables';
+import { chessPuzzleRatingEvents } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+import { lessonCompletions } from '@libs/game-session-sub-shared-ts/lesson-completions';
 import { defineProductSystem } from '@libs/harness-ts/define-product-system';
 import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
@@ -22,6 +30,23 @@ const FRIENDS_SYSTEM = defineProductSystem(
       blocks: FRIENDS_BLOCK_RELATION,
     }),
     FRIENDS_HARNESS_SLICE,
+    {
+      name: 'game-session',
+      sub: {
+        name: 'profile-activity',
+        tables: [
+          multiplayerGames,
+          lessonCompletions,
+          puzzleContentCompletions,
+          puzzleContentPublications,
+          puzzleContentRevisions,
+          chessPuzzleRatingEvents,
+        ],
+        topicMap: {},
+        queries: [],
+        mutations: async () => [],
+      },
+    },
     NOTIFICATIONS_HARNESS_SLICE,
     SEARCH_HARNESS_SLICE,
     BILLING_HARNESS_SLICE,

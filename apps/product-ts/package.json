@@ -65,9 +65,6 @@
   },
   "dependencies": {
     "@apps/product-api-ts": "workspace:*",
-    "@crvouga/mockingbird-service-github": "catalog:",
-    "@crvouga/mockingbird-service-oauth": "catalog:",
-    "@crvouga/mockingbird-service-stripe": "catalog:",
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/app-root-client-ts": "workspace:*",
@@ -105,6 +102,7 @@
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/web": "catalog:",
+    "emulates": "catalog:",
     "hono": "catalog:",
     "solid-js": "catalog:"
   },
@@ -155,7 +153,7 @@
     "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/outbox-shared-ts": "workspace:*",
     "@pkgs/permissions-shared-ts": "workspace:*",
-    "@pkgs/postgres-mockingbird-server-ts": "workspace:*",
+    "@pkgs/postgres-emulates-server-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/pubsub-websocket-shared-ts": "workspace:*",
     "@pkgs/sql-client-postgres-server-ts": "workspace:*",

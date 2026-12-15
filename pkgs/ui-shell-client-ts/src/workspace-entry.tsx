@@ -1,11 +1,6 @@
 import { contentHost } from './private-content-host';
 import './browser-entry';
 import './private-workspace.css';
-import {
-  mountSystemHarness,
-  type SystemHarness,
-  type SystemSurface,
-} from '@crvouga/mockingbird-ui/system';
 import { DismissibleBannerPortalProvider } from '@pkgs/ui-root-client-ts/dismissible-top-banner';
 import { OverlayPortalProvider } from '@pkgs/ui-root-client-ts/overlay-portal';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
@@ -13,6 +8,11 @@ import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
 import type { JSX } from '@solidjs/web';
+import {
+  mountSystemHarness,
+  type SystemHarness,
+  type SystemSurface,
+} from 'emulates/ui/system';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 import { PreviewSurfacePicker } from './private-preview-picker';
 

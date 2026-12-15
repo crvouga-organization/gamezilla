@@ -105,9 +105,9 @@ function b64HasMagic(
   }
 }
 
-export const productHarnessMockingbirdSqliteDumpSchema = z.object({
+export const productHarnessEmulatesSqliteDumpSchema = z.object({
   v: z.literal(1),
-  kind: z.literal('mockingbird-sqlite'),
+  kind: z.string().endsWith('-sqlite'),
   userVersion: z.number().int(),
   sqlmB64: z
     .string()
@@ -115,9 +115,9 @@ export const productHarnessMockingbirdSqliteDumpSchema = z.object({
     .refine((b64) => b64HasMagic(b64, hasSqlmMagic)),
 });
 
-export const productHarnessMockingbirdPostgresDumpSchema = z.object({
+export const productHarnessEmulatesPostgresDumpSchema = z.object({
   v: z.literal(1),
-  kind: z.literal('mockingbird-postgres'),
+  kind: z.string().endsWith('-postgres'),
   pgmmB64: z
     .string()
     .min(1)

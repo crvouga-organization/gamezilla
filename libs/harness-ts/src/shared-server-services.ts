@@ -4,9 +4,9 @@ import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
 import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import { createHarnessObjectStore } from './emulates-object-store';
 import type { HarnessEmulator } from './emulators';
 import { type AppleClientKeys, harnessIdpSecrets } from './idp';
-import { createHarnessObjectStore } from './mockingbird-object-store';
 import type { HarnessSql } from './sql-types';
 import { sharedSqlClient } from './sql-types';
 
@@ -30,7 +30,7 @@ export function buildSharedServerServices(args: {
   readonly moderation: ServerEnv['moderation'];
 }): SharedServerServices {
   const secrets = createRecordSecretStore({
-    DATABASE_URL: 'postgresql://mockingbird-postgres/harness',
+    DATABASE_URL: 'postgresql://emulates-postgres/harness',
     API_URL: HARNESS_SERVER_URL,
     ...harnessIdpSecrets(args.appleKeys),
     ...args.secretValues,

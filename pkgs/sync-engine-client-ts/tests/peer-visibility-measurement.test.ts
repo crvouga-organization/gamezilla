@@ -10,7 +10,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   commitPendingPushSeqs,
@@ -180,7 +180,7 @@ const movesQuery: QueryDef<unknown> = {
 };
 
 async function openMovesDb() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await migrateLocalSchema(db, {
     domainSchema: movesSchema,
@@ -189,7 +189,7 @@ async function openMovesDb() {
   return db;
 }
 
-function movesMergeDeps(db: SqlClientImplMockingbirdSqlite, now: () => number) {
+function movesMergeDeps(db: SqlClientImplEmulatesSqlite, now: () => number) {
   return {
     db,
     registry: {},
@@ -370,7 +370,7 @@ function movePush(
   };
 }
 
-async function shownFen(db: SqlClientImplMockingbirdSqlite) {
+async function shownFen(db: SqlClientImplEmulatesSqlite) {
   const rows = await db.query(
     sql<{ fen: string }>`SELECT fen FROM moves WHERE id = 'm1'`
   );

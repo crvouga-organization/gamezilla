@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
@@ -40,7 +40,7 @@ const setNoteBody = defineMutation({
 });
 
 async function openMigratedDb() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await migrateLocalSchema(db, exampleLocalSchema);
   return db;

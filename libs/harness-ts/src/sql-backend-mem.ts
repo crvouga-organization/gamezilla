@@ -1,13 +1,13 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { HarnessCheckpointSqlFormat } from '@pkgs/harness-console-shared-ts/checkpoint';
 import {
-  adaptMockingbirdPostgresAsPool,
-  SqlClientImplMockingbirdPostgres,
-} from '@pkgs/sql-client-postgres-server-ts/impl-mockingbird-postgres';
+  adaptEmulatesPostgresAsPool,
+  SqlClientImplEmulatesPostgres,
+} from '@pkgs/sql-client-postgres-server-ts/impl-emulates-postgres';
 import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
-import { openHarnessMockingbirdPostgresFromSeed } from '@pkgs/sql-client-root-harness-ts/open-harness-mockingbird-postgres-from-seed';
+import { openHarnessEmulatesPostgresFromSeed } from '@pkgs/sql-client-root-harness-ts/open-harness-emulates-postgres-from-seed';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { HarnessSql } from './sql-types';
 import { nextHarnessSqlDatabaseName } from './sql-types';
 
@@ -18,29 +18,29 @@ function normalizeSqliteSeed(seed: number | bigint | undefined): number {
   return Number.isSafeInteger(raw) && raw !== 0 ? Math.abs(raw) : 1;
 }
 
-function openMockingbirdSqlite(
+function openEmulatesSqlite(
   clock: Clock,
   seed?: number | bigint
-): SqlClientImplMockingbirdSqlite {
-  return SqlClientImplMockingbirdSqlite.open({
+): SqlClientImplEmulatesSqlite {
+  return SqlClientImplEmulatesSqlite.open({
     seed: normalizeSqliteSeed(seed),
     now: () => new Date(clock.now()),
   });
 }
 
-function openMockingbirdPostgres(
+function openEmulatesPostgres(
   clock: Clock,
   seed?: number | bigint
 ): {
-  client: SqlClientImplMockingbirdPostgres;
+  client: SqlClientImplEmulatesPostgres;
   pool: Pool;
 } {
-  const client = SqlClientImplMockingbirdPostgres.open({
+  const client = SqlClientImplEmulatesPostgres.open({
     seed: seed ?? 1,
     now: () => new Date(clock.now()),
     dbScope: createPostgresDbScope('public'),
   });
-  return { client, pool: adaptMockingbirdPostgresAsPool(() => client.rawDb) };
+  return { client, pool: adaptEmulatesPostgresAsPool(() => client.rawDb) };
 }
 
 export function openMemClientSql(
@@ -49,7 +49,7 @@ export function openMemClientSql(
   seed?: number | bigint
 ): HarnessSql {
   let databaseName = nextHarnessSqlDatabaseName(logicalName);
-  let live = openMockingbirdSqlite(clock, seed);
+  let live = openEmulatesSqlite(clock, seed);
   return {
     get sqlClient() {
       return live;
@@ -61,7 +61,7 @@ export function openMemClientSql(
     reset: async () => {
       const prev = live;
       databaseName = nextHarnessSqlDatabaseName(logicalName);
-      live = openMockingbirdSqlite(clock, seed);
+      live = openEmulatesSqlite(clock, seed);
       await live.connect();
       await prev.disconnect();
     },
@@ -79,7 +79,7 @@ export function openMemServerSql(
   seed?: number | bigint
 ): HarnessSql {
   let databaseName = nextHarnessSqlDatabaseName(logicalName);
-  let live = openMockingbirdPostgres(clock, seed);
+  let live = openEmulatesPostgres(clock, seed);
   return {
     get sqlClient() {
       return live.client;
@@ -94,7 +94,7 @@ export function openMemServerSql(
     reset: async () => {
       const prev = live;
       databaseName = nextHarnessSqlDatabaseName(logicalName);
-      live = openMockingbirdPostgres(clock, seed);
+      live = openEmulatesPostgres(clock, seed);
       await live.client.connect();
       await prev.client.disconnect();
     },
@@ -112,7 +112,7 @@ export async function openMemServerSqlFromSeed(
   seedBytes: Uint8Array
 ): Promise<HarnessSql> {
   let databaseName = nextHarnessSqlDatabaseName(logicalName);
-  let live = openHarnessMockingbirdPostgresFromSeed({ seedBytes, clock });
+  let live = openHarnessEmulatesPostgresFromSeed({ seedBytes, clock });
   await live.sqlClient.connect();
   return {
     get sqlClient() {
@@ -128,7 +128,7 @@ export async function openMemServerSqlFromSeed(
     reset: async () => {
       const prev = live;
       databaseName = nextHarnessSqlDatabaseName(logicalName);
-      live = openHarnessMockingbirdPostgresFromSeed({ seedBytes, clock });
+      live = openHarnessEmulatesPostgresFromSeed({ seedBytes, clock });
       await live.sqlClient.connect();
       await prev.disconnect();
     },

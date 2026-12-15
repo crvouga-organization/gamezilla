@@ -3,14 +3,14 @@ import { IdpRepository } from '@pkgs/auth-inhouse-server-ts/idp-repository';
 import { PendingLinkRepository } from '@pkgs/auth-inhouse-server-ts/pending-link-repository';
 import { reconcileIdpSqlite } from '@pkgs/auth-inhouse-server-ts/reconcile-idp-sqlite';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 
 const CALLBACK_URL = 'https://app.example/sso-callback';
 const SECRET = 'oauth-session-replacement-test-secret';
 
 async function openFixture() {
-  const db = SqlClientImplMockingbirdSqlite.open({ seed: 1 });
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   await reconcileIdpSqlite(db);
   const { clock } = createHarnessClock();
   const { createId } = createHarnessIds(1);

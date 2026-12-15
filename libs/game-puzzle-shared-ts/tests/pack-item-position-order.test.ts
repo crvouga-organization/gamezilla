@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { puzzleContentPackItems } from '@libs/game-puzzle-shared-ts/content-detail-queries';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
-import { createMockingbirdPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/mockingbird-postgres-test-client';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -65,7 +65,7 @@ async function itemIds(db: SqlClient): Promise<readonly string[]> {
 }
 
 test('capped pack items keep the same prefix on Postgres and SQLite when position is missing', async () => {
-  const { sqlClient: postgres } = await createMockingbirdPostgresTestClient(
+  const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'pack_item_position_order'
   );
   const sqlite = SqlClientImplBunSqlite.openMemory();

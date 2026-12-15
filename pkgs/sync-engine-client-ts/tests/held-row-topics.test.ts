@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { SqlClientImplMockingbirdSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-mockingbird-sqlite';
+import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { deriveScopeRowTopics } from '@pkgs/sync-engine-client-ts/attach-push-held-rows';
 import type {
@@ -9,7 +9,7 @@ import type {
 import { defineTopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 
 async function seededDatabase() {
-  const db = SqlClientImplMockingbirdSqlite.open();
+  const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await db.run(
     raw('CREATE TABLE spaces (id TEXT, ended_at TEXT, deleted_at TEXT)')

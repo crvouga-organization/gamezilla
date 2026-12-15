@@ -1,4 +1,4 @@
-import type { ServiceInput } from '@crvouga/mockingbird-notifications';
+import type { ServiceInput } from 'emulates/notifications';
 import { createSessionHost } from './private-content-host';
 
 export function openNotificationSession(
@@ -11,8 +11,8 @@ export function openNotificationSession(
   const load = async (): Promise<void> => {
     const [{ createNotificationHarness }, { mountNotifications }] =
       await Promise.all([
-        import('@crvouga/mockingbird-notifications'),
-        import('@crvouga/mockingbird-notifications/ui'),
+        import('emulates/notifications'),
+        import('emulates/notifications/ui'),
       ]);
     if (disposed) return;
     const harness = createNotificationHarness({
