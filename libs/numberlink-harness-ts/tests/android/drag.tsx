@@ -54,7 +54,14 @@ function captureFrames(board: HTMLElement) {
 }
 
 function captureInput(board: HTMLElement) {
-  const counts = { raw: 0, moves: 0, cancelled: 0, lost: 0, blurs: 0 };
+  const counts = {
+    starts: 0,
+    raw: 0,
+    moves: 0,
+    cancelled: 0,
+    lost: 0,
+    blurs: 0,
+  };
   let last: { input: number; start: number } | undefined;
   function sample(event: Event) {
     if (event.type === 'pointerrawupdate') counts.raw++;
@@ -64,6 +71,7 @@ function captureInput(board: HTMLElement) {
     }
     last = { input: event.timeStamp, start: performance.now() };
   }
+  board.addEventListener('drawingstart', () => counts.starts++);
   board.addEventListener('pointerrawupdate', sample, true);
   board.addEventListener('pointermove', sample, true);
   board.addEventListener('pointercancel', () => counts.cancelled++, true);

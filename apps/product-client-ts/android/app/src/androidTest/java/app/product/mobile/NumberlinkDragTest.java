@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
+import android.app.UiAutomation;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
@@ -27,6 +28,8 @@ public class NumberlinkDragTest {
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
+    private final UiAutomation input = instrumentation.getUiAutomation();
+
     private JSONObject read(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
         ArrayBlockingQueue<String> result = new ArrayBlockingQueue<>(1);
         scenario.onActivity(activity -> {
@@ -42,7 +45,7 @@ public class NumberlinkDragTest {
         MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
         try {
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-            instrumentation.sendPointerSync(event);
+            assertTrue("Touch injection failed", input.injectInputEvent(event, action != MotionEvent.ACTION_MOVE));
         } finally {
             event.recycle();
         }
@@ -146,7 +149,12 @@ public class NumberlinkDragTest {
             float y = offset[1] + (float) board.getDouble("y");
             InputTrace trace = new InputTrace();
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
+            Log.i("NumberlinkDrag", "Bridge " + read(scenario,
+                "({ platform: window.Capacitor?.getPlatform?.(), drawing: window.Capacitor?.isPluginAvailable?.('DrawingInput') })"));
             long start = stroke(x, y, pitch, 162);
+            AtomicBoolean unbuffered = new AtomicBoolean();
+            scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
+            Log.i("NumberlinkDrag", "Unbuffered dispatch requested: " + unbuffered.get());
             JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
             Log.i("NumberlinkDrag", metrics.toString());
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
@@ -161,6 +169,7 @@ public class NumberlinkDragTest {
             });
             Log.i("NumberlinkDrag", "SVG control " + baseline);
             assertEquals("Android cancelled the stroke", 0, metrics.getInt("cancelled"));
+            assertTrue("Drawing input bridge was not activated", unbuffered.get());
             assertEquals("Last touched column", 18, metrics.getInt("column"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
             assertTrue("Missing control moves", baseline.getInt("moves") >= 30);

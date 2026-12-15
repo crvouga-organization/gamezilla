@@ -1,9 +1,7 @@
 package app.product.mobile;
 
-import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -15,6 +13,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class MainActivity extends BridgeActivity {
 
     private boolean drawing;
+    private boolean unbuffered;
+
+    boolean requestedUnbufferedInput() {
+        return unbuffered;
+    }
 
     @CapacitorPlugin(name = "DrawingInput")
     public static class DrawingInputPlugin extends Plugin {
@@ -31,15 +34,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_MOVE && drawing) {
+        if (action == MotionEvent.ACTION_MOVE && drawing && !unbuffered) {
             getBridge().getWebView().requestUnbufferedDispatch(event);
-            if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-                Log.d("DrawingInput", "Requested unbuffered stroke delivery");
-            }
-            drawing = false;
+            unbuffered = true;
         } else if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {
             drawing = false;
+            unbuffered = false;
         }
         return super.dispatchTouchEvent(event);
     }

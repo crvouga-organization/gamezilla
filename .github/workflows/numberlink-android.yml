@@ -53,7 +53,7 @@ jobs:
       - name: Report drag latency
         if: always() && steps.emulator.outcome == 'success'
         run: |
-          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v raw -s NumberlinkDrag:I DrawingInput:D > "$RUNNER_TEMP/drag.log"
+          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v raw -s NumberlinkDrag:I > "$RUNNER_TEMP/drag.log"
           cat "$RUNNER_TEMP/drag.log"
           {
             echo '### Android 15 · 2 cores · 2 GiB · 720×1600'
