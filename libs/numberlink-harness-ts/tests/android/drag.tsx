@@ -156,11 +156,19 @@ function startControl(board: HTMLElement) {
     p95DispatchMs: percentile(dispatch, 0.95),
   });
 }
+function trackInputReadiness(board: HTMLElement) {
+  let ready = false;
+  function onRelease(event: PointerEvent) {
+    if (event.clientY <= board.getBoundingClientRect().bottom) return;
+    ready = true;
+    document.removeEventListener('pointerup', onRelease);
+  }
+  document.addEventListener('pointerup', onRelease);
+  return () => ready;
+}
+
 const trace = recordDrag(board);
-let inputReady = false;
-document.addEventListener('pointerup', (event) => {
-  if (event.clientY > board.getBoundingClientRect().bottom) inputReady = true;
-});
+const inputReady = trackInputReadiness(board);
 
 function percentile(samples: number[], fraction: number) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -178,7 +186,7 @@ Object.assign(window, {
       const pitch = box.width / 20;
       const scale = window.devicePixelRatio;
       return {
-        inputReady,
+        inputReady: inputReady(),
         probeX: (box.left + box.width / 2) * scale,
         probeY: (box.bottom + 20) * scale,
         x: (box.left + pitch / 2) * scale,
