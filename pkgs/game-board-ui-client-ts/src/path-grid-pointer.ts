@@ -375,7 +375,6 @@ function traceSample(
 function moveTrace(ctx: PointerContext, event: PointerEvent): void {
   const { props, element, session } = ctx;
   if (session.active !== event.pointerId || props.disabled === true) return;
-  // A frame-aligned move can replay samples already drawn by raw updates.
   if (session.raw && event.type === 'pointermove') return;
   if (event.type !== 'pointerrawupdate') event.preventDefault();
   const box = (session.box ??= element()?.getBoundingClientRect());
