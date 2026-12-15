@@ -120,8 +120,7 @@ async function mixedVersionRace(): Promise<void> {
 }
 
 describe('reconcilers racing on separate connections to one server', () => {
-  // regression: reconcile-lock-stale-snapshot
-test(
+  test(
     'four reconcilers of the same build serialize and apply the change once',
     sameVersionRace,
     60_000
