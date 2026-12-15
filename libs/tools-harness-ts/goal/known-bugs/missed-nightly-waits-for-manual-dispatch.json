@@ -1,0 +1,4 @@
+{
+  "summary": "When GitHub never fired the Verify Nightly schedule, Health only filed an issue asking for a manual dispatch, so main went unverified. Health now dispatches the missed run itself and files the issue only when the dispatch fails.",
+  "regressionTest": "libs/tools-harness-ts/scripts/ci-run-sweep.test.ts"
+}
