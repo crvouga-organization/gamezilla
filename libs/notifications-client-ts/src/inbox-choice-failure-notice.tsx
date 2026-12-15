@@ -27,7 +27,6 @@ export function InboxChoiceFailureNotice(props: {
     <Switch>
       <Match when={props.failure === 'connection-missing'}>
         <Alert
-          severity="error"
           cause="offline"
           dataSet={{ testid: Handles.notificationsConnectionMissing }}
         >

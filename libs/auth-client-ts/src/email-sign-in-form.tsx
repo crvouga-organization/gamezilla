@@ -60,7 +60,7 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   };
   return (
     <>
-      <Heading purpose="stage">
+      <Heading purpose="section">
         <Trans>Check your email</Trans>
       </Heading>
       <Narrative purpose="explanation">{checkYourEmail()}</Narrative>

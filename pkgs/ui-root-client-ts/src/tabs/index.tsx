@@ -21,9 +21,8 @@ export type TabItem<V extends string = string> = {
   readonly label: string;
   readonly badge?: string | number | undefined;
   readonly disabled?: boolean | undefined;
+  readonly testId?: string | undefined;
 };
-
-export type TabsVariant = 'underline' | 'pill';
 
 export type TabsProps<V extends string = string> = {
   items: readonly TabItem<V>[];
@@ -32,9 +31,10 @@ export type TabsProps<V extends string = string> = {
   /** First selected tab when uncontrolled. Default: the first enabled. */
   defaultValue?: V | undefined;
   onValueChange?: ((value: V) => void) | undefined;
-  /** Default `underline`. */
-  variant?: TabsVariant | undefined;
-  /** Bound the selected panel to the remaining height for a nested scroller. */
+  /**
+   * Bound the selected panel to the remaining height for a nested scroller,
+   * and end the tab row where that scroller's content ends.
+   */
   fill?: boolean | undefined;
   /** The selected tab's panel. */
   children?: ((value: V) => JSX.Element) | undefined;
@@ -50,43 +50,18 @@ export type TabsProps<V extends string = string> = {
   testId?: string | undefined;
 };
 
-type TabLook = { readonly list: string; readonly tab: string };
+const LIST_CLASS =
+  'box flex-row shrink-0 overflow-x-auto scrollHideBar border-b border-border tabRow';
 
-const LOOK: Readonly<Record<TabsVariant, TabLook>> = {
-  underline: {
-    list: 'box flex-row shrink-0 overflow-x-auto scrollHideBar border-b border-border',
-    tab: 'min-h-ui-control-lg',
-  },
-  pill: {
-    list: 'box flex-row shrink-0 overflow-x-auto scrollHideBar gap-ui-xs p-ui-xs rounded-full bg-surface-muted',
-    tab: 'min-h-ui-control-sm rounded-full border',
-  },
-};
-
-function tabPadding(variant: TabsVariant, equal: boolean): string {
-  if (!equal) return 'shrink-0 px-ui-lg';
-  const inset = variant === 'underline' ? 'px-ui-xs' : 'px-ui-sm';
-  return `flex-1 min-w-max ${inset}`;
-}
-
-function tabClass(
-  variant: TabsVariant,
-  selected: boolean,
-  equal: boolean
-): string {
+function tabClass(selected: boolean, equal: boolean): string {
   return spaced([
-    'clickable flex-row items-center justify-center gap-ui-xs transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
-    LOOK[variant].tab,
-    tabPadding(variant, equal),
+    'clickable flex-row items-center justify-center gap-ui-xs min-h-ui-control-lg transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
+    equal ? 'flex-1 min-w-max px-ui-xs' : 'shrink-0 px-ui-lg',
     selected ? 'text-text' : 'text-text-secondary clickableTint',
-    variant === 'pill' && selected
-      ? 'bg-surface-elevated border-border'
-      : undefined,
-    variant === 'pill' && !selected ? 'border-transparent' : undefined,
   ]);
 }
 
-function UnderlineRule(props: { selected: boolean }): JSX.Element {
+function SelectedRule(props: { selected: boolean }): JSX.Element {
   return (
     <span
       class={spaced([
@@ -124,10 +99,17 @@ function onTabKeyDown(tab: HTMLElement, event: KeyboardEvent): void {
   target?.click();
 }
 
+function tabTestId(
+  item: TabItem,
+  testId: string | undefined
+): string | undefined {
+  if (item.testId !== undefined) return item.testId;
+  return testId === undefined ? undefined : `${testId}-${item.value}`;
+}
+
 function TabsTabItem<V extends string>(props: {
   item: TabItem<V>;
   selectedValue: V | undefined;
-  variant: TabsVariant;
   equal: boolean;
   testId: string | undefined;
 }): JSX.Element {
@@ -135,12 +117,8 @@ function TabsTabItem<V extends string>(props: {
   return (
     <TabsTab
       value={props.item.value}
-      class={tabClass(props.variant, isSelected(), props.equal)}
-      data-testid={
-        props.testId === undefined
-          ? undefined
-          : `${props.testId}-${props.item.value}`
-      }
+      class={tabClass(isSelected(), props.equal)}
+      data-testid={tabTestId(props.item, props.testId)}
       data-component={componentId('Tab')}
       disabled={props.item.disabled === true}
       render={(attrs) => (
@@ -156,9 +134,7 @@ function TabsTabItem<V extends string>(props: {
           <Badge label={String(props.item.badge)} intent="neutral" size="sm" />
         </span>
       </Show>
-      <Show when={props.variant === 'underline'}>
-        <UnderlineRule selected={isSelected()} />
-      </Show>
+      <SelectedRule selected={isSelected()} />
     </TabsTab>
   );
 }
@@ -193,7 +169,6 @@ function TabsPanelItem<V extends string>(props: {
 function TabsTabItems<V extends string>(props: {
   items: readonly TabItem<V>[];
   selectedValue: V | undefined;
-  variant: TabsVariant;
   equal: boolean;
   testId: string | undefined;
 }): JSX.Element {
@@ -203,7 +178,6 @@ function TabsTabItems<V extends string>(props: {
         <TabsTabItem
           item={item()}
           selectedValue={props.selectedValue}
-          variant={props.variant}
           equal={props.equal}
           testId={props.testId}
         />
@@ -226,11 +200,13 @@ function TabsTabItems<V extends string>(props: {
  *   selected one renders content, unless `keepMounted` keeps every panel
  *   rendered and hides the others.
  *
- * Variants:
- * - `underline` (default): the profile-tab look. A hairline track under the
- *   row and a 2px text-colored rule under the selected tab, whose label goes
- *   from secondary to full text color. Compact tabs share spare space and scroll when labels are long.
- * - `pill`: a segmented track; the selected tab is a raised pill.
+ * One look everywhere, with no variants: a hairline track under the row and
+ * a 2px text-colored rule under the selected tab, whose label goes from
+ * secondary to full text color. Compact layouts share the width between the
+ * tabs; wide layouts line them up from the leading edge. Long labels scroll
+ * the row instead of wrapping. This is the only tab list in the design
+ * system: a choice of value is a `SegmentedControl`, and primary navigation
+ * is the app bar or bottom tab bar.
  *
  * @example
  * ```tsx
@@ -259,7 +235,6 @@ export function Tabs<V extends string = string>(
     setOwn(() => value);
     props.onValueChange?.(value);
   };
-  const variant = (): TabsVariant => props.variant ?? 'underline';
   const even = (): boolean => mode() === 'compact';
   return (
     <SdkTabs<V>
@@ -272,25 +247,22 @@ export function Tabs<V extends string = string>(
       class={['box gap-4', { 'flex-1 min-h-0': props.fill }]}
       data-testid={props.testId}
       data-component={componentId('Tabs')}
-      data-variant={variant()}
     >
-      <TabsList
-        class={[
-          LOOK[variant()].list,
-          { 'self-start max-w-full': !even() && variant() === 'pill' },
-        ]}
-        aria-orientation="horizontal"
-        aria-label={props['aria-label']}
-        aria-labelledby={props['aria-labelledby']}
-      >
-        <TabsTabItems
-          items={props.items}
-          selectedValue={selected()}
-          variant={variant()}
-          equal={even()}
-          testId={props.testId}
-        />
-      </TabsList>
+      <div class={['box shrink-0', { scrollAligned: props.fill }]}>
+        <TabsList
+          class={LIST_CLASS}
+          aria-orientation="horizontal"
+          aria-label={props['aria-label']}
+          aria-labelledby={props['aria-labelledby']}
+        >
+          <TabsTabItems
+            items={props.items}
+            selectedValue={selected()}
+            equal={even()}
+            testId={props.testId}
+          />
+        </TabsList>
+      </div>
       <For each={props.items.map((item) => item.value)}>
         {(value) => (
           <TabsPanelItem

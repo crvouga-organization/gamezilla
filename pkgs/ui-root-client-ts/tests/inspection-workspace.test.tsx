@@ -35,16 +35,16 @@ test('all inspection panes are reachable on a narrow phone', () => {
   expect(view.getByRole('region', { name: 'Replay' }).textContent).toContain(
     'Recorded frame'
   );
-  fireEvent.click(view.getByRole('radio', { name: 'State' }));
+  fireEvent.click(view.getByRole('tab', { name: 'State' }));
   expect(view.getByRole('region', { name: 'State' }).textContent).toContain(
     'Stored state'
   );
   expect(view.queryByRole('region', { name: 'Replay' })).toBeNull();
-  fireEvent.click(view.getByRole('radio', { name: 'Timeline' }));
+  fireEvent.click(view.getByRole('tab', { name: 'Timeline' }));
   expect(view.getByRole('region', { name: 'Timeline' }).textContent).toContain(
     'Recorded steps'
   );
-  fireEvent.click(view.getByRole('radio', { name: 'Replay' }));
+  fireEvent.click(view.getByRole('tab', { name: 'Replay' }));
   expect(view.getByRole('region', { name: 'Replay' }).textContent).toContain(
     'Recorded frame'
   );
@@ -53,7 +53,7 @@ test('all inspection panes are reachable on a narrow phone', () => {
 
 test('wide inspection keeps the primary surface while switching tools', () => {
   const view = workspace(1440);
-  fireEvent.click(view.getByRole('radio', { name: 'State' }));
+  fireEvent.click(view.getByRole('tab', { name: 'State' }));
   expect(view.getByRole('region', { name: 'Replay' }).textContent).toContain(
     'Recorded frame'
   );

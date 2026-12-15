@@ -136,7 +136,7 @@ function registerTabs10Part4(): void {
 }
 
 function registerTabs10Part5(): void {
-  test('underline tabs share the width on compact layouts; pill is a track', () => {
+  test('tabs share the width on compact layouts and line up on wide ones', () => {
     const { unmount } = renderUi(
       () => (
         <Tabs aria-label="Profile" items={ITEMS}>
@@ -149,16 +149,35 @@ function registerTabs10Part5(): void {
     expect(mustQuery('[role="tablist"]').className).toMatch(/\bborder-b\b/);
     unmount();
     renderUi(() => (
-      <Tabs aria-label="Range" items={ITEMS} variant="pill">
+      <Tabs aria-label="Range" items={ITEMS}>
         {(value) => value}
       </Tabs>
     ));
-    expect(mustQuery('[data-component="Tabs"]')).toHaveAttribute(
-      'data-variant',
-      'pill'
-    );
-    expect(mustQuery('[role="tablist"]').className).toMatch(/\brounded-full\b/);
+    expect(mustQuery('[role="tablist"]').className).toMatch(/\bborder-b\b/);
     expect(screen.getAllByRole('tab')[0]?.className).not.toMatch(/\bflex-1\b/);
+  });
+
+  test('a tab can carry its own test id', () => {
+    renderUi(() => (
+      <Tabs
+        aria-label="Inbox"
+        testId="inbox"
+        items={[
+          { value: 'all', label: 'All' },
+          { value: 'action', label: 'Action needed', testId: 'inbox-waiting' },
+        ]}
+      >
+        {(value) => value}
+      </Tabs>
+    ));
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute(
+      'data-testid',
+      'inbox-all'
+    );
+    expect(screen.getByRole('tab', { name: 'Action needed' })).toHaveAttribute(
+      'data-testid',
+      'inbox-waiting'
+    );
   });
 }
 

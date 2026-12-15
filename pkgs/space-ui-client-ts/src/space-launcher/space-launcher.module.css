@@ -173,7 +173,6 @@
   margin-inline: auto;
 }
 .actionsHeader {
-  color: var(--ui-color-text-secondary);
   text-align: start;
 }
 .actionsGrid {

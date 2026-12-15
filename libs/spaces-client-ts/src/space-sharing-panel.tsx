@@ -54,7 +54,7 @@ function SpaceShareLinkSection(props: {
   });
   return (
     <Section purpose="description">
-      <Heading purpose="item">
+      <Heading purpose="section">
         <Trans>Invite with a link</Trans>
       </Heading>
       <Narrative purpose="annotation">
@@ -146,7 +146,7 @@ function PeopleAccessRow(props: {
 function SharePeopleIntro(props: { readonly canManage: boolean }): JSX.Element {
   return (
     <>
-      <Heading purpose="item">
+      <Heading purpose="section">
         <Trans>People with access</Trans>
       </Heading>
       <Show when={!props.canManage}>

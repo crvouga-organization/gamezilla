@@ -145,7 +145,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const WithSuggestions: Story = {};
 
-/** A request already sent from a suggestion shows Request sent, disabled. */
+/** A request already sent from a suggestion shows the Request sent tag under the name, as every list row does, and drops Add friend. */
 export const SuggestionRequested: Story = {
   args: { sentIds: new Set([PEOPLE[0]?.userId ?? '']) },
 };
