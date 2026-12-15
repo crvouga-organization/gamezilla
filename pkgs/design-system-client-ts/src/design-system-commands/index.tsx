@@ -1,5 +1,5 @@
-import { useHapticsControlState } from '@pkgs/device-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useHapticsControlState } from '@pkgs/sounds-client-ts/haptics-preference';
 import { MonitorIcon, MoonIcon, SunIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
 import { useThemePreference } from '@pkgs/ui-root-client-ts/theme-context';

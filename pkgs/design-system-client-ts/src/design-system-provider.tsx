@@ -1,14 +1,16 @@
 import { useClock } from '@pkgs/clock-client-ts/solid';
 import {
-  HapticsPreferenceProvider,
   HapticsProvider,
   useOptionalHaptics,
-  useOptionalHapticsPreference,
 } from '@pkgs/device-client-ts/solid';
 import {
   createGatedHaptics,
   type HapticsPort,
 } from '@pkgs/device-shared-ts/haptics';
+import {
+  HapticsPreferenceProvider,
+  useOptionalHapticsPreference,
+} from '@pkgs/sounds-client-ts/haptics-preference';
 import {
   AudioPlaybackProvider,
   SoundEngineProvider,

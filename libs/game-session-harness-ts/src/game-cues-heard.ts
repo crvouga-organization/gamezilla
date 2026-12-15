@@ -67,9 +67,10 @@ export async function readGameSoundsHeard(
   const boardSounds = boardSoundNames(game);
   return (await actor.device.playedAudioSources()).flatMap((source) => {
     if (typeof source !== 'string') return [];
-    const cue = CUE_OF_SOURCE.get(soundSourceKey(source));
-    if (cue !== undefined) return [cue];
+    // A board's own sound wins: a cue may share its file for haptics only.
     const boardSound = boardSounds.get(soundSourceKey(source));
-    return boardSound === undefined ? [] : [boardSound];
+    if (boardSound !== undefined) return [boardSound];
+    const cue = CUE_OF_SOURCE.get(soundSourceKey(source));
+    return cue === undefined ? [] : [cue];
   });
 }

@@ -112,6 +112,7 @@ function useRelayInput(
   };
 }
 
+/** Cooperative Sokoban board: claim a robot, then move it by tap or keys. */
 export function RelayBoard(
   props: RelayProps & { onBlocked: (revision: number) => void }
 ) {

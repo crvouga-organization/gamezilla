@@ -1,5 +1,5 @@
-import { useHapticsControlState } from '@pkgs/device-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useHapticsControlState } from '@pkgs/sounds-client-ts/haptics-preference';
 import { SmartphoneIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { Switch } from '@pkgs/ui-root-client-ts/switch';

@@ -84,6 +84,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       lastMove={transition().move}
       onWallPreview={props.selection.setDirectPreview}
       onWall={props.selection.chooseWall}
+      onPawnLift={() => gameCues.feel?.('select')}
       onIllegalPawn={() => {
         gameCues.play('refused');
         props.board.state.setRefusal(moveGuidance(legalMoves()));

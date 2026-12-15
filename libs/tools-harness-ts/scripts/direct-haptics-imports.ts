@@ -9,9 +9,6 @@ const HAPTICS_CLIENT_NAMES: ReadonlySet<string> = new Set([
   'useOptionalHaptics',
   'HapticsProvider',
   'wallWebHaptics',
-  'HapticsPreferenceProvider',
-  'useOptionalHapticsPreference',
-  'useHapticsControlState',
 ]);
 
 function hasOnlyTypeNamedImports(clause: ts.ImportClause): boolean {

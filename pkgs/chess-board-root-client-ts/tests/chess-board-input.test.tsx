@@ -238,14 +238,14 @@ describe('pick-up', () => {
     expect(avatar.style.width).toBe(`${(BOARD_PX / 8) * TOUCH_ZOOM}px`);
   });
 
-  test('picking a piece up with a finger gives one selection tick, a mouse gives none', () => {
+  test('picking a piece up with a finger gives one select cue, a mouse gives none', () => {
     const touch = open();
     touch.down({ square: 'g1', pointerType: 'touch' });
-    expect(touch.haptics.calls).toEqual(['selection']);
+    expect(touch.felt).toEqual(['select']);
     touch.unmount();
     const mouse = open();
     mouse.down({ square: 'g1' });
-    expect(mouse.haptics.calls).toEqual([]);
+    expect(mouse.felt).toEqual([]);
   });
 
   test('the next mouse press after a touch drag is true size again', () => {
@@ -399,7 +399,7 @@ describe('gestures', () => {
 });
 
 describe('haptic feedback', () => {
-  test('touch deselect, legal move, and illegal move emit haptic feedback through game cues', () => {
+  test('touch deselect, legal move, and illegal move emit haptic cues', () => {
     const board = open();
     board.down({ square: 'e2', pointerType: 'touch' });
     board.up({ square: 'e2', pointerType: 'touch' });
@@ -414,14 +414,17 @@ describe('haptic feedback', () => {
     board.down({ square: 'd7', pointerType: 'touch' });
     board.move({ square: 'd4', pointerType: 'touch' });
     board.up({ square: 'd4', pointerType: 'touch' });
-    expect(board.haptics.calls).toEqual([
-      'selection',
-      'selection',
-      'selection',
-      'selection',
-      'light',
-      'selection',
-      'error',
+    expect(board.felt).toEqual([
+      'select',
+      'select',
+      'deselect',
+      'select',
+      'move',
+      'select',
+      // The board's sound and its touch feedback both name the refusal; the
+      // sensory port's cooldown makes it one tick.
+      'refused',
+      'refused',
     ]);
   });
 });
