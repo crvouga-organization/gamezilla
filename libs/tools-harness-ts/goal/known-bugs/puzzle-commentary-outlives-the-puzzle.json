@@ -1,0 +1,4 @@
+{
+  "summary": "A line the companion began about a puzzle kept playing after the person left the puzzle, so the old puzzle's commentary was heard over the chess choices.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/speaking-avatar-companion.test.tsx"
+}

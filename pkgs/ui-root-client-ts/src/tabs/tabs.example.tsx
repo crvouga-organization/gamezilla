@@ -52,19 +52,19 @@ function Controlled(): JSX.Element {
 export default function TabsExample(): JSX.Element {
   return (
     <ExampleRoot>
-      <ExampleSection title="Underline (default): equal width on compact">
+      <ExampleSection title="Counts: equal width on compact, leading edge on wide">
         <Tabs aria-label="Profile" items={ITEMS}>
           {(value) => <Panel value={value} />}
         </Tabs>
       </ExampleSection>
-      <ExampleSection title="Pill">
-        <Tabs aria-label="Range" items={WITH_DISABLED} variant="pill">
+      <ExampleSection title="A disabled tab">
+        <Tabs aria-label="Range" items={WITH_DISABLED}>
           {(value) => <Panel value={value} />}
         </Tabs>
       </ExampleSection>
-      <ExampleSection title="Underline with a disabled tab and a default value">
+      <ExampleSection title="A default value">
         <Tabs
-          aria-label="Range, underline"
+          aria-label="Range, from month"
           items={WITH_DISABLED}
           defaultValue="month"
         >

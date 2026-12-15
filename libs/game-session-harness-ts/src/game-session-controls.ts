@@ -66,8 +66,6 @@ function placeRow(input: GameSessionInput, probe: GameSessionProbe): string {
     probe.current?.status === 'active'
   )
     return 'game-session-commands';
-  if (input.operation === 'ready' && probe.privateSetup !== null)
-    return 'game-session-setup-open';
   return '';
 }
 

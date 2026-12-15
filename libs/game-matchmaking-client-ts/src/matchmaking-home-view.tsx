@@ -1,4 +1,7 @@
-import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
+import {
+  GameSetupMode,
+  useSetupGameName,
+} from '@libs/spaces-client-ts/game-setup-mode';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
@@ -275,6 +278,7 @@ function PreviousMatch(props: {
  * in a dock (or, while the person has an unfinished game, the way back).
  */
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
+  const gameName = useSetupGameName();
   return (
     <MultiplayerLobbyPlace
       stage={props.stage}
@@ -300,11 +304,17 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
         play="ranked"
         phase="choice"
         timed={props.find.timed}
-        name={props.title}
-        goal={props.goal}
+        name={gameName ?? props.title}
+        goal={gameName ? undefined : props.goal}
       />
       <Show when={props.returnTo === undefined}>
         <GameSetupMode />
+      </Show>
+      <Show when={props.find.timed}>
+        <MultiplayerTimeControlView
+          timeControl={props.find.timeControl}
+          onChoose={props.onChooseTimeControl}
+        />
       </Show>
       <Show when={props.find.fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
@@ -317,12 +327,6 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       </Show>
       <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
-      </Show>
-      <Show when={props.find.timed}>
-        <MultiplayerTimeControlView
-          timeControl={props.find.timeControl}
-          onChoose={props.onChooseTimeControl}
-        />
       </Show>
       <MatchNotes match={props} />
       <PreviousMatch onReview={props.onReview} />

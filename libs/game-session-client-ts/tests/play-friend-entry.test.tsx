@@ -48,7 +48,6 @@ test('someone who cannot open a table is told the host does, and is offered no c
   mountFrame(() => entryProps({ canCreate: false }));
   expect(screen.getByTestId('play-friend-mode')).toBeDefined();
   expect(screen.queryByTestId('game-session-create')).toBeNull();
-  expect(screen.queryByTestId('play-friend-entry-line')).toBeNull();
   expect(document.body.textContent).toContain(
     'Waiting for the host to start a game.'
   );
@@ -80,7 +79,9 @@ test('Play a Friend lists the other people in the space, each one press from a g
   fireEvent.click(present(people[1], 'carol challenge row'));
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);
-  expect(screen.getByTestId('game-session-create')).toBeDefined();
+  expect(screen.getByTestId('game-session-create').textContent).toBe(
+    'Open table for anyone here'
+  );
 });
 
 test('alone in the space, the host can invite a friend', () => {

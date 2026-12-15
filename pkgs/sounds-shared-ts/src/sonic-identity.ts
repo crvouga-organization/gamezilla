@@ -1,8 +1,8 @@
 export const SONIC_LAYER_NAMES = [
   'touch',
   'control',
-  'feedback',
   'play',
+  'feedback',
   'message',
   'reward',
   'music',
@@ -16,14 +16,21 @@ export type SonicLayerSpec = {
 };
 
 export const SONIC_LAYERS: Readonly<Record<SonicLayer, SonicLayerSpec>> = {
-  touch: { maxDurationMs: 160, loudnessDecibels: -32 },
-  control: { maxDurationMs: 360, loudnessDecibels: -31 },
-  feedback: { maxDurationMs: 700, loudnessDecibels: -25 },
-  play: { maxDurationMs: 900, loudnessDecibels: -32 },
-  message: { maxDurationMs: 1100, loudnessDecibels: -24 },
-  reward: { maxDurationMs: 2200, loudnessDecibels: -20 },
-  music: { maxDurationMs: 18000, loudnessDecibels: -36 },
+  touch: { maxDurationMs: 180, loudnessDecibels: -25 },
+  control: { maxDurationMs: 380, loudnessDecibels: -23 },
+  play: { maxDurationMs: 950, loudnessDecibels: -19 },
+  feedback: { maxDurationMs: 900, loudnessDecibels: -16 },
+  message: { maxDurationMs: 1500, loudnessDecibels: -15 },
+  reward: { maxDurationMs: 2800, loudnessDecibels: -13 },
+  music: { maxDurationMs: 18000, loudnessDecibels: -28 },
 };
+
+export const SONIC_SPEECH = {
+  loudnessDecibels: -22,
+  sourceLoudnessDecibels: -15,
+  peakCeilingDecibels: -3,
+  playbackGain: 0.45,
+} as const;
 
 export function isSonicLayer(value: string): value is SonicLayer {
   return SONIC_LAYER_NAMES.some((name) => name === value);

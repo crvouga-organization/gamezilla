@@ -128,6 +128,7 @@ function OfflineGameDownloadFallback(props: {
 function SelectedGameMenu(
   props: GamesProps & {
     readonly game: GameClientDefinition;
+    readonly takeShortcut: () => string | undefined;
     readonly hostChooses: boolean;
     readonly offline: boolean;
     readonly onBackToGames: () => void;
@@ -140,8 +141,10 @@ function SelectedGameMenu(
       </Show>
       <GameSetupModeContext
         value={{
+          gameName: props.game.mode?.game,
           segments: gameModes(props.games, props.game),
           selected: props.game.id,
+          takeShortcut: props.takeShortcut,
           get onSelect() {
             return props.canSelectGame ? props.chooseGame : undefined;
           },
@@ -175,20 +178,28 @@ function SelectedGameMenu(
 
 function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
   readonly recentActionKeys: () => readonly string[];
+  readonly takeShortcut: (game: string) => string | undefined;
   readonly onSelectAction: (gameId: string, screen: string) => void;
 } {
   const rooms = useSpaceOpenRooms();
   const recentActionKeys = createSubscriptionSignal(rooms.recentActions);
   const dispatch = useSpaceRoomDispatch();
+  let shortcut: { gameId: string; screen: string } | undefined;
+  const takeShortcut = (game: string) => {
+    const next = shortcut;
+    shortcut = undefined;
+    return next?.gameId === game ? next.screen : undefined;
+  };
   const onSelectAction = (gameId: string, screen: string): void => {
     const key = encodeSpaceActionKey(gameId, screen);
     if (rooms.recentActions.getSnapshot()[0] !== key) {
       rooms.recentActions.touch(key);
     }
+    shortcut = { gameId, screen };
     chooseGame(gameId);
     dispatch(ShowGameScreen({ screen }));
   };
-  return { recentActionKeys, onSelectAction };
+  return { recentActionKeys, onSelectAction, takeShortcut };
 }
 
 function useBackToGames(
@@ -230,7 +241,8 @@ export function GamesMainMenu(props: {
     selectedGame,
     props.browse
   );
-  const { recentActionKeys, onSelectAction } = useSelectSpaceAction(chooseGame);
+  const { recentActionKeys, onSelectAction, takeShortcut } =
+    useSelectSpaceAction(chooseGame);
   const sessionUi = useSpaceSessionUi();
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
   const canSelectGame = () => viewerCan.chooseGame;
@@ -265,6 +277,7 @@ export function GamesMainMenu(props: {
         <SelectedGameMenu
           games={games}
           game={game}
+          takeShortcut={() => takeShortcut(game.id)}
           canSelectGame={canSelectGame()}
           chooseGame={chooseGame}
           hostChooses={hostChooses()}

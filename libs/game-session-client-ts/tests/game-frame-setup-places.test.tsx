@@ -122,7 +122,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('the settings and the private setup each open from the lobby', () => {
+  test('the settings open separately and the private board stays inline', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -156,11 +156,8 @@ function theLobbyPart5(): void {
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
       'Your private setup is incomplete.'
     );
-    expect(shown('game-session-setup-random')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-setup-open'));
     expect(shown('game-session-setup-random')).toBe(true);
-    fireEvent.click(screen.getByTestId('game-session-setup-done'));
-    expect(shown('game-session-setup-random')).toBe(false);
+    expect(shown('game-session-setup-open')).toBe(false);
   });
 }
 
@@ -241,11 +238,9 @@ function theLobbyPart8(): void {
         }),
       })
     );
-    expect(filled().map((button) => button.dataset['testid'])).toEqual([
-      'game-session-setup-arrange',
-    ]);
-    expect(shown('game-session-ready')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-setup-arrange'));
+    expect(
+      screen.getByTestId('game-session-ready').hasAttribute('disabled')
+    ).toBe(true);
     expect(shown('game-session-setup-random')).toBe(true);
   });
 }

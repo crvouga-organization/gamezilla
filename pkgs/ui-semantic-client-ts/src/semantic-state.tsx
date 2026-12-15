@@ -91,18 +91,27 @@ export function Alerts(props: AlertsProps): JSX.Element {
 }
 
 type AlertProps = {
-  severity: NoticeTone;
-  cause?: 'offline';
   id?: string | undefined;
   dataSet?: Tracking | undefined;
   onDismiss?: (() => void) | undefined;
   children: JSX.Element;
-};
+} & (
+  | { severity: NoticeTone; cause?: never }
+  | {
+      /** A missing connection always reads as the same warning, wherever it stops something. */
+      cause: 'offline';
+      severity?: never;
+    }
+);
+
+function alertTone(props: AlertProps): NoticeTone {
+  return props.cause === 'offline' ? 'warning' : props.severity;
+}
 
 export function Alert(props: AlertProps): JSX.Element {
   return (
     <Notice
-      tone={props.severity}
+      tone={alertTone(props)}
       icon={props.cause === 'offline' ? WifiOffIcon : undefined}
       id={props.id}
       onDismiss={props.onDismiss}
@@ -372,9 +381,14 @@ type RecoveryProps = {
         | 'unavailable'
         | 'offline'
         | 'unreachable'
-        | 'stopped'
         | 'unknown-route';
       body: JSX.Element;
+      children: JSX.Element;
+    }
+  | {
+      cause: 'stopped';
+      body: JSX.Element;
+      detail?: JSX.Element;
       children: JSX.Element;
     }
 );
@@ -397,7 +411,7 @@ export function Recovery(props: RecoveryProps): JSX.Element {
   const space = () => props.cause !== 'unknown-route';
   return (
     <StateBlock
-      anchored={space()}
+      anchored={space() && props.cause !== 'stopped'}
       role={
         props.cause === 'loading'
           ? 'status'
@@ -434,6 +448,7 @@ export function Recovery(props: RecoveryProps): JSX.Element {
           </Section>
         </Show>
       </Show>
+      {props.cause === 'stopped' && props.detail}
       <Show when={props.cause !== 'loading'}>
         <Show
           when={space()}

@@ -2,7 +2,19 @@ import type {
   GameCueTransition,
   TableCue,
 } from '@pkgs/turn-game-shared-ts/game-cue';
-import { decodeQuoridor, quoridorWall } from './quoridor';
+import { decodeQuoridor, quoridorCell, quoridorWall } from './quoridor';
+
+function isPawnJump(
+  game: ReturnType<typeof decodeQuoridor>,
+  played: string
+): boolean {
+  const from = game.pawns[game.turn];
+  const to = quoridorCell(played);
+  if (from === undefined || to === null) return false;
+  const dx = Math.abs((from % 9) - (to % 9));
+  const dy = Math.abs(Math.floor(from / 9) - Math.floor(to / 9));
+  return dx + dy >= 2;
+}
 
 export function quoridorCues(
   transition: GameCueTransition
@@ -24,7 +36,8 @@ export function quoridorCues(
   )
     return [];
   if (played === 'pass') return [];
-  return quoridorWall(played) === null ? ['move'] : ['wall-placed'];
+  if (quoridorWall(played) !== null) return ['wall-placed'];
+  return isPawnJump(game, played) ? ['pawn-jump'] : ['move'];
 }
 
 function submittedRound(

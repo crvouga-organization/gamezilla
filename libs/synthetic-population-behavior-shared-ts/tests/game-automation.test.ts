@@ -45,25 +45,31 @@ test('any offered game can be selected; the existing game resumes without a new 
     onTap: (id) => {
       if (id.startsWith('game-menu-')) {
         visible.clear();
-        visible.add('game-choice-multiplayer');
+        visible.add('game-choice-multiplayer-settings');
       }
     },
   });
   await openMultiplayer(driver, [COUNTING, STONES], () => 0.9);
-  expect(actions).toEqual(['game-menu-stones', 'game-choice-multiplayer']);
+  expect(actions).toEqual([
+    'game-menu-stones',
+    'game-choice-multiplayer-settings',
+  ]);
   actions.length = 0;
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
-  expect(actions).toEqual(['game-choice-multiplayer']);
+  expect(actions).toEqual(['game-choice-multiplayer-settings']);
 });
 
 test('one offered game needs no random draw and unavailable games are never selected', async () => {
   const visible = new Set(['game-menu-stones']);
   const { driver, actions } = automationDriver({
     visible,
-    onTap: () => visible.add('game-choice-multiplayer'),
+    onTap: () => visible.add('game-choice-multiplayer-settings'),
   });
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
-  expect(actions).toEqual(['game-menu-stones', 'game-choice-multiplayer']);
+  expect(actions).toEqual([
+    'game-menu-stones',
+    'game-choice-multiplayer-settings',
+  ]);
   visible.clear();
   await openMultiplayer(driver, [COUNTING, STONES], noRandom);
   expect(actions).toHaveLength(2);
@@ -75,7 +81,10 @@ test('one offered game needs no random draw and unavailable games are never sele
 
 test('a session resumed on a new device takes over before it plays', async () => {
   // regression: synthetic-replacement-realm-stays-spectator
-  const visible = new Set(['space-use-this-device', 'game-choice-multiplayer']);
+  const visible = new Set([
+    'space-use-this-device',
+    'game-choice-multiplayer-settings',
+  ]);
   const { driver, actions } = automationDriver({
     visible,
     onTap: (id) => {
@@ -83,7 +92,10 @@ test('a session resumed on a new device takes over before it plays', async () =>
     },
   });
   await openMultiplayer(driver, [COUNTING], noRandom);
-  expect(actions).toEqual(['space-use-this-device', 'game-choice-multiplayer']);
+  expect(actions).toEqual([
+    'space-use-this-device',
+    'game-choice-multiplayer-settings',
+  ]);
 });
 
 test('participant ownership does not depend on a game side name or language', async () => {

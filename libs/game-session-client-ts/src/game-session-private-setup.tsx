@@ -14,8 +14,13 @@ export function GameSessionSetupBoard(props: {
 }): JSX.Element {
   const presentation = useGamePresentation();
   const setup = () => props.model.privateSetup;
+  const preview = () =>
+    props.model.current() === null || props.model.startingFromEntry()
+      ? setup().preview()
+      : null;
   const side = () => props.model.mySide();
   const locked = (): boolean => {
+    if (preview()) return props.model.startingFromEntry();
     const mine = side();
     const ready =
       mine !== null && (props.model.current()?.ready.includes(mine) ?? false);
@@ -23,14 +28,14 @@ export function GameSessionSetupBoard(props: {
   };
   const SetupBoard = dynamicComponent(() => {
     const game = props.model.current();
-    return game === null ? undefined : presentation(game.fen).SetupBoard;
+    return presentation(game?.fen ?? props.model.initialPosition()).SetupBoard;
   });
   return (
     <SetupBoard
-      setup={setup().draft()}
+      setup={preview()?.draft() ?? setup().draft()}
       side={side() ?? 'white'}
       locked={locked()}
-      onChange={(next: string) => setup().arrange(next)}
+      onChange={(next: string) => (preview() ?? setup()).arrange(next)}
       testId="game-session-setup"
     />
   );

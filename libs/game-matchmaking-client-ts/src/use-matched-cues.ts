@@ -10,6 +10,7 @@ import {
 } from '@pkgs/turn-game-client-ts/game-cue-moments';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useGameCues } from '@pkgs/turn-game-client-ts/use-game-cues';
+import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
@@ -45,6 +46,13 @@ export function matchedEnding(
   if (side === null) return 'game-end';
   if (game.outcome === 'draw') return 'draw';
   return game.outcome === side ? 'win' : lossEnding(game.reason);
+}
+
+export function matchedEndingEvent(game: MultiplayerGame): TableCue | null {
+  if (game.outcome === 'ongoing' || game.outcome === 'aborted') return null;
+  if (game.reason === 'checkmate') return 'checkmate';
+  if (game.reason === 'stalemate') return 'stalemate';
+  return null;
 }
 
 function offeredToViewer(args: {
@@ -87,6 +95,7 @@ export function matchedMoment(facts: MatchedFacts): GameCueMoment {
     watching: side === null,
     viewerToMove: viewerToMove(game, facts.myId, side, simulated),
     ending: matchedEnding(game, side),
+    endingEvent: matchedEndingEvent(game),
     drawOffered: offeredToViewer({
       game,
       myId: facts.myId,

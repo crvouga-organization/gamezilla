@@ -262,6 +262,7 @@ export const Handles = {
   gameModes: 'game-modes',
   gameMode: (gameId: string) => `game-modes-${gameId}`,
   gameChoices: 'game-choices',
+  gameChoiceSettings: (screen: string) => `game-choice-${screen}-settings`,
   gameChoice: (screen: string) => `game-choice-${screen}`,
   multiplayerBoard: 'multiplayer-board',
   spaceHostChoosesGame: 'space-host-chooses-game',

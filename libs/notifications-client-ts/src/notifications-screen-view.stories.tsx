@@ -238,7 +238,7 @@ type Story = StoryObj<typeof meta>;
  * named accent dot, read ones have none, and every title keeps the body
  * weight. Respond and Open are outlines. Archive is the quiet icon at each
  * card's top trailing corner.
- * Every heading starts on the edge the title and the filter chips start on.
+ * Every heading starts on the edge the title and the filter tabs start on.
  * While anything is unread, Mark all read sits beside the title.
  */
 export const Populated: Story = {};
@@ -320,11 +320,11 @@ export const Denied: Story = {
   },
 };
 
-/** The filter chips switch what the inbox lists. */
+/** The filter tabs switch what the inbox lists. */
 export const ChangeFilter: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const needsYou = await canvas.findByRole('radio', {
+    const needsYou = await canvas.findByRole('tab', {
       name: 'Action needed',
     });
     await userEvent.click(needsYou);

@@ -6,11 +6,7 @@ import type { JSX } from '@solidjs/web';
 
 export function SpaceHostOfflineNotice(): JSX.Element {
   return (
-    <Alert
-      severity="info"
-      cause="offline"
-      dataSet={{ testid: Handles.spaceHostOffline }}
-    >
+    <Alert cause="offline" dataSet={{ testid: Handles.spaceHostOffline }}>
       <Trans>
         The host is offline. This space will reconnect when they return.
       </Trans>
