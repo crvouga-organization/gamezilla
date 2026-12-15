@@ -16,6 +16,8 @@ import android.widget.FrameLayout;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.SystemClock;
 import android.view.Surface;
 import android.view.SurfaceControl;
@@ -30,12 +32,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
 
-    private boolean drawing;
+    private volatile boolean drawing;
+    private boolean fingerDown;
     private boolean unbuffered;
     private final RectF drawingBounds = new RectF();
     private final int[] webViewPosition = new int[2];
 
-    StrokeSurface strokeSurface;
+    volatile StrokeSurface strokeSurface;
     interface StrokeObserver {
         void posted(long received, long started, long ready, long committed);
     }
@@ -45,12 +48,15 @@ public class MainActivity extends BridgeActivity {
     final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private WebMessagePort channel;
+        private HandlerThread inkThread;
+        private int surfaceWidth, surfaceHeight;
         private static final int STRIP = 2048;
         private Layer prefix, horizontal, vertical, originRing, targetRing;
         private Layer visibleStrip;
         private int ringColor;
         private boolean highlighted;
-        boolean reusedInk;
+        volatile boolean reusedInk;
+        volatile boolean inkWorker;
         private int lastInk, lastBorder;
         private String lastPrefix;
         private boolean active;
@@ -69,7 +75,9 @@ public class MainActivity extends BridgeActivity {
 
         @Override public void surfaceCreated(SurfaceHolder holder) {}
 
-        @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
+        @Override public synchronized void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
+            surfaceWidth = w;
+            surfaceHeight = h;
             if (strokeSurface != this || channel != null) return;
             prefix = new Layer("Path", w, h, 0);
             horizontal = new Layer("Horizontal", STRIP, 128, 1);
@@ -78,26 +86,43 @@ public class MainActivity extends BridgeActivity {
             targetRing = new Layer("Target", 112, 112, 3);
             WebView web = getBridge().getWebView();
             WebMessagePort[] pair = web.createWebMessageChannel();
+            inkThread = new HandlerThread("NumberlinkInk", android.os.Process.THREAD_PRIORITY_DISPLAY);
+            inkThread.start();
             channel = pair[0];
             channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                 @Override public void onMessage(WebMessagePort port, WebMessage message) {
-                    if (port != channel || strokeSurface != StrokeSurface.this) return;
-                    String data = message.getData();
-                    if (!drawing) {
-                        if (data != null && data.startsWith("prepare;")) prepare(data);
-                        return;
-                    }
-                    if (data == null || data.isEmpty()) clearStroke();
-                    else render(data);
+                    receive(port, message.getData());
                 }
-            });
+            }, new Handler(inkThread.getLooper()));
             web.postWebMessage(new WebMessage("drawing-surface-" + generation,
                 new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
         }
 
-        @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        private synchronized void receive(WebMessagePort port, String data) {
+            if (port != channel || strokeSurface != this) return;
+            if (!drawing) {
+                if (data != null && data.startsWith("prepare;")) prepare(data);
+                return;
+            }
+            if (data == null || data.isEmpty()) clearStroke();
+            else {
+                inkWorker = Thread.currentThread() == inkThread;
+                render(data);
+            }
+        }
+
+        private void fallback() {
+            WebMessagePort port = channel;
+            runOnUiThread(() -> {
+                if (port != null && port == channel) port.postMessage(new WebMessage("fallback"));
+            });
+        }
+
+        @Override public synchronized void surfaceDestroyed(SurfaceHolder holder) {
             if (channel != null) channel.close();
             channel = null;
+            if (inkThread != null) inkThread.quit();
+            inkThread = null;
             if (prefix != null) {
                 prefix.close();
                 horizontal.close();
@@ -146,8 +171,9 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-        void clearStroke() {
+        synchronized void clearStroke() {
             reusedInk = false;
+            inkWorker = false;
             if ((!active && !highlighted) || prefix == null) return;
             try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
                 hide(t);
@@ -173,7 +199,7 @@ public class MainActivity extends BridgeActivity {
                 prepareInk(Color.BLACK | Integer.parseInt(colors[1]), border);
                 prepareRings(border);
             } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
-                if (channel != null) channel.postMessage(new WebMessage("fallback"));
+                fallback();
             }
         }
 
@@ -195,7 +221,7 @@ public class MainActivity extends BridgeActivity {
             String[] cells = pair.split(",");
             if (cells.length != 3) return;
             prepareRings(color);
-            float sx = getWidth() / (100f * columns), sy = getHeight() / (100f * rows);
+            float sx = surfaceWidth / (100f * columns), sy = surfaceHeight / (100f * rows);
             for (int i = 1; i <= 2; i++) {
                 int cell = Integer.parseInt(cells[i]);
                 SurfaceControl layer = i == 1 ? originRing.control : targetRing.control;
@@ -274,7 +300,7 @@ public class MainActivity extends BridgeActivity {
             active = true;
         }
 
-        void render(String data) {
+        synchronized void render(String data) {
             long received = SystemClock.uptimeMillis();
             if (data.length() > 65536 || prefix == null) return;
             String[] fields = data.split(";", 5);
@@ -298,7 +324,7 @@ public class MainActivity extends BridgeActivity {
                 long started = SystemClock.uptimeMillis();
                 if (points.length == 2) hide(t);
                 else {
-                    float sx = getWidth() / (100f * columns), sy = getHeight() / (100f * rows);
+                    float sx = surfaceWidth / (100f * columns), sy = surfaceHeight / (100f * rows);
                     prepareInk(Color.BLACK | Integer.parseInt(fields[2]), Color.BLACK | Integer.parseInt(fields[3]));
                     if (points.length > 4) {
                         String key = data.substring(0, data.lastIndexOf(' '));
@@ -318,7 +344,7 @@ public class MainActivity extends BridgeActivity {
                 t.apply();
             } catch (IllegalArgumentException | Surface.OutOfResourcesException error) {
                 clearStroke();
-                if (channel != null) channel.postMessage(new WebMessage("fallback"));
+                fallback();
             }
         }
     }
@@ -366,7 +392,7 @@ public class MainActivity extends BridgeActivity {
         public void beginStroke(PluginCall call) {
             MainActivity activity = (MainActivity) getActivity();
             activity.runOnUiThread(() -> {
-                activity.drawing = true;
+                activity.drawing = activity.fingerDown;
                 call.resolve();
             });
         }
@@ -377,8 +403,9 @@ public class MainActivity extends BridgeActivity {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {
-            if (android.os.Build.VERSION.SDK_INT >= 33 && strokeSurface != null) strokeSurface.clearStroke();
+            fingerDown = action == MotionEvent.ACTION_DOWN;
             drawing = false;
+            if (android.os.Build.VERSION.SDK_INT >= 33 && strokeSurface != null) strokeSurface.clearStroke();
             unbuffered = false;
         }
         if (action == MotionEvent.ACTION_DOWN && !drawingBounds.isEmpty()) {

@@ -434,8 +434,10 @@ public class NumberlinkDragTest {
         long start = measuredStroke(scenario, x, y, pitch);
         AtomicBoolean unbuffered = new AtomicBoolean();
         AtomicBoolean reusedInk = new AtomicBoolean();
+        AtomicBoolean inkWorker = new AtomicBoolean();
         scenario.onActivity(activity -> {
             unbuffered.set(activity.requestedUnbufferedInput());
+            inkWorker.set(activity.strokeSurface != null && activity.strokeSurface.inkWorker);
             reusedInk.set(activity.strokeSurface != null && activity.strokeSurface.reusedInk);
         });
         JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
@@ -443,6 +445,7 @@ public class NumberlinkDragTest {
         measurePosts(metrics, start);
         metrics.put("unbuffered", unbuffered.get());
         metrics.put("reusedInk", reusedInk.get());
+        metrics.put("inkWorker", inkWorker.get());
         Log.i("NumberlinkDrag", label + metrics);
         if (metrics.getBoolean("nativeStroke")) checkPixels(x, y, pitch);
         touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
