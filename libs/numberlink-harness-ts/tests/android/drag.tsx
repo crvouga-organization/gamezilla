@@ -350,10 +350,17 @@ function visibleStroke(root: HTMLElement) {
   )
     return false;
   const { width, height } = canvas;
+  const box = root.getBoundingClientRect();
+  const area = canvas.getBoundingClientRect();
   const pixels = ctx.getImageData(0, 0, width, height).data;
   function filled(x: number, y: number) {
-    const index =
-      Math.floor((y * height) / 20) * width + Math.floor((x * width) / 20);
+    const column = Math.floor(
+      ((box.left + (x * box.width) / 20 - area.left) * width) / area.width
+    );
+    const row = Math.floor(
+      ((box.top + (y * box.height) / 20 - area.top) * height) / area.height
+    );
+    const index = row * width + column;
     return (pixels[4 * index + 3] ?? 0) > 128;
   }
   for (let i = 0; i <= 18; i++) if (!filled(i + 0.5, 0.5)) return false;
