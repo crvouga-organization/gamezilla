@@ -131,6 +131,36 @@ function captureStartup(board: HTMLElement) {
   };
 }
 
+function observeStroke(board: HTMLElement, record: () => void) {
+  let latest = '';
+  let pending = false;
+  function accept(event: Event) {
+    if (
+      event.target !== board ||
+      !event.defaultPrevented ||
+      !(event instanceof CustomEvent)
+    )
+      return;
+    const detail: unknown = event.detail;
+    if (!detail || typeof detail !== 'object' || !('vertices' in detail))
+      return;
+    const payload = detail.vertices;
+    if (typeof payload !== 'string' || !payload.includes(':')) return;
+    latest = payload.slice(payload.indexOf(':') + 1);
+    if (pending) return;
+    pending = true;
+    queueMicrotask(() => {
+      pending = false;
+      record();
+    });
+  }
+  window.addEventListener('drawingstroke', accept);
+  return {
+    latest: () => latest,
+    stop: () => window.removeEventListener('drawingstroke', accept),
+  };
+}
+
 function recordDrag(board: HTMLElement) {
   const offsets: number[] = [];
   const latency: number[] = [];
@@ -140,13 +170,7 @@ function recordDrag(board: HTMLElement) {
   const processing: number[] = [];
   const capture = captureFrames(board);
   const input = captureInput(board);
-  const observer = new MutationObserver((records) => {
-    const path = records.find(
-      (record) =>
-        record.target instanceof Element &&
-        record.target.getAttribute('data-path') === 'row-0'
-    )?.target;
-    if (!(path instanceof Element)) return;
+  const observer = observeStroke(board, () => {
     const lastMove = input.take();
     if (!lastMove) return;
     const offset = startup.offset(lastMove.input);
@@ -158,13 +182,8 @@ function recordDrag(board: HTMLElement) {
     const interval = Math.floor(offset / 500);
     (intervals[interval] ??= []).push(end - lastMove.input);
   });
-  observer.observe(board, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['points', 'data-vertices'],
-  });
-
   return {
+    vertices: observer.latest,
     latency,
     intervals,
     dispatch,
@@ -176,7 +195,7 @@ function recordDrag(board: HTMLElement) {
     finish() {
       input.stop();
       capture.stop();
-      observer.disconnect();
+      observer.stop();
     },
   };
 }
@@ -324,7 +343,7 @@ Object.assign(window, {
       const line = board.querySelector<SVGPolylineElement>(
         '[data-path="row-0"]'
       );
-      const buffered = line?.getAttribute('data-vertices');
+      const buffered = trace.vertices();
       line?.ownerSVGElement?.dispatchEvent(new Event('drawingrestore'));
       const points = line?.points;
       const tip = points?.numberOfItems

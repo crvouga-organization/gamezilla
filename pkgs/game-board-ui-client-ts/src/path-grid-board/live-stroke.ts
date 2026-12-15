@@ -2,27 +2,30 @@ import { createEffect } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
-function activePair(root: Element) {
+function activePair(root: Element, cells: readonly number[]) {
   const endpoints = root.querySelectorAll(
     '[data-shape="ring"][data-tracing="true"]'
   );
-  const cells = Array.from(endpoints, (node) =>
+  const positions = Array.from(endpoints, (node) =>
     node.closest('[data-cell]')?.getAttribute('data-cell')
   );
-  return cells.length === 2 && cells.every((cell) => cell != null)
-    ? cells.join(',')
+  const plan = cells.length > 1 ? '|' + cells.join(',') : '';
+  return positions.length === 2 && positions.every((cell) => cell != null)
+    ? 'pair,' + positions.join(',') + plan
     : undefined;
 }
 
-function restoreStroke(path: SVGPolylineElement, tip: SVGCircleElement) {
-  const vertices = path.getAttribute('data-vertices');
+function restoreStroke(
+  path: SVGPolylineElement,
+  tip: SVGCircleElement,
+  vertices: string
+) {
   if (!vertices) return;
   const [x, y] = vertices.slice(vertices.lastIndexOf(' ') + 1).split(',');
   if (!x || !y) return;
   path.setAttribute('points', vertices);
   tip.setAttribute('cx', x);
   tip.setAttribute('cy', y);
-  path.removeAttribute('data-vertices');
 }
 
 function strokeBuffer(
@@ -46,12 +49,11 @@ function strokeBuffer(
       })
     );
   }
-  const restore = () => restoreStroke(path, tip);
+  let latest = '';
+  const restore = () => restoreStroke(path, tip, latest);
   svg.addEventListener('drawingrestore', restore);
-  const pair = activePair(root);
-  const cells = port.straightCells ?? [];
-  const plan = cells.length > 1 ? '|' + cells.join(',') : '';
-  if (pair && send('pair,' + pair + plan)) {
+  const pair = activePair(root, port.straightCells ?? []);
+  if (pair && send(pair)) {
     root.setAttribute('data-native-pair', '');
     if (path.points.numberOfItems === 1) svg.setAttribute('data-buffered', '');
   }
@@ -62,7 +64,7 @@ function strokeBuffer(
       !root.hasAttribute('data-native-pair')
     )
       return;
-    path.removeAttribute('data-vertices');
+    latest = '';
     root.removeAttribute('data-native-pair');
     svg.removeAttribute('data-buffered');
     send('');
@@ -75,7 +77,7 @@ function strokeBuffer(
       }
       if (!svg.hasAttribute('data-buffered'))
         svg.setAttribute('data-buffered', '');
-      path.setAttribute('data-vertices', vertices);
+      latest = vertices;
       return true;
     },
     dispose() {
