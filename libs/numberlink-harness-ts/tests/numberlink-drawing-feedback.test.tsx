@@ -34,6 +34,24 @@ test('a path being drawn is marked provisional until it is saved', () => {
   }
 });
 
+test('live paths keep turns and save every cell along straight runs', () => {
+  const f = playerFixture();
+  const points = () =>
+    f.board.querySelector('[data-path="pair-1"]')?.getAttribute('points');
+  try {
+    f.pointer('pointerdown', 0);
+    for (const index of [1, 4, 7]) f.pointer('pointermove', index);
+    expect(points()).toBe('50,50 150,50 150,250');
+    f.pointer('pointermove', 4);
+    expect(points()).toBe('50,50 150,50 150,150');
+    f.pointer('pointermove', 7);
+    f.pointer('pointerup', 7);
+    expect(points()).toBe('50,50 150,50 150,150 150,250');
+  } finally {
+    f.view.unmount();
+  }
+});
+
 // regression: numberlink-player-text-shifts-board
 test('backtracking restores the cell label of a path crossed during a stroke', () => {
   const f = playerFixture();

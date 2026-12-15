@@ -163,7 +163,9 @@ function NumberlinkCable(props: {
   line: PathGridLine;
   board: PathGridBoardProps;
 }): JSX.Element {
-  const points = createMemo(() => runs(props.board, props.line.cells));
+  const points = createMemo(() =>
+    runs(props.board, props.line.cells, props.line.provisional)
+  );
   const tip = createMemo(() =>
     props.line.connected || props.line.ghost
       ? undefined

@@ -266,11 +266,14 @@ Object.assign(window, {
     metrics() {
       trace.finish();
       const { latency, frames } = trace;
-      const points = board
-        .querySelector('[data-path="row-0"]')
-        ?.getAttribute('points');
+      const points = board.querySelector<SVGPolylineElement>(
+        '[data-path="row-0"]'
+      )?.points;
+      const tip = points?.numberOfItems
+        ? points.getItem(points.numberOfItems - 1)
+        : undefined;
       return {
-        column: (points?.split(' ').length ?? 0) - 1,
+        column: tip?.y === 50 ? (tip.x - 50) / 100 : -1,
         ...trace.counts,
         updates: latency.length,
         medianMs: percentile(latency, 0.5),

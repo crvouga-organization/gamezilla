@@ -105,9 +105,27 @@ export function hexKey(grid: Grid, index: number, key: string): number | null {
     ? y * grid.columns + x
     : index;
 }
-export function runs(grid: Grid, cells: readonly number[]): string[] {
-  if (!grid.terrain?.hex && !grid.terrain?.portals.length)
-    return [pathPoints(cells, grid.columns)];
+function corners(cells: readonly number[], columns: number) {
+  return cells.filter((cell, index) => {
+    const before = cells[index - 1];
+    const after = cells[index + 1];
+    if (before === undefined || after === undefined) return true;
+    const step = cell - before;
+    if (step !== after - cell) return true;
+    if (Math.abs(step) === columns) return false;
+    return Math.floor(before / columns) !== Math.floor(after / columns);
+  });
+}
+
+export function runs(
+  grid: Grid,
+  cells: readonly number[],
+  live = false
+): string[] {
+  if (!grid.terrain?.hex && !grid.terrain?.portals.length) {
+    const vertices = live ? corners(cells, grid.columns) : cells;
+    return [pathPoints(vertices, grid.columns)];
+  }
   const sections: string[] = [];
   let points = '';
   let last: number | undefined;
