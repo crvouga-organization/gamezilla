@@ -111,36 +111,13 @@ function useFriendSettings(props: { readonly session: FramePlaceProps }) {
   };
   return { where, time, setWhere, setTime, settings };
 }
-/**
- * Play a Friend before any game: what the game is, then the people in the
- * space, each one press from a game with them, and Open table for a table
- * anyone here may sit at. Opening this screen creates nothing. Someone who
- * may not open a table is told the host does.
- */
-export function PlaySetupEntry(props: {
-  readonly session: FramePlaceProps;
+function FriendOptions(props: {
+  session: FramePlaceProps;
+  choices: ReturnType<typeof useFriendSettings>;
 }): JSX.Element {
-  const gameName = useSetupGameName();
-  const { where, time, setWhere, setTime, settings } = useFriendSettings(props);
+  const { where, time, setWhere, setTime, settings } = props.choices;
   return (
-    <FrameLobbyPage
-      status={props.session.status}
-      error={props.session.error}
-      phase={props.session.phase}
-      connection={props.session.connection}
-      screenId={props.session.mode}
-      dock={
-        <Show when={props.session.canCreate}>
-          <EntryDock session={props.session} settings={settings()} />
-        </Show>
-      }
-    >
-      <PlayConditions
-        play="friends"
-        phase="entry"
-        name={gameName ?? props.session.title}
-      />
-      <GameSetupMode />
+    <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
         <Choice
           purpose="mode"
@@ -180,6 +157,41 @@ export function PlaySetupEntry(props: {
           }))}
         />
       </Show>
+    </>
+  );
+}
+
+/**
+ * Play a Friend before any game: what the game is, then the people in the
+ * space, each one press from a game with them, and Open table for a table
+ * anyone here may sit at. Opening this screen creates nothing. Someone who
+ * may not open a table is told the host does.
+ */
+export function PlaySetupEntry(props: {
+  readonly session: FramePlaceProps;
+}): JSX.Element {
+  const gameName = useSetupGameName();
+  const choices = useFriendSettings(props);
+  return (
+    <FrameLobbyPage
+      status={props.session.status}
+      error={props.session.error}
+      phase={props.session.phase}
+      connection={props.session.connection}
+      screenId={props.session.mode}
+      dock={
+        <Show when={props.session.canCreate}>
+          <EntryDock session={props.session} settings={choices.settings()} />
+        </Show>
+      }
+    >
+      <PlayConditions
+        play="friends"
+        phase="entry"
+        name={gameName ?? props.session.title}
+      />
+      <GameSetupMode />
+      <FriendOptions session={props.session} choices={choices} />
       <Show when={!props.session.canCreate}>
         <Alert severity="neutral">
           <Trans>Waiting for the host to start a game.</Trans>

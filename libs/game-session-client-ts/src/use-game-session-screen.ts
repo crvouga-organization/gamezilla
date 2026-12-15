@@ -345,8 +345,8 @@ export function useGameSessionScreen(
     mode,
     myId
   );
-  const { members, away, sharedAvailable, connected } =
-    useGameSessionPresence(current);
+  const presence = useGameSessionPresence(current);
+  const { away, connected } = presence;
   const permissions = useGameSessionPermissions(scope, current);
   const canSubmit = useCanSubmit(connected, permissions, current);
   const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
@@ -365,11 +365,9 @@ export function useGameSessionScreen(
     visible,
     current,
     ...useGameSessionOverview({ gameId, current, games, myId, away }),
-    members,
-    connected,
+    ...presence,
     canSubmit,
     simulation,
-    sharedAvailable,
     ...choices,
     privateSetup,
     ownHand: useGameSessionHand(current, myId),
@@ -380,7 +378,6 @@ export function useGameSessionScreen(
     submitting: command.submitting,
     waiting: command.waiting,
     movesWait: useMovesWait(connected, current, myId),
-    away,
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
     ...permissions,
     underWay: createMemo(() => gameSessionUnderWay(roomGames())),

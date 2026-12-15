@@ -1,4 +1,3 @@
-import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -248,21 +247,6 @@ export const OpenHowToPlay: Story = {
 };
 
 export const ClassicQuoridor: Story = {
-  render: (args) => (
-    <GameSetupModeContext
-      value={{
-        gameName: 'Quoridor',
-        segments: [
-          { key: 'quoridor', label: 'Classic' },
-          { key: 'quoridor-hill', label: 'King of the Hill' },
-        ],
-        selected: 'quoridor',
-        onSelect: fn(),
-      }}
-    >
-      <GameHomeScreenView {...args} />
-    </GameSetupModeContext>
-  ),
   parameters: {
     storyRoute: {
       pathname: '/space/story-room',

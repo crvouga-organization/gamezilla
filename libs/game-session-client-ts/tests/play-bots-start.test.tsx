@@ -95,7 +95,9 @@ function playBotsStartPart2(): void {
     fireEvent.click(options);
     expect(chosen).toEqual([{ operation: 'create', mode: 'vs-bot' }]);
   });
+}
 
+function botBoardPreparation(): void {
   test('the first bot screen lets you shuffle and start without opening a table first', () => {
     const calls: string[] = [];
     mountBots(() =>
@@ -161,6 +163,7 @@ function playBotsStartPart3(): void {
 describe('Play Bots before any game', () => {
   playBotsStartPart1();
   playBotsStartPart2();
+  botBoardPreparation();
   playBotsStartPart3();
 });
 

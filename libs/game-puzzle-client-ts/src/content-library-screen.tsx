@@ -268,16 +268,12 @@ function roomEdition(room: RoomPuzzlePack): ContentLibraryEdition {
   };
 }
 
-export function ContentLibraryScreen(
-  props: {
-    room?: RoomPuzzlePack | undefined;
-    onRoom?: () => void;
-    takeStart?: () => boolean;
-  } = {}
-): JSX.Element {
-  const model = useLibraryHome(props);
+function usePackShortcut(
+  model: ReturnType<typeof useLibraryHome>,
+  takeStart?: () => boolean
+) {
   const first = untrack(() =>
-    props.takeStart?.() && model.game.section === 'play'
+    takeStart?.() && model.game.section === 'play'
       ? packToContinue(model.lists.bundled())
       : undefined
   );
@@ -286,6 +282,18 @@ export function ContentLibraryScreen(
       () => first.id,
       (id) => untrack(() => model.resume(id))
     );
+  return first;
+}
+
+export function ContentLibraryScreen(
+  props: {
+    room?: RoomPuzzlePack | undefined;
+    onRoom?: () => void;
+    takeStart?: () => boolean;
+  } = {}
+): JSX.Element {
+  const model = useLibraryHome(props);
+  const first = usePackShortcut(model, props.takeStart);
   return (
     <PuzzlePacksHomeScreenView
       gameId={model.game.id}

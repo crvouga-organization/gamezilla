@@ -237,15 +237,7 @@ function launchDestination(choice: string) {
   return { screen: choice, action: 'play' as const };
 }
 
-function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
-  const navigation = useVisitedGameScreen();
-  const offers: Offers = (capability) =>
-    props.menu.game.shared.registration?.capabilities[capability] !== undefined;
-  useOpenLinkedMultiplayer(
-    () => props.menu.game.shared.id,
-    navigation,
-    () => offers('matchmaking')
-  );
+function useMenuLaunch(navigation: VisitedGameScreen) {
   const setup = useContext(GameSetupModeContext);
   const session = useSpaceSessionUi();
   const canShow = useSpaceCan(
@@ -262,6 +254,23 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   };
   const takePuzzleStart = () =>
     takeStart(SHARED_GAME_SCREEN.puzzlesHome) === 'play';
+  const onChoose = (screen: string, settings?: boolean) => {
+    requested = settings || !canShow() ? undefined : screen;
+    navigation.show(launchDestination(screen).screen);
+  };
+  return { onChoose, takeStart, takePuzzleStart };
+}
+
+function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
+  const navigation = useVisitedGameScreen();
+  const offers: Offers = (capability) =>
+    props.menu.game.shared.registration?.capabilities[capability] !== undefined;
+  useOpenLinkedMultiplayer(
+    () => props.menu.game.shared.id,
+    navigation,
+    () => offers('matchmaking')
+  );
+  const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(navigation);
   const screens = createMemo(
     () =>
       new Map(
@@ -272,10 +281,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   );
   const choices = () => (
     <GameChoices
-      onChoose={(screen, settings) => {
-        requested = settings || !canShow() ? undefined : screen;
-        navigation.show(launchDestination(screen).screen);
-      }}
+      onChoose={onChoose}
       game={props.menu.game}
       offers={offers}
       navigation={navigation}

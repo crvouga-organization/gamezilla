@@ -257,12 +257,11 @@ function useExperienceState(props: ContentExperienceProps) {
   return { content, play, nav, pages, started, fetching };
 }
 
-/** One shared content experience for both independent and turn-based games. */
-export function ContentExperience(props: ContentExperienceProps): JSX.Element {
-  const { content, play, nav, pages, started, fetching } =
-    useExperienceState(props);
-  const game = contentGameValue(props, nav);
-  const { room, current, openRoom, back } = useRoomNavigation(props, nav);
+function usePuzzleLaunch(
+  nav: ContentNavigation,
+  rooms: ReturnType<typeof useRoomNavigation>
+) {
+  const { room, openRoom, current } = rooms;
   const launch = useGameLaunch('puzzle-library');
   const atLibrary = untrack(() => nav.subject().kind === 'library');
   if (atLibrary && launch === 'room') {
@@ -280,6 +279,17 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
     requested = false;
     return launch;
   };
+  return takeStart;
+}
+
+/** One shared content experience for both independent and turn-based games. */
+export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+  const { content, play, nav, pages, started, fetching } =
+    useExperienceState(props);
+  const game = contentGameValue(props, nav);
+  const rooms = useRoomNavigation(props, nav);
+  const { room, current, openRoom, back } = rooms;
+  const takeStart = usePuzzleLaunch(nav, rooms);
   return (
     <ContentGameProvider value={game}>
       <ContentLibraryProvider

@@ -66,18 +66,8 @@ function entryConnection(session: FramePlaceProps) {
     : session.connection;
 }
 
-/**
- * Play Bots before any game, and for a new game once one is over. Opening
- * it creates nothing, so leaving it leaves nothing behind: Start game
- * creates the game with a bot in every other seat, makes its creator ready
- * and starts it, in one press. Someone who may not start a game is told
- * the host does.
- */
-export function PlayBotsEntryPlace(props: {
-  readonly session: FramePlaceProps;
-}): JSX.Element {
+function useBotSettings(props: { readonly session: FramePlaceProps }) {
   const [level, setLevel] = createSignal<BotDifficulty>('medium');
-  const gameName = useSetupGameName();
   const levels = () => props.session.entry?.levels ?? [];
   const selected = () => (levels().includes(level()) ? level() : levels()[0]);
   const difficulty = () => (
@@ -100,6 +90,55 @@ export function PlayBotsEntryPlace(props: {
   const commands = () => (
     <EntryCommands session={props.session} level={selected()} />
   );
+  return { difficulty, commands };
+}
+
+function BotBoardSetup(props: {
+  session: FramePlaceProps;
+  difficulty: JSX.Element;
+  commands: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameActivity
+      activity="play"
+      mode="vs-bot"
+      name={props.session.title}
+      facts={<Trans>Play against bots</Trans>}
+    >
+      <PlaySession
+        task="preparation"
+        phase={props.session.phase}
+        notices={
+          <>
+            <FrameNoticesView
+              beforeGame
+              connection={props.session.connection}
+              error={props.session.error}
+            />
+            {props.session.otherGame}
+          </>
+        }
+        status={props.difficulty}
+        commands={props.commands}
+      >
+        <Playfield source="practice">{props.session.setupBoard}</Playfield>
+      </PlaySession>
+    </GameActivity>
+  );
+}
+
+/**
+ * Play Bots before any game, and for a new game once one is over. Opening
+ * it creates nothing, so leaving it leaves nothing behind: Start game
+ * creates the game with a bot in every other seat, makes its creator ready
+ * and starts it, in one press. Someone who may not start a game is told
+ * the host does.
+ */
+export function PlayBotsEntryPlace(props: {
+  readonly session: FramePlaceProps;
+}): JSX.Element {
+  const gameName = useSetupGameName();
+  const { difficulty, commands } = useBotSettings(props);
   return (
     <Show
       when={props.session.canCreate && !props.session.quickStart}
@@ -132,31 +171,11 @@ export function PlayBotsEntryPlace(props: {
         </FrameLobbyPage>
       }
     >
-      <GameActivity
-        activity="play"
-        mode="vs-bot"
-        name={props.session.title}
-        facts={<Trans>Play against bots</Trans>}
-      >
-        <PlaySession
-          task="preparation"
-          phase={props.session.phase}
-          notices={
-            <>
-              <FrameNoticesView
-                beforeGame
-                connection={props.session.connection}
-                error={props.session.error}
-              />
-              {props.session.otherGame}
-            </>
-          }
-          status={difficulty()}
-          commands={commands()}
-        >
-          <Playfield source="practice">{props.session.setupBoard}</Playfield>
-        </PlaySession>
-      </GameActivity>
+      <BotBoardSetup
+        session={props.session}
+        difficulty={difficulty()}
+        commands={commands()}
+      />
     </Show>
   );
 }

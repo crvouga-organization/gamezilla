@@ -262,6 +262,12 @@ type FrameScreenViewProps = {
   readonly title: JSX.Element;
 };
 
+function shuffleSetup(model: GameSessionScreenModel): Promise<void> {
+  if (model.current() === null) model.privateSetup.preview()?.random();
+  else model.privateSetup.random();
+  return Promise.resolve();
+}
+
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const frame = props.frame;
@@ -311,10 +317,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onStartTable={model.startTable()}
       onStartBots={model.startBots}
       onChallenge={model.challenge}
-      onRandomSetup={async () => {
-        if (model.current() === null) model.privateSetup.preview()?.random();
-        else model.privateSetup.random();
-      }}
+      onRandomSetup={() => shuffleSetup(model)}
       onBack={frame.leave.leave}
       onSeek={frame.reviewed.seek}
       onReturnLive={frame.review.returnLive}

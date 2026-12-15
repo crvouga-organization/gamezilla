@@ -174,8 +174,9 @@ export const OnTheSetupScreen: Story = {
       <GameSetupPlace
         title="Battleship"
         complete={parseFleet(fleet()) !== null}
-        onRandomSetup={async () => {
+        onRandomSetup={() => {
           setFleet(randomFleet(() => 0.5));
+          return Promise.resolve();
         }}
         setupBoard={
           <BattleshipSetupBoard

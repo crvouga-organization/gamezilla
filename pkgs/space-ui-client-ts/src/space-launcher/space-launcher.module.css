@@ -227,7 +227,7 @@
 .actionWords {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--ui-space-1) / 2);
   min-width: 0;
 }
 .actionTitle,
@@ -247,7 +247,7 @@
     padding-inline: var(--ui-space-1);
   }
   .actionWords .actionTitle {
-    font-size: 0.875rem;
+    font-size: var(--ui-font-size-sm);
   }
 }
 @media (max-width: 560px) {
@@ -267,7 +267,7 @@
 }
 @media (width < 360px) {
   .words .name {
-    font-size: 0.875rem;
+    font-size: var(--ui-font-size-sm);
   }
 }
 @media (prefers-reduced-motion: reduce) {
