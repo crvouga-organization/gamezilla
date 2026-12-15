@@ -10,7 +10,7 @@ import {
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
+import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
@@ -169,6 +169,17 @@ function useBoardTip(
   });
 }
 
+function useFrameCoach(
+  model: GameSessionScreenModel,
+  review: ReturnType<typeof useGameSessionReview>,
+  heard: ReturnType<typeof useHeardTable>
+) {
+  return {
+    boardTip: useBoardTip(model, review, heard),
+    coachFacts: useCoachFacts(model),
+  };
+}
+
 function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
@@ -209,8 +220,7 @@ function useFrameState(props: FrameProps) {
     review,
     heard,
     live,
-    boardTip: useBoardTip(model, review, heard),
-    coachFacts: useCoachFacts(model),
+    ...useFrameCoach(model, review, heard),
     reviewed,
     board,
     refusal,

@@ -4,6 +4,7 @@ import type {
 } from '@pkgs/dialogue-root-shared-ts/response-rules';
 import type { ResponseGroup } from '@pkgs/tts-root-shared-ts/coach-script';
 import { tableScript } from '@pkgs/tts-root-shared-ts/table-script';
+import { SETBACK } from './practice-voice';
 
 const MINUTE = 60_000;
 
@@ -348,10 +349,10 @@ const practiceRules = [
     check: 'evadeCheck',
     'missed mate': 'missedMateLine',
   }),
-  rule('struggle', 'struggle', { concept: 'puzzleStruggle' }),
-  rule('struggle', 'struggle', { concept: 'lessonStruggle' }),
-  rule('stuck', 'offer', { concept: 'puzzleStuck' }),
-  rule('stuck', 'offer', { concept: 'lessonStuck' }),
+  rule('struggle', 'struggle', { concept: SETBACK.puzzle.struggle }),
+  rule('struggle', 'struggle', { concept: SETBACK.lesson.struggle }),
+  rule('stuck', 'offer', { concept: SETBACK.puzzle.stuck }),
+  rule('stuck', 'offer', { concept: SETBACK.lesson.stuck }),
   rule('puzzleHint', 'hint', { concept: 'puzzleHint' }),
   rule('solution', 'hint', { concept: 'puzzleHint', solution: true }),
   rule('solution', 'hint', { concept: 'puzzleRevealed' }),

@@ -70,7 +70,8 @@ function progressVoice(
     };
   }
   if (now.hint && !before.hint) return { query: { concept: 'lessonHint' } };
-  if (now.retries > before.retries) return lessonSetback(now.retries, now.hint);
+  if (now.retries > before.retries)
+    return lessonSetback({ retries: now.retries, hinted: now.hint });
   if (now.moveCount > before.moveCount)
     return { query: { concept: 'observing' } };
   return undefined;

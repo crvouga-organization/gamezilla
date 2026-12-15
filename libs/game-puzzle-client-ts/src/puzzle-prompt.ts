@@ -87,27 +87,34 @@ function progressVoice(
   return undefined;
 }
 
+function puzzleEffort(now: PuzzleMoment, misses: number) {
+  return {
+    game: now.game,
+    easy: now.easy,
+    misses,
+    hinted: now.usedHint || now.hint !== 'none',
+  };
+}
+
+function changeVoice(before: PuzzleMoment, now: PuzzleMoment) {
+  return before.status !== now.status
+    ? statusEvent(before, now)
+    : progressVoice(before, now);
+}
+
 export function puzzleVoice(
   before: PuzzleMoment | undefined,
   now: PuzzleMoment,
   misses = 0
 ): PracticeVoice | undefined {
   if (!playable(now)) return;
-  const effort = {
-    game: now.game,
-    easy: now.easy,
-    misses,
-    hinted: now.usedHint || now.hint !== 'none',
-  };
+  const effort = puzzleEffort(now, misses);
   if (!before || before.id !== now.id || !playable(before)) {
     if (now.status === 'solving' && !now.viewingHistory)
       return practiceVoice({ kind: 'started' }, effort);
     return;
   }
-  const found =
-    before.status !== now.status
-      ? statusEvent(before, now)
-      : progressVoice(before, now);
+  const found = changeVoice(before, now);
   if (!found) return;
   return 'kind' in found ? practiceVoice(found, effort) : found;
 }

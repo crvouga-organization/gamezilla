@@ -291,6 +291,36 @@ function spotlight(focus: CoachFocus) {
   };
 }
 
+function createCoachFocus(timers: Timer) {
+  const [focus, setFocus] = createSignal<CoachFocus | null>(null);
+  let linger: unknown;
+  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
+  onCleanup(() => timers.clearTimeout(linger));
+  return {
+    focus,
+    hold: (about: CoachFocus | undefined) => {
+      timers.clearTimeout(linger);
+      setFocus(about ?? null);
+    },
+    release: () => {
+      timers.clearTimeout(linger);
+      linger = timers.setTimeout(() => setFocus(null), FOCUS_LINGER_MS);
+    },
+  };
+}
+
+function silenceWhenHidden(
+  visibility: ReturnType<typeof useOptionalVisibilityPort>,
+  director: CoachDirector
+) {
+  if (!visibility) return;
+  onCleanup(
+    visibility.subscribe(() => {
+      if (!visibility.isVisible()) director.silence();
+    })
+  );
+}
+
 function createPlayback(props: CoachVoiceProps) {
   const choose = untrack(() => props.createDialogue());
   const clock = useClock();
@@ -301,9 +331,8 @@ function createPlayback(props: CoachVoiceProps) {
     ready = true;
   });
   const [line, setLine] = createSignal<SpeakingAvatarSpeechArgs>(OFF);
-  const [focus, setFocus] = createSignal<CoachFocus | null>(null);
+  const spot = createCoachFocus(timers);
   const [busy, setBusy] = createSignal(false);
-  let linger: unknown;
   const speech = untrack(() => props.value(line));
   let sequence = 0;
   const director = new CoachDirector({
@@ -313,14 +342,13 @@ function createPlayback(props: CoachVoiceProps) {
     choose: (query, now) =>
       ready ? choose(query, now) : { text: null, pending: true },
     play: (text, about) => {
-      timers.clearTimeout(linger);
       if (text) {
-        setFocus(about ?? null);
+        spot.hold(about);
         setLine({ text, enabled: true, contextKey: String(++sequence) });
         return;
       }
       setLine(OFF);
-      linger = timers.setTimeout(() => setFocus(null), FOCUS_LINGER_MS);
+      spot.release();
     },
     busy: setBusy,
   });
@@ -336,14 +364,7 @@ function createPlayback(props: CoachVoiceProps) {
       if (state === 'idle' && before) director.finish();
     }
   );
-  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
-  onCleanup(() => timers.clearTimeout(linger));
-  if (visibility)
-    onCleanup(
-      visibility.subscribe(() => {
-        if (!visibility.isVisible()) director.silence();
-      })
-    );
+  silenceWhenHidden(visibility, director);
   return {
     timers,
     visibility,
@@ -352,7 +373,7 @@ function createPlayback(props: CoachVoiceProps) {
     speech,
     busy,
     line,
-    focus,
+    focus: spot.focus,
     director,
   };
 }

@@ -1,8 +1,8 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { standingWords } from '@pkgs/game-coach-shared-ts/coach-conversation';
-import type { CoachFacts } from '@pkgs/game-coach-shared-ts/coach-facts';
 import {
+  type CoachFacts,
   type CoachResponse,
   CoachSession,
 } from '@pkgs/game-coach-shared-ts/coach-session';
