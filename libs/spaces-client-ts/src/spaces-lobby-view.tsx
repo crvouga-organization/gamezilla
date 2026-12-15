@@ -45,7 +45,7 @@ export type SpacesLobbyViewProps = {
 function SpacesEmptyState(): JSX.Element {
   return (
     <Empty
-      scope="directory"
+      scope="page"
       subject="games"
       title={<Trans>No spaces yet</Trans>}
       body={
@@ -264,10 +264,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       when={props.status === 'ready' && complete()}
       fallback={
         <Section purpose="process">
-          <Loading
-            scope="directory"
-            caption={<Trans>Loading your spaces…</Trans>}
-          />
+          <Loading scope="page" caption={<Trans>Loading your spaces…</Trans>} />
         </Section>
       }
     >

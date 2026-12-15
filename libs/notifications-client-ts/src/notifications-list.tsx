@@ -185,7 +185,7 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
         <Loading scope="page" />
       </Match>
       <Match when={noItems()}>
-        <Section purpose="workspace">
+        <Section purpose="directoryPanel">
           <NotificationsEmptyState filter={props.filter} />
         </Section>
       </Match>

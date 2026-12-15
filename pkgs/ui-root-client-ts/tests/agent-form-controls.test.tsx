@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
-import { Radio, RadioGroup } from '@pkgs/ui-root-client-ts/radio-group';
+import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
 import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
 import { Switch } from '@pkgs/ui-root-client-ts/switch';
@@ -74,14 +74,15 @@ function choiceFields(state: FormState) {
         value={state.sound()}
         onValueChange={state.setSound}
       />
-      <RadioGroup
+      <ChipGroup
         aria-label="Pace"
-        value={state.pace()}
-        onValueChange={state.setPace}
-      >
-        <Radio value="normal" label="Normal" />
-        <Radio value="fast" label="Quick" />
-      </RadioGroup>
+        options={[
+          { key: 'normal', label: 'Normal' },
+          { key: 'fast', label: 'Quick' },
+        ]}
+        selected={state.pace()}
+        onSelect={state.setPace}
+      />
       <SegmentedControl
         aria-label="Layout"
         segments={[

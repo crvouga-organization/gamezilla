@@ -279,12 +279,7 @@ export function alertPolicy(
   } as const;
 }
 
-export type ContentScope =
-  | 'directory'
-  | 'page'
-  | 'section'
-  | 'item'
-  | 'document';
+export type ContentScope = 'page' | 'section' | 'item' | 'document';
 export function statePolicy(scope: ContentScope) {
   return {
     variant: scope === 'section' || scope === 'item' ? 'compact' : 'fill',

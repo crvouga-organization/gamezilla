@@ -1,9 +1,7 @@
 import { formatCompactNumber } from '@pkgs/intl-format-client-ts/compact-number';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { EyeIcon, UsersIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MetricStrip } from '@pkgs/ui-root-client-ts/metric-strip';
-import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
-import { StatPill } from '@pkgs/ui-root-client-ts/stat-pill';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import type { JSX } from '@solidjs/web';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';
@@ -38,26 +36,11 @@ function Strips(): JSX.Element {
   );
 }
 
-function Pills(): JSX.Element {
-  return (
-    <ExampleSection title="StatPill: sunken when inactive, soft blue when active, compact from 1,000">
-      <StackHorizontal gap="sm" align="center" wrap>
-        <StatPill value={7} label="watching" icon={EyeIcon} />
-        <StatPill value={12_400} label="watching" icon={EyeIcon} />
-        <StatPill value={1_250_000} label="players" icon={UsersIcon} />
-        <StatPill value={3} label="points" active />
-        <StatPill value={999} label="points" />
-      </StackHorizontal>
-    </ExampleSection>
-  );
-}
-
 export default function MetricStripExample(): JSX.Element {
   return (
     <ExampleRoot>
       <StackVertical gap="lg">
         <Strips />
-        <Pills />
       </StackVertical>
     </ExampleRoot>
   );

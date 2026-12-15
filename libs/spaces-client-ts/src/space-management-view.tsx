@@ -121,7 +121,7 @@ export function SpaceManagementView(
     >
       <Show when={!props.presenceOnly} fallback={props.people}>
         <Topics
-          purpose="destinations"
+          purpose="sections"
           label={settings() ? t`Space settings` : t`People and sharing`}
           testId={Handles.spaceManagementTabs}
           topics={tabs()}

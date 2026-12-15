@@ -11,7 +11,6 @@ import { MenuList } from '@pkgs/ui-root-client-ts/menu-list';
 import { MenuRow, MenuRowActionMark } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
-import { StatPill } from '@pkgs/ui-root-client-ts/stat-pill';
 import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
@@ -232,7 +231,7 @@ function LongTextSection(): JSX.Element {
       />
       <MenuRow
         title="Watchers"
-        trailing={<StatPill value={12_400} label="watching" />}
+        trailing={<Badge label="12.4K watching" intent="neutral" size="sm" />}
       />
     </MenuList>
   );
