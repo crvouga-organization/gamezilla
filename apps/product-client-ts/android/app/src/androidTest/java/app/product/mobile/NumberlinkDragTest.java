@@ -75,7 +75,20 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
+    private final InputTrace trace = new InputTrace();
+
     private static final class InputTrace implements View.OnTouchListener {
+        private volatile long lastDeliveryMs;
+        private String blockedStack;
+
+        void sampleGap(long now) {
+            long last = lastDeliveryMs;
+            if (last == 0 || now - last < 100 || blockedStack != null) return;
+            Thread main = android.os.Looper.getMainLooper().getThread();
+            blockedStack = "Native input gap " + (now - last) + "ms, UI thread "
+                + main.getState() + " " + java.util.Arrays.toString(main.getStackTrace());
+        }
+
         private MainActivity activity;
         private final ArrayList<Long> delays = new ArrayList<>();
         private final ArrayList<Long> offsets = new ArrayList<>(5);
@@ -83,6 +96,7 @@ public class NumberlinkDragTest {
 
         @Override
         public boolean onTouch(View view, MotionEvent event) {
+            lastDeliveryMs = SystemClock.uptimeMillis();
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 Log.i("NumberlinkDrag", "Unbuffered at down: " + activity.requestedUnbufferedInput());
             }
@@ -99,6 +113,9 @@ public class NumberlinkDragTest {
         }
 
         void report() {
+            if (blockedStack != null) Log.i("NumberlinkDrag", blockedStack);
+            blockedStack = null;
+            lastDeliveryMs = 0;
             Log.i("NumberlinkDrag", "Native startup offsetsMs=" + offsets
                 + " oldestOffsetsMs=" + oldestOffsets
                 + " dispatchMs=" + delays.subList(0, offsets.size()));
@@ -175,6 +192,7 @@ public class NumberlinkDragTest {
             if (delay > 0) SystemClock.sleep(delay);
             previous = SystemClock.uptimeMillis();
             touch(start, MotionEvent.ACTION_MOVE, x + pitch * column, y);
+            trace.sampleGap(previous);
         }
         Log.i("NumberlinkDrag", "Injected " + moves + " moves in " + (previous - first) + " ms");
         SystemClock.sleep(200);
@@ -243,7 +261,6 @@ public class NumberlinkDragTest {
             float pitch = (float) board.getDouble("pitch");
             float x = offset[0] + (float) board.getDouble("x");
             float y = offset[1] + (float) board.getDouble("y");
-            InputTrace trace = new InputTrace();
             scenario.onActivity(activity -> trace.activity = activity);
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
             Log.i("NumberlinkDrag", "Bridge " + read(scenario,
