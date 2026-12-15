@@ -2,6 +2,7 @@ package app.product.mobile;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
@@ -10,6 +11,33 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
+
+    private boolean drawing;
+
+    @CapacitorPlugin(name = "DrawingInput")
+    public static class DrawingInputPlugin extends Plugin {
+        @PluginMethod
+        public void beginStroke(PluginCall call) {
+            MainActivity activity = (MainActivity) getActivity();
+            activity.runOnUiThread(() -> {
+                activity.drawing = true;
+                call.resolve();
+            });
+        }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_MOVE && drawing) {
+            getBridge().getWebView().requestUnbufferedDispatch(event);
+            drawing = false;
+        } else if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
+                || action == MotionEvent.ACTION_UP) {
+            drawing = false;
+        }
+        return super.dispatchTouchEvent(event);
+    }
 
     @CapacitorPlugin(name = "SystemChrome")
     public static class SystemChromePlugin extends Plugin {
@@ -37,6 +65,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DrawingInputPlugin.class);
         registerPlugin(StoreBillingPlugin.class);
         registerPlugin(SystemChromePlugin.class);
         super.onCreate(savedInstanceState);
