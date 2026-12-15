@@ -27,6 +27,7 @@ import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-sele
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
 import {
   GameDestination,
+  GameHubDeck,
   GameSubject,
 } from '@pkgs/game-ui-client-ts/game-subject';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -39,7 +40,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
+import { createEffect, createMemo, Show } from 'solid-js';
 import { useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHomeScreenView } from './game-home-screen-view';
@@ -121,6 +122,7 @@ function useGameChoiceModel(props: {
 }
 
 function GameChoices(props: {
+  active: boolean;
   onChoose: (screen: string, settings?: boolean) => void;
   game: GameClient;
   offers: Offers;
@@ -131,12 +133,14 @@ function GameChoices(props: {
   const Subtitle = model.Subtitle;
   return (
     <>
-      <DefineBackButton
-        onPress={() => {
-          if (!model.nav.back()) props.onBackToGames();
-        }}
-        label={model.backLabel()}
-      />
+      <Show when={props.active}>
+        <DefineBackButton
+          onPress={() => {
+            if (!model.nav.back()) props.onBackToGames();
+          }}
+          label={model.backLabel()}
+        />
+      </Show>
       <GameHomeScreenView
         title={props.game.title}
         gameId={props.game.shared.id}
@@ -238,21 +242,8 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
         )
       )
   );
-  const choices = () => (
-    <GameChoices
-      onChoose={(screen, settings) => {
-        requested = !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
-        navigation.show(screen);
-      }}
-      game={props.menu.game}
-      offers={offers}
-      navigation={navigation}
-      onBackToGames={props.menu.onBackToGames}
-    />
-  );
-  const Shown = dynamicComponent(
-    () => screens().get(navigation.screen()) ?? choices
-  );
+  const activeScreen = createMemo(() => screens().get(navigation.screen()));
+  const atChoices = createMemo(() => activeScreen() === undefined);
   return (
     <GameSubject gameId={props.menu.game.shared.id}>
       <GameFrame game={props.menu.game}>
@@ -261,7 +252,28 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
           <SpaceOffer />
           <GameChoicesName name={props.menu.game.title}>
             <GameDestination route={navigation.screen()}>
-              <Shown />
+              <GameHubDeck
+                paneId={`game-choices-${props.menu.game.shared.id}`}
+                showingHub={atChoices}
+                hub={() => (
+                  <GameChoices
+                    active={atChoices()}
+                    onChoose={(screen, settings) => {
+                      requested =
+                        !settings && screen === SHARED_GAME_SCREEN.puzzlesHome;
+                      navigation.show(screen);
+                    }}
+                    game={props.menu.game}
+                    offers={offers}
+                    navigation={navigation}
+                    onBackToGames={props.menu.onBackToGames}
+                  />
+                )}
+              >
+                <Show when={activeScreen()} keyed>
+                  {(Screen) => <Screen />}
+                </Show>
+              </GameHubDeck>
             </GameDestination>
           </GameChoicesName>
         </Section>

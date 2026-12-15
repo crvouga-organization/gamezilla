@@ -1,10 +1,22 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
+import {
+  KeepAlivePane,
+  useScreenActive,
+} from '@pkgs/ui-root-client-ts/screen-focus';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createEffect,
+  createSignal,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { SpaceShellClaimFrame, useClaimSpaceShell } from './private-ownership';
 import {
   SpaceLauncher,
@@ -32,36 +44,106 @@ export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
 type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
 type Room = { visit: Visit; notice: JSX.Element };
 
+type VisitShellOverride = {
+  readonly stage: 'scroll' | 'fixed';
+  readonly nameAs: 'heading' | 'context';
+  readonly title?: string | undefined;
+  readonly component?: string | undefined;
+};
+
+type VisitShellHost = {
+  readonly claim: (read: Accessor<VisitShellOverride>) => () => void;
+};
+
+const VisitShellContext = createContext<VisitShellHost | null>(null);
+
+function createVisitShellOverrides() {
+  const [stack, setStack] = createSignal<readonly Accessor<VisitShellOverride>[]>(
+    [],
+    { ownedWrite: true }
+  );
+  const current = (): VisitShellOverride | undefined => stack().at(-1)?.();
+  const claim = (read: Accessor<VisitShellOverride>): (() => void) => {
+    setStack((prev) => [...prev, read]);
+    let held = true;
+    return () => {
+      if (!held) return;
+      held = false;
+      setStack((prev) => prev.filter((entry) => entry !== read));
+    };
+  };
+  return { current, host: { claim } satisfies VisitShellHost };
+}
+
+function visitShellDataSet(
+  override: VisitShellOverride | undefined
+): { component: string } | undefined {
+  const component = override?.component;
+  return component === undefined ? undefined : { component };
+}
+
 /** Scope room navigation and participation to the current visit. */
 export function SpaceVisit(props: Room & { children: JSX.Element }) {
   useActivityNavigation();
+  const overrides = createVisitShellOverrides();
+  const active = overrides.current;
   return (
-    <SpaceShellClaimFrame
-      shell={(Content) => (
-        <SpaceShell
-          spaceName={props.visit.spaceName}
-          title={props.visit.title}
-          onBack={props.visit.onBack}
-          backLabel={props.visit.backLabel}
-          backDisabled={props.visit.backDisabled}
-          onMembers={props.visit.onMembers}
-          onActivity={props.visit.onActivity}
-          activity={props.visit.activity}
-          onSettings={props.visit.onSettings}
-          onMinimize={props.visit.onMinimize}
-          onLeave={props.visit.onLeave}
-          onStop={props.visit.onStop}
-          notice={props.notice}
-          testIds={props.visit.testIds}
-          nameAs="context"
-          stage="fixed"
-        >
-          <Content />
-        </SpaceShell>
-      )}
-    >
+    <VisitShellContext value={overrides.host}>
+      <SpaceShellClaimFrame
+        shell={(Content) => (
+          <SpaceShell
+            spaceName={props.visit.spaceName}
+            title={active()?.title ?? props.visit.title}
+            onBack={props.visit.onBack}
+            backLabel={props.visit.backLabel}
+            backDisabled={props.visit.backDisabled}
+            onMembers={props.visit.onMembers}
+            onActivity={props.visit.onActivity}
+            activity={props.visit.activity}
+            onSettings={props.visit.onSettings}
+            onMinimize={props.visit.onMinimize}
+            onLeave={props.visit.onLeave}
+            onStop={props.visit.onStop}
+            notice={props.notice}
+            testIds={props.visit.testIds}
+            nameAs={active()?.nameAs ?? 'context'}
+            stage={active()?.stage ?? 'fixed'}
+            dataSet={visitShellDataSet(active())}
+          >
+            <Content />
+          </SpaceShell>
+        )}
+      >
+        {props.children}
+      </SpaceShellClaimFrame>
+    </VisitShellContext>
+  );
+}
+
+/**
+ * Keep the space's home launcher mounted while a game is open so pressing
+ * Back returns in one frame without rebuilding the shell or game tiles.
+ */
+export function SpaceHomeDeck(props: {
+  readonly showingHome: Accessor<boolean>;
+  readonly home: () => JSX.Element;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const [homeMounted, setHomeMounted] = createSignal(
+    untrack(() => props.showingHome())
+  );
+  createEffect(props.showingHome, (atHome) => {
+    if (atHome) setHomeMounted(true);
+  });
+  return (
+    <>
+      <Show when={homeMounted()}>
+        <KeepAlivePane active={props.showingHome} paneId="space-home">
+          {props.home()}
+        </KeepAlivePane>
+      </Show>
       {props.children}
-    </SpaceShellClaimFrame>
+    </>
   );
 }
 
@@ -76,8 +158,68 @@ type Gathering = Room & {
   open: (action: SpaceLauncherAction) => void;
   references: { waiting: string; shortcuts: string; loading: string };
 };
+
+function GatherBody(props: {
+  readonly gathering: Gathering;
+  readonly controlsReady: Accessor<boolean>;
+  readonly active: Accessor<boolean>;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.gathering.roleKnown}
+      fallback={
+        <Loading
+          scope="page"
+          dataSet={{ testid: props.gathering.references.loading }}
+        />
+      }
+    >
+      <Show when={props.active()}>{props.gathering.offer}</Show>
+      <Show when={props.controlsReady()}>
+        <SpaceLauncher
+          controlsPainted
+          can={props.gathering.permissions}
+          hostName={props.gathering.visit.hostName}
+          present={props.gathering.present}
+          games={props.gathering.games}
+          quickActions={props.gathering.quickActions}
+          onChoose={props.gathering.choose}
+          onAction={props.gathering.open}
+          testIds={{
+            status: props.gathering.permissions.chooseGame
+              ? undefined
+              : props.gathering.references.waiting,
+            quickActions: props.gathering.references.shortcuts,
+          }}
+        />
+      </Show>
+    </Show>
+  );
+}
+
 /** Connect the people and activities in this space to the shared space shell. */
 export function Gather(props: Gathering) {
+  const visitShell = useContext(VisitShellContext);
+  const screenActive = useScreenActive();
+  if (visitShell !== null) {
+    createEffect(screenActive, (active) =>
+      active
+        ? visitShell.claim(() => ({
+            stage: 'scroll',
+            nameAs: 'heading',
+            title: props.visit.spaceName,
+            component: 'SpaceStageTemplate',
+          }))
+        : undefined
+    );
+    return (
+      <GatherBody
+        gathering={props}
+        controlsReady={() => true}
+        active={screenActive}
+      />
+    );
+  }
   useClaimSpaceShell();
   const controlsReady = useStageReady('after-controls');
   return (
@@ -99,35 +241,11 @@ export function Gather(props: Gathering) {
       notice={props.notice}
       testIds={props.visit.testIds}
     >
-      <Show
-        when={props.roleKnown}
-        fallback={
-          <Loading
-            scope="page"
-            dataSet={{ testid: props.references.loading }}
-          />
-        }
-      >
-        {props.offer}
-        <Show when={controlsReady()}>
-          <SpaceLauncher
-            controlsPainted
-            can={props.permissions}
-            hostName={props.visit.hostName}
-            present={props.present}
-            games={props.games}
-            quickActions={props.quickActions}
-            onChoose={props.choose}
-            onAction={props.open}
-            testIds={{
-              status: props.permissions.chooseGame
-                ? undefined
-                : props.references.waiting,
-              quickActions: props.references.shortcuts,
-            }}
-          />
-        </Show>
-      </Show>
+      <GatherBody
+        gathering={props}
+        controlsReady={controlsReady}
+        active={() => true}
+      />
     </SpaceStageTemplate>
   );
 }

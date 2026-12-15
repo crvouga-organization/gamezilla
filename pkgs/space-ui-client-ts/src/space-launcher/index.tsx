@@ -191,6 +191,7 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
           launcher={props}
+          artwork={artwork()}
           label={copy.section()}
           foot={copy.foot()}
         />
@@ -283,6 +284,7 @@ function viewerAddsBots(
 
 function SpaceLauncherGamesSection(props: {
   readonly launcher: SpaceLauncherProps;
+  readonly artwork: boolean;
   readonly label: string;
   readonly foot: string;
 }): JSX.Element {
@@ -292,7 +294,6 @@ function SpaceLauncherGamesSection(props: {
       : props.launcher.onSuggest;
     return pressed === undefined ? undefined : () => pressed(key);
   };
-  const artwork = useStageReady('after-controls');
   const shelf = untrack(() =>
     orderedGames(
       props.launcher.games,
@@ -314,7 +315,7 @@ function SpaceLauncherGamesSection(props: {
           {(game) => (
             <SpaceLauncherTile
               game={game}
-              artwork={artwork()}
+              artwork={props.artwork}
               can={props.launcher.can}
               present={props.launcher.present}
               hostName={props.launcher.hostName}

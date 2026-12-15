@@ -6,6 +6,7 @@ import { isDeferredDownloadError } from '@pkgs/async-root-client-ts/deferred-com
 import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
+import { SpaceHomeDeck } from '@pkgs/space-ui-client-ts/visit';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -246,10 +247,9 @@ export function GamesMainMenu(props: {
     () => games.find((g) => g.id === shownGame()) ?? null
   );
   return (
-    <Show
-      when={selectedMenu()}
-      keyed
-      fallback={
+    <SpaceHomeDeck
+      showingHome={() => selectedMenu() === null}
+      home={() => (
         <SpaceHomeScreenView
           games={games}
           offline={offline()}
@@ -259,19 +259,21 @@ export function GamesMainMenu(props: {
           recentActionKeys={recentActionKeys()}
           onSelectAction={onSelectAction}
         />
-      }
-    >
-      {(game) => (
-        <SelectedGameMenu
-          games={games}
-          game={game}
-          canSelectGame={canSelectGame()}
-          chooseGame={chooseGame}
-          hostChooses={hostChooses()}
-          offline={offline()}
-          onBackToGames={onBackToGames}
-        />
       )}
-    </Show>
+    >
+      <Show when={selectedMenu()} keyed>
+        {(game) => (
+          <SelectedGameMenu
+            games={games}
+            game={game}
+            canSelectGame={canSelectGame()}
+            chooseGame={chooseGame}
+            hostChooses={hostChooses()}
+            offline={offline()}
+            onBackToGames={onBackToGames}
+          />
+        )}
+      </Show>
+    </SpaceHomeDeck>
   );
 }
