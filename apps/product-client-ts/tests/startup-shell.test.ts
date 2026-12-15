@@ -84,3 +84,18 @@ test('the opening reserves the indicator footprint before its SVG arrives', asyn
     expect(socket).toContain(dimension + ': ' + size + 'px');
   }
 });
+
+test('iOS displays only the launch canvas until SwiftUI draws the current icon', async () => {
+  const app = join(import.meta.dir, '../ios/App/App');
+  const plist = await Bun.file(join(app, 'Info.plist')).text();
+  expect(plist).toMatch(
+    /<key>UILaunchScreen<\/key>\s*<dict>\s*<key>UIColorName<\/key>\s*<string>LaunchCanvas<\/string>\s*<\/dict>/
+  );
+  expect(plist).not.toContain('UILaunchStoryboardName');
+  expect(
+    await Bun.file(app + '.xcodeproj/project.pbxproj').text()
+  ).not.toContain('LaunchScreen.storyboard');
+  expect(await Bun.file(join(app, 'App.swift')).text()).toContain(
+    'Image("Splash")'
+  );
+});
