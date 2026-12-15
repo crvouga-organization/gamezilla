@@ -199,9 +199,11 @@ function listenToRawSamples(ctx: PointerContext, root: HTMLElement) {
   return () => root.removeEventListener('pointerrawupdate', raw);
 }
 
-function listenDuringTrace(ctx: PointerContext) {
+function listenDuringTrace(ctx: PointerContext, touch: boolean) {
   const root = ctx.element();
   if (!root) return () => undefined;
+  const stroke = ctx.props.liveStroke;
+  if (stroke) stroke.touch = touch;
   const doc = root.ownerDocument;
   const stopWatching = watchTraceBounds(root, () => {
     ctx.session.box = undefined;
@@ -226,7 +228,7 @@ function listenDuringTrace(ctx: PointerContext) {
   doc.addEventListener('pointercancel', lost);
   doc.defaultView?.addEventListener('blur', losePointer);
   return () => {
-    if (ctx.props.liveStroke) ctx.props.liveStroke.touch = false;
+    if (stroke) stroke.touch = false;
     stopRaw();
     stopWatching();
     doc.removeEventListener('keydown', escape, true);
@@ -361,8 +363,6 @@ function captureTrace(ctx: PointerContext, event: PointerEvent): void {
       ? event.target.closest('[data-cell]')
       : null;
   const owner = target ?? element();
-  const stroke = ctx.props.liveStroke;
-  if (stroke) stroke.touch = event.pointerType === 'touch';
   session.capturedBy = capturePointer(owner, event.pointerId)
     ? owner
     : undefined;
@@ -390,7 +390,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.lastCell = cell;
   session.raw = false;
   session.traced = false;
-  session.stopListening = listenDuringTrace(ctx);
+  session.stopListening = listenDuringTrace(ctx, event.pointerType === 'touch');
   captureTrace(ctx, event);
   if (event.pointerType === 'touch')
     element()?.dispatchEvent(new Event('drawingstart', { bubbles: true }));

@@ -51,7 +51,8 @@ export type LiveStroke = {
 function renderer(
   board: PathGridBoardProps,
   group: SVGGElement,
-  line: PathGridLine
+  line: PathGridLine,
+  touch: boolean
 ) {
   if (board.terrain?.bridges.size || board.terrain?.portals.length)
     return undefined;
@@ -59,9 +60,7 @@ function renderer(
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
   const columns = board.columns;
-  const buffer = board.liveStroke?.touch
-    ? strokeBuffer(board, path, tip)
-    : undefined;
+  const buffer = touch ? strokeBuffer(board, path, tip) : undefined;
   function draw(indices: readonly number[], live = true) {
     const last = indices.at(-1);
     if (last === undefined || !path || !tip) return false;
@@ -104,7 +103,7 @@ export function createStrokeRef(props: {
     ([grid, port, line]) => {
       if (!port || !node || !line.provisional || line.connected || line.ghost)
         return undefined;
-      const stroke = renderer(grid, node, line);
+      const stroke = renderer(grid, node, line, port.touch === true);
       if (!stroke) return undefined;
       port.paint = stroke.paint;
       port.reset = stroke.reset;
