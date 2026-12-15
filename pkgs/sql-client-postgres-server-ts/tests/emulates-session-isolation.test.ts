@@ -17,7 +17,7 @@ async function readN(client: SqlClientImplEmulatesPostgres) {
   return rows[0]?.n;
 }
 
-// regression: emulates-write-inside-other-read-only-snapshot
+// regression: mockingbird-write-inside-other-read-only-snapshot
 test("a write outside a transaction waits for another flow's read-only snapshot instead of running inside it", async () => {
   const client = await openCounter();
   try {

@@ -148,7 +148,7 @@ describe('applyKvStorageOptimizations', () => {
     'continues when the database explicitly rejects optional storage DDL',
     continuesWhenDatabaseRejectsOptionalDdl
   );
-  // regression: emulates-postgres-storage-sqlstate
+  // regression: mockingbird-postgres-storage-sqlstate
   test(
     'continues when Emulates reports unsupported storage DDL as XX000',
     continuesWhenEmulatesReportsXX000

@@ -77,7 +77,7 @@ function registerSchemaBootstrapTests(): void {
     REMOTE_DB_TIMEOUT_MS
   );
 
-  // regression: emulates-postgres-startup-search-path
+  // regression: mockingbird-postgres-startup-search-path
   test(
     'ensurePostgresSchema creates the schema and is idempotent',
     async () => {

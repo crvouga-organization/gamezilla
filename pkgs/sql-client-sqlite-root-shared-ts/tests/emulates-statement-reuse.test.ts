@@ -3,7 +3,7 @@ import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { Database } from 'emulates/sqlite';
 
-// regression: emulates-sqlite-adapter-reparses-sql
+// regression: mockingbird-sqlite-adapter-reparses-sql
 test('repeated SQLite queries parse once and retain each new binding', async () => {
   const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();

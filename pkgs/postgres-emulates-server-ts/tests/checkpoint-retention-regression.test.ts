@@ -3,7 +3,7 @@ import { openEmulatesDatabase } from '@pkgs/postgres-emulates-server-ts/start';
 import { SQL } from 'bun';
 import { serve } from 'emulates/postgres/wire';
 
-// regression: emulates-postgres-checkpoint-retention
+// regression: mockingbird-postgres-checkpoint-retention
 test('transactions on a long-running server do not pile up database copies', async () => {
   const database = openEmulatesDatabase(null);
   const server = await serve({

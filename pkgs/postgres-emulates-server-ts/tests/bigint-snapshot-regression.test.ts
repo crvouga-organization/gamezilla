@@ -3,7 +3,7 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { SQL } from 'bun';
 
-// regression: emulates-postgres-snapshot-bigint
+// regression: mockingbird-postgres-snapshot-bigint
 test('reopening retained Postgres data preserves bigint increments', async () => {
   const store = new ObjectStoreImplInMemory();
   const original = await startEmulatesPostgres({ port: 0, store });

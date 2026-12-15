@@ -17,7 +17,7 @@ function open() {
   });
 }
 
-// regression: emulates-paddle-portal-sessions
+// regression: mockingbird-paddle-portal-sessions
 test('the production Paddle client creates a customer portal session', async () => {
   const api = open();
   const customer = await api.data('POST', '/customers', isPaddleCustomer, {
@@ -32,7 +32,7 @@ test('the production Paddle client creates a customer portal session', async () 
   expect(new URL(portal.urls.general.overview).protocol).toBe('https:');
 });
 
-// regression: emulates-paddle-notification-settings
+// regression: mockingbird-paddle-notification-settings
 test('Paddle notification settings can be reconciled through the vendor API', async () => {
   const api = open();
   expect(
