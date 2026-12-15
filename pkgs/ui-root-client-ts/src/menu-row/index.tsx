@@ -109,6 +109,12 @@ export type MenuRowProps = {
   'aria-label'?: LocalizedString | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
+  /**
+   * `data-*` identifiers for the row's press target alone. Beside an
+   * `accessory` they mark the row's own button or link, so pressing what they
+   * mark opens the row; without one the whole row is that target.
+   */
+  pressDataSet?: ComponentDataSet | undefined;
 };
 
 function MenuRowChevron(props: {
@@ -294,7 +300,7 @@ function MenuRowLink(
           ? 'opacity-disabled cursor-not-allowed'
           : 'clickableTint',
       ]}
-      {...partAttrs(props.part, props.dataSet)}
+      {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       href={props.disabled ? undefined : props.href}
       disabled={props.disabled === true}
       aria-disabled={props.disabled ? 'true' : undefined}
@@ -321,11 +327,12 @@ type MenuRowPart = { readonly part?: 'action' | undefined };
 
 function partAttrs(
   part: MenuRowPart['part'],
-  dataSet: MenuRowProps['dataSet']
+  dataSet: MenuRowProps['dataSet'],
+  pressDataSet: MenuRowProps['pressDataSet']
 ) {
   return part === 'action'
-    ? dataAttrs({ component: 'MenuRowAction' })
-    : dataAttrs({ component: 'MenuRow', ...dataSet });
+    ? dataAttrs({ component: 'MenuRowAction', ...pressDataSet })
+    : dataAttrs({ component: 'MenuRow', ...dataSet, ...pressDataSet });
 }
 
 function MenuRowButton(props: MenuRowProps & MenuRowPart): JSX.Element {
@@ -336,7 +343,7 @@ function MenuRowButton(props: MenuRowProps & MenuRowPart): JSX.Element {
         `clickable clickableTint ${rowClass(props.selected === true)}`,
         { 'opacity-disabled': props.disabled === true },
       ]}
-      {...partAttrs(props.part, props.dataSet)}
+      {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
       type={props.submit === undefined ? 'button' : 'submit'}
       name={props.submit?.name}
       value={props.submit?.value}

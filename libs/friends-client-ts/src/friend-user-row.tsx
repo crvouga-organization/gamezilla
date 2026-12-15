@@ -97,7 +97,7 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
           description={props.subtitle}
           identity={identity()}
           secondaryAction={props.trailing}
-          dataSet={tracking()}
+          pressDataSet={tracking()}
         />
       )}
     </Show>

@@ -41,7 +41,9 @@ function friend(suffix: string, username: string): Friend {
 const HOSTING = friend('02', 'jordan_plays');
 const IDLE = friend('03', 'morgan');
 
-function renderList(): HTMLElement {
+function renderList(
+  onOpenFriend: (friend: Friend) => void = () => undefined
+): HTMLElement {
   const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -69,7 +71,7 @@ function renderList(): HTMLElement {
                 />
               ) : undefined
             }
-            onOpenFriend={() => undefined}
+            onOpenFriend={onOpenFriend}
             onFindFriends={() => undefined}
             onRetry={() => undefined}
           />
@@ -81,13 +83,13 @@ function renderList(): HTMLElement {
 }
 
 function rowEnd(container: HTMLElement, username: string) {
-  const row = container.querySelector(
+  const press = container.querySelector(
     `[data-testid="${Handles.friendsListRow(username)}"]`
   );
-  if (row === null) throw new Error(`no row ${username}`);
-  const press = row.matches('a, button') ? row : row.querySelector('a, button');
-  const outside = (el: Element): boolean =>
-    el !== press && !(press?.contains(el) ?? false);
+  const row = press?.closest('[data-component="MenuRow"]');
+  if (press === null || row === null || row === undefined)
+    throw new Error(`no row ${username}`);
+  const outside = (el: Element): boolean => !press.contains(el);
   return {
     buttons: [...row.querySelectorAll('button')].filter(outside).length,
     chevrons: row.querySelectorAll('.panelRule > [data-component="Icon"]')
@@ -121,4 +123,15 @@ test('a row with only a name keeps a compact face, not one sized for two lines',
     )
     ?.querySelector<HTMLElement>('[data-component="Avatar"]');
   expect(face?.style.width).toBe('40px');
+});
+
+test('pressing a row with Join beside it opens that friend, not nothing', () => {
+  const opened: string[] = [];
+  const container = renderList((friend) => opened.push(friend.userId));
+  container
+    .querySelector<HTMLElement>(
+      `[data-testid="${Handles.friendsListRow(storedText(HOSTING.username))}"]`
+    )
+    ?.click();
+  expect(opened).toEqual([HOSTING.userId]);
 });
