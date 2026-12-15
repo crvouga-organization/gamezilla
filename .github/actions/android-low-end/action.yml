@@ -1,9 +1,14 @@
 name: Start low-end Android
 description: Boot a two-core Android 15 emulator for connected instrumentation tests
+outputs:
+  pid:
+    description: Emulator host process ID for resource measurements
+    value: ${{ steps.boot.outputs.pid }}
 runs:
   using: composite
   steps:
     - name: Provision Android SDK and low-end phone
+      id: boot
       shell: bash
       run: |
         set -euo pipefail
@@ -28,9 +33,10 @@ runs:
         EOF
         sudo chown "$USER" /dev/kvm
         "$ANDROID_HOME/emulator/emulator" -avd lowend -no-window -no-audio -no-snapshot \
-          -no-boot-anim -gpu swiftshader -cores 2 -memory 2048 \
+          -no-boot-anim -gpu lavapipe -cores 2 -memory 2048 \
           > "$RUNNER_TEMP/emulator.log" 2>&1 &
         pid=$!
+        echo "pid=$pid" >> "$GITHUB_OUTPUT"
         for _ in {1..120}; do
           if ! kill -0 "$pid"; then break; fi
           if [[ "$(timeout 5s "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then

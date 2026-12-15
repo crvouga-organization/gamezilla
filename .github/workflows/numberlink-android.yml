@@ -53,8 +53,13 @@ jobs:
           timeout 15s "$adb" shell dumpsys SurfaceFlinger | sed -n '/GLES:/p' > "$RUNNER_TEMP/android-gpu.log"
       - name: Run touch instrumentation
         timeout-minutes: 12
+        env:
+          EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
         working-directory: apps/product-client-ts/android
         run: |
+          LC_ALL=C top -b -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           ./gradlew :app:connectedDebugAndroidTest --console=plain --max-workers=2 \
             -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest
       - name: Report drag latency
@@ -62,6 +67,10 @@ jobs:
         run: |
           timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v raw -s NumberlinkDrag:I > "$RUNNER_TEMP/drag.log"
           cat "$RUNNER_TEMP/drag.log"
+          if [[ -f "$RUNNER_TEMP/android-host.log" ]]; then
+            echo "Host CPUs: $(nproc)"
+            sed -n -E '/^(top -|%Cpu|.*qemu-system)/p' "$RUNNER_TEMP/android-host.log" | tail -36
+          fi
           for report in android-gpu android-cpu; do
             if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
               cat "$RUNNER_TEMP/$report.log"
