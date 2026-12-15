@@ -1,9 +1,15 @@
 // @io-wall-ok process
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 
+export type NormalizeCompanionSpeechOptions = {
+  readonly ffmpegPath?: string;
+};
+
 export async function normalizeCompanionSpeech(
-  bytes: Uint8Array
+  bytes: Uint8Array,
+  options?: NormalizeCompanionSpeechOptions
 ): Promise<Uint8Array> {
+  const ffmpegPath = options?.ffmpegPath ?? 'ffmpeg';
   const filter = [
     'adelay=35|35',
     'afade=t=in:st=0.035:d=0.04:curve=qsin',
@@ -15,7 +21,7 @@ export async function normalizeCompanionSpeech(
   ].join(',');
   const proc = Bun.spawn(
     [
-      'ffmpeg',
+      ffmpegPath,
       '-v',
       'error',
       '-f',
@@ -38,8 +44,9 @@ export async function normalizeCompanionSpeech(
     ],
     { stdin: bytes, stdout: 'pipe', stderr: 'pipe' }
   );
-  const [out, code] = await Promise.all([
+  const [out, , code] = await Promise.all([
     new Response(proc.stdout).arrayBuffer(),
+    new Response(proc.stderr).arrayBuffer(),
     proc.exited,
   ]);
   return code === 0 && out.byteLength > 0 ? new Uint8Array(out) : bytes;
