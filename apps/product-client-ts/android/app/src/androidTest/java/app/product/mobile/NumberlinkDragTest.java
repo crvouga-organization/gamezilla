@@ -5,12 +5,16 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
 import android.app.UiAutomation;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.FrameMetrics;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.Window;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -90,6 +94,54 @@ public class NumberlinkDragTest {
                     + " p95Ms=" + delays.get((int) Math.ceil(0.95 * n) - 1));
             }
             delays.clear();
+        }
+    }
+
+    private static final class FrameTrace implements Window.OnFrameMetricsAvailableListener {
+        private final ArrayList<FrameMetrics> frames = new ArrayList<>();
+        private int dropped;
+
+        @Override
+        public void onFrameMetricsAvailable(Window window, FrameMetrics metrics, int missed) {
+            frames.add(new FrameMetrics(metrics));
+            dropped += missed;
+        }
+
+        private double p95(int stage) {
+            ArrayList<Long> durations = new ArrayList<>();
+            for (FrameMetrics frame : frames) durations.add(frame.getMetric(stage));
+            Collections.sort(durations);
+            return durations.get((int) Math.ceil(0.95 * durations.size()) - 1) / 1_000_000.0;
+        }
+
+        void report() {
+            if (frames.isEmpty()) return;
+            Log.i("NumberlinkDrag", "Android frames=" + frames.size() + " missedReports=" + dropped
+                + " p95Ms total=" + p95(FrameMetrics.TOTAL_DURATION)
+                + " delay=" + p95(FrameMetrics.UNKNOWN_DELAY_DURATION)
+                + " input=" + p95(FrameMetrics.INPUT_HANDLING_DURATION)
+                + " draw=" + p95(FrameMetrics.DRAW_DURATION)
+                + " sync=" + p95(FrameMetrics.SYNC_DURATION)
+                + " commands=" + p95(FrameMetrics.COMMAND_ISSUE_DURATION)
+                + " swap=" + p95(FrameMetrics.SWAP_BUFFERS_DURATION)
+                + (android.os.Build.VERSION.SDK_INT >= 31 ? " gpu=" + p95(FrameMetrics.GPU_DURATION) : ""));
+        }
+    }
+
+    private long measuredStroke(ActivityScenario<MainActivity> scenario, float x, float y, float pitch)
+            throws InterruptedException {
+        FrameTrace frames = new FrameTrace();
+        HandlerThread thread = new HandlerThread("NumberlinkFrames");
+        thread.start();
+        try {
+            scenario.onActivity(activity -> activity.getWindow().addOnFrameMetricsAvailableListener(
+                frames, new Handler(thread.getLooper())));
+            return stroke(x, y, pitch, 162);
+        } finally {
+            scenario.onActivity(activity -> activity.getWindow().removeOnFrameMetricsAvailableListener(frames));
+            thread.quitSafely();
+            thread.join(1000);
+            if (!thread.isAlive()) frames.report();
         }
     }
 
@@ -175,7 +227,7 @@ public class NumberlinkDragTest {
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(trace));
             Log.i("NumberlinkDrag", "Bridge " + read(scenario,
                 "({ platform: window.Capacitor?.getPlatform?.(), drawing: window.Capacitor?.isPluginAvailable?.('DrawingInput') })"));
-            long start = stroke(x, y, pitch, 162);
+            long start = measuredStroke(scenario, x, y, pitch);
             AtomicBoolean unbuffered = new AtomicBoolean();
             scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
             Log.i("NumberlinkDrag", "Unbuffered dispatch requested: " + unbuffered.get());

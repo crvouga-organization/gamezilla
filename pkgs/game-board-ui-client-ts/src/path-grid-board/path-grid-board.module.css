@@ -129,6 +129,9 @@
 }
 .lines[data-layer="stroke"] {
   contain: paint;
+}
+.lines[data-layer="paths"],
+.lines[data-layer="stroke"] > g[data-provisional="true"] {
   will-change: transform;
 }
 .line,
