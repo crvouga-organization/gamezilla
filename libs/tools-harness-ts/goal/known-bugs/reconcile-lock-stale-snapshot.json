@@ -1,0 +1,4 @@
+{
+  "summary": "Schema reconcilers waited for the advisory lock inside a SERIALIZABLE transaction. PostgreSQL fixes that snapshot when the lock statement starts, so a server that waited read the catalog from before the holder committed and applied the same change again (`column already exists`, serialization failures), failing the migration when several servers booted together. The older Postgres emulator hid it. A reconcile that takes the lock now runs at READ COMMITTED.",
+  "regressionTest": "libs/runtime-server-ts/tests/emulates-reconcile.contract.test.ts"
+}

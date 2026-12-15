@@ -25,6 +25,7 @@ export type InProcessOpenAuthSessionConfig = {
 };
 
 const MAX_HOPS = 12;
+const USE_ANOTHER_ACCOUNT = 'Use another account';
 
 export function createInProcessOpenAuthSession(
   config: InProcessOpenAuthSessionConfig
@@ -95,6 +96,7 @@ function pickSubmission(
   const first = forms[0];
   return (
     formWith(forms, (button) => button.content.includes(email)) ??
+    formWith(forms, (button) => button.content.includes(USE_ANOTHER_ACCOUNT)) ??
     formWith(forms, (button) => button.value === consent) ??
     formWith(forms, (button) => button.value === 'deny') ??
     (first === undefined
