@@ -74,7 +74,7 @@
     "@pkgs/equal-shared-ts": 83,
     "@pkgs/feedback-shared-ts": 72,
     "@pkgs/fs-server-ts": 58,
-    "@pkgs/game-coach-shared-ts": 50,
+    "@pkgs/game-companion-shared-ts": 50,
     "@pkgs/game-ui-client-ts": 55,
     "@pkgs/git-shared-ts": 75,
     "@pkgs/glicko2-shared-ts": 67,

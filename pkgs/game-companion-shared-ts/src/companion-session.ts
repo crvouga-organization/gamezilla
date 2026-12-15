@@ -1,0 +1,169 @@
+import {
+  type CompanionRemark,
+  type CompanionWords,
+  isRegretted,
+  type MoveVerdict,
+} from '@pkgs/turn-game-shared-ts/game-companion';
+import type {
+  BotDifficulty,
+  GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  type CompanionMemory,
+  NEW_CONVERSATION,
+  NEW_MEMORY,
+  recordRemark,
+  remarkText,
+  remembering,
+  selectRemark,
+  startingGame,
+} from './companion-conversation';
+
+export type CompanionResponse = CompanionWords & {
+  readonly topic: string;
+  readonly speech: ReturnType<typeof moveQuery> | null;
+  readonly verdict: MoveVerdict | null;
+  readonly cells?: readonly string[] | undefined;
+};
+
+export type MoveContext = {
+  readonly side: GameSide;
+  readonly turn: number;
+  readonly ply: number;
+  readonly viewerToMove: boolean;
+  readonly verdicts: readonly MoveVerdict[];
+  readonly dangers: readonly CompanionRemark[];
+  readonly foundHint: boolean;
+};
+
+export type CompanionMemoryStore = {
+  readonly read: () => CompanionMemory;
+  readonly write: (memory: CompanionMemory) => void;
+};
+
+function moveQuery(
+  context: MoveContext,
+  topic: string,
+  move: MoveVerdict | null
+) {
+  return {
+    concept: 'movePlayed',
+    topic: topic.startsWith('opening ') ? 'opening' : topic,
+    mistake:
+      move?.side === context.side &&
+      isRegretted(move.grade) &&
+      move.grade !== 'inaccuracy',
+    viewerToMove: context.viewerToMove && (!move || move.ply === context.ply),
+    ownMove: move?.side === context.side,
+    strong: move?.grade === 'great' || move?.grade === 'brilliant',
+  } as const;
+}
+
+export class CompanionSession {
+  private conversation = NEW_CONVERSATION;
+  private memory = NEW_MEMORY;
+  private lastPly = 0;
+
+  constructor(
+    private readonly store: CompanionMemoryStore,
+    private readonly lines: {
+      recovered: () => CompanionRemark;
+      foundHint: () => CompanionRemark;
+    }
+  ) {}
+
+  begin(
+    game: string,
+    greeting: CompanionRemark | null
+  ): CompanionResponse | null {
+    this.conversation = NEW_CONVERSATION;
+    this.lastPly = 0;
+    this.memory = startingGame(this.store.read(), game);
+    return greeting === null ? null : this.say(greeting, 0, null);
+  }
+
+  onMove(
+    moment: MoveContext
+  ): CompanionResponse | 'nothing new' | 'nothing to say' {
+    const fresh = moment.verdicts.filter(({ ply }) => ply > this.lastPly);
+    const own = fresh.find(({ side }) => side === moment.side);
+    this.lastPly = fresh.reduce(
+      (most, { ply }) => Math.max(most, ply),
+      this.lastPly
+    );
+    const remark = selectRemark(
+      [
+        ...moment.dangers,
+        ...fresh.toReversed().flatMap(({ remarks }) => remarks),
+        ...this.encouragement(moment, own),
+      ],
+      this.conversation,
+      moment.turn
+    );
+    if (remark === null)
+      return own === undefined ? 'nothing new' : 'nothing to say';
+    const about = fresh.find(({ remarks }) => remarks.includes(remark));
+    return this.say(remark, moment.turn, about ?? null, moment);
+  }
+
+  private encouragement(
+    moment: MoveContext,
+    own: MoveVerdict | undefined
+  ): readonly CompanionRemark[] {
+    if (own === undefined || own.grade === 'forced' || isRegretted(own.grade))
+      return [];
+    if (moment.foundHint) return [this.lines.foundHint()];
+    return this.conversation.last?.tone === 'critique'
+      ? [this.lines.recovered()]
+      : [];
+  }
+
+  private say(
+    remark: CompanionRemark,
+    turn: number,
+    verdict: MoveVerdict | null,
+    context?: MoveContext
+  ): CompanionResponse {
+    const message = remarkText(remark, this.memory, this.conversation);
+    this.memory = remembering(this.memory, remark);
+    this.store.write(this.memory);
+    this.conversation = recordRemark(this.conversation, remark, turn);
+    return {
+      message,
+      mood: remark.mood,
+      topic: remark.topic,
+      verdict,
+      speech: context ? moveQuery(context, remark.topic, verdict) : null,
+      cells: remark.cells,
+    };
+  }
+}
+
+export type CompanionFacts = {
+  readonly game: string;
+  readonly family: string;
+  readonly level?: BotDifficulty | undefined;
+  readonly crowd: boolean;
+  readonly reason?: string | undefined;
+};
+
+export function gameFamily(game: string): string {
+  return game.replace(/-(?:\d+|hill)$/, '');
+}
+
+export function companionFacts(
+  game: string,
+  table: {
+    readonly players: number;
+    readonly level?: BotDifficulty | undefined;
+    readonly reason?: string | undefined;
+  }
+): CompanionFacts {
+  return {
+    game,
+    family: gameFamily(game),
+    crowd: table.players > 2,
+    ...(table.level ? { level: table.level } : {}),
+    ...(table.reason ? { reason: table.reason } : {}),
+  };
+}

@@ -179,10 +179,10 @@ export function People<T>(props: {
 }
 
 export {
-  type CoachQuery,
-  CoachVoiceProvider,
-  useCoachBusy,
-} from '@pkgs/ui-root-client-ts/coach-voice';
+  type CompanionQuery,
+  CompanionVoiceProvider,
+  useCompanionBusy,
+} from '@pkgs/ui-root-client-ts/companion-voice';
 
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
 export function Emblem(

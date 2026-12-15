@@ -30,7 +30,7 @@ import type { AuthProvider } from '@pkgs/auth-root-shared-ts/auth-provider-modul
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { currentCorrelation } from '@pkgs/observability-root-shared-ts/correlation';
 import { activeSpan } from '@pkgs/observability-root-shared-ts/span';
-import { createCoachAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
+import { createCompanionAudioApp } from '@pkgs/tts-root-server-ts/tts-routes';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -247,7 +247,7 @@ function createServerRouter(args: {
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
     .use('*', apiCors)
-    .route('/', createCoachAudioApp(env.blob, protection !== 'production'))
+    .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',
       createRequestDbMiddleware(secrets, {

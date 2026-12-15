@@ -145,7 +145,10 @@ export class TtsClient {
       !response.ok ||
       response.headers.get('content-type')?.split(';')[0] !== contentType
     )
-      throw new TtsClientError('Coach recording unavailable', response.status);
+      throw new TtsClientError(
+        'Companion recording unavailable',
+        response.status
+      );
     const bytes = new Uint8Array(await response.arrayBuffer());
     const length = response.headers.get('content-length');
     if (

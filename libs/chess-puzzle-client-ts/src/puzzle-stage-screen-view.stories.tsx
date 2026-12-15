@@ -37,7 +37,7 @@ export const Solving: Story = {};
 /** A correct move landed and the opponent replied; the line continues. */
 export const CorrectMove: Story = {
   args: {
-    coach: {
+    companion: {
       message:
         'Yes! The knight takes, and Black grabbed the queen. Keep going.',
       contextKey: 'after-bxd1',
@@ -55,7 +55,7 @@ export const WrongMove: Story = {
   args: {
     statusKind: 'failed',
     status: 'wrong',
-    coach: {
+    companion: {
       message: 'Not that one. The knight jump leaves the bishop on g4 alive.',
       contextKey: 'wrong',
     },
@@ -74,7 +74,7 @@ export const WrongMove: Story = {
 export const Hint: Story = {
   args: {
     hintStage: 'highlight',
-    coach: {
+    companion: {
       message: 'Look at the knight on f3. What can it take?',
       contextKey: 'hint',
     },
@@ -113,18 +113,18 @@ export const Spectating: Story = {
   },
 };
 
-/** A long coach line wraps to two lines without moving the board. */
-export const LongCoachLine: Story = {
+/** A long companion line wraps to two lines without moving the board. */
+export const LongCompanionLine: Story = {
   args: {
-    coach: {
+    companion: {
       message:
         'The bishop on g4 pins your knight to the queen, but pins can be broken when the reward is bigger than what you give up — look for the checkmate pattern.',
     },
   },
 };
 
-/** The coach is still choosing its words: its bubble waits, the board does not. */
-export const CoachThinking: Story = { args: { coachResolving: true } };
+/** The companion is still choosing its words: its bubble waits, the board does not. */
+export const CompanionThinking: Story = { args: { companionResolving: true } };
 
 /** The action bar's Hint asks for the first hint. */
 export const AskForHint: Story = {

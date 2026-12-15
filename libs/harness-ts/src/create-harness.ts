@@ -22,7 +22,7 @@ import {
   openHarnessBillingProviders,
 } from './billing';
 import type { HarnessBrowser } from './browser';
-import { seedCoachAudio } from './coach-fixture';
+import { seedCompanionAudio } from './companion-fixture';
 import type { HarnessComposition, HarnessRoomNode } from './composition';
 import { createHarnessHandle } from './create-harness-handle';
 import { type HarnessEmulator, harnessEmulators } from './emulators';
@@ -337,7 +337,7 @@ async function openKernelServices(
     clock: session.ports.clock,
     moderation: teamRules.moderation,
   });
-  if (!opts.sharedDataStore) await seedCoachAudio(shared.blob);
+  if (!opts.sharedDataStore) await seedCompanionAudio(shared.blob);
   const { notifications, billing } = await openKernelNotifiers({
     composition: opts.composition,
     session,

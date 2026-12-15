@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { registerFeedbackContext } from '@pkgs/feedback-shared-ts/context';
-import { Guidance } from '@pkgs/game-coach-client-ts/guidance';
-import { StudyPosition } from '@pkgs/game-coach-client-ts/review';
+import { Guidance } from '@pkgs/game-companion-client-ts/guidance';
+import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -58,7 +58,7 @@ export function PuzzleReviewBoard(props: {
   moves: string;
   reviewCursor: PuzzleReviewCursor;
   scope: 'statistics' | 'review';
-  coachingId: string | undefined;
+  companionId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const puzzle = createMemo(
@@ -70,7 +70,7 @@ export function PuzzleReviewBoard(props: {
       {(reviewed) => (
         <PuzzleReview
           scope={props.scope}
-          coachingId={props.coachingId}
+          companionId={props.companionId}
           actions={props.actions}
           puzzle={reviewed}
           reviewCursor={props.reviewCursor}
@@ -150,7 +150,7 @@ function PuzzleReview(props: {
   puzzle: ReviewedPuzzle;
   reviewCursor: PuzzleReviewCursor;
   scope: 'statistics' | 'review';
-  coachingId: string | undefined;
+  companionId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
   const { fen, moves } = props.puzzle;
@@ -174,9 +174,9 @@ function PuzzleReview(props: {
   const { client } = usePuzzleGame();
   return (
     <StudyPosition
-      coach={
+      companion={
         <ReviewQuestion
-          id={props.coachingId}
+          id={props.companionId}
           model={model}
           format={writing.format}
         />

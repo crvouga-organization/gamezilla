@@ -242,7 +242,7 @@ const workspaceSections = {
   },
   schema: { direction: 'vertical', paddingStart: 'md', gap: 'xs' },
   orderedTasks: { ...recipes.chapter, dataSet: { 'waits-in-order': '' } },
-  reviewFindings: { ...recipes.unit, dataSet: { 'coach-figures': 'true' } },
+  reviewFindings: { ...recipes.unit, dataSet: { 'companion-figures': 'true' } },
   resultTopics: { ...recipes.commands, dataSet: { 'puzzle-topics': 'true' } },
   replaySummary: recipes.activity,
 } as const satisfies Record<string, SectionPlan> &

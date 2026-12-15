@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro';
-import type { ChessVerdict } from '@pkgs/chess-coach-shared-ts/game-review';
-import type { MoveFact } from '@pkgs/chess-coach-shared-ts/move-facts';
-import type { CoachRemark } from '@pkgs/turn-game-shared-ts/game-coach';
-import { firstTold, type Lines, pieceName } from './chess-coach-names';
+import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
+import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
+import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
+import { firstTold, type Lines, pieceName } from './chess-companion-names';
 
 export const SLIP = {
   loose: 'slip loose piece',
@@ -24,7 +24,7 @@ type PieceFact = Fact<'loses piece' | 'missed capture' | 'wins piece'>;
 
 const CRITIQUE = { tone: 'critique', mood: 'concerned' } as const;
 
-function missedMate(): CoachRemark {
+function missedMate(): CompanionRemark {
   return {
     ...CRITIQUE,
     topic: SLIP.missedMate,
@@ -37,7 +37,7 @@ function missedMate(): CoachRemark {
   };
 }
 
-function allowedMate(moves: number): CoachRemark {
+function allowedMate(moves: number): CompanionRemark {
   return {
     ...CRITIQUE,
     topic: SLIP.mated,
@@ -58,7 +58,7 @@ function allowedMate(moves: number): CoachRemark {
 
 function looseLines(
   fact: PieceFact
-): Pick<CoachRemark, 'lines' | 'repeatLines'> {
+): Pick<CompanionRemark, 'lines' | 'repeatLines'> {
   const piece = pieceName(fact.piece);
   const { square } = fact;
   return {
@@ -79,12 +79,14 @@ function looseLines(
   };
 }
 
-function minimumTurnsFor({ piece }: PieceFact): CoachRemark['minimumTurns'] {
+function minimumTurnsFor({
+  piece,
+}: PieceFact): CompanionRemark['minimumTurns'] {
   if (piece === 'p') return 4;
   return piece === 'q' || piece === 'r' ? 0 : 1;
 }
 
-function losesPiece(fact: PieceFact): CoachRemark {
+function losesPiece(fact: PieceFact): CompanionRemark {
   return {
     ...CRITIQUE,
     ...looseLines(fact),
@@ -93,7 +95,7 @@ function losesPiece(fact: PieceFact): CoachRemark {
   };
 }
 
-function missedCapture(fact: PieceFact): CoachRemark {
+function missedCapture(fact: PieceFact): CompanionRemark {
   const piece = pieceName(fact.piece);
   const { square } = fact;
   return {
@@ -118,7 +120,7 @@ function missedCapture(fact: PieceFact): CoachRemark {
   };
 }
 
-function missedFork(): CoachRemark {
+function missedFork(): CompanionRemark {
   return {
     ...CRITIQUE,
     topic: SLIP.fork,
@@ -131,7 +133,7 @@ function missedFork(): CoachRemark {
   };
 }
 
-function openingSlip(lines: Lines): CoachRemark {
+function openingSlip(lines: Lines): CompanionRemark {
   return {
     ...CRITIQUE,
     topic: SLIP.opening,
@@ -141,11 +143,11 @@ function openingSlip(lines: Lines): CoachRemark {
   };
 }
 
-function kingSlip(lines: Lines): CoachRemark {
+function kingSlip(lines: Lines): CompanionRemark {
   return { ...CRITIQUE, topic: SLIP.king, minimumTurns: 2, lines };
 }
 
-function lapseRemark(fact: MoveFact): CoachRemark | null {
+function lapseRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'early queen':
       return openingSlip([
@@ -177,7 +179,7 @@ function lapseRemark(fact: MoveFact): CoachRemark | null {
   }
 }
 
-function slipRemark(fact: MoveFact): CoachRemark | null {
+function slipRemark(fact: MoveFact): CompanionRemark | null {
   switch (fact.kind) {
     case 'missed mate':
       return missedMate();
@@ -194,7 +196,7 @@ function slipRemark(fact: MoveFact): CoachRemark | null {
   }
 }
 
-function swing(verdict: ChessVerdict): CoachRemark | null {
+function swing(verdict: ChessVerdict): CompanionRemark | null {
   if (verdict.grade === 'inaccuracy') return null;
   const { shareBefore, shareAfter } = verdict;
   const remark = { ...CRITIQUE, topic: SLIP.swing, minimumTurns: 1 } as const;
@@ -217,7 +219,7 @@ function swing(verdict: ChessVerdict): CoachRemark | null {
   return null;
 }
 
-function offered(fact: MoveFact): CoachRemark | null {
+function offered(fact: MoveFact): CompanionRemark | null {
   if (fact.kind !== 'sacrifices') return null;
   const piece = pieceName(fact.piece);
   return {
@@ -236,7 +238,7 @@ function offered(fact: MoveFact): CoachRemark | null {
 const LOST_ANYWAY = 0.08;
 const WON_ANYWAY = 0.92;
 
-export function slipRemarks(verdict: ChessVerdict): readonly CoachRemark[] {
+export function slipRemarks(verdict: ChessVerdict): readonly CompanionRemark[] {
   if (verdict.shareBefore <= LOST_ANYWAY) return [];
   const bold = firstTold(verdict.merits, offered);
   if (bold !== null) return verdict.grade === 'inaccuracy' ? [] : [bold];

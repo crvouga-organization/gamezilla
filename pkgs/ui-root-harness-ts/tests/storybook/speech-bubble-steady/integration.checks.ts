@@ -5,7 +5,7 @@ const ONE_LINE = 'Your move.';
 const FULL =
   'That move would leave your pawn on h5 hanging: it can be captured without a recapture, and the knight behind it falls next.';
 
-async function openCoachWords(
+async function openCompanionWords(
   page: Page,
   story: string,
   width: number
@@ -41,12 +41,12 @@ function firstLine(words: Locator, text: string) {
 }
 
 for (const width of [390, 1280]) {
-  test(`storybook integration: the coach's first line stays put as its message gains lines at ${width}`, async ({
+  test(`storybook integration: the companion's first line stays put as its message gains lines at ${width}`, async ({
     page,
   }) => {
-    const words = await openCoachWords(
+    const words = await openCompanionWords(
       page,
-      'screens-games-chess-coach--quiet',
+      'screens-games-chess-companion--quiet',
       width
     );
     const short = await firstLine(words, ONE_LINE);
@@ -56,19 +56,27 @@ for (const width of [390, 1280]) {
     expect(long?.top).toBe(short?.top);
   });
 
-  test(`storybook integration: the coach's first line stays put when it starts naming a move at ${width}`, async ({
+  test(`storybook integration: the companion's first line stays put when it starts naming a move at ${width}`, async ({
     page,
   }) => {
     const quiet = await firstLine(
-      await openCoachWords(page, 'screens-games-chess-coach--quiet', width),
+      await openCompanionWords(
+        page,
+        'screens-games-chess-companion--quiet',
+        width
+      ),
       ONE_LINE
     );
     const graded = await firstLine(
-      await openCoachWords(page, 'screens-games-chess-coach--praise', width),
+      await openCompanionWords(
+        page,
+        'screens-games-chess-companion--praise',
+        width
+      ),
       ONE_LINE
     );
     await expect(
-      page.locator('[data-component="CoachLine"]').getByText(/ · /).first()
+      page.locator('[data-component="CompanionLine"]').getByText(/ · /).first()
     ).toBeVisible();
     expect(graded?.top).toBe(quiet?.top);
   });

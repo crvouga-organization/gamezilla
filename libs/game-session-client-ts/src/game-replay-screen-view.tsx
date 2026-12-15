@@ -8,7 +8,7 @@ import {
   Side,
 } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import type { GameCoachTip } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Portrait } from '@pkgs/ui-semantic-client-ts/semantic-identity';
@@ -19,12 +19,12 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
-import { CoachReviewCommands } from './coach-review-commands';
+import { CompanionReviewCommands } from './companion-review-commands';
 import {
-  type CoachReview,
-  CoachReviewPanel,
+  type CompanionReview,
+  CompanionReviewPanel,
   notableGrade,
-} from './coach-review-view';
+} from './companion-review-view';
 import { FramePersonAvatar } from './game-frame-people';
 import { OwnSeatMark } from './game-frame-seat-tags';
 import type { FramePeople } from './game-frame-view-types';
@@ -33,7 +33,7 @@ import {
   type GameHistoryPlayer,
   HistoryPlayers,
 } from './game-history-screen-view';
-import { ReplayPrompt } from './session-coach';
+import { ReplayPrompt } from './session-companion';
 
 export type GameReplayPlayer = GameHistoryPlayer & {
   readonly sideLabel: string;
@@ -50,7 +50,7 @@ export type GameReplayMove = {
 
 export type GameReplayScreenViewProps = {
   readonly scored?: boolean | undefined;
-  readonly boardTip?: GameCoachTip | null | undefined;
+  readonly boardTip?: GameCompanionTip | null | undefined;
   readonly onStudy?: (() => void) | undefined;
   /** Everyone who played, in seat order. */
   readonly players: readonly GameReplayPlayer[];
@@ -67,9 +67,9 @@ export type GameReplayScreenViewProps = {
   readonly position: string;
   /** The game's own board, read-only, at `position`. */
   readonly board: JSX.Element;
-  /** The coach's review, for a game that has a coach. */
-  readonly review?: CoachReview | null | undefined;
-  /** The review opens on the coach's report (the default). */
+  /** The companion's review, for a game that has a companion. */
+  readonly review?: CompanionReview | null | undefined;
+  /** The review opens on the companion's report (the default). */
   readonly reportOpen?: boolean | undefined;
   readonly people?: FramePeople | undefined;
   /** Show the position after `ply` moves. */
@@ -167,7 +167,7 @@ function ReplayOutcome(props: {
   );
 }
 
-function ReplayCoach(props: {
+function ReplayCompanion(props: {
   readonly replay: Pick<
     GameReplayScreenViewProps,
     'review' | 'ply' | 'moves' | 'onSeek' | 'reportOpen' | 'boardTip'
@@ -185,7 +185,7 @@ function ReplayCoach(props: {
       }
     >
       {(review) => (
-        <CoachReviewPanel
+        <CompanionReviewPanel
           review={review()}
           ply={props.replay.ply}
           onSeek={props.replay.onSeek}
@@ -322,7 +322,7 @@ function createRecord(props: GameReplayScreenViewProps) {
   );
 }
 
-/** Review a completed game, seek to a recorded turn, and inspect the coach’s analysis. */
+/** Review a completed game, seek to a recorded turn, and inspect the companion’s analysis. */
 export function GameReplayScreenView(
   props: GameReplayScreenViewProps
 ): JSX.Element {
@@ -363,9 +363,9 @@ export function GameReplayScreenView(
       players={<ReplayPlayers replay={props} />}
       progress={<ShownPosition replay={props} />}
       hasReview={props.review != null}
-      guidance={<ReplayCoach replay={props} />}
+      guidance={<ReplayCompanion replay={props} />}
       analysis={
-        <CoachReviewCommands
+        <CompanionReviewCommands
           review={props.review}
           ply={props.ply}
           onSeek={props.onSeek}

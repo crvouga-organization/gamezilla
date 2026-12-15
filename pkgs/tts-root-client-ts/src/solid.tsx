@@ -24,7 +24,10 @@ import {
   type ParentProps,
   untrack,
 } from 'solid-js';
-import { type CoachDownload, createCoachDownload } from './coach-download';
+import {
+  type CompanionDownload,
+  createCompanionDownload,
+} from './companion-download';
 import type { playSynthesized } from './play-synthesized';
 import type { RecordingRequest } from './tts-client';
 import type {
@@ -145,12 +148,12 @@ function createRuntimeLoader(options: LazyTtsOptions) {
 }
 
 function createLazyTtsController(options: LazyTtsOptions) {
-  const [progress, report] = createSignal<CoachDownload | null>(null);
+  const [progress, report] = createSignal<CompanionDownload | null>(null);
   let preloadOnly = false;
   let active: AbortSignal | undefined;
   const runtime = createRuntimeLoader(options);
   const loadRuntime = runtime.load;
-  const download = createCoachDownload(loadRuntime, report);
+  const download = createCompanionDownload(loadRuntime, report);
   return {
     progress,
     hasRecording: (text: string) => download.ready.has(text),
@@ -197,7 +200,7 @@ export type TtsCurrent = { readonly text: string; readonly url: string };
 
 export type TtsApi = {
   readonly hasRecording: (text: string) => boolean;
-  readonly progress: Accessor<CoachDownload | null>;
+  readonly progress: Accessor<CompanionDownload | null>;
   readonly repair: () => void;
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
   readonly play: (args: TtsArgs) => Promise<void>;
@@ -213,7 +216,7 @@ export type TtsProviderProps = ParentProps<{
   /** Origin of the API Worker, e.g. `https://api.example.com`. */
   readonly apiUrl: string;
   /** Preload every cue and skip playback if the recording is not ready. */
-  readonly preloadCoach?: boolean;
+  readonly preloadCompanion?: boolean;
   /** Optional transport for static recordings. */
   readonly fetch?: FetchFn;
 }>;
@@ -243,7 +246,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   const origin = useOptionalOriginAvailability();
   const online = () => !origin || origin.getSnapshot().phase === 'available';
   const repair = () => controller.warm(online());
-  if (untrack(() => props.preloadCoach)) {
+  if (untrack(() => props.preloadCompanion)) {
     let available = online();
     controller.warm(available);
     if (origin)

@@ -269,7 +269,7 @@ test('tabletop-review complete puzzle directions and save feedback fit at 390px 
   }
 });
 
-// regression: solved-puzzle-coach-clipped
+// regression: solved-puzzle-companion-clipped
 test('tabletop-review the solved puzzle shows a complete line under its trophy at 390px', async ({
   page,
 }) => {

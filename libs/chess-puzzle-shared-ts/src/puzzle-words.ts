@@ -1,4 +1,4 @@
-import type { CoachMood } from '@pkgs/turn-game-shared-ts/game-coach';
+import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { ObservationKind } from './observation-policy';
 
 export type PuzzleObservation =
@@ -68,7 +68,7 @@ const LINES = {
   watch: WATCH,
 } as const;
 
-const MOODS: Readonly<Record<PuzzleObservation, CoachMood>> = {
+const MOODS: Readonly<Record<PuzzleObservation, CompanionMood>> = {
   ready: 'thinking',
   progress: 'pleased',
   hint: 'curious',
@@ -97,6 +97,6 @@ export function puzzleWords(
   return lines[seed % lines.length] ?? lines[0];
 }
 
-export function puzzleMood(kind: PuzzleObservation): CoachMood {
+export function puzzleMood(kind: PuzzleObservation): CompanionMood {
   return MOODS[kind];
 }

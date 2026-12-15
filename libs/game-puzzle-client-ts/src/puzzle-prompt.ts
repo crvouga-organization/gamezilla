@@ -3,14 +3,14 @@ import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import type { CoachPrompt } from '@pkgs/game-coach-client-ts/guidance';
+import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
 import {
   easyRatedPuzzle,
   type PracticeEvent,
   type PracticeVoice,
   practicePrompt,
   practiceVoice,
-} from '@pkgs/game-coach-shared-ts/practice-voice';
+} from '@pkgs/game-companion-shared-ts/practice-voice';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
@@ -125,14 +125,14 @@ function retrying(before: PuzzleMoment, now: PuzzleMoment) {
 
 export function usePuzzlePrompt(
   player: PuzzlePlayerChromeModel
-): Accessor<CoachPrompt | undefined> {
+): Accessor<CompanionPrompt | undefined> {
   const { game, gameId } = usePuzzleGame();
   const { start, solverStep } = puzzleLineLayout(game.puzzles);
   const [config] = usePuzzleFeedConfig();
   const outcome = useSpaceRoomSelector(PuzzleResultAttr.outcome.from);
   const usedHint = useSpaceRoomSelector(PuzzleResultAttr.usedHint.from);
   const playerRating = useEffectivePuzzleRating();
-  const [prompt, setPrompt] = createSignal<CoachPrompt>();
+  const [prompt, setPrompt] = createSignal<CompanionPrompt>();
   const easy = () =>
     easyRatedPuzzle({
       solverMoves: Math.ceil(
@@ -150,7 +150,7 @@ export function usePuzzlePrompt(
     multipleMoves: player.solveIdx() > start + solverStep,
     viewingHistory: !player.atFrontier(),
     hint: player.hintStage(),
-    topic: player.status() === 'wrong' ? player.coach()?.kind : undefined,
+    topic: player.status() === 'wrong' ? player.companion()?.kind : undefined,
     usedHint: usedHint(),
     failed: outcome() === 'failed',
     immediate: config().autoAdvance === 'immediate',

@@ -71,3 +71,43 @@ describe('bannedWordViolations', () => {
     expect(out).toEqual([]);
   });
 });
+
+describe('the former name of the companion', () => {
+  test('the companion is never called by its former name', () => {
+    expect(hits("import { x } from '@pkgs/game-coach-client-ts/x';")).toBe(1);
+    expect(hits('export type CoachState = {};')).toBe(1);
+    expect(hits('const COACH_MEMORY = 1;')).toBe(1);
+    expect(hits('function useCoach() {}')).toBe(1);
+    expect(hits('[data-coach-focus]')).toBe(1);
+    expect(hits('Then the coach says nothing')).toBe(1);
+    expect(hits('const companion = useCompanion();')).toBe(0);
+  });
+
+  test('a path with the former name is reported', () => {
+    const out = bannedWordViolations({
+      paths: ['pkgs/game-coach-client-ts/src/x.ts', 'pkgs/a/companion.ts'],
+      files: [],
+    });
+    expect(out).toEqual([
+      expect.stringContaining('pkgs/game-coach-client-ts/src/x.ts'),
+    ]);
+  });
+
+  test("Chess.com's own Coach and the word game's dictionary keep the word", () => {
+    expect(hits("label: 'Chess.com coach beside the board',")).toBe(0);
+    expect(hits("screenshot: 'chess-com-play-coach-2.png',")).toBe(0);
+    expect(
+      bannedWordViolations({
+        paths: [
+          'docs/competitor-ui-catalog/chess-com-play-coach-choose-coach-1.png',
+        ],
+        files: [
+          {
+            path: 'libs/word-tiles-shared-ts/src/word-tiles-lexicon-enable-data.ts',
+            text: "'coach','coached','coaches'",
+          },
+        ],
+      })
+    ).toEqual([]);
+  });
+});

@@ -54,7 +54,7 @@ function createJourney() {
 
 type Journey = ReturnType<typeof createJourney>;
 
-function journeyCoach(journey: Journey): string {
+function journeyCompanion(journey: Journey): string {
   if (journey.wrong())
     return 'That knight move misses the tactic. Retry from the same position.';
   if (journey.solved()) return 'Checkmate. Puzzle solved.';
@@ -98,7 +98,7 @@ export function ChessPuzzleJourney() {
       supportsMoveBrowsing={PUZZLE_PLAY_STORY_ARGS.supportsMoveBrowsing}
       solverSide={PUZZLE_PLAY_STORY_ARGS.solverSide}
       correct={PUZZLE_PLAY_STORY_ARGS.correct}
-      coachResolving={PUZZLE_PLAY_STORY_ARGS.coachResolving}
+      companionResolving={PUZZLE_PLAY_STORY_ARGS.companionResolving}
       speaker={PUZZLE_PLAY_STORY_ARGS.speaker}
       elapsedMs={PUZZLE_PLAY_STORY_ARGS.elapsedMs}
       spectator={PUZZLE_PLAY_STORY_ARGS.spectator}
@@ -118,7 +118,7 @@ export function ChessPuzzleJourney() {
       status={wrong() ? 'wrong' : solved() ? 'solved' : 'solving'}
       statusKind={wrong() ? 'failed' : solved() ? 'solved' : 'started'}
       hintStage={hint() ? 'highlight' : 'none'}
-      coach={{ message: journeyCoach(journey) }}
+      companion={{ message: journeyCompanion(journey) }}
       onHint={journey.showHint}
       onRetry={journey.retry}
       board={() => journeyBoard(journey)}

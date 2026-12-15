@@ -5,7 +5,7 @@ import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { AttemptPosition } from '@pkgs/game-coach-client-ts/review';
+import { AttemptPosition } from '@pkgs/game-companion-client-ts/review';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { JSX } from '@solidjs/web';
@@ -142,15 +142,15 @@ function useCorrectSoFar(p: PuzzlePlayerChromeModel): () => boolean {
   return () => p.status() === 'solving' && p.attempt.solveIdx() > firstSolveIdx;
 }
 
-function coachOf(p: PuzzlePlayerChromeModel) {
+function companionOf(p: PuzzlePlayerChromeModel) {
   return {
-    message: p.coach()?.text ?? '',
-    mood: p.coach()?.mood,
-    contextKey: p.coach()?.positionKey ?? '',
+    message: p.companion()?.text ?? '',
+    mood: p.companion()?.mood,
+    contextKey: p.companion()?.positionKey ?? '',
     handles: {
-      observation: p.coach()?.kind ?? '',
-      purpose: p.coach()?.purpose ?? '',
-      puzzleId: p.coach()?.puzzleId ?? '',
+      observation: p.companion()?.kind ?? '',
+      purpose: p.companion()?.purpose ?? '',
+      puzzleId: p.companion()?.puzzleId ?? '',
     },
   };
 }
@@ -199,7 +199,7 @@ function PuzzlePlayerChrome(props: {
       statusKind={p.statusKind()}
       solverSide={solverSide()}
       correct={correct()}
-      coach={{ ...coachOf(p), prompt: prompt() }}
+      companion={{ ...companionOf(p), prompt: prompt() }}
       elapsedMs={p.clockElapsedMs()}
       spectator={p.isSpectator()}
       allowanceLabel={allowance.label()}

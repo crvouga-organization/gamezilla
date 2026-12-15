@@ -80,7 +80,7 @@ test('before placement keeps keyboard guidance ahead of the same playable board'
   }
 });
 
-test('keyboard detail keeps only the keyboard disclosure, the coach says the rest', () => {
+test('keyboard detail keeps only the keyboard disclosure, the companion says the rest', () => {
   const board = mountBoard({
     showGuidance: true,
     interactive: true,
