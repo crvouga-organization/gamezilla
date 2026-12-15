@@ -39,6 +39,8 @@ html {
 .startup-shell-logo {
   display: grid;
   height: var(--ui-launch-size);
+  max-height: 128px;
+  max-width: 128px;
   width: var(--ui-launch-size);
 }
 
