@@ -4,12 +4,13 @@ import { createParts } from '@ui-sdk/solid/primitive';
 import {
   hexAt,
   hexSegment,
-  pathGridSegment,
   type PathTerrain,
+  pathGridSegment,
   SETTLE_MARGIN,
   settleMargin,
   watchTraceBounds,
 } from './path-grid-board/geometry';
+
 export { pathGridSegment };
 export type PathGridTone = PathTone;
 
