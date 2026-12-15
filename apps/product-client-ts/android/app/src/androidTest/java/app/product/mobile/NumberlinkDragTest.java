@@ -79,6 +79,7 @@ public class NumberlinkDragTest {
         private MainActivity activity;
         private final ArrayList<Long> delays = new ArrayList<>();
         private final ArrayList<Long> offsets = new ArrayList<>(5);
+        private final ArrayList<Long> oldestOffsets = new ArrayList<>(5);
 
         @Override
         public boolean onTouch(View view, MotionEvent event) {
@@ -87,15 +88,22 @@ public class NumberlinkDragTest {
             }
             if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 delays.add(SystemClock.uptimeMillis() - event.getEventTime());
-                if (offsets.size() < 5) offsets.add(event.getEventTime() - event.getDownTime());
+                if (offsets.size() < 5) {
+                    offsets.add(event.getEventTime() - event.getDownTime());
+                    long oldest = event.getHistorySize() == 0
+                        ? event.getEventTime() : event.getHistoricalEventTime(0);
+                    oldestOffsets.add(oldest - event.getDownTime());
+                }
             }
             return false;
         }
 
         void report() {
             Log.i("NumberlinkDrag", "Native startup offsetsMs=" + offsets
+                + " oldestOffsetsMs=" + oldestOffsets
                 + " dispatchMs=" + delays.subList(0, offsets.size()));
             offsets.clear();
+            oldestOffsets.clear();
             Collections.sort(delays);
             int n = delays.size();
             if (n > 0) {

@@ -51,8 +51,6 @@ function renderer(
   };
 }
 
-// Solid owns the mounted snapshot. Borrow just its two SVG nodes while
-// topology is unchanged, then restore that snapshot before reconciliation.
 export function createStrokeRef(
   board: PathGridBoardProps,
   read: () => PathGridLine

@@ -128,8 +128,9 @@
   pointer-events: none;
 }
 .lines[data-live] {
-  /* Keep the moving tip and stroke in one isolated drawing layer. */
   contain: paint;
+}
+.lines[data-live]:not(:has(.line[data-stretched])) {
   will-change: transform;
 }
 .line,
@@ -145,6 +146,7 @@
 .line[data-stretched] {
   stroke-linecap: butt;
   transform-origin: 0 0;
+  will-change: transform;
 }
 .endpoint[data-tracing="true"] {
   outline: calc(2 * var(--ui-space-hairline)) solid var(--ui-color-text);
@@ -161,6 +163,7 @@
   stroke-width: 7;
 }
 .tip[data-active="true"] {
+  will-change: transform;
   fill: var(--path-color);
   stroke: var(--ui-color-text);
   stroke-width: 4;
