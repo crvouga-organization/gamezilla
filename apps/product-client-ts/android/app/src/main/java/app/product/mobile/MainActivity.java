@@ -1,6 +1,18 @@
 package app.product.mobile;
 
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
+import android.net.Uri;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.webkit.WebMessage;
+import android.webkit.WebMessagePort;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
 import android.graphics.RectF;
 import android.os.Bundle;
 import android.view.MotionEvent;
@@ -18,6 +30,135 @@ public class MainActivity extends BridgeActivity {
     private final RectF drawingBounds = new RectF();
     private final int[] webViewPosition = new int[2];
 
+    StrokeSurface strokeSurface;
+    Runnable onStrokePosted;
+
+    final class StrokeSurface extends SurfaceView implements SurfaceHolder.Callback {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private WebMessagePort channel;
+        private boolean visible;
+        private final int generation;
+
+        StrokeSurface(int generation) {
+            super(MainActivity.this);
+            this.generation = generation;
+            setZOrderOnTop(true);
+            getHolder().setFormat(PixelFormat.TRANSLUCENT);
+            getHolder().addCallback(this);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override public void surfaceCreated(SurfaceHolder holder) {}
+
+        @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
+            if (strokeSurface != this || channel != null) return;
+            WebView web = getBridge().getWebView();
+            WebMessagePort[] pair = web.createWebMessageChannel();
+            channel = pair[0];
+            channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+                @Override public void onMessage(WebMessagePort port, WebMessage message) {
+                    if (port != channel || !drawing || strokeSurface != StrokeSurface.this) return;
+                    String data = message.getData();
+                    if (data == null || data.isEmpty()) clearStroke();
+                    else render(data);
+                }
+            });
+            web.postWebMessage(new WebMessage("drawing-surface-" + generation,
+                new WebMessagePort[]{pair[1]}), Uri.parse("https://localhost"));
+        }
+
+        @Override public void surfaceDestroyed(SurfaceHolder holder) {
+            if (channel != null) channel.close();
+            channel = null;
+            visible = false;
+        }
+
+        void clearStroke() {
+            if (!visible || !getHolder().getSurface().isValid()) return;
+            Canvas canvas = getHolder().lockCanvas();
+            if (canvas == null) return;
+            try {
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                visible = false;
+            } finally {
+                getHolder().unlockCanvasAndPost(canvas);
+            }
+        }
+
+        private void render(String data) {
+            if (data.length() > 65536 || !getHolder().getSurface().isValid()) return;
+            String[] fields = data.split(";", 5);
+            if (fields.length != 5) return;
+            try {
+                int columns = Integer.parseInt(fields[0]);
+                int rows = Integer.parseInt(fields[1]);
+                if (columns < 1 || rows < 1) return;
+                int ink = Color.BLACK | Integer.parseInt(fields[2]);
+                int border = Color.BLACK | Integer.parseInt(fields[3]);
+                String[] coords = fields[4].split("[, ]");
+                if (coords.length < 2 || coords.length % 2 != 0) return;
+                float x = Integer.parseInt(coords[0]), y = Integer.parseInt(coords[1]);
+                float startX = x, startY = y;
+                path.rewind();
+                path.moveTo(x, y);
+                for (int i = 2; i < coords.length; i += 2) {
+                    x = Integer.parseInt(coords[i]);
+                    y = Integer.parseInt(coords[i + 1]);
+                    path.lineTo(x, y);
+                }
+                Canvas canvas = getHolder().lockCanvas();
+                if (canvas == null) return;
+                try {
+                    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                    canvas.scale(getWidth() / (100f * columns), getHeight() / (100f * rows));
+                    if (coords.length > 2) drawPath(canvas, ink, border, startX, startY, x, y);
+                    visible = true;
+                } finally {
+                    getHolder().unlockCanvasAndPost(canvas);
+                }
+                if (onStrokePosted != null) onStrokePosted.run();
+            } catch (NumberFormatException ignored) {
+                clearStroke();
+            }
+        }
+
+        private void drawPath(Canvas canvas, int ink, int border, float startX, float startY, float x, float y) {
+            canvas.clipOutRect(startX - 42, startY - 42, startX + 42, startY + 42);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(32);
+            paint.setColor(ink);
+            canvas.drawPath(path, paint);
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(x, y, 26, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(4);
+            paint.setColor(border);
+            canvas.drawCircle(x, y, 26, paint);
+        }
+    }
+
+    private void mountStroke(int generation) {
+        FrameLayout root = findViewById(android.R.id.content);
+        if (strokeSurface != null) {
+            root.removeView(strokeSurface);
+            strokeSurface = null;
+        }
+        if (drawingBounds.isEmpty() || generation < 1) return;
+        int[] origin = new int[2];
+        root.getLocationOnScreen(origin);
+        getBridge().getWebView().getLocationOnScreen(webViewPosition);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+            Math.round(drawingBounds.width()), Math.round(drawingBounds.height()));
+        params.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+        params.leftMargin = Math.round(drawingBounds.left) + webViewPosition[0] - origin[0];
+        params.topMargin = Math.round(drawingBounds.top) + webViewPosition[1] - origin[1];
+        strokeSurface = new StrokeSurface(generation);
+        root.addView(strokeSurface, params);
+    }
+
     boolean requestedUnbufferedInput() {
         return unbuffered;
     }
@@ -33,6 +174,7 @@ public class MainActivity extends BridgeActivity {
                     (float) call.getData().optDouble("top", 0),
                     (float) call.getData().optDouble("right", 0),
                     (float) call.getData().optDouble("bottom", 0));
+                activity.mountStroke(call.getData().optInt("generation", 0));
                 call.resolve();
             });
         }
@@ -52,6 +194,7 @@ public class MainActivity extends BridgeActivity {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_UP) {
+            if (strokeSurface != null) strokeSurface.clearStroke();
             drawing = false;
             unbuffered = false;
         }

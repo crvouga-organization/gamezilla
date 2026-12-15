@@ -7,13 +7,7 @@ import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.PorterDuff;
-import android.graphics.Rect;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -26,10 +20,7 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.Window;
-import android.webkit.WebMessage;
-import android.webkit.WebMessagePort;
 import android.webkit.WebView;
-import android.widget.FrameLayout;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.ArrayList;
@@ -88,154 +79,47 @@ public class NumberlinkDragTest {
         assertTrue("App window never took focus", focused.get());
     }
 
-    private static final class DragSurface extends SurfaceView {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final ArrayList<Long> posted = new ArrayList<>();
-        private final float pitch;
-        private final float startX;
-        private final FrameLayout parent;
-        private WebMessagePort channel;
-        private long downTime;
-        private boolean partial;
-        private float previousX = Float.NaN;
-        private final Rect damage = new Rect();
-        private final ArrayList<Long> locks = new ArrayList<>();
-        private final ArrayList<Long> releases = new ArrayList<>();
-        private final ArrayList<Long> received = new ArrayList<>();
-        private final ArrayList<Long> drawing = new ArrayList<>();
+    private final ArrayList<Long> posts = new ArrayList<>();
 
-        DragSurface(MainActivity activity, float x, float y, float pitch) {
-            super(activity);
-            this.pitch = pitch;
-            startX = x - pitch / 2;
-            parent = activity.findViewById(android.R.id.content);
-            int[] origin = new int[2];
-            parent.getLocationOnScreen(origin);
-            int size = Math.round(20 * pitch);
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size);
-            params.leftMargin = Math.round(startX) - origin[0];
-            params.topMargin = Math.round(y - pitch / 2) - origin[1];
-            setZOrderOnTop(true);
-            getHolder().setFormat(PixelFormat.TRANSLUCENT);
-            parent.addView(this, params);
-            paint.setStrokeWidth(pitch * 0.32f);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setColor(Color.BLUE);
-        }
-
-        void stroke(MotionEvent event) {
-            if (channel == null && post(event.getRawX() - startX)) {
-                posted.add(SystemClock.uptimeMillis() - event.getEventTime());
+    private void checkPixels(SurfaceView surface) throws InterruptedException {
+        Bitmap pixels = Bitmap.createBitmap(surface.getWidth(), surface.getHeight(), Bitmap.Config.ARGB_8888);
+        ArrayBlockingQueue<Integer> result = new ArrayBlockingQueue<>(1);
+        PixelCopy.request(surface, pixels, result::offer, new Handler(surface.getContext().getMainLooper()));
+        Integer status = result.poll(3, TimeUnit.SECONDS);
+        assertEquals("Surface copy failed", Integer.valueOf(PixelCopy.SUCCESS), status);
+        try {
+            float pitch = surface.getWidth() / 20f;
+            int y = Math.round(pitch / 2);
+            assertEquals("Endpoint obscured", 0, Color.alpha(pixels.getPixel(y, y)));
+            for (int col = 1; col <= 18; col++) {
+                int x = Math.round((col + 0.5f) * pitch);
+                assertEquals("Missing stroke at column " + col, 255, Color.alpha(pixels.getPixel(x, y)));
             }
+            int tip = Math.round(18.5f * pitch);
+            assertTrue("Missing round tip", Color.alpha(pixels.getPixel(tip, Math.round(.7f * pitch))) > 0);
+            assertEquals("Stroke past endpoint", 0, Color.alpha(pixels.getPixel(Math.round(19.5f * pitch), y)));
+        } finally {
+            pixels.recycle();
         }
+    }
 
-        void connect(WebView view, CountDownLatch ready) {
-            WebMessagePort[] ports = view.createWebMessageChannel();
-            channel = ports[0];
-            channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
-                @Override
-                public void onMessage(WebMessagePort port, WebMessage message) {
-                    String data = message.getData();
-                    if ("ready".equals(data)) {
-                        ready.countDown();
-                        return;
-                    }
-                    String[] fields = data.split(",");
-                    if (fields.length != 3) return;
-                    int column = Integer.parseInt(fields[1]);
-                    if (column < 0 || column >= 20) return;
-                    long inputTime = downTime + Long.parseLong(fields[2]);
-                    received.add(SystemClock.uptimeMillis() - inputTime);
-                    long begin = SystemClock.uptimeMillis();
-                    if (!post((column + 0.5f) * pitch)) return;
-                    long end = SystemClock.uptimeMillis();
-                    posted.add(end - inputTime);
-                    drawing.add(end - begin);
-                    port.postMessage(new WebMessage(data));
-                }
-            });
-            Uri url = Uri.parse(view.getUrl());
-            Uri origin = new Uri.Builder().scheme(url.getScheme()).authority(url.getAuthority()).build();
-            view.postWebMessage(new WebMessage("numberlink-surface", new WebMessagePort[]{ports[1]}), origin);
+    private void measurePosts(JSONObject metrics, long start) throws Exception {
+        org.json.JSONArray offsets = metrics.getJSONArray("offsets");
+        metrics.remove("offsets");
+        metrics.put("posts", posts.size());
+        if (posts.size() != offsets.length() || posts.isEmpty()) return;
+        ArrayList<Long> elapsed = new ArrayList<>();
+        for (int i = 0; i < posts.size(); i++) {
+            elapsed.add(posts.get(i) - start - offsets.getLong(i));
         }
-
-        private boolean post(float x) {
-            long begin = SystemClock.uptimeMillis();
-            Canvas canvas;
-            if (partial && Float.isFinite(previousX)) {
-                int left = Math.max(0, (int) Math.floor(Math.min(x, previousX) - pitch / 2));
-                int right = Math.min(getWidth(), (int) Math.ceil(Math.max(x, previousX) + pitch / 2));
-                damage.set(left, 0, right, Math.min(getHeight(), (int) Math.ceil(pitch)));
-                canvas = getHolder().lockCanvas(damage);
-            } else {
-                canvas = getHolder().lockCanvas();
-            }
-            locks.add(SystemClock.uptimeMillis() - begin);
-            if (canvas == null) return false;
-            try {
-                if (partial && Float.isFinite(previousX)) canvas.clipRect(damage);
-                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-                canvas.drawLine(pitch / 2, pitch / 2, x, pitch / 2, paint);
-                canvas.drawCircle(x, pitch / 2, pitch * 0.26f, paint);
-            } finally {
-                long release = SystemClock.uptimeMillis();
-                getHolder().unlockCanvasAndPost(canvas);
-                releases.add(SystemClock.uptimeMillis() - release);
-                previousX = x;
-            }
-            return true;
-        }
-
-        private static long p95(ArrayList<Long> samples) {
-            if (samples.isEmpty()) return -1;
-            Collections.sort(samples);
-            return samples.get((int) Math.ceil(samples.size() * .95) - 1);
-        }
-
-        void report() {
-            Log.i("NumberlinkDrag", "Native surface posts=" + posted.size()
-                + " validated=" + (channel != null) + " partial=" + partial
-                + " p95LockMs=" + p95(locks) + " p95ReleaseMs=" + p95(releases)
-                + " p95InputToPostMs=" + p95(posted)
-                + " p95InputToMessageMs=" + p95(received) + " p95DrawMs=" + p95(drawing));
-            posted.clear();
-            received.clear();
-            drawing.clear();
-            locks.clear();
-            releases.clear();
-            previousX = Float.NaN;
-        }
-
-        void detach() {
-            if (channel != null) channel.close();
-            parent.removeView(this);
-        }
-
-        void checkVisibleStroke() throws InterruptedException {
-            Bitmap pixels = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888);
-            ArrayBlockingQueue<Integer> result = new ArrayBlockingQueue<>(1);
-            PixelCopy.request(this, pixels, result::offer, new Handler(getContext().getMainLooper()));
-            Integer status = result.poll(3, TimeUnit.SECONDS);
-            assertEquals("Surface copy failed", Integer.valueOf(PixelCopy.SUCCESS), status);
-            try {
-                int y = Math.round(pitch / 2);
-                for (int col = 0; col <= 18; col++) {
-                    int x = Math.round((col + 0.5f) * pitch);
-                    assertEquals("Missing stroke at column " + col, Color.BLUE, pixels.getPixel(x, y));
-                }
-                int tip = Math.round(18.5f * pitch);
-                assertTrue("Missing round tip", Color.alpha(pixels.getPixel(tip, Math.round(.7f * pitch))) > 0);
-                assertEquals("Stroke past endpoint", 0, Color.alpha(pixels.getPixel(Math.round(19.5f * pitch), y)));
-            } finally {
-                pixels.recycle();
-            }
-        }
+        metrics.put("firstPosts", new org.json.JSONArray(elapsed.subList(0, Math.min(5, elapsed.size()))));
+        Collections.sort(elapsed);
+        metrics.put("p95InputToPostMs", elapsed.get((int) Math.ceil(elapsed.size() * .95) - 1));
     }
 
     private final InputTrace trace = new InputTrace();
 
     private static final class InputTrace implements View.OnTouchListener {
-        private DragSurface trial;
         private volatile long lastDeliveryMs;
         private String blockedStack;
 
@@ -256,12 +140,10 @@ public class NumberlinkDragTest {
         public boolean onTouch(View view, MotionEvent event) {
             lastDeliveryMs = SystemClock.uptimeMillis();
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                if (trial != null) trial.downTime = event.getEventTime();
                 Log.i("NumberlinkDrag", "Unbuffered at down: " + activity.requestedUnbufferedInput());
             }
             if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
                 delays.add(SystemClock.uptimeMillis() - event.getEventTime());
-                if (trial != null) trial.stroke(event);
                 if (offsets.size() < 5) {
                     offsets.add(event.getEventTime() - event.getDownTime());
                     long oldest = event.getHistorySize() == 0
@@ -273,7 +155,6 @@ public class NumberlinkDragTest {
         }
 
         void report() {
-            if (trial != null) trial.report();
             if (blockedStack != null) Log.i("NumberlinkDrag", blockedStack);
             blockedStack = null;
             lastDeliveryMs = 0;
@@ -433,28 +314,6 @@ public class NumberlinkDragTest {
             JSONObject inputRepeat = control(scenario, trace, x, y, pitch, "input");
             JSONObject rawRepeat = control(scenario, trace, x, y, pitch, "raw");
             JSONObject after = boardStroke(scenario, trace, x, y, pitch, "After controls ");
-            scenario.onActivity(activity -> trace.trial = new DragSurface(activity, x, y, pitch));
-            try {
-                control(scenario, trace, x, y, pitch, "surface");
-                control(scenario, trace, x, y, pitch, "surface");
-                CountDownLatch ready = new CountDownLatch(1);
-                scenario.onActivity(activity -> trace.trial.connect(activity.getBridge().getWebView(), ready));
-                assertTrue("Surface channel unavailable", ready.await(5, TimeUnit.SECONDS));
-                for (int i = 1; i <= 4; i++) {
-                    boolean partial = i == 2 || i == 3;
-                    scenario.onActivity(activity -> trace.trial.partial = partial);
-                    JSONObject result = boardStroke(scenario, trace, x, y, pitch, "Validated surface " + i + " ");
-                    assertEquals("Surface endpoint", 18, result.getInt("postedColumn"));
-                    assertEquals("Unacknowledged draws", result.getInt("updates"), result.getInt("posts"));
-                    assertTrue("Missing surface draws", result.getInt("posts") >= 100);
-                    trace.trial.checkVisibleStroke();
-                }
-            } finally {
-                scenario.onActivity(activity -> {
-                    trace.trial.detach();
-                    trace.trial = null;
-                });
-            }
             scenario.onActivity(activity -> activity.getBridge().getWebView().setOnTouchListener(null));
             for (JSONObject sample : new JSONObject[]{baseline, rawRepeat, input, inputRepeat}) {
                 assertTrue("Missing control moves", sample.getInt("moves") >= 100);
@@ -471,12 +330,17 @@ public class NumberlinkDragTest {
             awaitPresentation(scenario);
             read(scenario, "window.numberlinkProbe.repeat()");
         }
+        posts.clear();
+        scenario.onActivity(activity -> activity.onStrokePosted = () -> posts.add(SystemClock.uptimeMillis()));
         long start = measuredStroke(scenario, x, y, pitch);
         AtomicBoolean unbuffered = new AtomicBoolean();
         scenario.onActivity(activity -> unbuffered.set(activity.requestedUnbufferedInput()));
         JSONObject metrics = read(scenario, "window.numberlinkProbe.metrics()");
+        scenario.onActivity(activity -> activity.onStrokePosted = null);
+        measurePosts(metrics, start);
         metrics.put("unbuffered", unbuffered.get());
         Log.i("NumberlinkDrag", label + metrics);
+        if (metrics.getBoolean("nativeStroke")) checkPixels(trace.activity.strokeSurface);
         touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
         scenario.onActivity(activity -> trace.report());
         return metrics;
@@ -490,7 +354,14 @@ public class NumberlinkDragTest {
         assertEquals("Last touched column", 18, metrics.getInt("column"));
         assertTrue("Stroke tip off the line", metrics.getBoolean("markerAligned"));
         assertTrue("Live renderer inactive", metrics.getBoolean("direct"));
-        assertTrue("Canvas stroke or tip missing or misaligned", metrics.getBoolean("canvasAligned"));
+        assertTrue("Native renderer inactive", metrics.getBoolean("nativeStroke"));
+        assertEquals("Missing native posts", metrics.getInt("updates"), metrics.getInt("posts"));
+        assertTrue("Input to surface post exceeded one frame: " + metrics,
+            metrics.getDouble("p95InputToPostMs") <= FRAME_MS);
+        for (int i = 0; i < 5; i++) {
+            long delay = metrics.getJSONArray("firstPosts").getLong(i);
+            assertTrue("Initial surface post stalled: " + delay, delay >= 0 && delay <= 3 * FRAME_MS);
+        }
         assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
         assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
             metrics.getDouble("p95ProcessingMs") <= FRAME_MS);

@@ -231,9 +231,6 @@ function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
           </svg>
         )}
       </For>
-      <Show when={props.board.liveStroke}>
-        <canvas class={styles['lines']} data-stroke="" aria-hidden="true" />
-      </Show>
       <svg
         class={styles['lines']}
         data-layer="terrain"

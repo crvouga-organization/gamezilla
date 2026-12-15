@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 type DrawingInput = {
   beginStroke(): Promise<void>;
   setBounds(bounds: {
+    generation: number;
     left: number;
     top: number;
     right: number;
@@ -11,13 +12,142 @@ type DrawingInput = {
   }): Promise<void>;
 };
 
+function strokeColors() {
+  const ctx = document
+    .createElement('canvas')
+    .getContext('2d', { willReadFrequently: true });
+  const cache = new Map<string, number>();
+  return (value: string) => {
+    const cached = cache.get(value);
+    if (cached !== undefined) return cached;
+    if (!ctx) return undefined;
+    ctx.fillStyle = value;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
+    const rgb = (r << 16) | (g << 8) | b;
+    cache.set(value, rgb);
+    return rgb;
+  };
+}
+
+function touchState() {
+  let touch = false;
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      touch = e.pointerType === 'touch' && e.isPrimary;
+    },
+    true
+  );
+  document.addEventListener(
+    'pointerup',
+    () => {
+      touch = false;
+    },
+    true
+  );
+  document.addEventListener(
+    'pointercancel',
+    () => {
+      touch = false;
+    },
+    true
+  );
+  return () => touch;
+}
+
+function nativeStroke() {
+  let port: MessagePort | undefined;
+  let current: HTMLElement | undefined;
+  let generation = 0;
+  const touching = touchState();
+  let pending: string | undefined;
+  const rgb = strokeColors();
+  function disconnect() {
+    current?.removeAttribute('data-native-stroke');
+    current
+      ?.querySelector('svg[data-buffered]')
+      ?.removeAttribute('data-buffered');
+    pending = undefined;
+    port?.close();
+    port = undefined;
+  }
+  window.addEventListener('message', (event: MessageEvent<unknown>) => {
+    if (event.data !== 'drawing-surface-' + generation || !event.ports[0])
+      return;
+    disconnect();
+    port = event.ports[0];
+    current?.setAttribute('data-native-stroke', '');
+  });
+  document.addEventListener('drawingstroke', (event) => {
+    if (
+      !touching() ||
+      !port ||
+      event.target !== current ||
+      !(event instanceof CustomEvent)
+    )
+      return;
+    const detail: unknown = event.detail;
+    if (!isStroke(detail)) return;
+    const { color, border, width, height, vertices } = detail;
+    const ink = rgb(color);
+    const outline = rgb(border);
+    if (ink === undefined || outline === undefined) return;
+    if (pending === undefined) {
+      queueMicrotask(() => {
+        if (pending !== undefined) port?.postMessage(pending);
+        pending = undefined;
+      });
+    }
+    pending = vertices ? [width, height, ink, outline, vertices].join(';') : '';
+    event.preventDefault();
+  });
+  return (board: HTMLElement | undefined) => {
+    disconnect();
+    current = board;
+    return ++generation;
+  };
+}
+
+function hasSize(value: unknown): value is { width: number; height: number } {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'width' in value &&
+    typeof value.width === 'number' &&
+    'height' in value &&
+    typeof value.height === 'number'
+  );
+}
+
+function isStroke(value: unknown): value is {
+  color: string;
+  border: string;
+  width: number;
+  height: number;
+  vertices: string;
+} {
+  return (
+    hasSize(value) &&
+    'vertices' in value &&
+    typeof value.vertices === 'string' &&
+    'color' in value &&
+    typeof value.color === 'string' &&
+    'border' in value &&
+    typeof value.border === 'string'
+  );
+}
+
 function trackBoards(drawing: DrawingInput) {
+  const bind = nativeStroke();
   const boards = new Set<HTMLElement>();
   function update() {
-    const box = [...boards].at(-1)?.getBoundingClientRect();
+    const board = [...boards].at(-1);
+    const box = board?.getBoundingClientRect();
     const scale = window.devicePixelRatio;
     void drawing
       .setBounds({
+        generation: bind(board),
         left: (box?.left ?? 0) * scale,
         top: (box?.top ?? 0) * scale,
         right: (box?.right ?? 0) * scale,

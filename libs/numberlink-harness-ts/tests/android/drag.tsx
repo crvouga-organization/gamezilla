@@ -131,40 +131,8 @@ function captureStartup(board: HTMLElement) {
   };
 }
 
-function surfaceTrial(port: MessagePort) {
-  const sent: number[] = [];
-  const posted: number[] = [];
-  let postedColumn = -1;
-  port.onmessage = (event: MessageEvent<unknown>) => {
-    if (typeof event.data !== 'string') return;
-    const [id, column] = event.data.split(',').map(Number);
-    if (id === undefined || column === undefined) return;
-    const start = sent[id];
-    if (start === undefined) return;
-    posted.push(performance.now() - start);
-    postedColumn = column;
-  };
-  return {
-    draw(path: Element, start: number, offset: number) {
-      const vertices = path.getAttribute('points')?.split(' ');
-      const last = vertices?.at(-1)?.split(',');
-      if (!last || Number(last[1]) !== 50) throw new Error('Unexpected row');
-      const column = (Number(last[0]) - 50) / 100;
-      if (!Number.isInteger(column)) throw new Error('Unexpected column');
-      port.postMessage(
-        `${sent.push(start) - 1},${column},${Math.round(offset)}`
-      );
-    },
-    metrics: () => ({
-      posts: posted.length,
-      postedColumn,
-      p95InputToAckMs: percentile(posted, 0.95),
-    }),
-  };
-}
-
-function recordDrag(board: HTMLElement, port?: MessagePort) {
-  const surface = port && surfaceTrial(port);
+function recordDrag(board: HTMLElement) {
+  const offsets: number[] = [];
   const latency: number[] = [];
   const intervals: number[][] = [];
   const startup = captureStartup(board);
@@ -182,7 +150,7 @@ function recordDrag(board: HTMLElement, port?: MessagePort) {
     const lastMove = input.take();
     if (!lastMove) return;
     const offset = startup.offset(lastMove.input);
-    surface?.draw(path, lastMove.input, offset);
+    offsets.push(offset);
     const end = performance.now();
     dispatch.push(lastMove.start - lastMove.input);
     processing.push(end - lastMove.start);
@@ -202,7 +170,7 @@ function recordDrag(board: HTMLElement, port?: MessagePort) {
     dispatch,
     processing,
     startup: () => startup.report(dispatch, processing),
-    surface,
+    offsets,
     counts: input.counts,
     frames: capture.frames,
     finish() {
@@ -212,7 +180,7 @@ function recordDrag(board: HTMLElement, port?: MessagePort) {
     },
   };
 }
-type ControlMode = 'raw' | 'input' | 'surface';
+type ControlMode = 'raw' | 'input';
 
 function controlLine(board: HTMLElement, mode: ControlMode) {
   const terrain = board.querySelector<SVGSVGElement>(
@@ -298,18 +266,9 @@ function trackInputReadiness(board: HTMLElement) {
 
 function createStrokeRecorder(board: HTMLElement) {
   let trace = recordDrag(board);
-  let port: MessagePort | undefined;
-  window.addEventListener('message', (event: MessageEvent<unknown>) => {
-    if (event.data !== 'numberlink-surface' || !event.ports[0]) return;
-    port = event.ports[0];
-    const style = document.createElement('style');
-    style.textContent = 'svg[data-live] { visibility: hidden !important; }';
-    document.head.append(style);
-    port.postMessage('ready');
-  });
   return {
     repeat() {
-      trace = recordDrag(board, port);
+      trace = recordDrag(board);
       return {};
     },
     finish() {
@@ -337,34 +296,6 @@ function strokeMarker(root: HTMLElement) {
     circle.cx.baseVal.value,
     circle.cy.baseVal.value
   ).matrixTransform(screen);
-}
-
-function visibleStroke(root: HTMLElement) {
-  const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-stroke]');
-  const ctx = canvas?.getContext('2d');
-  if (
-    !canvas ||
-    !ctx ||
-    !root.querySelector('svg[data-buffered]') ||
-    getComputedStyle(canvas).visibility !== 'visible'
-  )
-    return false;
-  const { width, height } = canvas;
-  const box = root.getBoundingClientRect();
-  const area = canvas.getBoundingClientRect();
-  const pixels = ctx.getImageData(0, 0, width, height).data;
-  function filled(x: number, y: number) {
-    const column = Math.floor(
-      ((box.left + (x * box.width) / 20 - area.left) * width) / area.width
-    );
-    const row = Math.floor(
-      ((box.top + (y * box.height) / 20 - area.top) * height) / area.height
-    );
-    const index = row * width + column;
-    return (pixels[4 * index + 3] ?? 0) > 128;
-  }
-  for (let i = 0; i <= 18; i++) if (!filled(i + 0.5, 0.5)) return false;
-  return filled(18.5, 0.71) && !filled(18.9, 0.5) && !filled(17.5, 0.71);
 }
 
 Object.assign(window, {
@@ -404,7 +335,8 @@ Object.assign(window, {
       const position = layer && end?.matrixTransform(layer.inverse());
       return {
         direct: line?.hasAttribute('data-direct') === true,
-        canvasAligned: !trace.surface && visibleStroke(board),
+        nativeStroke:
+          line?.ownerSVGElement?.hasAttribute('data-buffered') === true,
         markerAligned: Boolean(
           marker && end && Math.hypot(marker.x - end.x, marker.y - end.y) < 1
         ),
@@ -413,7 +345,7 @@ Object.assign(window, {
             ? Math.round((position.x - 50) / 100)
             : -1,
         ...trace.counts,
-        ...trace.surface?.metrics(),
+        offsets: trace.offsets,
         startup: trace.startup(),
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
