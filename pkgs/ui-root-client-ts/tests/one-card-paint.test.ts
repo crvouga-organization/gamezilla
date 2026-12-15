@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 const FLOATING_OR_PRESSED =
-  /shadow-float|bg-surface-overlay|--ui-elev-(float|button|inset)|--ui-finish-slot/;
+  /shadow-float|bg-surface-overlay|bg-surface-elevated|--ui-color-surface-elevated|--ui-elev-(float|button|inset)|--ui-finish-slot/;
 
 function files(pattern: string): string[] {
   return [
