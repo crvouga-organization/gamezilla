@@ -1,0 +1,4 @@
+{
+  "summary": "Releasing a disc drop cleared the drag state before asking which column was under the finger, so the hit test forced a second style recalculation inside the tap. The column is now found before the board changes.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/disc-drop-release-hit-test.test.tsx"
+}
