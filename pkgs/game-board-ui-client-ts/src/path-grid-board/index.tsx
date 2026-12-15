@@ -173,7 +173,7 @@ function NumberlinkCable(props: {
   line: PathGridLine;
   board: PathGridBoardProps;
 }): JSX.Element {
-  const strokeRef = createStrokeRef(props.board, () => props.line);
+  const strokeRef = createStrokeRef(props);
   const geometry = createMemo(() =>
     runs(props.board, props.line.cells, props.line.provisional)
   );

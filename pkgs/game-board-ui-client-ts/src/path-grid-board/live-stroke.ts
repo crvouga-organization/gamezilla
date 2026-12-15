@@ -51,17 +51,17 @@ function renderer(
   };
 }
 
-export function createStrokeRef(
-  board: PathGridBoardProps,
-  read: () => PathGridLine
-) {
+export function createStrokeRef(props: {
+  board: PathGridBoardProps;
+  line: PathGridLine;
+}) {
   let node: SVGGElement | undefined;
   createEffect(
-    () => [board.liveStroke, read()] as const,
-    ([port, line]) => {
+    () => [props.board, props.board.liveStroke, props.line] as const,
+    ([grid, port, line]) => {
       if (!port || !node || !line.provisional || line.connected || line.ghost)
         return undefined;
-      const stroke = renderer(board, node, line);
+      const stroke = renderer(grid, node, line);
       if (!stroke) return undefined;
       Object.assign(port, stroke);
       return () => {
