@@ -14,6 +14,8 @@ function renderer(
   group: SVGGElement,
   line: PathGridLine
 ) {
+  if (board.terrain?.bridges.size || board.terrain?.portals.length)
+    return undefined;
   const path = group.querySelector<SVGPolylineElement>('[data-path]');
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;

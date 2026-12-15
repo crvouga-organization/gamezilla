@@ -207,6 +207,13 @@ function NumberlinkCable(props: {
 }
 
 function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
+  const layers = createMemo(() => {
+    const lines = props.board.lines;
+    return lines.map((line, index) => ({
+      line,
+      front: index === lines.length - 1 && !line.ghost,
+    }));
+  });
   const viewBox = createMemo(() => {
     const { width, height } = extent(props.board);
     return `0 0 ${width * 100} ${height * 100}`;
@@ -214,20 +221,21 @@ function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
   return (
     <>
       <For
-        keyed={(line) =>
-          line.ghost === true ? `ghost:${line.id}` : `path:${line.id}`
+        keyed={({ line, front }) =>
+          front ? 'front' : `${line.ghost ? 'ghost' : 'path'}:${line.id}`
         }
-        each={props.board.lines}
+        each={layers()}
       >
-        {(line) => (
+        {(layer) => (
           <svg
             class={styles['lines']}
             data-layer="cables"
-            data-live={line().provisional ? '' : undefined}
+            data-front={layer().front ? '' : undefined}
+            data-live={layer().line.provisional ? '' : undefined}
             viewBox={viewBox()}
             aria-hidden="true"
           >
-            <NumberlinkCable line={line()} board={props.board} />
+            <NumberlinkCable line={layer().line} board={props.board} />
           </svg>
         )}
       </For>

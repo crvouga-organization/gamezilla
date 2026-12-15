@@ -37,6 +37,29 @@ test('a path being drawn is marked provisional until it is saved', () => {
   }
 });
 
+test('a new stroke reuses the front layer and restores its previous path on cancel', () => {
+  const f = playerFixture();
+  const saved = () => f.board.querySelector('[data-path="pair-1"]');
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    f.pointer('pointerup', 1);
+    const layer = saved()?.closest('svg');
+    expect(layer?.hasAttribute('data-front')).toBe(true);
+    f.pointer('pointerdown', 3);
+    f.pointer('pointermove', 4);
+    const active = f.board.querySelector('[data-path="pair-2"]');
+    expect(active?.closest('svg') === layer).toBe(true);
+    expect(saved()?.getAttribute('points')).toBe('50,50 150,50');
+    f.pointer('pointercancel', 4);
+    expect(saved()?.closest('svg') === layer).toBe(true);
+    expect(saved()?.getAttribute('points')).toBe('50,50 150,50');
+    expect(f.board.querySelector('[data-path="pair-2"]')).toBeNull();
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('direct stroke restores the saved cable and its label on cancel', () => {
   const f = playerFixture();
   const line = () => f.board.querySelector('[data-path="pair-1"]');
