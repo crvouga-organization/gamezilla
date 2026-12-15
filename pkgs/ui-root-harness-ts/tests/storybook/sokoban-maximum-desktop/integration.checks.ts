@@ -32,17 +32,22 @@ test('storybook integration: Sokoban 20x20 board keeps focus on the robot on a 1
 });
 
 // regression: sokoban-desktop-pad-takes-board-room
-test('storybook integration: Sokoban gives the warehouse the wide desktop playfield', async ({
+test('storybook integration: Sokoban gives the warehouse the wide desktop playfield inside max width', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 2560, height: 1318 });
   await openSokoban(page, 'puzzle--maximum-board');
-  const board = await page.getByTestId('sokoban-board').boundingBox();
-  if (!board) throw new Error('Board is missing');
-  expect(board.width / 20).toBeGreaterThanOrEqual(44);
-  await expect(page.getByRole('button', { name: 'Look closer' })).toHaveCount(
-    0
-  );
+  const column = await page.locator('[data-region="column"]').boundingBox();
+  const bar = await page.locator('[data-component="SpaceBar"]').boundingBox();
+  const boardElement = page.getByTestId('sokoban-board');
+  const board = await boardElement.boundingBox();
+  if (!column || !bar || !board)
+    throw new Error('Column, SpaceBar, or Board is missing');
+  expect(column.width).toBeLessThanOrEqual(1201);
+  expect(bar.width).toBeLessThanOrEqual(1201);
+  await expect(boardElement).toBeInViewport({ ratio: 1 });
+  expect(board.x).toBeGreaterThanOrEqual(bar.x - 1);
+  expect(board.width).toBeGreaterThanOrEqual(750);
   await expect(page.getByTestId('sokoban-move')).toHaveCount(0);
   const stage = await page.locator('[data-game-slot="stage"]').boundingBox();
   const commands = await page
@@ -52,17 +57,27 @@ test('storybook integration: Sokoban gives the warehouse the wide desktop playfi
   expect(commands).not.toBeNull();
   if (stage === null || commands === null)
     throw new Error('Stage or command bar is missing');
-  expect(board.width).toBeGreaterThanOrEqual(stage.height * 0.8);
+  expect(commands.x + commands.width).toBeLessThanOrEqual(
+    bar.x + bar.width + 1
+  );
   expect(commands.y + commands.height).toBeLessThanOrEqual(1318);
   for (const name of ['Undo', 'Redo', 'Restart', 'Progress'])
     await expect(
       page.getByRole('button', { name, exact: true })
     ).toBeInViewport({ ratio: 1 });
-  for (const bar of [
+  const lookCloser = boardElement.getByRole('button', { name: 'Look closer' });
+  await lookCloser.click();
+  const wholeBoard = boardElement.getByRole('button', {
+    name: 'Show whole board',
+  });
+  await expect(wholeBoard).toBeInViewport({ ratio: 1 });
+  expect((await wholeBoard.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  await wholeBoard.click();
+  for (const selector of [
     '[data-component="SpaceBar"]',
     '[data-game-slot="controls"]',
   ]) {
-    await expect(page.locator(bar)).toHaveCSS('background-image', 'none');
-    await expect(page.locator(bar)).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator(selector)).toHaveCSS('background-image', 'none');
+    await expect(page.locator(selector)).toHaveCSS('box-shadow', 'none');
   }
 });

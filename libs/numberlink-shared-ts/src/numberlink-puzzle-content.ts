@@ -16,6 +16,7 @@ import {
   encodeNumberlinkState,
   numberlinkComplete,
 } from './numberlink-state';
+import { slots } from './numberlink-terrain';
 import {
   type Cell,
   cellKey,
@@ -212,10 +213,12 @@ function statistics(
   if (!progress.valid) return {};
   return {
     connectedPairs: connectedPairs(board.value, progress.value).length,
+    totalPairs: board.value.pairs.length,
     coveredCells: progress.value.paths.reduce(
       (total, path) => total + path.cells.length,
       0
     ),
+    totalCells: slots(board.value),
   };
 }
 

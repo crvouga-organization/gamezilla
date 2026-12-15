@@ -248,3 +248,163 @@ for (const width of [320, 390, 1440]) {
     await expectSpaceActions(page, width, 'guest-waiting', guestActions);
   });
 }
+
+type ShellBox = { x: number; width: number };
+
+async function expectInsideBar(
+  page: Page,
+  id: string,
+  selector: string,
+  barBox: ShellBox
+): Promise<ShellBox> {
+  const region = page.locator(selector).first();
+  await expect(region, `${id}: ${selector}`).toBeVisible();
+  const box = await region.boundingBox();
+  if (!box) throw new Error(`${id}: missing ${selector}`);
+  expect(box.x, `${id}: ${selector} left edge`).toBeGreaterThanOrEqual(
+    barBox.x - 1
+  );
+  expect(
+    box.x + box.width,
+    `${id}: ${selector} right edge`
+  ).toBeLessThanOrEqual(barBox.x + barBox.width + 1);
+  return box;
+}
+
+async function measureShellStoryLayout(
+  page: Page,
+  id: string
+): Promise<{ columnBox: ShellBox; barBox: ShellBox }> {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const columnBox = await page
+    .locator('[data-region="column"]')
+    .first()
+    .boundingBox();
+  const barBox = await page
+    .locator('[data-component="AppBar"], [data-component="SpaceBar"]')
+    .first()
+    .boundingBox();
+  if (!columnBox || !barBox) {
+    throw new Error(`${id}: missing column or bar`);
+  }
+  const contentBox = await expectInsideBar(
+    page,
+    id,
+    '[data-region="content"]',
+    barBox
+  );
+  expect(contentBox.width, `${id}: content width`).toBeLessThanOrEqual(
+    barBox.width + 1
+  );
+  if (id.includes('-games-')) {
+    for (const selector of [
+      '[data-game-column]',
+      '[data-game-fixed]',
+      '[data-game-slot="stage"]',
+      '[data-game-slot="controls"]',
+    ]) {
+      await expectInsideBar(page, id, selector, barBox);
+    }
+    const overflowX = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
+    );
+    expect(overflowX, `${id}: horizontal overflow`).toBeLessThanOrEqual(1);
+  }
+  return { columnBox, barBox };
+}
+
+test('storybook integration: top bar and all content maintain exact invariant max width across app, space, and board screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const barWidths: number[] = [];
+  const barXs: number[] = [];
+  const columnWidths: number[] = [];
+  const columnXs: number[] = [];
+  for (const id of [
+    'screens-profile-edit--menu',
+    'screens-spaces-home--populated',
+    'screens-space-home--host-choosing',
+    'screens-games-numberlink-puzzle--in-progress',
+    'screens-games-sokoban-puzzle--maximum-board',
+  ]) {
+    const { columnBox, barBox } = await measureShellStoryLayout(page, id);
+    columnWidths.push(columnBox.width);
+    columnXs.push(columnBox.x);
+    barWidths.push(barBox.width);
+    barXs.push(barBox.x);
+  }
+  expect(columnWidths[0]).toBeGreaterThanOrEqual(1198);
+  expect(columnWidths[0]).toBeLessThanOrEqual(1202);
+  expect(columnXs[0]).toBeGreaterThanOrEqual(358);
+  expect(columnXs[0]).toBeLessThanOrEqual(362);
+  expect(
+    Math.max(...columnWidths) - Math.min(...columnWidths)
+  ).toBeLessThanOrEqual(1);
+  expect(Math.max(...columnXs) - Math.min(...columnXs)).toBeLessThanOrEqual(1);
+  expect(barWidths[0]).toBeGreaterThanOrEqual(1166);
+  expect(barWidths[0]).toBeLessThanOrEqual(1170);
+  expect(barXs[0]).toBeGreaterThanOrEqual(374);
+  expect(barXs[0]).toBeLessThanOrEqual(378);
+  expect(Math.max(...barWidths) - Math.min(...barWidths)).toBeLessThanOrEqual(
+    1
+  );
+  expect(Math.max(...barXs) - Math.min(...barXs)).toBeLessThanOrEqual(1);
+});
+
+test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(
+    '/iframe.html?id=screens-profile-edit--menu&viewMode=story&globals=theme:dark'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const identityBox = await page.getByText('@avery').first().boundingBox();
+  const avatarBox = await page.getByLabel('Your avatar').first().boundingBox();
+  expect(identityBox).not.toBeNull();
+  expect(avatarBox).not.toBeNull();
+  if (identityBox && avatarBox) {
+    expect(
+      Math.abs(
+        identityBox.x + identityBox.width - (avatarBox.x + avatarBox.width)
+      )
+    ).toBeLessThanOrEqual(4);
+  }
+
+  await page.goto(
+    '/iframe.html?id=screens-games-numberlink-puzzle--in-progress&viewMode=story&globals=theme:dark'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const bubble = page.locator('[data-component="SpeechBubble"]').first();
+  await expect(bubble).toBeVisible();
+  await expect(bubble).not.toHaveAttribute('data-theme', /.*/);
+  const bg = await bubble
+    .locator('> div')
+    .last()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const match = bg.match(/\d+/g);
+  expect(match).not.toBeNull();
+  if (match) {
+    for (const channel of match.slice(0, 3).map(Number)) {
+      expect(channel).toBeLessThan(100);
+    }
+  }
+  const headOverflow = await page
+    .locator('[data-game-column] > :first-child')
+    .first()
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(headOverflow).toBeLessThanOrEqual(1);
+});

@@ -6,6 +6,10 @@ export const numberlinkContentFrame: PuzzleContentFrame = {
     connectedPairs: () => t`Connected pairs`,
     coveredCells: () => t`Covered cells`,
   },
+  statTotals: {
+    connectedPairs: 'totalPairs',
+    coveredCells: 'totalCells',
+  },
   figuresPlacement: 'board',
   turnStatus: () => null,
 };

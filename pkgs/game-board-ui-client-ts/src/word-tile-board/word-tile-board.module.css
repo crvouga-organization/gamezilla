@@ -3,13 +3,13 @@
   flex-direction: column;
   gap: var(--ui-space-1);
   width: 100%;
-  max-width: 40rem;
+  max-width: var(--ui-max-width-prose);
 }
 .board {
   display: grid;
   grid-template-columns: repeat(var(--word-tile-columns), minmax(0, 1fr));
   width: 100%;
-  max-width: 40rem;
+  max-width: var(--ui-max-width-prose);
   gap: var(--ui-space-hairline);
   --axis-size: var(--ui-space-5);
   padding: var(--axis-size) var(--ui-space-1) var(--ui-space-1) var(--axis-size);
@@ -204,7 +204,7 @@
   font-size: 65cqi;
 }
 .board[data-measure="full"][data-enlarged="false"] {
-  max-width: 25rem;
+  max-width: var(--ui-max-width-panel);
   margin-inline: auto;
 }
 

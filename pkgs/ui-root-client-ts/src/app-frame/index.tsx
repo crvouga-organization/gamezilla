@@ -41,12 +41,19 @@ function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
       >
         <Show when={props.wide && header()}>
           {(node) => (
-            <div class="box shrink-0" data-region="header">
+            <div class="box shrink-0 w-full" data-region="header">
               {node()}
             </div>
           )}
         </Show>
-        <div class="box flex-1 min-h-0 min-w-0" data-region="content">
+        <div
+          class={
+            props.wide
+              ? 'box flex-1 min-h-0 min-w-0 w-full'
+              : 'box flex-1 min-h-0 min-w-0'
+          }
+          data-region="content"
+        >
           {props.children}
         </div>
       </div>

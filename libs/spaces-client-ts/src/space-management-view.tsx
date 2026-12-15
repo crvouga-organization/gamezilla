@@ -51,6 +51,7 @@ function GeneralSettings(props: {
         {(rename) => (
           <Action
             purpose="alternative"
+            task="edit"
             label={<Trans>Edit name</Trans>}
             run={rename}
             dataSet={{ testid: Handles.spaceRename }}

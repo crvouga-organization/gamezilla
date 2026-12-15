@@ -56,7 +56,7 @@ function SpaceMemberBadges(props: {
         {(person) => (
           <Action
             scope="item"
-            purpose="alternative"
+            purpose="request-removal"
             label={<Trans>Remove</Trans>}
             run={() => props.onRemove?.(person)}
             dataSet={{ testid: `space-member-remove-${person.id}` }}

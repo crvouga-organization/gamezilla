@@ -20,13 +20,17 @@ const DIRECTION = responsiveTable<Direction>({
   horizontal: 'flex-row sm:flex-row md:flex-row lg:flex-row xl:flex-row',
 });
 
-const ALIGN: Readonly<Record<Align, string>> = {
-  start: 'items-start',
-  center: 'items-center',
-  end: 'items-end',
-  stretch: 'items-stretch',
-  baseline: 'items-baseline',
-};
+const ALIGN = responsiveTable<Align>({
+  start:
+    'items-start sm:items-start md:items-start lg:items-start xl:items-start',
+  center:
+    'items-center sm:items-center md:items-center lg:items-center xl:items-center',
+  end: 'items-end sm:items-end md:items-end lg:items-end xl:items-end',
+  stretch:
+    'items-stretch sm:items-stretch md:items-stretch lg:items-stretch xl:items-stretch',
+  baseline:
+    'items-baseline sm:items-baseline md:items-baseline lg:items-baseline xl:items-baseline',
+});
 
 const JUSTIFY: Readonly<Record<Justify, string>> = {
   start: 'justify-start',
@@ -147,7 +151,7 @@ export function flexItemClass(item: FlexItemProps): string {
 
 export function flexContainerClass(container: FlexContainerProps): string {
   return spaced([
-    container.align === undefined ? undefined : ALIGN[container.align],
+    responsiveClass(ALIGN, container.align),
     container.justify === undefined ? undefined : JUSTIFY[container.justify],
     container.wrap === true ? 'flex-wrap' : undefined,
     container.overflow === 'hidden' ? 'overflow-hidden' : undefined,

@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: var(--ui-space-4);
   width: 100%;
-  max-width: 720px;
+  max-width: var(--ui-max-width-content);
   margin: 0 auto;
   padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-6);
 }
