@@ -25,7 +25,9 @@ function metaLine(space: SpaceCardData): {
     </TaskContext>
   ));
   const captions = [...container.querySelectorAll('p.textCaption')].filter(
-    (p) => p.parentElement?.closest('p.textCaption') === null
+    (p) =>
+      p.parentElement?.closest('p.textCaption') === null &&
+      p.closest('[data-component="AvatarGroup"]') === null
   );
   const group = container.querySelector('[data-component="AvatarGroup"]');
   const row = captions[0]?.parentElement?.parentElement ?? null;

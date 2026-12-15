@@ -96,7 +96,7 @@ function EllipsisSlot(props: { readonly size: number }): JSX.Element {
       }}
       aria-hidden="true"
     >
-      <p class="text textFootnote">…</p>
+      <p class="text textCaption">…</p>
     </div>
   );
 }
@@ -126,7 +126,7 @@ function PageLinkButton(props: {
     >
       <div class="box rounded-full" style={circleStyle(props.size, active())}>
         <p
-          class="text textFootnote"
+          class="text textCaption"
           style={{
             color: active() ? colorVar('tint') : colorVar('textSecondary'),
             'font-weight': active() ? '600' : '400',

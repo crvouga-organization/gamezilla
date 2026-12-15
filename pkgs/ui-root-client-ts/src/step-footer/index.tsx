@@ -37,7 +37,7 @@ export function StepFooter(props: StepFooterProps): JSX.Element {
       aria-labelledby={id}
       {...dataAttrs({ component: 'StepFooter', ...props.dataSet })}
     >
-      <h2 id={id} class="text textNavigationTitle">
+      <h2 id={id} class="text textLabel">
         {props.title}
       </h2>
       {props.children}

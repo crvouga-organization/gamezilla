@@ -76,13 +76,11 @@ function AppBarStateSections(): JSX.Element {
         <AppBar
           leading={<AppLogo name="acme" size="lg" />}
           items={NAV}
-          trailing={<P variant="bodyBold">{'CV'}</P>}
+          trailing={<P variant="label">{'CV'}</P>}
         />
       </ExampleSection>
       <ExampleSection title="State B: a screen's own bar replaces it">
-        <AppBar
-          leading={<P variant="bodyBold">{"crvouga's space · Chess"}</P>}
-        />
+        <AppBar leading={<P variant="label">{"crvouga's space · Chess"}</P>} />
       </ExampleSection>
       <ExampleSection title="State C: the app bar with a minimized space's live pill inside it">
         <AppBar
@@ -96,7 +94,7 @@ function AppBarStateSections(): JSX.Element {
               onOpen={noop}
             />
           }
-          trailing={<P variant="bodyBold">{'CV'}</P>}
+          trailing={<P variant="label">{'CV'}</P>}
         />
       </ExampleSection>
     </>

@@ -46,7 +46,7 @@ export function DataTableCellContent<T>(props: {
     <Show
       when={props.column.cell}
       fallback={
-        <p class="text textFootnote line-clamp-1 text-text">
+        <p class="text textCaption line-clamp-1 text-text">
           {String(props.column.getValue?.(props.row) ?? '')}
         </p>
       }

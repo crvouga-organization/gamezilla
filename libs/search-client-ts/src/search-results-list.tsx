@@ -13,7 +13,7 @@ function SearchResultRow(props: {
   return (
     <Section purpose="unit" testId={Handles.searchResultRow}>
       <Section
-        purpose="contained"
+        purpose="unit"
         testId={Handles.searchUserResult(storedText(props.user.username))}
       >
         {props.render(props.user, props.query)}

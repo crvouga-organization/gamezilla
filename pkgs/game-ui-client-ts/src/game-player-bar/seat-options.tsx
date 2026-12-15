@@ -53,7 +53,7 @@ export function SeatOptionsToggle(props: {
       }}
       {...dataAttrs({ component: 'GamePlayerOptionsToggle', ...props.dataSet })}
     >
-      <span class={`${seat['seatToggleLabel']} text textFootnote`}>
+      <span class={`${seat['seatToggleLabel']} text textCaption`}>
         {props.label}
       </span>
       <span

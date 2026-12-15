@@ -7,13 +7,7 @@ import { For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';
 
-const SIZES: readonly HeadingSize[] = [
-  'title',
-  'heading',
-  'subtitle',
-  'navigationTitle',
-  'label',
-];
+const SIZES: readonly HeadingSize[] = ['title', 'heading', 'label'];
 
 export default function HeadingExample(): JSX.Element {
   return (
@@ -21,8 +15,8 @@ export default function HeadingExample(): JSX.Element {
       <ExampleSection title="levels at their default size">
         <H1>{'H1 is title'}</H1>
         <H2>{'H2 is heading'}</H2>
-        <H3>{'H3 is subtitle'}</H3>
-        <H4>{'H4 is navigationTitle'}</H4>
+        <H3>{'H3 is heading'}</H3>
+        <H4>{'H4 is label'}</H4>
         <H5>{'H5 is label'}</H5>
         <H6>{'H6 is label'}</H6>
       </ExampleSection>

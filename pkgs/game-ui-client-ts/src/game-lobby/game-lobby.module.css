@@ -75,7 +75,7 @@
   gap: var(--ui-space-3);
   min-width: 0;
   padding: var(--ui-space-4);
-  border: var(--ui-space-hairline) solid var(--ui-color-border);
+  border: var(--ui-space-hairline) solid transparent;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
   background-image: var(--ui-finish-surface);

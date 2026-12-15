@@ -9,7 +9,7 @@ import { ExampleRoot } from '../../storybook/fixtures/example-root';
 function Section(props: { label: string; children: JSX.Element }): JSX.Element {
   return (
     <div class="box gap-2">
-      <p class="text textFootnote">{props.label}</p>
+      <p class="text textCaption">{props.label}</p>
       {props.children}
     </div>
   );

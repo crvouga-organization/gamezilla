@@ -54,7 +54,7 @@ function ButtonRow(props: {
 }
 
 function SectionLabel(props: { label: string }): JSX.Element {
-  return <label class="text textFootnote">{props.label}</label>;
+  return <label class="text textCaption">{props.label}</label>;
 }
 
 function VariantBlock(props: {

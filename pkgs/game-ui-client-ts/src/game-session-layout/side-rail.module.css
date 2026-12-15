@@ -173,7 +173,7 @@
     padding-bottom: var(--ui-space-3);
     &::before {
       grid-area: 1 / 2 / -1;
-      border: var(--ui-space-hairline) solid var(--ui-color-border);
+      border: var(--ui-space-hairline) solid transparent;
       border-radius: var(--ui-radius-card);
       background-color: var(--ui-color-surface);
       background-image: var(--ui-finish-surface);

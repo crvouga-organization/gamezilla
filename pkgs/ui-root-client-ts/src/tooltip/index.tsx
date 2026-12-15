@@ -287,7 +287,7 @@ function TooltipBubble(props: {
       role="tooltip"
       aria-hidden={props.controller.visible() ? undefined : 'true'}
     >
-      <p class="text textFootnote line-clamp-2 text-text text-center">
+      <p class="text textCaption line-clamp-2 text-text text-center">
         {props.label}
       </p>
     </div>
@@ -306,7 +306,7 @@ function TooltipBubble(props: {
  * Controls inside read {@link useTooltipTrigger} for `show` / `hide` / `id`.
  *
  * The bubble floats above content like a menu: the `surface-overlay` fill,
- * one hairline, a 4px radius and `shadow-float`, with a `textFootnote`
+ * one hairline, a 4px radius and `shadow-float`, with a `textCaption`
  * label in full text color, at most 240px wide and two lines. It fades in
  * over 150ms; reduced motion shows it at once.
  */

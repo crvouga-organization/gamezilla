@@ -2,17 +2,19 @@
   box-sizing: border-box;
   overflow: hidden;
   background: var(--ui-color-surface);
-  border-inline: 1px solid var(--ui-color-border);
+  background-image: var(--ui-finish-surface);
+  border-inline: 1px solid transparent;
+  box-shadow: var(--ui-elev-card);
 }
 
 .segment:is([data-panel-place="first"], [data-panel-place="only"]) {
-  border-top: 1px solid var(--ui-color-border);
+  border-top: 1px solid transparent;
   border-start-start-radius: var(--ui-radius-card);
   border-start-end-radius: var(--ui-radius-card);
 }
 
 .segment:is([data-panel-place="last"], [data-panel-place="only"]) {
-  border-bottom: 1px solid var(--ui-color-border);
+  border-bottom: 1px solid transparent;
   border-end-start-radius: var(--ui-radius-card);
   border-end-end-radius: var(--ui-radius-card);
 }

@@ -21,7 +21,7 @@ function StaticCrumb(props: {
       class={[
         'text px-3 h-9 inline-flex items-center rounded-control border',
         {
-          'textBodyBold text-text bg-surface border-border': props.current,
+          'textLabel text-text bg-surface border-border': props.current,
           'textBody text-text-secondary border-transparent': !props.current,
         },
       ]}

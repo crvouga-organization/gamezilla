@@ -5,10 +5,7 @@ import {
   type Operation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import {
@@ -16,7 +13,7 @@ import {
   Section,
   Task,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { PreferenceSelection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -66,7 +63,7 @@ function AddressFieldsGroup(props: {
   );
 }
 
-function LocationCard(props: {
+function LocationGroup(props: {
   readonly fields: LocationFields;
   readonly onChange: (patch: Partial<LocationFields>) => void;
   readonly capture: Operation;
@@ -74,61 +71,55 @@ function LocationCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Task>
-      <Section purpose="form">
-        <Heading purpose="section">
-          <Trans>Location</Trans>
-        </Heading>
-        <Narrative purpose="metadata">
-          <Trans>Your coordinates stay private.</Trans>
-        </Narrative>
-        <AddressFieldsGroup fields={props.fields} onChange={props.onChange} />
-        <Section purpose="identity">
-          <Action
-            purpose="alternative"
-            operation={props.capture}
-            task="move"
-            dataSet={{ testid: 'profile-use-geolocation' }}
-          />
-          <Show when={props.fields.hasCoords}>
+    <Collection
+      scope="directory"
+      title={<Trans>Location</Trans>}
+      note={<Trans>Your coordinates stay private.</Trans>}
+    >
+      <Task>
+        <Section purpose="form">
+          <AddressFieldsGroup fields={props.fields} onChange={props.onChange} />
+          <Section purpose="identity">
             <Action
-              purpose="support"
-              label={t`Clear coordinates`}
-              run={props.onClearGeo}
+              purpose="alternative"
+              operation={props.capture}
+              task="move"
+              dataSet={{ testid: 'profile-use-geolocation' }}
             />
-          </Show>
+            <Show when={props.fields.hasCoords}>
+              <Action
+                purpose="support"
+                label={t`Clear coordinates`}
+                run={props.onClearGeo}
+              />
+            </Show>
+          </Section>
         </Section>
-      </Section>
-    </Task>
+      </Task>
+    </Collection>
   );
 }
 
-function GamingCard(props: {
+function GamingGroup(props: {
   readonly playStyle: PlayStyle | '';
   readonly onPlayStyle: (v: PlayStyle | '') => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Task>
-      <Section purpose="form">
-        <Heading purpose="section">
-          <Trans>Gaming & recommendations</Trans>
-        </Heading>
-        <Selection<PlayStyle | ''>
-          purpose="answer"
-          label={t`Play style`}
-          value={props.playStyle}
-          change={props.onPlayStyle}
-          options={[
-            { value: '', label: t`Not specified` },
-            { value: 'casual', label: t`Casual` },
-            { value: 'competitive', label: t`Competitive` },
-            { value: 'social', label: t`Social` },
-            { value: 'learner', label: t`Learner` },
-          ]}
-        />
-      </Section>
-    </Task>
+    <Collection scope="topic" title={<Trans>Gaming & recommendations</Trans>}>
+      <PreferenceSelection<PlayStyle | ''>
+        title={t`Play style`}
+        value={props.playStyle}
+        change={props.onPlayStyle}
+        options={[
+          { value: '', label: t`Not specified` },
+          { value: 'casual', label: t`Casual` },
+          { value: 'competitive', label: t`Competitive` },
+          { value: 'social', label: t`Social` },
+          { value: 'learner', label: t`Learner` },
+        ]}
+      />
+    </Collection>
   );
 }
 
@@ -193,7 +184,7 @@ function useSaveButton(props: ProfileDetailsScreenViewProps): Operation {
 }
 
 /**
- * `/profile/details`, presentational: the Location and Gaming cards of the social profile, with Use current location and Save
+ * `/profile/details`, presentational: the Location and Gaming groups of the social profile, with Use current location and Save
  * details (each tells its outcome in a toast).
  * `ProfileDetailsScreen` wires the draft to the person's saved details.
  */
@@ -205,7 +196,7 @@ export function ProfileDetailsScreenView(
   const d = () => props.draft;
   return (
     <Page
-      purpose="profile"
+      purpose="settings"
       route="profile-details"
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
@@ -220,18 +211,16 @@ export function ProfileDetailsScreenView(
         />
       }
     >
-      <Section purpose="directory">
-        <LocationCard
-          fields={toLocationFields(d())}
-          onChange={props.onPatch}
-          capture={capture}
-          onClearGeo={() => props.onPatch({ latMicros: null, lngMicros: null })}
-        />
-        <GamingCard
-          playStyle={d().playStyle}
-          onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
-        />
-      </Section>
+      <LocationGroup
+        fields={toLocationFields(d())}
+        onChange={props.onPatch}
+        capture={capture}
+        onClearGeo={() => props.onPatch({ latMicros: null, lngMicros: null })}
+      />
+      <GamingGroup
+        playStyle={d().playStyle}
+        onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
+      />
     </Page>
   );
 }

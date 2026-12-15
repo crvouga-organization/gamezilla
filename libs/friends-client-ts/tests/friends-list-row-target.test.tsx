@@ -41,7 +41,9 @@ function friend(suffix: string, username: string): Friend {
 const HOSTING = friend('02', 'jordan_plays');
 const IDLE = friend('03', 'morgan');
 
-function renderList(): HTMLElement {
+function renderList(
+  onOpenFriend: (friend: Friend) => void = () => undefined
+): HTMLElement {
   const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -69,7 +71,7 @@ function renderList(): HTMLElement {
                 />
               ) : undefined
             }
-            onOpenFriend={() => undefined}
+            onOpenFriend={onOpenFriend}
             onFindFriends={() => undefined}
             onRetry={() => undefined}
           />
@@ -84,12 +86,13 @@ function rowEnd(container: HTMLElement, username: string) {
   const press = container.querySelector(
     `[data-testid="${Handles.friendsListRow(username)}"]`
   );
-  const row = press?.parentElement;
-  if (row === null || row === undefined) throw new Error(`no row ${username}`);
-  const outside = (el: Element): boolean => !press?.contains(el);
+  const row = press?.closest('[data-component="MenuRow"]');
+  if (press === null || row === null || row === undefined)
+    throw new Error(`no row ${username}`);
+  const outside = (el: Element): boolean => !press.contains(el);
   return {
     buttons: [...row.querySelectorAll('button')].filter(outside).length,
-    icons: [...row.querySelectorAll('[data-component="Icon"]')].filter(outside)
+    chevrons: row.querySelectorAll('.panelRule > [data-component="Icon"]')
       .length,
   };
 }
@@ -99,7 +102,7 @@ test('a friend in a live space stops in Join alone, with no chevron beside it', 
   const container = renderList();
   expect(rowEnd(container, storedText(HOSTING.username))).toEqual({
     buttons: 1,
-    icons: 0,
+    chevrons: 0,
   });
 });
 
@@ -107,7 +110,7 @@ test('a friend with nothing to join ends in the chevron', () => {
   const container = renderList();
   expect(rowEnd(container, storedText(IDLE.username))).toEqual({
     buttons: 0,
-    icons: 1,
+    chevrons: 1,
   });
 });
 
@@ -120,4 +123,15 @@ test('a row with only a name keeps a compact face, not one sized for two lines',
     )
     ?.querySelector<HTMLElement>('[data-component="Avatar"]');
   expect(face?.style.width).toBe('40px');
+});
+
+test('pressing a row with Join beside it opens that friend, not nothing', () => {
+  const opened: string[] = [];
+  const container = renderList((friend) => opened.push(friend.userId));
+  container
+    .querySelector<HTMLElement>(
+      `[data-testid="${Handles.friendsListRow(storedText(HOSTING.username))}"]`
+    )
+    ?.click();
+  expect(opened).toEqual([HOSTING.userId]);
 });

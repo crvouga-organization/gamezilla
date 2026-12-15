@@ -68,6 +68,7 @@ function WidePageHeader(
   props: ScreenBaseProps & {
     primary: ScreenBasePrimaryActionRender | undefined;
     trailInBar: boolean;
+    actionsInBar: boolean;
   }
 ): JSX.Element {
   const measure = useScreenMeasure(() => props.measure);
@@ -98,7 +99,9 @@ function WidePageHeader(
       >
         <ScreenBreadcrumbTrail breadcrumbs={props.breadcrumbs} />
       </Show>
-      <WidePageActions {...props} />
+      <Show when={!props.actionsInBar}>
+        <WidePageActions {...props} />
+      </Show>
     </header>
   );
 }
@@ -187,15 +190,22 @@ function WideShell(
   const titleInContent = () => props.titlePlacement === 'content';
   const shellNavigation = usePublishScreenNavigation(
     () => props.breadcrumbs,
-    titleInContent() ? undefined : titleId
+    titleInContent() ? undefined : titleId,
+    () => barActions()
   );
   const trailInBar = () => shellNavigation() && props.breadcrumbs.length > 1;
   const labelledByBar = () => trailInBar() && !titleInContent();
   const hasLocalActions = () =>
     props.keepsActionRow === true ||
     (props.actions?.length ?? 0) > 0 ||
-    props.leading !== undefined ||
     primaryActionVisible(props.primary);
+  const barActions = createMemo(() =>
+    labelledByBar() && hasLocalActions() ? <WidePageActions {...props} /> : null
+  );
+  const showsHeader = () =>
+    (!titleInContent() && !trailInBar()) ||
+    props.leading !== undefined ||
+    (hasLocalActions() && !labelledByBar());
   const [root, setRoot] = createSignal<HTMLDivElement>();
   useScreenFocus(root, () => props.screenId);
   return (
@@ -211,8 +221,12 @@ function WideShell(
         screen: props.screenId,
       })}
     >
-      <Show when={(!titleInContent() && !trailInBar()) || hasLocalActions()}>
-        <WidePageHeader {...props} trailInBar={trailInBar()} />
+      <Show when={showsHeader()}>
+        <WidePageHeader
+          {...props}
+          trailInBar={trailInBar()}
+          actionsInBar={labelledByBar()}
+        />
       </Show>
       {body()}
     </div>
@@ -228,7 +242,9 @@ function WideShell(
  * centers its `ScreenColumn` inside a scroller that still spans the frame
  * (the scrollbar stays at the edge); a fixed body is itself held to the
  * column. Lives inside `AppFrame`; with screen navigation on, a subscreen's
- * trail and heading move into the `AppBar` (`usePublishScreenNavigation`).
+ * trail and heading move into the `AppBar` (`usePublishScreenNavigation`),
+ * and its actions go with them, so a sub-page never leaves an action alone
+ * on an empty header row.
  */
 export function ScreenBaseWide(props: ScreenBaseProps): JSX.Element {
   const breadcrumbs = createMemo(() =>

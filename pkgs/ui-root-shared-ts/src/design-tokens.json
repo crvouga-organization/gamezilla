@@ -2535,7 +2535,7 @@
       "card": {
         "$description": "Inner padding of a card or panel.",
         "$value": {
-          "value": 10,
+          "value": 16,
           "unit": "px"
         }
       }

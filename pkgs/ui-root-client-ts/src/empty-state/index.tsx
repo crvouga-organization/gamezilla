@@ -104,7 +104,7 @@ export function EmptyState(props: EmptyStateProps): JSX.Element {
   const variant = (): StateBlockVariant => props.variant ?? 'fill';
   const isFill = (): boolean => variant() === 'fill';
   const centered = (): boolean => props.align !== 'start';
-  const size = () => (isFill() ? ('subtitle' as const) : ('label' as const));
+  const size = () => (isFill() ? ('heading' as const) : ('label' as const));
   return (
     <StateBlock
       anchored={props.anchored}
@@ -123,7 +123,7 @@ export function EmptyState(props: EmptyStateProps): JSX.Element {
             class={[
               'text w-full',
               {
-                textSubtitle: isFill(),
+                textHeading: isFill(),
                 textLabel: !isFill(),
                 'text-center': centered(),
               },
