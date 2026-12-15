@@ -31,8 +31,9 @@ const board = document.querySelector<HTMLElement>(
 if (!board) throw new Error('Missing Numberlink board');
 function recordDrag(board: HTMLElement) {
   const latency: number[] = [];
+  const work: number[] = [];
   const frames: number[] = [];
-  let lastMove: number | undefined;
+  let lastMove: { input: number; handled: number } | undefined;
   let finished = false;
   async function recordFrames() {
     let lastFrame: number | undefined;
@@ -50,7 +51,7 @@ function recordDrag(board: HTMLElement) {
   board.addEventListener(
     'pointermove',
     (event) => {
-      lastMove = event.timeStamp;
+      lastMove = { input: event.timeStamp, handled: performance.now() };
     },
     true
   );
@@ -64,7 +65,9 @@ function recordDrag(board: HTMLElement) {
       )
     )
       return;
-    latency.push(performance.now() - lastMove);
+    const updated = performance.now();
+    latency.push(updated - lastMove.input);
+    work.push(updated - lastMove.handled);
     lastMove = undefined;
   });
   observer.observe(board, {
@@ -75,6 +78,7 @@ function recordDrag(board: HTMLElement) {
 
   return {
     latency,
+    work,
     frames,
     finish() {
       finished = true;
@@ -103,7 +107,7 @@ Object.assign(window, {
     },
     metrics() {
       trace.finish();
-      const { latency, frames } = trace;
+      const { latency, work, frames } = trace;
       const points = board
         .querySelector('[data-path="row-0"]')
         ?.getAttribute('points');
@@ -112,6 +116,7 @@ Object.assign(window, {
         updates: latency.length,
         medianMs: percentile(latency, 0.5),
         p95Ms: percentile(latency, 0.95),
+        p95WorkMs: percentile(work, 0.95),
         p95FrameMs: percentile(frames, 0.95),
         framesOver25Ms: frames.filter((ms) => ms > 25).length,
         frames: frames.length,

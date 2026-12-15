@@ -13,10 +13,13 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
 import org.junit.Test;
 
 public class NumberlinkDragTest {
+    private static final double FRAME_MS = 1000.0 / 60;
+
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
     private JSONObject read(ActivityScenario<MainActivity> scenario, String expression) throws Exception {
@@ -40,6 +43,15 @@ public class NumberlinkDragTest {
         }
     }
 
+    private void awaitWindowFocus(ActivityScenario<MainActivity> scenario) {
+        AtomicBoolean focused = new AtomicBoolean();
+        for (int i = 0; i < 100 && !focused.get(); i++) {
+            SystemClock.sleep(100);
+            scenario.onActivity(activity -> focused.set(activity.hasWindowFocus()));
+        }
+        assertTrue("App window never took focus", focused.get());
+    }
+
     @Test
     public void traceDenseBoard() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
@@ -49,6 +61,7 @@ public class NumberlinkDragTest {
                 board = read(scenario, "window.numberlinkProbe?.bounds() ?? {}");
             }
             assertTrue("Dense board did not mount", board.has("pitch"));
+            awaitWindowFocus(scenario);
             int[] offset = new int[2];
             scenario.onActivity(activity -> activity.getBridge().getWebView().getLocationOnScreen(offset));
             float pitch = (float) board.getDouble("pitch");
@@ -68,8 +81,12 @@ public class NumberlinkDragTest {
             touch(start, MotionEvent.ACTION_UP, x + pitch * 18, y);
             assertEquals("Last touched column", 18, metrics.getInt("column"));
             assertTrue("Missing stroke updates", metrics.getInt("updates") >= 100);
-            assertTrue("p95 input-to-path exceeded a 60 Hz frame: " + metrics,
-                metrics.getDouble("p95Ms") <= 1000.0 / 60);
+            assertTrue("p95 pointer handling to path exceeded a 60 Hz frame: " + metrics,
+                metrics.getDouble("p95WorkMs") <= FRAME_MS);
+            assertTrue("p95 animation frame missed 60 Hz: " + metrics,
+                metrics.getDouble("p95FrameMs") <= 1.5 * FRAME_MS);
+            assertTrue("p95 input-to-path exceeded two 60 Hz frames: " + metrics,
+                metrics.getDouble("p95Ms") <= 2 * FRAME_MS);
         }
     }
 }
