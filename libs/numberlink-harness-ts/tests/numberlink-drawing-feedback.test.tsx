@@ -15,6 +15,7 @@ test('a path being drawn is marked provisional until it is saved', () => {
     f.pointer('pointerdown', 0);
     f.pointer('pointermove', 1);
     expect(line()?.getAttribute('data-provisional')).toBe('true');
+    expect(line()?.closest('svg')?.getAttribute('data-layer')).toBe('stroke');
     expect(
       f.board
         .querySelector('[data-loose-end="pair-1"]')
@@ -23,6 +24,8 @@ test('a path being drawn is marked provisional until it is saved', () => {
     f.pointer('pointerup', 1);
     expect(f.actions).toHaveLength(1);
     expect(line()?.getAttribute('data-provisional')).toBe('false');
+    expect(line()?.closest('svg')?.getAttribute('data-layer')).toBe('paths');
+    expect(f.board.querySelectorAll('[data-path="pair-1"]')).toHaveLength(1);
   } finally {
     f.view.unmount();
   }

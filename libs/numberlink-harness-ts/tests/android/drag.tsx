@@ -132,7 +132,7 @@ function recordDrag(board: HTMLElement) {
   };
 }
 function startControl(board: HTMLElement) {
-  const svg = board.querySelector('svg');
+  const svg = board.querySelector('svg[data-layer="stroke"]');
   if (!svg) throw new Error('Missing path layer');
   const line = document.createElementNS(
     'http://www.w3.org/2000/svg',

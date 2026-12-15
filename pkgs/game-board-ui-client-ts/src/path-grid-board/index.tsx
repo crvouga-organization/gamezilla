@@ -189,10 +189,27 @@ function NumberlinkCable(props: {
   );
 }
 
-function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
+function PathLayer(props: {
+  board: PathGridBoardProps;
+  active: boolean;
+}): JSX.Element {
+  const lines = createMemo(
+    () =>
+      props.board.lines.filter(
+        (line) => (line.provisional === true) === props.active
+      ),
+    {
+      equals: (a, b) =>
+        a === b ||
+        (a !== undefined &&
+          a.length === b?.length &&
+          a.every((line, index) => line === b[index])),
+    }
+  );
   return (
     <svg
       class={styles['lines']}
+      data-layer={props.active ? 'stroke' : 'paths'}
       viewBox={`0 0 ${extent(props.board).width * 100} ${extent(props.board).height * 100}`}
       aria-hidden="true"
     >
@@ -200,11 +217,13 @@ function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
         keyed={(line) =>
           line.ghost === true ? `ghost:${line.id}` : `path:${line.id}`
         }
-        each={props.board.lines}
+        each={lines()}
       >
         {(line) => <NumberlinkCable line={line()} board={props.board} />}
       </For>
-      <TerrainMarks board={props.board} />
+      <Show when={props.active}>
+        <TerrainMarks board={props.board} />
+      </Show>
     </svg>
   );
 }
@@ -337,7 +356,8 @@ function PathPlane(props: {
 }): JSX.Element {
   return (
     <div class={styles['plane']}>
-      <PathLines board={props.board} />
+      <PathLayer board={props.board} active={false} />
+      <PathLayer board={props.board} active={true} />
       <For each={props.cells()}>
         {(index) => (
           <PathCell
