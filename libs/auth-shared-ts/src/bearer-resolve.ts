@@ -66,12 +66,6 @@ type ExistingAccountRow = {
   readonly user_deleted_at: string | null;
 };
 
-type ResolvedAccount = {
-  readonly accountId: string;
-  readonly session: VerifiedSession;
-  readonly synthetic?: boolean;
-};
-
 export class BearerAuthResolver {
   constructor(
     private readonly sql: SqlClient,
@@ -117,15 +111,14 @@ export class BearerAuthResolver {
 
   private async resolveOrProvision(
     session: VerifiedSession,
-    deviceId: string
-  ): Promise<ResolvedAccount | null> {
+    deviceId: string,
+    population: () => Promise<boolean | undefined>
+  ): Promise<string | null> {
     const cacheKey = accountCacheKey(deviceId, session.externalUserId);
     const cache = cacheFor(this.sql);
     const cached = readCachedAccountId(cache, cacheKey, this.time.clock.now);
     if (cached !== null) {
-      return (await this.isLiveUser(cached))
-        ? { accountId: cached, session }
-        : null;
+      return (await this.isLiveUser(cached)) ? cached : null;
     }
 
     const existing = await this.lookupExistingAccount(session.externalUserId);
@@ -137,14 +130,14 @@ export class BearerAuthResolver {
         existing.accountId,
         this.time.clock.now
       );
-      return { accountId: existing.accountId, session };
+      return existing.accountId;
     }
 
     const upgradeUserId = await new AnonUserService(
       this.sql,
       this.time
     ).findUserIdByDeviceId(deviceId);
-    const synthetic = await sessionTelemetryPopulation(this.sql, session);
+    const synthetic = await population();
     const accountId = await new EnsureInternalAccountUseCase(
       this.sql,
       this.time,
@@ -158,11 +151,7 @@ export class BearerAuthResolver {
       return null;
     }
     writeCachedAccountId(cache, cacheKey, accountId, this.time.clock.now);
-    return {
-      accountId,
-      session,
-      ...(synthetic === undefined ? {} : { synthetic }),
-    };
+    return accountId;
   }
 
   async resolveAccountId(
@@ -176,8 +165,9 @@ export class BearerAuthResolver {
     const session = await this.authServer.verifySessionToken(trimmed);
     if (session === null) return null;
 
-    const resolved = await this.resolveOrProvision(session, deviceId);
-    return resolved?.accountId ?? null;
+    return this.resolveOrProvision(session, deviceId, () =>
+      sessionTelemetryPopulation(this.sql, session)
+    );
   }
 
   async buildAppAuthContext(
@@ -191,18 +181,18 @@ export class BearerAuthResolver {
     const session = await this.authServer.verifySessionToken(trimmed);
     if (session === null) return null;
 
-    const resolved = await this.resolveOrProvision(session, deviceId);
-    if (resolved === null) return null;
+    const population = sessionTelemetryPopulation(this.sql, session);
+    const [accountId, synthetic] = await Promise.all([
+      this.resolveOrProvision(session, deviceId, () => population),
+      population,
+    ]);
+    if (accountId === null) return null;
 
     assertDeviceId(deviceId);
-    const synthetic =
-      'synthetic' in resolved
-        ? resolved.synthetic
-        : await sessionTelemetryPopulation(this.sql, session);
     return buildAppAuthContext({
       deviceId,
-      accountId: resolved.accountId,
-      myId: resolved.accountId,
+      accountId,
+      myId: accountId,
       isAnon: false,
       ...(synthetic === undefined ? {} : { synthetic }),
       ...(session.authenticatedAt === null

@@ -1,0 +1,4 @@
+{
+  "summary": "A full load issues dozens of reads but the API spread them over four database sessions although a Worker may hold six connections, so the reads queued for extra round trips and device-measured loads were slower than they needed to be.",
+  "regressionTest": "apps/product-api-ts/tests/request-database-connections.test.ts"
+}
