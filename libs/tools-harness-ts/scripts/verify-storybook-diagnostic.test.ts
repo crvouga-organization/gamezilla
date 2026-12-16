@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { asRecord, asStringMap, requiredField } from './json-checks';
 import { isJsonRecord, jsonField } from './json-fields';
-import { STORYBOOK_PARTS } from './turbo-ci-run';
+import {
+  STORYBOOK_GENERAL_PARTS,
+  STORYBOOK_JOURNEY_PARTS,
+  STORYBOOK_PARTS,
+} from './turbo-ci-run';
 import { readTurboTasks } from './turbo-config';
 import {
   failedGroups,
@@ -241,6 +245,41 @@ test('all eight visual partitions execute the same browser checks and the MCP se
       '$TURBO_ROOT$/turbo-platform-key.json',
     ]),
   });
+});
+
+// regression: storybook-journeys-time-out-in-parallel
+test('throttled Storybook journeys run one browser at a time, selected or as PR parts', () => {
+  const selected = stepsOf(
+    present(
+      workflow.jobs['verify-nightly-storybook'],
+      "workflow.jobs['verify-nightly-storybook']"
+    ),
+    'verify-nightly-storybook'
+  ).find((step) => step.name === 'Check selected Storybook states');
+  expect(selected?.env?.['VERIFY_TEST_CONCURRENCY']).toBe('1');
+  const scripts = requiredField(
+    asRecord(
+      JSON.parse(
+        readFileSync(
+          new URL(
+            '../../../pkgs/ui-root-harness-ts/package.json',
+            import.meta.url
+          ),
+          'utf8'
+        )
+      ),
+      'package.json'
+    ),
+    'scripts',
+    asStringMap,
+    'package.json'
+  );
+  const journeys = Array.from(
+    { length: STORYBOOK_JOURNEY_PARTS },
+    (_, part) =>
+      scripts[`ci:storybook:${String(STORYBOOK_GENERAL_PARTS + part)}`]
+  );
+  for (const script of journeys) expect(script).toContain(' --workers=1');
 });
 
 // regression: storybook-evidence-export-missing-gh-token
