@@ -45,7 +45,7 @@ function HeaderLine(props: {
     <Show when={isTexty(props.value)} fallback={props.value}>
       <p
         class={[
-          'text line-clamp-1',
+          'text controlLabel',
           {
             textLabel: props.variant === 'label',
             textCaption: props.variant === 'caption',
@@ -140,14 +140,14 @@ export function FloatingMenuItem(props: {
       </Show>
       <p
         class={[
-          'text textBody line-clamp-1 flex-1 min-w-0',
+          'text textBody controlLabel flex-1 min-w-0',
           { 'text-destructive': props.row.tone === 'destructive' },
         ]}
       >
         {resolveItemLabel(props.row)}
       </p>
       <Show when={props.row.subtitle !== undefined}>
-        <p class="text textCaption line-clamp-1 text-text-secondary shrink-0 max-w-9/20 text-right">
+        <p class="text textCaption controlLabel text-text-secondary shrink-0 max-w-9/20 text-right">
           <SwapText>{props.row.subtitle}</SwapText>
         </p>
       </Show>

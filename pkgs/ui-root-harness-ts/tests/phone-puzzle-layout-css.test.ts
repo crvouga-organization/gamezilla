@@ -17,7 +17,8 @@ const PATH_GRID = source(
 
 // regression: game-heading-clips-title-and-badge
 test('headings reserve a stable slot with room for title and facts', () => {
-  expect(RAIL).toContain('flex: 0 0 3.5rem;');
+  expect(RAIL).toContain('flex: 0 0 var(--game-heading-room, 3.5rem);');
+  expect(FIXED_STAGE).toContain('--game-heading-room: 1.75rem;');
   expect(RAIL).toContain('align-content: center');
   expect(RAIL).toContain('white-space: nowrap');
   expect(RAIL).toContain('text-overflow: ellipsis');

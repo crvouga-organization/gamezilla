@@ -13,7 +13,6 @@ import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
-import { DesignSystemProvider } from './design-system-provider';
 import { SoundPreferenceRows } from './sound-controls';
 
 type TraceEntry = {
@@ -310,7 +309,7 @@ function createScenarioRunners(
   };
 }
 
-function AuditionDeck(props: {
+export function AuditionDeck(props: {
   readonly theme: () => SoundThemeId;
   readonly onThemeChange: (next: SoundThemeId) => void;
 }): JSX.Element {
@@ -359,17 +358,5 @@ function AuditionDeck(props: {
       <DecisionTraceSection entries={trace} />
       <CatalogSection onPlayVariant={triggerVariant} />
     </div>
-  );
-}
-
-export function SoundAuditionExample(): JSX.Element {
-  const [theme, setTheme] = createSignal<SoundThemeId>('dark');
-  return (
-    <DesignSystemProvider
-      colorScheme={theme()}
-      fixedLayout={{ width: 960, height: 720 }}
-    >
-      <AuditionDeck theme={theme} onThemeChange={setTheme} />
-    </DesignSystemProvider>
   );
 }

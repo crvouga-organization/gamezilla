@@ -28,9 +28,8 @@ import {
 import type {
   FloatingMenuInsets,
   FloatingMenuPlacement,
-  FloatingMenuPosition,
 } from '../floating-menu-position';
-import { computeFloatingMenuPosition } from '../floating-menu-position';
+import { floatingMenuBounds } from '../floating-menu-position';
 import { moveFocus } from '../move-focus';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
@@ -218,8 +217,7 @@ function FloatingMenuList(props: {
 }
 
 function FloatingMenuPanel(props: {
-  position: FloatingMenuPosition;
-  width: number;
+  position: ReturnType<typeof floatingMenuBounds>;
   content: FloatingMenuContent;
   label: string | undefined;
   notice: string | undefined;
@@ -235,11 +233,12 @@ function FloatingMenuPanel(props: {
 
   return (
     <div
-      class="box absolute z-1"
+      class="box absolute z-1 overflow-y-auto overscroll-contain rounded-card shadow-float"
       style={{
         top: `${props.position.top}px`,
         left: `${props.position.left}px`,
-        width: `${props.width}px`,
+        width: `${props.position.width}px`,
+        'max-height': `${props.position.maxHeight}px`,
       }}
       {...dataAttrs({ component: 'FloatingMenuPanel' })}
     >
@@ -336,9 +335,9 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
     hostFrame,
   });
   const width = (): number => props.width ?? FLOATING_MENU_DEFAULT_WIDTH;
-  const position = (anchor: LayoutRect): FloatingMenuPosition => {
+  const position = (anchor: LayoutRect) => {
     const host = hostFrame();
-    return computeFloatingMenuPosition({
+    return floatingMenuBounds({
       anchor,
       menuHeight: estimateFloatingMenuHeight(props.content),
       menuWidth: width(),
@@ -369,7 +368,6 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
             />
             <FloatingMenuPanel
               position={position(anchor())}
-              width={width()}
               content={props.content}
               label={props.label}
               notice={props.notice}
