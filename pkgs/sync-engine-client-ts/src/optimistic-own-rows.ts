@@ -1,7 +1,8 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { bulk, ident } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 
 import { FRAMEWORK_TABLE_NAMES } from '@pkgs/sync-engine-shared-ts/framework-server-ddl';
 import {
@@ -18,12 +19,13 @@ function assertTableName(table: string): void {
   assert.ok(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table), `bad table: ${table}`);
 }
 
-export async function recordOptimisticOwnRows(
+export function buildOptimisticOwnRowStatements(
   tx: SqlClient,
   mutationId: string,
   capture: WriteCaptureSnapshot,
   nowIso: string
-): Promise<void> {
+): readonly Sql<unknown>[] {
+  const statements: Sql<unknown>[] = [];
   for (const [table, ids] of Object.entries(capture.ids)) {
     if (FRAMEWORK_TABLE_SET.has(table)) continue;
     assertTableName(table);
@@ -31,8 +33,10 @@ export async function recordOptimisticOwnRows(
     if (unique.length === 0) continue;
     markOptimisticPeerRowsPresent(tx);
     const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / 7));
-    await runSqlChunks(unique, maxRows, async (chunk) => {
-      await tx.run(sql`
+    const chunkCount = Math.ceil(unique.length / maxRows);
+    for (let index = 0; index < chunkCount; index += 1) {
+      const chunk = unique.slice(index * maxRows, (index + 1) * maxRows);
+      statements.push(sql`
         INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
           id, table_name, row_id, mutation_id,
           created_at, updated_at, deleted_at
@@ -53,8 +57,21 @@ export async function recordOptimisticOwnRows(
           updated_at = excluded.updated_at,
           deleted_at = NULL
       `);
-    });
+    }
   }
+  return statements;
+}
+
+export async function recordOptimisticOwnRows(
+  tx: SqlClient,
+  mutationId: string,
+  capture: WriteCaptureSnapshot,
+  nowIso: string
+): Promise<void> {
+  await runSqlStatements(
+    tx,
+    buildOptimisticOwnRowStatements(tx, mutationId, capture, nowIso)
+  );
 }
 
 export async function clearOptimisticRowsForMutation(

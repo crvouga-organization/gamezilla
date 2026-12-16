@@ -4,6 +4,10 @@ import type {
   RunResult,
   SqlClient,
 } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  createOwnerQueue,
+  readLaneOfSql,
+} from '@pkgs/sql-client-root-shared-ts/statements';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
 export type EncodedSqlParam =
@@ -129,7 +133,7 @@ function parseDecodedRows<T extends Record<string, unknown>>(
 }
 
 class NativeSqliteClient implements ResettableCapacitorSqlClient {
-  private tail: Promise<void> = Promise.resolve();
+  private readonly runExclusive = createOwnerQueue();
   private txDepth = 0;
 
   private readonly txClient: SqlClient;
@@ -154,15 +158,6 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       transaction: <T>(fn: (nested: SqlClient) => Promise<T>) =>
         this.runNestedTransaction(fn),
     };
-  }
-
-  private runExclusive<T>(fn: () => Promise<T>): Promise<T> {
-    const run = this.tail.then(fn, fn);
-    this.tail = run.then(
-      () => undefined,
-      () => undefined
-    );
-    return run;
   }
 
   private async execQuery<T extends Record<string, unknown>>(
@@ -236,7 +231,10 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   query<T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> {
-    return this.runExclusive(() => this.execQuery<T>(q.sql, q.values));
+    return this.runExclusive(
+      () => this.execQuery<T>(q.sql, q.values),
+      readLaneOfSql(q.sql)
+    );
   }
 
   run(q: Sql<unknown>): Promise<RunResult> {
@@ -244,9 +242,13 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   prepare<T extends Record<string, unknown>>(q: Sql<T>): PreparedStatement<T> {
+    const readLane = readLaneOfSql(q.sql);
     return {
       query: (params?: Value[]) =>
-        this.runExclusive(() => this.execQuery<T>(q.sql, params ?? q.values)),
+        this.runExclusive(
+          () => this.execQuery<T>(q.sql, params ?? q.values),
+          readLane
+        ),
       run: (params?: Value[]) =>
         this.runExclusive(() => this.execRun(q.sql, params ?? q.values)),
     };
@@ -263,7 +265,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
         await this.execRun('ROLLBACK', []).catch(() => undefined);
         throw error;
       }
-    });
+    }, 'transaction');
   }
 }
 

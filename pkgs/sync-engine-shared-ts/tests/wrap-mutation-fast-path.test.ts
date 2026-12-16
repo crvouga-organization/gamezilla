@@ -155,3 +155,22 @@ test('non-domain INSERT INTO ... WITH CTE outbox delivery writes avoid astify', 
     astifySpy.mockRestore();
   }
 });
+
+test('read-only WITH CTE queries inside mutations avoid node-sql-parser astify', async () => {
+  const astifySpy = spyOn(Parser.prototype, 'astify');
+  try {
+    const { tx, seen } = recordingTx();
+    const wrapped = wrapMutationDb(tx, testEnv());
+    await wrapped.tx.query(sql<{ readonly hit: number }>`
+      WITH blocked_fact AS (
+        SELECT 1 AS hit FROM friends_blocks WHERE deleted_at IS NULL
+      )
+      SELECT blocked_fact.hit FROM blocked_fact
+    `);
+    expect(astifySpy).not.toHaveBeenCalled();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.sql).toContain('WITH blocked_fact AS');
+  } finally {
+    astifySpy.mockRestore();
+  }
+});
