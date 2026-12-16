@@ -1,0 +1,241 @@
+// @io-wall-ok filesystem clock process
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { formatMarkdownReport, formatPrComment } from '../src/format-report';
+import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
+import {
+  buildBaselineSnapshot,
+  summarizeShards,
+  type UiQualitySummary,
+} from '../src/report';
+
+type CollectedArtifacts = {
+  readonly shardFiles: string[];
+  readonly traceFiles: string[];
+  readonly highlightFiles: string[];
+};
+
+function classifyEntry(
+  current: string,
+  name: string,
+  out: CollectedArtifacts
+): void {
+  const full = join(current, name);
+  if (/^shard-\d+\.json$/.test(name)) out.shardFiles.push(full);
+  else if (/^trace-\d+\.json$/.test(name)) out.traceFiles.push(full);
+  else if (
+    name.endsWith('.png') &&
+    (basename(current) === 'highlights' || basename(current) === 'thumbnails')
+  ) {
+    out.highlightFiles.push(full);
+  }
+}
+
+function collectShardArtifacts(dir: string): CollectedArtifacts {
+  const out: CollectedArtifacts = {
+    shardFiles: [],
+    traceFiles: [],
+    highlightFiles: [],
+  };
+  const stack = [dir];
+  for (let steps = 0; steps < 10_000; steps++) {
+    const current = stack.pop();
+    if (!current) break;
+    if (!existsSync(current)) continue;
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (entry.isDirectory()) stack.push(join(current, entry.name));
+      else if (entry.isFile()) classifyEntry(current, entry.name, out);
+    }
+  }
+  out.shardFiles.sort();
+  out.traceFiles.sort();
+  return out;
+}
+
+function copyRetainedHighlights(
+  summary: UiQualitySummary,
+  highlightFiles: readonly string[],
+  outDir: string
+): void {
+  const retainedNames = new Set(
+    [...summary.lowest, ...summary.regressions]
+      .map((item) => item.thumbnail)
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => basename(item))
+  );
+  const outHighlights = join(outDir, 'highlights');
+  let created = false;
+  for (const file of highlightFiles) {
+    if (!retainedNames.has(basename(file))) continue;
+    if (!created) {
+      mkdirSync(outHighlights, { recursive: true });
+      created = true;
+    }
+    copyFileSync(file, join(outHighlights, basename(file)));
+  }
+}
+
+function mergeTraceFiles(traceFiles: readonly string[], outPath: string): void {
+  if (traceFiles.length === 0) return;
+  const merged: unknown[] = [];
+  traceFiles.forEach((file, shardIdx) => {
+    const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      !('traceEvents' in parsed) ||
+      !Array.isArray(parsed.traceEvents)
+    ) {
+      return;
+    }
+    for (const event of parsed.traceEvents) {
+      if (typeof event === 'object' && event !== null) {
+        merged.push({ ...event, pid: shardIdx + 1 });
+      }
+    }
+  });
+  writeFileSync(outPath, JSON.stringify({ traceEvents: merged }));
+}
+
+function loadOptionalBaseline(path: string | undefined) {
+  if (!path || !existsSync(path)) return undefined;
+  return parseBaselineSnapshot(readFileSync(path, 'utf8')) ?? undefined;
+}
+
+function writeReportArtifacts(options: {
+  readonly outDir: string;
+  readonly summary: UiQualitySummary;
+  readonly generatedAt: string;
+  readonly sha?: string;
+  readonly prCommentOut?: string;
+  readonly summaryFile?: string;
+  readonly artifacts: CollectedArtifacts;
+}): void {
+  const markdown = formatMarkdownReport(options.summary);
+  const prComment = formatPrComment(options.summary);
+  mkdirSync(options.outDir, { recursive: true });
+  writeFileSync(
+    join(options.outDir, 'report.json'),
+    JSON.stringify(options.summary, null, 2)
+  );
+  writeFileSync(
+    join(options.outDir, 'profile.json'),
+    JSON.stringify(options.summary.profile, null, 2)
+  );
+  writeFileSync(join(options.outDir, 'report.md'), markdown);
+  writeFileSync(join(options.outDir, 'pr-comment.md'), prComment);
+  writeFileSync(
+    join(options.outDir, 'baseline.json'),
+    JSON.stringify(
+      buildBaselineSnapshot(options.summary.results, {
+        generatedAt: options.generatedAt,
+        ...(options.sha ? { sha: options.sha } : {}),
+        modelId: options.summary.modelId,
+        revision: options.summary.revision,
+      }),
+      null,
+      2
+    )
+  );
+  mergeTraceFiles(
+    options.artifacts.traceFiles,
+    join(options.outDir, 'trace.json')
+  );
+  copyRetainedHighlights(
+    options.summary,
+    options.artifacts.highlightFiles,
+    options.outDir
+  );
+  if (options.prCommentOut) writeFileSync(options.prCommentOut, prComment);
+  if (options.summaryFile) {
+    appendFileSync(options.summaryFile, `${prComment}\n`);
+  }
+}
+
+export function generateUiQualityReport(options: {
+  readonly shardsDir: string;
+  readonly outDir: string;
+  readonly baselinePath?: string;
+  readonly regressionThreshold?: number;
+  readonly lowestLimit?: number;
+  readonly sha?: string;
+  readonly summaryFile?: string;
+  readonly prCommentOut?: string;
+}): UiQualitySummary {
+  const artifacts = collectShardArtifacts(options.shardsDir);
+  if (artifacts.shardFiles.length === 0) {
+    throw new Error(`No shard-*.json files found in ${options.shardsDir}`);
+  }
+  const shards = artifacts.shardFiles.map((file) =>
+    parseShardOutput(readFileSync(file, 'utf8'))
+  );
+  const baseline = loadOptionalBaseline(options.baselinePath);
+  const generatedAt = new Date().toISOString();
+  const summary = summarizeShards({
+    shards,
+    ...(baseline ? { baseline } : {}),
+    ...(options.regressionThreshold !== undefined
+      ? { regressionThreshold: options.regressionThreshold }
+      : {}),
+    ...(options.lowestLimit !== undefined
+      ? { lowestLimit: options.lowestLimit }
+      : {}),
+    generatedAt,
+  });
+  writeReportArtifacts({
+    outDir: options.outDir,
+    summary,
+    generatedAt,
+    ...(options.sha ? { sha: options.sha } : {}),
+    ...(options.prCommentOut ? { prCommentOut: options.prCommentOut } : {}),
+    ...(options.summaryFile ? { summaryFile: options.summaryFile } : {}),
+    artifacts,
+  });
+  return summary;
+}
+
+if (import.meta.main) {
+  const pkgRoot = resolve(import.meta.dirname, '..');
+  const { values } = parseArgs({
+    options: {
+      'shards-dir': {
+        type: 'string',
+        default: resolve(pkgRoot, '.cache/uiclip/shards'),
+      },
+      'out-dir': {
+        type: 'string',
+        default: resolve(pkgRoot, '.cache/uiclip/report'),
+      },
+      baseline: { type: 'string' },
+      'regression-threshold': { type: 'string', default: '0.05' },
+      lowest: { type: 'string', default: '25' },
+      sha: { type: 'string' },
+      'summary-file': { type: 'string' },
+      'pr-comment-out': { type: 'string' },
+    },
+  });
+  const summary = generateUiQualityReport({
+    shardsDir: resolve(values['shards-dir']),
+    outDir: resolve(values['out-dir']),
+    ...(values.baseline ? { baselinePath: resolve(values.baseline) } : {}),
+    regressionThreshold: Number(values['regression-threshold']),
+    lowestLimit: Number(values.lowest),
+    ...(values.sha ? { sha: values.sha } : {}),
+    ...(values['summary-file'] ? { summaryFile: values['summary-file'] } : {}),
+    ...(values['pr-comment-out']
+      ? { prCommentOut: resolve(values['pr-comment-out']) }
+      : {}),
+  });
+  process.stdout.write(
+    `UI quality report: ${String(summary.totalScreens)} screens (worst ${(summary.minScore * 100).toFixed(1)}%, mean ${(summary.meanScore * 100).toFixed(1)}%, best ${(summary.maxScore * 100).toFixed(1)}%), ${summary.profile.screensPerSec.toFixed(1)} screens/s\n`
+  );
+}
