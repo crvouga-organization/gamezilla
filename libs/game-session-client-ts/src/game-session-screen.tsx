@@ -1,8 +1,12 @@
-import type { PlayMode } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  gameSessionPersonSide,
+  type PlayMode,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
+import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { useSpaceScreenChrome } from '@libs/spaces-client-ts/space-screen-chrome';
@@ -129,28 +133,33 @@ function useStageStatus(
 export function useLeavePlay(
   model: Pick<GameSessionScreenModel, 'current' | 'resignCurrent' | 'myId'>,
   canResign: () => boolean,
-  backFromBoard: FrameProps['onBackFromBoard']
+  backFromBoard: FrameProps['onBackFromBoard'],
+  options?: { setupBack: () => void; draw: () => boolean }
 ) {
-  const visit = useModeVisit();
-  const confirm = createFrameConfirm();
-  const leave = (): void => {
-    const game = model.current();
-    if (game === null) return;
-    const gameId = game.id;
-    const away = (): void => visit.dismiss(gameId);
-    if (followsSessionResult(game, model.myId())) return backFromBoard(true);
-    if (game.status !== 'active') return away();
-    if (canResign())
-      return confirm.ask('resign', async () => {
-        const resigned = await model.resignCurrent(gameId);
-        confirm.close();
-        if (!resigned) return;
-        away();
-        if (game.mode === 'vs-human') backFromBoard(true);
-      });
-    backFromBoard(true);
-  };
-  return { confirm, leave };
+  return usePlayNavigation(
+    () => {
+      const game = model.current();
+      if (!game || !framePlays(game.status)) return { phase: 'setup' };
+      const watching = {
+        phase: 'watching',
+        leave: () => backFromBoard(true),
+      } as const;
+      if (followsSessionResult(game, model.myId())) return watching;
+      if (game.status !== 'active') return { phase: 'finished', id: game.id };
+      if (canResign())
+        return {
+          phase: 'playing',
+          id: game.id,
+          action: 'resign',
+          draw: options?.draw() ?? false,
+          submit: () => model.resignCurrent(game.id),
+        };
+      return gameSessionPersonSide(game, model.myId()) === null
+        ? watching
+        : { phase: 'locked' };
+    },
+    { menu: () => backFromBoard(false), setupBack: options?.setupBack }
+  );
 }
 
 function useShownConnection(model: GameSessionScreenModel) {
@@ -194,6 +203,25 @@ function useFrameCompanion(
   };
 }
 
+function useFrameNavigation(
+  props: FrameProps,
+  play: ReturnType<typeof useFramePlay>
+) {
+  const model = props.model;
+  return useLeavePlay(
+    model,
+    () => play().canResign || play().heldResign,
+    props.onBackFromBoard,
+    {
+      setupBack: () => {
+        void model.leaveSetup();
+        model.back();
+      },
+      draw: () => model.sides().length > 2,
+    }
+  );
+}
+
 function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
@@ -223,11 +251,7 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const leave = useLeavePlay(
-    model,
-    () => play().canResign || play().heldResign,
-    props.onBackFromBoard
-  );
+  const leave = useFrameNavigation(props, play);
   const connection = useShownConnection(model);
   return {
     model,
@@ -251,6 +275,7 @@ function useFrameState(props: FrameProps) {
     other,
     Screen,
     leave,
+    confirm: createFrameConfirm(),
     connection,
   };
 }
@@ -279,7 +304,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       ruleReminder={frame.shown.ruleReminder()}
       otherGame={frame.other.notice()}
       phase={model.current()?.status ?? 'none'}
-      confirm={frame.leave.confirm}
+      confirm={frame.confirm}
       viewerSide={model.mySide()}
       watchers={frame.heard.watchers()}
       connection={frame.connection()}
@@ -297,7 +322,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       setup={frame.setup()}
       table={frame.table()}
       play={frame.play()}
-      result={frame.result()}
+      result={frame.leave.exiting() ? null : frame.result()}
       next={frame.next()}
       record={frame.record()}
       companion={frame.live.companion()}
@@ -318,7 +343,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onStartBots={model.startBots}
       onChallenge={model.challenge}
       onRandomSetup={() => shuffleSetup(model)}
-      onBack={frame.leave.leave}
+      onBack={frame.leave.back}
       onSeek={frame.reviewed.seek}
       onReturnLive={frame.review.returnLive}
       onReviewing={frame.review.setReviewing}
@@ -372,23 +397,28 @@ function useMenuStart(props: FrameProps) {
 function GameSessionFrame(props: FrameProps): JSX.Element {
   const frame = useFrameState(props);
   const opening = useMenuStart(props);
+  const visit = useModeVisit();
+  createEffect(
+    () => !opening() && !framePlays(frame.model.current()?.status ?? 'none'),
+    (setup) => {
+      if (setup) visit.showSetup();
+    }
+  );
   const screen = () => <FrameScreenView frame={frame} title={props.title} />;
   return (
     <>
       {frame.other.title()}
       <ModeScreens
-        playing={framePlays(frame.model.current()?.status ?? 'none')}
+        navigation={frame.leave}
         setup={() => (
           <Show when={!opening()} fallback={<Loading scope="page" />}>
             {screen()}
           </Show>
         )}
         play={screen}
-        leavePlay={frame.leave.leave}
-        leaveSetup={() => void frame.model.leaveSetup()}
       />
       <FrameConfirmDialog
-        confirm={frame.leave.confirm}
+        confirm={frame.confirm}
         onChoose={frame.model.choose}
         beforeGame={frame.model.current()?.status === 'configuring'}
         drawnByResigning={frame.model.sides().length > 2}

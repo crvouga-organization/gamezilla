@@ -202,7 +202,8 @@ export function useFrameRecord(
       ...movers(),
       displayedPly: review.displayedPly(),
       error: refusal(review.error()),
-      history: model.openHistory !== undefined,
+      history:
+        model.current()?.status !== 'active' && model.openHistory !== undefined,
       outline: presentation(review.fen()).frame.outline?.(review.fen()) ?? [],
     };
   });

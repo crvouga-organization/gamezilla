@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import type { Launch } from './play-navigation';
 
 type Standing = 'live' | 'over';
 
@@ -8,6 +9,23 @@ export class SpaceVisit {
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
   private link: { game: string; screen: string } | null = null;
+  private route: {
+    game: string;
+    screen: string;
+    event: Launch;
+  } | null = null;
+
+  launch(game: string, screen: string, event: Launch): void {
+    this.route = { game, screen, event };
+  }
+
+  launchEvent(): Launch {
+    return this.route?.event ?? 'configure';
+  }
+
+  showSetup(): void {
+    this.route = null;
+  }
   private readonly changes = createSignal(0);
 
   private changed(): void {
@@ -19,13 +37,20 @@ export class SpaceVisit {
     this.changed();
   }
 
+  private clearOtherRoutes(game: string, screen: string): void {
+    const route = this.route;
+    if (route && (route.game !== game || route.screen !== screen))
+      this.showSetup();
+    if (this.link?.game !== game || this.link.screen !== screen)
+      this.link = null;
+  }
+
   enter(game: string, screen: string): void {
     if (this.game === game && this.screen === screen) return;
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
-    if (this.link?.game !== game || this.link.screen !== screen)
-      this.link = null;
+    this.clearOtherRoutes(game, screen);
     for (const [id, standing] of this.standings)
       if (!entering && standing === 'over') this.standings.delete(id);
     this.changed();
