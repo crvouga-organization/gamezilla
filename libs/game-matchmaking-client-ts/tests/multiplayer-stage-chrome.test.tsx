@@ -156,3 +156,20 @@ test('a rematch cancels the pending result and the next finish gets a full pause
   view.advance(750);
   expect(screen.getByTestId('game-result-close')).toBeTruthy();
 });
+
+test('while the final position is held, every command stays put and held back', () => {
+  const view = mountScreen({ stage: 'playing' });
+  const ids = () =>
+    [
+      ...document.querySelectorAll('[data-component="GameActionBar"] button'),
+    ].map((button) => button.getAttribute('data-testid'));
+  const leave = () => document.querySelector('[data-leave="resign"]');
+  const playing = ids();
+  expect(leave()).toBeTruthy();
+  view.set({ game: FINISHED });
+  view.setStage('finished');
+  expect(ids()).toEqual(playing);
+  expect(leave()?.hasAttribute('disabled')).toBe(true);
+  view.advance(1250);
+  expect(leave()).toBeNull();
+});
