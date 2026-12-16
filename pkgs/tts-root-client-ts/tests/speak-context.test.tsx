@@ -278,3 +278,38 @@ test('preloading never starts playback and early cues cannot arrive late', async
   expect(opened).toBe(1);
   mounted.unmount();
 });
+
+test('normalizes typographic apostrophes when matching cached speech clips', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const audio = createInMemoryAudioPlaybackPort();
+  const voice = DEFAULT_TTS_VOICE;
+  const key = await ttsCacheKey({
+    providerId: ttsProviderIdForVoice(voice),
+    voice,
+    text: "You're in great shape.",
+    format: 'mp3',
+  });
+  await store.put(
+    `${ObjectStorePrefix.ttsAudio}${key}`,
+    new Uint8Array([1, 2, 3]),
+    'audio/mpeg'
+  );
+  const started = Promise.withResolvers<void>();
+  const getUri = store.getUri.bind(store);
+  store.getUri = async (cacheKey) => {
+    const uri = await getUri(cacheKey);
+    started.resolve();
+    return uri;
+  };
+  const [args] = createSignal<SpeakArgs>({
+    text: 'You’re in great shape.',
+    contextKey: 'curly-apostrophe',
+    enabled: true,
+  });
+  const mounted = mountCompanion(args, store, audio);
+  await started.promise;
+  await drain();
+  expect(audio.players()).toHaveLength(1);
+  expect(firstPlayerIsPlaying(audio)).toBe(true);
+  mounted.unmount();
+});

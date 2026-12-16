@@ -82,6 +82,10 @@ test('no two catalog voices share a speaker', () => {
 
 test('the companion voice uses calm conversational settings without speaker boost', () => {
   expect(Voices.Companion.settings.speakerBoost).toBe(false);
-  expect(Voices.Companion.settings.speed).toBeLessThanOrEqual(1);
-  expect(Voices.Companion.settings.style).toBeLessThanOrEqual(0.2);
+  expect(Voices.Companion.settings.speed).toBeLessThan(1);
+  expect(Voices.Companion.settings.style).toBe(0);
+  expect(Voices.Companion.settings.stability).toBeGreaterThanOrEqual(0.5);
+  expect(Voices.Companion.settings.similarityBoost).toBeGreaterThanOrEqual(
+    0.75
+  );
 });

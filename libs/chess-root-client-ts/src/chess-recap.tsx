@@ -91,15 +91,15 @@ function lostStory({ high, accuracy }: Shape): Story {
     return {
       mood: 'kind',
       lines: [
-        t`You made accurate moves. Which one would you play again?`,
-        t`There was good play here. Let's look at the key moves.`,
+        t`You made accurate moves. Let's look at the key moment together.`,
+        t`There was good play here. Let's inspect the turning point.`,
       ],
     };
   return {
     mood: 'kind',
     lines: [
-      t`Tough game. There's one thing worth taking from it.`,
-      t`Let's find one move you could improve next time.`,
+      t`Tough game. There's a clear takeaway waiting in review.`,
+      t`Not your round, though one key adjustment will help next time.`,
     ],
   };
 }
@@ -226,8 +226,8 @@ export function readingChess(id: string): CompanionWords {
   return {
     mood: 'thinking',
     message: chosen(id, [
-      t`Reading your game. Give me a moment.`,
-      t`Let me look through that one.`,
+      t`Reading through the game. One moment.`,
+      t`Reviewing your key moments now.`,
       t`Going back over the moves.`,
     ]),
   };

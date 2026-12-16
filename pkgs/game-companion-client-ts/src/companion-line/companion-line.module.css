@@ -7,15 +7,17 @@
   align-items: center;
   gap: var(--ui-space-2);
   min-width: 0;
+  min-height: var(--ui-space-6);
 }
 
 .score {
   margin-inline-start: auto;
-  padding: var(--ui-space-0) var(--ui-space-2);
-  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
   background: var(--ui-color-review-second-seat);
   color: var(--ui-color-review-first-seat);
   font-size: var(--ui-text-caption-size);
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
+  line-height: var(--ui-line-height-tight);
 }
