@@ -1,0 +1,4 @@
+{
+  "summary": "The crash marker drawn over a crashed rider swallowed the tap meant for the button that follows that rider.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/stories.checks.ts"
+}

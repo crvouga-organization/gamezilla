@@ -150,8 +150,9 @@ export const battleshipRules: GameRules = {
   },
   replay(actions, ply) {
     const mode = actionMode(actions[0] ?? '');
-    const position = encodeBattleshipPosition(actions.slice(0, ply), mode);
-    if (readBattleshipPosition(position) === null)
+    const taken = actions.slice(0, ply);
+    const position = encodeBattleshipPosition(taken, mode);
+    if (taken.includes('') || readBattleshipPosition(position) === null)
       throw new Error('Invalid Battleship action history');
     return position;
   },

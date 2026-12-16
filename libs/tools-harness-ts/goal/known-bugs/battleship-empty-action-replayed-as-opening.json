@@ -1,0 +1,4 @@
+{
+  "summary": "A history holding one empty action replayed as the opening position instead of being refused as invalid.",
+  "regressionTest": "libs/battleship-shared-ts/tests/game.test.ts"
+}

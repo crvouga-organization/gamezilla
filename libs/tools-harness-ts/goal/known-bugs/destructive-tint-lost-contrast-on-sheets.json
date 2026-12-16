@@ -1,0 +1,4 @@
+{
+  "summary": "Destructive text on its 14% coral tint composited to 4.05:1 on dark sheets (Discard draft and the error notice in the bug report), under WCAG AA. The tint is now an opaque color painted over the page background, so it reads the same on every surface.",
+  "regressionTest": "pkgs/ui-root-shared-ts/tests/palette-contrast.test.ts"
+}

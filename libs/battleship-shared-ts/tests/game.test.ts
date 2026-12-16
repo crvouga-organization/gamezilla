@@ -72,6 +72,12 @@ describe('the Battleship registration', () => {
     );
     expect(battleshipGameShared.turnGame.rules.setup).toBeDefined();
   });
+  // regression: battleship-empty-action-replayed-as-opening
+  test('a history holding an empty action is refused', () => {
+    expect(() => rules.replay([''], 1)).toThrow(
+      'Invalid Battleship action history'
+    );
+  });
   test('the notice names the fleets and the ending', () => {
     expect(battleshipNoticeText.side('white')).toBe('Blue fleet');
     expect(battleshipNoticeText.side('black')).toBe('Red fleet');

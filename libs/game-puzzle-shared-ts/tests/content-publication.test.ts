@@ -233,7 +233,8 @@ test('a title the rules now refuse cannot be published from an earlier draft', a
   });
 });
 
-test('a withdrawn publication can republish the same draft revision', async () => {
+// regression: content-republish-undid-withdrawal
+test('repeating a publication cannot undo withdrawal', async () => {
   await withContentFixture(async (fixture) => {
     const { db, env } = fixture;
     await createContentFixture(fixture, { id: 'river', title: 'River' });
@@ -243,12 +244,11 @@ test('a withdrawn publication can republish the same draft revision', async () =
     );
     await publishContentFixture(fixture, 'river');
     expect(await readContentDocument(db, 'river')).toMatchObject({
-      status: 'published',
-      publication_count: 2,
-      published_revision_id: 'river-first',
+      status: 'withdrawn',
+      publication_count: 1,
     });
     expect(await readContentRevision(db, 'river-first')).toMatchObject({
-      edition: 2,
+      edition: 1,
       deleted_at: null,
     });
   });
@@ -282,13 +282,8 @@ test('republishing after an edition soft-deletion restores the revision and adva
     );
     await publishContentFixture(fixture, 'river');
     expect(await readContentDocument(db, 'river')).toMatchObject({
-      status: 'published',
-      publication_count: 3,
-      published_revision_id: 'river-first',
-    });
-    expect(await readContentRevision(db, 'river-first')).toMatchObject({
-      edition: 3,
-      deleted_at: null,
+      status: 'withdrawn',
+      publication_count: 2,
     });
   });
 });

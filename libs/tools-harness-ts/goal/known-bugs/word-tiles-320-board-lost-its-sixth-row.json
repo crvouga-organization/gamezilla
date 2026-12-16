@@ -1,0 +1,4 @@
+{
+  "summary": "At 320px the word board reserved more height under itself than its caption uses, dropping to five rows (269px of the 308px a usable board needs).",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/storybook/word-tiles/integration.checks.ts"
+}

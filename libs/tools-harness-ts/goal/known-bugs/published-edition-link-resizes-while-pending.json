@@ -1,0 +1,4 @@
+{
+  "summary": "The View published edition link renamed itself View saved edition while another publication step was pending and grew from 139px to 166px, moving its neighbors.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-publication-pending-shift.test.tsx"
+}
