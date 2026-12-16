@@ -14,9 +14,14 @@ import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
 import {
   buildBaselineSnapshot,
+  buildShardProfile,
+  type ScreenScoreRecord,
+  type ShardOutput,
   summarizeShards,
   type UiQualitySummary,
 } from '../src/report';
+import { type HighlightCandidate, writeHighlightOverlays } from './crops';
+import type { TraceEvent, VisionBatcherStats } from './vision-batcher';
 
 type CollectedArtifacts = {
   readonly shardFiles: string[];
@@ -201,6 +206,72 @@ export function generateUiQualityReport(options: {
     artifacts,
   });
   return summary;
+}
+
+export type ShardArtifactInput = {
+  readonly shard: string;
+  readonly modelId: string;
+  readonly revision: string;
+  readonly outDir: string;
+  readonly originMs: number;
+  readonly modelLoadMs: number;
+  readonly browserLaunchMs: number;
+  readonly serverStartMs: number;
+  readonly workWallMs: number;
+  readonly workers: number;
+  readonly stats: VisionBatcherStats;
+  readonly results: readonly ScreenScoreRecord[];
+  readonly errors: readonly { readonly key: string; readonly message: string }[];
+  readonly highlights: readonly HighlightCandidate[];
+  readonly traces: readonly TraceEvent[];
+};
+
+export async function persistShardArtifacts(
+  input: ShardArtifactInput
+): Promise<ShardOutput> {
+  mkdirSync(input.outDir, { recursive: true });
+  const tOverlay = performance.now();
+  const thumbMap = await writeHighlightOverlays(input.outDir, input.highlights);
+  const overlayMs = performance.now() - tOverlay;
+  const totalWallMs = performance.now() - input.originMs;
+  const { stats } = input;
+  const output: ShardOutput = {
+    shard: input.shard,
+    modelId: input.modelId,
+    revision: input.revision,
+    durationMs: Math.round(totalWallMs),
+    inferenceMs: Math.round(stats.inferenceMs),
+    totalCrops: stats.totalCrops,
+    profile: buildShardProfile({
+      modelLoadMs: input.modelLoadMs,
+      browserLaunchMs: input.browserLaunchMs,
+      serverStartMs: input.serverStartMs,
+      workWallMs: input.workWallMs,
+      overlayMs,
+      totalWallMs,
+      workers: input.workers,
+      totalCrops: stats.totalCrops,
+      totalBatches: stats.totalBatches,
+      inferenceMs: stats.inferenceMs,
+      peakRssMb: process.memoryUsage().rss / (1024 * 1024),
+      results: input.results,
+    }),
+    results: input.results.map((item) => {
+      const thumbnail = thumbMap.get(item.key);
+      return thumbnail ? { ...item, thumbnail } : item;
+    }),
+    errors: input.errors,
+  };
+  const shardNumber = input.shard.split('/')[0] ?? '1';
+  writeFileSync(
+    join(input.outDir, `shard-${shardNumber}.json`),
+    JSON.stringify(output, null, 2)
+  );
+  writeFileSync(
+    join(input.outDir, `trace-${shardNumber}.json`),
+    JSON.stringify({ traceEvents: input.traces })
+  );
+  return output;
 }
 
 if (import.meta.main) {

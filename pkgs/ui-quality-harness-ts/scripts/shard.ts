@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem clock process
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -17,11 +17,10 @@ import {
   parseUiQualityManifest,
   storyIframeUrl,
 } from '../src/manifest';
-import {
-  buildShardProfile,
-  type ScreenScoreRecord,
-  type ScreenTimings,
-  type ShardOutput,
+import type {
+  ScreenScoreRecord,
+  ScreenTimings,
+  ShardOutput,
 } from '../src/report';
 import {
   decodeFloat32Base64,
@@ -30,22 +29,43 @@ import {
 } from '../src/scoring';
 import {
   captureStoryFrame,
+  ensureFreshPage,
   launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
 } from './browser-pool';
 import {
   type HighlightCandidate,
+  recordHighlight,
   screenshotToClipCrops,
-  writeHighlightOverlays,
 } from './crops';
 import { ensureUiClipModels } from './model-store';
+import { persistShardArtifacts } from './report-cli';
 import {
   createVisionBatcher,
   type TraceEvent,
   type VisionBatcher,
   type VisionEncodingResult,
 } from './vision-batcher';
+
+type Viewport = { width: number; height: number };
+
+type ScoredOutcome = {
+  readonly record: ScreenScoreRecord;
+  readonly highlight: HighlightCandidate;
+};
+
+type ShardRunOptions = {
+  readonly manifestPath: string;
+  readonly storybookDir: string;
+  readonly modelDir: string;
+  readonly outDir: string;
+  readonly shard: string;
+  readonly concurrency: number;
+  readonly batchSize: number;
+  readonly thumbnails: number;
+  readonly ortThreads?: number;
+};
 
 type ShardAccumulator = {
   readonly results: ScreenScoreRecord[];
@@ -55,16 +75,20 @@ type ShardAccumulator = {
   cursor: number;
 };
 
-function recordHighlight(
-  candidates: HighlightCandidate[],
-  candidate: HighlightCandidate,
-  limit: number
-): void {
-  if (limit <= 0) return;
-  candidates.push(candidate);
-  candidates.sort((left, right) => left.score - right.score);
-  if (candidates.length > limit) candidates.length = limit;
-}
+type WorkerContext = {
+  readonly baseUrl: string;
+  readonly batcher: VisionBatcher;
+  readonly defectBank: DefectEmbeddingBank;
+  readonly accumulator: ShardAccumulator;
+  readonly highlightLimit: number;
+  readonly originMs: number;
+};
+
+type WorkerState = {
+  readonly page: Page;
+  readonly viewport: Viewport;
+  readonly workerId: number;
+};
 
 function buildScoredOutcome(options: {
   readonly scenario: ManifestScenario;
@@ -73,10 +97,7 @@ function buildScoredOutcome(options: {
   readonly encoded: VisionEncodingResult;
   readonly defectBank: DefectEmbeddingBank;
   readonly timings: ScreenTimings;
-}): {
-  readonly record: ScreenScoreRecord;
-  readonly highlight: HighlightCandidate;
-} {
+}): ScoredOutcome {
   const { scenario, frame, prepared, encoded, defectBank, timings } = options;
   const posEmb = decodeFloat32Base64(scenario.posEmbedding);
   const negEmb = decodeFloat32Base64(scenario.negEmbedding);
@@ -144,35 +165,25 @@ function toScreenTimings(
   };
 }
 
-async function captureAndScoreOne(options: {
-  readonly page: Page;
-  readonly baseUrl: string;
-  readonly scenario: ManifestScenario;
-  readonly batcher: VisionBatcher;
-  readonly defectBank: DefectEmbeddingBank;
-  readonly viewport: { width: number; height: number };
-  readonly workerId: number;
-  readonly originMs: number;
-  readonly traces: TraceEvent[];
-}): Promise<{
-  readonly record: ScreenScoreRecord;
-  readonly highlight: HighlightCandidate;
-}> {
-  const { scenario, batcher, defectBank } = options;
+async function captureAndScoreOne(
+  ctx: WorkerContext,
+  state: WorkerState,
+  scenario: ManifestScenario
+): Promise<ScoredOutcome> {
   const started = performance.now();
   const frame = await captureStoryFrame({
-    page: options.page,
-    url: storyIframeUrl(options.baseUrl, scenario),
+    page: state.page,
+    url: storyIframeUrl(ctx.baseUrl, scenario),
     width: scenario.width,
     height: scenario.height,
-    viewport: options.viewport,
+    viewport: state.viewport,
     now: () => performance.now(),
   });
   const tCrop = performance.now();
   const prepared = await screenshotToClipCrops(frame.png);
   const cropMs = performance.now() - tCrop;
   const tInfer = performance.now();
-  const encoded = await batcher.encode(prepared.crops);
+  const encoded = await ctx.batcher.encode(prepared.crops);
   const inferenceWaitMs = performance.now() - tInfer;
   const totalMs = Math.round(performance.now() - started);
   const outcome = buildScoredOutcome({
@@ -180,17 +191,17 @@ async function captureAndScoreOne(options: {
     frame,
     prepared,
     encoded,
-    defectBank,
+    defectBank: ctx.defectBank,
     timings: toScreenTimings(frame, cropMs, inferenceWaitMs, totalMs),
   });
-  options.traces.push({
+  ctx.accumulator.traces.push({
     name: scenario.key,
     cat: 'screen',
     ph: 'X',
-    ts: Math.round((started - options.originMs) * 1000),
+    ts: Math.round((started - ctx.originMs) * 1000),
     dur: totalMs * 1000,
     pid: 1,
-    tid: options.workerId,
+    tid: state.workerId,
     args: {
       scorePct: Math.round(outcome.record.score * 1000) / 10,
       crops: prepared.crops.length,
@@ -199,26 +210,7 @@ async function captureAndScoreOne(options: {
   return outcome;
 }
 
-const PAGE_RECYCLE_INTERVAL = 50;
 const PROGRESS_INTERVAL = 100;
-
-async function ensureFreshPage(
-  browser: Browser,
-  current: Page,
-  handledOnPage: number,
-  viewport: { width: number; height: number }
-): Promise<{ readonly page: Page; readonly handled: number }> {
-  if (!current.isClosed() && handledOnPage < PAGE_RECYCLE_INTERVAL) {
-    return { page: current, handled: handledOnPage };
-  }
-  await current
-    .context()
-    .close()
-    .catch(() => undefined);
-  viewport.width = 390;
-  viewport.height = 844;
-  return { page: await openWorkerPage(browser), handled: 0 };
-}
 
 function logShardProgress(
   accumulator: ShardAccumulator,
@@ -234,88 +226,55 @@ function logShardProgress(
   );
 }
 
-async function scoreScenarioIntoAccumulator(options: {
-  readonly page: Page;
-  readonly baseUrl: string;
-  readonly scenario: ManifestScenario;
-  readonly batcher: VisionBatcher;
-  readonly defectBank: DefectEmbeddingBank;
-  readonly viewport: { width: number; height: number };
-  readonly workerId: number;
-  readonly originMs: number;
-  readonly accumulator: ShardAccumulator;
-  readonly highlightLimit: number;
-}): Promise<void> {
+async function scoreScenarioIntoAccumulator(
+  ctx: WorkerContext,
+  state: WorkerState,
+  scenario: ManifestScenario
+): Promise<void> {
   try {
-    const outcome = await captureAndScoreOne({
-      page: options.page,
-      baseUrl: options.baseUrl,
-      scenario: options.scenario,
-      batcher: options.batcher,
-      defectBank: options.defectBank,
-      viewport: options.viewport,
-      workerId: options.workerId,
-      originMs: options.originMs,
-      traces: options.accumulator.traces,
-    });
-    options.accumulator.results.push(outcome.record);
+    const outcome = await captureAndScoreOne(ctx, state, scenario);
+    ctx.accumulator.results.push(outcome.record);
     recordHighlight(
-      options.accumulator.highlights,
+      ctx.accumulator.highlights,
       outcome.highlight,
-      options.highlightLimit
+      ctx.highlightLimit
     );
   } catch (error) {
-    options.accumulator.errors.push({
-      key: options.scenario.key,
+    ctx.accumulator.errors.push({
+      key: scenario.key,
       message: error instanceof Error ? error.message : String(error),
     });
   }
 }
 
-async function runWorkerLoop(options: {
-  readonly browser: Browser;
-  readonly baseUrl: string;
-  readonly assigned: readonly ManifestScenario[];
-  readonly batcher: VisionBatcher;
-  readonly defectBank: DefectEmbeddingBank;
-  readonly accumulator: ShardAccumulator;
-  readonly highlightLimit: number;
-  readonly workerId: number;
-  readonly originMs: number;
-}): Promise<void> {
-  let page = await openWorkerPage(options.browser);
+async function runWorkerLoop(
+  ctx: WorkerContext,
+  browser: Browser,
+  assigned: readonly ManifestScenario[],
+  workerId: number
+): Promise<void> {
+  let page = await openWorkerPage(browser);
   let handledOnPage = 0;
-  const viewport = { width: 390, height: 844 };
+  const viewport: Viewport = { width: 390, height: 844 };
   try {
-    for (let guard = 0; guard < options.assigned.length; guard++) {
-      const scenario = options.assigned[options.accumulator.cursor];
-      options.accumulator.cursor += 1;
+    for (let guard = 0; guard < assigned.length; guard++) {
+      const scenario = assigned[ctx.accumulator.cursor];
+      ctx.accumulator.cursor += 1;
       if (!scenario) break;
       const refreshed = await ensureFreshPage(
-        options.browser,
+        browser,
         page,
         handledOnPage,
         viewport
       );
       page = refreshed.page;
       handledOnPage = refreshed.handled + 1;
-      await scoreScenarioIntoAccumulator({
-        page,
-        baseUrl: options.baseUrl,
-        scenario,
-        batcher: options.batcher,
-        defectBank: options.defectBank,
-        viewport,
-        workerId: options.workerId,
-        originMs: options.originMs,
-        accumulator: options.accumulator,
-        highlightLimit: options.highlightLimit,
-      });
-      logShardProgress(
-        options.accumulator,
-        options.assigned.length,
-        options.originMs
+      await scoreScenarioIntoAccumulator(
+        ctx,
+        { page, viewport, workerId },
+        scenario
       );
+      logShardProgress(ctx.accumulator, assigned.length, ctx.originMs);
     }
   } finally {
     await page
@@ -325,25 +284,28 @@ async function runWorkerLoop(options: {
   }
 }
 
-function createAccumulator(): ShardAccumulator {
-  return { results: [], errors: [], highlights: [], traces: [], cursor: 0 };
-}
-
-async function executeShardPool(options: {
+type ShardPoolRuntime = {
   readonly session: ort.InferenceSession;
-  readonly storybookDir: string;
   readonly assigned: readonly ManifestScenario[];
   readonly defectBank: DefectEmbeddingBank;
-  readonly concurrency: number;
-  readonly batchSize: number;
-  readonly thumbnails: number;
   readonly originMs: number;
-}) {
-  const accumulator = createAccumulator();
-  const batcher = createVisionBatcher(options.session, {
+};
+
+async function executeShardPool(
+  options: ShardRunOptions,
+  runtime: ShardPoolRuntime
+) {
+  const accumulator: ShardAccumulator = {
+    results: [],
+    errors: [],
+    highlights: [],
+    traces: [],
+    cursor: 0,
+  };
+  const batcher = createVisionBatcher(runtime.session, {
     batchSize: options.batchSize,
     now: () => performance.now(),
-    originMs: options.originMs,
+    originMs: runtime.originMs,
     onTrace: (event) => accumulator.traces.push(event),
   });
   const tServer = performance.now();
@@ -354,23 +316,21 @@ async function executeShardPool(options: {
   const browserLaunchMs = performance.now() - tBrowser;
   const workers = Math.max(
     1,
-    Math.min(options.concurrency, options.assigned.length || 1)
+    Math.min(options.concurrency, runtime.assigned.length || 1)
   );
+  const ctx: WorkerContext = {
+    baseUrl: server.baseUrl,
+    batcher,
+    defectBank: runtime.defectBank,
+    accumulator,
+    highlightLimit: options.thumbnails,
+    originMs: runtime.originMs,
+  };
   const tWork = performance.now();
   try {
     await Promise.all(
       Array.from({ length: workers }, (_, idx) =>
-        runWorkerLoop({
-          browser,
-          baseUrl: server.baseUrl,
-          assigned: options.assigned,
-          batcher,
-          defectBank: options.defectBank,
-          accumulator,
-          highlightLimit: options.thumbnails,
-          workerId: idx + 1,
-          originMs: options.originMs,
-        })
+        runWorkerLoop(ctx, browser, runtime.assigned, idx + 1)
       )
     );
     await batcher.flush();
@@ -378,14 +338,13 @@ async function executeShardPool(options: {
     await browser.close();
     server.stop();
   }
-  const workWallMs = performance.now() - tWork;
   return {
     accumulator,
     batcher,
     workers,
     serverStartMs,
     browserLaunchMs,
-    workWallMs,
+    workWallMs: performance.now() - tWork,
   };
 }
 
@@ -399,74 +358,9 @@ function sortByViewport(
   });
 }
 
-async function persistShardArtifacts(options: {
-  readonly shard: string;
-  readonly modelId: string;
-  readonly revision: string;
-  readonly outDir: string;
-  readonly originMs: number;
-  readonly modelLoadMs: number;
-  readonly run: Awaited<ReturnType<typeof executeShardPool>>;
-}): Promise<ShardOutput> {
-  mkdirSync(options.outDir, { recursive: true });
-  const tOverlay = performance.now();
-  const thumbMap = await writeHighlightOverlays(
-    options.outDir,
-    options.run.accumulator.highlights
-  );
-  const overlayMs = performance.now() - tOverlay;
-  const totalWallMs = performance.now() - options.originMs;
-  const stats = options.run.batcher.stats();
-  const output: ShardOutput = {
-    shard: options.shard,
-    modelId: options.modelId,
-    revision: options.revision,
-    durationMs: Math.round(totalWallMs),
-    inferenceMs: Math.round(stats.inferenceMs),
-    totalCrops: stats.totalCrops,
-    profile: buildShardProfile({
-      modelLoadMs: options.modelLoadMs,
-      browserLaunchMs: options.run.browserLaunchMs,
-      serverStartMs: options.run.serverStartMs,
-      workWallMs: options.run.workWallMs,
-      overlayMs,
-      totalWallMs,
-      workers: options.run.workers,
-      totalCrops: stats.totalCrops,
-      totalBatches: stats.totalBatches,
-      inferenceMs: stats.inferenceMs,
-      peakRssMb: process.memoryUsage().rss / (1024 * 1024),
-      results: options.run.accumulator.results,
-    }),
-    results: options.run.accumulator.results.map((item) => {
-      const thumbnail = thumbMap.get(item.key);
-      return thumbnail ? { ...item, thumbnail } : item;
-    }),
-    errors: options.run.accumulator.errors,
-  };
-  const shardNumber = options.shard.split('/')[0] ?? '1';
-  writeFileSync(
-    join(options.outDir, `shard-${shardNumber}.json`),
-    JSON.stringify(output, null, 2)
-  );
-  writeFileSync(
-    join(options.outDir, `trace-${shardNumber}.json`),
-    JSON.stringify({ traceEvents: options.run.accumulator.traces })
-  );
-  return output;
-}
-
-export async function runUiQualityShard(options: {
-  readonly manifestPath: string;
-  readonly storybookDir: string;
-  readonly modelDir: string;
-  readonly outDir: string;
-  readonly shard: string;
-  readonly concurrency: number;
-  readonly batchSize: number;
-  readonly thumbnails: number;
-  readonly ortThreads?: number;
-}): Promise<ShardOutput> {
+export async function runUiQualityShard(
+  options: ShardRunOptions
+): Promise<ShardOutput> {
   const originMs = performance.now();
   const manifest = parseUiQualityManifest(
     readFileSync(options.manifestPath, 'utf8')
@@ -487,14 +381,10 @@ export async function runUiQualityShard(options: {
     interOpNumThreads: 1,
   });
   const modelLoadMs = performance.now() - tModel;
-  const run = await executeShardPool({
+  const run = await executeShardPool(options, {
     session,
-    storybookDir: options.storybookDir,
     assigned,
     defectBank: decodeDefectBank(manifest.defectBank),
-    concurrency: options.concurrency,
-    batchSize: options.batchSize,
-    thumbnails: options.thumbnails,
     originMs,
   }).finally(() => session.release());
   return persistShardArtifacts({
@@ -504,39 +394,33 @@ export async function runUiQualityShard(options: {
     outDir: options.outDir,
     originMs,
     modelLoadMs,
-    run,
+    browserLaunchMs: run.browserLaunchMs,
+    serverStartMs: run.serverStartMs,
+    workWallMs: run.workWallMs,
+    workers: run.workers,
+    stats: run.batcher.stats(),
+    results: run.accumulator.results,
+    errors: run.accumulator.errors,
+    highlights: run.accumulator.highlights,
+    traces: run.accumulator.traces,
   });
 }
 
 if (import.meta.main) {
   const repoRoot = resolve(import.meta.dirname, '../../..');
+  const cacheDir = resolve(
+    repoRoot,
+    'pkgs/ui-quality-harness-ts/.cache/uiclip'
+  );
   const { values } = parseArgs({
     options: {
-      manifest: {
-        type: 'string',
-        default: resolve(
-          repoRoot,
-          'pkgs/ui-quality-harness-ts/.cache/uiclip/manifest.json'
-        ),
-      },
+      manifest: { type: 'string', default: join(cacheDir, 'manifest.json') },
       'storybook-dir': {
         type: 'string',
         default: resolve(repoRoot, 'pkgs/ui-root-harness-ts/.cache/storybook'),
       },
-      'model-dir': {
-        type: 'string',
-        default: resolve(
-          repoRoot,
-          'pkgs/ui-quality-harness-ts/.cache/uiclip/models'
-        ),
-      },
-      out: {
-        type: 'string',
-        default: resolve(
-          repoRoot,
-          'pkgs/ui-quality-harness-ts/.cache/uiclip/shards'
-        ),
-      },
+      'model-dir': { type: 'string', default: join(cacheDir, 'models') },
+      out: { type: 'string', default: join(cacheDir, 'shards') },
       shard: { type: 'string', default: '1/1' },
       concurrency: { type: 'string', default: '3' },
       'batch-size': { type: 'string', default: '16' },

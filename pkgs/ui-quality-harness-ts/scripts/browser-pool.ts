@@ -10,6 +10,7 @@ import { type Browser, chromium, type Page } from '@playwright/test';
 import type { DomElementBox } from '../src/feedback';
 
 const READY_TIMEOUT_MS = 15_000;
+const PAGE_RECYCLE_INTERVAL = 50;
 
 const DOM_ELEMENT_SELECTOR = [
   '[data-component]',
@@ -101,6 +102,24 @@ export async function openWorkerPage(browser: Browser): Promise<Page> {
     }
   });
   return page;
+}
+
+export async function ensureFreshPage(
+  browser: Browser,
+  current: Page,
+  handledOnPage: number,
+  viewport: { width: number; height: number }
+): Promise<{ readonly page: Page; readonly handled: number }> {
+  if (!current.isClosed() && handledOnPage < PAGE_RECYCLE_INTERVAL) {
+    return { page: current, handled: handledOnPage };
+  }
+  await current
+    .context()
+    .close()
+    .catch(() => undefined);
+  viewport.width = 390;
+  viewport.height = 844;
+  return { page: await openWorkerPage(browser), handled: 0 };
 }
 
 export async function waitForStoryReady(page: Page): Promise<void> {
