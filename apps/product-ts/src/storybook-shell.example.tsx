@@ -29,13 +29,16 @@ import { type StoryRoute, storyRoute } from './storybook-route';
 
 const STORY_UNREAD_NOTIFICATIONS = 3;
 
+export type StoryMinimizedSpace = 'none' | 'live' | 'reconnecting' | 'multiple';
+export type StorySafeArea = 'none' | 'iphone';
+
 function MinimizedLobby(props: {
   readonly title: string;
   readonly onOpen: () => void;
 }): JSX.Element {
   return (
     <Section purpose="workspace">
-      <Section purpose="workspace">
+      <Section purpose="tabViewport">
         <SpacesScreenView
           status="ready"
           hostedCount={2}
@@ -92,21 +95,63 @@ function MinimizableSpace(props: {
   );
 }
 
+function minimizedOngoing(
+  mode: StoryMinimizedSpace | undefined
+): JSX.Element | undefined {
+  if (mode === 'reconnecting') {
+    return (
+      <Resume
+        status="reconnecting"
+        title="Chess"
+        detail="reconnecting"
+        label="Return to Chess, reconnecting"
+        testId="space-miniplayer"
+        open={fn()}
+      />
+    );
+  }
+  if (mode === 'multiple') {
+    return (
+      <Resume
+        title="4 live spaces"
+        detail="Chess and 3 others"
+        label="Show your 4 live spaces"
+        testId="space-miniplayer"
+        open={fn()}
+      />
+    );
+  }
+  if (mode === 'live') {
+    return (
+      <Resume
+        title="crvougaa's space"
+        detail="1 here"
+        label="Return to crvougaa's space, 1 here"
+        testId="space-miniplayer"
+        open={fn()}
+      />
+    );
+  }
+  return undefined;
+}
+
 function RouteBody(props: {
   readonly viewpoint: StoryViewpoint;
   readonly route: StoryRoute;
   readonly storyId: string;
+  readonly minimizedSpace?: StoryMinimizedSpace | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <Switch
       fallback={
         <Section purpose="workspace">
-          <Section purpose="workspace">{props.children}</Section>
+          <Section purpose="tabViewport">{props.children}</Section>
           <Show when={props.route.tab}>
             <AppTabBarView
               tabs={STORY_APP_TABS}
               pathname={props.route.pathname}
+              ongoing={minimizedOngoing(props.minimizedSpace)}
               onSelect={fn()}
             />
           </Show>
@@ -127,8 +172,60 @@ function RouteBody(props: {
   );
 }
 
+function ShellBody(props: {
+  readonly route: StoryRoute;
+  readonly storyId: string;
+  readonly viewpoint: StoryViewpoint;
+  readonly minimizedSpace?: StoryMinimizedSpace | undefined;
+  readonly story: () => JSX.Element;
+}): JSX.Element {
+  return (
+    <RouteBody
+      route={props.route}
+      storyId={props.storyId}
+      viewpoint={props.viewpoint}
+      minimizedSpace={props.minimizedSpace}
+    >
+      {untrack(() => props.story())}
+    </RouteBody>
+  );
+}
+
+function StoryApplication(props: {
+  readonly cause: ReturnType<typeof storyConnectionCause>;
+  readonly pathname: string;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Application
+      status={<StoryAppStatus cause={props.cause} />}
+      account={
+        <AppHeaderGlobalMenuView
+          identity={STORY_SIGNED_IN_IDENTITY}
+          connectivity={storyConnectivityStatus(props.cause)}
+          onNavigate={fn()}
+        />
+      }
+      notifications={
+        <StorySpaceBarDestinations unread={STORY_UNREAD_NOTIFICATIONS} />
+      }
+      navigation={
+        <AppBarView
+          tabs={STORY_APP_TABS}
+          pathname={props.pathname}
+          onSelect={fn()}
+        />
+      }
+    >
+      {props.children}
+    </Application>
+  );
+}
+
 export function StoryProductShell(props: {
   readonly spaceViewpoint?: unknown;
+  readonly minimizedSpace?: StoryMinimizedSpace | undefined;
+  readonly safeArea?: StorySafeArea | undefined;
   readonly story: () => JSX.Element;
   readonly id: string;
   readonly route?: StoryRoute;
@@ -143,46 +240,29 @@ export function StoryProductShell(props: {
   );
   const route = storyRoute(props.id, props.route);
   const viewpoint = () => storyViewpointOf(props.spaceViewpoint);
-  const Content = () => {
-    const screen = untrack(() => props.story());
-    return (
-      <RouteBody route={route} storyId={props.id} viewpoint={viewpoint()}>
-        {screen}
-      </RouteBody>
-    );
-  };
-  if (admin)
+  if (admin) {
     return (
       <Application scope="administration">
         {untrack(() => props.story())}
       </Application>
     );
+  }
+  const content = () => (
+    <ShellBody
+      route={route}
+      storyId={props.id}
+      viewpoint={viewpoint()}
+      minimizedSpace={props.minimizedSpace}
+      story={props.story}
+    />
+  );
   return (
-    <Application
-      status={<StoryAppStatus cause={cause} />}
-      account={
-        <AppHeaderGlobalMenuView
-          identity={STORY_SIGNED_IN_IDENTITY}
-          connectivity={storyConnectivityStatus(cause)}
-          onNavigate={fn()}
-        />
-      }
-      notifications={
-        <StorySpaceBarDestinations unread={STORY_UNREAD_NOTIFICATIONS} />
-      }
-      navigation={
-        <AppBarView
-          tabs={STORY_APP_TABS}
-          pathname={route.pathname}
-          onSelect={fn()}
-        />
-      }
-    >
-      <Show when={route.spaceBody === 'shell'} fallback={<Content />}>
+    <StoryApplication cause={cause} pathname={route.pathname}>
+      <Show when={route.spaceBody === 'shell'} fallback={content()}>
         <StorySpaceSession viewpoint={viewpoint()}>
-          <Content />
+          {content()}
         </StorySpaceSession>
       </Show>
-    </Application>
+    </StoryApplication>
   );
 }

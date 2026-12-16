@@ -210,11 +210,6 @@
     overflow: auto hidden;
     scrollbar-width: none;
     padding-inline: var(--ui-space-2);
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      var(--ui-color-text) var(--ui-space-6)
-    );
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]
@@ -272,11 +267,30 @@
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]
-    .list[data-layout="table"][data-more-after="true"] {
+    .list[data-layout="table"][data-more-before="true"] {
     mask-image: linear-gradient(
       to right,
       transparent 0,
-      var(--ui-color-text) var(--ui-space-6),
+      var(--ui-color-text) var(--ui-space-4)
+    );
+  }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
+    .list[data-layout="table"][data-more-after="true"] {
+    mask-image: linear-gradient(
+      to right,
+      var(--ui-color-text) 0,
+      var(--ui-color-text) calc(100% - var(--ui-space-8)),
+      transparent 100%
+    );
+  }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
+    .list[data-layout="table"][data-more-before="true"][data-more-after="true"] {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      var(--ui-color-text) var(--ui-space-4),
       var(--ui-color-text) calc(100% - var(--ui-space-8)),
       transparent 100%
     );
