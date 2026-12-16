@@ -241,7 +241,7 @@ function launchDestination(choice: string) {
   return { screen: choice, action: 'play' as const };
 }
 
-function useMenuLaunch(navigation: VisitedGameScreen, game: string) {
+function useMenuLaunch(navigation: VisitedGameScreen, game: () => string) {
   const visit = useModeVisit();
   const setup = useContext(GameSetupModeContext);
   const session = useSpaceSessionUi();
@@ -258,7 +258,7 @@ function useMenuLaunch(navigation: VisitedGameScreen, game: string) {
     requested = undefined;
     if (!target || target.screen !== screen) return undefined;
     const entry = untrack(() =>
-      visit.launch(game, screen, target.settings ? 'configure' : 'quickPlay')
+      visit.launch(game(), screen, target.settings ? 'configure' : 'quickPlay')
     );
     return entry.phase === 'launching' ? target.action : undefined;
   };
@@ -316,7 +316,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   );
   const { onChoose, takeStart, takePuzzleStart } = useMenuLaunch(
     navigation,
-    props.menu.game.shared.id
+    () => props.menu.game.shared.id
   );
   const screens = createMemo(
     () =>

@@ -112,6 +112,32 @@ function ContentBack(props: {
   );
 }
 
+function useAttemptExit(
+  subject: Accessor<ContentSubject>,
+  section: Accessor<ContentSection>,
+  play: ReturnType<typeof useContentAttempts>
+) {
+  return usePuzzleExit(
+    createMemo(() => {
+      const item = subject();
+      if (section() !== 'play' || item.kind !== 'attempt') return null;
+      const attempt = play
+        .library()
+        .attempts.find((row) => row.id === item.attemptId);
+      const complete =
+        !attempt ||
+        play
+          .library()
+          .completions.some(
+            (row) =>
+              row.attempt_id === attempt.id &&
+              row.position_id === attempt.current_position_id
+          );
+      return { id: item.attemptId, complete };
+    })
+  );
+}
+
 function useContentNavigation(
   gameId: Accessor<string>,
   section: Accessor<ContentSection>,
@@ -134,25 +160,7 @@ function useContentNavigation(
     useNavigationState('puzzle-place')
   );
   const confirm = useConfirmNavigation();
-  const exit = usePuzzleExit(
-    createMemo(() => {
-      const item = subject();
-      if (section() !== 'play' || item.kind !== 'attempt') return null;
-      const attempt = play
-        .library()
-        .attempts.find((row) => row.id === item.attemptId);
-      const complete =
-        !attempt ||
-        play
-          .library()
-          .completions.some(
-            (row) =>
-              row.attempt_id === attempt.id &&
-              row.position_id === attempt.current_position_id
-          );
-      return { id: item.attemptId, complete };
-    })
-  );
+  const exit = useAttemptExit(subject, section, play);
   const show = (next: readonly ContentSubject[]): void =>
     confirm(() => {
       setTrail(next);

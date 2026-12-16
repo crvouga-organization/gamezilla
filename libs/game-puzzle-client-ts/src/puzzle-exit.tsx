@@ -2,7 +2,6 @@ import { usePlayTransitions } from '@libs/spaces-client-ts/game-stage-back';
 import type { PlayOrigin } from '@libs/spaces-client-ts/play-navigation';
 import type { Accessor } from 'solid-js';
 
-// The library owns its nested trail. The machine owns leaving a board.
 export function usePuzzleExit(
   puzzle: Accessor<{ id: string; complete: boolean } | null>
 ) {

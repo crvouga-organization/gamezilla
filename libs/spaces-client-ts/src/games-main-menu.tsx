@@ -226,15 +226,7 @@ function useBackToGames(
   return { hostChooses, onBackToGames };
 }
 
-/**
- * The body of `/space/:id`: the game choice ({@link SpaceHomeScreenView})
- * until the host picks a game, then that game's own menu. Wired to the
- * space room's selected game and the registry the composition root provides
- * via {@link GamesRegistryProvider}.
- */
-export function GamesMainMenu(props: {
-  readonly browse: StoredBrowse;
-}): JSX.Element {
+function useGameMenu(browse: StoredBrowse) {
   const games = useGamesRegistry();
   const engine = useSyncEngine();
   const origin = createOriginAvailabilitySnapshot();
@@ -244,7 +236,7 @@ export function GamesMainMenu(props: {
     shownGame,
     chooseGame: select,
     showList,
-  } = useOfflineGameBrowse(selectedGame, props.browse);
+  } = useOfflineGameBrowse(selectedGame, browse);
   const chooseGame = (id: SelectedGameId) => {
     if (!lock.held()) select(id);
   };
@@ -266,6 +258,39 @@ export function GamesMainMenu(props: {
   const selectedMenu = createMemo(
     () => games.find((g) => g.id === shownGame()) ?? null
   );
+  return {
+    lock,
+    selectedMenu,
+    games,
+    offline,
+    viewerCan,
+    chooseGame,
+    recentActionKeys,
+    onSelectAction,
+    takeShortcut,
+    canSelectGame,
+    hostChooses,
+    onBackToGames,
+  };
+}
+
+export function GamesMainMenu(props: {
+  readonly browse: StoredBrowse;
+}): JSX.Element {
+  const {
+    lock,
+    selectedMenu,
+    games,
+    offline,
+    viewerCan,
+    chooseGame,
+    recentActionKeys,
+    onSelectAction,
+    takeShortcut,
+    canSelectGame,
+    hostChooses,
+    onBackToGames,
+  } = useGameMenu(props.browse);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck

@@ -32,11 +32,10 @@ function ExitDialog(props: {
   confirm: () => Promise<void>;
 }) {
   const { t } = useLingui();
-  // Preserve the selected wording during the dialog's closing animation.
   const [action] = createSignal<ExitAction | undefined>((previous) =>
     'action' in props.state ? props.state.action : previous
   );
-  const visible = () => 'dialog' in playSpec[props.state.phase];
+  const visible = () => playSpec[props.state.phase].tags.includes('dialog');
   const draw = () => {
     const current = props.board;
     return 'draw' in current && current.draw;
@@ -79,12 +78,9 @@ function ExitDialog(props: {
   );
 }
 
-// The game owns its board. Keep only a pending command locally, so rendered
-// state and the lock both see a new round synchronously, even before effects.
-function useNavigationState(board: Accessor<PlayBoard>) {
+function useObservedBoard(board: Accessor<PlayBoard>) {
   const visit = useModeVisit();
-  const [pending, setPending] = createSignal<Pending | null>(null);
-  const observed = createMemo<PlayState>((previous) => {
+  return createMemo<PlayState>((previous) => {
     const entry = visit.entry();
     const start =
       previous && 'origin' in previous && previous.origin === entry.origin
@@ -92,6 +88,11 @@ function useNavigationState(board: Accessor<PlayBoard>) {
         : entry;
     return transition(start, { type: 'sync', board: board() }).state;
   });
+}
+
+function useNavigationState(board: Accessor<PlayBoard>) {
+  const [pending, setPending] = createSignal<Pending | null>(null);
+  const observed = useObservedBoard(board);
   const read = (): Step => {
     const command = pending();
     return command
@@ -104,9 +105,8 @@ function useNavigationState(board: Accessor<PlayBoard>) {
   onCleanup(() => {
     disposed = true;
   });
-  // A local puzzle may be cleared and navigated away from in the same tick.
   let returning = false;
-  useHoldGameScreen(() => !returning && view().locked);
+  useHoldGameScreen(() => !returning && view().tags.includes('locked'));
 
   const finish = (
     step: Extract<Step, { effect: 'return' }>,
@@ -165,8 +165,7 @@ async function runCommand(
   }
 }
 
-export function usePlayTransitions(board: Accessor<PlayBoard>) {
-  const nav = useNavigationState(board);
+function eventHandler(nav: NavigationState, board: Accessor<PlayBoard>) {
   const send = (
     event: PlayEvent,
     routes: Destinations | null = nav.pending()
@@ -176,32 +175,49 @@ export function usePlayTransitions(board: Accessor<PlayBoard>) {
     const step = transition(from, event);
     if (step.state === from) return;
     const current = board();
-    const command = { ...routes, state: step.state };
-    switch (step.effect) {
-      case 'menu':
-        return routes.menu();
-      case 'personal':
-        if (current.phase === 'watching') current.leave();
-        return;
-      case 'return':
-        return nav.finish(step, routes);
-      case 'stop':
-        if (current.phase === 'searching') {
-          nav.setPending(command);
-          return runCommand(nav, command, current.stop);
-        }
-        return;
-      case 'submit':
-        if (current.phase === 'playing' && current.action !== 'exit') {
-          nav.setPending(command);
-          return runCommand(nav, command, current.submit);
-        }
-        return;
-      default:
-        nav.setPending('dialog' in playSpec[step.state.phase] ? command : null);
-        return;
-    }
+    return applyStep(nav, step, routes, current);
   };
+  return send;
+}
+
+function applyStep(
+  nav: NavigationState,
+  step: Step,
+  routes: Destinations,
+  current: PlayBoard
+) {
+  const command = { ...routes, state: step.state };
+  switch (step.effect) {
+    case 'menu':
+      return routes.menu();
+    case 'personal':
+      if (current.phase === 'watching') current.leave();
+      return;
+    case 'return':
+      return nav.finish(step, routes);
+    case 'stop':
+      if (current.phase === 'searching') {
+        nav.setPending(command);
+        return runCommand(nav, command, current.stop);
+      }
+      return;
+    case 'submit':
+      if ('submit' in current) {
+        nav.setPending(command);
+        return runCommand(nav, command, current.submit);
+      }
+      return;
+    default:
+      nav.setPending(
+        playSpec[step.state.phase].tags.includes('dialog') ? command : null
+      );
+      return;
+  }
+}
+
+export function usePlayTransitions(board: Accessor<PlayBoard>) {
+  const nav = useNavigationState(board);
+  const send = eventHandler(nav, board);
   const Dialog = () => (
     <ExitDialog
       state={nav.state()}
@@ -213,7 +229,7 @@ export function usePlayTransitions(board: Accessor<PlayBoard>) {
     />
   );
   return {
-    playing: () => nav.view().screen === 'play',
+    playing: () => nav.view().tags.includes('play'),
     back: (done: Return, menu: () => void) => {
       void send({ type: 'back' }, { done, menu })?.catch(() => undefined);
     },

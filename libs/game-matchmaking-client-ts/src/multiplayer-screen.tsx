@@ -298,6 +298,12 @@ function searchingHere(data: ScreenProps['data']): boolean {
   );
 }
 
+function matchLoading(data: ScreenProps['data']) {
+  return data.game()?.outcome === 'ongoing' && data.participant()
+    ? ({ phase: 'locked' } as const)
+    : ({ phase: 'setup' } as const);
+}
+
 function useMatchNavigation(
   props: ScreenProps,
   screen: ReturnType<typeof useMultiplayerScreen>
@@ -310,10 +316,7 @@ function useMatchNavigation(
         return { phase: 'locked' };
       if (searchingHere(data))
         return { phase: 'searching', stop: controls.stop };
-      if (!multiplayerPlaying(screen.stage()))
-        return game?.outcome === 'ongoing' && data.participant()
-          ? { phase: 'locked' }
-          : { phase: 'setup' };
+      if (!multiplayerPlaying(screen.stage())) return matchLoading(data);
       if (!game || !data.participant())
         return { phase: 'watching', leave: () => props.onBackFromBoard(true) };
       if (game.outcome !== 'ongoing') return { phase: 'finished', id: game.id };
@@ -420,7 +423,7 @@ function useMatchReview(data: ScreenProps['data']) {
   };
 }
 
-function MultiplayerContent(props: ScreenProps): JSX.Element {
+function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
@@ -433,6 +436,13 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
   const navigation = useMatchNavigation(props, screen);
   const visit = useModeVisit();
   const review = useMatchReview(data);
+  return { sync, screen, launching, commands, navigation, visit, review };
+}
+
+function MultiplayerContent(props: ScreenProps): JSX.Element {
+  const { data, controls } = props;
+  const { sync, screen, launching, commands, navigation, visit, review } =
+    useMatchContent(props);
   return (
     <>
       <Show when={data.game()}>

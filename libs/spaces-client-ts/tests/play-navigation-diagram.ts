@@ -2,14 +2,14 @@ import {
   launchPlay,
   type PlayBoard,
   type PlayState,
-  playSpec,
+  playMachine,
+  type playSpec,
   transition,
 } from '../src/play-navigation';
 
-// Render command edges directly. For board updates show common paths only.
-// Every state can also receive a replacement board from the server.
-const labels: Record<PlayState['phase'], string> = {
+const labels: Record<keyof typeof playSpec, string> = {
   menu: 'Game menu',
+  returning: 'Launch origin',
   launching: 'Quick launch',
   setup: 'Setup',
   searching: 'Searching',
@@ -30,7 +30,6 @@ export function playDiagram(): string {
     lines.push('    ' + from + ' -->|' + event + '| ' + to);
   for (const [name, label] of Object.entries(labels))
     lines.push('    ' + name + '["' + label + '"]');
-  lines.push('    origin{"Launch origin"}');
   addCommandEdges(edge);
   addBoardEdges(edge);
   return lines.join('\n');
@@ -38,24 +37,32 @@ export function playDiagram(): string {
 
 type Edge = (from: string, label: string, to: string) => void;
 function addCommandEdges(edge: Edge) {
-  for (const [from, rule] of Object.entries(playSpec)) {
-    const grouped = new Map<string, string[]>();
-    for (const [event, target] of Object.entries(rule.on)) {
-      const to =
-        target === 'return'
-          ? 'origin'
-          : target === 'personal'
-            ? 'menu'
-            : target;
-      grouped.set(to, [...(grouped.get(to) ?? []), event]);
+  for (const [from, node] of Object.entries(playMachine.states)) {
+    addNodeEdges(edge, from, node);
+    for (const t of node.always ?? []) {
+      const to = t.target?.[0]?.key;
+      if (to)
+        edge(from, typeof t.guard === 'string' ? t.guard : 'otherwise', to);
     }
-    for (const [to, events] of grouped) edge(from, events.join(' / '), to);
-    if (rule.sync === 'ignore') continue;
-    const ends = Object.entries(rule.sync)
-      .filter(([, target]) => target === 'return')
-      .map(([phase]) => phase);
-    if (ends.length) edge(from, 'board reports ' + ends.join(' or '), 'origin');
   }
+}
+
+function addNodeEdges(
+  edge: Edge,
+  from: string,
+  node: (typeof playMachine.states)[string]
+) {
+  const grouped = new Map<string, string[]>();
+  for (const [event, transitions] of node.transitions) {
+    for (const t of transitions) {
+      const to = t.target?.[0]?.key;
+      if (!to) continue;
+      const label =
+        typeof t.guard === 'string' ? event + ' / ' + t.guard : event;
+      grouped.set(to, [...(grouped.get(to) ?? []), label]);
+    }
+  }
+  for (const [to, events] of grouped) edge(from, events.join(' or '), to);
 }
 
 function addBoardEdges(edge: Edge) {
@@ -78,11 +85,6 @@ function addBoardEdges(edge: Edge) {
       'find opponent'
     );
     const live = sync(start, board, 'start');
-    const over = transition(live, {
-      type: 'sync',
-      board: { phase: 'finished', id: 'round' },
-    }).state;
-    edge('origin', launch, transition(over, { type: 'back' }).state.phase);
     if (launch === 'configure') {
       sync(start, { phase: 'watching', leave: () => {} }, 'watch');
       sync(live, { phase: 'finished', id: 'round' }, 'game ends');
@@ -97,5 +99,3 @@ function addBoardEdges(edge: Edge) {
     }
   }
 }
-
-if (import.meta.main) process.stdout.write(playDiagram() + '\n');

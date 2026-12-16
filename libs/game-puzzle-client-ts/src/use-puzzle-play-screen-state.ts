@@ -85,36 +85,14 @@ function createPickState(args: {
   });
 }
 
-export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
-  const myId = useMyId();
+function useFeedNavigation(
+  driver: ReturnType<typeof useDriverPlacement>,
+  feed: Accessor<string>
+) {
+  const { placement, canPick, clearRoomPuzzle } = driver;
   const gameScreen = useVisitedGameScreen();
-  const { status: syncStatus } = useSyncEngine();
-  const { poolReady } = usePuzzleFeedState();
-  const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
-  const feed = () => puzzleFeedSelectionKey(feedConfig());
   const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
-  const { canPick, gate, placement, clearRoomPuzzle } = useDriverPlacement(
-    myId,
-    poolReady
-  );
-  useLinkedPuzzles({ canPick, placement, denial: gate.denial });
-
-  const pickState = createPickState({
-    canPick,
-    feed,
-    placement,
-    gate,
-    online: () => syncStatus().online,
-  });
-
-  const start = (): void => {
-    if (placement.isWaiting(feed())) return placement.pickUp();
-    if (roomPuzzleId() !== null) clearRoomPuzzle();
-    placement.onRequestNext();
-  };
-
-  const navigation = usePlayNavigation(
+  return usePlayNavigation(
     () => {
       const id = placement.activePuzzleId();
       if (id === null) return { phase: 'setup' };
@@ -139,7 +117,34 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
       menu: gameScreen.showChoices,
     }
   );
+}
 
+export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
+  const myId = useMyId();
+  const { status: syncStatus } = useSyncEngine();
+  const { poolReady } = usePuzzleFeedState();
+  const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
+  const feed = () => puzzleFeedSelectionKey(feedConfig());
+  const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
+  const driver = useDriverPlacement(myId, poolReady);
+  const { canPick, gate, placement, clearRoomPuzzle } = driver;
+  useLinkedPuzzles({ canPick, placement, denial: gate.denial });
+
+  const pickState = createPickState({
+    canPick,
+    feed,
+    placement,
+    gate,
+    online: () => syncStatus().online,
+  });
+
+  const start = (): void => {
+    if (placement.isWaiting(feed())) return placement.pickUp();
+    if (roomPuzzleId() !== null) clearRoomPuzzle();
+    placement.onRequestNext();
+  };
+
+  const navigation = useFeedNavigation(driver, feed);
   const alreadyRated = useIsPuzzleAlreadyRated(
     () => placement.activePuzzleId() ?? ''
   ).rated;

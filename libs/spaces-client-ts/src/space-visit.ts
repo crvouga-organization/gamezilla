@@ -39,17 +39,20 @@ export class SpaceVisit {
     this.changed();
   }
 
-  enter(game: string, screen: string): void {
-    if (this.game === game && this.screen === screen) return;
-    const entering = this.screen === '';
-    this.game = game;
-    this.screen = screen;
-    // Menu launch can be consumed just before the room publishes its screen.
+  private clearOtherRoutes(game: string, screen: string): void {
     const route = this.route;
     if (route && (route.game !== game || route.screen !== screen))
       this.showSetup();
     if (this.link?.game !== game || this.link.screen !== screen)
       this.link = null;
+  }
+
+  enter(game: string, screen: string): void {
+    if (this.game === game && this.screen === screen) return;
+    const entering = this.screen === '';
+    this.game = game;
+    this.screen = screen;
+    this.clearOtherRoutes(game, screen);
     for (const [id, standing] of this.standings)
       if (!entering && standing === 'over') this.standings.delete(id);
     this.changed();

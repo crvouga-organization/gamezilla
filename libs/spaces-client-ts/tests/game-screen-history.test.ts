@@ -3,17 +3,17 @@ import { GameScreenHistory } from '@libs/spaces-client-ts/game-screen-history';
 
 test('quick play skips setup only for the current visit, including after minimize', () => {
   const history = new GameScreenHistory();
-  history.visit('friday', 'chess', 'choices');
-  history.launch('friday', 'chess', 'vs-bot', 'quickPlay');
-  history.visit('friday', 'chess', 'vs-bot');
+  history.visit('friday', 'game', 'choices');
+  history.launch('friday', 'game', 'vs-bot', 'quickPlay');
+  history.visit('friday', 'game', 'vs-bot');
   expect(history.entry('friday').origin).toBe('menu');
   expect(history.entry('saturday').origin).toBe('setup');
-  history.visit('friday', 'chess', 'vs-bot');
+  history.visit('friday', 'game', 'vs-bot');
   expect(history.entry('friday').origin).toBe('menu');
-  history.visit('friday', 'chess', 'choices');
-  history.visit('friday', 'chess', 'vs-bot');
+  history.visit('friday', 'game', 'choices');
+  history.visit('friday', 'game', 'vs-bot');
   expect(history.entry('friday').origin).toBe('setup');
-  history.launch('friday', 'chess', 'vs-bot', 'quickPlay');
+  history.launch('friday', 'game', 'vs-bot', 'quickPlay');
   history.showSetup('friday');
   expect(history.entry('friday').origin).toBe('setup');
 });

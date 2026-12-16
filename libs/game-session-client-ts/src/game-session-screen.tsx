@@ -203,6 +203,25 @@ function useFrameCompanion(
   };
 }
 
+function useFrameNavigation(
+  props: FrameProps,
+  play: ReturnType<typeof useFramePlay>
+) {
+  const model = props.model;
+  return useLeavePlay(
+    model,
+    () => play().canResign || play().heldResign,
+    props.onBackFromBoard,
+    {
+      setupBack: () => {
+        void model.leaveSetup();
+        model.back();
+      },
+      draw: () => model.sides().length > 2,
+    }
+  );
+}
+
 function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
@@ -232,18 +251,7 @@ function useFrameState(props: FrameProps) {
   const Screen = dynamicComponent(
     () => views[model.current()?.mode ?? props.mode]
   );
-  const leave = useLeavePlay(
-    model,
-    () => play().canResign || play().heldResign,
-    props.onBackFromBoard,
-    {
-      setupBack: () => {
-        void model.leaveSetup();
-        model.back();
-      },
-      draw: () => model.sides().length > 2,
-    }
-  );
+  const leave = useFrameNavigation(props, play);
   const connection = useShownConnection(model);
   return {
     model,

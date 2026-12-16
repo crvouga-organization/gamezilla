@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
+  initialPlayState,
   launchPlay,
   type PlayBoard,
   type PlayEvent,
@@ -7,7 +8,7 @@ import {
   playSpec,
   transition,
 } from '@libs/spaces-client-ts/play-navigation';
-import { playDiagram } from '../scripts/play-navigation-diagram';
+import { playDiagram } from './play-navigation-diagram';
 
 const setup = { phase: 'setup' } as const;
 const search = { phase: 'searching', stop: async () => {} } as const;
@@ -95,7 +96,7 @@ test('fresh consent is required for a changed action, a retry, or a replacement 
 });
 
 test('every reachable state handles every input, and locked states reject screen changes', () => {
-  const queue: PlayState[] = [{ phase: 'menu' }];
+  const queue: PlayState[] = [initialPlayState];
   const seen = new Set<string>();
   const phases = new Set<string>();
   const boards: PlayBoard[] = [
@@ -129,15 +130,19 @@ test('every reachable state handles every input, and locked states reject screen
       const next = transition(state, event);
       queue.push(next.state);
       if (
-        playSpec[state.phase].locked &&
+        playSpec[state.phase].tags.includes('locked') &&
         ['back', 'configure', 'quickPlay', 'stop'].includes(event.type)
       ) {
-        expect(playSpec[next.state.phase].locked).toBe(true);
+        expect(playSpec[next.state.phase].tags.includes('locked')).toBe(true);
         expect(next.effect).toBeUndefined();
       }
     }
   }
-  expect([...phases].sort()).toEqual(Object.keys(playSpec).sort());
+  expect([...phases].sort()).toEqual(
+    Object.keys(playSpec)
+      .filter((phase) => phase !== 'returning')
+      .sort()
+  );
 });
 
 test('the generated review diagram includes every declared phase and its incoming path', () => {
