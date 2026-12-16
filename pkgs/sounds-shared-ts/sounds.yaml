@@ -48,6 +48,7 @@ sounds:
     preset: contact
     description: light glass bead tap for path or paddle contact
     variants: 5
+    gainDb: -4
   tabletop.glass.chime:
     preset: contact
     description: medium glass resonance for connected pair or combo
@@ -98,9 +99,9 @@ sounds:
     gainDb: -3
   ui.switch.error:
     preset: feedback
-    description: gentle low informative error feedback
+    description: soft muted wooden two-note descending nudge for a refused or mistaken action
     variants: 3
-    gainDb: -4
+    gainDb: -7
   motif.victory:
     preset: reward
     description: warm D major tabletop victory cadence
@@ -117,6 +118,12 @@ sounds:
     preset: reward
     description: crisp resolving chord when a puzzle completes
     variants: 1
+    gainDb: -1.5
+  motif.success.step:
+    preset: feedback
+    description: soft rising D pentatonic bell dyad ladder, one step higher for each success in a row
+    variants: 8
+    gainDb: -2
   motif.puzzle.correct:
     preset: feedback
     description: short ascending fifth chime for correct puzzle step
@@ -206,11 +213,11 @@ events:
   game.check: motif.check
   game.checkmate: motif.checkmate
   game.clock-tick: null
-  game.combo: tabletop.glass.chime
+  game.combo: motif.success.step
   game.countdown-final: motif.timer.warn
   game.countdown-tick: null
   game.crash: tabletop.metal.shot
-  game.crate-home: tabletop.resin.clack
+  game.crate-home: motif.success.step
   game.danger: motif.check
   game.deselect: null
   game.draw: motif.draw
@@ -230,7 +237,7 @@ events:
   game.opponent-joined: motif.presence.in
   game.opponent-left: motif.presence.out
   game.pack-completed: motif.pack.complete
-  game.pair-connected: tabletop.glass.chime
+  game.pair-connected: motif.success.step
   game.path-cut: tabletop.cloth.soft
   game.path-extend: tabletop.glass.tap
   game.pawn-jump: tabletop.resin.clack
@@ -238,7 +245,7 @@ events:
   game.point: motif.puzzle.correct
   game.promote: motif.promote
   game.push: tabletop.oak.wall
-  game.puzzle-correct: motif.puzzle.correct
+  game.puzzle-correct: motif.success.step
   game.puzzle-hint: motif.your.turn
   game.puzzle-solved: motif.puzzle.solved
   game.puzzle-wrong: ui.switch.error
@@ -266,7 +273,7 @@ events:
   game.trick-taken: tabletop.card.gather
   game.wall-placed: tabletop.oak.wall
   game.win: motif.victory
-  game.word-accepted: tabletop.glass.chime
+  game.word-accepted: motif.success.step
   game.word-rejected: ui.switch.error
   game.your-turn: motif.your.turn
   ui.archive: ui.switch.drop
