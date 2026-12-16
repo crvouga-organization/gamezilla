@@ -1,6 +1,6 @@
 import { type Accessor, createMemo } from 'solid-js';
 import { GameScreenHistory } from './game-screen-history';
-import type { Launch, PlayEntry } from './play-navigation';
+import { type Launch, launchPlay, type PlayEntry } from './play-navigation';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 import { useSpaceRoomSessionId } from './space-room-context';
 
@@ -22,8 +22,12 @@ export function useModeVisit(): ModeVisit {
   const space = useSpaceRoomSessionId();
   const key = (): string => space() ?? '';
   return {
-    launch: (game, screen, event) => history.launch(key(), game, screen, event),
-    entry: () => history.entry(key()),
+    launch: (game, screen, event) => {
+      const entry = launchPlay(event);
+      history.launch(key(), game, screen, event);
+      return entry;
+    },
+    entry: () => launchPlay(history.launchEvent(key())),
     showSetup: () => history.showSetup(key()),
     openLinked: (game, screen) => history.openLinked(key(), game, screen),
     shows: (id, over) => history.shows(key(), id, over),

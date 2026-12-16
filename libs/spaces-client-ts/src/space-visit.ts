@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { type Launch, launchPlay, type PlayEntry } from './play-navigation';
+import type { Launch } from './play-navigation';
 
 type Standing = 'live' | 'over';
 
@@ -12,17 +12,15 @@ export class SpaceVisit {
   private route: {
     game: string;
     screen: string;
-    entry: PlayEntry;
+    event: Launch;
   } | null = null;
 
-  launch(game: string, screen: string, event: Launch): PlayEntry {
-    const entry = launchPlay(event);
-    this.route = { game, screen, entry };
-    return entry;
+  launch(game: string, screen: string, event: Launch): void {
+    this.route = { game, screen, event };
   }
 
-  entry(): PlayEntry {
-    return this.route?.entry ?? launchPlay('configure');
+  launchEvent(): Launch {
+    return this.route?.event ?? 'configure';
   }
 
   showSetup(): void {
