@@ -70,6 +70,7 @@
   .fab .text,
   .chip .text,
   .badge .text {
+    text-wrap: balance;
     color: inherit;
     font: inherit;
     letter-spacing: inherit;

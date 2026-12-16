@@ -156,14 +156,12 @@
     color: var(--ui-color-text);
   }
 
-  /* A label takes its available width and contributes every line to layout. */
   .controlLabel {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
-  /* Measure both faces from the first paint, including wrapped lines. */
   .controlFaces {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

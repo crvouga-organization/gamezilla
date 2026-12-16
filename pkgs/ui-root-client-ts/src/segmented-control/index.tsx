@@ -55,7 +55,7 @@ function SegmentButton<K extends string>(props: {
   return (
     <SegmentedControlItem
       class={[
-        'clickable segment hitTarget rounded-sm flex-1 items-center justify-center min-h-9 px-3 bg-transparent relative z-1',
+        'clickable segment hitTarget rounded-sm flex-1 items-center justify-center min-h-9 px-1 bg-transparent relative z-1',
         {
           clickableTint: !props.isActive,
         },

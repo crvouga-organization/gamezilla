@@ -29,9 +29,6 @@ export async function expectUsableGeometry(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-/** A visible control can still lose text at an inner wrapper or a parent
- * with a fixed height. A scrollable axis can reveal its content, so leave
- * the reachability of that viewport to the shared geometry audit. */
 export async function controlLabelOverflows(page: Page) {
   return page
     .locator(
@@ -78,7 +75,6 @@ function measureControlLabels(labels: Element[]) {
   }
 
   function visible(label: Element) {
-    // A visually hidden heading can contain several nested labels.
     let item: Element | null = label;
     while (item) {
       if (getComputedStyle(item).clipPath === 'inset(50%)') return false;

@@ -268,7 +268,15 @@ for (const [width, height] of [
   test(`storybook integration: puzzle feedback and action labels fit at ${width}x${height}`, async ({
     page,
   }) => {
-    await openGame(page, 'screens-puzzles-stage--wrong-move', width, height);
+    await openGame(
+      page,
+      'screens-puzzles-stage--wrong-move&args=ratingChange:unrated;elapsedMs:160000',
+      width,
+      height
+    );
+    await expect(
+      page.getByTestId('chess-puzzle-feed-unrated-label')
+    ).toBeVisible();
     const heading = page.locator('[data-speech-heading]');
     await expect(heading).toContainText('Wrong move');
     await expect(heading.getByTestId('chess-puzzle-status-row')).toBeVisible();

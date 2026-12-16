@@ -5,8 +5,6 @@ import {
   expectControlLabelsToFit,
 } from '../geometry-check';
 
-// CLS deliberately ignores recent input. Compare the layout boxes on every
-// frame as well, so a transient reflow cannot pass by settling back in place.
 function trackControlLayout(page: Page) {
   return page.evaluateHandle(() => {
     function boxes() {
@@ -124,8 +122,15 @@ for (const story of [
 test('storybook integration: player facts stay reachable without resizing the player rail', async ({
   page,
 }) => {
-  await open(page, 'screens-games-word-tiles-board--your-turn');
   await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, 'screens-games-word-tiles-board--your-turn');
+  const board = page.locator('[data-game-surface="word-tiles"]').first();
+  const rack = page.getByTestId('game-session-board-rack');
+  await expect(board).toBeInViewport({ ratio: 1 });
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  const bounds = await board.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(308);
+  expect(bounds?.height).toBeGreaterThanOrEqual(308);
   const count = page.getByText('7 tiles', { exact: true }).first();
   await expect(count).toBeInViewport({ ratio: 1 });
   const result = await count.evaluate((label) => {
@@ -143,6 +148,7 @@ test('storybook integration: player facts stay reachable without resizing the pl
   });
   expect(result.after).toEqual(result.before);
   expect(result.scroll).toBeGreaterThan(0);
+  expect(await board.boundingBox()).toEqual(bounds);
 });
 
 test('storybook integration: the label audit catches clipping inside and outside a control', async ({

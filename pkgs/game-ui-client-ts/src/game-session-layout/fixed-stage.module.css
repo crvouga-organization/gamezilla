@@ -300,7 +300,14 @@
     display: none;
   }
 }
-/* A wrapped heading can take space from history on a tall rail. */
+@container game-column (width < 23rem) and (aspect-ratio > 0.58) {
+  .fixed[data-puzzle-attempt] > .companion[data-game-slot] {
+    block-size: 7.25rem;
+    & [data-component="SpeakingAvatar"]:not(:has([data-spectating])) {
+      --speech-lines: 2;
+    }
+  }
+}
 @container game-column (width >= 880px) and (height >= 540px) {
   .fixed[data-game-fixed]
     > .companion[data-game-slot]:not(:has([data-companion-figures])) {
@@ -309,7 +316,6 @@
     min-block-size: 9.5rem;
   }
 }
-/* Reserve two rows for the status and timer on short rails. */
 @container game-column ((width >= 550px) and (height < 440px)) or (
   (width >= 880px) and (height < 540px)
 ) {
