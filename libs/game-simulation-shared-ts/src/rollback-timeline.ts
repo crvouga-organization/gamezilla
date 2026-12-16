@@ -91,6 +91,12 @@ export class RollbackTimeline<S, I> {
     return this.stateAt(this.presentTick());
   }
 
+  heldAt(tick: number): S | null {
+    if (tick < this.base.tick || tick > this.presentTick()) return null;
+    this.resolve();
+    return this.stateAt(tick);
+  }
+
   previous(): S {
     this.resolve();
     return this.stateAt(Math.max(this.base.tick, this.presentTick() - 1));

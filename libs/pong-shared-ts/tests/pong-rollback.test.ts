@@ -46,6 +46,8 @@ function replicaFor(
     },
     measure: (sample) => rig.errors.push(...sample.predictionErrors),
     origin: () => ({ seed: SEED, bots: [] }),
+
+    watching: () => false,
   });
 }
 
@@ -155,7 +157,7 @@ test("the other player's relayed control shows up before any snapshot confirms i
   expect(c.shown(c.alice).paddles.right.y).toBeLessThan(before);
 });
 
-test('a lost relay is repaired by the next snapshot and both screens agree again', () => {
+test('a lost relay is repaired by the next snapshot and both screens settle into agreement', () => {
   const c = court();
   c.publish();
   c.run(1);
@@ -168,7 +170,11 @@ test('a lost relay is repaired by the next snapshot and both screens agree again
   const authority = simulation.codec.encode(c.authority.current());
   expect(c.alice.confirmedPosition()).toBe(authority);
   expect(c.bob.confirmedPosition()).toBe(authority);
-  expect(c.shown(c.alice).paddles.right.y).toBeLessThan(stale);
+  const settling = c.shown(c.alice).paddles.right.y;
+  c.run(13);
+  const settled = c.shown(c.alice).paddles.right.y;
+  expect(settled).toBeLessThan(settling);
+  expect(settled).toBeCloseTo(c.shown(c.bob).paddles.right.y, 3);
 });
 
 test('a court that stopped hearing from the authority sends nothing more', () => {

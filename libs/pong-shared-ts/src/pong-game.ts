@@ -11,6 +11,7 @@ import { pongCodec } from './pong-codec';
 import { pongConfig } from './pong-config';
 import { createPongInterpolation } from './pong-interpolation';
 import { createPongPredictionError } from './pong-presentation';
+import { createPongSettle } from './pong-settle';
 import {
   initialPongState,
   PONG_NEUTRAL_INPUT,
@@ -128,6 +129,7 @@ const simulation = defineSimulation(
     },
     presentation: {
       interpolate: createPongInterpolation(config),
+      settle: createPongSettle(config),
       predictionError: createPongPredictionError(config),
     },
   }

@@ -8,7 +8,14 @@ import {
   controlledSlots,
   trailArenaInput,
 } from '../trail-arena-input';
-import { FOLLOW_ZOOM, followAxis, trailShapes } from './geometry';
+import {
+  FOLLOW_ZOOM,
+  followAxis,
+  glideTrailCells,
+  type TrailShape,
+  trailShapes,
+  withoutGlidingHeads,
+} from './geometry';
 import {
   ArenaOverlay,
   ArenaPatterns,
@@ -16,6 +23,7 @@ import {
   CrashMarker,
   RiderHead,
   TrailPath,
+  TrailTip,
 } from './parts';
 import styles from './trail-arena.module.css';
 import {
@@ -253,10 +261,14 @@ type FocusProps = {
 type FieldProps = FocusProps & { board: TrailArenaProps; arenaId: string };
 function ArenaField(props: FieldProps) {
   const ground = () => groundRoom(props.board);
-  const cells = createMemo(() => props.board.cells);
+  const cells = createMemo(() =>
+    withoutGlidingHeads(props.board.cells, props.board)
+  );
   const shapes = createMemo(() =>
     trailShapes(cells(), props.board.width, props.board.height)
   );
+  const tipped = (index: TrailRiderIndex) =>
+    glideTrailCells(props.board.riders, index);
   return (
     <>
       <ArenaPatterns arenaId={props.arenaId} indices={TRAIL_RIDER_INDICES} />
@@ -278,16 +290,12 @@ function ArenaField(props: FieldProps) {
       />
       <CourseMarkers arenaId={props.arenaId} board={props.board} />
       <TouchDivider board={props.board} ground={ground()} />
-      <For each={TRAIL_RIDER_INDICES}>
-        {(index) => (
-          <TrailPath
-            arenaId={props.arenaId}
-            index={index}
-            shape={() => shapes()[index]}
-            testId={props.board.testId}
-          />
-        )}
-      </For>
+      <RiderTrails
+        arenaId={props.arenaId}
+        board={props.board}
+        shapes={shapes()}
+        tipped={tipped}
+      />
       <rect
         class={styles['wall']}
         stroke={`url(#${props.arenaId}-rim)`}
@@ -304,10 +312,40 @@ function ArenaField(props: FieldProps) {
         focusable={props.board.round !== undefined}
         riders={props.board.riders}
         crashes={props.board.crashes}
-        counts={(index) => shapes()[index]?.count ?? 0}
+        counts={(index) => (shapes()[index]?.count ?? 0) + tipped(index)}
         scale={props.board.heads === 'large' ? LARGE_HEAD_SCALE : 1}
         testId={props.board.testId}
       />
+    </>
+  );
+}
+
+function RiderTrails(props: {
+  arenaId: string;
+  board: TrailArenaProps;
+  shapes: readonly (TrailShape | undefined)[];
+  tipped: (index: TrailRiderIndex) => number;
+}) {
+  return (
+    <>
+      <For each={TRAIL_RIDER_INDICES}>
+        {(index) => (
+          <TrailPath
+            arenaId={props.arenaId}
+            index={index}
+            shape={() => {
+              const shape = props.shapes[index];
+              return (
+                shape && { ...shape, count: shape.count + props.tipped(index) }
+              );
+            }}
+            testId={props.board.testId}
+          />
+        )}
+      </For>
+      <For keyed={false} each={props.board.riders}>
+        {(rider) => <TrailTip arenaId={props.arenaId} rider={rider()} />}
+      </For>
     </>
   );
 }
