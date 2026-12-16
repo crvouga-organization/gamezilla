@@ -14,6 +14,7 @@ import {
 } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
 import { installEmptySqliteSchemas } from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { restoreSqliteUniqueIndexes } from '@pkgs/db-schema-sqlite-shared-ts/restore-unique-indexes';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -172,6 +173,7 @@ async function reconcileExistingSchema(
 ): Promise<void> {
   try {
     await dropSqliteTables(db, RETIRED_LOCAL_TABLES, tables);
+    await restoreSqliteUniqueIndexes(db, [syncEngineLocalSchema, outboxSchema]);
     await ensureFrameworkSchema(db);
     await reconcileOutbox(db);
   } catch (error) {
