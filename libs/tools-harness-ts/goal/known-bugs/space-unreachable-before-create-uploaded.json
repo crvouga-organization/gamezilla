@@ -1,0 +1,4 @@
+{
+  "summary": "Ten seconds after starting a space the app said \"This space can't be reached right now\": the room had not answered yet, so the device asked the room gateway whether it would admit it, and the gateway refused (403) because the write creating the space was still waiting to upload. While a write that puts the device in the space (start, create or join) is pending, the device no longer asks: it keeps the space on its own copy, wakes the upload, and asks again later.",
+  "regressionTest": "libs/friends-harness-ts/tests/space-reach-create-not-uploaded.test.ts"
+}
