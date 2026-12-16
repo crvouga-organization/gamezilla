@@ -73,3 +73,13 @@
   justify-content: center;
   min-block-size: var(--ui-control-size-md);
 }
+.arrives > span {
+  flex: 1 1 auto;
+  align-self: stretch;
+  align-content: center;
+}
+.arrives > span > * {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+}

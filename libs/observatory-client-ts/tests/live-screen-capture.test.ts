@@ -73,3 +73,20 @@ test('a watched screen never carries private details or anything that runs', asy
     expect(frame.html).not.toContain(hidden);
   expect(frame.html).toContain('[redacted email]');
 });
+
+test('screens kept mounted out of sight add nothing to the frame', () => {
+  document.body.innerHTML = `
+    <div id="bob-app">
+      <div style="display: none; contain: layout style;"><p>Profile tab</p></div>
+      <div hidden class="box hidden"><p>Menu</p></div>
+      <div data-game-id="g-1">Board</div>
+    </div>`;
+  const frame = captureScreen(
+    present(document.getElementById('bob-app'), 'the app'),
+    []
+  );
+  expect(frame).not.toContain('Profile tab');
+  expect(frame).not.toContain('Menu');
+  expect(frame).toContain('style="display: none; contain: layout style;"');
+  expect(frame).toContain('Board');
+});

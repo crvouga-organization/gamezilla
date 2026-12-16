@@ -1,7 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { createTimedValue, useTimers } from '@pkgs/clock-client-ts/solid';
-import { type Accessor, createEffect } from 'solid-js';
+import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   multiplayerSettleDue,
   unrecordedLiveResult,
@@ -26,8 +26,9 @@ export function useDeadlineSettle(args: {
       return multiplayerDeadlineMs(game);
     }
   );
+  const pendingSettle = createMemo(() => (args.online() ? due() : null));
   createEffect(
-    () => (args.online() ? due() : null),
+    () => pendingSettle(),
     (gameId) => {
       if (gameId === null) return;
       let active = true;

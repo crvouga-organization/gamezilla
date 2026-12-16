@@ -194,6 +194,13 @@ const SETTLED = [
 
 const SECTION_STEPS = 8;
 
+async function confirmExit(device: ContentJourneyDevice): Promise<boolean> {
+  const exit = device.ui.get('game-back-confirm');
+  if (!(await exit.isVisible())) return false;
+  await exit.tap(device);
+  return true;
+}
+
 async function tapSectionChoice(
   device: ContentJourneyDevice,
   choice: string,
@@ -224,6 +231,7 @@ export async function openContentSection(
       .wait('visible', { ...device, visibleOr: [choice, ...SETTLED] })
       .catch(() => undefined);
     if (await ui.get(mark).isVisible()) return;
+    if (await confirmExit(device)) continue;
     if (await ui.get(choice).isVisible()) {
       await tapSectionChoice(device, choice, mark);
       continue;
@@ -270,6 +278,7 @@ export async function leaveContentStage(
   await showContentHome(device);
   await device.ui.get(Handles.navBack).wait('enabled', device);
   await device.ui.get(Handles.navBack).tap(device);
+  await confirmExit(device);
 }
 
 async function showHubControl(

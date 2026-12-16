@@ -67,3 +67,41 @@ test.each([
     expect(requests).toEqual(['alice', 'bob']);
   }
 );
+
+// regression: live-result-settle-runaway
+test('saving its own settle request does not send the next one before the retry delay', async () => {
+  const time = createHarnessClock();
+  const initial = { ...MATCH, revision: 0, turn: '' };
+  const winner = { ...initial, revision: 7, outcome: 'black' } as const;
+  const [status, setStatus] = createSignal({ online: true, pending: 0 });
+  let requests = 0;
+  function Device() {
+    useDeadlineSettle({
+      stored: () => initial,
+      game: () => winner,
+      online: () => status().online,
+      settle: async () => {
+        requests += 1;
+        if (requests < 20) setStatus({ online: true, pending: requests });
+      },
+      refresh: async () => undefined,
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Device />
+    </ClockProvider>
+  ));
+  const drain = async () => {
+    for (let turn = 0; turn < 50; turn += 1) {
+      await Promise.resolve();
+      flush();
+    }
+  };
+  await drain();
+  expect(requests).toBe(1);
+  time.clock.advance(2_000);
+  await drain();
+  expect(requests).toBe(2);
+});

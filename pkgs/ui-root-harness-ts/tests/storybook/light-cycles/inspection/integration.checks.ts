@@ -135,7 +135,14 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await record(arena, info, 'after-drag');
     await arena.press('ArrowRight');
     await expect(preview).toBeVisible();
-    await arena.press('ArrowRight');
+    await arena.evaluate((node) =>
+      node.dispatchEvent(
+        new CustomEvent('advance-story-time', {
+          bubbles: true,
+          detail: 1000 / 30,
+        })
+      )
+    );
     await expect(
       arena.getByTestId('game-session-board-arena-rider-0')
     ).toHaveAttribute('data-heading', 'up');

@@ -174,6 +174,16 @@
     display: none;
   }
 }
+@media (max-width: 359px) {
+  [data-quoridor-coordinates] :global(.inputTrigger) {
+    gap: var(--ui-space-1);
+    padding: 0 var(--ui-space-2);
+    & p {
+      font-size: var(--ui-text-caption-size);
+      line-height: var(--ui-text-caption-leading);
+    }
+  }
+}
 @media (max-width: 879px) {
   .board[data-board-theme="quoridor"] {
     border-radius: 0;
@@ -233,6 +243,18 @@
     column-gap: var(--ui-space-3);
     & > :is([data-quoridor-surface], [data-quoridor-notes]) {
       grid-column: 1 / -1;
+    }
+    & > [data-quoridor-tools] {
+      grid-area: 2 / 1;
+    }
+    & > [data-quoridor-notes] {
+      grid-area: 2 / 2 / 3 / -1;
+    }
+    & > [data-quoridor-coordinates] {
+      grid-area: 3 / 1;
+    }
+    & > [data-quoridor-confirmation] {
+      grid-area: 3 / 3;
     }
   }
 }

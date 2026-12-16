@@ -256,9 +256,9 @@ test('the offline phone board accepts taps on all four corners above its command
 }) => {
   await page.setViewportSize({ width: 414, height: 706 });
   await openChessStory(page, 'screens-games-chess-board--offline-mobile');
-  await expect(page.getByText(/Your local game can continue/)).toBeInViewport({
-    ratio: 1,
-  });
+  await expect(page.getByTestId('game-session-connection-needed')).toHaveCount(
+    0
+  );
   for (const corner of ['a1', 'h1', 'a8', 'h8']) {
     const square = page.locator(`[data-square="${corner}"]`);
     await expect(square)

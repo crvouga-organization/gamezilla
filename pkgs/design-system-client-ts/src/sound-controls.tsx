@@ -3,6 +3,7 @@ import { Volume2Icon, VolumeXIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
 import { Switch } from '@pkgs/ui-root-client-ts/switch';
+import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -70,7 +71,18 @@ function VolumeRow(props: {
     <MenuRow
       title={t`Volume`}
       iconTone="warning"
-      value={<span class="tabular-nums">{percent()}</span>}
+      value={
+        <span class="inline-grid text-right tabular-nums">
+          <span
+            class="controlReserve col-start-1 row-start-1"
+            data-reserve="100%"
+            aria-hidden="true"
+          />
+          <span class="col-start-1 row-start-1">
+            <SwapText>{percent()}</SwapText>
+          </span>
+        </span>
+      }
       leading={
         <Show
           when={props.prefs.muted() || volume() === 0}

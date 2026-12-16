@@ -23,7 +23,7 @@ export function useOwnProfile() {
   const status = createMemo((): ProfileScreenStatus => {
     if (!engine.paintReady() || (profile.isLoading() && row() === null))
       return 'loading';
-    return row() === null && firstSyncError() ? 'failed' : 'ready';
+    return profileId() === null && firstSyncError() ? 'failed' : 'ready';
   });
   const identity = createMemo((): ProfileIdentity | null => {
     const id = profileId();

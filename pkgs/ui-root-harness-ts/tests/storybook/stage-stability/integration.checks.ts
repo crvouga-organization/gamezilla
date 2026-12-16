@@ -9,13 +9,16 @@ const SEQUENCES = {
     'screens-game-sessions-stage--no-moves-yet',
     'screens-game-sessions-stage--your-turn',
     'screens-game-sessions-stage--opponents-turn',
-    'screens-game-sessions-stage--timed',
     'screens-game-sessions-stage--connection-needed',
     'screens-game-sessions-stage--choice-refused',
     'screens-game-sessions-stage--draw-offered',
     'screens-game-sessions-stage--long-record',
     'screens-game-sessions-result--you-win',
     'screens-game-sessions-result--draw',
+  ],
+  'timed game session': [
+    'screens-game-sessions-stage--timed',
+    'screens-game-sessions-stage--timed-opponents-turn',
   ],
   matchmaking: [
     'screens-matchmaking-stage--no-moves-yet',
@@ -100,7 +103,7 @@ test('storybook integration: stage stability 390 keeps the board in place when a
   await expect(
     page
       .getByRole('status')
-      .filter({ hasText: "You're offline. Moves need a connection." })
+      .filter({ hasText: 'Moves in this game need a connection.' })
   ).toBeVisible();
   expect(await boardRect(page)).toEqual(before);
 });

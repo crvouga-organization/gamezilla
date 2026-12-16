@@ -207,12 +207,21 @@
     align-items: center;
   }
   .playerRail[data-seats-3plus="true"] .chipFrame {
-    & .chipNameLine {
-      min-height: 1.125rem;
+    & .chipNameLine,
+    & .chipFacts {
+      min-height: var(--ui-leading-xs);
+    }
+    & [data-component="GameSeatSwatch"] {
+      inline-size: var(--ui-leading-xs);
+      block-size: var(--ui-leading-xs);
+      & > * {
+        line-height: var(--ui-leading-xs);
+      }
     }
     & .chipName,
     & .chipFacts > * {
       font-size: var(--ui-font-size-xs);
+      line-height: var(--ui-leading-xs);
     }
   }
   .playerRail .chipFrame > .chipAvatar {

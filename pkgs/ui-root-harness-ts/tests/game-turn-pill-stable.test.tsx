@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { GameTurnPill } from '@pkgs/game-ui-client-ts/game-turn-pill';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 
@@ -9,7 +9,10 @@ afterEach(cleanup);
 // regression: turn-words-shift-when-they-wrap
 test('new turn words replace the line instead of moving it', () => {
   const [words, setWords] = createSignal('Your turn.');
-  renderUi(() => <GameTurnPill live look="plain" title={words()} />);
+  const view = renderUi(() => (
+    <GameTurnPill live look="plain" title={words()} />
+  ));
+  const screen = within(view.container);
   const line = screen.getByText('Your turn.').parentElement;
   const status = screen.getByRole('status');
   setWords('Ana takes the trick. Your turn.');

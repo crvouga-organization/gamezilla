@@ -56,17 +56,23 @@ function createExampleMotion(
 
 function exampleControls(
   setConfig: Setter<ExampleConfig>,
-  evidence: ExampleEvidence
+  evidence: ExampleEvidence,
+  notifyLayout: () => void
 ) {
+  function renderThenReportResize(): void {
+    flush();
+    notifyLayout();
+    flush();
+  }
   return {
     configure(patch: Partial<ExampleConfig>): void {
       setConfig((prev) => ({ ...prev, ...patch }));
-      flush();
+      renderThenReportResize();
     },
     reset(next: ExampleConfig) {
       evidence.clearMoves();
       setConfig({ fen: INITIAL, size: 320, ...next });
-      flush();
+      renderThenReportResize();
     },
   };
 }
@@ -139,6 +145,6 @@ export function createExampleApp(
       active: motion.active,
       sounds: audio.played,
     }),
-    ...exampleControls(setConfig, evidence),
+    ...exampleControls(setConfig, evidence, layout.notifyLayout),
   };
 }

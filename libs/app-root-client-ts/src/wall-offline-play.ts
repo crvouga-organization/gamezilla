@@ -6,7 +6,10 @@ import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
-const [availability, setAvailability] = createSignal<Availability>();
+const [availability, setAvailability] = createSignal<Availability | undefined>(
+  undefined,
+  { ownedWrite: true }
+);
 
 export { availability as offlinePlayStatus };
 
@@ -41,12 +44,10 @@ export function prepareOfflinePlay(
     return;
   }
   const workers = navigator.serviceWorker;
-  const report = () =>
-    setAvailability(
-      workers.controller?.scriptURL.endsWith('/offline-play.js')
-        ? 'ready'
-        : 'unavailable'
-    );
+  const controlled = () =>
+    workers.controller?.scriptURL.endsWith('/offline-play.js') === true;
+  setAvailability(controlled() ? 'ready' : 'preparing');
+  const report = () => setAvailability(controlled() ? 'ready' : 'unavailable');
   let disposed = false;
   let unsubscribe: (() => void) | undefined;
   onCleanup(() => {

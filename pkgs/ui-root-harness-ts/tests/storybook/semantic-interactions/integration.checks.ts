@@ -144,7 +144,7 @@ test('storybook integration: native range keeps its accessible value and limits 
 test('storybook integration: the player list is reachable, scrollable and escapable by keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 844 });
+  await page.setViewportSize({ width: 1440, height: 780 });
   await page.goto(
     '/iframe.html?id=screens-game-sessions-stage-board-priority--four-players&viewMode=story'
   );
@@ -157,7 +157,7 @@ test('storybook integration: the player list is reachable, scrollable and escapa
   await expectKeyboardScrolling(page, players);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(players).not.toHaveAttribute('tabindex', '0');
-  await page.setViewportSize({ width: 1440, height: 844 });
+  await page.setViewportSize({ width: 1440, height: 780 });
   await expect(players).toHaveAttribute('tabindex', '0');
   await expectUsableGeometry(page);
 });

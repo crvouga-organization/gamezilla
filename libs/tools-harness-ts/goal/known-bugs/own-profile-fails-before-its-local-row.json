@@ -1,0 +1,4 @@
+{
+  "summary": "On a first visit that had not reached the server, a person's own profile said it could not be loaded until this device wrote their row, then removed the message and moved the page under it. With an identity the profile is local-first: it is shown, not reported failed.",
+  "regressionTest": "libs/profile-client-ts/tests/own-profile-before-first-sync.test.tsx"
+}

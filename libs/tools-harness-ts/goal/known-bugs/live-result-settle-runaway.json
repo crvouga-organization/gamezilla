@@ -1,0 +1,4 @@
+{
+  "summary": "A finished live game whose stored result was still ongoing asked the server to settle it in an endless loop: each request changed the sync status, which re-ran the effect that sends it. The loop starved every timer, so the pong journey hung until the nightly shard ran out of time.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/live-result-recovery.test.tsx"
+}

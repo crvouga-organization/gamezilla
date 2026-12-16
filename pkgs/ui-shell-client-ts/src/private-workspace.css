@@ -24,3 +24,9 @@ body {
 .msh-chrome > .msh-switcher:not([style]) {
   visibility: hidden;
 }
+
+.msh-switcher button,
+.msh-bar button {
+  min-width: var(--ui-space-xl);
+  min-height: var(--ui-space-xl);
+}
