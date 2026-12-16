@@ -1,6 +1,6 @@
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
-export const MAX_AGGREGATE_SERIES = 512;
+export const MAX_AGGREGATE_SERIES = 4_096;
 export const AGGREGATE_INSTANCE_ID = 'aggregate';
 const PAGE_HIGH_WATER_TTL_MS = 900_000;
 const MAX_TRACKED_PAGES = 4_000;
@@ -189,6 +189,7 @@ function foldSum(input: {
   readonly meta: ReturnType<typeof readMeta>;
   readonly sumBlock: JsonRecord;
   readonly nowMs: number;
+  readonly onSeriesDropped: () => void;
 }): void {
   const { state, highWater, serviceName, pageId, meta, sumBlock, nowMs } =
     input;
@@ -201,7 +202,10 @@ function foldSum(input: {
     if (raw === undefined || raw < 0) continue;
     const attributes = readAttributes(point['attributes']);
     const key = seriesKeyFor(serviceName, meta.name, attributes);
-    if (!canAcceptSeries(state, key)) continue;
+    if (!canAcceptSeries(state, key)) {
+      input.onSeriesDropped();
+      continue;
+    }
     const delta = sumDelta({
       pageId,
       temporality,
@@ -343,6 +347,7 @@ function foldHistogram(input: {
   readonly meta: ReturnType<typeof readMeta>;
   readonly histBlock: JsonRecord;
   readonly nowMs: number;
+  readonly onSeriesDropped: () => void;
 }): void {
   const { state, highWater, serviceName, pageId, meta, histBlock, nowMs } =
     input;
@@ -355,7 +360,10 @@ function foldHistogram(input: {
     if (parsed === null) continue;
     const attributes = readAttributes(point['attributes']);
     const key = seriesKeyFor(serviceName, meta.name, attributes);
-    if (!canAcceptSeries(state, key)) continue;
+    if (!canAcceptSeries(state, key)) {
+      input.onSeriesDropped();
+      continue;
+    }
     const delta = histogramDeltas({
       pageId,
       temporality,
@@ -384,6 +392,7 @@ function foldGauge(input: {
   readonly meta: ReturnType<typeof readMeta>;
   readonly gaugeBlock: JsonRecord;
   readonly nowMs: number;
+  readonly onSeriesDropped: () => void;
 }): void {
   const { state, serviceName, meta, gaugeBlock, nowMs } = input;
   const points = gaugeBlock['dataPoints'];
@@ -394,7 +403,10 @@ function foldGauge(input: {
     if (raw === undefined) continue;
     const attributes = readAttributes(point['attributes']);
     const key = seriesKeyFor(serviceName, meta.name, attributes);
-    if (!canAcceptSeries(state, key)) continue;
+    if (!canAcceptSeries(state, key)) {
+      input.onSeriesDropped();
+      continue;
+    }
     const existing = state.series[key];
     if (existing?.kind === 'gauge') {
       existing.value = raw;
@@ -419,6 +431,7 @@ function foldMetric(input: {
   readonly pageId: string | undefined;
   readonly metric: unknown;
   readonly nowMs: number;
+  readonly onSeriesDropped: () => void;
 }): void {
   if (!isRecord(input.metric)) return;
   const meta = readMeta(input.metric);
@@ -438,6 +451,7 @@ function ingestResourceScopes(input: {
   readonly resourceEntry: unknown;
   readonly defaultServiceName: string;
   readonly nowMs: number;
+  readonly onSeriesDropped: () => void;
 }): void {
   if (!isRecord(input.resourceEntry)) return;
   const resource = isRecord(input.resourceEntry['resource'])
@@ -460,6 +474,7 @@ function ingestResourceScopes(input: {
         pageId,
         metric,
         nowMs: input.nowMs,
+        onSeriesDropped: input.onSeriesDropped,
       });
     }
   }
@@ -471,10 +486,11 @@ export function ingestOtlpMetricsPayload(input: {
   readonly payload: unknown;
   readonly nowMs: number;
   readonly defaultServiceName: string;
-}): void {
-  if (!isRecord(input.payload)) return;
+}): { readonly droppedPoints: number } {
+  let droppedPoints = 0;
+  if (!isRecord(input.payload)) return { droppedPoints };
   const resources = input.payload['resourceMetrics'];
-  if (!Array.isArray(resources)) return;
+  if (!Array.isArray(resources)) return { droppedPoints };
   for (const resourceEntry of resources) {
     ingestResourceScopes({
       state: input.state,
@@ -482,7 +498,11 @@ export function ingestOtlpMetricsPayload(input: {
       resourceEntry,
       defaultServiceName: input.defaultServiceName,
       nowMs: input.nowMs,
+      onSeriesDropped: () => {
+        droppedPoints += 1;
+      },
     });
   }
   pruneHighWater(input.highWater, input.nowMs);
+  return { droppedPoints };
 }
