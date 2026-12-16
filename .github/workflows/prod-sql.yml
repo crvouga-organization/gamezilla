@@ -1,6 +1,6 @@
 name: Prod SQL
 
-run-name: Prod SQL · ${{ inputs.request_id }}
+run-name: Prod SQL · manual
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
         type: string
         required: true
       request_id:
-        description: Random id bun prod:sql uses to find this run and its sealed result.
+        description: Random id that names the sealed result artifact.
         type: string
         required: true
 

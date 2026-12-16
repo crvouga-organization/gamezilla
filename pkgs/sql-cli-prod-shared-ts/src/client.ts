@@ -16,12 +16,14 @@ export const PROD_SQL_WORKFLOW = 'prod-sql.yml';
 export const PROD_SQL_ENVIRONMENT = 'production';
 export const PROD_SQL_RUNNER_SECRET = 'PROD_SQL_RUNNER_PRIVATE_KEY';
 
-const FIND_ATTEMPTS = 45;
-const FIND_INTERVAL_MS = 2_000;
 const FINISH_ATTEMPTS = 200;
 const FINISH_INTERVAL_MS = 3_000;
 
-export type Gh = (args: readonly string[], stdin?: string) => Promise<string>;
+export type Gh = (
+  args: readonly string[],
+  stdin?: string,
+  options?: { readonly withStderr: boolean }
+) => Promise<string>;
 
 export type ClientPorts = {
   readonly gh: Gh;
@@ -72,34 +74,13 @@ export async function rotateRunnerKey(
   return pair.publicKey;
 }
 
-async function findRun(
-  ports: ClientPorts,
-  repo: string,
-  requestId: string
-): Promise<string> {
-  for (let attempt = 0; attempt < FIND_ATTEMPTS; attempt += 1) {
-    const id = await ports.gh([
-      'run',
-      'list',
-      '--repo',
-      repo,
-      '--workflow',
-      PROD_SQL_WORKFLOW,
-      '--event',
-      'workflow_dispatch',
-      '--limit',
-      '30',
-      '--json',
-      'databaseId,displayTitle',
-      '--jq',
-      `.[] | select(.displayTitle | endswith("${requestId}")) | .databaseId`,
-    ]);
-    if (id !== '') return id;
-    await ports.sleep(FIND_INTERVAL_MS);
-  }
-  throw new Error(
-    `The workflow run did not appear. Check that ${PROD_SQL_WORKFLOW} exists on main.`
-  );
+export function dispatchedRunId(output: string): string {
+  const id = /\/actions\/runs\/(\d+)/.exec(output)?.[1];
+  if (id === undefined)
+    throw new Error(
+      `gh did not report the workflow run it created. Update gh, and check that ${PROD_SQL_WORKFLOW} exists on main.`
+    );
+  return id;
 }
 
 async function waitForRun(
@@ -147,7 +128,7 @@ export async function queryProduction(
     JSON.stringify(request)
   );
   const requestId = hex(ports.webCrypto.getRandomValues(new Uint8Array(12)));
-  await ports.gh(
+  const dispatched = await ports.gh(
     [
       'workflow',
       'run',
@@ -158,10 +139,11 @@ export async function queryProduction(
       'main',
       '--json',
     ],
-    JSON.stringify({ request: sealed, request_id: requestId })
+    JSON.stringify({ request: sealed, request_id: requestId }),
+    { withStderr: true }
   );
-  ports.progress(`prod-sql: queued ${requestId}, waiting for the runner…`);
-  const runId = await findRun(ports, repo, requestId);
+  const runId = dispatchedRunId(dispatched);
+  ports.progress(`prod-sql: run ${runId} queued, waiting for the runner…`);
   await waitForRun(ports, repo, runId);
   const result = await ports.downloadArtifact(
     repo,

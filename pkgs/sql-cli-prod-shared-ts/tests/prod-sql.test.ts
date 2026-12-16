@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { parseProdSqlOptions } from '../src/cli-options';
+import { dispatchedRunId } from '../src/client';
 import * as envelope from '../src/envelope';
 import {
   type ProdSqlResult,
@@ -211,5 +212,21 @@ describe('options', () => {
 
   test('rejects an unknown option', () => {
     expect(() => parseProdSqlOptions(['--write'])).toThrow('Unknown option');
+  });
+});
+
+describe('dispatch', () => {
+  test('finds the run gh created', () => {
+    expect(
+      dispatchedRunId(
+        '✓ Created workflow_dispatch event for prod-sql.yml at main\nhttps://github.com/o/r/actions/runs/49894238779\n'
+      )
+    ).toBe('49894238779');
+  });
+
+  test('explains when gh reports no run', () => {
+    expect(() => dispatchedRunId('✓ Created workflow_dispatch event')).toThrow(
+      'Update gh'
+    );
   });
 });

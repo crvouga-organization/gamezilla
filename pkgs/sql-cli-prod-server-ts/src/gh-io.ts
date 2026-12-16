@@ -1,7 +1,7 @@
 // @io-wall-ok process
 import type { Gh } from '@pkgs/sql-cli-prod-shared-ts/client';
 
-export const gh: Gh = async (args, stdin) => {
+export const gh: Gh = async (args, stdin, options) => {
   const child = Bun.spawn(['gh', ...args], {
     stdin: stdin === undefined ? 'ignore' : new TextEncoder().encode(stdin),
     stdout: 'pipe',
@@ -16,5 +16,5 @@ export const gh: Gh = async (args, stdin) => {
     throw new Error(
       `gh ${args.slice(0, 2).join(' ')} failed: ${err.trim() || out.trim()}`
     );
-  return out.trim();
+  return options?.withStderr === true ? `${out}\n${err}`.trim() : out.trim();
 };
