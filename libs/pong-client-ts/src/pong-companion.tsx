@@ -75,6 +75,7 @@ function scoreboardTip(state: PongState, own: PongSide): GameCompanionTip {
     return {
       topic: 'paddleAhead',
       mood: 'pleased',
+      quiet: true,
       message: wonLastPoint
         ? t`You're ahead. A hit near the paddle's edge sends a sharper angle.`
         : t`You still have the lead. Settle back in the middle for the next return.`,
@@ -83,6 +84,7 @@ function scoreboardTip(state: PongState, own: PongSide): GameCompanionTip {
     return {
       topic: 'paddleBehind',
       mood: 'kind',
+      quiet: true,
       message: wonLastPoint
         ? t`You closed the gap. Get back to center after each return.`
         : t`Watch the rebound. Aim to meet the ball near the middle of your paddle.`,
@@ -90,6 +92,7 @@ function scoreboardTip(state: PongState, own: PongSide): GameCompanionTip {
   return {
     topic: 'paddleCenter',
     mood: 'calm',
+    quiet: true,
     message:
       state.feedback.points === 0
         ? t`Recover to the middle so you can cover either corner.`

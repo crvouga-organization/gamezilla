@@ -1,6 +1,6 @@
 import { Chess, type Move } from 'chess.js';
 import { mayCastle, minorsAtHome } from './army';
-import { fileOf, rankFor } from './board-view';
+import { fileOf, other, rankFor } from './board-view';
 
 export type Lapse = {
   readonly kind:
@@ -18,12 +18,28 @@ function plyOf(fen: string): number {
   return (Number(full) - 1) * 2 + (turn === 'w' ? 0 : 1);
 }
 
-type Waste = (move: Move, home: boolean) => boolean;
+type Waste = (before: Chess, move: Move, home: boolean) => boolean;
+
+function isAttacked(before: Chess, move: Move): boolean {
+  return before.attackers(move.from, other(move.color)).length > 0;
+}
 
 const WASTES: readonly (readonly [Lapse['kind'], waiting: number, Waste])[] = [
-  ['early queen', 3, (move, home) => move.piece === 'q' && home],
-  ['moves again', 2, (move, home) => 'nb'.includes(move.piece) && !home],
-  ['slow pawn', 3, (move) => move.piece === 'p' && /^[ah]/.test(move.to)],
+  ['early queen', 3, (_before, move, home) => move.piece === 'q' && home],
+  [
+    'moves again',
+    2,
+    (before, move, home) =>
+      'nb'.includes(move.piece) && !home && !isAttacked(before, move),
+  ],
+  [
+    'slow pawn',
+    3,
+    (_before, move) =>
+      move.piece === 'p' &&
+      /^[ah]/.test(move.to) &&
+      rankFor(move.color, move.to) >= 4,
+  ],
 ];
 
 function developmentLapse(before: Chess, move: Move): Lapse | null {
@@ -32,7 +48,7 @@ function developmentLapse(before: Chess, move: Move): Lapse | null {
   const waiting = minorsAtHome(before, move.color).length;
   const home = rankFor(move.color, move.from) === 1;
   const found = WASTES.find(
-    ([, least, wastes]) => waiting >= least && wastes(move, home)
+    ([, least, wastes]) => waiting >= least && wastes(before, move, home)
   );
   return found === undefined ? null : { kind: found[0] };
 }

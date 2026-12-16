@@ -43,14 +43,16 @@ function race(
     return {
       topic: 'pathWalls',
       mood: 'thinking',
+      quiet: true,
       message: moves.length
-        ? t`Your route takes ${own} steps before jumps. A rival needs ${rival}. Can a wall slow them more than you?`
-        : t`No pawn move is open. Check which wall helps you most.`,
+        ? t`Your route is ${own} steps while theirs is ${rival}. Check if a wall slows them more.`
+        : t`No pawn step is open. Find the wall that slows them most.`,
     };
   return {
     topic: own < rival ? 'pathAhead' : own > rival ? 'pathBehind' : 'pathRace',
     mood: own < rival ? 'pleased' : 'calm',
-    message: t`I count ${own} steps for you and ${rival} for your closest rival, before jumps.`,
+    quiet: true,
+    message: t`You're ${own} steps from the goal; closest rival is ${rival} steps away.`,
   };
 }
 

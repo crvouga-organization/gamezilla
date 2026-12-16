@@ -62,7 +62,7 @@ function threatIdea(position: string): string | null {
 
 function mateIdea(moves: number): string {
   return moves === 1
-    ? t`There's a checkmate on the board. Find it!`
+    ? t`Checkmate is on the board. Can you spot it?`
     : t`There's a forced checkmate here. Start with your checks.`;
 }
 
@@ -72,7 +72,7 @@ function ideaOf(position: string, found: ChessSuggestion): string {
     firstTold(found.merits, tacticIdea) ??
     threatIdea(position) ??
     firstTold(found.merits, quietIdea) ??
-    t`No fireworks here. Which of your pieces could be doing more?`
+    t`Here's a nudge in the right direction.`
   );
 }
 

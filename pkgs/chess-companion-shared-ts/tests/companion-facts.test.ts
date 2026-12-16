@@ -82,8 +82,16 @@ describe('why a weak move was weak', () => {
   test('the queen out before anything else', () => {
     expect(slip('1. e4 e5', 'd1h5')).toContain('early queen');
   });
-  test('the same knight twice while others wait', () => {
+  test('the same knight twice while others wait, unless escaping an attack', () => {
     expect(slip('1. e4 e5 2. Nf3 d6', 'f3g5')).toContain('moves again');
+    expect(slip('1. e4 e5 2. Bc4 b5', 'c4b3')).not.toContain('moves again');
+  });
+  test('quiet prophylactic a3/h6 pushes are allowed while a4 before development is flagged', () => {
+    expect(slip('1. e4 e5 2. Nf3 Nc6 3. Bb5', 'h7h6')).not.toContain(
+      'slow pawn'
+    );
+    expect(slip('1. e4', 'a7a6')).not.toContain('slow pawn');
+    expect(slip('1. e4 e5', 'a2a4')).toContain('slow pawn');
   });
   test('the right to castle given up for nothing', () => {
     expect(slip('1. e4 e5', 'e1e2')).toContain('gives up castling');

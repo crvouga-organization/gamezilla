@@ -2,18 +2,31 @@
   container: speech-room / inline-size;
 }
 
-.caption {
-  color: var(--ui-color-tint);
-  font-weight: var(--ui-font-weight-bold);
+.card,
+.tail {
+  transition: border-color var(--ui-duration-normal) var(--ui-easing-standard);
 }
 
-.detail {
-  color: var(--ui-color-text-secondary);
+[data-component="SpeechBubble"][data-speaking="true"] {
+  .card,
+  .tail {
+    border-color: var(--ui-color-primary-strong);
+  }
+}
+
+.caption {
+  color: var(--ui-color-text);
 }
 
 @container speech-room (width < 20rem) {
-  .caption,
-  .detail {
+  .caption {
     font-size: var(--ui-text-caption-size);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tail {
+    transition: none;
   }
 }
